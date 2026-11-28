@@ -140,6 +140,6 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    again at 16,384 under each new rule, its centre read where its edges are.
 11. **Next: every dex law tagged, any set compressed** (the operator, 2026-11-28 13:42). Each law of the dex gets its
    zone tags (inside a mapped zone, the centre of one), carried through every merge; a law near a family that failed
-   as a zone becomes a centre in turn; the study counts the laws tagged and says when its dex is zoned (906). Zones
-   whose central laws read the same at the largest N, in any term set, are one class (907): the dex compressed to its
+   as a zone becomes a centre in turn; the study counts the laws tagged and says when its dex is zoned (907). Zones
+   whose central laws read the same at the largest N, in any term set, are one class (908): the dex compressed to its
    regions, each with its shape, its centre and its law at the largest N.

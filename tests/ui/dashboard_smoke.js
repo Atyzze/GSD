@@ -2228,7 +2228,8 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
       throw new Error(`${name} is not under evolving the graph: ${headerCells[columnAt[name]]}`);
     }
   }
-  if (columnAt['evolve:etime'] + 1 !== columnAt['probe:running'] || columnAt['probe:ptime'] + 1 !== columnAt['total']) {
+  if (columnAt['evolve:etime'] + 1 !== columnAt['d_s'] || columnAt['probe:ptime'] + 1 !== columnAt['total']
+      || columnAt['probe:running'] !== undefined || columnAt['probe:queue'] !== undefined) {
     throw new Error('each phase does not end on its own sum');
   }
   if (columnAt['graphs'] + 1 !== columnAt['evolve:running']) {
@@ -4451,17 +4452,23 @@ check('with a filter on, the selection\u2019s ladder counts the laws the filters
   app.clearFilters();
   app.renderSelection();
   let html = getElementById('rungLadder').innerHTML;
-  for (const want of ['>alike<', '>empty<', '>laws stopped by rule<', '>candidates<', 'N=65536', 'N=4096']) {
+  for (const want of ['>broke it<', '>no dimension<', '>known<', '>out of reach<', '>total<', '>laws stopped by rule<', '>candidates<', 'N=65536', 'N=4096']) {
     if (!html.includes(want)) throw new Error(`the fleet ladder lacks ${want}: ${html.slice(0, 900)}`);
   }
   if (/>waiting<\/th>|>scoring<\/th>/.test(html)) throw new Error(`904: the ladder is back to its older columns, no waiting or scoring: ${html.slice(0, 900)}`);
+  const kinds = (h, n) => (h.split(`N=${n}</code>`)[1] || '').split('</tr>')[0].match(/<td class="num g-stop">(.*?)<\/td>/g) || [];
+  if (kinds(html, 16384).join('|') !== ['<span class=muted>0</span>', '1', '<span class=muted>0</span>', '<span class=muted>0</span>', '1'].map((c) => `<td class="num g-stop">${c}</td>`).join('|')
+      || kinds(html, 64).join('|') !== ['1', '<span class=muted>0</span>', '<span class=muted>0</span>', '<span class=muted>0</span>', '1'].map((c) => `<td class="num g-stop">${c}</td>`).join('|')) {
+    throw new Error(`906: starts alike at 16,384 is no dimension, empty at 64 broke it, each in the total: ${html.slice(0, 1500)}`);
+  }
   const reached = (h, n) => (h.match(new RegExp(`N=${n}</code></td><td class="num g-cand">(?:<b>)?(\\d+)`)) || [])[1];
   if (reached(html, '64') !== '4' || reached(html, '16384') !== '3') throw new Error(`every law reached 64 and three 16,384: ${html}`);
   if (!/N=4096<\/code>[\s\S]*?>939</.test(html)) throw new Error(`the fleet\u2019s graphs at 4,096 are not in the box: ${html.slice(0, 900)}`);
   app.chooseFilter({ target: { id: 'filterKind', value: 'made', dataset: {} } });
   app.renderSelection();
   html = getElementById('rungLadder').innerHTML;
-  if (reached(html, '64') !== '2' || />alike</.test(html)) throw new Error(`the made laws alone: ${html}`);
+  const stops = (h, n) => [...((h.split(`N=${n}</code>`)[1] || '').split('</tr>')[0]).matchAll(/<td class="num g-stop">(.*?)<\/td>/g)].map((m) => m[1]);
+  if (reached(html, '64') !== '2' || stops(html, 16384).some((c) => c !== '<span class=muted>0</span>')) throw new Error(`the made laws alone: ${html}`);
   if (!/ladder-table/.test(html) || !/N=4096/.test(html)) throw new Error('the fleet\u2019s work left the box');
   app.chooseFilter({ target: { id: 'filterScoring', checked: true, dataset: {} } });
   app.chooseFilter({ target: { id: 'filterDeepest', value: '65536', dataset: {} } });

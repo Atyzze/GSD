@@ -146,15 +146,16 @@ for a zone, P1's zone first (09:56); 904 a gap the seeds cannot tell apart no ga
 are (12:08, on P1's ten edges all on reach's slope, P1 not alike to itself), the search judged again from its runs,
 the Map page walking through the search, the fleet ladder's older columns; 905 zones found the way universality
 classes are (13:16, 13:42): at rest how the chain moves checked once, not stepped, a gap judged at the
-largest size read, the seeds' spread beside an edge, zone 1's edges judged again.
+largest size read, the seeds' spread beside an edge, zone 1's edges judged again; 906 a seed and its probes one unit
+of work, the ladder's stops in four kinds (14:00).
 
-**Next, in order** (laid out for the operator with 897, reordered with 898, 903, 904 and 905; each its own build):
+**Next, in order** (laid out for the operator with 897, reordered with 898, 903, 904, 905 and 906; each its own build):
 
-0. **Every dex law tagged, no law left behind, an end** (906; the operator, 2026-11-28 13:42): each law of the dex
+0. **Every dex law tagged, no law left behind, an end** (907; the operator, 2026-11-28 13:42): each law of the dex
    carries its zone tags (inside, centre) through every merge; a law near a family that failed as a zone becomes a
    centre in turn, not passed over for good; the study counts its laws tagged and untagged and says when its dex is
    zoned. Read first: P1's search under 904 and 905, zone 1's edges judged again, the seeds' spread the rows carry.
-0b. **Classes across term sets** (907): zones whose central laws read the same kind and exponents at the largest N
+0b. **Classes across term sets** (908): zones whose central laws read the same kind and exponents at the largest N
    are one class; the dex compressed to its regions, each its shape, its centre and its law at the largest N.
 1. **A draw aimed on paper, for the study after 178** (903): the paper screen read on 178's 1,068 laws forces 337 by
    their degree terms alone (236 empty, 70 at the cap, 21 pairs, 10 rings), sets 121 by their degree, leaves 399

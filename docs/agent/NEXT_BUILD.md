@@ -1,27 +1,27 @@
-# The next build is 906
+# The next build is 907
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 906 tags every dex law with its zone, leaves no law behind, and says when the dex is zoned
+## Where to begin: 907 tags every dex law with its zone, leaves no law behind, and says when the dex is zoned
 
 **Starting from nothing but the repository** (the operator, 2026-11-24 23:00): clone `main` and bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10, "From the repository". Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`,
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 905 are
-made (`docs/build_notes/BUILD871_NOTES.md` to `BUILD905_NOTES.md`); 871 to 901 are on `main` (#18 to #43), 902 to
-905 in their pull requests (#44 to #47), each made on the one before: branch from the newest that `main` holds.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 906 are
+made (`docs/build_notes/BUILD871_NOTES.md` to `BUILD906_NOTES.md`); 871 to 901 are on `main` (#18 to #43), 902 to
+906 in their pull requests (#44 to #48), each made on the one before: branch from the newest that `main` holds.
 
-**What 906 makes** (`docs/agent/ZONE_MAP.md`, item 11; the operator, 2026-11-28 13:42): first study 178's next bundle
-under 905, read by 904's and 905's criteria (P1's lines, zone 1's edges judged again, the seeds' spread the rows
+**What 907 makes** (`docs/agent/ZONE_MAP.md`, item 11; the operator, 2026-11-28 13:42): first study 178's next bundle
+under 906 (and how often a seed's probes still went to the queue: the executors' `probing_left_to_the_queue`), read by 904's and 905's criteria (P1's lines, zone 1's edges judged again, the seeds' spread the rows
 carry). Then: every law of the dex carries its zone tags (inside a mapped zone, the centre of one, near a family that
 failed), written into the dex and kept through every merge (`operations/dex.py`); a law near a failed family no
 longer passed over for good (`zone_search.passed_over`) but a centre in turn; the study counting its dex's laws
-tagged and untagged, on the Map page, and saying when its dex is zoned. 907 after it: zones of one class across term
+tagged and untagged, on the Map page, and saying when its dex is zoned. 908 after it: zones of one class across term
 sets. The criterion first, in the notes, before the bundle is read.
 
 **Acceptance**: the criterion and the reading in the notes; the full lane green.
 
-**Waiting on the operator**: 902 to 905 merged, 905 applied with one restart of the fleet; 178's next bundle once P1's
+**Waiting on the operator**: 902 to 906 merged, 906 applied with one restart of the fleet; 178's next bundle once P1's
 search, judged again, has found its edges.
 
 ## Reading a study's bundle

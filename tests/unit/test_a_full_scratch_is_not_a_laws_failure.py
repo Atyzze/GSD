@@ -325,3 +325,17 @@ def test_a_full_scratch_s_tries_are_bounded_by_what_they_cost_as_well(monkeypatc
     cheap = _FullAgainRepo(before=1, wall=60.0)
     worker.run_one(cheap, blobs, NullLog(), "executor-1", dict(JOB))
     assert cheap.finished[0]["status"] == "queued", "two cheap fills wait and try again, as before"
+
+
+def test_the_worker_that_grew_a_seed_probes_it_before_it_takes_new_work(monkeypatch, tmp_path):
+    from graph_scale_dynamics.services.executor import main as executor
+    job = {"job_id": "j" * 64, "lease_generation": 1}
+    asked = []
+    monkeypatch.setattr(executor.worker, "claim_simulation_for_owner", lambda repo, owner: dict(job))
+    monkeypatch.setattr(executor.worker, "run_one", lambda *a, **k: None)
+    monkeypatch.setattr(executor, "scratch_room", lambda path, kind: (True, None))
+    monkeypatch.setattr(executor.analyzer, "process_new",
+                        lambda repo, blobs, log, owner, **k: asked.append(k["producer_job"]) or 1)
+    blobs = type("Blobs", (), {"volatile_root": tmp_path})()
+    assert executor._run_simulation_once(object(), blobs, NullLog(), "executor-1") is True
+    assert asked == ["j" * 64], "the seed grown is probed by the same worker, at once, one unit of work"

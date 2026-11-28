@@ -1,4 +1,4 @@
-# Where we are, at build 905
+# Where we are, at build 906
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -55,7 +55,7 @@ are one seed of three at small sizes, on graphs in pieces or trees the next size
 68% to 81% of the way there from empty, worse as N grows. Until a known law grows its geometry from empty, "nothing
 grows from empty" cannot be told from "nothing can get there under these moves".
 
-## What 800 to 905 changed
+## What 800 to 906 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843); 844
 study 174; 845 to 853 study 175; 854 the paper's draft; 855 the ledger; 856 study 176; 857 to 870 Home, the focus, the
@@ -63,19 +63,19 @@ Map page, an import folder. 871 to 880: law codes, the depth seeker, the C and a
 study 177. 882: the dex. 883 to 885: the zone unblocked, live, one at a time. 886: the zone map. 887: study 178, a dex
 verified first, the first zone chosen. 888: the dex read again to 4,096, law by law. 889: a law pushed to the N limit.
 890: a zone searched by stepping and halving. 891: zones one after another. 892: a pushed law holds the host.
-893: three modes; the N-push its own ladder from 64. 894: one code a law, pages told of each change. 895: a handover.
-896: the N-push's probes get its slots. 897: every seed it buys read, stopped at 1,048,576. 898: graphs grown counted.
-899: a pushed seed held at 1.1 times its peak. 900: 3 seeds a rung. 901: a resumed seed in a fresh one's memory.
-902: a consolidation. 903: shared fleet, laws on paper, P1 first. 904: seeds-aware likeness. 905: zones as classes.
+893: three modes, the N-push its own ladder. 894: one code a law. 895: a handover. 896: the N-push's probes its slots.
+897: every seed it buys read, stopped at 1,048,576. 898: graphs grown counted. 899: a pushed seed held at 1.1 times.
+900: 3 seeds a rung. 901: a resumed seed in a fresh one's memory. 902: a consolidation. 903: shared fleet, laws on paper,
+P1 first. 904: seeds-aware likeness. 905: zones as classes. 906: a seed probed where grown; the stops in four kinds.
 
 ## What comes next
 
-906: every dex law tagged with its zone, no law left behind, the study saying when its dex is zoned; 907 classes.
+907: every dex law tagged with its zone, no law left behind, the study saying when its dex is zoned; 908 classes.
 
 ## The decision in front of you
 
-1. **Merge 902 to 905 (#44 to #47); apply 905 to study 178 with one restart of the fleet.** P1's search is judged
-   again from its runs, zone 1's edges at 16,384; nothing to skip.
+1. **Merge 902 to 906 (#44 to #48); apply 906 to study 178 with one restart of the fleet.** P1's search is judged
+   again from its runs, zone 1's edges at 16,384; each seed is probed where it was grown.
 2. **The push list's order** on the Top page: "first", "up", "past N=1,048,576", "stop pushing".
 3. **Whether a known law must grow its geometry from empty first** (recommended, before more compute from empty):
    parallel tempering is the cheapest remedy, an engine change of about a build, its known answers read again after.

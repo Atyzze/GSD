@@ -726,8 +726,11 @@ def run_analysis_job(repo: Repo, blobs: BlobStore, log: Log, owner: str,
         blobs.clear_staging("analysis-" + token)
 
 
-def claim_analysis_for_owner(repo: Repo, owner: str) -> dict | None:
+def claim_analysis_for_owner(repo: Repo, owner: str, *, producer_job: str | None = None) -> dict | None:
     from graph_scale_dynamics.operations import modes
+    if producer_job is not None:
+        return repo.claim_analysis_job(owner, ANALYSIS_VERSION, lease_seconds=ANALYSIS_LEASE_SECONDS,
+                                       producer_job=str(producer_job))
     mode = modes.here(repo)
     if mode is not None:
         return repo.claim_analysis_job(owner, ANALYSIS_VERSION, lease_seconds=ANALYSIS_LEASE_SECONDS,
@@ -749,7 +752,7 @@ def claim_analysis_for_owner(repo: Repo, owner: str) -> dict | None:
 
 def process_new(repo: Repo, blobs: BlobStore, log: Log, owner: str,
                 *, max_jobs: int = 1,
-                stop_requested: Callable[[], bool] | None = None) -> int:
+                stop_requested: Callable[[], bool] | None = None, producer_job: str | None = None) -> int:
     if ((stop_requested is not None and stop_requested())
             or repo.get_flag("paused") == "1"):
         return 0
@@ -758,7 +761,7 @@ def process_new(repo: Repo, blobs: BlobStore, log: Log, owner: str,
         if ((stop_requested is not None and stop_requested())
                 or repo.get_flag("paused") == "1"):
             break
-        job = claim_analysis_for_owner(repo, owner)
+        job = claim_analysis_for_owner(repo, owner, producer_job=producer_job)
         if job is not None:
             retention = (repo.artifact_retention(job["result_artifact"])
                          if hasattr(repo, "artifact_retention") else None)
