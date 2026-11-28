@@ -94,10 +94,51 @@ def _running(repo) -> list[dict]:
         "AS started_utc FROM jobs j WHERE j.status='leased' AND j.kind='simulate'").fetchall()]
 
 
+def _pct(at) -> str:
+    value = 100.0 * float(at)
+    return f"{value:.3g}%"
+
+
+def search_part(state: dict, campaign: str, law: str) -> str | None:
+    current = state.get("current") or {}
+    search = current.get("search") or {}
+    if not search:
+        return None
+    steps_in = str((state.get("campaigns") or {}).get("E") or "")
+    confirm_n = int(search.get("confirm_n") or 16384)
+    judge_n = int(search.get("judge_n") or 4096)
+    again = campaign != steps_in
+    if law == current.get("law"):
+        return (f"the centre, read again at N={confirm_n:,}" if again
+                else f"the centre, read where its steps are, to N={judge_n:,}")
+    for edge in (search.get("edges") or {}).values():
+        for side, words in (("lo_law", "inside"), ("hi_law", "outside")):
+            if edge.get(side) == law:
+                way = "up" if int(edge.get("sign") or 1) > 0 else "down"
+                return (f"its edge, {edge.get('param')} {way}: the {words} point "
+                        f"({_pct(edge.get('lo' if side == 'lo_law' else 'hi') or 0)}), read again at N={confirm_n:,}")
+    for line in (search.get("lines") or {}).values():
+        for step in (line.get("steps") or {}).values():
+            if step.get("law") == law:
+                way = "up" if int(line.get("sign") or 1) > 0 else "down"
+                where = f"read again at N={confirm_n:,}" if again else f"read to N={judge_n:,}"
+                return f"a step, {line.get('param')} {way} {_pct(step.get('at') or 0)}, {where}"
+    for term, entry in (search.get("off") or {}).items():
+        if entry.get("law") == law:
+            return f"{term} off, read to N={judge_n:,}"
+    if (search.get("central") or {}).get("law") == law:
+        return "its central law"
+    return None
+
+
 def part_of(state: dict, role: str, campaign: str, law: str) -> str:
     from graph_scale_dynamics.operations import focus as F
     current = state.get("current") or {}
     campaigns = {str(c) for c in (state.get("campaigns") or {}).values()}
+    if role == ZONE:
+        found = search_part(state, campaign, law)
+        if found is not None:
+            return found
     if role == ZONE and campaign == str((state.get("campaigns") or {}).get("E") or ""):
         return "a step of the zone's search, read to N=4,096"
     if role == ZONE:
@@ -422,4 +463,4 @@ def safe(repo, state: dict | None) -> dict | None:
 __all__ = ["BEING_READ", "BLIND", "CONTRACT", "DECIDED", "DECIDER", "DEPTH", "DEX", "FAILED", "HELD", "JUDGED",
            "NEXT_DUE", "NOT_STARTED", "OTHER", "QUEUED", "READ", "PUSHED", "ROLES", "RUNNING", "STAGES", "ZONE",
            "ZONE_SEEDS", "law_rows", "order", "pace", "part_of", "planned_of", "reached", "reading", "rings_of",
-           "roles_of", "safe", "seconds_since", "typical", "when", "where"]
+           "roles_of", "safe", "search_part", "seconds_since", "typical", "when", "where"]

@@ -867,7 +867,14 @@ def _summary(current: dict) -> dict:
             "chosen_by": current.get("chosen_by"),
             "identified_from": current.get("identified_from"), "early_call": current.get("early_call"),
             "origin": current.get("origin"), "standing": current.get("standing"),
-            **({"search": current.get("search_summary") or current["search"]} if current.get("search") else {})}
+            **({"zone": current["zone"]} if current.get("zone") else {}),
+            **({"search": current.get("search_summary") or current["search"],
+                "search_words": _search_words(current["search"])} if current.get("search") else {})}
+
+
+def _search_words(search: dict) -> str:
+    from graph_scale_dynamics.operations import zone_search
+    return zone_search.stage_words(search)
 
 
 def _end(state: dict, current: dict, stage: str, why: str) -> None:
@@ -1638,7 +1645,9 @@ def chosen_words(current: dict) -> str:
     if by == BY_SCORE:
         return f" (the best free scoring law, score {current.get('score')})"
     if by == BY_ZONE:
-        return f" (the centre of a zone, chosen on paper first: {(current.get('zone') or {}).get('why')})"
+        zone = current.get("zone") or {}
+        control = ", the lattice control" if str(zone.get("why") or "").startswith(f"{zone.get('code')}, the lattice") else ""
+        return f" (the centre of zone {zone.get('code') or '?'}{control})"
     return ""
 
 
@@ -1654,7 +1663,10 @@ def _doing(state: dict) -> str:
     if state.get("stopped"):
         return "off: the focus's campaigns are paused and the blind draw has every worker"
     if current and current.get("stage") not in ENDED:
-        said = f"in focus: {current.get('label')}{chosen_words(current)}, {STAGE_WORDS.get(current.get('stage'), current.get('stage'))}"
+        from graph_scale_dynamics.operations import zone_search
+        stage = (zone_search.stage_words(current["search"]) if current.get("search")
+                 else STAGE_WORDS.get(current.get("stage"), current.get("stage")))
+        said = f"in focus: {current.get('label')}{chosen_words(current)}, {stage}"
         if current.get("standing") == "bundle":
             said += (f", on its bundle's score ({origin_words(current.get('origin'))}) until this folder reads it at "
                      f"N={read_n:,}")

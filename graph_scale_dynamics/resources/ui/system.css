@@ -217,6 +217,7 @@ th { white-space: nowrap; overflow-wrap: normal; }
 .ladder-table .run-bar.probe { background: rgba(63, 185, 130, 0.28); }
 .ladder-table .run-bar.probe .run-bar-fill { background: #3fb982; }
 .ladder-table tfoot tr.ladder-total td { border-top: 2px solid rgba(255,255,255,0.18); }
+.ladder-table td small.ladder-now { display: inline; font-size: 10px; margin-left: 3px; color: var(--muted); }
 .ladder-table td small.ladder-share { display: block; font-size: 10px; line-height: 1.3;
   margin-top: 2px; color: var(--muted); max-height: none; overflow: visible; }
 .ladder-table tfoot td small.ladder-share { color: var(--text); opacity: .85; }
@@ -467,3 +468,4 @@ body[data-gsd-freshness="stale"] .live-clock,body[data-gsd-freshness="offline"] 
 
 .gates-fold>summary{cursor:pointer;list-style:none}.gates-fold>summary::-webkit-details-marker{display:none}.gates-fold>summary h2{display:inline-block;margin:0}.gates-fold>summary::before{content:'\25b8';color:var(--muted);margin-right:6px}.gates-fold[open]>summary::before{content:'\25be'}.gates-fold[open]>summary{margin-bottom:8px}
 .live-mode{text-transform:none;letter-spacing:0;font-size:11px;border:1px solid var(--line2);border-radius:3px;padding:1px 6px;color:var(--text)}.live-mode:empty{display:none}.live-mode-push{border-color:var(--orange)}.live-mode-zone{border-color:var(--blue)}.live-mode-blind{border-color:var(--green)}
+.map-step-was{opacity:.45;text-decoration:line-through}.map-search-key{margin:3px 0}.map-search-how ol{margin:4px 0 4px 18px;padding:0}.map-zone-why summary,.map-search-how summary{cursor:pointer;color:var(--muted)}

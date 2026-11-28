@@ -163,7 +163,7 @@ def test_study_178_reads_a_dex_in_as_its_own_campaign_verifies_every_law_first_a
         assert state["current"]["law"] == zone["centre"] and state["current"]["of"] == seeds
         assert state["current"]["chosen_by"] == focus.BY_ZONE and state["zone_chosen"]["taken_utc"]
         assert state["depth_now"] is None, "the zone's centre is the zone search's; its central law will be pushed"
-        assert "the centre of a zone, chosen on paper first: P1, the lattice control" in focus.reading(repo)["doing"]
+        assert "(the centre of zone P1, the lattice control)" in focus.reading(repo)["doing"]
         assert dex_check.keep(repo, root, blobs=None, force=True) is None, "a zone chosen is chosen once"
 
         from graph_scale_dynamics.operations import zone_search

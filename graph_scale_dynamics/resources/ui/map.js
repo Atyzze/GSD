@@ -123,7 +123,15 @@
     const lines=Object.entries(c.boundaries||{}).map(([p,b])=>`<li>toward ${esc(short(p))}: between ${esc(b.between[0])} and ${esc(b.between[1])} of the line, ${esc(b.kinds[0])} to ${esc(b.kinds[1])}${b.why?` (${esc(b.why)})`:''}</li>`).join('');
     const depth=c.depth||{};
     const early=c.early_call;
-    return `<div class=toolbar><b>${lawLink(c.law,c.of,c.label,c.origin)}</b><span class=muted>score ${scoreText(c)} · its kind at 16,384: ${esc(c.kind??'not read here yet')}${c.kind_from&&c.kind!=null?` (in ${esc(c.kind_from)})`:''}${c.identified_from?`, read so from N=${esc(num(c.identified_from))}`:''} · ${esc(stageText(c.stage))}${c.why?` (${esc(c.why)})`:''}</span><button type=button class=gsd-control data-admin-write data-map-do=skip data-map-law="${esc(c.law)}">skip this law</button></div>
+    const searching=!!c.search&&!Object.keys(c.radii||{}).length;
+    const zoneCode=c.zone&&c.zone.code;
+    const head=`<div class=toolbar><b>${lawLink(c.law,c.of,c.label,c.origin)}</b><span class=muted>${zoneCode?`the centre of zone <b>${esc(zoneCode)}</b> · `:''}score ${scoreText(c)} · its kind: ${esc(c.kind??'not read here yet')}${c.kind_from&&c.kind!=null?` (in ${esc(c.kind_from)})`:''}${c.identified_from?`, read so from N=${esc(num(c.identified_from))}`:''} · ${esc(searching?(c.search_words||''):stageText(c.stage))}${c.why?` (${esc(c.why)})`:''}</span><button type=button class=gsd-control data-admin-write data-map-do=skip data-map-law="${esc(c.law)}">skip this law</button></div>`;
+    if(searching)return `${head}
+      ${c.zone&&c.zone.why?`<details class=map-zone-why><summary>why zone ${esc(zoneCode||'')}</summary><div class=muted>${esc(c.zone.why)}</div></details>`:''}
+      ${zoneStrip(d)}
+      ${needsLine(c,z)}
+      ${termsLine(c)}${searchBlock(c.search,c.search_words)}`;
+    return `${head}
       ${early?`<div class=muted title="each neighbour's kind at the size this law is identified from, against its kind at 16,384: how far a smaller read would have called it">the call at N=${esc(num(early.at_n))} agrees with 16,384 on ${esc(num(early.agreed))} of ${esc(num(early.of))} neighbours read</div>`:''}
       ${zoneStrip(d)}
       ${needsLine(c,z)}
@@ -133,17 +141,33 @@
       <div class=muted>${seedLine}</div>
       <div>${sens?`sensitive to <b>${esc(sens.on)}</b>: ${esc(sens.words)}`:'<span class=muted>sensitive to: not read yet (its seeds and the rings of 1e-3 or less)</span>'}</div>
       <div class=muted>its zone ${c.confirmed_at!=null&&(c.alike_to==null||+c.confirmed_at>+c.alike_to)?`stands at ring ${esc(radiusText(c.confirmed_at))}`:`reaches ${c.alike_to!=null?esc(c.alike_to):'no ring yet'}`} · its depth: deepest ${esc(size(depth.deepest))}, holds to ${esc(size(depth.holds_to))}${depth.invalidated_at!=null?`, <b class=warn>invalidated at ${esc(num(depth.invalidated_at))}</b>`:''}</div>
-      ${lines?`<ul class=map-lines>${lines}</ul>`:''}${termsLine(c)}${searchBlock(c.search)}`}
-  function searchBlock(s){
+      ${lines?`<ul class=map-lines>${lines}</ul>`:''}${termsLine(c)}${searchBlock(c.search,c.search_words)}`}
+  function howSearch(s){
+    const j=esc(num(s.judge_n||4096)), c=esc(num(s.confirm_n||16384));
+    return `<details class=map-search-how><summary>how the search works</summary><ol class=muted>
+      <li><b>its centre</b>: one law, chosen on paper (the lattice control first, then the dex's laws whose degree terms leave their structure open).</li>
+      <li><b>its reading</b>: the centre's kind and the curves that lock in from 256 to N=${j} (a constant, a power of N or a line in log N), read where its steps are read, on the same seeds and sizes.</li>
+      <li><b>its laws</b>: verified laws within ${esc(s.radius??0.1)} of it must read alike, two thirds of them; with none, it passes.</li>
+      <li><b>its lines</b>: every number of the law, up and down. A step of 10% first; alike, it doubles (20, 40, 80, 160%); another, the gap is halved three times. Each step is a law of its own, run to N=${j} and judged: its kind, and each curve locked in by both, the same within the rule's band or within twice what the seeds tell apart.</li>
+      <li><b>each term off</b>: which terms carry the structure.</li>
+      <li><b>its edges again</b>: the two points either side of each edge run to N=${c}: the edge holds when the inside still reads alike and the outside another.</li>
+      <li><b>its central law</b>: the middle of every number's alike range, pushed to the N limit; the zone is named and the next centre chosen.</li></ol></details>`}
+  function searchBlock(s,words){
     if(!s)return '';
     const m=Object.values(s.members||{}), alike=m.filter(x=>x.verdict==='alike').length, near=m.filter(x=>x.near);
-    const fmtAt=v=>v==null?'-':`${(100*Number(v)).toFixed(Number(v)<0.1?1:0)}%`;
-    const rows=Object.entries(s.lines||{}).map(([k,l])=>{const steps=Object.values(l.steps||{}).sort((a,b)=>a.at-b.at).map(x=>`<span class=${x.verdict==='alike'?'good':x.verdict==='other'?'warn':'muted'} title="${esc(x.why||(x.ahead?'run ahead on a free slot, not read yet: one of the two points the line may need next':'not read yet'))}">${esc(fmtAt(x.at))}${x.ahead?'<sup>+</sup>':''}</span>`).join(' ');const e=(s.edges||{})[k];
-      return `<tr><td>${esc(l.param)}</td><td>${l.sign>0?'up':'down'}</td><td>${steps||'<span class=muted>-</span>'}</td><td>${l.hi!=null?`between ${esc(fmtAt(l.lo))} and ${esc(fmtAt(l.hi))}`:l.done?`<span class=muted>${esc(l.why||'none')}</span>`:'<span class=muted>stepping out</span>'}</td><td>${e?(e.held==null?'<span class=muted>reading</span>':e.held?'<span class=good>held</span>':`<b class=warn>moved</b>`):''}</td></tr>`}).join('');
+    const fmtAt=v=>v==null?'-':`${(100*Number(v)).toFixed(2).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')}%`;
+    const stepTitle=x=>x.why||(x.was?`judged ${x.was} under the earlier rule; not on the line's path now`:x.ahead?'run ahead on a free slot, not read yet: one of the two points the line may need next':'not read yet');
+    const stepClass=x=>x.verdict==='alike'?'good':x.verdict==='other'?'warn':x.was?'muted map-step-was':'muted';
+    const rows=Object.entries(s.lines||{}).map(([k,l])=>{const steps=Object.values(l.steps||{}).sort((a,b)=>a.at-b.at).map(x=>`<span class="${stepClass(x)}" title="${esc(stepTitle(x))}">${esc(fmtAt(x.at))}${x.ahead?'<sup>+</sup>':''}</span>`).join(' ');const e=(s.edges||{})[k];
+      return `<tr><td>${esc(l.param)}</td><td>${l.sign>0?'up':'down'}</td><td>${steps||'<span class=muted>-</span>'}</td><td>${l.hi!=null?`between ${esc(fmtAt(l.lo))} and ${esc(fmtAt(l.hi))}`:l.done?`<span class=muted>${esc(l.why||'none')}</span>`:'<span class=muted>stepping out</span>'}</td><td${e&&e.why?` title="${esc(e.why)}"`:''}>${e?(e.held==null?'<span class=muted>reading</span>':e.held?'<span class=good>held</span>':`<b class=warn>moved</b>`):''}</td></tr>`}).join('');
     const b=s.benchmark, off=Object.entries(s.off||{}).map(([t,e])=>`${esc(t)}: ${esc(e.verdict||'waiting')}`).join(' · ');
-    return `<div class=map-search><b>the zone's search</b> <span class=muted>(${esc(s.stage)}; judged at N=${esc(num(s.judge_n))}, its edges read again at N=${esc(num(s.confirm_n))}${s.ahead?`; ${esc(num(s.ahead))} points run ahead on free slots`:''})</span>
-      <div class=muted>its laws: ${esc(num(alike))} of ${esc(num(m.length))} alike, ${esc(num(near.filter(x=>x.verdict==='alike').length))} of the ${esc(num(near.length))} within ${esc(s.radius)}${s.centre?` · its curves locked in at ${esc(num(s.judge_n))}: ${esc((s.centre.curves||[]).join(', ')||'none')}`:''}${off?` · each term off: ${off}`:''}</div>
-      <table class=map-search-lines><thead><tr><th>parameter</th><th>way</th><th title="each step from its value, green alike, amber another kind, + run ahead on a free slot; hover for why">steps</th><th>its edge</th><th title="the two points either side, read again at the larger size">at ${esc(num(s.confirm_n))}</th></tr></thead><tbody>${rows}</tbody></table>
+    const centre=s.centre?`its centre: ${esc(s.centre.kind)} at N=${esc(num(s.judge_n))}, ${s.centre.read_in?`read where its steps are (C${esc(s.centre.read_in)})`:'read in its own campaign so far'}; curves locked in: ${esc((s.centre.curves||[]).join(', ')||'none')}`:'its centre: not read yet';
+    const again=s.judged_again_utc?` · <span title="every step judged again from its runs, against the centre read where its steps are, a gap its seeds cannot tell apart no gap">its steps judged again at ${esc(clockText(s.judged_again_utc))}</span>`:'';
+    return `<div class=map-search><b>the zone's search</b>${words?` <span>now: ${esc(words)}</span>`:''}
+      <div class=muted>${centre} · its laws: ${esc(num(alike))} of ${esc(num(m.length))} alike, ${esc(num(near.filter(x=>x.verdict==='alike').length))} of the ${esc(num(near.length))} within ${esc(s.radius)}${off?` · each term off: ${off}`:''}${s.ahead?` · ${esc(num(s.ahead))} points run ahead on free slots`:''}${again}</div>
+      <div class="muted map-search-key">steps: <span class=good>alike</span> · <span class=warn>another kind or curve</span> · <sup>+</sup> run ahead on a free worker · <span class="muted map-step-was">faded</span>: judged under the earlier rule, off the path now · hover a step for why</div>
+      <table class=map-search-lines><thead><tr><th>parameter</th><th>way</th><th title="each step from its value, read to N=${esc(num(s.judge_n))}; hover for why">steps</th><th>its edge</th><th title="the two points either side, read again at the larger size">at ${esc(num(s.confirm_n))}</th></tr></thead><tbody>${rows}</tbody></table>
+      ${howSearch(s)}
       ${s.central?`<div>its central law: ${lawLink(s.central.law,s.central.of,s.central.label)}, pushed to the N limit</div>`:''}
       ${b?`<div class=muted>the search cost ${esc(num(b.total.runs))} runs, ${esc(b.total.core_hours)} core-hours${b.total.hours!=null?` over ${esc(b.total.hours)} h`:''}; ${esc(b.ring_method.words)}; ${esc(num(b.calls.held))} of ${esc(num(b.calls.edges))} edges held at the larger size</div>`:''}</div>`}
   function needsLine(c,z){
