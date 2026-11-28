@@ -123,3 +123,10 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    search: term 1 up to 1.8 times, then degree 7, where the search read its edge between 1.8 and 1.9 times; where
    the squares weigh more than the degree's gap the paper draws no edge, and zone 1's term 2 held down to 0.05 times
    though its degree terms alone would turn degree 7 at 0.56.
+9. **A zone's edges are the class's, not its seeds'** (made at 904; the operator, 2026-11-28 12:08, "Fix it in
+   904"). A zone is the couplings that keep one large-N structure, its kind and its curves' forms and exponents, so
+   two laws are the same only when their curves agree within what their seeds can tell apart. P1's first search found
+   its ten edges at 1.25% to 11%, every one on reach's slope, against a centre that read 0.954 in one campaign and
+   1.048 in another on a 5% band: the seeds, not the couplings. Since 904 the centre is read where its steps are, a
+   gap within twice the two curves' uncertainty from their seeds is no gap, and a power and a log are compared in the
+   centre's form; P1's 44 steps were judged again from their runs.

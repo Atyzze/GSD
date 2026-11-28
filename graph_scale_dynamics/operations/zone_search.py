@@ -7,7 +7,7 @@ from pathlib import Path
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.observability import likeness as L
 
-CONTRACT = "gsd-zone-search-1"
+CONTRACT = "gsd-zone-search-2"
 ZONE_CONTRACT = "gsd-zone-1"
 EDGES = "E"
 JUDGE_N = 4096
@@ -262,6 +262,10 @@ def _confirm(repo, state: dict, current: dict, search: dict) -> int:
     added = 0
     zone_campaign = str(state["campaigns"][focus.NEIGHBOURS])
     spec = focus._spec_of(repo, current["of"], current["law"])
+    if search.get("centre_at_confirm_in") != zone_campaign:
+        focus._insert(repo, zone_campaign, spec)
+        search["centre_at_confirm_in"] = zone_campaign
+        added += 1
     for key, line in search["lines"].items():
         if line.get("hi") is None or key in search["edges"]:
             continue
@@ -273,10 +277,11 @@ def _confirm(repo, state: dict, current: dict, search: dict) -> int:
         search["edges"][key] = {"param": line["param"], "sign": line["sign"], "lo": line["lo"], "hi": line["hi"],
                                 "lo_law": sides["lo"], "hi_law": sides["hi"], "held": None, "why": None}
     n = int(search["confirm_n"])
-    centre = reading(repo, state["campaigns"][focus.SEEDS], current["law"], n)
+    centre = reading(repo, zone_campaign, current["law"], n)
     if centre is None:
         return added
-    search["centre_at_confirm"] = {"kind": centre["kind"], "curves": sorted(L.locked(centre["curves"]))}
+    search["centre_at_confirm"] = {"kind": centre["kind"], "curves": sorted(L.locked(centre["curves"])),
+                                   "read_in": zone_campaign}
     for edge in search["edges"].values():
         if edge.get("held") is not None:
             continue
@@ -317,15 +322,48 @@ def _central(repo, state: dict, current: dict, search: dict) -> None:
     state["contenders"][law]["central"] = True
 
 
+def again(state: dict, current: dict, search: dict) -> None:
+    for line in search["lines"].values():
+        for step in line["steps"].values():
+            if step.get("verdict") is not None:
+                step["was"] = step["verdict"]
+            step.update(verdict=None, why=None)
+        line.update(lo=0.0, hi=None, halvings=0, done=False, why=None)
+    for entry in search["off"].values():
+        if entry.get("law"):
+            entry.update(verdict=None, why=None)
+    for member in search["members"].values():
+        member.update(verdict=None, why=None)
+    was = search.get("contract")
+    search.update(contract=CONTRACT, stage=MEMBERS, edges={}, central=None, judged_again_utc=utc_now())
+    for key in ("centre", "centre_at_confirm", "centre_at_confirm_in", "centre_in", "stands", "benchmark"):
+        search.pop(key, None)
+    state["events"].append({"at": utc_now(), "law": current.get("label"), "search": "judged again",
+                            "why": f"its steps were judged under {was}; each is judged again from its runs, the "
+                                   f"centre read as its steps are and a gap its seeds cannot tell apart no gap"})
+
+
+def _centre_with_steps(repo, current: dict, search: dict, campaign: str) -> int:
+    from graph_scale_dynamics.operations import focus
+    if search.get("centre_in") == campaign:
+        return 0
+    focus._insert(repo, campaign, focus._spec_of(repo, current["of"], current["law"]))
+    search["centre_in"] = campaign
+    return 1
+
+
 def advance(repo, state: dict, current: dict) -> int:
     from graph_scale_dynamics.operations import focus
     search = current["search"]
-    centre = reading(repo, current["of"], current["law"], JUDGE_N)
-    if centre is None:
+    if search.get("contract") != CONTRACT:
+        again(state, current, search)
+    own = reading(repo, current["of"], current["law"], JUDGE_N)
+    if own is None:
         return 0
-    current["kind"], current["kind_from"] = centre["kind"], focus.OWN_CAMPAIGN
-    search["centre"] = {"kind": centre["kind"], "curves": sorted(L.locked(centre["curves"]))}
-    _members(repo, search, centre)
+    current["kind"], current["kind_from"] = own["kind"], focus.OWN_CAMPAIGN
+    if (search.get("centre") or {}).get("read_in") is None:
+        search["centre"] = {"kind": own["kind"], "curves": sorted(L.locked(own["curves"])), "read_in": None}
+    _members(repo, search, own)
     near = [m for m in search["members"].values() if m["near"]]
     added = 0
     if search["stage"] == MEMBERS:
@@ -342,6 +380,11 @@ def advance(repo, state: dict, current: dict) -> int:
         state["events"].append({"at": utc_now(), "law": current.get("label"), "search": "its laws stand",
                                 "alike": alike, "of": len(near)})
     campaign = edges_campaign(repo, state)
+    added += _centre_with_steps(repo, current, search, campaign)
+    centre = reading(repo, campaign, current["law"], JUDGE_N)
+    if centre is None:
+        return added
+    search["centre"] = {"kind": centre["kind"], "curves": sorted(L.locked(centre["curves"])), "read_in": campaign}
     if search["stage"] == STEPPING:
         added += _off(repo, state, current, search, centre, campaign)
         for line in search["lines"].values():
@@ -441,6 +484,23 @@ def benchmark(repo, state: dict, current: dict) -> dict:
                       "held": sum(1 for e in search["edges"].values() if e.get("held"))}}
 
 
+def stage_words(search: dict) -> str:
+    lines = list((search.get("lines") or {}).values())
+    edges = list((search.get("edges") or {}).values())
+    stage = search.get("stage")
+    if stage == MEMBERS:
+        return f"its search checks its laws within {float(search.get('radius') or 0.1):g}"
+    if stage == STEPPING and (search.get("centre") or {}).get("read_in") is None:
+        return f"its search reads its centre where its steps are read, to N={int(search.get('judge_n') or JUDGE_N):,}"
+    if stage == STEPPING:
+        return (f"its search steps its lines, {sum(1 for line in lines if line.get('done'))} of {len(lines)} done, "
+                f"each step read to N={int(search.get('judge_n') or JUDGE_N):,}")
+    if stage == CONFIRMING:
+        return (f"its search reads its {len(edges)} edges again at N={int(search.get('confirm_n') or 0):,}, "
+                f"{sum(1 for e in edges if e.get('held') is not None)} read")
+    return "its search is done"
+
+
 def needs(state: dict, current: dict) -> list[dict]:
     search = current["search"]
     near = [m for m in search["members"].values() if m["near"]]
@@ -455,6 +515,10 @@ def needs(state: dict, current: dict) -> list[dict]:
         {"what": "its laws", "done": search["stage"] != MEMBERS,
          "said": f"{len(judged_near)} of its {len(near)} laws within {search['radius']:g} judged, {alike} alike; "
                  f"{search['share']:.0%} must be"},
+        {"what": "its centre beside its steps", "done": (search.get("centre") or {}).get("read_in") is not None,
+         "said": (f"read at N={JUDGE_N:,} where its steps are read, on their seeds and sizes"
+                  if (search.get("centre") or {}).get("read_in") is not None
+                  else "its runs where its steps are read, so each step is judged against the same reading")},
         {"what": "every edge", "done": all(line.get("done") for line in lines),
          "said": f"{sum(1 for line in lines if line.get('done'))} of {len(lines)} lines done, "
                  f"{sum(1 for line in lines if line.get('hi') is not None)} edges found"},
@@ -555,17 +619,19 @@ def summary(current: dict) -> dict | None:
     search = current.get("search")
     if not search:
         return None
-    kept = ("stage", "judge_n", "confirm_n", "radius", "stands", "central", "centre", "edges", "benchmark", "off", "ahead")
+    kept = ("contract", "stage", "judge_n", "confirm_n", "radius", "stands", "central", "centre", "centre_at_confirm",
+            "edges", "benchmark", "off", "ahead", "judged_again_utc")
     return {**{key: search.get(key) for key in kept},
             "members": {law: {"near": m["near"], "verdict": m["verdict"]} for law, m in search["members"].items()},
             "lines": {k: {"param": v["param"], "sign": v["sign"], "lo": v["lo"], "hi": v["hi"], "done": v["done"],
                           "why": v.get("why"), "points": len(v["steps"]),
                           "steps": {at: {"at": x["at"], "verdict": x.get("verdict"), "why": x.get("why"),
-                                         "ahead": bool(x.get("ahead"))} for at, x in v["steps"].items()}}
+                                         "ahead": bool(x.get("ahead")), **({"was": x["was"]} if x.get("was") else {})}
+                                    for at, x in v["steps"].items()}}
                       for k, v in search["lines"].items()}}
 
 
-__all__ = ["AHEAD_RUNS", "ALIKE", "CONTRACT", "EDGES", "JUDGE_N", "OTHER", "ZONE_CONTRACT", "advance", "ahead", "begin",
+__all__ = ["AHEAD_RUNS", "ALIKE", "CONTRACT", "EDGES", "JUDGE_N", "OTHER", "ZONE_CONTRACT", "advance", "again", "ahead", "begin",
            "benchmark", "box", "central_spec", "edges_campaign", "ended", "free_runs", "judged", "members_specs", "needs",
-           "next_at", "passed_over", "reading", "signature_of", "step_problem", "stepped", "summary", "within", "zone_of",
+           "next_at", "passed_over", "reading", "signature_of", "stage_words", "step_problem", "stepped", "summary", "within", "zone_of",
            "zones"]

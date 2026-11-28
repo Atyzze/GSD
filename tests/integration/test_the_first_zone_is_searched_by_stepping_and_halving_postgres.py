@@ -136,6 +136,11 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         assert push.laws(state)[-1] == central["law"] and push.laws(state)[0] == state["depth_now"]["law"], (
             "the law the depth worker holds stays first; the central law waits at the end until the operator moves it")
         edges = state["campaigns"][zone_search.EDGES]
+        assert search["contract"] == zone_search.CONTRACT and search["centre"]["read_in"] == str(edges), (
+            "the centre is judged as read where its steps are, on their seeds and sizes")
+        assert repo.candidate(current["law"], edges) is not None
+        assert search["centre_at_confirm"]["read_in"] == str(state["campaigns"][focus.NEIGHBOURS]), (
+            "at 16,384 the centre is read where its edges are read again")
         spec_e = repo.campaign(edges)["spec"]
         assert spec_e["ladder"] == [64, 256, 1024, 4096] and spec_e["study_design"]["focus"]["part"] == "E"
         assert work_groups.tier_of({"design_kind": "focus", "focus_part": "E"}) == work_groups.ZONE_TIER

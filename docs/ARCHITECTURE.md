@@ -975,15 +975,25 @@ against the centre at `JUDGE_N` (4,096) from the runs the dex check made; two th
 `confirm_radius` must read alike, else UNCONFIRMED. Edges: each `perturb.parameters` path, both ways, stepped from 10%
 of its value doubling (`next_at`, five steps, 95% at most down), each point a new law in the focus's part E campaign,
 laddered to 4,096 and in the zone step, judged by `likeness.alike`; at the first step read other, the gap halved
-three times (`HALVINGS`); each term switched off once (`focus.knockouts`) in the same campaign. Confirming: the two
-points either side of each edge in the zone campaign to the plan's `read_n` (16,384), against the centre's own seeds
-there; an edge holds when the inside reads alike and the outside other. Done: `central_spec`, the middle of each
+three times (`HALVINGS`); each term switched off once (`focus.knockouts`) in the same campaign. Since 904 the steps
+and the terms off are judged against the centre read in E itself (`_centre_with_steps`, on the steps' seeds and
+sizes), the members against its own campaign's reading. Confirming: the two points either side of each edge in the
+zone campaign to the plan's `read_n` (16,384), against the centre read in that campaign too (904; 890 to 903 read it
+in S); an edge holds when the inside reads alike and the outside other. A search kept under an earlier contract is
+judged again from its runs on its next step (`again`: each step's verdict kept as `was`, its law and runs kept, the
+lines walked from 10%). Done: `central_spec`, the middle of each
 parameter's alike extent, made in the zone campaign and put at the end of the push list (since 892; 890 and 891 kept
 a `central` list after the pushed laws); `benchmark` prices the search from its attempts beside the plan's
 rings; the law ends MAPPED and its region is named as before. Likeness fits each law's curves from its rungs up to
 the size read by the phenotype's forms (`phenotype.fit`) and calls two laws alike when their kinds agree and every
 curve both have locked in has the same form and value or exponent within the phenotype's margins; with none shared,
-the kind alone.
+the kind alone. Since 904 (`gsd-likeness-2`) a curve also carries its uncertainty (`phenotype.uncertainty`: each
+rung's standard error from the spread between its seeds, `<column>_se` in `study_tables.rung_row`, carried through
+the weighted fit to the slope, exponent or value), and a gap no more than `seeds_apart` (2) times the two curves'
+joint uncertainty is no gap; a power and a log, which three sizes fit about equally well, are compared by fitting the
+second law's points in the first's form (`phenotype.fit_in`). Without a seeds' spread the margins alone judge, as
+before. The Map page names each run of the search by its part (`zone_live.search_part`) and walks through the search
+in seven steps.
 
 **Zones one after another** (891, `zone_search.zone_of`, `zone_search.ended`, `dex_check.next_zone`). When a searched
 law ends, `focus._finish` keeps its zone (`zone_of`: centre, kind, curves, term-set `signature`, the laws alike and

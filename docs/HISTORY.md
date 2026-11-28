@@ -1815,6 +1815,15 @@ made; a time without a Z is the operator's local time.
   ... we just need 1 data point to probe around to find the neighbors"; 09:56, "yes" to every law read on paper and
   the lattice control's zone first): 903. It replaces "not the most special/unique one but the one most likely to
   confirm fast" (2026-11-26 19:49) for the choice of a zone.
+* **A gap the seeds cannot tell apart is no gap; the centre read as its steps are** (2026-11-28 12:08, on study 178's
+  bundle of 11:06Z, P1's ten edges all on reach's slope and P1 read 0.954 in one campaign and 1.048 in another:
+  "Fix it in 904", of "centre read like its steps, a curve 'other' only when the gap beats twice the seeds'
+  uncertainty, P1's 44 steps judged again from their existing runs"): 904. It adds to the phenotype's bands of 879
+  for the zone search's likeness, which judged by the bands alone.
+* **The older fleet ladder; the zone search told plainly** (2026-11-28, on 903's Home page: "also I like to
+  old/previous fleet ladder table layout/colums way more ... its cleaner"; 12:08: "yes also more clarity as how the
+  whole zoning loop/search even works"): 904. It replaces 893's waiting and scoring columns and 898's lines under the
+  graph count.
 * The 2019 model is run again only after the paper's three studies (2026-11-19 22:05, of the row "The 2019 model by
   its own procedure: a sandbox measurement to its paper's sizes, 1,048,576 on your host when it suits you": "This is
   for after we're doing with our A, B and C study"): the sandbox run to the paper's sizes and the host's two

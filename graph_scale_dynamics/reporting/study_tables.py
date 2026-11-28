@@ -23,6 +23,11 @@ def _mean(summary: dict, key: str):
     return _finite(node.get("mean")) if isinstance(node, dict) else None
 
 
+def _se(summary: dict, key: str):
+    node = summary.get(key)
+    return _finite(node.get("se")) if isinstance(node, dict) else None
+
+
 def rung_row(campaign_id: str, candidate_id: str, n: int, version: str, summary: dict) -> dict:
     row = {"campaign_id": campaign_id, "candidate_id": candidate_id, "n": int(n), "analysis_version": version,
            "seeds": summary.get("seeds")}
@@ -34,6 +39,7 @@ def rung_row(campaign_id: str, candidate_id: str, n: int, version: str, summary:
     row["small_world_fraction"] = _finite(summary.get("small_world_fraction"))
     for key in RUNG_MEANS:
         row[key] = _mean(summary, key)
+        row[f"{key}_se"] = _se(summary, key)
     row["log_diameter_flags"] = summary.get("log_diameter_flags")
     row["exponential_growth_flags"] = summary.get("exponential_growth_flags")
     row["probe_refusals"] = summary.get("probe_refusals")

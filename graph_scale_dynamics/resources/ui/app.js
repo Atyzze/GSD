@@ -263,16 +263,11 @@ function rungLadderRow(){
      cell:r=>`<code>N=${esc(+r.n)}</code>`, foot:()=>'<b>all</b>'},
     {g:'cand', head:'laws', title:'Laws of the selection (Which laws, above) with a reading at this N.',
      cell:r=>sel?count(selOf(r,'laws')):em, foot:()=>sel?`<b>${esc(Math.max(0,...sel.map(x=>+x.laws||0)))}</b>`:em},
-    {g:'cand', head:'waiting', title:'Laws of the selection read to this N and waiting to be extended past it.',
-     cell:r=>sel?plain(selOf(r,'waiting')):em, foot:()=>sel?`<b>${esc(sel.reduce((t,x)=>t+(+x.waiting||0),0))}</b>`:em},
-    {g:'cand', head:'scoring', title:'Laws of the selection whose score was read at this N.',
-     cell:r=>sel?plain(selOf(r,'scoring')):em, foot:()=>sel?`<b>${esc(sel.reduce((t,x)=>t+(+x.scoring||0),0))}</b>`:em},
-    {g:'cand', head:'graphs', title:'Graphs grown at this N, a start of every finished seed, of those bought here, with a + those being grown now.',
+    {g:'cand', head:'graphs', title:'Graphs grown at this N, a start of every finished seed; after a + those being grown now.',
      cell:r=>{const c=grownChains(r),all=boughtChains(r),now=+r.running_graphs||0;
-       const of=all>c?`<small class=ladder-share>of ${esc(all)}</small>`:'';
-       return c||of?esc(c)+of+(now?`<small class=ladder-share>+${esc(now)} now</small>`:''):(now?`${esc(now)}+`:em);},
-     foot:()=>{const c=rows.reduce((a,r)=>a+grownChains(r),0),all=rows.reduce((a,r)=>a+boughtChains(r),0);
-       return `<b>${esc(c)}</b>`+(all>c?`<small class=ladder-share>of ${esc(all)}</small>`:'')+(sum('running_graphs')?`<small class=ladder-share>+${esc(sum('running_graphs'))}</small>`:'')}},
+       return c||all||now?esc(c)+(now?`<small class=ladder-now>+${esc(now)}</small>`:''):em;},
+     foot:()=>{const c=rows.reduce((a,r)=>a+grownChains(r),0),now=sum('running_graphs');
+       return `<b>${esc(c)}</b>`+(now?`<small class=ladder-now>+${esc(now)}</small>`:'')}},
     ...rules.map(g=>({g:'stop', head:ruleShort(g), title:`Laws of the selection settled at this N by ${g}: the rule stopped them here.`,
      cell:r=>plain((selOf(r,'settled')||{})[g]), foot:()=>`<b>${esc(ruleCount.get(g))}</b>`})),
     ...(rules.length?[{g:'stop', head:'total', title:'Laws of the selection stopped at this N by any rule.',
@@ -475,7 +470,7 @@ function ladderBandDuration(seconds){
   return `${Math.round(s/3600)}h`;
 }
 function textChars(html){
-  return String(html==null?'':html).split(/<small|<span class="run-bar/)[0].replace(/<[^>]*>/g,'')
+  return String(html==null?'':html).split(/<small class=ladder-share|<span class="run-bar/)[0].replace(/<[^>]*>/g,'')
     .replace(/&[a-z0-9#]+;/gi,'x').length;
 }
 const LADDER_HEAD_CHAR_PX=7, LADDER_HEAD_PAD_PX=13;

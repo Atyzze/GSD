@@ -2028,14 +2028,14 @@ check('a rung whose runs are all under way shows their live values: the graphs b
   sandbox.GSD_APP.rungLadderRow();
   const html = getElementById('rungLadder').innerHTML;
   const row = (html.split('N=262144</code>')[1] || '').split('</tr>')[0];
-  for (const want of ['>24+<', '>–/–/–/3.4 G+<', '>–/–/–/1h20m+<']) {
+  for (const want of ['>0<small class=ladder-now>+24</small><', '>–/–/–/3.4 G+<', '>–/–/–/1h20m+<']) {
     if (!row.includes(want)) throw new Error(`the rung under way lacks "${want}": ${row}`);
   }
   const done = (html.split('N=65536</code>')[1] || '').split('</tr>')[0];
   if (!done.includes('>24<') || !done.includes('>1.0/1.0/1.1/1.1 G<')) throw new Error(`a finished rung reads as before: ${done}`);
 });
 
-check('a size whose seeds are bought and not grown shows none grown, of those bought, and those under way (898)', () => {
+check('a size whose seeds are bought and not grown shows none grown, and those under way on the same line (898, 904)', () => {
   sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
     { n: 262144, running: 0, queued: 0, graphs: 22, completed: 22, chains: 176, chains_per_seed: 8 },
     { n: 1048576, running: 3, running_laws: 1, queued: 5, graphs: 8, completed: 0, chains: 64, chains_per_seed: 8,
@@ -2043,13 +2043,13 @@ check('a size whose seeds are bought and not grown shows none grown, of those bo
   sandbox.GSD_APP.rungLadderRow();
   const html = getElementById('rungLadder').innerHTML;
   const row = (html.split('N=1048576</code>')[1] || '').split('</tr>')[0];
-  if (!row.includes('>0<small class=ladder-share>of 64</small><small class=ladder-share>+24 now</small>')) {
+  if (!row.includes('>0<small class=ladder-now>+24</small><') || /ladder-share>of|ladder-share>\+/.test(row)) {
     throw new Error(`178 read 64 graphs at 1,048,576 with none grown: ${row}`);
   }
   const below = (html.split('N=262144</code>')[1] || '').split('</tr>')[0];
   if (!below.includes('>176<') || below.includes('of 176')) throw new Error(`a size grown whole reads as before: ${below}`);
   const foot = (html.split('<b>all</b>')[1] || '');
-  if (!foot.includes('<b>176</b><small class=ladder-share>of 240</small>')) throw new Error(`the total counts the grown: ${foot.slice(0, 600)}`);
+  if (!foot.includes('<b>176</b><small class=ladder-now>+24</small>')) throw new Error(`the total counts the grown: ${foot.slice(0, 600)}`);
 });
 
 check('the ladder panel answers how many graphs are in each bracket', () => {
@@ -2234,7 +2234,7 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
   if (columnAt['graphs'] + 1 !== columnAt['evolve:running']) {
     throw new Error('with no selection read, the evolving work follows the graphs (872)');
   }
-  if (!/<th class="g-total" colspan=1>totals<\/th>/.test(html) || !/<th class="g-cand" colspan=5>candidates<\/th>/.test(html)) {
+  if (!/<th class="g-total" colspan=1>totals<\/th>/.test(html) || !/<th class="g-cand" colspan=3>candidates<\/th>/.test(html)) {
     throw new Error(`the group headers do not span their columns: ${html}`);
   }
   const firstBodyRow = (bodyOnlyRows.match(/<tr>[\s\S]*?<\/tr>/) || [''])[0];
@@ -2251,7 +2251,7 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
     }
   }
   if (html.includes('7418')) throw new Error('the laws reached are the selection\u2019s ladder now (872)');
-  if (!/<td class="num g-cand">6<small class=ladder-share>of 12<\/small><\/td>/.test(html) || html.includes('11205')) {
+  if (!/<td class="num g-cand">6<\/td>/.test(html) || /ladder-share>of/.test(html) || html.includes('11205')) {
     throw new Error('the ladder does not show graphs where it showed attempts, those grown of those bought (898)');
   }
   for (const header of ['evolving laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs', 'probing laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs', 'totals', 'memory', 'ratio']) {
@@ -4319,15 +4319,30 @@ check('the Map page shows the zone’s search: each line stepped out and halved,
                                 calls: { held: 1, edges: 2 } } };
   const page = JSON.parse(JSON.stringify(FOCUS_PAGE));
   page.focus.current.search = search;
+  page.focus.current.search_words = 'its search reads its 2 edges again at N=16,384, 1 read';
   map.render(page);
   const current = getElementById('mapCurrent').innerHTML;
-  for (const want of ["the zone's search", 'confirming; judged at N=4,096, its edges read again at N=16,384', 'its laws: 2 of 3 alike, 2 of the 2 within 0.1',
-                      'its curves locked in at 4,096: d_s, mean_degree', 'each term off: square_edge_overlap: other',
-                      'between 55% and 60%', '<span class=warn title="reads moved, not made">80%</span>', 'a share cannot leave 0 to 1', 'stepping out',
+  for (const want of ["the zone's search", 'now: its search reads its 2 edges again at N=16,384, 1 read', 'its laws: 2 of 3 alike, 2 of the 2 within 0.1',
+                      'its centre: made at N=4,096, read in its own campaign so far; curves locked in: d_s, mean_degree', 'each term off: square_edge_overlap: other',
+                      'between 55% and 60%', '<span class="warn" title="reads moved, not made">80%</span>', 'a share cannot leave 0 to 1', 'stepping out',
                       '<span class=good>held</span>', '<span class=muted>reading</span>', 'S178-C11-G9', 'pushed to the N limit',
-                      'the search cost 412 runs, 3.1 core-hours over 2.4 h', 'about 435 runs', '1 of 2 edges held at the larger size']) {
+                      'the search cost 412 runs, 3.1 core-hours over 2.4 h', 'about 435 runs', '1 of 2 edges held at the larger size',
+                      'how the search works', 'within twice what the seeds tell apart', 'another kind or curve']) {
     if (!current.includes(want)) throw new Error(`the zone's search lacks "${want}": ${current.slice(0, 900)}`);
   }
+  page.focus.current.radii = {};
+  page.focus.current.zone = { code: 'P1', why: 'P1, the lattice control, before any law of the dex' };
+  search.centre.read_in = '16';
+  search.judged_again_utc = '2026-11-28T12:30:00Z';
+  search.lines['beta +'].steps['0.2'] = { at: 0.2, verdict: null, was: 'other' };
+  map.render(page);
+  const searched = getElementById('mapCurrent').innerHTML;
+  for (const want of ['the centre of zone <b>P1</b>', 'why zone P1', 'P1, the lattice control, before any law of the dex',
+                      'read where its steps are (C16)', 'its steps judged again at 12:30 UTC',
+                      '<span class="muted map-step-was" title="judged other under the earlier rule; not on the line&#39;s path now">20%</span>']) {
+    if (!searched.includes(want)) throw new Error(`904: a law mapped by its search lacks "${want}": ${searched.slice(0, 1500)}`);
+  }
+  if (/map-rings|its zone reaches|sensitive to/.test(searched)) throw new Error(`904: a law mapped by its search draws the ring method's table: ${searched.slice(0, 900)}`);
   delete page.focus.current.search;
   map.render(page);
   if (getElementById('mapCurrent').innerHTML.includes('map-search')) throw new Error('a law in focus with no search draws one');
@@ -4418,9 +4433,10 @@ check('with a filter on, the selection\u2019s ladder counts the laws the filters
   app.clearFilters();
   app.renderSelection();
   let html = getElementById('rungLadder').innerHTML;
-  for (const want of ['>alike<', '>empty<', '>waiting<', '>scoring<', '>laws stopped by rule<', '>candidates<', 'N=65536', 'N=4096']) {
+  for (const want of ['>alike<', '>empty<', '>laws stopped by rule<', '>candidates<', 'N=65536', 'N=4096']) {
     if (!html.includes(want)) throw new Error(`the fleet ladder lacks ${want}: ${html.slice(0, 900)}`);
   }
+  if (/>waiting<\/th>|>scoring<\/th>/.test(html)) throw new Error(`904: the ladder is back to its older columns, no waiting or scoring: ${html.slice(0, 900)}`);
   const reached = (h, n) => (h.match(new RegExp(`N=${n}</code></td><td class="num g-cand">(?:<b>)?(\\d+)`)) || [])[1];
   if (reached(html, '64') !== '4' || reached(html, '16384') !== '3') throw new Error(`every law reached 64 and three 16,384: ${html}`);
   if (!/N=4096<\/code>[\s\S]*?>939</.test(html)) throw new Error(`the fleet\u2019s graphs at 4,096 are not in the box: ${html.slice(0, 900)}`);

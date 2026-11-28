@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 903
+# Handoff: the state of GSD at build 904
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -36,7 +36,14 @@ and how much its triangle and square terms weigh against that. A family whose de
 rings, the cap) is written on paper with its degree edges and never run; a family whose triangles and squares weigh
 against its degree goes before one whose degree decides it, then by size as before; one law alone is a zone. Before
 any law of the dex, P1, the lattice control, run in the focus's own seeds campaign (S) with its own terms and
-budget (`zone_choice.KNOWN_FIRST`, `dex_check.known_first`, `zone_search.step_problem`). Every page follows an event stream
+budget (`zone_choice.KNOWN_FIRST`, `dex_check.known_first`, `zone_search.step_problem`).
+
+**The zone's judge now** (904; the operator, 2026-11-28 12:08, on P1's edges, "Fix it in 904"): the centre is read
+where its steps are, in E on their seeds and sizes, and again in N at 16,384 where its edges are; a curve of one form
+is the same within the phenotype's bands or within twice what its seeds tell apart (`phenotype.json` `seeds_apart`,
+each point's standard error from the spread between its seeds carried through the weighted fit), a power and a log
+compared in the centre's form (`observability/likeness.py`, `gsd-likeness-2`). A search made under the earlier rule
+(`gsd-zone-search-1`) is judged again from its runs on its next step. Every page follows an event stream
 fed by Postgres's notifications and reads again when the work changes; a pushed law keeps the code it was pushed with
 on every page, and a law page draws each size from the campaign of the law with the most seeds there.
 
@@ -86,6 +93,9 @@ in `docs/HISTORY.md`):
   (`research/degree_screen.py`) on every law page and in the zone choice; zones ranked on paper, forced families
   written down with no run, one law enough for a zone; P1's zone first. Read from study 178's bundle of 2026-11-28
   08:20Z (notes). A restart of the fleet.
+* 904: a gap the seeds cannot tell apart is no gap, the centre read as its steps are, P1's search judged again from
+  its runs; the Map page names each run of the search by its part and walks through the search; the fleet ladder's
+  older columns. Read from study 178's bundle of 2026-11-28 11:06Z (notes). A restart of the fleet.
 
 **Before that, 871 to 885** (the handover of 886 read them):
 
@@ -113,10 +123,13 @@ and 862 the focus and the Map page; 864 to 869 no law done, study 176 seeded fro
 `import/` folder; 870 a handover. The baseline the paper rests on (174's bundle of 2026-11-24 14:22Z, 175's of 08:35Z,
 the calibration table) and what it shows: `docs/WHERE_WE_ARE.md` and `docs/paper/GSD_PAPER.md`.
 
-**Open threads at 903**, each with its home:
+**Open threads at 904**, each with its home:
 
-* **Pull requests**: 864 to 901 (#11 to #43) merged by the operator; `main` holds 901. Open: 902's (#44) and 903's,
-  903 made on 902: merged in that order.
+* **Pull requests**: 864 to 901 (#11 to #43) merged by the operator; `main` holds 901. Open: 902's (#44), 903's and
+  904's, each made on the one before: merged in that order.
+* **Study 178 at its bundle of 2026-11-28 11:06Z** (build 903): P1's zone (S178-C12-G67) chosen at 09:57Z, its ten
+  lines stepped by 10:45Z (44 laws in E), its edges at 1.25% to 11% all on reach's slope, P1 itself 0.954 in N and
+  1.048 in S on a 5% band (904's notes); its edges being read again at 16,384 when 904 was made.
 * **Study 178 at its bundle of 2026-11-28 08:20Z** (build 900): G73's push settled at 1,048,576 at 03:41Z; zone 1
   (S178-C15-G2302, frozen lattices) mapped at 08:19Z, 44 of 44 alike, 3 edges held at 16,384, 960 runs, 2.58
   core-hours over 25 hours, its last six laws' 15 minutes of runs queued 23.5 hours behind the push and the dex's
@@ -161,9 +174,8 @@ sometimes with the operator's words typed above it; a context that opens either 
 
 ## What is live
 
-* **Study 178** (887) runs on 900 at its bundle of 2026-11-28 08:20Z; 898 to 903 apply to it with one restart of the
-  fleet (903 changes the fleet's mode and the zone choice: the next zone chosen is P1's; skipping the law in focus on
-  the Map page chooses it at once). Its mode is the flag `fleet_mode`, its push list and the N-push's
+* **Study 178** (887) runs on 903 at its bundle of 2026-11-28 11:06Z; 904 applies to it with one restart of the fleet
+  (904 changes the zone's judge: P1's search is judged again from its runs, its centre run once in E). Its mode is the flag `fleet_mode`, its push list and the N-push's
   ladder the focus state's `pushed`, `depth_now` and `campaigns.P` (`docs/ARCHITECTURE.md`, "The fleet's three
   modes", "A law pushed to the N limit").
 * **Studies 174 to 176** in folders of their own, stopped or the operator's; the baseline bundles are 174's of
@@ -302,10 +314,11 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **902's and 903's pull requests**: theirs to merge, in that order; 898 to 903 applied to study 178 with one restart
-  of the fleet. To start P1's zone before zone 2 ends, "skip this law" on the Map page for S178-C15-G2320.
+* **902's, 903's and 904's pull requests**: theirs to merge, in that order; 904 applied to study 178 with one restart
+  of the fleet.
 * **G133 off the push list** (`docs/ROADMAP.md`, "Questions for the operator"): unpushed at 2026-11-27 22:32Z.
-* **Study 178's next bundle** once P1's zone has found its edges.
+* **Study 178's next bundle** once P1's search, judged again, has found its edges: where its lines now step to, and
+  whether beta up (reach's slope 0.93 to 0.97 to +5%, 1.10 at +10%) holds as an edge.
 * **The push list's order** on the Top page: "first", "up", "past N=1,048,576", "stop pushing"; any law page's "push
   to the N limit".
 * **897's two questions answered** (18:26, "agree with both recommendations"): made in 899.

@@ -142,10 +142,14 @@ resumed seed in a fresh seed's memory (at 16,384: 181 MiB where it held 304, a f
 902 a consolidation, what 893 to 901 learned in `docs/LESSONS.md` and six questions closed; 903 the N-push sharing
 the fleet with the zone search or the blind ladder beside it (the operator, 2026-11-28 09:43), every law read on paper
 (`research/degree_screen.py`), zones ranked on paper with forced families written down and never run, one law enough
-for a zone, P1's zone first (09:56).
+for a zone, P1's zone first (09:56); 904 a gap the seeds cannot tell apart no gap and the centre read as its steps
+are (12:08, on P1's ten edges all on reach's slope, P1 not alike to itself), the search judged again from its runs,
+the Map page walking through the search, the fleet ladder's older columns.
 
-**Next, in order** (laid out for the operator with 897, reordered with 898 and 903; each its own build):
+**Next, in order** (laid out for the operator with 897, reordered with 898, 903 and 904; each its own build):
 
+0. **P1's search judged again, read** (904's criterion): its lines under the seeds-aware likeness, beta up's edge, the
+   seeds' spread the rows now carry; a floor on it if 3 seeds leave it near 0 where a law's slope still moves.
 1. **A draw aimed on paper, for the study after 178** (903): the paper screen read on 178's 1,068 laws forces 337 by
    their degree terms alone (236 empty, 70 at the cap, 21 pairs, 10 rings), sets 121 by their degree, leaves 399
    shaped (their triangles and squares weigh at least a tenth of their degree's gap), 145 loose and 66 on a tie. A

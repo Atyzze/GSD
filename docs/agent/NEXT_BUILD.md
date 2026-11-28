@@ -1,28 +1,29 @@
-# The next build is 904
+# The next build is 905
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 904 is a draw aimed on paper, or zone 1's lessons, read from P1's zone
+## Where to begin: 905 reads P1's search judged again, then a draw aimed on paper or zone 1's lessons
 
 **Starting from nothing but the repository** (the operator, 2026-11-24 23:00): clone `main` and bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10, "From the repository". Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`,
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 903 are
-made (`docs/build_notes/BUILD871_NOTES.md` to `BUILD903_NOTES.md`); 871 to 901 are on `main` (#18 to #43), 902 and
-903 in their pull requests, 903 made on 902: branch from the newest that `main` holds.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 904 are
+made (`docs/build_notes/BUILD871_NOTES.md` to `BUILD904_NOTES.md`); 871 to 901 are on `main` (#18 to #43), 902 to
+904 in their pull requests, each made on the one before: branch from the newest that `main` holds.
 
-**What 904 makes** (`docs/ROADMAP.md`, "Next, in order", item 1): the design of the study after 178, its proposer
-drawing again a law the paper screen (`research/degree_screen.py`) calls forced, each draw it refuses counted beside
-the ones it keeps, so a study's rates stay readable; 178's own design is committed and not touched. Or, once study
-178's bundle carries P1's zone, item 2: zone 1's lessons in the zone search (a line's curves judged from 1,024, a
-zero temperature law's couplings stepped as ratios, a line alike at its last step marked open and stepped further).
-The criterion first, in the notes, before the bundle is read.
+**What 905 makes**: first study 178's next bundle under 904, read by 904's criterion: P1's search judged again under
+the seeds-aware likeness, where each of its ten lines now steps to, whether beta up holds as an edge, and the
+`half_volume_radius_se` its rows now carry (the seeds' spread the judge uses: if 3 seeds leave it near 0 on a law
+whose slope still moves, the rule needs a floor). Then `docs/ROADMAP.md`, "Next, in order": item 1, the design of the
+study after 178, its proposer drawing again a law the paper screen (`research/degree_screen.py`) calls forced, each
+refused draw counted; or item 2, zone 1's lessons in the zone search (a line's curves judged from 1,024, a zero
+temperature law's couplings stepped as ratios, a line alike at its last step marked open and stepped further). The
+criterion first, in the notes, before the bundle is read.
 
 **Acceptance**: the criterion and the reading in the notes; the full lane green.
 
-**Waiting on the operator**: 902 and 903 merged, 898 to 903 applied with one restart of the fleet; zone 2's centre
-(S178-C15-G2320) skipped on the Map page if P1's zone should start at once; where the archive goes public (902);
-178's next bundle once P1's zone has found its edges.
+**Waiting on the operator**: 902, 903 and 904 merged, 904 applied with one restart of the fleet; where the archive
+goes public (902); 178's next bundle once P1's search, judged again, has found its edges.
 
 ## Reading a study's bundle
 
