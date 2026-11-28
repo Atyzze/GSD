@@ -184,9 +184,35 @@ def choose(repo, state: dict, without: set[str] | None = None) -> dict:
                      "code": (known.get(law) or {}).get("code") or check.get("code"),
                      "score": (known.get(law) or {}).get("score"), "control": law in held}
     found = Z.first(laws, radius=radius)
+    known = known_first(repo, state, set(without or ()))
+    if known is not None:
+        seeds = known.pop("campaign")
+        why = (f"{known['code']}, the lattice control, before any law of the dex: its answer is known, and a zone "
+               f"around it says how wide the region is where a lattice start keeps its shape and where the empty "
+               f"start's trap begins and ends; on paper {known['paper']['words']}; then {found['why']}")
+        return dict(found, chosen=known, why=why, at=utc_now(), campaign=seeds, centre=known["centre"],
+                    code=known["code"])
     chosen = found["chosen"]
     return dict(found, at=utc_now(), campaign=campaign_id,
                 **({"centre": chosen["centre"], "code": chosen["code"]} if chosen else {}))
+
+
+def known_first(repo, state: dict, without: set[str]) -> dict | None:
+    from graph_scale_dynamics.operations import focus, zone_search
+    from graph_scale_dynamics.operations import standing_controls as S
+    criterion = S.load_criterion()
+    seeds = (state.get("campaigns") or {}).get(focus.SEEDS)
+    if not criterion or seeds is None:
+        return None
+    done = set(without) | {str(z.get("centre")) for z in state.get("zones_chosen") or [] if z.get("centre")}
+    done |= {str(z.get("centre")) for z in zone_search.zones(state) if z.get("centre")}
+    entry = Z.known_first(S.laws(criterion), done=done)
+    if entry is None:
+        return None
+    law = focus._insert(repo, str(seeds), entry.pop("spec"))
+    if law in done:
+        return None
+    return dict(entry, centre=law, members=[law], near_laws=[law], campaign=str(seeds))
 
 
 def searched(repo, state: dict) -> dict[str, str]:
@@ -310,5 +336,5 @@ def reading(state: dict | None) -> dict | None:
 
 
 __all__ = ["CONTRACT", "STATE", "ZONE", "by_of", "chains_here", "choose", "controls", "decided", "first", "judged",
-           "keep", "laws_held", "level_of", "next_zone", "owed", "path_of", "read_to_level", "reading", "recorded",
+           "keep", "known_first", "laws_held", "level_of", "next_zone", "owed", "path_of", "read_to_level", "reading", "recorded",
            "records", "searched", "taken", "verdict_of", "waiting", "words"]

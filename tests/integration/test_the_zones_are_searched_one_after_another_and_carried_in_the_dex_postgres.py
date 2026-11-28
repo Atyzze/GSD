@@ -70,6 +70,8 @@ def test_the_zones_are_searched_one_after_another_the_first_s_laws_passed_over_a
         study.start_study(repo, json.loads(json.dumps(SURVEY)), var=var, tree=ROOT, study="178", log=lambda *_a: None)
         recorded = D.read_part(dropped)["chains"]
         monkeypatch.setattr(dex_check, "decided", lambda *_a: True)
+        from graph_scale_dynamics.operations import zone_choice
+        monkeypatch.setattr(zone_choice, "KNOWN_FIRST", ())
         monkeypatch.setattr(dex_check, "chains_here", lambda repo, campaign_id, blobs, wanted, **_k: [
             dict(row, source="study 178's folder") for row in recorded if row["law"] in wanted])
         assert dex_check.keep(repo, var.parent, blobs=None, force=True)["chosen"] == "S176-C12-G2"

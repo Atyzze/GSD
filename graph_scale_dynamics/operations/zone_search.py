@@ -157,16 +157,28 @@ def ahead(line: dict) -> list[float]:
 
 def _put(repo, state: dict, current: dict, line: dict, at: float, campaign: str, **extra) -> str | None:
     from graph_scale_dynamics.operations import focus
-    from graph_scale_dynamics.research import neighbourhood as N
     spec = focus._spec_of(repo, current["of"], current["law"])
     child = stepped(spec, tuple(line["path"]), int(line["sign"]), at)
-    problem = "a share cannot leave 0 to 1" if child is None else N.valid(
-        child, complexity_budget=int(state["complexity_budget"]), whitelist=state["whitelist"])
+    problem = "a share cannot leave 0 to 1" if child is None else step_problem(state, spec, child)
     if problem is not None:
         return problem
     line["steps"][_key(at)] = {"at": at, "law": focus._insert(repo, campaign, child), "verdict": None, "why": None,
                                **extra}
     return None
+
+
+def step_problem(state: dict, centre: dict, child: dict) -> str | None:
+    from graph_scale_dynamics.dsl import dsl
+    from graph_scale_dynamics.services.proposer.blind import SAMPLER_631, validity_problem
+    budget = max(int(state["complexity_budget"]), int(dsl.complexity(centre)))
+    allowed = state.get("whitelist")
+    if allowed:
+        allowed = sorted(set(allowed) | {str(term["op"]) for term in centre.get("terms") or []})
+    problems = dsl.validate(child, complexity_budget=budget, operator_whitelist=allowed)
+    if problems:
+        return str(problems[0])
+    sampler = SAMPLER_631 if validity_problem(centre, complexity_budget=budget, sampler=SAMPLER_631) is None else None
+    return validity_problem(child, complexity_budget=budget, sampler=sampler)
 
 
 def _step_line(repo, state: dict, current: dict, line: dict, centre: dict, campaign: str) -> int:
@@ -192,7 +204,7 @@ def _step_line(repo, state: dict, current: dict, line: dict, centre: dict, campa
 def free_runs(repo) -> int:
     from graph_scale_dynamics.operations import modes, push_ladder
     mode = modes.here(repo) or {}
-    if mode.get("mode") != modes.ZONE:
+    if not modes.zone_beside(mode):
         return 0
     camps = [str(c) for c in mode.get("campaigns") or []]
     if not camps:
@@ -555,4 +567,5 @@ def summary(current: dict) -> dict | None:
 
 __all__ = ["AHEAD_RUNS", "ALIKE", "CONTRACT", "EDGES", "JUDGE_N", "OTHER", "ZONE_CONTRACT", "advance", "ahead", "begin",
            "benchmark", "box", "central_spec", "edges_campaign", "ended", "free_runs", "judged", "members_specs", "needs",
-           "next_at", "passed_over", "reading", "signature_of", "stepped", "summary", "within", "zone_of", "zones"]
+           "next_at", "passed_over", "reading", "signature_of", "step_problem", "stepped", "summary", "within", "zone_of",
+           "zones"]

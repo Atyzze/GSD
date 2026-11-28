@@ -139,13 +139,24 @@ the seeds its law ran at the size below (it read 34 h 44 min for about 6.5 h); 8
 1.1 times its own peak, and a bundle that leaves the N-push running (the operator's answers of 18:26); 900 the push at
 3 seeds a rung (the operator, 19:52), a rung holding more keeping 3, and its rungs done saying how they ran; 901 a
 resumed seed in a fresh seed's memory (at 16,384: 181 MiB where it held 304, a fresh one 170, the chains the same);
-902 a consolidation, what 893 to 901 learned in `docs/LESSONS.md` and six questions closed.
+902 a consolidation, what 893 to 901 learned in `docs/LESSONS.md` and six questions closed; 903 the N-push sharing
+the fleet with the zone search or the blind ladder beside it (the operator, 2026-11-28 09:43), every law read on paper
+(`research/degree_screen.py`), zones ranked on paper with forced families written down and never run, one law enough
+for a zone, P1's zone first (09:56).
 
-**Next, in order** (laid out for the operator with 897, reordered with 898; each its own build):
+**Next, in order** (laid out for the operator with 897, reordered with 898 and 903; each its own build):
 
-1. **The zone map's road**, once the push list empties (G73 ends at 1,048,576, then G133): "Still open from 884 to
-   896" below, the zone search's hours and idle slots read from 178's first mapped zone first.
-2. **The Rust engine's bytes an edge** ("Unscheduled", "Is the Rust engine as lean as it can be"), while the zone
+1. **A draw aimed on paper, for the study after 178** (903): the paper screen read on 178's 1,068 laws forces 337 by
+   their degree terms alone (236 empty, 70 at the cap, 21 pairs, 10 rings), sets 121 by their degree, leaves 399
+   shaped (their triangles and squares weigh at least a tenth of their degree's gap), 145 loose and 66 on a tie. A
+   design whose proposer draws again a law forced on paper, each such draw counted, so the fleet runs where a
+   structure can be chosen. 178's own draw is not touched: its design is committed.
+2. **Zone 1's lessons in the zone search** (903's notes): a line's curves judged from 1,024 (two of zone 1's three
+   edges were decided by the 256-node reading alone, the curves equal from 1,024 to 16,384 on both sides); a zero
+   temperature law's couplings stepped as ratios (scaling them all changes nothing); a line that reaches its last
+   step alike marked open and stepped further, and its term switched off; a zone's central law pushed only where its
+   kind is not frozen or still.
+3. **The Rust engine's bytes an edge** ("Unscheduled", "Is the Rust engine as lean as it can be"), while the zone
    map's road waits on 178's bundle: a fresh seed holds two checkpoints of its eight chains between saves, each edge
    a tuple of about 56 bytes, beside the engine's own graph (`docs/build_notes/BUILD901_NOTES.md`).
 
@@ -173,7 +184,8 @@ unchanged by the handover of 895, each marked made where it was):
 
 1. **The sampler's trap from empty** ("After study 172", item 4 there, measured at 854): whether a known law must grow its geometry from empty
    before more compute goes to blind laws from empty; parallel tempering the cheapest remedy, an engine change, its
-   Boltzmann known answers read again after. The operator's to order.
+   Boltzmann known answers read again after. The operator's to order. Since 903 P1's zone is mapped first, from its
+   lattice starts and from empty: where the trap begins and ends in its couplings.
 2. **Bundles as parts of the map** ("From 881", item 5 there): made in part by the dex (882 to 891: a dex written,
    read in, verified, its zones carried); open: a study bundle itself exported and imported as a map part, several at
    once, and a bundle of another science read for its laws alone.

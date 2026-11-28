@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 902
+# Handoff: the state of GSD at build 903
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -11,9 +11,13 @@ not by its term set. **`docs/agent/ZONE_MAP.md`** holds it, with what the data a
 before any build from 887.
 
 **The fleet now** (893, 894; the operator, 2026-11-27 10:35: "always doing 1 of the three, never combining any of
-them though the N-push is the natural end-station of the zoned-searched"): the fleet is always in one of three modes
+them though the N-push is the natural end-station of the zoned-searched"; since 903, on their word of 2026-11-28
+09:43, "now that the push is back to 3 seeds each and capped at 1M, that just becomes regular explore/map work again
+... no need to pause the entire fleet just because a depth worker started"): the fleet is always in one of three modes
 (`operations/modes.py`, the flag `fleet_mode`), named on Home beside Now researching and on the Top page. **The
-N-push** while the Top page's push list holds a law: the first law runs its whole ladder again from N=64 in a
+N-push** while the Top page's push list holds a law, and since 903 the zone search (or, with no zone at work, the
+blind ladder) beside it on the workers and memory its seeds leave free, its seeds claimed first and their slot split
+kept (896): the first law runs its whole ladder again from N=64 in a
 campaign of its own (part P, `operations/push_ladder.py`), 3 seeds a rung as every law's ladder runs (900), all at
 once while memory holds them, else in passes; when not one
 seed of the next size fits the host's memory, or at N=1,048,576 unless the operator pushed the law past it (897; the
@@ -22,8 +26,17 @@ it (897: what it asks to start, 1.5 times its peak once running, whole runs' pea
 many run now and why. **The zone search**
 while a zone has work: the dex read in checked law by law, then the zone chosen, its laws judged, each parameter
 stepped and halved, the edges read again, its central law pushed (it joins the end of the list); the slots the zone
-leaves free run its lines' next points ahead. **The blind ladder** with its gates only when the list is empty and
-no zone has work. A run of another mode stops within two seconds, its seed saved. Every page follows an event stream
+leaves free run its lines' next points ahead. **The blind ladder** with its gates only when no zone has work. A run of
+a mode not running stops within two seconds, its seed saved; a zone's run goes on when a law is pushed (903).
+
+**The zone choice now** (903; the operator, 2026-11-28 09:43: "we dont need many close neighbours ... we just need 1
+data point to probe around", and 09:56, "yes" to the lattice control's zone first and every law read on paper): every
+law is read on paper first (`research/degree_screen.py`): the degree its degree terms give every node, by how much,
+and how much its triangle and square terms weigh against that. A family whose degree terms force it (empty, pairs,
+rings, the cap) is written on paper with its degree edges and never run; a family whose triangles and squares weigh
+against its degree goes before one whose degree decides it, then by size as before; one law alone is a zone. Before
+any law of the dex, P1, the lattice control, run in the focus's own seeds campaign (S) with its own terms and
+budget (`zone_choice.KNOWN_FIRST`, `dex_check.known_first`, `zone_search.step_problem`). Every page follows an event stream
 fed by Postgres's notifications and reads again when the work changes; a pushed law keeps the code it was pushed with
 on every page, and a law page draws each size from the campaign of the law with the most seeds there.
 
@@ -69,6 +82,10 @@ in `docs/HISTORY.md`):
   one 170, the chains the same). A restart of the fleet.
 * 902: a consolidation: what 893 to 901 learned in `docs/LESSONS.md`, six questions closed as answered or overtaken,
   the archive's question put. No code.
+* 903: the N-push shares the fleet (the zone search or the blind ladder beside it); the paper screen
+  (`research/degree_screen.py`) on every law page and in the zone choice; zones ranked on paper, forced families
+  written down with no run, one law enough for a zone; P1's zone first. Read from study 178's bundle of 2026-11-28
+  08:20Z (notes). A restart of the fleet.
 
 **Before that, 871 to 885** (the handover of 886 read them):
 
@@ -96,9 +113,15 @@ and 862 the focus and the Map page; 864 to 869 no law done, study 176 seeded fro
 `import/` folder; 870 a handover. The baseline the paper rests on (174's bundle of 2026-11-24 14:22Z, 175's of 08:35Z,
 the calibration table) and what it shows: `docs/WHERE_WE_ARE.md` and `docs/paper/GSD_PAPER.md`.
 
-**Open threads at 902**, each with its home:
+**Open threads at 903**, each with its home:
 
-* **Pull requests**: 864 to 901 (#11 to #43) merged by the operator; `main` holds 901. Open: 902's.
+* **Pull requests**: 864 to 901 (#11 to #43) merged by the operator; `main` holds 901. Open: 902's (#44) and 903's,
+  903 made on 902: merged in that order.
+* **Study 178 at its bundle of 2026-11-28 08:20Z** (build 900): G73's push settled at 1,048,576 at 03:41Z; zone 1
+  (S178-C15-G2302, frozen lattices) mapped at 08:19Z, 44 of 44 alike, 3 edges held at 16,384, 960 runs, 2.58
+  core-hours over 25 hours, its last six laws' 15 minutes of runs queued 23.5 hours behind the push and the dex's
+  65,536 (903's notes); its central law S178-C11-5e555264 on the N-push, to 262,144 (1,048,576 would ask 124 GB of a
+  62.5 GB reach); zone 2 (S178-C15-G2320, set by degree on paper) begun at 08:19Z.
 * **Study 178** (`/data/projects/GSD/178/main`, `study_178_design.json`, criterion `study_178_criterion.json`) runs
   on 893 since 2026-11-27 about 11:20Z. 177's dex of 19:33Z was read in at its start (C15) and checked: 192 laws
   confirmed, 1 unmatched, at 07:18Z; the first zone (S178-C15-G2302, 177's S176-C12-G100, G79's family) was chosen at
@@ -138,8 +161,9 @@ sometimes with the operator's words typed above it; a context that opens either 
 
 ## What is live
 
-* **Study 178** (887) runs on 893 (above); 894 and 895 apply to it without a restart of the fleet (the pages and the
-  push's naming change; the fleet's work does not). Its mode is the flag `fleet_mode`, its push list and the N-push's
+* **Study 178** (887) runs on 900 at its bundle of 2026-11-28 08:20Z; 898 to 903 apply to it with one restart of the
+  fleet (903 changes the fleet's mode and the zone choice: the next zone chosen is P1's; skipping the law in focus on
+  the Map page chooses it at once). Its mode is the flag `fleet_mode`, its push list and the N-push's
   ladder the focus state's `pushed`, `depth_now` and `campaigns.P` (`docs/ARCHITECTURE.md`, "The fleet's three
   modes", "A law pushed to the N limit").
 * **Studies 174 to 176** in folders of their own, stopped or the operator's; the baseline bundles are 174's of
@@ -278,11 +302,10 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **902's pull request**: theirs to merge (it changes no code); 898 to 901 applied to the folders with one restart
-  of the fleet.
-* **G133 off the push list until zone 1 is benchmarked?** (`docs/ROADMAP.md`, "Questions for the operator"): recommended.
-* **Study 178 on 897**, G73's 1,048,576 under way (3 seeds at about 17:26Z, none finished); 898
-  applies with a restart of the dashboard alone; its next bundle once G73's 1,048,576 is read.
+* **902's and 903's pull requests**: theirs to merge, in that order; 898 to 903 applied to study 178 with one restart
+  of the fleet. To start P1's zone before zone 2 ends, "skip this law" on the Map page for S178-C15-G2320.
+* **G133 off the push list** (`docs/ROADMAP.md`, "Questions for the operator"): unpushed at 2026-11-27 22:32Z.
+* **Study 178's next bundle** once P1's zone has found its edges.
 * **The push list's order** on the Top page: "first", "up", "past N=1,048,576", "stop pushing"; any law page's "push
   to the N limit".
 * **897's two questions answered** (18:26, "agree with both recommendations"): made in 899.

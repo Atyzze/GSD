@@ -815,11 +815,35 @@ decided (`study_map.decided`) is checked chain by chain against the dex in `impo
 law, size, seed, start, start graph and length; `dex_check.judged`) and filed in the state's `dex_check` as
 confirmed (some chains agree, none differs), denied (one differs, its first difference kept) or unmatched (nothing to
 compare: another length, or another science). Once every law of the dex campaign has its verdict, `zone_choice.first`
-chooses the first zone from the confirmed laws, standing controls never: grouped by signature
+chooses the first zone from the confirmed laws, the dex's standing controls never: grouped by signature
 (`neighbourhood.signature`: the term set and its parameters, the dynamics), each group's centre the law with the most
-others within the focus's confirm radius, then the smallest mean distance; the group with the most laws within the
-radius of its centre is chosen, then the larger group, then the smaller mean distance; with no two within the radius
-none is, and the focus goes on as before. The choice is filed as `zone_chosen` with its line (`why`) and the first
+others within the focus's confirm radius, then the smallest mean distance. Since 903 each centre is read on paper
+first (`research/degree_screen.screen` at N=4,096, below) and the groups are ranked by it (`degree_screen.RANKS`):
+shaped, loose or with no degree term first, then set by degree, then on a tie; within a rank the group with the most
+laws within the radius of its centre, then the larger group, then the smaller mean distance. A group whose centre is
+forced on paper is never chosen: it is filed under `paper` with its degree edges, written down and not run; one law
+alone is a zone. Before any group, `dex_check.known_first` chooses each label of `zone_choice.KNOWN_FIRST` (P1, the
+lattice control, of `standing_controls`) not yet zoned: its spec put into the focus's seeds campaign (S), the zone's
+`campaign`, so it runs under the study's own design, and its steps checked against its own terms and budget
+(`zone_search.step_problem`: the study's budget or the centre's complexity, whichever is larger, the whitelist with
+the centre's own terms, the blind sampler's coefficient bound only where the centre keeps it). With no group left
+none is chosen, and the focus goes on as before.
+
+**The paper screen** (903, `research/degree_screen.py`, contract `gsd-paper-screen-1`). A law's terms that read each
+node's degree alone (`degree_anchor` (d-k)^2, `degree_anchor_abs` |d-k|, `degree_square_sum`, `degree_cube_sum`,
+`degree_fourth_sum`, `edge_count` d/2 and `wedge_count` d(d-1)/2 a node, each with its coefficient at N) give a
+regular graph of degree d an energy a node; the degree they give every node is its smallest over d from 0 to 64, and
+the gap the next degree's excess. The triangle and square terms (`triangle_count`, `triangle_edge_overlap`,
+`square_count`, `square_edge_overlap`, `induced_square_count`, `ollivier_curvature`) weigh the sum of their
+coefficients' sizes against that gap (`shape_against_degree`). The verdict: on a tie where two degrees are equal;
+loose where a finite beta times the gap is below 1; shaped where the triangles and squares weigh at least
+`SHAPE_COMPETES` (0.1) of the gap; else forced where the degree is 0 (empty), 1 (pairs), 2 (rings: a graph of degree 2
+everywhere is a set of cycles, d = 1 whatever else) or past the campaign's cap (16), and set by degree otherwise. For
+forced and set by degree laws each degree term's edges are solved exactly: the factor on its coefficient down and up
+to which the degree holds, and which degree takes over. It is a filter, not a verdict on the law's structure: it reads
+energies, not the dynamics (zone 1's centre is shaped on paper and its lattice starts are frozen at zero temperature).
+At zero temperature only the ratios of the couplings count, and the screen reads the same when they all scale. The law
+page shows it under its dynamics ("on paper"; `/api/candidate`'s `paper`). The choice is filed as `zone_chosen` with its line (`why`) and the first
 groups; the focus's next step takes its centre into focus (`chosen_by` zone, `focus.zone_entry`; before 893 the
 depth worker began with it, since 893 its central law is pushed once its zone is mapped). A dex let go while it is read again ends the wait. The Map page's Seeds panel lists the dex's laws as
 they read again and the zone with its line (`focus.reading`'s `dex_check`); `tools/dex.py zones` reads the rule on a
@@ -841,11 +865,15 @@ folder's dex is written every hour, and between the hours when `dex.news` finds 
 here not in it, a zone mapped since, more of the dex verified here), looked at once a minute and never two within ten
 minutes; the `dex_written` flag keeps why, and the ids of the laws it held.
 
-**The fleet's three modes** (893, `operations/modes.py`, the flag `fleet_mode`). The fleet is always in exactly one
-mode and never mixes them: **the N-push** while the Top page's push list holds a law, else **the zone search** while
-a zone has work (`modes.zone_work`: the dex read in being checked, a law in focus not ended, a zone chosen and not yet
-taken), else **the blind ladder** with its gates. `modes.compute` names the mode, why, and the campaigns it runs:
-the push campaign alone for the N-push; the focus's parts N, S and E and the Dex campaign for the zone search; every
+**The fleet's three modes** (893, `operations/modes.py`, the flag `fleet_mode`; 903, contract `gsd-fleet-mode-2`).
+The fleet is always in exactly one mode: **the N-push** while the Top page's push list holds a law, and since 903 the
+zone search, or with no zone at work the blind ladder, beside it (`beside`); else **the zone search** while a zone has
+work (`modes.zone_work`: the dex read in being checked, a law in focus not ended, a zone chosen and not yet taken),
+else **the blind ladder** with its gates. `modes.compute` names the mode, why, and the campaigns it runs: for the
+N-push the push campaign first (`modes.push_campaign`) and the campaigns of the mode beside it after it; a worker
+claims the pushed law's seeds first (`worker.claim_depth_for_owner`) and only then a run of the campaigns beside it,
+the push campaign itself left out there, its seeds kept in the push's own order, and a pushed seed that memory does
+not admit yet holds its memory (`memory_hold`) against the runs beside it; the focus's parts N, S and E and the Dex campaign for the zone search; every
 other active campaign (the blind batches, the standing controls) for the blind ladder (`modes.kind_of`, by each
 campaign's design). `modes.keep` writes the flag at every focus step, every ladder tick and every change of the push
 list, keeping `since` while the mode holds. Every claim keeps to it: a run is claimed only from the mode's campaigns
@@ -855,7 +883,9 @@ saved, and given back to the queue (`lane_yield.mode_yield_reason`, class `preem
 mode comes back. Within a mode the fleet's order (`work_groups.ordered`) still decides which campaign's run goes first,
 and the executor's split of its slots between runs and probes reads the mode's own work (896,
 `repo.mode_campaigns`: `simulation_work_counts` and `analysis_backlog_tiers` take the mode's campaigns, so a waiting
-mode's queue does not take the probes' slots).
+mode's queue does not take the probes' slots; in the N-push the push's tier is first, so the split follows its own
+runs and probes, `allocation.first_work`). Since 903 a run under way of the zone search goes on when a law is pushed,
+and the zone's look-ahead runs beside the push too (`modes.zone_beside`).
 In the zone search the slots its work leaves free (`zone_search.free_runs`: the worker count less the mode's queued and
 running runs) run its lines ahead (`zone_search._look_ahead`, `ahead`): while a line's step is read, the two points it
 may need next are made (marked `ahead`), three runs a point, and the line reads the one it comes to without a new law

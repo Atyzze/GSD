@@ -4,7 +4,7 @@ import json
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-fleet-mode-1"
+CONTRACT = "gsd-fleet-mode-2"
 FLAG = "fleet_mode"
 PUSH, ZONE, BLIND = "push", "zone", "blind"
 NAMES = {PUSH: "the N-push", ZONE: "the zone search", BLIND: "the blind ladder"}
@@ -37,19 +37,32 @@ def compute(repo, state: dict | None) -> dict | None:
     from graph_scale_dynamics.operations import push, push_ladder
     if not state or state.get("stopped"):
         return None
-    first = push.ahead(state, {})
-    if first is not None:
-        camp = push_ladder.campaign(repo, state)
-        label = (state["contenders"].get(first) or {}).get("label") or first[:12]
-        return {"mode": PUSH, "campaigns": [camp], "laws": [first], "why": f"{label} is first on the push list"}
     active = [c for c in repo.all_campaigns() if str(c.get("status") or "active") == "active"]
     by = {ZONE: [], BLIND: [], PUSH: []}
     for c in active:
         by[kind_of(c.get("spec"))].append(str(c["campaign_id"]))
     why = zone_work(state)
+    beside = ZONE if why is not None else BLIND
+    first = push.ahead(state, {})
+    if first is not None:
+        camp = str(push_ladder.campaign(repo, state))
+        label = (state["contenders"].get(first) or {}).get("label") or first[:12]
+        return {"mode": PUSH, "campaigns": [camp] + [c for c in by[beside] if c != camp], "laws": [first],
+                "beside": beside,
+                "why": f"{label} is first on the push list; {NAMES[beside]} runs beside it on what the push leaves free"}
     if why is not None:
         return {"mode": ZONE, "campaigns": by[ZONE], "laws": [], "why": why}
     return {"mode": BLIND, "campaigns": by[BLIND], "laws": [], "why": "no law is pushed and no zone has work"}
+
+
+def push_campaign(mode: dict | None) -> str | None:
+    if not mode or mode.get("mode") != PUSH or not mode.get("campaigns"):
+        return None
+    return str(mode["campaigns"][0])
+
+
+def zone_beside(mode: dict | None) -> bool:
+    return bool(mode) and (mode.get("mode") == ZONE or (mode.get("mode") == PUSH and mode.get("beside") == ZONE))
 
 
 def keep(repo, state: dict | None) -> dict | None:
@@ -62,7 +75,7 @@ def keep(repo, state: dict | None) -> dict | None:
         if was is not None:
             setter(FLAG, "")
         return None
-    same = was is not None and all(was.get(k) == found.get(k) for k in ("mode", "campaigns", "laws"))
+    same = was is not None and all(was.get(k) == found.get(k) for k in ("mode", "campaigns", "laws", "beside"))
     found["since"] = was["since"] if same and was.get("since") else utc_now()
     if not same or was.get("why") != found["why"]:
         setter(FLAG, json.dumps(found, sort_keys=True))
@@ -84,8 +97,8 @@ def pushing(repo) -> dict | None:
     found = here(repo)
     if found is None or found["mode"] != PUSH or not found.get("campaigns") or not found.get("laws"):
         return None
-    return {"campaign": str(found["campaigns"][0]), "laws": [str(x) for x in found["laws"]], "host": True}
+    return {"campaign": push_campaign(found), "laws": [str(x) for x in found["laws"]], "host": True}
 
 
-__all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PUSH", "ZONE", "compute", "here", "keep", "kind_of", "pushing",
-           "zone_work"]
+__all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PUSH", "ZONE", "compute", "here", "keep", "kind_of", "push_campaign",
+           "pushing", "zone_beside", "zone_work"]

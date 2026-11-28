@@ -144,29 +144,46 @@ def test_study_178_reads_a_dex_in_as_its_own_campaign_verifies_every_law_first_a
 
         decided |= {a3, a4, b1, b2, control}
         checked = dex_check.keep(repo, root, blobs=None, force=True)
-        assert checked == {"checked": 5, "owed": 0, "chosen": "S176-C12-G2", "none": False}
+        assert checked == {"checked": 5, "owed": 0, "chosen": "P1", "none": False}, (
+            "the lattice control first (903), its answer known, before any law of the dex")
         zone = focus.load(repo)["zone_chosen"]
-        assert zone["centre"] == a2 and zone["chosen"]["near"] == 3 and zone["campaign"] == made
+        seeds = str(focus.load(repo)["campaigns"][focus.SEEDS])
+        assert zone["campaign"] == seeds and zone["chosen"]["near"] == 1 and zone["chosen"]["control"] == "P1"
+        assert repo.candidate(zone["centre"], seeds) is not None, "the control is run in the focus's own seeds"
         assert zone["counts"] == {"confirmed": 5, "denied": 1, "unmatched": 1, "controls": 1, "laws": 7}
+        assert zone["why"].startswith("P1, the lattice control, before any law of the dex")
         assert "3 verified laws within 0.1 of S176-C12-G2" in zone["why"] and "1 standing control never chosen" in zone[
-            "why"], "B1 scores 38 and B2 is unmatched: the zone is A's, its denied A4 left out"
+            "why"], "B1 scores 38 and B2 is unmatched: the dex's zone is A's, its denied A4 left out"
         rows = focus.reading(repo)["dex_check"]["laws"]
         assert [r["verdict"] for r in rows][:2] == [Z.DENIED, Z.UNMATCHED], "what differs is listed first"
         assert rows[0]["first_differ"]["accepted_moves"][1] == rows[0]["first_differ"]["accepted_moves"][0] + 1
 
         focus.step(repo, force=True)
         state = focus.load(repo)
-        assert state["current"]["law"] == a2 and state["current"]["of"] == made
+        assert state["current"]["law"] == zone["centre"] and state["current"]["of"] == seeds
         assert state["current"]["chosen_by"] == focus.BY_ZONE and state["zone_chosen"]["taken_utc"]
         assert state["depth_now"] is None, "the zone's centre is the zone search's; its central law will be pushed"
-        assert "the centre of the first zone, chosen to confirm fast: the most verified laws" in focus.reading(repo)[
-            "doing"]
+        assert "the centre of a zone, chosen on paper first: P1, the lattice control" in focus.reading(repo)["doing"]
         assert dex_check.keep(repo, root, blobs=None, force=True) is None, "a zone chosen is chosen once"
+
+        from graph_scale_dynamics.operations import zone_search
+        monkeypatch.setattr(zone_search, "reading", lambda repo, campaign, law, n: {"kind": "still", "curves": {}})
+        focus.step(repo, force=True)
+        lines = focus.load(repo)["current"]["search"]["lines"]
+        assert len(lines) == 10 and all(len(line["steps"]) == 1 and not line.get("done") for line in lines.values()), (
+            "the control's own terms and coefficients step though they exceed the study's budget and the blind "
+            "sampler's bound: three couplings, beta and the swap share, each both ways")
+
+        after = focus.load(repo)
+        dex_check.next_zone(repo, after)
+        assert after["zone_chosen"]["centre"] == a2 and after["zone_chosen"]["chosen"]["near"] == 3, (
+            "once the control's zone is done, the dex's first: A's three laws nearest S176-C12-G2")
+        assert after["zone_chosen"]["campaign"] == made
 
         from graph_scale_dynamics.services.api import focus_route
         monkeypatch.setattr(focus_route, "import_folder", lambda: root / "import")
         page = focus_route.answer(repo)
-        assert page["focus"]["dex_check"]["zone"]["code"] == "S176-C12-G2"
+        assert page["focus"]["dex_check"]["zone"]["code"] == "P1"
         assert len(page["focus"]["dex_check"]["laws"]) == 7
 
 
