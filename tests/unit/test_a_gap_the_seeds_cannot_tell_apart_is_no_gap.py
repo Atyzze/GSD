@@ -48,9 +48,10 @@ def test_the_lattice_control_reads_alike_to_itself_read_twice_once_the_seeds_are
     centre, again = _read(P1_ZONE, 0.15), _read(P1_SEEDS, 0.15)
     found = L.alike(centre, again)
     assert found["alike"] is True and "within what the seeds tell apart" in found["why"], found["why"]
-    deaf = L.alike(_read(P1_ZONE, None), _read(P1_SEEDS, None))
-    assert deaf["alike"] is False and "reach: slopes in log N" in deaf["why"], (
-        "study 178's bundle at 11:06: P1 read in two campaigns, 0.954 and 1.048, apart by the 5% band alone")
+    deaf = L.same_curve(_read(P1_ZONE, None)["curves"]["reach"], _read(P1_SEEDS, None)["curves"]["reach"])
+    assert deaf[0] is True and deaf[1].startswith("slopes in log N 0.9543 and 1.048, but alike at N=4,096"), (
+        "study 178's bundle at 11:06: P1 read in two campaigns, its slopes apart by the 5% band alone; since 905 "
+        "a curve is judged again at the largest size read, where the two readings are 4% apart")
 
 
 def test_a_gap_beyond_what_the_seeds_tell_apart_still_parts_two_laws():
@@ -74,3 +75,21 @@ def test_without_the_seeds_spread_the_rule_s_bands_judge_as_before():
     a = {"form": "power", "b": 0.30, "se": None}
     assert not L.same_curve(a, {"form": "power", "b": 0.30 + rule["exponent_within"] * 1.1})[0]
     assert L.same_curve(dict(a, se=0.03), {"form": "power", "b": 0.30 + rule["exponent_within"] * 1.1, "se": 0.03})[0]
+
+
+def test_a_gap_that_closes_by_the_largest_size_is_no_gap_and_one_that_holds_is():
+    zone_one = {"kind": "frozen", "curves": L.curves(_rows((3.0, 3.07, 4.0, 5.0), None)
+                                                     + [{"n": 16384, "seeds": 3, "half_volume_radius": 6.0}], 16384)}
+    outside = {"kind": "frozen", "curves": L.curves(_rows((3.0, 3.35, 4.0, 5.0), None)
+                                                    + [{"n": 16384, "seeds": 3, "half_volume_radius": 6.0}], 16384)}
+    found = L.alike(zone_one, outside)
+    assert found["alike"] is True and "alike at the largest size" in found["why"], (
+        "zone 1's two edges read at 256 alone: 3.07 against 3.35 there, 4.0, 5.0 and 6.0 on both sides above")
+    same, why = L.same_curve(_read(P1_ZONE, 0.08)["curves"]["reach"], _read(BETA_UP_TEN, 0.08)["curves"]["reach"])
+    assert not same and "at N=4,096 8.138 and 8.654, the gap grows from N=256" in why, why
+
+
+def test_the_seeds_spread_against_the_centre_s_at_the_largest_size():
+    centre, wide = _read(P1_ZONE, 0.05), _read(P1_SEEDS, 0.15)
+    assert L.spread(centre, wide) == 3.0, "reach's seeds three times as spread as the centre's at 4,096"
+    assert L.spread(centre, _read(P1_ZONE, None)) == 1.0, "without reach's spread, the mean degree's alone"

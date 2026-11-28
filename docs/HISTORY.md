@@ -1824,6 +1824,17 @@ made; a time without a Z is the operator's local time.
   old/previous fleet ladder table layout/colums way more ... its cleaner"; 12:08: "yes also more clarity as how the
   whole zoning loop/search even works"): 904. It replaces 893's waiting and scoring columns and 898's lines under the
   graph count.
+* **Zones found the way universality classes are** (2026-11-28 13:16: "perhaps we can learn from universality classes
+  and apply it to our zoning algo since there are probably well tried methods for most efficiently finding them in a
+  huge parameter space?"; 13:42, "yes to all" of: at rest the move mix and locality are checked, not stepped; a
+  curve's gap judged at the largest size read; the seeds' spread a sign of an edge; zone 1's edges judged again):
+  905. Beta stays a line: at rest it is every coupling scaled together, and P1's one edge lies along it.
+* **Every dex law tagged with a zone, any set compressed to its regions** (2026-11-28 13:42: "ideally, we want 2+,
+  then we want to be able to export them in the dex and then from there, start a new study, suplying the dex, and then
+  it should auto zone everything elsel ike the existing 2 and end up classfiying all open/unzoned laws until at least
+  every dex law has one or more zone tags so that ultimately any set is compressed to a set of regions with its
+  shape+center-high-N top/final/ID-law"): the heading of 906 (the tags, no law left behind, the end) and 907 (classes
+  across term sets).
 * The 2019 model is run again only after the paper's three studies (2026-11-19 22:05, of the row "The 2019 model by
   its own procedure: a sandbox measurement to its paper's sizes, 1,048,576 on your host when it suits you": "This is
   for after we're doing with our A, B and C study"): the sandbox run to the paper's sizes and the host's two

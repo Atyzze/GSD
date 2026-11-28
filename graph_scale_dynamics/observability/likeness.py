@@ -4,7 +4,7 @@ import math
 
 from graph_scale_dynamics.observability import phenotype as P
 
-CONTRACT = "gsd-likeness-2"
+CONTRACT = "gsd-likeness-3"
 FROM_ROW = {"mean_degree": "mean_degree", "giant_fraction": "connected_fraction", "d_s": "d_s", "d_V": "d_V",
             "d_B": "d_B", "d_w": "d_w", "reach": "half_volume_radius"}
 GROWING = ("power", "log")
@@ -79,7 +79,45 @@ def _compared(a: dict, b: dict) -> tuple[bool, str]:
     return False, f"{said}, {gap / noise:.1f} times what the seeds tell apart"
 
 
+def _sizes(found: dict) -> dict[int, tuple]:
+    least = int(P.rule()["from_n"])
+    return {int(p[0]): p for p in found.get("points") or [] if int(p[0]) >= least}
+
+
+def _gap_at(a: tuple, b: tuple) -> tuple[float, float | None]:
+    x, y = float(a[1]), float(b[1])
+    scale = max(abs(x), abs(y), 1e-12)
+    ses = [_number(a[3] if len(a) > 3 else None), _number(b[3] if len(b) > 3 else None)]
+    noise = None if any(se is None for se in ses) else math.sqrt(sum(se * se for se in ses)) / scale
+    return abs(x - y) / scale, noise if noise else None
+
+
+def at_largest(a: dict, b: dict) -> tuple[bool, str] | None:
+    mine, theirs = _sizes(a), _sizes(b)
+    shared = sorted(set(mine) & set(theirs))
+    if not shared:
+        return None
+    rule = P.rule()
+    seeds = float(rule.get("seeds_apart") or 0.0)
+    top, bottom = shared[-1], shared[0]
+    gap, noise = _gap_at(mine[top], theirs[top])
+    first, _ = _gap_at(mine[bottom], theirs[bottom])
+    same = gap <= float(rule["constant_within"]) + 1e-12 or (noise is not None and gap <= seeds * noise + 1e-12)
+    trend = "grows" if gap > first + 1e-12 else "narrows" if gap < first - 1e-12 else "holds"
+    return same, f"at N={top:,} {mine[top][1]:.4g} and {theirs[top][1]:.4g}, the gap {trend} from N={bottom:,}"
+
+
 def same_curve(a: dict, b: dict) -> tuple[bool, str]:
+    same, said = _curve(a, b)
+    if same:
+        return same, said
+    largest = at_largest(a, b)
+    if largest is not None and largest[0]:
+        return True, f"{said}, but alike {largest[1]}"
+    return False, said if largest is None else f"{said}; {largest[1]}"
+
+
+def _curve(a: dict, b: dict) -> tuple[bool, str]:
     if a["form"] == b["form"]:
         return _compared(a, b)
     if a["form"] in GROWING and b["form"] in GROWING and b.get("points"):
@@ -103,15 +141,34 @@ def alike(centre: dict | None, other: dict | None) -> dict:
         same, said = same_curve(mine[quantity], theirs[quantity])
         if not same:
             apart.append(f"{quantity}: {said}")
-        elif "what the seeds tell apart" in said:
+        elif "what the seeds tell apart" in said or ", but alike at N=" in said:
             by_seeds += 1
     if apart:
         return {"alike": False, "why": f"its kind, but {'; '.join(apart)}", "curves": len(shared)}
     if not shared:
         return {"alike": True, "why": f"its kind ({centre['kind']}); no curve locked in by both", "curves": 0}
-    within = f", {by_seeds} of them only within what the seeds tell apart" if by_seeds else ""
+    within = (f", {by_seeds} of them only within what the seeds tell apart or alike at the largest size"
+              if by_seeds else "")
     return {"alike": True, "why": f"its kind and its {len(shared)} curves locked in by both{within}",
             "curves": len(shared)}
 
 
-__all__ = ["CONTRACT", "FROM_ROW", "GROWING", "alike", "curves", "locked", "rows_of", "same_curve"]
+def spread(centre: dict | None, other: dict | None) -> float | None:
+    mine, theirs = locked((centre or {}).get("curves") or {}), locked((other or {}).get("curves") or {})
+    out = None
+    for quantity in sorted(set(mine) & set(theirs)):
+        a, b = _sizes(mine[quantity]), _sizes(theirs[quantity])
+        shared = sorted(set(a) & set(b))
+        if not shared:
+            continue
+        top = shared[-1]
+        ses = [_number(a[top][3]), _number(b[top][3])]
+        if any(se is None for se in ses) or ses[0] <= 0:
+            continue
+        ratio = (ses[1] * math.sqrt(float(b[top][2]))) / (ses[0] * math.sqrt(float(a[top][2])))
+        out = ratio if out is None else max(out, ratio)
+    return None if out is None else round(out, 3)
+
+
+__all__ = ["CONTRACT", "FROM_ROW", "GROWING", "alike", "at_largest", "curves", "locked", "rows_of", "same_curve",
+           "spread"]

@@ -88,10 +88,69 @@ def test_on_its_next_step_an_old_search_reads_its_centre_beside_its_steps_and_wa
     monkeypatch.setattr(focus, "_spec_of", lambda repo, campaign, law: spec)
     monkeypatch.setattr(focus, "_insert", lambda repo, campaign, child: inserted.append((campaign, child)) or "n" * 64)
     zone_search.advance(None, state, state["current"])
-    line = search["lines"]["beta +"]
+    lines = search["lines"]
     assert search["contract"] == zone_search.CONTRACT and search["stage"] == zone_search.STEPPING
     assert inserted[0] == ("16", spec) and search["centre"] == {"kind": "still", "curves": [], "read_in": "16"}, (
         "the centre is put where its steps are before any step is judged")
-    assert inserted[-1][1]["dynamics"]["beta"] == 2.2 and "0.1" in line["steps"], "the line starts again at 10%"
-    assert line["steps"]["0.0125"]["was"] == "other" and line["steps"]["0.0125"]["verdict"] is None
+    assert set(lines) == {"term 1 c0 +", "term 1 c0 -", "beta +", "beta -", "locality +", "locality -", "swap +",
+                          "swap -"} and "set_aside" not in search, (
+        "at rest beta stays a line, every coupling scaled together, the direction a temperature moves")
+    kept = lines["beta +"]["steps"]["0.0125"]
+    assert kept["was"] == "other" and kept["verdict"] is None and kept["law"] == STEP
+    assert "0.1" in lines["term 1 c0 +"]["steps"] and "0.1" in lines["beta +"]["steps"], "each line starts again at 10%"
+    assert not lines["beta +"].get("kinetic") and lines["locality +"]["kinetic"]
+    assert lines["swap -"]["kinetic"] and "0.5" in lines["swap -"]["steps"]
+    assert lines["swap +"]["done"] and "a share cannot leave 0 to 1" in lines["swap +"]["why"]
     assert search["off"]["square_count"]["verdict"] == "alike"
+
+
+def test_at_rest_how_the_chain_moves_is_checked_once_and_never_an_edge():
+    line = {"param": "swap", "sign": -1, "kinetic": True, "steps": {}, "lo": 0.0, "hi": None, "halvings": 0,
+            "done": False}
+    assert zone_search.next_at(line) == zone_search.KINETIC_STEP
+    zone_search._take(line, 0.5, zone_search.ALIKE)
+    assert line["done"] and line["hi"] is None and "does not change what it reaches" in line["why"]
+    moved = dict(line, done=False, lo=0.0, why=None)
+    zone_search._take(moved, 0.5, zone_search.OTHER)
+    assert moved["done"] and moved["hi"] == 0.5 and "not at rest at the sizes read" in moved["why"]
+    search = {"lines": {"swap -": moved, "term 1 c0 +": {"param": "term 1 c0", "sign": 1, "path": ["terms", 0, "c0"],
+                                                        "from": 5.0, "lo": 0.2, "hi": 0.4}}}
+    assert set(zone_search.box(search)) == {"term 1 c0"}, "a kinetic check is no part of the zone's box"
+
+
+def test_a_law_is_inside_a_zone_at_rest_by_beta_times_its_couplings():
+    from graph_scale_dynamics.dsl import dsl
+    def law(beta, c0):
+        return dsl.normalize({"dsl_version": 1, "init": "empty",
+                              "dynamics": {"beta": beta, "kind": "equilibrium", "locality": 0.0,
+                                           "move_mix": {"add": 0.4, "delete": 0.4, "swap": 0.2}, "sweeps": 30},
+                              "terms": [{"coeff": {"c0": c0, "scale": "one"}, "op": "degree_anchor",
+                                         "params": {"k": 4}}]})
+    zone = {"stage": "mapped", "signature": zone_search.signature_of(law(2.0, 5.0)), "beta": 2.0,
+            "box": {"term 1 c0": {"path": ["terms", 0, "c0"], "from": 5.0, "down": 0.2, "up": 0.2},
+                    "beta": {"path": ["dynamics", "beta"], "from": 2.0, "down": 0.1, "up": 0.1}}}
+    assert zone_search.within(zone, law(2.0, 5.4)) and zone_search.within(zone, law(1.0, 10.0))
+    assert not zone_search.within(zone, law(1.0, 5.0)), "half the beta at the same coupling is half the energy"
+    assert not zone_search.within(zone, law(2.3, 5.0)), (
+        "15% more beta is every coupling 15% stronger: inside its own line's 20%, outside the scale's 10%")
+
+
+def test_a_finished_zone_s_edges_are_judged_again_where_its_centre_is_read_again(monkeypatch):
+    from graph_scale_dynamics.observability import likeness as L
+    zone = {"stage": "mapped", "centre": CENTRE, "of": "15", "label": "S178-C15-G2302", "ended_utc": "t",
+            "edges": {"term 1 c0 +": {"held": True}, "term 3 c0 +": {"held": True}}}
+    state = {"campaigns": {"N": "11"}, "plan": {"neighbourhood": {"read_n": 16384}}, "events": [],
+             "zones": [zone], "regions": [{"zones": [dict(zone)]}],
+             "done": [{"law": CENTRE, "search": {"edges": {"term 1 c0 +": {"lo_law": "i" * 64, "hi_law": OUT},
+                                                           "term 3 c0 +": {"lo_law": "j" * 64, "hi_law": "k" * 64}}}}]}
+    inserted = []
+    kinds = {CENTRE: "frozen", "i" * 64: "frozen", OUT: "moved", "j" * 64: "frozen", "k" * 64: "frozen"}
+    monkeypatch.setattr(zone_search, "reading", lambda repo, campaign, law, n: {"kind": kinds[law], "curves": {}})
+    monkeypatch.setattr(focus, "_spec_of", lambda repo, campaign, law: {"terms": []} if law == CENTRE else {})
+    monkeypatch.setattr(focus, "_insert", lambda repo, campaign, spec: inserted.append(campaign) or CENTRE)
+    assert zone_search.ended_again(None, state) == 1 and inserted == ["11"]
+    again = state["zones"][0]["judged_again"]
+    assert (again["held"], again["of"], again["by"]) == (1, 2, L.CONTRACT)
+    assert again["edges"]["term 3 c0 +"]["held"] is False, "its outside reads its kind at 16,384: no edge there"
+    assert state["regions"][0]["zones"][0]["judged_again"] == again, "the region's copy, which the dex carries, too"
+    assert zone_search.ended_again(None, state) == 0, "judged once under each rule"

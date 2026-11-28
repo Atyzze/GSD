@@ -130,3 +130,16 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    1.048 in another on a 5% band: the seeds, not the couplings. Since 904 the centre is read where its steps are, a
    gap within twice the two curves' uncertainty from their seeds is no gap, and a power and a log are compared in the
    centre's form; P1's 44 steps were judged again from their runs.
+10. **A zone found the way a universality class is** (made at 905; the operator, 2026-11-28 13:16 and 13:42). At
+   rest (finite temperature) the engine samples the Boltzmann measure whatever its move mix and locality: the search
+   steps the couplings and beta (every coupling scaled together, the direction a temperature moves: P1's one edge,
+   between 5% and 10% up, lies along it) and checks how the chain moves once each way at 50%; a change there says the
+   law is not at rest at the sizes read, not an edge. A law is inside a zone at rest by beta times each coupling. A curve that parts
+   from the centre's counts only where it still parts at the largest size read (zone 1's two edges at 256 alone close
+   by 1,024). A step's seeds spread twice the centre's at an edge is said beside it. A mapped zone's edges are judged
+   again at 16,384 under each new rule, its centre read where its edges are.
+11. **Next: every dex law tagged, any set compressed** (the operator, 2026-11-28 13:42). Each law of the dex gets its
+   zone tags (inside a mapped zone, the centre of one), carried through every merge; a law near a family that failed
+   as a zone becomes a centre in turn; the study counts the laws tagged and says when its dex is zoned (906). Zones
+   whose central laws read the same at the largest N, in any term set, are one class (907): the dex compressed to its
+   regions, each with its shape, its centre and its law at the largest N.

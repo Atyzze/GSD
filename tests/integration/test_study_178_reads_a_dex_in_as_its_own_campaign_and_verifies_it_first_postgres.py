@@ -172,7 +172,9 @@ def test_study_178_reads_a_dex_in_as_its_own_campaign_verifies_every_law_first_a
         lines = focus.load(repo)["current"]["search"]["lines"]
         assert len(lines) == 10 and all(len(line["steps"]) == 1 and not line.get("done") for line in lines.values()), (
             "the control's own terms and coefficients step though they exceed the study's budget and the blind "
-            "sampler's bound: three couplings, beta and the swap share, each both ways")
+            "sampler's bound: three couplings and beta each both ways, the swap share checked once each way")
+        assert lines["swap +"]["kinetic"] and "0.5" in lines["swap -"]["steps"] and "0.1" in lines["beta +"]["steps"], (
+            "at rest how the chain moves is checked, not stepped")
 
         after = focus.load(repo)
         dex_check.next_zone(repo, after)
