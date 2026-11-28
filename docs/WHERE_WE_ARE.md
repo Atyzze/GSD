@@ -1,4 +1,4 @@
-# Where we are, at build 902
+# Where we are, at build 903
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,8 +35,8 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-Study 178 (887's design) on 897, in the N-push on S178-C15-G73 at N=1,048,576: 8 seeds, 3 at once at 17:26Z, none
-finished, memory binding (a seed held at 1.5 times its peak); its first zone (G2302) searched before. 177, 176 stopped.
+Study 178 (887's design) on 900: G73's N-push ended at 1,048,576 (03:41Z, 11-28); zone 1, G2302's family, mapped at
+08:19Z (frozen lattices, 3 edges, 2.6 core-hours, 23.5 of its 25 hours waiting on the push); zone 2 begun. 177, 176 stopped.
 The project rests on two bundles and the calibration table, nothing older (2026-11-24 16:34): 174's of 14:22Z (the
 blind draw, 8,131 laws read) and 175's of 08:35Z (595 variants around 174's 35 settled laws), the paper's draft on them.
 
@@ -55,7 +55,7 @@ are one seed of three at small sizes, on graphs in pieces or trees the next size
 68% to 81% of the way there from empty, worse as N grows. Until a known law grows its geometry from empty, "nothing
 grows from empty" cannot be told from "nothing can get there under these moves".
 
-## What 800 to 902 changed
+## What 800 to 903 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843); 844
 study 174; 845 to 853 study 175; 854 the paper's draft; 855 the ledger; 856 study 176; 857 to 870 Home, the focus, the
@@ -66,16 +66,16 @@ verified first, the first zone chosen. 888: the dex read again to 4,096, law by 
 893: three modes; the N-push its own ladder from 64. 894: one code a law, pages told of each change. 895: a handover.
 896: the N-push's probes get its slots. 897: every seed it buys read, stopped at 1,048,576. 898: graphs grown counted.
 899: a pushed seed held at 1.1 times its peak. 900: 3 seeds a rung. 901: a resumed seed in a fresh one's memory.
-902: a consolidation.
+902: a consolidation. 903: the push shares the fleet; every law read on paper; the lattice control's zone first.
 
 ## What comes next
 
-903: the zone map's road, from zone 1's benchmark: G133 off the push list until then is recommended.
+904: a draw aimed where squares and triangles weigh against the degree (903's paper screen), for the study after 178.
 
 ## The decision in front of you
 
-1. **Merge 902; apply 898 to 901 to study 178 with one restart of the fleet**: G73's 1,048,576 keeps its 3
-   seeds running, one pass, each resumed in a fresh seed's memory. Send 178's bundle once that rung is read.
+1. **Merge 902 and 903; apply 898 to 903 to study 178 with one restart of the fleet.** The next zone is P1's, the
+   lattice control's; to start it before zone 2 ends, skip S178-C15-G2320 on the Map page.
 2. **The push list's order** on the Top page: "first", "up", "past N=1,048,576", "stop pushing".
 3. **Whether a known law must grow its geometry from empty first** (recommended, before more compute from empty):
    parallel tempering is the cheapest remedy, an engine change of about a build, its known answers read again after.

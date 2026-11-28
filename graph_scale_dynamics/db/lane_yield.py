@@ -40,7 +40,7 @@ def mode_yield_reason(repo, job: dict) -> str | None:
         return None
     if str(job.get("campaign_id")) not in {str(c) for c in mode["campaigns"]}:
         return MODE_YIELD_REASON
-    if mode["mode"] != modes.PUSH:
+    if str(job.get("campaign_id")) != modes.push_campaign(mode):
         return None
     laws, law = [str(x) for x in mode.get("laws") or []], str(job.get("candidate_id"))
     if not laws or law == laws[0] or (law in laws and int(job["n"]) < EXTENSION_FROM_N):

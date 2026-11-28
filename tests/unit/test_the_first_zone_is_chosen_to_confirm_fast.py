@@ -48,7 +48,7 @@ def test_the_most_verified_laws_of_one_term_set_nearest_one_centre_are_the_first
     assert all(g["code"] != "C1" for g in found["groups"]), "a control is never a centre or a member"
 
 
-def test_ties_go_to_the_larger_group_then_the_closer_centre_and_nothing_is_chosen_from_laws_alone():
+def test_ties_go_to_the_larger_group_then_the_closer_centre_and_one_law_alone_is_a_zone():
     from graph_scale_dynamics.operations import zone_choice as Z
     two = H12["terms"][:2]
     laws = _laws([("A1", _law(0.188203), Z.CONFIRMED, 1, False), ("A2", _law(0.19), Z.CONFIRMED, 1, False),
@@ -58,8 +58,10 @@ def test_ties_go_to_the_larger_group_then_the_closer_centre_and_nothing_is_chose
     assert found["chosen"]["laws"] == 3 and found["chosen"]["near"] == 2, "two each within 0.1: the larger group"
     alone = _laws([("A1", _law(0.188203), Z.CONFIRMED, 1, False), ("A3", _law(0.9), Z.CONFIRMED, 1, False),
                    ("B1", _law(0.3, terms=two), Z.CONFIRMED, 38, False), ("B2", _law(0.302, terms=two), Z.DENIED, 1, False)])
-    none = Z.first(alone, radius=0.1)
-    assert none["chosen"] is None and none["why"].startswith("no two verified laws of one term set lie within 0.1")
+    single = Z.first(alone, radius=0.1)
+    assert single["chosen"]["near"] == 1 and single["chosen"]["laws"] == 2, (
+        "one data point is enough to probe around: no two laws need lie within 0.1")
+    assert "1 verified law within 0.1 of" in single["why"]
 
 
 def test_a_run_again_is_confirmed_denied_or_unmatched_chain_by_chain():

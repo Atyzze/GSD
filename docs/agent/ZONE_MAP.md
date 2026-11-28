@@ -110,3 +110,16 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    list, and the N-push takes it from 64 to the last size one seed fits, at most 1,048,576 unless pushed past it (897;
    the operator, 15:47: "not auto extend beyond 1M and to stop there"), 3 seeds a rung (900; 19:52: "might as well
    stick to the usual 3"). Study 178's first push (S178-C15-G73, from 12:00Z of 2026-11-27) is the check of it, at 1,048,576.
+   Since 903 the push no longer holds the whole fleet (the operator, 2026-11-28 09:43: "no need to pause the entire
+   fleet just because a depth worker started"): its seeds are claimed first and the zone search runs beside it.
+8. **Which zone, on paper first** (made at 903; the operator, 2026-11-28 09:43: "we just need 1 data point to probe
+   around", and 09:56). Every law is read on paper (`research/degree_screen.py`): the degree its degree terms give
+   every node, by how much a node, and how much its triangle and square terms weigh against that gap. Zone 1's centre
+   reads shaped (degree 6 by 0.006 a node, its squares 42 times that); zone 2's set by degree (8, by 1.7 a node, its
+   squares 0.008 of it); the six laws of 177's dex that grow from empty all forced to degree 2, a set of rings. A
+   forced family is written down with its degree edges and never run; a family whose triangles and squares weigh
+   against its degree goes first, then the larger; one law alone is a zone; P1, the lattice control, comes before any
+   law of the dex, its steps within its own terms and budget. On zone 1 the paper's one degree edge agrees with the
+   search: term 1 up to 1.8 times, then degree 7, where the search read its edge between 1.8 and 1.9 times; where
+   the squares weigh more than the degree's gap the paper draws no edge, and zone 1's term 2 held down to 0.05 times
+   though its degree terms alone would turn degree 7 at 0.56.

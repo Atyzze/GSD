@@ -1012,7 +1012,12 @@ def claim_simulation_for_owner(repo: Repo, owner: str) -> dict | None:
         if hold is not None and str(hold.get("campaign_id")) not in allowed:
             memory_hold.end(repo.conn, str(hold["job_id"]), f"the fleet is in {modes.NAMES[mode['mode']]}")
     if mode is not None and mode["mode"] == modes.PUSH:
-        return claim_depth_for_owner(repo, owner)
+        job = claim_depth_for_owner(repo, owner)
+        if job is not None:
+            return job
+        allowed = tuple(c for c in allowed if c != modes.push_campaign(mode))
+        if not allowed:
+            return None
     allocation = repo.worker_allocation(claimable=True)
     if allowed is not None:
         allocation = [row for row in allocation if str(row["campaign_id"]) in allowed]

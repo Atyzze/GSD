@@ -713,7 +713,7 @@ function lawGroupOf(rows,cid){const r=(rows||[]).find(x=>String(x.campaign_id)==
   if(r.focus_part&&LAW_GROUPS[r.focus_part])return LAW_GROUPS[r.focus_part];if(isBlind(r))return LAW_GROUPS.A;
   return LAW_GROUPS[r.group]||LAW_GROUPS['?']}
 const MODE_NAMES={push:'the N-push',zone:'the zone search',blind:'the blind ladder'};
-function paintLiveMode(m){const el=document.getElementById('liveMode');if(!el)return;el.className='live-mode'+(m&&m.mode?` live-mode-${m.mode}`:'');el.title=m?`the fleet runs one mode at a time: the N-push while the Top page\u2019s push list holds a law, else the zone search while a zone has work, else the blind ladder${m.why?`; now: ${m.why}`:''}`:'';el.innerHTML=m&&MODE_NAMES[m.mode]?`<b>${esc(MODE_NAMES[m.mode])}</b>`:''}
+function paintLiveMode(m){const el=document.getElementById('liveMode');if(!el)return;el.className='live-mode'+(m&&m.mode?` live-mode-${m.mode}`:'');el.title=m?`the N-push while the Top page\u2019s push list holds a law, its seeds first and the zone search or the blind ladder beside it on what it leaves free (903); else the zone search while a zone has work, else the blind ladder${m.why?`; now: ${m.why}`:''}`:'';el.innerHTML=m&&MODE_NAMES[m.mode]?`<b>${esc(MODE_NAMES[m.mode])}</b>${m.beside&&MODE_NAMES[m.beside]?` + ${esc(MODE_NAMES[m.beside])}`:''}`:''}
 function paintLiveGroups(counts){const el=document.getElementById('liveGroups');if(!el)return;
   const parts=Object.keys(LAW_GROUPS).filter(k=>counts[k]).map(k=>`<span class="live-group live-group-${esc(k)}" title="${esc(LAW_GROUPS[k][2])}">${esc(LAW_GROUPS[k][1])}</span> ${esc(counts[k])}`);
   el.innerHTML=parts.length?parts.join(' \u00b7 '):''}

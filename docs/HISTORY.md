@@ -1806,6 +1806,15 @@ made; a time without a Z is the operator's local time.
   same time. It always focuses on one zone at the same time with all its available compute"): 885.
 * **The zone seen at work** (2026-11-26 17:22: "I'm mainly missing insight to see whether or not it is actively
   mapping our first zone at all"): 884, the zone live on the Map page.
+* **The N-push beside the rest, not instead of it** (2026-11-28 09:43: "now that the push is back to 3 seeds each and
+  capped at 1M, that just becomes regular explore/map work again ... no need to pause the entire fleet just because a
+  depth worker started"): 903. It replaces "always doing 1 of the three, never combining any of them" (2026-11-27
+  10:35) for the N-push.
+* **One law is enough for a zone, chosen on paper first** (2026-11-28 09:38: "sounds like we need a new build that
+  prioritizes a different zone and maps it more efficiently/toroughly?"; 09:43: "we dont need many close neighbours
+  ... we just need 1 data point to probe around to find the neighbors"; 09:56, "yes" to every law read on paper and
+  the lattice control's zone first): 903. It replaces "not the most special/unique one but the one most likely to
+  confirm fast" (2026-11-26 19:49) for the choice of a zone.
 * The 2019 model is run again only after the paper's three studies (2026-11-19 22:05, of the row "The 2019 model by
   its own procedure: a sandbox measurement to its paper's sizes, 1,048,576 on your host when it suits you": "This is
   for after we're doing with our A, B and C study"): the sandbox run to the paper's sizes and the host's two

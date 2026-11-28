@@ -1,32 +1,28 @@
-# The next build is 903
+# The next build is 904
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 903 is the zone map's road, read from study 178's first zone
+## Where to begin: 904 is a draw aimed on paper, or zone 1's lessons, read from P1's zone
 
 **Starting from nothing but the repository** (the operator, 2026-11-24 23:00): clone `main` and bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10, "From the repository". Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`,
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 902 are
-made (`docs/build_notes/BUILD871_NOTES.md` to `BUILD902_NOTES.md`); 871 to 901 are on `main` (#18 to #43), 902 in its
-pull request: branch from the newest that `main` holds.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 903 are
+made (`docs/build_notes/BUILD871_NOTES.md` to `BUILD903_NOTES.md`); 871 to 901 are on `main` (#18 to #43), 902 and
+903 in their pull requests, 903 made on 902: branch from the newest that `main` holds.
 
-**What 903 makes** (`docs/ROADMAP.md`, "Next, in order", item 1) waits on study 178's bundle with zone 1
-(S178-C15-G2302) benchmarked: its 3 edges read at 16,384, under an hour of the fleet once the push list is empty.
-From that bundle, the zone search's hours and its idle slots (`docs/ROADMAP.md`, "Still open from 884 to 896", item
-1): how long each line's steps took, how many slots stood idle while a line waited on its last step, and what running
-each line's next points ahead saved. The criterion first, in the notes, before the bundle is read.
-
-**Until that bundle comes**, item 2 can go first: the Rust engine's bytes an edge against a plain adjacency list
-(`docs/ROADMAP.md`, "Unscheduled"), measured in the sandbox at 16,384 and 65,536 as 901 measured a seed, the
-checkpoints a fresh seed holds between saves counted apart from the engine's own graph. Nothing under `engine_rs/`
-moves without the operator's word; a change found is proposed with its measurement.
+**What 904 makes** (`docs/ROADMAP.md`, "Next, in order", item 1): the design of the study after 178, its proposer
+drawing again a law the paper screen (`research/degree_screen.py`) calls forced, each draw it refuses counted beside
+the ones it keeps, so a study's rates stay readable; 178's own design is committed and not touched. Or, once study
+178's bundle carries P1's zone, item 2: zone 1's lessons in the zone search (a line's curves judged from 1,024, a
+zero temperature law's couplings stepped as ratios, a line alike at its last step marked open and stepped further).
+The criterion first, in the notes, before the bundle is read.
 
 **Acceptance**: the criterion and the reading in the notes; the full lane green.
 
-**Waiting on the operator**: 902 merged, 898 to 901 applied with one restart of the fleet (902 changes no
-code); the question of 899 (G133); where the archive goes public (902); 178's next bundle once G73's 1,048,576 is
-read (since 899 a bundle leaves it running).
+**Waiting on the operator**: 902 and 903 merged, 898 to 903 applied with one restart of the fleet; zone 2's centre
+(S178-C15-G2320) skipped on the Map page if P1's zone should start at once; where the archive goes public (902);
+178's next bundle once P1's zone has found its edges.
 
 ## Reading a study's bundle
 

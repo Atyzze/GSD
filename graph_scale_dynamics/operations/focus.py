@@ -1638,7 +1638,7 @@ def chosen_words(current: dict) -> str:
     if by == BY_SCORE:
         return f" (the best free scoring law, score {current.get('score')})"
     if by == BY_ZONE:
-        return f" (the centre of the first zone, chosen to confirm fast: {(current.get('zone') or {}).get('why')})"
+        return f" (the centre of a zone, chosen on paper first: {(current.get('zone') or {}).get('why')})"
     return ""
 
 

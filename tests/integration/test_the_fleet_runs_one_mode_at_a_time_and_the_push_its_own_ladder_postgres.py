@@ -68,7 +68,7 @@ def folder(isolated_postgres_schema, monkeypatch):
     repo.close()
 
 
-def test_the_fleet_is_in_one_mode_at_a_time_and_takes_only_its_runs(folder, monkeypatch):
+def test_the_fleet_is_in_one_mode_at_a_time_and_the_push_runs_with_the_zone_beside_it(folder, monkeypatch):
     from graph_scale_dynamics.db.lane_yield import mode_yield_reason
     from graph_scale_dynamics.domain.model import MODE_YIELD_REASON
     from graph_scale_dynamics.operations import modes, push_ladder
@@ -105,15 +105,23 @@ def test_the_fleet_is_in_one_mode_at_a_time_and_takes_only_its_runs(folder, monk
     mode = modes.here(repo)
     state = focus.load(repo)
     pushed = str(state["campaigns"][push_ladder.PUSH])
-    assert mode["mode"] == modes.PUSH and mode["campaigns"] == [pushed] and mode["laws"] == [laws["pushed"]]
-    assert mode_yield_reason(repo, {"campaign_id": zone, "candidate_id": neighbour, "n": 1024}) == MODE_YIELD_REASON
+    assert mode["mode"] == modes.PUSH and mode["campaigns"][0] == pushed and mode["laws"] == [laws["pushed"]]
+    assert mode["beside"] == modes.ZONE and zone in mode["campaigns"] and camps["blind"] not in mode["campaigns"], (
+        "the push first, the zone search beside it (903): a depth worker no longer pauses the fleet")
+    assert "runs beside it" in mode["why"]
+    assert mode_yield_reason(repo, {"campaign_id": zone, "candidate_id": neighbour, "n": 1024}) is None, (
+        "the zone's run under way goes on")
+    assert mode_yield_reason(repo, {"campaign_id": camps["blind"], "candidate_id": laws["blind"], "n": 64}) == (
+        MODE_YIELD_REASON)
     push_ladder.tick(repo, force=True)
     queued = repo.conn.execute("SELECT n, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND status='queued' GROUP BY n",
                                (pushed,)).fetchall()
     assert [(int(r["n"]), int(r["c"])) for r in queued] == [(64, 3)], "the ladder from 64, 3 seeds a rung (900)"
-    taken = [W.claim_simulation_for_owner(repo, f"executor-{i}-2") for i in range(4)]
-    assert all(job and job["campaign_id"] == pushed for job in taken[:3]) and taken[3] is None, (
-        "the pushed law's three seeds at once, and nothing else on the other workers")
+    beside = _job(repo, zone, neighbour, 256, seed=1)
+    taken = [W.claim_simulation_for_owner(repo, f"executor-{i}-2") for i in range(5)]
+    assert all(job and job["campaign_id"] == pushed for job in taken[:3]), "the pushed law's three seeds first"
+    assert taken[3]["job_id"] == beside and taken[4] is None, (
+        "then the zone's run on a free worker; never a blind run while a zone has work")
     probe = _job(repo, zone, neighbour, 4096, seed=9)
     repo.conn.execute("UPDATE jobs SET status='done', result_artifact='art-zone' WHERE job_id=?", (probe,))
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
@@ -123,11 +131,11 @@ def test_the_fleet_is_in_one_mode_at_a_time_and_takes_only_its_runs(folder, monk
                       "producer_job,priority,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                       (zone, "art-zone", A.ANALYSIS_VERSION, neighbour, 4096, 9, probe, 100, "queued",
                        "2026-11-27T10:00:00Z", "2026-11-27T10:00:00Z"))
-    assert A.claim_analysis_for_owner(repo, "analyzer-1") is None, "probes too: the pushed law's alone"
+    assert A.claim_analysis_for_owner(repo, "analyzer-1")["result_artifact"] == "art-zone", (
+        "the zone's probes read beside the push")
 
     focus_route.act(repo, {"do": "unpush", "law": laws["pushed"], "campaign": camps["pushed"]})
-    assert modes.here(repo)["mode"] == modes.ZONE, "the list empty, the zone search has the fleet again"
-    assert A.claim_analysis_for_owner(repo, "analyzer-2")["result_artifact"] == "art-zone"
+    assert modes.here(repo)["mode"] == modes.ZONE, "the list empty, the zone search has the fleet alone"
 
 
 def test_a_pushed_law_climbs_its_own_ladder_on_every_worker_until_not_one_seed_fits(folder):

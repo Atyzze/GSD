@@ -1321,6 +1321,8 @@ function lawDynamicsBlock(c,d){
   const m=x.mix, tot=(+m.add||0)+(+m.delete||0)+(+m.swap||0)||1;
   rows.push(['global moves',`add ${pc((+m.add||0)/tot)} \u00b7 delete ${pc((+m.delete||0)/tot)} \u00b7 swap ${pc((+m.swap||0)/tot)}`]);
   rows.push(['sweeps', x.sweeps!=null?`${x.sweeps} a chain as drawn; the certificate may run a rung\u2019s chains longer, up to its multiplier`:'\u2013']);
+  const paper=(d||{}).paper;
+  if(paper&&paper.words) rows.push(['on paper',`${paper.verdict}: ${paper.words}`+((paper.edges_words||[]).length?` \u00b7 ${paper.edges_words.join(' \u00b7 ')}`:'')]);
   return el('table',{class:'law-dynamics',title:'how this law moves: every setting of its dynamics, the defaults written out; the same in the repro JSON under law_dynamics'},
     rows.map(([k,v])=>el('tr',{},el('th',{},k),el('td',{},v))));
 }

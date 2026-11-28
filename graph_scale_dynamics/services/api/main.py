@@ -87,6 +87,15 @@ def _log_database_unavailable(exc: BaseException) -> None:
           f"last minute): {str(exc).splitlines()[0][:200]}", file=sys.stderr, flush=True)
 
 
+def _paper_of(spec: dict) -> dict | None:
+    from graph_scale_dynamics.research import degree_screen
+    try:
+        found = degree_screen.screen(spec)
+    except (KeyError, TypeError, ValueError) as exc:
+        return {"error": str(exc)[:200]}
+    return dict(found, edges_words=degree_screen.edges_words(found))
+
+
 def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                   *, bind_host: str = "127.0.0.1", allowed_hosts: tuple[str, ...] = (),
                   base_path: str = "",
@@ -1193,6 +1202,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                                         "status": law_status.of_law(repo, campaign_id, candidate),
                                         "fingerprint_verified": dsl.fingerprint(candidate["spec"]) == candidate_id},
                         "law_dynamics": law_dynamics_of(candidate["spec"]),
+                        "paper": _paper_of(candidate["spec"]),
                         "rungs": rung_payload,
                         "pushed_as": law_elsewhere.pushed_as(repo, campaign_row["spec"], candidate_id),
                         "being_read": law_elsewhere.being_read(repo, candidate_id),

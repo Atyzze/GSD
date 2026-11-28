@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 from graph_scale_dynamics.operations import focus_regions as R
+from graph_scale_dynamics.research import degree_screen as D
 from graph_scale_dynamics.research import neighbourhood as N
 
-CONTRACT = "gsd-zone-choice-1"
+CONTRACT = "gsd-zone-choice-2"
 CONFIRMED, DENIED, UNMATCHED = "confirmed", "denied", "unmatched"
 SHOWN = 5
+KNOWN_FIRST = ("P1",)
+JUDGE_N = 4096
 
 
 def term_set(spec: dict) -> list[str]:
@@ -46,13 +49,19 @@ def groups(laws: dict[str, dict], radius: float) -> list[dict]:
     for members in by_signature.values():
         centre = _centre(members, laws, radius)
         spec = laws[centre["law"]]["spec"]
+        paper = D.screen(spec, n=JUDGE_N)
         out.append({"centre": centre["law"], "code": laws[centre["law"]].get("code") or centre["law"][:10],
                     "terms": term_set(spec), "dynamics": dynamics_of(spec), "laws": len(members),
                     "members": members, "near": len(centre["near"]) + 1, "near_laws": [centre["law"]] + centre["near"],
                     "mean": round(centre["mean"], 6), "widest": round(centre["widest"], 6),
-                    "best": max(int(laws[m].get("score") or 0) for m in members)})
-    out.sort(key=lambda g: (-g["near"], -g["laws"], g["mean"], -g["best"], g["centre"]))
+                    "best": max(int(laws[m].get("score") or 0) for m in members),
+                    "paper": paper, "rank": int(paper["rank"])})
+    out.sort(key=lambda g: (g["rank"], -g["near"], -g["laws"], g["mean"], -g["best"], g["centre"]))
     return out
+
+
+def on_paper(group: dict) -> bool:
+    return ((group.get("paper") or {}).get("verdict")) in D.ON_PAPER
 
 
 def counts(laws: dict[str, dict]) -> dict[str, int]:
@@ -73,22 +82,46 @@ def _said(group: dict, radius: float) -> str:
 def first(laws: dict[str, dict], *, radius: float) -> dict:
     found = groups(laws, radius)
     tally = counts(laws)
-    zone = next((g for g in found if g["near"] >= 2), None)
+    paper = [g for g in found if on_paper(g)]
+    zone = next((g for g in found if not on_paper(g)), None)
+    written = (f"; {len(paper)} term set{'' if len(paper) == 1 else 's'} written on paper, no run: "
+               f"{paper[0]['code']}'s {paper[0]['paper']['words']}" if paper else "")
     if zone is None:
         return {"contract": CONTRACT, "radius": float(radius), "chosen": None, "counts": tally,
-                "groups": found[:SHOWN],
-                "why": (f"no two verified laws of one term set lie within {radius:g} of each other "
+                "groups": found[:SHOWN], "paper": [_paper_entry(g) for g in paper],
+                "why": (f"no verified law left whose degree terms leave its structure open "
                         f"({tally[CONFIRMED]} confirmed of {tally['laws']}): no zone to choose, the focus takes the "
-                        "best free scoring law as before")}
-    rest = [g for g in found if g is not zone]
-    why = (f"the most verified laws of one term set nearest one centre: {_said(zone, radius)}, "
-           f"mean distance {zone['mean']:.3f}, widest {zone['widest']:.3f}")
+                        f"best free scoring law as before{written}")}
+    rest = [g for g in found if g is not zone and not on_paper(g)]
+    why = (f"{zone['paper']['verdict']} on paper ({zone['paper']['words']}), then the most verified laws of one term "
+           f"set nearest one centre: {_said(zone, radius)}, mean distance {zone['mean']:.3f}, widest "
+           f"{zone['widest']:.3f}")
     if rest:
-        why += f"; the next, {_said(rest[0], radius)}"
+        why += f"; the next, {_said(rest[0], radius)}, {rest[0]['paper']['verdict']} on paper"
+    why += written
     if tally["controls"]:
         why += f"; {tally['controls']} standing control{'' if tally['controls'] == 1 else 's'} never chosen"
     return {"contract": CONTRACT, "radius": float(radius), "chosen": zone, "counts": tally, "groups": found[:SHOWN],
-            "why": why}
+            "paper": [_paper_entry(g) for g in paper], "why": why}
 
 
-__all__ = ["CONFIRMED", "CONTRACT", "DENIED", "UNMATCHED", "counts", "dynamics_of", "first", "groups", "term_set"]
+def _paper_entry(group: dict) -> dict:
+    return {"centre": group["centre"], "code": group["code"], "laws": group["laws"], "terms": group["terms"],
+            "paper": group["paper"], "edges": D.edges_words(group["paper"])}
+
+
+def known_first(controls: list[dict], *, done: set[str]) -> dict | None:
+    for label in KNOWN_FIRST:
+        law = next((c for c in controls if c.get("label") == label and c.get("candidate_id") not in done), None)
+        if law is None:
+            continue
+        paper = D.screen(law["spec"], n=JUDGE_N)
+        return {"centre": law["candidate_id"], "code": label, "terms": term_set(law["spec"]),
+                "dynamics": dynamics_of(law["spec"]), "laws": 1, "members": [law["candidate_id"]], "near": 1,
+                "near_laws": [law["candidate_id"]], "mean": 0.0, "widest": 0.0, "best": 0, "paper": paper,
+                "rank": int(paper["rank"]), "control": label, "spec": law["spec"]}
+    return None
+
+
+__all__ = ["CONFIRMED", "CONTRACT", "DENIED", "JUDGE_N", "KNOWN_FIRST", "UNMATCHED", "counts", "dynamics_of", "first",
+           "groups", "known_first", "on_paper", "term_set"]

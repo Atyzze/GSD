@@ -222,7 +222,8 @@ def test_in_the_n_push_the_slots_are_split_by_the_push_s_own_runs_and_probes_not
     found = repo.refresh_scheduler_state(analysis_version=ANALYSIS_VERSION, total_slots=4, max_analyzers=4)
     assert found["analysis_slots"] >= 2, (
         "896: the push's six probes against its three runs (900), not the waiting zone's forty runs and no probe")
-    assert repo.mode_campaigns() == (pushed,)
+    assert repo.mode_campaigns()[0] == pushed and len(repo.mode_campaigns()) > 1, (
+        "the push first and the rest beside it (903): the split still follows the push's tier, run and probe")
     _probe(repo, pushed, laws["held"], 64, 6, status="leased")
     reading = law_elsewhere.being_read(repo, laws["held"])
     row = next(r for r in reading if r["campaign"] == pushed and r["n"] == 64)
