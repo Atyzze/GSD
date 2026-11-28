@@ -125,11 +125,18 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         assert (lines["beta -"]["lo"], lines["beta -"]["hi"]) == (0.325, 0.35)
         assert (lines["term 1 c0 +"]["lo"], lines["term 1 c0 -"]["hi"]) == (0.55, 0.35)
         assert lines["swap +"]["hi"] is None and "a share cannot leave 0 to 1" in lines["swap +"]["why"]
+        assert lines["swap -"]["kinetic"] and lines["swap -"]["hi"] == 0.5 and "not at rest" in lines["swap -"]["why"], (
+            "how the chain moves checked once at 50%: here it changes what the chain reaches")
+        zone = state["zones"][-1]
+        assert zone["at_rest"] is False and zone["beta"] == pytest.approx(centre["spec"]["dynamics"]["beta"])
+        assert set(zone["box"]) == {"term 1 c0", "term 2 c0", "term 3 c0", "beta"} and zone["edges"]["beta +"]["hi_law"]
         assert all(edge["held"] for edge in search["edges"].values()), "every edge held at 16,384"
         assert search["stands"] == {"alike": 2, "of": 2, "share": state["plan"]["neighbourhood"]["confirm_share"]}
         central = search["central"]
         spec = focus._spec_of(repo, central["of"], central["law"])
+        assert P.value_of(spec, ("terms", 0, "c0")) == pytest.approx(centre["spec"]["terms"][0]["coeff"]["c0"] * 1.1125)
         assert P.value_of(spec, ("dynamics", "beta")) == pytest.approx(centre["spec"]["dynamics"]["beta"] * 1.1125)
+        assert P.value_of(spec, ("dynamics", "swap")) == pytest.approx(centre["spec"]["dynamics"]["move_mix"]["swap"])
         entry = next(e for e in push.entries(state) if e["law"] == central["law"])
         assert entry["by"].startswith("zone ") and central["law"] in state["contenders"], (
             "its central law joins the end of the push list, as the operator's own pushes do")

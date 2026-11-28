@@ -122,7 +122,8 @@ def search_part(state: dict, campaign: str, law: str) -> str | None:
             if step.get("law") == law:
                 way = "up" if int(line.get("sign") or 1) > 0 else "down"
                 where = f"read again at N={confirm_n:,}" if again else f"read to N={judge_n:,}"
-                return f"a step, {line.get('param')} {way} {_pct(step.get('at') or 0)}, {where}"
+                what = "a check of how the chain moves" if line.get("kinetic") else "a step"
+                return f"{what}, {line.get('param')} {way} {_pct(step.get('at') or 0)}, {where}"
     for term, entry in (search.get("off") or {}).items():
         if entry.get("law") == law:
             return f"{term} off, read to N={judge_n:,}"

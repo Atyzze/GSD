@@ -993,7 +993,14 @@ the weighted fit to the slope, exponent or value), and a gap no more than `seeds
 joint uncertainty is no gap; a power and a log, which three sizes fit about equally well, are compared by fitting the
 second law's points in the first's form (`phenotype.fit_in`). Without a seeds' spread the margins alone judge, as
 before. The Map page names each run of the search by its part (`zone_live.search_part`) and walks through the search
-in seven steps.
+in seven steps. Since 905 (`gsd-likeness-3`, `gsd-zone-search-3`): a curve that parts from the centre's counts only
+where its values still part at the largest size both read (`likeness.at_largest`), and a step keeps its seeds' spread
+against the centre's (`likeness.spread`), said beside an edge where it is twice; at rest (`zone_search.equilibrium`,
+the regime `equilibrium`) the couplings and beta are stepped and the move mix and locality checked once at 50% each
+way (`KINETIC`, `KINETIC_STEP`): a change there reads "not at rest", no edge, no part of the box or the central law;
+a zone at rest keeps its beta, and `within` compares beta times each coupling against each coupling's extent and their
+common scale against beta's. `ended_again` judges a mapped zone's edges again at 16,384 under each new likeness, its centre put into
+the zone campaign, the verdict on every copy of the zone (`judged_again`).
 
 **Zones one after another** (891, `zone_search.zone_of`, `zone_search.ended`, `dex_check.next_zone`). When a searched
 law ends, `focus._finish` keeps its zone (`zone_of`: centre, kind, curves, term-set `signature`, the laws alike and
