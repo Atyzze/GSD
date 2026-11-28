@@ -147,29 +147,44 @@ are (12:08, on P1's ten edges all on reach's slope, P1 not alike to itself), the
 the Map page walking through the search, the fleet ladder's older columns; 905 zones found the way universality
 classes are (13:16, 13:42): at rest how the chain moves checked once, not stepped, a gap judged at the
 largest size read, the seeds' spread beside an edge, zone 1's edges judged again; 906 a seed and its probes one unit
-of work, the ladder's stops in four kinds (14:00).
+of work, the ladder's stops in four kinds (14:00); 907 study 179 designed to start the zone map again from nothing
+(14:52 to 15:35), the zones a dex brings searched again with their recorded edges read first, 904's and 905's
+re-judging removed, and the handover.
 
-**Next, in order** (laid out for the operator with 897, reordered with 898, 903, 904, 905 and 906; each its own build):
+**Next, in order** (laid out for the operator with 897, reordered with 898 and 903 to 907; each its own build; the
+heading is the operator's of 2026-11-28 15:35: the zone map automated from blind draws alone, then the project's own
+map):
 
-0. **Every dex law tagged, no law left behind, an end** (907; the operator, 2026-11-28 13:42): each law of the dex
-   carries its zone tags (inside, centre) through every merge; a law near a family that failed as a zone becomes a
-   centre in turn, not passed over for good; the study counts its laws tagged and untagged and says when its dex is
-   zoned. Read first: P1's search under 904 and 905, zone 1's edges judged again, the seeds' spread the rows carry.
-0b. **Classes across term sets** (908): zones whose central laws read the same kind and exponents at the largest N
-   are one class; the dex compressed to its regions, each its shape, its centre and its law at the largest N.
-1. **A draw aimed on paper, for the study after 178** (903): the paper screen read on 178's 1,068 laws forces 337 by
-   their degree terms alone (236 empty, 70 at the cap, 21 pairs, 10 rings), sets 121 by their degree, leaves 399
-   shaped (their triangles and squares weigh at least a tenth of their degree's gap), 145 loose and 66 on a tie. A
-   design whose proposer draws again a law forced on paper, each such draw counted, so the fleet runs where a
-   structure can be chosen. 178's own draw is not touched: its design is committed.
-2. **Zone 1's lessons in the zone search** (903's notes): a line's curves judged from 1,024 (two of zone 1's three
-   edges were decided by the 256-node reading alone, the curves equal from 1,024 to 16,384 on both sides); a zero
-   temperature law's couplings stepped as ratios (scaling them all changes nothing); a line that reaches its last
-   step alike marked open and stepped further, and its term switched off; a zone's central law pushed only where its
-   kind is not frozen or still.
-3. **The Rust engine's bytes an edge** ("Unscheduled", "Is the Rust engine as lean as it can be"), while the zone
-   map's road waits on 178's bundle: a fresh seed holds two checkpoints of its eight chains between saves, each edge
-   a tuple of about 56 bytes, beside the engine's own graph (`docs/build_notes/BUILD901_NOTES.md`).
+0. **Study 179, read** (907's criterion, `study_179_criterion.json`): started clean on 907 with 178's newest dex in
+   its `import/`; its first bundles say whether every dex law reproduced, how many recorded edges read as recorded
+   under 904 and 905's likeness (178's zones 1 and 2 were mapped under the earlier rule), what each zone cost, how
+   far each central law's push reached, how often a seed's probes still went to the queue (906's
+   `probing_left_to_the_queue`), and whether the seeds' spread the rows carry since 904 needs a floor.
+1. **The zone gate for the blind draw, a campaign per zone, every law tagged** (908; the operator, 15:01 and 15:35):
+   a blind draw inside a zone mapped in this study counted as seen before and not run (a gate of its own, its share
+   on Home), the share of draws so refused read as the map's coverage of the draw, and at 99% the blind draw turned
+   to the edges and overlaps of the zones mapped; each zone its own campaign holding its centre, steps, edges, terms
+   off and central law (one zone, one container, one region of the dex); every law of the dex tagged with the zones
+   that hold it, kept through every merge; a law near a family that failed as a zone a centre in turn; the study
+   saying when its dex is zoned.
+2. **Classes across term sets, and overlap** (909): zones whose central laws read the same kind and exponents at the
+   largest N are one class, the dex compressed to its classes; two zones of one term set whose extents overlap either
+   one class (merged) or a boundary the axis lines missed (the segment between their centres stepped and halved);
+   a zone's shape drawn as its star, each direction's extent to its edge on a log scale.
+3. **Seeing the zones and the laws** (910; the operator, 14:52 and 15:35): a zone atlas, a card a zone (its central
+   law's 4x4 motif as a thumbnail, its star, its kind and numbers at the largest N, a strip across zones for their
+   differences); the law page as two to four pages, each a 4x4 grid of charts with the table of their numbers under
+   it and nothing more, refreshed in place (no reload, no flicker, the scroll kept); a "copy as image" that paints a
+   law's grid with its header to one PNG on the clipboard (a download where the browser refuses).
+4. **The project's own map** (the operator, 15:35), once the zone map runs from blind draws alone: the subsystems
+   and the pipeline as a second, higher layer over the code (files, classes, functions named, no code lines), the
+   project's words defined in it, two 2D overviews taking half the screen and a 3D building to fly through beside them.
+5. **The sampler's trap from empty** (below, item 1 there): reweighting and parallel tempering, engine builds; the
+   operator's to order.
+6. **Older items, kept**: a draw aimed on paper (903: 337 of 178's 1,068 laws forced by their degree terms); zone 1's
+   lessons not yet made (a zero temperature law's couplings stepped as ratios; a line alike at its last step stepped
+   further; a central law pushed only where its kind is not frozen or still; 905 made "judged from the largest
+   size"); the Rust engine's bytes an edge (`docs/build_notes/BUILD901_NOTES.md`).
 
 **Still open from 884 to 896**, each its own build, the first two waiting on study 178's first zones:
 

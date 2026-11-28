@@ -136,10 +136,17 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    between 5% and 10% up, lies along it) and checks how the chain moves once each way at 50%; a change there says the
    law is not at rest at the sizes read, not an edge. A law is inside a zone at rest by beta times each coupling. A curve that parts
    from the centre's counts only where it still parts at the largest size read (zone 1's two edges at 256 alone close
-   by 1,024). A step's seeds spread twice the centre's at an edge is said beside it. A mapped zone's edges are judged
-   again at 16,384 under each new rule, its centre read where its edges are.
-11. **Next: every dex law tagged, any set compressed** (the operator, 2026-11-28 13:42). Each law of the dex gets its
-   zone tags (inside a mapped zone, the centre of one), carried through every merge; a law near a family that failed
-   as a zone becomes a centre in turn; the study counts the laws tagged and says when its dex is zoned (907). Zones
-   whose central laws read the same at the largest N, in any term set, are one class (908): the dex compressed to its
-   regions, each with its shape, its centre and its law at the largest N.
+   by 1,024). A step's seeds spread twice the centre's at an edge is said beside it. 905 also judged a mapped zone's
+   edges again under each new rule; 907 removed that: a zone is searched again from nothing in a fresh study.
+11. **A zone read in is a question** (made at 907; the operator, 2026-11-28 14:58 to 15:35). A study that reads a
+   dex keeps its regions as read and passes no law over by them; after P1 it searches each one's centre again, the
+   recorded extent and edge of each line read first: a line that reads as recorded is done in two reads, one that
+   moved is stepped and halved from there. Study 179 starts the zone map again this way, from 178's dex. Zero first
+   (the operator, 16:08): each term switched off before any line is stepped; a term whose absence changes nothing is
+   no part of the zone's core, and its line is never stepped.
+12. **Next: every dex law tagged, any set compressed** (the operator, 2026-11-28 13:42 to 15:35). Each law of the dex
+   gets its zone tags (inside a zone, its centre), carried through every merge; a law near a family that failed as a
+   zone becomes a centre in turn; the study counts the laws tagged and says when its dex is zoned; a blind draw inside
+   a mapped zone is seen before and not run, and at 99% so refused the draw turns to edges and overlaps; each zone its
+   own campaign (908). Zones whose central laws read the same at the largest N, in any term set, are one class (909):
+   the dex compressed to its regions, each with its shape, its centre and its law at the largest N.

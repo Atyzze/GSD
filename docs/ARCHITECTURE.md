@@ -1007,8 +1007,16 @@ against the centre's (`likeness.spread`), said beside an edge where it is twice;
 the regime `equilibrium`) the couplings and beta are stepped and the move mix and locality checked once at 50% each
 way (`KINETIC`, `KINETIC_STEP`): a change there reads "not at rest", no edge, no part of the box or the central law;
 a zone at rest keeps its beta, and `within` compares beta times each coupling against each coupling's extent and their
-common scale against beta's. `ended_again` judges a mapped zone's edges again at 16,384 under each new likeness, its centre put into
-the zone campaign, the verdict on every copy of the zone (`judged_again`).
+common scale against beta's. **A zone read in is a question** (907, `zone_search.imported`, `prior_of`, `dex_check.imported_first`): the zones
+of regions a dex brings (`seeded_from`) pass no law over (`zone_search.zones` leaves them out); after P1 each one whose
+centre the dex check confirmed is searched again, its lines reading their recorded extent first and their recorded
+edge second (`_take_prior`): as recorded, a line is done in two reads; moved in, it is halved from there; moved out,
+it steps on. The search and the zone keep what they were read from (`imported`). **Zero first** (907): every term switched off,
+and at zero temperature the move mix and locality (`_dynamics_off`), is judged before any line is stepped; a line whose
+term off reads alike is marked `inessential` and never stepped (`essential`, `off_key`), its box extent open
+(`within` passes it), and the zone keeps its `core` and its `inessential` terms. 904's and 905's re-judging of old
+searches and old zones (`again`, `ended_again`) is gone with it (the operator, 2026-11-28 15:01: no extra code for
+legacy structures, everything done again from fresh).
 
 **Zones one after another** (891, `zone_search.zone_of`, `zone_search.ended`, `dex_check.next_zone`). When a searched
 law ends, `focus._finish` keeps its zone (`zone_of`: centre, kind, curves, term-set `signature`, the laws alike and

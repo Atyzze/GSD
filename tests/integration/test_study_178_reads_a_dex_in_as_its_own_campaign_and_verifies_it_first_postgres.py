@@ -170,11 +170,13 @@ def test_study_178_reads_a_dex_in_as_its_own_campaign_verifies_every_law_first_a
         monkeypatch.setattr(zone_search, "reading", lambda repo, campaign, law, n: {"kind": "still", "curves": {}})
         focus.step(repo, force=True)
         lines = focus.load(repo)["current"]["search"]["lines"]
-        assert len(lines) == 10 and all(len(line["steps"]) == 1 and not line.get("done") for line in lines.values()), (
-            "the control's own terms and coefficients step though they exceed the study's budget and the blind "
-            "sampler's bound: three couplings and beta each both ways, the swap share checked once each way")
-        assert lines["swap +"]["kinetic"] and "0.5" in lines["swap -"]["steps"] and "0.1" in lines["beta +"]["steps"], (
-            "at rest how the chain moves is checked, not stepped")
+        terms = [line for key, line in lines.items() if key.startswith("term ")]
+        assert len(lines) == 10 and len(terms) == 6 and all(line.get("inessential") and not line["steps"] for line in terms), (
+            "every term switched off first: here each reads alike, so none is stepped")
+        assert all(len(lines[key]["steps"]) == 1 and not lines[key].get("done") for key in ("beta +", "beta -", "swap +",
+                                                                                            "swap -")), (
+            "the control's own beta steps though it exceeds the blind sampler's bound; the swap share checked once "
+            "each way, at rest how the chain moves")
 
         after = focus.load(repo)
         dex_check.next_zone(repo, after)

@@ -4334,31 +4334,28 @@ check('the Map page shows the zone’s search: each line stepped out and halved,
   page.focus.current.radii = {};
   page.focus.current.zone = { code: 'P1', why: 'P1, the lattice control, before any law of the dex' };
   search.centre.read_in = '16';
-  search.judged_again_utc = '2026-11-28T12:30:00Z';
-  search.lines['beta +'].steps['0.2'] = { at: 0.2, verdict: null, was: 'other' };
+  search.imported = { study: '178', region: 'Z1', label: 'S178-C15-G2302', edges: 3 };
   map.render(page);
   const searched = getElementById('mapCurrent').innerHTML;
   for (const want of ['the centre of zone <b>P1</b>', 'why zone P1', 'P1, the lattice control, before any law of the dex',
-                      'read where its steps are (C16)', 'its steps judged again at 12:30 UTC',
-                      '<span class="muted map-step-was" title="judged other under the earlier rule; not on the line&#39;s path now">20%</span>']) {
+                      'read where its steps are (C16)', "<b>searched again</b> from study 178's Z1: its 3 recorded edges read first"]) {
     if (!searched.includes(want)) throw new Error(`904: a law mapped by its search lacks "${want}": ${searched.slice(0, 1500)}`);
   }
   if (/map-rings|its zone reaches|sensitive to/.test(searched)) throw new Error(`904: a law mapped by its search draws the ring method's table: ${searched.slice(0, 900)}`);
   search.lines['swap -'] = { param: 'swap', sign: -1, kinetic: true, done: true, lo: 0.5, hi: null,
                              why: 'alike at 0.5 of its value: at rest, how the chain moves does not change what it reaches',
                              steps: { '0.5': { at: 0.5, verdict: 'alike', why: 'its kind and its 3 curves locked in by both', spread: 1.4 } } };
-  search.set_aside = { 'locality +': { param: 'locality' } };
   page.focus.regions = [{ name: 'Z1', kind: 'frozen', members: 103, labels: ['S178-C15-G2302'], boundaries: [], ranges: {},
                           zones: [{ label: 'S178-C15-G2302', held_to: 16384, edges: { a: { held: true }, b: { held: true }, c: { held: true } },
-                                    judged_again: { by: 'gsd-likeness-3', held: 1, of: 3 },
+                                    imported: { study: '178', region: 'Z1' },
                                     central: { law: 'cd'.repeat(32), of: '11', label: 'S178-C11-5e555264' } }] }];
   map.render(page);
   const kinetic = getElementById('mapCurrent').innerHTML, zoned = getElementById('mapRegions').innerHTML;
-  for (const want of ['swap <span class=muted>(how the chain moves)</span>', 'does not change what it reaches', 'set aside: locality',
+  for (const want of ['swap <span class=muted>(how the chain moves)</span>', 'does not change what it reaches',
                       'its seeds 1.4 times as spread as the centre', 'how the chain moves</b>: at rest the move mix and locality']) {
     if (!kinetic.includes(want)) throw new Error(`905: the search lacks "${want}": ${kinetic.slice(0, 1500)}`);
   }
-  for (const want of ['3 of 3 edges held at 16,384', 'judged again under gsd-likeness-3: <b class=warn>1 of 3 hold</b>', 'S178-C11-5e555264']) {
+  for (const want of ['3 of 3 edges held at 16,384', "searched again from study 178's Z1", 'S178-C11-5e555264']) {
     if (!zoned.includes(want)) throw new Error(`905: the zone lacks "${want}": ${zoned.slice(0, 900)}`);
   }
   delete page.focus.regions;

@@ -88,11 +88,17 @@ def begin(repo, state: dict, current: dict, spec: dict) -> dict:
         members[law] = {"campaign": current["of"], "distance": None if found is None else round(float(found), 6),
                         "near": law in near, "verdict": None, "why": None}
     lines = lines_for(spec)
+    for key, prior in (zone.get("prior") or {}).items():
+        if key in lines and not lines[key].get("kinetic"):
+            lines[key]["prior"] = {"lo": float(prior.get("lo") or 0.0),
+                                   "hi": None if prior.get("hi") is None else float(prior["hi"])}
     search = {"contract": CONTRACT, "judge_n": JUDGE_N, "confirm_n": int(state["plan"]["neighbourhood"]["read_n"]),
               "radius": float(state["plan"]["neighbourhood"]["confirm_radius"]),
               "share": float(state["plan"]["neighbourhood"]["confirm_share"]), "stage": MEMBERS,
               "members": members, "lines": lines, "off": {}, "edges": {}, "central": None, "centre": None,
               "began_utc": utc_now()}
+    if zone.get("imported"):
+        search["imported"] = zone["imported"]
     current["search"] = search
     state["events"].append({"at": utc_now(), "law": current.get("label"), "search": "begun",
                             "members": len(members), "lines": len(lines)})
@@ -122,6 +128,12 @@ def next_at(line: dict) -> float | None:
         return None
     if line.get("kinetic"):
         return KINETIC_STEP
+    prior = line.get("prior")
+    if prior and not line.get("prior_read"):
+        if float(prior["lo"]) > 0 and line.get("prior_lo") is None:
+            return round(float(prior["lo"]), 6)
+        if prior.get("hi") is not None:
+            return round(float(prior["hi"]), 6)
     if line.get("hi") is None:
         taken = [float(s["at"]) for s in line["steps"].values() if s.get("verdict") is not None]
         at = FIRST_STEP if not taken else max(taken) * 2.0
@@ -144,6 +156,8 @@ def _take(line: dict, at: float, verdict: str) -> None:
             line.update(hi=at, done=True, why=f"other at {at:g} of its value: what it reaches depends on how the "
                                                f"chain moves, so it is not at rest at the sizes read")
         return
+    if _take_prior(line, at, verdict):
+        return
     if line.get("hi") is None:
         if verdict == ALIKE:
             line["lo"] = at
@@ -160,6 +174,32 @@ def _take(line: dict, at: float, verdict: str) -> None:
     line["halvings"] = int(line["halvings"]) + 1
     if line["halvings"] >= HALVINGS:
         line.update(done=True, why=f"its edge between {line['lo']:g} and {line['hi']:g} of its value")
+
+
+def _take_prior(line: dict, at: float, verdict: str) -> bool:
+    prior = line.get("prior")
+    if not prior or line.get("prior_read"):
+        return False
+    lo, hi = float(prior["lo"]), prior.get("hi")
+    if lo > 0 and line.get("prior_lo") is None and abs(at - lo) < 1e-9:
+        line["prior_lo"] = verdict
+        if verdict == OTHER:
+            line.update(lo=0.0, hi=at, halvings=0, prior_read=True)
+            return True
+        line["lo"] = at
+        if hi is None:
+            line.update(done=True, prior_read=True,
+                        why=f"alike to {at:g} of its value, as recorded: no edge this side")
+        return True
+    if hi is not None and abs(at - float(hi)) < 1e-9:
+        line["prior_read"] = True
+        if verdict == OTHER:
+            line.update(hi=at, halvings=HALVINGS, done=True,
+                        why=f"its edge between {float(line['lo']):g} and {at:g} of its value, as recorded")
+        else:
+            line.update(lo=at, hi=None)
+        return True
+    return False
 
 
 def ahead(line: dict) -> list[float]:
@@ -275,11 +315,49 @@ def _members(repo, search: dict, centre: dict) -> None:
             member.update(verdict=verdict, why=why)
 
 
+def _dynamics_off(state: dict, spec: dict) -> list[dict]:
+    from copy import deepcopy as copied
+    if not spec or equilibrium(spec):
+        return []
+    dynamics = spec.get("dynamics") or {}
+    out = []
+    if float(dynamics.get("locality") or 0.0) > 0.0:
+        child = copied(spec)
+        child["dynamics"]["locality"] = 0.0
+        out.append({"term": "locality", "spec": child})
+    if float((dynamics.get("move_mix") or {}).get("swap") or 0.0) > 0.0:
+        child = copied(spec)
+        child["dynamics"]["move_mix"] = {"add": 0.5, "delete": 0.5, "swap": 0.0}
+        out.append({"term": "swap", "spec": child})
+    return [point for point in out if step_problem(state, spec, point["spec"]) is None]
+
+
+def off_key(spec: dict, path) -> str | None:
+    from graph_scale_dynamics.operations import focus_regions as R
+    path = tuple(path)
+    if path[0] == "terms":
+        terms = (spec or {}).get("terms") or []
+        return R.term_name(terms[path[1]]) if path[1] < len(terms) else None
+    return path[-1] if path[-1] in KINETIC else None
+
+
+def essential(search: dict, spec: dict) -> None:
+    for line in search["lines"].values():
+        if line.get("done") or line.get("kinetic") or line.get("steps"):
+            continue
+        entry = search["off"].get(off_key(spec, line["path"]) or "") or {}
+        if entry.get("verdict") == ALIKE:
+            line.update(done=True, inessential=True,
+                        why="switched off it reads alike: no part of the core, not stepped")
+
+
 def _off(repo, state: dict, current: dict, search: dict, centre: dict, campaign: str) -> int:
     from graph_scale_dynamics.operations import focus
     added = 0
     if not search["off"]:
-        found, refused = focus.knockouts(state, focus._spec_of(repo, current["of"], current["law"]))
+        spec = focus._spec_of(repo, current["of"], current["law"])
+        found, refused = focus.knockouts(state, spec)
+        found = found + _dynamics_off(state, spec)
         for point in found:
             search["off"][point["term"]] = {"law": focus._insert(repo, campaign, point["spec"]), "verdict": None,
                                             "why": None}
@@ -361,38 +439,6 @@ def _central(repo, state: dict, current: dict, search: dict) -> None:
     state["contenders"][law]["central"] = True
 
 
-def again(state: dict, current: dict, search: dict, spec: dict | None = None) -> None:
-    for line in search["lines"].values():
-        for step in line["steps"].values():
-            if step.get("verdict") is not None:
-                step["was"] = step["verdict"]
-            step.update(verdict=None, why=None)
-        line.update(lo=0.0, hi=None, halvings=0, done=False, why=None)
-    if spec:
-        fresh = lines_for(spec)
-        for key, line in fresh.items():
-            if key in search["lines"]:
-                line["steps"] = search["lines"][key]["steps"]
-        aside = {key: line for key, line in search["lines"].items() if key not in fresh}
-        if aside:
-            search["set_aside"] = dict(search.get("set_aside") or {}, **aside)
-        search["lines"] = fresh
-    for entry in search["off"].values():
-        if entry.get("law"):
-            entry.update(verdict=None, why=None)
-    for member in search["members"].values():
-        member.update(verdict=None, why=None)
-    was = search.get("contract")
-    search.update(contract=CONTRACT, stage=MEMBERS, edges={}, central=None, judged_again_utc=utc_now())
-    for key in ("centre", "centre_at_confirm", "centre_at_confirm_in", "centre_in", "stands", "benchmark"):
-        search.pop(key, None)
-    state["events"].append({"at": utc_now(), "law": current.get("label"), "search": "judged again",
-                            "why": f"its steps were judged under {was}; each is judged again from its runs, the "
-                                   f"centre read as its steps are, a gap its seeds cannot tell apart or that closes "
-                                   f"by the largest size no gap; at rest how the chain moves checked once, not "
-                                   f"stepped"})
-
-
 def _centre_with_steps(repo, current: dict, search: dict, campaign: str) -> int:
     from graph_scale_dynamics.operations import focus
     if search.get("centre_in") == campaign:
@@ -405,8 +451,6 @@ def _centre_with_steps(repo, current: dict, search: dict, campaign: str) -> int:
 def advance(repo, state: dict, current: dict) -> int:
     from graph_scale_dynamics.operations import focus
     search = current["search"]
-    if search.get("contract") != CONTRACT:
-        again(state, current, search, focus._spec_of(repo, current["of"], current["law"]))
     own = reading(repo, current["of"], current["law"], JUDGE_N)
     if own is None:
         return 0
@@ -437,6 +481,9 @@ def advance(repo, state: dict, current: dict) -> int:
     search["centre"] = {"kind": centre["kind"], "curves": sorted(L.locked(centre["curves"])), "read_in": campaign}
     if search["stage"] == STEPPING:
         added += _off(repo, state, current, search, centre, campaign)
+        if any(e.get("law") and e.get("verdict") is None for e in search["off"].values()):
+            return added
+        essential(search, focus._spec_of(repo, current["of"], current["law"]))
         for line in search["lines"].values():
             added += _step_line(repo, state, current, line, centre, campaign)
         ahead_now = _look_ahead(repo, state, current, search, campaign)
@@ -589,6 +636,8 @@ def box(search: dict) -> dict:
         if line.get("kinetic"):
             continue
         entry = out.setdefault(line["param"], {"path": list(line["path"]), "from": line["from"], "down": 0.0, "up": 0.0})
+        if line.get("inessential"):
+            entry["inessential"] = True
         entry["up" if int(line["sign"]) > 0 else "down"] = float(line.get("lo") or 0.0)
     return out
 
@@ -616,6 +665,8 @@ def within(zone: dict, spec: dict | None) -> bool:
 
 
 def _inside(edge: dict, change: float) -> bool:
+    if edge.get("inessential"):
+        return True
     return -float(edge["down"]) - 1e-9 <= change <= float(edge["up"]) + 1e-9
 
 
@@ -662,19 +713,49 @@ def zone_of(repo, current: dict) -> dict:
             **({"kinetic": kinetic, "at_rest": not any((line.get("hi") is not None) for line in
                                                        (search.get("lines") or {}).values() if line.get("kinetic"))}
                if kinetic else {}),
+            "core": sorted(term for term, e in (search.get("off") or {}).items() if e.get("verdict") == OTHER),
+            "inessential": sorted(term for term, e in (search.get("off") or {}).items() if e.get("verdict") == ALIKE),
             "members": sorted(law for law, m in members.items() if m.get("verdict") == ALIKE),
             "near": sorted(law for law, m in members.items() if m.get("near")), "box": box(search),
             "edges": {key: {k: e.get(k) for k in ("param", "sign", "lo", "hi", "held", "lo_law", "hi_law")}
                       for key, e in edges.items()},
             "held_to": int(search["confirm_n"]) if edges and all(e.get("held") for e in edges.values()) else None,
+            **({"imported": search["imported"]} if search.get("imported") else {}),
             "central": search.get("central"), "cost": (search.get("benchmark") or {}).get("total"),
             "ended_utc": utc_now()}
+
+
+def imported(state: dict | None) -> list[dict]:
+    out, seen = [], set()
+    for region in (state or {}).get("regions") or []:
+        if not region.get("seeded_from"):
+            continue
+        for zone in region.get("zones") or []:
+            key = (zone.get("centre"), zone.get("ended_utc"))
+            if zone.get("stage") == "mapped" and zone.get("centre") and key not in seen:
+                seen.add(key)
+                out.append(dict(zone, imported_from=region.get("seeded_from")))
+    return out
+
+
+def prior_of(zone: dict | None) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    edges = (zone or {}).get("edges") or {}
+    for param, extent in ((zone or {}).get("box") or {}).items():
+        for sign, side in ((1, "up"), (-1, "down")):
+            key = f"{param} {'+' if sign > 0 else '-'}"
+            edge = edges.get(key) or {}
+            out[key] = {"lo": float(edge.get("lo", extent.get(side) or 0.0) or 0.0),
+                        "hi": None if edge.get("hi") is None else float(edge["hi"])}
+    return out
 
 
 def zones(state: dict | None) -> list[dict]:
     out = list((state or {}).get("zones") or [])
     seen = {(z.get("centre"), z.get("ended_utc")) for z in out}
     for region in (state or {}).get("regions") or []:
+        if region.get("seeded_from"):
+            continue
         for zone in region.get("zones") or []:
             if (zone.get("centre"), zone.get("ended_utc")) not in seen:
                 out.append(zone)
@@ -712,74 +793,18 @@ def ended(repo, state: dict, current: dict, region: dict | None) -> dict:
     return zone
 
 
-def _edge_laws(state: dict, zone: dict) -> dict[str, tuple]:
-    edges = zone.get("edges") or {}
-    if edges and all(e.get("hi_law") for e in edges.values()):
-        return {key: (e.get("lo_law"), e["hi_law"]) for key, e in edges.items()}
-    done = next((d for d in reversed(state.get("done") or []) if d.get("law") == zone.get("centre")
-                 and (d.get("search") or {}).get("edges")), None)
-    found = ((done or {}).get("search") or {}).get("edges") or {}
-    return {key: (e.get("lo_law"), e.get("hi_law")) for key, e in found.items() if e.get("hi_law")}
-
-
-def _each_copy(state: dict, zone: dict):
-    key = (zone.get("centre"), zone.get("ended_utc"))
-    for held in list(state.get("zones") or []) + [z for r in state.get("regions") or [] for z in r.get("zones") or []]:
-        if (held.get("centre"), held.get("ended_utc")) == key:
-            yield held
-
-
-def ended_again(repo, state: dict) -> int:
-    from graph_scale_dynamics.operations import focus
-    if not state.get("campaigns", {}).get(focus.NEIGHBOURS):
-        return 0
-    campaign = str(state["campaigns"][focus.NEIGHBOURS])
-    n = int(state["plan"]["neighbourhood"]["read_n"])
-    added = 0
-    for zone in zones(state):
-        if zone.get("stage") != "mapped" or (zone.get("judged_again") or {}).get("by") == L.CONTRACT:
-            continue
-        laws = _edge_laws(state, zone)
-        spec = focus._spec_of(repo, zone.get("of"), zone.get("centre")) if zone.get("of") else {}
-        if not laws or not spec:
-            continue
-        if zone.get("centre_in") != campaign:
-            focus._insert(repo, campaign, spec)
-            for held in _each_copy(state, zone):
-                held["centre_in"] = campaign
-            added += 1
-        centre = reading(repo, campaign, zone["centre"], n)
-        if centre is None:
-            continue
-        out = {}
-        for key, (inside_law, outside_law) in laws.items():
-            inside = judged(centre, reading(repo, campaign, inside_law, n)) if inside_law else (ALIKE, "the centre")
-            outside = judged(centre, reading(repo, campaign, outside_law, n))
-            if inside[0] is None or outside[0] is None:
-                break
-            out[key] = {"held": inside[0] == ALIKE and outside[0] == OTHER,
-                        "why": f"inside: {inside[1]}; outside: {outside[1]}"}
-        else:
-            verdict = {"by": L.CONTRACT, "at": utc_now(), "n": n, "edges": out,
-                       "held": sum(1 for e in out.values() if e["held"]), "of": len(out)}
-            for held in _each_copy(state, zone):
-                held["judged_again"] = verdict
-            state["events"].append({"at": utc_now(), "law": zone.get("label"), "zone": "edges judged again",
-                                    "held": verdict["held"], "of": verdict["of"], "by": L.CONTRACT})
-    return added
-
-
 def summary(current: dict) -> dict | None:
     search = current.get("search")
     if not search:
         return None
     kept = ("contract", "stage", "judge_n", "confirm_n", "radius", "stands", "central", "centre", "centre_at_confirm",
-            "edges", "benchmark", "off", "ahead", "judged_again_utc", "set_aside")
+            "edges", "benchmark", "off", "ahead", "imported")
     return {**{key: search.get(key) for key in kept},
             "members": {law: {"near": m["near"], "verdict": m["verdict"]} for law, m in search["members"].items()},
             "lines": {k: {"param": v["param"], "sign": v["sign"], "lo": v["lo"], "hi": v["hi"], "done": v["done"],
                           "why": v.get("why"), "points": len(v["steps"]),
                           **({"kinetic": True} if v.get("kinetic") else {}),
+                          **({"inessential": True} if v.get("inessential") else {}),
                           **({"peak": v["peak"]} if v.get("peak") is not None else {}),
                           "steps": {at: {"at": x["at"], "verdict": x.get("verdict"), "why": x.get("why"),
                                          "ahead": bool(x.get("ahead")), **({"was": x["was"]} if x.get("was") else {}),
@@ -788,7 +813,7 @@ def summary(current: dict) -> dict | None:
                       for k, v in search["lines"].items()}}
 
 
-__all__ = ["AHEAD_RUNS", "ALIKE", "CONTRACT", "EDGES", "JUDGE_N", "OTHER", "ZONE_CONTRACT", "advance", "again", "ahead", "begin",
-           "benchmark", "box", "central_spec", "edges_campaign", "ended", "ended_again", "equilibrium", "free_runs", "judged", "lines_for", "members_specs", "needs",
-           "next_at", "passed_over", "reading", "signature_of", "stage_words", "step_problem", "stepped", "summary", "within", "zone_of",
+__all__ = ["AHEAD_RUNS", "ALIKE", "CONTRACT", "EDGES", "JUDGE_N", "OTHER", "ZONE_CONTRACT", "advance", "ahead", "begin",
+           "benchmark", "box", "central_spec", "edges_campaign", "ended", "equilibrium", "essential", "free_runs", "imported", "judged", "lines_for", "prior_of", "members_specs", "needs",
+           "next_at", "off_key", "passed_over", "reading", "signature_of", "stage_words", "step_problem", "stepped", "summary", "within", "zone_of",
            "zones"]

@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 906
+# Handoff: the state of GSD at build 907, a handover
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -9,6 +9,18 @@ law pushed to the largest N, every other law a distance from it; one zone at a t
 only when no zone has work; a zone told by what its laws do (the curves of the four probes on every start over N),
 not by its term set. **`docs/agent/ZONE_MAP.md`** holds it, with what the data and the code already say; it is read
 before any build from 887.
+
+**The heading now** (the operator, 2026-11-28 14:52 to 15:35; 907 is a handover, made in one long conversation from
+902 to 907): the zone map made solid and automatic first. Study 179 starts it again from nothing on 907: four blind
+batches, 178's newest dex read in and every law of it run again and checked, every zone it carries searched again
+from nothing (its recorded edges read first), each central law pushed from 64 to 1,048,576 while the next zone is
+searched. Then the zone gate for the blind draw (a draw inside a mapped zone seen before and not run, until 99% are),
+a campaign per zone, every law tagged, the classes; then the zones and laws made visible (an atlas, the law page in
+pages, a law to the clipboard as an image); last, the project's own map. The order and the operator's words:
+`docs/ROADMAP.md`, "Next, in order", and `docs/HISTORY.md`. **How the operator works with builds**: each build a pull
+request against `main` with its archive (`GSD<N>.tar.zst`) sent in the chat too (2026-11-28 15:05); builds stacked
+on open pull requests are merged in order; no code is written to carry old state forward: a new paradigm is started
+again from fresh (15:01).
 
 **The fleet now** (893, 894; the operator, 2026-11-27 10:35: "always doing 1 of the three, never combining any of
 them though the N-push is the natural end-station of the zoned-searched"; since 903, on their word of 2026-11-28
@@ -42,13 +54,14 @@ budget (`zone_choice.KNOWN_FIRST`, `dex_check.known_first`, `zone_search.step_pr
 where its steps are, in E on their seeds and sizes, and again in N at 16,384 where its edges are; a curve of one form
 is the same within the phenotype's bands or within twice what its seeds tell apart (`phenotype.json` `seeds_apart`,
 each point's standard error from the spread between its seeds carried through the weighted fit), a power and a log
-compared in the centre's form (`observability/likeness.py`, `gsd-likeness-2`). A search made under the earlier rule
-(`gsd-zone-search-1`) is judged again from its runs on its next step. Since 905 (the operator, 2026-11-28 13:16 and
+compared in the centre's form (`observability/likeness.py`, `gsd-likeness-2`). Since 905 (the operator, 2026-11-28 13:16 and
 13:42, "yes to all"): at rest the search steps the couplings and beta and checks the move mix and locality once at
 50% each way (a change: not at rest, no edge); a curve parts only where it still parts at the
-largest size read; a mapped zone's edges are judged again at 16,384 under each new rule (`ended_again`). **The
-heading from 905** (13:42): every dex law tagged with a zone, a law near a failed family a centre in turn, the study
-saying when its dex is zoned (907); zones of one class across term sets (908). Since 906 (the operator, 2026-11-28
+largest size read (`gsd-likeness-3`, `gsd-zone-search-3`). Since 907 a zone a dex brings is a question: it passes no
+law over, and after P1 its centre is searched again with its recorded edges read first (`zone_search.imported`,
+`dex_check.imported_first`); 904's and 905's re-judging of old searches and zones is removed; zero first (the
+operator, 16:08): every term switched off is read before any line steps, and a term whose absence changes nothing is
+never stepped (`zone_search.essential`). Since 906 (the operator, 2026-11-28
 14:00) a seed and its probes are one unit of work: the executor that grew a seed probes it at once, the queue only for
 what that leaves; the fleet ladder's stops are four kinds. Every page follows an event stream
 fed by Postgres's notifications and reads again when the work changes; a pushed law keeps the code it was pushed with
@@ -108,6 +121,8 @@ in `docs/HISTORY.md`):
   restart of the fleet.
 * 906: a seed probed by the worker that grew it, at once; the fleet ladder's probing running and queue gone, its
   stops as broke it, no dimension, known and out of reach. A restart of the fleet.
+* 907: study 179 designed (four blind batches; a dex's zones searched again from nothing, recorded edges first);
+  904's and 905's re-judging removed; the handover. Not for 178: 179 starts on it in a new folder.
 
 **Before that, 871 to 885** (the handover of 886 read them):
 
@@ -135,10 +150,15 @@ and 862 the focus and the Map page; 864 to 869 no law done, study 176 seeded fro
 `import/` folder; 870 a handover. The baseline the paper rests on (174's bundle of 2026-11-24 14:22Z, 175's of 08:35Z,
 the calibration table) and what it shows: `docs/WHERE_WE_ARE.md` and `docs/paper/GSD_PAPER.md`.
 
-**Open threads at 906**, each with its home:
+**Open threads at 907**, each with its home:
 
 * **Pull requests**: 864 to 901 (#11 to #43) merged by the operator; `main` holds 901. Open: 902's (#44), 903's
-  (#45), 904's (#46), 905's (#47) and 906's, each made on the one before: merged in that order.
+  (#45), 904's (#46), 905's (#47), 906's (#48) and 907's, each made on the one before: merged in that order.
+* **Study 178 at its bundle of 2026-11-28 13:46Z** (build 904, applied about 12:45Z): six zones mapped, Z1 (G2302,
+  08:19Z), Z2 (P1, 11:43Z, under 903's rule: its box is seed noise), Z3 (G2401), Z4 (G1225), Z5 (G2032), Z6 (G1168,
+  13:43Z), each but Z1 and Z2 one law, frozen, at zero temperature, 20 to 40 minutes each; Z7 (G2125) begun at 13:43Z;
+  two families failed as zones (G2320, kinds apart; G1, skipped). Its hourly dex carries them all: study 179 reads it
+  in and searches each again.
 * **Study 178 at its bundle of 2026-11-28 11:06Z** (build 903): P1's zone (S178-C12-G67) chosen at 09:57Z, its ten
   lines stepped by 10:45Z (44 laws in E), its edges at 1.25% to 11% all on reach's slope, P1 itself 0.954 in N and
   1.048 in S on a 5% band (904's notes); its edges being read again at 16,384 when 904 was made.
@@ -186,9 +206,9 @@ sometimes with the operator's words typed above it; a context that opens either 
 
 ## What is live
 
-* **Study 178** (887) runs on 903 at its bundle of 2026-11-28 11:06Z; 904 to 906 apply to it with one restart of
-  the fleet (the zone's judge: P1's search judged again from its runs, its centre run once in E; zone 1's edges judged
-  again at 16,384, its centre run once in N). Its mode is the flag `fleet_mode`, its push list and the N-push's
+* **Study 178** (887) runs on 904 at its bundle of 2026-11-28 13:46Z, mapping a zone each 20 to 40 minutes; 906
+  applies to it with one restart of the fleet. **Study 179** (907) is designed and not started: it starts in a new
+  folder with 178's newest dex in its `import/` (`docs/OPERATIONS.md`, "Starting study 179"), 178 stopped. Its mode is the flag `fleet_mode`, its push list and the N-push's
   ladder the focus state's `pushed`, `depth_now` and `campaigns.P` (`docs/ARCHITECTURE.md`, "The fleet's three
   modes", "A law pushed to the N limit").
 * **Studies 174 to 176** in folders of their own, stopped or the operator's; the baseline bundles are 174's of
@@ -327,11 +347,13 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **902's to 906's pull requests** (#44 to #48): theirs to merge, in that order; 906 applied to study 178 with one
-  restart of the fleet.
+* **902's to 907's pull requests** (#44 to #49): theirs to merge, in that order; 906 applied to study 178 with one
+  restart of the fleet, or 178 stopped and study 179 started on 907 (`docs/OPERATIONS.md`, "Starting study 179").
+* **Study 179's first bundles**, read by its criterion (`study_179_criterion.json`): `docs/ROADMAP.md`, "Next, in
+  order", item 0.
 * **G133 off the push list** (`docs/ROADMAP.md`, "Questions for the operator"): unpushed at 2026-11-27 22:32Z.
-* **Study 178's next bundle** once P1's search, judged again, has found its edges: where its lines now step to, and
-  whether beta up (reach's slope 0.93 to 0.97 to +5%, 1.10 at +10%) holds as an edge.
+* **P1's edge in beta** (905's reading of 178's rows: beta up between 5% and 10%, reach's slope 0.954 to 1.097,
+  every coupling alone alike to 10%): read again in 179's search of P1.
 * **The push list's order** on the Top page: "first", "up", "past N=1,048,576", "stop pushing"; any law page's "push
   to the N limit".
 * **897's two questions answered** (18:26, "agree with both recommendations"): made in 899.

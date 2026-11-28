@@ -1368,8 +1368,6 @@ def _step(repo, state: dict) -> dict:
         current = start_next(repo, state, ranked=ranked)
         added += len(current["points"]) if current else 0
     added += 1 if depth_next(repo, state, ranked) else 0
-    from graph_scale_dynamics.operations import zone_search
-    added += zone_search.ended_again(repo, state)
     state["zone_first"] = zone_first(repo, state)
     state["depths"] = {law: dict(depth_of(repo, state, law, entry["of"]), label=entry["label"], of=entry["of"])
                        for law, entry in state["contenders"].items()}

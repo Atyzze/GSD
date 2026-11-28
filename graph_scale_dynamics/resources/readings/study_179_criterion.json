@@ -1,0 +1,21 @@
+{
+  "contract": "gsd-study-criterion-1",
+  "study": "179",
+  "committed_utc": "2026-11-28T14:44:49Z",
+  "committed_before": "study 179's first start, in any folder, and before any law it names was run in it",
+  "design": "graph_scale_dynamics/resources/readings/study_179_design.json",
+  "design_sha256": "53936ff9e64587475203c0820b1aaad86ba571213882d3533a37b616e66fd73e",
+  "question": "The operator's (2026-11-28 14:58 to 15:35): started clean, with a dex read in that carries zones, does the study verify every law and search every zone again from nothing, its recorded edges read first, push each zone's central law from 64 to 1,048,576 without waiting on it, and pass no law over until a zone mapped here holds it?",
+  "read_on": "study 178's newest dex at the time of 179's first start (its export/, dex_178_<time>), put into the folder's import/ at its start; its laws, its regions and the zones they carry",
+  "predictions": {
+    "P1": "the dex is read in within a minute of the folder's start and makes one dex campaign of kind seed holding its laws; its regions are kept as read, with the bundle they came from, and no law is passed over by them",
+    "P2": "no law is taken into focus before every law of the dex campaign has read again (the Map page says the dex is being verified)",
+    "P3": "no law of the dex is denied: every chain run again that has a chain of the same law, size, seed, start and length in the dex agrees with it to the bit",
+    "P4": "the first zone searched is P1's, the lattice control's; then each zone the dex carries whose centre was confirmed, in its order, each line reading its recorded extent first and its recorded edge second, every term switched off as before",
+    "P5": "each zone mapped puts its central law on the push list, run again from 64 to 1,048,576 in the push's own campaign, and the next zone begins without waiting for it",
+    "P6": "reported: for each zone read in, its lines as recorded, moved in or moved out; its runs, core-hours and hours; its central law's sizes reached; and the blind draw's share of the work before the last zone read in was mapped"
+  },
+  "not_predicted": "how many of the recorded edges still read as recorded under 904 and 905's likeness (zones 1 and 2 of 178 were mapped under the earlier rule), and how long each zone takes on the host",
+  "passes": "when P1 to P5 hold on the study's first bundle after the last zone read in was mapped; P6 is reported; if P3 fails, the denied laws are read first and their zones searched from nothing",
+  "what_follows": "908: the zone gate for the blind draw (a draw inside a mapped zone counted as seen before and not run), a campaign per zone, every dex law tagged, the coverage count"
+}
