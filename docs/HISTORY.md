@@ -1835,6 +1835,12 @@ made; a time without a Z is the operator's local time.
   every dex law has one or more zone tags so that ultimately any set is compressed to a set of regions with its
   shape+center-high-N top/final/ID-law"): the heading of 906 (the tags, no law left behind, the end) and 907 (classes
   across term sets).
+* **A seed and its probes one unit of work; the stops in four kinds** (2026-11-28 14:00, on 904's fleet ladder: "we
+  tie them always right after evolving a seed. so that there is never any gap [...] because one without the other is
+  useless. They belong in one container, in one object"; "if we make a selection of 4 different kinds of stopping and
+  their numbers, which 4 would give us the most interesting overview?"): 906, the worker that grew a seed probing it
+  at once, the probing lane's running and queue columns gone, the stops as broke it, no dimension, known and out of
+  reach. It replaces the probes as a lane of their own (the executor's split of its slots stays for what is left).
 * The 2019 model is run again only after the paper's three studies (2026-11-19 22:05, of the row "The 2019 model by
   its own procedure: a sandbox measurement to its paper's sizes, 1,048,576 on your host when it suits you": "This is
   for after we're doing with our A, B and C study"): the sandbox run to the paper's sizes and the host's two

@@ -62,7 +62,21 @@ def _run_simulation_once(repo: Repo, blobs: BlobStore, log: Log, owner: str) -> 
         repo.release_job(job["job_id"], owner, int(job["lease_generation"]))
         _scratch_short(log, "simulation", f"{type(exc).__name__}: {exc}")
         return False
+    _probe_what_it_grew(repo, blobs, log, owner, job)
     return True
+
+
+def _probe_what_it_grew(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict) -> int:
+    if _STOP_REQUESTED.is_set():
+        return 0
+    fits, reason = scratch_room(blobs.volatile_root, kind="analysis")
+    if not fits:
+        _scratch_short(log, "analysis", reason)
+        return 0
+    probed = int(analyzer.process_new(repo, blobs, log, owner, max_jobs=1, stop_requested=_STOP_REQUESTED.is_set,
+                                      producer_job=str(job["job_id"])) or 0)
+    log.write("probed_where_grown" if probed else "probing_left_to_the_queue", job=str(job["job_id"])[:16])
+    return probed
 
 
 def _analysis_once(repo: Repo, blobs: BlobStore, log: Log, owner: str) -> bool:

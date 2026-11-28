@@ -14,7 +14,11 @@ composes the worker and the analyzer (`tests/contract/test_boundaries.py`).
    `scaleflow/one_shot.run_one_shot` until the equilibration certificate passes twice (at zero temperature: every
    chain that decides at rest), the multiplier ceiling, the seed budget or the mean-degree cap, and writes a raw envelope (blob).
 3. **Analyzer child**: `scaleflow/one_shot.analyze_one_shot_envelope`, the four probes on the last chunk's recorded
-   configurations, a probe valid where most read it; a cap-terminated envelope refuses all four.
+   configurations, a probe valid where most read it; a cap-terminated envelope refuses all four. Since 906 a seed and
+   its probes are one unit of work: the executor that grew the seed claims that seed's own probes at once
+   (`executor._probe_what_it_grew`, `claim_analysis_job(producer_job=...)`) before it takes any other work; the
+   queue's order serves only what that leaves: a seed's probes when its worker stops or its scratch is short, a probe
+   retried, and graphs probed again under a new analysis version.
 4. **Decider**: rung summaries, the phenotype, one engine decision per landed rung (`decisions/engine.decide`,
    `docs/DECISIONS.md`); from 65,536 only for a finite dimension on both chains (`decisions/structure_gate.py`, from
    each seed's census, `DecisionStore.law_structure`), from 262,144 only past `decisions/depth.bar`.
@@ -528,8 +532,12 @@ those that ran through. `scaleflow/` and the engines are untouched: the run read
 chunk and, after it, only the chunks it had (`chunks_before`).
 
 **The fleet ladder's graphs** are those grown, a start of every finished seed (`rung_distribution`'s `completed`
-times the starts a seed), "of" the graphs bought where more are bought than grown (its `graphs`, a seed whatever its
-status), with a + those under way (898: in 178, 1,048,576 read 64, its 8 seeds bought, with none finished). **A seed's
+times the starts a seed), with a + those under way on the same line (898, 904). Since 906 its "running" counts the
+laws with a seed evolved or probed, the probing lane's own running and queue gone (a seed is probed where it was
+grown), and the laws stopped by rule are four kinds and their total (`app.js` `STOP_KINDS`): broke it (empty, too
+dense, disconnected, no giant component), no dimension (no finite dimension, nothing read, no steady chain, the
+starts with no shape held, d_s never settling, not promising), known (kept its shape, repeats a known result), out of
+reach (over budget, memory ceiling, cut, failed, the deep lane full); a rule of none of them counts in the total. **A seed's
 rough time** on Now researching, at a size none of its law has finished, is the law's own time at the size below over
 the seeds that ran there (`rung_eta.own_rung_seconds`, `Repo.dashboard_live_candidate_timing`'s `rung_seeds`), times
 the ratio of the sizes (898: it divided by 3 where the N-push ran 16, so 1,048,576 read 34 h 44 min for about 6.5 h).

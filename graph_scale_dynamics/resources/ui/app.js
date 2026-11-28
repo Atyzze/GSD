@@ -130,17 +130,17 @@ function rungLadderRow(){
   const rows=[...byN.keys()].sort((a,b)=>a-b).map(n=>byN.get(n));
   if(!rows.length){root.innerHTML='<div class=empty>no rung has been declared or measured yet</div>';return}
   const ruleCount=new Map();for(const x of sel||[])for(const [k,v] of Object.entries(x.settled||{}))ruleCount.set(k,(ruleCount.get(k)||0)+(+v||0));
-  const rules=[...ruleCount.keys()].sort((a,b)=>ruleCount.get(b)-ruleCount.get(a)||a.localeCompare(b));
   const selOf=(r,k)=>{const x=selBy.get(+r.n);return x?x[k]:null};
   const stoppedAt=r=>Object.values(selOf(r,'settled')||{}).reduce((a,v)=>a+(+v||0),0);
+  const kindAt=(r,kind)=>Object.entries(selOf(r,'settled')||{}).reduce((a,[k,v])=>a+(STOP_KIND_OF[k]===kind.head?(+v||0):0),0);
+  const kindAll=kind=>[...ruleCount.entries()].reduce((a,[k,v])=>a+(STOP_KIND_OF[k]===kind.head?v:0),0);
   const kept='';
   const live=rows.reduce((t,r)=>t+(+r.running||0),0);
   const queued=rows.reduce((t,r)=>t+(+r.queued||0),0);
   const sum=k=>rows.reduce((a,r)=>a+(+r[k]||0),0);
   const boughtChains=r=>+r.chains||(+r.graphs||0)*(+r.chains_per_seed||1);
   const grownChains=r=>r.completed==null?boughtChains(r):(+r.completed||0)*(+r.chains_per_seed||1);
-  const maxEvolve=Math.max(1,...rows.map(r=>+r.running||0));
-  const maxProbe=Math.max(1,...rows.map(r=>+r.analysing||0));
+  const maxEvolve=Math.max(1,...rows.map(r=>(+r.running||0)+(+r.analysing||0)));
   const bar=(v,max,cls)=>`<span class="run-bar ${v?cls:'unknown'}" style="width:${Math.round(100*(+v||0)/max)}%">`
     +`<span class="run-bar-fill" style="width:100%"></span></span>`;
   const count=v=>(+v||0)?`<b>${esc(+v)}</b>`:'<span class=muted>0</span>';
@@ -268,12 +268,13 @@ function rungLadderRow(){
        return c||all||now?esc(c)+(now?`<small class=ladder-now>+${esc(now)}</small>`:''):em;},
      foot:()=>{const c=rows.reduce((a,r)=>a+grownChains(r),0),now=sum('running_graphs');
        return `<b>${esc(c)}</b>`+(now?`<small class=ladder-now>+${esc(now)}</small>`:'')}},
-    ...rules.map(g=>({g:'stop', head:ruleShort(g), title:`Laws of the selection settled at this N by ${g}: the rule stopped them here.`,
-     cell:r=>plain((selOf(r,'settled')||{})[g]), foot:()=>`<b>${esc(ruleCount.get(g))}</b>`})),
-    ...(rules.length?[{g:'stop', head:'total', title:'Laws of the selection stopped at this N by any rule.',
+    ...(sel?STOP_KINDS.map(kind=>({g:'stop', head:kind.head, title:kind.title,
+     cell:r=>plain(kindAt(r,kind)), foot:()=>`<b>${esc(kindAll(kind))}</b>`})):[]),
+    ...(sel?[{g:'stop', head:'total', title:'Laws of the selection stopped at this N by any rule.',
      cell:r=>plain(stoppedAt(r)), foot:()=>`<b>${esc([...ruleCount.values()].reduce((a,v)=>a+v,0))}</b>`}]:[]),
-    {g:'evolve', head:'running', w:56, title:'Laws with a seed being evolved at this N right now, one worker a seed; a law here is up to 3 seeds, 24 graphs.',
-     cell:r=>lawsCell(r,'running_laws',true)+bar(r.running,maxEvolve,'live'), foot:()=>`<b>${esc(sum('running_laws'))}</b>`},
+    {g:'evolve', head:'running', w:56, title:'Laws with a seed being evolved or probed at this N right now: the worker that grows a seed probes it at once.',
+     cell:r=>`${(+r.running_laws||0)+(+r.analysing_laws||0)?`<b>${esc((+r.running_laws||0)+(+r.analysing_laws||0))}</b>`:'<span class=muted>0</span>'}`+bar((+r.running||0)+(+r.analysing||0),maxEvolve,'live'),
+     foot:()=>`<b>${esc(sum('running_laws')+sum('analysing_laws'))}</b>`},
     {g:'evolve', head:'queue', title:'Laws with a seed waiting for a worker at this N.',
      cell:r=>lawsCell(r,'queued_laws',false), foot:()=>`<b>${esc(sum('queued_laws'))}</b>`},
     {g:'evolve', head:'time per seed', nowrap:true, title:'Wall time of one seed at this N (one law, one random seed, all its graphs): fastest, median, slowest 5% and slowest; + not finished, stopped runs counted.',
@@ -290,10 +291,6 @@ function rungLadderRow(){
     {g:'evolve', head:'etime', title:'All time spent evolving at this N, summed over every run, and its share of this rung\u2019s total time.',
      cell:evolveCell, foot:()=>{const run=sum('running_seconds'), s=sum('simulation_seconds_total')+run;
        return `<b>${secs(s)}</b>`+share1(s,campaignWhole);}},
-    {g:'probe', head:'running', w:56, title:'Laws with a seed being probed at this N right now, on the same workers as evolving.',
-     cell:r=>lawsCell(r,'analysing_laws',true)+bar(r.analysing,maxProbe,'probe'), foot:()=>`<b>${esc(sum('analysing_laws'))}</b>`},
-    {g:'probe', head:'queue', title:'Laws with an evolved seed waiting for a probe at this N.',
-     cell:r=>lawsCell(r,'queued_analyses_laws',false), foot:()=>`<b>${esc(sum('queued_analyses_laws'))}</b>`},
     {g:'probe', head:'d_s', title:'Median time of the spectral-dimension probe for one seed at this N, over the seeds it ran on; under it their share, where that moves the median.',
      cell:r=>probeMedian(r,'d_s'), foot:()=>footSeconds('d_s_seconds_total')},
     {g:'probe', head:'d_V', title:'Median time of the volume-growth probe for one seed at this N, over the seeds it ran on; under it their share, where that moves the median.',
@@ -1290,6 +1287,16 @@ function selectionKeep(){if(!selectionData||!homeFilterActive())return null;cons
   for(const row of selectionData.facts||[])if(homeFilterPasses(factPoint(row,pts)))keep.add(row[0]+'|'+row[1]);return keep}
 function selectionRows(){const SEL=window.GSD_SELECTION;return SEL&&selectionData&&String(selectionData.campaign)===String(campaign)?SEL.ladder(selectionData.facts,selectionKeep()):null}
 const RULE_SHORT={disconnected:'discon',starts_alike:'alike',repeats_a_known_result:'known'};
+const STOP_KINDS=[
+  {head:'broke it', title:'Laws stopped because the law destroys the graph: empty, too dense, disconnected or no giant component.',
+   rules:['empty','too_dense','disconnected','no_giant_component']},
+  {head:'no dimension', title:'Laws stopped with a graph but no dimension: none finite, nothing read, no steady chain, starts with no shape held.',
+   rules:['no_finite_dimension','nothing_read','no_steady_chain','starts_alike','starts_apart_twice','starts_apart_by_history','starts_shape_unread','reading_lost','no_reading','unsettled_twice','no_second_rung','unsettled','no_plateau','not_promising','early_stage']},
+  {head:'known', title:'Laws stopped as already known: a lattice start that kept its shape, or a result many laws already reached.',
+   rules:['kept_shape','repeats_a_known_result']},
+  {head:'out of reach', title:'Laws stopped by what the fleet can afford: over budget, memory ceiling, cut, failed or the deep lane full.',
+   rules:['over_budget','memory_ceiling','cut','failed','deep_lane_full','invalid_spec']}];
+const STOP_KIND_OF=Object.fromEntries(STOP_KINDS.flatMap(kind=>kind.rules.map(rule=>[rule,kind.head])));
 function ruleShort(g){return RULE_SHORT[g]||String(g).replace(/_/g,' ')}
 function renderSelection(){rungLadderRow()}
 function chooseFilter(ev){const t=ev.target;if(!t)return;const f=homeFilter;
@@ -2492,7 +2499,7 @@ document.getElementById('campaignsReload')?.addEventListener('click',()=>refresh
 document.getElementById('campaignsNew')?.addEventListener('click',()=>{
   const rows=(campaignsData&&campaignsData.campaigns)||[];
   if(rows.length)openCampaignAuthor(rows[0].campaign_id)});
-window.GSD_APP_READY=true; window.GSD_APP={heardWork,paintLiveMode,ladderPerLaw,lawCode,lawCodeQuery,lawGroupOf,paintLiveGroups,LAW_GROUPS,renderWorkerCount,setWorkerCount,renderWorkload,setWorkload,renderFilters,chooseFilter,clearFilters,measureFilterHeight,homeFilterPasses,filteredTop,get homeFilter(){return homeFilter;},setUpFolds,toggleFold,chooseLandLattices,landChainPoints,loadExplorer,atlasEinstein,calibMarginBands,markHomeLoading,candidateHref,renderStudyBundles,renderStudyNow,get studyNowRetryMs(){return STUDY_NOW_RETRY_MS;},sideOf,isStandingControls,paintCampaignScope,explorerStudy,mergeFilterOptions,set homeLoading(v){homeLoading=v;},get homeLoading(){return homeLoading;},set landWaiting(v){landWaiting=v;},set studyBundles(v){studyBundles=v;},set reportStatusForTest(v){reportStatus=v;},refreshReports,oneSeedReading,readingFromLine,set reportsAnsweredAt(v){reportsAnsweredAt=v;},get reportsAnsweredAt(){return reportsAnsweredAt;},refreshCampaigns,drawLandscape,drawExplorer,explorerSortBy,set explorerRows(v){explorerRows=v||[];explorerLoaded=true;},get explorerRows(){return explorerRows;},set landscape(v){landscape=v;},set selectionData(v){selectionData=v;},get selectionData(){return selectionData;},set studyHours(v){studyHours=v;},renderSelection,selectionKeep,renderStudyNow,get landscape(){return landscape;},set campaign(v){campaign=v;},get campaign(){return campaign;},get explorerSort(){return explorerSort;},set explorerSort(v){explorerSort=v;},renderHome,renderLive,renderSystem,renderStranded,reportQuietHtml,set reportAdmin(v){reportAdmin=!!v;},memoryAdmissionRow,renderReports,renderCalibration,renderGate,refreshGate,landingPage,renderCampaigns,refreshCampaigns,renderCampaignPanel,renderCampaignAuthor,openCampaignAuthor,set authorGrid(v){authorGrid=v||{};},get authorGrid(){return authorGrid;},set authorWindow(v){authorWindow=v||null;},get authorWindow(){return authorWindow;},set authorCheck(v){authorCheck=v||null;},set campaignsData(v){campaignsData=v||null;},get campaignsData(){return campaignsData;},renderProbeAtlas,renderTop,leaderRow,budgetText,rungLadderRow,get hitPoints(){return hitPoints;},get bandLayout(){return bandLayout;},get labelHits(){return labelHits;},set channelCounts(v){channelCounts=v||{};},get channelCounts(){return channelCounts;},
+window.GSD_APP_READY=true; window.GSD_APP={STOP_KINDS,STOP_KIND_OF,heardWork,paintLiveMode,ladderPerLaw,lawCode,lawCodeQuery,lawGroupOf,paintLiveGroups,LAW_GROUPS,renderWorkerCount,setWorkerCount,renderWorkload,setWorkload,renderFilters,chooseFilter,clearFilters,measureFilterHeight,homeFilterPasses,filteredTop,get homeFilter(){return homeFilter;},setUpFolds,toggleFold,chooseLandLattices,landChainPoints,loadExplorer,atlasEinstein,calibMarginBands,markHomeLoading,candidateHref,renderStudyBundles,renderStudyNow,get studyNowRetryMs(){return STUDY_NOW_RETRY_MS;},sideOf,isStandingControls,paintCampaignScope,explorerStudy,mergeFilterOptions,set homeLoading(v){homeLoading=v;},get homeLoading(){return homeLoading;},set landWaiting(v){landWaiting=v;},set studyBundles(v){studyBundles=v;},set reportStatusForTest(v){reportStatus=v;},refreshReports,oneSeedReading,readingFromLine,set reportsAnsweredAt(v){reportsAnsweredAt=v;},get reportsAnsweredAt(){return reportsAnsweredAt;},refreshCampaigns,drawLandscape,drawExplorer,explorerSortBy,set explorerRows(v){explorerRows=v||[];explorerLoaded=true;},get explorerRows(){return explorerRows;},set landscape(v){landscape=v;},set selectionData(v){selectionData=v;},get selectionData(){return selectionData;},set studyHours(v){studyHours=v;},renderSelection,selectionKeep,renderStudyNow,get landscape(){return landscape;},set campaign(v){campaign=v;},get campaign(){return campaign;},get explorerSort(){return explorerSort;},set explorerSort(v){explorerSort=v;},renderHome,renderLive,renderSystem,renderStranded,reportQuietHtml,set reportAdmin(v){reportAdmin=!!v;},memoryAdmissionRow,renderReports,renderCalibration,renderGate,refreshGate,landingPage,renderCampaigns,refreshCampaigns,renderCampaignPanel,renderCampaignAuthor,openCampaignAuthor,set authorGrid(v){authorGrid=v||{};},get authorGrid(){return authorGrid;},set authorWindow(v){authorWindow=v||null;},get authorWindow(){return authorWindow;},set authorCheck(v){authorCheck=v||null;},set campaignsData(v){campaignsData=v||null;},get campaignsData(){return campaignsData;},renderProbeAtlas,renderTop,leaderRow,budgetText,rungLadderRow,get hitPoints(){return hitPoints;},get bandLayout(){return bandLayout;},get labelHits(){return labelHits;},set channelCounts(v){channelCounts=v||{};},get channelCounts(){return channelCounts;},
 set landscapePayload(v){landscape=v?{campaign_id:campaign,...v}:null;} ,get landscapePayload(){return landscape;},set overviewPayload(v){last=v||null;},get overviewPayload(){return last;}};const stale=document.getElementById('gsdClientFailure');if(stale)stale.remove();const copyRaw=document.getElementById('copyRawJson');if(copyRaw)copyRaw.onclick=async()=>{const raw=document.getElementById('raw'),text=raw?.dataset.copyText||raw?.textContent||'';const prior=copyRaw.textContent;try{const ok=await copyText(text);copyRaw.textContent=ok?'copied':'copy failed'}catch(_){copyRaw.textContent='copy failed'}setTimeout(()=>{copyRaw.textContent=prior},1200)};
 let filterHeight=0;
 function measureFilterHeight(host){const el=host||document.getElementById('filterPanel');if(!el)return filterHeight;const box=typeof el.getBoundingClientRect==='function'?el.getBoundingClientRect():null;const measured=Math.ceil((box&&box.height)||el.offsetHeight||0);if(!(measured>0)||measured===filterHeight)return filterHeight;filterHeight=measured;document.documentElement.style.setProperty('--gsd-filter-h',measured+'px');try{window.dispatchEvent(new CustomEvent('rr:hero-metrics',{detail:{filterHeight:measured}}))}catch(_){}return measured}

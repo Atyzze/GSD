@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 905
+# Handoff: the state of GSD at build 906
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -48,7 +48,9 @@ compared in the centre's form (`observability/likeness.py`, `gsd-likeness-2`). A
 50% each way (a change: not at rest, no edge); a curve parts only where it still parts at the
 largest size read; a mapped zone's edges are judged again at 16,384 under each new rule (`ended_again`). **The
 heading from 905** (13:42): every dex law tagged with a zone, a law near a failed family a centre in turn, the study
-saying when its dex is zoned (906); zones of one class across term sets (907). Every page follows an event stream
+saying when its dex is zoned (907); zones of one class across term sets (908). Since 906 (the operator, 2026-11-28
+14:00) a seed and its probes are one unit of work: the executor that grew a seed probes it at once, the queue only for
+what that leaves; the fleet ladder's stops are four kinds. Every page follows an event stream
 fed by Postgres's notifications and reads again when the work changes; a pushed law keeps the code it was pushed with
 on every page, and a law page draws each size from the campaign of the law with the most seeds there.
 
@@ -101,8 +103,11 @@ in `docs/HISTORY.md`):
 * 904: a gap the seeds cannot tell apart is no gap, the centre read as its steps are, P1's search judged again from
   its runs; the Map page names each run of the search by its part and walks through the search; the fleet ladder's
   older columns. Read from study 178's bundle of 2026-11-28 11:06Z (notes). A restart of the fleet.
-* 905: zones found the way universality classes are: at rest how the chain moves checked once, not stepped, a curve's gap judged at the largest size read, the seeds' spread beside an edge, mapped zones' edges judged
-  again. A restart of the fleet.
+* 905: zones found the way universality classes are: at rest how the chain moves checked once, not stepped, a
+  curve's gap judged at the largest size read, the seeds' spread beside an edge, mapped zones' edges judged again. A
+  restart of the fleet.
+* 906: a seed probed by the worker that grew it, at once; the fleet ladder's probing running and queue gone, its
+  stops as broke it, no dimension, known and out of reach. A restart of the fleet.
 
 **Before that, 871 to 885** (the handover of 886 read them):
 
@@ -130,10 +135,10 @@ and 862 the focus and the Map page; 864 to 869 no law done, study 176 seeded fro
 `import/` folder; 870 a handover. The baseline the paper rests on (174's bundle of 2026-11-24 14:22Z, 175's of 08:35Z,
 the calibration table) and what it shows: `docs/WHERE_WE_ARE.md` and `docs/paper/GSD_PAPER.md`.
 
-**Open threads at 905**, each with its home:
+**Open threads at 906**, each with its home:
 
 * **Pull requests**: 864 to 901 (#11 to #43) merged by the operator; `main` holds 901. Open: 902's (#44), 903's
-  (#45), 904's (#46) and 905's, each made on the one before: merged in that order.
+  (#45), 904's (#46), 905's (#47) and 906's, each made on the one before: merged in that order.
 * **Study 178 at its bundle of 2026-11-28 11:06Z** (build 903): P1's zone (S178-C12-G67) chosen at 09:57Z, its ten
   lines stepped by 10:45Z (44 laws in E), its edges at 1.25% to 11% all on reach's slope, P1 itself 0.954 in N and
   1.048 in S on a 5% band (904's notes); its edges being read again at 16,384 when 904 was made.
@@ -181,7 +186,7 @@ sometimes with the operator's words typed above it; a context that opens either 
 
 ## What is live
 
-* **Study 178** (887) runs on 903 at its bundle of 2026-11-28 11:06Z; 904 and 905 apply to it with one restart of
+* **Study 178** (887) runs on 903 at its bundle of 2026-11-28 11:06Z; 904 to 906 apply to it with one restart of
   the fleet (the zone's judge: P1's search judged again from its runs, its centre run once in E; zone 1's edges judged
   again at 16,384, its centre run once in N). Its mode is the flag `fleet_mode`, its push list and the N-push's
   ladder the focus state's `pushed`, `depth_now` and `campaigns.P` (`docs/ARCHITECTURE.md`, "The fleet's three
@@ -322,7 +327,7 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **902's to 905's pull requests** (#44 to #47): theirs to merge, in that order; 905 applied to study 178 with one
+* **902's to 906's pull requests** (#44 to #48): theirs to merge, in that order; 906 applied to study 178 with one
   restart of the fleet.
 * **G133 off the push list** (`docs/ROADMAP.md`, "Questions for the operator"): unpushed at 2026-11-27 22:32Z.
 * **Study 178's next bundle** once P1's search, judged again, has found its edges: where its lines now step to, and
