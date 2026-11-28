@@ -88,6 +88,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_178_criterion.json",
    "laws": 10000,
    "status": "designed on 887 from nothing, the dex of 177 to be read in at its start; starts on 887 in a folder of its own"
+  },
+  {
+   "id": "179",
+   "notes": "Study 179, the zone map started again from nothing: group A draws 10,000 laws blind in four new batches of 2,500 on 178's rules, the base load run only when no zone, depth or Dex work is queued; a dex read in becomes its own campaign, every law run again and checked chain by chain, and every zone it carries searched again from nothing, its recorded edges read first, its central law pushed to 1,048,576 while the next zone is searched, on build 907.",
+   "design": "graph_scale_dynamics/resources/readings/study_179_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_179_criterion.json",
+   "laws": 10000,
+   "status": "designed on 907 from nothing, the newest dex of 178 to be read in at its start; starts on 907 in a folder of its own"
   }
  ]
 }

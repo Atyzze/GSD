@@ -576,6 +576,15 @@ list, in the N-push). The Map page's first line says what each does, in
 amber if the focus's step fails. Seeding it from a bundle is the step after it runs on its own; a bundle of 176 made on
 870 or later reads its science (f5c045e195fdb4d2).
 
+**Starting study 179** (907; the operator, 2026-11-28 15:35): stop study 178's fleet, then in a new folder `uv run
+python main.py run --allow-host <host> --study 179`, and put 178's newest dex (`export/dex_178_*.tar.zst` of its
+folder) into the new folder's `import/`, before or after the start. Four blind batches and the focus begin at once;
+within a minute the dex is read in as its own campaign and every law of it runs again and is checked chain by chain.
+Then P1's zone, then each zone the dex carries, its centre searched again with its recorded edges read first, each
+central law pushed to 1,048,576 while the next zone is searched. A zone read in passes no law over: the Map page's
+zones are those this folder mapped, each line "as recorded" where its recorded edge still held. Its criterion:
+`graph_scale_dynamics/resources/readings/study_179_criterion.json`.
+
 **Seeding a study from the dex** (882). Put a dex (`dex_*.tar.zst`, from a folder's `export/` or `tools/dex.py
 make`) into the new folder's `import/`, before or after its start: within a minute the controller reads it in, its
 scoring laws go into the seeded campaign and the focus takes the best of them at its next step on its score in the

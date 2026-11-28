@@ -468,4 +468,4 @@ body[data-gsd-freshness="stale"] .live-clock,body[data-gsd-freshness="offline"] 
 
 .gates-fold>summary{cursor:pointer;list-style:none}.gates-fold>summary::-webkit-details-marker{display:none}.gates-fold>summary h2{display:inline-block;margin:0}.gates-fold>summary::before{content:'\25b8';color:var(--muted);margin-right:6px}.gates-fold[open]>summary::before{content:'\25be'}.gates-fold[open]>summary{margin-bottom:8px}
 .live-mode{text-transform:none;letter-spacing:0;font-size:11px;border:1px solid var(--line2);border-radius:3px;padding:1px 6px;color:var(--text)}.live-mode:empty{display:none}.live-mode-push{border-color:var(--orange)}.live-mode-zone{border-color:var(--blue)}.live-mode-blind{border-color:var(--green)}
-.map-step-was{opacity:.45;text-decoration:line-through}.map-search-key{margin:3px 0}.map-search-how ol{margin:4px 0 4px 18px;padding:0}.map-zone-why summary,.map-search-how summary{cursor:pointer;color:var(--muted)}
+.map-search-key{margin:3px 0}.map-search-how ol{margin:4px 0 4px 18px;padding:0}.map-zone-why summary,.map-search-how summary{cursor:pointer;color:var(--muted)}

@@ -122,7 +122,11 @@ def test_the_zones_are_searched_one_after_another_the_first_s_laws_passed_over_a
         carried = [z for r in part["regions"] for z in r.get("zones") or []]
         assert [z["centre"] for z in carried] == [z["centre"] for z in found]
         assert zone_search.passed_over(carried, {law: e["spec"] for law, e in part["laws"].items()}).keys() >= {
-            law for _c, law, _s in first + second}, "a dex read in passes over every law its zones hold"
+            law for _c, law, _s in first + second}, "the zones carried say every law they hold"
+        read_in = {"regions": [dict(r, seeded_from={"study": "178", "bundle": written.name}) for r in part["regions"]]}
+        assert zone_search.zones(read_in) == [] and [z["centre"] for z in zone_search.imported(read_in)] == [
+            z["centre"] for z in found], "a study that reads them in passes no law over until it maps each again"
+        assert zone_search.prior_of(zone_search.imported(read_in)[0])["term 1 c0 +"]["lo"] == 0.55
     said = subprocess.run([sys.executable, str(ROOT / "tools" / "dex.py"), "zones", str(written), "--as-verified"],
                           capture_output=True, text=True, check=True, cwd=ROOT).stdout
     assert f"{found[0]['label']}: mapped, made" in said and "held to 16384" in said, said

@@ -172,7 +172,7 @@ def controls() -> set[str]:
 
 
 def choose(repo, state: dict, without: set[str] | None = None) -> dict:
-    from graph_scale_dynamics.operations import focus, study_seed
+    from graph_scale_dynamics.operations import focus, study_seed, zone_search
     campaign_id = study_seed.campaign_of(state)
     radius = float(state["plan"]["neighbourhood"]["confirm_radius"])
     known, held, off = _codes(state), controls(), study_seed.let_go(state)
@@ -187,25 +187,66 @@ def choose(repo, state: dict, without: set[str] | None = None) -> dict:
     known = known_first(repo, state, set(without or ()))
     if known is not None:
         seeds = known.pop("campaign")
+        recorded = _recorded(state, known["centre"])
+        if recorded is not None:
+            known["prior"] = zone_search.prior_of(recorded)
         why = (f"{known['code']}, the lattice control, before any law of the dex: its answer is known, and a zone "
                f"around it says how wide the region is where a lattice start keeps its shape and where the empty "
                f"start's trap begins and ends; on paper {known['paper']['words']}; then {found['why']}")
         return dict(found, chosen=known, why=why, at=utc_now(), campaign=seeds, centre=known["centre"],
                     code=known["code"])
+    again = imported_first(state, set(without or ()), laws)
+    if again is not None:
+        return dict(found, chosen=again, why=again["why"], at=utc_now(), campaign=campaign_id,
+                    centre=again["centre"], code=again["code"])
     chosen = found["chosen"]
     return dict(found, at=utc_now(), campaign=campaign_id,
                 **({"centre": chosen["centre"], "code": chosen["code"]} if chosen else {}))
 
 
+def _done_centres(state: dict, without: set[str]) -> set[str]:
+    from graph_scale_dynamics.operations import zone_search
+    done = set(without) | {str(z.get("centre")) for z in state.get("zones_chosen") or [] if z.get("centre")}
+    return done | {str(z.get("centre")) for z in zone_search.zones(state) if z.get("centre")}
+
+
+def _recorded(state: dict, centre: str) -> dict | None:
+    from graph_scale_dynamics.operations import zone_search
+    return next((z for z in zone_search.imported(state) if str(z.get("centre")) == str(centre)), None)
+
+
+def imported_first(state: dict, without: set[str], laws: dict[str, dict]) -> dict | None:
+    from graph_scale_dynamics.operations import zone_search
+    from graph_scale_dynamics.research import degree_screen as D
+    done = _done_centres(state, without)
+    for zone in zone_search.imported(state):
+        centre = str(zone["centre"])
+        entry = laws.get(centre)
+        if centre in done or entry is None or entry.get("verdict") == "denied" or not entry.get("spec"):
+            continue
+        prior = zone_search.prior_of(zone)
+        origin = zone.get("imported_from") or {}
+        name = f"study {origin.get('study') or '?'}'s {zone.get('region') or zone.get('label')}"
+        code = entry.get("code") or zone.get("label") or centre[:12]
+        edges = sum(1 for p in prior.values() if p.get("hi") is not None)
+        why = (f"{code}, the centre of {name}, searched again from nothing it recorded: its {edges} recorded edges "
+               f"read first, inside and outside, every other line from its recorded extent; a line that reads as "
+               f"recorded is done in two reads, one that does not is stepped and halved from there")
+        return {"centre": centre, "code": code, "members": [centre], "near_laws": [centre], "laws": 1, "near": 1,
+                "prior": prior, "imported": {"study": origin.get("study"), "region": zone.get("region"),
+                                             "label": zone.get("label"), "edges": edges},
+                "paper": D.screen(entry["spec"]), "why": why}
+    return None
+
+
 def known_first(repo, state: dict, without: set[str]) -> dict | None:
-    from graph_scale_dynamics.operations import focus, zone_search
+    from graph_scale_dynamics.operations import focus
     from graph_scale_dynamics.operations import standing_controls as S
     criterion = S.load_criterion()
     seeds = (state.get("campaigns") or {}).get(focus.SEEDS)
     if not criterion or seeds is None:
         return None
-    done = set(without) | {str(z.get("centre")) for z in state.get("zones_chosen") or [] if z.get("centre")}
-    done |= {str(z.get("centre")) for z in zone_search.zones(state) if z.get("centre")}
+    done = _done_centres(state, without)
     entry = Z.known_first(S.laws(criterion), done=done)
     if entry is None:
         return None
@@ -336,5 +377,5 @@ def reading(state: dict | None) -> dict | None:
 
 
 __all__ = ["CONTRACT", "STATE", "ZONE", "by_of", "chains_here", "choose", "controls", "decided", "first", "judged",
-           "keep", "known_first", "laws_held", "level_of", "next_zone", "owed", "path_of", "read_to_level", "reading", "recorded",
+           "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "owed", "path_of", "read_to_level", "reading", "recorded",
            "records", "searched", "taken", "verdict_of", "waiting", "words"]

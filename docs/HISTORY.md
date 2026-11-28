@@ -1841,6 +1841,36 @@ made; a time without a Z is the operator's local time.
   their numbers, which 4 would give us the most interesting overview?"): 906, the worker that grew a seed probing it
   at once, the probing lane's running and queue columns gone, the stops as broke it, no dimension, known and out of
   reach. It replaces the probes as a lane of their own (the executor's split of its slots stays for what is left).
+* **A fresh study, every zone verified again, nothing assumed** (2026-11-28 14:58: "start a new clean study from
+  fresh where we again import the dex that now contains a few zones [...] and verifies all existing/defined zones
+  starting at the base"; 15:01: "I rather not write extra code to support legacy structures, I rather upgrade it all
+  under the new paradigm and do it all over from fresh than letting state rot creep in anywhere"; 15:35: "nothing is
+  assumed, everything is re-computed and verified [...] test its known boundaries throughly and push its central law
+  to 1M, dont wait for it to finish, continue exploring the next zone"; 14:52: "reduce the starting 10 campaigns for
+  random seeds to 4"): 907, study 179 designed, zones read in searched again with their recorded edges read first,
+  904's and 905's re-judging removed. It replaces 891's zones carried in the dex as zones of the study that reads them.
+* **Zero first, then the edges** (2026-11-28 16:08: "before testing their effect of changing 5-10-20% w/e ... first
+  try 0? see if it makes ANY difference at all, if no, discard it [...] find the core of the observation/relationship
+  basically, and then once confirmed to matter, then wiggle it 5-10..% in steps indeed to find the edges"): 907, each
+  term (and at zero temperature the move mix and locality) switched off before any line is stepped, a line never
+  stepped where its term off reads alike.
+* **A campaign per zone, every dex law tagged** (2026-11-28 15:01: "I think it's the cleanest cut to subdivide the
+  zones using existing containers [...] it seperates the numbers neatly per law"): for 908.
+* **The zone gate for the blind draw** (2026-11-28 15:35: "allocate blind searches again and extend it with new zone
+  gates that stop blind draws from wasting compute on a region we've already mapped before, until at least 99% of all
+  the draws get auto rejected due to previously seen, perhaps then its time to start searching blindly once again but
+  in delibarete edge/overlap zones instead"): for 908.
+* **The law page in pages, no flicker** (2026-11-28 15:35: "4 pages/overviews on the candidate, and every time, a 4x4
+  chart grid and then its table underneath showing no new data that wasnt already visible in the 4x4 grid above [...]
+  maybe we only need 2 such pages"; "we dont want to see the page flicker, even the page scroll bar completely resizes
+  with it"); **a snapshot of a law to the clipboard** (14:52: "generate a png or w/e img format to the clipboard that
+  we can ctrl v elsewhere to get an instant snapshot of the law behavior accross the N ladder"; "a thumbnail of the
+  central law with its 4x4 motif"): open, after 908.
+* **The project's own map** (2026-11-28 15:35: "our own ... graph [...] to best represent our entire project
+  high-concept level without needing specific code lines, but contains references to classes/files & function names
+  [...] an intractable 3d object within a building you can fly around in, but also have 2d overviews taking up half
+  the screen [...] we only want to start working on this as soon as the zoning functionality is 100% solid/done/
+  automated"): last, once the zone map runs from blind draws alone.
 * The 2019 model is run again only after the paper's three studies (2026-11-19 22:05, of the row "The 2019 model by
   its own procedure: a sandbox measurement to its paper's sizes, 1,048,576 on your host when it suits you": "This is
   for after we're doing with our A, B and C study"): the sandbox run to the paper's sizes and the host's two
