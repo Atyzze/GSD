@@ -21,7 +21,7 @@ NEIGHBOURHOOD, BOUNDARIES, MAPPED, UNCONFIRMED, INVALIDATED, PARKED = (
 ENDED = (MAPPED, UNCONFIRMED, INVALIDATED, PARKED)
 ROBUST, ITS_SEEDS, ITS_DIGITS = "robust", "its seeds", "its exact parameters"
 DOS = ("start", "law", "skip", "back", "stop", "settings", "split", "run_on", "seed", "lean", "order", "push", "unpush",
-       "push_move", "push_past")
+       "push_move", "push_past", "push_to")
 QUEUE_LENGTH = 100
 FOCUS_LIST, DEPTH_LIST = "focus", "depth"
 LIST_SHOWN = 10
@@ -33,7 +33,7 @@ KNOCKOUT = "term off"
 MAPPED_PER_TYPE = 3
 KNOWN_FROM_THE_TABLE = 1
 INTERVAL_SECONDS = 60.0
-SEARCHING_INTERVAL_SECONDS = 15.0
+SEARCHING_INTERVAL_SECONDS = 5.0
 FAILED_FLAG = "study_focus_failed"
 TYPICAL_EVERY_SECONDS = 300.0
 BEHIND = 10_000_000_000
@@ -41,6 +41,8 @@ BY_SCORE, BY_BUNDLE, BY_OUTLIER, BY_OPERATOR, BY_ZONE = "score", "bundle", "outl
 OWN_CAMPAIGN, SEEDS_CAMPAIGN = "its own campaign", "its seeds' campaign"
 SET_ASIDE_WHY = "an outlier set aside: a scoring law waits, and outliers come only once every scoring law is mapped"
 _LAST: dict[str, float] = {}
+_TOOK: dict[str, float] = {}
+STEP_SHARE = 0.2
 
 
 def plan(tree=None) -> dict:
@@ -65,6 +67,8 @@ def coded(state: dict) -> dict:
 
     put(state.get("current"))
     put(state.get("depth_now"))
+    for entry in state.get("aside") or []:
+        put(entry)
     for name in ("contenders", "depths", "inside", "skipped", "depth_done", "set_aside"):
         for entry in (state.get(name) or {}).values():
             put(entry)
@@ -591,6 +595,8 @@ def _chosen(repo, state: dict, law: str | None, ranked: list | None = None) -> d
     zone = dex_check.taken(state) if not law else None
     if zone is not None:
         return zone_entry(repo, state, zone)
+    if not law and state.get("aside"):
+        return None
     ranked = best(repo, state["study"]) if ranked is None else ranked
     if not law:
         from graph_scale_dynamics.operations import dex_groups
@@ -867,6 +873,7 @@ def _summary(current: dict) -> dict:
             "boundaries": {p: {"between": [line["lo"], line["hi"]], "kinds": [line["lo_kind"], line["hi_kind"]],
                                "why": line.get("why")} for p, line in (current.get("lines") or {}).items()},
             "began_utc": current.get("began_utc"), "ended_utc": current.get("ended_utc"),
+            **({"stepped_aside_utc": current["stepped_aside_utc"]} if current.get("stepped_aside_utc") else {}),
             "terms": current.get("terms"), "core": current.get("core"), "terms_kept": current.get("terms_kept"),
             "needs": current.get("needs"), "kind_from": current.get("kind_from"),
             "chosen_by": current.get("chosen_by"),
@@ -1065,7 +1072,8 @@ def _finish(repo, state: dict, current: dict) -> None:
             region.setdefault("cores", {})[str(summary.get("label") or summary["law"])] = summary["core"]
         state["events"].append({"at": utc_now(), "law": current["label"], "region": region["name"]})
     state["done"].append(summary)
-    state["current"] = None
+    if state.get("current") is current:
+        state["current"] = None
     if current.get("search") is not None:
         from graph_scale_dynamics.operations import zone_search
         zone_search.ended(repo, state, current, region)
@@ -1076,6 +1084,8 @@ def place_of(state: dict | None, law: str) -> dict | None:
         return None
     if (state.get("current") or {}).get("law") == law:
         return {"region": None, "how": "in focus now"}
+    if any(held.get("law") == law for held in state.get("aside") or []):
+        return {"region": None, "how": "its edges being read, beside the zone in focus"}
     region = R.name_of(state, law)
     if region:
         return {"region": region, "how": "mapped"}
@@ -1285,6 +1295,10 @@ def act(repo, body: dict, *, tree=None) -> dict:
     elif do == "push_past":
         from graph_scale_dynamics.operations import push
         return {"ok": True, "did": do, **push.past(repo, str(body.get("law") or ""), campaign=body.get("campaign") or None)}
+    elif do == "push_to":
+        from graph_scale_dynamics.operations import push
+        return {"ok": True, "did": do, **push.to(repo, str(body.get("law") or ""), int(body.get("n") or 0),
+                                                 campaign=body.get("campaign") or None)}
     elif do in ("push", "unpush"):
         from graph_scale_dynamics.operations import push
         return {"ok": True, "did": do, **push.toggle(repo, str(body.get("law") or ""),
@@ -1322,23 +1336,69 @@ def step(repo, *, now: float | None = None, force: bool = False) -> dict | None:
     if state is None or state.get("stopped"):
         return None
     clock = time.monotonic() if now is None else float(now)
-    if not force and clock - _LAST.get(state["study"], -1e18) < interval_of(state):
+    if not force and clock - _LAST.get(state["study"], -1e18) < rest_of(state):
         return None
     _LAST[state["study"]] = clock
+    began = time.monotonic()
     try:
         done = _step(repo, state)
     except Exception as exc:
         failed(repo, exc)
         raise
+    finally:
+        _TOOK[state["study"]] = time.monotonic() - began
     passed(repo)
     return done
 
 
+def rest_of(state: dict | None) -> float:
+    took = float(_TOOK.get(str((state or {}).get("study")), 0.0))
+    return max(interval_of(state), took / STEP_SHARE)
+
+
+def searching(state: dict | None) -> bool:
+    from graph_scale_dynamics.operations import dex_check
+    state = state or {}
+    current = state.get("current") or {}
+    if current.get("search") is not None and current.get("stage") not in ENDED:
+        return True
+    return bool(state.get("aside")) or dex_check.taken(state) is not None
+
+
 def interval_of(state: dict | None) -> float:
-    current = (state or {}).get("current") or {}
-    stage = (current.get("search") or {}).get("stage")
-    searching = current.get("stage") not in ENDED and stage in ("edges", "confirming")
-    return SEARCHING_INTERVAL_SECONDS if searching else INTERVAL_SECONDS
+    return SEARCHING_INTERVAL_SECONDS if searching(state) else INTERVAL_SECONDS
+
+
+def waits_of(repo, state: dict) -> dict:
+    from graph_scale_dynamics.operations import dex_check, push, zone_search
+    rows = []
+    for held, where in [(state.get("current"), "in focus")] + [(e, "beside it") for e in zone_search.aside(state)]:
+        if not held or held.get("stage") in ENDED or not held.get("search"):
+            continue
+        rows.append({"label": held.get("label"), "where": where, "stage": held["search"].get("stage"),
+                     "on": zone_search.waits_on(repo, state, held)})
+    first = push.ahead(state, {})
+    pushed = None
+    if first is not None:
+        entry = (state.get("contenders") or {}).get(first) or {}
+        pushed = {"label": entry.get("label") or first[:12], "to": push.ceiling_of(state, first),
+                  "at": (state.get("depths") or {}).get(first, {}).get("deepest")}
+    return {"at": utc_now(), "zones": rows, "pushed": pushed, "checking": dex_check.waiting(state),
+            "chosen": (dex_check.taken(state) or {}).get("code"), "words": waits_words(state, rows, pushed)}
+
+
+def waits_words(state: dict, rows: list[dict], pushed: dict | None) -> str:
+    from graph_scale_dynamics.operations import dex_check
+    said = [f"{row['label']} ({row['where']}): {row['on']['words']}" for row in rows]
+    if pushed:
+        said.append(f"{pushed['label']} is pushed to N={int(pushed['to']):,}")
+    if said:
+        return "; ".join(said)
+    if dex_check.waiting(state):
+        return "the dex read in is being checked: every law runs again before a zone is chosen"
+    if dex_check.taken(state) is not None:
+        return "a zone is chosen and begins at the focus's next step, within seconds"
+    return "no zone has work: the blind draw has every worker"
 
 
 def taken_as_outlier(current: dict | None) -> bool:
@@ -1369,9 +1429,18 @@ def _step(repo, state: dict) -> dict:
     ranked = [] if dex_check.waiting(state) else best(repo, state["study"])
     set_aside(repo, state, ranked)
     added = len(contenders(repo, state, ranked))
+    from graph_scale_dynamics.operations import zone_search
+    for held in list(zone_search.aside(state)):
+        added += zone_search.advance(repo, state, held)
+        if held["stage"] in ENDED:
+            state[zone_search.ASIDE].remove(held)
+            _finish(repo, state, held)
     current = state.get("current")
     if current is not None and current["stage"] not in ENDED:
         added += advance(repo, state)
+        if current.get("search") is not None and current["stage"] not in ENDED \
+                and zone_search.step_aside(repo, state, current):
+            current = None
     if current is not None and current["stage"] in ENDED:
         _finish(repo, state, current)
         current = start_next(repo, state, ranked=ranked)
@@ -1398,6 +1467,9 @@ def _step(repo, state: dict) -> dict:
                 stamped.setdefault(need["what"], utc_now())
             else:
                 stamped.pop(need["what"], None)
+    for held in zone_search.aside(state):
+        held["needs"] = needs(state, held)
+    state["waits"] = waits_of(repo, state)
     state["typical"] = typical_of(repo, state)
     save(repo, state)
     return {"stage": (current or {}).get("stage"), "added": added, "label": (current or {}).get("label")}
@@ -1666,7 +1738,7 @@ def _doing(state: dict) -> str:
         from graph_scale_dynamics.operations import zone_search
         stage = (zone_search.stage_words(current["search"]) if current.get("search")
                  else STAGE_WORDS.get(current.get("stage"), current.get("stage")))
-        said = f"in focus: {current.get('label')}{chosen_words(current)}, {stage}"
+        said = f"in focus: {current.get('label')}{chosen_words(current)}, {stage}{aside_words(state)}"
         if current.get("standing") == "bundle":
             said += (f", on its bundle's score ({origin_words(current.get('origin'))}) until this folder reads it at "
                      f"N={read_n:,}")
@@ -1674,6 +1746,8 @@ def _doing(state: dict) -> str:
             said += f"; its neighbours wait for its own kind at N={read_n:,}"
         return said + depth
     from graph_scale_dynamics.operations import dex_check
+    if state.get("aside"):
+        return "no zone left to begin" + aside_words(state) + depth
     verifying = dex_check.words(state)
     if verifying:
         return verifying + depth
@@ -1683,14 +1757,44 @@ def _doing(state: dict) -> str:
                 f"focus once it scores here at N={read_n:,} or a bundle is seeded" + depth)
     if not any(entry.get("status") == "waiting" for entry in queue):
         return "idle: every scoring law is mapped, inside a mapped zone or skipped" + depth
-    return "waiting for the focus's next step (once a minute)" + depth
+    return "waiting for the focus's next step (once a minute, every few seconds while a zone is searched)" + depth
+
+
+def placed(state: dict, summary: dict | None) -> dict | None:
+    if not summary:
+        return summary
+    from graph_scale_dynamics.operations import dex_groups
+    found = dex_groups.class_of(state, str(summary.get("law"))) or {}
+    search = summary.get("search") or {}
+    imported = search.get("imported") or {}
+    name = found.get("name") or (search.get("class") or {}).get("name")
+    said = []
+    if found.get("zone") is not None:
+        said.append(f"candidate zone {found['zone']} of the Dex page")
+    if name:
+        said.append(f"class {found['class']} ({name})" if found.get("class") is not None else f"class: {name}")
+    if imported.get("region"):
+        said.append(f"study {imported.get('study') or '?'}'s {imported['region']}, searched again")
+    summary["place"] = {"zone": found.get("zone"), "class": found.get("class"), "class_name": name,
+                        "role": found.get("role"), "region": imported.get("region"),
+                        "region_study": imported.get("study"), "words": ", ".join(said) or None}
+    return summary
+
+
+def aside_words(state: dict) -> str:
+    held = [entry for entry in state.get("aside") or [] if entry.get("search")]
+    if not held:
+        return ""
+    names = ", ".join(str(entry.get("label")) for entry in held)
+    n = int(held[0]["search"].get("confirm_n") or 0)
+    return f"; beside it {names} {'has its' if len(held) == 1 else 'have their'} edges read at N={n:,}"
 
 
 def reading_of(state: dict) -> dict:
     from graph_scale_dynamics.operations import dex_check, study_seed
     current = state.get("current")
     return {"contract": CONTRACT, "study": state["study"], "campaigns": state["campaigns"], "doing": doing_of(state),
-            "current": _summary(current) if current else None,
+            "current": placed(state, _summary(current)) if current else None,
             "points": len((current or {}).get("points") or {}), "lines": len((current or {}).get("lines") or {}),
             "contenders": state.get("depths") or {law: dict(e) for law, e in state["contenders"].items()},
             "done": state["done"], "inside": state.get("inside") or {}, "stopped": bool(state.get("stopped")),
@@ -1708,6 +1812,8 @@ def reading_of(state: dict) -> dict:
             "next_settings": settings_of(state["next_plan"]) if state.get("next_plan") else None,
             "dex_check": dex_check.reading(state),
             "pushed": [dict(e) for e in state.get("pushed") or []],
+            "aside": [placed(state, _summary(held)) for held in state.get("aside") or []],
+            "waits": state.get("waits"),
             "events": (state.get("events") or [])[-30:]}
 
 

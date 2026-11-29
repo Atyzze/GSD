@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+CONTRACT = "gsd-law-place-1"
+
+
+def conditions_of(repo, state: dict | None, law: str, campaign: str | None) -> tuple[dict | None, str | None]:
+    from graph_scale_dynamics.operations import dex_groups
+    kept = dex_groups.conditions(repo).get(str(law))
+    if kept:
+        return kept, "as the dex's check read it"
+    if campaign is None:
+        return None, None
+    try:
+        found = dex_groups.conditions_of(repo, str(campaign), str(law))
+    except (ArithmeticError, KeyError, TypeError, ValueError):
+        found = None
+    return found, ("read from its own runs in this campaign" if found else None)
+
+
+def class_of(found: dict | None) -> dict | None:
+    from graph_scale_dynamics.observability import conditions as C
+    if not found:
+        return None
+    key = C.class_of(found)
+    return {"name": C.class_name(key), "role": key[0], "role_words": C.ROLE_WORDS.get(key[0]),
+            "parked": C.PARKED_WHOLE.get(key[0]), "said": C.words(found), "at_n": found.get("at_n"),
+            "starts": C.strip(found)}
+
+
+def ranges_of(zone: dict) -> list[dict]:
+    out = []
+    for name, edge in (zone.get("box") or {}).items():
+        was = edge.get("from")
+        low = None if was is None else float(was) * (1.0 - float(edge.get("down") or 0.0))
+        high = None if was is None else float(was) * (1.0 + float(edge.get("up") or 0.0))
+        edges = zone.get("edges") or {}
+        out.append({"param": name, "from": was, "down": edge.get("down"), "up": edge.get("up"),
+                    "low": low, "high": high, "inessential": bool(edge.get("inessential")),
+                    "edge_down": (edges.get(f"{name} -") or {}).get("held"),
+                    "edge_up": (edges.get(f"{name} +") or {}).get("held")})
+    return out
+
+
+def zones_of(repo, state: dict | None, law: str, spec: dict | None) -> list[dict]:
+    from graph_scale_dynamics.operations import zone_search
+    out = []
+    for zone in zone_search.zones(state):
+        central = str((zone.get("central") or {}).get("law") or "")
+        how = ("its centre" if str(zone.get("centre")) == str(law) else
+               "its central law" if central == str(law) else
+               "one of its laws, read alike to its centre" if str(law) in (zone.get("members") or []) else
+               "inside its edges" if zone_search.within(zone, spec) else None)
+        if how is None:
+            continue
+        edges = list((zone.get("edges") or {}).values())
+        out.append({"how": how, "label": zone.get("label"), "centre": zone.get("centre"), "of": zone.get("of"),
+                    "region": zone.get("region"), "stage": zone.get("stage"),
+                    "class": (zone.get("class") or {}).get("name"), "held_to": zone.get("held_to"),
+                    "edges": len(edges), "held": sum(1 for e in edges if e.get("held")),
+                    "central": zone.get("central"), "core": zone.get("core"), "ranges": ranges_of(zone)})
+    return out
+
+
+def pushed_of(state: dict | None, law: str) -> dict | None:
+    from graph_scale_dynamics.operations import push
+    entry = next((e for e in push.entries(state) if str(e["law"]) == str(law)), None)
+    if entry is not None:
+        return {"listed": True, "to": push.ceiling_of(state, law), "by": entry.get("by"), "since": entry.get("since")}
+    done = next((e for e in reversed((state or {}).get("pushed_done") or []) if str(e.get("law")) == str(law)), None)
+    if done is not None:
+        return {"listed": False, "ended_at": done.get("at_n"), "rule": done.get("rule"), "ended_utc": done.get("ended_utc")}
+    return None
+
+
+def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
+    from graph_scale_dynamics.operations import dex_groups, focus, push
+    law = str(law)
+    spec = focus._spec_of(repo, str(campaign), law) if campaign else None
+    found, source = conditions_of(repo, state, law, campaign)
+    held = dex_groups.class_of(state, law) if state else None
+    return {"contract": CONTRACT, "law": law, "campaign": campaign,
+            "class": class_of(found), "conditions_from": source,
+            "dex": held, "place": focus.place_of(state, law) if state else None,
+            "zones": zones_of(repo, state, law, spec) if state else [],
+            "push": pushed_of(state, law), "cost": push.cost(repo, law), "ladder": list(push.LADDER),
+            "focus": state is not None}
+
+
+__all__ = ["CONTRACT", "class_of", "conditions_of", "pushed_of", "ranges_of", "reading", "zones_of"]

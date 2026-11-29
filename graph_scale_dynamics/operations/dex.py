@@ -645,6 +645,8 @@ def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=Non
         check = checks.get(entry["law"])
         if check is not None:
             entry["verified"] = [v for v in entry["verified"] if v.get("by") != own["name"]] + [check]
+    from graph_scale_dynamics.operations import dex_changes
+    dex["changes"] = dex_changes.between(dex_changes.view_of_parts(parts), dex_changes.view(dex))
     return dex
 
 
@@ -662,6 +664,7 @@ def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str |
     counts = document(dex)["counts"]
     repo.set_flag(FLAG, json.dumps({"at": time.time(), "utc": utc_now(), "path": str(path), "counts": counts,
                                     "why": why or "written on the Map page", **held_now(state),
+                                    "changes": (dex.get("changes") or {}).get("words") or [],
                                     "laws": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"])}, sort_keys=True))
     return path
 

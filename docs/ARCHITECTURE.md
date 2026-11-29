@@ -1019,6 +1019,47 @@ energy change for each move at one node (the lattices are the same at every node
 four steps and one far away (farther pairs are four separate toggles); it returns the least change by kind and
 `untouched`, `None` at a finite temperature. It reads energies, no chain, and nothing in the fleet acts on it.
 
+**Zones side by side, and a search that buys at once** (914, `operations/zone_search.py`, `gsd-zone-search-6`;
+`operations/focus.py`; the plan's `search.side_by_side`, `ahead_depth`, `confirm_to`). Study 182's first zone used
+54% of the core-hours its minutes offered: the focus stepped once a minute outside two stages, each stage bought its
+runs only when the one before was read, and nothing else ran while nine laws were read at 16,384. Since 914:
+`focus.searching` is true from a zone chosen and not yet taken through every stage and while any search stands
+aside, and the focus then steps every `SEARCHING_INTERVAL_SECONDS` (5; `rest_of` lengthens the rest to five times
+the last step's own time). On entering its stepping stage a search buys its centre beside its steps and every term
+switched off in one pass (`_off_put`); on workers the mode leaves free (`free_runs`, three seeds a point) it buys
+each line's first step (`_first_ahead`) and then each line's possible next points to `ahead_depth` verdicts on,
+breadth first (`ahead(line, depth)`, `_look_ahead`); every such step carries `ahead`. `essential` closes the line
+of a term that reads alike switched off unless a step of it was read or bought in its turn. When every run of its
+confirm is bought (`may_step_aside`: its centre and both laws of every edge at `confirm_n`), `step_aside` moves the
+search to `state["aside"]`, calls `dex_check.next_zone`, and the same focus step begins the next zone; each step
+advances every search aside (`focus._step`) and ends it as any search ends (`focus._finish`, which clears
+`state["current"]` only for the law in focus; `zone_search.ended`, which chooses no zone a second time for a search
+that stepped aside). At most `side_by_side` searches stand aside; 0 is one zone at a time. `dex_check.searched`
+passes over the laws of a zone being read, `focus._chosen` gives the ring method no law while a search is aside,
+`modes.zone_work` counts a search aside. A central law joins the push list with `until` = `confirm_to` (65,536):
+`push.ceiling_of` returns it unless the law was pushed past, and the ladder ends it there by its ceiling rule.
+
+**What the fleet waits on** (914, `zone_search.awaited`, `waits_on`; `focus.waits_of`, `state["waits"]`). For the
+zone in focus and each search aside, `awaited` lists the laws a stage waits for with the size and the part (its own
+reading, a law of its zone, its centre beside its steps, a term switched off, a step, an edge, its centre at the
+confirm size); `waits_on` counts their seeds running and queued and says so in words, or that every seed has run
+and its probes are being read. The Map page draws the line under the law in focus with the searches aside.
+
+**The law a row shows, the place of the law in focus, and a law's place** (914, `dex_groups.shown`,
+`focus.placed`, `operations/law_place.py`, `gsd-law-place-1`, `/api/focus/law`). A zone's and a class's law to show
+is the centre a search stood or stands on (`centres_of`), then the law read to the largest size (`depths_known`: the
+check's sizes and the depths), then the best score, with the reason; the reading computes it, the kept state is not
+written on. The law in focus carries `place`: its candidate zone's number, its class and the region of the study it
+is searched again from. `law_place.reading` gives the law page a law's class (from the dex's conditions, or read
+from its own runs), every mapped zone it is the centre of, the central law of, a law of or inside the edges of
+(`zone_search.within`), each parameter's range in its own numbers and which edges held, where its push stands, and
+`push.cost`: each size of `push.LADDER` priced from the law's own runs at the two sizes below it.
+
+**What a dex adds** (914, `operations/dex_changes.py`, `gsd-dex-changes-1`). `view` reduces a dex to its laws
+(code, deepest size run, verifications that agree, class, fingerprint), zones and the bytes of each part;
+`view_of_parts` the same for the dexes and bundles read in; `between` compares two views. `dex.of_folder` puts the
+comparison into every dex written (`changes`), `dex.written` its lines on the page.
+
 **A timing's machine** (908, `operations/hosts.py`, `gsd-host-1`). The controller's dex pass notes the host (CPU
 model from `/proc/cpuinfo`, logical CPUs, physical cores, memory, machine, system, kernel, Python) in the flag
 `hosts_seen` when it differs from the last, at most every ten minutes; its id is a hash of what names the machine.

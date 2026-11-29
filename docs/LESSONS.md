@@ -29,6 +29,23 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 914
+
+One build on study 182's first bundle, 19 minutes after its check (2026-11-29), the first of four made in one go.
+
+1. **A loop's idle time is in its waits, and a bundle's timestamps say which.** 182's first zone used 54% of its
+   core-hours. Its events, laid in a row, showed two waits of a minute where nothing was run, each stage buying
+   only after the one before was read, and a quarter hour of nine long runs with nothing beside them. None of it was
+   the scheduler. Read a search's `put_utc` and `read_utc` and the events before changing how work is shared out.
+2. **A fallback takes what the main path has not finished.** With a search aside and no zone left to begin, the
+   ring method took a law of the zone still being read, and the rule chose one of its members as the next centre.
+   Anything a state "in between" holds has to be named to every chooser (`dex_check.searched`, `focus._chosen`).
+3. **A test whose readings come at once never sees a wait.** The stepping test read every run the moment it was
+   bought, so a search could not be caught stepping aside; holding the 16,384 readings back for a few steps showed
+   both faults above.
+4. **A summary of what someone said is not their words.** What the operator said aloud over 182's pages reached this
+   build as another model's summary; the notes say so and quote only what they typed.
+
 ## From the session of 913
 
 One build on study 181's bundle and the handover written on it (2026-11-29). What went wrong on the way, each with

@@ -1,60 +1,50 @@
-# The next build is 914
+# The next build is 915
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: read study 182's bundle, then build on the paper test
+## Where to begin: read study 182's bundle, then make the schemes
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 913
-are made (`docs/build_notes/`); 871 to 901 are on `main` (#18 to #43), 902 to 907 in their pull requests (#44 to
-#49), 908 to 913 made on 907's archive in sessions whose push was refused, their archives sent in the chat (their
-pull requests to open, in order, on 907's): branch from the newest `main` holds, or work from 913's archive.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 914
+are made (`docs/build_notes/`); 871 to 907 are on `main` (#18 to #49); 913's pull request, #50, carries 908 to 912
+as its first commit (they were never pushed), and 914's stands on 913's: branch from the newest of them that
+`main` does not hold, or work from 914's archive.
 
-**First, the bundle** (the operator sends study 182's with this archive, if they started it; it runs on 913):
+**First, the bundle** (the operator sends study 182's of the morning of 2026-11-30; it runs on 913):
 
     python3 tools/study_182_reading.py <bundle>      # P1 to P7, each holding, failing or not yet
     python3 tools/conditions_reading.py <bundle>     # the dex by class; every step by both judges; the edges
-    python3 tools/frozen_on_paper.py <bundle>        # the paper beside the runs (20 minutes of two cores)
+    python3 tools/dex_changes.py <dex 181> <dex 182> # what the study added to the dex it read in
     python3 tools/read_bundle.py <bundle>            # build, campaigns, laws
 
-Say first, in one plain sentence, how 182 stands by its criterion; a bundle sent before no zone is left is a
-progress reading. Then look for what 913's loop has never been seen to do on a host, in `focus.json`: the classes
-and what is parked (`dex_groups`: `classes`, `offered`, `parked`); each zone searched (`zones`: its `class`, `steps`,
-`judges`, each edge's `held`, `changed` and `curves`); a centre parked with no step (`stage` `parked`: the lattice
-control must be one, classed "keeps square"). The four things most likely to be wrong, never having run: a class
-read otherwise on the host than here (the dex check runs the same seeds, so the counts should be this build's: 139
-keepers of the 230 older laws, 42 zones offered; say why if not); the 19 central laws of 181's dex, new to the
-check, mostly keepers of zones no longer searched; a zone the dex carries whose centre is not parked searched again
-on recorded edges the curves set; and a search with only coupling lines ending at once where every term switched
-off reads alike. If they did not start 182, the newest bundle is still 181's: everything read from it is in 913's
-notes.
+Say first, in one plain sentence, how 182 stands by its criterion. Its first bundle (11:21Z, 19 minutes after its
+check) is read in 914's notes: 5 of 7 predictions hold, its first zone found 4 edges of which 1 held and none is
+real, and half the fleet stood idle, which 914 mends for the study after it. 182 runs 913's loop to its end: one
+zone at a time, every central law pushed toward 1,048,576. Its steps, about a thousand by the morning with all eight
+starts read at each, are what 915's judges are compared on; its 28-law zone "changes tesseract, keeps bcc" read at
+16,384 answers whether a thinned tesseract is kept or changed.
 
-**Then 914, on what the paper test buys** (`docs/ROADMAP.md`, "Next, in order", item 1; "Questions for the
-operator", from 913). On study 181's bundle `research/frozen_paper.py` named every lattice start a law leaves
-untouched at zero temperature, 1,248 of 1,248, and every step along 42 coupling lines, 168 of 168. In the order of
-what each buys, and only as far as the operator has said:
+**Then 915, the schemes** (the plan the operator said go to, 2026-11-29 12:52; `docs/ROADMAP.md`, "Next, in order",
+item 1). The reading of a start (`observability/conditions.py`), the class, the judge of a step
+(`zone_search.judged`), the zoning (`conditions.consolidated`) and the score are each one function wired in one
+place today. Make each a named part in one registry, the scheme in force named in the plan, any bundle replayed
+under any scheme with no run (`tools/conditions_reading.py` holds the loader and the replay), and a comparison set
+side by side. Ship the judges there have been (the curves, 913's conditions) and one with a margin: two laws differ
+on a start only where their readings are apart by more than their seeds' spread, the two laws compared with each
+other and not each with a threshold. Ship both rules for the thinned tesseract, the curvature's four landmarks as
+words (near 1 complete clumps, a third the triangular or fcc lattice as built, 0 a grid or a line, about -1.4 a web
+with no short loops; the only probe that reads at 64 and 256), a second score beside the frozen one (what a law
+makes or changes, and how late it shows), and a forecaster (the size at which a start's later state is told). Its
+measure, set before the change: the scheme in force holds 70% of its edges on the steps a bundle recorded, and
+classes a law the same on a second reading of the same seeds. **Acceptance**: every part reachable by its name
+alone; 913's scheme reproducing 913's verdicts on study 181's 552 recorded steps exactly; the comparison printed for
+181's and 182's bundles in the notes; no score, kind, gate or decision of any law moved (`tools/outputs_of_a_law.py
+--against`); the full lane green.
 
-1. **A shadow stage**: at the check, the paper's word for every lattice start of a law at zero temperature, kept
-   beside what the run did (`dex_groups`, the bundle); nothing acts on it. Its measure: agreement on every start of
-   182's dex and of the blind draw's laws, which no one chose. It costs seconds a law (the swaps of fcc are the slow
-   part: 12 s where every toggle rises) and should run in the controller's dex pass off the fleet.
-2. **An untouched edge computed, not stepped**: along a coupling, the share at which the least energy change of a
-   single move reaches zero is a root of a function linear in that coupling; where a searched zone's edge is a
-   lattice going from kept to moved, give the search that point to confirm in two reads.
-3. **A keeper told without the check's runs**, on the operator's word only: it changes what the dex check runs.
-4. **The search made faster where 182's P6 says** (912's plan): a line bought in one round first.
-5. **The law page saying what each start did** (911's second answer; 913 says it on the Dex page only).
-
-Its measure, set before the change: the paper's agreement on laws nobody selected; the hours from the check's end to
-no zone left. A new study for it, its criterion read by a reader written first.
-
-**Acceptance**: 182's reading in the notes if a bundle came; the full lane green; the archive sent in the chat, and
-the pull request where the session can push.
-
-**Waiting on the operator**: 902 to 913 merged; study 182 started on 913; the questions of `docs/ROADMAP.md`,
-"Questions for the operator" (open, from 913, 910 and 909).
+**Then 916** (the zoning automated end to end) **and 917** (the zoning as a benchmark), `docs/ROADMAP.md`, items 2
+and 2b. The next study, 183, is designed on the last of them that passes its gate, its reader written first.
 
 ## Reading a study's bundle
 

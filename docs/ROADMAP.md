@@ -87,33 +87,23 @@ a thinned lattice and the score, probing an unmoved lattice, the frozen zone on 
 (`docs/HISTORY.md`); made in 913. Overtaken by 913: how much of a law's light may be a lattice it never moved (909):
 a law that only keeps a lattice is parked.
 
-Open, from 913 (2026-11-29, on study 181's bundle; each has a default taken, said first):
+Open, from 913 and 914 (2026-11-29; the plan of four builds the operator said go to at 12:52 answered most):
 
-* **A. The lines: one zone a class, or all parked?** Taken: one zone a class (the handover's recommendation), 11
-  zones for the 17 laws that make a line or turn a lattice into one. 181 mapped three ring zones for 8.2 core-hours
-  and 7 held edges of 18. Other choice: park them all, about 25 core-hours less in 182 and no map of where a line
-  stops being made.
-* **B. Study 181's push list**, if its folder runs on: 10 of the 17 central laws waiting come from zones around a
-  keeper, and the one running (`S181-C5-e3a44abc`) is of a frozen zone; the first pushed took 5.7 hours to score 1.
-  Recommended: "stop pushing" it on the Top page and take the 10 off. Theirs alone: no build reaches a live folder.
-  Study 182 starts with an empty list and a parked class adds nothing to it.
-* **C. A score in which a lattice that still reads as itself scores 1, thinned or not?** Under it the 13 keepers at
-  27 fall to 1, and the 40 changers at 27 stay only if a thinned tesseract counts as changed (below). The score is
-  frozen source and a revision reads every law again. Taken: no change; recommended to decide on 182's classes.
-* **D. No run past 1,024 for a lattice start untouched there?** Safe on 466 of 466 starts; it saves their runs and
-  probes at 4,096 and above and changes what a whole point is. Since 913 the paper says the same with no run at all
-  at zero temperature (below). Taken: every start still run and probed; recommended to measure the saving on 182.
-* **Is a tesseract thinned by an eighth kept, or changed?** It reads d_s 4.3 to 4.6 and d_V 4.0 to 4.4 at 4,096,
-  where the untouched one reads 4.05 and 3.56: by the calibration table it is another reading (0.40 or more off on
-  d_V on all 29 that read), by the eye it is a 4D lattice with an eighth of its edges gone. 913 takes the table's word, so 28
-  laws of 27 are searched as "changes tesseract, keeps bcc", one zone. Other choice: a half instead of a quarter
-  parks them as keepers (one number, `conditions.QUARTER`). Recommended: search that one zone once and read what
-  the tesseract does at 16,384 before choosing.
-* **What to build on the paper test** (it passed: 1,248 of 1,248 lattice starts, 168 of 168 steps;
-  `docs/build_notes/BUILD913_NOTES.md`). (a) Recommended, 914: at zero temperature read "untouched" from paper
-  before the check runs a lattice start, run it anyway for one study and compare (a shadow stage: cost nothing,
-  gain the evidence to stop running them); (b) compute a zone's edge along a coupling where a lattice stops being
-  untouched instead of stepping it (exact, no run; only for that one kind of edge); (c) leave it a reader.
+* **An untouched start's runs** (913's D): no run past 1,024 for a lattice start untouched there, safe on 466 of 466
+  starts; at zero temperature the paper says the same with no run. Taken: every start still run and probed; 916
+  keeps the paper's word in shadow beside each run, and runs are left out only on the operator's word after it.
+* **Is a tesseract thinned by an eighth kept, or changed?** 913 takes the table's word (changed; 28 laws, one zone).
+  915 carries both rules as named readers and compares them on study 182's bundle, where that zone was searched to
+  16,384; the choice is theirs on that reading.
+* **The blind draw on workers a zone leaves free** (914): not made. With zones side by side there is zone work in
+  every stage; a blind law run beside them needs its probes and decisions scheduled in the zone's mode too.
+  Recommended: read the idle share on the next study's bundle first.
+
+Answered by the plan (2026-11-29 12:52, "go"; `docs/HISTORY.md`): the lines one zone a class; 181's push list theirs,
+182 run on to the morning of 2026-11-30; a zone's central law to 65,536 by itself, deeper on a press (914); the score
+kept and a second beside it (915); the paper test in shadow (916); a forecaster and the curvature's landmarks as
+words (915); the benchmark on the tree's engines with a spec and a conformance test (917); the next study on the
+last build that passes.
 
 Open, from 910 (2026-11-28 21:50):
 
@@ -223,22 +213,32 @@ that made 908 to 912: the pages read first rewritten for a cold start, a reader 
 181's bundle and the handover written on it): the condition of every start (`observability/conditions.py`), a law's
 class from them, a class that keeps a lattice given no zone, no search and no push, a step judged by all eight
 starts with the curves beside, no line on how the chain moves, the frozen zone read on paper and found exact at zero
-temperature, study 182 on a criterion its reader was written for first.
+temperature, study 182 on a criterion its reader was written for first; 914 the loop full and seen (2026-11-29
+12:52, on study 182's first zone, which used 54% of the core-hours its minutes offered): the focus stepping every
+five seconds while a zone is searched, a search buying its centre, its terms off and on free workers its lines three
+verdicts on at once, zones side by side once a search's edges are bought, a central law pushed to 65,536 and deeper
+on a press with its price, the page saying what the fleet waits on and which zone is in focus, a Dex row opening on
+the centre searched, a dex saying what it adds, the law page a law's class, zone and ranges.
 
 **Next, in order** (reordered at 909 on the operator's word of 2026-11-28 19:48: "shift all coming builds towards
 fixing zones first! scoring and 1M pushes can go after"; fast first, accuracy after, "once we know how much time was
 needed to get it done first, even if somewhat crudely"; each its own build, each free to start a new study, 20:07):
 
-0. **Study 182, read** (`study_182_criterion.json`, by `tools/study_182_reading.py`): P1 to P7. What 910's loop did
-   in study 181 is in 913's notes: by its criterion it failed, 3 of 5.
-1. **What the paper test buys** (914; "Questions for the operator", from 913): at zero temperature a lattice is
-   untouched exactly where every single move raises the energy, and 913 found that exact on 181's bundle. First a
-   shadow stage: the paper's word kept beside every lattice start the check runs, compared in the bundle; then, on
-   the operator's word, a keeper told with no run and an untouched edge computed, not stepped.
-2. **The search made faster, where 182 says** (the operator, 2026-11-28 23:16; 912's plan for 913, put behind the
-   parking: 42 zones wait where 112 did): a line bought in one round first (`zone_search.next_at` walks it step by
-   step, `_look_ahead` two ahead); one seed to scout and three at an edge; several zones at once only if P6 fails.
-   Its measure: the hours from the check's end to no zone left.
+0. **Study 182's next bundle** (the morning of 2026-11-30): by `tools/study_182_reading.py`, then by 915's
+   comparison of judges on its steps. Its first zone is in 914's notes: 4 edges, 1 held, none real.
+1. **Schemes** (915): the reading of a start, the class, the judge, the zoning, the score and a forecaster as named
+   parts in one registry, any bundle replayed under any of them with no run, set side by side. It ships the judges
+   there have been, one with a margin (two laws differ only where their readings are apart by more than their seeds'
+   spread), both rules for the thinned tesseract, the curvature's landmarks as words, a second score. Its measure:
+   the scheme in force holds 70% of its edges on recorded steps and classes a law the same on a second reading.
+2. **The zoning automated end to end** (916): done defined (every law parked, in a mapped zone, written on paper,
+   or alone) and shown; at zero temperature the untouched edge from paper, in shadow; a forecast written before
+   each deeper run and compared after; a central law one size deeper only where 65,536 is not what was forecast; an
+   edge that moves with N followed.
+2b. **The zoning as a benchmark** (917; the operator, 2026-11-28 17:00 and 2026-11-29 12:26): fixed work units
+   from the zoning, a host and an engine at a time, the N reached in a minute, ten and an hour on one core and on
+   all, every result carrying its chains' fingerprints, no database; a short spec and a conformance test so another
+   language can be added. Its result file is the unit a shared ledger of verified runs would hold (the far road).
 3. **Which zones, and by what, the rest** (911, 912): where a class is read, 4,096 or 16,384 (a changer becomes kept
    on 14 of 87 starts between them); every law of the blind draw classed as it is read, and a blind law in a parked
    class not carried into the dex's zones; the zone gate for the blind draw; the law page saying what each start
