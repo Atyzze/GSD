@@ -4414,7 +4414,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
   for (const want of ['<b>1 of 2</b> candidate zones searched', '<b>2</b> laws parked in 1 classes: no zone, no search, no push',
                       '<table class="dex-groups dex-classes">', '<b>changes tesseract, keeps bcc</b>', 'changes a lattice, which then reads another dimension',
                       '<b>keeps triangular</b>', '<tr class="dex-class dex-class-parked">', 'title="a lattice kept: no zone drawn, no search, no central law, no push">parked</span>',
-                      '1 of 1 zone searched', '0 of 1 zone searched', '3 move it', 'S176-C12-G9</a> <span class=muted>to show</span>',
+                      '1 of 1 zone searched', '0 of 1 zone searched', '3 move it', 'S176-C12-G9</a></b> <span class=muted title="the law this row opens on: the centre a search stood on, then the law read to the largest size, then the best score">to show</span>',
                       '<details class=dex-class-folded id="dexClass3"><summary>its 2 laws</summary>', 'candidate=' + 'c2'.repeat(32) + '&amp;campaign=8',
                       'bcc start: kept (thinned, reads its own at 3.05)', 'tesseract start: another (thinned, reads another at 4.2); rising',
                       'triangular start: kept (untouched, reads its own at 2); early', 'class="dex-cond dex-cond-kept" style="background:#7746E0"',
@@ -4544,6 +4544,66 @@ check('the Map page shows the zone’s search: each line stepped out and halved,
   delete page.focus.current.search;
   map.render(page);
   if (getElementById('mapCurrent').innerHTML.includes('map-search')) throw new Error('a law in focus with no search draws one');
+});
+
+check('914: a Dex row opens on the centre searched, and the focus panel says its zone, what it waits on and what is read beside it', () => {
+  const map = sandbox.GSD_MAP;
+  const a = (n) => `a${n}`.repeat(32);
+  const groups = { contract: 'gsd-dex-groups-3', n: 4096, sizes: [4096], ladder: [64, 256, 1024, 4096], campaign: '8', laws: 3, families: 1, alone: 0,
+    searched: 0, searching: 1, differs: [],
+    classes: [{ number: 25, name: 'changes square and cubic, keeps bcc', role: 'changes', role_words: 'changes a lattice', laws: 3, families: 1,
+                term_sets: ['degree_fourth_sum, square_count'], zones: [4], offered: [4], parked: null, moves: 0, of: a(1), code: 'S178-C11-G820',
+                starts: [], show: { law: a(2), code: 'S176-C11-G94', why: 'the centre being searched now', order: [a(2), a(3), a(1)], read_to: 16384 } }],
+    zones: [{ number: 4, class: 25, name: 'changes square and cubic, keeps bcc', laws: [a(1), a(2), a(3)],
+              codes: { [a(1)]: 'S178-C11-G820', [a(2)]: 'S176-C11-G94', [a(3)]: 'S176-C11-G37' }, terms: ['degree_fourth_sum', 'square_count'],
+              dynamics: 'zero temperature', best: 27, status: 'searching', strip: [], bar: [],
+              show: { law: a(2), code: 'S176-C11-G94', why: 'the centre being searched now', order: [a(2), a(3), a(1)] } }] };
+  const page = JSON.parse(JSON.stringify(FOCUS_PAGE));
+  page.groups = groups;
+  page.focus.current.radii = {};
+  page.focus.current.zone = { code: 'S176-C11-G94', why: 'the centre of study 178\u2019s Z6' };
+  page.focus.current.search = { stage: 'edges', judge_n: 4096, confirm_n: 16384, radius: 0.1, centre: { kind: 'made', curves: [], read_in: '16' },
+                                members: {}, off: {}, lines: {}, edges: {}, central: null };
+  page.focus.current.search_words = 'its search steps its lines, 1 of 4 done, each step read to N=4,096';
+  page.focus.current.place = { zone: 4, class: 25, class_name: 'changes square and cubic, keeps bcc', role: 'changes', region: 'Z6', region_study: '178',
+                               words: 'candidate zone 4 of the Dex page' };
+  page.focus.waits = { at: '2026-11-29T12:00:00Z', words: 'S176-C11-G94 (in focus): 4 a steps, to N=4,096: 9 seeds running, 3 queued' };
+  page.focus.aside = [{ law: a(9), of: '8', label: 'S176-C11-G55', search_words: 'its search reads its 4 edges again at N=16,384, 1 read',
+                        place: { zone: 7, class: 31, class_name: 'changes triangular and fcc', words: 'candidate zone 7 of the Dex page' } }];
+  page.imports = { folder: '/x/import', bundles: [] };
+  page.dex = { path: '/x/export/dex_182.tar.zst', utc: '2026-11-29T12:00:00Z', counts: { laws: 249 },
+               changes: ['since dex_181: 249 laws then, 249 now (0 new, 0 gone)', '248 laws classed for the first time'] };
+  map.render(page);
+  const g = getElementById('mapGroups').innerHTML, c = getElementById('mapCurrent').innerHTML;
+  for (const want of ['S176-C11-G94</a></b> <span class=muted title="the law this row opens on: the centre a search stood on, then the law read to the largest size, then the best score">to show: the centre being searched now</span>',
+                      '<b title="the centre being searched now"><a']) {
+    if (!g.includes(want)) throw new Error(`914: the Dex rows lack "${want}": ${g.slice(0, 2600)}`);
+  }
+  const listed = g.slice(g.indexOf('id="dexClass25"'));
+  if (!(listed.indexOf('S176-C11-G94') < listed.indexOf('S176-C11-G37') && listed.indexOf('S176-C11-G37') < listed.indexOf('S178-C11-G820'))) {
+    throw new Error(`914: a class's laws are not listed the shown law first: ${listed.slice(0, 900)}`);
+  }
+  if (g.includes('S178-C11-G820</a></b> <span class=muted')) throw new Error('914: a class still opens on its first law by code, not on the centre searched');
+  for (const want of ['the centre of <b>candidate zone 4</b>', 'class <b>25</b> ', 'changes square and cubic, keeps bcc</span>', "study 178's <b>Z6</b>, searched again",
+                      '<div class=map-waits id=mapWaits', '<b>waits on</b> S176-C11-G94 (in focus): 4 a steps, to N=4,096: 9 seeds running, 3 queued',
+                      '<div class=map-aside id=mapAside><b>beside it</b>', 'S176-C11-G55', 'the centre of <b>candidate zone 7</b>',
+                      'its search reads its 4 edges again at N=16,384, 1 read']) {
+    if (!c.includes(want)) throw new Error(`914: the focus panel lacks "${want}": ${c.slice(0, 2200)}`);
+  }
+  const d = getElementById('mapSeed').innerHTML + getElementById('mapGroups').innerHTML + getElementById('mapSync').innerHTML + getElementById('mapControls').innerHTML;
+  if (!d.includes('what this dex adds to the one read in') || !d.includes('<li>248 laws classed for the first time</li>')) {
+    throw new Error('914: the page does not say what the dex written adds to the dex read in');
+  }
+  page.focus.current.search.stage = 'confirming';
+  page.focus.current.search.central = { law: a(5), of: '5', label: 'S182-C5-G1', pushed_to: 65536 };
+  map.render(page);
+  if (!getElementById('mapCurrent').innerHTML.includes('S182-C5-G1</a>, pushed to N=65,536')) throw new Error('914: the central law does not say how far it is pushed');
+  page.focus.current = null;
+  map.render(page);
+  const alone = getElementById('mapCurrent').innerHTML;
+  if (!alone.includes('no zone is left to begin: the focus waits for the edges read beside it') || !alone.includes('S176-C11-G55')) {
+    throw new Error(`914: with no law in focus the searches aside are not shown: ${alone.slice(0, 600)}`);
+  }
 });
 
 checkAsync('a Map page button sends its action to the focus and draws the answer', async () => {

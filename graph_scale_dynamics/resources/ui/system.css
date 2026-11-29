@@ -551,3 +551,6 @@ tr.map-role.dex-side-scouting td:first-child { box-shadow: inset 3px 0 0 rgba(86
 .dex-cond-kept, .dex-cond-a-line, .dex-cond-another { color: #0d1117; }
 .dex-zone-folded summary { cursor: pointer; color: var(--muted); }
 .dex-bar-block i.dex-spec-none { background: rgba(255,255,255,.07); color: rgba(255,255,255,.55); }
+
+.map-waits{margin:4px 0;padding:3px 8px;border-left:3px solid #d29922;color:#c9d1d9;font-size:12px}.map-waits b{color:#d29922}.map-aside{margin:4px 0;padding:3px 8px;border-left:3px solid #58a6ff;font-size:12px}.map-aside-zone{display:inline-block;margin-right:14px}
+.candidate-place{margin:8px 0;padding:6px 10px;border-left:3px solid #58a6ff;background:rgba(88,166,255,.05);font-size:12px}.candidate-place-line{margin:3px 0}.candidate-place-ranges{margin:4px 0 2px 0;border-collapse:collapse}.candidate-place-ranges th,.candidate-place-ranges td{padding:1px 10px 1px 0;text-align:left;font-weight:normal}.candidate-place-ranges th{color:var(--muted)}.map-dex-changes{margin:4px 0;font-size:12px}.map-dex-changes summary{cursor:pointer;color:var(--muted)}

@@ -1960,6 +1960,31 @@ made; a time without a Z is the operator's local time.
   handover they wrote "next build please" and answered none of its five new questions: 913 took each as it
   recommended (one zone a class of lines; the score left; every start still run; the study numbered 182) and put
   them, with what 181's own push list holds, in `docs/ROADMAP.md`, "Questions for the operator".
+* **Four builds in one go: the loop, the schemes, the zoning automated, the benchmark** (2026-11-29 12:17, on study
+  182's first bundle: "plan build 914 please, including the next 4, with any last important questions to ask me
+  before you make all 4 in 1 go after my go [...] allow full change-ability in terms of redesgning the entire
+  classing/zoning/scoring systems so that all different modes can easily be compared against each other, aim for
+  the most generalize-able code possible [...] automating the zoning fully and then benchmarking it is a good
+  standard to start setting"; 12:52: "go"). Each recommendation of the plan stands as a decision: study 182 runs on
+  to the morning of 2026-11-30 and its bundle is read then; the score is kept and a second set beside it; the
+  benchmark runs the tree's engines and carries a spec and a conformance test; the next study starts on the last of
+  the four that passes its gate; the ledger, the museum and directed edges stay on the far road. 914, 915, 916, 917.
+* **A zone's central law is pushed, but not to a million by default** (2026-11-29 12:52: "at the end of a zone, to
+  confirm it, we run the central law and push its N, maybe not all to 1M by default, sure, but at least ... 64k or
+  265k even ...what would be the best tradeoff? and either way it is configure-able later on easily no?"): 65,536,
+  one size past the 16,384 its edges are read at, a quarter to a third on top of a zone's search where 262,144
+  costs one to five times the search (the push ladders of 181 and 182); one number in the plan
+  (`search.confirm_to`), deeper on a press of the law page with each size's price. 914. It replaces 913's push of
+  every central law to 1,048,576.
+* **Low N that foretells high N is what compresses; what shows only late is the quest** (2026-11-29 12:41, on the
+  curvature panel of 182's first central law: "a deep search on all the existing data set to look for new patterns
+  in what low N-signature provides the most high-N predictable quality? those are the ones most 'compress-able' by
+  early filtering them out of their initial evolution, finding the ones that only show late-N behavior will almost
+  probably be the main quest"): a forecaster among 915's named parts, its forecast written before each deeper run
+  in 916 and nothing skipped on it until it has held; a first pass on 182's bundle is in 914's notes.
+* **Every build pushed to GitHub when finished** (2026-11-29 12:56: "and push them to github too when finished a
+  build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
+  908 to 912, which were never pushed.
 * **The far road: an open network that does science, played as a game** (2026-11-28 17:12, "for the far future [...]
   leave it in now"): `docs/ROADMAP.md`, "The far road". First, "confirm that everything works for just me as a single
   user"; "the exploration of the zones need to be rock solid before [...] all the other stuff"; "this is just the bare

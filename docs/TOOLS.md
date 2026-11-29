@@ -680,6 +680,21 @@ search's time and the push list went by the centre's class. On study 181's bundl
 
     python3 tools/conditions_reading.py <bundle or its .tar.zst> [--json <out>]
 
+## tools/dex_changes.py
+
+What changed between two dexes (914, contract `gsd-dex-changes-reading-1`, on `operations/dex_changes.py`,
+`gsd-dex-changes-1`; asked on study 182's page, whose dex went from 2.8 to 3.8 MB with the same laws). Each dex, an
+archive or its folder, is viewed law by law (its code, the largest size a chain of it ran, how often it was verified
+chain by chain with nothing differing, its class from the conditions it carries, whether it holds a fingerprint)
+with its zones and the bytes of each part written compactly; the two views are compared: laws new and gone, laws
+read to a larger size, laws verified once more, laws classed for the first time or moved to another class (listed,
+was and now), zones new, and which parts grew. The same comparison is carried in every dex a folder writes, against
+the dexes and bundles it read in (`changes`, shown on the Dex page). Between 181's dex of 07:14Z and 182's of
+11:09Z: the same 249 laws, 248 verified once more and classed for the first time, conditions 0.26 MB and
+fingerprints 0.14 MB of the growth. A few seconds.
+
+    python3 tools/dex_changes.py <dex before> <dex after> [--json <out>]
+
 ## tools/dex_patterns.py
 
 What the laws of a dex are, read on a study bundle from the campaign that ran them again (911, contract

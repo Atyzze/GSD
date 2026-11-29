@@ -92,11 +92,23 @@ def top(repo) -> dict:
     return dict(push.reading(repo, focus.load(repo)), focus=focus.load(repo) is not None)
 
 
+def law(repo, query: dict) -> dict:
+    from graph_scale_dynamics.operations import law_place
+    given = str((query.get("law") or [""])[0]).strip()
+    campaign = str((query.get("campaign") or [""])[0]).strip() or None
+    if not given:
+        raise ValueError("name the law: /api/focus/law?law=<id>&campaign=<campaign>")
+    return law_place.reading(repo, focus.load(repo), given, campaign)
+
+
 def get(handler, db_path: str, parts: list[str]) -> None:
-    if parts not in (["api", "focus"], ["api", "focus", "top"]):
-        return handler._json({"error": "use /api/focus or /api/focus/top"}, 404)
+    if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"]):
+        return handler._json({"error": "use /api/focus, /api/focus/top or /api/focus/law"}, 404)
     try:
         with Repo(db_path) as repo:
+            if parts[-1] == "law":
+                from urllib.parse import parse_qs, urlparse
+                return handler._json(law(repo, parse_qs(urlparse(handler.path).query)))
             handler._json(top(repo) if parts[-1] == "top" else answer(repo))
     except Exception as exc:  # noqa: BLE001
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)

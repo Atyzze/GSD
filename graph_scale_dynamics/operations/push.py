@@ -13,6 +13,8 @@ CEILING = 1_048_576
 
 def ceiling_of(state: dict | None, law: str) -> int:
     entry = next((e for e in entries(state) if str(e["law"]) == str(law)), None) or {}
+    if entry.get("until") and not entry.get("to"):
+        return int(entry["until"])
     return max(CEILING, int(entry.get("to") or CEILING))
 
 
@@ -46,11 +48,13 @@ LET_GO = "let_go"
 ADOPTED = "push_list_adopted"
 
 
-def add(state: dict, law: str, of: str, label: str | None, *, by: str | None = None, first: bool = False) -> bool:
+def add(state: dict, law: str, of: str, label: str | None, *, by: str | None = None, first: bool = False,
+        until: int | None = None) -> bool:
     held = state.setdefault(KEY, [])
     if any(e.get("law") == law for e in held):
         return False
-    entry = {"law": law, "of": of, "label": label, "since": utc_now(), **({"by": by} if by else {})}
+    entry = {"law": law, "of": of, "label": label, "since": utc_now(), **({"by": by} if by else {}),
+             **({"until": int(until)} if until else {})}
     held.insert(0, entry) if first else held.append(entry)
     if law in (state.get(LET_GO) or []):
         state[LET_GO].remove(law)
@@ -170,6 +174,76 @@ def past(repo, law: str, *, campaign: str | None = None) -> dict:
     modes.keep(repo, state)
     focus.save(repo, state)
     return {"pushed": laws(state), "to": there["to"]}
+
+
+LADDER = (65_536, 262_144, 1_048_576, 4_194_304)
+MEMORY_LEAST, MEMORY_MOST = 1.0, 2.0
+
+
+def to(repo, law: str, n: int, *, campaign: str | None = None) -> dict:
+    from graph_scale_dynamics.operations import focus, modes
+    state = focus._loaded(repo)
+    if not str(law or "").strip():
+        raise ValueError("name the law to push")
+    if int(n) not in LADDER:
+        raise ValueError(f"a law is pushed to one of {', '.join(f'{size:,}' for size in LADDER)}")
+    law, campaign = _found(repo, state, str(law).strip(), campaign)
+    held = state.setdefault(KEY, [])
+    there = next((e for e in held if e.get("law") == law), None)
+    if there is None:
+        name = focus.label(repo, campaign, law)
+        add(state, law, campaign, name, by="the operator")
+        there = next(e for e in held if e.get("law") == law)
+        state["pushed_done"] = [e for e in state.get("pushed_done") or [] if e.get("law") != law]
+    there.pop("to", None)
+    there.pop("until", None)
+    there["until" if int(n) < CEILING else "to"] = int(n)
+    state["events"].append({"at": utc_now(), "pushed_to": there.get("label"), "to": int(n)})
+    modes.keep(repo, state)
+    focus.save(repo, state)
+    return {"pushed": laws(state), "to": int(n)}
+
+
+def bytes_at(found: list[dict], n: int) -> int | None:
+    import math
+    peaks = sorted((int(r["n"]), int(r["peak_bytes"])) for r in found if r.get("peak_bytes") and int(r["n"]) < int(n))
+    if not peaks:
+        return None
+    top, at_top = peaks[-1]
+    growth = MEMORY_LEAST
+    if len(peaks) >= 2 and peaks[-2][1] > 0:
+        below, at_below = peaks[-2]
+        growth = min(MEMORY_MOST, max(MEMORY_LEAST, math.log(at_top / at_below) / math.log(top / below)))
+    return int(at_top * (int(n) / top) ** growth)
+
+
+def cost(repo, law: str, *, seeds: int = 3, found: list[dict] | None = None) -> dict:
+    known = [dict(r) for r in (sizes(repo, law) if found is None else found)]
+    read = max((int(r["n"]) for r in known), default=None)
+    rows = []
+    for n in LADDER:
+        if read is not None and n <= read:
+            here = next(r for r in known if int(r["n"]) == n) if any(int(r["n"]) == n for r in known) else None
+            if here is not None:
+                rows.append({"n": n, "run": True, "seconds": here.get("seconds"), "peak_bytes": here.get("peak_bytes")})
+            continue
+        time = run_seconds(known, n)
+        if time is None:
+            break
+        peak = bytes_at(known, n)
+        rows.append({"n": n, "run": False, "seconds": time["seconds"], "growth": time["growth"], "peak_bytes": peak,
+                     "core_hours": round(int(seeds) * float(time["seconds"]) / 3600.0, 2),
+                     "hours": round(float(time["seconds"]) / 3600.0, 2)})
+        known.append({"n": n, "seconds": time["seconds"], "peak_bytes": peak})
+    total = 0.0
+    for row in rows:
+        if not row["run"]:
+            total += float(row["core_hours"])
+            row["core_hours_from_here"] = round(total, 2)
+    return {"law": str(law), "read_to": read, "seeds": int(seeds), "sizes": rows,
+            "words": "each size priced from this law's own runs at the two sizes below it: time grows between "
+                     "linearly and with the cube of N, memory between linearly and with its square; three seeds "
+                     "side by side, so the hours are wall time and the core-hours three times that"}
 
 
 def deepest(repo, campaigns: list[str]) -> list[dict]:
@@ -306,6 +380,6 @@ def slot(repo, state: dict) -> dict:
             "waiting": [{"law": law, "label": names.get(law), "of": homes.get(law)} for law in on[1:] if law in begun]}
 
 
-__all__ = ["ADOPTED", "CEILING", "CONTRACT", "KEY", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now", "ahead",
-           "ceiling_of", "central", "deepest", "ended", "entries", "for_the_bundle", "front", "laws", "listed", "move", "past", "reading",
-           "run_seconds", "sizes", "slot", "toggle", "home_of"]
+__all__ = ["ADOPTED", "CEILING", "CONTRACT", "KEY", "LADDER", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
+           "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
+           "listed", "move", "past", "reading", "run_seconds", "sizes", "slot", "to", "toggle", "home_of"]

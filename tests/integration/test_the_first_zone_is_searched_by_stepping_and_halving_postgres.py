@@ -72,13 +72,18 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
             dict(row, source="study 178's folder") for row in recorded if row["law"] in wanted])
         assert dex_check.keep(repo, var.parent, blobs=None, force=True)["chosen"] == "S176-C12-G2"
         held_state = focus.load(repo)
-        assert held_state["plan"]["search"] == {k: focus.plan(ROOT)["search"][k] for k in ("judge", "kinetic_lines", "why")}
+        assert held_state["plan"]["search"] == focus.plan(ROOT)["search"]
+        assert (zone_search.confirm_to(held_state), zone_search.side_by_side(held_state),
+                zone_search.ahead_depth(held_state)) == (65536, 2, 3), "the plan's three numbers of 914"
         assert zone_search.kinetic_lines(held_state) is False, "the plan steps no line on beta, locality or swap"
         held_state["plan"]["search"]["kinetic_lines"] = True
         focus.save(repo, held_state)
         centre = {}
+        hold = {"confirm": True}
 
         def kind(campaign, law, n):
+            if hold["confirm"] and int(n) == 16384:
+                return None
             spec = (repo.candidate(law, campaign) or {}).get("spec") or {}
             if not centre or len(spec.get("terms") or []) != len(centre["spec"]["terms"]):
                 return {"kind": "moved", "curves": {}}
@@ -114,15 +119,38 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         assert current["chosen_by"] == focus.BY_ZONE and current["points"] == {} and "search" in current, (
             "the rule's zone is searched, no ring drawn")
         centre["spec"] = focus._spec_of(repo, current["of"], current["law"])
-        for _ in range(40):
+        for _ in range(60):
             focus.step(repo, force=True)
             state = focus.load(repo)
-            if state.get("current") is None or state["current"].get("stage") in focus.ENDED:
-                focus.step(repo, force=True)
-                state = focus.load(repo)
+            if zone_search.aside(state):
                 break
-        done = state["done"][-1]
+        assert [held["law"] for held in zone_search.aside(state)] == [current["law"]] and state["current"] is None, (
+            "once its edges are bought at 16,384 the search steps aside: the focus is free for the next zone")
+        assert state["zone_chosen"]["passed_over"] == 3 and state["zone_chosen"]["chosen"] is None, (
+            "the next zone is chosen when it steps aside; here every law of the dex lies in the zone being read")
+        assert focus.searching(state) and focus.interval_of(state) == focus.SEARCHING_INTERVAL_SECONDS == 5.0, (
+            "while a search waits, in focus or aside, the focus steps every five seconds, not once a minute")
+        waits = state["waits"]["zones"]
+        assert [(w["label"], w["where"], w["stage"]) for w in waits] == [(current["label"], "beside it", "confirming")]
+        assert waits[0]["on"]["to_n"] == 16384 and waits[0]["on"]["parts"]["an edge"] == 16, (
+            "and the page is told what it waits on: two laws an edge, eight edges, to 16,384")
+        assert waits[0]["on"]["parts"]["its centre at the confirm size"] == 1 and waits[0]["on"]["laws"] == 17
+        assert waits[0]["on"]["queued"] > 0 == waits[0]["on"]["running"] and "queued" in state["waits"]["words"], (
+            "with its seeds counted, running and queued: no fleet runs in this test")
+        from graph_scale_dynamics.operations import modes
+        assert "has its edges read" in modes.zone_work(state), "a search aside is zone work: the fleet stays with it"
+        assert focus.place_of(state, current["law"])["how"].startswith("its edges being read")
+        hold["confirm"] = False
+        for _ in range(20):
+            focus.step(repo, force=True)
+            state = focus.load(repo)
+            if any(entry["law"] == current["law"] for entry in state["done"]):
+                break
+        done = next(entry for entry in state["done"] if entry["law"] == current["law"])
         assert done["stage"] == focus.MAPPED, done.get("why")
+        assert done["stepped_aside_utc"] and not zone_search.aside(state), "it ended where it stood, aside"
+        assert sum(1 for z in state["zones_chosen"] if z["centre"] == current["law"]) == 1, (
+            "and its zone was closed once: its end chose no zone a second time")
         search = done["search"]
         lines = search["lines"]
         assert (lines["beta +"]["lo"], lines["beta +"]["hi"]) == (0.55, 0.6), (
@@ -143,6 +171,8 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         assert P.value_of(spec, ("dynamics", "beta")) == pytest.approx(centre["spec"]["dynamics"]["beta"] * 1.1125)
         assert P.value_of(spec, ("dynamics", "swap")) == pytest.approx(centre["spec"]["dynamics"]["move_mix"]["swap"])
         entry = next(e for e in push.entries(state) if e["law"] == central["law"])
+        assert entry["until"] == 65536 == push.ceiling_of(state, central["law"]) == central["pushed_to"], (
+            "a zone's central law is pushed to the plan's confirm_to, 65,536, and no further by itself")
         assert entry["by"].startswith("zone ") and central["law"] in state["contenders"], (
             "its central law joins the end of the push list, as the operator's own pushes do")
         assert push.laws(state)[-1] == central["law"] and push.laws(state)[0] == state["depth_now"]["law"], (
@@ -191,3 +221,25 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         assert bench["calls"]["held"] == bench["calls"]["edges"] > 0
         assert done.get("region"), "the zone is placed as a region"
         assert study_seed.seeded_campaign(repo, "178") == current["of"]
+        from graph_scale_dynamics.operations import law_place
+        place = law_place.reading(repo, state, central["law"], central["of"])
+        assert place["push"]["listed"] and place["push"]["to"] == 65536 and place["cost"]["sizes"] == [], (
+            "the law page is told where the push stands; no run of this law here yet to price a deeper one from")
+        assert [zone["how"] for zone in place["zones"]] == ["its central law"] and place["zones"][0]["edges"] == 8
+        ranges = {row["param"]: row for row in place["zones"][0]["ranges"]}
+        assert set(ranges) == {"term 1 c0", "term 2 c0", "term 3 c0", "beta"}
+        assert ranges["beta"]["low"] == pytest.approx(centre["spec"]["dynamics"]["beta"] * 0.675)
+        assert ranges["beta"]["high"] == pytest.approx(centre["spec"]["dynamics"]["beta"] * 1.55), (
+            "and the zone it lies in, each parameter's range in its own numbers")
+        assert (ranges["beta"]["edge_down"], ranges["beta"]["edge_up"]) == (True, True)
+        assert law_place.reading(repo, state, current["law"], current["of"])["zones"][0]["how"] == "its centre"
+        told = focus.act(repo, {"do": "push_to", "law": central["law"], "campaign": central["of"], "n": 262144})
+        assert told["did"] == "push_to" and told["to"] == 262144
+        state = focus.load(repo)
+        assert push.ceiling_of(state, central["law"]) == 262144, "the law page's button pushes it one size deeper"
+        focus.act(repo, {"do": "push_to", "law": central["law"], "campaign": central["of"], "n": 4194304})
+        state = focus.load(repo)
+        entry = next(e for e in push.entries(state) if e["law"] == central["law"])
+        assert entry.get("until") is None and entry["to"] == 4194304 == push.ceiling_of(state, central["law"])
+        with pytest.raises(ValueError, match="pushed to one of 65,536"):
+            focus.act(repo, {"do": "push_to", "law": central["law"], "n": 100000})

@@ -9,6 +9,7 @@ from graph_scale_dynamics.observability import conditions as C
 from graph_scale_dynamics.observability import fingerprint as F
 
 CONTRACT = "gsd-dex-groups-3"
+SHOWN_CONTRACT = "gsd-dex-shown-1"
 STATE = "dex_groups"
 FLAG = "dex_prints"
 CONDITIONS_FLAG = "dex_conditions"
@@ -219,7 +220,7 @@ def standing(state: dict | None) -> dict[int, dict]:
     from graph_scale_dynamics.operations import zone_search
     held = (state or {}).get(STATE) or {}
     centres = {str(z.get("centre")): z for z in zone_search.zones(state) if z.get("centre")}
-    now = str(((state or {}).get("current") or {}).get("law") or "")
+    now = {str(((state or {}).get("current") or {}).get("law") or "")} | {str(e["law"]) for e in zone_search.aside(state)}
     out = {}
     for zone in held.get("zones") or []:
         mapped = next((centres[law] for law in zone["laws"] if law in centres), None)
@@ -229,16 +230,69 @@ def standing(state: dict | None) -> dict[int, dict]:
                                                   or law == mapped.get("centre"))}
                                     if mapped is not None and mapped.get("stage") != PARKED else
                                     {"status": PARKED} if zone.get("parked") else
-                                    {"status": SEARCHING} if now in zone["laws"] else {"status": WAITING})
+                                    {"status": SEARCHING} if now & set(zone["laws"]) else {"status": WAITING})
     return out
+
+
+def depths_known(state: dict | None) -> dict[str, int]:
+    from graph_scale_dynamics.operations import dex_check
+    out: dict[str, int] = {}
+    for law, entry in (((state or {}).get(dex_check.STATE) or {}).get("laws") or {}).items():
+        sizes = [int(n) for n in entry.get("sizes") or []]
+        if sizes:
+            out[str(law)] = max(sizes)
+    for law, entry in ((state or {}).get("depths") or {}).items():
+        if (entry or {}).get("deepest"):
+            out[str(law)] = max(out.get(str(law), 0), int(entry["deepest"]))
+    return out
+
+
+def centres_of(state: dict | None) -> dict[str, str]:
+    from graph_scale_dynamics.operations import zone_search
+    out = {str(z["centre"]): "the centre its zone was searched around" for z in zone_search.zones(state)
+           if z.get("centre") and z.get("stage") != PARKED}
+    for held in zone_search.aside(state):
+        out[str(held["law"])] = "the centre whose edges are being read"
+    current = (state or {}).get("current") or {}
+    if current.get("search") and current.get("law"):
+        out.setdefault(str(current["law"]), "the centre being searched now")
+    return out
+
+
+def shown(laws: list[str], codes: dict, centres: dict[str, str], depths: dict[str, int], scores: dict[str, int]
+          ) -> dict | None:
+    if not laws:
+        return None
+    order = sorted(laws, key=lambda law: (0 if law in centres else 1, -int(depths.get(law, 0)),
+                                          -int(scores.get(law, 0)), str(codes.get(law) or law)))
+    first = order[0]
+    deeper = int(depths.get(first, 0)) > min(int(depths.get(law, 0)) for law in laws)
+    why = centres.get(first) or (f"read to N={int(depths[first]):,}, the deepest of its laws" if deeper else
+                                 "its best score" if scores.get(first) and len(laws) > 1 else
+                                 "the first of its laws by code" if len(laws) > 1 else "its one law")
+    return {"contract": SHOWN_CONTRACT, "law": first, "code": codes.get(first), "why": why, "order": order,
+            "read_to": depths.get(first)}
 
 
 def reading(state: dict | None) -> dict | None:
     held = (state or {}).get(STATE)
     if not held:
         return None
+    from graph_scale_dynamics.operations import dex_check
     where = standing(state)
-    zones = [dict(zone, **where.get(int(zone["number"]), {"status": WAITING})) for zone in held.get("zones") or []]
+    centres, depths = centres_of(state), depths_known(state)
+    scores = {str(law): int(entry.get("score") or 0)
+              for law, entry in (((state or {}).get(dex_check.STATE) or {}).get("laws") or {}).items()}
+    zones = [dict(zone, **where.get(int(zone["number"]), {"status": WAITING}),
+                  show=shown(list(zone.get("laws") or []), zone.get("codes") or {}, centres, depths, scores))
+             for zone in held.get("zones") or []]
+    classes = []
+    for entry in held.get("classes") or []:
+        mine = [zone for zone in zones if zone.get("class") == entry.get("number")]
+        codes = {law: code for zone in mine for law, code in (zone.get("codes") or {}).items()}
+        classes.append(dict(entry, show=shown([law for zone in mine for law in zone.get("laws") or []], codes, centres,
+                                              depths, scores)))
+    held = dict(held, classes=classes)
     return dict(held, zones=zones, searched=sum(1 for z in zones if z["status"] == SEARCHED),
                 offered=sum(1 for z in zones if z["status"] != PARKED),
                 searching=next((z["number"] for z in zones if z["status"] == SEARCHING), None))
@@ -328,6 +382,7 @@ def sync(repo, state: dict | None) -> dict | None:
                  "finished": groups.get("at") if check.get("done_utc") and groups.get("laws") else None}]}
 
 
-__all__ = ["CONDITIONS_FLAG", "CONTRACT", "bar", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "STATE", "WAITING",
-           "chains_of", "class_of", "conditions", "conditions_of", "family_of", "group", "keep", "order_of", "parked", "print_of",
-           "prints", "read_here", "reading", "recorded", "standing", "strip", "sync", "wanted_of", "zone_of"]
+__all__ = ["CONDITIONS_FLAG", "CONTRACT", "bar", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
+           "WAITING", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "family_of", "group",
+           "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
+           "sync", "wanted_of", "zone_of"]

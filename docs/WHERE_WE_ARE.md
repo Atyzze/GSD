@@ -1,4 +1,4 @@
-# Where we are, at build 913
+# Where we are, at build 914
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,9 +35,9 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-Study 181 on 910 since 2026-11-28 about 23:15, its bundle of 2026-11-29 07:16Z read (below); study 182 is designed for
-913 and not started. The project rests on two bundles and the calibration table, nothing older (2026-11-24 16:34):
-174's of 14:22Z (the blind draw, 8,131 laws read) and 175's of 08:35Z (595 variants), the paper's draft on them.
+Study 182 on 913 since 2026-11-29 about 11:09, the dex of 181 read in; its bundle of 11:21Z is read (below) and its
+next one comes on the morning of 2026-11-30. The project rests on two bundles and the calibration table, nothing
+older (2026-11-24 16:34): 174's of 14:22Z (the blind draw, 8,131 laws read) and 175's of 08:35Z (595 variants).
 
 ## What they show
 
@@ -49,37 +49,37 @@ twice a random graph's of their degree and their d rises with N, so not a space 
 counts count every seed; the folder's score counts only seeds that stopped changing: 46 laws on 174's bundle of 23:19Z,
 59 on 06:26Z's (four rings at 19, a lattice at 18), and five of 176's first ten score 0.
 
-**What the dex is (913, on study 181's bundle).** Of its 230 laws none makes a space: 139 only keep a lattice they
-were given, 74 wear one down until it reads another dimension, 17 make a line. Study 181 spent 35 of its 56
-core-hours on zones around keepers, and 36 of its 80 edges held. Your suspicion was right: the keepers are now
-classes of their own, told from each start's condition, and parked. At zero temperature paper alone says which
-lattices a law leaves untouched: right on 1,248 of 1,248 starts.
+**What the dex is (913, 914).** Of its laws none makes a space: most only keep a lattice they were given, the rest
+wear one down or make a line. Study 182 parks the keepers, as you suspected it should: 152 laws in 10 classes, 48
+zones left to search where 181 had 112. Its first zone showed two faults: half the fleet idle (914 mends that), and
+edges that are only a threshold a law happens to sit on, 1 of 4 holding at 16,384 (915 mends that). At zero
+temperature paper alone says which lattices a law leaves untouched: right on 1,248 of 1,248 starts.
 
 **The trap from empty** (an outside review, and 854's own run): P1, whose lowest energy is the square lattice, gets
 68% to 81% of the way there from empty, worse as N grows. Until a known law grows its geometry from empty, "nothing
 grows from empty" cannot be told from "nothing can get there under these moves".
 
-## What 800 to 913 changed
+## What 800 to 914 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
 studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
 (886): a dex verified first, a zone searched by stepping and halving, a law pushed to N=1,048,576 (887 to 901). 903 to
 907: laws read on paper, zones as classes, study 179. 908 to 912: the Dex page, zones first, the dex studied. 913:
-the keepers parked, a step judged by every start, the frozen zone on paper, study 182.
+the keepers parked, a step judged by every start, study 182. 914: zones side by side, no waiting where a run can be
+bought, a zone's central law to 65,536, the page saying what it waits on.
 
 ## What comes next
 
-Study 182 on 913: the dex of 181 read in, about 140 laws parked, about 42 zones searched where 181 had 112, then the
-blind draw. Then 914: what to build on the paper test, and the search faster only where 182 says it must be.
+915: every way of reading a start, classing, judging and scoring as a named part you can swap and compare on one
+bundle. 916: the zoning automated end to end. 917: the zoning as a benchmark of hosts and engines. Then study 183.
 
 ## The decision in front of you
 
-1. **Start study 182** on 913 in a new folder with `dex_181` in its `import/`, and stop 181 (or, if 181 runs on, take
-   the keepers' central laws off its push list: 10 of the 17 waiting, and the one running).
-2. **Is a tesseract thinned by an eighth kept or changed?** The instrument reads it 0.4 above an untouched one, so
-   913 searches those 28 laws as one zone; a half instead of a quarter would park them. Read that zone first.
-3. **The score**: a lattice that still reads as itself scoring 1, thinned or not, would drop 13 laws from 27 to 1.
-   Recommended after 182. The older questions (the trap from empty, where the old data goes public) stand.
+1. **Merge the pull requests in order**: 913's (#50, it carries 908 to 912), then 914's.
+2. **Send study 182's bundle and dex** as they stand on the morning of 2026-11-30; leave it running until then. Its
+   edges are not the map yet, its steps are what 915's judges are compared on.
+3. **Which build starts study 183**: the last of 914 to 917 that passed its gate (recommended), in a new folder.
+   The older questions (the trap from empty, where the old data goes public) stand.
 
 ## Words you will see
 

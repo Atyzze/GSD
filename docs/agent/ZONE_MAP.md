@@ -118,11 +118,15 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    learned one by one (19:49). The ring method's run on the same law is in 177's dex: the 44 laws of G79's term set
    176's map drew, 5,280 chains, 3.2 core-hours, 78% of it at 16,384; the search is priced at 2.7 to 3.3 core-hours on
    the same centre (`docs/build_notes/BUILD890_NOTES.md`), its real figures kept in its `benchmark`.
+   Since 914 the central law is pushed to 65,536 by itself (the plan's `search.confirm_to`), deeper on a press of
+   the law page, which prices each size; a search buys its centre, its terms off and, on free workers, its lines
+   three verdicts on at once.
 6. **Then zones one after another, the dex a list of zones** (made at 891, `zone_search.ended`, `dex_check.next_zone`):
    a zone kept with its centre, members, box (each parameter's alike extent), edges, the size they held to and its
    central law, on its region in the dex; the rule asked again without the laws inside a mapped zone or near an
    unconfirmed centre, so a zone mapped once, here or in a dex read in, is not searched again; the lucky hits listed to
-   revisit.
+   revisit. Since 914 side by side: a search whose edges' runs at 16,384 are bought steps aside and the next zone
+   begins, up to two aside (`search.side_by_side`).
 7. **Each zone with every worker, its N by the N-push** (made at 893): the fleet in one mode at a time, the zone search
    while a zone has work, its free slots running its lines' next points ahead; a zone's central law joins the push
    list, and the N-push takes it from 64 to the last size one seed fits, at most 1,048,576 unless pushed past it (897;

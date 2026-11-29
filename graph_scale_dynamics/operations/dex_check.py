@@ -306,6 +306,9 @@ def searched(repo, state: dict) -> dict[str, str]:
     from graph_scale_dynamics.operations import focus, study_seed, zone_search
     campaign_id = study_seed.campaign_of(state)
     out = {str(z["centre"]): "searched before" for z in state.get("zones_chosen") or [] if z.get("centre")}
+    for held in zone_search.aside(state):
+        for law in ((held.get("search") or {}).get("members") or {}):
+            out.setdefault(str(law), "in a zone whose edges are being read")
     found = zone_search.zones(state)
     laws = [law for law in ((state.get(STATE) or {}).get("laws") or {}) if law not in out]
     specs = {law: focus._spec_of(repo, campaign_id, law) for law in laws} if found else {}

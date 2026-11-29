@@ -36,6 +36,58 @@ function saveJsonPortable(payload,filename){
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}), url=URL.createObjectURL(blob), a=el('a',{href:url,download:filename});
   document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
+const PLACE_START_COLOR={empty:'#CBD2D9',given:'#DC5D5F',square:'#F2D935',triangular:'#51C947',cubic:'#3979B2',bcc:'#7746E0',fcc:'#D36BF1',tesseract:'#41B2B2'};
+const PLACE_LETTER={full:'F',empty:'e',kept:'K','a line':'L',another:'A',dark:'\u00b7'}, PLACE_LIT={kept:1,'a line':1,another:1};
+function placeStrip(starts){
+  const box=el('span',{class:'dex-conds'});
+  (starts||[]).forEach(([name,state,did,reads,dAt,flags])=>{
+    const cell=el('i',{class:'dex-cond dex-cond-'+String(state).replace(/\s+/g,'-'),title:`${name==='given'?'random':name} start: ${state} (${did}, reads ${reads}${dAt==null?'':' at '+dAt})${(flags||[]).length?'; '+flags.join(', '):''}`},PLACE_LETTER[state]||'?');
+    if(PLACE_LIT[state]) cell.style.background=PLACE_START_COLOR[name]||'#8b949e';
+    box.append(cell); });
+  return box;
+}
+function placeNumber(v){ return v==null?'?':Number(v).toLocaleString('en-US'); }
+function placeHours(h){ return h==null?'?':h<1?`${Math.max(1,Math.round(h*60))} min`:`${(+h).toFixed(h<10?1:0)} h`; }
+function placeBytes(b){ return b==null?'?':`${(b/1073741824).toFixed(b<1073741824?2:1)} GiB`; }
+function placeBlock(law,campaign){
+  const box=el('div',{class:'candidate-place',id:'candidatePlace'},el('span',{class:'muted'},'its class, its zone and what a push would cost: being read'));
+  const post=async body=>{ const r=await fetch(apiPath('/api/focus'),{method:'POST',cache:'no-store',headers:Object.assign({'Content-Type':'application/json','X-GSD-Page':'candidate'},ADMIN_TOKEN?{'X-GSD-Admin-Token':ADMIN_TOKEN}:{}),body:JSON.stringify(body)}); const out=await r.json().catch(()=>({})); if(!r.ok) throw new Error(out.error||('HTTP '+r.status)); return out; };
+  const draw=p=>{
+    box.textContent='';
+    const k=p.class, dex=p.dex||{};
+    const classLine=el('div',{class:'candidate-place-line'},el('b',{},'class '));
+    if(k){ classLine.append(placeStrip(k.starts),' ',el('b',{},k.name),el('span',{class:'muted'},` \u00b7 ${k.role_words||''}${k.at_n?` \u00b7 its eight starts at N=${placeNumber(k.at_n)}`:''}${p.conditions_from?`, ${p.conditions_from}`:''}${dex.class!=null?` \u00b7 class ${dex.class} and candidate zone ${dex.zone} of the Dex page`:''}`));
+      if(k.parked) classLine.append(el('span',{class:'dex-chip warn',title:k.parked},'parked')); }
+    else classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
+    box.append(classLine);
+    if(k&&k.said) box.append(el('div',{class:'candidate-place-line muted'},k.said));
+    (p.zones||[]).forEach(z=>{
+      const line=el('div',{class:'candidate-place-line'},el('b',{},'zone '),`${z.how} of the zone around ${z.label||String(z.centre||'').slice(0,12)}${z.region?`, region ${z.region}`:''}: ${z.stage}${z.edges?`, ${z.held} of ${z.edges} edges held${z.held_to?` at N=${placeNumber(z.held_to)}`:''}`:''}`);
+      const ranges=(z.ranges||[]).filter(r=>r.from!=null);
+      if(ranges.length){ const t=el('table',{class:'candidate-place-ranges'},el('thead',{},el('tr',{},el('th',{},'parameter'),el('th',{},'at its centre'),el('th',{},'the zone holds from'),el('th',{},'to'),el('th',{},'edges'))));
+        const body=el('tbody',{});
+        ranges.forEach(r=>body.append(el('tr',{},el('td',{},r.param),el('td',{},String(+(+r.from).toPrecision(6))),el('td',{},r.inessential?'no part of the core':`${String(+(+r.low).toPrecision(6))} (\u2212${(100*(r.down||0)).toFixed(1)}%)`),el('td',{},r.inessential?'':`${String(+(+r.high).toPrecision(6))} (+${(100*(r.up||0)).toFixed(1)}%)`),el('td',{class:'muted'},[['down',r.edge_down],['up',r.edge_up]].filter(x=>x[1]!=null).map(x=>`${x[0]}: ${x[1]?'held':'not held'}`).join(', ')||'none found'))));
+        t.append(body); line.append(t); }
+      box.append(line); });
+    if(!(p.zones||[]).length&&p.place) box.append(el('div',{class:'candidate-place-line'},el('b',{},'zone '),el('span',{class:'muted'},p.place.how+(p.place.region?` (${p.place.region})`:''))));
+    const cost=p.cost||{}, sizes=cost.sizes||[];
+    const pushLine=el('div',{class:'candidate-place-line'},el('b',{},'push '));
+    const pushed=p.push;
+    pushLine.append(el('span',{class:'muted'},pushed?(pushed.listed?`on the push list to N=${placeNumber(pushed.to)}${pushed.by?`, by ${pushed.by}`:''}`:`its push ended at N=${placeNumber(pushed.ended_at)} (${pushed.rule||'ended'})`):`not pushed${cost.read_to?`; read to N=${placeNumber(cost.read_to)} here`:''}`));
+    if(sizes.length){ const t=el('table',{class:'candidate-place-ranges'},el('thead',{},el('tr',{},el('th',{},'to N'),el('th',{title:'three seeds side by side: the wall time of the size alone'},'time'),el('th',{title:'three seeds: core-hours of the size alone, and from where it stands now'},'core-hours'),el('th',{},'memory a seed'),el('th',{},'push'))));
+      const body=el('tbody',{});
+      sizes.forEach(r=>{ const b=el('button',{class:'push-to',title:r.run?'this size has run':'push this law to this size and no further: it joins the push list'},r.run?'run':`push to ${placeNumber(r.n)}`);
+        b.disabled=!p.focus||!!r.run;
+        b.onclick=async()=>{ b.disabled=true; try{ await post({do:'push_to',law,campaign:campaign||undefined,n:r.n}); flashButton(b,'pushed'); load(); } catch(e){ b.title=String(e.message||e); flashButton(b,'refused'); b.disabled=false; } };
+        body.append(el('tr',{},el('td',{},placeNumber(r.n)),el('td',{},r.run?`${placeHours((r.seconds||0)/3600)} a seed, as run`:`about ${placeHours(r.hours)}`),el('td',{},r.run?'':`${r.core_hours} (${r.core_hours_from_here} from here)`),el('td',{},placeBytes(r.peak_bytes)),el('td',{},b))); });
+      t.append(body); pushLine.append(t); pushLine.append(el('div',{class:'muted'},cost.words||'')); }
+    else pushLine.append(el('span',{class:'muted'},' \u00b7 no run of this law here to price a push from'));
+    box.append(pushLine);
+  };
+  const load=()=>j(`/api/focus/law?law=${encodeURIComponent(law)}${campaign?`&campaign=${encodeURIComponent(campaign)}`:''}`).then(draw).catch(e=>{ box.textContent=''; box.append(el('span',{class:'muted'},'its class and zone could not be read: '+String(e.message||e))); });
+  load();
+  return box;
+}
 function pushButton(law,campaign){
   const b=el('button',{class:'push-toggle',title:'push this law to the N limit: it joins the end of the push list, which the depth slot, one worker above the worker count, takes in order, one seed after another, each size bought while it fits half the host\u2019s memory (the Top page shows the order and lets you change it)'},'push to the N limit');
   let on=false;
@@ -1473,6 +1525,7 @@ async function candidateView(id){
   if(grammar){ const composition=el('div',{class:'candidate-composition'}); composition.innerHTML=`<div class="candidate-composition-summary">Hamiltonian composition · ${grammar.summary((c.spec||{}).terms||[])} · visual grammar ${grammar.version}</div>${grammar.html((c.spec||{}).terms||[])}<div class="candidate-exact-law">${String(c.law||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</div>`; app.append(composition); }
   else app.append(el('p',{class:'law'},c.law));
   app.append(lawDynamicsBlock(c,d));
+  app.append(placeBlock(c.candidate_id,String(d.campaign_id||c.campaign_id||currentCampaign||'')));
   app=contextSection;
   app.append(el('h2',{'data-tone':'cyan'},'candidate context'));
   if(c.status||c.state_reason) app.append(el('p',{class:'reason',title:c.state_reason||''},(c.status||{}).text||c.state_reason));

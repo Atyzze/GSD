@@ -18,6 +18,9 @@ def zone_work(state: dict) -> str | None:
     current = state.get("current") or {}
     if current and current.get("stage") not in focus.ENDED:
         return f"{current.get('label') or str(current.get('law'))[:12]} is in focus"
+    aside = [held for held in state.get("aside") or [] if held.get("stage") not in focus.ENDED]
+    if aside:
+        return f"{aside[0].get('label') or str(aside[0].get('law'))[:12]} has its edges read"
     if dex_check.taken(state):
         return "a zone is chosen and waits to be taken"
     return None

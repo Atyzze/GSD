@@ -1170,11 +1170,25 @@ async function pageChecks() {
       channels: ['d_s', 'd_V', 'd_B', 'd_w'].map((channel) => ({ channel, mean: 2, se: 0.02, valid_fraction: 1, n_seeds: 3 })) })),
     equilibration: [], rung_diagnostics: [], engine_decisions: [], proposal_assessments: [], stability: { connectivity_floor: 0.5 } };
   const asked = [];
+  const placePayload = { contract: 'gsd-law-place-1', focus: true, conditions_from: "as the dex's check read it",
+    class: { name: 'changes square, keeps bcc', role: 'changes', role_words: 'changes a lattice it was given', parked: null,
+      said: 'square another, bcc kept', at_n: 4096,
+      starts: [['empty', 'empty', 'nothing', 'nothing', null, []], ['square', 'another', 'thickened', 'another', 2.01, ['apart']],
+        ['bcc', 'kept', 'untouched', 'its own', 3.0, []]] },
+    dex: { zone: 4, class: 25, name: 'changes square, keeps bcc' }, place: { region: null, how: 'in focus now' },
+    zones: [{ how: 'its centre', label: 'S182-C8-G94', region: 'Z6', stage: 'mapped', edges: 2, held: 1, held_to: null,
+      ranges: [{ param: 'term 1 c0', from: 0.0115, down: 0.325, up: 0.55, low: 0.0077625, high: 0.017825, inessential: false,
+        edge_down: true, edge_up: false }] }],
+    push: { listed: false, ended_at: 16384, rule: 'ceiling' },
+    cost: { read_to: 16384, seeds: 3, words: 'each size priced from this law\u2019s own runs',
+      sizes: [{ n: 65536, run: false, seconds: 640, growth: 1.5, peak_bytes: 1200000000, core_hours: 0.53, hours: 0.18, core_hours_from_here: 0.53 },
+        { n: 262144, run: false, seconds: 5120, growth: 1.5, peak_bytes: 4800000000, core_hours: 4.27, hours: 1.42, core_hours_from_here: 4.8 }] } };
   let structureStatus = 200;
   sandbox.fetch = (url) => {
     const u = String(url);
     asked.push(u);
     const body = u.includes('/candidate-data/') ? data : u.includes('/structure-data/') ? (structureStatus === 200 ? structure : null)
+      : u.includes('/api/focus/law') ? placePayload
       : u.includes('/curves-data/') ? curvesPayload(+u.split('/').pop(), CURVE_CHAINS) : null;
     return Promise.resolve({ ok: body !== null, status: body === null ? structureStatus : 200, json: () => Promise.resolve(body || {}) });
   };
@@ -1198,6 +1212,20 @@ async function pageChecks() {
   const pushes = nodesWhere(root, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-toggle'));
   if (pushes.length !== 1 || String(pushes[0].textContent) !== 'push to the N limit') throw new Error('the law page has no push to the N limit toggle (889)');
   if (!asked.some((u) => u.includes('/api/focus/top'))) throw new Error('the law page does not ask whether its law is pushed');
+  if (!asked.some((u) => u.includes(`/api/focus/law?law=${id}&campaign=1`))) throw new Error('the law page does not ask for its law\u2019s class and zone (914)');
+  const place = nodesWhere(root, (n) => hasClass(n, 'candidate-place'));
+  if (place.length !== 1) throw new Error(`${place.length} blocks of class, zone and push on the law page`);
+  const placeText = String(place[0].textContent);
+  ['changes square, keeps bcc', 'class 25 and candidate zone 4 of the Dex page', 'its eight starts at N=4,096',
+    'its centre of the zone around S182-C8-G94, region Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
+    '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', 'about 11 min', '0.53 (0.53 from here)',
+    '4.27 (4.8 from here)', '1.1 GiB', '4.5 GiB', 'about 1.4 h'].forEach((wanted) => {
+    if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
+  });
+  const strip = nodesWhere(place[0], (n) => hasClass(n, 'dex-cond'));
+  if (strip.map((n) => String(n.textContent)).join('') !== 'eAK') throw new Error('the law page does not draw its starts\u2019 conditions');
+  const pushTo = nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
+  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'push to 65,536|push to 262,144') throw new Error('the law page offers no push to a chosen size with its cost');
   const top_n = sizes[sizes.length - 1];
   if (String(tableCell(root, 'mean_degree', 'given', top_n).textContent) !== '5.500 ± 0.010') throw new Error('the given chain’s own mean degree is not in the table');
   if (String(tableCell(root, 'mean_degree', 'empty', top_n).textContent) !== '4.000 ± 0.010') throw new Error('the mean degree of the chain from empty is not in the table');
