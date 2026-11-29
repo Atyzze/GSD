@@ -994,6 +994,26 @@ What more laws buy: a study's sample read against itself, from its bundle.
 
     python3 tools/sample_reading.py <study bundle> [--md <out>] [--json <out>]
 
+## tools/schemes_compared.py
+
+A study bundle replayed under every scheme, with no run (915, contract `gsd-schemes-compared-1`, on
+`observability/schemes.py`, `gsd-schemes-1`; the operator, 2026-11-29 12:17: "so that all different modes can
+easily be compared against each other"). It loads the bundle as `tools/conditions_reading.py` does (the dex's
+campaign, the searches' points, every search with its recorded steps and edges) and, for each scheme named, or all:
+judges every recorded step again by the scheme's judge (the curves' verdict is the one the search kept); takes each
+recorded edge as the scheme's own where its inside is alike and its outside other at 4,096, and reads it again at
+16,384 by the same judge; classes and zones the dex by the scheme's reader, classer and zoner; classes every law
+the bundle read twice on the same seeds, the second reading steadied against the first where the scheme says so;
+tells each start's state at 4,096 and at 16,384 from the sizes below by every forecaster, and lists the laws the
+size below told wrong; says since which size each start has read its state at 4,096; counts the curvature's words
+by size; and scores the dex by both scores. One table a bundle, a section a scheme, and whether each scheme passes
+the two bars 915 set (70% of its edges held, 95% of the laws read twice classed the same). `--list` prints every
+part and scheme with what it does. Its readings of studies 181 and 182 are in
+`docs/build_notes/BUILD915_NOTES.md`. About two minutes on 181's bundle.
+
+    python3 tools/schemes_compared.py <bundle or its .tar.zst> [--scheme <name>]... [--json <out>]
+    python3 tools/schemes_compared.py --list
+
 ## tools/science_freeze.py
 
 Regenerate the science-sensitive source freeze (`tests/fixtures/science_freeze.json`), deliberately.

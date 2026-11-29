@@ -93,8 +93,12 @@ Open, from 913 and 914 (2026-11-29; the plan of four builds the operator said go
   starts; at zero temperature the paper says the same with no run. Taken: every start still run and probed; 916
   keeps the paper's word in shadow beside each run, and runs are left out only on the operator's word after it.
 * **Is a tesseract thinned by an eighth kept, or changed?** 913 takes the table's word (changed; 28 laws, one zone).
-  915 carries both rules as named readers and compares them on study 182's bundle, where that zone was searched to
-  16,384; the choice is theirs on that reading.
+  915 carries both rules as named readers (`quarter`, in force, and `half`: 13 laws in that zone, 20 more keepers);
+  neither bundle read that zone at 16,384, 182's next one does (`tools/schemes_compared.py`); the choice is theirs
+  on that reading, one word in the plan.
+* **The margins of 915's judge** are set, not fitted (three standard errors; a tenth of the degree, a tenth of the
+  graph, a probe's tolerance). They pass on 181's and 182's bundles; 182's next bundle is their first fair test.
+  Recommended: leave them until it is read.
 * **The blind draw on workers a zone leaves free** (914): not made. With zones side by side there is zone work in
   every stage; a blind law run beside them needs its probes and decisions scheduled in the zone's mode too.
   Recommended: read the idle share on the next study's bundle first.
@@ -218,19 +222,20 @@ temperature, study 182 on a criterion its reader was written for first; 914 the 
 five seconds while a zone is searched, a search buying its centre, its terms off and on free workers its lines three
 verdicts on at once, zones side by side once a search's edges are bought, a central law pushed to 65,536 and deeper
 on a press with its price, the page saying what the fleet waits on and which zone is in focus, a Dex row opening on
-the centre searched, a dex saying what it adds, the law page a law's class, zone and ranges.
+the centre searched, a dex saying what it adds, the law page a law's class, zone and ranges; 915 the schemes
+(2026-11-29 12:17: "so that all different modes can easily be compared against each other"): the reader, steadier,
+shaper, classer, judge, zoner, scorer and forecaster named parts in one registry, the plan naming the set in force,
+any bundle replayed under any of them with no run, a judge with a margin that holds 11 of its 12 edges on 181's
+steps and finds none of 182's four false ones, a law read again classed as recorded where its numbers allow, the
+curvature's word, a second score beside the frozen one, and the first table of the size from which a start is told.
 
 **Next, in order** (reordered at 909 on the operator's word of 2026-11-28 19:48: "shift all coming builds towards
 fixing zones first! scoring and 1M pushes can go after"; fast first, accuracy after, "once we know how much time was
 needed to get it done first, even if somewhat crudely"; each its own build, each free to start a new study, 20:07):
 
-0. **Study 182's next bundle** (the morning of 2026-11-30): by `tools/study_182_reading.py`, then by 915's
-   comparison of judges on its steps. Its first zone is in 914's notes: 4 edges, 1 held, none real.
-1. **Schemes** (915): the reading of a start, the class, the judge, the zoning, the score and a forecaster as named
-   parts in one registry, any bundle replayed under any of them with no run, set side by side. It ships the judges
-   there have been, one with a margin (two laws differ only where their readings are apart by more than their seeds'
-   spread), both rules for the thinned tesseract, the curvature's landmarks as words, a second score. Its measure:
-   the scheme in force holds 70% of its edges on recorded steps and classes a law the same on a second reading.
+0. **Study 182's next bundle** (the morning of 2026-11-30): by `tools/study_182_reading.py`, then by
+   `tools/schemes_compared.py`: whether 915's edges hold on about a thousand steps, and what the thinned tesseract
+   reads at 16,384. Its first zone is in 914's notes: 4 edges, 1 held, none real.
 2. **The zoning automated end to end** (916): done defined (every law parked, in a mapped zone, written on paper,
    or alone) and shown; at zero temperature the untouched edge from paper, in shadow; a forecast written before
    each deeper run and compared after; a central law one size deeper only where 65,536 is not what was forecast; an

@@ -149,7 +149,26 @@ def test_keepers_get_no_zone_and_no_push_the_changer_s_zone_is_searched_by_the_c
         step = lines["term 1 c0 +"]["steps"]["0.8"]
         assert step["verdict"] == "other" and step["why"] == "the tesseract start is another on one and dark on the other"
         assert step["curves"] == {"alike": True, "why": "its kind (moved); no curve locked in by both",
-                                  "judged_by": "conditions"} and step["law"]
+                                  "judged_by": "conditions", "scheme": "913"} and step["law"], (
+            "a reading that names no scheme is judged by 913's")
+        from graph_scale_dynamics.observability import schemes as S
+        assert S.here(repo) == "915" == search["scheme"] == state["dex_groups"]["scheme"]["name"], (
+            "the plan names the scheme in force; the folder's flag, the dex's grouping and each search carry it")
+        assert state["dex_groups"]["scheme"]["parts"]["judge"]["name"] == "margin"
+
+        def read(word, degree):
+            found = dict(_conditions(empty="empty", bcc="kept", tesseract=word),
+                         numbers={"tesseract": {"mean_degree": [degree, None], "giant_fraction": [0.01, None]}})
+            return zone_search.with_numbers(repo, {"kind": "moved", "curves": {}, "conditions": found})
+
+        here = read("another", 2.60)
+        assert here["scheme"] == "915" and here["numbers"]["starts"]["tesseract"]["mean_degree"] == [2.6, None]
+        verdict, why = zone_search.judged(here, read("dark", 2.65))
+        assert verdict == "alike" and "tesseract another to dark in word only" in why, (
+            "a reading made in this folder is judged by 915's: a word that differs on numbers inside their margins "
+            "is no edge")
+        assert zone_search.judged(here, read("dark", 1.2))[0] == "other", "numbers apart: an edge"
+        assert zone_search.beside(here, read("dark", 1.2))["judged_by"] == "margin"
         edge = search["edges"]["term 1 c0 +"]
         assert edge["held"] is True and edge["changed"] is True and edge["curves"] is False, (
             "held at 16,384 by the same judge; the curves, blind to the lattice starts, see no edge")

@@ -1060,6 +1060,28 @@ from its own runs), every mapped zone it is the centre of, the central law of, a
 `view_of_parts` the same for the dexes and bundles read in; `between` compares two views. `dex.of_folder` puts the
 comparison into every dex written (`changes`), `dex.written` its lines on the page.
 
+**Schemes: every way of reading a law a named part** (915, `observability/schemes.py`, `gsd-schemes-1`; the plan's
+`search.scheme`; `tools/schemes_compared.py`). A part is a function registered under a kind and a name with what it
+does in words (`part`); the kinds are reader (the rule by which a lattice start reads its own, handed to
+`conditions.of_chains` as its `given`), steadier (how a law read again is classed against the reading recorded),
+shaper (a word for a start's shape), classer (a law's class key, handed to `conditions.consolidated` as `key_of`),
+judge (two readings to a verdict and its reason), zoner (conditions, term sets and best scores to candidate zones),
+scorer (a law to a score with its parts) and forecaster (a start's readings by size to its state at the next). A
+scheme names one of each; `in_force(state)` reads the plan and answers 913's where none is named; `keep(repo,
+state)`, called by `focus.save` and `dex_groups.group`, writes it to the flag `scheme_in_force`; `here(repo)` reads
+it. A reading is `enriched`: the conditions of `conditions.py` with `numbers` (for every start, the mean and the
+standard error over seeds of the mean degree, the largest piece, the four probes, the reach, the curvature and the
+triangles a node), `shapes`, `below` (each start's state at the size below) and the scheme's name;
+`dex_groups.conditions_of` returns it, the flag `dex_conditions` and the dex carry it, and
+`zone_search.with_numbers` puts the numbers and the scheme's name on every reading a search makes.
+`zone_search.judged(centre, other)` asks the registry for the judge of the scheme the centre's reading names.
+`judge_by_margin`: a start differs where its state differs and `apart` finds a number both read whose gap exceeds
+`margin_of` (three standard errors, or the floor); it falls back to `judge_by_conditions` where numbers are missing,
+which falls back to the curves where no condition is read, as 913 did. `steady_by_margin` gives a start the
+recorded cell where the new numbers are inside their margins of the recorded ones (`dex_groups.recorded_conditions`
+reads them from the dex read in). `score_makes` reads only the enriched conditions. The registry is the one place a
+way of reading is wired: a new judge, reader or score is one function and one line of `SCHEMES`.
+
 **A timing's machine** (908, `operations/hosts.py`, `gsd-host-1`). The controller's dex pass notes the host (CPU
 model from `/proc/cpuinfo`, logical CPUs, physical cores, memory, machine, system, kernel, Python) in the flag
 `hosts_seen` when it differs from the last, at most every ten minutes; its id is a hash of what names the machine.

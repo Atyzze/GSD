@@ -13,7 +13,7 @@ def _starts(**states) -> dict:
         out[name] = {"state": state, "did": "untouched" if state == "kept" else "thinned",
                      "reads": {"kept": "its own", "another": "another", "a line": "a line"}.get(state, "nothing"),
                      "d": 2.0 if state in ("kept", "another") else None, "flags": []}
-    return {"contract": "gsd-conditions-1", "at_n": 4096, "starts": out}
+    return {"contract": "gsd-conditions-1", "n": 4096, "starts": out}
 
 
 def test_a_row_shows_the_centre_searched_then_the_law_read_deepest_then_the_best_score():

@@ -1,4 +1,4 @@
-# Where we are, at build 914
+# Where we are, at build 915
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -49,37 +49,37 @@ twice a random graph's of their degree and their d rises with N, so not a space 
 counts count every seed; the folder's score counts only seeds that stopped changing: 46 laws on 174's bundle of 23:19Z,
 59 on 06:26Z's (four rings at 19, a lattice at 18), and five of 176's first ten score 0.
 
-**What the dex is (913, 914).** Of its laws none makes a space: most only keep a lattice they were given, the rest
+**What the dex is (913 to 915).** Of its laws none makes a space: most only keep a lattice they were given, the rest
 wear one down or make a line. Study 182 parks the keepers, as you suspected it should: 152 laws in 10 classes, 48
-zones left to search where 181 had 112. Its first zone showed two faults: half the fleet idle (914 mends that), and
-edges that are only a threshold a law happens to sit on, 1 of 4 holding at 16,384 (915 mends that). At zero
-temperature paper alone says which lattices a law leaves untouched: right on 1,248 of 1,248 starts.
+zones left where 181 had 112. Its first zone showed two faults, both mended: half the fleet idle (914), and edges
+that were only a threshold a law sat on (915: two laws are compared with each other, by a margin; on 181's steps 11
+of its 12 edges hold at 16,384). What is dull is told from 1,024 for 92% of starts; a lattice read as another
+dimension shows only from 1,024 up, where the probes begin to read.
 
 **The trap from empty** (an outside review, and 854's own run): P1, whose lowest energy is the square lattice, gets
 68% to 81% of the way there from empty, worse as N grows. Until a known law grows its geometry from empty, "nothing
 grows from empty" cannot be told from "nothing can get there under these moves".
 
-## What 800 to 914 changed
+## What 800 to 915 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
 studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
-(886): a dex verified first, a zone searched by stepping and halving, a law pushed to N=1,048,576 (887 to 901). 903 to
-907: laws read on paper, zones as classes, study 179. 908 to 912: the Dex page, zones first, the dex studied. 913:
-the keepers parked, a step judged by every start, study 182. 914: zones side by side, no waiting where a run can be
-bought, a zone's central law to 65,536, the page saying what it waits on.
+(886 to 901); laws read on paper, zones as classes (903 to 907); the Dex page, zones first (908 to 912). 913: the
+keepers parked, a step judged by every start, study 182. 914: zones side by side, no waiting where a run can be
+bought, a zone's central law to 65,536. 915: every way of reading a named part you can swap, a second score.
 
 ## What comes next
 
-915: every way of reading a start, classing, judging and scoring as a named part you can swap and compare on one
-bundle. 916: the zoning automated end to end. 917: the zoning as a benchmark of hosts and engines. Then study 183.
+916: the zoning automated end to end, paper's word and a forecast kept beside every run. 917: the zoning as a
+benchmark of hosts and engines, its unit a zone verified again. Then study 183.
 
 ## The decision in front of you
 
-1. **Merge the pull requests in order**: 913's (#50, it carries 908 to 912), then 914's.
-2. **Send study 182's bundle and dex** as they stand on the morning of 2026-11-30; leave it running until then. Its
-   edges are not the map yet, its steps are what 915's judges are compared on.
-3. **Which build starts study 183**: the last of 914 to 917 that passed its gate (recommended), in a new folder.
-   The older questions (the trap from empty, where the old data goes public) stand.
+1. **Merge the pull requests in order**: 914's (#51), then 915's.
+2. **Send study 182's bundle and dex** of the morning of 2026-11-30: `tools/schemes_compared.py` then says whether
+   915's edges hold on about a thousand steps, and whether a tesseract thinned by an eighth is kept.
+3. **Study 183** starts on the last of 914 to 917 that passed its gate (recommended), in a new folder. The older
+   questions (the trap from empty, where the old data goes public) stand.
 
 ## Words you will see
 

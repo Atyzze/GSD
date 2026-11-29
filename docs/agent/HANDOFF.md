@@ -1,10 +1,10 @@
-# Handoff: the state of GSD at build 914
+# Handoff: the state of GSD at build 915
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 914 for a context that opens this archive cold)
+## In five minutes (written at 915 for a context that opens this archive cold)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map
@@ -13,7 +13,7 @@ space where every law does the same thing. Since 909 (the operator, 2026-11-28 1
 and pushes to N=1,048,576 after; fast before accurate; no backward compatibility, each build free to start a new
 study in a new folder.
 
-**How a study goes now** (913, 914). A dex put into a folder's `import/` is run again to N=4,096, best recorded score
+**How a study goes now** (913 to 915). A dex put into a folder's `import/` is run again to N=4,096, best recorded score
 first, and checked chain by chain. Every law gets the condition of each of its eight starts
 (`observability/conditions.py`: what was done to it, what it reads against the untouched lattice, and one judged
 word: full, empty, kept, a line, another, dark) and from them its class: what it keeps, changes or turns into a
@@ -28,7 +28,11 @@ the focus steps every five seconds while a zone is searched, a search buys at on
 off, on free workers its lines' first steps and their next points three verdicts on), steps aside once its edges'
 runs at 16,384 are bought so the next zone begins, and its central law is pushed to 65,536 and no further by itself
 (the plan's `search.confirm_to`; the law page prices and pushes any deeper size). The page says what the fleet waits
-on (`state["waits"]`).
+on (`state["waits"]`). **Since 915** every way of reading is a named part (`observability/schemes.py`: reader,
+steadier, shaper, classer, judge, zoner, scorer, forecaster) and the plan's `search.scheme` names the set in force,
+`915`: a step is other only where a start's word differs and a number both laws read is apart by more than its
+margin, a law read again keeps its recorded class where its numbers allow, and a second score (what a law makes or
+changes) stands beside the frozen one. A folder that names no scheme is read by 913's.
 
 **What runs.** Study 182 on 913 on the operator's host since 2026-11-29 about 11:09 local, the dex of 181 read in;
 its bundle of 11:21Z, 19 minutes after its check, is read in 914's notes, and the operator sends its next one on the
@@ -40,20 +44,20 @@ next one starts on the last of 914 to 917 that passes its gate.
     python3 tools/study_182_reading.py <bundle>     # 182 by its criterion, P1 to P7, each holding, failing or not yet
     python3 tools/conditions_reading.py <bundle>    # the dex by class, every step by both judges, the edges
     python3 tools/dex_changes.py <dex before> <dex after>   # what a dex adds to another
+    python3 tools/schemes_compared.py <bundle>      # the bundle under every scheme: steps, edges, classes, forecasts
 
-**What the session before learned from the data** (914's notes, on study 182's bundle of 11:21Z; 913's, on 181's).
-182 holds 5 of its 7 predictions with 2 not yet judged: 152 laws parked in 10 classes, 48 zones offered where 181
-had 112. Its first zone used 54% of the core-hours its 16 minutes offered: two waits of a minute before a run was
-bought, each stage waiting on the one before, the fleet idle while 9 laws ran at 16,384. It found 4 edges and 1
-held, and none is real: a start 0.016 past the quarter reads "another" where its neighbours read "kept", and at
-16,384 all read alike. A law is compared with a threshold where two laws should be compared with each other. Of the
-dex's laws none reads above a line from empty or random; at zero temperature the paper says exactly which lattices a
-law leaves untouched (1,248 of 1,248 on 181's bundle; `tools/frozen_on_paper.py`).
+**What the session before learned from the data** (915's notes, both bundles replayed under every scheme; 914's, on
+182's first zone). 915's judge holds 92% of its edges on 181's steps and finds none of 182's four false ones; with
+its steadier 42 of 43 laws read twice class the same (913's: 40). A start's state at 4,096 is told from 1,024 for
+92% of starts and from 64 for 75%; from 4,096 to 16,384 one in twenty still changes. What is dull is told early; a
+lattice read as another dimension shows at 4,096 or not before 1,024, the instrument's floor. Carrying each number
+on along its trend told less than the state staying. All 147 keepers score 0 by the second score, 13 of them
+recorded at 27 or more. Within a half instead of a quarter, 13 laws and not 28 are "changes tesseract". 182's first
+zone used 54% of its core-hours (914 mends the loop).
 
-**What to build** (the plan the operator said go to, 2026-11-29 12:52; `docs/ROADMAP.md`, "Next, in order"): 915,
-the reading of a start, the class, the judge, the zoning and the score as named parts that can be swapped and
-compared on one bundle, with a judge that has a margin, a second score and a forecaster; 916, the zoning automated
-end to end, the paper test and the forecast in shadow; 917, the zoning as a benchmark of hosts and engines.
+**What to build** (the plan the operator said go to, 2026-11-29 12:52; `docs/ROADMAP.md`, "Next, in order"): 916,
+the zoning automated end to end, the paper test and the forecast in shadow; 917, the zoning as a benchmark of hosts
+and engines, its unit a zone verified again.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 913" and "From the
 session of 908 to 912"): a rule's threshold cutting one cluster in two; a judge finer than the data holds; a scratch
@@ -73,6 +77,7 @@ first, likeness that knows its seeds' spread, zones as classes, study 179. 908 t
 fingerprint a trend, the search buying its points whole, the dex studied, studies 180 and 181, a handover. 913: the
 keepers parked, a step judged by every start, the frozen zone on paper, study 182. 914: zones side by side, a search
 that buys at once, the central law to 65,536, the page's waits, the dex's changes, the law page's class and zone.
+915: every way of reading a named part, a bundle replayed under any scheme, a judge with a margin, a second score.
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -106,8 +111,12 @@ candidate zone is searched once (`dex_check.searched`); a zone a dex brings is s
 edges unless its centre is parked (`dex_check.imported_first`, 907); the ring method takes no law the dex's zones
 hold (`focus._chosen`).
 
-**The zone's judge now** (913; before it 904 to 910, the curves). A step is alike when every one of its eight starts
-is in the centre's state (`zone_search.judged`, `conditions.alike`); the curves' verdict of 904 and 905
+**The zone's judge now** (915: `schemes.judge_by_margin`, by the scheme the centre's reading names; `docs/ARCHITECTURE.md`,
+"Schemes"). A start differs between two laws where its state differs and a number both read is apart by more than
+three of the seeds' standard errors or its floor; on 181's bundle its edges hold at 16,384 on 11 of 12, 913's on 12
+of 14, the curves' on 36 of 80, and of 182's first four edges it finds none. **913's judge** (a folder that names no
+scheme; before it 904 to 910, the curves): a step is alike when every one of its eight starts
+is in the centre's state (`conditions.alike`); the curves' verdict of 904 and 905
 (`observability/likeness.py`: one form within the phenotype's bands or twice what the seeds tell apart, judged at
 the largest size read) and 910's fingerprint are kept beside each step and judge only where no condition is read.
 The centre is read where its steps are, in the search's own campaign E, and again at 16,384 where its edges are
@@ -279,14 +288,15 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 907 merged (#44 to #49); 913's, #50, carries 908 to 912; 914's stands on it. Theirs
-  to merge, in that order.
+* **The pull requests**: 902 to 913 merged (#44 to #50; #50 carried 908 to 912); 914's is #51, 915's stands on it.
+  Theirs to merge, in that order.
 * **Study 182's next bundle**, on the morning of 2026-11-30, read by 915's tools; and which build the next study
   starts on (the last of 914 to 917 that passed).
 * **913's questions** (`docs/ROADMAP.md`, "Questions for the operator", open from 913), as the plan of 2026-11-29
   answered them: the lines one zone a class (taken); a central law pushed to 65,536 (914); the score kept, a second
-  beside it (915); a thinned tesseract kept or changed, both rules compared on 182's bundle (915); the paper test in
-  shadow (916). Open: an untouched start's runs. And 910's: where a zone's class is read.
+  beside it (915); the paper test in shadow (916). Open: an untouched start's runs; **a thinned tesseract kept or
+  changed** (915 carries both readers, `quarter` in force; 182's next bundle reads that zone at 16,384:
+  `tools/schemes_compared.py`). And 910's: where a zone's class is read.
 * **909's questions** (`docs/ROADMAP.md`, "Questions for the operator", open from 909): whether the degree a start
   ends at joins the fingerprint; each probe's own peak memory (from 908).
 * **G133 off the push list** (`docs/ROADMAP.md`, "Questions for the operator"): unpushed at 2026-11-27 22:32Z.

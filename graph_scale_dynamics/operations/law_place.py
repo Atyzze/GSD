@@ -21,10 +21,21 @@ def class_of(found: dict | None) -> dict | None:
     from graph_scale_dynamics.observability import conditions as C
     if not found:
         return None
+    from graph_scale_dynamics.observability import schemes as S
     key = C.class_of(found)
     return {"name": C.class_name(key), "role": key[0], "role_words": C.ROLE_WORDS.get(key[0]),
-            "parked": C.PARKED_WHOLE.get(key[0]), "said": C.words(found), "at_n": found.get("at_n"),
-            "starts": C.strip(found)}
+            "parked": C.PARKED_WHOLE.get(key[0]), "said": C.words(found), "at_n": found.get("n"),
+            "starts": C.strip(found), "shapes": found.get("shapes") or {}, "steadied": found.get("steadied") or [],
+            "scheme": found.get("scheme") or S.DEFAULT}
+
+
+def scores_of(repo, state: dict | None, law: str, found: dict | None) -> dict:
+    from graph_scale_dynamics.observability import schemes as S
+    from graph_scale_dynamics.operations import dex_check
+    recorded = ((((state or {}).get(dex_check.STATE) or {}).get("laws") or {}).get(str(law)) or {}).get("score")
+    both = S.both_scores({"recorded": recorded, "conditions": found})
+    return {"frozen": dict(both["frozen"], said=S.said("scorer", "frozen")),
+            "makes": dict(both["makes"], said=S.said("scorer", "makes"))}
 
 
 def ranges_of(zone: dict) -> list[dict]:
@@ -79,11 +90,11 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
     found, source = conditions_of(repo, state, law, campaign)
     held = dex_groups.class_of(state, law) if state else None
     return {"contract": CONTRACT, "law": law, "campaign": campaign,
-            "class": class_of(found), "conditions_from": source,
+            "class": class_of(found), "conditions_from": source, "scores": scores_of(repo, state, law, found),
             "dex": held, "place": focus.place_of(state, law) if state else None,
             "zones": zones_of(repo, state, law, spec) if state else [],
             "push": pushed_of(state, law), "cost": push.cost(repo, law), "ladder": list(push.LADDER),
             "focus": state is not None}
 
 
-__all__ = ["CONTRACT", "class_of", "conditions_of", "pushed_of", "ranges_of", "reading", "zones_of"]
+__all__ = ["CONTRACT", "class_of", "conditions_of", "pushed_of", "ranges_of", "reading", "scores_of", "zones_of"]

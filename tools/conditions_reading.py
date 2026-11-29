@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
 from graph_scale_dynamics.observability import conditions as C  # noqa: E402
 
 CONTRACT = "gsd-conditions-reading-1"
-MEANS = ("d_s", "d_V", "d_B", "d_w", "reach", "mean_degree", "giant_fraction")
+MEANS = ("d_s", "d_V", "d_B", "d_w", "reach", "mean_degree", "giant_fraction", "kappa", "triangles_per_node")
 JUDGE_N, CONFIRM_N = 4096, 16384
 EARLY_SIZES = (64, 256, 1024, 4096)
 KINETIC = ("beta", "locality", "swap")
@@ -62,13 +62,19 @@ def seeds_of(root: Path, campaigns: set[str]) -> dict[tuple, list[dict]]:
         edges, accepted = row.get("final_edges"), row.get("accepted_moves")
         moved = None if not edges or accepted is None else float(accepted) / float(edges)
         out[(campaign, str(row["candidate_id"]), str(row["chain"]), int(row["n"]))].append(
-            {"moved": moved, "capped": bool(row.get("ended_at_cap")), "seconds": float(row.get("seconds") or 0.0)})
+            {"moved": moved, "capped": bool(row.get("ended_at_cap")), "seconds": float(row.get("seconds") or 0.0),
+             "degree": row.get("final_mean_degree")})
     return out
 
 
 def _side(cell: dict, seeds: list[dict]) -> dict:
     each = [seed["moved"] for seed in seeds if seed["moved"] is not None]
     side = {key: {"mean": cell.get(key)} for key in MEANS}
+    degrees = [float(seed["degree"]) for seed in seeds if isinstance(seed.get("degree"), (int, float))]
+    if len(degrees) > 1 and side["mean_degree"]["mean"] is not None:
+        mean = sum(degrees) / len(degrees)
+        spread = (sum((d - mean) ** 2 for d in degrees) / (len(degrees) - 1)) ** 0.5
+        side["mean_degree"]["se"] = spread / len(degrees) ** 0.5
     side["moved"] = {"median": cell.get("moved"), "values": each, "seeds": len(each), "of": len(seeds)}
     side["ended_at_cap"] = {"seeds": sum(1 for seed in seeds if seed["capped"]), "of": len(seeds)}
     return side

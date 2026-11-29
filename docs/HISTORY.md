@@ -1982,6 +1982,18 @@ made; a time without a Z is the operator's local time.
   early filtering them out of their initial evolution, finding the ones that only show late-N behavior will almost
   probably be the main quest"): a forecaster among 915's named parts, its forecast written before each deeper run
   in 916 and nothing skipped on it until it has held; a first pass on 182's bundle is in 914's notes.
+* **The whole of it is a study of finite size** (2026-11-29 13:34, while 914's gate ran: "all in all, this entire thing
+  is in effective a gigantic general study on how big of a system you need for finite size effects to be able to be
+  ironed out from real stability that lasts over many N-multiples instead of selecting just a specific/small zone,
+  its entire trend starting from small to big and how big and early all the changes show up and what typical N Is
+  needed for the most reliable high N signals, which should then once we're done with these laws, give us a big data
+  set to look for these patterns and help inform where else/next to look, it should tell us the probable N at which
+  stable dimension can grow from emptyness [...] and then ... benchmarks, timing the re-verification of all existing
+  zones with multiple engines re-ran and verified for identical outcomes yet different speed/memory profiles of
+  course, and then added to the sharing p2p add-only mechanism, all tied to the original first read-outs and
+  confirms, an auto science tree like within the civ games"): 915's forecasters and its table of the size since
+  which each start has read its state; 916's forecast kept beside every deeper run; 917's unit of work, a zone
+  verified again by another engine. The idea and the direction are theirs.
 * **Every build pushed to GitHub when finished** (2026-11-29 12:56: "and push them to github too when finished a
   build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
   908 to 912, which were never pushed.

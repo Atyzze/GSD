@@ -46,7 +46,8 @@ def rule(given: dict | None = None) -> dict:
     return {"empty_at_most": float(found["empty_at_most"]), "full_share": float(found["full_share"]),
             "in_pieces_below": float(found["broken_below"]), "line_at_most": float(found["ring_below"]),
             "degree_within": float(found["degree_within"]), "untouched_at_most": float(found["frozen_at_most"]),
-            "lattice_degrees": dict(found["lattice_degrees"]), "own_within": QUARTER, "apart_beyond": APART_BEYOND,
+            "lattice_degrees": dict(found["lattice_degrees"]), "own_within": float(found.get("own_within", QUARTER)),
+            "apart_beyond": APART_BEYOND,
             "breaking_below": BREAKING_BELOW, "wanted_within": WANTED_WITHIN, "rising_beyond": QUARTER,
             "early_n": EARLY_N}
 
@@ -386,12 +387,14 @@ def _zone_order(zone: dict) -> tuple:
     return (ROLES.index(zone["role"]), int(zone["worn"]), -len(zone["laws"]), -int(zone["best"]), zone["laws"][0])
 
 
-def consolidated(found: dict[str, dict], families: dict[str, str], best: dict[str, int] | None = None) -> dict:
+def consolidated(found: dict[str, dict], families: dict[str, str], best: dict[str, int] | None = None, *,
+                 key_of=None, name_of=None) -> dict:
+    key_of, name_of = key_of or class_of, name_of or class_name
     laws = sorted(law for law in found if found[law] and law in families)
-    keys = {law: class_of(found[law]) for law in laws}
+    keys = {law: key_of(found[law]) for law in laws}
     by_class: dict[str, list[str]] = {}
     for law in laws:
-        by_class.setdefault(class_name(keys[law]), []).append(law)
+        by_class.setdefault(name_of(keys[law]), []).append(law)
     zones = []
     for name, members in by_class.items():
         which = keys[members[0]][0]
