@@ -109,7 +109,7 @@ def search_part(state: dict, campaign: str, law: str) -> str | None:
     judge_n = int(search.get("judge_n") or 4096)
     again = campaign != steps_in
     if law == current.get("law"):
-        return (f"the centre, read again at N={confirm_n:,}" if again
+        return (f"the centre, read again at N={confirm_n:,}" if again or search.get("stage") == "confirming"
                 else f"the centre, read where its steps are, to N={judge_n:,}")
     for edge in (search.get("edges") or {}).values():
         for side, words in (("lo_law", "inside"), ("hi_law", "outside")):
@@ -397,9 +397,19 @@ def pace(current: dict, points: list[dict], now: datetime) -> dict:
             "last_read_seconds": stamps[0] if stamps else None}
 
 
+BLIND_DRAW = "the blind draw"
+
+
 def order(repo) -> dict:
+    from graph_scale_dynamics.operations import modes
     from graph_scale_dynamics.scheduling import work_groups
-    return dict(work_groups.now_on([dict(row) for row in repo.worker_allocation()]), names=list(work_groups.TIER_NAMES))
+    found = dict(work_groups.now_on([dict(row) for row in repo.worker_allocation()]), names=list(work_groups.TIER_NAMES))
+    mode = modes.here(repo) or {}
+    runs_blind = mode.get("mode") == modes.BLIND or mode.get("beside") == modes.BLIND
+    if found.get("name") == BLIND_DRAW and mode.get("mode") and not runs_blind:
+        found["held"] = (f"the fleet is in {modes.NAMES.get(mode['mode'], mode['mode'])} ({mode.get('why')}), and the "
+                         f"blind draw runs only when no zone has work")
+    return found
 
 
 def reading(repo, state: dict | None, *, now: datetime | None = None) -> dict | None:

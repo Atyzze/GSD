@@ -33,6 +33,7 @@ def chains_per_seed(spec: dict | None) -> int:
 
 
 AT_THE_FALLBACK = 0.98
+PROBE_DIGITS = 6
 
 
 def seeds_per_law(spec: dict | None) -> int | None:
@@ -120,6 +121,7 @@ def rung_distribution_for(repo, campaign_id: str, duration_samples=None, spec: d
                                 "peak_bytes_min": None, "peak_bytes_max": None,
                                 "reserved_bytes_median": None, "reserved_over_observed": None,
                                 "memory_timed_attempts": 0,
+                                "probe_peak_bytes_median": None, "probe_peak_bytes_max": None, "probe_peaks": 0,
                                 "geometry_median_seconds": None, "geometry_p90_seconds": None,
                                 "attempts": 0, "median_seconds": None,
                                 "simulation_seconds_total": 0.0,
@@ -295,18 +297,30 @@ def rung_distribution_for(repo, campaign_id: str, duration_samples=None, spec: d
         for probe, c in (("d_s", "d_s"), ("d_V", "d_v"), ("d_B", "d_b"), ("d_w", "d_w")):
             for tag in ("p05", "p95"):
                 value = row[f"{tag}_{c}"]
-                entry[f"{probe}_{tag}_seconds"] = round(float(value), 3) if value is not None else None
+                entry[f"{probe}_{tag}_seconds"] = round(float(value), PROBE_DIGITS) if value is not None else None
             entry[f"{probe}_ran"] = int(row[f"ran_{c}"] or 0)
             entry[f"{probe}_timed"] = int(row[f"timed_{c}"] or 0)
             ran = row[f"ran_med_{c}"]
-            entry[f"{probe}_ran_median_seconds"] = round(float(ran), 3) if ran is not None else None
+            entry[f"{probe}_ran_median_seconds"] = round(float(ran), PROBE_DIGITS) if ran is not None else None
         for key, column in (("d_s_median_seconds", "med_ds"), ("d_s_p90_seconds", "p90_ds"),
                             ("d_V_median_seconds", "med_dv"),
                             ("d_B_median_seconds", "med_db"),
                             ("d_w_median_seconds", "med_dw"),
                             ("geometry_median_seconds", "med_geo"),
                             ("geometry_p90_seconds", "p90_geo")):
-            entry[key] = (round(float(row[column]), 3) if row[column] is not None else None)
+            entry[key] = (round(float(row[column]), PROBE_DIGITS) if row[column] is not None else None)
+
+    for row in repo.conn.execute(
+            "SELECT n,"
+            "percentile_cont(0.5) WITHIN GROUP (ORDER BY COALESCE(peak_pss_bytes,peak_rss_bytes)) med_peak,"
+            "MAX(COALESCE(peak_pss_bytes,peak_rss_bytes)) max_peak,"
+            "COUNT(COALESCE(peak_pss_bytes,peak_rss_bytes)) peaks "
+            "FROM analysis_queue WHERE campaign_id=? AND status='done' "
+            "AND COALESCE(peak_pss_bytes,peak_rss_bytes)>0 GROUP BY n", (str(campaign_id),)):
+        entry = bucket(row["n"])
+        entry["probe_peaks"] = int(row["peaks"] or 0)
+        entry["probe_peak_bytes_median"] = int(row["med_peak"]) if row["med_peak"] is not None else None
+        entry["probe_peak_bytes_max"] = int(row["max_peak"]) if row["max_peak"] is not None else None
 
     for row in repo.conn.execute(
             "SELECT j.n AS n,"

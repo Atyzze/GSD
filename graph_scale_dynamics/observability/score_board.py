@@ -89,10 +89,10 @@ def board(repo, campaign_id: str) -> dict:
             "kinds": state.get("kinds") or {}}
 
 
-def of(found: dict, law: str) -> dict | None:
+def of(found: dict, law: str, top_n: int | None = None) -> dict | None:
     law = str(law)
     if law in found["scores"]:
         return found["scores"][law]
     if found["complete"] or law <= str(found["after"]) or law in found["zeros"]:
-        return L.zero()
+        return L.zero(None if top_n is None else int(top_n))
     return None

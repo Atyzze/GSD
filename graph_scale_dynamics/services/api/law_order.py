@@ -19,6 +19,11 @@ def graph_number(row: dict) -> float:
     return float(found.group(1)) if found else LAST
 
 
+def recorded_score(row: dict) -> int:
+    return int((row.get("recorded") or {}).get("score") or 0)
+
+
 def law_rank(row: dict) -> tuple:
     found = row.get("law_score") or {}
-    return (-int(found.get("score") or 0), campaign_number(row), graph_number(row), str(row.get("candidate_id") or ""))
+    return (-int(found.get("score") or 0), -recorded_score(row), campaign_number(row), graph_number(row),
+            str(row.get("candidate_id") or ""))

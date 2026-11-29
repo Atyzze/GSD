@@ -169,17 +169,15 @@ def test_study_178_reads_a_dex_in_as_its_own_campaign_verifies_every_law_first_a
         from graph_scale_dynamics.operations import zone_search
         monkeypatch.setattr(zone_search, "reading", lambda repo, campaign, law, n: {"kind": "still", "curves": {}})
         focus.step(repo, force=True)
-        lines = focus.load(repo)["current"]["search"]["lines"]
-        terms = [line for key, line in lines.items() if key.startswith("term ")]
-        assert len(lines) == 10 and len(terms) == 6 and all(line.get("inessential") and not line["steps"] for line in terms), (
-            "every term switched off first: here each reads alike, so none is stepped")
-        assert all(len(lines[key]["steps"]) == 1 and not lines[key].get("done") for key in ("beta +", "beta -", "swap +",
-                                                                                            "swap -")), (
-            "the control's own beta steps though it exceeds the blind sampler's bound; the swap share checked once "
-            "each way, at rest how the chain moves")
-
         after = focus.load(repo)
-        dex_check.next_zone(repo, after)
+        done = after["done"][-1]
+        lines = done["search"]["lines"]
+        terms = [line for key, line in lines.items() if key.startswith("term ")]
+        assert len(lines) == 6 and len(terms) == 6 and all(line.get("inessential") and not line["steps"] for line in terms), (
+            "every term switched off first: here each reads alike, so none is stepped; and the plan steps no line on "
+            "beta, locality or the swap share")
+        assert done["stage"] == focus.MAPPED and done["law"] == zone["centre"], (
+            "with no line left to step the control's zone is mapped at once")
         assert after["zone_chosen"]["centre"] == a2 and after["zone_chosen"]["chosen"]["near"] == 3, (
             "once the control's zone is done, the dex's first: A's three laws nearest S176-C12-G2")
         assert after["zone_chosen"]["campaign"] == made
@@ -187,7 +185,7 @@ def test_study_178_reads_a_dex_in_as_its_own_campaign_verifies_every_law_first_a
         from graph_scale_dynamics.services.api import focus_route
         monkeypatch.setattr(focus_route, "import_folder", lambda: root / "import")
         page = focus_route.answer(repo)
-        assert page["focus"]["dex_check"]["zone"]["code"] == "P1"
+        assert page["focus"]["dex_check"]["zone"]["code"] == "S176-C12-G2"
         assert len(page["focus"]["dex_check"]["laws"]) == 7
 
 

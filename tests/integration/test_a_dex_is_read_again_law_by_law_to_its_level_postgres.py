@@ -103,9 +103,10 @@ def test_a_dex_in_the_import_folder_before_the_start_is_read_in_at_the_start_to_
         assert spec["budgets"]["max_n"] == 4096 and "extension_ladder" not in spec, (
             "a dex is read again at the base, N=64 to 4,096, unless it asks for more")
         order = _order(repo, dex)
-        assert set(order[:3]) == {by["S176-C12-G1"], by["S176-C12-G2"], by["S176-C12-G3"]}
-        assert order[3:] == [by["S177-C11-G37"], by["S177-C12-G565"]], (
-            "read by term set, the larger first, so a zone's laws finish together; B's score of 38 does not jump it")
+        assert order[:2] == [by["S177-C11-G37"], by["S177-C12-G565"]], (
+            "read best recorded score first (911): the law of 38, then of 27, before any law scoring 1 (in 180 the two "
+            "of 38 were laws 168 and 169 of 231, the largest term set going first)")
+        assert set(order[2:]) == {by["S176-C12-G1"], by["S176-C12-G2"], by["S176-C12-G3"]}
 
         first, second, third = order[:3]
         for law, n, seed in ((second, 64, 0), (first, 256, 0), (first, 64, 1), (second, 64, 1)):

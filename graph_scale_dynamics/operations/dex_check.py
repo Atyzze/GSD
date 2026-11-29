@@ -171,11 +171,47 @@ def controls() -> set[str]:
     return {law["candidate_id"] for law in S.laws(found)} if found else set()
 
 
+SCORES_FLAG = "dex_scores"
+
+
+def scores_of(state: dict | None) -> dict[str, dict]:
+    judged = ((state or {}).get(STATE) or {}).get("laws") or {}
+    out: dict[str, dict] = {}
+    for record in records(state):
+        for law, entry in (record.get("laws") or {}).items():
+            score = int((entry or {}).get("score") or 0)
+            if score > int((out.get(str(law)) or {}).get("score") or 0):
+                here = judged.get(str(law)) or {}
+                out[str(law)] = {"score": score, "from": record.get("bundle"), "code": (entry or {}).get("code"),
+                                 "verdict": here.get("verdict"), "to_n": max(here.get("sizes") or [0]) or None}
+    return out
+
+
+def note_scores(repo, state: dict | None) -> bool:
+    import json
+    found = json.dumps(scores_of(state), sort_keys=True)
+    if found == (repo.get_flag(SCORES_FLAG, "") or "{}"):
+        return False
+    repo.set_flag(SCORES_FLAG, found)
+    return True
+
+
+def scores_recorded(repo) -> dict[str, dict]:
+    import json
+    try:
+        found = json.loads(repo.get_flag(SCORES_FLAG, "") or "{}")
+    except (TypeError, ValueError):
+        return {}
+    return found if isinstance(found, dict) else {}
+
+
 def choose(repo, state: dict, without: set[str] | None = None) -> dict:
-    from graph_scale_dynamics.operations import focus, study_seed, zone_search
+    from graph_scale_dynamics.operations import dex_groups, focus, study_seed, zone_search
     campaign_id = study_seed.campaign_of(state)
     radius = float(state["plan"]["neighbourhood"]["confirm_radius"])
     known, held, off = _codes(state), controls(), study_seed.let_go(state)
+    resting = dex_groups.parked(state)
+    without = set(without or ()) | set(resting)
     laws = {}
     for law, check in ((state.get(STATE) or {}).get("laws") or {}).items():
         if law in off or law in (without or ()):
@@ -183,7 +219,12 @@ def choose(repo, state: dict, without: set[str] | None = None) -> dict:
         laws[law] = {"spec": focus._spec_of(repo, campaign_id, law), "verdict": check.get("verdict"),
                      "code": (known.get(law) or {}).get("code") or check.get("code"),
                      "score": (known.get(law) or {}).get("score"), "control": law in held}
-    found = Z.first(laws, radius=radius)
+    found = Z.first(laws, radius=radius, zone_of=dex_groups.zone_of(state) or None,
+                    order=dex_groups.order_of(state) or None)
+    found["parked"] = len(resting)
+    if resting:
+        found["why"] += (f"; {len(resting)} law{'' if len(resting) == 1 else 's'} parked by class, no zone drawn "
+                         f"for them")
     known = known_first(repo, state, set(without or ()))
     if known is not None:
         seeds = known.pop("campaign")
@@ -232,9 +273,14 @@ def imported_first(state: dict, without: set[str], laws: dict[str, dict]) -> dic
         why = (f"{code}, the centre of {name}, searched again from nothing it recorded: its {edges} recorded edges "
                f"read first, inside and outside, every other line from its recorded extent; a line that reads as "
                f"recorded is done in two reads, one that does not is stepped and halved from there")
-        return {"centre": centre, "code": code, "members": [centre], "near_laws": [centre], "laws": 1, "near": 1,
+        from graph_scale_dynamics.operations import dex_groups
+        numbers = dex_groups.zone_of(state)
+        mates = sorted(law for law, number in numbers.items() if number == numbers.get(centre) and law in laws)
+        return {"centre": centre, "code": code, "members": mates or [centre], "near_laws": [centre],
+                "laws": len(mates) or 1, "near": 1,
                 "prior": prior, "imported": {"study": origin.get("study"), "region": zone.get("region"),
                                              "label": zone.get("label"), "edges": edges},
+                **({"candidate": int(numbers[centre])} if numbers.get(centre) else {}),
                 "paper": D.screen(entry["spec"]), "why": why}
     return None
 
@@ -263,7 +309,15 @@ def searched(repo, state: dict) -> dict[str, str]:
     found = zone_search.zones(state)
     laws = [law for law in ((state.get(STATE) or {}).get("laws") or {}) if law not in out]
     specs = {law: focus._spec_of(repo, campaign_id, law) for law in laws} if found else {}
-    return out | zone_search.passed_over(found, specs)
+    out = out | zone_search.passed_over(found, specs)
+    from graph_scale_dynamics.operations import dex_groups
+    numbers = dex_groups.zone_of(state)
+    taken = {numbers[centre]: centre for centre in list(out) if centre in numbers
+             and out[centre].startswith(("the centre of", "searched before"))}
+    for law, number in numbers.items():
+        if number in taken and law not in out:
+            out[law] = f"in candidate zone {number}, searched once around its centre"
+    return out
 
 
 def next_zone(repo, state: dict) -> dict | None:
@@ -319,6 +373,8 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
                            held=len(laws_held(repo, campaign_id)))
     chosen = None
     if not owed(repo, state):
+        from graph_scale_dynamics.operations import dex_groups
+        dex_groups.group(repo, state, root)
         left = searched(repo, state)
         chosen = state[ZONE] = dict(choose(repo, state, without=set(left)), passed_over=len(left))
         check["done_utc"] = utc_now()
@@ -376,6 +432,6 @@ def reading(state: dict | None) -> dict | None:
                       for z in zone_search.zones(state)]}
 
 
-__all__ = ["CONTRACT", "STATE", "ZONE", "by_of", "chains_here", "choose", "controls", "decided", "first", "judged",
+__all__ = ["CONTRACT", "SCORES_FLAG", "STATE", "ZONE", "by_of", "chains_here", "choose", "controls", "decided", "first", "judged",
            "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "owed", "path_of", "read_to_level", "reading", "recorded",
-           "records", "searched", "taken", "verdict_of", "waiting", "words"]
+           "records", "note_scores", "scores_of", "scores_recorded", "searched", "taken", "verdict_of", "waiting", "words"]

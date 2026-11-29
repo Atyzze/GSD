@@ -16,9 +16,9 @@ PLAN = "graph_scale_dynamics/resources/readings/focus_plan_1.json"
 KIND = "focus"
 NEIGHBOURS, DEPTH, SEEDS = "N", "D", "S"
 GROUP_OF = {NEIGHBOURS: NEIGHBOURS, SEEDS: NEIGHBOURS, DEPTH: DEPTH}
-NEIGHBOURHOOD, BOUNDARIES, MAPPED, UNCONFIRMED, INVALIDATED = (
-    "neighbourhood", "boundaries", "mapped", "unconfirmed", "invalidated")
-ENDED = (MAPPED, UNCONFIRMED, INVALIDATED)
+NEIGHBOURHOOD, BOUNDARIES, MAPPED, UNCONFIRMED, INVALIDATED, PARKED = (
+    "neighbourhood", "boundaries", "mapped", "unconfirmed", "invalidated", "parked")
+ENDED = (MAPPED, UNCONFIRMED, INVALIDATED, PARKED)
 ROBUST, ITS_SEEDS, ITS_DIGITS = "robust", "its seeds", "its exact parameters"
 DOS = ("start", "law", "skip", "back", "stop", "settings", "split", "run_on", "seed", "lean", "order", "push", "unpush",
        "push_move", "push_past")
@@ -33,6 +33,7 @@ KNOCKOUT = "term off"
 MAPPED_PER_TYPE = 3
 KNOWN_FROM_THE_TABLE = 1
 INTERVAL_SECONDS = 60.0
+SEARCHING_INTERVAL_SECONDS = 15.0
 FAILED_FLAG = "study_focus_failed"
 TYPICAL_EVERY_SECONDS = 300.0
 BEHIND = 10_000_000_000
@@ -490,8 +491,10 @@ def suggested(repo, state: dict, free: list[dict]) -> list[dict]:
 
 
 def free_laws(repo, state: dict, ranked: list[dict]) -> list[dict]:
+    from graph_scale_dynamics.operations import dex_groups
     seen = ({entry["law"] for entry in state["done"]} | set(state.get("inside") or {})
-            | set(state.get("skipped") or {}) | {(state.get("current") or {}).get("law")})
+            | set(state.get("skipped") or {}) | {(state.get("current") or {}).get("law")}
+            | set(dex_groups.zone_of(state)))
     return [entry for entry in ranked if entry["candidate_id"] not in seen]
 
 
@@ -590,8 +593,9 @@ def _chosen(repo, state: dict, law: str | None, ranked: list | None = None) -> d
         return zone_entry(repo, state, zone)
     ranked = best(repo, state["study"]) if ranked is None else ranked
     if not law:
+        from graph_scale_dynamics.operations import dex_groups
         seen = ({entry["law"] for entry in state["done"]} | set(state.setdefault("inside", {}))
-                | set(state.get("skipped") or {}))
+                | set(state.get("skipped") or {}) | set(dex_groups.zone_of(state)))
         free = []
         for entry in ranked:
             if entry["candidate_id"] in seen:
@@ -649,7 +653,8 @@ def start_next(repo, state: dict, law: str | None = None, chosen: dict | None = 
     state["current"] = current
     type_of(repo, state, campaign_id, holder)
     current["identified_from"] = (state.get("identified") or {}).get(holder)
-    _insert(repo, state["campaigns"][SEEDS], spec)
+    if chosen.get("chosen_by") != BY_ZONE or str(campaign_id) == str(state["campaigns"][SEEDS]):
+        _insert(repo, state["campaigns"][SEEDS], spec)
     if state.get("lean") is None and not state.get("stopped") and callable(getattr(repo, "set_flag", None)):
         _lean(repo, state, FIRST_LEAN)
     if chosen.get("chosen_by") == BY_ZONE:
@@ -1317,7 +1322,7 @@ def step(repo, *, now: float | None = None, force: bool = False) -> dict | None:
     if state is None or state.get("stopped"):
         return None
     clock = time.monotonic() if now is None else float(now)
-    if not force and clock - _LAST.get(state["study"], -1e18) < INTERVAL_SECONDS:
+    if not force and clock - _LAST.get(state["study"], -1e18) < interval_of(state):
         return None
     _LAST[state["study"]] = clock
     try:
@@ -1327,6 +1332,13 @@ def step(repo, *, now: float | None = None, force: bool = False) -> dict | None:
         raise
     passed(repo)
     return done
+
+
+def interval_of(state: dict | None) -> float:
+    current = (state or {}).get("current") or {}
+    stage = (current.get("search") or {}).get("stage")
+    searching = current.get("stage") not in ENDED and stage in ("edges", "confirming")
+    return SEARCHING_INTERVAL_SECONDS if searching else INTERVAL_SECONDS
 
 
 def taken_as_outlier(current: dict | None) -> bool:
@@ -1553,18 +1565,6 @@ def tidy_depth(repo, state: dict) -> list[str]:
         state["events"].append({"at": utc_now(), "depth_paused": paused, "kept": keep})
         save(repo, state)
     return paused
-
-
-def depth_line(state: dict, ranked: list[dict]) -> list[str]:
-    held = state.get("contenders") or {}
-    line = [e["candidate_id"] for e in depth_order(state, ranked) if e["candidate_id"] in held]
-    line += [law for law, _e in sorted(held.items(), key=lambda kv: str(kv[1].get("joined_utc") or ""))
-             if law not in line]
-    current = (state.get("current") or {}).get("law")
-    if current in held and current not in ((state.get("order") or {}).get(DEPTH_LIST) or []):
-        line = [current] + [law for law in line if law != current]
-    from graph_scale_dynamics.operations import push
-    return push.front(state, line, held)
 
 
 def depth_next(repo, state: dict, ranked: list[dict]) -> str | None:

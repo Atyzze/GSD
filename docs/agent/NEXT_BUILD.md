@@ -1,31 +1,60 @@
-# The next build is 908
+# The next build is 914
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 908 is the zone gate for the blind draw, a campaign per zone and every law tagged
+## Where to begin: read study 182's bundle, then build on the paper test
 
-**Starting from nothing but the repository** (the operator, 2026-11-24 23:00): clone `main` and bring it up by
-`docs/agent/ENVIRONMENT.md`, section 10, "From the repository". Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`
-(907 is a handover: its first paragraphs say where the work stands and how the operator works with builds),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 907
-are made (`docs/build_notes/BUILD871_NOTES.md` to `BUILD907_NOTES.md`); 871 to 901 are on `main` (#18 to #43), 902
-to 907 in their pull requests (#44 to #49), each made on the one before: branch from the newest that `main` holds.
+**Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
+`docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 913
+are made (`docs/build_notes/`); 871 to 901 are on `main` (#18 to #43), 902 to 907 in their pull requests (#44 to
+#49), 908 to 913 made on 907's archive in sessions whose push was refused, their archives sent in the chat (their
+pull requests to open, in order, on 907's): branch from the newest `main` holds, or work from 913's archive.
 
-**What 908 makes** (`docs/ROADMAP.md`, "Next, in order", items 0 and 1; the operator, 2026-11-28 15:01 and 15:35):
-first study 179's newest bundle read by its criterion (`study_179_criterion.json`): the dex reproduced, each zone
-read in searched again (its lines as recorded, moved in or out), each central law's push. Then: **the zone gate for
-the blind draw**, a draw inside a zone mapped in this study counted as seen before and not run, a gate of its own
-with its count on Home and its share read as the map's coverage of the draw, the blind draw turned to the zones'
-edges and overlaps at 99%; **a campaign per zone**, its centre, steps, edges, terms off and central law in one
-container (one zone, one campaign, one region of the dex); **every law of the dex tagged** with the zones that hold
-it, kept through every merge, a law near a family that failed as a zone a centre in turn, the study saying when its
-dex is zoned. The criterion first, in the notes, before the bundle is read.
+**First, the bundle** (the operator sends study 182's with this archive, if they started it; it runs on 913):
 
-**Acceptance**: the criterion and the reading in the notes; the full lane green; the pull request with its archive
-sent in the chat.
+    python3 tools/study_182_reading.py <bundle>      # P1 to P7, each holding, failing or not yet
+    python3 tools/conditions_reading.py <bundle>     # the dex by class; every step by both judges; the edges
+    python3 tools/frozen_on_paper.py <bundle>        # the paper beside the runs (20 minutes of two cores)
+    python3 tools/read_bundle.py <bundle>            # build, campaigns, laws
 
-**Waiting on the operator**: 902 to 907 merged; study 179 started (or 906 applied to 178 meanwhile); 179's bundles.
+Say first, in one plain sentence, how 182 stands by its criterion; a bundle sent before no zone is left is a
+progress reading. Then look for what 913's loop has never been seen to do on a host, in `focus.json`: the classes
+and what is parked (`dex_groups`: `classes`, `offered`, `parked`); each zone searched (`zones`: its `class`, `steps`,
+`judges`, each edge's `held`, `changed` and `curves`); a centre parked with no step (`stage` `parked`: the lattice
+control must be one, classed "keeps square"). The four things most likely to be wrong, never having run: a class
+read otherwise on the host than here (the dex check runs the same seeds, so the counts should be this build's: 139
+keepers of the 230 older laws, 42 zones offered; say why if not); the 19 central laws of 181's dex, new to the
+check, mostly keepers of zones no longer searched; a zone the dex carries whose centre is not parked searched again
+on recorded edges the curves set; and a search with only coupling lines ending at once where every term switched
+off reads alike. If they did not start 182, the newest bundle is still 181's: everything read from it is in 913's
+notes.
+
+**Then 914, on what the paper test buys** (`docs/ROADMAP.md`, "Next, in order", item 1; "Questions for the
+operator", from 913). On study 181's bundle `research/frozen_paper.py` named every lattice start a law leaves
+untouched at zero temperature, 1,248 of 1,248, and every step along 42 coupling lines, 168 of 168. In the order of
+what each buys, and only as far as the operator has said:
+
+1. **A shadow stage**: at the check, the paper's word for every lattice start of a law at zero temperature, kept
+   beside what the run did (`dex_groups`, the bundle); nothing acts on it. Its measure: agreement on every start of
+   182's dex and of the blind draw's laws, which no one chose. It costs seconds a law (the swaps of fcc are the slow
+   part: 12 s where every toggle rises) and should run in the controller's dex pass off the fleet.
+2. **An untouched edge computed, not stepped**: along a coupling, the share at which the least energy change of a
+   single move reaches zero is a root of a function linear in that coupling; where a searched zone's edge is a
+   lattice going from kept to moved, give the search that point to confirm in two reads.
+3. **A keeper told without the check's runs**, on the operator's word only: it changes what the dex check runs.
+4. **The search made faster where 182's P6 says** (912's plan): a line bought in one round first.
+5. **The law page saying what each start did** (911's second answer; 913 says it on the Dex page only).
+
+Its measure, set before the change: the paper's agreement on laws nobody selected; the hours from the check's end to
+no zone left. A new study for it, its criterion read by a reader written first.
+
+**Acceptance**: 182's reading in the notes if a bundle came; the full lane green; the archive sent in the chat, and
+the pull request where the session can push.
+
+**Waiting on the operator**: 902 to 913 merged; study 182 started on 913; the questions of `docs/ROADMAP.md`,
+"Questions for the operator" (open, from 913, 910 and 909).
 
 ## Reading a study's bundle
 

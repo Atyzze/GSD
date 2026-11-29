@@ -72,3 +72,25 @@ def test_equal_scores_keep_one_order_by_campaign_then_graph_number():
         "C1-G-6940", "C2-G-64", "C6-G-1015", "C10-G-5", "C3-G-7363"]
     within = top_candidates_of([dict(r, campaign_id=None) for r in rows[:2]], [], {})
     assert [r["ensemble_code"] for r in within] == ["G-1015", "G-6940"], "one campaign's ties by graph number"
+
+
+def test_a_law_no_size_here_can_score_yet_is_listed_by_the_score_its_dex_recorded():
+    from graph_scale_dynamics.services.api.law_order import law_rank
+    unread = {"score": 0, "top_n": 4096}
+    refused = [{"candidate_id": h * 64, "campaign_id": "8", "ensemble_code": f"G-{g}", "law_score": dict(unread),
+                **({"recorded": {"score": s, "verdict": "confirmed", "from": "dex_179", "to_n": 4096}} if s else {})}
+               for h, g, s in (("a", 1, 1), ("b", 4, 0), ("c", 1630, 38), ("d", 646, 27))]
+    top = top_candidates_of([], refused, {row["candidate_id"]: 4096 for row in refused})
+    assert [row["ensemble_code"] for row in top] == ["G-1630", "G-646", "G-1", "G-4"], (
+        "with no score here yet, the best recorded law is first, not the lowest graph number")
+    assert top[0]["recorded"] == {"score": 38, "verdict": "confirmed", "from": "dex_179", "to_n": 4096}
+    assert "recorded" not in top[3]
+    scored = dict(refused[1], law_score=_score(9))
+    assert sorted([refused[2], scored], key=law_rank)[0] is scored, "a score read here goes before any recorded one"
+
+
+def test_the_dex_s_laws_are_read_again_best_recorded_first():
+    from graph_scale_dynamics.operations import study_seed
+    specs = {law: {} for law in ("one", "family-a", "family-b", "best", "unranked")}
+    assert study_seed.reading_order(specs, ["best", "family-a", "family-b", "one"]) == [
+        "best", "family-a", "family-b", "one", "unranked"], "in the order of their recorded scores, a law without one last"

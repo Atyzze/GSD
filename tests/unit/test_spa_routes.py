@@ -31,8 +31,20 @@ def test_every_client_page_is_served_by_the_shell(page: str, path: str):
         f"refresh -- answers 404 instead of the application")
 
 
+def _old_page_paths() -> dict[str, str]:
+    source = APP_JS.read_text(encoding="utf-8")
+    match = re.search(r"^const oldPagePath=\{(.*?)\};?$", source, re.MULTILINE)
+    return dict(re.findall(r"(\w+):'([^']+)'", match.group(1))) if match else {}
+
+
+def test_an_old_address_lands_on_a_page_the_client_has():
+    pages = _client_page_paths()
+    for page, path in _old_page_paths().items():
+        assert page in pages and path in SPA_SHELL_PATHS and path != pages[page], (page, path)
+
+
 def test_the_shell_serves_nothing_the_client_cannot_reach():
-    known = set(_client_page_paths().values()) | {
+    known = set(_client_page_paths().values()) | set(_old_page_paths().values()) | {
         "/index.html",
         "/home",
     }

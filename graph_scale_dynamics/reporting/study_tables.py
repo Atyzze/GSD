@@ -114,7 +114,7 @@ def law_score_of(board: dict, law: str, top_n) -> dict | None:
     from graph_scale_dynamics.observability import law_score, score_board
     if top_n is None or int(top_n) < law_score.LADDER[0]:
         return law_score.zero(top_n)
-    return score_board.of(board, law)
+    return score_board.of(board, law, top_n)
 
 
 def law_rows(repo, campaign_ids, points: dict):

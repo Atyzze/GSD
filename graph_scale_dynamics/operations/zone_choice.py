@@ -4,7 +4,7 @@ from graph_scale_dynamics.operations import focus_regions as R
 from graph_scale_dynamics.research import degree_screen as D
 from graph_scale_dynamics.research import neighbourhood as N
 
-CONTRACT = "gsd-zone-choice-2"
+CONTRACT = "gsd-zone-choice-3"
 CONFIRMED, DENIED, UNMATCHED = "confirmed", "denied", "unmatched"
 SHOWN = 5
 KNOWN_FIRST = ("P1",)
@@ -38,13 +38,14 @@ def _centre(members: list[str], laws: dict[str, dict], radius: float) -> dict:
     return found[0]
 
 
-def groups(laws: dict[str, dict], radius: float) -> list[dict]:
+def groups(laws: dict[str, dict], radius: float, zone_of: dict[str, int] | None = None,
+           order: dict[str, int] | None = None) -> list[dict]:
     by_signature: dict[tuple, list[str]] = {}
     for law in sorted(laws):
         entry = laws[law]
         if entry.get("verdict") != CONFIRMED or entry.get("control"):
             continue
-        by_signature.setdefault(N.signature(entry["spec"]), []).append(law)
+        by_signature.setdefault((N.signature(entry["spec"]), (zone_of or {}).get(law)), []).append(law)
     out = []
     for members in by_signature.values():
         centre = _centre(members, laws, radius)
@@ -55,8 +56,12 @@ def groups(laws: dict[str, dict], radius: float) -> list[dict]:
                     "members": members, "near": len(centre["near"]) + 1, "near_laws": [centre["law"]] + centre["near"],
                     "mean": round(centre["mean"], 6), "widest": round(centre["widest"], 6),
                     "best": max(int(laws[m].get("score") or 0) for m in members),
-                    "paper": paper, "rank": int(paper["rank"])})
-    out.sort(key=lambda g: (g["rank"], -g["near"], -g["laws"], g["mean"], -g["best"], g["centre"]))
+                    "paper": paper, "rank": int(paper["rank"]),
+                    **({"candidate": int(zone_of[centre["law"]])} if (zone_of or {}).get(centre["law"]) else {})})
+    last = len(order or {}) + 1
+    out.sort(key=lambda g: ((order or {}).get(g["centre"], last), g["rank"], -g["laws"], -g["near"], g["mean"],
+                            -g["best"], g["centre"]) if zone_of
+             else (g["rank"], -g["near"], -g["laws"], g["mean"], -g["best"], g["centre"]))
     return out
 
 
@@ -75,12 +80,17 @@ def counts(laws: dict[str, dict]) -> dict[str, int]:
 
 
 def _said(group: dict, radius: float) -> str:
+    if group.get("candidate"):
+        return (f"candidate zone {group['candidate']}, {group['laws']} law{'' if group['laws'] == 1 else 's'} that "
+                f"read alike, {group['near']} within {radius:g} of {group['code']} ({', '.join(group['terms'])}, "
+                f"{group['dynamics']})")
     return (f"{group['near']} verified law{'' if group['near'] == 1 else 's'} within {radius:g} of {group['code']} "
             f"({group['laws']} of its term set: {', '.join(group['terms'])}, {group['dynamics']})")
 
 
-def first(laws: dict[str, dict], *, radius: float) -> dict:
-    found = groups(laws, radius)
+def first(laws: dict[str, dict], *, radius: float, zone_of: dict[str, int] | None = None,
+          order: dict[str, int] | None = None) -> dict:
+    found = groups(laws, radius, zone_of, order)
     tally = counts(laws)
     paper = [g for g in found if on_paper(g)]
     zone = next((g for g in found if not on_paper(g)), None)
@@ -93,9 +103,11 @@ def first(laws: dict[str, dict], *, radius: float) -> dict:
                         f"({tally[CONFIRMED]} confirmed of {tally['laws']}): no zone to choose, the focus takes the "
                         f"best free scoring law as before{written}")}
     rest = [g for g in found if g is not zone and not on_paper(g)]
-    why = (f"{zone['paper']['verdict']} on paper ({zone['paper']['words']}), then the most verified laws of one term "
-           f"set nearest one centre: {_said(zone, radius)}, mean distance {zone['mean']:.3f}, widest "
-           f"{zone['widest']:.3f}")
+    how = ("the first zone of the dex's classes not yet searched" if zone.get("candidate") and order
+           else "the largest candidate zone not yet searched" if zone.get("candidate")
+           else "the most verified laws of one term set nearest one centre")
+    why = (f"{zone['paper']['verdict']} on paper ({zone['paper']['words']}), then {how}: {_said(zone, radius)}, "
+           f"mean distance {zone['mean']:.3f}, widest {zone['widest']:.3f}")
     if rest:
         why += f"; the next, {_said(rest[0], radius)}, {rest[0]['paper']['verdict']} on paper"
     why += written

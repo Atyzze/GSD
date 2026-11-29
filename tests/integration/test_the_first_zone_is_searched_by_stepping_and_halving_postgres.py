@@ -71,6 +71,11 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         monkeypatch.setattr(dex_check, "chains_here", lambda repo, campaign_id, blobs, wanted, **_k: [
             dict(row, source="study 178's folder") for row in recorded if row["law"] in wanted])
         assert dex_check.keep(repo, var.parent, blobs=None, force=True)["chosen"] == "S176-C12-G2"
+        held_state = focus.load(repo)
+        assert held_state["plan"]["search"] == {k: focus.plan(ROOT)["search"][k] for k in ("judge", "kinetic_lines", "why")}
+        assert zone_search.kinetic_lines(held_state) is False, "the plan steps no line on beta, locality or swap"
+        held_state["plan"]["search"]["kinetic_lines"] = True
+        focus.save(repo, held_state)
         centre = {}
 
         def kind(campaign, law, n):
@@ -146,12 +151,41 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         assert search["contract"] == zone_search.CONTRACT and search["centre"]["read_in"] == str(edges), (
             "the centre is judged as read where its steps are, on their seeds and sizes")
         assert repo.candidate(current["law"], edges) is not None
-        assert search["centre_at_confirm"]["read_in"] == str(state["campaigns"][focus.NEIGHBOURS]), (
-            "at 16,384 the centre is read where its edges are read again")
+        assert search["centre_at_confirm"]["read_in"] == str(edges), (
+            "at 16,384 the centre and its edges are read again where its steps are: no law is run again from 64")
         spec_e = repo.campaign(edges)["spec"]
-        assert spec_e["ladder"] == [64, 256, 1024, 4096] and spec_e["study_design"]["focus"]["part"] == "E"
+        assert spec_e["ladder"] == [64, 256, 1024, 4096, 16384] and spec_e["study_design"]["focus"]["part"] == "E"
+        assert zone_search.owned(spec_e) and not zone_search.owned(repo.campaign(current["of"])["spec"]), (
+            "the search buys its own campaign's runs; no decision is made for them")
         assert work_groups.tier_of({"design_kind": "focus", "focus_part": "E"}) == work_groups.ZONE_TIER
+
+        def sizes_of(law):
+            return sorted({int(r["n"]) for r in repo.conn.execute(
+                "SELECT n FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate'", (edges, law)).fetchall()})
+
+        def seeds_at(law, n):
+            return repo.conn.execute("SELECT COUNT(*) AS c FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? "
+                                     "AND kind='simulate'", (edges, law, int(n))).fetchone()["c"]
+
+        edge = search["edges"]["beta +"]
+        again = {current["law"]} | {e[side] for e in search["edges"].values() for side in ("lo_law", "hi_law") if e.get(side)}
+        step = next(str(r["candidate_id"]) for r in repo.conn.execute(
+            "SELECT candidate_id FROM campaign_candidates WHERE campaign_id=? ORDER BY candidate_id", (edges,)).fetchall()
+            if str(r["candidate_id"]) not in again)
+        assert sizes_of(step) == [64, 256, 1024, 4096] and seeds_at(step, 4096) == 3, (
+            "a step is bought whole: every size to 4,096 queued at once, three seeds each")
+        for law in (current["law"], edge["lo_law"], edge["hi_law"]):
+            assert sizes_of(law) == [64, 256, 1024, 4096, 16384] and seeds_at(law, 16384) == 3, (
+                "an edge's two laws and the centre get 16,384 added to the runs they have")
+        assert repo.candidate(step, edges)["state"] == "EXTENDING", "held by the search, never proposed to the engine"
+        zone_campaign = str(state["campaigns"][focus.NEIGHBOURS])
+        assert repo.candidate(edge["hi_law"], zone_campaign) is None, "no edge law is put into the zone campaign"
         bench = search["benchmark"]
+        steps = [step for line in search["lines"].values() for step in line["steps"].values() if step.get("verdict")]
+        assert steps and all(step["put_utc"] <= step["read_utc"] for step in steps), "a step says when it was bought and read"
+        assert bench["pace"]["steps"]["read"] == len(steps) and bench["pace"]["steps"]["median_seconds"] is not None
+        assert bench["pace"]["edges"]["read"] == len([e for e in search["edges"].values() if e.get("read_utc")]) > 0
+        assert search["pace"] == bench["pace"], "and the page and the bundle carry the pace"
         rings = sum(count for _r, count in state["plan"]["neighbourhood"]["radii"])
         assert bench["ring_method"]["neighbours"] == rings and bench["ring_method"]["runs"] == rings * 3 * 5
         assert bench["calls"]["held"] == bench["calls"]["edges"] > 0

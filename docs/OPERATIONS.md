@@ -585,6 +585,39 @@ central law pushed to 1,048,576 while the next zone is searched. A zone read in 
 zones are those this folder mapped, each line "as recorded" where its recorded edge still held. Its criterion:
 `graph_scale_dynamics/resources/readings/study_179_criterion.json`.
 
+**Starting study 180** (909; the operator, 2026-11-28 20:07, "every new build can start a new study"): stop study
+179's fleet, then in a new folder `uv run python main.py run --allow-host <host> --study 180`, with the newest dex
+(`export/dex_179_*.tar.zst` or 178's) in the new folder's `import/`. The Dex page (at `/dex`) opens on the sync:
+every law run again to N=4,096 and compared (179 took 50 minutes), each grouped as it is compared; under it Working
+now in two kinds (confirming what the dex brought, scouting), then the dex's candidate zones, each with its light.
+No score is read again and no law pushed for it. Its log says `dex_grouped` and, once, `host_noted`. Its criterion:
+`graph_scale_dynamics/resources/readings/study_180_criterion.json`. 909 is not applied to study 179's folder.
+
+**Starting study 181** (910; the operator, 2026-11-28 21:37, "lets make it fast as well now"): stop the fleet of the
+study before it, then in a new folder `uv run python main.py run --allow-host <host> --study 181`, with the newest
+dex (`export/dex_180_*.tar.zst`, or 179's or 178's) in the new folder's `import/`. The Dex page opens on the sync as
+in 180; a law's light now marks each probe's trend over N=256, 1,024 and 4,096 (plain steady, an arrow rising or
+falling, `+` read on fewer than three sizes). Then the search: a step's twelve runs (four sizes, three seeds) are
+queued at once, and each edge's confirmation at 16,384 runs in the search's own campaign (named "its zones' edges,
+each step bought whole"), in front, with nothing below run again; no decision is made in that campaign, by design.
+Its log says `dex_grouped` as before. Its criterion:
+`graph_scale_dynamics/resources/readings/study_181_criterion.json`. 910 is not applied to study 179's or 180's
+folder: a search kept under the earlier contract has its confirmation in the zone campaign.
+
+**Starting study 182** (913; the operator, 2026-11-29 08:19): stop study 181's fleet, then in a new folder `uv run
+python main.py run --allow-host <host> --study 182`, with `dex_181_*.tar.zst` in the new folder's `import/`. It
+replaces 911's design of that number, never started. What to expect: the check as in 181 (best recorded score first,
+about 50 minutes for 249 laws). As laws are read the Dex page's sync says how many are parked and how many zones are
+offered; when the check ends, about 140 of the 230 older laws are parked in ten classes of keepers ("keeps
+triangular", "keeps bcc", ...) and about 42 zones are offered, where 181 had 112. The lattice control P1 runs its 15
+runs, classes "keeps square" and is parked with no step. Then the zones the dex carries whose centre is not parked
+are searched again, then the offered zones in the order of their classes; each search has lines on the couplings
+only and its steps say which start changed ("the tesseract start is another on one and dark on the other"). The Top
+page's push list gets a central law only from a zone that was searched. When no zone is left the Dex page says so
+and the blind draw starts. Its criterion: `graph_scale_dynamics/resources/readings/study_182_criterion.json`, read by
+`python3 tools/study_182_reading.py <bundle>`; a bundle sent before no zone is left is a progress reading. 913 is
+not applied to study 181's folder.
+
 **Seeding a study from the dex** (882). Put a dex (`dex_*.tar.zst`, from a folder's `export/` or `tools/dex.py
 make`) into the new folder's `import/`, before or after its start: within a minute the controller reads it in, its
 scoring laws go into the seeded campaign and the focus takes the best of them at its next step on its score in the
