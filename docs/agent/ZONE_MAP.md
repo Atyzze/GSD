@@ -118,6 +118,9 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    learned one by one (19:49). The ring method's run on the same law is in 177's dex: the 44 laws of G79's term set
    176's map drew, 5,280 chains, 3.2 core-hours, 78% of it at 16,384; the search is priced at 2.7 to 3.3 core-hours on
    the same centre (`docs/build_notes/BUILD890_NOTES.md`), its real figures kept in its `benchmark`.
+   Since 915 a step is judged by the scheme in force (`observability/schemes.py`): two laws differ on a start where
+   its word differs and a number both read is apart by more than its margin, so a threshold a law sits on is no
+   edge.
    Since 914 the central law is pushed to 65,536 by itself (the plan's `search.confirm_to`), deeper on a press of
    the law page, which prices each size; a search buys its centre, its terms off and, on free workers, its lines
    three verdicts on at once.

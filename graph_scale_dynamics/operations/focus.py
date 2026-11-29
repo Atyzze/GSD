@@ -86,6 +86,8 @@ def coded(state: dict) -> dict:
 
 
 def save(repo, state: dict) -> None:
+    from graph_scale_dynamics.observability import schemes
+    schemes.keep(repo, state)
     repo.set_flag(FLAG, json.dumps(state, sort_keys=True, separators=(",", ":")))
 
 

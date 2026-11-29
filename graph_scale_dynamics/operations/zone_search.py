@@ -7,7 +7,7 @@ from pathlib import Path
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.observability import likeness as L
 
-CONTRACT = "gsd-zone-search-6"
+CONTRACT = "gsd-zone-search-7"
 ZONE_CONTRACT = "gsd-zone-1"
 EDGES = "E"
 JUDGE_N = 4096
@@ -87,9 +87,19 @@ def own_reading(repo, campaign_id: str, law: str, n: int) -> dict | None:
     from graph_scale_dynamics.observability import fingerprint as F
     from graph_scale_dynamics.operations import dex_groups
     chains = dex_groups.chains_of(repo, campaign_id, law)
-    return {"kind": str(kind), "curves": L.curves(L.rows_of(repo, campaign_id, law), int(n)),
-            "print": F.of_chains(chains, int(n)) if chains else None,
-            "conditions": dex_groups.conditions_of(repo, campaign_id, law, int(n), chains) if chains else None}
+    return with_numbers(repo, {"kind": str(kind), "curves": L.curves(L.rows_of(repo, campaign_id, law), int(n)),
+                               "print": F.of_chains(chains, int(n)) if chains else None,
+                               "conditions": dex_groups.conditions_of(repo, campaign_id, law, int(n), chains)
+                               if chains else None})
+
+
+def with_numbers(repo, found: dict) -> dict:
+    from graph_scale_dynamics.observability import schemes as S
+    held = found.get("conditions") or {}
+    found["scheme"] = S.here(repo)
+    if held.get("numbers") is not None:
+        found["numbers"] = {"n": held.get("n"), "starts": held["numbers"]}
+    return found
 
 
 def by_conditions(centre: dict | None, other: dict | None) -> dict | None:
@@ -118,8 +128,8 @@ def reading(repo, campaign_id: str, law: str, n: int) -> dict | None:
     if str(found).startswith("stopped"):
         return {"kind": str(found), "curves": {}}
     from graph_scale_dynamics.operations import dex_groups
-    return {"kind": str(found), "curves": L.curves(L.rows_of(repo, campaign_id, law), int(n)),
-            "conditions": dex_groups.conditions_of(repo, campaign_id, law, int(n))}
+    return with_numbers(repo, {"kind": str(found), "curves": L.curves(L.rows_of(repo, campaign_id, law), int(n)),
+                               "conditions": dex_groups.conditions_of(repo, campaign_id, law, int(n))})
 
 
 def by_curves(centre: dict | None, other: dict | None) -> tuple[str | None, str]:
@@ -128,16 +138,17 @@ def by_curves(centre: dict | None, other: dict | None) -> tuple[str | None, str]
 
 
 def judged(centre: dict | None, other: dict | None) -> tuple[str | None, str]:
-    found = by_conditions(centre, other)
-    if found is not None:
-        return (ALIKE if found["alike"] else OTHER), found["why"]
-    return by_curves(centre, other)
+    from graph_scale_dynamics.observability import schemes as S
+    return S.judged((centre or {}).get("scheme"), centre, other)
 
 
 def beside(centre: dict | None, other: dict | None) -> dict:
     verdict, why = by_curves(centre, other)
-    return {"alike": None if verdict is None else verdict == ALIKE, "why": why,
-            "judged_by": "conditions" if by_conditions(centre, other) is not None else "curves"}
+    from graph_scale_dynamics.observability import schemes as S
+    name = S.scheme((centre or {}).get("scheme"))
+    return {"alike": None if verdict is None else verdict == ALIKE, "why": why, "scheme": name["name"],
+            "judged_by": ("curves" if by_conditions(centre, other) is None or name["judge"] == "curves"
+                          else name["judge"])}
 
 
 def kinetic_lines(state: dict | None) -> bool:
@@ -231,7 +242,9 @@ def begin(repo, state: dict, current: dict, spec: dict) -> dict:
         if key in lines and not lines[key].get("kinetic"):
             lines[key]["prior"] = {"lo": float(prior.get("lo") or 0.0),
                                    "hi": None if prior.get("hi") is None else float(prior["hi"])}
-    search = {"contract": CONTRACT, "judge_n": JUDGE_N, "confirm_n": int(state["plan"]["neighbourhood"]["read_n"]),
+    from graph_scale_dynamics.observability import schemes as S
+    search = {"contract": CONTRACT, "scheme": S.keep(repo, state), "judge_n": JUDGE_N,
+              "confirm_n": int(state["plan"]["neighbourhood"]["read_n"]),
               "radius": float(state["plan"]["neighbourhood"]["confirm_radius"]),
               "share": float(state["plan"]["neighbourhood"]["confirm_share"]), "stage": MEMBERS,
               "members": members, "lines": lines, "off": {}, "edges": {}, "central": None, "centre": None,
@@ -487,11 +500,13 @@ def _members(repo, search: dict, centre: dict) -> None:
         return
     from graph_scale_dynamics.operations import dex_groups
     kept = dex_groups.conditions(repo) if centre.get("conditions") else {}
+    from graph_scale_dynamics.observability import schemes as S
     for law in pending:
         member = search["members"][law]
-        found = by_conditions(centre, {"conditions": kept.get(law)}) if kept.get(law) else None
-        if found is not None:
-            member.update(verdict=ALIKE if found["alike"] else OTHER, why=found["why"])
+        verdict, why = judged(centre, dict(S.reading_of(kept[law]), scheme=centre.get("scheme"))) if kept.get(law) \
+            else (None, "")
+        if verdict is not None:
+            member.update(verdict=verdict, why=why)
             continue
         verdict, why = judged(centre, reading(repo, member["campaign"], law, JUDGE_N))
         if verdict is not None:
@@ -811,7 +826,7 @@ def judges(search: dict | None) -> dict:
     steps = [s for line in ((search or {}).get("lines") or {}).values() for s in (line.get("steps") or {}).values()
              if s.get("verdict") in (ALIKE, OTHER)]
     both = [(s["verdict"] == ALIKE, bool(s["curves"]["alike"])) for s in steps
-            if (s.get("curves") or {}).get("alike") is not None and s["curves"].get("judged_by") == "conditions"]
+            if (s.get("curves") or {}).get("alike") is not None and s["curves"].get("judged_by") not in (None, "curves")]
     return {"steps": len(steps), "both": len(both), "agree": sum(1 for a, b in both if a == b),
             "curves_alike_conditions_other": sum(1 for a, b in both if b and not a),
             "curves_other_conditions_alike": sum(1 for a, b in both if a and not b)}
@@ -1116,7 +1131,8 @@ def summary(current: dict) -> dict | None:
     search = current.get("search")
     if not search:
         return None
-    kept = ("contract", "stage", "judge_n", "confirm_n", "radius", "stands", "central", "centre", "centre_at_confirm",
+    kept = ("contract", "scheme", "stage", "judge_n", "confirm_n", "radius", "stands", "central", "centre",
+            "centre_at_confirm",
             "edges", "benchmark", "off", "ahead", "imported", "class")
     return {**{key: search.get(key) for key in kept}, "pace": pace(search),
             "members": {law: {"near": m["near"], "verdict": m["verdict"]} for law, m in search["members"].items()},

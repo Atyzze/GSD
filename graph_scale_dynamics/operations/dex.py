@@ -286,6 +286,8 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
                 held["fingerprint"] = entry["fingerprint"]
             if isinstance(entry.get("conditions"), dict):
                 held["conditions"] = entry["conditions"]
+            if isinstance(entry.get("scores"), dict):
+                held["scores"] = entry["scores"]
             for code in entry.get("codes") or []:
                 code = LC.upgraded(code, None)
                 if code and code not in held["codes"]:
@@ -326,8 +328,9 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
             if wanted:
                 zone["verify_to"] = max(wanted)
     levels = [v for v in [level_of(verify_to)] + [level_of(part.get("verify_to")) for part in parts] if v]
+    from graph_scale_dynamics.observability import schemes as S
     return {"contract": CONTRACT, "made_utc": utc_now(), "made_by": made_by, "science": science,
-            **({"verify_to": max(levels)} if levels else {}),
+            "schemes": S.catalogue(), **({"verify_to": max(levels)} if levels else {}),
             "sources": list(sources.values()), "laws": [laws[law] for law in order],
             "top": [law for law in order if laws[law]["score"]][:TOP], "regions": list(regions.values()),
             "lucky": [hit for _law, hit in sorted(lucky.items())], "hosts": hosts,
@@ -396,6 +399,7 @@ def document(dex: dict) -> dict:
                    "claims": sum(1 for e in dex["laws"] if (e.get("claim") or {}).get("n")),
                    "fingerprints": sum(1 for e in dex["laws"] if e.get("fingerprint")),
                    "conditions": sum(1 for e in dex["laws"] if e.get("conditions")),
+                   "made": sum(1 for e in dex["laws"] if ((e.get("scores") or {}).get("makes") or {}).get("score")),
                    "hosts": len(dex.get("hosts") or {})}}
 
 
@@ -419,7 +423,13 @@ def readme() -> dict:
                "runs anything, and compares its own readings with; each law's `conditions`, where the folder that "
                "wrote the dex read them (observability/conditions.py): at N=4,096, for each start, its condition "
                "(full, empty, kept, a line, another or dark), what was done to it, what it reads and its flags, from "
-               "which a law's class follows (what it keeps, changes, or turns into a line); a zone's central law "
+               "which a law's class follows (what it keeps, changes, or turns into a line), and since 915 the "
+               "numbers each start read there with their seeds' standard errors (`numbers`), the word for each "
+               "start's curvature (`shapes`), each start's state at the size below (`below`) and the scheme that "
+               "read them; each law's `scores`: beside the frozen `score`, `makes`, what the law makes or changes "
+               "with its parts by start; `schemes`, every named part there is (reader, steadier, shaper, classer, "
+               "judge, zoner, scorer, forecaster) with what it does in words, and the schemes made of them: how "
+               "any number or word in this dex was arrived at; a zone's central law "
                "carries both where its own campaign read it there; `hosts` the machines that ran its chains, each "
                "under its id (CPU model, cores, threads, memory, system), a benchmark of that machine and never "
                "science: no score, check or fingerprint reads it"),
@@ -565,9 +575,12 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     for law, found in read.items():
         if law in laws:
             laws[law]["fingerprint"] = found
+    from graph_scale_dynamics.observability import schemes as S
     for law, found in classed.items():
         if law in laws:
             laws[law]["conditions"] = found
+            laws[law]["scores"] = {"makes": S.of("scorer", "makes")({"conditions": found}),
+                                   "scheme": found.get("scheme") or S.DEFAULT}
     rungs = [_rung(row, str(row["candidate_id"]), name, sha, study) for row in rung_rows
              if str(row["candidate_id"]) in laws]
     regions = _regions_of({"regions": (state or {}).get("regions") or []}, study, set(laws), name)

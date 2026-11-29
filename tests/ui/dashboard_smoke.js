@@ -4556,8 +4556,11 @@ check('914: a Dex row opens on the centre searched, and the focus panel says its
                 starts: [], show: { law: a(2), code: 'S176-C11-G94', why: 'the centre being searched now', order: [a(2), a(3), a(1)], read_to: 16384 } }],
     zones: [{ number: 4, class: 25, name: 'changes square and cubic, keeps bcc', laws: [a(1), a(2), a(3)],
               codes: { [a(1)]: 'S178-C11-G820', [a(2)]: 'S176-C11-G94', [a(3)]: 'S176-C11-G37' }, terms: ['degree_fourth_sum', 'square_count'],
-              dynamics: 'zero temperature', best: 27, status: 'searching', strip: [], bar: [],
-              show: { law: a(2), code: 'S176-C11-G94', why: 'the centre being searched now', order: [a(2), a(3), a(1)] } }] };
+              dynamics: 'zero temperature', best: 27, made: 7.5, status: 'searching', strip: [], bar: [],
+              show: { law: a(2), code: 'S176-C11-G94', why: 'the centre being searched now', order: [a(2), a(3), a(1)] } }],
+    steadied: 3, scheme: { name: '915', said: '913\u2019s reading and classes, a step other only where numbers are apart',
+      parts: { judge: { name: 'margin', said: 'a start differs only where its word differs and a number is apart' },
+               scorer: { name: 'makes', said: 'what a law makes or changes' } } } };
   const page = JSON.parse(JSON.stringify(FOCUS_PAGE));
   page.groups = groups;
   page.focus.current.radii = {};
@@ -4584,6 +4587,11 @@ check('914: a Dex row opens on the centre searched, and the focus panel says its
     throw new Error(`914: a class's laws are not listed the shown law first: ${listed.slice(0, 900)}`);
   }
   if (g.includes('S178-C11-G820</a></b> <span class=muted')) throw new Error('914: a class still opens on its first law by code, not on the centre searched');
+  for (const want of ['<details class=dex-scheme id=dexScheme><summary>read by scheme <b>915</b> \u00b7 3 laws on a threshold classed as recorded</summary>',
+                      '<li><b>judge</b> margin: a start differs only where its word differs and a number is apart</li>',
+                      '\u00b7 makes 7.5</small>']) {
+    if (!g.includes(want)) throw new Error(`915: the Dex page lacks "${want}": ${g.slice(0, 1500)}`);
+  }
   for (const want of ['the centre of <b>candidate zone 4</b>', 'class <b>25</b> ', 'changes square and cubic, keeps bcc</span>', "study 178's <b>Z6</b>, searched again",
                       '<div class=map-waits id=mapWaits', '<b>waits on</b> S176-C11-G94 (in focus): 4 a steps, to N=4,096: 9 seeds running, 3 queued',
                       '<div class=map-aside id=mapAside><b>beside it</b>', 'S176-C11-G55', 'the centre of <b>candidate zone 7</b>',

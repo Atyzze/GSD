@@ -29,6 +29,22 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 915
+
+One build on two bundles replayed with no run (2026-11-29), the second of four made in one go.
+
+1. **Compare two things with each other, not each with a line.** 913's judge gave each start a word by a threshold
+   and called two laws different where the words differed: a start 0.016 past the line made an edge. Asking instead
+   whether the two laws' numbers are apart by more than their seeds account for found none of those edges and kept
+   the real ones. A threshold is for naming; a difference is for judging.
+2. **The plainer forecaster told more.** Carrying each number on along its trend in log N was the planned forecast;
+   on both bundles "the state stays" told more starts at every size. Both stayed as named parts and the table says
+   which is in force; a plan's guess goes into the registry beside its rival, not into the loop.
+3. **A registry earns its keep at the first comparison.** With the judges, readers and scores as named parts the
+   replay of a bundle under five schemes was one loop, and the thinned tesseract's two rules one word apart.
+4. **A key read by the wrong name fails silently on a page.** 914's law page asked a law's conditions for `at_n`;
+   they carry `n`, and the line was simply shorter. A page's test should assert the line that carries each field.
+
 ## From the session of 914
 
 One build on study 182's first bundle, 19 minutes after its check (2026-11-29), the first of four made in one go.

@@ -1,50 +1,45 @@
-# The next build is 915
+# The next build is 916
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: read study 182's bundle, then make the schemes
+## Where to begin: read study 182's bundle, then automate the zoning
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 914
-are made (`docs/build_notes/`); 871 to 907 are on `main` (#18 to #49); 913's pull request, #50, carries 908 to 912
-as its first commit (they were never pushed), and 914's stands on 913's: branch from the newest of them that
-`main` does not hold, or work from 914's archive.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 915
+are made (`docs/build_notes/`); 871 to 913 are on `main` (#18 to #50; #50 carried 908 to 912); 914's pull request
+is #51 and 915's stands on it: branch from the newest of them that `main` does not hold, or work from 915's
+archive.
 
 **First, the bundle** (the operator sends study 182's of the morning of 2026-11-30; it runs on 913):
 
     python3 tools/study_182_reading.py <bundle>      # P1 to P7, each holding, failing or not yet
+    python3 tools/schemes_compared.py <bundle>       # the bundle under every scheme, no run
     python3 tools/conditions_reading.py <bundle>     # the dex by class; every step by both judges; the edges
     python3 tools/dex_changes.py <dex 181> <dex 182> # what the study added to the dex it read in
     python3 tools/read_bundle.py <bundle>            # build, campaigns, laws
 
-Say first, in one plain sentence, how 182 stands by its criterion. Its first bundle (11:21Z, 19 minutes after its
-check) is read in 914's notes: 5 of 7 predictions hold, its first zone found 4 edges of which 1 held and none is
-real, and half the fleet stood idle, which 914 mends for the study after it. 182 runs 913's loop to its end: one
-zone at a time, every central law pushed toward 1,048,576. Its steps, about a thousand by the morning with all eight
-starts read at each, are what 915's judges are compared on; its 28-law zone "changes tesseract, keeps bcc" read at
-16,384 answers whether a thinned tesseract is kept or changed.
+Say first, in one plain sentence, how 182 stands by its criterion. Then the two things 915 could not be shown:
+whether 915's edges hold on about a thousand recorded steps (its bars: 70% of its edges held at 16,384, 95% of the
+laws read twice classed the same; on 181's bundle 92% and 98%), and what the 28 laws of "changes tesseract, keeps
+bcc" read at 16,384 (the readers `quarter` and `half` side by side). 182 runs 913's loop: one zone at a time, 913's
+judge, every central law pushed toward 1,048,576; its edges are not the map.
 
-**Then 915, the schemes** (the plan the operator said go to, 2026-11-29 12:52; `docs/ROADMAP.md`, "Next, in order",
-item 1). The reading of a start (`observability/conditions.py`), the class, the judge of a step
-(`zone_search.judged`), the zoning (`conditions.consolidated`) and the score are each one function wired in one
-place today. Make each a named part in one registry, the scheme in force named in the plan, any bundle replayed
-under any scheme with no run (`tools/conditions_reading.py` holds the loader and the replay), and a comparison set
-side by side. Ship the judges there have been (the curves, 913's conditions) and one with a margin: two laws differ
-on a start only where their readings are apart by more than their seeds' spread, the two laws compared with each
-other and not each with a threshold. Ship both rules for the thinned tesseract, the curvature's four landmarks as
-words (near 1 complete clumps, a third the triangular or fcc lattice as built, 0 a grid or a line, about -1.4 a web
-with no short loops; the only probe that reads at 64 and 256), a second score beside the frozen one (what a law
-makes or changes, and how late it shows), and a forecaster (the size at which a start's later state is told). Its
-measure, set before the change: the scheme in force holds 70% of its edges on the steps a bundle recorded, and
-classes a law the same on a second reading of the same seeds. **Acceptance**: every part reachable by its name
-alone; 913's scheme reproducing 913's verdicts on study 181's 552 recorded steps exactly; the comparison printed for
-181's and 182's bundles in the notes; no score, kind, gate or decision of any law moved (`tools/outputs_of_a_law.py
---against`); the full lane green.
+**Then 916, the zoning automated end to end** (the plan the operator said go to, 2026-11-29 12:52;
+`docs/ROADMAP.md`, "Next, in order", item 2). Done is defined and shown: every law of the dex parked, in a mapped
+zone, written on paper, or alone. At zero temperature the paper's word for every lattice start
+(`research/frozen_paper.py`: untouched exactly where every single move raises the energy; 1,248 of 1,248 on 181's
+bundle) is kept beside what the run did, in shadow: nothing acts on it. A forecast (`schemes.forecast`) is written
+before each run at a deeper size and compared after; a central law goes one size past 65,536 by itself only where
+65,536 is not what was forecast; an edge whose place moves with N is followed, not dropped. **Acceptance**: the
+state of the zoning on the page and in the bundle, with what is left; the paper's word and the forecast beside each
+run and their tallies in the bundle; no run skipped on either; no score, kind, gate or decision of any law moved;
+the full lane green.
 
-**Then 916** (the zoning automated end to end) **and 917** (the zoning as a benchmark), `docs/ROADMAP.md`, items 2
-and 2b. The next study, 183, is designed on the last of them that passes its gate, its reader written first.
+**Then 917** (the zoning as a benchmark; item 2b): fixed work units from the zoning, the unit a zone verified
+again; the tree's four engines; no database. The next study, 183, is designed on the last of them that passes its
+gate, its reader written first.
 
 ## Reading a study's bundle
 

@@ -60,7 +60,7 @@ def test_a_step_is_judged_by_the_condition_of_every_start_and_the_curves_verdict
         "the curves of the chain from empty are the same; the tesseract start is not: an edge")
     assert zone_search.by_curves(centre, lost)[0] == "alike" and zone_search.by_curves(centre, same)[0] == "other"
     assert zone_search.beside(centre, lost) == {"alike": True, "why": zone_search.by_curves(centre, lost)[1],
-                                                "judged_by": "conditions"}
+                                                "judged_by": "conditions", "scheme": "913"}
     bare = {"kind": "still", "curves": {"mean_degree": curve(7.0)}}
     assert zone_search.judged(centre, bare) == zone_search.by_curves(centre, bare), "no condition read: the curves judge"
     assert zone_search.beside(centre, bare)["judged_by"] == "curves"

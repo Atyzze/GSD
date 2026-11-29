@@ -38,10 +38,11 @@ function saveJsonPortable(payload,filename){
 }
 const PLACE_START_COLOR={empty:'#CBD2D9',given:'#DC5D5F',square:'#F2D935',triangular:'#51C947',cubic:'#3979B2',bcc:'#7746E0',fcc:'#D36BF1',tesseract:'#41B2B2'};
 const PLACE_LETTER={full:'F',empty:'e',kept:'K','a line':'L',another:'A',dark:'\u00b7'}, PLACE_LIT={kept:1,'a line':1,another:1};
-function placeStrip(starts){
+function placeStrip(starts,shapes){
   const box=el('span',{class:'dex-conds'});
   (starts||[]).forEach(([name,state,did,reads,dAt,flags])=>{
-    const cell=el('i',{class:'dex-cond dex-cond-'+String(state).replace(/\s+/g,'-'),title:`${name==='given'?'random':name} start: ${state} (${did}, reads ${reads}${dAt==null?'':' at '+dAt})${(flags||[]).length?'; '+flags.join(', '):''}`},PLACE_LETTER[state]||'?');
+    const shape=(shapes||{})[name];
+    const cell=el('i',{class:'dex-cond dex-cond-'+String(state).replace(/\s+/g,'-'),title:`${name==='given'?'random':name} start: ${state} (${did}, reads ${reads}${dAt==null?'':' at '+dAt})${(flags||[]).length?'; '+flags.join(', '):''}${shape?'; its curvature: '+shape:''}`},PLACE_LETTER[state]||'?');
     if(PLACE_LIT[state]) cell.style.background=PLACE_START_COLOR[name]||'#8b949e';
     box.append(cell); });
   return box;
@@ -56,11 +57,14 @@ function placeBlock(law,campaign){
     box.textContent='';
     const k=p.class, dex=p.dex||{};
     const classLine=el('div',{class:'candidate-place-line'},el('b',{},'class '));
-    if(k){ classLine.append(placeStrip(k.starts),' ',el('b',{},k.name),el('span',{class:'muted'},` \u00b7 ${k.role_words||''}${k.at_n?` \u00b7 its eight starts at N=${placeNumber(k.at_n)}`:''}${p.conditions_from?`, ${p.conditions_from}`:''}${dex.class!=null?` \u00b7 class ${dex.class} and candidate zone ${dex.zone} of the Dex page`:''}`));
+    if(k){ classLine.append(placeStrip(k.starts,k.shapes),' ',el('b',{},k.name),el('span',{class:'muted'},` \u00b7 ${k.role_words||''}${k.at_n?` \u00b7 its eight starts at N=${placeNumber(k.at_n)}`:''}${p.conditions_from?`, ${p.conditions_from}`:''}${dex.class!=null?` \u00b7 class ${dex.class} and candidate zone ${dex.zone} of the Dex page`:''}`));
       if(k.parked) classLine.append(el('span',{class:'dex-chip warn',title:k.parked},'parked')); }
     else classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
     box.append(classLine);
-    if(k&&k.said) box.append(el('div',{class:'candidate-place-line muted'},k.said));
+    if(k&&k.said) box.append(el('div',{class:'candidate-place-line muted'},k.said+(k.steadied&&k.steadied.length?` \u00b7 on a threshold, classed as recorded: ${k.steadied.join(', ')}`:'')+(k.scheme?` \u00b7 read by scheme ${k.scheme}`:'')));
+    const sc=p.scores;
+    if(sc){ const made=sc.makes||{}, frozen=sc.frozen||{}, parts=Object.entries(made.parts||{}).map(([name,v])=>`${name==='given'?'random':name} ${v}`).join(', ');
+      box.append(el('div',{class:'candidate-place-line'},el('b',{},'scores '),el('span',{title:frozen.said||''},`recorded ${frozen.score==null?'none':frozen.score} of ${frozen.of}`),' \u00b7 ',el('span',{title:made.said||''},`makes ${made.score==null?'not read':made.score} of ${made.of}${parts?` (${parts})`:''}`),el('span',{class:'muted'},' \u00b7 two scores side by side: the recorded one counts probes that settle between sizes, the second what the law makes or changes'))); }
     (p.zones||[]).forEach(z=>{
       const line=el('div',{class:'candidate-place-line'},el('b',{},'zone '),`${z.how} of the zone around ${z.label||String(z.centre||'').slice(0,12)}${z.region?`, region ${z.region}`:''}: ${z.stage}${z.edges?`, ${z.held} of ${z.edges} edges held${z.held_to?` at N=${placeNumber(z.held_to)}`:''}`:''}`);
       const ranges=(z.ranges||[]).filter(r=>r.from!=null);
