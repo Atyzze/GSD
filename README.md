@@ -10,11 +10,20 @@ Live on-going research: [snekpas.nl/research](https://snekpas.nl/research/)
 
 demo show case pictures
 
+<img width="2549" height="1440" alt="Screenshot_20261129_151232" src="https://github.com/user-attachments/assets/f94e3af9-3f03-4ce3-af49-f0ab8a7ade00" />
+
 <img width="2340" height="1423" alt="Screenshot_20261124_142449" src="https://github.com/user-attachments/assets/764b74e1-8f01-44f7-bd0e-e520b5a59b2d" />
+
+<img width="2545" height="1421" alt="Screenshot_20261129_150304" src="https://github.com/user-attachments/assets/9d3faaa4-f244-4bb8-be8f-9217689cb6ee" />
 
 <img width="2024" height="1307" alt="Screenshot_20261124_143131" src="https://github.com/user-attachments/assets/d2f1e060-86e8-45b9-9468-1778094d69c7" />
 
+<img width="2445" height="1428" alt="Screenshot_20261129_145938" src="https://github.com/user-attachments/assets/38e2371a-fbf9-42b1-9406-6d745be3ab5b" />
+
 <img width="1714" height="1354" alt="Screenshot_20261124_141132" src="https://github.com/user-attachments/assets/ec8bebd1-798c-4674-a650-7166f7d18cb9" />
+
+<img width="2548" height="1428" alt="Screenshot_20261129_150659" src="https://github.com/user-attachments/assets/8a275ab3-7b37-48c2-9de4-96247a27b786" />
+
 
 <img width="1899" height="1341" alt="Screenshot_20261124_141344" src="https://github.com/user-attachments/assets/21424449-f2c9-4a27-8484-64d13518598d" />
 
