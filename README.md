@@ -10,24 +10,17 @@ Live on-going research: [snekpas.nl/research](https://snekpas.nl/research/)
 
 demo show case pictures
 
-<img width="2549" height="1440" alt="Screenshot_20261129_151232" src="https://github.com/user-attachments/assets/f94e3af9-3f03-4ce3-af49-f0ab8a7ade00" />
+<img width="2549" height="1440" alt="Screenshot_20261129_151232" src="https://github.com/user-attachments/assets/54201a33-1bc9-4759-bd70-4f0d17a12030" />
 
-<img width="2340" height="1423" alt="Screenshot_20261124_142449" src="https://github.com/user-attachments/assets/764b74e1-8f01-44f7-bd0e-e520b5a59b2d" />
+<img width="1708" height="684" alt="image" src="https://github.com/user-attachments/assets/3a25b663-c83a-4b64-b230-301713242421" />
 
-<img width="2545" height="1421" alt="Screenshot_20261129_150304" src="https://github.com/user-attachments/assets/9d3faaa4-f244-4bb8-be8f-9217689cb6ee" />
+<img width="2554" height="1435" alt="Screenshot_20261129_150132" src="https://github.com/user-attachments/assets/47bf5ad2-7c6e-4185-bce7-a007d671bb6a" />
 
-<img width="2024" height="1307" alt="Screenshot_20261124_143131" src="https://github.com/user-attachments/assets/d2f1e060-86e8-45b9-9468-1778094d69c7" />
+<img width="1609" height="1132" alt="image" src="https://github.com/user-attachments/assets/f41ce259-2480-4997-b557-d4d6ca8d65ad" />
 
-<img width="2445" height="1428" alt="Screenshot_20261129_145938" src="https://github.com/user-attachments/assets/38e2371a-fbf9-42b1-9406-6d745be3ab5b" />
+<img width="2531" height="1419" alt="Screenshot_20261129_151014" src="https://github.com/user-attachments/assets/de460c94-a8ee-45bb-be36-ac8d3fd052ce" />
 
-<img width="1714" height="1354" alt="Screenshot_20261124_141132" src="https://github.com/user-attachments/assets/ec8bebd1-798c-4674-a650-7166f7d18cb9" />
-
-<img width="2548" height="1428" alt="Screenshot_20261129_150659" src="https://github.com/user-attachments/assets/8a275ab3-7b37-48c2-9de4-96247a27b786" />
-
-
-<img width="1899" height="1341" alt="Screenshot_20261124_141344" src="https://github.com/user-attachments/assets/21424449-f2c9-4a27-8484-64d13518598d" />
-
-<img width="2229" height="1317" alt="Screenshot_20261124_141514" src="https://github.com/user-attachments/assets/f4f185b3-7b35-4b08-8353-e899c62218cf" />
+<img width="2548" height="1428" alt="Screenshot_20261129_150659" src="https://github.com/user-attachments/assets/ef17fdd4-36ae-4b3e-91a0-691b0a93c6ca" />
 
 ## Read these first
 
