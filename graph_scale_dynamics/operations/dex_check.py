@@ -171,8 +171,42 @@ def controls() -> set[str]:
     return {law["candidate_id"] for law in S.laws(found)} if found else set()
 
 
+SCORES_FLAG = "dex_scores"
+
+
+def scores_of(state: dict | None) -> dict[str, dict]:
+    judged = ((state or {}).get(STATE) or {}).get("laws") or {}
+    out: dict[str, dict] = {}
+    for record in records(state):
+        for law, entry in (record.get("laws") or {}).items():
+            score = int((entry or {}).get("score") or 0)
+            if score > int((out.get(str(law)) or {}).get("score") or 0):
+                here = judged.get(str(law)) or {}
+                out[str(law)] = {"score": score, "from": record.get("bundle"), "code": (entry or {}).get("code"),
+                                 "verdict": here.get("verdict"), "to_n": max(here.get("sizes") or [0]) or None}
+    return out
+
+
+def note_scores(repo, state: dict | None) -> bool:
+    import json
+    found = json.dumps(scores_of(state), sort_keys=True)
+    if found == (repo.get_flag(SCORES_FLAG, "") or "{}"):
+        return False
+    repo.set_flag(SCORES_FLAG, found)
+    return True
+
+
+def scores_recorded(repo) -> dict[str, dict]:
+    import json
+    try:
+        found = json.loads(repo.get_flag(SCORES_FLAG, "") or "{}")
+    except (TypeError, ValueError):
+        return {}
+    return found if isinstance(found, dict) else {}
+
+
 def choose(repo, state: dict, without: set[str] | None = None) -> dict:
-    from graph_scale_dynamics.operations import focus, study_seed, zone_search
+    from graph_scale_dynamics.operations import dex_groups, focus, study_seed, zone_search
     campaign_id = study_seed.campaign_of(state)
     radius = float(state["plan"]["neighbourhood"]["confirm_radius"])
     known, held, off = _codes(state), controls(), study_seed.let_go(state)
@@ -183,7 +217,7 @@ def choose(repo, state: dict, without: set[str] | None = None) -> dict:
         laws[law] = {"spec": focus._spec_of(repo, campaign_id, law), "verdict": check.get("verdict"),
                      "code": (known.get(law) or {}).get("code") or check.get("code"),
                      "score": (known.get(law) or {}).get("score"), "control": law in held}
-    found = Z.first(laws, radius=radius)
+    found = Z.first(laws, radius=radius, zone_of=dex_groups.zone_of(state) or None)
     known = known_first(repo, state, set(without or ()))
     if known is not None:
         seeds = known.pop("campaign")
@@ -376,6 +410,6 @@ def reading(state: dict | None) -> dict | None:
                       for z in zone_search.zones(state)]}
 
 
-__all__ = ["CONTRACT", "STATE", "ZONE", "by_of", "chains_here", "choose", "controls", "decided", "first", "judged",
+__all__ = ["CONTRACT", "SCORES_FLAG", "STATE", "ZONE", "by_of", "chains_here", "choose", "controls", "decided", "first", "judged",
            "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "owed", "path_of", "read_to_level", "reading", "recorded",
-           "records", "searched", "taken", "verdict_of", "waiting", "words"]
+           "records", "note_scores", "scores_of", "scores_recorded", "searched", "taken", "verdict_of", "waiting", "words"]

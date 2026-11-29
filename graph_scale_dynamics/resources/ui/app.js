@@ -4,7 +4,7 @@ const SYS=window.GSD_SYSTEM, cfg=window.GSD_UI_CONFIG||{}, BASE=String(cfg.baseP
 const {localTime,localTimeHtml,relativeTime,LOCAL_ZONE,registerLiveRegion,deferrableRedraw,setPinned,getPinned}=window.GSD_SYSTEM;
 const esc=SYS.esc,fmt=SYS.fmt,TERMS=window.GSD_TERMS||{html:()=>'',summary:()=>'',version:'unavailable'};let campaign=null,last=null,landscape=null,landscapeRevision=null,landBusy=false,hitPoints=[];let landscapeFailure=null,landPending={campaign:null,polls:0};let explorerRows=[],explorerMeta={},explorerLoaded=false,explorerSelectedTerms=new Set(),explorerSort={key:'created',dir:-1},currentPage='home';
 const pageMap={home:'gsdHome',map:'gsdMap',top:'gsdTop',campaigns:'gsdCampaigns',explorer:'gsdExplorer',reports:'gsdReports',calibration:'gsdCalibration',system:'gsdSystem'};
-const pagePath={home:'/',map:'/map',top:'/top',campaigns:'/campaigns',explorer:'/explorer',reports:'/reports',calibration:'/calibration',system:'/system'};
+const pagePath={home:'/',map:'/dex',top:'/top',campaigns:'/campaigns',explorer:'/explorer',reports:'/reports',calibration:'/calibration',system:'/system'};
 let REPORT_CATALOG=[];
 let REPORT_BY_CODE=Object.fromEntries(REPORT_CATALOG.map(r=>[r.code,r]));
 let reportCatalogLoaded=false;
@@ -43,9 +43,11 @@ function graphOrdinal(row){
 }
 
 function candidateHref(id,camp){let c=camp??campaign;if(String(c)==='study')c=null;let raw=SYS.route('/candidate'),parts=raw.split('#'),u=parts[0]+'?candidate='+encodeURIComponent(id);if(c)u+='&campaign='+encodeURIComponent(c);return u+(parts[1]?'#'+parts[1]:'')}
-function normalizePage(){const p=location.pathname;for(const page of ['map','top','campaigns','explorer','reports','calibration','system'])if(p===routePath(page))return page;return'home'}
+const oldPagePath={map:'/map'};
+function normalizePage(){const p=location.pathname;for(const page of ['map','top','campaigns','explorer','reports','calibration','system'])if(p===routePath(page))return page;for(const [page,path] of Object.entries(oldPagePath))if(p===routePathOf(path))return page;return'home'}
+function routePathOf(path){try{return new URL(SYS.route(path),location.href).pathname}catch(_){return path}}
 function landingPage(page){return pageMap[page]?page:'home'}
-function navigate(page,href,push=true){page=landingPage(page);if(!push&&page!=='home'&&location.pathname!==routePath(page)){try{history.replaceState?.({page},'',SYS.route(pagePath[page]))}catch(_){}}currentPage=page;window.GSD_ACTIVE_PAGE=page;Object.entries(pageMap).forEach(([k,id])=>{const e=document.getElementById(id);if(e)e.hidden=k!==page});window.GSD_SET_ACTIVE_PAGE?.(page);document.title=`${page==='home'?'Research Runtime':page[0].toUpperCase()+page.slice(1)} · Build ${cfg.buildNumber}`;if(push&&location.pathname!==routePath(page))history.pushState({page},'',href||SYS.route(pagePath[page]));window.scrollTo({top:0,behavior:'instant'});if(page==='explorer'&&!explorerLoaded)loadExplorer();if(page==='reports')refreshReports(true);if(page==='calibration')refreshCalibration(true);if(page==='campaigns')refreshCampaigns(true);if(page==='map')window.GSD_MAP?.refresh(true);if(page==='top')window.GSD_TOP?.refresh(true);if(page==='system'&&last)renderSystem(last)}
+function navigate(page,href,push=true){page=landingPage(page);if(!push&&page!=='home'&&location.pathname!==routePath(page)){try{history.replaceState?.({page},'',SYS.route(pagePath[page]))}catch(_){}}currentPage=page;window.GSD_ACTIVE_PAGE=page;Object.entries(pageMap).forEach(([k,id])=>{const e=document.getElementById(id);if(e)e.hidden=k!==page});window.GSD_SET_ACTIVE_PAGE?.(page);document.title=`${page==='home'?'Research Runtime':page==='map'?'Dex':page[0].toUpperCase()+page.slice(1)} · Build ${cfg.buildNumber}`;if(push&&location.pathname!==routePath(page))history.pushState({page},'',href||SYS.route(pagePath[page]));window.scrollTo({top:0,behavior:'instant'});if(page==='explorer'&&!explorerLoaded)loadExplorer();if(page==='reports')refreshReports(true);if(page==='calibration')refreshCalibration(true);if(page==='campaigns')refreshCampaigns(true);if(page==='map')window.GSD_MAP?.refresh(true);if(page==='top')window.GSD_TOP?.refresh(true);if(page==='system'&&last)renderSystem(last)}
 let reportTick=0,reportStatus={},reportBusy=false,reportAdmin=false,reportTriggerError=null,bundleBusy=false,quietAskedAt=0;
 const QUIET_ASK_WAIT_MS=120000;
 let calibBusy=false,calibData=null,calibRefreshTimer=null;
@@ -69,8 +71,10 @@ const SCORE_WHO={empty:'the chain from empty',random:'the random start',lattice:
 const SCORE_FROM=16384;
 function lawScoreOf(x){const s=x&&x.law_score;return (s&&typeof s.score==='number')?s:null}
 function lawScoreBelow(x){const s=lawScoreOf(x);return !!(s&&s.top_n!=null&&+s.top_n<SCORE_FROM)}
-function lawScoreText(x){const s=lawScoreOf(x);if(!s)return 'not scored yet';if(!(s.score>0))return lawScoreBelow(x)?'not yet at N=16,384':'no probe settles on any start';const lattice=latticeWho().has(s.by);return `${SCORE_WHO[s.by]||s.by}${lattice&&s.chain?' ('+s.chain+')':''}: ${s.points!=null?s.points:'?'} of ${s.points_of||15} at N=${Number(s.to_n).toLocaleString('en-US')}${s.einstein?', all four agreeing by Einstein':''}${s.d!=null?`; d ${s.d}${s.d<1.5?' (a ring)':''}`:''}`}
-function scoreTitle(row){const s=lawScoreOf(row);const head=!s?'Not scored yet: the controller reads every decided law a page at a time.':s.score>0?`Score ${s.score} of 100: ${lawScoreText(row)}.`:lawScoreBelow(row)?'Score 0: not yet measured at N=16,384, the first size a probe can settle at (readings are relied on from 4,096).':'Score 0: no probe of any start settled from one size to the next from N=4,096.';return `${head}\nPoints times depth times who: only readings from N=4,096 on a piece of 4,096 nodes or more count. Each probe, and the Einstein relation d_s = 2 d_f / d_w as a fifth item, earns 1 when it reads at two sizes in a row, 2 when it settles between them (within the margin the calibration table\u2019s exact lattices set), 3 when it settles again at the next size: 15 at most. Each size from N=1,024 to 4,194,304 is a seventh of depth; the twin starts count 1, a lattice start that changed 0.6, one that kept its shape 0.3. Shown and ranked by; it orders the deep lane and decides nothing else.`}
+function recordedOf(x){const r=x&&x.recorded,s=lawScoreOf(x);return r&&r.score>0&&!(s&&s.score>0)?r:null}
+function recordedText(r){return `${r.score} in the dex${r.code?' as '+r.code:''}${r.verdict==='confirmed'?`, its chains run again here and the same${r.to_n?' to N='+Number(r.to_n).toLocaleString('en-US'):''}`:r.verdict==='denied'?', its chains run again here read otherwise':', not run again here yet'}`}
+function lawScoreText(x){const s=lawScoreOf(x),rec=recordedOf(x);if(rec)return recordedText(rec);if(!s)return 'not scored yet';if(!(s.score>0))return lawScoreBelow(x)?'not yet at N=16,384':'no probe settles on any start';const lattice=latticeWho().has(s.by);return `${SCORE_WHO[s.by]||s.by}${lattice&&s.chain?' ('+s.chain+')':''}: ${s.points!=null?s.points:'?'} of ${s.points_of||15} at N=${Number(s.to_n).toLocaleString('en-US')}${s.einstein?', all four agreeing by Einstein':''}${s.d!=null?`; d ${s.d}${s.d<1.5?' (a ring)':''}`:''}`}
+function scoreTitle(row){const s=lawScoreOf(row),rec=recordedOf(row);const head=rec?`Scored ${recordedText(rec)}. A score here needs N=16,384, the first size a probe can settle at; this folder reads a dex to N=4,096.`:!s?'Not scored yet: the controller reads every decided law a page at a time.':s.score>0?`Score ${s.score} of 100: ${lawScoreText(row)}.`:lawScoreBelow(row)?'Score 0: not yet measured at N=16,384, the first size a probe can settle at (readings are relied on from 4,096).':'Score 0: no probe of any start settled from one size to the next from N=4,096.';return `${head}\nPoints times depth times who: only readings from N=4,096 on a piece of 4,096 nodes or more count. Each probe, and the Einstein relation d_s = 2 d_f / d_w as a fifth item, earns 1 when it reads at two sizes in a row, 2 when it settles between them (within the margin the calibration table\u2019s exact lattices set), 3 when it settles again at the next size: 15 at most. Each size from N=1,024 to 4,194,304 is a seventh of depth; the twin starts count 1, a lattice start that changed 0.6, one that kept its shape 0.3. Shown and ranked by; it orders the deep lane and decides nothing else.`}
 const STATE_WORDS={DONE:'waiting to be extended',PARKED:'settled',STOPPED:'settled',HELD:'waiting to be extended',EXTENDING:'running',BASE_BLOCK_RUNNING:'running',PROPOSED:'not started'};
 function lawStatusWord(x){return (x&&x.status&&x.status.word)||STATE_WORDS[String((x&&x.state)||'')]||String((x&&x.state)||'')}
 function topClass(x){const s=lawScoreOf(x);if(s&&s.score>0)return'stable';const st=String(x.state||'');if(st.startsWith('REJECTED_'))return'unstable';return'provisional'}
@@ -175,7 +179,14 @@ function rungLadderRow(){
     if(v==null||v==='') return null;
     const n=Number(v);
     if(!isFinite(n)||n<0) return null;
-    return n<1?`${n>0?Math.max(1,Math.round(1000*n)):0}ms`:ladderBandDuration(n);
+    return ladderProbeDuration(n);
+  };
+  const probeMemory=r=>{
+    const med=bytesShort(r.probe_peak_bytes_median), most=bytesShort(r.probe_peak_bytes_max);
+    if(!med) return '';
+    const text=most&&most.u===med.u&&most.n!==med.n?`${med.n}/${most.n} ${med.u.charAt(0)}`
+      :most&&most.n!==med.n?`${med.n}${med.u.charAt(0)}/${most.n}${most.u.charAt(0)}`:`${med.n} ${med.u.charAt(0)}`;
+    return `<small class="ladder-share ladder-memory">${esc(text)}</small>`;
   };
   const probeTime=(r,p)=>{
     const own=r[`${p}_ran_median_seconds`];
@@ -263,15 +274,17 @@ function rungLadderRow(){
      cell:r=>`<code>N=${esc(+r.n)}</code>`, foot:()=>'<b>all</b>'},
     {g:'cand', head:'laws', title:'Laws of the selection (Which laws, above) with a reading at this N.',
      cell:r=>sel?count(selOf(r,'laws')):em, foot:()=>sel?`<b>${esc(Math.max(0,...sel.map(x=>+x.laws||0)))}</b>`:em},
-    {g:'cand', head:'graphs', title:'Graphs grown at this N, a start of every finished seed; after a + those being grown now.',
+    {g:'cand', head:'graphs', title:'Graphs grown at this N: a start of every finished seed; a seed under way counts once it finishes.',
      cell:r=>{const c=grownChains(r),all=boughtChains(r),now=+r.running_graphs||0;
-       return c||all||now?esc(c)+(now?`<small class=ladder-now>+${esc(now)}</small>`:''):em;},
-     foot:()=>{const c=rows.reduce((a,r)=>a+grownChains(r),0),now=sum('running_graphs');
-       return `<b>${esc(c)}</b>`+(now?`<small class=ladder-now>+${esc(now)}</small>`:'')}},
+       return c||all||now?esc(c):em;},
+     foot:()=>`<b>${esc(rows.reduce((a,r)=>a+grownChains(r),0))}</b>`},
     ...(sel?STOP_KINDS.map(kind=>({g:'stop', head:kind.head, title:kind.title,
      cell:r=>plain(kindAt(r,kind)), foot:()=>`<b>${esc(kindAll(kind))}</b>`})):[]),
-    ...(sel?[{g:'stop', head:'total', title:'Laws of the selection stopped at this N by any rule.',
+    ...(sel?[{g:'stop', head:'total', title:'Laws of the selection stopped at this N by any rule: broke, no d, known and cost; cut is not in it.',
      cell:r=>plain(stoppedAt(r)), foot:()=>`<b>${esc([...ruleCount.values()].reduce((a,v)=>a+v,0))}</b>`}]:[]),
+    {g:'stop', head:'cut', title:'Laws with a seed cut by its work budget at this N before it settled: the law goes on, so it is not in total.',
+     cell:r=>{const n=+r.budget_ended_laws||0;return n?lawsCell(r,'budget_ended_laws',false):((+r.graphs||0)?'<span class=muted>0</span>':em);},
+     foot:()=>`<b>${esc(sum('budget_ended_laws'))}</b>`},
     {g:'evolve', head:'running', w:56, title:'Laws with a seed being evolved or probed at this N right now: the worker that grows a seed probes it at once.',
      cell:r=>`${(+r.running_laws||0)+(+r.analysing_laws||0)?`<b>${esc((+r.running_laws||0)+(+r.analysing_laws||0))}</b>`:'<span class=muted>0</span>'}`+bar((+r.running||0)+(+r.analysing||0),maxEvolve,'live'),
      foot:()=>`<b>${esc(sum('running_laws')+sum('analysing_laws'))}</b>`},
@@ -281,9 +294,6 @@ function rungLadderRow(){
      cell:timeBand, foot:()=>em},
     {g:'evolve', head:'budget', nowrap:true, title:'A seed\u2019s budget in units of work, the engines\u2019 weighted count of their steps, the same on any machine; G 10^9, T 10^12.',
      cell:budgetCell, foot:()=>em},
-    {g:'evolve', head:'cut', title:'Laws with a seed that ran out of its work budget before it settled. The cut gate records it and the law goes on, unless a design lets the gate stop it.',
-     cell:r=>{const n=+r.budget_ended_laws||0;return n?lawsCell(r,'budget_ended_laws',false):((+r.graphs||0)?'<span class=muted>0</span>':em);},
-     foot:()=>`<b>${esc(sum('budget_ended_laws'))}</b>`},
     {g:'evolve', head:'memory', nowrap:true, title:'Peak memory of one seed at this N, as seeds vary: the lightest, the median, the heaviest 5% and the heaviest.',
      cell:memBand, foot:()=>em},
     {g:'evolve', head:'ratio', nowrap:true, title:'Memory reserved for the median run over what it actually used: above 1x, admission held back more than the run needed.',
@@ -301,8 +311,8 @@ function rungLadderRow(){
      cell:r=>probeMedian(r,'d_w'), foot:()=>footSeconds('d_w_seconds_total')},
     {g:'probe', head:'curv', title:'Median time of the curvature probe for one seed at this N, from a sample of the seeds.',
      cell:r=>probeMedian(r,'kappa'), foot:()=>footSeconds('kappa_seconds_total')},
-    {g:'probe', head:'sum', title:'The four dimension probes\u2019 medians added up, the curvature left out: roughly what probing one seed costs at this N when all four run.',
-     cell:fourProbeCell, foot:()=>{const s=FOUR_PROBES.reduce((a,p)=>a+sum(`${p}_seconds_total`),0);return `<b>${secs(s)}</b>`+share1(s,campaignWhole);}},
+    {g:'probe', head:'sum', title:'The four probes\u2019 medians added up, curvature left out; under it the peak memory of probing one seed, median/heaviest.',
+     cell:r=>fourProbeCell(r)+probeMemory(r), foot:()=>{const s=FOUR_PROBES.reduce((a,p)=>a+sum(`${p}_seconds_total`),0);return `<b>${secs(s)}</b>`+share1(s,campaignWhole);}},
     {g:'probe', head:'ptime', title:'All time spent probing at this N, the five probes summed over every seed, and its share of this rung\u2019s total time.',
      cell:probeCell, foot:()=>footSeconds('probe_seconds_total')},
     {g:'total', head:'total', title:'All time spent at this N, evolving plus probing, and this rung\u2019s share of the campaign\u2019s total.',
@@ -323,12 +333,12 @@ function rungLadderRow(){
   const widths=COLS.map(fit);
   const colgroup='<colgroup>'+widths.map(w=>`<col style="width:${w}px">`).join('')+'</colgroup>';
   const seedWords=ladderPerLaw(rows);
-  const GROUPS={cand:'candidates', stop:'laws stopped by rule', evolve:'evolving laws'+seedWords, probe:'probing laws'+seedWords, total:'totals'};
+  const GROUPS={cand:'candidates', stop:'stopped by rule', evolve:'evolving laws'+seedWords, probe:'probe timings', total:'totals'};
   let groupRow='<tr class=ladder-groups>', i=0;
   while(i<COLS.length){
     const g=COLS[i].g||null; let span=0;
     while(i+span<COLS.length&&(COLS[i+span].g||null)===g) span++;
-    groupRow+=g?`<th class="g-${g}" colspan=${span}>${esc(GROUPS[g])}</th>`
+    groupRow+=g?`<th class="g-${g}" colspan=${span} title="${esc(GROUPS[g])}">${esc(GROUPS[g])}</th>`
                :`<th colspan=${span}></th>`;
     i+=span;
   }
@@ -423,7 +433,8 @@ function topDepthText(x){
 }
 const ENGINE_CLASS_HEAD={priority_1:'bought first \u00b7 d_s settled',running:'running',held:'held',undecided:'no decision yet',finished:'stopped or done'};
 function renderTop(){const root=document.getElementById('best');if(root){registerLiveRegion(root);if(deferrableRedraw(root,()=>renderTop()))return}const rows=filteredTop();if(!rows.length){root.innerHTML=homeFilterActive()?'<div class=empty>no law in the landscape passes these filters</div>':'<div class=empty>no law read yet</div>';return}const ranks=wholeRanks(),filtered=homeFilterActive();root.innerHTML=rows.map((x,i)=>{const found=lawScoreOf(x);
-  const scoreCell=found?esc(found.score):'<span class=muted title="not scored yet: the controller reads every decided law a page at a time">\u2026</span>';
+  const rec=recordedOf(x);
+  const scoreCell=rec?`<span class="score-dex ${esc(rec.verdict||'waiting')}">${esc(rec.score)}<small>dex${rec.verdict==='confirmed'?' \u2713':rec.verdict==='denied'?' \u2717':''}</small></span>`:found?esc(found.score):'<span class=muted title="not scored yet: the controller reads every decided law a page at a time">\u2026</span>';
   return `<a class="top-candidate ${topClass(x)}" href="${candidateHref(x.candidate_id,x.campaign_id)}" title="${esc(scoreTitle(x))}"><span class=top-rank title="${filtered?'its place in the whole Top 100, the filters hiding the laws between':'its place in the Top 100'}">${filtered?(ranks.get(topKey(x))??'\u2013'):i+1}</span><span><span class=candidate-link title="${candidateTitle(x)}">${candidateLabel(x)}</span>${regimeChip(x.regime)}<span class=score-meta> · ${esc(lawScoreText(x))}${topDepthText(x)}${x.mean_degree!=null?' · \u27e8d\u27e9 '+(+x.mean_degree).toFixed(2):''}<span title="${esc(knownTypeTitle(x))}">${knownTypeText(x)}</span>${(x.limit_hits||[]).length?' · limit@'+x.limit_hits.join(','):''}</span>${x.terms?.length?TERMS.html(x.terms,{compact:true}):(x.law?`<span class=score-meta style="display:block">${esc(x.law)}</span>`:'')}</span><span class=score>${scoreCell}</span></a>`}).join('')}
 function reportQuietHtml(s){
   const q=s.quiet_report||{},f=s.in_flight||{},active=QUIET_STAGES.includes(q.stage),n=(q.campaigns||[]).length;
@@ -456,6 +467,12 @@ function ladderDuration(seconds){
   if(s<3600){const m=Math.floor(s/60), r=Math.round(s-60*m); return r===60?`${m+1}m00s`:`${m}m${String(r).padStart(2,'0')}s`;}
   const h=Math.floor(s/3600), m=Math.round((s-3600*h)/60);
   return m===60?`${h+1}h00m`:`${h}h${String(m).padStart(2,'0')}m`;
+}
+function ladderProbeDuration(seconds){
+  const s=Math.max(0,Number(seconds)||0);
+  if(s>=1) return ladderBandDuration(s);
+  if(s>=0.001) return `${Math.round(1000*s)}ms`;
+  return `${Math.round(1e6*s)}\u00b5s`;
 }
 function ladderBandDuration(seconds){
   const s=Math.max(0,Number(seconds)||0);
@@ -1288,13 +1305,13 @@ function selectionKeep(){if(!selectionData||!homeFilterActive())return null;cons
 function selectionRows(){const SEL=window.GSD_SELECTION;return SEL&&selectionData&&String(selectionData.campaign)===String(campaign)?SEL.ladder(selectionData.facts,selectionKeep()):null}
 const RULE_SHORT={disconnected:'discon',starts_alike:'alike',repeats_a_known_result:'known'};
 const STOP_KINDS=[
-  {head:'broke it', title:'Laws stopped because the law destroys the graph: empty, too dense, disconnected or no giant component.',
+  {head:'broke', title:'Laws stopped because the law destroys the graph: empty, too dense, disconnected or no giant component.',
    rules:['empty','too_dense','disconnected','no_giant_component']},
-  {head:'no dimension', title:'Laws stopped with a graph but no dimension: none finite, nothing read, no steady chain, starts with no shape held.',
+  {head:'no d', title:'Laws stopped with a graph but no dimension: none finite, nothing read, no steady chain, starts with no shape held.',
    rules:['no_finite_dimension','nothing_read','no_steady_chain','starts_alike','starts_apart_twice','starts_apart_by_history','starts_shape_unread','reading_lost','no_reading','unsettled_twice','no_second_rung','unsettled','no_plateau','not_promising','early_stage']},
   {head:'known', title:'Laws stopped as already known: a lattice start that kept its shape, or a result many laws already reached.',
    rules:['kept_shape','repeats_a_known_result']},
-  {head:'out of reach', title:'Laws stopped by what the fleet can afford: over budget, memory ceiling, cut, failed or the deep lane full.',
+  {head:'cost', title:'Out of reach: laws stopped by what the fleet can afford or run: over budget, memory ceiling, cut, failed, the deep lane full.',
    rules:['over_budget','memory_ceiling','cut','failed','deep_lane_full','invalid_spec']}];
 const STOP_KIND_OF=Object.fromEntries(STOP_KINDS.flatMap(kind=>kind.rules.map(rule=>[rule,kind.head])));
 function ruleShort(g){return RULE_SHORT[g]||String(g).replace(/_/g,' ')}

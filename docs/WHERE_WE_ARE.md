@@ -1,4 +1,4 @@
-# Where we are, at build 907
+# Where we are, at build 912
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,8 +35,7 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-Study 178 on 904 (13:46Z): six zones mapped, 20 to 40 minutes each since 11:43Z, all frozen at zero temperature
-but P1's; study 179 (907) starts it all again from nothing, the zones read in searched again.
+Study 181 on 910 since about 23:15. Study 180 (909) read at 22:01Z: synced in 50 minutes, 230 of 231 laws confirmed, 108 candidate zones.
 The project rests on two bundles and the calibration table, nothing older (2026-11-24 16:34): 174's of 14:22Z (the
 blind draw, 8,131 laws read) and 175's of 08:35Z (595 variants around 174's 35 settled laws), the paper's draft on them.
 
@@ -55,7 +54,7 @@ are one seed of three at small sizes, on graphs in pieces or trees the next size
 68% to 81% of the way there from empty, worse as N grows. Until a known law grows its geometry from empty, "nothing
 grows from empty" cannot be told from "nothing can get there under these moves".
 
-## What 800 to 907 changed
+## What 800 to 912 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843); 844
 study 174; 845 to 853 study 175; 854 the paper's draft; 855 the ledger; 856 study 176; 857 to 870 Home, the focus, the
@@ -66,17 +65,18 @@ verified first, the first zone chosen. 888: the dex read again to 4,096, law by 
 893: three modes, the N-push its own ladder. 894: one code a law. 895: a handover. 896: the N-push's probes its slots.
 897: every seed it buys read, stopped at 1,048,576. 898: graphs grown counted. 899: a pushed seed held at 1.1 times.
 900: 3 seeds a rung. 901: a resumed seed in a fresh one's memory. 902: a consolidation. 903: shared fleet, laws on paper,
-P1 first. 904: seeds-aware likeness. 905: zones as classes. 906: a seed probed where grown; the stops in four kinds.
-907: study 179 designed, the zone map again from nothing, a dex's zones searched again; the handover.
+P1 first. 904: seeds-aware likeness. 905: zones as classes. 906: a seed probed where grown. 907: study 179. 908: the Dex
+page. 909: zones first, the dex grouped. 910: the fingerprint a trend, points bought whole. 911: the dex studied. 912: a handover.
 
 ## What comes next
 
-Study 179; 908 the zone gate for the blind draw, a campaign per zone, every law tagged; 909 classes; 910 the atlas.
+Study 181's bundle read by its criterion; 913 the search made faster (one seed to scout, a line in one round, its edge
+fitted, several zones at once); then which zones, the atlas, scoring; far off, an open network (the far road).
 
 ## The decision in front of you
 
-1. **Merge 902 to 907 (#44 to #49); stop 178 and start study 179 on 907** with 178's newest dex in its `import/`
-   (`docs/OPERATIONS.md`, "Starting study 179"); or apply 906 to 178 meanwhile.
+1. **Which zones are worth the fleet**: of the dex's 230 laws none reads above d 1.44 from empty or random; every
+   reading above it is a lattice start a law barely moved. Search what changes a start and still reads, first?
 2. **Whether a known law must grow its geometry from empty first** (recommended, before more compute from empty):
    parallel tempering is the cheapest remedy, an engine change of about a build, its known answers read again after.
 3. **Where the archive of the older data goes public**: a GitHub release now, a Zenodo DOI with the paper (recommended).

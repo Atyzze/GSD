@@ -1,0 +1,21 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "182",
+ "committed_utc": "2026-11-28T22:40:32Z",
+ "committed_before": "study 182's first start, in any folder, and before any law it names was run in it",
+ "design": "graph_scale_dynamics/resources/readings/study_182_design.json",
+ "design_sha256": "2ee46590e2a570260ff45f1eb46ba84f2e5e759cf6a91de2c35759340b27828c",
+ "question": "The operator's (2026-11-28 23:03): does a dex read in show its best laws recovered within minutes, and does the search's pace, now written down step by step, hold what study 181 predicted of it?",
+ "read_on": "a bundle's own files only, after 181's prediction of a step's minutes proved unreadable from one: focus.json (the check's laws with when each was judged; each zone's pace, judges and edges; the events) and the chains table",
+ "predictions": {
+  "P1": "the laws the dex records at its highest score are the first judged: every law of the top score is confirmed within 10 minutes of the folder's start, and no law is judged before a law of a higher recorded score by more than 2 minutes (180: its two laws of 38 were laws 168 and 169 of 231, at minute 33)",
+  "P2": "the lattice control's centre runs seeds 0 to 2 at each size in the focus's seeds campaign, and no law taken from the dex is run there (180: seeds 0 to 5 at five sizes, 30 runs)",
+  "P3": "every step judged carries when it was bought and when it was read; the median from one to the other is at most 3 minutes in every zone mapped (179: 4.4 minutes; 181's P3, readable here)",
+  "P4": "every edge of a mapped zone is read at 16,384 within 20 minutes of being bought (its pace's longest; 180: 102 of 135 confirmation runs done five minutes in, each law run again from 64)",
+  "P5": "the sync is the check alone, done within 75 minutes of the folder's start, and the candidate zones number at least 76 and at most 160 with the classes fewer, as in 181",
+  "P6": "reported: each zone's judges (how often the fingerprint agrees with the curves on a step); the zones mapped an hour; how many laws of each candidate zone read alike to its centre; and, from tools/dex_patterns.py on the bundle, whether any law reads 1.75 or more from empty or random (180: none of 230)"
+ },
+ "not_predicted": "what the light drawn by size shows that the light drawn by probe does not: it judges nothing; and whether the page's top list is right, which no bundle carries",
+ "passes": "when P1 to P5 hold on the study's first bundle after the lattice control's zone and one candidate zone are mapped; P6 is reported",
+ "what_follows": "913: the search made faster on what 181 and this study measure: one seed to scout, a line sampled wide in one round and its edge fitted, several zones at once; and the choice of which zones are worth the fleet (docs/ROADMAP.md, 'Questions for the operator', from 911)"
+}

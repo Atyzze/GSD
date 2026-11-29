@@ -2016,7 +2016,7 @@ check('a click on a box’s title folds it, the fold survives a poll and a reloa
   if (sections.length < 20 || untitled.length) throw new Error(`every box on the pages has a title to fold it by: ${untitled.length} without`);
 });
 
-check('a rung whose runs are all under way shows their live values: the graphs being grown and the memory held so far, marked + (893, 10:42)', () => {
+check('a rung whose runs are all under way shows the memory held so far and its time, marked +, and no graph before a seed finishes (893, 908)', () => {
   const G = 2 ** 30;
   sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
     { n: 65536, running: 0, queued: 0, graphs: 3, chains: 24, chains_per_seed: 8, completed: 3, peak_bytes_min: 1.0 * G,
@@ -2028,14 +2028,15 @@ check('a rung whose runs are all under way shows their live values: the graphs b
   sandbox.GSD_APP.rungLadderRow();
   const html = getElementById('rungLadder').innerHTML;
   const row = (html.split('N=262144</code>')[1] || '').split('</tr>')[0];
-  for (const want of ['>0<small class=ladder-now>+24</small><', '>–/–/–/3.4 G+<', '>–/–/–/1h20m+<']) {
+  for (const want of ['>0<', '>–/–/–/3.4 G+<', '>–/–/–/1h20m+<']) {
     if (!row.includes(want)) throw new Error(`the rung under way lacks "${want}": ${row}`);
   }
+  if (row.includes('ladder-now') || row.includes('+24')) throw new Error(`908: the graphs being grown are not counted beside the grown: ${row}`);
   const done = (html.split('N=65536</code>')[1] || '').split('</tr>')[0];
   if (!done.includes('>24<') || !done.includes('>1.0/1.0/1.1/1.1 G<')) throw new Error(`a finished rung reads as before: ${done}`);
 });
 
-check('a size whose seeds are bought and not grown shows none grown, and those under way on the same line (898, 904)', () => {
+check('a size whose seeds are bought and not grown shows none grown, and nothing for those under way (898, 908)', () => {
   sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
     { n: 262144, running: 0, queued: 0, graphs: 22, completed: 22, chains: 176, chains_per_seed: 8 },
     { n: 1048576, running: 3, running_laws: 1, queued: 5, graphs: 8, completed: 0, chains: 64, chains_per_seed: 8,
@@ -2043,13 +2044,13 @@ check('a size whose seeds are bought and not grown shows none grown, and those u
   sandbox.GSD_APP.rungLadderRow();
   const html = getElementById('rungLadder').innerHTML;
   const row = (html.split('N=1048576</code>')[1] || '').split('</tr>')[0];
-  if (!row.includes('>0<small class=ladder-now>+24</small><') || /ladder-share>of|ladder-share>\+/.test(row)) {
+  if (!row.includes('>0<') || row.includes('ladder-now') || /ladder-share>of|ladder-share>\+/.test(row)) {
     throw new Error(`178 read 64 graphs at 1,048,576 with none grown: ${row}`);
   }
   const below = (html.split('N=262144</code>')[1] || '').split('</tr>')[0];
   if (!below.includes('>176<') || below.includes('of 176')) throw new Error(`a size grown whole reads as before: ${below}`);
   const foot = (html.split('<b>all</b>')[1] || '');
-  if (!foot.includes('<b>176</b><small class=ladder-now>+24</small>')) throw new Error(`the total counts the grown: ${foot.slice(0, 600)}`);
+  if (!foot.includes('<b>176</b>') || foot.includes('ladder-now')) throw new Error(`the total counts the grown alone: ${foot.slice(0, 600)}`);
 });
 
 check('the ladder panel answers how many graphs are in each bracket', () => {
@@ -2095,9 +2096,9 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
   if (!/7\.3s?[\/<]/.test(html)) throw new Error(`the curvature probe's median did not render: ${html}`);
   for (const h of ['>d_s<', '>d_V<', '>d_B<', '>d_w<', '>curv<', '>etime<', '>ptime<', '>running<',
                    '>queue<', '>total<', '>time per seed<', '>budget<', '>cut<', '>sum<',
-                   '>evolving laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs<', '>probing laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs<',
+                   '>evolving laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs<', '>probe timings<',
                    '>graphs<', '>memory<', '>ratio<',
-                   '>evolving laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs<', '>probing laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs<', '>totals<']) {
+                   '>evolving laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs<', '>probe timings<', '>totals<']) {
     if (!html.includes(h)) throw new Error(`ladder is missing the ${h} column: ${html}`);
   }
   if (html.includes('>res/obs<')) throw new Error('the res/obs header was renamed to reserved/used');
@@ -2130,7 +2131,7 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
   const columnAt = {};
   headerCells.forEach((cell, index) => {
     const name = cell.replace(/<[^>]*>/g, '').trim();
-    const group = (cell.match(/g-(cand|evolve|probe|total)/) || [])[1] || '';
+    const group = (cell.match(/g-(cand|stop|evolve|probe|total)/) || [])[1] || '';
     if (name && !(name in columnAt)) columnAt[name] = index;
     if (name) columnAt[`${group}:${name}`] = index;
   });
@@ -2232,10 +2233,11 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
       || columnAt['probe:running'] !== undefined || columnAt['probe:queue'] !== undefined) {
     throw new Error('each phase does not end on its own sum');
   }
-  if (columnAt['graphs'] + 1 !== columnAt['evolve:running']) {
-    throw new Error('with no selection read, the evolving work follows the graphs (872)');
+  if (columnAt['graphs'] + 1 !== columnAt['stop:cut'] || columnAt['stop:cut'] + 1 !== columnAt['evolve:running']) {
+    throw new Error('with no selection read, the rules hold cut alone and the evolving work follows them (872, 908)');
   }
-  if (!/<th class="g-total" colspan=1>totals<\/th>/.test(html) || !/<th class="g-cand" colspan=3>candidates<\/th>/.test(html)) {
+  if (!/<th class="g-total" colspan=1 title="totals">totals<\/th>/.test(html) || !/<th class="g-cand" colspan=3 title="candidates">candidates<\/th>/.test(html)
+      || !/<th class="g-probe" colspan=7 title="probe timings">probe timings<\/th>/.test(html)) {
     throw new Error(`the group headers do not span their columns: ${html}`);
   }
   const firstBodyRow = (bodyOnlyRows.match(/<tr>[\s\S]*?<\/tr>/) || [''])[0];
@@ -2255,7 +2257,7 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
   if (!/<td class="num g-cand">6<\/td>/.test(html) || /ladder-share>of/.test(html) || html.includes('11205')) {
     throw new Error('the ladder does not show graphs where it showed attempts, those grown of those bought (898)');
   }
-  for (const header of ['evolving laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs', 'probing laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs', 'totals', 'memory', 'ratio']) {
+  for (const header of ['evolving laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs', 'probe timings', 'totals', 'memory', 'ratio']) {
     if (!html.includes(`>${header}<`)) throw new Error(`the ${header} column is missing`);
   }
   const bodyOnly = html.slice(html.indexOf('<tbody>'), html.indexOf('</tbody>'));
@@ -2342,7 +2344,7 @@ check('a probe cell is the median over the seeds the probe ran on, milliseconds 
     .map((row) => (row.match(/<td[^>]*>.*?<\/td>/g) || []).map((cell) => cell.replace(/^<td[^>]*>|<\/td>$/g, '')));
   const want = [
     { d_s: '677ms', d_V: '22ms', d_B: /^<span class=muted>[^<]<\/span><small class=ladder-share>0%<\/small>$/, d_w: '220ms', sum: '919ms' },
-    { d_s: '1.0s', d_V: '116ms', d_B: '1ms<small class=ladder-share>&lt;1%</small>', d_w: '444ms', sum: '1.6s' },
+    { d_s: '1.0s', d_V: '116ms', d_B: '400\u00b5s<small class=ladder-share>&lt;1%</small>', d_w: '444ms', sum: '1.6s' },
     { d_s: '1m18s', d_V: '13s', d_B: '11s<small class=ladder-share>48%</small>', d_w: '29s', sum: '2m11s' }];
   want.forEach((cells, i) => {
     for (const [name, text] of Object.entries(cells)) {
@@ -2369,6 +2371,30 @@ check('a probe cell is the median over the seeds the probe ran on, milliseconds 
   if (!/>700ms<\/td>/.test(older) || !/>23s<\/td>/.test(older) || /ladder-share>\d+%/.test(older.slice(older.indexOf('<tbody>'), older.indexOf('</tbody>')).split('g-probe').slice(3, 7).join(''))) {
     throw new Error('a ladder recorded before the counts shows its medians as they were, no share beneath');
   }
+});
+
+check('908: a probe under a millisecond reads in microseconds, and the peak memory of probing one seed sits under sum', () => {
+  const G = 2 ** 30;
+  sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
+    { n: 64, laws: 10, graphs: 240, chains_per_seed: 8, seeds_per_law: 3, probe_timed_measurements: 30,
+      d_s_median_seconds: 0.3, d_V_median_seconds: 0.017, d_B_median_seconds: 0.000042, d_B_ran: 30, d_B_timed: 30,
+      d_B_ran_median_seconds: 0.000042, d_w_median_seconds: 0.2,
+      probe_peak_bytes_median: 1.2 * G, probe_peak_bytes_max: 1.5 * G, probe_peaks: 30 },
+    { n: 256, laws: 10, graphs: 240, chains_per_seed: 8, seeds_per_law: 3, probe_timed_measurements: 30,
+      d_s_median_seconds: 0.9, d_V_median_seconds: 0.1, d_B_median_seconds: 0.0, d_w_median_seconds: 0.4 }] };
+  sandbox.GSD_APP.rungLadderRow();
+  const html = getElementById('rungLadder').innerHTML;
+  const heads = (html.match(/<thead>[\s\S]*?<\/thead>/) || [''])[0].split('</tr>')[1].match(/<th[^>]*>(.*?)<\/th>/g) || [];
+  const at = {};
+  heads.forEach((cell, index) => { at[cell.replace(/<[^>]*>/g, '').trim()] = index; });
+  const rows = (html.slice(html.indexOf('<tbody>'), html.indexOf('</tbody>')).match(/<tr>[\s\S]*?<\/tr>/g) || [])
+    .map((row) => (row.match(/<td[^>]*>.*?<\/td>/g) || []).map((cell) => cell.replace(/^<td[^>]*>|<\/td>$/g, '')));
+  if (rows[0][at.d_B] !== '42\u00b5s') throw new Error(`a probe of 42 microseconds reads ${rows[0][at.d_B]}`);
+  if (rows[1][at.d_B] !== '0\u00b5s') throw new Error(`a median of nothing at all reads ${rows[1][at.d_B]}`);
+  if (!/<small class="ladder-share ladder-memory">1\.2\/1\.5 G<\/small>/.test(rows[0][at.sum])) {
+    throw new Error(`the probing's peak memory, median and heaviest, sits under sum: ${rows[0][at.sum]}`);
+  }
+  if (/ladder-memory/.test(rows[1][at.sum])) throw new Error('a size with no probing peak recorded shows none');
 });
 
 check('no page calls d_V a Hausdorff dimension: each mention says it is not one', () => {
@@ -2452,6 +2478,23 @@ check('a Top 100 card says who built its geometry and the largest size it held a
   if (!html.includes('the chain from empty: 4 of 15 at N=16,384')) throw new Error(`the chain from empty is not named: ${html}`);
   if (!html.includes('the random start: 15 of 15 at N=65,536, all four agreeing by Einstein')) throw new Error(`the random start is not named: ${html}`);
   if (/d_s\+d_B|no probe settled/.test(html)) throw new Error('the stability score\'s settled probes are on the card');
+});
+
+check('911: a law a dex recorded a score for shows it in the Top 100 until this folder reads its own', () => {
+  const unread = { score: 0, by: null, chain: null, to_n: null, top_n: 4096, points: 0, einstein: false };
+  sandbox.GSD_APP.landscapePayload = { top_candidates: [
+    landscapeRow({ law_score: unread, recorded: { score: 38, verdict: 'confirmed', code: 'S176-C6-G3562', from: 'dex_179', to_n: 4096 } }),
+    landscapeRow({ law_score: unread, recorded: { score: 27, verdict: null, code: 'S177-C12-G1570', from: 'dex_179', to_n: null } }),
+    landscapeRow({ law_score: lawScore(9, 'lattice', 'cubic', 16384), recorded: { score: 27, verdict: 'confirmed' } }),
+    landscapeRow({ law_score: unread })] };
+  sandbox.GSD_APP.renderTop();
+  const html = getElementById('best').innerHTML;
+  for (const want of ['<span class="score-dex confirmed">38<small>dex \u2713</small></span>', '38 in the dex as S176-C6-G3562, its chains run again here and the same to N=4,096',
+                      '<span class="score-dex waiting">27<small>dex</small></span>', '27 in the dex as S177-C12-G1570, not run again here yet',
+                      'a lattice start, changed: 15 of 15 at N=16,384', 'not yet at N=16,384']) {
+    if (!html.includes(want)) throw new Error(`the Top 100 lacks "${want}": ${html.slice(0, 1500)}`);
+  }
+  if ((html.match(/score-dex/g) || []).length !== 2) throw new Error('a law scored here shows its own score, not the recorded one');
 });
 
 check('a zero-temperature law says so beside its name in the Top 100', () => {
@@ -4275,6 +4318,101 @@ check('the Map page lists a dex read in as it is verified, then the first zone a
   if (getElementById('mapSeed').innerHTML.includes('verifying the dex')) throw new Error('a folder with no dex first shows a dex check');
 });
 
+check('909: the Dex page opens on a short sync, the work in two kinds, and the dex consolidated into candidate zones, each with its light', () => {
+  const map = sandbox.GSD_MAP;
+  const header = String(getElementById('gsdSystemHeader').innerHTML);
+  if (!/>Dex<\/a>/.test(header) && !/data-gsd-page="map"[^>]*>Dex</.test(header)) throw new Error(`the nav does not read Dex: ${header.slice(0, 600)}`);
+  const sync = { contract: 'gsd-dex-groups-2', level: 4096, seeds: 3, running: 6, host: 'AMD Ryzen 9 9950X3D, 16 cores, 32 threads, 92 GiB',
+    phases: [
+      { key: 'check', title: 'every law run again to N=4,096 and compared, chain by chain', done: 141, of: 231, counts: { confirmed: 141, denied: 0, unmatched: 0 },
+        spent_seconds: 18000, began: '2026-11-28T15:43:59Z', finished: null,
+        by_n: [{ n: 1024, seeds: 693, done: 600, running: 0, queued: 3, left_seconds: 600, rough: false },
+               { n: 4096, seeds: 693, done: 440, running: 6, queued: 20, left_seconds: 15180, rough: false }] },
+      { key: 'grouped', title: 'every law grouped by the trend of its four probes over its three highest sizes, to N=4,096', done: 141, of: 231, zones: 60, classes: 44, alone: 49,
+        differs: 0, compared: 0, finished: null }] };
+  map.render(Object.assign({}, FOCUS_PAGE, { sync }));
+  let html = getElementById('mapSync').innerHTML;
+  for (const want of ['dex-sync-bar', 'dex-seg-check', 'dex-seg-grouped', 'run again and compared 61%', 'grouped 61%', '141 confirmed', '60 candidate zones',
+                      '44 classes', '49 laws alone', '6</b> runs on it now', 'AMD Ryzen 9 9950X3D', '<td>4,096</td>', '440 of 693', '4.2 h',
+                      'no run needed: read from what the check measured']) {
+    if (!html.includes(want)) throw new Error(`the sync lacks "${want}": ${html.slice(0, 1600)}`);
+  }
+  if (/>part</.test(html) || /scores|claims/.test(html)) throw new Error('909: the sync has no part column and no score read again');
+  if (!/class="dex-sync-seg dex-seg-check live"/.test(html)) throw new Error('a part with runs under way is drawn alive');
+  const done = JSON.parse(JSON.stringify(sync));
+  Object.assign(done.phases[0], { done: 231, finished: '2026-11-28T16:33:51Z', counts: { confirmed: 230, denied: 0, unmatched: 1 },
+                                  by_n: done.phases[0].by_n.map((r) => Object.assign(r, { done: r.seeds, running: 0, queued: 0, left_seconds: 0 })) });
+  Object.assign(done.phases[1], { done: 231, zones: 116, classes: 94, alone: 97, finished: '2026-11-28T16:34:10Z' });
+  done.running = 0;
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: done }));
+  html = getElementById('mapSync').innerHTML;
+  if (!html.includes('<b class=good>synced</b>') || !html.includes('in 50 min') || !html.includes('dex-sync-head synced') || html.includes('dex-sync-sizes')) {
+    throw new Error(`a sync done says so, how long it took, and folds its sizes away: ${html.slice(0, 900)}`);
+  }
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: null }));
+  if (!getElementById('mapSync').innerHTML.includes('nothing to sync')) throw new Error('a folder with no dex says there is nothing to sync');
+  const strip = (cells) => ['empty', 'given', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'].map((name, i) => [name].concat(cells[i]));
+  const NO = ['none', null];
+  const OFF = (state) => [state, [0, 0, 0, 0], null, null, null];
+  const bar = (cells) => ['empty', 'given', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'].map((name, i) => [name].concat(cells[i]));
+  const groups = { contract: 'gsd-dex-groups-2', n: 4096, sizes: [256, 1024, 4096], ladder: [64, 256, 1024, 4096], campaign: '8', laws: 5, families: 2, alone: 1, searched: 1, searching: 2,
+    classes: [{ number: 1, laws: 3, families: 1 }, { number: 2, laws: 1, families: 1 }, { number: 3, laws: 1, families: 1 }], differs: [],
+    zones: [{ number: 1, class: 1, laws: ['a1'.repeat(32), 'a2'.repeat(32), 'a3'.repeat(32)], codes: { ['a1'.repeat(32)]: 'S178-C15-G2302' },
+              terms: ['degree_anchor k=7', 'induced_square_count'], dynamics: 'zero temperature', best: 27, status: 'searched', region: 'Z1', alike: 2,
+              central: { law: 'ce'.repeat(32), of: '5', label: 'S180-C5-G40' },
+              bar: bar([OFF('empty'), OFF('moved'), ['unmoved', [0, 2, 4, 4], 2.01, '2', null], OFF('moved'), ['moved', [0, 0, 2, 3], 3.0, null, [2.5, 3.4]],
+                        OFF('cap'), OFF('moved'), ['moved', [0, 0, 0, 1], 4.3, '4-5', null]]),
+              strip: strip([['empty', NO, NO, NO, NO], ['moved', NO, NO, NO, NO], ['unmoved', ['steady', 2.01], ['steady', 2.0], NO, ['steady', 2.02]], ['moved', NO, NO, NO, NO],
+                            ['moved', ['rising', 3.1], ['falling', 2.9], ['turning', 3.0], ['lost', null]], ['cap', NO, NO, NO, NO], ['moved', NO, NO, NO, NO],
+                            ['moved', ['appears', 3.9], NO, NO, NO]]) },
+            { number: 2, class: 2, laws: ['b1'.repeat(32)], codes: { ['b1'.repeat(32)]: 'S176-C6-G3562' }, terms: ['degree_cube_sum'], dynamics: 'finite temperature',
+              best: 38, status: 'searching', strip: strip(Array(8).fill(['moved', NO, NO, NO, NO])) },
+            { number: 3, class: 3, laws: ['c1'.repeat(32), 'c2'.repeat(32)], codes: {}, terms: ['square_count'], dynamics: 'zero temperature', best: 1,
+              status: 'waiting', strip: strip(Array(8).fill(['empty', NO, NO, NO, NO])) }] };
+  map.render(Object.assign({}, FOCUS_PAGE, { groups }));
+  const g = getElementById('mapGroups').innerHTML;
+  for (const want of ['<b>1 of 3</b> candidate zones searched', 'searching zone 2 now', '5 laws in 2 term sets', '2 zones of more than one law holding 5',
+                      'class=dex-spectrum', 'dex-state-unmoved', 'dex-state-cap', 'square start: unmoved, d_s steady at 2.01, d_V steady at 2, d_w steady at 2.02',
+                      'empty start: empty, no probe reads', 'cubic start: moved, d_s rising at 3.1, d_V falling at 2.9, d_B turning at 3, d_w lost',
+                      'each probe\'s trend over N=256, 1,024, 4,096', 'class="dex-trend-rising"', '>\u2191</i>', '>\u2193</i>', '>~</i>', '>+</i>', '>\u00d7</i>',
+                      '>e</i>', '>c</i>', 'searched as Z1', 'being searched', 'S178-C15-G2302', 'the 1 laws alone', 'a law\'s light', '<div class=dex-bar-line><span class=dex-bar>', 'its light, by probe and by size', 'the same light by size: 4 blocks, N=64, 256, 1,024, 4,096',
+                      'background:#F2D935;opacity:1.00', 'square at N=1,024: 4 of 4 probes read', '>2.0</b> <small class=muted>\u22482</small>',
+                      '>2.5\u22603.4</b>', '<small class=muted>4\u20135</small>', 'they read 2.5 to 3.4, more than a quarter apart', 'S180-C5-G40</a></b> <span class=muted>its central law</span>',
+                      '<details class=dex-zone-folded id="dexFolded1"><summary>3 laws folded into Z1, 2 read alike to its centre</summary>',
+                      '<details class=dex-groups-alone id=dexGroupsAlone>', 'candidate=' + 'a1'.repeat(32) + '&amp;campaign=8']) {
+    if (!g.includes(want)) throw new Error(`the consolidated dex lacks "${want}": ${g.slice(0, 1800)}`);
+  }
+  map.render(Object.assign({}, FOCUS_PAGE, { groups: Object.assign({}, groups, { differs: [{ law: 'a2'.repeat(32), code: 'S178-C15-G9',
+    where: [{ start: 'cubic', what: 'd_s', recorded: 3.1, read: null }] }] }) }));
+  if (!getElementById('mapGroups').innerHTML.includes('cubic d_s: recorded 3.1, read nothing')) throw new Error('a law read otherwise than the dex recorded says where');
+  getElementById('dexGroupsAlone').open = true;
+  map.render(Object.assign({}, FOCUS_PAGE, { groups }));
+  if (!getElementById('mapGroups').innerHTML.includes('<details class=dex-groups-alone id=dexGroupsAlone open>')) throw new Error('the laws alone fold back when the page is drawn again (180: within a second)');
+  const laws = [{ role: 'Dex laws', part: 'a Dex law, read again here', campaign: '8', law: '56'.repeat(32), label: 'S180-C8-G3', sizes: [64, 4096], seeds: 3, planned: 6,
+                  done: 3, running: 2, queued: 1, now: [{ n: 4096, seeds: [0, 1] }], seconds: 40, started_utc: '2026-11-27T00:29:20Z', progress: 0.5 },
+                { role: 'blind', part: 'the blind draw', campaign: '1', law: '57'.repeat(32), label: 'S180-C1-G9', sizes: [64], seeds: 3, planned: 3, done: 0, running: 1,
+                  queued: 0, now: [{ n: 64, seeds: [0] }], seconds: 4, started_utc: '2026-11-27T00:29:50Z', progress: 0.1 }];
+  map.render(Object.assign({}, FOCUS_PAGE, { zone_now: Object.assign({}, ZONE_NOW, { laws }) }));
+  const working = getElementById('mapWorking').innerHTML;
+  for (const want of ['dex-working-sides', '<b>2</b> confirming what the dex brought', '<b>1</b> scouting: new laws and new zones', 'dex-side-row dex-side-confirming',
+                      'dex-side-row dex-side-scouting', 'S180-C8-G3', 'S180-C1-G9']) {
+    if (!working.includes(want)) throw new Error(`Working now in two kinds lacks "${want}": ${working.slice(0, 1200)}`);
+  }
+  if (working.indexOf('S180-C8-G3') > working.indexOf('S180-C1-G9')) throw new Error('confirming comes before scouting');
+  const region = { number: 3, name: 'Z3', kind: 'frozen', members: 4, labels: ['S178-C15-G2401'], boundaries: [], ranges: {},
+    zones: [{ label: 'S178-C15-G2401', held_to: 16384, box: { beta: { down: 0.8, up: 1.6, from: 8.2 }, 'term 1 c0': { down: 0.95, up: 1.3, from: 0.01 },
+                                                         locality: { down: 0.5, up: 2.0, from: 0.4 } },
+              edges: { 'beta +': { held: true }, 'locality -': { held: false } } }] };
+  map.render(Object.assign({}, FOCUS_PAGE, { focus: Object.assign({}, FOCUS_PAGE.focus, { regions: [region] }) }));
+  const zones = getElementById('mapRegions').innerHTML;
+  if (zones.includes('zone-glyph') || zones.includes('<svg')) throw new Error('the zones are drawn as shapes again (removed at 911)');
+  if (!zones.includes('its search from S178-C15-G2401: 1 of 2 edges held at 16,384')) throw new Error(`a zone's line is gone: ${zones.slice(0, 600)}`);
+  map.render(Object.assign({}, FOCUS_PAGE, { zone_now: Object.assign({}, ZONE_NOW, { order: { tier: 3, name: 'the blind draw', queued: { 'the blind draw': 591 },
+    held: 'the fleet is in the zone search (S180-C6-G1 is in focus), and the blind draw runs only when no zone has work' } }) }));
+  const order = getElementById('mapControls').innerHTML + getElementById('mapWorking').innerHTML + getElementById('mapSync').innerHTML;
+  if (!order.includes('next in line: <b>the blind draw</b>, <span class=warn>held: the fleet is in the zone search')) throw new Error('a held blind draw reads as running (180: "now on: the blind draw" with no run of it)');
+});
+
 check('the Map page lists the zones searched, how each ended and its central law, then the next zone (891)', () => {
   const map = sandbox.GSD_MAP;
   const zones = [{ centre: 'cc'.repeat(32), of: '15', label: 'S178-C15-G2', stage: 'mapped', region: 'Z1', kind: 'made', held_to: 16384,
@@ -4449,11 +4587,14 @@ check('with a filter on, the selection\u2019s ladder counts the laws the filters
   app.clearFilters();
   app.renderSelection();
   let html = getElementById('rungLadder').innerHTML;
-  for (const want of ['>broke it<', '>no dimension<', '>known<', '>out of reach<', '>total<', '>laws stopped by rule<', '>candidates<', 'N=65536', 'N=4096']) {
+  for (const want of ['>broke<', '>no d<', '>known<', '>cost<', '>total<', '>cut<', '>stopped by rule<', '>candidates<', 'N=65536', 'N=4096']) {
     if (!html.includes(want)) throw new Error(`the fleet ladder lacks ${want}: ${html.slice(0, 900)}`);
   }
   if (/>waiting<\/th>|>scoring<\/th>/.test(html)) throw new Error(`904: the ladder is back to its older columns, no waiting or scoring: ${html.slice(0, 900)}`);
-  const kinds = (h, n) => (h.split(`N=${n}</code>`)[1] || '').split('</tr>')[0].match(/<td class="num g-stop">(.*?)<\/td>/g) || [];
+  const kinds = (h, n) => ((h.split(`N=${n}</code>`)[1] || '').split('</tr>')[0].match(/<td class="num g-stop">(.*?)<\/td>/g) || []).slice(0, 5);
+  const stopHeads = ((html.match(/<thead>[\s\S]*?<\/thead>/) || [''])[0].split('</tr>')[1].match(/<th class="num g-stop"[^>]*>(.*?)<\/th>/g) || []).map((h) => h.replace(/<[^>]*>/g, ''));
+  if (stopHeads.join('|') !== 'broke|no d|known|cost|total|cut') throw new Error(`908: the stops in short heads, cut the rule beside them, after total: ${stopHeads.join('|')}`);
+  if (/<th class="num g-evolve"[^>]*>cut<\/th>/.test(html)) throw new Error('908: cut is a rule, no longer among the evolving laws');
   if (kinds(html, 16384).join('|') !== ['<span class=muted>0</span>', '1', '<span class=muted>0</span>', '<span class=muted>0</span>', '1'].map((c) => `<td class="num g-stop">${c}</td>`).join('|')
       || kinds(html, 64).join('|') !== ['1', '<span class=muted>0</span>', '<span class=muted>0</span>', '<span class=muted>0</span>', '1'].map((c) => `<td class="num g-stop">${c}</td>`).join('|')) {
     throw new Error(`906: starts alike at 16,384 is no dimension, empty at 64 broke it, each in the total: ${html.slice(0, 1500)}`);
@@ -4464,7 +4605,7 @@ check('with a filter on, the selection\u2019s ladder counts the laws the filters
   app.chooseFilter({ target: { id: 'filterKind', value: 'made', dataset: {} } });
   app.renderSelection();
   html = getElementById('rungLadder').innerHTML;
-  const stops = (h, n) => [...((h.split(`N=${n}</code>`)[1] || '').split('</tr>')[0]).matchAll(/<td class="num g-stop">(.*?)<\/td>/g)].map((m) => m[1]);
+  const stops = (h, n) => [...((h.split(`N=${n}</code>`)[1] || '').split('</tr>')[0]).matchAll(/<td class="num g-stop">(.*?)<\/td>/g)].map((m) => m[1]).slice(0, 5);
   if (reached(html, '64') !== '2' || stops(html, 16384).some((c) => c !== '<span class=muted>0</span>')) throw new Error(`the made laws alone: ${html}`);
   if (!/ladder-table/.test(html) || !/N=4096/.test(html)) throw new Error('the fleet\u2019s work left the box');
   app.chooseFilter({ target: { id: 'filterScoring', checked: true, dataset: {} } });

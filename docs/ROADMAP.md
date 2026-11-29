@@ -71,6 +71,54 @@ operator, 2026-11-25 00:40 and 07:35, `docs/HISTORY.md`); study 176's first ten 
 the map at 865, since 885 one order, the zone of the law in focus first); Home's refresh (since 894 the pages read
 again when the work changes); 897's two questions (made in 899, `docs/HISTORY.md`).
 
+Open, from 909 (2026-11-28 20:30):
+
+* **The degree a start ends at, in the fingerprint?** The four probes read nothing where a start ends as a graph
+  with no dimension, so they do not see that one family's cubic start ends at mean degree 6.00 on 16 laws and 6.86
+  on 14 (one candidate zone of 52 under the four probes; 24 groups under the degree at 5%). Recommended: leave it
+  out for the fast map, as built, and decide on study 180's reading (its P6 reports it); adding it later splits
+  zones and merges none.
+* **How much of a law's light may be a lattice it never moved?** 181 of 230 laws read 4 cells or fewer of 28 at
+  4,096, and the largest candidate zone's only readings are the triangular lattice left untouched (d 2.0). The end
+  state is kept beside the probes, so the page marks it. Recommended: keep such zones, marked, until 910's edges say
+  whether they are one region or many.
+* **Each probe's own peak memory under its time?** (from 908) The four probes of a seed run in one process and are
+  timed inside the estimator (`measurements/estimators.py`, the table's key); 908 shows the seed's probing peak under
+  `sum`. Recommended when the estimator is next opened for a reason of its own; the operator's word either way.
+
+Open, from 911 (the night of 2026-11-28, on `tools/dex_patterns.py` reading study 180's bundle):
+
+* **Which zones are worth the fleet?** Of the dex's 230 laws 10 read anything from empty or random, none above d
+  1.44; every reading above that is a lattice start, and a lattice reads its own dimension where the law moves it
+  less than 0.165 accepted moves a node (1,290 of 1,310 lattice starts told by that one number). A zone around such a
+  law maps where a lattice is left standing. Recommended: search first the laws that change a start and still read
+  (the 6 ring-makers, and the 64 lattice starts reading another dimension than their own, each to 16,384 to tell a
+  space from shortcuts), and take the zones of standing lattices from paper (below) with runs only at their edges.
+* **Is a lattice thinned by an eighth "changed"?** All 53 laws scoring 27 are a bcc lattice of degree 8 thinned to
+  7.07 (0.13 moves a node) that still reads 3.0: the score counts it as a lattice changed (0.6), twice a lattice kept.
+  The score is frozen. Recommended: leave it, and say on the law's card what the start did (moves a node, its degree
+  before and after); the operator's word if the weight should ask for more than a trim.
+* **Does a lattice no law moved need probing?** Its readings are the calibration table's own (147 starts, all read
+  alike by lattice and size). Half the check's evolving time at 4,096 goes to starts that read nothing; probing is
+  about a third of the fleet's time. Recommended: measure what skipping the probes of an unmoved lattice saves on
+  181's bundle before changing what a seed's unit of work is.
+* **The frozen zone on paper?** At zero temperature a move is taken when the energy does not rise, so a lattice stays
+  as it is exactly where every single move raises it: inequalities linear in the couplings, an exact boundary with no
+  run. 147 lattice starts never moved; the test is whether paper names those 147 and no other. Recommended: build it
+  as a reader first (913 or after), on the reference engine's own energy changes, and compare.
+* **The blind draw behind the zones?** In 180 it had 591 runs queued and ran none in 95 minutes: the fleet stays in
+  the zone search while any zone has work, and 113 candidate zones wait. Recommended: leave it so (zones first), now
+  that the page says it is held; the operator's word if the base load should have a share.
+
+Open, from 910 (2026-11-28 21:50):
+
+* **Where is a zone's fingerprint read: 4,096 or 16,384?** A trend is named on three readings, and to 4,096 the
+  three sizes are 256, 1,024 and 4,096: on 179's bundle 433 of the 1,286 readings at 4,096 have all three, 690
+  begin at 1,024 and 163 at 4,096 (most probes refuse a graph of 256 nodes). To 16,384 the three are 1,024, 4,096
+  and 16,384: up to 1,123 of those readings. Reading the whole dex there is of the order of 45 core-hours if its
+  laws cost what P1's do, about an hour and a half of the host. Recommended: keep the check at 4,096 for the fast
+  map, let the search read 16,384 where it confirms (it does, 910), and decide on study 181's bundle.
+
 Open, from 899 (2026-11-27 19:39):
 
 * **G133 off the push list until zone 1 is benchmarked?** Zone 1 of study 178 (S178-C15-G2302) stopped two steps short
@@ -149,42 +197,58 @@ classes are (13:16, 13:42): at rest how the chain moves checked once, not steppe
 largest size read, the seeds' spread beside an edge, zone 1's edges judged again; 906 a seed and its probes one unit
 of work, the ladder's stops in four kinds (14:00); 907 study 179 designed to start the zone map again from nothing
 (14:52 to 15:35), the zones a dex brings searched again with their recorded edges read first, 904's and 905's
-re-judging removed, and the handover.
+re-judging removed, and the handover; 908 each dex law's claim (the smallest size its score was recorded at) carried
+and read again there with its score judged (16:54: 179's 141 confirmed laws all scored 0 at 4,096, the score's first
+pair being 4,096 and 16,384), the Dex page opening on its sync and the zones drawn as breathing shapes (17:00), the
+machine beside every timing, never science, and the fleet ladder trimmed; 909 the turn to zones first (19:48 to
+20:07): 908's reading of the scores again removed, every law of the dex given a fingerprint at 4,096 (each start's end
+and what its four probes read) and the dex gathered by it into candidate zones and classes before anything is
+searched (107 and 74 on 179's bundle), the Dex page a short sync with the work in two kinds, study 180; 910 the
+fingerprint a trend (21:37): each probe's trend over the three highest sizes on all eight starts, the random one
+compared, named only on three readings (113 candidate zones and 92 classes on 179's bundle of 20:22Z, a third of
+the readings at 4,096 with three sizes behind them); the search its campaign's own buyer, a point bought whole, an
+edge read again at 16,384 where it was stepped (179's confirmation stood three hours behind the fleet's other
+work), the candidate zones choosing the order, the fingerprint's verdict kept beside the curves', study 181; 911 the
+dex seen as it is read (23:03, on study 180's bundle): its laws run again best recorded score first and their scores
+on Home from the reading in, three seeds for the law in focus, each step's and edge's times kept, the Dex page's
+second drawing of a light by size, and the dex studied (`tools/dex_patterns.py`: all its light above d 1 is a
+lattice a law left standing, nothing grows two dimensions from empty), study 182; 912 the handover of the session
+that made 908 to 912: the pages read first rewritten for a cold start, a reader of study 181's criterion
+(`tools/study_181_reading.py`), 913's plan, the session's lessons.
 
-**Next, in order** (laid out for the operator with 897, reordered with 898 and 903 to 907; each its own build; the
-heading is the operator's of 2026-11-28 15:35: the zone map automated from blind draws alone, then the project's own
-map):
+**Next, in order** (reordered at 909 on the operator's word of 2026-11-28 19:48: "shift all coming builds towards
+fixing zones first! scoring and 1M pushes can go after"; fast first, accuracy after, "once we know how much time was
+needed to get it done first, even if somewhat crudely"; each its own build, each free to start a new study, 20:07):
 
-0. **Study 179, read** (907's criterion, `study_179_criterion.json`): started clean on 907 with 178's newest dex in
-   its `import/`; its first bundles say whether every dex law reproduced, how many recorded edges read as recorded
-   under 904 and 905's likeness (178's zones 1 and 2 were mapped under the earlier rule), what each zone cost, how
-   far each central law's push reached, how often a seed's probes still went to the queue (906's
-   `probing_left_to_the_queue`), and whether the seeds' spread the rows carry since 904 needs a floor.
-1. **The zone gate for the blind draw, a campaign per zone, every law tagged** (908; the operator, 15:01 and 15:35):
-   a blind draw inside a zone mapped in this study counted as seen before and not run (a gate of its own, its share
-   on Home), the share of draws so refused read as the map's coverage of the draw, and at 99% the blind draw turned
-   to the edges and overlaps of the zones mapped; each zone its own campaign holding its centre, steps, edges, terms
-   off and central law (one zone, one container, one region of the dex); every law of the dex tagged with the zones
-   that hold it, kept through every merge; a law near a family that failed as a zone a centre in turn; the study
-   saying when its dex is zoned.
-2. **Classes across term sets, and overlap** (909): zones whose central laws read the same kind and exponents at the
-   largest N are one class, the dex compressed to its classes; two zones of one term set whose extents overlap either
-   one class (merged) or a boundary the axis lines missed (the segment between their centres stepped and halved);
-   a zone's shape drawn as its star, each direction's extent to its edge on a log scale.
-3. **Seeing the zones and the laws** (910; the operator, 14:52 and 15:35): a zone atlas, a card a zone (its central
-   law's 4x4 motif as a thumbnail, its star, its kind and numbers at the largest N, a strip across zones for their
-   differences); the law page as two to four pages, each a 4x4 grid of charts with the table of their numbers under
-   it and nothing more, refreshed in place (no reload, no flicker, the scroll kept); a "copy as image" that paints a
-   law's grid with its header to one PNG on the clipboard (a download where the browser refuses).
-4. **The project's own map** (the operator, 15:35), once the zone map runs from blind draws alone: the subsystems
-   and the pipeline as a second, higher layer over the code (files, classes, functions named, no code lines), the
-   project's words defined in it, two 2D overviews taking half the screen and a 3D building to fly through beside them.
-5. **The sampler's trap from empty** (below, item 1 there): reweighting and parallel tempering, engine builds; the
-   operator's to order.
-6. **Older items, kept**: a draw aimed on paper (903: 337 of 178's 1,068 laws forced by their degree terms); zone 1's
-   lessons not yet made (a zero temperature law's couplings stepped as ratios; a line alike at its last step stepped
-   further; a central law pushed only where its kind is not frozen or still; 905 made "judged from the largest
-   size"); the Rust engine's bytes an edge (`docs/build_notes/BUILD901_NOTES.md`).
+0. **Studies 181 and 182, read** (`study_181_criterion.json`, `study_182_criterion.json`): P1's steps and edges under
+   910's loop; each zone's pace (182 keeps a step's times; 181 does not, so its P3 is read by proxy: the time from a
+   search's start to its edges found over its longest line's steps); how often the fingerprint's verdict agrees with
+   the curves' (`judges`); whether the dex's best laws are confirmed in the first minutes (182).
+1. **The search made faster** (913; the operator, 2026-11-28 23:16: "couldnt we instead speed up the zone search [...]
+   gather even more seeds in a wider area to catch its boundary?"): one seed to scout and three at an edge; a line
+   sampled wide in one round and its edge fitted from every point with an error, where today it is stepped and
+   halved in up to eight rounds; several zones at once; 65,536 for one pair a zone. Its ground: P1's 59 points are
+   about 6 core-hours, 23 minutes with all 16 workers busy against 40 on the clock (43% of their time evolving), so
+   filling idle slots gives 1.7 times at most and the cost of a point is the lever. Its measure: the hours for a
+   first map of every candidate zone.
+2. **Which zones, and by what** (912 lists them; "Questions for the operator", from 911): the zones worth the fleet
+   when all the dex's light above d 1 is a lattice left standing; the frozen zone derived on paper at zero
+   temperature (a lattice no single move can lower: inequalities linear in the couplings) and run only where paper
+   cannot say; the fingerprint told by which starts stand, change and still read, or go dark, and how; its level
+   compared within a quarter and named in quarter steps; where it is read (4,096 or 16,384); every law of the dex
+   tagged with its zone and class; the zone gate for the blind draw.
+3. **Seeing the zones** (913): the atlas, a card a zone with its light (909), its shape (908) and its central law's
+   4x4 motif; the law page in pages refreshed in place; a law to the clipboard as an image.
+4. **After the zones are solid** (the operator, 19:48: "only for confirming the zone itself will we bother with
+   pushing the N"): a zone's central law pushed to 1,048,576, and its claim read again there (908's record of where a
+   claim can be read is in the dex); a score between zones, several named scores side by side in the dex with their
+   definitions, none built until then.
+5. **The benchmark across machines** (the operator, 17:00): a seed priced from the timings of the same CPU model
+   where a dex holds them; the ground of the network's estimates on the far road.
+6. **The project's own map** (the operator, 15:35), once the zone map runs from blind draws alone.
+7. **The sampler's trap from empty** (below, item 1 there): the operator's to order.
+8. **Older items, kept**: a draw aimed on paper (903); zone 1's lessons not yet made; the Rust engine's bytes an edge
+   (`docs/build_notes/BUILD901_NOTES.md`); each probe's own peak memory (908).
 
 **Still open from 884 to 896**, each its own build, the first two waiting on study 178's first zones:
 
@@ -227,6 +291,10 @@ archive pointers (`docs/agent/NEXT_BUILD.md`, "Known blockers") and these rows, 
 
 | Area | What it keeps alive | Where | What to do |
 | --- | --- | --- | --- |
+| The ring method (886 to 889) | rings at radii, boundary lines halved, the settings on the Dex page's "focus's settings" | `operations/focus.py` (`neighbours`, `_add`, the stages after `NEIGHBOURHOOD`), `study_map.py` | Reached when a law is taken by its score, not by the zone rule: a folder with no dex, or once the zones run out. Keep until the zone rule takes every law; then remove with its settings |
+| The focus's three campaigns | N holds a zone's central law only (910), S the lattice control only (911), D nothing since the depth worker's own law was retired (893) | `focus.campaigns_for`, `depth_next` | Made at every study's start. When the ring method goes, the search's campaign and the N-push's are enough |
+| A claim's size and a timing's machine (908) | written into every dex, read by nothing since 909 | `operations/dex_claims.py`, `operations/hosts.py` | Kept as the dex's record: read again when scores are reproduced and when a seed is priced across machines ("Next, in order", items 4 and 5) |
+| Two judges of a step | the curves decide (`likeness.alike`), the fingerprint is kept beside (`light`, `judges`) | `operations/zone_search.py` | One of them after studies 181 and 182 say how often they agree |
 | Calibration remnants | `noise_floors_analysis-4.0.0.json` (used for every table since 4.0.0, and through the control-family match a deep decision's lane) | `research/noise_floors.py`, `graph_scale_dynamics/resources/readings/` | The frozen floors stay until the floors are each law's own errors (asked with 805: the installed table's own d_V floor is 4e-16). Kept, read at 802: `calibration/baselines/276-certified.json`, the cost check's reference (`tools/baseline.py`), and `probe_windows.json`, current (measured again at 805, unmoved). |
 
 **Searches that find the rest:** `gesd` (none left in the code or the readings since 829), `RETIRED`, `LEGACY`, `ACCEPTED_`,
@@ -247,6 +315,32 @@ runs and no law of it is a finding; no build waits for a pilot or is made for on
 difference nobody declared is fixed first in the next build; a run answers something a coming build needs. Their part
 a build: a new folder, one command, one bundle. Since 806 no clock ends a seed, so a study run twice gives the same
 bundle on any machine. Each build's notes say in their first line whether it may be started for a pilot.
+
+## The far road
+
+The operator, 2026-11-28 17:12, "for the far future [...] leave it in now"; nothing of it is planned before the zone
+protocol is rock solid on one machine ("First, we want to confirm that everything works for just me as a single user.
+Once everything has been squeezed out of our own single machine, then we can start to think about how to turn it into
+a Steam game").
+
+* **Science opened up and automated, played**: "open sourcing the scientific process itself and making it so simple
+  such that a certain branch of science can be completely automated such that anyone can join"; players add energy
+  terms, see at once what a term does to the zones already mapped, and spend their compute where a change might be
+  recorded; "if there's any change at all, then you could say that you have effectively created your new phase
+  transition map".
+* **A peer-to-peer network that keeps the phase map**: people sharing the zones they found and how far they pushed
+  them, "an automatic phase map updating itself just by new people joining the network"; work that explores the
+  dynamics of dimensions instead of proving effort.
+* **An identity from what was verified**: a chain of what a node verified, when and in what order, and how it
+  changed its probes, readouts and engines, each swappable on its own; the four engines (Python, Rust, C, assembly)
+  the start of a programming lesson.
+* **The machine's own budget**: the player sets the frame rate they are content with; below it the workers drop, so
+  the node learns how many threads the device spares; research management taught by doing. The dex's hosts (908) are
+  the first stone: each machine's timings beside its CPU, never science.
+* **The game**: on Steam, natively on the Steam machine, at "the price of a good bread times 10"; aimed at children
+  with basic language, no maths needed, the visuals of a law and how it changes the map; a puzzle from scratch (the
+  operator's own journey) or from the full dex; "a chat room for scientists, and the program itself does the
+  science"; in the end a quiet discovery "that, frankly, we're all scientists".
 
 ## Unscheduled
 

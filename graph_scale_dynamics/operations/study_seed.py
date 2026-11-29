@@ -70,15 +70,8 @@ def read(path) -> dict:
 
 
 def reading_order(specs: dict[str, dict], ranked: list[str]) -> list[str]:
-    from graph_scale_dynamics.research import neighbourhood as N
     place = {law: i for i, law in enumerate(ranked)}
-    groups: dict[tuple, list[str]] = {}
-    for law in specs:
-        groups.setdefault(N.signature(specs[law]), []).append(law)
-    for members in groups.values():
-        members.sort(key=lambda law: (place.get(law, len(place)), law))
-    order = sorted(groups.values(), key=lambda m: (-len(m), place.get(m[0], len(place)), m[0]))
-    return [law for members in order for law in members]
+    return sorted(specs, key=lambda law: (place.get(law, len(place)), law))
 
 
 def seeded_campaign(repo, study: str, *, make: bool = False, tree=None, level=None) -> str:

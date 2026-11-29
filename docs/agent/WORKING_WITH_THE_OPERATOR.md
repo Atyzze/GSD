@@ -88,6 +88,15 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
 * **What they decided after a build and before the next conversation** arrives typed at the top of that conversation,
   numbered, their words quoted: record each in `docs/HISTORY.md` with its time and words, and build what it changes.
 
+* **An evening of a build an hour** (2026-11-28, 908 to 912): they start each build's study in a new folder within
+  minutes of its archive, watch its pages, and send a bundle and screenshots with what looks wrong, often before the
+  last build's study has shown what it set out to. They say what they see ("only half the worker count used", "it
+  collapses back within a second", "I feel blind"); the cause is ours to find in the bundle. Asked "thoughts?", they
+  want the opinion with its numbers and a recommendation, then the build; asked for an opinion before a build, give
+  the opinion and do not build. When they leave builds to the night, they want the plan written first, then the work
+  done without a question, and the first thing they read in the morning to say what is wrong as plainly as what is
+  done.
+
 ## How to answer them
 
 * **One plain sentence first**, on what it means, before any number; then what was done, then what they do. Plain

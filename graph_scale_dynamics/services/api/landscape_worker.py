@@ -34,7 +34,9 @@ SCALE_SHORT = {"one": "", "log_N": "·lnN", "inv_log_N": "/lnN", "inv_N": "/N",
 
 from graph_scale_dynamics.observability import live_panel as _live_panel
 from graph_scale_dynamics.services.api import landscape_chains as _chains
-from graph_scale_dynamics.services.api.law_order import LATTICE_WHO, campaign_number, graph_number, law_rank
+from graph_scale_dynamics.services.api.law_order import (LATTICE_WHO, campaign_number, graph_number, law_rank,
+                                                         recorded_score)
+from graph_scale_dynamics.operations import dex_check
 
 
 def _law_label(spec: dict) -> str:
@@ -282,8 +284,8 @@ def top_candidates_of(scored: list[dict], refused: list[dict], deepest: dict, li
     listed = sorted(list(scored) + [scored_refusal(row) for row in refused if _scores(row)], key=law_rank)[:limit]
     room = limit - len(listed)
     unscored = sorted((row for row in refused if not _scores(row)),
-                      key=lambda row: (-int(deepest.get(row["candidate_id"]) or 0), campaign_number(row),
-                                       graph_number(row), row["candidate_id"]))
+                      key=lambda row: (-recorded_score(row), -int(deepest.get(row["candidate_id"]) or 0),
+                                       campaign_number(row), graph_number(row), row["candidate_id"]))
     return listed + [scored_refusal(row) for row in unscored[:max(room, 0)]]
 
 
@@ -309,7 +311,7 @@ def scored_refusal(row: dict) -> dict:
             "limit_hits": row.get("limit_hits") or [], "small_world_fraction": None, "known_type": row.get("known_type"),
             "stability_contracting_probes": [], "stability_contracting_tier": 0,
             "contracting_band": False, "landscape_band": NO_READING_FROM_EMPTY,
-            "law_score": row.get("law_score")}
+            "law_score": row.get("law_score"), **({"recorded": row["recorded"]} if row.get("recorded") else {})}
 
 
 def reading_lost_at(entry: dict) -> int | None:
@@ -409,7 +411,7 @@ def chain_landscape(rows, spec: dict, by_id: dict, candidate_meta: dict, *, boar
             score = _score_candidate(entry, floors=floors, base_rungs=base_rungs, floors_by_n=floors_by_n,
                                      connectivity_floor=connectivity_floor, control_reference=control_reference)
             top_n = max((int(r["n"]) for r in by_id[cid].get("rungs") or []), default=None)
-            law = (_score_board.of(board, cid) if top_n is not None and top_n >= _law_score.LADDER[0]
+            law = (_score_board.of(board, cid, top_n) if top_n is not None and top_n >= _law_score.LADDER[0]
                    else _law_score.zero(top_n))
             drawn.append(chain_point(cid, entry, score, candidate_meta.get(cid) or {}, law, connectivity_floor))
         points[shown] = drawn
@@ -529,7 +531,7 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
             top_n = max((int(r["n"]) for r in entry.get("rungs") or []), default=None)
             refused.append({
                 "candidate_id": cid,
-                "law_score": (_score_board.of(board, cid) if top_n is not None and top_n >= _law_score.LADDER[0]
+                "law_score": (_score_board.of(board, cid, top_n) if top_n is not None and top_n >= _law_score.LADDER[0]
                               else _law_score.zero(top_n)),
                 "state": (candidate_meta.get(cid) or {}).get("state"),
                 "law": (candidate_meta.get(cid) or {}).get("law"),
@@ -584,7 +586,7 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
             point["stability_contracting_tier"] = len(point["stability_contracting_probes"])
         apply_small_world(point, entry, _spec_conn_floor)
         top_n = max((int(r["n"]) for r in entry.get("rungs") or []), default=None)
-        point["law_score"] = (_score_board.of(board, cid) if top_n is not None and top_n >= _law_score.LADDER[0]
+        point["law_score"] = (_score_board.of(board, cid, top_n) if top_n is not None and top_n >= _law_score.LADDER[0]
                               else _law_score.zero(top_n))
         point["contracting_band"] = in_contracting_band(point)
         point["landscape_band"] = landscape_band(point)
@@ -601,6 +603,10 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
     deepest = {cid: max((int(r["n"]) for r in entry.get("rungs") or []), default=0) for cid, entry in by_id.items()}
     for point in [*points, *refused, *(p for drawn in every_chain["points"].values() for p in drawn)]:
         marked(point, marks)
+    in_the_dex = dex_check.scores_recorded(repo)
+    for row in [*scored, *refused]:
+        if row["candidate_id"] in in_the_dex:
+            row["recorded"] = in_the_dex[row["candidate_id"]]
     top_candidates = top_candidates_of(scored, refused, deepest)
     for row in top_candidates:
         row["engine_decision"] = latest_decisions.get(row["candidate_id"])

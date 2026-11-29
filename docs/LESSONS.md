@@ -29,6 +29,45 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 908 to 912
+
+Five builds in one evening on the operator's bundles of studies 179 and 180 (2026-11-28). What went wrong, each with
+its case:
+
+* **A prediction is written with its reader.** Study 181's P3, a step read a median of three minutes after it is
+  bought, could not be read from any bundle: 910's steps kept no time, and its search's campaign makes no decisions
+  to time them by (found at 911, an hour after 181 started). Before a criterion is committed, write the function that
+  reads each prediction from a bundle's files and run it on the newest bundle there is; a prediction it cannot read
+  is not one. 182's criterion says so in its `read_on`; `tools/study_181_reading.py` is such a reader.
+* **A claim about a study that is running is read from its data first.** 910's notes and its delivery said study
+  180's confirmation would stand for hours as 179's had. The cause found for 179 was real (its confirmation ran as
+  leftovers behind 908's pass) but 909 had removed that pass, and in the zone search the blind draw does not run:
+  180's confirmation was 102 of 135 runs done in five minutes. A mechanism read from the code says what can happen;
+  only the bundle says what did. Say "can", and what would show it.
+* **The whole unit lane before the gate.** 911's second column on the Dex page passed its own checks and the page's
+  smoke, and made the table 364 px too wide at 1,024 px: only `tests/unit/test_layout_check.py` draws the pages in a
+  browser at the widths they are read. The targeted tests are for the minutes while writing; the whole of
+  `tests/unit` and `tests/contract` (16 minutes) is run before every gate (27).
+* **A clone lacks what git ignores.** `tools/outputs_of_a_law.py --write` in a fresh clone of 909 read 25 outputs
+  differently from the tree: the clone had no `calibration/probe_calibration.json`. Copy the table in before writing a
+  record; a record's size that differs from the last build's is the tell.
+* **A page that redraws must remember what the reader opened.** 909's list of "laws alone" folded back within a second
+  of being opened: the page is drawn again on every event, and that `details` kept no state where its neighbours did
+  (180). Every `details` a page draws again has its open state read before the redraw; the smoke draws it twice.
+* **What a label says must be what runs.** "now on: the blind draw" stood on the Dex page for 95 minutes while the
+  fleet, in the zone search, ran none of its 591 queued runs: the order line was computed from the queues and knew
+  nothing of the mode (180). A line that names the work in hand is computed from what may run, not from what waits.
+* **An older rule outlives its reason quietly.** Every zone's centre ran on six seeds to 16,384 before its search
+  began, on a rule of 2026-11-25 for the ring method, while the search read its centre itself on three; the operator
+  saw the idle fleet before any page said why (180). When a new loop replaces an old one, list what the old one still
+  does on every law and ask of each whether the new one reads it.
+* **The dex is read before it is mapped.** Three builds (908 to 910) built scoring, fingerprints and a search on the
+  dex's 230 laws before anyone asked what they were; a reader of an hour (`tools/dex_patterns.py`) showed that all
+  their light above d 1 is a lattice a law left standing. Describe the data a loop will run on, by its plainest
+  pattern, before optimising the loop.
+* **The operator's words are quoted from the message.** A summary of an earlier turn carries their words with gaps; a
+  quotation is copied only where the words are contiguous in what the context holds, and a gap is written `[...]`.
+
 ## Environments and sandboxes
 
 The recipes are `docs/agent/ENVIRONMENT.md`.

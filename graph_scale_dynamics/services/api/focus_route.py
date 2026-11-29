@@ -43,7 +43,28 @@ def answer(repo) -> dict:
             "work": focus.work_of(repo, state),
             "workload": work_groups.reading(repo), "defaults": focus.settings_of(focus.plan()),
             "run_on": run_on.reading(repo), "run_on_lists": run_on.lists(focus.studies(repo)),
-            "imports": imports.listing(import_folder(), seeded=(state or {}).get("seeded"))}
+            "imports": imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
+            "sync": sync_of(repo, state), "groups": groups_of(state)}
+
+
+def sync_of(repo, state) -> dict | None:
+    from graph_scale_dynamics.operations import dex_groups, hosts
+    try:
+        found = dex_groups.sync(repo, state)
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"{type(exc).__name__}: {exc}"[:300]}
+    if found is None:
+        return None
+    seen = hosts.history(repo)
+    return dict(found, host=hosts.words((seen[-1] if seen else {}).get("host")) if seen else None)
+
+
+def groups_of(state) -> dict | None:
+    from graph_scale_dynamics.operations import dex_groups
+    try:
+        return dex_groups.reading(state)
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"{type(exc).__name__}: {exc}"[:300]}
 
 
 def act(repo, body: dict) -> dict:

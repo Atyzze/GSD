@@ -779,7 +779,7 @@ a pair is a tuple as the engine keeps it (901; 873 to 900 read it back as a list
 
 **One depth worker, and a step that cannot fail unseen** (881; the depth worker's own law retired at 893, when a law
 goes deeper only on the push list, "A law pushed to the N limit" below). The depth campaign held one law at a time
-(`focus.depth_next`, `depth_line`): the law in focus first, then the depth list in its order; the contenders are only
+(`focus.depth_next`; its `depth_line`, called by nothing since 893, removed at 912): the law in focus first, then the depth list in its order; the contenders are only
 the laws it will take. The next enters once the decider ends the last (`study_map.decided`: done, stopped or parked),
 recorded in the state's `depth_now` and `depth_done`; its one worker (`DEPTH_WORKERS`) runs one seed at a time, a
 size's three seeds in turn (three is the fewest `scheduling/base_block.py` lets a campaign measure a size on). The
@@ -898,8 +898,79 @@ In the zone search the slots its work leaves free (`zone_search.free_runs`: the 
 running runs) run its lines ahead (`zone_search._look_ahead`, `ahead`): while a line's step is read, the two points it
 may need next are made (marked `ahead`), three runs a point, and the line reads the one it comes to without a new law
 (`_put`, `_take`; its last step out counted by the steps read).
-While a dex is checked its laws run only to the level it is verified at, and since 893 also after the check
-(`dex_check.keep` keeps `dex_verifying_to`, `work_groups.verifying`): a Dex law deeper is the N-push's.
+While a dex is checked its laws run only to the level it is verified at (`dex_check.keep` keeps
+`dex_verifying_to`, `work_groups.verifying`); since 908 the bound is lifted once every chain is compared, for the
+claims below.
+
+**Every claim says where it can be read again** (908, 909, `operations/dex_claims.py`, `gsd-dex-claims-2`). A law's score
+is a claim about the sizes it was read at, and the score's first pair is 4,096 and 16,384 (`law_score.pairs`), so a dex
+read to 4,096 can confirm every chain and reproduce no score. `dex.merge` gives every law its `claim`
+(`dex_claims.claim_of`): `n`, the smallest size a score above zero was recorded at under the dex's science, the
+`scores` recorded there, the `deepest`, and `probes_from`, each probe's first size and start (`probes_from` on
+`two_chains.chains_per_rung`, read from the folder's own measurements by `dex.own_part`, the smallest carried through
+every merge); each zone its `verify_to`, the larger of its `held_to` and its centre's claim. The record stays; 908's
+pass that read every score again in a campaign of its claim's size is removed at 909 (the operator, 2026-11-28 19:48:
+zones first, a law pushed in N only to confirm a zone).
+
+**The dex's recorded scores, shown** (911, `dex_check.scores_of`, `note_scores`, `scores_recorded`; the flag
+`dex_scores`). A score's first point needs a reading at two sizes from 4,096, so a folder that reads a dex to 4,096
+scores none of it. The controller's dex pass keeps in `dex_scores` every law a dex read in records a score for, from
+the focus's seeded records (so from the reading in, before any run), with the check's verdict and the size read to as
+they come; the landscape's build reads it (`landscape_worker`, a watched flag of `landscape_inputs`,
+`gsd-landscape-inputs-4`), gives each row its `recorded`, and ranks by a score read here, then the recorded one
+(`law_order.law_rank`, `top_candidates_of`). The card shows it as the dex's, ticked once confirmed. The dex's laws
+are put in to be run again by recorded score, best first (`study_seed.reading_order`; 887 to 910 took the largest
+term set first: in study 180 the two laws of 38 were laws 168 and 169 of 231). The Dex page's order line says a blind
+draw next in line is held while the fleet is in the zone search (`zone_live.order`, from `modes.here`).
+
+**A law's fingerprint, and the dex consolidated** (909, 910; `observability/fingerprint.py`, `gsd-fingerprint-2`;
+`operations/dex_groups.py`, `gsd-dex-groups-2`). A law's fingerprint is what its chart shows over its three highest
+sizes, to N=4,096 for the dex (`fingerprint.of_chains(chains, at_n)` on `two_chains.chains_per_rung`; `POINTS` 3): for
+each of its eight starts how its chain ended at the top size (`state_of`: `cap` where most seeds ended at the cap,
+`empty` under a mean degree of 0.05, `unmoved` a lattice start with no accepted move, else `moved`), its mean degree,
+and for each of the four probes its trend (`trend_of`; a reading is one most seeds gave, `law_score.reading`):
+`steady` where every step between the three sizes is within the probe's margin, `rising` or `falling` where they
+move one way, `turning` where they disagree, each named only where all three sizes read; `appears` where it reads at
+the top on fewer; `lost` where it read below and not at the top; `none`. Beside the trend: the level at the top
+(`at`), the three `values`, how many read (`points`) and, where steady, `since`, the lowest size of the whole ladder
+from which no step has moved (`steady_from`). 909 read the levels at 4,096 alone and left the random start out; the
+operator, 2026-11-28 21:37: a trend over three confirmed points, each start its own identity. Two laws are alike
+(`fingerprint.alike`) when they were read to the same size and, on every start both have, the chain ended in the same
+state, each probe keeps the same trend and, where it reads, a level within the probe's margin (`tolerance`: the
+score's margin at its first level, the widest step the table's exact lattices take from 4,096: d_s 6%, d_V 15%, d_B
+8%, d_w 5%). The end state is kept beside the probes because a probe that reads nothing says so for three reasons
+(empty, at the cap, a graph it refused) that are not one behaviour.
+`fingerprint.consolidated` gathers alike laws by single linkage: within one term set (`neighbourhood.signature`) a
+**candidate zone**, over all term sets a **class**. The controller's dex pass (`dex_groups.keep`, once a minute,
+after `dex_check.keep`) gives every law the check has confirmed or left unmatched its fingerprint from the dex
+campaign's own measurements (`print_of`; kept in the flag `dex_prints`, a law read once), groups again when a law is
+added, and keeps the grouping in the focus's `dex_groups` (the three `sizes`; each zone's laws, codes, terms, class,
+the dex's best score, and its first law's fingerprint as a strip for the page, a cell a trend and a level); a law
+stopped by a rule below 4,096 has no fingerprint and is listed `unread`; where the dex read in carries a law's
+fingerprint under the same contract (`recorded`), the two are compared cell by cell (`fingerprint.differs`) and
+listed under `differs`. No run is made for any of it. `dex.own_part` writes each law's fingerprint into the dex, so a
+folder reading that dex in can group before it runs and compare after. `dex_groups.reading` adds where each candidate
+zone stands (`searched` when a zone mapped in this study has its centre among its laws, `searching` when the law in
+focus is one of them); `dex_groups.zone_of` gives each law its candidate zone, which the zone choice reads (below);
+`dex_groups.sync` is the Dex page's sync: the check (laws compared, hours spent, each size's seeds done, running,
+queued and time left) and the grouping. On study 179's bundle of 2026-11-28 20:22Z: 230 laws, 113 candidate zones
+(51, 28, 11, 8, 7, then 4 and fewer; 98 of one law), 92 classes; of the 1,286 readings at 4,096, 433 have three sizes
+behind them, 690 two and 163 one (`docs/build_notes/BUILD910_NOTES.md`). **Drawn by size too** (911; the operator,
+2026-11-28 23:03): a fingerprint also keeps, judging nothing, its `ladder` (the four highest sizes, `LADDER_SHOWN`) and
+for each start `lit`, how many of the four probes read at each of them, and `readout`: the middle of d_s, d_V and d_B
+at the top (`SPACE_PROBES`; d_w is the walk's own exponent, 2 on any ordinary space, and is left out), its `step`
+(`quarter`: a whole number within 0.25 of it, else the two it lies between) or, where the three are more than a
+quarter apart, `apart` and no step. `dex_groups.bar` carries them to the page beside `strip`; a zone searched says
+its `central` law and how many of its laws read `alike` to its centre (`standing`). What the dex's laws are, read
+this way and by how far each start was moved, is `tools/dex_patterns.py` (`docs/build_notes/BUILD911_NOTES.md`).
+
+**A timing's machine** (908, `operations/hosts.py`, `gsd-host-1`). The controller's dex pass notes the host (CPU
+model from `/proc/cpuinfo`, logical CPUs, physical cores, memory, machine, system, kernel, Python) in the flag
+`hosts_seen` when it differs from the last, at most every ten minutes; its id is a hash of what names the machine.
+`dex.own_part` gives every chain of the folder its `host` by when its run finished (`hosts.at`; a run before the first
+note, the first machine) and the dex its `hosts`, carried through every merge. Never science: no score, check, merge
+key (`dex.like`) or science hash reads it; it is a benchmark of the machine, the ground for pricing a seed from the
+timings of the same CPU model.
 
 **A law pushed to the N limit** (889, `operations/push.py`; its own ladder, 893, `operations/push_ladder.py`). The
 focus state's `pushed` is the operator's queue: a law pushed from its page or the Top page joins the end, as does a
@@ -1018,6 +1089,32 @@ term off reads alike is marked `inessential` and never stepped (`essential`, `of
 searches and old zones (`again`, `ended_again`) is gone with it (the operator, 2026-11-28 15:01: no extra code for
 legacy structures, everything done again from fresh).
 
+**The search buys its own points** (910, `gsd-zone-search-4`; the operator, 2026-11-28 21:37: "lets make it fast as
+well now"). The search's campaign (part E, `edges_campaign`, its ladder the base sizes and the deep ones to the
+plan's `read_n`) is the search's own: the controller makes no decision in it (`zone_search.owned`, beside
+`push_ladder.is_push` in the controller's pass), so no gate acts there. A point is bought whole: `bought` puts the
+law in as extending (`push_ladder._held`) and queues every size of the ladder up to the size asked, the campaign's
+seeds each, at once (`push_ladder._queue`; asked again it queues nothing twice). `reading` on an owned campaign is
+`own_reading`: nothing (`run_whole` returns None) while a run of the law at those sizes is queued or leased, a probe
+of it is queued or leased, or the law's summaries wait to be rebuilt (`candidate_evidence_rebuilds`; a run's end
+queues its probe and a probe's end the rebuild, each in one transaction, so no gap between them reads as done); then
+its kind at that size (`focus.kinds`), its curves (`likeness.curves`) and its fingerprint to that size
+(`dex_groups.print_of`), or `stopped: no run of N=<size> was read` where no run there ended; a failed seed does not
+hold it. The steps, the terms off and the centre beside them are bought to `JUDGE_N`. Confirming buys `confirm_n`
+(16,384) for the centre and each edge's two laws in E, where they ran: one size added, nothing below run again,
+nothing put into the zone campaign. 890 to 909 put them there to run again from 64 by the decision engine, and
+`focus.zone_first` keeps in front only that campaign's laws named in the law in focus's `points`, the ring's
+neighbours, of which a searched law has none: in study 179 P1's confirmation ran as leftovers and no edge was read in
+three hours (`docs/build_notes/BUILD910_NOTES.md`). The focus's step runs every 15 seconds while a search is in
+`edges` or `confirming` (`focus.interval_of`, `SEARCHING_INTERVAL_SECONDS`), once a minute otherwise. The curves
+still judge a step (`likeness.alike`); the fingerprint's verdict on the same two readings is kept beside it
+(`by_light`, a step's `light`), and `benchmark.judges` counts the steps both judged, those they agree on, and each
+way they part. 179 bought each size by a decision of its own: 4.4 minutes a point for 1.5 of runs. Since 911 a step,
+a term switched off and an edge keep `put_utc` and `read_utc`; `zone_search.pace` gives the count read, the median
+and the longest wait for each, in the search's `summary`, its `benchmark` and the zone's record, with its `judges`:
+910 kept no time, so a bundle of it cannot say how long a step took. A law taken by the zone rule is put into the
+focus's seeds campaign only when that is its own campaign (the lattice control); the plan's `seeds.times` is 1.
+
 **Zones one after another** (891, `zone_search.zone_of`, `zone_search.ended`, `dex_check.next_zone`). When a searched
 law ends, `focus._finish` keeps its zone (`zone_of`: centre, kind, curves, term-set `signature`, the laws alike and
 near, the `box` of each parameter's alike extent from the lines' `lo`, the edges and whether each held, `held_to`, the
@@ -1025,7 +1122,11 @@ central law, the cost) in the focus state's `zones` and, when mapped, on its reg
 the chosen zone to `zones_chosen` and asks `zone_choice.first` again over the dex's verified laws less those
 `dex_check.searched` names: every centre tried, the laws near an unconfirmed centre, and every law inside a mapped
 zone (`zone_search.within`: the same signature and each parameter's relative offset from the centre within its
-extent, `passed_over`). The first choice passes over the same set, `zone_search.zones` reading the zones read in on
+extent, `passed_over`), and since 910 every law a mapped zone's search read alike to its centre (the zone's
+`members`). Since 910 the choice reads the candidate zones too (`zone_choice.groups` with `dex_groups.zone_of`):
+a term set's laws are grouped by their candidate zone, a law not yet grouped staying with its term set, and within
+the paper's rank the largest group goes first, then the one with the most laws near its centre (`first` says "the
+largest candidate zone not yet searched"). The first choice passes over the same set, `zone_search.zones` reading the zones read in on
 seeded regions too. A region's `zones` travel in the dex (`_regions_of`, kept by `study_seed` on a read-in region),
 each zone's central law is among the dex's laws (`own_part`, from the focus state's `central`), and the dex's `lucky`
 lists the laws that ended UNCONFIRMED here, merged by law across parts. `tools/dex.py zones` prints a dex's zones and

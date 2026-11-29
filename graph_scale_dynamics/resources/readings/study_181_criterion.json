@@ -1,0 +1,21 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "181",
+ "committed_utc": "2026-11-28T20:51:35Z",
+ "committed_before": "study 181's first start, in any folder, and before any law it names was run in it",
+ "design": "graph_scale_dynamics/resources/readings/study_181_design.json",
+ "design_sha256": "67563a6a19f94d981ff9e02ee900e5428626103effb55c9064c19e4f86645bd9",
+ "question": "The operator's (2026-11-28 21:37): does a search that buys its points whole and confirms its edges where it stepped them map a zone several times faster than 179's, and does a fingerprint made of each probe's trend over the three highest sizes on all eight starts group the dex as robustly as the readings at one size did?",
+ "read_on": "the newest dex at the time of 181's first start, put into the folder's import/: 231 laws in 76 term sets; and study 179's bundles of 2026-11-28 17:41Z and 20:22Z for what the search took there",
+ "predictions": {
+  "P1": "the sync is the check alone, done within 75 minutes of the folder's start; every confirmed law is grouped within two minutes of the check's end, with no run made for it",
+  "P2": "the candidate zones number at least 76 and at most 160, the classes fewer; each of the three largest term sets holds a candidate zone of at least 7 laws (on 179's bundle of 20:22Z the trend fingerprint gave 113 zones, 51, 28, 11, 8, 7 the largest, and 92 classes; written knowing them)",
+  "P3": "a step of the search is read a median of at most 3 minutes after it is put, its four sizes bought at once (179: 4.4 minutes, each size bought by a decision of its own)",
+  "P4": "P1's steps at N=4,096 are all read within 25 minutes of its search's start (179: 45), and each of its edges is read at 16,384 within 20 minutes of the last step (179: none read after three hours)",
+  "P5": "no law is put into the zone campaign to confirm an edge and no decision is made in the search's campaign: every run of a step and of an edge is in campaign E, a law there running 64 to 4,096 once and 16,384 at most once",
+  "P6": "reported: for every step judged, whether the fingerprint's verdict agrees with the curves' (each zone's benchmark, `judges`); the zones mapped an hour; which candidate zone each search took and how many of its laws read alike to its centre; the share of a search's minutes with fewer than half the workers on it; the share of the dex's readings at 4,096 that have three sizes behind them (179: 433 of 1,286)"
+ },
+ "not_predicted": "how often the fingerprint and the curves part on a step: the curves read the law's first chain with the spread between its seeds, the fingerprint every start's trend within a fixed margin",
+ "passes": "when P1 to P5 hold on the study's first bundle after P1's zone and one candidate zone are mapped; P6 is reported; if P3 or P4 fails, the search's runs are read against the fleet's order before anything else",
+ "what_follows": "911: one seed to scout and three at an edge; an edge found by halving between two unlike laws of a candidate zone; several zones at once; 65,536 for one pair a zone; the search judged by the fingerprint if P6 shows it agrees with the curves"
+}

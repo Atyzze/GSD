@@ -1,0 +1,21 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "180",
+ "committed_utc": "2026-11-28T19:13:14Z",
+ "committed_before": "study 180's first start, in any folder, and before any law it names was run in it",
+ "design": "graph_scale_dynamics/resources/readings/study_180_design.json",
+ "design_sha256": "f5598239f0fc21715eb5fc70db2c26bb6bb2459f5991bbd74ecc755c8f339d9b",
+ "question": "The operator's (2026-11-28 19:48 to 20:07): read in fresh, is the dex synced in about an hour by running every law again to N=4,096 and nothing more, and does grouping its laws by what the four probes read on each start at N=4,096 consolidate them into far fewer candidate zones than laws, before any zone is searched or any law pushed?",
+ "read_on": "study 179's or 178's newest dex at the time of 180's first start, put into the folder's import/ at its start: 231 laws in 76 term sets, three of which hold 117 (52, 34 and 31), 64 holding one law each",
+ "predictions": {
+  "P1": "the sync is the check alone: every law of the dex is run again to N=4,096 and compared within 75 minutes of the folder's start (179 took 50), and no campaign is made to read a score again",
+  "P2": "no law of the dex is denied: every chain compared agrees to the bit, as in 179 (230 confirmed, 1 with no chain to compare)",
+  "P3": "within two minutes of the check's end every confirmed law has a fingerprint and the dex is grouped, with no run made for it: the number of laws grouped is the number confirmed or unmatched",
+  "P4": "the candidate zones number at least 76 (one a term set at the fewest) and at most 150; each of the three largest term sets holds a candidate zone of at least 10 laws; the classes over all term sets are fewer than the candidate zones",
+  "P5": "at least 60 candidate zones are one law alone (64 term sets hold one law), so the dex consolidates by about half and no further without new runs",
+  "P6": "reported: the sizes of the ten largest candidate zones and classes; how many candidate zones differ only in a probe's value and how many in which probes read at all; whether two laws that read alike on the four probes end at mean degrees more than 5% apart on some start (the first cut by degree alone, made on 179's bundle of 17:41Z, gave 89 candidate zones by end state and 116 with the degree); and which candidate zone each zone searched falls in"
+ },
+ "not_predicted": "how many candidate zones the four probes give inside the three largest term sets, where the degree a start ends at steps by whole numbers (6.00 and 6.86 on the cubic start within 178's Z1 family), and whether the probes at N=4,096 see those steps",
+ "passes": "when P1 to P5 hold on the study's first bundle after the dex is grouped; P6 is reported; if P4's upper bound fails, the tolerance is read against the spread between a law's own seeds before any zone is built on the grouping",
+ "what_follows": "910: the zone search made fast on the grouping: a point bought whole and read at N=4,096 on one seed, edges found by halving between two unlike laws, many zones at once, 16,384 and 65,536 only for the laws either side of an edge"
+}

@@ -95,7 +95,31 @@
    "design": "graph_scale_dynamics/resources/readings/study_179_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_179_criterion.json",
    "laws": 10000,
-   "status": "designed on 907 from nothing, the newest dex of 178 to be read in at its start; starts on 907 in a folder of its own"
+   "status": "started 2026-11-28 about 15:43Z on 907, 908 applied about 17:21Z: its dex check 230 confirmed, 1 unmatched, 0 denied in 50 minutes; left for study 180 on 909"
+  },
+  {
+   "id": "180",
+   "notes": "Study 180, the dex consolidated before anything is searched: group A draws 10,000 laws blind in four new batches of 2,500 on 179's rules; a dex read in becomes its own campaign, every law run again to N=4,096 and checked chain by chain, and that is the whole sync; every law is then grouped by what its four probes read on each start at N=4,096 into candidate zones and classes, with no run made for it; the zones searched as in 179; on build 909.",
+   "design": "graph_scale_dynamics/resources/readings/study_180_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_180_criterion.json",
+   "laws": 10000,
+   "status": "started on 909 in a folder of its own after 179's bundle of 2026-11-28 20:22Z (the operator, 21:37: \"the current 180 study\"); no bundle of it read; study 181 follows it on 910"
+  },
+  {
+   "id": "181",
+   "notes": "Study 181, the zone loop made fast: 180's draw on four new seeds; a dex read in is run again to N=4,096, checked chain by chain, and grouped by each probe's trend over its three highest sizes on all eight starts; the search buys each point whole and reads each edge again at 16,384 where it stepped it, in its own campaign, and takes the largest candidate zone not yet searched; on build 910.",
+   "design": "graph_scale_dynamics/resources/readings/study_181_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_181_criterion.json",
+   "laws": 10000,
+   "status": "started by the operator on 910 in a folder of its own, 2026-11-28 about 23:15 (their word of 23:16); no bundle of it read"
+  },
+  {
+   "id": "182",
+   "notes": "Study 182, the dex seen as it is read: 181's draw on four new seeds; a dex read in is run again best recorded score first, its scores on Home from the moment it is read in; the search as in 181 with each step's and edge's times kept and the law in focus on three seeds; on build 911 or 912.",
+   "design": "graph_scale_dynamics/resources/readings/study_182_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_182_criterion.json",
+   "laws": 10000,
+   "status": "designed on 911 from nothing, the newest dex to be read in at its start; starts on 911 or 912 in a folder of its own"
   }
  ]
 }

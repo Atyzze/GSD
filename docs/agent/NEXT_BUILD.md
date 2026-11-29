@@ -1,31 +1,62 @@
-# The next build is 908
+# The next build is 913
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 908 is the zone gate for the blind draw, a campaign per zone and every law tagged
+## Where to begin: read study 181's bundle, then make the search faster
 
-**Starting from nothing but the repository** (the operator, 2026-11-24 23:00): clone `main` and bring it up by
-`docs/agent/ENVIRONMENT.md`, section 10, "From the repository". Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`
-(907 is a handover: its first paragraphs say where the work stands and how the operator works with builds),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 907
-are made (`docs/build_notes/BUILD871_NOTES.md` to `BUILD907_NOTES.md`); 871 to 901 are on `main` (#18 to #43), 902
-to 907 in their pull requests (#44 to #49), each made on the one before: branch from the newest that `main` holds.
+**Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
+`docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 912
+are made (`docs/build_notes/`); 871 to 901 are on `main` (#18 to #43), 902 to 907 in their pull requests (#44 to
+#49), 908 to 912 made on 907's archive in a session whose push was refused, their archives sent in the chat (their
+pull requests to open, in order, on 907's): branch from the newest `main` holds, or work from 912's archive as 908 to
+912 did.
 
-**What 908 makes** (`docs/ROADMAP.md`, "Next, in order", items 0 and 1; the operator, 2026-11-28 15:01 and 15:35):
-first study 179's newest bundle read by its criterion (`study_179_criterion.json`): the dex reproduced, each zone
-read in searched again (its lines as recorded, moved in or out), each central law's push. Then: **the zone gate for
-the blind draw**, a draw inside a zone mapped in this study counted as seen before and not run, a gate of its own
-with its count on Home and its share read as the map's coverage of the draw, the blind draw turned to the zones'
-edges and overlaps at 99%; **a campaign per zone**, its centre, steps, edges, terms off and central law in one
-container (one zone, one campaign, one region of the dex); **every law of the dex tagged** with the zones that hold
-it, kept through every merge, a law near a family that failed as a zone a centre in turn, the study saying when its
-dex is zoned. The criterion first, in the notes, before the bundle is read.
+**First, the bundle** (the operator sends study 181's with this archive; it ran on 910):
 
-**Acceptance**: the criterion and the reading in the notes; the full lane green; the pull request with its archive
-sent in the chat.
+    python3 tools/study_181_reading.py <bundle>      # P1 to P6, each with how it was read
+    python3 tools/dex_patterns.py <bundle>           # the dex's laws, as 911's notes read 180's
+    python3 tools/read_bundle.py <bundle>            # build, campaigns, laws
 
-**Waiting on the operator**: 902 to 907 merged; study 179 started (or 906 applied to 178 meanwhile); 179's bundles.
+Say first, in one plain sentence, how 181 stands by its criterion. Then look for what 910's loop has never been seen
+to do on a host, in `focus.json`: every zone mapped (`zones`: its `edges` held, its `cost`), and the search under
+way (`current.search`: `stage`, each line's steps and verdicts, each step's `light`). **P3 is read by proxy**: 910
+kept no time on a step (911 does), so the reader divides the time from a search's start to its edges found by its
+longest line's steps. The three things most likely to be wrong, never having run: a reading that never comes
+(`zone_search.run_whole` waits on runs, probes and `candidate_evidence_rebuilds` of the law: a row stuck `queued` or
+`leased` holds its step for ever); the search's campaign growing without end (its laws stay `EXTENDING`, no decision
+parks them); and the fingerprint disagreeing with the curves on most steps (`light` beside `verdict`), which says
+the two judges are not yet one.
+
+**Then 913, the search made faster** (`docs/ROADMAP.md`, "Next, in order", item 1; the operator, 2026-11-28 23:16).
+The ground, from study 180 on 909 (911's notes): P1's 59 points cost about 6 core-hours with their probing; with all
+16 workers busy that is 23 minutes, against 40 on the clock; 72% of the evolving time is the size 4,096; a third of
+the fleet's time is probing. So, in the order of what each buys:
+
+1. **One seed to scout, three at an edge** (3 times fewer runs): a step is judged on one seed; the two points
+   either side of a change are run on three before the edge is called. The seeds' spread in `likeness` falls away on
+   one seed: judge a scout by the fingerprint (`observability/fingerprint.alike`), the edge by both.
+2. **A line in one round** (as many rounds fewer as a line has steps): buy a line's whole ladder of steps at once
+   (`zone_search.next_at` walks it one by one today, `_look_ahead` two ahead), find the first change, then buy the
+   points that halve that gap three times, at once. Two rounds where 180 took up to ten.
+3. **The edge fitted, not only bracketed** (the operator: "are we every trying to make an actual fit in terms of a
+   math formula?"): along a line, a smooth step fitted through every point's distance from the centre gives the edge
+   with an error; across a zone, at zero temperature (208 of 231 laws) an edge is where a single move stops raising
+   the energy, linear in the couplings: test that on a mapped zone's edges before building on it.
+4. **Several zones at once**: the focus holds one `current`; the searches of the next candidate zones can run in the
+   slots the first leaves, each its own state. The largest change; after 1 and 2 are measured.
+5. **Not probing a start no law moved**, if the operator says so (`docs/ROADMAP.md`, "Questions for the operator").
+
+Its measure, set before the change: the minutes for one zone, P1's first, and the hours for a first map of every
+candidate zone. A new study for it, its criterion read by a reader written first (`docs/LESSONS.md`, "From the session
+of 908 to 912").
+
+**Acceptance**: the criterion and 181's reading in the notes; the full lane green; the archive sent in the chat, and
+the pull request where the session can push; a new study designed for it.
+
+**Waiting on the operator**: 902 to 912 merged; the questions of `docs/ROADMAP.md`, "Questions for the operator" (open,
+from 911 and from 910); whether study 182 is started on 912.
 
 ## Reading a study's bundle
 

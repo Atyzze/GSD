@@ -41,9 +41,10 @@ def test_the_runs_of_the_search_are_named_by_their_part_not_as_an_earlier_law_s_
     search["central"] = {"law": CENTRAL}
     state = _state(search)
     part = lambda campaign, law: zone_live.part_of(state, zone_live.ZONE, campaign, law)
-    assert part("16", CENTRE) == "the centre, read where its steps are, to N=4,096"
-    assert part("11", CENTRE) == "the centre, read again at N=16,384"
-    assert part("11", OUT) == "its edge, beta up: the outside point (1.25%), read again at N=16,384"
+    assert part("16", CENTRE) == "the centre, read again at N=16,384", "its edges are read again where its steps are"
+    assert part("16", OUT) == "its edge, beta up: the outside point (1.25%), read again at N=16,384"
+    stepping = _state(_search(stage=zone_search.STEPPING))
+    assert zone_live.part_of(stepping, zone_live.ZONE, "16", CENTRE) == "the centre, read where its steps are, to N=4,096"
     assert part("16", STEP) == "a step, beta up 1.25%, read to N=4,096"
     assert part("16", OFF) == "square_count off, read to N=4,096"
     assert part("11", CENTRAL) == "its central law"
@@ -190,7 +191,7 @@ def test_each_term_is_switched_off_before_any_line_and_a_term_that_changes_nothi
     monkeypatch.setattr(zone_search, "edges_campaign", lambda repo, state: "16")
     monkeypatch.setattr(zone_search, "free_runs", lambda repo: 0)
     monkeypatch.setattr(focus, "_spec_of", lambda repo, campaign, law: spec)
-    monkeypatch.setattr(focus, "_insert", insert)
+    monkeypatch.setattr(zone_search, "bought", lambda repo, campaign, child, n: insert(repo, campaign, child))
     zone_search.advance(None, state, current)
     search = current["search"]
     assert set(search["off"]) == {"degree_anchor k=4", "edge_count", "locality", "swap"}, (
@@ -216,8 +217,25 @@ def test_a_law_waits_for_its_terms_switched_off_before_it_steps_a_line(monkeypat
     monkeypatch.setattr(zone_search, "edges_campaign", lambda repo, state: "16")
     monkeypatch.setattr(zone_search, "free_runs", lambda repo: 0)
     monkeypatch.setattr(focus, "_spec_of", lambda repo, campaign, law: spec)
-    monkeypatch.setattr(focus, "_insert", lambda repo, campaign, child: centre_law.setdefault(len(centre_law), "o" * 64))
+    monkeypatch.setattr(zone_search, "bought",
+                        lambda repo, campaign, child, n: centre_law.setdefault(len(centre_law), "o" * 64))
     zone_search.advance(None, state, current)
     search = current["search"]
     assert set(search["off"]) == {"degree_anchor k=4", "edge_count"}, "at rest how the chain moves is checked, not off"
     assert all(not line["steps"] for line in search["lines"].values()), "no line steps before every term reads off"
+
+
+def test_the_pace_of_a_search_is_the_time_from_buying_a_point_to_reading_it():
+    from graph_scale_dynamics.operations import zone_search
+    step = lambda put, read: {"put_utc": put, **({"read_utc": read} if read else {})}
+    search = {"lines": {"a": {"steps": {"1": step("2026-11-28T21:00:00Z", "2026-11-28T21:02:00Z"),
+                                        "2": step("2026-11-28T21:02:10Z", "2026-11-28T21:03:10Z"),
+                                        "3": step("2026-11-28T21:03:20Z", None)}},
+                        "b": {"steps": {"1": step("2026-11-28T21:00:00Z", "2026-11-28T21:04:00Z")}}},
+              "off": {"t": step("2026-11-28T21:00:00Z", "2026-11-28T21:01:30Z")},
+              "edges": {"a": step("2026-11-28T21:10:00Z", "2026-11-28T21:16:00Z"), "b": {"held": None}}}
+    found = zone_search.pace(search)
+    assert found["steps"] == {"read": 3, "median_seconds": 120.0, "longest_seconds": 240.0}, "a step not read yet is not timed"
+    assert found["off"]["median_seconds"] == 90.0 and found["edges"] == {"read": 1, "median_seconds": 360.0,
+                                                                         "longest_seconds": 360.0}
+    assert zone_search.pace({})["steps"] == {"read": 0, "median_seconds": None, "longest_seconds": None}

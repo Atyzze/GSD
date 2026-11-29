@@ -1866,6 +1866,85 @@ made; a time without a Z is the operator's local time.
   with it"); **a snapshot of a law to the clipboard** (14:52: "generate a png or w/e img format to the clipboard that
   we can ctrl v elsewhere to get an instant snapshot of the law behavior accross the N ladder"; "a thumbnail of the
   central law with its 4x4 motif"): open, after 908.
+* **Every claim remembers where it can be read again** (2026-11-28 16:54: "is it because they need higher N to get to
+  their first scoring rung? thats something every zone/candidate should store/remember so we know how high we need to
+  go to be able to verify its claims, if probe x only shows up past a certain N, then we want to know instead of
+  having to re-guess"): 908, each law's claim (the smallest size its score was recorded at, the scores there, each
+  probe's first size) in the dex, each dex law read again to it in a campaign of that size and its score judged.
+* **The dex is the science node's start, shown as one** (2026-11-28 17:00: "the dex verification should definitely
+  have a big progress bar at the top of the map page, perhaps even call the page dex instead of map [...] its the
+  general bootup/sync process of our science-node basically, thus that syncing to the science should look visually
+  rewarding and informative so you see exactly what is taking up time and why"; the zones "visually distinctive [...]
+  something evolving/dynamic for sure"): 908, the Dex page opening on its sync, the zones drawn as breathing shapes.
+* **Timings are a benchmark, never science** (2026-11-28 17:00: "make sure the dex entries can contain cpu/device type
+  used to get to the reported timings, which are never treated as science but as a bench mark for your cpu'model, it
+  also helps establish an estimation based on p2p data"): 908, the dex's `hosts` and every chain's `host`.
+* **The ladder's stops in short heads, cut among the rules** (2026-11-28 16:54: "we'd like to see colums of a bit more
+  similar length and at least fitting to its digits"; "the 'cut' colum should merge in laws stopped by rule' no?
+  [...] everything else in the blue/green section is purely informative"; "why does d_B read 0ms twice? why not record
+  (nano)s then?"): 908.
+* **Zones first; scoring and 1M pushes after** (2026-11-28 19:48: "shift all coming builds towards fixing zones
+  first! scoring and 1M pushes can go after"; "candidates should simply be tiny lights for either an existing zone or
+  a new zone, and its up to us to analyze its light/spectra to park it in the right zone or scout a new zone around
+  it"; "only for confirming the zone itself will we bother with pushing the N"; the baseline, "4k minimum with 16k
+  as our second line to confirm, and a sparse 3rd at 64k"; 18:49 and 19:19 before it, the high scorers first and a
+  second score, both set aside by this): 909. It replaces 908's reading of every score again where it was recorded,
+  and the order of `docs/ROADMAP.md`, "Next, in order".
+* **Consolidate before running; a zone is laws whose four probes read alike** (2026-11-28 19:48: "those 230 how many
+  of them fit in 1 region? perhaps its time to instead of re-validating all their high-N scores, consolidate it into
+  as few regions as possible first"; 20:04: "fast map first, so first consolidate as much/best as possible [...]
+  roughly the 4 probes their shape or absence of data is what needs to look similar-enough for the chart to be
+  considered the same, if later we find that there are multiple candidates with the same 4 probe reading behavior
+  there but completely different on the other plots? then we'll find out later that just those 4 wasnt enough"):
+  909, the fingerprint and the dex's candidate zones and classes.
+* **The Dex page: a short sync, the work in two kinds** (2026-11-28 19:48: "syncing to the dex shouldnt take this
+  long, and exploring/creating zones should be visually distinct from confirming existing new zones, I guess the dex
+  page is is missing a 'now researching' overview because I dont want to swap between the home page and the dex
+  page"; "why are there 'chains' and 'scores' in the part table?"; "im very happy with the home page as is"): 909.
+* **No backward compatibility while the standards are explored** (2026-11-28 20:07: "for the coming builds, backwards
+  compatibility is not needed, we want fast iteration to eventually settle on new standards which we're exploring at
+  the moment, so every new build can start a new study to test the dex import and law/zone auto-mapper"): from 909
+  each build may design a new study; none is applied to the folder of the study before it unless it says so.
+* **The fingerprint is a trend, on every start** (2026-11-28 21:37, of 909's rule: "finger print on the specific trend
+  between the 3 highest N data points instead? and then we can talk about trends sustain to what N, rising, steady,
+  falling, no-pattern"; "just finger printing on just 4096 feels too simplistic"; "each start is its own identity, so
+  we still have 8 starts.... and leaving random out?" [...] "leaving it out feels wrong, it empty->random->lattices is
+  the rung/chain of importance"; "it would make sense to rely on stability of at least 3 confirmed data points all
+  indicating the same trend of convergence at higher N starting from rung x where it stopped
+  growing/shrinking/moving"): 910, `gsd-fingerprint-2`. It replaces 909's readings at 4,096 alone and its leaving
+  the random start out of the comparison.
+* **The zone search fast now; the loop before all else** (2026-11-28 21:37: "lets make it fast as well now"; "just
+  want to hone in on a scale-able and robust finger printing mechanism + zoning exploration/confirmation algo
+  loop"): 910, the search buying its own points. The dex's verification as a benchmark of the engines ("letting you
+  select any of the available engines") is theirs for later.
+* **The dex's best laws first, and seen** (2026-11-28 23:03, of study 180: "is it not starting at the best scorer
+  first and then working its way down? thats the order I expect it in, mainly so that I can quickly confirm new dex
+  imports to have recovered specific candidates I used to remember, they were in the 20+ score range, now I feel
+  blind, where is it?"; "the dex should contain what minimum rung was needed to unlock the score, so perhaps the score
+  should NOT be dependant on N as N itself is reserved for the fingerprint/n-rung stability already"): 911, the check
+  best recorded score first and the recorded score on Home; the score itself is not changed (it is frozen, and its
+  points are a reading held from one size to the next; the minimum size is in the dex since 908, `claim`). It replaces
+  887's order of the check, the largest term set first.
+* **Three seeds for the law in focus** (2026-11-28 23:03: "why are we suddenly doing 6 seeds per law? Why not stick to
+  the usual 3?"): 911. It replaces the rule of 2026-11-25 07:47, the law in focus on twice the design's seeds; the
+  seeds' spread is carried in every comparison since 904.
+* **A light drawn by size; its logic apart from its drawing** (2026-11-28 23:03: "8 starts over 4 rungs is 4 blocks of
+  8on/off switches with the color/legend reminder [...] allowing for 1/4 (3.25-2.7 counts as ~3) deviation but 3.27
+  would be counted as inter/fractional between 3 and 4"; "perhaps two test-tables next to e ach other so we can
+  visually compare/feel out their difference? or perhaps the visualisation should be seperate from the actual finger
+  print logic?"; "these rando zone images can be removed"; "'its laws' should eventually fold into a zone as soon as
+  the zone is confirmed [...] keep the counter of course + the values used to replay it"): 911, both drawings on the
+  Dex page, the one by size judging nothing; the zones' shapes of 908 removed; a searched zone folded.
+* **The zone search before the blind draw on idle slots; a fit; two builds overnight and a handover** (2026-11-28
+  23:16: "couldnt we instead speed up the zone search instead? like gather even more seeds in a wider area to catch
+  its boundary? are we every trying to make an actual fit in terms of a math formula?"; "I'm letting you make 2 builds
+  overnight, for further cleanup/general-work or other things you see could need alignment, and also a deep study on
+  all the dex data, are there any other patterns were missing or questions we should be asking? also the second build
+  make it a handover build"): 911 the study, 912 the handover, 913 the search made faster.
+* **The far road: an open network that does science, played as a game** (2026-11-28 17:12, "for the far future [...]
+  leave it in now"): `docs/ROADMAP.md`, "The far road". First, "confirm that everything works for just me as a single
+  user"; "the exploration of the zones need to be rock solid before [...] all the other stuff"; "this is just the bare
+  bone protocol of zone discovery, mapping, and defining".
 * **The project's own map** (2026-11-28 15:35: "our own ... graph [...] to best represent our entire project
   high-concept level without needing specific code lines, but contains references to classes/files & function names
   [...] an intractable 3d object within a building you can fly around in, but also have 2d overviews taking up half

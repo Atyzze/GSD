@@ -12,7 +12,7 @@ from graph_scale_dynamics.decisions.engine import is_engine_campaign
 from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES, utc_now
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability.log import Log
-from graph_scale_dynamics.operations import auto_extend, focus, push_ladder, study_map
+from graph_scale_dynamics.operations import auto_extend, focus, push_ladder, study_map, zone_search
 from graph_scale_dynamics.services.controller.engine_campaign import run_engine_campaign
 
 TERMINAL = TERMINAL_CANDIDATE_STATES
@@ -56,10 +56,13 @@ def _completion(repo: Repo, log: Log, campaign: dict) -> None:
 
 def dex_pass(repo: Repo, log: Log, root: Path | None, blobs: Path | None) -> None:
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
-    from graph_scale_dynamics.operations import dex, dex_check, imports
+    from graph_scale_dynamics.operations import dex, dex_check, dex_groups, hosts, imports
     if root is None:
         return
     try:
+        noted = hosts.note(repo) if hosts.due(repo) and focus.load(repo) is not None else None
+        if noted is not None:
+            log.write("host_noted", host=noted["id"], cpu=str(noted["host"].get("cpu"))[:120])
         for found in dex.absorb(repo, root / imports.FOLDER):
             log.write("dex_read_in", bundle=str(found.get("bundle"))[:80], laws=found.get("laws_added"),
                       standing=found.get("laws_standing"), refused=found.get("refused"))
@@ -67,6 +70,11 @@ def dex_pass(repo: Repo, log: Log, root: Path | None, blobs: Path | None) -> Non
         if checked and (checked["checked"] or checked["chosen"] or checked["none"]):
             log.write("dex_checked", checked=checked["checked"], owed=checked["owed"], zone=checked["chosen"],
                       no_zone=checked["none"])
+        dex_check.note_scores(repo, focus.load(repo))
+        grouped = dex_groups.keep(repo, root)
+        if grouped:
+            log.write("dex_grouped", laws=grouped["laws"], zones=grouped["zones"], classes=grouped["classes"],
+                      alone=grouped["alone"], differs=grouped["differs"], unread=grouped["unread"])
         written = dex.keep(repo, root, blobs=blobs, build=BUILD_NUMBER)
         if written is not None:
             log.write("dex_written", path=str(written), why=str(dex.written(repo).get("why"))[:200])
@@ -144,7 +152,7 @@ def main(argv=None) -> int:
                 started = time.monotonic()
                 for campaign in active:
                     campaign_id = str(campaign["campaign_id"])
-                    if push_ladder.is_push(campaign["spec"]):
+                    if push_ladder.is_push(campaign["spec"]) or zone_search.owned(campaign["spec"]):
                         continue
                     if not is_engine_campaign(campaign["spec"]):
                         if campaign_id not in refused:

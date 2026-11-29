@@ -15,6 +15,19 @@ are then simply a derivation/distance/range-from the central data pillar" (19:49
 list of zones" (19:21); "laws can obviously belong in multiple zones, there will be overlap regions between terms"
 (19:59).
 
+## What the zones of the dex are (911)
+
+Read before building on the aim: `tools/dex_patterns.py` on study 180's bundle (`docs/build_notes/BUILD911_NOTES.md`).
+Of the dex's 230 laws, 10 read anything from empty or random and none above d 1.44; six of them are the ring-makers
+(degree 2, d 1 on every start), which hold the scores of 38 and 19. Every reading above that is a lattice start, and a
+lattice reads its own dimension where the law moved it less than 0.165 accepted moves a node (1,290 of 1,310 lattice
+starts told by that one number); the 53 laws of 27 are a bcc lattice thinned from degree 8 to 7. So a zone searched
+around a dex law today maps where a lattice is left standing, and its edge is where the law begins to move it; at
+zero temperature (208 of 231 laws) that edge is where a single move stops raising the energy, which paper can say.
+What is not known from the dex: whether any law changes a start into something that holds a dimension as N grows
+(64 lattice starts read another dimension than their own at 4,096, 55 of them above it). The questions this puts to
+the operator are in `docs/ROADMAP.md`, "Questions for the operator" (open, from 911).
+
 ## Law space
 
 * **Every coupling of every term.** A term a law lacks is a coupling of 0, so the term sets are not separate spaces:
@@ -95,6 +108,9 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    law, made from the middle of the points read alike, run, and pushed to half the host's memory (since 892 it joins
    the end of the Top page's push list, which the operator orders; since 893 the N-push redoes its ladder from 64 on
    every worker until not one seed of the next size fits the host).
+   Since 910 the search buys each point whole in a campaign of its own (every size to 4,096 at once, no decision
+   between sizes) and reads each edge again at 16,384 by adding that size to the laws that stepped it; 179's
+   confirmation, put into the zone campaign, stood three hours behind the fleet's other work.
 5. **Benchmarked, before anything is automated over several zones**: for every edge, its runs, core-hours and hours;
    how often the call at 4,096 matched 16,384; the zone's ranges and its N. Each zone may behave differently; they are
    learned one by one (19:49). The ring method's run on the same law is in 177's dex: the 44 laws of G79's term set

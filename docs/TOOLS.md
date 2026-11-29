@@ -646,6 +646,22 @@ categories those make, counted over the laws; and the calibration geometry whose
 
     python3 tools/phenotype_reading.py <bundle> [--table <calibration table>] [--json <file>]
 
+## tools/dex_patterns.py
+
+What the laws of a dex are, read on a study bundle from the campaign that ran them again (911, contract
+`gsd-dex-patterns-1`; the operator, 2026-11-28 23:16: "a deep study on all the dex data, are there any other patterns
+were missing or questions we should be asking?"). Seven tables from the bundle's laws, chains and report 28: what each
+recorded score is (which starts read which dimension, how their lattices ended, the degree the law's terms want on
+paper); the laws that read anything from empty or random, and how high; the lattice starts by how far the law moved
+them, with the one threshold on accepted moves a node that best says which still read their own dimension; what the
+probes read on a lattice no law moved, by lattice and size (the instrument alone); the plainest pattern (which
+lattices stand, a ring-maker or not, what the chain from empty does) and how many of them there are; where the
+evolving time goes, by size and start; and how the starts that read nothing end. It reads the dex campaign named in
+the bundle's `focus.json` unless `--campaign` names another. Under a second on study 180's bundle (230 laws to 4,096);
+its reading is in `docs/build_notes/BUILD911_NOTES.md`.
+
+    python3 tools/dex_patterns.py <bundle or its .tar.zst> [--campaign <id>] [--json <out>] [--md <out>]
+
 ## tools/dex.py
 
 The dex outside a folder (882, `operations/dex.py`). `make` reads any number of dexes and study bundles, old or new,
@@ -981,6 +997,24 @@ the three closed; P12 the core-hours by size from the evidence. A study not done
 says so; a bundle of another study is a dry run (on 172's last bundle: 46 s, about 150 MB).
 
     python3 tools/study_173_reading.py <bundle or its folder> [--json <out>]
+
+## tools/study_181_reading.py
+
+Study 181's criterion read on a bundle (912, contract `gsd-study-181-reading-1`;
+`graph_scale_dynamics/resources/readings/study_181_criterion.json`, P1 to P6), each prediction with whether it holds,
+what was read and how: directly, by proxy, or not in a bundle. P1 the sync's minutes and the grouping after it
+(`focus.json`, the check's laws and the grouping's time); P2 the candidate zones, the classes and the largest zone of
+each of the three largest term sets; P3 a step's minutes from its purchase to its reading: directly where steps keep
+`put_utc` and `read_utc` or a zone its `pace` (911), and on a bundle of 910, whose steps keep no time, by proxy, the
+time from a search's start to its edges found over its longest line's steps; P4 the first search's steps and its
+edges after them; P5 no decision in the search's campaign, no chain run twice there, no law either side of an edge in
+the zone campaign (the decisions, chains and laws tables); P6 reported: where the fingerprint agrees with the curves,
+the zones mapped, each search's candidate zone. It also says, for study 182's P1 and P2, at which places the laws of
+the dex's top score were judged and which seeds the focus's seeds campaign ran. On study 180's bundle (909's loop) P1
+and P2 hold and P3 to P5 fail, as they should: 40 minutes of steps, 313 decisions in the search's campaign, 8 of 8
+edge laws in the zone campaign.
+
+    python3 tools/study_181_reading.py <bundle or its .tar.zst> [--json <out>]
 
 ## tools/study_baseline.py
 
