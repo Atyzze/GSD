@@ -15,18 +15,20 @@ are then simply a derivation/distance/range-from the central data pillar" (19:49
 list of zones" (19:21); "laws can obviously belong in multiple zones, there will be overlap regions between terms"
 (19:59).
 
-## What the zones of the dex are (911)
+## What the zones of the dex are (911, 913)
 
-Read before building on the aim: `tools/dex_patterns.py` on study 180's bundle (`docs/build_notes/BUILD911_NOTES.md`).
-Of the dex's 230 laws, 10 read anything from empty or random and none above d 1.44; six of them are the ring-makers
-(degree 2, d 1 on every start), which hold the scores of 38 and 19. Every reading above that is a lattice start, and a
-lattice reads its own dimension where the law moved it less than 0.165 accepted moves a node (1,290 of 1,310 lattice
-starts told by that one number); the 53 laws of 27 are a bcc lattice thinned from degree 8 to 7. So a zone searched
-around a dex law today maps where a lattice is left standing, and its edge is where the law begins to move it; at
-zero temperature (208 of 231 laws) that edge is where a single move stops raising the energy, which paper can say.
-What is not known from the dex: whether any law changes a start into something that holds a dimension as N grows
-(64 lattice starts read another dimension than their own at 4,096, 55 of them above it). The questions this puts to
-the operator are in `docs/ROADMAP.md`, "Questions for the operator" (open, from 911).
+Read before building on the aim: `tools/conditions_reading.py` on study 181's bundle
+(`docs/build_notes/BUILD913_NOTES.md`). Of the dex's 230 laws none reads above a line from empty or random; 10 make
+a line there and 7 turn a lattice into one; 139 only keep a lattice they were given (98 never move it, 41 thin or
+rewire it and it still reads as itself); 74 change a lattice, which then reads another dimension, and those are
+worn lattices: thickened, thinned or breaking, d_s and d_V mostly apart. 910's zones mapped where a lattice is left
+standing: 11 of the 18 zones of study 181 had a keeper at their centre and took 35 of its 56 core-hours. So since
+913 a law's **class** is what it does to its starts (`observability/conditions.py`), a candidate zone is one class
+inside one term set, and **a class that keeps a lattice is parked**: no zone drawn, no search, no central law, no
+push. 42 zones are left of 112. At zero temperature (208 of 231 laws) whether a lattice is left untouched is known on
+paper, exactly, with no run (`tools/frozen_on_paper.py`: 1,248 of 1,248 lattice starts on 181's bundle). What is not
+known: whether any changer holds a dimension as N grows (60 of 87 still read another dimension at 16,384, 14 read
+their lattice's again), and whether any law makes anything but a line from nothing: study 182's P7.
 
 ## Law space
 
@@ -160,7 +162,15 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    moved is stepped and halved from there. Study 179 starts the zone map again this way, from 178's dex. Zero first
    (the operator, 16:08): each term switched off before any line is stepped; a term whose absence changes nothing is
    no part of the zone's core, and its line is never stepped.
-12. **Next: every dex law tagged, any set compressed** (the operator, 2026-11-28 13:42 to 15:35). Each law of the dex
+12. **Keepers parked, a step judged by every start** (made at 913; the operator, 2026-11-29 08:19). The dex is
+   classed before its first zone is chosen; the zones go in the order of their classes, what reads above a line from
+   empty first, then the changers from sound to breaking, then the lines, one zone a class of lines; each candidate
+   zone is searched once, its other laws compared with its centre from the check's readings. A step is alike when
+   every one of the eight starts is in the centre's state (full, empty, kept, a line, another, dark); the curves'
+   verdict is kept beside it. An edge is where a start's state changes, read again at 16,384 by the same judge. No
+   line on beta, locality or the swap share. A centre that classes a keeper, as the lattice control does, is parked
+   before any step. When no zone waits the blind draw runs.
+13. **Next: every dex law tagged, any set compressed** (the operator, 2026-11-28 13:42 to 15:35). Each law of the dex
    gets its zone tags (inside a zone, its centre), carried through every merge; a law near a family that failed as a
    zone becomes a centre in turn; the study counts the laws tagged and says when its dex is zoned; a blind draw inside
    a mapped zone is seen before and not run, and at 99% so refused the draw turns to edges and overlaps; each zone its

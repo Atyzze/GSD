@@ -111,15 +111,15 @@
    "design": "graph_scale_dynamics/resources/readings/study_181_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_181_criterion.json",
    "laws": 10000,
-   "status": "started by the operator on 910 in a folder of its own, 2026-11-28 about 23:15 (their word of 23:16); no bundle of it read"
+   "status": "started by the operator on 910 in a folder of its own, 2026-11-28 about 23:15; its bundle of 2026-11-29T07:16:17Z read in 913's notes: by its criterion it fails, 3 of 5 predictions holding"
   },
   {
    "id": "182",
-   "notes": "Study 182, the dex seen as it is read: 181's draw on four new seeds; a dex read in is run again best recorded score first, its scores on Home from the moment it is read in; the search as in 181 with each step's and edge's times kept and the law in focus on three seeds; on build 911 or 912.",
+   "notes": "Study 182, the keepers parked: 181's draw on four new seeds; a dex read in is run again best recorded score first and every law classed by the condition of its eight starts; the classes that keep a lattice are parked, the rest searched zone by zone, a step judged by all eight starts and no line stepped on how the chain moves; on build 913. It replaces 911's unstarted design of this number.",
    "design": "graph_scale_dynamics/resources/readings/study_182_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_182_criterion.json",
    "laws": 10000,
-   "status": "designed on 911 from nothing, the newest dex to be read in at its start; starts on 911 or 912 in a folder of its own"
+   "status": "designed on 913 from study 181's bundle of 2026-11-29T07:16:17Z, the dex of 181 to be read in at its start; starts on 913 in a folder of its own"
   }
  ]
 }

@@ -4,7 +4,7 @@ from graph_scale_dynamics.operations import focus_regions as R
 from graph_scale_dynamics.research import degree_screen as D
 from graph_scale_dynamics.research import neighbourhood as N
 
-CONTRACT = "gsd-zone-choice-2"
+CONTRACT = "gsd-zone-choice-3"
 CONFIRMED, DENIED, UNMATCHED = "confirmed", "denied", "unmatched"
 SHOWN = 5
 KNOWN_FIRST = ("P1",)
@@ -38,7 +38,8 @@ def _centre(members: list[str], laws: dict[str, dict], radius: float) -> dict:
     return found[0]
 
 
-def groups(laws: dict[str, dict], radius: float, zone_of: dict[str, int] | None = None) -> list[dict]:
+def groups(laws: dict[str, dict], radius: float, zone_of: dict[str, int] | None = None,
+           order: dict[str, int] | None = None) -> list[dict]:
     by_signature: dict[tuple, list[str]] = {}
     for law in sorted(laws):
         entry = laws[law]
@@ -57,7 +58,9 @@ def groups(laws: dict[str, dict], radius: float, zone_of: dict[str, int] | None 
                     "best": max(int(laws[m].get("score") or 0) for m in members),
                     "paper": paper, "rank": int(paper["rank"]),
                     **({"candidate": int(zone_of[centre["law"]])} if (zone_of or {}).get(centre["law"]) else {})})
-    out.sort(key=lambda g: (g["rank"], -g["laws"], -g["near"], g["mean"], -g["best"], g["centre"]) if zone_of
+    last = len(order or {}) + 1
+    out.sort(key=lambda g: ((order or {}).get(g["centre"], last), g["rank"], -g["laws"], -g["near"], g["mean"],
+                            -g["best"], g["centre"]) if zone_of
              else (g["rank"], -g["near"], -g["laws"], g["mean"], -g["best"], g["centre"]))
     return out
 
@@ -85,8 +88,9 @@ def _said(group: dict, radius: float) -> str:
             f"({group['laws']} of its term set: {', '.join(group['terms'])}, {group['dynamics']})")
 
 
-def first(laws: dict[str, dict], *, radius: float, zone_of: dict[str, int] | None = None) -> dict:
-    found = groups(laws, radius, zone_of)
+def first(laws: dict[str, dict], *, radius: float, zone_of: dict[str, int] | None = None,
+          order: dict[str, int] | None = None) -> dict:
+    found = groups(laws, radius, zone_of, order)
     tally = counts(laws)
     paper = [g for g in found if on_paper(g)]
     zone = next((g for g in found if not on_paper(g)), None)
@@ -99,7 +103,8 @@ def first(laws: dict[str, dict], *, radius: float, zone_of: dict[str, int] | Non
                         f"({tally[CONFIRMED]} confirmed of {tally['laws']}): no zone to choose, the focus takes the "
                         f"best free scoring law as before{written}")}
     rest = [g for g in found if g is not zone and not on_paper(g)]
-    how = ("the largest candidate zone not yet searched" if zone.get("candidate")
+    how = ("the first zone of the dex's classes not yet searched" if zone.get("candidate") and order
+           else "the largest candidate zone not yet searched" if zone.get("candidate")
            else "the most verified laws of one term set nearest one centre")
     why = (f"{zone['paper']['verdict']} on paper ({zone['paper']['words']}), then {how}: {_said(zone, radius)}, "
            f"mean distance {zone['mean']:.3f}, widest {zone['widest']:.3f}")

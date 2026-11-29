@@ -1941,6 +1941,25 @@ made; a time without a Z is the operator's local time.
   overnight, for further cleanup/general-work or other things you see could need alignment, and also a deep study on
   all the dex data, are there any other patterns were missing or questions we should be asking? also the second build
   make it a handover build"): 911 the study, 912 the handover, 913 the search made faster.
+* **The five questions of 911, answered at once** (2026-11-29 08:14: "Agreed with all questions/suggestions"): search
+  first the laws that change a start and still read; leave the score and say what a law's start did; measure before
+  skipping the probes of an unmoved lattice; build the frozen zone on paper as a reader first; zones before the
+  blind draw. Made in 913: the changers searched first and the keepers parked, the score untouched and each start's
+  condition on the Dex page, every start still run and probed, `tools/frozen_on_paper.py` (it passed on study 181's
+  bundle), the blind draw running once no zone waits.
+* **Frozen lattices are a class of their own, told by probes of their condition and parked early** (2026-11-29 08:19,
+  on study 181's bundle of 07:16Z and its dex: "analyze both data sets deeply, and make a new handover document so
+  that build 913 makes a new study 182 that is maximally data informed and takes in account all our new
+  insights/patterns, so if so many of these scorers are just frozen lattices, then .... all frozen lattices should
+  be their own family/class or should have a very specific detection mechanism for it at least to park it early and
+  not created dozens of new zones, and thus I suspect we'll need to create more 'probes' that check for specific
+  conditions to see whether or not thats the situation we're in (like frozen lattice)"): the handover
+  (`HANDOVER_913.md`, in the chat) and 913: `observability/conditions.py`, a law's class, a class that keeps a
+  lattice parked with no zone, no search, no central law and no push, study 182. It replaces 910's rule that the
+  largest candidate zone by fingerprint is searched next, and 911's design of study 182, never started. With the
+  handover they wrote "next build please" and answered none of its five new questions: 913 took each as it
+  recommended (one zone a class of lines; the score left; every start still run; the study numbered 182) and put
+  them, with what 181's own push list holds, in `docs/ROADMAP.md`, "Questions for the operator".
 * **The far road: an open network that does science, played as a game** (2026-11-28 17:12, "for the far future [...]
   leave it in now"): `docs/ROADMAP.md`, "The far road". First, "confirm that everything works for just me as a single
   user"; "the exploration of the zones need to be rock solid before [...] all the other stuff"; "this is just the bare

@@ -16,9 +16,9 @@ PLAN = "graph_scale_dynamics/resources/readings/focus_plan_1.json"
 KIND = "focus"
 NEIGHBOURS, DEPTH, SEEDS = "N", "D", "S"
 GROUP_OF = {NEIGHBOURS: NEIGHBOURS, SEEDS: NEIGHBOURS, DEPTH: DEPTH}
-NEIGHBOURHOOD, BOUNDARIES, MAPPED, UNCONFIRMED, INVALIDATED = (
-    "neighbourhood", "boundaries", "mapped", "unconfirmed", "invalidated")
-ENDED = (MAPPED, UNCONFIRMED, INVALIDATED)
+NEIGHBOURHOOD, BOUNDARIES, MAPPED, UNCONFIRMED, INVALIDATED, PARKED = (
+    "neighbourhood", "boundaries", "mapped", "unconfirmed", "invalidated", "parked")
+ENDED = (MAPPED, UNCONFIRMED, INVALIDATED, PARKED)
 ROBUST, ITS_SEEDS, ITS_DIGITS = "robust", "its seeds", "its exact parameters"
 DOS = ("start", "law", "skip", "back", "stop", "settings", "split", "run_on", "seed", "lean", "order", "push", "unpush",
        "push_move", "push_past")
@@ -491,8 +491,10 @@ def suggested(repo, state: dict, free: list[dict]) -> list[dict]:
 
 
 def free_laws(repo, state: dict, ranked: list[dict]) -> list[dict]:
+    from graph_scale_dynamics.operations import dex_groups
     seen = ({entry["law"] for entry in state["done"]} | set(state.get("inside") or {})
-            | set(state.get("skipped") or {}) | {(state.get("current") or {}).get("law")})
+            | set(state.get("skipped") or {}) | {(state.get("current") or {}).get("law")}
+            | set(dex_groups.zone_of(state)))
     return [entry for entry in ranked if entry["candidate_id"] not in seen]
 
 
@@ -591,8 +593,9 @@ def _chosen(repo, state: dict, law: str | None, ranked: list | None = None) -> d
         return zone_entry(repo, state, zone)
     ranked = best(repo, state["study"]) if ranked is None else ranked
     if not law:
+        from graph_scale_dynamics.operations import dex_groups
         seen = ({entry["law"] for entry in state["done"]} | set(state.setdefault("inside", {}))
-                | set(state.get("skipped") or {}))
+                | set(state.get("skipped") or {}) | set(dex_groups.zone_of(state)))
         free = []
         for entry in ranked:
             if entry["candidate_id"] in seen:

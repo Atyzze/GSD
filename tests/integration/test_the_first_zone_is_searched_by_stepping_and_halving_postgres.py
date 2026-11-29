@@ -71,6 +71,11 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         monkeypatch.setattr(dex_check, "chains_here", lambda repo, campaign_id, blobs, wanted, **_k: [
             dict(row, source="study 178's folder") for row in recorded if row["law"] in wanted])
         assert dex_check.keep(repo, var.parent, blobs=None, force=True)["chosen"] == "S176-C12-G2"
+        held_state = focus.load(repo)
+        assert held_state["plan"]["search"] == {k: focus.plan(ROOT)["search"][k] for k in ("judge", "kinetic_lines", "why")}
+        assert zone_search.kinetic_lines(held_state) is False, "the plan steps no line on beta, locality or swap"
+        held_state["plan"]["search"]["kinetic_lines"] = True
+        focus.save(repo, held_state)
         centre = {}
 
         def kind(campaign, law, n):

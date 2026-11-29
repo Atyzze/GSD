@@ -604,15 +604,19 @@ Its log says `dex_grouped` as before. Its criterion:
 `graph_scale_dynamics/resources/readings/study_181_criterion.json`. 910 is not applied to study 179's or 180's
 folder: a search kept under the earlier contract has its confirmation in the zone campaign.
 
-**Starting study 182** (911; the operator, 2026-11-28 23:03): in a new folder `uv run python main.py run --allow-host
-<host> --study 182`, with the newest dex (`export/dex_181_*.tar.zst`, or an older one) in the new folder's `import/`.
-Within a minute of the reading in Home's Top 100 lists the dex's laws by their recorded scores, each marked `dex`
-and ticked once its chains are run again here and the same; the best recorded law is run again first. On the Dex
-page each candidate zone has its light twice, by probe and by size; "the laws alone" stays open; a searched zone
-folds its laws under its central law. The lattice control runs three seeds a size. Each zone's search keeps its pace
-(`focus.json`, a zone's `pace`: the median and longest wait from buying a step or an edge to reading it). Its
-criterion: `graph_scale_dynamics/resources/readings/study_182_criterion.json`. To read what a dex's laws are from a
-bundle: `python3 tools/dex_patterns.py <bundle>`. 911 is not applied to study 181's folder.
+**Starting study 182** (913; the operator, 2026-11-29 08:19): stop study 181's fleet, then in a new folder `uv run
+python main.py run --allow-host <host> --study 182`, with `dex_181_*.tar.zst` in the new folder's `import/`. It
+replaces 911's design of that number, never started. What to expect: the check as in 181 (best recorded score first,
+about 50 minutes for 249 laws). As laws are read the Dex page's sync says how many are parked and how many zones are
+offered; when the check ends, about 140 of the 230 older laws are parked in ten classes of keepers ("keeps
+triangular", "keeps bcc", ...) and about 42 zones are offered, where 181 had 112. The lattice control P1 runs its 15
+runs, classes "keeps square" and is parked with no step. Then the zones the dex carries whose centre is not parked
+are searched again, then the offered zones in the order of their classes; each search has lines on the couplings
+only and its steps say which start changed ("the tesseract start is another on one and dark on the other"). The Top
+page's push list gets a central law only from a zone that was searched. When no zone is left the Dex page says so
+and the blind draw starts. Its criterion: `graph_scale_dynamics/resources/readings/study_182_criterion.json`, read by
+`python3 tools/study_182_reading.py <bundle>`; a bundle sent before no zone is left is a progress reading. 913 is
+not applied to study 181's folder.
 
 **Seeding a study from the dex** (882). Put a dex (`dex_*.tar.zst`, from a folder's `export/` or `tools/dex.py
 make`) into the new folder's `import/`, before or after its start: within a minute the controller reads it in, its

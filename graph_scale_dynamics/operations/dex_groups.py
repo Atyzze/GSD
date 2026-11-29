@@ -5,14 +5,16 @@ import time
 from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.observability import conditions as C
 from graph_scale_dynamics.observability import fingerprint as F
 
-CONTRACT = "gsd-dex-groups-2"
+CONTRACT = "gsd-dex-groups-3"
 STATE = "dex_groups"
 FLAG = "dex_prints"
+CONDITIONS_FLAG = "dex_conditions"
 EVERY_SECONDS = 60.0
 ORDER = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
-SEARCHED, SEARCHING, WAITING = "searched", "searching", "waiting"
+SEARCHED, SEARCHING, WAITING, PARKED = "searched", "searching", "waiting", "parked"
 _LAST: dict[str, float] = {}
 _RECORDED: dict[str, tuple[list, dict]] = {}
 
@@ -25,18 +27,67 @@ def prints(repo) -> dict[str, dict]:
     return found if isinstance(found, dict) else {}
 
 
-def print_of(repo, campaign_id: str, law: str, at_n: int = F.AT_N) -> dict | None:
+def conditions(repo) -> dict[str, dict]:
+    try:
+        found = json.loads(repo.get_flag(CONDITIONS_FLAG, "") or "{}")
+    except (TypeError, ValueError):
+        return {}
+    return found if isinstance(found, dict) else {}
+
+
+def chains_of(repo, campaign_id: str, law: str) -> dict | None:
     from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
     from graph_scale_dynamics.observability import two_chains
     spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
     starts = (spec.get("sampling_contract") or {}).get("given_starts")
     rows = repo.measurements(str(law), ANALYSIS_VERSION, str(campaign_id))
-    return F.of_chains(two_chains.chains_per_rung(rows, starts), int(at_n)) if rows else None
+    return two_chains.chains_per_rung(rows, starts) if rows else None
+
+
+def print_of(repo, campaign_id: str, law: str, at_n: int = F.AT_N) -> dict | None:
+    chains = chains_of(repo, campaign_id, law)
+    return F.of_chains(chains, int(at_n)) if chains else None
+
+
+def wanted_of(repo, campaign_id: str, law: str) -> int | None:
+    return C.wanted_degree((repo.candidate(str(law), str(campaign_id)) or {}).get("spec"))
+
+
+def conditions_of(repo, campaign_id: str, law: str, at_n: int = C.AT_N, chains: dict | None = None) -> dict | None:
+    chains = chains if chains is not None else chains_of(repo, campaign_id, law)
+    return C.of_chains(chains, int(at_n), wanted=wanted_of(repo, campaign_id, law)) if chains else None
+
+
+def read_here(repo, campaign_id: str, law: str) -> tuple[dict | None, dict | None]:
+    try:
+        found = print_of(repo, campaign_id, law)
+        return found, conditions_of(repo, campaign_id, law) if found is not None else None
+    except (ArithmeticError, KeyError, TypeError, ValueError):
+        return None, None
 
 
 def zone_of(state: dict | None) -> dict[str, int]:
     return {str(law): int(zone["number"]) for zone in ((state or {}).get(STATE) or {}).get("zones") or []
             for law in zone.get("laws") or []}
+
+
+def parked(state: dict | None) -> dict[str, str]:
+    return {str(law): str(zone["parked"]) for zone in ((state or {}).get(STATE) or {}).get("zones") or []
+            if zone.get("parked") for law in zone.get("laws") or []}
+
+
+def order_of(state: dict | None) -> dict[str, int]:
+    return {str(law): int(zone["number"]) for zone in ((state or {}).get(STATE) or {}).get("zones") or []
+            if not zone.get("parked") for law in zone.get("laws") or []}
+
+
+def class_of(state: dict | None, law: str) -> dict | None:
+    held = (state or {}).get(STATE) or {}
+    zone = next((z for z in held.get("zones") or [] if str(law) in (z.get("laws") or [])), None)
+    if zone is None:
+        return None
+    return {"zone": zone["number"], "class": zone.get("class"), "name": zone.get("name"), "role": zone.get("role"),
+            "parked": zone.get("parked")}
 
 
 def family_of(spec: dict) -> str:
@@ -87,8 +138,7 @@ def recorded(folder: Path | None, records: list[dict]) -> dict[str, dict]:
 
 
 def keep(repo, root: Path | None = None, *, now: float | None = None, force: bool = False) -> dict | None:
-    from graph_scale_dynamics.operations import dex_check, focus, imports, study_seed
-    from graph_scale_dynamics.operations import zone_choice as Z
+    from graph_scale_dynamics.operations import dex_check, focus
     state = focus.load(repo)
     if not dex_check.first(state) or not dex_check.records(state):
         return None
@@ -96,19 +146,29 @@ def keep(repo, root: Path | None = None, *, now: float | None = None, force: boo
     if not force and clock - _LAST.get(str(state["study"]), -1e18) < EVERY_SECONDS:
         return None
     _LAST[str(state["study"])] = clock
+    found = group(repo, state, root)
+    if found is not None:
+        focus.save(repo, state)
+    return found
+
+
+def group(repo, state: dict, root: Path | None = None) -> dict | None:
+    from graph_scale_dynamics.operations import dex_check, focus, imports, study_seed
+    from graph_scale_dynamics.operations import zone_choice as Z
     campaign = study_seed.campaign_of(state)
     judged = ((state.get(dex_check.STATE) or {}).get("laws") or {})
     gone = study_seed.let_go(state)
     wanted = sorted(law for law, entry in judged.items()
                     if law not in gone and entry.get("verdict") in (Z.CONFIRMED, Z.UNMATCHED))
-    kept = prints(repo)
-    before = set(kept)
+    kept, conds = prints(repo), conditions(repo)
+    before = set(kept) & set(conds)
     for law in wanted:
-        if law not in kept and campaign is not None:
-            found = print_of(repo, campaign, law)
-            if found is not None:
-                kept[law] = found
-    kept = {law: kept[law] for law in wanted if law in kept}
+        if (law not in kept or law not in conds) and campaign is not None:
+            found, mine = read_here(repo, campaign, law)
+            if found is not None and mine is not None:
+                kept[law], conds[law] = found, mine
+    kept = {law: kept[law] for law in wanted if law in kept and law in conds}
+    conds = {law: conds[law] for law in kept}
     unread = [law for law in wanted if law not in kept]
     held = state.get(STATE) or {}
     if (set(kept) == before and held.get("laws") == len(kept) and held.get("contract") == CONTRACT
@@ -116,33 +176,43 @@ def keep(repo, root: Path | None = None, *, now: float | None = None, force: boo
         return None
     specs = {law: focus._spec_of(repo, campaign, law) for law in kept}
     families = {law: family_of(spec) for law, spec in specs.items() if spec}
-    found = F.consolidated(kept, families)
+    found = C.consolidated(conds, families, {law: int((judged.get(law) or {}).get("score") or 0) for law in kept})
     theirs = recorded(None if root is None else Path(root) / imports.FOLDER, dex_check.records(state))
     apart = [{"law": law, "code": (judged.get(law) or {}).get("code"), "where": where}
              for law in sorted(kept) if law in theirs and (where := F.differs(theirs[law], kept[law]))]
     zones = []
     for zone in found["zones"]:
         first = zone["laws"][0]
-        zones.append({"number": zone["number"], "class": zone["class"], "laws": zone["laws"],
+        zones.append({"number": zone["number"], "class": zone["class"], "name": zone["name"], "role": zone["role"],
+                      "parked": zone["parked"], "worn": zone["worn"], "laws": zone["laws"],
                       "codes": {law: (judged.get(law) or {}).get("code") for law in zone["laws"]},
                       "terms": Z.term_set(specs[first]), "dynamics": Z.dynamics_of(specs[first]),
-                      "best": max(int((judged.get(law) or {}).get("score") or 0) for law in zone["laws"]),
-                      "strip": strip(kept[first]), "bar": bar(kept[first]), "words": F.words(kept[first])})
+                      "best": zone["best"], "strip": strip(kept[first]), "bar": bar(kept[first]),
+                      "words": F.words(kept[first]), "starts": C.strip(conds[first]), "said": C.words(conds[first])})
+    classes = [dict({k: v for k, v in entry.items() if k != "key"}, code=(judged.get(entry["of"]) or {}).get("code"),
+                    role_words=C.ROLE_WORDS[entry["role"]], starts=C.strip(conds[entry["of"]]),
+                    strip=strip(kept[entry["of"]]), bar=bar(kept[entry["of"]]),
+                    term_sets=sorted({", ".join(Z.term_set(specs[law])) for law in kept
+                                      if C.class_name(C.class_of(conds[law])) == entry["name"]}))
+               for entry in found["classes"]]
     sizes = next((found["sizes"] for found in kept.values()), [])
     ladder = next((found.get("ladder") or [] for found in kept.values()), [])
-    state[STATE] = {"contract": CONTRACT, "fingerprint": F.CONTRACT, "n": F.AT_N, "sizes": sizes, "ladder": ladder,
-                    "at": utc_now(),
+    state[STATE] = {"contract": CONTRACT, "fingerprint": F.CONTRACT, "conditions": C.CONTRACT, "n": F.AT_N,
+                    "sizes": sizes, "ladder": ladder, "at": utc_now(),
                     "campaign": campaign, "laws": len(kept), "families": found["families"], "zones": zones,
-                    "classes": found["classes"], "alone": found["alone"], "differs": apart,
+                    "classes": classes, "alone": found["alone"], "offered": found["offered"],
+                    "parked": found["parked"], "differs": apart,
                     "unread": [{"law": law, "code": (judged.get(law) or {}).get("code")} for law in unread],
                     "compared": len([law for law in kept if law in theirs]),
                     "tolerance": {probe: F.tolerance(probe) for probe in F.PROBES}}
     state.setdefault("events", []).append({"at": utc_now(), "dex_grouped": len(kept), "zones": len(zones),
-                                           "classes": len(found["classes"])})
+                                           "classes": len(classes), "offered": found["offered"],
+                                           "parked": found["parked"]["laws"]})
     repo.set_flag(FLAG, json.dumps(kept, sort_keys=True, separators=(",", ":")))
-    focus.save(repo, state)
-    return {"laws": len(kept), "zones": len(zones), "classes": len(found["classes"]), "alone": found["alone"],
-            "differs": len(apart), "unread": len(unread)}
+    repo.set_flag(CONDITIONS_FLAG, json.dumps(conds, sort_keys=True, separators=(",", ":")))
+    return {"laws": len(kept), "zones": len(zones), "classes": len(classes), "alone": found["alone"],
+            "offered": found["offered"], "parked": found["parked"]["laws"], "differs": len(apart),
+            "unread": len(unread)}
 
 
 def standing(state: dict | None) -> dict[int, dict]:
@@ -157,7 +227,8 @@ def standing(state: dict | None) -> dict[int, dict]:
                                      "central": mapped.get("central"),
                                      "alike": sum(1 for law in zone["laws"] if law in set(mapped.get("members") or [])
                                                   or law == mapped.get("centre"))}
-                                    if mapped is not None else
+                                    if mapped is not None and mapped.get("stage") != PARKED else
+                                    {"status": PARKED} if zone.get("parked") else
                                     {"status": SEARCHING} if now in zone["laws"] else {"status": WAITING})
     return out
 
@@ -169,6 +240,7 @@ def reading(state: dict | None) -> dict | None:
     where = standing(state)
     zones = [dict(zone, **where.get(int(zone["number"]), {"status": WAITING})) for zone in held.get("zones") or []]
     return dict(held, zones=zones, searched=sum(1 for z in zones if z["status"] == SEARCHED),
+                offered=sum(1 for z in zones if z["status"] != PARKED),
                 searching=next((z["number"] for z in zones if z["status"] == SEARCHING), None))
 
 
@@ -245,15 +317,17 @@ def sync(repo, state: dict | None) -> dict | None:
                  "counts": {k: int(tally.get(k) or 0) for k in ("confirmed", "denied", "unmatched")},
                  "spent_seconds": sum(spent.get(n, 0.0) for n in sizes), "began": check.get("began_utc"),
                  "finished": check.get("done_utc"), "by_n": by_n, "rough": any(row["rough"] for row in by_n)},
-                {"key": "grouped", "title": (f"every law grouped by the trend of its four probes over its three "
-                                             f"highest sizes, to N={F.AT_N:,}"),
+                {"key": "grouped", "title": (f"every law classed by the condition of its eight starts at "
+                                             f"N={F.AT_N:,}, the keepers parked"),
                  "done": int(groups.get("laws") or 0) + len(groups.get("unread") or []),
                  "of": max(0, len(held) - denied), "unread": len(groups.get("unread") or []),
-                 "zones": len(groups.get("zones") or []),
+                 "zones": len(groups.get("zones") or []), "offered": int(groups.get("offered") or 0),
+                 "parked": dict(groups.get("parked") or {}),
                  "classes": len(groups.get("classes") or []), "alone": int(groups.get("alone") or 0),
                  "differs": len(groups.get("differs") or []), "compared": int(groups.get("compared") or 0),
                  "finished": groups.get("at") if check.get("done_utc") and groups.get("laws") else None}]}
 
 
-__all__ = ["CONTRACT", "bar", "FLAG", "ORDER", "SEARCHED", "SEARCHING", "STATE", "WAITING", "family_of", "keep", "print_of",
-           "prints", "reading", "recorded", "standing", "strip", "sync", "zone_of"]
+__all__ = ["CONDITIONS_FLAG", "CONTRACT", "bar", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "STATE", "WAITING",
+           "chains_of", "class_of", "conditions", "conditions_of", "family_of", "group", "keep", "order_of", "parked", "print_of",
+           "prints", "read_here", "reading", "recorded", "standing", "strip", "sync", "wanted_of", "zone_of"]

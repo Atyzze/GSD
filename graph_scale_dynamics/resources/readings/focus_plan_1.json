@@ -71,5 +71,10 @@
   "next": {
     "inside_share": 0.5,
     "why": "when a law's focus ends (mapped, unconfirmed or invalidated), the next best law by score that has not had one begins in the same three campaigns, unless it lies inside a region already mapped: of the same kind, and nearer a mapped law than half the largest radius at which every one of that law's neighbours read its kind (a distance measured as `research/neighbourhood.distance`, the relative step of every parameter, root mean square). Score decides where the compute goes first (the operator, 2026-11-25 08:07); when every scoring law is mapped or inside a mapped region, the outliers come next (862)"
+  },
+  "search": {
+    "judge": "conditions",
+    "kinetic_lines": false,
+    "why": "a step is judged by the condition of all eight starts against the centre's (observability/conditions.py: full, empty, kept, a line, another or dark, a start), the curves' verdict kept beside it; an edge is where a start's condition changes, read again at the confirm size by the same judge; no line is stepped on beta, locality or the swap share, and neither is switched off: on study 181's bundle none of the 17 edges found on them held at 16,384 (build 913's notes); zone_search keeps the path, kinetic_lines true turns it on again"
   }
 }

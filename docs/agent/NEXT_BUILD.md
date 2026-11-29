@@ -1,62 +1,60 @@
-# The next build is 913
+# The next build is 914
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: read study 181's bundle, then make the search faster
+## Where to begin: read study 182's bundle, then build on the paper test
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 912
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 913
 are made (`docs/build_notes/`); 871 to 901 are on `main` (#18 to #43), 902 to 907 in their pull requests (#44 to
-#49), 908 to 912 made on 907's archive in a session whose push was refused, their archives sent in the chat (their
-pull requests to open, in order, on 907's): branch from the newest `main` holds, or work from 912's archive as 908 to
-912 did.
+#49), 908 to 913 made on 907's archive in sessions whose push was refused, their archives sent in the chat (their
+pull requests to open, in order, on 907's): branch from the newest `main` holds, or work from 913's archive.
 
-**First, the bundle** (the operator sends study 181's with this archive; it ran on 910):
+**First, the bundle** (the operator sends study 182's with this archive, if they started it; it runs on 913):
 
-    python3 tools/study_181_reading.py <bundle>      # P1 to P6, each with how it was read
-    python3 tools/dex_patterns.py <bundle>           # the dex's laws, as 911's notes read 180's
+    python3 tools/study_182_reading.py <bundle>      # P1 to P7, each holding, failing or not yet
+    python3 tools/conditions_reading.py <bundle>     # the dex by class; every step by both judges; the edges
+    python3 tools/frozen_on_paper.py <bundle>        # the paper beside the runs (20 minutes of two cores)
     python3 tools/read_bundle.py <bundle>            # build, campaigns, laws
 
-Say first, in one plain sentence, how 181 stands by its criterion. Then look for what 910's loop has never been seen
-to do on a host, in `focus.json`: every zone mapped (`zones`: its `edges` held, its `cost`), and the search under
-way (`current.search`: `stage`, each line's steps and verdicts, each step's `light`). **P3 is read by proxy**: 910
-kept no time on a step (911 does), so the reader divides the time from a search's start to its edges found by its
-longest line's steps. The three things most likely to be wrong, never having run: a reading that never comes
-(`zone_search.run_whole` waits on runs, probes and `candidate_evidence_rebuilds` of the law: a row stuck `queued` or
-`leased` holds its step for ever); the search's campaign growing without end (its laws stay `EXTENDING`, no decision
-parks them); and the fingerprint disagreeing with the curves on most steps (`light` beside `verdict`), which says
-the two judges are not yet one.
+Say first, in one plain sentence, how 182 stands by its criterion; a bundle sent before no zone is left is a
+progress reading. Then look for what 913's loop has never been seen to do on a host, in `focus.json`: the classes
+and what is parked (`dex_groups`: `classes`, `offered`, `parked`); each zone searched (`zones`: its `class`, `steps`,
+`judges`, each edge's `held`, `changed` and `curves`); a centre parked with no step (`stage` `parked`: the lattice
+control must be one, classed "keeps square"). The four things most likely to be wrong, never having run: a class
+read otherwise on the host than here (the dex check runs the same seeds, so the counts should be this build's: 139
+keepers of the 230 older laws, 42 zones offered; say why if not); the 19 central laws of 181's dex, new to the
+check, mostly keepers of zones no longer searched; a zone the dex carries whose centre is not parked searched again
+on recorded edges the curves set; and a search with only coupling lines ending at once where every term switched
+off reads alike. If they did not start 182, the newest bundle is still 181's: everything read from it is in 913's
+notes.
 
-**Then 913, the search made faster** (`docs/ROADMAP.md`, "Next, in order", item 1; the operator, 2026-11-28 23:16).
-The ground, from study 180 on 909 (911's notes): P1's 59 points cost about 6 core-hours with their probing; with all
-16 workers busy that is 23 minutes, against 40 on the clock; 72% of the evolving time is the size 4,096; a third of
-the fleet's time is probing. So, in the order of what each buys:
+**Then 914, on what the paper test buys** (`docs/ROADMAP.md`, "Next, in order", item 1; "Questions for the
+operator", from 913). On study 181's bundle `research/frozen_paper.py` named every lattice start a law leaves
+untouched at zero temperature, 1,248 of 1,248, and every step along 42 coupling lines, 168 of 168. In the order of
+what each buys, and only as far as the operator has said:
 
-1. **One seed to scout, three at an edge** (3 times fewer runs): a step is judged on one seed; the two points
-   either side of a change are run on three before the edge is called. The seeds' spread in `likeness` falls away on
-   one seed: judge a scout by the fingerprint (`observability/fingerprint.alike`), the edge by both.
-2. **A line in one round** (as many rounds fewer as a line has steps): buy a line's whole ladder of steps at once
-   (`zone_search.next_at` walks it one by one today, `_look_ahead` two ahead), find the first change, then buy the
-   points that halve that gap three times, at once. Two rounds where 180 took up to ten.
-3. **The edge fitted, not only bracketed** (the operator: "are we every trying to make an actual fit in terms of a
-   math formula?"): along a line, a smooth step fitted through every point's distance from the centre gives the edge
-   with an error; across a zone, at zero temperature (208 of 231 laws) an edge is where a single move stops raising
-   the energy, linear in the couplings: test that on a mapped zone's edges before building on it.
-4. **Several zones at once**: the focus holds one `current`; the searches of the next candidate zones can run in the
-   slots the first leaves, each its own state. The largest change; after 1 and 2 are measured.
-5. **Not probing a start no law moved**, if the operator says so (`docs/ROADMAP.md`, "Questions for the operator").
+1. **A shadow stage**: at the check, the paper's word for every lattice start of a law at zero temperature, kept
+   beside what the run did (`dex_groups`, the bundle); nothing acts on it. Its measure: agreement on every start of
+   182's dex and of the blind draw's laws, which no one chose. It costs seconds a law (the swaps of fcc are the slow
+   part: 12 s where every toggle rises) and should run in the controller's dex pass off the fleet.
+2. **An untouched edge computed, not stepped**: along a coupling, the share at which the least energy change of a
+   single move reaches zero is a root of a function linear in that coupling; where a searched zone's edge is a
+   lattice going from kept to moved, give the search that point to confirm in two reads.
+3. **A keeper told without the check's runs**, on the operator's word only: it changes what the dex check runs.
+4. **The search made faster where 182's P6 says** (912's plan): a line bought in one round first.
+5. **The law page saying what each start did** (911's second answer; 913 says it on the Dex page only).
 
-Its measure, set before the change: the minutes for one zone, P1's first, and the hours for a first map of every
-candidate zone. A new study for it, its criterion read by a reader written first (`docs/LESSONS.md`, "From the session
-of 908 to 912").
+Its measure, set before the change: the paper's agreement on laws nobody selected; the hours from the check's end to
+no zone left. A new study for it, its criterion read by a reader written first.
 
-**Acceptance**: the criterion and 181's reading in the notes; the full lane green; the archive sent in the chat, and
-the pull request where the session can push; a new study designed for it.
+**Acceptance**: 182's reading in the notes if a bundle came; the full lane green; the archive sent in the chat, and
+the pull request where the session can push.
 
-**Waiting on the operator**: 902 to 912 merged; the questions of `docs/ROADMAP.md`, "Questions for the operator" (open,
-from 911 and from 910); whether study 182 is started on 912.
+**Waiting on the operator**: 902 to 913 merged; study 182 started on 913; the questions of `docs/ROADMAP.md`,
+"Questions for the operator" (open, from 913, 910 and 909).
 
 ## Reading a study's bundle
 

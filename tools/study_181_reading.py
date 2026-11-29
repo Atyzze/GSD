@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-CONTRACT = "gsd-study-181-reading-1"
+CONTRACT = "gsd-study-181-reading-2"
 CRITERION = "graph_scale_dynamics/resources/readings/study_181_criterion.json"
 SYNC_MINUTES, GROUPED_MINUTES = 75.0, 2.0
 ZONES_FROM, ZONES_TO, LARGEST_ZONE = 76, 160, 7
@@ -61,12 +61,14 @@ def searches(focus: dict) -> list[dict]:
             elif event.get("zone"):
                 entry["ended"], entry["stage"] = event.get("at"), event.get("zone")
     zones = {str(z.get("label")): z for z in focus.get("zones") or []}
+    ended = {str(d.get("label")): d["search"] for d in focus.get("done") or [] if isinstance(d.get("search"), dict)}
     current = focus.get("current") or {}
     out = []
     for entry in found.values():
         zone = zones.get(entry["label"])
         search = (current.get("search") or {}) if str(current.get("label")) == entry["label"] else {}
-        out.append(dict(entry, zone=zone, search=search))
+        kept = ((ended.get(entry["label"]) or {}).get("benchmark") or {}).get("judges")
+        out.append(dict(entry, zone=zone, search=search, judges=kept))
     return sorted(out, key=lambda e: str(e.get("began") or ""))
 
 
@@ -191,7 +193,7 @@ def p6(focus: dict, found: list[dict], now) -> dict:
     agree = steps = 0
     for entry in found:
         zone = entry["zone"] or {}
-        judges = zone.get("judges")
+        judges = zone.get("judges") or entry.get("judges")
         if not judges:
             lit = [(s.get("verdict") == "alike", bool((s.get("light") or {}).get("alike"))) for s in _steps(entry["search"])
                    if isinstance(s.get("light"), dict) and s.get("verdict") in ("alike", "other")]

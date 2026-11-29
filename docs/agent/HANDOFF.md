@@ -1,10 +1,10 @@
-# Handoff: the state of GSD at build 912
+# Handoff: the state of GSD at build 913
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 912 for a context that opens this archive cold)
+## In five minutes (written at 913 for a context that opens this archive cold)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map
@@ -13,51 +13,52 @@ space where every law does the same thing. Since 909 (the operator, 2026-11-28 1
 and pushes to N=1,048,576 after; fast before accurate; no backward compatibility, each build free to start a new
 study in a new folder.
 
-**How a study goes now** (910, 911). A dex put into a folder's `import/` is run again to N=4,096, best recorded score
-first, and checked chain by chain; every law gets a fingerprint (on each of its eight starts how the chain ended and
-each probe's trend over its three highest sizes, `observability/fingerprint.py`) and the dex is gathered into
-candidate zones and classes with no run made for it (`operations/dex_groups.py`). Then zones are searched one at a
-time (`operations/zone_search.py`): the lattice control P1, the zones the dex recorded, then the largest candidate
-zone not yet searched; a search judges the zone's laws, switches each term off, steps every parameter both ways and
-halves the gap, each point bought whole in the search's own campaign, each edge read again at 16,384 there. The fleet
-is in one of three modes, never mixed (`operations/modes.py`): the blind draw runs only when no zone has work, which
-with a dex read in is never.
+**How a study goes now** (913). A dex put into a folder's `import/` is run again to N=4,096, best recorded score
+first, and checked chain by chain. Every law gets the condition of each of its eight starts
+(`observability/conditions.py`: what was done to it, what it reads against the untouched lattice, and one judged
+word: full, empty, kept, a line, another, dark) and from them its class: what it keeps, changes or turns into a
+line. A candidate zone is one class inside one term set (`operations/dex_groups.py`). **A class that keeps a
+lattice is parked**: no zone, no search, no central law, no push. What is left is searched one zone at a time
+(`operations/zone_search.py`): the lattice control P1 is read, classed a keeper and parked; then the zones the dex
+recorded whose centre is not parked; then the zones in the order of their classes. A search switches each term off,
+steps every coupling both ways and halves the gap, each point bought whole in its own campaign, each step judged by
+all eight starts against the centre, each edge read again at 16,384 by the same judge. The fleet is in one of three
+modes, never mixed (`operations/modes.py`); when no zone waits the focus rests and the blind draw runs.
 
-**What runs.** Study 181 on 910 on the operator's host since 2026-11-28 about 23:15 local. Study 182 is designed for
-911 and 912 (`docs/OPERATIONS.md`, "Starting study 182"). 912 changes no behaviour of 911.
+**What runs.** Study 181 on 910 on the operator's host since 2026-11-28 about 23:15 local, its bundle of 2026-11-29
+07:16Z read in 913's notes. Study 182 is designed for 913 (`docs/OPERATIONS.md`, "Starting study 182") and not started.
 
-**The first thing to do** with a bundle of 181 (`docs/agent/NEXT_BUILD.md` has the rest):
+**The first thing to do** with a bundle of 182 (`docs/agent/NEXT_BUILD.md` has the rest):
 
-    python3 tools/study_181_reading.py <bundle>     # 181 by its criterion, P1 to P6, each with how it was read
-    python3 tools/dex_patterns.py <bundle>           # what the dex's laws are: the seven tables of 911's notes
+    python3 tools/study_182_reading.py <bundle>     # 182 by its criterion, P1 to P7, each holding, failing or not yet
+    python3 tools/conditions_reading.py <bundle>    # the dex by class, every step by both judges, the edges
 
-**What the session before learned from the data** (911's notes; `tools/dex_patterns.py` on study 180's bundle). Of the
-dex's 230 laws, none reads above d 1.44 from empty or random; six ring-makers (degree 2, d 1 everywhere) hold the
-scores of 38 and 19; every reading above that is a lattice start, which reads its own dimension where the law moves it
-under 0.165 accepted moves a node (1,290 of 1,310 told by that number), and the 53 laws of 27 are a bcc lattice
-thinned from degree 8 to 7. So today's zones map where a lattice is left standing. What that makes worth mapping is
-the first question in front of the operator (`docs/ROADMAP.md`, "Questions for the operator").
+**What the session before learned from the data** (913's notes, on study 181's bundle). 181 fails its criterion, 3 of
+5. Of the dex's 230 laws none reads above a line from empty or random; 139 only keep a lattice, 74 change one into
+something that reads another dimension (worn lattices), 17 make a line. 181 spent 35 of 56 core-hours on zones around
+keepers; 36 of its 80 edges held, none of 17 on beta, locality or swap. The old judge read the chain from empty
+alone: it said alike on 111 of 552 steps where another start had changed. At zero temperature the paper says exactly
+which lattices a law leaves untouched (1,248 of 1,248; `tools/frozen_on_paper.py`).
 
-**What to build** (`docs/ROADMAP.md`, "Next, in order"): 913, the search made faster, after 181's bundle says what
-910's loop does; then which zones, and by what.
+**What to build** (`docs/ROADMAP.md`, "Next, in order"): 914, what the paper test buys (a shadow stage first), then
+the search faster where 182's bundle says.
 
-**What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 908 to 912"): a
-prediction no bundle could be read for; a claim about a running study written before its data was read; a table too
-wide found only by the whole unit lane; an outputs record written in a clone without the calibration table.
+**What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 913" and "From the
+session of 908 to 912"): a rule's threshold cutting one cluster in two; a judge finer than the data holds; a scratch
+count repeated before it was read again; a prediction no bundle could be read for.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
-archive (`GSD<N>.tar.zst`) sent in the chat and a pull request against `main` where the session can push (908 to 912
+archive (`GSD<N>.tar.zst`) sent in the chat and a pull request against `main` where the session can push (908 to 913
 could not: their pull requests are to open, in order, on 907's); a bundle of the running study comes back with their
 words, and the data wins over any page.
 
 **The builds, in one breath** (each one's notes in `docs/build_notes/`; the operator's words in `docs/HISTORY.md`).
 871 to 885: law codes, the depth seeker, the engines, the dex (882), the zone unblocked. 886: the zone map. 887 to
 891: a dex read in and checked, a zone searched by stepping and halving, zones one after another. 892 to 901: the
-N-push, the fleet's three modes, a pushed seed's memory. 902: a consolidation. 903 to 906: laws read on paper, P1
-first, likeness that knows its seeds' spread, zones as classes, a seed probed where it is grown. 907: study 179 and a
-handover. 908: the Dex page, each claim's size, the machine beside a timing. 909: zones first, the dex grouped by
-fingerprint, study 180. 910: the fingerprint a trend, the search buying its points whole, study 181. 911: the dex
-best first and its scores on Home, a step's times, the dex studied, study 182. 912: this handover.
+N-push, the fleet's three modes, a pushed seed's memory. 902: a consolidation. 903 to 907: laws read on paper, P1
+first, likeness that knows its seeds' spread, zones as classes, study 179. 908 to 912: the Dex page, zones first, the
+fingerprint a trend, the search buying its points whole, the dex studied, studies 180 and 181, a handover. 913: the
+keepers parked, a step judged by every start, the frozen zone on paper, study 182.
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -80,37 +81,27 @@ stepped and halved, the edges read again, its central law pushed (it joins the e
 leaves free run its lines' next points ahead. **The blind ladder** with its gates only when no zone has work. A run of
 a mode not running stops within two seconds, its seed saved; a zone's run goes on when a law is pushed (903).
 
-**The zone choice now** (903; the operator, 2026-11-28 09:43: "we dont need many close neighbours ... we just need 1
-data point to probe around", and 09:56, "yes" to the lattice control's zone first and every law read on paper): every
-law is read on paper first (`research/degree_screen.py`): the degree its degree terms give every node, by how much,
-and how much its triangle and square terms weigh against that. A family whose degree terms force it (empty, pairs,
-rings, the cap) is written on paper with its degree edges and never run; a family whose triangles and squares weigh
-against its degree goes before one whose degree decides it, then by size as before; one law alone is a zone. Before
-any law of the dex, P1, the lattice control, run in the focus's own seeds campaign (S) with its own terms and
-budget (`zone_choice.KNOWN_FIRST`, `dex_check.known_first`, `zone_search.step_problem`). Since 910 the candidate
-zones choose among the dex's laws (`zone_choice.groups` with `dex_groups.zone_of`): within the paper's rank the
-largest candidate zone not yet searched, around its law with the most others near; a law a mapped zone read alike to
-its centre is passed over.
+**The zone choice now** (903, 913). Every law is read on paper first (`research/degree_screen.py`): a family whose
+degree terms force it (empty, pairs, rings, the cap) is written on paper and never run. P1, the lattice control,
+comes before any law of the dex, in the focus's seeds campaign (`zone_choice.KNOWN_FIRST`). Since 913 the dex is
+classed inside the check's own pass (`dex_groups.group`) before its first zone is chosen; parked laws are left out
+(`dex_groups.parked`); the zones go in the order of their classes (`dex_groups.order_of`: what reads above a line
+from empty or random, the changers from sound to breaking, the lines), then by the paper's rank and size; a
+candidate zone is searched once (`dex_check.searched`); a zone a dex brings is searched again from its recorded
+edges unless its centre is parked (`dex_check.imported_first`, 907); the ring method takes no law the dex's zones
+hold (`focus._chosen`).
 
-**The zone's judge now** (904; the operator, 2026-11-28 12:08, on P1's edges, "Fix it in 904"): the centre is read
-where its steps are, in E on their seeds and sizes, and again in N at 16,384 where its edges are; a curve of one form
-is the same within the phenotype's bands or within twice what its seeds tell apart (`phenotype.json` `seeds_apart`,
-each point's standard error from the spread between its seeds carried through the weighted fit), a power and a log
-compared in the centre's form (`observability/likeness.py`, `gsd-likeness-2`). Since 905 (the operator, 2026-11-28 13:16 and
-13:42, "yes to all"): at rest the search steps the couplings and beta and checks the move mix and locality once at
-50% each way (a change: not at rest, no edge); a curve parts only where it still parts at the
-largest size read (`gsd-likeness-3`, `gsd-zone-search-3`). Since 907 a zone a dex brings is a question: it passes no
-law over, and after P1 its centre is searched again with its recorded edges read first (`zone_search.imported`,
-`dex_check.imported_first`); 904's and 905's re-judging of old searches and zones is removed; zero first (the
-operator, 16:08): every term switched off is read before any line steps, and a term whose absence changes nothing is
-never stepped (`zone_search.essential`). Since 906 (the operator, 2026-11-28
-14:00) a seed and its probes are one unit of work: the executor that grew a seed probes it at once, the queue only for
-what that leaves; the fleet ladder's stops are four kinds. Every page follows an event stream
-fed by Postgres's notifications and reads again when the work changes; a pushed law keeps the code it was pushed with
-on every page, and a law page draws each size from the campaign of the law with the most seeds there. Since 910 the
-search's campaign (E) is the search's own: a point is bought whole (`zone_search.bought`), read when its runs, probes
-and summaries have ended (`own_reading`), an edge confirmed there at 16,384; the curves still judge, the
-fingerprint's verdict kept beside them (`docs/ARCHITECTURE.md`, "The search buys its own points").
+**The zone's judge now** (913; before it 904 to 910, the curves). A step is alike when every one of its eight starts
+is in the centre's state (`zone_search.judged`, `conditions.alike`); the curves' verdict of 904 and 905
+(`observability/likeness.py`: one form within the phenotype's bands or twice what the seeds tell apart, judged at
+the largest size read) and 910's fingerprint are kept beside each step and judge only where no condition is read.
+The centre is read where its steps are, in the search's own campaign E, and again at 16,384 where its edges are
+(904, 910); a point is bought whole and read when its runs, probes and summaries have ended (`own_reading`). Zero
+first (907): every term switched off is read before any line steps, and a term whose absence changes nothing is
+never stepped. No line on beta, locality or the swap share (the plan's `search.kinetic_lines`; 905's checks at rest
+are behind it). A centre its own reading classes a keeper ends `parked` before any step. A seed and its probes are
+one unit of work (906); every page follows the fleet's event stream (894). How each part works:
+`docs/ARCHITECTURE.md`, "The condition of every start, a law's class, and parking" and the two after it.
 
 ## Start here, in a fresh context
 
@@ -131,11 +122,12 @@ sometimes with the operator's words typed above it; a context that opens either 
 
 ## What is live
 
-* **Study 181** (910) runs on the operator's host since 2026-11-28 about 23:15 local; no bundle of it is read:
-  the first to arrive is read by `tools/study_181_reading.py`. **Study 182** (911) is designed and not started
-  (`docs/OPERATIONS.md`, "Starting study 182"). **Study 180** (909) ran from 20:26Z, its bundle of 22:01Z read
-  in 911's notes; **179** (907, on 908) to 20:22Z, read in 910's; **178** (887) on 904. A folder's mode is the
-  flag `fleet_mode`, its push list and the N-push's ladder the focus state's `pushed`, `depth_now` and
+* **Study 181** (910) runs on the operator's host since 2026-11-28 about 23:15 local; its bundle of 2026-11-29
+  07:16Z is read in 913's notes (`tools/study_181_reading.py`, `tools/conditions_reading.py`). Its push list holds 17
+  central laws, 10 of them of zones around a keeper: theirs to clear (`docs/ROADMAP.md`, "Questions for the
+  operator", B). **Study 182** (913) is designed and not started (`docs/OPERATIONS.md`, "Starting study 182"); it
+  replaces 911's design of that number. **Study 180** (909) is read in 911's notes; **179** in 910's. A folder's mode
+  is the flag `fleet_mode`, its push list and the N-push's ladder the focus state's `pushed`, `depth_now` and
   `campaigns.P` (`docs/ARCHITECTURE.md`, "The fleet's three modes", "A law pushed to the N limit").
 * **Studies 174 to 176** in folders of their own, stopped or the operator's; the baseline bundles are 174's of
   2026-11-24 14:22Z and 175's of 08:35Z. Every older folder (169 to 173, 156, 158) is the operator's to delete.
@@ -273,14 +265,13 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **902's to 912's pull requests** (#44 to #49, and 908's to 912's to open): theirs to merge, in that order.
-* **Study 181's bundles** (on 910): read by `tools/study_181_reading.py`. Study 182 on 911 or 912 when they choose.
-* **911's questions** (`docs/ROADMAP.md`, "Questions for the operator", open from 911): which zones are worth
-  the fleet; a thinned lattice and the score; probing an unmoved lattice; the frozen zone on paper; the blind draw
-  behind the zones. And 910's: where a zone's fingerprint is read.
-* **909's questions** (`docs/ROADMAP.md`, "Questions for the operator", "Open, from 909"): whether the degree a start
-  ends at joins the fingerprint; how much of a law's light may be a lattice it never moved; each probe's own peak
-  memory (from 908).
+* **902's to 913's pull requests** (#44 to #49, and 908's to 913's to open): theirs to merge, in that order.
+* **Study 182 started on 913**, with `dex_181` read in; its bundles are read by `tools/study_182_reading.py`.
+* **913's questions** (`docs/ROADMAP.md`, "Questions for the operator", open from 913): the lines (one zone a class,
+  taken); 181's push list; the score for a lattice that still reads as itself; an untouched start's runs; a thinned
+  tesseract kept or changed; what to build on the paper test. And 910's: where a zone's class is read.
+* **909's questions** (`docs/ROADMAP.md`, "Questions for the operator", open from 909): whether the degree a start
+  ends at joins the fingerprint; each probe's own peak memory (from 908).
 * **G133 off the push list** (`docs/ROADMAP.md`, "Questions for the operator"): unpushed at 2026-11-27 22:32Z.
 * **P1's edge in beta** (905's reading of 178's rows: beta up between 5% and 10%, reach's slope 0.954 to 1.097,
   every coupling alone alike to 10%): read again in 179's search of P1.

@@ -284,6 +284,8 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
                 carried.setdefault(law, []).append(entry["claim"])
             if isinstance(entry.get("fingerprint"), dict):
                 held["fingerprint"] = entry["fingerprint"]
+            if isinstance(entry.get("conditions"), dict):
+                held["conditions"] = entry["conditions"]
             for code in entry.get("codes") or []:
                 code = LC.upgraded(code, None)
                 if code and code not in held["codes"]:
@@ -393,6 +395,7 @@ def document(dex: dict) -> dict:
                                                                 for v in e.get("verified") or [])),
                    "claims": sum(1 for e in dex["laws"] if (e.get("claim") or {}).get("n")),
                    "fingerprints": sum(1 for e in dex["laws"] if e.get("fingerprint")),
+                   "conditions": sum(1 for e in dex["laws"] if e.get("conditions")),
                    "hosts": len(dex.get("hosts") or {})}}
 
 
@@ -413,7 +416,11 @@ def readme() -> dict:
                "wrote the dex read it: at N=4,096, for each start, how its chain ended (empty, cap, unmoved, moved), "
                "its mean degree and what each of the four probes read (null where it read nothing), with the "
                "readings at N=1,024 under `below`: what a folder reading the dex in groups its laws by before it "
-               "runs anything, and compares its own readings with; `hosts` the machines that ran its chains, each "
+               "runs anything, and compares its own readings with; each law's `conditions`, where the folder that "
+               "wrote the dex read them (observability/conditions.py): at N=4,096, for each start, its condition "
+               "(full, empty, kept, a line, another or dark), what was done to it, what it reads and its flags, from "
+               "which a law's class follows (what it keeps, changes, or turns into a line); a zone's central law "
+               "carries both where its own campaign read it there; `hosts` the machines that ran its chains, each "
                "under its id (CPU model, cores, threads, memory, system), a benchmark of that machine and never "
                "science: no score, check or fingerprint reads it"),
         CHAINS: ("one row per law, size, seed and start from every source: what a run again on the same science must "
@@ -543,10 +550,24 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
                   if row.get("candidate_id") is not None]
     for law, found in _probes_from(repo, campaigns, set(laws)).items():
         laws[law]["claim"] = {"probes_from": found}
+    from graph_scale_dynamics.observability import fingerprint as F
     from graph_scale_dynamics.operations import dex_groups
-    for law, found in dex_groups.prints(repo).items():
+    read, classed = dex_groups.prints(repo), dex_groups.conditions(repo)
+    for held in [z["central"] for z in zone_search.zones(state) if z.get("central")]:
+        law, of = str(held.get("law")), held.get("of")
+        if law in laws and of and (law not in read or law not in classed):
+            found = dex_groups.chains_of(repo, str(of), law)
+            if found and F.of_chains(found, F.AT_N) is not None:
+                read.setdefault(law, F.of_chains(found, F.AT_N))
+                mine = dex_groups.conditions_of(repo, str(of), law, F.AT_N, found)
+                if mine is not None:
+                    classed.setdefault(law, mine)
+    for law, found in read.items():
         if law in laws:
             laws[law]["fingerprint"] = found
+    for law, found in classed.items():
+        if law in laws:
+            laws[law]["conditions"] = found
     rungs = [_rung(row, str(row["candidate_id"]), name, sha, study) for row in rung_rows
              if str(row["candidate_id"]) in laws]
     regions = _regions_of({"regions": (state or {}).get("regions") or []}, study, set(laws), name)

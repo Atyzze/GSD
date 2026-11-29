@@ -61,6 +61,13 @@ def _print(square, cubic=("moved", 6.0, None, None, None, None)) -> dict:
             "starts": {"empty": cell("empty", 0.0, None, None, None, None), "square": cell(*square), "cubic": cell(*cubic)}}
 
 
+def _conditions(square, cubic=("dark", "thinned", "nothing")) -> dict:
+    def cell(state, did, reads, d=None):
+        return {"state": state, "did": did, "reads": reads, "flags": [], "d": d, "degree": 4.0, "moved": 0.0, "giant": 1.0}
+    return {"contract": "gsd-conditions-1", "n": 4096,
+            "starts": {"empty": cell("empty", "nothing", "nothing"), "square": cell(*square), "cubic": cell(*cubic)}}
+
+
 def test_the_laws_of_a_dex_are_grouped_as_they_are_compared_and_their_fingerprints_go_into_the_next_dex(
         isolated_postgres_schema, tmp_path, monkeypatch):
     from graph_scale_dynamics.db.repo import Repo, init_db
@@ -83,6 +90,11 @@ def test_the_laws_of_a_dex_are_grouped_as_they_are_compared_and_their_fingerprin
                                      ("S179-C8-G5", e, e_spec, 1)], recorded)
     here = {a: _print(lattice), b: _print(lattice), c: _print(("empty", 0.0, None, None, None, None)), d: _print(lattice)}
     monkeypatch.setattr(dex_groups, "print_of", lambda _repo, _campaign, law, at_n=4096: here.get(law))
+    changed = _conditions(("kept", "untouched", "its own", 2.0), ("another", "thickened", "another", 3.6))
+    classed = {a: changed, b: changed, c: _conditions(("empty", "emptied", "nothing"), ("empty", "emptied", "nothing")),
+               d: changed}
+    monkeypatch.setattr(dex_groups, "conditions_of",
+                        lambda _repo, _campaign, law, at_n=4096, chains=None: classed.get(law))
     with Repo(isolated_postgres_schema.dsn) as repo:
         study.start_study(repo, json.loads(json.dumps(SURVEY)), var=var, tree=ROOT, study="180", log=lambda *_a: None)
         home = study_seed.seeded_campaign(repo, "180")
@@ -106,8 +118,8 @@ def test_the_laws_of_a_dex_are_grouped_as_they_are_compared_and_their_fingerprin
             b: {"verdict": "confirmed", "code": "S179-C8-G2", "score": 27}})
         focus.save(repo, state)
         found = dex_groups.keep(repo, var.parent, force=True)
-        assert found == {"laws": 2, "zones": 1, "classes": 1, "alone": 0, "differs": 1, "unread": 0}, (
-            "grouped as the check goes")
+        assert found == {"laws": 2, "zones": 1, "classes": 1, "alone": 0, "offered": 1, "parked": 0, "differs": 1,
+                         "unread": 0}, "grouped as the check goes"
         assert dex_check.note_scores(repo, focus.load(repo)) is True, "a verdict moves what is told of a law's score"
         assert dex_check.scores_recorded(repo)[a]["verdict"] == "confirmed" and dex_check.scores_recorded(repo)[d]["verdict"] is None
         state = focus.load(repo)
@@ -117,12 +129,25 @@ def test_the_laws_of_a_dex_are_grouped_as_they_are_compared_and_their_fingerprin
         state["dex_check"]["done_utc"] = "2026-11-28T21:00:00Z"
         focus.save(repo, state)
         found = dex_groups.keep(repo, var.parent, force=True)
-        assert found == {"laws": 3, "zones": 2, "classes": 2, "alone": 1, "differs": 1, "unread": 1}, (
-            "a law denied is not grouped; one stopped below 4,096 has no light to group it by")
+        assert found == {"laws": 3, "zones": 2, "classes": 2, "alone": 0, "offered": 1, "parked": 1, "differs": 1,
+                         "unread": 1}, (
+            "a law denied is not grouped; one stopped below 4,096 has no reading to class it by; one no start of "
+            "which reads is parked")
         assert dex_groups.keep(repo, var.parent, force=True) is None, "nothing new: not grouped again"
         held = focus.load(repo)["dex_groups"]
         first = held["zones"][0]
         assert first["laws"] == sorted([a, b]) and first["best"] == 27 and first["codes"][a] == "S179-C8-G1"
+        assert (first["name"], first["role"], first["parked"]) == ("changes cubic, keeps square", "changes", None)
+        assert ["cubic", "another", "thickened", "another", 3.6, []] in first["starts"]
+        assert held["zones"][1]["parked"] == "no start reads: nothing to map" and held["offered"] == 1
+        assert held["parked"] == {"zones": 1, "laws": 1, "classes": 1} and held["conditions"] == "gsd-conditions-1"
+        assert [(entry["name"], entry["laws"], entry["parked"] is None) for entry in held["classes"]] == [
+            ("changes cubic, keeps square", 2, True), ("no start reads", 1, False)]
+        assert held["classes"][0]["code"] == "S179-C8-G2" and held["classes"][0]["term_sets"] == [
+            "degree_cube_sum, square_edge_overlap"]
+        assert dex_groups.parked(focus.load(repo)) == {c: "no start reads: nothing to map"}
+        assert dex_groups.order_of(focus.load(repo)) == {a: 1, b: 1}
+        assert dex_groups.class_of(focus.load(repo), c)["role"] == "dark"
         assert first["terms"] == ["degree_cube_sum", "square_edge_overlap"] and first["dynamics"] == "finite temperature"
         assert ["square", "unmoved", ["steady", 2.0], ["steady", 2.0], ["none", None], ["steady", 2.0]] in first["strip"]
         assert first["strip"][0][:2] == ["empty", "empty"] and held["sizes"] == [256, 1024, 4096]
@@ -136,7 +161,8 @@ def test_the_laws_of_a_dex_are_grouped_as_they_are_compared_and_their_fingerprin
             "a fingerprint recorded under another rule is not compared")
         assert held["unread"] == [{"law": e, "code": "S179-C8-G5"}]
         shown = dex_groups.reading(focus.load(repo))
-        assert [z["status"] for z in shown["zones"]] == ["waiting", "waiting"] and shown["searched"] == 0
+        assert [z["status"] for z in shown["zones"]] == ["waiting", "parked"] and shown["searched"] == 0
+        assert shown["offered"] == 1
         state = focus.load(repo)
         state["current"] = {"law": a, "label": "S180-C8-G1", "of": home}
         state["zones"] = [{"centre": c, "stage": "mapped", "region": "Z1", "ended_utc": "2026-11-28T21:30:00Z",
@@ -150,10 +176,12 @@ def test_the_laws_of_a_dex_are_grouped_as_they_are_compared_and_their_fingerprin
         check, grouped = synced["phases"]
         assert (check["key"], grouped["key"]) == ("check", "grouped") and [r["n"] for r in check["by_n"]] == [64, 256, 1024, 4096]
         assert grouped["done"] == 4 and grouped["of"] == 4 and grouped["unread"] == 1, "every law looked at: done"
-        assert grouped["zones"] == 2 and grouped["differs"] == 1
+        assert grouped["zones"] == 2 and grouped["differs"] == 1 and grouped["offered"] == 1
+        assert grouped["parked"] == {"zones": 1, "laws": 1, "classes": 1}
         written = D.of_folder(repo, blobs=None, import_folder=folder)
         by = {entry["law"]: entry for entry in written["laws"]}
         assert by[a]["fingerprint"] == here[a] and by[c]["fingerprint"]["starts"]["square"]["state"] == "empty"
         assert by[b]["fingerprint"] == here[b], "this folder's reading, not the one it was handed"
         assert "fingerprint" not in by[d], "a law not grouped here carries none from here"
-        assert D.document(written)["counts"]["fingerprints"] == 3
+        assert D.document(written)["counts"]["fingerprints"] == 3 and D.document(written)["counts"]["conditions"] == 3
+        assert by[a]["conditions"] == changed and "conditions" not in by[d], "and its conditions, its class's ground"

@@ -4388,6 +4388,50 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
   getElementById('dexGroupsAlone').open = true;
   map.render(Object.assign({}, FOCUS_PAGE, { groups }));
   if (!getElementById('mapGroups').innerHTML.includes('<details class=dex-groups-alone id=dexGroupsAlone open>')) throw new Error('the laws alone fold back when the page is drawn again (180: within a second)');
+  const starts = (cells) => ['empty', 'given', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'].map((name, i) => [name].concat(cells[i]));
+  const DARK = ['dark', 'thinned', 'nothing', null, []];
+  const classed = Object.assign({}, groups, { contract: 'gsd-dex-groups-3', conditions: 'gsd-conditions-1', offered: 2,
+    parked: { zones: 1, laws: 2, classes: 1 },
+    classes: [{ number: 1, name: 'changes tesseract, keeps bcc', role: 'changes', role_words: 'changes a lattice, which then reads another dimension',
+                laws: 3, families: 1, term_sets: ['degree_anchor k=7, induced_square_count'], zones: [1], offered: [1], parked: null, moves: 3,
+                of: 'a1'.repeat(32), code: 'S178-C15-G2302',
+                starts: starts([['empty', 'nothing', 'nothing', null, []], DARK, DARK, DARK, DARK, ['kept', 'thinned', 'its own', 3.05, []], DARK,
+                                ['another', 'thinned', 'another', 4.2, ['rising']]]) },
+              { number: 2, name: 'makes a line from every start', role: 'line', role_words: 'makes a line from empty or random', laws: 1, families: 1,
+                term_sets: ['degree_cube_sum'], zones: [2], offered: [2], parked: null, moves: 0, of: 'b1'.repeat(32), code: 'S176-C6-G3562',
+                starts: starts(Array(8).fill(['a line', 'thinned', 'a line', 1.0, []])) },
+              { number: 3, name: 'keeps triangular', role: 'keeps', role_words: 'keeps a lattice it was given', laws: 2, families: 1,
+                term_sets: ['square_count'], zones: [3], offered: [], parked: 'a lattice kept: no zone drawn, no search, no central law, no push',
+                moves: 0, of: 'c1'.repeat(32), code: 'S176-C12-G9',
+                starts: starts([['empty', 'nothing', 'nothing', null, []], DARK, DARK, ['kept', 'untouched', 'its own', 2.0, ['early']], DARK, DARK, DARK, DARK]) }],
+    zones: groups.zones.map((z, i) => Object.assign({}, z, { name: ['changes tesseract, keeps bcc', 'makes a line from every start', 'keeps triangular'][i],
+      role: ['changes', 'line', 'keeps'][i], status: i === 2 ? 'parked' : z.status,
+      parked: i === 2 ? 'a lattice kept: no zone drawn, no search, no central law, no push' : null,
+      starts: i === 0 ? starts([['empty', 'nothing', 'nothing', null, []], DARK, DARK, DARK, DARK, ['kept', 'thinned', 'its own', 3.05, []], DARK,
+                                ['another', 'thinned', 'another', 4.2, ['rising']]]) : undefined })) });
+  map.render(Object.assign({}, FOCUS_PAGE, { groups: classed }));
+  const c = getElementById('mapGroups').innerHTML;
+  for (const want of ['<b>1 of 2</b> candidate zones searched', '<b>2</b> laws parked in 1 classes: no zone, no search, no push',
+                      '<table class="dex-groups dex-classes">', '<b>changes tesseract, keeps bcc</b>', 'changes a lattice, which then reads another dimension',
+                      '<b>keeps triangular</b>', '<tr class="dex-class dex-class-parked">', 'title="a lattice kept: no zone drawn, no search, no central law, no push">parked</span>',
+                      '1 of 1 zone searched', '0 of 1 zone searched', '3 move it', 'S176-C12-G9</a> <span class=muted>to show</span>',
+                      '<details class=dex-class-folded id="dexClass3"><summary>its 2 laws</summary>', 'candidate=' + 'c2'.repeat(32) + '&amp;campaign=8',
+                      'bcc start: kept (thinned, reads its own at 3.05)', 'tesseract start: another (thinned, reads another at 4.2); rising',
+                      'triangular start: kept (untouched, reads its own at 2); early', 'class="dex-cond dex-cond-kept" style="background:#7746E0"',
+                      'class="dex-cond dex-cond-a-line"', '>K</i>', '>A</i>', '>L</i>', 'a class that keeps a lattice is parked',
+                      '<small class=muted>changes tesseract, keeps bcc</small>', 'the 1 laws alone']) {
+    if (!c.includes(want)) throw new Error(`913: the classed dex lacks "${want}": ${c.slice(0, 2400)}`);
+  }
+  if (c.includes('dexFolded3') || /<tr class="dex-zone-parked">/.test(c)) throw new Error('913: a parked zone is not drawn among the zones offered to the search');
+  getElementById('dexClass3').open = true;
+  map.render(Object.assign({}, FOCUS_PAGE, { groups: classed }));
+  if (!getElementById('mapGroups').innerHTML.includes('<details class=dex-class-folded id="dexClass3" open>')) throw new Error('913: a class folded open stays open when the page is drawn again');
+  const parkedSync = JSON.parse(JSON.stringify(done));
+  Object.assign(parkedSync.phases[1], { offered: 42, parked: { zones: 55, laws: 143, classes: 10 } });
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: parkedSync }));
+  for (const want of ['143 laws parked in 10 classes', '42 zones offered to the search']) {
+    if (!getElementById('mapSync').innerHTML.includes(want)) throw new Error(`913: the sync lacks "${want}"`);
+  }
   const laws = [{ role: 'Dex laws', part: 'a Dex law, read again here', campaign: '8', law: '56'.repeat(32), label: 'S180-C8-G3', sizes: [64, 4096], seeds: 3, planned: 6,
                   done: 3, running: 2, queued: 1, now: [{ n: 4096, seeds: [0, 1] }], seconds: 40, started_utc: '2026-11-27T00:29:20Z', progress: 0.5 },
                 { role: 'blind', part: 'the blind draw', campaign: '1', law: '57'.repeat(32), label: 'S180-C1-G9', sizes: [64], seeds: 3, planned: 3, done: 0, running: 1,

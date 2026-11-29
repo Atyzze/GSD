@@ -543,5 +543,11 @@ tr.map-role.dex-side-scouting td:first-child { box-shadow: inset 3px 0 0 rgba(86
 .dex-bar-line { margin-top: 3px; }
 .dex-bar-reads { margin-top: 1px; max-width: 30em; line-height: 1.25; }
 .dex-zone-folded { display: inline-block; vertical-align: top; }
+.dex-class-folded { display: inline-block; vertical-align: top; } .dex-class-folded summary { cursor: pointer; color: var(--muted); }
+.dex-classes { margin: 4px 0 10px; } .dex-classes tr.dex-class-parked td { opacity: .78; }
+.dex-classes tr.dex-class-parked td:first-child { box-shadow: inset 3px 0 0 #e3b341; }
+.dex-conds { display: inline-flex; gap: 1px; vertical-align: middle; }
+.dex-cond { display: inline-block; width: 11px; height: 14px; border-radius: 1px; font: 700 8px/14px var(--mono); text-align: center; font-style: normal; background: rgba(255,255,255,.07); color: rgba(255,255,255,.6); }
+.dex-cond-kept, .dex-cond-a-line, .dex-cond-another { color: #0d1117; }
 .dex-zone-folded summary { cursor: pointer; color: var(--muted); }
 .dex-bar-block i.dex-spec-none { background: rgba(255,255,255,.07); color: rgba(255,255,255,.55); }

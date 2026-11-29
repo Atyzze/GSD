@@ -1,4 +1,4 @@
-# Where we are, at build 912
+# Where we are, at build 913
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,9 +35,9 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-Study 181 on 910 since about 23:15. Study 180 (909) read at 22:01Z: synced in 50 minutes, 230 of 231 laws confirmed, 108 candidate zones.
-The project rests on two bundles and the calibration table, nothing older (2026-11-24 16:34): 174's of 14:22Z (the
-blind draw, 8,131 laws read) and 175's of 08:35Z (595 variants around 174's 35 settled laws), the paper's draft on them.
+Study 181 on 910 since 2026-11-28 about 23:15, its bundle of 2026-11-29 07:16Z read (below); study 182 is designed for
+913 and not started. The project rests on two bundles and the calibration table, nothing older (2026-11-24 16:34):
+174's of 14:22Z (the blind draw, 8,131 laws read) and 175's of 08:35Z (595 variants), the paper's draft on them.
 
 ## What they show
 
@@ -47,39 +47,39 @@ settle a probe from empty or random, all one dimensional: five open strings, fou
 chain of small cliques. Two laws whose starts agree, H31 and fdc563a72c98, are small worlds: their reach stays within
 twice a random graph's of their degree and their d rises with N, so not a space of d 4. **Read again at 860**: those
 counts count every seed; the folder's score counts only seeds that stopped changing: 46 laws on 174's bundle of 23:19Z,
-59 on 06:26Z's (four rings at 19, a lattice at 18), and five of 176's first ten score 0. Its d_w readings of 4 to 8.6
-are one seed of three at small sizes, on graphs in pieces or trees the next sizes refuse: drawn faint since 861.
+59 on 06:26Z's (four rings at 19, a lattice at 18), and five of 176's first ten score 0.
+
+**What the dex is (913, on study 181's bundle).** Of its 230 laws none makes a space: 139 only keep a lattice they
+were given, 74 wear one down until it reads another dimension, 17 make a line. Study 181 spent 35 of its 56
+core-hours on zones around keepers, and 36 of its 80 edges held. Your suspicion was right: the keepers are now
+classes of their own, told from each start's condition, and parked. At zero temperature paper alone says which
+lattices a law leaves untouched: right on 1,248 of 1,248 starts.
 
 **The trap from empty** (an outside review, and 854's own run): P1, whose lowest energy is the square lattice, gets
 68% to 81% of the way there from empty, worse as N grows. Until a known law grows its geometry from empty, "nothing
 grows from empty" cannot be told from "nothing can get there under these moves".
 
-## What 800 to 912 changed
+## What 800 to 913 changed
 
-The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843); 844
-study 174; 845 to 853 study 175; 854 the paper's draft; 855 the ledger; 856 study 176; 857 to 870 Home, the focus, the
-Map page, an import folder. 871 to 880: law codes, the depth seeker, the C and assembly engines, phenotypes. 881:
-study 177. 882: the dex. 883 to 885: the zone unblocked, live, one at a time. 886: the zone map. 887: study 178, a dex
-verified first, the first zone chosen. 888: the dex read again to 4,096, law by law. 889: a law pushed to the N limit.
-890: a zone searched by stepping and halving. 891: zones one after another. 892: a pushed law holds the host.
-893: three modes, the N-push its own ladder. 894: one code a law. 895: a handover. 896: the N-push's probes its slots.
-897: every seed it buys read, stopped at 1,048,576. 898: graphs grown counted. 899: a pushed seed held at 1.1 times.
-900: 3 seeds a rung. 901: a resumed seed in a fresh one's memory. 902: a consolidation. 903: shared fleet, laws on paper,
-P1 first. 904: seeds-aware likeness. 905: zones as classes. 906: a seed probed where grown. 907: study 179. 908: the Dex
-page. 909: zones first, the dex grouped. 910: the fingerprint a trend, points bought whole. 911: the dex studied. 912: a handover.
+The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
+studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
+(886): a dex verified first, a zone searched by stepping and halving, a law pushed to N=1,048,576 (887 to 901). 903 to
+907: laws read on paper, zones as classes, study 179. 908 to 912: the Dex page, zones first, the dex studied. 913:
+the keepers parked, a step judged by every start, the frozen zone on paper, study 182.
 
 ## What comes next
 
-Study 181's bundle read by its criterion; 913 the search made faster (one seed to scout, a line in one round, its edge
-fitted, several zones at once); then which zones, the atlas, scoring; far off, an open network (the far road).
+Study 182 on 913: the dex of 181 read in, about 140 laws parked, about 42 zones searched where 181 had 112, then the
+blind draw. Then 914: what to build on the paper test, and the search faster only where 182 says it must be.
 
 ## The decision in front of you
 
-1. **Which zones are worth the fleet**: of the dex's 230 laws none reads above d 1.44 from empty or random; every
-   reading above it is a lattice start a law barely moved. Search what changes a start and still reads, first?
-2. **Whether a known law must grow its geometry from empty first** (recommended, before more compute from empty):
-   parallel tempering is the cheapest remedy, an engine change of about a build, its known answers read again after.
-3. **Where the archive of the older data goes public**: a GitHub release now, a Zenodo DOI with the paper (recommended).
+1. **Start study 182** on 913 in a new folder with `dex_181` in its `import/`, and stop 181 (or, if 181 runs on, take
+   the keepers' central laws off its push list: 10 of the 17 waiting, and the one running).
+2. **Is a tesseract thinned by an eighth kept or changed?** The instrument reads it 0.4 above an untouched one, so
+   913 searches those 28 laws as one zone; a half instead of a quarter would park them. Read that zone first.
+3. **The score**: a lattice that still reads as itself scoring 1, thinned or not, would drop 13 laws from 27 to 1.
+   Recommended after 182. The older questions (the trap from empty, where the old data goes public) stand.
 
 ## Words you will see
 

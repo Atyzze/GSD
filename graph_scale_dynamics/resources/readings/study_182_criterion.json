@@ -1,21 +1,23 @@
 {
  "contract": "gsd-study-criterion-1",
  "study": "182",
- "committed_utc": "2026-11-28T22:40:32Z",
+ "committed_utc": "2026-11-29T08:32:57Z",
  "committed_before": "study 182's first start, in any folder, and before any law it names was run in it",
  "design": "graph_scale_dynamics/resources/readings/study_182_design.json",
- "design_sha256": "2ee46590e2a570260ff45f1eb46ba84f2e5e759cf6a91de2c35759340b27828c",
- "question": "The operator's (2026-11-28 23:03): does a dex read in show its best laws recovered within minutes, and does the search's pace, now written down step by step, hold what study 181 predicted of it?",
- "read_on": "a bundle's own files only, after 181's prediction of a step's minutes proved unreadable from one: focus.json (the check's laws with when each was judged; each zone's pace, judges and edges; the events) and the chains table",
+ "design_sha256": "ebc766bc73d980b5d04608527e0098d4ebd8b48106722160dc3636932bcc11e3",
+ "question": "The operator's (2026-11-29 08:19): when the laws that only keep a lattice are told from their starts' conditions and parked, is what is left a few dozen zones the search maps in a night, with edges that hold, and does the blind draw then run?",
+ "read_on": "a bundle's own files only, each prediction by tools/study_182_reading.py, written and tested before this design: focus.json (the dex's classes, its zones offered and parked, each zone searched with its centre's class, its steps, its two judges and its edges, the push list, when the check ended and when no zone was left), study.json (the blind campaigns' graphs) and, for P7, report 28's values and the chains table",
+ "numbers_from": "study 181's bundle of 2026-11-29T07:16:17Z read by tools/conditions_reading.py on build 913 (its notes): of 230 dex laws 139 keep a lattice, 74 change one, 7 turn one into a line, 10 make a line; 42 zones offered, 55 parked holding 143 laws; of 181's 80 edges 14 are edges by the conditions, 12 of them held at 16,384; the curves say alike where a start's condition differs on 111 of 552 steps; 181's 7 zones around a centre that is no keeper cost 21.3 core-hours, 3.0 each, and the fleet gave its zones 6.8 core-hours an hour",
  "predictions": {
-  "P1": "the laws the dex records at its highest score are the first judged: every law of the top score is confirmed within 10 minutes of the folder's start, and no law is judged before a law of a higher recorded score by more than 2 minutes (180: its two laws of 38 were laws 168 and 169 of 231, at minute 33)",
-  "P2": "the lattice control's centre runs seeds 0 to 2 at each size in the focus's seeds campaign, and no law taken from the dex is run there (180: seeds 0 to 5 at five sizes, 30 runs)",
-  "P3": "every step judged carries when it was bought and when it was read; the median from one to the other is at most 3 minutes in every zone mapped (179: 4.4 minutes; 181's P3, readable here)",
-  "P4": "every edge of a mapped zone is read at 16,384 within 20 minutes of being bought (its pace's longest; 180: 102 of 135 confirmation runs done five minutes in, each law run again from 64)",
-  "P5": "the sync is the check alone, done within 75 minutes of the folder's start, and the candidate zones number at least 76 and at most 160 with the classes fewer, as in 181",
-  "P6": "reported: each zone's judges (how often the fingerprint agrees with the curves on a step); the zones mapped an hour; how many laws of each candidate zone read alike to its centre; and, from tools/dex_patterns.py on the bundle, whether any law reads 1.75 or more from empty or random (180: none of 230)"
+  "P1": "of the dex's laws classed, 54% to 67% keep a lattice (139 of 230, 60%, on 181's bundle)",
+  "P2": "30 to 55 zones are offered to the search, against 112 candidate zones in 181 (42 on 181's bundle)",
+  "P3": "no zone is stepped or mapped around a centre of a parked class, and no law on the push list is parked or was put there by a parked zone (181: 11 of 18 zones and 10 of 17 waiting laws); a centre read, classed a keeper and parked with no step, as the lattice control is, is said and is no failure",
+  "P4": "at least 70% of the edges found at N=4,096 hold at 16,384, the inside like the centre and the outside not, by the condition of the starts; judged from ten edges (181: 45% by the curves; 12 of the 14 that are edges by the conditions)",
+  "P5": "at least 95% of the steps judged carry both judges' verdicts, and on at least one in ten of those the curves say alike where a start's condition differs (181: 111 of 552)",
+  "P6": "no zone is left within 20 hours of the check's end, every zone offered mapped, passed over inside one or written on paper, and the blind draw has then run (42 zones at 3.0 core-hours, a quarter less without the lines on how the chain moves, at 6.8 core-hours an hour: about 14 hours; it rests on seven zones and is the weakest)",
+  "P7": "no law reads above a line from empty or random at N=4,096 and still does at 16,384 (181: none of 230 dex laws; 2 of 704 points, both graphs in pieces, neither at 16,384): the project's question put as a prediction the study would be glad to see fail"
  },
- "not_predicted": "what the light drawn by size shows that the light drawn by probe does not: it judges nothing; and whether the page's top list is right, which no bundle carries",
- "passes": "when P1 to P5 hold on the study's first bundle after the lattice control's zone and one candidate zone are mapped; P6 is reported",
- "what_follows": "913: the search made faster on what 181 and this study measure: one seed to scout, a line sampled wide in one round and its edge fitted, several zones at once; and the choice of which zones are worth the fleet (docs/ROADMAP.md, 'Questions for the operator', from 911)"
+ "not_predicted": "what the blind draw finds; whether the frozen zone on paper names the edge where a lattice stops being untouched (tools/frozen_on_paper.py, read on 181's bundle in 913's notes); what the zones' central laws read at 1,048,576",
+ "passes": "when P1 to P7 hold on the first bundle sent after no zone is left, or after 20 hours from the check's end, whichever comes first; an earlier bundle is a progress reading, each prediction said as holding, failing or not yet",
+ "what_follows": "a pass: the zone map of what changes a lattice is the study's result, the score's revision is put to the operator on its classes (docs/ROADMAP.md, 'Questions for the operator'), and 914 makes the search faster only where P6 says it must; a failure of P4 or P5 says the judge is not yet the one wanted; of P7, that a law makes something from nothing: it is read at every size before anything else"
 }

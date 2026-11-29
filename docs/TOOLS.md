@@ -365,6 +365,24 @@ How a study's fleet spent its simulations, from a study bundle, and between two 
 
     python3 tools/fleet_reading.py <bundle> [--against <an earlier bundle or its reading>] [--json <out>] [--md <out>]
 
+## tools/frozen_on_paper.py
+
+The frozen zone on paper, set beside what a study ran (913, contract `gsd-frozen-on-paper-reading-1`, on
+`research/frozen_paper.py`, `gsd-frozen-on-paper-1`; the operator's question of 2026-11-28 23:16 about a formula, and
+their word of 2026-11-29 08:14 to build it as a reader first). At zero temperature a move is taken when the energy
+does not rise, so a lattice start is untouched exactly when every single move raises it. For a law and a lattice the
+reader takes the reference engine's own energy change (`engine._energy_model`, `engine.swap_change`) for every move
+at one node of the lattice built at `--n` (1,024): each delete, each add to every other node, and where the law
+swaps, every swap of an edge at that node with an edge within four steps and with one far away; a lattice start is
+the same at every node (held by a test). It runs no chain. Two readings on a bundle: the dex's laws at zero
+temperature, six lattices each, against the starts no seed moved at 1,024 and at 4,096; and, along each coupling
+line of every zone searched at zero temperature, each step's lattices the centre leaves untouched, on paper against
+the run, with the first step that moves each. A law at a finite temperature is not read: a move that raises the
+energy is taken at a rate there. On study 181's bundle the paper and the runs agree on 1,248 of 1,248 lattice starts
+and 168 of 168 steps. About six minutes on two cores for the dex, twenty with the lines.
+
+    python3 tools/frozen_on_paper.py <bundle or its .tar.zst> [--n 1024] [--workers 2] [--no-lines] [--json <out>]
+
 ## tools/gate.py
 
 The gate's two lanes, one command each (`docs/OPERATIONS.md`, "The gate's two lanes, on any host").
@@ -645,6 +663,22 @@ reach over N from `tables/rungs`, each described by the fewest of a constant, a 
 categories those make, counted over the laws; and the calibration geometry whose phenotype each law shares most.
 
     python3 tools/phenotype_reading.py <bundle> [--table <calibration table>] [--json <file>]
+
+## tools/conditions_reading.py
+
+A study bundle read by the condition of every start (913, contract `gsd-conditions-reading-1`, on
+`observability/conditions.py`; the operator, 2026-11-29 08:19: "more 'probes' that check for specific conditions").
+It is the handover's scratch script made a tool on the build's own module, and it runs nothing: each law's chains are
+rebuilt from report 28's values and the chains table (the accepted moves of every seed, so "untouched" is every
+seed's). Six parts: the dex by class (what its laws keep, change or turn into a line, the classes, the zones offered
+and parked, the recorded scores by what a law does, any twin start reading above a line); every step of every search
+judged again by all eight starts against the curves' verdict, and where each line's first change falls by each
+judge; the edges (across which a condition changes, on which it still does at 16,384, which are edges by the new
+judge and hold by it); a kept lattice told early, per start and per law; each start from 4,096 to 16,384; where the
+search's time and the push list went by the centre's class. On study 181's bundle: `docs/build_notes/BUILD913_NOTES.md`.
+`--json` keeps every row, the lines and edges one by one.
+
+    python3 tools/conditions_reading.py <bundle or its .tar.zst> [--json <out>]
 
 ## tools/dex_patterns.py
 
@@ -1000,7 +1034,8 @@ says so; a bundle of another study is a dry run (on 172's last bundle: 46 s, abo
 
 ## tools/study_181_reading.py
 
-Study 181's criterion read on a bundle (912, contract `gsd-study-181-reading-1`;
+Study 181's criterion read on a bundle (912, contract `gsd-study-181-reading-2` since 913 reads the two judges of a
+910 bundle from each finished search's benchmark, where 912's said "0 of 0";
 `graph_scale_dynamics/resources/readings/study_181_criterion.json`, P1 to P6), each prediction with whether it holds,
 what was read and how: directly, by proxy, or not in a bundle. P1 the sync's minutes and the grouping after it
 (`focus.json`, the check's laws and the grouping's time); P2 the candidate zones, the classes and the largest zone of
@@ -1015,6 +1050,21 @@ and P2 hold and P3 to P5 fail, as they should: 40 minutes of steps, 313 decision
 edge laws in the zone campaign.
 
     python3 tools/study_181_reading.py <bundle or its .tar.zst> [--json <out>]
+
+## tools/study_182_reading.py
+
+Study 182's criterion read on a bundle (913, contract `gsd-study-182-reading-1`;
+`graph_scale_dynamics/resources/readings/study_182_criterion.json`, P1 to P7), written and tested before the study
+was designed, each prediction with whether it holds, fails or cannot be said yet. P1 the share of the dex's laws in
+a class that keeps a lattice; P2 the zones offered to the search; P3 no zone stepped or mapped around a centre of a
+parked class and no parked law on the push list (a centre read, classed and parked with no step is listed, not
+failed); P4 the share of edges held at 16,384, judged from ten; P5 both judges' verdicts on the steps, and how often
+the curves say alike where a start's condition differs; P6 the hours from the check's end to no zone left, and the
+blind draw's graphs after (`focus.json`, `study.json`); P7, from report 28's values and the chains table through
+`tools/conditions_reading.py`, any law that reads above a line from empty or random at 4,096 and still does at
+16,384, each named. A bundle of a build before 913 carries no classes: P1 to P3 read "not yet".
+
+    python3 tools/study_182_reading.py <bundle or its .tar.zst> [--json <out>]
 
 ## tools/study_baseline.py
 

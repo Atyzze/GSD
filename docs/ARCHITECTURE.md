@@ -964,6 +964,61 @@ quarter apart, `apart` and no step. `dex_groups.bar` carries them to the page be
 its `central` law and how many of its laws read `alike` to its centre (`standing`). What the dex's laws are, read
 this way and by how far each start was moved, is `tools/dex_patterns.py` (`docs/build_notes/BUILD911_NOTES.md`).
 
+**The condition of every start, a law's class, and parking** (913, `observability/conditions.py`,
+`gsd-conditions-1`; `operations/dex_groups.py`, `gsd-dex-groups-3`). The fingerprint above says what each probe read
+and how it trended; it does not say what the law did to the start, and by it 99 of study 181's 112 candidate zones
+were a single law, most of them a lattice left as it was. A condition is read per start and size from the chain's own
+numbers, with no run: **what was done** to it (a lattice start: `untouched`, no accepted move on any seed; `thinned`,
+`thickened` or `rewired`, its mean degree below, above or within the catalogue's 5% of the lattice's; `breaking` or
+`in pieces`, its giant piece under 0.9 or under half; `emptied`; `full`, at the cap on half its seeds; the empty and
+random starts: `nothing`, `a graph`, `a graph at the wanted degree` of the paper screen, `in pieces`, `full`);
+**what it reads** (`its own`: every one of d_s, d_V and d_B it reads is within a quarter of what the calibration
+table reads on the untouched lattice at that size, `starts_reading.table_references`, the lattice's whole dimension
+standing in below 1,024; `a line`: their middle at most 1.5; `another`; `nothing`; d_w, the walk's own exponent, is
+never in it); three **flags** that judge nothing (`apart`: d_s and d_V more than a half apart; `rising`: the middle
+up by more than a quarter over the last size; `early`: untouched at 1,024); and from those the one word that is
+judged, the start's **state**: `full`, `empty`, `kept` (a lattice untouched or reading its own), `a line`,
+`another`, `dark`. Two laws are alike when every start read on both is in the same state (`alike`, `differing`).
+A law's **class** is what its states add up to and of which lattices (`role`, `class_of`, `class_name`): it reads
+above a line from empty or random; it changes a lattice, which then reads another dimension ("changes tesseract,
+keeps bcc"); it turns a lattice into a line; it makes a line from empty or random; it keeps a lattice; or no start
+reads. `consolidated` makes the dex's candidate zones, one class inside one term set, in the order they are
+searched: the first role first, the changers from sound to those whose probes are apart to those breaking, then by
+size and recorded score. **Parking**: a class that keeps a lattice, or of which no start reads, is parked whole; of
+a class of lines the first zone is offered and the rest parked under it. A parked zone is not drawn among the zones
+offered, its laws are left out of the choice (`dex_check.choose`), no search takes one as its centre and so no
+central law of one joins the push list; the ring method takes no law the dex's zones hold (`focus._chosen`). Parking
+is a label in the focus state (`dex_groups.parked`), read again from the check's own readings whenever the dex is
+grouped, and deletes nothing. `dex_groups.group` classes the dex inside the check's own pass before the first zone is
+chosen, and `dex_groups.keep` every minute for the page; each law's conditions are kept under the flag
+`dex_conditions` and written into the dex beside its fingerprint.
+
+**A search judged by all eight starts** (913, `operations/zone_search.py`, `gsd-zone-search-5`; the plan's `search`).
+To 912 a step was alike when its kind and the curves of its chain from empty matched the centre's
+(`likeness.alike`); on study 181's steps that judge said alike on 111 of 552 where a lattice or the random start had
+changed its state, and other on 67 where none had. Since 913 `judged` asks the conditions first (`by_conditions`):
+alike when every start is in the centre's state, the reason naming the start that is not; the curves judge only
+where no condition is read (a point stopped before its size). Each step keeps the curves' verdict beside
+(`curves`: alike, why, and which judge decided) and the fingerprint's (`light`); a zone's `judges` count how often
+they part. An edge is read again at the confirm size by the same judge (the inside like the centre, the outside
+not), with `changed` (a state still differs across it) and `curves` (what the curves alone would have said). The
+centre's class is read with its first reading (`class_of_centre`); a centre of a parked class ends the search as
+`parked` before any step is bought, with no campaign of steps, no region and no push: the lattice control does. A
+zone's own laws are judged against its centre from the conditions the check kept, with no run. `lines_for` steps
+the couplings only when the plan's `search.kinetic_lines` is false (beta, locality and the swap share neither
+stepped nor switched off); the path stays for a plan that turns it on.
+
+**The frozen zone on paper** (913, `research/frozen_paper.py`, `gsd-frozen-on-paper-1`; `tools/frozen_on_paper.py`).
+The canonical kernel proposes four kinds of single move: delete an edge, add any pair, toggle a pair of one node's
+neighbours (a part of the first two), and where the law's swap share is above zero, take two edges and cross them.
+At zero temperature each is taken when the energy does not rise (`took = delta_h <= 0.0`), a swap by its non-degree
+terms alone (it keeps every degree). So a lattice start is untouched exactly when every such move raises the energy,
+and since the energy is linear in the couplings that region of law space is bounded by flat faces through the
+origin. `reading(spec, name, n)` builds the lattice start in the reference engine's own state and takes its own
+energy change for each move at one node (the lattices are the same at every node), swaps against the edges within
+four steps and one far away (farther pairs are four separate toggles); it returns the least change by kind and
+`untouched`, `None` at a finite temperature. It reads energies, no chain, and nothing in the fleet acts on it.
+
 **A timing's machine** (908, `operations/hosts.py`, `gsd-host-1`). The controller's dex pass notes the host (CPU
 model from `/proc/cpuinfo`, logical CPUs, physical cores, memory, machine, system, kernel, Python) in the flag
 `hosts_seen` when it differs from the last, at most every ten minutes; its id is a hash of what names the machine.
