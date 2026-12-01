@@ -1,0 +1,66 @@
+{
+ "contract": "gsd-planted-control-criterion-1",
+ "committed_utc": "2026-12-01T19:27:00Z",
+ "committed_before": "any run of the seeds it names. While the harness was written it was tried at N=64 on other seeds (a torus on seed 11, both graphs on seed 5); those runs are why the harness is known to run, and no number of theirs is a result",
+ "question": "The operator's (2026-12-01 13:32): can the sampler build a known geometry from an empty graph within its work budget, when the energy charges one unit for each missing target edge and one for each unwanted edge? P1 asks whether local rules can select that geometry on their own; this asks only whether the moves and the budget can reach it",
+ "harness": "graph_scale_dynamics/research/planted_control.py and tools/planted_control.py: the Python engine's own run (engine.run_simulation), its state's edge count signed by the target, so the law 'one unit an edge' charges an unwanted edge +1 and a target edge -1: the planted energy less the target's size. No source of the engine is changed; the Rust engine is not run",
+ "dynamics": {
+  "zero_temperature": true,
+  "locality": 0.3,
+  "move_mix": {
+   "add": 0.244,
+   "delete": 0.244,
+   "swap": 0.512
+  },
+  "sweeps_as_drawn": 30,
+  "longer_by": 1.25,
+  "words": "a move is taken only if it does not raise the energy; 30% of moves toggle the edge between two neighbours of a node, the rest are global: add, delete or swap; a chain is 30 sweeps as drawn and is run longer in steps of a quarter, as the fleet's chunk loop runs a chain longer, until the target is recovered or the budget is spent. The fleet's certificate itself is not run"
+ },
+ "targets": {
+  "square torus": "a periodic square lattice of side 8, 16 and 32, its labels permuted by the seed",
+  "random 4-regular": "a random simple 4-regular graph on 64, 256 and 1,024 nodes, drawn by the seed"
+ },
+ "seeds": [
+  92301,
+  92302,
+  92303,
+  92304,
+  92305,
+  92306,
+  92307,
+  92308,
+  92309,
+  92310
+ ],
+ "runs": {
+  "square torus": {
+   "64": 10,
+   "256": 10,
+   "1024": 10
+  },
+  "random 4-regular": {
+   "64": 10,
+   "256": 10,
+   "1024": 3
+  }
+ },
+ "runs_words": "the first seeds of the list; three at 1,024 for the second graph, each run there being a quarter of an hour of one core",
+ "budget": "the survey's: 400,000,000,000 units of work a seed at each of these sizes, weighed by the survey's unit (resources/configs/campaign_engine_survey.json)",
+ "bands": {
+  "as_drawn_within": 2.0,
+  "moves_within": 3.0,
+  "d_s_apart_at_most": 0.1
+ },
+ "predictions": {
+  "C1": "as drawn, after one chain of 30 sweeps, the share of the target's edges present is within a factor of two of what counting gives, 30 N times the share of moves that are global adds over the number of pairs: 16% at 64, 4.0% at 256, 1.0% at 1,024 (the median over the seeds, at every size, for both graphs)",
+  "C2": "no unwanted edge is held at the end of any step on any seed",
+  "C3": "the square torus is recovered edge for edge on every seed at every size before the survey's budget is spent",
+  "C4": "the random 4-regular graph is recovered edge for edge on every seed at every size before the survey's budget is spent",
+  "C5": "the moves a recovery takes are within a factor of three of what counting gives, the pairs times the harmonic number of the target's edges over the share of moves that are global adds: 64 thousand at 64, 1.3 million at 256, 25 million at 1,024 (the median over the seeds that recover, at every size)",
+  "C6": "the torus recovered at 1,024 on the first seed is read by the probes as the unpermuted torus is: its d_s within 0.1 of the plain torus's on the same probe seed, the same half-volume radius, one component"
+ },
+ "not_predicted": "whether the fleet's certificate would run a chain that long (a recovery at 1,024 is about 800 times the chain as drawn); P1 from empty and from damaged tori; a law's temperature profile; the Rust engine, which runs the same chain to the bit on the grammar's terms and has no planted energy",
+ "passes": "when C1 to C6 hold on these runs",
+ "first_failure": "C1 to C5 failing names the move set (or the budget); C6 failing names the probes; all holding names neither, and what stops P1 from empty is then the law's own landscape, not the sampler's reach",
+ "what_follows": "neither: P1 is run from empty and from tori damaged more and more at matched budgets, to find how much of a torus the law must be given before it keeps and mends it. The move set: the proposal that fails is named and a remedy is put to the operator before any study leans on a law that must grow from empty. The probes: the reading that differs is named and the instrument's known answers are read again"
+}

@@ -341,6 +341,27 @@ score's points. A bundle made before 841 has no chain's work, and the reader say
 
     python3 tools/lattice_cost.py <bundle or its folder> [--json <out>]
 
+## tools/planted_control.py
+
+The planted control (923, contract `gsd-planted-control-1`; criterion
+`graph_scale_dynamics/resources/readings/planted_control_criterion.json`, C1 to C6, committed before its seeds
+ran): whether the sampler can build a known graph from an empty one inside the survey's budget when the energy
+tells it each edge. `run` runs the criterion's seeds on the Python engine's own run
+(`research/planted_control.py`: the state's edge count is signed by the target, so the law "one unit an edge"
+charges an unwanted edge +1 and a target edge -1; no source of the engine is changed), a chain of 30 sweeps run
+longer in steps of a quarter until the target is recovered edge for edge or the budget is spent; a run already in
+the file is not run again, so it can be stopped and started. `judge` reads the file against the criterion: the
+share of the target present as drawn against what counting gives, unwanted edges kept, seeds recovered, the moves
+of a recovery against the count, the recovered torus read by the probes beside the plain one, and names the
+first failure: the move set, the probes, or neither. Its page also gives, for each graph and size, the runs the
+engine stopped at the budget, the move the last target edge went in, which moves put the edges in, the seed's
+second chain, and the count carried to the survey's larger sizes as a projection. The 53 runs are
+`graph_scale_dynamics/resources/readings/planted_control_1_runs.json` (two hours of two cores); judged:
+`docs/readings/planted_control_1_judged.md` (neither).
+
+    python3 tools/planted_control.py run --out <runs.json> [--jobs 2] [--sizes 64,256]
+    python3 tools/planted_control.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
+
 ## tools/starts_bundle.py
 
 Every law's starts in a study bundle, read against what was decided for it.

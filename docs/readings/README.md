@@ -76,6 +76,13 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   judged, `graph_scale_dynamics/resources/readings/boltzmann_known_answers_4_judged.json`, and as a page here,
   `boltzmann_known_answers_4_judged.md` (passes: 260 of 260 cells kept, 112 of 112 reached, the control at twice its
   energy refused in all four cells).
+* Whether the moves and the budget reach a known graph from empty (the planted control, 923,
+  `tools/planted_control.py`): its criterion, `graph_scale_dynamics/resources/readings/planted_control_criterion.json`,
+  written before any of its seeds ran (its commit is a minute after the first runs began: 923's notes); the 53 runs
+  as the tool wrote them, `graph_scale_dynamics/resources/readings/planted_control_1_runs.json`; judged,
+  `graph_scale_dynamics/resources/readings/planted_control_1_judged.json`, and as a page here,
+  `planted_control_1_judged.md` (neither the move set nor the probes fail: 53 of 53 targets recovered edge for edge
+  in the moves counting gives, inside the survey's budget up to 1,024, where five runs of thirteen spent it all).
 * Which lattices a law can tell from a random graph (built at 757, read again on the final code at 816,
   `tools/start_admission.py`): its criterion, `graph_scale_dynamics/resources/readings/start_admission_criterion_2.json`,
   757's in today's names, committed before it was run; judged,

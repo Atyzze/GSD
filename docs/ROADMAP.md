@@ -129,15 +129,18 @@ Open, from 913 and 914 (2026-11-29; the plan of four builds the operator said go
   is under the host's 92 GiB, which is what limits a push. What could go there: the probes, which read a fixed
   graph from many sources (19% of the fleet's time), appended as a new probe group with its own calibration,
   never in place of the frozen ones; and a sampler that toggles many edges at once, valid at a finite
-  temperature only, as a new engine admitted by the Boltzmann known answers. Recommended: a GPU probe group
-  after the zoning's benchmark gives the unit to compare it by; theirs to ask for.
+  temperature only, as a new engine admitted by the Boltzmann known answers. Their reply (19:54): "perhaps
+  worthy of generalizing to both so we can compare their outcomes and timings? Definitely not something for the
+  near time frame". So: a second sampler beside the serial chain, on the processor first, compared by what it
+  makes and by its time, after the reference engines; a card after that.
 * **"Pause all other work" for a law pushed by hand**: read in 916 as the other pushes, the zone search still
   running beside the N-push on the workers it leaves free (their word of 2026-11-28 09:43). If the whole fleet is
   to stop for a manual push, it becomes a switch.
-* **The planted control: a harness beside the engine, or a term in the grammar?** (2026-12-01 13:32; 921.) The
-  energy "one unit for each missing target edge and one for each unwanted edge" is not a term the language has,
-  and the language and the engines are frozen sources. Recommended: a harness beside the Python engine first, which
-  touches nothing frozen and is fast enough at 64 to 1,024; a term only if the control is to run in the fleet.
+* **The planted control in the fleet?** (2026-12-01 13:32.) Made at 923 as a harness beside the Python engine,
+  which touches nothing frozen: neither the move set nor the probes fail, and the moves cost what counting gives.
+  The energy "one unit for each missing target edge and one for each unwanted edge" is still not a term the
+  language has. A term is needed only if the control is to run in the fleet, on both engines; not recommended
+  before 924 says what the lattice law does from damaged tori.
 * **The blind draw on workers a zone leaves free** (914): not made. With zones side by side there is zone work in
   every stage; a blind law run beside them needs its probes and decisions scheduled in the zone's mode too.
   Recommended: read the idle share on the next study's bundle first.
@@ -308,13 +311,15 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    that are read here, four in five as the record has them, judged from five, each other one saying where it
    differs; the dex written a register with readings run here and readings imported; no law run again denied.
 2. **The plan to 930** (the operator, 2026-11-29 14:30: "all adjusted all the way up to 930"; reordered on their
-   points of 2026-12-01 15:29). 918 to 922 are made; the law page took three builds where one was planned (920
-   its push followed, 921 its four tabs, 922 sixteen trends and a plot that says what it lacks), so the list
-   below runs two numbers past 930. The next three, each with its acceptance in `docs/agent/NEXT_BUILD.md`:
-   **923** known answers from empty (the planted control, P1 from damaged tori, a temperature profile);
-   **924** how far a push can go (memory to where it breaks, a size between rungs, two reserves of 10 GB, a
-   refusal and an override, a seed read as it finishes, a zone verified from the ground up to a size that is
-   worth its cost); **925** the zoning as a benchmark, its unit a zone verified again by each engine (their word
+   points of 2026-12-01 15:29). 918 to 923 are made; the law page took three builds where one was planned (920
+   its push followed, 921 its four tabs, 922 sixteen trends and a plot that says what it lacks) and the planted
+   control two (923 the labelled target from empty, 924 the lattice law from damaged tori), so the list below
+   runs three numbers past 930. The next three, each with its acceptance in `docs/agent/NEXT_BUILD.md`:
+   **924** the lattice law from empty and from tori damaged more and more, by its own moves and by the local
+   walk, at five temperatures; **925** how far a push can go (memory to where it breaks, a size between rungs,
+   two reserves of 10 GB, a refusal and an override, a seed read as it finishes, a zone verified from the ground
+   up to a size that is worth its cost); **926** the zoning as a benchmark, its unit a zone verified again by
+   each engine (their word
    of 11-29 13:34), no database, a spec and a conformance test. Then, in this order, a build each: one campaign
    for the map, the finite-size table as data in the register (for every start, the size from which its word
    holds); acting on forecasts, on paper and on the classes found where they held 99 times in 100; the atlas, a

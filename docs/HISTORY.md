@@ -2137,6 +2137,12 @@ made; a time without a Z is the operator's local time.
 * **A GPU?** (2026-12-01 19:46, between 921 and 922: "could we not eventually port the engine code to be gpu
   compatible and run in the vram instead? If not, what exactly is the blocker?") Answered from the Rust engine's
   source; the answer and what could go to a card are in `docs/ROADMAP.md`, "Questions for the operator".
+* **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
+  that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
+  both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue
+  with the builds for all the other open standing issues/requests. Don't stop unless you meet a clear blocker or I
+  send the stop/pause signal myself of course."). Recorded in `docs/ROADMAP.md`, "Next, in order", after the
+  reference engines: a second sampler beside the serial chain, compared by outcome and by time.
 * **Every build pushed to GitHub when finished** (2026-11-29 12:56: "and push them to github too when finished a
   build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
   908 to 912, which were never pushed.

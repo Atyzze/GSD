@@ -29,6 +29,28 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 923
+
+* **Make every ending a harness can have happen once, small, before a criterion's seeds are spent on it.** The
+  planted control was tried at 64 on other seeds, where no run comes near the budget. The first run that reached
+  it, at 1,024, read a finished run's keys from a stopped one and took the pool down; the mended harness then
+  counted a stopped run's moves wrongly. Two passes of two cores went on bookkeeping. A budget of a few steps at
+  64 shows the stop in a second, and is now a test.
+* **Read what a run did from the run's own record.** The moves of a stopped run were first made up from the
+  step's start and the stop's count. The chain's block held them exactly, and more that was not being asked: the
+  last move that lowered the energy, which is the move the graph came whole, and which proposal put each edge in,
+  which is the finding.
+* **What a budget counts is read where it is spent.** A seed's budget is shared by its two chains
+  (`chains.run_chains`); the harness first set the chain from empty alone against it and said 2.3% where 4.6% was
+  spent, and a recovery at 1,024 that seemed to have room has none.
+* **Commit a criterion, then start its runs.** The file was written before the first run and committed a minute
+  after it began. The notes say so; the order costs nothing to get right.
+* **Read the clock before reasoning about a wait.** The sandbox moves only while a call is open: runs thought to
+  be forty minutes in were fourteen, and a plan to restart them was made on the wrong number.
+* **Say what a control's target lets it mean before reading its result.** A labelled target costs a lottery over
+  pairs by construction: passing it does not say a law can make a geometry, failing it would not have said it
+  cannot. The judged page carries that under its tables.
+
 ## From the session of 920
 
 * **A build is the part of its plan that is whole.** 920's plan held the push followed on the law page and the
