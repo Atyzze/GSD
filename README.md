@@ -2,7 +2,7 @@
 
 A blind survey of graph-ensemble laws. Every law is drawn from a declared grid and runs a base block of 64, 256, 1024
 and 4096 nodes unless a named rule stops it; above that one decision engine buys deeper rungs, one at a time, for laws
-whose readings settle, to 1,048,576; four dimension probes (d_s, d_V, d_B, d_w) report whether a law's geometry
+whose readings settle, to 1,048,576 (and above, no real limit beyond your physical system memory available); four dimension probes (d_s, d_V, d_B, d_w) report whether a law's geometry
 settles as N grows. Each stop lets a share of the laws it would stop run one rung past it (its let-through), so its
 cost is measured (`docs/DECISIONS.md`).
 
