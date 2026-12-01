@@ -1,4 +1,4 @@
-# Where we are, at build 915
+# Where we are, at build 916
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,9 +35,10 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-Study 182 on 913 since 2026-11-29 about 11:09, the dex of 181 read in; its bundle of 11:21Z is read (below) and its
-next one comes on the morning of 2026-11-30. The project rests on two bundles and the calibration table, nothing
-older (2026-11-24 16:34): 174's of 14:22Z (the blind draw, 8,131 laws read) and 175's of 08:35Z (595 variants).
+Study 182 ran from 2026-11-29 on 913, then 914. It mapped 42 zones in 15 hours, then one search waited 32 hours
+while 13 of your 16 workers stood idle. Its last bundle (12-01 10:15Z) says a law's class at 4,096 is its class at
+16,384 for 24% of the laws read at both, and 83 of 213 edges held. Study 183 is designed on that and starts on 916.
+The project rests on two bundles and the calibration table (2026-11-24 16:34): 174's of 14:22Z and 175's of 08:35Z.
 
 ## What they show
 
@@ -60,26 +61,25 @@ dimension shows only from 1,024 up, where the probes begin to read.
 68% to 81% of the way there from empty, worse as N grows. Until a known law grows its geometry from empty, "nothing
 grows from empty" cannot be told from "nothing can get there under these moves".
 
-## What 800 to 915 changed
+## What 800 to 916 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
 studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
 (886 to 901); laws read on paper, zones as classes (903 to 907); the Dex page, zones first (908 to 912). 913: the
-keepers parked, a step judged by every start, study 182. 914: zones side by side, no waiting where a run can be
-bought, a zone's central law to 65,536. 915: every way of reading a named part you can swap, a second score.
+keepers parked, study 182. 914: zones side by side, a central law to 65,536. 915: every way of reading a part you
+can swap, a second score. 916: a class is the words that hold at two sizes; no wait without an end; study 183.
 
 ## What comes next
 
-916: the zoning automated end to end, paper's word and a forecast kept beside every run. 917: the zoning as a
-benchmark of hosts and engines, its unit a zone verified again. Then study 183.
+917, the handover, once study 183 runs: this session's findings in the pages, the dex's new form (each reading by
+its size, imported or run here), the dex verified once only. Then the benchmark, the push's reach, the law page.
 
 ## The decision in front of you
 
-1. **Merge the pull requests in order**: 914's (#51), then 915's.
-2. **Send study 182's bundle and dex** of the morning of 2026-11-30: `tools/schemes_compared.py` then says whether
-   915's edges hold on about a thousand steps, and whether a tesseract thinned by an eighth is kept.
-3. **Study 183** starts on the last of 914 to 917 that passed its gate (recommended), in a new folder. The older
-   questions (the trap from empty, where the old data goes public) stand.
+1. **Merge 916's pull request**, then start study 183 in a new folder with `dex_182_*.tar.zst` in its `import/`
+   (`docs/OPERATIONS.md`, "Starting study 183"). 916 does not verify the dex once only yet, nor change its file.
+2. **Four questions on the plan to 930** (`docs/ROADMAP.md`): is the 10 GB one reserve or two (recommended two); a
+   size between rungs kept out of the frozen score (recommended); whether a manual push stops the zone search too.
 
 ## Words you will see
 

@@ -62,7 +62,7 @@ def test_the_list_s_first_law_is_pushed_and_moving_or_taking_it_off_stops_its_ru
     from graph_scale_dynamics.operations import modes, push, push_ladder
     from graph_scale_dynamics.services.api import focus_route
     repo, W, focus, camps, laws = folder
-    for name in ("held", "steered", "later"):
+    for name in ("later", "steered", "held"):
         focus_route.act(repo, {"do": "push", "law": laws[name], "campaign": camps[name]})
     push_ladder.tick(repo, force=True)
     state = focus.load(repo)
@@ -89,7 +89,9 @@ def test_the_list_s_first_law_is_pushed_and_moving_or_taking_it_off_stops_its_ru
     push_ladder.tick(repo, force=True)
     assert focus.load(repo)["depth_now"]["law"] == laws["held"], "the next in the list goes on where it was"
     focus_route.act(repo, {"do": "push", "law": laws["steered"], "campaign": camps["steered"]})
-    assert push.laws(focus.load(repo))[-1] == laws["steered"], "pushed again, it joins the end"
+    assert push.laws(focus.load(repo))[0] == laws["steered"], "916: pushed again by hand, it goes to the front"
+    focus_route.act(repo, {"do": "push_move", "law": laws["steered"], "to": 9})
+    assert push.laws(focus.load(repo))[-1] == laws["steered"], "and moved down by hand, it waits at the end"
 
     repo.heartbeat("executor-0-1", {"job": taken[0]["job_id"], "pss_now": 3 * G, "pss": 4 * G, "elapsed": 60.0},
                    paced=True)
@@ -134,7 +136,7 @@ def test_a_pushed_law_that_reaches_its_limit_leaves_the_list_and_the_next_has_th
     from graph_scale_dynamics.operations import push, push_ladder
     from graph_scale_dynamics.services.api import focus_route
     repo, _W, focus, camps, laws = folder
-    for name in ("held", "steered"):
+    for name in ("steered", "held"):
         focus_route.act(repo, {"do": "push", "law": laws[name], "campaign": camps[name]})
     monkeypatch.setattr(push_ladder, "reach", lambda repo: 1)
     push_ladder.tick(repo, force=True)
@@ -158,7 +160,7 @@ def test_a_pushed_law_whose_every_seed_of_a_size_failed_leaves_the_list_and_says
     from graph_scale_dynamics.operations import push, push_ladder
     from graph_scale_dynamics.services.api import focus_route
     repo, _W, focus, camps, laws = folder
-    for name in ("held", "steered"):
+    for name in ("steered", "held"):
         focus_route.act(repo, {"do": "push", "law": laws[name], "campaign": camps[name]})
     push_ladder.tick(repo, force=True)
     pushed = str(focus.load(repo)["campaigns"][push_ladder.PUSH])

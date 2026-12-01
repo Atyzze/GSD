@@ -51,7 +51,8 @@ def scan(repo, campaign_id: str, *, now: float | None = None, limit: int = SCAN_
     state = _load(repo, campaign_id)
     after_utc, after_id = state["cursor"]
     rows = repo.conn.execute(
-        "SELECT m.analysis_id, m.created_utc, m.n, (m.metrics_json::jsonb #>> '{probe_seconds,kappa}') AS kappa "
+        "SELECT m.analysis_id, m.created_utc, m.n, (m.metrics_json::jsonb #>> '{probe_seconds,kappa}') AS kappa, "
+        "(m.metrics_json::jsonb #>> '{health,rung_terminal,work,units}') AS work "
         "FROM (SELECT analysis_id FROM measurements WHERE campaign_id=? AND (created_utc, analysis_id) > (?, ?) "
         "ORDER BY created_utc, analysis_id LIMIT ?) AS page "
         "JOIN measurements m ON m.campaign_id=? AND m.analysis_id=page.analysis_id "
@@ -60,6 +61,7 @@ def scan(repo, campaign_id: str, *, now: float | None = None, limit: int = SCAN_
     counted = 0
     for row in rows:
         state["cursor"] = [str(row["created_utc"]), str(row["analysis_id"])]
+        note_work(state, int(row["n"]), row["work"])
         try:
             seconds = float(row["kappa"]) if row["kappa"] is not None else None
         except (TypeError, ValueError):
@@ -73,6 +75,18 @@ def scan(repo, campaign_id: str, *, now: float | None = None, limit: int = SCAN_
     return counted
 
 
+def note_work(state: dict, n: int, work) -> None:
+    try:
+        units = int(float(work)) if work is not None else None
+    except (TypeError, ValueError):
+        units = None
+    if units is None:
+        return
+    rung = state["rungs"].setdefault(str(int(n)), {"count": 0, "sum": 0.0, "sample": []})
+    rung["work_most"] = max(int(rung.get("work_most") or 0), units)
+    rung["work_seeds"] = int(rung.get("work_seeds") or 0) + 1
+
+
 def ladder_cells(repo, campaign_id: str) -> dict[int, dict]:
     state = _load(repo, campaign_id)
     out = {}
@@ -84,5 +98,6 @@ def ladder_cells(repo, campaign_id: str) -> dict[int, dict]:
         out[int(n)] = {"kappa_median_seconds": None if median is None else round(median, 3),
                        "kappa_p05_seconds": tail(0.05), "kappa_p95_seconds": tail(0.95),
                        "kappa_seconds_total": round(float(rung.get("sum") or 0.0), 1),
-                       "kappa_timed_measurements": int(rung.get("count") or 0)}
+                       "kappa_timed_measurements": int(rung.get("count") or 0),
+                       "work_units_most": rung.get("work_most"), "work_seeds_read": int(rung.get("work_seeds") or 0)}
     return out

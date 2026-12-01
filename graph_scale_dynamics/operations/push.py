@@ -4,7 +4,7 @@ from graph_scale_dynamics.domain.model import utc_now
 
 CONTRACT = "gsd-push-1"
 KEY = "pushed"
-TOP = 100
+TOP = 10
 GIB = 1024 ** 3
 
 
@@ -44,6 +44,7 @@ def front(state: dict | None, line: list[str], held) -> list[str]:
 
 
 OWN_LINE = "the depth worker's own line"
+BY_THE_OPERATOR = "the operator"
 LET_GO = "let_go"
 ADOPTED = "push_list_adopted"
 
@@ -140,7 +141,7 @@ def toggle(repo, law: str, *, campaign: str | None = None, on: bool = True) -> d
     there = next((e for e in held if e.get("law") == law), None)
     if on and there is None:
         name = focus.label(repo, campaign, law)
-        add(state, law, campaign, name)
+        add(state, law, campaign, name, by=BY_THE_OPERATOR, first=True)
         if (state.get("depth_done") or {}).get(law, {}).get("left"):
             state["depth_done"].pop(law)
         state["events"].append({"at": utc_now(), "pushed": name})
@@ -192,9 +193,13 @@ def to(repo, law: str, n: int, *, campaign: str | None = None) -> dict:
     there = next((e for e in held if e.get("law") == law), None)
     if there is None:
         name = focus.label(repo, campaign, law)
-        add(state, law, campaign, name, by="the operator")
+        add(state, law, campaign, name, by=BY_THE_OPERATOR, first=True)
         there = next(e for e in held if e.get("law") == law)
         state["pushed_done"] = [e for e in state.get("pushed_done") or [] if e.get("law") != law]
+    elif held[0] is not there:
+        held.remove(there)
+        held.insert(0, there)
+        there["by"] = BY_THE_OPERATOR
     there.pop("to", None)
     there.pop("until", None)
     there["until" if int(n) < CEILING else "to"] = int(n)
@@ -380,6 +385,6 @@ def slot(repo, state: dict) -> dict:
             "waiting": [{"law": law, "label": names.get(law), "of": homes.get(law)} for law in on[1:] if law in begun]}
 
 
-__all__ = ["ADOPTED", "CEILING", "CONTRACT", "KEY", "LADDER", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
+__all__ = ["ADOPTED", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
            "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
            "listed", "move", "past", "reading", "run_seconds", "sizes", "slot", "to", "toggle", "home_of"]

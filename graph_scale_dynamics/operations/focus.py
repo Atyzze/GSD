@@ -91,6 +91,15 @@ def save(repo, state: dict) -> None:
     repo.set_flag(FLAG, json.dumps(state, sort_keys=True, separators=(",", ":")))
 
 
+def plan_for(tree, study) -> dict:
+    from graph_scale_dynamics.operations import study_design as SD
+    found = plan(tree)
+    design = SD.design_for(tree, str(study)) or {}
+    for section, values in (design.get("focus_plan") or {}).items():
+        found[section] = dict(found.get(section) or {}, **values)
+    return found
+
+
 def graph_number(repo, campaign_id: str, law: str) -> int | None:
     row = repo.conn.execute(
         "SELECT MIN(graph_ordinal) AS g FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' "
@@ -100,6 +109,45 @@ def graph_number(repo, campaign_id: str, law: str) -> int | None:
 
 def label(repo, campaign_id: str, law: str, known: dict | None = None) -> str:
     return LC.code(LC.study_of(repo, campaign_id, known), campaign_id, graph_number(repo, campaign_id, law), law)
+
+
+def recoded(repo, state: dict) -> int:
+    known: dict = {}
+    changed = 0
+
+    names = state.get("names") or {}
+
+    def fresh(law, entry) -> None:
+        nonlocal changed
+        if not law or not isinstance(entry, dict) or not entry.get("label"):
+            return
+        if str(law) in names:
+            if entry["label"] != names[str(law)]:
+                entry["label"] = names[str(law)]
+                changed += 1
+            return
+        parsed = LC.parse(entry["label"])
+        if parsed is None or parsed["graph"] is not None:
+            return
+        graph = graph_number(repo, str(parsed["campaign"]), str(law))
+        if graph is not None:
+            entry["label"] = LC.code(LC.study_of(repo, parsed["campaign"], known), parsed["campaign"], graph, str(law))
+            changed += 1
+
+    for name in ("pushed", "pushed_done", "aside"):
+        for entry in state.get(name) or []:
+            fresh(entry.get("law"), entry)
+    for name in ("contenders", "depths"):
+        for law, entry in (state.get(name) or {}).items():
+            fresh(law, entry)
+    fresh((state.get("depth_now") or {}).get("law"), state.get("depth_now"))
+    searches = [state.get("current")] + list(state.get("aside") or []) + list(state.get("done") or [])
+    centrals = [(entry.get("search") or {}).get("central") for entry in searches if entry]
+    centrals += [zone.get("central") for zone in state.get("zones") or []]
+    centrals += [zone.get("central") for region in state.get("regions") or [] for zone in region.get("zones") or []]
+    for central in centrals:
+        fresh((central or {}).get("law"), central)
+    return changed
 
 
 HOME_ORDER = {"blind": 0, "seed": 1, "map": 2, "perturb": 2, NEIGHBOURS: 3, SEEDS: 4, DEPTH: 5}
@@ -693,7 +741,7 @@ def begin(repo, study: str, *, law: str | None = None, tree=None) -> dict:
     if state is None and law:
         _chosen(repo, {"study": str(study), "done": []}, law)
     if state is None:
-        found_plan = plan(tree)
+        found_plan = plan_for(tree, study)
         anchor = next(iter(own_campaigns(repo, study)), None)
         if anchor is None:
             raise ValueError(f"this folder holds no campaign of study {study}")
@@ -1472,6 +1520,13 @@ def _step(repo, state: dict) -> dict:
     for held in zone_search.aside(state):
         held["needs"] = needs(state, held)
     state["waits"] = waits_of(repo, state)
+    from graph_scale_dynamics.operations import zone_search as _zones
+    for held in [state.get("current")] + list(state.get("aside") or []):
+        if held and held.get("search"):
+            _zones.named(state, held)
+    recoded(repo, state)
+    from graph_scale_dynamics.operations import zoning
+    zoning.keep(state)
     state["typical"] = typical_of(repo, state)
     save(repo, state)
     return {"stage": (current or {}).get("stage"), "added": added, "label": (current or {}).get("label")}
@@ -1815,7 +1870,13 @@ def reading_of(state: dict) -> dict:
             "dex_check": dex_check.reading(state),
             "pushed": [dict(e) for e in state.get("pushed") or []],
             "aside": [placed(state, _summary(held)) for held in state.get("aside") or []],
-            "waits": state.get("waits"),
+            "waits": state.get("waits"), "zoning": state.get("zoning"), "paper": state.get("paper"),
+            "scouts": {"said": (state.get("scouts") or {}).get("said")} if state.get("scouts") else None,
+            "hits": [dict(hit) for hit in state.get("hits") or []],
+            "universality": ({k: (state["universality"] or {}).get(k) for k in ("said", "classes", "laws", "at")}
+                             if state.get("universality") else None),
+            "push_side": [(state["contenders"].get(law) or {}).get("label") or str(law)[:12]
+                          for law in state.get("push_side") or []],
             "events": (state.get("events") or [])[-30:]}
 
 

@@ -1,10 +1,10 @@
-# Handoff: the state of GSD at build 915
+# Handoff: the state of GSD at build 916
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 915 for a context that opens this archive cold)
+## In five minutes (written at 916 for a context that opens this archive cold)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map
@@ -13,7 +13,7 @@ space where every law does the same thing. Since 909 (the operator, 2026-11-28 1
 and pushes to N=1,048,576 after; fast before accurate; no backward compatibility, each build free to start a new
 study in a new folder.
 
-**How a study goes now** (913 to 915). A dex put into a folder's `import/` is run again to N=4,096, best recorded score
+**How a study goes now** (913 to 916). A dex put into a folder's `import/` is run again to N=4,096, best recorded score
 first, and checked chain by chain. Every law gets the condition of each of its eight starts
 (`observability/conditions.py`: what was done to it, what it reads against the untouched lattice, and one judged
 word: full, empty, kept, a line, another, dark) and from them its class: what it keeps, changes or turns into a
@@ -32,12 +32,22 @@ on (`state["waits"]`). **Since 915** every way of reading is a named part (`obse
 steadier, shaper, classer, judge, zoner, scorer, forecaster) and the plan's `search.scheme` names the set in force,
 `915`: a step is other only where a start's word differs and a number both laws read is apart by more than its
 margin, a law read again keeps its recorded class where its numbers allow, and a second score (what a law makes or
-changes) stands beside the frozen one. A folder that names no scheme is read by 913's.
+changes) stands beside the frozen one. A folder that names no scheme is read by 913's. **Since 916** the zoning
+says how far it is and when it is done (`operations/zoning.py`: every law parked, mapped, alone, on paper, left or
+not read); the paper's word for every lattice start is read with no run and kept beside the check's runs
+(`operations/paper_shadow.py`), and what the smaller size foretold of an edge is written before its runs at 16,384
+and compared after, both acting on nothing; an edge that moved with N is followed one step; a central law goes one
+size past 65,536 only where 65,536 was not as told; a law pushed by hand goes first on the push list. And from
+study 182's last bundle (916's notes): a class is only the words that hold at 4,096 and at 16,384, read there on
+one seed (scheme 916, `dex_groups.second_size`); a search that waits on nothing queued or running says on what and
+gives it up after two hours; a zone's laws carry its name (`S183-Z7-G0`); the push runs laws side by side;
+`operations/scouts.py` lists a law that reads above a line from empty or random and takes blind laws deeper;
+`operations/universality.py` groups the central laws by their exponents. Study 183 is designed on it.
 
-**What runs.** Study 182 on 913 on the operator's host since 2026-11-29 about 11:09 local, the dex of 181 read in;
-its bundle of 11:21Z, 19 minutes after its check, is read in 914's notes, and the operator sends its next one on the
-morning of 2026-11-30. Whether 181 (910) still runs beside it is theirs to say. No study is designed for 914: the
-next one starts on the last of 914 to 917 that passes its gate.
+**What runs.** Study 182 on the operator's host since 2026-11-29 about 11:09 local, on 914 since about 14:30 that day.
+Its zoning ended at 01:49Z of 11-30 with 42 zones; one search then waited 32 hours and only the push ran (five laws
+to 1,048,576 by 12-01 10:15Z). Its last bundle and dex (12-01 10:15Z and 10:03Z) are read in 916's notes. The
+operator starts **study 183 on 916** in a new folder with that dex; nothing has run it yet.
 
 **The first thing to do** with a bundle of 182 (`docs/agent/NEXT_BUILD.md` has the rest):
 
@@ -55,9 +65,9 @@ on along its trend told less than the state staying. All 147 keepers score 0 by 
 recorded at 27 or more. Within a half instead of a quarter, 13 laws and not 28 are "changes tesseract". 182's first
 zone used 54% of its core-hours (914 mends the loop).
 
-**What to build** (the plan the operator said go to, 2026-11-29 12:52; `docs/ROADMAP.md`, "Next, in order"): 916,
-the zoning automated end to end, the paper test and the forecast in shadow; 917, the zoning as a benchmark of hosts
-and engines, its unit a zone verified again.
+**What to build** (`docs/ROADMAP.md`, "Next, in order", item 2): once study 183 runs, 917, the handover: the pages
+consolidated, the dex's new form, the dex verified once only, a missing point saying why. Read 183's first bundle
+before anything else: `python3 tools/study_183_reading.py <bundle>`.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 913" and "From the
 session of 908 to 912"): a rule's threshold cutting one cluster in two; a judge finer than the data holds; a scratch
@@ -78,6 +88,7 @@ fingerprint a trend, the search buying its points whole, the dex studied, studie
 keepers parked, a step judged by every start, the frozen zone on paper, study 182. 914: zones side by side, a search
 that buys at once, the central law to 65,536, the page's waits, the dex's changes, the law page's class and zone.
 915: every way of reading a named part, a bundle replayed under any scheme, a judge with a margin, a second score.
+916: a class the words that hold at two sizes, no wait without an end, pushes side by side, scouts, study 183.
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -288,8 +299,12 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 913 merged (#44 to #50; #50 carried 908 to 912); 914's is #51, 915's stands on it.
-  Theirs to merge, in that order.
+* **The pull requests**: 902 to 915 merged (#44 to #52; #50 carried 908 to 912); 916's is the next, theirs to merge.
+* **What 916 said it would make and did not** (its notes, "What it does not do"): the dex verified once only, the
+  dex's new form, one campaign for the map, a missing point saying why. They are 917's.
+* **The plan to 930 and its questions** (`docs/ROADMAP.md`, "Next, in order", item 2, and "Questions for the
+  operator"): the 10 GB one reserve or two; a size between rungs kept out of the frozen score; straight on through
+  921 after 917; the law page's tabs; whether a manual push stops the zone search too.
 * **Study 182's next bundle**, on the morning of 2026-11-30, read by 915's tools; and which build the next study
   starts on (the last of 914 to 917 that passed).
 * **913's questions** (`docs/ROADMAP.md`, "Questions for the operator", open from 913), as the plan of 2026-11-29

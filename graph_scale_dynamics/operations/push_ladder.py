@@ -281,17 +281,62 @@ def _held(repo, campaign_id: str, law: str, spec: dict) -> None:
                               normalized["dynamics"]["kind"], dsl.complexity(normalized), CandidateState.EXTENDING.value)
 
 
+SIDE = "push_side"
+PUSH_SHARE, SIDE_TO = 0.5, 65_536
+
+
+def side_to(state: dict | None) -> int:
+    from graph_scale_dynamics.operations import zone_search
+    return int(zone_search.planned(state, "push_side_to", SIDE_TO))
+
+
+def others_have_work(repo, state: dict) -> bool:
+    from graph_scale_dynamics.operations import modes
+    if modes.zone_work(state) is not None:
+        return True
+    lister = getattr(repo, "all_campaigns", None)
+    return callable(lister) and any(str(c.get("status") or "active") == "active"
+                                    and modes.kind_of(c.get("spec")) == modes.BLIND for c in lister())
+
+
+def at_once(repo, state: dict) -> int:
+    from graph_scale_dynamics.operations import zone_search
+    share = float(zone_search.planned(state, "push_share", PUSH_SHARE)) if others_have_work(repo, state) else 1.0
+    return max(1, int(workers(repo) * share) // SEEDS)
+
+
+def beside(repo, state: dict) -> list[str]:
+    from graph_scale_dynamics.operations import push
+    lead = push.ahead(state, {})
+    if lead is None:
+        return []
+    rest = [law for law in push.laws(state) if law != lead and law in (state.get("contenders") or {})]
+    return [lead] + rest[:max(0, at_once(repo, state) - 1)]
+
+
 def step(repo, state: dict) -> dict | None:
-    from graph_scale_dynamics.operations import focus, push
-    first = push.ahead(state, {})
-    if first is None:
+    from graph_scale_dynamics.operations import push
+    laws = beside(repo, state)
+    if not laws:
         state[NOW] = None
+        state[SIDE] = []
         return None
+    state[SIDE] = laws[1:]
+    state["push_most"] = max(int(state.get("push_most") or 0), len(laws))
+    found = _step_law(repo, state, laws[0], True)
+    for law in laws[1:]:
+        if law in push.laws(state):
+            _step_law(repo, state, law, False)
+    return found
+
+
+def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
+    from graph_scale_dynamics.operations import focus, push
     camp = campaign(repo, state)
     entry = state["contenders"][first]
     _held(repo, camp, first, focus._spec_of(repo, entry["of"], first))
     now = state.get(NOW) or {}
-    if now.get("law") != first:
+    if lead and now.get("law") != first:
         state[NOW] = now = {"law": first, "label": entry.get("label"), "campaign": camp, "since": utc_now()}
     trimmed = trim(repo, camp, first)
     if trimmed:
@@ -312,6 +357,8 @@ def step(repo, state: dict) -> dict | None:
         return _end(state, first, entry, "failed", max((n for n, r in found.items() if r["done"]), default=None),
                     f"every seed of N={top:,} failed")
     following = next((n for n in ladder if n > top), None)
+    if not lead and following is not None and following > side_to(state):
+        return None
     room = reach(repo)
     priced = None if following is None else price(repo, camp, first, found, following, room)
     chosen = _plan_of(priced, room, workers(repo)) if following is not None else {"fits": False}
@@ -329,7 +376,48 @@ def step(repo, state: dict) -> dict | None:
            f"not one seed of N={following:,} fits: it needs {need / 1024 ** 3:.1f} GiB, the host admits "
            f"{room / 1024 ** 3:.1f} GiB")
     rule = "memory" if following is not None else CEILING_RULE if capped else "ladder"
-    return _end(state, first, entry, rule, deepest, why)
+    listed = next((dict(e) for e in push.entries(state) if str(e["law"]) == str(first)), {})
+    ended = _end(state, first, entry, rule, deepest, why)
+    if rule == CEILING_RULE and listed.get("until") and not listed.get("to"):
+        ended["surprise"] = deeper_where_surprised(repo, state, camp, first, listed, deepest, whole)
+    return ended
+
+
+def surprise(repo, campaign_id: str, law: str, top: int) -> dict | None:
+    from graph_scale_dynamics.observability import schemes as S
+    from graph_scale_dynamics.operations import dex_groups
+    chains = dex_groups.chains_of(repo, str(campaign_id), str(law))
+    sizes = sorted(int(r.get("n") or 0) for r in (chains or {}).get("rungs") or [] if int(r.get("n") or 0) <= int(top))
+    if len(sizes) < 2 or sizes[-1] != int(top):
+        return None
+    name, wanted = S.here(repo), dex_groups.wanted_of(repo, str(campaign_id), str(law))
+    below, above = (S.enriched(name, chains, size, wanted=wanted) for size in sizes[-2:])
+    if not below or not above:
+        return None
+    verdict, why = S.of("judge", "margin")(S.reading_of(below), S.reading_of(above))
+    return {"from_n": sizes[-2], "at_n": sizes[-1], "as_told": verdict != S.OTHER, "why": why}
+
+
+def deeper_where_surprised(repo, state: dict, campaign_id: str, law: str, listed: dict, deepest: int | None,
+                           ladder: list[int]) -> dict | None:
+    from graph_scale_dynamics.operations import push, zone_search
+    if deepest is None:
+        return None
+    found = surprise(repo, campaign_id, law, int(deepest))
+    done = next((e for e in reversed(state.get("pushed_done") or []) if str(e.get("law")) == str(law)), None)
+    if done is not None:
+        done["forecast"] = found
+    if found is None or found["as_told"]:
+        return found
+    following = next((n for n in sorted(ladder) if n > int(deepest)), None)
+    if following is None or following > zone_search.surprise_to(state):
+        return found
+    label = listed.get("label")
+    push.add(state, str(law), str(listed.get("of")), label,
+             by=f"N={int(deepest):,} was not what N={found['from_n']:,} told: one size deeper", until=int(following))
+    state.setdefault("events", []).append({"at": utc_now(), "pushed_deeper": label, "to": int(following),
+                                           "why": found["why"][:300]})
+    return dict(found, pushed_to=int(following))
 
 
 def _end(state: dict, law: str, entry: dict, rule: str, deepest: int | None, why: str) -> dict:
@@ -462,5 +550,5 @@ def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
 
 
 __all__ = ["CEILING_RULE", "CONTRACT", "EVERY_SECONDS", "NOW", "PUSH", "PUSHED_SLACK", "SEEDS", "asked", "campaign",
-           "claim_bytes", "forecast", "is_push", "plan", "price", "pushed", "pushed_ask", "reach", "rungs",
-           "running", "step", "tick", "trim", "typical_peaks", "workers"]
+           "at_once", "beside", "claim_bytes", "deeper_where_surprised", "forecast", "is_push", "plan", "price", "pushed", "pushed_ask",
+           "reach", "rungs", "running", "side_to", "step", "surprise", "tick", "trim", "typical_peaks", "workers"]

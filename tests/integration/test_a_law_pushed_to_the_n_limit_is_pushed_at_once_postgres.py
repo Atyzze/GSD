@@ -66,8 +66,11 @@ def test_a_law_pushed_on_its_page_is_pushed_at_once_while_nothing_is_in_focus(is
         focus.act(repo, {"do": "push", "law": second[:12]})
         focus.step(repo, force=True)
         state = focus.load(repo)
-        assert [e["law"] for e in state["pushed"]] == [first, second] and state["depth_now"]["law"] == first, (
-            "the law the N-push runs is finished first; the next pushed waits")
+        assert [e["law"] for e in state["pushed"]] == [second, first] and state["depth_now"]["law"] == second, (
+            "916: a law pushed by hand goes to the front, and the push that was running is set aside for it")
+        assert [e["by"] for e in state["pushed"]] == [push.BY_THE_OPERATOR, push.BY_THE_OPERATOR]
+        assert push.add(state, "c" * 64, blind[2], "S178-C5-G1", by="zone S178-C8-G1", until=65536)
+        assert push.laws(state) == [second, first, "c" * 64], "a zone's central law joins the end, behind every hand's"
 
         focus.act(repo, {"do": "unpush", "law": first, "campaign": blind[2]})
         focus.step(repo, force=True)

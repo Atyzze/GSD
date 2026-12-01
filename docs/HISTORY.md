@@ -1994,6 +1994,52 @@ made; a time without a Z is the operator's local time.
   confirms, an auto science tree like within the civ games"): 915's forecasters and its table of the size since
   which each start has read its state; 916's forecast kept beside every deeper run; 917's unit of work, a zone
   verified again by another engine. The idea and the direction are theirs.
+* **914 applied to the folder running study 182** (2026-11-29 14:05: "does 914 fix/reduce these long pauses between
+  the work loads? can I apply it as is to 913?"; by 14:37 their page read B914, 15 of 16 workers active). Told: yes,
+  with a bundle taken first, the pushes already listed still going to 1,048,576. 915 to 917 are not for that folder.
+* **A law pushed by hand goes first; the N-push in red; a G code, not a hex; the plan to 930** (2026-11-29 14:30 and
+  14:37, on study 182's pages: "theres a G-code missing here, instead theres this hex string"; "lets color the
+  N-push in red"; "this list should instead always see the manual pushed ones at the top first as first priority
+  to work through, pause the other/previous one, manual push = do this one first, pause all other work [...] should
+  probably not even list the other 95 here, a list of the top 10"; and "all adjusted all the way up to 930 since
+  theres a lot of work left and new items keep coming along side, lets plan it as best as possible"). 916 makes the
+  first four; the rest of that message is 918 to 921: the push's reach ("project it a little bit further and best
+  estimate the highest-N that could reasonably fit, in your RAM but always taking for a 10GB underneath it"; "if a
+  x4 is not possible, still suggest when a 10% gain or more is still possible, suggest a custom N for in between
+  the next two rungs"), a seed read as it finishes ("dont wait for all 8 starts to finish, the first seed that
+  finishes goes straight to probing it, from biggest probe to smallest, and as soon as enough memory is free for a
+  second seed [...] then we queue another big N sim"), a law page that stays still ("no jiggle/flicker, just smooth
+  increased data points showing up in the plots already drawn, with an eta for when the next data point is expected
+  to arrive") and in tabs ("always the 2x1 layout of 4x4 plots with then a simple table [...] up to 4 tabs"). The
+  plan to 930 and its four questions: `docs/ROADMAP.md`.
+* **Study 182 stalled; the work paused and taken up again** (2026-11-29 15:24: "can you pause your work for now? we'll
+  pick it back up later the coming week when our budget resets"; 2026-11-30 14:58, with a bundle: "not all zones
+  seem to complete, it's stuck at 42 ... and only 3 workers now since many hours [...] even after restarting, doesnt
+  actually pick up more workers than the 3 pushers"; 15:02 "go back to pause"). Read on 2026-12-01 from the bundle
+  of 10:15Z: 916's notes.
+* **Study 183 and build 916 as it is** (2026-12-01 12:01: "I want to complete/perfect/optimize the zone-mapping
+  first, so that it can be done automatically, so to test that, a new study 183 to design, take all data from 182
+  to redesign 183 from scratch/no-restrictions/backwards-compatibility limitations, main aim is to reduce the
+  amount of zones where possible and to make sure its all automatically fully mapped and checked for cross
+  overlap/universality between all of them"; "make sure it doesnt end up stalling/near-iddling if all zones are
+  mapped, then return a certain amount of workers to random drawing the scouts up to 16k if the base 4 looks good,
+  and then a final 64k if 16k looked good too"; "central laws should always carry G0"; "for the next build that
+  lets us start the new study, once that is up and running, aim for a handover build right after"). The design was
+  put to them with five questions and they answered at 12:28: "agree with all recommendations", adding the fleet
+  ladder's column ("what was the highest budget consumed for this rung so far? so that we'd see that number hit the
+  cap wherever there was a cut number") and "good scoping, and then everything else can come in later builds once
+  183 is up and running". What of that design 916 does not make is in its notes, "What it does not do".
+* **Asked on 2026-11-30 and 2026-12-01, for builds after 916**: each start's mean degree beside its name and a plot
+  of start degree against end degree on a tab of its own ("something that tells us whether or not this is just
+  purely because of a mean degree difference that these lattice starts behave so different"; 916's notes answer it
+  from the dex: no); the "(d) - 1" line drawn where its legend is; a temperature profile of one law ("the 0
+  baseline but now with 4 more seed baselines for T0.1, T0.01, T0.001 and T0.0001"; the grammar's `cooling` holds
+  for laws with a temperature); "what happens when mean degree is hugging up to our mean degree cap? are the graphs
+  even a true equilibrium anymore?" (no: the engine caps the mean degree only, a chain that reaches it is stopped
+  there, one such run has nodes of degree about 1,100); the dex exported "whenever the actual dex has been appended
+  with new validated data", kept 24 of the last day, 7 daily, 1 monthly; a dex of a trusted host imported without
+  verifying again, "a difference between what was imported vs what was ran locally"; no swap to disk, a refusal
+  with where it would break, and an explicit override.
 * **Every build pushed to GitHub when finished** (2026-11-29 12:56: "and push them to github too when finished a
   build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
   908 to 912, which were never pushed.

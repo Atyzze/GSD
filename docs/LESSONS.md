@@ -29,6 +29,33 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 916
+
+One build on the plan and on what the operator saw on their pages that afternoon (2026-11-29), the third of four.
+
+1. **A release run is half an hour: run every test near the change first.** 915's first gate failed on two lint
+   findings and one fixture, each a second's work to find with the tests beside the files touched. The neighbours
+   by name (`-k`) take a minute.
+2. **A name given before a thing exists goes stale.** A central law was named by its hex when made and by its G
+   code once run; four places kept the first name. A label that can improve is looked up again, not stored.
+3. **Work the controller cannot afford in one pass is done a second at a time.** The paper's word for 250 laws is
+   twelve minutes of one core; inside a focus step it would have held every search. A budget a pass and a flag of
+   what is read made it an hour in the background.
+4. **A rule the tests encode may be the rule that changed.** Four push tests failed because a law pushed by hand
+   now goes first; they were right about the old rule. Read a failing test for what it asserts before mending it.
+
+5. **Read a study's own data for what it assumed before designing the next.** 182 classed laws at 4,096 and no one
+   had asked how often that class is the class one size up: 24% on the laws it read at both. One script over a
+   bundle (every law's start states by size) changed the design more than any idea did.
+6. **A wait needs a name and an end where it is made.** A search waited 32 hours on a reading whose runs had all
+   ended; the page said "probes are being read" and the bundle carried no queue to say which. The cause is still
+   not found. A wait that cannot say what it waits on cannot be mended from outside.
+7. **Say what a build will not make before it is released, not after.** The design put to the operator promised
+   six campaigns, a dex verified once and the dex's new form. Reading the code showed a search needs its centre's
+   own runs, and the rest was a build of its own. It is in the notes under "What it does not do" and told to them.
+8. **A count on a page must know the states that end it.** "42 of 48" could never reach 48: five zones were settled
+   on paper or passed over, and the count called them waiting.
+
 ## From the session of 915
 
 One build on two bundles replayed with no run (2026-11-29), the second of four made in one go.

@@ -7,7 +7,7 @@ from pathlib import Path
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.observability import likeness as L
 
-CONTRACT = "gsd-zone-search-7"
+CONTRACT = "gsd-zone-search-8"
 ZONE_CONTRACT = "gsd-zone-1"
 EDGES = "E"
 JUDGE_N = 4096
@@ -18,6 +18,8 @@ FARTHEST_DOWN = 0.95
 AHEAD_RUNS = 3
 AHEAD_DEPTH = 3
 CONFIRM_TO = 65536
+SURPRISE_TO = 262144
+OUTWARD, INWARD = "outward", "inward"
 SIDE_BY_SIDE = 2
 ASIDE = "aside"
 KINETIC_STEP = 0.5
@@ -42,7 +44,7 @@ def seeds_of(repo, campaign_id: str) -> int:
     return int(dex_check.level_of((repo.campaign(str(campaign_id)) or {}).get("spec"))[2])
 
 
-def bought(repo, campaign_id: str, spec: dict, n: int) -> str:
+def bought(repo, campaign_id: str, spec: dict, n: int, seeds: int | None = None) -> str:
     from graph_scale_dynamics.dsl import dsl
     from graph_scale_dynamics.operations import push_ladder
     if str((repo.campaign(str(campaign_id)) or {}).get("status") or "") not in ("active", "paused"):
@@ -50,7 +52,7 @@ def bought(repo, campaign_id: str, spec: dict, n: int) -> str:
     normalized = dsl.normalize(spec)
     law = dsl.fingerprint(normalized)
     push_ladder._held(repo, str(campaign_id), law, normalized)
-    seeds = seeds_of(repo, campaign_id)
+    seeds = seeds_of(repo, campaign_id) if seeds is None else int(seeds)
     for size in sizes_to(repo, campaign_id, n):
         push_ladder._queue(repo, str(campaign_id), law, size, seeds)
     return law
@@ -73,6 +75,42 @@ def run_whole(repo, campaign_id: str, law: str, n: int) -> dict[int, dict[str, i
         "SELECT COUNT(*) AS c FROM candidate_evidence_rebuilds WHERE campaign_id=? AND candidate_id=? "
         "AND status IN ('queued','leased')", (str(campaign_id), str(law))).fetchone()
     return None if int((probing or {})["c"] or 0) or int((summing or {})["c"] or 0) else cells
+
+
+def why_not_whole(repo, campaign_id: str, law: str, n: int) -> str | None:
+    cells: dict[int, dict[str, int]] = {}
+    for row in repo.conn.execute(
+            "SELECT n, status, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' "
+            "AND n<=? GROUP BY n, status", (str(campaign_id), str(law), int(n))).fetchall():
+        cells.setdefault(int(row["n"]), {})[str(row["status"])] = int(row["c"])
+    for size in sizes_to(repo, campaign_id, n):
+        cell = cells.get(size)
+        if not cell:
+            return f"no run of N={size:,} was queued for it"
+        if cell.get("queued") or cell.get("leased"):
+            return (f"N={size:,}: {int(cell.get('leased') or 0)} seed(s) running, "
+                    f"{int(cell.get('queued') or 0)} queued")
+    probing = {str(row["status"]): int(row["c"]) for row in repo.conn.execute(
+        "SELECT status, COUNT(*) AS c FROM analysis_queue WHERE campaign_id=? AND candidate_id=? AND n<=? "
+        "AND status IN ('queued','leased') GROUP BY status", (str(campaign_id), str(law), int(n))).fetchall()}
+    if probing:
+        return (f"its probes: {probing.get('leased', 0)} being read, {probing.get('queued', 0)} queued "
+                f"and not taken")
+    summing = repo.conn.execute(
+        "SELECT status, attempts, error, updated_utc FROM candidate_evidence_rebuilds WHERE campaign_id=? "
+        "AND candidate_id=? AND status IN ('queued','leased') LIMIT 1", (str(campaign_id), str(law))).fetchone()
+    if summing is not None:
+        failed = f", its last error: {str(summing['error'])[:120]}" if summing["error"] else ""
+        return (f"its readings are being put together ({summing['status']} since {summing['updated_utc']}, "
+                f"attempt {int(summing['attempts'] or 0)}{failed})")
+    return None
+
+
+def why_of(repo, awaited_one: tuple) -> str | None:
+    campaign, law, n = awaited_one[0], awaited_one[1], awaited_one[2]
+    if not campaign or not callable(getattr(repo, "campaign", None)):
+        return None
+    return why_not_whole(repo, campaign, law, n)
 
 
 def own_reading(repo, campaign_id: str, law: str, n: int) -> dict | None:
@@ -162,6 +200,10 @@ def planned(state: dict | None, key: str, default):
 
 def confirm_to(state: dict | None) -> int:
     return int(planned(state, "confirm_to", CONFIRM_TO))
+
+
+def surprise_to(state: dict | None) -> int:
+    return int(planned(state, "surprise_to", SURPRISE_TO))
 
 
 def side_by_side(state: dict | None) -> int:
@@ -596,7 +638,9 @@ def _confirm(repo, state: dict, current: dict, search: dict) -> int:
             added += 1
         search["edges"][key] = {"param": line["param"], "sign": line["sign"], "lo": line["lo"], "hi": line["hi"],
                                 "lo_law": sides["lo"], "hi_law": sides["hi"], "held": None, "why": None,
-                                "put_utc": utc_now()}
+                                "put_utc": utc_now(),
+                                "forecast": {side: told_before(reading(repo, campaign, law, JUDGE_N))
+                                             for side, law in sides.items() if law}}
     centre = reading(repo, campaign, current["law"], n)
     if centre is None:
         return added
@@ -616,7 +660,111 @@ def _confirm(repo, state: dict, current: dict, search: dict) -> int:
         edge["changed"] = None if across is None else not across["alike"]
         edge["curves"] = by_curves(centre, lo)[0] == ALIKE and by_curves(centre, hi)[0] == OTHER
         edge["read_utc"] = utc_now()
+        edge["told"] = told_after(edge.get("forecast"), {"lo": lo, "hi": hi}, n)
+        if not edge["held"]:
+            added += _follow(repo, current, search, edge, inside[0], outside[0], campaign, n)
+    for edge in search["edges"].values():
+        follow = edge.get("follow") or {}
+        if follow.get("law") and follow.get("verdict") is None:
+            verdict, why = judged(centre, reading(repo, campaign, follow["law"], n))
+            if verdict is not None:
+                follow.update(verdict=verdict, why=why, read_utc=utc_now())
+                edge["at_confirm"] = moved_to(edge, follow, n)
     return added
+
+
+def told_before(found: dict | None) -> dict | None:
+    held = (found or {}).get("conditions") or {}
+    if not held.get("starts"):
+        return None
+    return {"n": held.get("n"), "states": {name: cell["state"] for name, cell in held["starts"].items()},
+            "numbers": held.get("numbers") or {}}
+
+
+def told_after(forecast: dict | None, readings: dict, n: int) -> dict | None:
+    from graph_scale_dynamics.observability import schemes as S
+    if not forecast:
+        return None
+    starts = right = 0
+    late, in_word_only = [], []
+    for side, before in forecast.items():
+        after = ((readings.get(side) or {}).get("conditions") or {})
+        if not before or not after.get("starts"):
+            continue
+        for name, state in before["states"].items():
+            now = (after["starts"].get(name) or {}).get("state")
+            if now is None:
+                continue
+            starts += 1
+            right += now == state
+            if now != state:
+                far = S.apart((before.get("numbers") or {}).get(name) or {}, (after.get("numbers") or {}).get(name) or {},
+                              int(n))
+                (late if far else in_word_only).append([side, name, state, now])
+    return {"from_n": next((b.get("n") for b in forecast.values() if b), None), "at_n": int(n), "starts": starts,
+            "right": right, "late": late, "in_word_only": in_word_only}
+
+
+def steps_run(line: dict) -> list[dict]:
+    return sorted((step for step in (line.get("steps") or {}).values() if step.get("law")), key=lambda step: float(step["at"]))
+
+
+def _follow(repo, current: dict, search: dict, edge: dict, inside: str | None, outside: str | None, campaign: str,
+            n: int) -> int:
+    from graph_scale_dynamics.operations import focus
+    if edge.get("follow") is not None or inside is None or outside is None:
+        return 0
+    key = f"{edge['param']} {'+' if int(edge['sign']) > 0 else '-'}"
+    line = search["lines"].get(key) or {}
+    steps = steps_run(line)
+    if inside == ALIKE and outside == ALIKE:
+        way = OUTWARD
+        chosen = next((step for step in steps if float(step["at"]) > float(edge["hi"]) + 1e-9), None)
+    elif inside == OTHER:
+        way = INWARD
+        within = [step for step in steps if float(step["at"]) < float(edge["lo"]) - 1e-9 and step.get("verdict") == ALIKE]
+        chosen = within[-1] if within else None
+    else:
+        return 0
+    if chosen is None:
+        edge["follow"] = {"way": way, "at": None, "law": None, "verdict": "no step", "why": "no step the line ran lies there"}
+        edge["at_confirm"] = moved_to(edge, edge["follow"], n)
+        return 0
+    spec = focus._spec_of(repo, current["of"], current["law"])
+    child = stepped(spec, tuple(line["path"]), int(line["sign"]), float(chosen["at"]))
+    edge["follow"] = {"way": way, "at": float(chosen["at"]), "law": bought(repo, campaign, child, n), "verdict": None,
+                      "why": None, "put_utc": utc_now()}
+    return 1
+
+
+def moved_to(edge: dict, follow: dict, n: int) -> dict:
+    at, way, verdict = follow.get("at"), follow["way"], follow.get("verdict")
+    if way == OUTWARD:
+        if at is None:
+            return {"n": int(n), "lo": edge["hi"], "hi": None,
+                    "why": f"alike to {float(edge['hi']):g} at N={int(n):,}, the farthest step the line ran: no edge found"}
+        if verdict == OTHER:
+            return {"n": int(n), "lo": edge["hi"], "hi": at,
+                    "why": f"it moved outward with N: between {float(edge['hi']):g} and {float(at):g} at N={int(n):,}"}
+        return {"n": int(n), "lo": at, "hi": None, "why": f"alike to {float(at):g} at N={int(n):,}: no edge found to there"}
+    if at is None:
+        return {"n": int(n), "lo": 0.0, "hi": edge["lo"],
+                "why": f"it moved inward with N: inside {float(edge['lo']):g}, its first step, at N={int(n):,}"}
+    if verdict == ALIKE:
+        return {"n": int(n), "lo": at, "hi": edge["lo"],
+                "why": f"it moved inward with N: between {float(at):g} and {float(edge['lo']):g} at N={int(n):,}"}
+    return {"n": int(n), "lo": 0.0, "hi": at, "why": f"it moved inward with N: inside {float(at):g} at N={int(n):,}"}
+
+
+def followed(search: dict | None) -> bool:
+    return all((edge.get("follow") or {}).get("verdict") is not None for edge in ((search or {}).get("edges") or {}).values()
+               if edge.get("follow"))
+
+
+def forecasts(search: dict | None) -> dict:
+    told = [edge["told"] for edge in ((search or {}).get("edges") or {}).values() if edge.get("told")]
+    return {"edges": len(told), "starts": sum(t["starts"] for t in told), "right": sum(t["right"] for t in told),
+            "late": sum(len(t["late"]) for t in told), "in_word_only": sum(len(t["in_word_only"]) for t in told)}
 
 
 def central_spec(spec: dict, lines: dict) -> dict:
@@ -642,7 +790,11 @@ def _central(repo, state: dict, current: dict, search: dict) -> None:
     zone_campaign = str(state["campaigns"][focus.NEIGHBOURS])
     law = current["law"] if child == spec else focus._insert(repo, zone_campaign, child)
     of = current["of"] if law == current["law"] else zone_campaign
+    number = zone_number(state, current)
     name = focus.label(repo, of, law)
+    if number is not None and law != current["law"]:
+        name = zone_name(state, number, 0)
+        state.setdefault(NAMES, {})[str(law)] = name
     search["central"] = {"law": law, "of": of, "label": name, "at": utc_now()}
     from graph_scale_dynamics.operations import push
     until = confirm_to(state)
@@ -660,9 +812,132 @@ def _centre_with_steps(repo, current: dict, search: dict, campaign: str) -> int:
     return 1
 
 
+WAIT_HOURS = 2.0
+NOT_READ = "not read"
+NAMES = "names"
+
+
+def zone_number(state: dict, current: dict) -> int | None:
+    from graph_scale_dynamics.operations import dex_groups
+    if current.get("zone_number") is None:
+        current["zone_number"] = dex_groups.zone_of(state).get(str(current.get("law")))
+    return current["zone_number"]
+
+
+def zone_name(state: dict, number: int, graph: int) -> str:
+    return f"S{state['study']}-Z{int(number)}-G{int(graph)}"
+
+
+def named(state: dict, current: dict) -> int:
+    search = current.get("search") or {}
+    number = zone_number(state, current)
+    if number is None:
+        return 0
+    names = state.setdefault(NAMES, {})
+    given = 0
+
+    def give(law) -> None:
+        nonlocal given
+        if not law or str(law) == str(current.get("law")) or str(law) in names:
+            return
+        current["named"] = int(current.get("named") or 0) + 1
+        names[str(law)] = zone_name(state, number, current["named"])
+        given += 1
+
+    central = (search.get("central") or {}).get("law")
+    if central and str(central) != str(current.get("law")) and names.get(str(central)) != zone_name(state, number, 0):
+        names[str(central)] = zone_name(state, number, 0)
+        given += 1
+    for term in sorted(search.get("off") or {}):
+        give(search["off"][term].get("law"))
+    for key in sorted(search.get("lines") or {}):
+        for step in sorted((search["lines"][key].get("steps") or {}).values(), key=lambda s: float(s.get("at") or 0.0)):
+            give(step.get("law"))
+    for key in sorted(search.get("edges") or {}):
+        edge = search["edges"][key]
+        for law in (edge.get("lo_law"), edge.get("hi_law"), (edge.get("follow") or {}).get("law")):
+            give(law)
+    return given
+
+
+def wait_hours(state: dict | None) -> float:
+    return float(planned(state, "wait_hours", WAIT_HOURS))
+
+
+def stalled(repo, state: dict, current: dict) -> dict | None:
+    from graph_scale_dynamics.operations import dex_groups
+    search = current.get("search") or {}
+    if getattr(repo, "conn", None) is None:
+        return None
+    found = awaited(state, current)
+    waits = waits_on(repo, state, current) if found else None
+    if not found or waits["running"] or waits["queued"]:
+        search.pop("stalled_utc", None)
+        return None
+    since = search.setdefault("stalled_utc", utc_now())
+    hours = wait_hours(state)
+    first = found[0]
+    why = why_of(repo, first)
+    return {"since": since, "hours": hours, "over": dex_groups.hours_since(since) > hours, "awaited": found,
+            "why": why or "every run and probe of it has ended, and its reading has not come"}
+
+
+def give_up(repo, state: dict, current: dict) -> int:
+    from graph_scale_dynamics.operations import focus
+    found = stalled(repo, state, current)
+    if found is None or not found["over"]:
+        return 0
+    search = current["search"]
+    said = f"not read within {found['hours']:g} h of its last run's end: {found['why']}"
+    given = 0
+    if search.get("centre") is None or search.get("stage") == MEMBERS:
+        focus._end(state, current, focus.UNCONFIRMED, f"its search is given up: {said}")
+        search["gave_up"] = {"at": utc_now(), "why": said, "of": len(found["awaited"])}
+        return len(found["awaited"])
+    if search.get("stage") == STEPPING:
+        if (search.get("centre") or {}).get("read_in") is None:
+            focus._end(state, current, focus.UNCONFIRMED, f"its centre beside its steps: {said}")
+            search["gave_up"] = {"at": utc_now(), "why": said, "of": len(found["awaited"])}
+            return len(found["awaited"])
+        for entry in search["off"].values():
+            if entry.get("law") and entry.get("verdict") is None:
+                entry.update(verdict=OTHER, why=said, unread=True)
+                given += 1
+        for line in search["lines"].values():
+            unread = [step for step in line["steps"].values() if step.get("verdict") is None]
+            if not line.get("done") and unread:
+                for step in unread:
+                    step.update(verdict=NOT_READ, why=said, unread=True)
+                line.update(done=True, gave_up=said)
+                given += len(unread)
+    if search.get("stage") == CONFIRMING:
+        campaign = str((state.get("campaigns") or {}).get(EDGES) or "")
+        if not search.get("centre_at_confirm"):
+            search["centre_at_confirm"] = {"kind": None, "curves": [], "read_in": campaign, "unread": said}
+            given += 1
+        for edge in search["edges"].values():
+            if edge.get("held") is None:
+                edge.update(held=False, why=said, unread=True, read_utc=utc_now())
+                given += 1
+            follow = edge.get("follow") or {}
+            if follow.get("law") and follow.get("verdict") is None:
+                follow.update(verdict=NOT_READ, why=said, read_utc=utc_now())
+                edge["at_confirm"] = {"n": int(search["confirm_n"]), "lo": edge.get("lo"), "hi": edge.get("hi"),
+                                      "why": f"the step followed was {said}"}
+                given += 1
+    if given:
+        search["gave_up"] = {"at": utc_now(), "why": said, "of": given}
+        search.pop("stalled_utc", None)
+        state["events"].append({"at": utc_now(), "law": current.get("label"), "search": "a wait given up",
+                                "of": given, "why": said[:300]})
+    return given
+
+
 def advance(repo, state: dict, current: dict) -> int:
     from graph_scale_dynamics.operations import focus
     search = current["search"]
+    if give_up(repo, state, current) and current.get("stage") in focus.ENDED:
+        return 0
     own = reading(repo, current["of"], current["law"], JUDGE_N)
     if own is None:
         return 0
@@ -671,6 +946,11 @@ def advance(repo, state: dict, current: dict) -> int:
         search["centre"] = {"kind": own["kind"], "curves": sorted(L.locked(own["curves"])), "read_in": None}
     if search.get("class") is None:
         search["class"] = class_of_centre(own)
+        from graph_scale_dynamics.observability import schemes as S
+        from graph_scale_dynamics.operations import dex_groups
+        settled = dex_groups.class_of(state, str(current["law"]))
+        if search["class"] and settled and S.scheme(S.in_force(state))["classer"] == "settled":
+            search["class"].update(name=settled["name"], role=settled["role"], parked=settled["parked"])
     if (search.get("class") or {}).get("parked") and search["stage"] == MEMBERS:
         focus._end(state, current, focus.PARKED,
                    f"{search['class']['name']} at N={JUDGE_N:,}: {search['class']['parked']}")
@@ -721,7 +1001,7 @@ def advance(repo, state: dict, current: dict) -> int:
                                     "edges": sum(1 for line in search["lines"].values() if line.get("hi") is not None)})
     if search["stage"] == CONFIRMING:
         added += _confirm(repo, state, current, search)
-        if all(e.get("held") is not None for e in search["edges"].values()) and (
+        if all(e.get("held") is not None for e in search["edges"].values()) and followed(search) and (
                 search.get("centre_at_confirm") or not search["edges"]):
             _central(repo, state, current, search)
             search["benchmark"] = benchmark(repo, state, current)
@@ -812,7 +1092,7 @@ def benchmark(repo, state: dict, current: dict) -> dict:
     rungs = sum(1 for n in (64, 256, 1024, 4096, 16384) if n <= int(search["confirm_n"]))
     ring = sum(int(count) for _radius, count in state["plan"]["neighbourhood"]["radii"])
     return {"lines": rows, "total": dict(total, hours=_hours(total["first"], total["last"])),
-            "pace": pace(search), "judges": judges(search),
+            "pace": pace(search), "judges": judges(search), "forecast": forecasts(search),
             "members": {"laws": len(members), "alike": sum(1 for m in members.values() if m["verdict"] == ALIKE)},
             "ring_method": {"neighbours": ring, "runs": ring * seeds * rungs,
                             "words": f"the ring method's rings alone are {ring} neighbours on {seeds} seeds at {rungs} "
@@ -969,7 +1249,8 @@ def zone_of(repo, current: dict) -> dict:
             "members": sorted(law for law, m in members.items() if m.get("verdict") == ALIKE),
             "near": sorted(law for law, m in members.items() if m.get("near")), "box": box(search),
             "edges": {key: {k: e.get(k) for k in ("param", "sign", "lo", "hi", "held", "changed", "curves", "lo_law",
-                                                   "hi_law")} for key, e in edges.items()},
+                                                   "hi_law", "told", "at_confirm")} for key, e in edges.items()},
+            "forecast": forecasts(search),
             "held_to": int(search["confirm_n"]) if edges and all(e.get("held") for e in edges.values()) else None,
             **({"imported": search["imported"]} if search.get("imported") else {}),
             "central": search.get("central"), "cost": (search.get("benchmark") or {}).get("total"),
@@ -1059,6 +1340,8 @@ def awaited(state: dict, current: dict) -> list[tuple[str, str, int, str]]:
             out.append((campaign, str(current["law"]), n, "its centre at the confirm size"))
         out += [(campaign, str(law), n, "an edge") for e in search["edges"].values() if e.get("held") is None
                 for law in (e.get("lo_law"), e.get("hi_law")) if law]
+        out += [(campaign, str(e["follow"]["law"]), n, "an edge followed") for e in search["edges"].values()
+                if (e.get("follow") or {}).get("law") and e["follow"].get("verdict") is None]
     return out
 
 
@@ -1085,6 +1368,12 @@ def waits_on(repo, state: dict, current: dict) -> dict:
                            for what, count in parts.items())
         runs = (f"{running} seed{'' if running == 1 else 's'} running, {queued} queued" if running or queued
                 else "every seed has run and its probes are being read")
+        if not running and not queued:
+            first = found[0]
+            cause = why_of(repo, first)
+            since = (current.get("search") or {}).get("stalled_utc")
+            runs = ((cause or "every seed has run and its probes are being read")
+                    + (f"; waiting since {since}, given up after {wait_hours(state):g} h" if since else ""))
         words = f"{listed}, to N={int(to_n):,}: {runs}"
     return {"laws": len(laws), "parts": parts, "to_n": to_n, "running": running, "queued": queued, "words": words}
 
@@ -1134,7 +1423,9 @@ def summary(current: dict) -> dict | None:
     kept = ("contract", "scheme", "stage", "judge_n", "confirm_n", "radius", "stands", "central", "centre",
             "centre_at_confirm",
             "edges", "benchmark", "off", "ahead", "imported", "class")
-    return {**{key: search.get(key) for key in kept}, "pace": pace(search),
+    held = {key: search.get(key) for key in kept}
+    held["edges"] = {key: {k: v for k, v in edge.items() if k != "forecast"} for key, edge in (search.get("edges") or {}).items()}
+    return {**held, "forecast": forecasts(search), "pace": pace(search),
             "members": {law: {"near": m["near"], "verdict": m["verdict"]} for law, m in search["members"].items()},
             "lines": {k: {"param": v["param"], "sign": v["sign"], "lo": v["lo"], "hi": v["hi"], "done": v["done"],
                           "why": v.get("why"), "points": len(v["steps"]),
@@ -1153,7 +1444,8 @@ def summary(current: dict) -> dict | None:
 
 
 __all__ = ["AHEAD_DEPTH", "AHEAD_RUNS", "ALIKE", "ASIDE", "CONFIRM_TO", "CONTRACT", "SIDE_BY_SIDE", "ahead_depth", "aside", "awaited",
-           "confirm_to", "first_steps", "may_step_aside", "planned", "side_by_side", "step_aside", "waits_on", "EDGES", "JUDGE_N", "KINETIC_PARAMETERS", "OTHER", "ZONE_CONTRACT", "advance",
+           "confirm_to", "first_steps", "followed", "forecasts", "may_step_aside", "moved_to", "planned", "side_by_side",
+           "step_aside", "steps_run", "surprise_to", "told_after", "told_before", "waits_on", "INWARD", "OUTWARD", "SURPRISE_TO", "EDGES", "JUDGE_N", "KINETIC_PARAMETERS", "OTHER", "ZONE_CONTRACT", "advance",
            "ahead", "begin", "beside", "by_conditions", "by_curves", "class_of_centre", "judges", "kinetic_lines",
            "benchmark", "box", "central_spec", "edges_campaign", "ended", "equilibrium", "essential", "free_runs", "imported", "judged", "lines_for", "prior_of", "members_specs", "needs",
            "next_at", "off_key", "pace", "passed_over", "reading", "signature_of", "stage_words", "step_problem", "stepped", "summary", "within", "zone_of",

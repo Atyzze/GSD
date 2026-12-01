@@ -1,0 +1,24 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "183",
+ "committed_utc": "2026-12-01T13:30:00Z",
+ "committed_before": "study 183's first start, in any folder, and before any law it names was run in it",
+ "design": "graph_scale_dynamics/resources/readings/study_183_design.json",
+ "design_sha256": "a0f122b0bf7af8e120a2c37963f721c36531d21d4d1e2cb93e8e8e22ca1fcaa3",
+ "question": "The operator's (2026-12-01 12:01): when a law's class is only the words that hold at two sizes, is what is left a smaller set of zones that the fleet maps to its end by itself, with every edge placed at both sizes, no search left waiting, the zones compared with each other, and the workers kept busy afterwards?",
+ "read_on": "a bundle's own files only, each prediction by tools/study_183_reading.py, written and tested before this design: focus.json (the dex's classes and its second size, the zones offered, each zone searched with its edges, the zoning's state, the scouts, the lucky hits, the universality classes, the most laws pushed at once) and study.json (the blind campaigns' graphs)",
+ "numbers_from": "study 182's bundle of 2026-12-01T10:15:43Z and its dex of 10:03:37Z read on build 916 (its notes): 288 dex laws give 49 zones offered by 916's classes before any second size is read (61 by 915's); of 42 zone centres read at both sizes 19 only keep or read nothing that holds; a start's word at 4,096 is its word at 16,384 for 84% of 3,840 starts; 915's judge holds 67 of 137 edges (49%); 182's zoning took 14.9 hours for 42 zones, then one search waited 32 hours; five laws read 1.5 to 1.7 from empty or random at 16,384",
+ "predictions": {
+  "P1": "of the dex's laws not parked at 4,096, at least 90% are read at N=16,384 before the first zone is chosen, and none is still waited for",
+  "P2": "12 to 35 zones are offered once the second size is read, fewer than the zones offered by the words of 4,096 alone (49 on 182's dex)",
+  "P3": "of the starts read at both sizes, 8% to 35% change their word (16% of the starts of 182's zone centres and edge laws)",
+  "P4": "at least 40% of the edges read at 16,384 hold where they were found, judged from ten edges; and every edge that does not hold says where it is at 16,384 or that its reading was given up",
+  "P5": "the zoning says it is done within 14 hours of the second size's start, and at most 2 searches gave a wait up",
+  "P6": "once the zoning is done the blind draw has run graphs, the scouts have looked at blind laws, and at least 2 laws were pushed side by side",
+  "P7": "with five or more central laws read, they fall into fewer universality classes than there are central laws, and at least one class is shared by two term sets",
+  "P8": "at least one law whose empty or random start reads above a line is listed as a lucky hit and pushed one size deeper"
+ },
+ "not_predicted": "what the blind draw finds; whether any lucky hit still reads above a line at 65,536 or 262,144, a prediction the study would be glad to make next; whether one seed at 16,384 classes a law as three would",
+ "passes": "when P1 to P8 hold on the first bundle sent after the zoning says it is done, or after 16 hours from the second size's start, whichever comes first; an earlier bundle is a progress reading, each prediction said as holding, failing or not yet",
+ "what_follows": "a pass: the zoning runs by itself and its map is the study's result; the dex's new form (readings at every size, imported or run here) and the benchmark of the zoning are built on it. A failure of P1 says one seed at 16,384 is not read as the design assumed; of P2 or P3, that the settled class does not reduce the zones as 182's data told; of P4, that an edge found at 4,096 is not where a zone ends; of P5 or P6, that the loop still stalls or idles, the first thing to mend; of P7, that the zones are each their own class by their exponents; of P8, that 182's five laws were not found again"
+}

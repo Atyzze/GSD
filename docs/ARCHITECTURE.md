@@ -1082,6 +1082,60 @@ recorded cell where the new numbers are inside their margins of the recorded one
 reads them from the dex read in). `score_makes` reads only the enriched conditions. The registry is the one place a
 way of reading is wired: a new judge, reader or score is one function and one line of `SCHEMES`.
 
+**The zoning's state, and what is kept beside its runs** (916, `operations/zoning.py`, `gsd-zoning-1`;
+`operations/paper_shadow.py`, `gsd-paper-shadow-1`; `zone_search.told_before`, `_follow`; `push_ladder.surprise`).
+`zoning.of_laws(state)` gives every law the check holds one of six states from `dex_groups.reading`'s zones (a
+parked zone's laws parked; a waiting or searching zone's left; a searched zone's mapped where its stage is mapped,
+else alone), the term sets the choice wrote on paper, and not read for the rest; `reading` counts them, lists the
+zones left, prices them at the zones searched an hour since the check ended, and says done when the check has
+ended, no zone is left, nothing stands aside and only what the check denied is unread; `keep`, called by
+`focus._step`, stamps `done_utc` once and writes the event. `paper_shadow.tick`, called by the controller's
+`finish_pass` at most every five seconds, takes up to four laws of the flag `dex_conditions` not yet read on paper,
+reads each lattice by `frozen_paper.reading(spec, name, 1024, whole=False)` until a second is spent (one reading is
+always made), keeps the words in the flag `dex_paper`, and writes `state["paper"]`: `compared` sets each word
+beside `did == untouched` of the same start in the check's conditions. Nothing reads `dex_paper` to act. In
+`zone_search._confirm` an edge is created with `forecast` (`told_before` of each of its two laws at the judge
+size: the states and the numbers), and once read carries `told` (`told_after`: right, late where `schemes.apart`
+finds the numbers apart, or in word only); `summary` drops the forecast's numbers and keeps the tally. An edge not
+held is followed (`_follow`): both sides alike, the next step outward the line ran is bought at the confirm size;
+the inside other, the nearest step inward that read alike; `moved_to` words where the edge then is (`at_confirm`),
+and `followed` holds the search open until the followed step is read. `push_ladder.step`, when a law listed with
+`until` ends by its ceiling, asks `surprise` (the margin judge between its two largest sizes in the push campaign)
+and, where it was not as told and the next size is within the plan's `search.surprise_to`, adds it again with
+`until` one size up. `push.toggle` and `push.to` put a law pushed by hand at the front (`BY_THE_OPERATOR`).
+`focus.recoded` looks up again every label that still carries a law's hex (the push list, its done list, the
+contenders, the depths, the N-push's law, every zone's central law) and writes its G code once a run has numbered
+it.
+
+**The class that holds, and what keeps the fleet busy** (916). `schemes.settled(found)` is a view of a law's
+conditions in which a start whose state differs from `found["above"]["states"]` reads `unsettled`; the classer
+`settled` gives the key [role, what the twins make, the lattices kept, what the rest end as] and
+`schemes.class_name` words a key of four parts by `settled_name`; the zoner `settled-class-in-term-set` hands it to
+`conditions.consolidated`, whose parking and one-zone-a-class-of-lines rules are unchanged. `above` is put there by
+`dex_groups.second_size`: for each law not parked by its plain words it calls `zone_search.bought(repo, E, spec,
+second_n, seeds=second_seeds)` once, then `above_of` (run whole at that size, `conditions_of` there) each pass, and
+after `second_wait_hours` writes an unread `above` with `zone_search.why_not_whole`; the conditions flag is saved
+and `group` regroups when the count of laws with `above` changes. `dex_check.keep` chooses no zone while
+`second_size` reports laws waiting; `dex_groups.keep` calls it with `keepers=True` once a zone was chosen, and
+calls `dex_check.next_zone` when a regrouping offers a zone and nothing is in focus. A design's `focus_plan` is
+merged over the plan file by `focus.plan_for` when a study's state is made. `zone_search.stalled` times a search
+whose awaited laws (`awaited`) have no simulate job queued or leased; `give_up`, called first in `advance`, closes
+after `wait_hours`: a step unread takes the verdict `not read` and its line is done, a term switched off unread is
+kept as essential, an edge unread is not held and carries `unread`, a centre unread ends the search unconfirmed.
+`zone_search.named` walks a search (terms off, steps by line and place, edges, a followed step) and gives each law
+not yet named the next number of the centre's candidate zone in `state["names"]`; `_central` names the central law
+G0; `focus.recoded` writes a name over any label of that law. `push_ladder.step` takes `beside(repo, state)`, the
+first law and as many more as `at_once` allows, runs `_step_law` for each (only the first sets the N-push and may
+queue above `side_to`), and keeps the others in `state["push_side"]`; `modes.compute` lists them and `side_to`, and
+the worker's `claim_depth_for_owner` lets a law beside the first claim sizes up to it. `scouts.tick`, in the
+controller's pass every thirty seconds, reads up to 24 laws a pass that it has not seen (flag `scouts_seen`):
+laws of searches at the size they were judged, blind laws with a decision at 4,096 or above; `note_hit` lists and
+pushes a law whose twin start reads another; `look` buys a blind law whose settled role is not parked at the second
+size, `rise` reads it and pushes it to `scout_to` if its role is still not parked; then `universality.keep` reads
+each zone's central law at its deepest size (the push's campaign, else its own) into a card of states and
+(d_s, d_V, d_w), and groups the cards greedily by `alike`. `kappa_seconds.scan` reads each measurement's
+`health.rung_terminal.work.units` beside the curvature's seconds and keeps the largest a size.
+
 **A timing's machine** (908, `operations/hosts.py`, `gsd-host-1`). The controller's dex pass notes the host (CPU
 model from `/proc/cpuinfo`, logical CPUs, physical cores, memory, machine, system, kernel, Python) in the flag
 `hosts_seen` when it differs from the last, at most every ten minutes; its id is a hash of what names the machine.

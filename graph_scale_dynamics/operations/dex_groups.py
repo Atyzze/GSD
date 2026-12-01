@@ -14,6 +14,8 @@ STATE = "dex_groups"
 FLAG = "dex_prints"
 CONDITIONS_FLAG = "dex_conditions"
 EVERY_SECONDS = 60.0
+SECOND = "second"
+SECOND_N, SECOND_SEEDS, SECOND_WAIT_HOURS, SECOND_AT_ONCE = 16384, 1, 6.0, 16
 ORDER = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
 SEARCHED, SEARCHING, WAITING, PARKED = "searched", "searching", "waiting", "parked"
 _LAST: dict[str, float] = {}
@@ -172,9 +174,120 @@ def keep(repo, root: Path | None = None, *, now: float | None = None, force: boo
         return None
     _LAST[str(state["study"])] = clock
     found = group(repo, state, root)
-    if found is not None:
+    later = second_size(repo, state, keepers=True) if state.get(dex_check.ZONE) else None
+    if later and later["changed"]:
+        found = group(repo, state, root) or found
+        if not state.get("current") and (state.get(dex_check.ZONE) or {}).get("chosen") is None and any(
+                (standing(state).get(int(zone["number"])) or {}).get("status") == WAITING
+                for zone in (state.get(STATE) or {}).get("zones") or []):
+            dex_check.next_zone(repo, state)
+    if found is not None or later:
         focus.save(repo, state)
     return found
+
+
+def second_plan(state: dict | None) -> dict | None:
+    from graph_scale_dynamics.observability import schemes as S
+    from graph_scale_dynamics.operations import zone_search
+    if S.scheme(S.in_force(state))["classer"] != "settled":
+        return None
+    return {"n": int(zone_search.planned(state, "second_n", SECOND_N)),
+            "seeds": int(zone_search.planned(state, "second_seeds", SECOND_SEEDS)),
+            "wait_hours": float(zone_search.planned(state, "second_wait_hours", SECOND_WAIT_HOURS)),
+            "keepers": bool(zone_search.planned(state, "second_keepers", True)),
+            "at_once": int(zone_search.planned(state, "second_at_once", SECOND_AT_ONCE))}
+
+
+def hours_since(utc: str | None) -> float:
+    from datetime import datetime, timezone
+    if not utc:
+        return 0.0
+    then = datetime.strptime(str(utc), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    return (datetime.now(timezone.utc) - then).total_seconds() / 3600.0
+
+
+def above_of(repo, campaign_id: str, law: str, plan: dict) -> dict | None:
+    from graph_scale_dynamics.operations import zone_search
+    if zone_search.run_whole(repo, campaign_id, law, plan["n"]) is None:
+        return None
+    chains = chains_of(repo, campaign_id, law)
+    found = conditions_of(repo, campaign_id, law, plan["n"], chains) if chains else None
+    read = bool(found) and int(found.get("n") or 0) == int(plan["n"])
+    starts = (found or {}).get("starts") or {} if read else {}
+    return {"n": plan["n"], "seeds": plan["seeds"], "campaign": str(campaign_id), "at": utc_now(), "read": read,
+            "states": {name: cell["state"] for name, cell in starts.items()},
+            "d": {name: cell.get("d") for name, cell in starts.items() if cell.get("d") is not None},
+            "degree": {name: cell.get("degree") for name, cell in starts.items() if cell.get("degree") is not None}}
+
+
+def second_size(repo, state: dict, *, keepers: bool = False) -> dict | None:
+    from graph_scale_dynamics.observability import schemes as S
+    from graph_scale_dynamics.operations import focus, study_seed, zone_search
+    plan = second_plan(state)
+    if plan is None or not state.get(STATE):
+        return None
+    name, conds = S.in_force(state), conditions(repo)
+    if not conds:
+        return None
+    held = state[STATE].get(SECOND) or {"n": plan["n"], "seeds": plan["seeds"], "since_utc": utc_now(), "bought": {},
+                                        "gave_up": {}}
+    state[STATE][SECOND] = held
+    home = study_seed.campaign_of(state)
+    campaign = zone_search.edges_campaign(repo, state)
+    plain = {law: S.class_of(name, dict(conds[law], above=None))[0] in C.PARKED_WHOLE for law in conds}
+    first = sorted(law for law in conds if not plain[law])
+    owed = [law for law in first if not conds[law].get("above")]
+    wave = owed
+    if keepers and not owed and plan["keepers"]:
+        rest = sorted(law for law in conds if plain[law] and not conds[law].get("above"))
+        under_way = [law for law in rest if law in held["bought"]]
+        wave = under_way + [law for law in rest if law not in held["bought"]][:max(0, plan["at_once"] - len(under_way))]
+    changed = 0
+    for law in wave:
+        if law not in held["bought"]:
+            spec = focus._spec_of(repo, home, law)
+            if spec is None:
+                conds[law]["above"] = {"n": plan["n"], "read": False, "states": {}, "why": "its law is not held here"}
+                changed += 1
+                continue
+            zone_search.bought(repo, campaign, spec, plan["n"], seeds=plan["seeds"])
+            held["bought"][law] = utc_now()
+            continue
+        found = above_of(repo, campaign, law, plan)
+        if found is None and hours_since(held["bought"][law]) > plan["wait_hours"]:
+            why = zone_search.why_not_whole(repo, campaign, law, plan["n"]) or "its reading did not come"
+            found = {"n": plan["n"], "read": False, "states": {}, "at": utc_now(),
+                     "why": f"not read within {plan['wait_hours']:g} h: {why}"}
+            held["gave_up"][law] = found["why"]
+        if found is not None:
+            conds[law]["above"] = found
+            changed += 1
+    if changed:
+        repo.set_flag(CONDITIONS_FLAG, json.dumps(conds, sort_keys=True, separators=(",", ":")))
+    read = sum(1 for law in first if (conds[law].get("above") or {}).get("read"))
+    waiting = sum(1 for law in first if not conds[law].get("above"))
+    both = [(cell["state"], (conds[law]["above"].get("states") or {}).get(start))
+            for law in conds if (conds[law].get("above") or {}).get("read")
+            for start, cell in (conds[law].get("starts") or {}).items()]
+    held.update(starts_read=sum(1 for _was, then in both if then is not None),
+                starts_unsettled=sum(1 for was, then in both if then is not None and then != was))
+    held.update(wanted=len(first), read=read, waiting=waiting, laws=len(conds),
+                above=sum(1 for law in conds if conds[law].get("above")),
+                unsettled=sum(1 for law in conds if S.unsettled(conds[law])),
+                said=second_words(plan, len(first), read, waiting, len(held["gave_up"])))
+    if not waiting and not held.get("done_utc"):
+        held["done_utc"] = utc_now()
+    return {"n": plan["n"], "wanted": len(first), "read": read, "waiting": waiting, "changed": changed}
+
+
+def second_words(plan: dict, wanted: int, read: int, waiting: int, gave_up: int) -> str:
+    seeds = f"{plan['seeds']} seed{'' if plan['seeds'] == 1 else 's'}"
+    if waiting:
+        return (f"every law that is not parked is read at N={plan['n']:,} on {seeds} before a zone is chosen: "
+                f"{read:,} of {wanted:,} read, {waiting:,} to come")
+    lost = f"; {gave_up:,} not read in time keep their words of the size below" if gave_up else ""
+    return (f"{read:,} of {wanted:,} laws not parked read at N={plan['n']:,} on {seeds}: a class is the words "
+            f"that hold at both sizes{lost}")
 
 
 def group(repo, state: dict, root: Path | None = None) -> dict | None:
@@ -202,8 +315,9 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
     conds = {law: conds[law] for law in kept}
     unread = [law for law in wanted if law not in kept]
     held = state.get(STATE) or {}
+    above = sum(1 for law in kept if conds[law].get("above"))
     if (set(kept) == before and held.get("laws") == len(kept) and held.get("contract") == CONTRACT
-            and len(held.get("unread") or []) == len(unread)):
+            and len(held.get("unread") or []) == len(unread) and int(held.get("above") or 0) == above):
         return None
     specs = {law: focus._spec_of(repo, campaign, law) for law in kept}
     families = {law: family_of(spec) for law, spec in specs.items() if spec}
@@ -226,12 +340,15 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
                     role_words=C.ROLE_WORDS[entry["role"]], starts=C.strip(conds[entry["of"]]),
                     strip=strip(kept[entry["of"]]), bar=bar(kept[entry["of"]]),
                     term_sets=sorted({", ".join(Z.term_set(specs[law])) for law in kept
-                                      if C.class_name(C.class_of(conds[law])) == entry["name"]}))
+                                      if S.named(name, conds[law]) == entry["name"]}))
                for entry in found["classes"]]
     sizes = next((found["sizes"] for found in kept.values()), [])
     ladder = next((found.get("ladder") or [] for found in kept.values()), [])
     state[STATE] = {"contract": CONTRACT, "fingerprint": F.CONTRACT, "conditions": C.CONTRACT, "n": F.AT_N,
                     "scheme": S.described(name), "steadied": sum(1 for law in kept if conds[law].get("steadied")),
+                    "above": above, SECOND: held.get(SECOND),
+                    "offered_first": held.get("offered_first", found["offered"] if not above else None),
+                    "unsettled": {law: S.unsettled(conds[law]) for law in kept if S.unsettled(conds[law])},
                     "made": {law: made[law]["score"] for law in kept if made[law]["score"]},
                     "sizes": sizes, "ladder": ladder, "at": utc_now(),
                     "campaign": campaign, "laws": len(kept), "families": found["families"], "zones": zones,

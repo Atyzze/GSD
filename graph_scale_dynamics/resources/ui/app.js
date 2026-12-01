@@ -294,6 +294,8 @@ function rungLadderRow(){
      cell:timeBand, foot:()=>em},
     {g:'evolve', head:'budget', nowrap:true, title:'A seed\u2019s budget in units of work, the engines\u2019 weighted count of their steps, the same on any machine; G 10^9, T 10^12.',
      cell:budgetCell, foot:()=>em},
+    {g:'evolve', head:'most used', nowrap:true, title:'The most work one seed has used at this N, in the budget\u2019s units. At the budget a seed was cut there before it came to rest, and its law goes on.',
+     cell:r=>{const most=r.work_units_most,cap=r.work_budget;const u=unitsText(most);if(u===null||most===null||most===undefined)return em;const at=cap&&+most>=+cap;return `<span class="${at?'warn':''}" title="${at?'at its budget: a seed was cut here':`${cap?Math.round(100*(+most)/(+cap)):0}% of the budget`}; ${esc((+r.work_seeds_read||0).toLocaleString('en-US'))} seeds read">${esc(u)}${at?' \u25b2':''}</span>`;}, foot:()=>em},
     {g:'evolve', head:'memory', nowrap:true, title:'Peak memory of one seed at this N, as seeds vary: the lightest, the median, the heaviest 5% and the heaviest.',
      cell:memBand, foot:()=>em},
     {g:'evolve', head:'ratio', nowrap:true, title:'Memory reserved for the median run over what it actually used: above 1x, admission held back more than the run needed.',

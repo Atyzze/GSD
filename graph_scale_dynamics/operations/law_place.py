@@ -89,7 +89,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
     found, source = conditions_of(repo, state, law, campaign)
     held = dex_groups.class_of(state, law) if state else None
-    return {"contract": CONTRACT, "law": law, "campaign": campaign,
+    return {"contract": CONTRACT, "law": law, "campaign": campaign, "name": ((state or {}).get("names") or {}).get(law),
             "class": class_of(found), "conditions_from": source, "scores": scores_of(repo, state, law, found),
             "dex": held, "place": focus.place_of(state, law) if state else None,
             "zones": zones_of(repo, state, law, spec) if state else [],

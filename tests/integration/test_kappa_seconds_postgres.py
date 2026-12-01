@@ -10,7 +10,8 @@ SPEC = {"terms": [{"op": "edge_count", "params": {}, "coeff": {"c0": 0.1, "scale
         "dynamics": {"kind": "metropolis", "beta": 1.0}}
 
 
-def _measure(repo, campaign_id: str, version: str, i: int, n: int, kappa, now: str, d_s: float = 0.5) -> None:
+def _measure(repo, campaign_id: str, version: str, i: int, n: int, kappa, now: str, d_s: float = 0.5,
+             work: int | None = None) -> None:
     artifact = f"kappa-{campaign_id}-{i:05d}".ljust(64, "0")
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,"
                       "created_utc) VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", None, "{}", now))
@@ -19,7 +20,8 @@ def _measure(repo, campaign_id: str, version: str, i: int, n: int, kappa, now: s
         "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
         "metrics_json,curves_artifact,created_utc,probe_seconds_d_s) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
         (campaign_id, f"an-{i:05d}", "law".ljust(64, "0"), n, i, version, artifact,
-         json.dumps({"probe_seconds": seconds, "curvature": {"empty": {"measured": True, "mean": -0.5}}}),
+         json.dumps({"probe_seconds": seconds, "curvature": {"empty": {"measured": True, "mean": -0.5}},
+                     **({"health": {"rung_terminal": {"work": {"units": work, "budget": 400}}}} if work else {})}),
          None, now, d_s))
 
 
@@ -42,7 +44,8 @@ def test_the_scan_reads_each_measurement_once_and_the_ladder_shows_it(isolated_p
             assert K.scan(repo, campaign_id, now=1010.0) == 0, "at most one pass a campaign every 30 seconds"
             assert K.scan(repo, campaign_id, now=1031.0) == 17, "the rest, and none of the first page again"
             assert K.scan(repo, campaign_id, now=1062.0) == 0
-            _measure(repo, campaign_id, version, 30, 4096, 2.5, "2026-09-30T11:00:00Z")
+            _measure(repo, campaign_id, version, 30, 4096, 2.5, "2026-09-30T11:00:00Z", work=400)
+            _measure(repo, campaign_id, version, 31, 4096, None, "2026-09-30T11:00:01Z", work=250)
             assert K.scan(repo, campaign_id, now=1093.0) == 1
         finally:
             K._LAST_SCAN.pop(campaign_id, None)
@@ -57,9 +60,13 @@ def test_the_scan_reads_each_measurement_once_and_the_ladder_shows_it(isolated_p
             middle = (ordered[len(ordered) // 2] if len(ordered) % 2
                       else (ordered[len(ordered) // 2 - 1] + ordered[len(ordered) // 2]) / 2)
             assert cells[n]["kappa_median_seconds"] == round(middle, 3)
+        assert (cells[4096]["work_units_most"], cells[4096]["work_seeds_read"]) == (400, 2), (
+            "916: the most work one seed used at a size, kept beside the timings as the scan passes")
+        assert cells[1024]["work_units_most"] is None and cells[1024]["work_seeds_read"] == 0
         ladder = {row["n"]: row for row in rung_distribution_for(repo, campaign_id)}
+        assert ladder[4096]["work_units_most"] == 400
     assert ladder[4096]["kappa_median_seconds"] == cells[4096]["kappa_median_seconds"]
-    assert ladder[4096]["probe_seconds_total"] == round(11 * 0.5 + cells[4096]["kappa_seconds_total"], 1), (
+    assert ladder[4096]["probe_seconds_total"] == round(12 * 0.5 + cells[4096]["kappa_seconds_total"], 1), (
         "the probes' total counts the curvature's seconds beside d_s's")
 
 
