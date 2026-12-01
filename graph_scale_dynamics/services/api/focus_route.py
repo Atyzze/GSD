@@ -97,8 +97,8 @@ def act(repo, body: dict) -> dict:
 
 
 def top(repo) -> dict:
-    from graph_scale_dynamics.operations import push
-    return dict(push.reading(repo, focus.load(repo)), focus=focus.load(repo) is not None)
+    from graph_scale_dynamics.operations import push, register
+    return dict(push.reading(repo, focus.load(repo)), focus=focus.load(repo) is not None, register=register.top_of(repo))
 
 
 def law(repo, query: dict) -> dict:

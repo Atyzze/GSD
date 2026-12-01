@@ -502,6 +502,69 @@ def rung_of(row: dict) -> dict:
     return {key: value for key, value in row.items() if key not in READING_ADDED}
 
 
+TOP_CONTRACT, TOP_FLAG, TOP_ZONES = "gsd-register-top-1", "dex_register_top", 40
+
+
+def _reach(sizes: dict, key: str) -> int | None:
+    return max((int(n) for n, entry in (sizes or {}).items() if int((entry or {}).get(key) or 0)), default=None)
+
+
+def top(document: dict, state: dict | None = None, home: str | None = None, limit: int = TOP_ZONES) -> dict:
+    from graph_scale_dynamics.operations import law_place
+    noted = held(state).get("verified") or {}
+    rows = []
+    for zone in document.get("zones") or []:
+        laws = zone.get("laws") or {}
+        central = zone.get("central") or {}
+        shown = next((law for law in (central.get("law"), zone.get("centre")) if law and law in laws), None) \
+            or next(iter(laws), None)
+        entry = laws.get(shown) or {}
+        verified = zone.get("verified") or {}
+        edges = zone.get("edges") or {}
+        deep = max(edges, key=int) if edges else None
+        rows.append({
+            "zone": zone.get("zone"), "key": zone.get("key"), "status": zone.get("status"),
+            "class": (zone.get("class") or {}).get("name"), "found": (zone.get("found") or {}).get("class"),
+            "dynamics": zone.get("dynamics"), "terms": law_place.terms_of(entry.get("spec")),
+            "law": shown, "label": central.get("label") if shown == central.get("law") else (entry.get("codes") or [None])[0],
+            "central": bool(central.get("law")) and shown == central.get("law"), "laws": len(laws),
+            "deepest": zone.get("deepest"), "recorded_to": _reach(zone.get("sizes"), "imported"),
+            "here_to": _reach(zone.get("sizes"), "here"), "readings": zone.get("readings"),
+            "verified": {"here": bool(verified.get("here")), "how": verified.get("how")},
+            "otherwise": [{"law": law, "code": ((laws.get(law) or {}).get("codes") or [None])[0],
+                           "where": list((noted[law].get("where") or [])[:4])}
+                          for law in laws if (noted.get(law) or {}).get("how") == OTHERWISE][:3],
+            "box": {param: {"from": side.get("from"), "down": side.get("down"), "up": side.get("up")}
+                    for param, side in (zone.get("box") or {}).items()},
+            "edges": ({"n": int(deep), "read": (edges[deep] or {}).get("read"), "held": (edges[deep] or {}).get("held"),
+                       "found": (edges[deep] or {}).get("found")} if deep else None)})
+    rows.sort(key=lambda row: (-(int(row["deepest"] or 0)), -(int(row["here_to"] or 0)), int(row["zone"] or 0)))
+    science = document.get("science") or {}
+    return {"contract": TOP_CONTRACT, "made_utc": document.get("made_utc"), "home": None if home is None else str(home),
+            "science": {"sha256": science.get("sha256"), "analysis": science.get("analysis_version"),
+                        "calibration_table": science.get("calibration_table_sha256")},
+            "counts": {key: (document.get("counts") or {}).get(key) for key in (
+                "zones", "mapped", "not_mapped", "parked", "one_reading", "laws", "readings", "here", "imported",
+                "verified_zones")},
+            "check": document.get("check"), "of": len(rows), "zones": rows[:int(limit)]}
+
+
+def note_top(repo, document: dict, state: dict | None, home: str | None) -> dict:
+    import json
+    found = top(document, state, home)
+    repo.set_flag(TOP_FLAG, json.dumps(found, sort_keys=True, separators=(",", ":"), default=str))
+    return found
+
+
+def top_of(repo) -> dict | None:
+    import json
+    try:
+        found = json.loads(repo.get_flag(TOP_FLAG, "") or "null")
+    except (TypeError, ValueError):
+        return None
+    return found if isinstance(found, dict) and found.get("contract") == TOP_CONTRACT else None
+
+
 def reading(state: dict | None) -> dict | None:
     kept = held(state)
     if not kept.get("mode"):
@@ -523,7 +586,7 @@ __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GRO
            "REGION", "STATUSES", "STATUS_WORDS", "TO_THE_BIT", "WITHIN_TOLERANCE", "begin", "carried_verdict",
            "central_laws", "with_their_central_laws",
            "bought_again", "edges_by_size", "has_reading", "held", "here_by", "hold", "host_here", "is_held", "mode_for",
-           "note", "of", "one_seed",
+           "note", "note_top", "of", "one_seed", "top", "top_of", "TOP_CONTRACT", "TOP_FLAG",
            "one_of_each", "part_of", "plans", "ran_here", "reading", "reading_rows", "reads_as", "rung_of",
            "sizes_of",
            "verdict_of", "verified_of", "verify_again", "verifying"]

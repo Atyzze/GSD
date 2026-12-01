@@ -1171,6 +1171,7 @@ async function pageChecks() {
     equilibration: [], rung_diagnostics: [], engine_decisions: [], proposal_assessments: [], stability: { connectivity_floor: 0.5 } };
   const asked = [];
   const placePayload = { contract: 'gsd-law-place-1', focus: true, conditions_from: "as the dex's check read it",
+    terms: [{ op: 'degree_cube_sum', params: {}, coeff: { c0: 0.0115, scale: 'one' } }, { op: 'square_edge_overlap', params: {}, coeff: { c0: -2, scale: 'one' } }],
     class: { name: 'changes square, keeps bcc', role: 'changes', role_words: 'changes a lattice it was given', parked: null,
       said: 'square another, bcc kept', at_n: 4096, shapes: { square: 'branching', bcc: 'flat' }, steadied: ['bcc'], scheme: '915',
       starts: [['empty', 'empty', 'nothing', 'nothing', null, []], ['square', 'another', 'thickened', 'another', 2.01, ['apart']],
@@ -1195,6 +1196,7 @@ async function pageChecks() {
     return Promise.resolve({ ok: body !== null, status: body === null ? structureStatus : 200, json: () => Promise.resolve(body || {}) });
   };
   vm.runInContext("currentCampaign='1'", sandbox);
+  vm.runInContext(fs.readFileSync(path.join(uiDir, 'term_visual.js'), 'utf8'), sandbox, { filename: 'term_visual.js' });
   const settle = async () => { for (let i = 0; i < 40; i += 1) await new Promise((r) => setImmediate(r)); };
   const draw = async () => {
     const root = documentStub.getElementById('app');
@@ -1225,6 +1227,10 @@ async function pageChecks() {
     'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
   });
+  const named = nodesWhere(place[0], (n) => hasClass(n, 'candidate-param-chip'));
+  if (named.length !== 1 || !/gsd-term-chip[\s\S]*degree_cube_sum/.test(String(named[0].innerHTML))) {
+    throw new Error(`919: "term 1 c0" does not carry its term's chip: ${named.map((n) => String(n.innerHTML)).join(' | ').slice(0, 400)}`);
+  }
   const strip = nodesWhere(place[0], (n) => hasClass(n, 'dex-cond'));
   if (strip.map((n) => String(n.textContent)).join('') !== 'eAK') throw new Error('the law page does not draw its starts\u2019 conditions');
   if (!String(strip[1].attributes.title).includes('its curvature: branching')) throw new Error('915: a start\u2019s condition does not say its curvature\u2019s word');

@@ -83,7 +83,10 @@ function placeBlock(law,campaign){
       const ranges=(z.ranges||[]).filter(r=>r.from!=null);
       if(ranges.length){ const t=el('table',{class:'candidate-place-ranges'},el('thead',{},el('tr',{},el('th',{},'parameter'),el('th',{},'at its centre'),el('th',{},'the zone holds from'),el('th',{},'to'),el('th',{},'edges'))));
         const body=el('tbody',{});
-        ranges.forEach(r=>body.append(el('tr',{},el('td',{},r.param),el('td',{},String(+(+r.from).toPrecision(6))),el('td',{},r.inessential?'no part of the core':`${String(+(+r.low).toPrecision(6))} (\u2212${(100*(r.down||0)).toFixed(1)}%)`),el('td',{},r.inessential?'':`${String(+(+r.high).toPrecision(6))} (+${(100*(r.up||0)).toFixed(1)}%)`),el('td',{class:'muted'},[['down',r.edge_down],['up',r.edge_up]].filter(x=>x[1]!=null).map(x=>`${x[0]}: ${x[1]?'held':'not held'}`).join(', ')||'none found'))));
+        const named=(param)=>{ const td=el('td',{},param), m=/^term (\d+) /.exec(String(param||'')), term=m&&(p.terms||[])[+m[1]-1];
+          if(term&&window.GSD_TERMS){ const chip=el('span',{class:'candidate-param-chip'}); chip.innerHTML=' '+window.GSD_TERMS.chip(term,{compact:true}); td.append(chip); }
+          return td; };
+        ranges.forEach(r=>body.append(el('tr',{},named(r.param),el('td',{},String(+(+r.from).toPrecision(6))),el('td',{},r.inessential?'no part of the core':`${String(+(+r.low).toPrecision(6))} (\u2212${(100*(r.down||0)).toFixed(1)}%)`),el('td',{},r.inessential?'':`${String(+(+r.high).toPrecision(6))} (+${(100*(r.up||0)).toFixed(1)}%)`),el('td',{class:'muted'},[['down',r.edge_down],['up',r.edge_up]].filter(x=>x[1]!=null).map(x=>`${x[0]}: ${x[1]?'held':'not held'}`).join(', ')||'none found'))));
         t.append(body); line.append(t); }
       box.append(line); });
     if(!(p.zones||[]).length&&p.place) box.append(el('div',{class:'candidate-place-line'},el('b',{},'zone '),el('span',{class:'muted'},p.place.how+(p.place.region?` (${p.place.region})`:''))));

@@ -2118,6 +2118,22 @@ made; a time without a Z is the operator's local time.
   ended and was folding away, and still held the place that names the size; mended in 918). Of "most used" and
   the curvature's timing empty from 16,384 up: "missing values, but this might have been registered already
   previously and adressed but perhaps not yet applied to B916" (it had: 918's sixth change, not in 916).
+* **Two reserves, the tabs left to us, one progress area, and the builds one after another** (2026-12-01 17:40,
+  on 918's delivery, with the Dex page of study 183 at three of 28 zones). Of the 10 GB kept free: "2 reserves of
+  10GB, 1 a baseline for the OS to be able to operate within safely such as running the kernel, and another 10GB
+  pool reserved for the small scouts to keep working along side the N-pusher, if you disable this too, you can
+  squeeuze out the last remaining GB but gimping your total CPU load in the process, and over riding the system
+  almost guarantees OOM eventually but with proper warning in place, allow user to use up that space too" (922).
+  Of the law page's tabs: "I really love the current first 4x4, theres more plots and tables and text further
+  down the page, consolidate it as best as possible into another 4x4 grid with again the table underneath, make
+  your own suggestions as to how to go about this and what new trend to monitor/draw to add to the pool [...] ill
+  let you decide for now, we can adjust later, updating the layout with the tabbed layout 4 tab 4x4 layout can be
+  put in place in advance" (920). Of the Dex page: "why is our zoning progress bar so much smaller than our
+  initial sync to dex? perhaps we can consolidate them into 1 progress bar area instead? so that for both phases
+  we can provide an ETA and epilapsed time so far etc, now its a tiny 3 of 28 progress number whereas it takes
+  much longer than the initial dex sync" (919). And: "keep making the next builds in 1 go for as far as you can
+  until you need/have more data from the current study 183 which might take up to a full day [...] keep going
+  until/unless you identify a blocker for further progress".
 * **Every build pushed to GitHub when finished** (2026-11-29 12:56: "and push them to github too when finished a
   build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
   908 to 912, which were never pushed.

@@ -1,4 +1,4 @@
-# The next build is 919
+# The next build is 920
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,9 +7,10 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 918
-are made (`docs/build_notes/`); 871 to 917 are on `main` (#18 to #54); 918's pull request is the next: branch from
-`main` once it is merged, or work from 918's archive.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 919
+are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); 919's pull request is the next: branch from
+`main` once it is merged, or from its branch `build-919` (the operator, 2026-12-01 17:40: "keep making the next
+builds in 1 go for as far as you can until you need/have more data from the current study 183").
 
 **Study 183 runs on 916** on the operator's host since 2026-12-01 13:45 local. Its first bundle (13:53Z, 68 minutes
 in) is read in 918's notes: not judged yet. Ask for its next bundle and dex if none came with the request, and
@@ -31,34 +32,23 @@ law of 916 is read before its probes end; a law's `numbers` with no standard err
 **The builds, in order** (the road to 930 is `docs/ROADMAP.md`, "Next, in order"). Each is one pull request. Say before a build is released
 what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
 
-**919, the pages read the register.** The Top page: every zone by its deepest reading, in the record and here
-(`register.of`: `sizes`, `deepest`, `verified`), which were verified here, which read otherwise and what they then
-read, each with its coordinates (its terms, its centre's couplings, its box) and the science hash it was read
-under, so a claim can be set beside the calibration table and replayed to the bit; a push from there. The fleet
-ladder: budget and most used become one column of work, 5/50/95/max/limit like time and memory beside it (the
-scan keeps a sample of each seed's work: `observability/kappa_seconds.py` keeps only the most today). The check:
-an ETA from the record's own timings (each chain's `seconds` on this host model, the probes' share beside), shown
-on the one bar. A term named by its number ("term 2 c0", a count of term sets) carries its chip as the law's title
-card draws it (2026-12-01 16:27: "so we know ... WHICH term is being meant here"). **Acceptance**: the Top page's smoke test lists a zone read to 1,048,576 in the record and to
-16,384 here, one verified and one read otherwise; the ladder's column shows five numbers from a test's seeds and
-keeps the table's shape; an ETA within a factor of two on a check replayed from a bundle's times; no reading of
-any law moved; the full lane green.
-
 **920, a law page that shows its push and says what it draws, in four tabs.** First the push (2026-12-01
-16:27): in the page's push table a bar for each seed of each size, with
-its ETA and spread, its state by colour (green running, blue freezing or unfreezing, grey stored, red an error,
-yellow when whole), one click on a size to push to it and the ladder built from there, the point added to the
-plots when a size is whole, the state shown again after a resume. Then four tabs of the same layout, sixteen plots (4x4) with
-the raw table of their numbers under them (the operator, 2026-12-01 15:29: "4 times the same layout but different
-plots, together, the whole story/identity of the central/law/zone"): the eight chains, every seed, the starts'
-degrees, a law's sizes and timings; which sixteen on which tab is put to them first. Every point a plot lacks
-says why: not run yet, refused with its reason, or not computed at this size. Find why triangles and squares a
-node lack the largest size (A3, A4) and why "how much of its start each chain keeps" stops at the home
-campaign's sizes (A16).
-Each start's mean degree beside its name; the "(d) - 1" line where its legend is; each start's starting degree
-against its end degree. A refresh that moves no scrollbar and redraws nothing already drawn. **Acceptance**: the
-page's smoke tests draw a missing point with each of the three reasons and four tabs of sixteen; the two causes
-written in the notes with the query or line that showed them; no reading of any law moved.
+16:27): in the page's push table a bar for each seed of each size, with its ETA and spread, its state by colour
+(green running, blue freezing or unfreezing, grey stored, red an error, yellow when whole), one click on a size to
+push to it and the ladder built from there, the point added to the plots when a size is whole, the state shown
+again after a resume. Then four tabs of one layout, sixteen plots (4x4) with the table of their numbers under
+them. The operator left the choice to us (17:40: "I really love the current first 4x4 [...] consolidate it as best
+as possible into another 4x4 grid with again the table underneath, make your own suggestions [...] we can adjust
+later"): tab 1 the eight chains as today, untouched; tab 2 what the page draws below it today, brought into
+sixteen; tab 3 every seed's own points; tab 4 trends not drawn yet (each start's degree at its start against its
+end; accepted moves an edge over N; work used of its limit over N; seconds and memory a seed over N; d_s against
+2 d_V / d_w; each probe's change from the size below; the seeds' spread over N; the share of sources a probe
+read). Every point a plot lacks says why: not run yet, refused with its reason, or not computed at this size.
+Find why triangles and squares a node lack the largest size (A3, A4) and why "how much of its start each chain
+keeps" stops at the home campaign's sizes (A16). A refresh that moves no scrollbar and redraws nothing already
+drawn. **Acceptance**: the page's smoke tests draw the push's bars in each of the five states, a missing point
+with each of the three reasons, and four tabs of sixteen; the two causes written in the notes with the query or
+line that showed them; no reading of any law moved.
 
 **921, known answers from empty.** The planted control the operator sent on 2026-12-01 13:32
 (`docs/HISTORY.md`): a square torus with its labels permuted, the run starting with no edge, the energy the count
@@ -73,13 +63,18 @@ temperature profile: the same terms at four temperatures beside zero. **Acceptan
 the first failure is (the move set, the probes, or neither); nothing a study runs on is changed.
 
 **922, how far a push can go.** Memory projected past the ceiling to the size that will not fit; the largest N
-that fits with 10 GB kept free (one reserve or two is open); a size between rungs when it gains a tenth or more,
-run and probed but kept out of the frozen score; a start refused when it cannot fit, with where it would break,
-and an override the operator must ask for; no swap to disk. The first seed that finishes read at once. A zone's
-verification from the ground up, stopping where the cost of the next size passes what the operator set
-(2026-12-01 15:29: "stop at reasonable lower limits since pushing all to 1M is not feasible"). **Acceptance**: a
-refusal and an override in a test with a made-up host; a size between rungs run in a test and absent from the
-score; the full lane green.
+that fits with **two reserves of 10 GB** (the operator, 2026-12-01 17:40: one "a baseline for the OS to be able
+to operate within safely", the other "reserved for the small scouts to keep working along side the N-pusher";
+the second may be given to the push, "gimping your total CPU load", and the first only by an override "with
+proper warning in place", which "almost guarantees OOM eventually"); a size between rungs when it gains a tenth
+or more, run and probed but kept out of the frozen score; a start refused when it cannot fit, with where it would
+break; no swap to disk. The first seed that finishes read at once. A zone's verification from the ground up,
+stopping where the cost of the next size passes what the operator set (15:29: "stop at reasonable lower limits
+since pushing all to 1M is not feasible"). **Acceptance**: a refusal, the scouts' reserve given up and the
+override in a test with a made-up host; a size between rungs run in a test and absent from the score.
+
+**923, the zoning as a benchmark** (`docs/ROADMAP.md`, "Next, in order"): its unit a zone verified again by each
+engine, no database, a spec and a conformance test.
 
 ## Reading a study's bundle
 

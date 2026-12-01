@@ -766,6 +766,8 @@ def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str |
     dex = of_folder(repo, blobs=blobs, import_folder=root / imports.FOLDER, build=build)
     path = write(dex, root / FOLDER, str(dex["made_by"]["study"]))
     counts = document(dex)["counts"]
+    from graph_scale_dynamics.operations import register, study_seed
+    register.note_top(repo, document(dex), state, study_seed.campaign_of(state) if state else None)
     gone = prune(root / FOLDER, str(dex["made_by"]["study"]), keep=path)
     repo.set_flag(FLAG, json.dumps({"at": time.time(), "utc": utc_now(), "path": str(path), "counts": counts,
                                     "why": why or "written on the Map page", **held_now(state),

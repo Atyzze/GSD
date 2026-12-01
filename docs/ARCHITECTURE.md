@@ -1190,6 +1190,20 @@ has no run in the dex's campaign, and once the centre is read in the edges' camp
 central laws of the zones a register brought (`register.central_laws`) are left out of the grouping and of the
 zone's choice, and the zoning counts them `central`.
 
+**What the pages read of the register** (919). `dex_check.note_seconds` keeps, once a dex is read in, the record's
+seconds for every law at every size (a seed's chains summed, averaged over seeds and sources) in the flag
+`dex_seconds`; `dex_groups._by_size` prices a seed left to run from it, times `wall_ratio` (the median of this
+folder's wall time over the record's at that size, from five laws on, else one), and falls back to the folder's
+own median, then to a guess it marks. `dex_groups.timeline` gives the Dex page its phases: the check (from its
+first run to the second size's first buy, or to the zone's choice), the second size (bought to read, its rest at
+the pace so far), and the zoning (zones searched of zones offered, its rest from `zoning`'s pace), each with
+`elapsed_seconds` and `left_seconds`. `register.top` reads the register's document into what the Top page lists
+(each zone's law shown, terms and couplings, the largest size imported and run here, verified and read
+otherwise, box and edges), written to the flag `dex_register_top` by `dex.write_folder` and served by
+`/api/focus/top`. `observability/kappa_seconds.py` keeps a sample of every seed's work beside the most
+(`work_band`: 5%, median, 95%). The rows of `zone_live.reading` and `law_place.reading` carry the law's `terms`,
+so a page can draw the chip of "term 2".
+
 **A law read whole** (918, `dex_groups.busy`). A law's readings are whole when nothing of it is queued or leased
 in `analysis_queue` or `candidate_evidence_rebuilds` for its campaign. `dex_check.keep` judges only such a law
 and `group` reads only such a law, marking its conditions `whole`; conditions without the mark are read again,

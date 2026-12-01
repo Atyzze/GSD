@@ -238,6 +238,7 @@ def law_rows(repo, rows: list[dict], medians_of) -> list[dict]:
             now = sorted({int(r["n"]) for r in running})
             starts = [r.get("started_utc") for r in running if r.get("started_utc")]
             out.append({"role": role, "part": running[0]["part"], "campaign": campaign, "law": law,
+                        "terms": running[0].get("terms") or [],
                         "label": running[0].get("label"), "home": running[0].get("home") or campaign, "sizes": sizes, "seeds": seeds, "planned": planned,
                         "done": done, "running": len(running),
                         "queued": sum(_count(cells.get(n) or {}, "queued") for n in sizes),
@@ -422,15 +423,20 @@ def reading(repo, state: dict | None, *, now: datetime | None = None) -> dict | 
     fleet = dict(found.get("fleet") or {})
     zone_medians = dict(fleet, **(found.get("zone") or {}))
     labels = _labels(repo, sorted({(str(r["campaign_id"]), str(r["candidate_id"])) for r in running}))
-    from graph_scale_dynamics.operations import push
+    from graph_scale_dynamics.operations import focus as F
+    from graph_scale_dynamics.operations import law_place, push
     rows = []
+    named: dict[tuple[str, str], list[dict]] = {}
     for row in running:
         campaign, law = str(row["campaign_id"]), str(row["candidate_id"])
+        if (campaign, law) not in named:
+            named[(campaign, law)] = law_place.terms_of(F._spec_of(repo, campaign, law))
         role = roles.get(campaign, OTHER)
         at = row.get("started_utc") or row.get("updated_utc")
         medians = zone_medians if role in (PUSHED, ZONE, ZONE_SEEDS, DEPTH) else fleet
         home = push.home_of(state, law) if role == PUSHED else None
         rows.append({"role": role, "part": part_of(state, role, campaign, law), "campaign": campaign, "law": law,
+                     "terms": named[(campaign, law)],
                      "label": (home or {}).get("label") or labels.get((campaign, law)),
                      "home": (home or {}).get("campaign") or campaign, "n": int(row["n"]), "seed": int(row["seed"]),
                      "started_utc": at, "seconds": seconds_since(at, now), "typical": medians.get(str(int(row["n"])))})

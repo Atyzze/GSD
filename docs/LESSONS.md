@@ -29,6 +29,19 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 919
+
+One build of pages, made the hour 918 was merged (2026-12-01). Each with its case:
+
+* **A phase that takes longest must not look smallest.** The Dex page gave the two-hour check a bar across the
+  screen and the sixteen-hour zoning a strip an inch wide. A page's proportions are a claim about the work; draw
+  each phase as wide as its time.
+* **Two clocks are two units.** The record holds a chain's seconds, the page counts a seed's wall time, and at
+  N=64 they differ forty times (a seed there is all start-up). An estimate made from one for the other needs the
+  ratio measured where it is used, size by size, and says so until it has it.
+* **Split a page's text by its first match and the rest is not the row.** A check that cut the work list at a
+  law's label read the link's own title, not its cells; search the whole table for what one row must hold.
+
 ## From the session of 918
 
 One build on study 183's first bundle (2026-12-01). What went wrong or nearly did, each with its case:

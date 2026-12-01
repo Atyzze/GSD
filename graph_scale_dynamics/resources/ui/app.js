@@ -224,10 +224,17 @@ function rungLadderRow(){
     if(n<3600) return n%60?ladderBandDuration(n):`${Math.round(n/60)}m`;
     return n%3600?ladderBandDuration(n):`${Math.round(n/3600)}h`;
   };
-  const budgetCell=r=>{
-    const u=unitsText(r.work_budget);
-    if(u===null) return em;
-    return esc(u);
+  const workBand=r=>{
+    const cap=Number(r.work_budget), limit=isFinite(cap)&&cap>0?cap:null;
+    const raw=[r.work_units_p05, r.work_units_median, r.work_units_p95, r.work_units_most, limit]
+      .map(v=>{const n=Number(v); return (v!=null&&isFinite(n)&&n>0)?n:null;});
+    if(raw.every(v=>v===null)) return em;
+    const top=Math.max(...raw.filter(v=>v!==null));
+    const [scale,prefix]=[[1e15,'P'],[1e12,'T'],[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,'']].find(([at])=>top>=at)||[1,''];
+    const one=v=>{if(v===null)return '\u2013';const x=v/scale;return x>=100?String(Math.round(x)):String(Number(x.toPrecision(x<1?2:3)));};
+    const at=limit!==null&&raw[3]!==null&&raw[3]>=limit;
+    const text=raw.map(one).join('/')+(prefix?' '+prefix:'')+(at?' \u25b2':'');
+    return at?`<span class=warn>${esc(text)}</span>`:esc(text);
   };
   const lawsCell=(r,laws,strong)=>strong?count(r[laws]):plain(r[laws]);
   const timeBand=r=>{
@@ -292,10 +299,8 @@ function rungLadderRow(){
      cell:r=>lawsCell(r,'queued_laws',false), foot:()=>`<b>${esc(sum('queued_laws'))}</b>`},
     {g:'evolve', head:'time per seed', nowrap:true, title:'Wall time of one seed at this N (one law, one random seed, all its graphs): fastest, median, slowest 5% and slowest; + not finished, stopped runs counted.',
      cell:timeBand, foot:()=>em},
-    {g:'evolve', head:'budget', nowrap:true, title:'A seed\u2019s budget in units of work, the engines\u2019 weighted count of their steps, the same on any machine; G 10^9, T 10^12.',
-     cell:budgetCell, foot:()=>em},
-    {g:'evolve', head:'most used', nowrap:true, title:'The most work one seed has used at this N, in the budget\u2019s units. At the budget a seed was cut there before it came to rest, and its law goes on.',
-     cell:r=>{const most=r.work_units_most,cap=r.work_budget;const u=unitsText(most);if(u===null||most===null||most===undefined)return em;const at=cap&&+most>=+cap;return `<span class="${at?'warn':''}" title="${at?'at its budget: a seed was cut here':`${cap?Math.round(100*(+most)/(+cap)):0}% of the budget`}; ${esc((+r.work_seeds_read||0).toLocaleString('en-US'))} seeds read">${esc(u)}${at?' \u25b2':''}</span>`;}, foot:()=>em},
+    {g:'evolve', head:'work', nowrap:true, w:168, title:'Work one seed used at this N, in the engines\u2019 units: lightest 5%, median, heaviest 5%, most, and the limit (its budget). \u25b2 a seed was cut at its limit.',
+     cell:workBand, foot:()=>em},
     {g:'evolve', head:'memory', nowrap:true, title:'Peak memory of one seed at this N, as seeds vary: the lightest, the median, the heaviest 5% and the heaviest.',
      cell:memBand, foot:()=>em},
     {g:'evolve', head:'ratio', nowrap:true, title:'Memory reserved for the median run over what it actually used: above 1x, admission held back more than the run needed.',

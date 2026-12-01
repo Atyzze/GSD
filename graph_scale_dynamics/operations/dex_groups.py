@@ -530,26 +530,106 @@ def _cells_where_each_ran(repo, home: str | None, judged: dict, again: dict) -> 
     return cells
 
 
-def _by_size(laws: list[str], sizes: list[int], cells: dict, typical: dict[int, float], seeds: int) -> list[dict]:
+RATIO_FROM = 5
+
+
+def _walls(repo, campaign: str | None) -> dict[tuple[str, int], float]:
+    if campaign is None:
+        return {}
+    return {(str(row["candidate_id"]), int(row["n"])): float(row["each"]) for row in repo.conn.execute(
+        "SELECT j.candidate_id AS candidate_id, j.n AS n, AVG(a.wall_seconds) AS each FROM attempts a "
+        "JOIN jobs j ON j.job_id=a.job_id WHERE j.campaign_id=? AND j.kind='simulate' AND j.status='done' "
+        "AND a.wall_seconds IS NOT NULL GROUP BY j.candidate_id, j.n", (str(campaign),)).fetchall()
+        if row["each"] is not None}
+
+
+def wall_ratio(n: int, walls: dict, recorded: dict) -> float:
+    ratios = sorted(wall / float(recorded[law][str(n)]) for (law, size), wall in walls.items()
+                    if size == int(n) and float((recorded.get(law) or {}).get(str(n)) or 0.0) > 0.0)
+    return ratios[len(ratios) // 2] if len(ratios) >= RATIO_FROM else 1.0
+
+
+def _by_size(laws: list[str], sizes: list[int], cells: dict, typical: dict[int, float], seeds: int,
+             recorded: dict | None = None, walls: dict | None = None) -> list[dict]:
     out = []
+    recorded, walls = recorded or {}, walls or {}
     for n in sizes:
-        row = {"n": int(n), "seeds": 0, "done": 0, "running": 0, "queued": 0, "left_seconds": 0.0, "rough": False}
+        row = {"n": int(n), "seeds": 0, "done": 0, "running": 0, "queued": 0, "left_seconds": 0.0, "rough": False,
+               "by_record": 0}
         each = typical.get(int(n))
+        rough = each is None
         if each is None:
             below = [m for m in typical if m < int(n)]
             each = typical[max(below)] * (int(n) / max(below)) ** 1.25 if below else None
-            row["rough"] = True
+        ratio = wall_ratio(int(n), walls, recorded)
+        guessed = 0
         for law in laws:
             cell = cells.get((str(law), int(n))) or {}
             done = min(int(seeds), cell.get("done", 0))
+            left = max(0, int(seeds) - done)
             row["seeds"] += int(seeds)
             row["done"] += done
             row["running"] += cell.get("leased", 0)
             row["queued"] += cell.get("queued", 0)
-            if each is not None:
-                row["left_seconds"] += max(0, int(seeds) - done) * each
-        row["rough"] = bool(row["rough"] and row["done"] < row["seeds"])
+            told = float((recorded.get(str(law)) or {}).get(str(int(n))) or 0.0)
+            if told > 0.0:
+                row["left_seconds"] += left * told * ratio
+                row["by_record"] += left
+            elif each is not None:
+                row["left_seconds"] += left * each
+                guessed += left if rough else 0
+        row["rough"] = bool(guessed)
         out.append(row)
+    return out
+
+
+def _between(began: str | None, ended: str | None) -> float | None:
+    from graph_scale_dynamics.operations import zone_live
+    a, b = zone_live.when(began), zone_live.when(ended)
+    return None if a is None or b is None else max(0.0, (b - a).total_seconds())
+
+
+def _timed(key: str, name: str, done: int, of: int, began: str | None, finished: str | None, left: float | None,
+           now: str, **more) -> dict:
+    elapsed = _between(began, finished or now)
+    left = 0.0 if finished else left
+    return dict(more, key=key, name=name, done=int(done), of=int(of), began=began, finished=finished,
+                elapsed_seconds=None if elapsed is None else round(elapsed, 1),
+                left_seconds=None if left is None else round(max(0.0, float(left)), 1))
+
+
+def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> list[dict]:
+    from graph_scale_dynamics.operations import dex_check, zoning
+    now = now or utc_now()
+    check = (state or {}).get(dex_check.STATE) or {}
+    second = ((state or {}).get(STATE) or {}).get(SECOND) or {}
+    zoned = (state or {}).get(zoning.KEY) or {}
+    out = []
+    rows = check_phase.get("by_n") or []
+    judged = int(check_phase.get("done") or 0) >= int(check_phase.get("of") or 0) > 0
+    ended = (second.get("since_utc") or check.get("done_utc")) if judged else None
+    running = sum(int(row.get("running") or 0) for row in rows)
+    owed = sum(float(row.get("left_seconds") or 0.0) for row in rows)
+    out.append(_timed("check", "the dex read in", int(check_phase.get("done") or 0), int(check_phase.get("of") or 0),
+                      check.get("began_utc"), ended, owed / max(1, running), now,
+                      workers_seconds_left=round(owed, 1), running=running,
+                      rough=any(row.get("rough") for row in rows),
+                      by_record=sum(int(row.get("by_record") or 0) for row in rows)))
+    if second.get("wanted"):
+        read = int(second.get("read") or 0) + len(second.get("gave_up") or {})
+        spent = _between(second.get("since_utc"), now) or 0.0
+        waiting = int(second.get("waiting") or 0)
+        left = (waiting * spent / read) if read and not second.get("done_utc") else None
+        out.append(_timed("second", f"the second size, N={int(second.get('n') or 0):,}", read, int(second["wanted"]),
+                          second.get("since_utc"), second.get("done_utc"), left, now))
+    zones = zoned.get("zones") or {}
+    if zones.get("offered"):
+        hours = zoned.get("hours_left")
+        out.append(_timed("zoning", "the zoning", int(zones.get("searched") or 0) + int(zones.get("passed_over") or 0),
+                          int(zones["offered"]), zoned.get("since_utc"), zoned.get("done_utc") if zoned.get("done") else None,
+                          None if hours is None else float(hours) * 3600.0, now,
+                          zones_an_hour=zoned.get("zones_an_hour"), mapped=int(zones.get("mapped") or 0),
+                          said=zoned.get("said")))
     return out
 
 
@@ -577,12 +657,13 @@ def sync(repo, state: dict | None) -> dict | None:
     judged, again = check.get("laws") or {}, register.verifying(state)
     run_here = [law for law in held if (judged.get(law) or {}).get("verdict") != Z.CARRIED or law in again]
     spent, typical = _spent_and_typical(repo, home)
-    by_n = _by_size(run_here, list(sizes), _cells_where_each_ran(repo, home, judged, again), typical, seeds)
+    by_n = _by_size(run_here, list(sizes), _cells_where_each_ran(repo, home, judged, again), typical, seeds,
+                    dex_check.seconds_recorded(repo), _walls(repo, home))
     tally = check.get("counts") or {}
     read = sum(1 for law in judged if law not in again)
     denied = sum(1 for entry in judged.values() if entry.get("verdict") == "denied")
     taken = register.reading(state)
-    return {"contract": CONTRACT, "level": int(level), "seeds": int(seeds),
+    found = {"contract": CONTRACT, "level": int(level), "seeds": int(seeds),
             "running": sum(row["running"] for row in by_n), "register": taken,
             "phases": [
                 {"key": "check", "title": check_title((taken or {}).get("mode"), int(level), len(again)),
@@ -603,9 +684,11 @@ def sync(repo, state: dict | None) -> dict | None:
                  "as_recorded": int(groups.get("as_recorded") or 0),
                  "awaiting_probes": int(groups.get("awaiting_probes") or 0),
                  "finished": groups.get("at") if check.get("done_utc") and groups.get("laws") else None}]}
+    found["timeline"] = timeline(state, found["phases"][0])
+    return found
 
 
 __all__ = ["CONDITIONS_FLAG", "CONTRACT", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
            "TAKEN", "WAITING", "WHOLE", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
-           "sync", "wanted_of", "zone_of"]
+           "sync", "timeline", "wall_ratio", "wanted_of", "zone_of"]
