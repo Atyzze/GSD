@@ -2134,6 +2134,9 @@ made; a time without a Z is the operator's local time.
   much longer than the initial dex sync" (919). And: "keep making the next builds in 1 go for as far as you can
   until you need/have more data from the current study 183 which might take up to a full day [...] keep going
   until/unless you identify a blocker for further progress".
+* **A GPU?** (2026-12-01 19:46, between 921 and 922: "could we not eventually port the engine code to be gpu
+  compatible and run in the vram instead? If not, what exactly is the blocker?") Answered from the Rust engine's
+  source; the answer and what could go to a card are in `docs/ROADMAP.md`, "Questions for the operator".
 * **Every build pushed to GitHub when finished** (2026-11-29 12:56: "and push them to github too when finished a
   build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
   908 to 912, which were never pushed.

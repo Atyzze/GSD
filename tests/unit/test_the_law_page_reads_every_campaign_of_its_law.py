@@ -31,7 +31,7 @@ def _repo(spec, by_campaign, rungs_by_campaign=None):
     return Repo()
 
 
-def test_the_sizes_a_law_read_in_another_campaign_are_drawn_on_its_page_and_its_score_stays_its_own(five_chains):
+def test_the_sizes_a_law_read_in_another_campaign_are_drawn_on_its_page_and_its_score_stays_its_own(five_chains, monkeypatch):
     from graph_scale_dynamics.services.api import readings_route
     spec, rows = five_chains
     deeper = [dict(r, n=256) for r in rows]
@@ -41,6 +41,16 @@ def test_the_sizes_a_law_read_in_another_campaign_are_drawn_on_its_page_and_its_
     assert both["read_elsewhere"] == [{"n": 256, "campaign": "3", "rows": 3, "here": 0}], (
         "a size missing here is taken from the campaign with the most readings of it")
     assert [r["n"] for r in both["chains"]["rungs"]] == [64, 256], "its curves reach the deeper size"
+    assert json.dumps(both["starts_reading"], sort_keys=True) == json.dumps(alone["starts_reading"], sort_keys=True), (
+        "the starts' reading the score is made from stays this campaign's own")
+    assert alone["starts_reading_every"] == alone["starts_reading"], "with nothing read elsewhere there is one reading"
+    read_from, real = [], readings_route.starts_reading
+    monkeypatch.setattr(readings_route, "starts_reading", lambda chains, starts, structure=None: (
+        read_from.append([r["n"] for r in chains["rungs"]]), real(chains, starts, structure=structure))[1])
+    readings_route.structure(_repo(spec, {"1": rows, "2": rows[:1] + deeper[:1], "3": deeper}), "1", "law")
+    assert read_from == [[64], [64, 256]], (
+        "922: what the plots draw of the starts, how much of its start each chain keeps, is read over every size the "
+        "page draws; the reading the score is made from is read first, from this campaign alone")
     assert json.dumps(both["score"], sort_keys=True) == json.dumps(alone["score"], sort_keys=True), (
         "the score on the page reads this campaign's own sizes")
     json.dumps(both, allow_nan=False)

@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 921
+# Handoff: the state of GSD at build 922
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -44,7 +44,8 @@ and the zoning as one timeline with time so far, time left and an end; a term na
 chip; the fleet ladder's work is one column of 5%, median, 95%, most and limit. **Since 920** a law's page
 follows its push: a bar for every seed of every size, coloured by its state and as long as its time, read again
 every four seconds (`push.runs`). **Since 921** the law page's sections stand in four tabs (`lawTabs`): the
-chains, untouched; the score and the flow; sizes and graphs; the run's record.
+chains, untouched; trends, flow and score; sizes and graphs; the run's record. **Since 922** the second tab opens
+on sixteen trends over N made from the first tab's numbers, and a plot says why it lacks a size.
 
 **What runs.** **Study 183 on build 916**, on the operator's host since 2026-12-01 13:45 local, with study 182's
 dex read in. Its first bundle (13:53Z) is read in 918's notes: not judged yet (0 of 8, 8 not yet). At 16:27 its
@@ -76,9 +77,9 @@ the mean degree only; search at 4,096 and confirm at 16,384; a cut seed ran out 
 class is named by (d_s, d_V, d_w); a design with no seeds draws them at the start and `--search-seed` fixes one
 (studies 180 to 183 fix theirs).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 922 sixteen plots on each of the law
-page's tabs, which they left to us to choose; 923 known answers from empty; 924 how far a push can go, on two
-reserves of 10 GB; 925 the zoning as a benchmark. Then `docs/ROADMAP.md` to 930. They asked for the builds
+**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 923 known answers from empty; 924 how
+far a push can go, on two reserves of 10 GB; 925 the zoning as a benchmark. What is left of the law page is in
+`docs/ROADMAP.md`, "Next, in order", item 4. Then `docs/ROADMAP.md` to 930. They asked for the builds
 one after another until study 183's last data is needed (2026-12-01 17:40).
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 918" and the two
@@ -99,7 +100,7 @@ keepers parked, a step judged by every start, the frozen zone on paper, study 18
 that buys at once, the central law to 65,536, the page's waits. 915: every way of reading a named part, a judge
 with a margin, a second score. 916: a class the words that hold at two sizes, no wait without an end, pushes side
 by side, scouts, study 183. 917: the handover. 918: the register of zones, the check made once only, a law read
-whole, classes found. 919: the pages read the register. 920: a push followed on the law's page. 921: the law page in four tabs.
+whole, classes found. 919: the pages read the register. 920: a push followed on the law's page. 921: the law page in four tabs. 922: sixteen trends on it.
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -302,15 +303,16 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 918 merged (#44 to #55); 919's (#56), 920's (#57) and 921's, each stacked on the
-  one before, are theirs to merge, in that order.
+* **The pull requests**: 902 to 918 merged (#44 to #55); those of 919 to 922 (#56, #57, #58 and the next), each
+  stacked on the one before, are theirs to merge, in that order.
 * **918's questions are answered** (2026-12-01 16:27, "agree with all recommendations"): a class is the outcomes
   a zone's starts reach, whichever start; 183 runs out on 916. **Study 184 waits** for 183's final bundle and
   dex, which they send once its zones are searched and a few laws pushed to 1,048,576; it is designed from them
   (`docs/ROADMAP.md`, "Next, in order", item 0).
-* **Asked on 2026-12-01 and not yet built** (`docs/HISTORY.md`): sixteen plots on each tab of the law page,
-  each start's degree, a page that stays still (922); the planted control and a temperature profile (923); the
-  push's reach on two reserves, a refusal and an override (924).
+* **Asked on 2026-12-01 and not yet built** (`docs/HISTORY.md`): the law page's third and fourth tabs as
+  sixteen plots, each start's degree (`docs/ROADMAP.md`); the planted control and a temperature profile (923);
+  the push's reach on two reserves, a refusal and an override (924). And asked at 19:46: whether the engine can
+  run on a GPU (answered; `docs/ROADMAP.md`, "Questions for the operator").
 * **The plan to 930 and its questions** (`docs/ROADMAP.md`, "Next, in order", item 2, and "Questions for the
   operator"): a size between rungs kept out of the frozen score; whether a manual push stops the zone search too.
   Answered at 17:40: two reserves of 10 GB; the tabs' plots ours to choose for now.

@@ -1,4 +1,4 @@
-# The next build is 922
+# The next build is 923
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,10 +7,10 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 921
-are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); 919's, 920's and 921's pull requests (#56,
-#57 and the next) are stacked, each on the one before: branch from `main` once they are merged, or from
-`build-921` (the operator, 2026-12-01 17:40: "keep making the next
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 922
+are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 922 (#56, #57,
+#58 and the next) are stacked, each on the one before: branch from `main` once they are merged, or from
+`build-922` (the operator, 2026-12-01 17:40: "keep making the next
 builds in 1 go for as far as you can until you need/have more data from the current study 183").
 
 **Study 183 runs on 916** on the operator's host since 2026-12-01 13:45 local. Its first bundle (13:53Z, 68 minutes
@@ -32,22 +32,6 @@ law of 916 is read before its probes end; a law's `numbers` with no standard err
 
 **The builds, in order** (the road to 930 is `docs/ROADMAP.md`, "Next, in order"). Each is one pull request. Say before a build is released
 what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
-
-**922, sixteen plots a tab, and a page that says what it draws.** 921 put the law page's sections into four
-tabs (`candidate.html`, `lawTabs`: the chains; the score and the flow; sizes and graphs; the run's record), the
-first untouched, the rest in the form they had. Now each of tabs two to four becomes sixteen plots (4x4) with the
-table of their numbers under them, as the first is. The operator left the choice to us (2026-12-01 17:40: "I
-really love the current first 4x4 [...] consolidate it as best as possible into another 4x4 grid with again the
-table underneath, make your own suggestions [...] we can adjust later"): tab 2 the score's parts and every
-start's flow; tab 3 every seed's own points and each chain's graph by size; tab 4 trends not drawn yet (each
-start's degree at its start against its end; accepted moves an edge over N; work used of its limit over N;
-seconds and memory a seed over N; d_s against 2 d_V / d_w; each probe's change from the size below; the seeds'
-spread over N; the share of sources a probe read), the run's record under them. Every point a plot lacks says
-why: not run yet, refused with its reason, or not computed at this size. Find why triangles and squares a node
-lack the largest size (A3, A4) and why "how much of its start each chain keeps" stops at the home campaign's
-sizes (A16). A refresh that moves no scrollbar and redraws nothing already drawn. **Acceptance**: the page's
-smoke tests draw sixteen plots on each tab with their table, and a missing point with each of the three reasons;
-the two causes written in the notes with the query or line that showed them; no reading of any law moved.
 
 **923, known answers from empty.** The planted control the operator sent on 2026-12-01 13:32
 (`docs/HISTORY.md`): a square torus with its labels permuted, the run starting with no edge, the energy the count
