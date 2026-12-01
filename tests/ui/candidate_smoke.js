@@ -168,8 +168,9 @@ check('the heading names the law C<campaign>-G<n>, and the identity line its has
 
 check('the flow chart is read before the screening table', () => {
   const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
-  const assemble = page.indexOf('root.append(flowSection, thermSection, contextSection)');
-  if (assemble < 0) throw new Error('sections are not assembled in an explicit order');
+  const assemble = page.indexOf('root.append(tabs.bar, tabs.pane.chains, tabs.pane.flow, tabs.pane.sizes, tabs.pane.record)');
+  if (assemble < 0) throw new Error('921: the tabs are not assembled in an explicit order, the chains first and the run\u2019s record last');
+  if (!page.includes('tabs.pane.record.append(thermSection, contextSection)')) throw new Error('the screening is not read before the context');
   if (!page.includes("'candidate context'")) {
     throw new Error('the middle section still has no heading');
   }
@@ -1231,6 +1232,36 @@ async function pageChecks() {
   if (pushes.length !== 1 || String(pushes[0].textContent) !== 'push to the N limit') throw new Error('the law page has no push to the N limit toggle (889)');
   if (!asked.some((u) => u.includes('/api/focus/top'))) throw new Error('the law page does not ask whether its law is pushed');
   if (!asked.some((u) => u.includes(`/api/focus/law?law=${id}&campaign=1`))) throw new Error('the law page does not ask for its law\u2019s class and zone (914)');
+  const tabButtons = nodesWhere(root, (n) => n.tagName === 'BUTTON' && n.attributes['data-law-tab-button']);
+  if (tabButtons.map((n) => String(n.textContent)).join('|') !== 'the chains|the score and the flow|sizes and graphs|the run\u2019s record') {
+    throw new Error(`921: the law page is not in four tabs: ${tabButtons.map((n) => String(n.textContent)).join('|')}`);
+  }
+  const panes = nodesWhere(root, (n) => n.attributes['data-law-tab']);
+  const paneOf = (name) => panes.find((n) => n.attributes['data-law-tab'] === name);
+  if (panes.map((n) => n.attributes['data-law-tab']).join(' ') !== 'chains flow sizes record') throw new Error('921: the four panes stand in the tabs\u2019 order');
+  if (panes.map((n) => String(n.attributes.class)).join('|') !== 'law-tab|law-tab law-tab-off|law-tab law-tab-off|law-tab law-tab-off') {
+    throw new Error(`921: the page opens on the chains and folds the rest: ${panes.map((n) => String(n.attributes.class)).join('|')}`);
+  }
+  const inPane = (name, pred) => nodesWhere(paneOf(name), pred).length;
+  if (inPane('chains', (n) => n.attributes.id === 'twoChains') !== 1 || inPane('chains', (n) => n.tagName === 'H2') !== 1) {
+    throw new Error('921: the first tab is the chains, their plots, their run and their table, and nothing else');
+  }
+  if (inPane('flow', (n) => hasClass(n, 'law-score')) !== 1 || inPane('flow', (n) => hasClass(n, 'flow-every')) !== 1) throw new Error('921: the second tab holds the score and the flow');
+  if (inPane('sizes', (n) => n.attributes.id === 'theRungs') !== 1 || inPane('sizes', (n) => hasClass(n, 'structure-reading')) !== 1) throw new Error('921: the third tab holds the sizes and every chain\u2019s graph');
+  if (!nodesWhere(paneOf('record'), (n) => n.tagName === 'H2').some((n) => String(n.textContent) === 'candidate context')) throw new Error('921: the fourth tab holds the run\u2019s record');
+  if (nodesWhere(root, (n) => hasClass(n, 'candidate-place')).some((n) => panes.some((pane) => nodesWhere(pane, (m) => m === n).length))) {
+    throw new Error('921: the law\u2019s class, zone and push stand above the tabs, on every one of them');
+  }
+  tabButtons[3].onclick();
+  if (String(paneOf('record').attributes.class) !== 'law-tab' || String(paneOf('chains').attributes.class) !== 'law-tab law-tab-off'
+      || String(tabButtons[3].attributes.class) !== 'law-tab-button shown' || tabButtons[0].attributes['aria-selected'] !== 'false') {
+    throw new Error('921: a click on a tab shows its pane and folds the others');
+  }
+  await draw();
+  const again = nodesWhere(documentStub.getElementById('app'), (n) => n.attributes['data-law-tab']);
+  if (String(again[3].attributes.class) !== 'law-tab') throw new Error('921: a page drawn again, as it is every fifteen seconds of new readings, keeps the tab that was open');
+  nodesWhere(documentStub.getElementById('app'), (n) => n.tagName === 'BUTTON' && n.attributes['data-law-tab-button'])[0].onclick();
+  await draw();
   const place = nodesWhere(root, (n) => hasClass(n, 'candidate-place'));
   if (place.length !== 1) throw new Error(`${place.length} blocks of class, zone and push on the law page`);
   const placeText = String(place[0].textContent);
