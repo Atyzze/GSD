@@ -330,6 +330,7 @@ def next_zone(repo, state: dict) -> dict | None:
             {"centre": zone.get("centre"), "code": zone.get("code"), "why": zone.get("why"), "at": zone.get("at"),
              "taken_utc": zone.get("taken_utc"), "ended_utc": utc_now()})
     left = searched(repo, state)
+    state["passed_over"] = {law: str(why)[:120] for law, why in left.items()}
     chosen = state[ZONE] = dict(choose(repo, state, without=set(left)), passed_over=len(left))
     state["events"].append({"at": utc_now(), "zone_chosen": chosen.get("code"), "why": chosen["why"][:300],
                             "passed_over": len(left)})
@@ -378,10 +379,16 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
     if not owed(repo, state):
         from graph_scale_dynamics.operations import dex_groups
         dex_groups.group(repo, state, root)
-        left = searched(repo, state)
-        chosen = state[ZONE] = dict(choose(repo, state, without=set(left)), passed_over=len(left))
-        check["done_utc"] = utc_now()
-        state["events"].append({"at": utc_now(), "zone_chosen": chosen.get("code"), "why": chosen["why"][:300]})
+        second = dex_groups.second_size(repo, state)
+        if second and second["changed"]:
+            dex_groups.group(repo, state, root)
+        check["second"] = second
+        if not second or not second["waiting"]:
+            left = searched(repo, state)
+            state["passed_over"] = {law: str(why)[:120] for law, why in left.items()}
+            chosen = state[ZONE] = dict(choose(repo, state, without=set(left)), passed_over=len(left))
+            check["done_utc"] = utc_now()
+            state["events"].append({"at": utc_now(), "zone_chosen": chosen.get("code"), "why": chosen["why"][:300]})
     elif added:
         state["events"].append({"at": utc_now(), "dex_checked": added, "owed": check["counts"]["owed"]})
     from graph_scale_dynamics.scheduling import work_groups
@@ -410,6 +417,10 @@ def words(state: dict) -> str | None:
             f"{tally.get('unmatched', 0):,} with no chain to compare")
     held = tally.get("held") or len({law for r in records(state) for law in list((r.get("laws") or {}))
                                      + list((r.get("laws_only") or {}))})
+    second = check.get("second") or {}
+    if zone is None and second.get("waiting"):
+        return (f"the dex verified ({said}); before a zone is chosen every law that is not parked is read at "
+                f"N={int(second['n']):,}: {int(second['read']):,} of {int(second['wanted']):,} read")
     if zone is None:
         return (f"verifying the dex first: {len(check.get('laws') or {}):,} of {held:,} laws read "
                 f"again ({said}); no law is taken into focus before every law has read")

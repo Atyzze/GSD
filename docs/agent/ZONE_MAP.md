@@ -118,6 +118,10 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    learned one by one (19:49). The ring method's run on the same law is in 177's dex: the 44 laws of G79's term set
    176's map drew, 5,280 chains, 3.2 core-hours, 78% of it at 16,384; the search is priced at 2.7 to 3.3 core-hours on
    the same centre (`docs/build_notes/BUILD890_NOTES.md`), its real figures kept in its `benchmark`.
+   Since 916 a candidate zone is one settled class in one term set: only the words that hold at 4,096 and at 16,384
+   name it, and its laws are named for it (`S183-Z7-G0` its central law).
+   Since 916 an edge that is not where it was at 16,384 is followed one step along the steps its line ran, and
+   says where it then is; what 4,096 foretold of its two laws is kept beside what 16,384 read.
    Since 915 a step is judged by the scheme in force (`observability/schemes.py`): two laws differ on a start where
    its word differs and a number both read is apart by more than its margin, so a threshold a law sits on is no
    edge.

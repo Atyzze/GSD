@@ -120,6 +120,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_182_criterion.json",
    "laws": 10000,
    "status": "designed on 913 from study 181's bundle of 2026-11-29T07:16:17Z, the dex of 181 to be read in at its start; starts on 913 in a folder of its own"
+  },
+  {
+   "id": "183",
+   "notes": "Study 183, the zoning by what holds: 182's draw on four new seeds; a law's class is the words that hold at 4,096 and at 16,384; one zone a settled class a term set; an edge placed at both sizes; no wait without a deadline; pushes side by side, scouts and lucky hits after the zones; the central laws grouped into universality classes; on build 916.",
+   "design": "graph_scale_dynamics/resources/readings/study_183_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_183_criterion.json",
+   "laws": 10000,
+   "status": "designed on 916 from study 182's bundle of 2026-12-01T10:15:43Z, the dex of 182 to be read in at its start; starts on 916 in a folder of its own"
   }
  ]
 }

@@ -618,6 +618,19 @@ and the blind draw starts. Its criterion: `graph_scale_dynamics/resources/readin
 `python3 tools/study_182_reading.py <bundle>`; a bundle sent before no zone is left is a progress reading. 913 is
 not applied to study 181's folder.
 
+**Starting study 183** (916; the operator, 2026-12-01 12:28): stop study 182's fleet when its pushes have given what
+is wanted, take its bundle and dex, then in a new folder `uv run python main.py run --allow-host <host> --study 183`,
+with `dex_182_*.tar.zst` in the new folder's `import/`. What to expect: the check as in 182 (about an hour for 289
+laws); then the Dex page says "every law that is not parked is read at N=16,384 on 1 seed before a zone is chosen",
+a count that rises for a few hours; then the zones, fewer than 182's, each named by what holds ("keeps bcc; the
+rest another dimension"), each search's laws named for its zone (`S183-Z7-G0` its central law). A search that waits
+on something neither queued nor running says what, and gives it up after two hours. When the choice has nothing
+left the Dex page says the zoning is done; the push then runs two laws side by side and the blind draw takes the
+other workers; blind laws that make or change something go to 16,384 and, if their words hold, to 65,536; any law
+that reads above a line from empty or random is listed as a lucky hit. Its criterion:
+`graph_scale_dynamics/resources/readings/study_183_criterion.json`, read by `python3 tools/study_183_reading.py
+<bundle>`. 916 is not applied to study 182's folder: its searches are 913's and its zone names would not match.
+
 **Seeding a study from the dex** (882). Put a dex (`dex_*.tar.zst`, from a folder's `export/` or `tools/dex.py
 make`) into the new folder's `import/`, before or after its start: within a minute the controller reads it in, its
 scoring laws go into the seeded campaign and the focus takes the best of them at its next step on its score in the

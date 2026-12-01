@@ -33,7 +33,7 @@ def test_every_part_is_reached_by_its_kind_and_name_and_says_what_it_does():
     for kind in S.KINDS:
         for name, said in found["parts"][kind].items():
             assert callable(S.of(kind, name)) and len(said) > 20, (kind, name)
-    assert set(found["schemes"]) == {"913", "915", "curves", "half", "coarse"}
+    assert set(found["schemes"]) == {"913", "915", "916", "curves", "half", "coarse"}
     held = S.scheme("915")
     assert (held["judge"], held["steadier"], held["scorer"], held["forecaster"]) == ("margin", "margin", "makes", "persist")
     assert S.scheme(None)["name"] == "913" and S.scheme("913")["judge"] == "conditions"
@@ -51,7 +51,7 @@ def test_the_scheme_in_force_is_the_plan_s_and_a_state_that_names_none_is_read_b
     assert S.in_force(None) == S.in_force({"plan": {"search": {}}}) == "913"
     assert S.in_force({"plan": {"search": {"scheme": "915"}}}) == "915"
     with pytest.raises(ValueError):
-        S.in_force({"plan": {"search": {"scheme": "916"}}})
+        S.in_force({"plan": {"search": {"scheme": "999"}}})
 
     class Repo:
         def __init__(self):

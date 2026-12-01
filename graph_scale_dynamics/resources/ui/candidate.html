@@ -50,11 +50,24 @@ function placeStrip(starts,shapes){
 function placeNumber(v){ return v==null?'?':Number(v).toLocaleString('en-US'); }
 function placeHours(h){ return h==null?'?':h<1?`${Math.max(1,Math.round(h*60))} min`:`${(+h).toFixed(h<10?1:0)} h`; }
 function placeBytes(b){ return b==null?'?':`${(b/1073741824).toFixed(b<1073741824?2:1)} GiB`; }
+function zoneNamed(name){
+  try{
+    const title=typeof document.querySelector==='function'?document.querySelector('.hdr h1'):null;
+    const first=title&&title.firstElementChild;
+    if(!first||first.textContent===name) return;
+    const was=first.textContent;
+    first.textContent=name; first.className='ensemble-code';
+    first.title=`its name in its zone: G0 is a zone\u2019s central law; in its campaign it is ${was}`;
+    const pending=document.querySelector('.identity-pending'); if(pending) pending.textContent=`named by its zone \u00b7 ${was} in its campaign`;
+    if(typeof document.title==='string') document.title=name;
+  }catch(_e){ return; }
+}
 function placeBlock(law,campaign){
   const box=el('div',{class:'candidate-place',id:'candidatePlace'},el('span',{class:'muted'},'its class, its zone and what a push would cost: being read'));
   const post=async body=>{ const r=await fetch(apiPath('/api/focus'),{method:'POST',cache:'no-store',headers:Object.assign({'Content-Type':'application/json','X-GSD-Page':'candidate'},ADMIN_TOKEN?{'X-GSD-Admin-Token':ADMIN_TOKEN}:{}),body:JSON.stringify(body)}); const out=await r.json().catch(()=>({})); if(!r.ok) throw new Error(out.error||('HTTP '+r.status)); return out; };
   const draw=p=>{
     box.textContent='';
+    if(p.name) zoneNamed(p.name);
     const k=p.class, dex=p.dex||{};
     const classLine=el('div',{class:'candidate-place-line'},el('b',{},'class '));
     if(k){ classLine.append(placeStrip(k.starts,k.shapes),' ',el('b',{},k.name),el('span',{class:'muted'},` \u00b7 ${k.role_words||''}${k.at_n?` \u00b7 its eight starts at N=${placeNumber(k.at_n)}`:''}${p.conditions_from?`, ${p.conditions_from}`:''}${dex.class!=null?` \u00b7 class ${dex.class} and candidate zone ${dex.zone} of the Dex page`:''}`));
@@ -1523,13 +1536,20 @@ async function candidateView(id){
   saveCapsule.onclick=()=>{saveJsonPortable(capsule,`GSD-specimen-${c.candidate_id.slice(0,16)}.json`); flashButton(saveCapsule,'saved');};
   const pushToggle=pushButton(c.candidate_id,String(d.campaign_id||c.campaign_id||currentCampaign||''));
   heading.append(el('span',{class:'header-controls'},copyCapsule,saveCapsule,pushToggle)); app.append(heading);
-  if(lawIdentity) app.append(lawIdentity);
   const reading=beingReadLine(d.being_read); if(reading) app.append(reading);
+  const identityFold=el('details',{class:'candidate-identity',id:'candidateIdentity'},
+    el('summary',{title:'fold this away to bring the plots up; the page remembers it'},'what this law is: its terms, how it moves, its class, its zone and its push'));
+  let identityStored=null; try{ identityStored=localStorage.getItem('gsd-law-identity'); }catch(_e){ identityStored=null; }
+  identityFold.open=identityStored!=='closed';
+  if(typeof identityFold.addEventListener==='function') identityFold.addEventListener('toggle',()=>{ try{ localStorage.setItem('gsd-law-identity',identityFold.open?'open':'closed'); }catch(_e){ return; } });
+  const beforeIdentity=app; app.append(identityFold); app=identityFold;
+  if(lawIdentity) app.append(lawIdentity);
   const grammar=window.GSD_TERMS;
   if(grammar){ const composition=el('div',{class:'candidate-composition'}); composition.innerHTML=`<div class="candidate-composition-summary">Hamiltonian composition · ${grammar.summary((c.spec||{}).terms||[])} · visual grammar ${grammar.version}</div>${grammar.html((c.spec||{}).terms||[])}<div class="candidate-exact-law">${String(c.law||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</div>`; app.append(composition); }
   else app.append(el('p',{class:'law'},c.law));
   app.append(lawDynamicsBlock(c,d));
   app.append(placeBlock(c.candidate_id,String(d.campaign_id||c.campaign_id||currentCampaign||'')));
+  app=beforeIdentity;
   app=contextSection;
   app.append(el('h2',{'data-tone':'cyan'},'candidate context'));
   if(c.status||c.state_reason) app.append(el('p',{class:'reason',title:c.state_reason||''},(c.status||{}).text||c.state_reason));

@@ -31,7 +31,8 @@ def test_study_182_is_181_s_draw_on_new_seeds_with_the_keepers_parked_and_its_re
         "every prediction is one a bundle can be read for, by a reader written first")
     assert R.CRITERION == "graph_scale_dynamics/resources/readings/study_182_criterion.json"
     studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
-    assert studies[-1]["id"] == "182" and studies[-1]["criterion"].endswith("study_182_criterion.json")
+    mine = next(entry for entry in studies if entry["id"] == "182")
+    assert mine["criterion"].endswith("study_182_criterion.json")
 
 
 def test_the_reader_s_bands_are_the_criterion_s():

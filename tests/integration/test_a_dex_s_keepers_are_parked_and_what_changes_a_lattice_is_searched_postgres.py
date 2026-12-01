@@ -169,6 +169,22 @@ def test_keepers_get_no_zone_and_no_push_the_changer_s_zone_is_searched_by_the_c
             "is no edge")
         assert zone_search.judged(here, read("dark", 1.2))[0] == "other", "numbers apart: an edge"
         assert zone_search.beside(here, read("dark", 1.2))["judged_by"] == "margin"
+        zoning = state["zoning"]
+        assert zoning["done"] and zoning["done_utc"] and zoning["by"]["parked"] == 2 and zoning["by"]["mapped"] == 2, (
+            "916: every law of the dex is parked or in a mapped zone: the zoning says it is done, and when")
+        assert zoning["zones"] == {"offered": 1, "searched": 1, "mapped": 1, "left": 0, "passed_over": 0}
+        assert any(event.get("zoning") == "done" for event in state["events"])
+        edge = search["edges"]["term 1 c0 +"]
+        assert edge["told"]["from_n"] == 4096 and edge["told"]["at_n"] == 16384, "what 4,096 foretold, kept beside 16,384"
+        assert edge["told"]["starts"] == 6 == edge["told"]["right"] and "forecast" not in edge, (
+            "three starts of the inside law and three of the outside, each as told; the summary keeps the tally only")
+        assert search["forecast"]["starts"] == search["forecast"]["right"] > 0 and search["forecast"]["late"] == 0
+        assert state["zones"][-1]["forecast"] == search["forecast"], "and the zone carries it into the dex"
+        from graph_scale_dynamics.operations import paper_shadow
+        on_paper = paper_shadow.tick(repo, force=True)
+        assert on_paper["contract"] == "gsd-paper-shadow-1" and "nothing acts on it" in on_paper["said"] or on_paper["starts"] == 0
+        assert focus.load(repo)["paper"]["at_n"] == 1024 and paper_shadow.kept(repo), (
+            "the paper's word for the dex's laws is read a little each pass and kept beside the runs")
         edge = search["edges"]["term 1 c0 +"]
         assert edge["held"] is True and edge["changed"] is True and edge["curves"] is False, (
             "held at 16,384 by the same judge; the curves, blind to the lattice starts, see no edge")

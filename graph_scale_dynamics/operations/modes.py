@@ -50,8 +50,9 @@ def compute(repo, state: dict | None) -> dict | None:
     if first is not None:
         camp = str(push_ladder.campaign(repo, state))
         label = (state["contenders"].get(first) or {}).get("label") or first[:12]
-        return {"mode": PUSH, "campaigns": [camp] + [c for c in by[beside] if c != camp], "laws": [first],
-                "beside": beside,
+        side = [str(law) for law in state.get(push_ladder.SIDE) or [] if str(law) != str(first)]
+        return {"mode": PUSH, "campaigns": [camp] + [c for c in by[beside] if c != camp], "laws": [first] + side,
+                "beside": beside, "side_to": push_ladder.side_to(state),
                 "why": f"{label} is first on the push list; {NAMES[beside]} runs beside it on what the push leaves free"}
     if why is not None:
         return {"mode": ZONE, "campaigns": by[ZONE], "laws": [], "why": why}
@@ -78,7 +79,8 @@ def keep(repo, state: dict | None) -> dict | None:
         if was is not None:
             setter(FLAG, "")
         return None
-    same = was is not None and all(was.get(k) == found.get(k) for k in ("mode", "campaigns", "laws", "beside"))
+    same = was is not None and all(was.get(k) == found.get(k)
+                                   for k in ("mode", "campaigns", "laws", "beside", "side_to"))
     found["since"] = was["since"] if same and was.get("since") else utc_now()
     if not same or was.get("why") != found["why"]:
         setter(FLAG, json.dumps(found, sort_keys=True))
@@ -100,7 +102,8 @@ def pushing(repo) -> dict | None:
     found = here(repo)
     if found is None or found["mode"] != PUSH or not found.get("campaigns") or not found.get("laws"):
         return None
-    return {"campaign": push_campaign(found), "laws": [str(x) for x in found["laws"]], "host": True}
+    return {"campaign": push_campaign(found), "laws": [str(x) for x in found["laws"]], "host": True,
+            "side_to": found.get("side_to")}
 
 
 __all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PUSH", "ZONE", "compute", "here", "keep", "kind_of", "push_campaign",

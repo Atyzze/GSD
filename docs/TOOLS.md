@@ -1099,6 +1099,20 @@ blind draw's graphs after (`focus.json`, `study.json`); P7, from report 28's val
 `tools/conditions_reading.py`, any law that reads above a line from empty or random at 4,096 and still does at
 16,384, each named. A bundle of a build before 913 carries no classes: P1 to P3 read "not yet".
 
+## tools/study_183_reading.py
+
+Study 183's criterion read on a bundle (916, contract `gsd-study-183-reading-1`;
+`graph_scale_dynamics/resources/readings/study_183_criterion.json`, P1 to P8), each prediction with whether it
+holds, fails or cannot be said yet, all from `focus.json` and, for the blind draw's graphs, `study.json`. P1 the
+share of the laws not parked at 4,096 that are read at 16,384 before the first zone; P2 the zones offered once the
+second size is read, against those the words of 4,096 alone gave; P3 the share of starts that change their word
+between the two sizes; P4 the share of edges held at 16,384, judged from ten, and that every edge not held says
+where it is or that its reading was given up; P5 the hours from the second size's start to the zoning saying it is
+done, and the waits given up; P6 after the zones, the blind draw's graphs, the blind laws the scouts looked at and
+the most laws pushed at once; P7 the universality classes against the central laws, and a class shared by two term
+sets; P8 a lucky hit listed and pushed one size deeper. On a bundle of study 182 it reads P4 and P5 as failing, as
+182 did.
+
     python3 tools/study_182_reading.py <bundle or its .tar.zst> [--json <out>]
 
 ## tools/study_baseline.py

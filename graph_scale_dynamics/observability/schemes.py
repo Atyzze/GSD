@@ -77,8 +77,14 @@ SCHEMES = {
     "coarse": {"reader": "quarter", "steadier": "margin", "shaper": "curvature", "classer": "role", "judge": "margin", "zoner": "class",
                "scorer": "makes", "forecaster": "persist",
                "said": "915's with a class its role alone and a zone a class over every term set"},
+    "916": {"reader": "quarter", "steadier": "margin", "shaper": "curvature", "classer": "settled", "judge": "margin",
+            "zoner": "settled-class-in-term-set", "scorer": "makes", "forecaster": "persist",
+            "said": "915's reading and judge; a class only the words that hold at two sizes: what empty and random "
+                    "make, which lattices are kept, what the rest end as; a start whose word differs one size up is "
+                    "unsettled and names nothing"},
 }
 DEFAULT = "913"
+UNSETTLED = "unsettled"
 
 
 def scheme(name: str | None) -> dict:
@@ -242,12 +248,70 @@ def class_by_role(found: dict | None) -> list:
     return [C.role(found)]
 
 
+def above_of(found: dict | None) -> dict:
+    return ((found or {}).get("above") or {}).get("states") or {}
+
+
+def settled(found: dict | None) -> dict | None:
+    above = above_of(found)
+    if not found or not above:
+        return found
+    starts = {}
+    for name, cell in (found.get("starts") or {}).items():
+        later = above.get(name)
+        starts[name] = cell if later is None or later == cell["state"] else dict(cell, state=UNSETTLED, was=cell["state"],
+                                                                                 then=later)
+    return dict(found, starts=starts)
+
+
+def unsettled(found: dict | None) -> list[str]:
+    view = settled(found) or {}
+    return [name for name in C.names(view) if (view.get("starts") or {})[name]["state"] == UNSETTLED]
+
+
+@part("classer", "settled", "only the words that hold at the size above: what empty and random make, which lattices "
+                            "are kept, what the rest end as; a start whose word differs one size up names nothing")
+def class_settled(found: dict | None) -> list:
+    view = settled(found) or {}
+    starts = view.get("starts") or {}
+    made = sorted({cell["state"] for name, cell in starts.items()
+                   if name in C.TWINS and cell["state"] in (C.IS_LINE, C.IS_ANOTHER)})
+    held = [name for name in C.names(view) if name not in C.TWINS and C.kept(starts[name])]
+    ends = sorted({cell["state"] for name, cell in starts.items()
+                   if name not in C.TWINS and cell["state"] in (C.IS_LINE, C.IS_ANOTHER)})
+    return [C.role(view), made, held, ends]
+
+
+def settled_name(key: list) -> str:
+    _role, made, held, ends = key
+    parts = []
+    if C.IS_ANOTHER in made:
+        parts.append("makes more than a line from empty or random")
+    elif C.IS_LINE in made:
+        parts.append("makes a line from empty or random")
+    if held:
+        parts.append(f"keeps {C._listed(held)}")
+    if ends == [C.IS_LINE, C.IS_ANOTHER]:
+        parts.append("the rest a line or another dimension")
+    elif ends == [C.IS_ANOTHER]:
+        parts.append("the rest another dimension")
+    elif ends == [C.IS_LINE]:
+        parts.append("the rest a line")
+    return "; ".join(parts) if parts else "nothing holds at both sizes"
+
+
 def class_of(name: str | None, found: dict | None) -> list:
     return of("classer", scheme(name)["classer"])(found)
 
 
 def class_name(key: list) -> str:
+    if len(key) == 4:
+        return settled_name(key)
     return C.class_name(key) if len(key) > 1 or key[0] == C.NO_START_READS else C.ROLE_WORDS[key[0]]
+
+
+def named(name: str | None, found: dict | None) -> str:
+    return class_name(class_of(name, found))
 
 
 def _tolerance(quantity: str, n: int) -> float:
@@ -346,6 +410,13 @@ def needs_numbers(name: str | None) -> bool:
 def zone_by_class_in_term_set(found: dict[str, dict], families: dict[str, str], best: dict[str, int] | None,
                               key_of=None) -> dict:
     return C.consolidated(found, families, best, key_of=key_of, name_of=class_name)
+
+
+@part("zoner", "settled-class-in-term-set", "a candidate zone is one settled class inside one term set; a class that "
+                                            "only keeps, or in which nothing holds at both sizes, is parked")
+def zone_by_settled_class(found: dict[str, dict], families: dict[str, str], best: dict[str, int] | None,
+                          key_of=None) -> dict:
+    return C.consolidated(found, families, best, key_of=key_of or class_settled, name_of=class_name)
 
 
 @part("zoner", "class", "a candidate zone is one class over every term set")

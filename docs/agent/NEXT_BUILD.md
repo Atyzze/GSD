@@ -1,45 +1,37 @@
-# The next build is 916
+# The next build is 917
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: read study 182's bundle, then automate the zoning
+## Where to begin: read study 183's first bundle, then make the handover
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 915
-are made (`docs/build_notes/`); 871 to 913 are on `main` (#18 to #50; #50 carried 908 to 912); 914's pull request
-is #51 and 915's stands on it: branch from the newest of them that `main` does not hold, or work from 915's
-archive.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 916
+are made (`docs/build_notes/`); 871 to 915 are on `main` (#18 to #52); 916's pull request is the next: branch from
+`main` once it is merged, or work from 916's archive.
 
-**First, the bundle** (the operator sends study 182's of the morning of 2026-11-30; it runs on 913):
+**First, the bundle** (the operator sends study 183's once it runs on 916):
 
-    python3 tools/study_182_reading.py <bundle>      # P1 to P7, each holding, failing or not yet
+    python3 tools/study_183_reading.py <bundle>      # P1 to P8, each holding, failing or not yet
     python3 tools/schemes_compared.py <bundle>       # the bundle under every scheme, no run
-    python3 tools/conditions_reading.py <bundle>     # the dex by class; every step by both judges; the edges
-    python3 tools/dex_changes.py <dex 181> <dex 182> # what the study added to the dex it read in
+    python3 tools/dex_changes.py <dex 182> <dex 183> # what the study added to the dex it read in
     python3 tools/read_bundle.py <bundle>            # build, campaigns, laws
 
-Say first, in one plain sentence, how 182 stands by its criterion. Then the two things 915 could not be shown:
-whether 915's edges hold on about a thousand recorded steps (its bars: 70% of its edges held at 16,384, 95% of the
-laws read twice classed the same; on 181's bundle 92% and 98%), and what the 28 laws of "changes tesseract, keeps
-bcc" read at 16,384 (the readers `quarter` and `half` side by side). 182 runs 913's loop: one zone at a time, 913's
-judge, every central law pushed toward 1,048,576; its edges are not the map.
+Say first, in one plain sentence, how 183 stands by its criterion. Then what nothing has yet run on a host: how
+many laws the second size read and how long it took (`focus.json`, `dex_groups.second`), whether one seed at 16,384
+classed the laws as their zones' three seeds later did, each wait given up and what it named (`waits`, a search's
+`gave_up`), the lucky hits, and whether two laws were pushed at once (`push_most`).
 
-**Then 916, the zoning automated end to end** (the plan the operator said go to, 2026-11-29 12:52;
-`docs/ROADMAP.md`, "Next, in order", item 2). Done is defined and shown: every law of the dex parked, in a mapped
-zone, written on paper, or alone. At zero temperature the paper's word for every lattice start
-(`research/frozen_paper.py`: untouched exactly where every single move raises the energy; 1,248 of 1,248 on 181's
-bundle) is kept beside what the run did, in shadow: nothing acts on it. A forecast (`schemes.forecast`) is written
-before each run at a deeper size and compared after; a central law goes one size past 65,536 by itself only where
-65,536 is not what was forecast; an edge whose place moves with N is followed, not dropped. **Acceptance**: the
-state of the zoning on the page and in the bundle, with what is left; the paper's word and the forecast beside each
-run and their tallies in the bundle; no run skipped on either; no score, kind, gate or decision of any law moved;
-the full lane green.
-
-**Then 917** (the zoning as a benchmark; item 2b): fixed work units from the zoning, the unit a zone verified
-again; the tree's four engines; no database. The next study, 183, is designed on the last of them that passes its
-gate, its reader written first.
+**Then 917, the handover** (the operator, 2026-12-01: "aim for a handover build right after, because there is a LOT
+to note down from this conversation that I dont want to get lost or mixed up [...] and make a clear difference
+between dex data vs verified locally"). What 916's notes list under "What it does not do": the dex's new form
+(every reading by its size, marked imported or run here; the universality classes and lucky hits in it; written
+when it changes; 24 of the last day, 7 daily, 1 monthly kept), the dex verified once only on the same host and
+science, a missing point on a plot saying why, study 182's readings to 1,048,576 kept. And the pages brought to one
+account of the session of 913 to 916. **Acceptance**: a dex written by 917 read back with each reading's size and
+whether it was run here; a dex of this host and science read in with no second check and a zone's centre run when
+chosen; no score, kind, gate or decision of any law moved; the full lane green.
 
 ## Reading a study's bundle
 

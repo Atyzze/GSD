@@ -12,7 +12,7 @@ from graph_scale_dynamics.decisions.engine import is_engine_campaign
 from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES, utc_now
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability.log import Log
-from graph_scale_dynamics.operations import auto_extend, focus, push_ladder, study_map, zone_search
+from graph_scale_dynamics.operations import auto_extend, focus, paper_shadow, push_ladder, scouts, study_map, zone_search
 from graph_scale_dynamics.services.controller.engine_campaign import run_engine_campaign
 
 TERMINAL = TERMINAL_CANDIDATE_STATES
@@ -113,6 +113,20 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     if pushed and (pushed.get("queued") or pushed.get("ended")):
         log.write("push_ladder", **{k: v for k, v in pushed.items() if k in ("law", "queued", "seeds", "at_once",
                                                                               "passes", "ended")})
+    try:
+        on_paper = paper_shadow.tick(repo)
+    except paper_shadow.ERRORS as exc:
+        log.write("paper_shadow_failed", error=f"{type(exc).__name__}: {exc}"[:400])
+        on_paper = None
+    if on_paper and on_paper.get("differ"):
+        log.write("paper_shadow", starts=on_paper["starts"], agree=on_paper["agree"], differ=on_paper["differ"])
+    try:
+        scouted = scouts.tick(repo)
+    except scouts.ERRORS as exc:
+        log.write("scouts_failed", error=f"{type(exc).__name__}: {exc}"[:400])
+        scouted = None
+    if scouted:
+        log.write("scouts", **{key: value for key, value in scouted.items() if isinstance(value, int)})
     dex_pass(repo, log, root, blobs)
     return extended
 

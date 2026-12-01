@@ -4614,6 +4614,54 @@ check('914: a Dex row opens on the centre searched, and the focus panel says its
   }
 });
 
+check('916: the Dex page says how far the zoning is and what paper says beside the runs; an edge followed says where it went', () => {
+  const map = sandbox.GSD_MAP;
+  const page = JSON.parse(JSON.stringify(FOCUS_PAGE));
+  page.groups = { contract: 'gsd-dex-groups-3', n: 4096, sizes: [4096], ladder: [64, 256, 1024, 4096], campaign: '8', laws: 0, families: 0, alone: 0,
+                  searched: 0, classes: [], zones: [], differs: [] };
+  page.focus.zoning = { said: 'the zoning: 152 parked, 12 mapped, 3 alone; 81 laws in 45 zones left, about 6.2 h at the pace so far', done: false,
+                        words: { parked: 'its class keeps a lattice' }, zones: { offered: 48, searched: 3, mapped: 2, left: 45 }, zones_an_hour: 7.3 };
+  page.focus.paper = { said: 'paper beside the runs, in shadow: on 10 of 12 lattice starts of 2 laws at zero temperature the paper and the run agree',
+                       differ: 2, paper_only: [['S182-C8-G94', 'square']], run_only: [['S182-C8-G94', 'bcc']], owed: 5 };
+  page.focus.current.radii = {};
+  page.focus.current.search = { stage: 'confirming', judge_n: 4096, confirm_n: 16384, radius: 0.1, centre: { kind: 'made', curves: [], read_in: '16' },
+    members: {}, off: {}, lines: { 'beta +': { param: 'beta', sign: 1, lo: 0.3, hi: 0.35, done: true, steps: {} } },
+    edges: { 'beta +': { held: false, why: 'inside: alike; outside: alike', follow: { way: 'outward' },
+                         told: { starts: 16, right: 14, late: [['hi', 'square', 'another', 'dark']], in_word_only: [] },
+                         at_confirm: { n: 16384, lo: 0.35, hi: 0.4, why: 'it moved outward with N: between 0.35 and 0.4 at N=16,384' } } },
+    central: null, benchmark: { total: { runs: 10, core_hours: 1, hours: 1 }, ring_method: { words: 'the ring method' }, calls: { held: 0, edges: 1 },
+                                forecast: { edges: 1, starts: 16, right: 14, late: 1, in_word_only: 0 } } };
+  page.focus.current.search_words = 'its search reads its 1 edges again at N=16,384, 1 read';
+  map.render(page);
+  const g = getElementById('mapGroups').innerHTML, c = getElementById('mapCurrent').innerHTML;
+  for (const want of ['<div class="dex-zoning" id=dexZoning', '<b>the zoning: 152 parked, 12 mapped, 3 alone; 81 laws in 45 zones left, about 6.2 h at the pace so far</b>',
+                      '3 of 48 zones searched, 2 mapped, 7.3 an hour', 'parked: its class keeps a lattice', '<div class="muted dex-paper" id=dexPaper',
+                      '<b class=warn>2 differ</b>: S182-C8-G94 square, S182-C8-G94 bcc', '5 laws still to read on paper']) {
+    if (!g.includes(want)) throw new Error(`916: the Dex page lacks "${want}": ${g.slice(0, 1500)}`);
+  }
+  for (const want of ['<b class=warn>moved</b>', 'it moved outward with N: between 0.35 and 0.4 at N=16,384', 'told 14 of 16, 1 late',
+                      'the smaller size told 14 of 16 starts of its edges\' laws, 1 late']) {
+    if (!c.includes(want)) throw new Error(`916: the search lacks "${want}": ${c.slice(0, 2600)}`);
+  }
+  page.groups.second = { said: '116 of 120 laws not parked read at N=16,384 on 1 seed: a class is the words that hold at both sizes', starts_read: 900, starts_unsettled: 150 };
+  page.groups.unsettled = { a: ['cubic'], b: ['tesseract'] };
+  page.focus.scouts = { said: 'scouts: 40 blind laws looked at at N=4,096, 6 taken to N=16,384 (4 read), 2 pushed on; 1 lucky hit' };
+  page.focus.hits = [{ label: 'S183-Z3-G7', n: 16384, starts: [{ start: 'empty', d: 1.514 }, { start: 'given', d: null }], pushed_to: 65536 }];
+  page.focus.universality = { said: '9 central laws fall into 4 universality classes', classes: [{ name: 'U1', said: 'empty a line (1, 1, 2)', laws: ['S183-Z1-G0', 'S183-Z2-G0'], term_sets: ['a', 'b'] }] };
+  map.render(page);
+  const g2 = getElementById('mapGroups').innerHTML;
+  for (const want of ['<div class="muted dex-second" id=dexSecond', '116 of 120 laws not parked read at N=16,384 on 1 seed', '2 laws with a start unsettled', '150 of 900 starts change their word',
+                      '<b>1 lucky hit</b>: S183-Z3-G7 (empty 1.51, random above a line at N=16,384, pushed to 65,536)', '<div class="muted dex-scouts" id=dexScouts', 'scouts: 40 blind laws looked at',
+                      '<details class=dex-universality id=dexUniversality', '<td><b>U1</b></td><td>empty a line (1, 1, 2)</td><td>S183-Z1-G0, S183-Z2-G0</td><td>2</td>']) {
+    if (!g2.includes(want)) throw new Error(`916: the Dex page lacks "${want}": ${g2.slice(0, 2600)}`);
+  }
+  page.focus.zoning.done = true;
+  delete page.focus.current.search.edges['beta +'].at_confirm;
+  map.render(page);
+  if (!getElementById('mapGroups').innerHTML.includes('<div class="dex-zoning good" id=dexZoning')) throw new Error('916: a zoning that is done is not drawn as done');
+  if (!getElementById('mapCurrent').innerHTML.includes('followed: reading')) throw new Error('916: an edge being followed does not say so');
+});
+
 checkAsync('a Map page button sends its action to the focus and draws the answer', async () => {
   const map = sandbox.GSD_MAP, sys = sandbox.GSD_SYSTEM, original = sys.postJson, sent = [];
   try {
