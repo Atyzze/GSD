@@ -203,7 +203,7 @@ def test_a_new_copy_of_the_dex_is_written_when_something_new_turns_up(isolated_p
             clock[0] = at
             return D.keep(repo, var.parent, blobs=None, now=at)
 
-        assert keep(1_000_000.0) is not None and written == ["an hour since the last"], "the first at once"
+        assert keep(1_000_000.0) is not None and written == ["the first of this folder"], "the first at once"
         scoring.add("b" * 64)
         assert keep(1_000_300.0) is None, "never twice within ten minutes"
         assert keep(1_000_700.0) is not None and written[-1] == "1 law scoring here that the last dex does not hold"
@@ -217,7 +217,42 @@ def test_a_new_copy_of_the_dex_is_written_when_something_new_turns_up(isolated_p
         state["dex_check"] = {"counts": {"confirmed": 3}}
         focus.save(repo, state)
         assert keep(1_002_200.0) is not None and written[-1] == "3 laws of the dex verified here since the last dex"
-        assert keep(1_005_900.0) is not None and written[-1] == "an hour since the last"
+        state = focus.load(repo)
+        state["pushed_done"] = [{"law": "c" * 64, "label": "S178-Z1-G0"}]
+        focus.save(repo, state)
+        assert keep(1_002_900.0) is not None and written[-1] == "1 push ended since the last dex"
+        state = focus.load(repo)
+        state["dex_groups"] = {"classes": [{"number": 1}, {"number": 2}], "zones": []}
+        focus.save(repo, state)
+        assert keep(1_003_600.0) is not None and written[-1] == "2 classes added since the last dex"
+        assert keep(1_007_300.0) is None, "an hour on and nothing changed: no copy, where one was written every hour"
+        assert keep(1_003_600.0 + D.EVERY_SECONDS) is not None and written[-1] == "a day since the last"
+
+
+def test_the_copies_kept_are_24_of_the_last_day_7_daily_and_1_monthly(tmp_path):
+    from graph_scale_dynamics.operations import dex as D
+    folder = tmp_path / "export"
+    folder.mkdir()
+    names = ([f"dex_183_2026-12-20T{hour:02d}-{minute:02d}-00Z.tar.zst" for hour in range(24) for minute in (5, 35)]
+             + [f"dex_183_2026-12-{day:02d}T12-00-00Z.tar.zst" for day in range(1, 20)]
+             + [f"dex_183_2026-11-{day:02d}T12-00-00Z.tar.zst" for day in range(1, 31)]
+             + [f"dex_183_2026-{month:02d}-15T09-00-00Z.tar.zst" for month in range(6, 11)])
+    others = ["dex_18_2026-01-01T00-00-00Z.tar.zst", "dex_183_2026-11-30T23-00-00Z.tar.zst.partial", "notes.txt"]
+    for name in names + others:
+        (folder / name).write_bytes(b"x")
+    gone = D.prune(folder, "183")
+    left = sorted(path.name for path in folder.iterdir() if path.name not in others)
+    hourly = [name for name in left if name.startswith("dex_183_2026-12-20T")]
+    assert len(hourly) == 24 and all("-35-00Z" in name for name in hourly), "the newest of each of the last 24 hours"
+    assert [name for name in left if name.startswith("dex_183_2026-12-") and name not in hourly] == [
+        f"dex_183_2026-12-{day:02d}T12-00-00Z.tar.zst" for day in range(14, 20)], (
+        "seven daily: the newest day, which the hours hold, and the six days before it")
+    assert [name for name in left if not name.startswith("dex_183_2026-12-")] == ["dex_183_2026-11-30T12-00-00Z.tar.zst"], (
+        "one monthly: the last copy of the month before; nothing older is kept")
+    assert all((folder / name).exists() for name in others), "another study's dex and any other file are never touched"
+    assert len(gone) == len(names) - 24 - 6 - 1
+    assert D.prune(folder, "183") == [], "a second pass removes nothing more"
+    assert D.prune(folder, "183", keep=folder / hourly[0]) == []
 
 
 def test_working_now_groups_the_runs_of_one_law_with_its_progress(isolated_postgres_schema, tmp_path):

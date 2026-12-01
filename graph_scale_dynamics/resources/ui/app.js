@@ -825,8 +825,8 @@ function renderLive(d){
       livePlace(law.leasesEl, node.el, index++);
       const ended=seen.ended!=null?liveOutcome(row, lease.n, lease.kind):null;
       const elapsed=liveElapsedSeconds(lease, now, livePayloadAt);
-      const sameRung=previousN===lease.n;
-      previousN=lease.n;
+      const sameRung=!ended&&previousN===lease.n;
+      if(!ended) previousN=lease.n;
       const entering=node.animate&&!ended&&now-node.bornAt<LIVE_ENTER_MS;
       livePatch(node.el, 'cls', `lease ${lease.kind}${sameRung?' same-rung':''}${entering?' entering':''}${ended?` leaving ${ended.cls}`:''}`,
                 v=>{ node.el.className=v; });

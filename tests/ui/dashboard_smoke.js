@@ -2927,6 +2927,29 @@ check('a law whose last lease ends folds its whole row, not only the lease', () 
   if (liveLaw(id) !== law) throw new Error('the folding row was replaced');
 });
 
+check('a row that is folding away does not keep its size from the row still running under it', () => {
+  const id = 'r'.padEnd(64, '7');
+  const frame = (running, probing) => ({
+    active: [{ candidate_id: id, ensemble_code: 'G-RUNG', state: 'BASE_BLOCK_RUNNING', law: '+1*edge_count', terms: [],
+               rungs: [], probing, running, queued: [], ladder: [{ n: 16384, standing: 'analyzing' }], largest_n: 16384 }],
+    campaigns: [], runtime_counts: {}, compute_utilization: { simulation_busy: 1, analysis_busy: 1, total_slots: 32 } });
+  const seed = { n: 16384, seed: 2, lane: 'base', since_s: 3 };
+  const probe = { n: 16384, seed: 0, lane: 'base', state: 'running', since_s: 3 };
+  const rung = (row) => row.children.find((c) => /lease-rung/.test(c.className)).innerHTML;
+  sandbox.GSD_APP.renderHome(frame([seed], [probe]));
+  const [evolving, probed] = liveLeases(id).children;
+  if (!/N=16384/.test(rung(evolving)) || rung(probed) !== '' || !/same-rung/.test(probed.className)) {
+    throw new Error(`two rows of one size: the first names it once: ${rung(evolving)} | ${rung(probed)}`);
+  }
+  sandbox.GSD_APP.renderHome(frame([], [probe]));
+  sandbox.GSD_APP.renderHome(frame([], [probe]));
+  if (!/leaving/.test(evolving.className)) throw new Error(`the ended row is not folding: ${evolving.className}`);
+  if (!/N=16384/.test(rung(probed)) || /same-rung/.test(probed.className)) {
+    throw new Error(`the row still running lost its size to the row folding above it: "${rung(probed)}" ${probed.className}`);
+  }
+  if (!/N=16384/.test(rung(evolving))) throw new Error('the folding row no longer says its size');
+});
+
 check('a rung waiting for a probe slot is not a row: waiting is a queue, not research', () => {
   const id = 'w'.padEnd(64, '0');
   sandbox.GSD_APP.renderHome({
@@ -4275,10 +4298,13 @@ check('the Map page shows the work law by law, each with its progress, and why a
   }
   const verifying = Object.assign({}, FOCUS_PAGE.focus, { current: null, dex_check: { laws: [], counts: { held: 193 }, zone: null, verify_to: 4096 } });
   map.render(Object.assign({}, FOCUS_PAGE, { focus: verifying, imports: { contract: 'gsd-imports-2', folder: '/x/178/main/import', exists: true, bundles: [] }, dex: { path: '/x/export/dex_178_2026-11-27T00-20-51Z.tar.zst', utc: '2026-11-27T00:20:51Z',
-                                                                      counts: { laws: 5 }, why: '3 laws of the dex verified here since the last dex' } }));
+                                                                      counts: { laws: 5, zones: 3, mapped: 1, not_mapped: 0, parked: 1, one_reading: 1, readings: 40, here: 12, imported: 28, verified_zones: 2, outcomes: 4, classes: 2 },
+                                                                      kept: { hourly: 24, daily: 7, monthly: 1 }, pruned: 3, why: '3 laws of the dex verified here since the last dex' } }));
   if (!getElementById('mapCurrent').innerHTML.includes('no law is in focus while the dex is verified')) throw new Error('the focus panel does not say it waits for the dex');
   const seed = getElementById('mapSeed').innerHTML;
-  for (const want of ['0 of 193 laws read again, each to N=4,096', 'title="laws of the dex read again and judged"', '(3 laws of the dex verified here since the last dex)', 'at most every 10 minutes']) {
+  for (const want of ['0 of 193 laws read again, each to N=4,096', 'title="laws of the dex read again and judged"', '(3 laws of the dex verified here since the last dex)', 'at most every 10 minutes',
+                      'a register of zones', '3 zones (1 mapped, 0 not mapped, 1 parked, 1 of one reading) holding 5 laws', '40 readings', '12 run here</span>, 28 imported', '2 zones verified here',
+                      '4 outcomes, 2 classes found', 'a new one when it changes (a zone mapped, a push ended, a class added', 'else once a day', 'kept: 24 of the last day, 7 daily, 1 monthly, 3 older removed']) {
     if (!seed.includes(want)) throw new Error(`the Seeds panel lacks "${want}": ${seed.slice(0, 700)}`);
   }
 });
@@ -4332,12 +4358,14 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
         differs: 0, compared: 0, finished: null }] };
   map.render(Object.assign({}, FOCUS_PAGE, { sync }));
   let html = getElementById('mapSync').innerHTML;
-  for (const want of ['dex-sync-bar', 'dex-seg-check', 'dex-seg-grouped', 'run again and compared 61%', 'grouped 61%', '141 confirmed', '60 candidate zones',
+  for (const want of ['dex-sync-bar', 'dex-seg-check', 'run again, compared and grouped 61%', '141 confirmed', '60 candidate zones',
                       '44 classes', '49 laws alone', '6</b> runs on it now', 'AMD Ryzen 9 9950X3D', '<td>4,096</td>', '440 of 693', '4.2 h',
                       'no run needed: read from what the check measured']) {
     if (!html.includes(want)) throw new Error(`the sync lacks "${want}": ${html.slice(0, 1600)}`);
   }
   if (/>part</.test(html) || /scores|claims/.test(html)) throw new Error('909: the sync has no part column and no score read again');
+  if (html.includes('dex-seg-grouped') || (html.match(/dex-sync-seg/g) || []).length !== 1) throw new Error('918: one bar, the grouping no bar of its own');
+  if (html.includes('dexRegister')) throw new Error('a folder that says nothing of how its dex was taken shows no line for it');
   if (!/class="dex-sync-seg dex-seg-check live"/.test(html)) throw new Error('a part with runs under way is drawn alive');
   const done = JSON.parse(JSON.stringify(sync));
   Object.assign(done.phases[0], { done: 231, finished: '2026-11-28T16:33:51Z', counts: { confirmed: 230, denied: 0, unmatched: 1 },
@@ -4349,6 +4377,22 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
   if (!html.includes('<b class=good>synced</b>') || !html.includes('in 50 min') || !html.includes('dex-sync-head synced') || html.includes('dex-sync-sizes')) {
     throw new Error(`a sync done says so, how long it took, and folds its sizes away: ${html.slice(0, 900)}`);
   }
+  const recorded = JSON.parse(JSON.stringify(done));
+  recorded.register = { mode: 'as recorded', words: 'read in as recorded: no law run again', why: 'the same science, and every chain it names a host for ran on this host model (0ffb4c1e3a1e)', held: 231, verifying: 2,
+                        verified: { 'to the bit': 3, "within the probes' tolerances": 1, otherwise: 1 } };
+  Object.assign(recorded.phases[0], { title: 'read in as recorded: the same science on this host model, no law run again', run_here: 4, counts: { confirmed: 4, denied: 0, unmatched: 0, carried: 227 }, by_n: [] });
+  Object.assign(recorded.phases[1], { as_recorded: 227, awaiting_probes: 2, differs: 5, differs_beyond: 1, compared: 4 });
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded }));
+  html = getElementById('mapSync').innerHTML;
+  for (const want of ['read in as recorded and grouped 100%', 'the dex read in as recorded and grouped', '227 as recorded, not run again', '4 of 231 laws run here',
+                      'id=dexRegister', 'how the dex was read in: as recorded', '5 zones read again here', '3 to the bit', '1 within the probes', '1 read otherwise', '>2</b> being read again now',
+                      'data-map-do=verify_again', 'verify again: one reading a zone', '227 as the dex recorded them', '2 wait for their probes',
+                      '5 read otherwise than the dex recorded, 1 beyond the probes']) {
+    if (!html.includes(want)) throw new Error(`918: a dex read in as recorded lacks "${want}": ${html.slice(0, 2400)}`);
+  }
+  const button = { getAttribute: (name) => (name === 'data-map-do' ? 'verify_again' : null) };
+  if (JSON.stringify(map.bodyFor(button)) !== '{"do":"verify_again"}') throw new Error('the button asks to verify again');
+  if (map.doneNote({ do: 'verify_again' }, { verify_again: { released: 37, zones: 40 } }) !== '37 zones of 40 set to run one reading again here') throw new Error('the page says what the button did');
   map.render(Object.assign({}, FOCUS_PAGE, { sync: null }));
   if (!getElementById('mapSync').innerHTML.includes('nothing to sync')) throw new Error('a folder with no dex says there is nothing to sync');
   const strip = (cells) => ['empty', 'given', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'].map((name, i) => [name].concat(cells[i]));
@@ -4655,6 +4699,21 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
                       '<details class=dex-universality id=dexUniversality', '<td><b>U1</b></td><td>empty a line (1, 1, 2)</td><td>S183-Z1-G0, S183-Z2-G0</td><td>2</td>']) {
     if (!g2.includes(want)) throw new Error(`916: the Dex page lacks "${want}": ${g2.slice(0, 2600)}`);
   }
+  if (g2.includes('dexFound')) throw new Error('918: no found classes are shown where the grouping holds none');
+  page.groups.found = { said: '2,304 readings of 102 zones\u2019 starts: 2,049 settled, in 26 outcomes the instrument tells apart; nothing acts on it',
+                        rule: { same: 'two readings are one outcome when the calibration cannot tell them apart' },
+                        outcomes: [{ name: 'O1', said: 'full, at the cap', readings: 70, laws: 38, starts: { given: 11, fcc: 33 } },
+                                   { name: 'O5', said: 'a lattice kept at (2.89, 2.98, -)', readings: 180, laws: 165, starts: { cubic: 11, bcc: 146, fcc: 23 } }],
+                        classes: [{ name: 'K1', said: 'a lattice kept at (2.89, 2.98, -); a graph no probe reads', zones: [3, 7, 9], laws: 28, term_sets: 11 }] };
+  map.render(page);
+  const g3 = getElementById('mapGroups').innerHTML;
+  for (const want of ['<details class=dex-universality id=dexFound', 'classes found, not named beforehand: 2,304 readings', 'title="two readings are one outcome when the calibration cannot tell them apart"',
+                      '<td><b>O5</b></td><td>a lattice kept at (2.89, 2.98, -)</td><td>180</td><td>165</td><td class=muted>cubic 11, bcc 146, fcc 23</td>',
+                      '<td><b>O1</b></td><td>full, at the cap</td><td>70</td><td>38</td><td class=muted>random 11, fcc 33</td>',
+                      '<td><b>K1</b></td><td>a lattice kept at (2.89, 2.98, -); a graph no probe reads</td><td>3</td><td>28</td><td>11</td>']) {
+    if (!g3.includes(want)) throw new Error(`918: the found classes lack "${want}": ${g3.slice(g3.indexOf('dexFound') - 60, g3.indexOf('dexFound') + 1800)}`);
+  }
+  if (g3.indexOf('<b>O5</b>') > g3.indexOf('<b>O1</b>')) throw new Error('918: the outcomes are listed by how many readings reach them');
   page.focus.zoning.done = true;
   delete page.focus.current.search.edges['beta +'].at_confirm;
   map.render(page);

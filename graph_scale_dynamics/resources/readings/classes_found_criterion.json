@@ -1,0 +1,30 @@
+{
+ "contract": "gsd-classes-found-criterion-1",
+ "written": "2026-12-01, at build 918, before the rule was run on the calibration table",
+ "what": "the rule that finds outcomes (operations/universality.py, same_outcome: two readings are one outcome when each of d_s, d_V and d_w is read on both or on neither and is no further apart than the calibration table's tolerance for that probe at that size, or three standard errors of the seeds where those are wider) is judged on graphs whose answer is known: every family of the calibration table that has cells at exactly the size named, ten seeds a family, a probe read where more than half its seeds read it",
+ "expected": {
+  "4096": [
+   ["periodic_ring"],
+   ["periodic_honeycomb_lattice", "periodic_square_lattice", "periodic_triangular_lattice"],
+   ["periodic_body_centred_cubic_lattice", "periodic_cubic_lattice", "periodic_cubic_quotient", "periodic_face_centred_cubic_lattice"],
+   ["periodic_a4_lattice", "periodic_hypercubic_lattice_4d", "periodic_tesseract_quotient"],
+   ["sierpinski_carpet"],
+   ["uniform_random_tree"]
+  ],
+  "16384": [
+   ["periodic_ring"],
+   ["periodic_honeycomb_lattice", "periodic_square_lattice", "periodic_triangular_lattice"],
+   ["periodic_body_centred_cubic_lattice", "periodic_cubic_quotient", "periodic_face_centred_cubic_lattice"],
+   ["periodic_tesseract_quotient"],
+   ["uniform_random_tree"]
+  ]
+ },
+ "must": [
+  "the lattices of one dimension are one outcome, whatever their degree: the instrument cannot tell a square from a triangular or a honeycomb lattice by these three exponents",
+  "no two dimensions share an outcome: one, two, three and four are four outcomes, the least the rule can find on what the table holds",
+  "a fractal and a tree are outcomes of their own",
+  "a family no probe reads at the size is left out: it has no exponent to be told by"
+ ],
+ "known_limit": "a probe read on one reading and not on the other tells them apart: the three dimensional lattices read no d_w at 4,096 and read it at 16,384, so a reading of one at each size is two outcomes until both are read at one size",
+ "acts_on": "nothing: the rule has no vote in a gate, a score, a zone's choice or a push"
+}

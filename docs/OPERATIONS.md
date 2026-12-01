@@ -631,12 +631,19 @@ that reads above a line from empty or random is listed as a lucky hit. Its crite
 `graph_scale_dynamics/resources/readings/study_183_criterion.json`, read by `python3 tools/study_183_reading.py
 <bundle>`. 916 is not applied to study 182's folder: its searches are 913's and its zone names would not match.
 
+**A dex read in on 918.** A study that verifies a dex first says on its Dex page how the dex was read in:
+**as recorded** where it is of this science and this host model (no law run again but the few the dex holds no
+whole reading of: 17 of 289 on study 183's first dex), **one reading a zone** from another host, **every law** for
+an older dex or another science. "Verify again" on that page buys one reading of every zone not yet read here, in
+the campaign the zones' steps run in. A design that names no `search_seeds` draws one for each blind batch at the
+start and prints it; `--search-seed <n>` gives the first batch's, the rest counted up from it.
+
 **Seeding a study from the dex** (882). Put a dex (`dex_*.tar.zst`, from a folder's `export/` or `tools/dex.py
 make`) into the new folder's `import/`, before or after its start: within a minute the controller reads it in, its
 scoring laws go into the seeded campaign and the focus takes the best of them at its next step on its score in the
 dex. An old study bundle in `import/` is ticked and synchronized on the Map page as before; one of another science
-brings its laws alone. Every folder writes its own dex into `export/` each hour, every part it was seeded with merged
-in, so the newest dex there is the one to carry to the next study.
+brings its laws alone. Every folder writes its own dex into `export/` when it changes, else once a day (918), every
+part it was seeded with merged in, so the newest dex there is the one to carry to the next study.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at

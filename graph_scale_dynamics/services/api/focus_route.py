@@ -31,7 +31,8 @@ def dex_reading(repo) -> dict:
     from graph_scale_dynamics.operations import dex
     root = folder_root()
     return dict({k: v for k, v in dex.written(repo).items() if k != "laws"},
-                folder=None if root is None else str(root / dex.FOLDER))
+                folder=None if root is None else str(root / dex.FOLDER),
+                kept={"hourly": dex.KEPT_HOURLY, "daily": dex.KEPT_DAILY, "monthly": dex.KEPT_MONTHLY})
 
 
 def answer(repo) -> dict:
@@ -76,6 +77,14 @@ def act(repo, body: dict) -> dict:
         return {"ok": True, "did": do, **imports.seed(repo, import_folder(), body.get("bundles") or [])}
     if do == "synchronize":
         return {"ok": True, "did": do, **imports.synchronize(repo, import_folder(), body.get("ticked") or [])}
+    if do == "verify_again":
+        from graph_scale_dynamics.operations import register
+        state = focus.load(repo)
+        if state is None:
+            raise ValueError("this folder has no study in focus: there is no register to read again")
+        found = register.verify_again(repo, state)
+        focus.save(repo, state)
+        return {"ok": True, "did": do, "verify_again": found}
     if do == "dex":
         from graph_scale_dynamics.operations import dex
         root = folder_root()

@@ -6,6 +6,8 @@ from graph_scale_dynamics.research import neighbourhood as N
 
 CONTRACT = "gsd-zone-choice-3"
 CONFIRMED, DENIED, UNMATCHED = "confirmed", "denied", "unmatched"
+CARRIED = "carried"
+STANDING = (CONFIRMED, CARRIED)
 SHOWN = 5
 KNOWN_FIRST = ("P1",)
 JUDGE_N = 4096
@@ -43,7 +45,7 @@ def groups(laws: dict[str, dict], radius: float, zone_of: dict[str, int] | None 
     by_signature: dict[tuple, list[str]] = {}
     for law in sorted(laws):
         entry = laws[law]
-        if entry.get("verdict") != CONFIRMED or entry.get("control"):
+        if entry.get("verdict") not in STANDING or entry.get("control"):
             continue
         by_signature.setdefault((N.signature(entry["spec"]), (zone_of or {}).get(law)), []).append(law)
     out = []
@@ -72,8 +74,8 @@ def on_paper(group: dict) -> bool:
 def counts(laws: dict[str, dict]) -> dict[str, int]:
     out = {CONFIRMED: 0, DENIED: 0, UNMATCHED: 0, "controls": 0, "laws": len(laws)}
     for entry in laws.values():
-        if entry.get("verdict") in out:
-            out[entry["verdict"]] += 1
+        if entry.get("verdict") in out or entry.get("verdict") == CARRIED:
+            out[entry["verdict"]] = out.get(entry["verdict"], 0) + 1
         if entry.get("control"):
             out["controls"] += 1
     return out
@@ -100,8 +102,8 @@ def first(laws: dict[str, dict], *, radius: float, zone_of: dict[str, int] | Non
         return {"contract": CONTRACT, "radius": float(radius), "chosen": None, "counts": tally,
                 "groups": found[:SHOWN], "paper": [_paper_entry(g) for g in paper],
                 "why": (f"no verified law left whose degree terms leave its structure open "
-                        f"({tally[CONFIRMED]} confirmed of {tally['laws']}): no zone to choose, the focus takes the "
-                        f"best free scoring law as before{written}")}
+                        f"({tally[CONFIRMED]} confirmed{_carried_words(tally)} of {tally['laws']}): no zone to "
+                        f"choose, the focus takes the best free scoring law as before{written}")}
     rest = [g for g in found if g is not zone and not on_paper(g)]
     how = ("the first zone of the dex's classes not yet searched" if zone.get("candidate") and order
            else "the largest candidate zone not yet searched" if zone.get("candidate")
@@ -115,6 +117,10 @@ def first(laws: dict[str, dict], *, radius: float, zone_of: dict[str, int] | Non
         why += f"; {tally['controls']} standing control{'' if tally['controls'] == 1 else 's'} never chosen"
     return {"contract": CONTRACT, "radius": float(radius), "chosen": zone, "counts": tally, "groups": found[:SHOWN],
             "paper": [_paper_entry(g) for g in paper], "why": why}
+
+
+def _carried_words(tally: dict) -> str:
+    return f", {tally[CARRIED]} as recorded" if tally.get(CARRIED) else ""
 
 
 def _paper_entry(group: dict) -> dict:
@@ -135,5 +141,5 @@ def known_first(controls: list[dict], *, done: set[str]) -> dict | None:
     return None
 
 
-__all__ = ["CONFIRMED", "CONTRACT", "DENIED", "JUDGE_N", "KNOWN_FIRST", "UNMATCHED", "counts", "dynamics_of", "first",
-           "groups", "known_first", "on_paper", "term_set"]
+__all__ = ["CARRIED", "CONFIRMED", "CONTRACT", "DENIED", "JUDGE_N", "KNOWN_FIRST", "STANDING", "UNMATCHED", "counts",
+           "dynamics_of", "first", "groups", "known_first", "on_paper", "term_set"]

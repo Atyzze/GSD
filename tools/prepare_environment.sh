@@ -113,6 +113,12 @@ elif [ -f "$TREE/calibration/seed_table.json" ]; then
   done_ "seeded from calibration/seed_table.json, unverified until the suite's gate re-checks a sample of its cells"
 else echo "  no table and no seed: the first start measures the startup gate's cells in the foreground"; fi
 
+# A Sapphire Rapids Xeon has OpenBLAS take a kernel of its own, and one cell of the calibration table then
+# differs from the host's in its last digit (docs/agent/ENVIRONMENT.md, section 9, 918): the host's kernel is named.
+blas_kernel_line() {
+  if grep -q -m1 avx512_fp16 /proc/cpuinfo 2>/dev/null; then echo "export OPENBLAS_CORETYPE=SkylakeX"; fi
+}
+
 step "7  The prefix file every command the user runs sources first"
 if [ -f "$PREFIX" ]; then done_ "$PREFIX (it enters $(sed -n 's/^cd //p' "$PREFIX"))"
 elif [ "$CHECK" = 1 ]; then todo "write $PREFIX"
@@ -127,6 +133,7 @@ export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
 export NODE_PATH=/opt/node22/lib/node_modules
 unset PIP_CONFIG_FILE RUSTUP_HOME
 export HOME=$HOME_DIR
+$(blas_kernel_line)
 cd $TREE
 EOF
   chmod 644 "$PREFIX"; done_ "wrote $PREFIX"

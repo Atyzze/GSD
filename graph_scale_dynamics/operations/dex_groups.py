@@ -8,7 +8,8 @@ from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.observability import conditions as C
 from graph_scale_dynamics.observability import fingerprint as F
 
-CONTRACT = "gsd-dex-groups-3"
+CONTRACT = "gsd-dex-groups-4"
+WHOLE, TAKEN = "whole", "taken"
 SHOWN_CONTRACT = "gsd-dex-shown-1"
 STATE = "dex_groups"
 FLAG = "dex_prints"
@@ -83,6 +84,17 @@ def recorded_conditions(folder: Path | None, records: list[dict]) -> dict[str, d
         for law, found in kept[1].items():
             out.setdefault(law, found)
     return out
+
+
+def busy(repo, campaign_id: str | None, laws=None) -> set[str]:
+    if campaign_id is None:
+        return set()
+    out: set[str] = set()
+    for table in ("analysis_queue", "candidate_evidence_rebuilds"):
+        out |= {str(row["candidate_id"]) for row in repo.conn.execute(
+            f"SELECT DISTINCT candidate_id FROM {table} WHERE campaign_id=? AND status IN ('queued','leased')",
+            (str(campaign_id),)).fetchall()}
+    return out if laws is None else out & {str(law) for law in laws}
 
 
 def read_here(repo, campaign_id: str, law: str) -> tuple[dict | None, dict | None]:
@@ -291,41 +303,59 @@ def second_words(plan: dict, wanted: int, read: int, waiting: int, gave_up: int)
 
 
 def group(repo, state: dict, root: Path | None = None) -> dict | None:
-    from graph_scale_dynamics.operations import dex_check, focus, imports, study_seed
+    from graph_scale_dynamics.operations import dex_check, focus, imports, register, study_seed
     from graph_scale_dynamics.operations import zone_choice as Z
     campaign = study_seed.campaign_of(state)
     judged = ((state.get(dex_check.STATE) or {}).get("laws") or {})
     gone = study_seed.let_go(state)
-    wanted = sorted(law for law, entry in judged.items()
-                    if law not in gone and entry.get("verdict") in (Z.CONFIRMED, Z.UNMATCHED))
+    central = register.central_laws(state)
+    wanted = sorted(law for law, entry in judged.items() if law not in gone and law not in central
+                    and entry.get("verdict") in (Z.CONFIRMED, Z.UNMATCHED, Z.CARRIED))
     from graph_scale_dynamics.observability import schemes as S
     name = S.keep(repo, state)
     kept, conds = prints(repo), conditions(repo)
     before = set(kept) & set(conds)
-    earlier = None
-    for law in wanted:
-        if (law not in kept or law not in conds) and campaign is not None:
-            found, mine = read_here(repo, campaign, law)
-            if found is not None and mine is not None:
-                if earlier is None:
-                    earlier = recorded_conditions(None if root is None else Path(root) / imports.FOLDER,
-                                                  dex_check.records(state))
-                kept[law], conds[law] = found, S.steadied(name, mine, earlier.get(law))
+    folder = None if root is None else Path(root) / imports.FOLDER
+    theirs = recorded(folder, dex_check.records(state))
+    held_as_recorded = {law for law in wanted if judged[law].get("verdict") == Z.CARRIED}
+    owed = [law for law in wanted if law not in held_as_recorded and campaign is not None
+            and (law not in kept or law not in conds or not conds[law].get(WHOLE) or conds[law].get(TAKEN))]
+    earlier = (recorded_conditions(folder, dex_check.records(state)) if owed or held_as_recorded - set(conds)
+               else {})
+    for law in sorted(held_as_recorded):
+        if (law not in kept or law not in conds) and law in theirs and law in earlier:
+            kept[law], conds[law] = theirs[law], dict(earlier[law], **{TAKEN: register.AS_RECORDED})
+    waiting = busy(repo, campaign, owed) if owed else set()
+    read_again = 0
+    for law in owed:
+        where = str(judged[law].get("read_in") or campaign)
+        if law in waiting and where == str(campaign):
+            continue
+        found, mine = read_here(repo, where, law)
+        if found is None or mine is None:
+            continue
+        fresh = dict(S.steadied(name, mine, earlier.get(law)), **{WHOLE: True})
+        was = conds.get(law) or {}
+        if was.get("above"):
+            fresh["above"] = was["above"]
+        read_again += 1
+        kept[law], conds[law] = found, fresh
     kept = {law: kept[law] for law in wanted if law in kept and law in conds}
     conds = {law: conds[law] for law in kept}
     unread = [law for law in wanted if law not in kept]
     held = state.get(STATE) or {}
     above = sum(1 for law in kept if conds[law].get("above"))
-    if (set(kept) == before and held.get("laws") == len(kept) and held.get("contract") == CONTRACT
+    if (set(kept) == before and held.get("laws") == len(kept) and held.get("contract") == CONTRACT and not read_again
             and len(held.get("unread") or []) == len(unread) and int(held.get("above") or 0) == above):
         return None
     specs = {law: focus._spec_of(repo, campaign, law) for law in kept}
     families = {law: family_of(spec) for law, spec in specs.items() if spec}
     found = S.zoned(name, conds, families, {law: int((judged.get(law) or {}).get("score") or 0) for law in kept})
     made = {law: S.of("scorer", "makes")({"conditions": conds[law]}) for law in kept}
-    theirs = recorded(None if root is None else Path(root) / imports.FOLDER, dex_check.records(state))
-    apart = [{"law": law, "code": (judged.get(law) or {}).get("code"), "where": where}
+    apart = [{"law": law, "code": (judged.get(law) or {}).get("code"), "where": where,
+              "beyond": len(register.reads_as(theirs[law], kept[law]))}
              for law in sorted(kept) if law in theirs and (where := F.differs(theirs[law], kept[law]))]
+    from graph_scale_dynamics.operations import universality
     zones = []
     for zone in found["zones"]:
         first = zone["laws"][0]
@@ -354,8 +384,14 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
                     "campaign": campaign, "laws": len(kept), "families": found["families"], "zones": zones,
                     "classes": classes, "alone": found["alone"], "offered": found["offered"],
                     "parked": found["parked"], "differs": apart,
-                    "unread": [{"law": law, "code": (judged.get(law) or {}).get("code")} for law in unread],
-                    "compared": len([law for law in kept if law in theirs]),
+                    "differs_beyond": sum(1 for entry in apart if entry["beyond"]),
+                    "found": universality.found(zones, conds),
+                    "as_recorded": len([law for law in kept if conds[law].get(TAKEN)]),
+                    "central": len([law for law in judged if law in central and law not in gone]),
+                    "awaiting_probes": len(waiting),
+                    "unread": [{"law": law, "code": (judged.get(law) or {}).get("code")} for law in unread
+                               if law not in waiting],
+                    "compared": len([law for law in kept if law in theirs and not conds[law].get(TAKEN)]),
                     "tolerance": {probe: F.tolerance(probe) for probe in F.PROBES}}
     state.setdefault("events", []).append({"at": utc_now(), "dex_grouped": len(kept), "zones": len(zones),
                                            "classes": len(classes), "offered": found["offered"],
@@ -476,6 +512,24 @@ def _cells(repo, campaign: str | None) -> dict[tuple[str, int], dict[str, int]]:
     return out
 
 
+def _cells_where_each_ran(repo, home: str | None, judged: dict, again: dict) -> dict:
+    cells = _cells(repo, home)
+    elsewhere: dict[str, set[str]] = {}
+    for law, asked in again.items():
+        if asked.get("campaign"):
+            elsewhere.setdefault(str(asked["campaign"]), set()).add(str(law))
+    for law, entry in judged.items():
+        if entry.get("read_in"):
+            elsewhere.setdefault(str(entry["read_in"]), set()).add(str(law))
+    for campaign, laws in sorted(elsewhere.items()):
+        if campaign == str(home):
+            continue
+        for key, cell in _cells(repo, campaign).items():
+            if key[0] in laws:
+                cells[key] = cell
+    return cells
+
+
 def _by_size(laws: list[str], sizes: list[int], cells: dict, typical: dict[int, float], seeds: int) -> list[dict]:
     out = []
     for n in sizes:
@@ -499,8 +553,19 @@ def _by_size(laws: list[str], sizes: list[int], cells: dict, typical: dict[int, 
     return out
 
 
+def check_title(mode: str | None, level: int, again: int) -> str:
+    from graph_scale_dynamics.operations import register
+    if mode == register.AS_RECORDED:
+        return ("read in as recorded: the same science on this host model, no law run again"
+                + (f"; {again:,} zone{'' if again == 1 else 's'} read again here to N={int(level):,}" if again else ""))
+    if mode == register.ONE_A_ZONE:
+        return f"read in as recorded, one reading a zone run here to N={int(level):,} and compared with the record"
+    return f"every law run again to N={int(level):,} and compared, chain by chain"
+
+
 def sync(repo, state: dict | None) -> dict | None:
-    from graph_scale_dynamics.operations import dex_check, study_seed
+    from graph_scale_dynamics.operations import dex_check, register, study_seed
+    from graph_scale_dynamics.operations import zone_choice as Z
     if not dex_check.first(state) or not (dex_check.records(state) or (state or {}).get(dex_check.ZONE)):
         return None
     check = (state or {}).get(dex_check.STATE) or {}
@@ -509,31 +574,38 @@ def sync(repo, state: dict | None) -> dict | None:
     sizes, level, seeds = dex_check.level_of((repo.campaign(str(home)) or {}).get("spec")) if home else ([], 0, 3)
     gone = study_seed.let_go(state)
     held = [law for law in dex_check.laws_held(repo, home) if law not in gone]
+    judged, again = check.get("laws") or {}, register.verifying(state)
+    run_here = [law for law in held if (judged.get(law) or {}).get("verdict") != Z.CARRIED or law in again]
     spent, typical = _spent_and_typical(repo, home)
-    by_n = _by_size(held, list(sizes), _cells(repo, home), typical, seeds)
+    by_n = _by_size(run_here, list(sizes), _cells_where_each_ran(repo, home, judged, again), typical, seeds)
     tally = check.get("counts") or {}
-    read = len(check.get("laws") or {})
-    denied = sum(1 for entry in (check.get("laws") or {}).values() if entry.get("verdict") == "denied")
+    read = sum(1 for law in judged if law not in again)
+    denied = sum(1 for entry in judged.values() if entry.get("verdict") == "denied")
+    taken = register.reading(state)
     return {"contract": CONTRACT, "level": int(level), "seeds": int(seeds),
-            "running": sum(row["running"] for row in by_n),
+            "running": sum(row["running"] for row in by_n), "register": taken,
             "phases": [
-                {"key": "check", "title": f"every law run again to N={int(level):,} and compared, chain by chain",
-                 "done": read, "of": len(held),
-                 "counts": {k: int(tally.get(k) or 0) for k in ("confirmed", "denied", "unmatched")},
+                {"key": "check", "title": check_title((taken or {}).get("mode"), int(level), len(again)),
+                 "done": read, "of": len(held), "run_here": len(run_here),
+                 "counts": {k: int(tally.get(k) or 0) for k in ("confirmed", "denied", "unmatched", "carried")},
                  "spent_seconds": sum(spent.get(n, 0.0) for n in sizes), "began": check.get("began_utc"),
                  "finished": check.get("done_utc"), "by_n": by_n, "rough": any(row["rough"] for row in by_n)},
                 {"key": "grouped", "title": (f"every law classed by the condition of its eight starts at "
                                              f"N={F.AT_N:,}, the keepers parked"),
                  "done": int(groups.get("laws") or 0) + len(groups.get("unread") or []),
-                 "of": max(0, len(held) - denied), "unread": len(groups.get("unread") or []),
+                 "of": max(0, len(held) - denied - int(groups.get("central") or 0)),
+                 "central": int(groups.get("central") or 0), "unread": len(groups.get("unread") or []),
                  "zones": len(groups.get("zones") or []), "offered": int(groups.get("offered") or 0),
                  "parked": dict(groups.get("parked") or {}),
                  "classes": len(groups.get("classes") or []), "alone": int(groups.get("alone") or 0),
                  "differs": len(groups.get("differs") or []), "compared": int(groups.get("compared") or 0),
+                 "differs_beyond": int(groups.get("differs_beyond") or 0),
+                 "as_recorded": int(groups.get("as_recorded") or 0),
+                 "awaiting_probes": int(groups.get("awaiting_probes") or 0),
                  "finished": groups.get("at") if check.get("done_utc") and groups.get("laws") else None}]}
 
 
-__all__ = ["CONDITIONS_FLAG", "CONTRACT", "bar", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
-           "WAITING", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
+__all__ = ["CONDITIONS_FLAG", "CONTRACT", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
+           "TAKEN", "WAITING", "WHOLE", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
            "sync", "wanted_of", "zone_of"]

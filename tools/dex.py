@@ -94,6 +94,69 @@ def zones(args) -> int:
     return 0
 
 
+def register_of(path) -> dict:
+    found = D.files(path, (D.NAME,))
+    if D.NAME not in found:
+        raise ValueError(f"{path} is not a dex: it holds no {D.NAME}")
+    document = json.loads(found[D.NAME])
+    if document.get("contract") == D.CONTRACT:
+        return document
+    part = D.read_part(path)
+    dex = D.merge([part], science=part["science"],
+                  made_by={"study": part.get("study"), "build": part.get("build"), "folder": None})
+    return dict(D.document(dex), contract=part.get("contract"))
+
+
+def register(args) -> int:
+    document = register_of(args.dex)
+    counts = document.get("counts") or {}
+    older = document.get("contract") != D.CONTRACT
+    print(f"{D.name_of(args.dex)} ({document.get('contract')}"
+          + (": an older dex, its laws put into zones by its mapped regions, the rest each alone" if older else "")
+          + f"): {counts.get('zones', 0):,} zones ({counts.get('mapped', 0):,} mapped, "
+          f"{counts.get('not_mapped', 0):,} not mapped, {counts.get('parked', 0):,} parked, "
+          f"{counts.get('one_reading', 0):,} of one reading) holding {counts.get('laws', 0):,} laws; "
+          f"{counts.get('readings', 0):,} readings, {counts.get('here', 0):,} run by the folder that wrote it, "
+          f"{counts.get('imported', 0):,} imported; {counts.get('verified_zones', 0):,} zones verified there")
+    check = document.get("check") or {}
+    if check.get("mode"):
+        print(f"  the dex it read in was taken {check['mode']}: {check.get('why')}")
+    by_size: dict[int, list[int]] = {}
+    for zone in document.get("zones") or []:
+        for n, entry in (zone.get("sizes") or {}).items():
+            held = by_size.setdefault(int(n), [0, 0, 0])
+            held[0] += int(entry.get("readings") or 0)
+            held[1] += int(entry.get("here") or 0)
+            held[2] += int(entry.get("imported") or 0)
+    for n in sorted(by_size):
+        print(f"  N={n:>9,}: {by_size[n][0]:>6,} readings, {by_size[n][1]:>6,} run there, {by_size[n][2]:>6,} imported")
+    order = sorted(document.get("zones") or [], key=lambda z: (-(z.get("deepest") or 0), z.get("zone") or 0))
+    for zone in order[:args.top]:
+        laws = zone.get("laws") or {}
+        centre = zone.get("central") or {}
+        name = centre.get("label") or next((codes[0] for codes in (e.get("codes") or [] for e in laws.values())
+                                            if codes), zone.get("key"))
+        verified = zone.get("verified") or {}
+        print(f"  zone {zone.get('zone'):>4} {zone.get('status'):<11} {len(laws):>3} laws, to N="
+              f"{int(zone.get('deepest') or 0):>9,}, {(zone.get('readings') or {}).get('here', 0):>4} run there, "
+              f"{(zone.get('readings') or {}).get('imported', 0):>5} imported, "
+              f"{'verified ' + str(verified.get('how')) if verified.get('here') else 'not verified there'}: "
+              f"{name} · {(zone.get('class') or {}).get('name') or 'not classed'}"
+              + (f" · {(zone.get('found') or {}).get('class')}" if (zone.get('found') or {}).get('class') else ""))
+    found = (document.get("classes") or {}).get("found") or {}
+    if found.get("said"):
+        print(f"classes found: {found['said']}")
+        for entry in sorted(found.get("outcomes") or [], key=lambda o: -int(o.get("readings") or 0))[:args.top]:
+            print(f"  {entry['name']:>4} {int(entry['readings']):>6,} readings of {int(entry['laws']):>4,} laws: "
+                  f"{entry['said']}")
+        for entry in (found.get("classes") or [])[:args.top]:
+            print(f"  {entry['name']:>4} {len(entry.get('zones') or []):>4} zones, {int(entry['laws']):>4,} laws, "
+                  f"{int(entry['term_sets']):>3} term sets: {entry['said']}")
+    if args.json:
+        Path(args.json).write_text(json.dumps(document, indent=1, default=str))
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="tools/dex.py")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -117,9 +180,15 @@ def main(argv=None) -> int:
                        help="every law taken as confirmed, as a study reading the dex in will find it if none differs")
     zoned.add_argument("--top", type=int, default=10)
     zoned.add_argument("--json")
+    registered = sub.add_parser("register", help="the dex as the register of zones: every zone with its status, its "
+                                                 "laws, its readings by size, run by the folder that wrote it or "
+                                                 "imported, whether it was verified there, and the classes found")
+    registered.add_argument("dex")
+    registered.add_argument("--top", type=int, default=25)
+    registered.add_argument("--json")
     args = parser.parse_args(argv)
     try:
-        return {"make": make, "show": show, "zones": zones}[args.command](args)
+        return {"make": make, "show": show, "zones": zones, "register": register}[args.command](args)
     except ValueError as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2

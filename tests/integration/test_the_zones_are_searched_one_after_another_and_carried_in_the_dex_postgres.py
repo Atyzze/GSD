@@ -116,9 +116,27 @@ def test_the_zones_are_searched_one_after_another_the_first_s_laws_passed_over_a
         held = {e["law"] for e in made["laws"]}
         assert {z["central"]["law"] for z in found} <= held, "each zone's central law is in the dex"
         assert sum(len(r.get("zones") or []) for r in made["regions"]) == 2
-        assert D.document(made)["counts"]["zones"] == 2
+        document = D.document(made)
+        assert document["contract"] == "gsd-dex-2" and document["counts"]["searched"] == 2
+        assert not {"laws", "regions", "lucky", "top"} & set(document), "the register holds zones and nothing beside them"
+        zones = document["zones"]
+        assert document["counts"]["zones"] == len(zones) and sorted(law for z in zones for law in z["laws"]) == sorted(held), (
+            "every law is read inside exactly one zone")
+        mapped = {z["centre"]: z for z in zones if z["status"] == "mapped"}
+        assert set(mapped) == {z["centre"] for z in found}, "a zone searched and mapped carries its search"
+        first_record = mapped[found[0]["centre"]]
+        assert first_record["central"]["law"] == found[0]["central"]["law"] and first_record["held_to"] == 16384
+        assert first_record["laws"][found[0]["centre"]]["role"] == "centre"
+        assert first_record["laws"][found[0]["central"]["law"]]["role"] == "central", "its central law is one of its laws"
+        assert first_record["edges"]["4096"]["found"] == len(found[0]["edges"]) > 0, "its edges where they were found"
+        assert first_record["edges"]["16384"]["held"] == first_record["edges"]["16384"]["read"] == len(found[0]["edges"]), (
+            "and at the size they were read again at")
+        assert first_record["box"]["term 1 c0"]["up"] == 0.55 and first_record["region"]["zones"][0]["centre"] == found[0]["centre"]
         written = D.write(made, tmp_path / "export", "178")
         part = D.read_part(written)
+        assert part["contract"] == "gsd-dex-2" and set(part["laws"]) == held
+        assert all(part["laws"][e["law"]]["spec"] == e["spec"] and part["laws"][e["law"]]["codes"] == e["codes"]
+                   for e in made["laws"]), "read back, every law has its make-up and its codes"
         carried = [z for r in part["regions"] for z in r.get("zones") or []]
         assert [z["centre"] for z in carried] == [z["centre"] for z in found]
         assert zone_search.passed_over(carried, {law: e["spec"] for law, e in part["laws"].items()}).keys() >= {

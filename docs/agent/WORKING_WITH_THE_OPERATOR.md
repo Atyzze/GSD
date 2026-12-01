@@ -137,6 +137,9 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
 
 ## The code and the pages
 
+* **They write while a build is half made** (2026-12-01 15:29, eight points and "where are you now?"): answer at
+  once, in their order, each point with the build it goes to and what is already in the one being made; then the
+  questions whose answer could change the outcome, each with a recommendation taken until they say otherwise.
 * **The code carries no comment or docstring**: its names say what it does; why, and how to run it, go in `docs/`.
   `tests/contract/test_the_code_carries_no_comments.py` holds it, bar the tool directives (`# noqa`, `# type:`,
   `# pragma`), shebangs and the engines' sources, which lose theirs with the engine's next change.

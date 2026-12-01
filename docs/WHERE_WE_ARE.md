@@ -1,4 +1,4 @@
-# Where we are, at build 917
+# Where we are, at build 918
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,9 +35,8 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-Study 183 runs on 916 on your host since 2026-12-01 about 13:50; no bundle of it has been read yet. Study 182
-mapped 42 zones in 15 hours, then one search waited 32 hours while 13 of 16 workers stood idle; its last bundle
-says a law's class at 4,096 is its class at 16,384 for 24% of the laws read at both, and 83 of 213 edges held.
+Study 183 runs on 916 on your host since 2026-12-01 13:45; its first bundle, 68 minutes in, is not judged yet (0 of
+8 predictions hold, none fails). Its check ran 27,642 chains again, every one the same to the bit: an hour for nothing.
 The project rests on two bundles and the calibration table (2026-11-24 16:34): 174's of 14:22Z and 175's of 08:35Z.
 
 ## What they show
@@ -50,35 +49,37 @@ twice a random graph's of their degree and their d rises with N, so not a space 
 counts count every seed; the folder's score counts only seeds that stopped changing: 46 laws on 174's bundle of 23:19Z,
 59 on 06:26Z's (four rings at 19, a lattice at 18), and five of 176's first ten score 0.
 
-**What the dex is (913 to 915).** Of its laws none makes a space: most only keep a lattice they were given, the rest
-wear one down or make a line. Study 182 parks the keepers, as you suspected it should: 152 laws in 10 classes, 48
-zones left where 181 had 112. Its first zone showed two faults, both mended: half the fleet idle (914), and edges
-that were only a threshold a law sat on (915: two laws are compared with each other, by a margin; on 181's steps 11
-of its 12 edges hold at 16,384). What is dull is told from 1,024 for 92% of starts; a lattice read as another
-dimension shows only from 1,024 up, where the probes begin to read.
+**What the dex is (913 to 918).** Of its laws none makes a space: most only keep a lattice they were given, the rest
+wear one down or make a line. Since 913 the keepers are parked; since 915 two laws are compared by a margin (on
+181's steps 11 of 12 edges hold at 16,384). Since 918 the dex is zones only, as you asked: about 100 zones hold
+dex 183's 289 laws, each with every reading by its size, run here or imported. Classes are found, not named beforehand: two
+readings are one outcome where the calibration cannot tell them apart. Of 2,304 start readings six outcomes hold
+94% of those that settled: a graph no probe reads, nothing left, a 3D lattice kept, a 2D lattice kept, a line,
+full. On the calibration table the same rule finds one outcome a dimension. Nothing acts on it yet.
 
 **The trap from empty** (an outside review, and 854's own run): P1, whose lowest energy is the square lattice, gets
 68% to 81% of the way there from empty, worse as N grows. Until a known law grows its geometry from empty, "nothing
 grows from empty" cannot be told from "nothing can get there under these moves".
 
-## What 800 to 917 changed
+## What 800 to 918 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
 studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
-(886 to 901); laws read on paper, zones as classes (903 to 907); the Dex page, zones first (908 to 912). 913: the
-keepers parked, study 182. 914: zones side by side, a central law to 65,536. 915: every way of reading a part you
-can swap, a second score. 916: a class is the words that hold at two sizes; study 183. 917: the handover.
+(886 to 901); laws read on paper, zones as classes (903 to 907); the Dex page, zones first (908 to 912); the keepers
+parked, zones side by side, every way of reading a part you can swap, study 183 (913 to 917). 918: the register of
+zones; a dex of your host and science read in with no law run again; a law read only when its probes have ended.
 
 ## What comes next
 
-Four builds, in order: 918 study 183 read and the dex made the register (each reading by its size, run here or
-imported, verified once only); 919 a law page that says what it draws; 920 known answers from empty; 921 a push's reach.
+919 the pages read the register (the Top page by deepest reading, the fleet ladder's one column of work, the
+check's ETA); 920 the law page in four tabs of sixteen plots; 921 known answers from empty; 922 a push's reach.
 
 ## The decision in front of you
 
-1. **Merge 917's pull request** and send study 183's bundle and dex once the Dex page says the zoning is done.
-2. **Open questions** (`docs/ROADMAP.md`): is the 10 GB one reserve or two (recommended two); a size between rungs
-   kept out of the frozen score (recommended); whether a manual push stops the zone search too (today it does not).
+1. **Merge 918's pull request.** Study 183 runs out on 916; send its last bundle and dex once its zones are
+   searched and a few laws pushed to a million: study 184 is designed from them, on 918 or later.
+2. `docs/ROADMAP.md`'s open questions: the 10 GB one reserve or two; the tabs' plots. (A zone's class is the
+   outcomes its starts reach, whichever start, as you chose: 43 on dex 183.)
 
 ## Words you will see
 

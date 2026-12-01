@@ -2069,6 +2069,55 @@ made; a time without a Z is the operator's local time.
   best classify all the observations when you have no idea what you'll end up finding". 918's plan in
   `docs/agent/NEXT_BUILD.md` holds both the decision and the rule answered: classes are found, not named
   beforehand.
+* **918 asked for, with study 183's first bundle and dex** (2026-12-01 14:56: "next build please [...] (I've
+  included the latest study bundle and dex state from 916-183, it's still running as is) also, check in with
+  github and make a pull request when you deliver a new archive here"). The rule for classes, as agreed in the
+  conversation before and built at 918: fixed observables (each start's state and d_s, d_V, d_w at the largest
+  size where they hold); two zones one class when the instrument cannot tell them apart within the calibration
+  table's tolerance; a class split only when a probe appended with its own known answers tells two of its zones
+  apart; what does not settle kept as unsettled.
+* **Eight points while 918 was half made** (2026-12-01 15:29, on their Home, Dex and Top pages of study 183).
+  The fleet ladder at N=16,384 lacks two read-outs ("why are there 2 read outs missing?": the cause found and
+  mended in 918). "budget and most used colum should be merged into a new one that also has a 5/50/95/max/limit
+  numbers, so we can see where our budget max was set and where it tends to be, its spread like the other memory
+  and time colums next to it" (919). "whats the point of that second loading bar 'grouped' in green? I never saw
+  it indicate anything else than the blue bar, so why not merge into 1? with a clear ETA predictor built in
+  compared to previous benchmarks of previous runs" (one bar in 918, the ETA in 919). The Top page: "easily see
+  the top runs, both pre recorded from within the dex, and also from what our own internal dex has verified so far
+  and perhaps expanded upon? or rejected and wants to report a different baseline always with the exact
+  instructions/zone-'coordinates' for the term-sets supplied so every claim can always be easily compared vs the
+  reference callibration table and probe/engine hash so that ervery is bit for bit identified to be replayed down
+  to every single bit flip" (919). A blind draw: "always default to trying out a new random seed while ofc also
+  still being able to accept a presupplied start seed" (the code does so where a design names no seeds; the next
+  design names none). "on boot we verify all the claims starting from the ground up and stop at reasonble lower
+  limits since pushing all to 1M is not feasible at all" (918's check; 922). The law page: "4 tabs of 4x4 plots
+  with the raw number table underneath, 4 times the same layout but different plots, together, the whole
+  story/identity of the central/law/zone all others are frankly not as relevant as they only serve to detect
+  where the next zone begins" (920). And: "so, where are you now? and how do we adjust/look at the current
+  roadmap for the next x many buiilds?" Answered with the reading of the bundle, each point's build, the road to
+  922 and three questions (`docs/ROADMAP.md`, "Questions for the operator", open from 918).
+* **The answers to 918's questions, a push followed on the law page, and which term is meant** (2026-12-01
+  16:27, with their Home, a law's page and the Dex page of study 183). "agree with all recommendations/projections,
+  keep going, theres no rush for study 184, lets wait until it has at least finished its zone search loop as well
+  and pushed a few to 1M and then conclude it, ill send the final dex study over that we'll take before finalising
+  our new design for 184 based on what we'll learn from 183. iterative design/exploration" (a class is the
+  outcomes a zone's starts reach; 183 runs out on 916; the study 184 drafted in 918 taken out before its release).
+  Of a push started on a law's page: "it worked, but we had to go back to home to see it running, it would make
+  sense for the candidate page to show loading/progress bars each with their eta/spread per seed per rung so that
+  operator can see its time table grow and decide for themselves right there with 1 click to confirm pushing for
+  the clicked N, and then seeing it build the ladder automatically depending on where it was clicked [...] when it
+  hits 100% within the next update cycle of what I believe was a cadence of 4s, it should then show up now added
+  [...] and making sure/demonstrating visually that it is restored when resumed later, green color bar = currently
+  running, blue = freezing/unfreezing, gray = stored/inactive, red = error, yellow happy complete glow filled when
+  finished/filled" (920, its first line). Of the Dex page: "when talking about 'terms' and term sets [...] it'd be
+  interesting to see their 'symbol' (as used in the candidate title coard board) next to it, so we know ... WHICH
+  term is being meant here?" (919).
+* **An empty size on Home, and the fleet ladder's empty cells again** (2026-12-01 16:39 and 16:41, two pictures of
+  study 183's Home). Of a row of Now researching whose size was blank: "a minor transient, it eventually got
+  backfilled, but it still raises a question, why did it get empty in the first place?" (the row above it had
+  ended and was folding away, and still held the place that names the size; mended in 918). Of "most used" and
+  the curvature's timing empty from 16,384 up: "missing values, but this might have been registered already
+  previously and adressed but perhaps not yet applied to B916" (it had: 918's sixth change, not in 916).
 * **Every build pushed to GitHub when finished** (2026-11-29 12:56: "and push them to github too when finished a
   build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
   908 to 912, which were never pushed.

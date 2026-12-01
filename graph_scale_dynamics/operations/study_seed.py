@@ -276,9 +276,25 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
                             if plan["mismatched"] else ""))
     if campaign is None:
         campaign = seeded_campaign(repo, state["study"], make=True, level=bundle.get("verify_to"))
+    from graph_scale_dynamics.operations import register, zone_search
+    taken, held, thin = None, set(), set()
+    if state.get("dex_first") and bundle.get("kind") == "dex":
+        from graph_scale_dynamics.operations import dex_check
+        recorded = [law for law in bundle.get("recorded") or [] if law in plan["insert"]]
+        if dex_check.level_of((repo.campaign(str(campaign)) or {}).get("spec"))[2] > 1:
+            thin = set(bundle.get("one_seed") or []) & set(recorded)
+        taken = register.mode_for(same_science=carried, hosts=bundle.get("hosts"), recorded=len(recorded) - len(thin),
+                                  asked=zone_search.planned(state, "check", None))
+        if taken["mode"] != register.EVERY_LAW:
+            held = set(recorded) - thin
+        else:
+            thin = set()
     for law in (reading_order(plan["insert"], [e["law"] for e in bundle["scoring"]] + list(bundle.get("laws_only") or []))
                 if state.get("dex_first") else list(plan["insert"])):
-        focus._insert(repo, campaign, plan["insert"][law])
+        if law in held:
+            register.hold(repo, campaign, plan["insert"][law])
+        else:
+            focus._insert(repo, campaign, plan["insert"][law])
     regions = state.setdefault("regions", [])
     names, grown = [], []
     for known_region, wider, more, _given in plan["grown"]:
@@ -321,8 +337,18 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
     if earlier is not None:
         record["read_again"] = utc_now()
     _put_record(state, record)
+    if taken is not None:
+        from graph_scale_dynamics.operations import dex_check
+        register.begin(state, bundle, taken, sorted(held), sorted(thin))
+        if held:
+            check = state.setdefault(dex_check.STATE, {"contract": dex_check.CONTRACT, "began_utc": utc_now(),
+                                                       "laws": {}})
+            for law in sorted(held):
+                check["laws"][law] = register.carried_verdict(bundle, law)
     state["events"].append({"at": utc_now(), "seeded": bundle["name"], "laws": len(plan["insert"]),
-                            "regions": len(names), **({"read_again": True} if earlier is not None else {})})
+                            "regions": len(names), **({"read_again": True} if earlier is not None else {}),
+                            **({"check": taken["mode"], "held": len(held), "one_seed": len(thin)}
+                               if taken is not None else {})})
     focus.save(repo, state)
     return dict({k: v for k, v in record.items() if k not in ("laws", "laws_only")}, laws_added=len(plan["insert"]),
                 regions=names, regions_grown=grown, laws_standing=len(laws), laws_only=len(laws_only),
