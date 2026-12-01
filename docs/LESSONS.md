@@ -29,6 +29,18 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 917
+
+A build of pages, made while study 183 ran its first hour.
+
+1. **Hand over what was not found as plainly as what was.** Three things were looked for and not found (a wait's
+   cause, three plots' missing points, one seed against three). Each is named where the next context will meet
+   it, with what was ruled out, so it is not found missing a second time.
+2. **Write the next builds with their acceptance, not their titles.** "The dex's new form" is a title; "a dex
+   written and read back with each reading's size and whether it was run here" can be met or missed.
+3. **An answer given once belongs in the pages.** What the degree cap does, what a cut is, which size to search
+   at: each cost a reading of the code. The handover lists them so the next context does not pay again.
+
 ## From the session of 916
 
 One build on the plan and on what the operator saw on their pages that afternoon (2026-11-29), the third of four.

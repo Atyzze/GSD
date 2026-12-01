@@ -112,6 +112,10 @@ Open, from 913 and 914 (2026-11-29; the plan of four builds the operator said go
 * **"Pause all other work" for a law pushed by hand**: read in 916 as the other pushes, the zone search still
   running beside the N-push on the workers it leaves free (their word of 2026-11-28 09:43). If the whole fleet is
   to stop for a manual push, it becomes a switch.
+* **The planted control: a harness beside the engine, or a term in the grammar?** (2026-12-01 13:32; 920.) The
+  energy "one unit for each missing target edge and one for each unwanted edge" is not a term the language has,
+  and the language and the engines are frozen sources. Recommended: a harness beside the Python engine first, which
+  touches nothing frozen and is fast enough at 64 to 1,024; a term only if the control is to run in the fleet.
 * **The blind draw on workers a zone leaves free** (914): not made. With zones side by side there is zone work in
   every stage; a blind law run beside them needs its probes and decisions scheduled in the zone's mode too.
   Recommended: read the idle share on the next study's bundle first.
@@ -250,7 +254,8 @@ laws, a hex name recoded to its G code, the N-push in red; and, from study 182's
 2026-12-01 12:28, a class only the words that hold at 4,096 and 16,384, one zone a settled class a term set, a zone's
 laws named for it, no wait without a named cause and an end, the zoning done when the choice has nothing to
 choose, pushes side by side, scouts and lucky hits, the central laws grouped into universality classes, the fleet
-ladder's most used work, and study 183 designed on it.
+ladder's most used work, and study 183 designed on it. 917 is the handover of that session: no code, the pages a new
+context reads first brought to what is true and to the next four builds.
 
 **Next, in order** (reordered at 909 on the operator's word of 2026-11-28 19:48: "shift all coming builds towards
 fixing zones first! scoring and 1M pushes can go after"; fast first, accuracy after, "once we know how much time was
@@ -259,26 +264,21 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
 0. **Study 182's next bundle** (the morning of 2026-11-30): by `tools/study_182_reading.py`, then by
    `tools/schemes_compared.py`: whether 915's edges hold on about a thousand steps, and what the thinned tesseract
    reads at 16,384. Its first zone is in 914's notes: 4 edges, 1 held, none real.
-2. **The plan to 930** (the operator, 2026-11-29 14:30: "all adjusted all the way up to 930"; 2026-12-01 12:28:
-   "everything else can come in later builds once 183 is up and running"). **917, the handover** (their word of
-   12-01: "aim for a handover build right after"): the pages consolidated from this session; the dex's new form,
-   every reading by its size and marked imported or run here, the universality classes and lucky hits in it,
-   written when it changes and kept 24 of the last day, 7 daily, 1 monthly; a dex of the same host and science not
-   verified a second time (the check reworked so a zone's centre is run when it is chosen); a missing point on a
-   plot saying why; study 182's readings to 1,048,576 kept in the dex. **918** the zoning as a benchmark, its unit
-   a zone verified again by each engine (their word of 11-29 13:34), no database, a spec and a conformance test.
-   **919** the push's reach: memory projected to where it breaks, the highest N that fits with 10 GB kept free, a
-   size between rungs when that gains a tenth, a refusal where it will not fit and an explicit override, the Top
-   page's progress and time left for each pushed law. **920** a seed read as it finishes, its probes largest
-   first, the next big seed started as memory frees. **921** a law page that stays still: no scroll jump, points
-   added to plots already drawn, when the next is due. **922** the law page in tabs, two 4x4 panels and a table
-   each: the eight chains, every seed, the starts' degrees (each start's start degree against its end degree, the
-   "(d) - 1" line drawn), a law's temperature profile. **923** study 183 read: the margins fitted, one seed against
-   three at 16,384, one campaign for the map. **924** the finite-size table as data in the dex. **925** acting on
-   forecasts and paper where they held 99 times in 100. **926** the atlas, a card a zone and a universality class.
-   **927** C and assembly admitted as reference engines, every zone verified again on each. **928** the ledger's
-   first form: claims and attestations as files, two hosts compared. **929** a model of the map from the
-   finite-size data: where to look next. **930** a consolidation and a handover.
+2. **The plan to 930** (the operator, 2026-11-29 14:30: "all adjusted all the way up to 930"; 2026-12-01 13:56:
+   "paint the road map + what 4 builds to make next for the following agent"). 917 is the handover. The next four,
+   each with its acceptance in `docs/agent/NEXT_BUILD.md`: **918** study 183 read, and the dex made the register
+   (every reading by its size, run here or imported; written when it changes; verified once only); **919** a law
+   page that says what it draws (a missing point its reason, each start's degree, a refresh that moves nothing);
+   **920** known answers from empty (the planted control, P1 from damaged tori, a temperature profile); **921**
+   how far a push can go (memory to where it breaks, a size between rungs, a refusal and an override, a seed read
+   as it finishes). Then: **922** the law page in tabs, two 4x4 panels and a table each (the eight chains, every
+   seed, the starts' degrees, a law's temperatures). **923** the zoning as a benchmark, its unit a zone verified
+   again by each engine (their word of 11-29 13:34), no database, a spec and a conformance test. **924** one
+   campaign for the map; the finite-size table as data in the dex (for every start, the size from which its word
+   holds). **925** acting on forecasts and paper where they held 99 times in 100. **926** the atlas, a card a zone
+   and a universality class. **927** C and assembly admitted as reference engines, every zone verified again on
+   each. **928** the ledger's first form: claims and attestations as files, two hosts compared. **929** a model of
+   the map from the finite-size data: where to look next. **930** a consolidation and a handover.
 3. **Which zones, and by what, the rest** (911, 912): where a class is read, 4,096 or 16,384 (a changer becomes kept
    on 14 of 87 starts between them); every law of the blind draw classed as it is read, and a blind law in a parked
    class not carried into the dex's zones; the zone gate for the blind draw; the law page saying what each start

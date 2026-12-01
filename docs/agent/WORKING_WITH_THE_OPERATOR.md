@@ -97,6 +97,23 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
   done without a question, and the first thing they read in the morning to say what is wrong as plainly as what is
   done.
 
+## What the session of 913 to 916 added
+
+* **A pause is at once.** "can you pause your work for now?" came mid-build, for their budget. Stop, leave the tree
+  as committed (a release run under way is ended by SIGTERM, which undoes its own changes), say in a few lines what
+  is done and what is not, and write where to pick up. A bundle sent during a pause wants its question answered
+  briefly, not the work resumed.
+* **They build the plan in the open.** A long message with a dozen items and "fold it into the build plan" wants a
+  table of builds, a recommendation with every question, and "go". They answered five questions with "agree with
+  all recommendations" and one addition.
+* **They paste other answers.** A design from another model arrives with a line of their own ("another thing to
+  weave in", "for after our main new study is up and running"): their line is the instruction, the paste is
+  material. Check its numbers before repeating them.
+* **Say what a build will not make before it is released.** 916's plan named three things the code then showed
+  were builds of their own; they were told at a check-in before the release, and took it without complaint.
+* **Their README is theirs.** They edit `README.md` on `main` between builds: take `main`'s into the tree before a
+  release and again before the pull request.
+
 ## How to answer them
 
 * **One plain sentence first**, on what it means, before any number; then what was done, then what they do. Plain
