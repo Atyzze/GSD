@@ -2040,6 +2040,35 @@ made; a time without a Z is the operator's local time.
   with new validated data", kept 24 of the last day, 7 daily, 1 monthly; a dex of a trusted host imported without
   verifying again, "a difference between what was imported vs what was ran locally"; no swap to disk, a refusal
   with where it would break, and an explicit override.
+* **A planted control, for after study 183 is running** (2026-12-01 13:32, pasted from another answer with
+  `positive_control_criterion.json` of build 538, their own words "another thing to weave in" and "For after our
+  main new study is up and running"): "a planted square-torus control [...] asks whether the sampler can build a
+  known geometry from an empty graph within its work budget. P1 asks whether its local rules can select that
+  geometry on their own." Its steps: a periodic square lattice with its labels permuted, the run starting with the
+  same vertices and no edge; "Charge one unit for each missing target edge and one for each unwanted edge"; zero
+  temperature, ten predeclared seeds at 64, 256 and 1,024, exact recovery within the survey's budget, proposals
+  attempted, target edges still missing, a recovered graph at 1,024 through the probes against the square
+  lattice's calibration; the same with a planted random 4-regular graph; then "P1 from empty and from
+  progressively damaged tori at matched budgets". And its check, confirmed by count here: at 256 vertices one
+  16x16 torus, four 8x8 tori and one 8x32 torus all score -1,024 by P1's energy (256 squares at -6, 512 edges each
+  in one pair of squares at +1), so reaching the reference energy does not say one lattice was made. 920.
+* **Study 183 started on 916, and the handover asked for** (2026-12-01 13:56, their Dex page at 53 of 289 laws:
+  "seems to be running exactly as expected so far thus, lets continue with the remaining work, plan for 1 or 2 more
+  builds to consolidate this conversation as best as possible for the next clean context that comes after, paint
+  the road map + what 4 builds to make next for the following agent"). 917.
+* **The register is of zones only** (2026-12-01 14:01: "also 289 laws now? thats more from last dex which was ~240
+  somewhere no? did you add some?"; told: study 182 wrote them, the 40 central laws of its zones. 14:22: asked for
+  options on whether a central law is checked again like a drawn law. 14:41, their answer: "I basically want there
+  to only be zones ... that have multiple readings of course, probes can be sent to it to test boundaries again or
+  push N and we want that to remain its own blob of data repeat-able/recorde-able from just the pure law make up +
+  known probe tolerances and how they read out typically, thus once confirmed that the actual simmed and measured
+  dimension matches what the record reads, confirm it s a locally verified and other wise part of the
+  growing-record of data ranges, this then should also allow us to maximally compress all the laws/candidates into
+  as few zones as possible, each their own class of behaviors [...] the fewer that are able to aggregate/group it
+  all together the better, but obviously not less than 4 different groups at least"; and their question, "how to
+  best classify all the observations when you have no idea what you'll end up finding". 918's plan in
+  `docs/agent/NEXT_BUILD.md` holds both the decision and the rule answered: classes are found, not named
+  beforehand.
 * **Every build pushed to GitHub when finished** (2026-11-29 12:56: "and push them to github too when finished a
   build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
   908 to 912, which were never pushed.

@@ -1,37 +1,93 @@
-# The next build is 917
+# The next build is 918
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: read study 183's first bundle, then make the handover
+## Where to begin: read study 183's bundle, then the four builds in order
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 916
-are made (`docs/build_notes/`); 871 to 915 are on `main` (#18 to #52); 916's pull request is the next: branch from
-`main` once it is merged, or work from 916's archive.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 917
+are made (`docs/build_notes/`); 871 to 916 are on `main` (#18 to #53); 917's pull request is the next: branch from
+`main` once it is merged, or work from 917's archive.
 
-**First, the bundle** (the operator sends study 183's once it runs on 916):
+**Study 183 runs on 916** on the operator's host since 2026-12-01 about 13:50 local. Ask for its bundle and dex if
+none came with the request; read it before anything is built:
 
     python3 tools/study_183_reading.py <bundle>      # P1 to P8, each holding, failing or not yet
     python3 tools/schemes_compared.py <bundle>       # the bundle under every scheme, no run
     python3 tools/dex_changes.py <dex 182> <dex 183> # what the study added to the dex it read in
     python3 tools/read_bundle.py <bundle>            # build, campaigns, laws
 
-Say first, in one plain sentence, how 183 stands by its criterion. Then what nothing has yet run on a host: how
-many laws the second size read and how long it took (`focus.json`, `dex_groups.second`), whether one seed at 16,384
+Say first, in one plain sentence, how 183 stands by its criterion. Then what no host had run before it: how many
+laws the second size read and how long it took (`focus.json`, `dex_groups.second`), whether one seed at 16,384
 classed the laws as their zones' three seeds later did, each wait given up and what it named (`waits`, a search's
-`gave_up`), the lucky hits, and whether two laws were pushed at once (`push_most`).
+`gave_up`), the lucky hits, the universality classes, and the most laws pushed at once (`push_most`). 916's notes
+hold the same reading of study 182, to compare.
 
-**Then 917, the handover** (the operator, 2026-12-01: "aim for a handover build right after, because there is a LOT
-to note down from this conversation that I dont want to get lost or mixed up [...] and make a clear difference
-between dex data vs verified locally"). What 916's notes list under "What it does not do": the dex's new form
-(every reading by its size, marked imported or run here; the universality classes and lucky hits in it; written
-when it changes; 24 of the last day, 7 daily, 1 monthly kept), the dex verified once only on the same host and
-science, a missing point on a plot saying why, study 182's readings to 1,048,576 kept. And the pages brought to one
-account of the session of 913 to 916. **Acceptance**: a dex written by 917 read back with each reading's size and
-whether it was run here; a dex of this host and science read in with no second check and a zone's centre run when
-chosen; no score, kind, gate or decision of any law moved; the full lane green.
+**The four builds, in order** (the operator, 2026-12-01 13:56: "paint the road map + what 4 builds to make next for
+the following agent"; the rest of the road to 930 is `docs/ROADMAP.md`, "Next, in order"). Each is one pull
+request. Put the plan to the operator in a short table with a recommendation for every question before the first
+one, and say before a build is released what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
+
+**918, study 183 read and the dex made the register.** First the bundle, by `tools/study_183_reading.py`: say how it
+stands, find the cause of each prediction that fails and mend it (a failure of P1 or P3 says one seed at 16,384
+does not class a law as three would: then buy three). Then the dex's new form: every reading by its size, each
+marked run here or imported and from where; the universality classes and the lucky hits in it; written when it
+changes (a zone mapped, a push ended, a class added), kept 24 of the last day, 7 daily, 1 monthly; study 182's
+readings to 1,048,576 kept. **The register is of zones only** (the operator, 2026-12-01 14:41, asked whether a
+zone's central law is checked again like a drawn law: "I basically want there to only be zones ... that have
+multiple readings of course, probes can be sent to it to test boundaries again or push N and we want that to remain
+its own blob of data repeat-able/recorde-able from just the pure law make up + known probe tolerances"). A zone is
+one record: its class, its term set, its edges at each size, its central law, and every reading taken of it, each
+a law's make-up, a size, its seeds, what the probes read, the host, and whether it was run here. A law is a
+reading inside a zone, not an entry of its own; of study 182's 289 laws 40 are central laws its zones made
+(`S182-C5-...`; the dex's `changes` says 249 to 289) and belong to their zones. A law no zone holds, a lucky hit or
+a law alone, is a zone of one reading, not yet mapped. A zone is "verified here" once a run in this folder reads
+its dimension as the record does, within the probes' tolerances of the calibration table (a chain the same to the
+bit is the stronger form where seeds and engine are the same); a reading that does not match is one more reading
+of the zone's range, never an error, and nothing recorded is rewritten. A check then runs one reading a zone.
+Zones that read alike across term sets are one class (`operations/universality.py`), and the fewer classes that
+hold every zone the better ("obviously not less than 4"): classes are found, not named beforehand. The rule to
+keep: fixed observables (each start's state and (d_s, d_V, d_w) at its largest settled size), two zones one class
+when the instrument cannot tell them apart within the calibration's tolerance, a class split only when a probe
+appended with its own known answers tells two of its zones apart, and what does not settle kept as unsettled,
+never forced into a class. Then the check made once only: a dex of this host model and this science is read in
+with no second run, a zone's centre run when it is chosen (today `zone_search.advance` reads the centre's own runs
+in the check's campaign, which is why 916 did not skip it), and a button to verify again. **Acceptance**: a dex
+written and read back with each reading's size and whether it was run here; a dex of the same host and science
+read in with no law run again and a zone still searched; an older dex read as before; no score, kind, gate or
+decision of any law moved; the full lane green.
+
+**919, a law page that says what it draws.** Every point a plot lacks says why: not run yet, refused with its
+reason, or not computed at this size. Find why triangles and squares a node lack the largest size (A3, A4), why
+"how much of its start each chain keeps" stops at the home campaign's sizes (A16: its values come from one
+campaign's reading), and why the curvature's timings stop at 16,384; none is found yet. Each start's mean degree
+beside its name; the "(d) - 1" line drawn where its legend is; a plot of each start's starting degree against its
+end degree. A refresh that moves no scrollbar and redraws nothing already drawn, with when the next point is due.
+**Acceptance**: the page's smoke tests draw a missing point with each of the three reasons; the three causes
+written in the notes with the query or line that showed them; no reading of any law moved.
+
+**920, known answers from empty.** The planted control the operator sent on 2026-12-01 13:32
+(`docs/HISTORY.md`): a square torus with its labels permuted, the run starting with no edge, the energy the count
+of edges that differ from the target, zero temperature, ten seeds named beforehand at 64, 256 and 1,024; exact
+recovery inside the survey's budget, proposals tried, target edges still missing; a recovered graph at 1,024 read
+by the probes against the square lattice's calibration; the same for a planted random 4-regular graph; then P1
+(`resources/readings/positive_control_criterion.json`) from empty and from tori damaged more and more. Made as a
+harness beside the Python engine, so no frozen source is touched; a term in the grammar needs the operator's word.
+Its criterion is written first. One number to test, by count alone and not yet against the engine's own proposal
+rule: all 2N target edges need about C(N,2) ln(2N) global adds, about 4 million at 1,024, where a chain of 30
+sweeps makes about 31 thousand moves. And one law's temperature profile: the same terms at four temperatures
+beside zero, with the grammar's `cooling` where the law has a temperature. **Acceptance**: a result file naming
+where the first failure is (the move set, the probes, or neither); nothing a study runs on is changed.
+
+**921, how far a push can go.** Memory projected past the ceiling to the size that will not fit; the largest N
+that fits with 10 GB kept free (their question, one reserve or two, is open); a size between rungs when it gains
+a tenth or more, run and probed but kept out of the frozen score; a start refused when it cannot fit, with where
+it would break, and an override the operator must ask for; no swap to disk. Each pushed law's progress and time
+left on the Top page. The first seed that finishes read at once, its largest probe first, the next big seed
+started as memory frees. **Acceptance**: a refusal and an override in a test with a made-up host; a size between
+rungs run in a test and absent from the score; the full lane green.
 
 ## Reading a study's bundle
 
