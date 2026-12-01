@@ -2056,6 +2056,19 @@ made; a time without a Z is the operator's local time.
   "seems to be running exactly as expected so far thus, lets continue with the remaining work, plan for 1 or 2 more
   builds to consolidate this conversation as best as possible for the next clean context that comes after, paint
   the road map + what 4 builds to make next for the following agent"). 917.
+* **The register is of zones only** (2026-12-01 14:01: "also 289 laws now? thats more from last dex which was ~240
+  somewhere no? did you add some?"; told: study 182 wrote them, the 40 central laws of its zones. 14:22: asked for
+  options on whether a central law is checked again like a drawn law. 14:41, their answer: "I basically want there
+  to only be zones ... that have multiple readings of course, probes can be sent to it to test boundaries again or
+  push N and we want that to remain its own blob of data repeat-able/recorde-able from just the pure law make up +
+  known probe tolerances and how they read out typically, thus once confirmed that the actual simmed and measured
+  dimension matches what the record reads, confirm it s a locally verified and other wise part of the
+  growing-record of data ranges, this then should also allow us to maximally compress all the laws/candidates into
+  as few zones as possible, each their own class of behaviors [...] the fewer that are able to aggregate/group it
+  all together the better, but obviously not less than 4 different groups at least"; and their question, "how to
+  best classify all the observations when you have no idea what you'll end up finding". 918's plan in
+  `docs/agent/NEXT_BUILD.md` holds both the decision and the rule answered: classes are found, not named
+  beforehand.
 * **Every build pushed to GitHub when finished** (2026-11-29 12:56: "and push them to github too when finished a
   build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
   908 to 912, which were never pushed.

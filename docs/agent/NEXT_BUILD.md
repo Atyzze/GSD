@@ -35,10 +35,24 @@ stands, find the cause of each prediction that fails and mend it (a failure of P
 does not class a law as three would: then buy three). Then the dex's new form: every reading by its size, each
 marked run here or imported and from where; the universality classes and the lucky hits in it; written when it
 changes (a zone mapped, a push ended, a class added), kept 24 of the last day, 7 daily, 1 monthly; study 182's
-readings to 1,048,576 kept; and each law's origin: of study 182's 289 laws 40 are central laws its zones made
-(`S182-C5-...`; the dex's own `changes` says 249 to 289), which the next check runs again like any drawn law: put
-to the operator whether a zone's central law is checked again or carried as made by its zone. Then the check made
-once only: a dex of this host model and this science is read in
+readings to 1,048,576 kept. **The register is of zones only** (the operator, 2026-12-01 14:41, asked whether a
+zone's central law is checked again like a drawn law: "I basically want there to only be zones ... that have
+multiple readings of course, probes can be sent to it to test boundaries again or push N and we want that to remain
+its own blob of data repeat-able/recorde-able from just the pure law make up + known probe tolerances"). A zone is
+one record: its class, its term set, its edges at each size, its central law, and every reading taken of it, each
+a law's make-up, a size, its seeds, what the probes read, the host, and whether it was run here. A law is a
+reading inside a zone, not an entry of its own; of study 182's 289 laws 40 are central laws its zones made
+(`S182-C5-...`; the dex's `changes` says 249 to 289) and belong to their zones. A law no zone holds, a lucky hit or
+a law alone, is a zone of one reading, not yet mapped. A zone is "verified here" once a run in this folder reads
+its dimension as the record does, within the probes' tolerances of the calibration table (a chain the same to the
+bit is the stronger form where seeds and engine are the same); a reading that does not match is one more reading
+of the zone's range, never an error, and nothing recorded is rewritten. A check then runs one reading a zone.
+Zones that read alike across term sets are one class (`operations/universality.py`), and the fewer classes that
+hold every zone the better ("obviously not less than 4"): classes are found, not named beforehand. The rule to
+keep: fixed observables (each start's state and (d_s, d_V, d_w) at its largest settled size), two zones one class
+when the instrument cannot tell them apart within the calibration's tolerance, a class split only when a probe
+appended with its own known answers tells two of its zones apart, and what does not settle kept as unsettled,
+never forced into a class. Then the check made once only: a dex of this host model and this science is read in
 with no second run, a zone's centre run when it is chosen (today `zone_search.advance` reads the centre's own runs
 in the check's campaign, which is why 916 did not skip it), and a button to verify again. **Acceptance**: a dex
 written and read back with each reading's size and whether it was run here; a dex of the same host and science

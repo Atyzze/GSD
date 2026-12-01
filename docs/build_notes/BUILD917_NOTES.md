@@ -45,6 +45,11 @@ own line the instruction; what a build will not make is said before its release;
 
 **7. `README.md`** is `main`'s of 2026-12-01 (the operator's own changes of that day).
 
+**8. Added after the gate, pages only** (the operator, 2026-12-01 14:41, while the pull request stood open): the
+register is of zones only. `docs/agent/NEXT_BUILD.md`, 918, and `docs/HISTORY.md` hold their words and the rule for
+classing what is not known beforehand. The tests that hold the pages were run again; the full lane was not, and
+the archive of 917 is the tree before this point.
+
 ## What it does not do
 
 - **It reads nothing of study 183.** No bundle had come when it was made.
