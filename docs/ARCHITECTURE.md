@@ -1204,6 +1204,14 @@ otherwise, box and edges), written to the flag `dex_register_top` by `dex.write_
 (`work_band`: 5%, median, 95%). The rows of `zone_live.reading` and `law_place.reading` carry the law's `terms`,
 so a page can draw the chip of "term 2".
 
+**A push followed on the law's page** (920). `push.run_rows` reads every simulation job of a law in any campaign
+with its finished attempts (how many, their seconds summed) and the start of an attempt still open; `push.runs`
+gives each (size, seed) one state by `state_of` (done: whole; leased: running, or taking up its saved state while
+an attempt after an earlier one is under fifteen seconds old; queued after an attempt: stored; queued: waiting;
+failed or lost: failed), the furthest where a seed ran in two campaigns, its seconds so far, and for each size
+the median, least and most of its whole seeds, or the price `push.cost` gives, and what is left.
+`law_place.reading` carries it as `runs`; the page reads it again every four seconds while `live`.
+
 **A law read whole** (918, `dex_groups.busy`). A law's readings are whole when nothing of it is queued or leased
 in `analysis_queue` or `candidate_evidence_rebuilds` for its campaign. `dex_check.keep` judges only such a law
 and `group` reads only such a law, marking its conditions `whole`; conditions without the mark are read again,

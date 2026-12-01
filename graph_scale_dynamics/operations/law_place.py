@@ -100,7 +100,9 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "class": class_of(found), "conditions_from": source, "scores": scores_of(repo, state, law, found),
             "dex": held, "place": focus.place_of(state, law) if state else None,
             "zones": zones_of(repo, state, law, spec) if state else [],
-            "push": pushed_of(state, law), "cost": push.cost(repo, law), "ladder": list(push.LADDER),
+            "push": pushed_of(state, law), "cost": (cost := push.cost(repo, law)), "ladder": list(push.LADDER),
+            "runs": push.runs(push.run_rows(repo, law), {int(row["n"]): float(row["seconds"]) for row in cost["sizes"]
+                                                         if not row.get("run") and row.get("seconds")}),
             "focus": state is not None}
 
 

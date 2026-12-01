@@ -29,6 +29,16 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 920
+
+* **A build is the part of its plan that is whole.** 920's plan held the push followed on the law page and the
+  page's four tabs. The first was a day's pain of the operator's and stands alone; the second reroutes every
+  section of a page of two thousand lines. The first went out as 920 with the second named as 921, the numbers
+  after it moved by one in the same pull request, and the notes say so first.
+* **Draw only the states the data holds.** The operator asked for a colour for freezing; the database has no
+  state between running and stored. The page draws what it can tell (a run taking up its saved state) and the
+  notes say what it cannot.
+
 ## From the session of 919
 
 One build of pages, made the hour 918 was merged (2026-12-01). Each with its case:
