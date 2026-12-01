@@ -1,93 +1,85 @@
-# The next build is 918
+# The next build is 919
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: read study 183's bundle, then the four builds in order
+## Where to begin: study 183's next bundle, then the builds in order
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 917
-are made (`docs/build_notes/`); 871 to 916 are on `main` (#18 to #53); 917's pull request is the next: branch from
-`main` once it is merged, or work from 917's archive.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 918
+are made (`docs/build_notes/`); 871 to 917 are on `main` (#18 to #54); 918's pull request is the next: branch from
+`main` once it is merged, or work from 918's archive.
 
-**Study 183 runs on 916** on the operator's host since 2026-12-01 about 13:50 local. Ask for its bundle and dex if
-none came with the request; read it before anything is built:
+**Study 183 runs on 916** on the operator's host since 2026-12-01 13:45 local. Its first bundle (13:53Z, 68 minutes
+in) is read in 918's notes: not judged yet. Ask for its next bundle and dex if none came with the request, and
+read it before anything is built:
 
     python3 tools/study_183_reading.py <bundle>      # P1 to P8, each holding, failing or not yet
     python3 tools/schemes_compared.py <bundle>       # the bundle under every scheme, no run
-    python3 tools/dex_changes.py <dex 182> <dex 183> # what the study added to the dex it read in
+    python3 tools/dex.py register <dex>              # the dex as zones: status, readings by size, classes found
     python3 tools/read_bundle.py <bundle>            # build, campaigns, laws
 
-Say first, in one plain sentence, how 183 stands by its criterion. Then what no host had run before it: how many
-laws the second size read and how long it took (`focus.json`, `dex_groups.second`), whether one seed at 16,384
-classed the laws as their zones' three seeds later did, each wait given up and what it named (`waits`, a search's
-`gave_up`), the lucky hits, the universality classes, and the most laws pushed at once (`push_most`). 916's notes
-hold the same reading of study 182, to compare.
+Study 184 is designed from 183's last bundle and dex, not before (`docs/ROADMAP.md`, "Next, in order", item 0).
+Say first, in one plain sentence, how 183 stands by its criterion. Then find the cause of each prediction that
+fails and mend it (a failure of P1 or P3 says one seed at 16,384 does not class a law as three would: then buy
+three). Then what 918 could not read at 68 minutes: how long the second size took (`focus.json`,
+`dex_groups.second`), each wait given up and what it named (`waits`, a search's `gave_up`), the lucky hits, the
+most laws pushed at once, and **how many of its classes rest on a reading of one or two seeds** (918's fault: a
+law of 916 is read before its probes end; a law's `numbers` with no standard error was read from one seed).
 
-**The four builds, in order** (the operator, 2026-12-01 13:56: "paint the road map + what 4 builds to make next for
-the following agent"; the rest of the road to 930 is `docs/ROADMAP.md`, "Next, in order"). Each is one pull
-request. Put the plan to the operator in a short table with a recommendation for every question before the first
-one, and say before a build is released what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
+**The builds, in order** (the road to 930 is `docs/ROADMAP.md`, "Next, in order"). Each is one pull request. Say before a build is released
+what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
 
-**918, study 183 read and the dex made the register.** First the bundle, by `tools/study_183_reading.py`: say how it
-stands, find the cause of each prediction that fails and mend it (a failure of P1 or P3 says one seed at 16,384
-does not class a law as three would: then buy three). Then the dex's new form: every reading by its size, each
-marked run here or imported and from where; the universality classes and the lucky hits in it; written when it
-changes (a zone mapped, a push ended, a class added), kept 24 of the last day, 7 daily, 1 monthly; study 182's
-readings to 1,048,576 kept. **The register is of zones only** (the operator, 2026-12-01 14:41, asked whether a
-zone's central law is checked again like a drawn law: "I basically want there to only be zones ... that have
-multiple readings of course, probes can be sent to it to test boundaries again or push N and we want that to remain
-its own blob of data repeat-able/recorde-able from just the pure law make up + known probe tolerances"). A zone is
-one record: its class, its term set, its edges at each size, its central law, and every reading taken of it, each
-a law's make-up, a size, its seeds, what the probes read, the host, and whether it was run here. A law is a
-reading inside a zone, not an entry of its own; of study 182's 289 laws 40 are central laws its zones made
-(`S182-C5-...`; the dex's `changes` says 249 to 289) and belong to their zones. A law no zone holds, a lucky hit or
-a law alone, is a zone of one reading, not yet mapped. A zone is "verified here" once a run in this folder reads
-its dimension as the record does, within the probes' tolerances of the calibration table (a chain the same to the
-bit is the stronger form where seeds and engine are the same); a reading that does not match is one more reading
-of the zone's range, never an error, and nothing recorded is rewritten. A check then runs one reading a zone.
-Zones that read alike across term sets are one class (`operations/universality.py`), and the fewer classes that
-hold every zone the better ("obviously not less than 4"): classes are found, not named beforehand. The rule to
-keep: fixed observables (each start's state and (d_s, d_V, d_w) at its largest settled size), two zones one class
-when the instrument cannot tell them apart within the calibration's tolerance, a class split only when a probe
-appended with its own known answers tells two of its zones apart, and what does not settle kept as unsettled,
-never forced into a class. Then the check made once only: a dex of this host model and this science is read in
-with no second run, a zone's centre run when it is chosen (today `zone_search.advance` reads the centre's own runs
-in the check's campaign, which is why 916 did not skip it), and a button to verify again. **Acceptance**: a dex
-written and read back with each reading's size and whether it was run here; a dex of the same host and science
-read in with no law run again and a zone still searched; an older dex read as before; no score, kind, gate or
-decision of any law moved; the full lane green.
+**919, the pages read the register.** The Top page: every zone by its deepest reading, in the record and here
+(`register.of`: `sizes`, `deepest`, `verified`), which were verified here, which read otherwise and what they then
+read, each with its coordinates (its terms, its centre's couplings, its box) and the science hash it was read
+under, so a claim can be set beside the calibration table and replayed to the bit; a push from there. The fleet
+ladder: budget and most used become one column of work, 5/50/95/max/limit like time and memory beside it (the
+scan keeps a sample of each seed's work: `observability/kappa_seconds.py` keeps only the most today). The check:
+an ETA from the record's own timings (each chain's `seconds` on this host model, the probes' share beside), shown
+on the one bar. A term named by its number ("term 2 c0", a count of term sets) carries its chip as the law's title
+card draws it (2026-12-01 16:27: "so we know ... WHICH term is being meant here"). **Acceptance**: the Top page's smoke test lists a zone read to 1,048,576 in the record and to
+16,384 here, one verified and one read otherwise; the ladder's column shows five numbers from a test's seeds and
+keeps the table's shape; an ETA within a factor of two on a check replayed from a bundle's times; no reading of
+any law moved; the full lane green.
 
-**919, a law page that says what it draws.** Every point a plot lacks says why: not run yet, refused with its
-reason, or not computed at this size. Find why triangles and squares a node lack the largest size (A3, A4), why
-"how much of its start each chain keeps" stops at the home campaign's sizes (A16: its values come from one
-campaign's reading), and why the curvature's timings stop at 16,384; none is found yet. Each start's mean degree
-beside its name; the "(d) - 1" line drawn where its legend is; a plot of each start's starting degree against its
-end degree. A refresh that moves no scrollbar and redraws nothing already drawn, with when the next point is due.
-**Acceptance**: the page's smoke tests draw a missing point with each of the three reasons; the three causes
+**920, a law page that shows its push and says what it draws, in four tabs.** First the push (2026-12-01
+16:27): in the page's push table a bar for each seed of each size, with
+its ETA and spread, its state by colour (green running, blue freezing or unfreezing, grey stored, red an error,
+yellow when whole), one click on a size to push to it and the ladder built from there, the point added to the
+plots when a size is whole, the state shown again after a resume. Then four tabs of the same layout, sixteen plots (4x4) with
+the raw table of their numbers under them (the operator, 2026-12-01 15:29: "4 times the same layout but different
+plots, together, the whole story/identity of the central/law/zone"): the eight chains, every seed, the starts'
+degrees, a law's sizes and timings; which sixteen on which tab is put to them first. Every point a plot lacks
+says why: not run yet, refused with its reason, or not computed at this size. Find why triangles and squares a
+node lack the largest size (A3, A4) and why "how much of its start each chain keeps" stops at the home
+campaign's sizes (A16).
+Each start's mean degree beside its name; the "(d) - 1" line where its legend is; each start's starting degree
+against its end degree. A refresh that moves no scrollbar and redraws nothing already drawn. **Acceptance**: the
+page's smoke tests draw a missing point with each of the three reasons and four tabs of sixteen; the two causes
 written in the notes with the query or line that showed them; no reading of any law moved.
 
-**920, known answers from empty.** The planted control the operator sent on 2026-12-01 13:32
+**921, known answers from empty.** The planted control the operator sent on 2026-12-01 13:32
 (`docs/HISTORY.md`): a square torus with its labels permuted, the run starting with no edge, the energy the count
 of edges that differ from the target, zero temperature, ten seeds named beforehand at 64, 256 and 1,024; exact
 recovery inside the survey's budget, proposals tried, target edges still missing; a recovered graph at 1,024 read
 by the probes against the square lattice's calibration; the same for a planted random 4-regular graph; then P1
 (`resources/readings/positive_control_criterion.json`) from empty and from tori damaged more and more. Made as a
 harness beside the Python engine, so no frozen source is touched; a term in the grammar needs the operator's word.
-Its criterion is written first. One number to test, by count alone and not yet against the engine's own proposal
-rule: all 2N target edges need about C(N,2) ln(2N) global adds, about 4 million at 1,024, where a chain of 30
-sweeps makes about 31 thousand moves. And one law's temperature profile: the same terms at four temperatures
-beside zero, with the grammar's `cooling` where the law has a temperature. **Acceptance**: a result file naming
-where the first failure is (the move set, the probes, or neither); nothing a study runs on is changed.
+Its criterion is written first. One number to test, by count alone: all 2N target edges need about C(N,2) ln(2N)
+global adds, about 4 million at 1,024, where a chain of 30 sweeps makes about 31 thousand moves. And one law's
+temperature profile: the same terms at four temperatures beside zero. **Acceptance**: a result file naming where
+the first failure is (the move set, the probes, or neither); nothing a study runs on is changed.
 
-**921, how far a push can go.** Memory projected past the ceiling to the size that will not fit; the largest N
-that fits with 10 GB kept free (their question, one reserve or two, is open); a size between rungs when it gains
-a tenth or more, run and probed but kept out of the frozen score; a start refused when it cannot fit, with where
-it would break, and an override the operator must ask for; no swap to disk. Each pushed law's progress and time
-left on the Top page. The first seed that finishes read at once, its largest probe first, the next big seed
-started as memory frees. **Acceptance**: a refusal and an override in a test with a made-up host; a size between
-rungs run in a test and absent from the score; the full lane green.
+**922, how far a push can go.** Memory projected past the ceiling to the size that will not fit; the largest N
+that fits with 10 GB kept free (one reserve or two is open); a size between rungs when it gains a tenth or more,
+run and probed but kept out of the frozen score; a start refused when it cannot fit, with where it would break,
+and an override the operator must ask for; no swap to disk. The first seed that finishes read at once. A zone's
+verification from the ground up, stopping where the cost of the next size passes what the operator set
+(2026-12-01 15:29: "stop at reasonable lower limits since pushing all to 1M is not feasible"). **Acceptance**: a
+refusal and an override in a test with a made-up host; a size between rungs run in a test and absent from the
+score; the full lane green.
 
 ## Reading a study's bundle
 
@@ -137,29 +129,18 @@ dex a list of zones; the paper's study A (100,000 laws drawn blind) waits behind
 load that runs when no zone has work (the operator, 2026-11-26 19:21). The older plan's steps are in
 `docs/ROADMAP.md`, "Planned builds, in order".
 
-* **What went wrong, so it is not repeated** (`docs/LESSONS.md`). Twice a thing was said of the code before the code
-  was read. A turn was ended on a request to go on. Print a key's or a diff's size before its value; grep code files
-  only. Wait inside a call: the sandbox runs only while a call is open, a detached lane included. Grep for every reader
-  of what a step removes. A file created as root in the tree or under `/dev/shm/gsd-claude` stops the PostgreSQL lane
-  run as `claude`; `chown -R claude:claude` both before a lane. Edit in a clone while a lane runs in the tree. A page's
-  test goes through the path the page reads. The code carries no docstring either, a test included, and every `zip` says
-  `strict=` (821 and 828 each failed their release lane on one). Make each build's changes on the
-  tree it delivers. 806: a clock hides in more places than the engine: grep for every reader of time, and for every
-  rule that reads what is in flight. 807: a confirmation must do work. 809: the fast lane runs in one process; when it
-  touches most of the tree the full lane is faster on two cores. 884: `tools/package_release.py` leaves out a file git
-  does not track (its log says "left out"): `git add` a new file before the release. The PostgreSQL lane runs only as
-  `claude` (`runuser -u claude -- bash -c 'source /home/claude/prefix.sh && ...'`); as root it is skipped. The operator
-  is "they" in every tracked text (`tests/contract/test_the_operator_is_they.py`), and no code or test line carries a
-  rule with its author and date.
+* **What went wrong, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short" and the sessions'
+  sections). The ones that cost a release: a thing said of the code before the code was read; a turn ended on a
+  request to go on; a file created as root in the tree or under `/dev/shm/gsd-claude` (`chown -R claude:claude`
+  both before a lane; the PostgreSQL lane runs only as `claude`); an edit in the tree while a lane runs (edit in a
+  clone); a docstring or a `zip` without `strict=`; a new file not yet `git add`ed, which `tools/package_release.py`
+  leaves out; a wait outside a call (the sandbox runs only while a call is open). The operator is "they" in every
+  tracked text (`tests/contract/test_the_operator_is_they.py`), and no code or test line carries a rule with its
+  author and date.
 * **Before an engine is touched**: `tools/outputs_of_a_law.py --write` on the untouched tree, and the Boltzmann known
   answer read again after (`docs/ARCHITECTURE.md`, "The engines"); it takes 25 minutes of two cores, and nothing else
   may install an engine into the venv while it runs. The sandbox's clock stops between calls: a detached run moves
   only while a call is open.
-* 839 planned a mouse-over on the fleet ladder's cells before reading 787's rule (headers only): read the standing
-  decisions on a page before changing it. 840's plan named `stop_at_move`, which the engines no longer have: a name
-  in a plan is checked against the code. 840's notes said no top scorer had a cut seed, read from an earlier score;
-  841's replay of the whole design found 7 scoring laws a stopping cut gate would lose: a gate is replayed on a
-  bundle's decisions under the whole design (`tools/design_on_a_bundle.py`) before it is called safe.
 
 ## Known blockers
 
@@ -169,8 +150,7 @@ that reads report 28 whole holds one campaign's at a time (45 to 200 MB of JSON 
 measured at smaller sizes or under a limit and its growth read, never run to the host's ceiling. The readings'
 blocker is the bundles: the tree holds none, and only the operator can send them. The readings from before 169 are
 not in the tree; one is read again only from the readings archive sent beside the build that took it out (from
-`GSD_readings_archive_714.tar.zst` on), and never as a reference. The 2019 model's readings and criteria are in `GSD_readings_archive_829.tar.zst`, sent beside
-829; its run again is judged by a criterion written fresh, never by them.
+`GSD_readings_archive_714.tar.zst` on), and never as a reference.
 
 ## Before anything
 

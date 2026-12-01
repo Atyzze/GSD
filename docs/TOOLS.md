@@ -722,6 +722,7 @@ names a part). `show` prints a dex's or a bundle's laws best first, with their c
     python3 tools/dex.py make <dex or bundle>... --out <folder> [--label 174_176]   # writes dex_<label>_<utc>.tar.zst
     python3 tools/dex.py show <dex or bundle> [--top 25] [--json <file>]
     python3 tools/dex.py zones <dex or bundle> [--radius 0.1] [--as-verified] [--top 10] [--json <file>]
+    python3 tools/dex.py register <dex> [--top 25] [--json <file>]
 
 `make --verify-to N` (888) writes the size a study reading the dex in runs its laws again to; without it a study reads
 them to the ladder's base, N=4,096, and a level below the base is the base. `show` says the level a dex carries.
@@ -733,8 +734,17 @@ takes every law as confirmed, as a fresh study will find them if no chain differ
 19:33Z it reads, with every law confirmed, 29 laws within 0.1 of S176-C12-G100 (45 of its term set) ahead of 28 within
 0.1 of S177-C12-G1015 (34) and 25 of S176-C11-G4 (31), three standing controls left out.
 
-A folder writes its own dex every hour into `export/` and on the Map page's "write the dex now"; this tool is for
-bundles that sit on a disk with no folder running.
+`register` (918) reads a dex as the register of zones (`operations/register.py`): how many zones of each status
+hold how many laws, the readings by size with how many the folder that wrote it ran and how many it imported, how
+the dex it read in was taken, then the zones by their deepest reading (status, laws, readings, whether verified
+there and how, its central law or first code, its class and the class found for it) and the outcomes and classes
+found. A dex of `gsd-dex-1` holds no zones: its laws are put into zones by its mapped regions and the rest each
+alone, and the first line says so. `--json` writes the register's document.
+
+A folder writes its own dex into `export/` when it changes (a zone mapped, a push ended, a class added, a law or
+a zone verified), at most every ten minutes, else once a day, and on the Map page's "write the dex now"; it keeps
+the newest of each of the last 24 hours and 7 days and of the month before. This tool is for bundles that sit on a
+disk with no folder running. `make` writes the register's form (`gsd-dex-2`) and reads either.
 
 ## tools/outputs_of_a_law.py
 

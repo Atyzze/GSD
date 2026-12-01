@@ -39,12 +39,8 @@ their lattice's again), and whether any law makes anything but a line from nothi
 * **The dynamics**: the inverse temperature or zero temperature, the locality, the move mix.
 * **N, the axis of resolution.** The same law shows more of itself the larger it is run; see "Zones over N".
 
-The term sets of the dex of 2026-11-26 15:11Z (`dex_177_2026-11-26T15-11-31Z`, read at 886): 132 laws in 76 term sets,
-so most laws have no relative near enough to share a zone with. The exception is 45 laws of one term set
-(`degree_anchor`, `degree_anchor_abs`, `degree_neighbor_gradient`, `induced_square_count`, zero temperature), every
-pair within 0.41 and 400 of the 990 pairs within 0.1: S176-C11-G79 (S174-C3-f270d87c) and 44 of the neighbours study
-176's focus drew around it before that focus froze (881's notes). With the three drawn with one term switched off, 47
-of its 48 neighbours score here, every one 1, none judged for its kind. S176-C15-G1, scoring 17, is a standing control, a law of known answer, not a find.
+At 886 the dex held 132 laws in 76 term sets, 45 of them one family around S176-C11-G79 (881's and 886's notes);
+dex 183 holds 289 laws in 75 term sets, 103 zones (918).
 
 ## What separates two zones: behaviour, read from the curves
 
@@ -181,7 +177,15 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    verdict is kept beside it. An edge is where a start's state changes, read again at 16,384 by the same judge. No
    line on beta, locality or the swap share. A centre that classes a keeper, as the lattice control does, is parked
    before any step. When no zone waits the blind draw runs.
-13. **Next: every dex law tagged, any set compressed** (the operator, 2026-11-28 13:42 to 15:35). Each law of the dex
+13. **The dex is zones only** (made at 918; the operator, 2026-12-01 14:41). A zone is one record
+   (`operations/register.py`): its class, its term set, its edges at each size, its central law, and every
+   reading taken of it by its size, run here or imported. A law is a reading inside a zone; a law alone is a
+   zone of one reading. A register of this host and science is read in with no law run
+   again; a zone is verified here when a run reads it as the record does, to the bit or within the probes'
+   tolerances; a reading that does not match is one more reading of its range. Classes are found, not named
+   beforehand (`universality.found`): what the calibration cannot tell apart is one outcome, what does not settle
+   is in none.
+14. **Next: every dex law tagged, any set compressed** (the operator, 2026-11-28 13:42 to 15:35). Each law of the dex
    gets its zone tags (inside a zone, its centre), carried through every merge; a law near a family that failed as a
    zone becomes a centre in turn; the study counts the laws tagged and says when its dex is zoned; a blind draw inside
    a mapped zone is seen before and not run, and at 99% so refused the draw turns to edges and overlaps; each zone its

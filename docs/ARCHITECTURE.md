@@ -793,7 +793,8 @@ active depth campaign of the focus. `focus.step` runs `_step` and, on any except
 `focus.reading` puts it first in the Map page's line. `focus.verdict` reads a law's kind at `read_n` once its campaign
 has decided at `read_n` or past (`decided_past`), not only once it has ended it.
 
-**The dex** (882, `operations/dex.py`, contract `gsd-dex-1`). The data a study hands to the next, with no report in
+**The dex** (882, `operations/dex.py`, contract `gsd-dex-1`; since 918 written as `gsd-dex-2`, "The register of
+zones" below, and this form still read). The data a study hands to the next, with no report in
 it: a `dex_<study>_<utc>.tar.zst` holding `dex.json` (every law that scores, best first: its spec, whose fingerprint
 is its id; every code it was known by; every reading of its score as `seen`, each with its source, study and science;
 its `score` under the dex's own science, null where no part of that science read it; the sizes its chains reach; its
@@ -807,7 +808,8 @@ focus's regions and the chains of those laws from the blob store (`study_tables.
 with every ticked part still in `import/`; `verify` compares each of its chains with a recorded chain of the same
 law, size, seed and start under the same science, and files the count that agree and differ under the law. The
 controller's pass (`controller.dex_pass`) reads in any dex newly put into `import/` (`absorb`, through
-`study_seed.seed`) and writes the folder's dex into `export/` once an hour (`keep`, the flag `dex_written`); the Map
+`study_seed.seed`) and writes the folder's dex into `export/` when it changes (`keep`, the flag `dex_written`;
+once an hour before 918); the Map
 page's "write the dex now" (`do: dex`) writes one at once. `study_seed.read` takes a dex as a seed (`dex.seeding`):
 its laws scored under the folder's science stand on that score until read here, as a bundle's do; a dex or bundle of
 another science brings its laws alone (`laws_only` in the seed record), each run here from nothing, no score or region
@@ -818,7 +820,8 @@ whose design carries a `dex` entry with `verified_first` (178) makes no seeded c
 bundle read in makes the dex campaign (`study_design.dex_campaign`, kind `seed`, so the Dex step of the fleet's order;
 its index one past the batches, `study_design.entry_of`). Its focus (`dex_first`, set by `focus.begin` from the
 design) takes no law (and, before 893, gave the depth worker none) while a dex is read again (`dex_check.waiting`: a dex in the map
-and no zone chosen). The controller's dex pass runs `dex_check.keep` once a minute: each law the dex campaign has
+and no zone chosen). Since 918 which laws run at all is decided when the dex is read in ("How a dex read in is
+taken" below); what follows is the path of a law that runs. The controller's dex pass runs `dex_check.keep` once a minute: each law the dex campaign has
 decided (`study_map.decided`) is checked chain by chain against the dex in `import/` (`dex.verify`, like for like:
 law, size, seed, start, start graph and length; `dex_check.judged`) and filed in the state's `dex_check` as
 confirmed (some chains agree, none differs), denied (one differs, its first difference kept) or unmatched (nothing to
@@ -1135,6 +1138,76 @@ size, `rise` reads it and pushes it to `scout_to` if its role is still not parke
 each zone's central law at its deepest size (the push's campaign, else its own) into a card of states and
 (d_s, d_V, d_w), and groups the cards greedily by `alike`. `kappa_seconds.scan` reads each measurement's
 `health.rung_terminal.work.units` beside the curvature's seconds and keeps the largest a size.
+
+**The register of zones** (918, `operations/register.py`, `gsd-register-1`; the file `gsd-dex-2`). `dex.merge`
+still joins parts into laws, chains, rungs, regions and lucky hits in memory; what is written is `register.of(dex,
+state, carried)`. `plans` puts every law into exactly one zone, by the first that holds it: the folder's own
+grouping (`state["dex_groups"]["zones"]`, a class in a term set); a zone record an imported register drew
+(`zones_read_in`); a mapped region's holders; else alone. `with_their_central_laws` moves a search's central law
+into the zone of its centre unless the folder's own grouping holds it elsewhere. A zone record: `status` (mapped:
+a search of one of its laws ended mapped; parked: its class is; one reading: one law; else not mapped), `class`
+(the scheme's), `found` (the class found, below), `terms`, `dynamics`, `centre`, `central`, `box`, `held_to`,
+`edges` by size (`edges_by_size`: found at the size judged, read and held at `confirm_n`), `verified`
+(`verified_of`: a note of `state["register"]["verified"]`, or a check by this folder with chains that agree and
+none that differ), `sizes` (readings, here, imported, the most seeds, by size), `laws` (each entry of the merged
+dex with its `role`), and `region` and `lucky` where it has them. `reading_rows` makes `readings.ndjson.gz`: one
+row a law, size, source, campaign and folder, a rung's summary where there is one, with the seeds, starts, hosts
+and count of its chains; `here` by `ran_here`: the source is this folder's name and, where both carry one, its
+`folder` is this folder's id (`repo.research_instance_id()`), else it came by no file. `merge` marks an imported
+row `via` the file it came in by, and where a chain run here has the same bits as one recorded keeps the one row
+and names the run under `again`, so the reading is still counted here. `part_of` and `rung_of` give
+`dex.part_of_dex` the laws, regions, lucky hits and rungs back; a register read in by a folder that has grouped
+nothing carries its zones on. `dex.keep` writes on `news` (a law scoring here the last dex lacks, or any of
+`WATCHED` grown: zones mapped, pushes ended, classes, laws or zones verified, lucky hits), at most every ten
+minutes, else once a day; `prune` then keeps this study's copies by `kept_of`: the newest of each of the last 24
+hours and 7 days that hold one, and of the month before the newest.
+
+**How a dex read in is taken** (918, `register.mode_for`, `study_seed.seed`, `dex_check.keep`). `dex.seeding`
+hands the seed the dex's `hosts` and `recorded`, the laws whose entry holds `conditions` with `numbers` and a
+`fingerprint`. `mode_for` gives **as recorded** (the same science, the hosts named exactly this one,
+`hosts.host_id(hosts.descriptor())`, something recorded), **one reading a zone** (the same science, another host
+or none named) or **every law** (another science, or nothing recorded); the plan's `search.check` asks for one.
+A recorded reading no number of which carries a standard error was made from one seed (`register.one_seed`;
+`dex.seeding` lists them): where the dex's campaign runs more than one seed its law is not held but inserted like
+a law with no reading, run again and read whole, and `state["register"]["one_seed"]` names it.
+Unless every law runs, each recorded law is put into the dex's campaign by `register.hold`: inserted in the
+state `DONE`, which the controller's pass never admits (it admits `PROPOSED` and `VALIDATING`, and decides only
+live states), listed in `state["register"]["held_laws"]`, its verdict in `state["dex_check"]["laws"]` `carried`
+(`zone_choice.CARRIED`, counted with the confirmed for a zone's choice). No law's state is set outside the
+engine's path (`tests/contract/test_one_decision_mechanism.py`): a held law stays held. `dex_groups.group` takes a
+carried law's fingerprint and conditions from the dex in `import/` and marks them `taken`. `verify_again` buys
+one carried law of every zone that has no reading made here (`one_of_each`) whole in the edges' campaign
+(`register.bought_again`, by `zone_search.bought`: every size to the check's, on every seed, as a zone's steps are
+bought) and lists it under `verifying` with that campaign, where `dex_check.to_judge` finds it even after a zone
+was chosen and `modes.zone_work` keeps the zone mode for it; for one reading a zone it is called once the dex is
+grouped, and no zone is chosen and nothing bought one size up until those are judged. `dex_check.read_again`
+judges such a law once its run there is whole (`zone_search.run_whole`): its chains against the record's, and
+`register.note` files how it reads against the record (`reads_as`: a start's word, and each probe's value within
+`fingerprint.tolerance`): to the bit where its chains agree, within the probes' tolerances, or otherwise (also
+where no reading could be set beside the record). A law confirmed so keeps where it was read (`read_in`), and
+`group` reads it there. `zone_search.advance` takes a carried centre's reading from the record (`as_recorded`) where it
+has no run in the dex's campaign, and once the centre is read in the edges' campaign notes it the same way. The
+central laws of the zones a register brought (`register.central_laws`) are left out of the grouping and of the
+zone's choice, and the zoning counts them `central`.
+
+**A law read whole** (918, `dex_groups.busy`). A law's readings are whole when nothing of it is queued or leased
+in `analysis_queue` or `candidate_evidence_rebuilds` for its campaign. `dex_check.keep` judges only such a law
+and `group` reads only such a law, marking its conditions `whole`; conditions without the mark are read again,
+keeping `above`. Before 918 the reading was taken with the judgement, on the seeds whose probes had ended.
+
+**Classes found** (918, `universality.found`, `gsd-classes-found-1`;
+`resources/readings/classes_found_criterion.json`). `observations` reads a law's conditions into one reading a
+start: its word, [mean, standard error] of d_s, d_V and d_w from `numbers`, and whether its word is the same at
+the second size of `settling_pair` (the size above where `above` was read, else the size below). `outcomes_of`
+sorts the settled readings and puts each into the first outcome whose first reading is the `same_outcome`: the
+same word and, for kept, another and a line, each exponent read on both or neither and within
+`schemes.margin_of`. `found` names the class of each zone by the outcomes its first law's settled starts reach
+and counts what a class by start would give (`by_start`). `group` keeps it under `state["dex_groups"]["found"]`.
+It reads nothing but the conditions and decides nothing.
+
+**The timings of every campaign** (918). `kappa_seconds.scan` was called only from `run_engine_campaign`; the
+controller's loop skips the push campaign and the edges' campaign before it, so their sizes had no curvature
+timing and no most work on the fleet ladder. `controller.timings_of_a_campaign_no_engine_pass_reads` scans them.
 
 **A timing's machine** (908, `operations/hosts.py`, `gsd-host-1`). The controller's dex pass notes the host (CPU
 model from `/proc/cpuinfo`, logical CPUs, physical cores, memory, machine, system, kernel, Python) in the flag

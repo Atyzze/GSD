@@ -54,6 +54,15 @@ def _completion(repo: Repo, log: Log, campaign: dict) -> None:
     log.write("campaign_complete", campaign=campaign_id[:17])
 
 
+def timings_of_a_campaign_no_engine_pass_reads(repo: Repo, log: Log, campaign_id: str) -> int:
+    from graph_scale_dynamics.observability import kappa_seconds
+    try:
+        return kappa_seconds.scan(repo, str(campaign_id))
+    except Exception as exc:  # noqa: BLE001
+        log.write("kappa_seconds_scan_failed", campaign=str(campaign_id)[:17], error=f"{type(exc).__name__}: {exc}")
+        return 0
+
+
 def dex_pass(repo: Repo, log: Log, root: Path | None, blobs: Path | None) -> None:
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
     from graph_scale_dynamics.operations import dex, dex_check, dex_groups, hosts, imports
@@ -167,6 +176,7 @@ def main(argv=None) -> int:
                 for campaign in active:
                     campaign_id = str(campaign["campaign_id"])
                     if push_ladder.is_push(campaign["spec"]) or zone_search.owned(campaign["spec"]):
+                        timings_of_a_campaign_no_engine_pass_reads(repo, log, campaign_id)
                         continue
                     if not is_engine_campaign(campaign["spec"]):
                         if campaign_id not in refused:

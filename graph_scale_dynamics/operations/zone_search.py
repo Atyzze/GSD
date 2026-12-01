@@ -140,6 +140,23 @@ def with_numbers(repo, found: dict) -> dict:
     return found
 
 
+RECORDED_KIND = "as recorded"
+
+
+def as_recorded(repo, state: dict, current: dict) -> dict | None:
+    from graph_scale_dynamics.operations import dex_check, dex_groups
+    from graph_scale_dynamics.operations import zone_choice as Z
+    law = str(current["law"])
+    judged = ((state.get(dex_check.STATE) or {}).get("laws") or {}).get(law) or {}
+    if judged.get("verdict") != Z.CARRIED:
+        return None
+    held = dex_groups.conditions(repo).get(law)
+    if not held:
+        return None
+    return with_numbers(repo, {"kind": RECORDED_KIND, "curves": {}, "print": dex_groups.prints(repo).get(law),
+                               "conditions": held, "recorded": True})
+
+
 def by_conditions(centre: dict | None, other: dict | None) -> dict | None:
     from graph_scale_dynamics.observability import conditions as C
     if not (centre or {}).get("conditions") or not (other or {}).get("conditions"):
@@ -813,6 +830,7 @@ def _centre_with_steps(repo, current: dict, search: dict, campaign: str) -> int:
 
 
 WAIT_HOURS = 2.0
+RECORDED_FROM, EDGES_FROM = "the register it was read in from", "the campaign its steps run in"
 NOT_READ = "not read"
 NAMES = "names"
 
@@ -940,8 +958,12 @@ def advance(repo, state: dict, current: dict) -> int:
         return 0
     own = reading(repo, current["of"], current["law"], JUDGE_N)
     if own is None:
+        own = as_recorded(repo, state, current)
+    if own is None:
         return 0
-    current["kind"], current["kind_from"] = own["kind"], focus.OWN_CAMPAIGN
+    if not own.get("recorded") or current.get("kind") is None:
+        current["kind"], current["kind_from"] = own["kind"], (RECORDED_FROM if own.get("recorded")
+                                                              else focus.OWN_CAMPAIGN)
     if (search.get("centre") or {}).get("read_in") is None:
         search["centre"] = {"kind": own["kind"], "curves": sorted(L.locked(own["curves"])), "read_in": None}
     if search.get("class") is None:
@@ -983,6 +1005,14 @@ def advance(repo, state: dict, current: dict) -> int:
     if centre is None:
         return added
     search["centre"] = {"kind": centre["kind"], "curves": sorted(L.locked(centre["curves"])), "read_in": campaign}
+    if own.get("recorded"):
+        current["kind"], current["kind_from"] = centre["kind"], EDGES_FROM
+        if search.get("verified") is None and own.get("print") and centre.get("print"):
+            from graph_scale_dynamics.operations import register
+            search["verified"] = register.note(state, str(current["law"]), check=None, recorded=own["print"],
+                                               ours=centre["print"], campaign=str(campaign), n=JUDGE_N)
+            state["events"].append({"at": utc_now(), "law": current.get("label"), "zone_verified":
+                                    (search["verified"] or {}).get("how")})
     if search["stage"] == STEPPING:
         added += _off(repo, state, current, search, centre, campaign)
         if any(e.get("law") and e.get("verdict") is None for e in search["off"].values()):
@@ -1252,7 +1282,9 @@ def zone_of(repo, current: dict) -> dict:
                                                    "hi_law", "told", "at_confirm")} for key, e in edges.items()},
             "forecast": forecasts(search),
             "held_to": int(search["confirm_n"]) if edges and all(e.get("held") for e in edges.values()) else None,
+            "judge_n": int(search.get("judge_n") or JUDGE_N), "confirm_n": int(search["confirm_n"]),
             **({"imported": search["imported"]} if search.get("imported") else {}),
+            **({"verified": search["verified"]} if search.get("verified") else {}),
             "central": search.get("central"), "cost": (search.get("benchmark") or {}).get("total"),
             "pace": pace(search), "judges": (search.get("benchmark") or {}).get("judges") or judges(search),
             "steps": sum(len(line.get("steps") or {}) for line in (search.get("lines") or {}).values()),
@@ -1422,7 +1454,7 @@ def summary(current: dict) -> dict | None:
         return None
     kept = ("contract", "scheme", "stage", "judge_n", "confirm_n", "radius", "stands", "central", "centre",
             "centre_at_confirm",
-            "edges", "benchmark", "off", "ahead", "imported", "class")
+            "edges", "benchmark", "off", "ahead", "imported", "class", "verified")
     held = {key: search.get(key) for key in kept}
     held["edges"] = {key: {k: v for k, v in edge.items() if k != "forecast"} for key, edge in (search.get("edges") or {}).items()}
     return {**held, "forecast": forecasts(search), "pace": pace(search),

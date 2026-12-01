@@ -29,6 +29,12 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
 
 * **`gh pr create` is refused here** (its GraphQL call answers 403 through the proxy); the REST call opens the
   pull request: step 14.
+* **A sandbox on a Sapphire Rapids Xeon reads one cell's last digit otherwise** (918): numpy's bundled OpenBLAS
+  picks its kernel by the CPU, and `tests/unit/test_the_d_s_margins_are_measured.py` then fails on the untouched
+  tree, a standard error apart in its 16th digit. `export OPENBLAS_CORETYPE=SkylakeX` in the prefix file gives the
+  digits the host measured; the bring-up script writes it where `/proc/cpuinfo` names `avx512_fp16`. Run the full
+  lane once on the untouched tree before the first change, with nothing else running, so such a thing is found
+  before it is taken for the build's.
 * **Wait for a detached run inside a call** (`sleep 540`): the sandbox is paused between calls, a call is cut off at
   ten minutes, and a waiting background call is stopped at two hours.
 * **Kill by process id**, or bracket a letter (`pkill -f "[p]ackage_release"`): `pkill -f <pattern>` matches its own

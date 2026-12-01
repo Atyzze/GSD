@@ -480,7 +480,7 @@ body[data-gsd-freshness="stale"] .live-clock,body[data-gsd-freshness="offline"] 
   border: 1px solid rgba(255,255,255,.10); }
 .dex-sync-fill { position: absolute; inset: 0 auto 0 0; display: block; transition: width .8s ease; }
 .dex-seg-check .dex-sync-fill { background: linear-gradient(90deg, #1f6feb, #58a6ff); }
-.dex-seg-grouped .dex-sync-fill { background: linear-gradient(90deg, #238636, #56d364); }
+.dex-register { margin: 2px 0 8px; font-size: 12px; justify-content: space-between; }
 .dex-sync-seg.live .dex-sync-fill { background-size: 200% 100%; animation: dex-sync-flow 2.2s linear infinite; }
 .dex-sync-seg.live::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(-45deg, rgba(255,255,255,.10) 0 8px, transparent 8px 16px);

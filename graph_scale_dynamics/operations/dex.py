@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import io
 import json
+import re
 import shutil
 import subprocess
 import tarfile
@@ -12,19 +13,24 @@ from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-dex-1"
+CONTRACT = "gsd-dex-2"
+LAWS_FIRST = "gsd-dex-1"
+CONTRACTS = (LAWS_FIRST, CONTRACT)
 NAME, CHAINS, RUNGS, README = "dex.json", "chains.ndjson.gz", "rungs.ndjson.gz", "README.json"
+READINGS = "readings.ndjson.gz"
 STUDY, LAWS, FOCUS = "study.json", "tables/laws.ndjson.gz", "focus.json"
 BUNDLE_CHAINS, BUNDLE_RUNGS = "tables/chains.ndjson.gz", "tables/rungs.ndjson.gz"
-DEX_FILES = (NAME, CHAINS, RUNGS)
+DEX_FILES = (NAME, CHAINS, RUNGS, READINGS)
 BUNDLE_FILES = (STUDY, LAWS, FOCUS, BUNDLE_CHAINS, BUNDLE_RUNGS)
 SEEDING_FILES = (NAME, STUDY, LAWS, FOCUS)
 PREFIX = "dex_"
 ARCHIVE_ENDINGS = (".tar.zst", "_tar.zst")
 TOP = 100
 FOLDER = "export"
-EVERY_SECONDS = 3600.0
+EVERY_SECONDS = 86400.0
 NEW_GAP_SECONDS = 600.0
+KEPT_HOURLY, KEPT_DAILY, KEPT_MONTHLY = 24, 7, 1
+STAMP = re.compile(r"_(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z$")
 LOOK_SECONDS = 60.0
 KEPT_ID = 16
 FLAG = "dex_written"
@@ -35,6 +41,7 @@ CHAIN_KEPT = ("n", "seed", "replicate", "chain", "init", "ran", "ended_at_cap", 
               "work_units", "work_parts", "seconds", "seed_peak_memory_bytes", "sweeps_multiplier", "campaign_id")
 RUNG_DROPPED = ("candidate_id",)
 ZSTD_LEVEL = 9
+AGAIN_KEPT = 8
 _TRIED: dict[str, list] = {}
 
 
@@ -76,7 +83,9 @@ def _from_archive(path: Path, wanted) -> dict[str, bytes]:
                 if name in wanted and name not in found:
                     handle = archive.extractfile(member)
                     found[name] = handle.read() if handle is not None else b""
-                if NAME in found and all(n in found for n in DEX_FILES if n in wanted):
+                if NAME in found and CHAINS in found and (RUNGS in found or READINGS in found):
+                    break
+                if NAME in found and not any(n in wanted for n in (CHAINS, RUNGS, READINGS)):
                     break
                 if STUDY in found and all(n in found for n in wanted if n not in DEX_FILES):
                     break
@@ -202,26 +211,37 @@ def part_of_bundle(found: dict, name: str) -> dict:
 
 
 def part_of_dex(found: dict, name: str) -> dict:
+    from graph_scale_dynamics.operations import register
     dex = json.loads(found[NAME])
-    if dex.get("contract") != CONTRACT:
-        raise ValueError(f"{name} is not a dex of contract {CONTRACT}")
+    contract = dex.get("contract")
+    if contract not in CONTRACTS:
+        raise ValueError(f"{name} is not a dex of contract {' or '.join(CONTRACTS)}")
+    zoned = contract == CONTRACT
+    held = register.part_of(dex) if zoned else {"laws": {str(e.get("law")): e for e in dex.get("laws") or []},
+                                                "regions": list(dex.get("regions") or []),
+                                                "lucky": list(dex.get("lucky") or [])}
     laws = {}
-    for entry in dex.get("laws") or []:
-        law, spec = str(entry.get("law")), _dict(entry.get("spec"))
-        if spec and _fingerprint_ok(law, spec):
-            laws[law] = dict(entry, spec=spec, codes=list(entry.get("codes") or []),
-                             seen=list(entry.get("seen") or []), verified=list(entry.get("verified") or []))
-    return {"name": name, "kind": DEX, "study": (dex.get("made_by") or {}).get("study"),
+    for law, entry in held["laws"].items():
+        spec = _dict(entry.get("spec"))
+        if spec and _fingerprint_ok(str(law), spec):
+            laws[str(law)] = dict(entry, law=str(law), spec=spec, codes=list(entry.get("codes") or []),
+                                  seen=list(entry.get("seen") or []), verified=list(entry.get("verified") or []))
+    rungs = ([register.rung_of(row) for row in _rows(found.get(READINGS)) if row.get("summary", True)]
+             if zoned else list(_rows(found.get(RUNGS))))
+    zones = [dict(zone, laws={law: entry for law, entry in (zone.get("laws") or {}).items() if str(law) in laws})
+             for zone in dex.get("zones") or []] if zoned else []
+    return {"name": name, "kind": DEX, "contract": contract, "study": (dex.get("made_by") or {}).get("study"),
             "build": (dex.get("made_by") or {}).get("build"), "made_utc": dex.get("made_utc"),
-            "science": _dict(dex.get("science")), "laws": laws, "regions": list(dex.get("regions") or []),
-            "lucky": list(dex.get("lucky") or []), "verify_to": level_of(dex.get("verify_to")),
-            "hosts": dict(dex.get("hosts") or {}),
+            "science": _dict(dex.get("science")), "laws": laws, "regions": held["regions"],
+            "lucky": held["lucky"], "verify_to": level_of(dex.get("verify_to")),
+            "hosts": dict(dex.get("hosts") or {}), "zones": zones, "classes": dex.get("classes"),
             "chains": [row for row in _rows(found.get(CHAINS)) if str(row.get("law")) in laws],
-            "rungs": [row for row in _rows(found.get(RUNGS)) if str(row.get("law")) in laws],
+            "rungs": [row for row in rungs if str(row.get("law")) in laws],
             "sources": list(dex.get("sources") or []) + [{"name": name, "kind": DEX, "made_utc": dex.get("made_utc"),
                                                          "study": (dex.get("made_by") or {}).get("study"),
                                                          "science": _dict(dex.get("science")).get("sha256"),
-                                                         "laws": len(laws), "sha256": dex_sha256(dex)}]}
+                                                         "laws": len(laws),
+                                                         "sha256": dex_sha256({"laws": list(laws.values())})}]}
 
 
 def level_of(value) -> int | None:
@@ -275,13 +295,14 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
     sources: dict[str, dict] = {}
     hosts: dict[str, dict] = {}
     carried: dict[str, list[dict]] = {}
+    claims: dict[str, list[dict]] = {}
     for part in parts:
         for key, host in (part.get("hosts") or {}).items():
             hosts.setdefault(str(key), dict(host))
         for law, entry in part["laws"].items():
             held = laws.setdefault(law, _entry(law, entry["spec"]))
             if isinstance(entry.get("claim"), dict):
-                carried.setdefault(law, []).append(entry["claim"])
+                claims.setdefault(law, []).append(entry["claim"])
             if isinstance(entry.get("fingerprint"), dict):
                 held["fingerprint"] = entry["fingerprint"]
             if isinstance(entry.get("conditions"), dict):
@@ -297,10 +318,22 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
             for check in entry.get("verified") or []:
                 if check not in held["verified"]:
                     held["verified"].append(check)
+        imported = part.get("kind") in (DEX, BUNDLE)
         for row in part.get("chains") or []:
-            chains.setdefault(like(row) + (row.get("science"),) + tuple(str(row.get(k)) for k in RUN_AGAIN), row)
+            key = like(row) + (row.get("science"),) + tuple(str(row.get(k)) for k in RUN_AGAIN)
+            kept = chains.get(key)
+            if kept is None:
+                chains[key] = dict(row, via=part["name"]) if imported else dict(row)
+            elif (row.get("source"), row.get("folder")) != (kept.get("source"), kept.get("folder")):
+                once = {"source": row.get("source"), "campaign_id": row.get("campaign_id"), "host": row.get("host"),
+                        **({"folder": row["folder"]} if row.get("folder") else {})}
+                if once not in (kept.get("again") or []) and len(kept.get("again") or []) < AGAIN_KEPT:
+                    kept.setdefault("again", []).append(once)
         for row in part.get("rungs") or []:
-            rungs.setdefault((row.get("law"), row.get("n"), row.get("source"), row.get("campaign_id")), row)
+            rungs.setdefault((row.get("law"), row.get("n"), row.get("source"), row.get("campaign_id"),
+                              row.get("folder")), dict(row, via=part["name"]) if imported else dict(row))
+        for zone in part.get("zones") or []:
+            carried.setdefault("zones", []).append(zone)
         for region in part.get("regions") or []:
             regions.setdefault((str(region.get("study") or ""), int(region.get("number") or 0)), region)
         for hit in part.get("lucky") or []:
@@ -317,7 +350,7 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
         laws[law]["score"] = standing(laws[law], sha)
         laws[law]["rank"] = place + 1
         laws[law]["sizes"] = sorted(sizes.get(law) or ())
-        claim = dex_claims.claim_of(laws[law], sha, carried.get(law))
+        claim = dex_claims.claim_of(laws[law], sha, claims.get(law))
         if claim:
             laws[law]["claim"] = claim
     for region in regions.values():
@@ -334,6 +367,7 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
             "sources": list(sources.values()), "laws": [laws[law] for law in order],
             "top": [law for law in order if laws[law]["score"]][:TOP], "regions": list(regions.values()),
             "lucky": [hit for _law, hit in sorted(lucky.items())], "hosts": hosts,
+            "zones_read_in": list(carried.get("zones") or []),
             "chains": list(chains.values()), "rungs": list(rungs.values())}
 
 
@@ -387,63 +421,80 @@ def _gz(rows) -> bytes:
     return buffer.getvalue()
 
 
+def registered(dex: dict) -> dict:
+    from graph_scale_dynamics.operations import register
+    if dex.get("register") is None:
+        dex["register"] = register.of(dex, None, dex.get("zones_read_in"))
+    return dex["register"]
+
+
 def document(dex: dict) -> dict:
-    return {key: value for key, value in dex.items() if key not in ("chains", "rungs")} | {
-        "counts": {"laws": len(dex["laws"]), "top": len(dex["top"]), "regions": len(dex["regions"]),
-                   "zones": sum(len(r.get("zones") or []) for r in dex["regions"]), "lucky": len(dex.get("lucky") or []),
-                   "chains": len(dex["chains"]), "rungs": len(dex["rungs"]), "sources": len(dex["sources"]),
-                   "verified": sum(1 for e in dex["laws"] if any(int(v.get("agree") or 0) and not int(v.get("differ") or 0)
-                                                                 for v in e.get("verified") or [])),
-                   "differs": sum(1 for e in dex["laws"] if any(int(v.get("differ") or 0)
-                                                                for v in e.get("verified") or [])),
-                   "claims": sum(1 for e in dex["laws"] if (e.get("claim") or {}).get("n")),
-                   "fingerprints": sum(1 for e in dex["laws"] if e.get("fingerprint")),
-                   "conditions": sum(1 for e in dex["laws"] if e.get("conditions")),
-                   "made": sum(1 for e in dex["laws"] if ((e.get("scores") or {}).get("makes") or {}).get("score")),
-                   "hosts": len(dex.get("hosts") or {})}}
+    held = registered(dex)
+    laws = dex["laws"]
+    found = ((dex.get("classes") or {}).get("found") or {}).get("counts") or {}
+    counts = dict(held["counts"], chains=len(dex["chains"]), sources=len(dex["sources"]),
+                  lucky=len(dex.get("lucky") or []), regions=len(dex["regions"]),
+                  searched=sum(len(r.get("zones") or []) for r in dex["regions"]),
+                  top=len(dex["top"]),
+                  verified=sum(1 for e in laws if any(int(v.get("agree") or 0) and not int(v.get("differ") or 0)
+                                                     for v in e.get("verified") or [])),
+                  differs=sum(1 for e in laws if any(int(v.get("differ") or 0) for v in e.get("verified") or [])),
+                  claims=sum(1 for e in laws if (e.get("claim") or {}).get("n")),
+                  fingerprints=sum(1 for e in laws if e.get("fingerprint")),
+                  conditions=sum(1 for e in laws if e.get("conditions")),
+                  made=sum(1 for e in laws if ((e.get("scores") or {}).get("makes") or {}).get("score")),
+                  hosts=len(dex.get("hosts") or {}), outcomes=int(found.get("outcomes") or 0),
+                  classes=int(found.get("classes") or 0))
+    kept = {key: value for key, value in dex.items()
+            if key not in ("chains", "rungs", "laws", "top", "regions", "lucky", "register", "zones_read_in")}
+    return kept | {"contract": CONTRACT, "zones": held["zones"], "regions_alone": held["regions_alone"],
+                   "check": held["check"], "counts": counts}
 
 
 def readme() -> dict:
     return {"contract": CONTRACT, "files": {
-        NAME: ("every law the dex holds, best first: its spec (whose fingerprint is its id), every code it was known by, "
-               "every reading of its score with the study, the source and the science that read it (`seen`), its "
-               "score under the dex's own science (`score`, null where no part of that science read it), the sizes "
-               "its chains reach, and every run again checked against the chains recorded for it (`verified`); `top` "
-               "the first hundred that score; `regions` the mapped regions, each zone searched in one under `zones` (its centre, "
-               "kind, members, each parameter's alike extent `box`, its edges and whether each held, the size they held "
-               "to, its central law and its cost); `lucky` the laws that read their kind with no zone around them, to "
-               "revisit; `sources` every dex, study bundle and folder merged into it; each law's `claim`: the "
-               "smallest size a score above zero was recorded at under the dex's science (`n`), the scores recorded "
-               "there, its deepest such size, and from which size and start each probe first read (`probes_from`), so "
-               "a run again knows how high it must go to check the score, and each zone's `verify_to` the larger of "
-               "the size its edges held to and its centre's claim; each law's `fingerprint`, where the folder that "
-               "wrote the dex read it: at N=4,096, for each start, how its chain ended (empty, cap, unmoved, moved), "
-               "its mean degree and what each of the four probes read (null where it read nothing), with the "
-               "readings at N=1,024 under `below`: what a folder reading the dex in groups its laws by before it "
-               "runs anything, and compares its own readings with; each law's `conditions`, where the folder that "
-               "wrote the dex read them (observability/conditions.py): at N=4,096, for each start, its condition "
-               "(full, empty, kept, a line, another or dark), what was done to it, what it reads and its flags, from "
-               "which a law's class follows (what it keeps, changes, or turns into a line), and since 915 the "
-               "numbers each start read there with their seeds' standard errors (`numbers`), the word for each "
-               "start's curvature (`shapes`), each start's state at the size below (`below`) and the scheme that "
-               "read them; each law's `scores`: beside the frozen `score`, `makes`, what the law makes or changes "
-               "with its parts by start; `schemes`, every named part there is (reader, steadier, shaper, classer, "
-               "judge, zoner, scorer, forecaster) with what it does in words, and the schemes made of them: how "
-               "any number or word in this dex was arrived at; a zone's central law "
-               "carries both where its own campaign read it there; `hosts` the machines that ran its chains, each "
-               "under its id (CPU model, cores, threads, memory, system), a benchmark of that machine and never "
-               "science: no score, check or fingerprint reads it"),
-        CHAINS: ("one row per law, size, seed and start from every source: what a run again on the same science must "
-                 "reproduce to the bit (moves, accepted moves, edges, largest degree, work), and its seconds and the "
-                 "seed's peak memory, with the id of the host they were taken on (`host`, in `hosts` of dex.json): "
-                 "timings are a benchmark of that machine, never science"),
-        RUNGS: "one row per law, size and source: the probes' readings and the rung's means"},
-        "reading": "data only: no report, no page; read by operations/dex.py, merged into the next dex"}
+        NAME: ("the register: `zones`, and nothing beside them. A zone is one record: its `status` (mapped, not "
+               "mapped, parked, or one reading: a lucky hit or a law alone, a zone of one reading not yet mapped), "
+               "its `class` as the scheme in force named it and `found`, the class the instrument's tolerance "
+               "finds for it, its `terms` and `dynamics`, its `centre`, its `central` law, its `edges` at each "
+               "size, its `box` and the size its edges held to, whether a run in the folder that wrote this read "
+               "it as recorded (`verified`: to the bit, within the probes' tolerances, or otherwise, which is one "
+               "more reading of its range and never an error), its readings counted by size, run here or "
+               "imported (`sizes`), and its `laws`: each law's make-up (`spec`, whose fingerprint is its id), the "
+               "codes it was known by, its `role` (centre, central or member), every reading of its score "
+               "(`seen`), every run again checked against the chains recorded for it (`verified`), its `claim`, "
+               "and the reading of its eight starts at N=4,096 (`fingerprint`, `conditions`, with the reading one "
+               "size up under `above` where it was taken). A law is no entry of its own: it is read inside its "
+               "zone. `region`, where a search mapped the zone: the region as the search left it, every search "
+               "under its `zones`; `lucky` the hits that read their kind with no zone around them. `classes`: "
+               "`found`, the outcomes a start ends as (what it ends as and d_s, d_V, d_w, two readings one "
+               "outcome where the calibration's tolerance cannot tell them apart, unsettled readings in none) and "
+               "the classes of zones that reach the same outcomes, with the rule in words; `central`, the central "
+               "laws grouped by their exponents. `check`: how the dex this folder read in was taken (as recorded, "
+               "one reading a zone, or every law). `science`: the hash of the probes, the starts' reading, the "
+               "score, the catalogue, the engine and the calibration table's cells every reading here was made "
+               "under; `schemes`: every named part of reading; `hosts`: the machines that ran its chains, a "
+               "benchmark and never science; `sources`: every dex, bundle and folder merged into it; `changes`: "
+               "what this register adds to the one read in"),
+        READINGS: ("every reading by its size: one row per zone, law, size, source and campaign, with `here` "
+                   "(run in the folder that wrote this register) or not, and then `source` the folder or bundle "
+                   "that ran it and `via` the file it was read in from; its seeds (`seed_list`), its starts, how "
+                   "many chains, the hosts they ran on, and what the probes read over the rung with their standard "
+                   "errors; a row with `summary` false has chains and no rung summary"),
+        CHAINS: ("one row per law, size, seed and start from every source, with its zone: what a run again on the "
+                 "same science must reproduce to the bit (moves, accepted moves, edges, largest degree, work), "
+                 "its seconds and the seed's peak memory with the id of the host they were taken on; `again` "
+                 "names every other folder that ran the same chain to the same bits")},
+        "reading": ("data only: no report, no page; read by operations/dex.py, which reads a dex of contract "
+                    f"{LAWS_FIRST} as before (its laws first, each a zone of its own until grouped)")}
 
 
 def members(dex: dict, top: str) -> list[tuple[str, bytes]]:
+    held = registered(dex)
+    place = held["zone_of_law"]
     return [(f"{top}/{NAME}", json.dumps(document(dex), sort_keys=True, indent=1, default=str).encode("utf-8")),
-            (f"{top}/{CHAINS}", _gz(dex["chains"])), (f"{top}/{RUNGS}", _gz(dex["rungs"])),
+            (f"{top}/{CHAINS}", _gz(dict(row, zone=place.get(str(row.get("law")))) for row in dex["chains"])),
+            (f"{top}/{READINGS}", _gz(held["readings"])),
             (f"{top}/{README}", json.dumps(readme(), indent=1, sort_keys=True).encode("utf-8"))]
 
 
@@ -474,6 +525,7 @@ def write(dex: dict, folder: Path, label: str) -> Path:
 
 def seeding(part: dict) -> dict:
     from graph_scale_dynamics.operations import law_code as LC
+    from graph_scale_dynamics.operations import register
     sha = (part.get("science") or {}).get("sha256")
     order = ranked(part["laws"], sha)
     specs = {law: part["laws"][law]["spec"] for law in order}
@@ -494,7 +546,10 @@ def seeding(part: dict) -> dict:
     return {"name": part["name"], "kind": part["kind"], "built_utc": part.get("made_utc"), "build": part.get("build"),
             "study": str(part.get("study") or ""), "science": part.get("science") or {}, "specs": specs,
             "scoring": scoring, "laws_only": laws_only, "regions": regions, "codes": codes,
-            "verify_to": level_of(part.get("verify_to")),
+            "verify_to": level_of(part.get("verify_to")), "contract": part.get("contract"),
+            "hosts": sorted(str(host) for host in part.get("hosts") or {}),
+            "recorded": [law for law in order if register.has_reading(part["laws"][law])],
+            "one_seed": [law for law in order if register.one_seed(part["laws"][law])],
             "sha256": dex_sha256({"laws": list(part["laws"].values())})}
 
 
@@ -549,12 +604,13 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
             entry = laws.setdefault(str(held["law"]), _entry(str(held["law"]), spec))
             _add_seen(entry, _seen(name, study, held.get("label"), None, None, sha, held.get("of")))
     from graph_scale_dynamics.operations import hosts as H
+    folder = folder_id(repo)
     seen_hosts = H.history(repo)
     finished = _finished(repo, campaigns, set(laws)) if seen_hosts and laws else {}
     chains = []
     if blobs is not None and Path(blobs).is_dir() and laws:
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
-        chains = [dict(_chain(row, str(row["candidate_id"]), name, sha, study),
+        chains = [dict(_chain(row, str(row["candidate_id"]), name, sha, study), folder=folder,
                        host=H.at(seen_hosts, finished.get(str(row.get("job_id")))))
                   for row in T.chain_rows(repo, campaigns, BlobStore(Path(blobs)), laws=set(laws))
                   if row.get("candidate_id") is not None]
@@ -581,7 +637,7 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
             laws[law]["conditions"] = found
             laws[law]["scores"] = {"makes": S.of("scorer", "makes")({"conditions": found}),
                                    "scheme": found.get("scheme") or S.DEFAULT}
-    rungs = [_rung(row, str(row["candidate_id"]), name, sha, study) for row in rung_rows
+    rungs = [dict(_rung(row, str(row["candidate_id"]), name, sha, study), folder=folder) for row in rung_rows
              if str(row["candidate_id"]) in laws]
     regions = _regions_of({"regions": (state or {}).get("regions") or []}, study, set(laws), name)
     lucky = [{"law": str(e["law"]), "label": e.get("label"), "campaign": e.get("of"), "kind": e.get("kind"),
@@ -589,9 +645,19 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
              for e in (state or {}).get("done") or [] if e.get("stage") == "unconfirmed" and not e.get("seeded")
              and specs.get(str(e.get("law")))]
     return {"name": name, "kind": OWN, "study": study, "made_utc": utc_now(), "science": science, "laws": laws,
+            "folder": folder,
             "regions": regions, "lucky": lucky, "chains": chains, "rungs": rungs, "hosts": H.table(seen_hosts),
             "sources": [{"name": name, "kind": OWN, "study": study, "made_utc": utc_now(), "science": sha,
                          "laws": len(laws)}]}
+
+
+def folder_id(repo) -> str | None:
+    getter = getattr(repo, "research_instance_id", None)
+    try:
+        found = getter() if callable(getter) else None
+    except Exception:  # noqa: BLE001
+        found = None
+    return str(found) if found else None
 
 
 def _finished(repo, campaigns: list[str], laws: set[str]) -> dict[str, str]:
@@ -639,7 +705,7 @@ def imported_parts(state: dict | None, import_folder: Path | None) -> list[dict]
 
 
 def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=None) -> dict:
-    from graph_scale_dynamics.operations import focus
+    from graph_scale_dynamics.operations import dex_groups, focus, register
     from graph_scale_dynamics.reporting import science_contract
     state = focus.load(repo)
     study = str((state or {}).get("study") or "")
@@ -651,21 +717,46 @@ def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=Non
     science = science_contract.science()[0]
     own = own_part(repo, study=study, blobs=blobs, science=science, state=state)
     parts = imported_parts(state, import_folder)
-    dex = merge(parts + [own], science=science, made_by={"study": study, "build": build, "folder": own["name"]})
+    dex = merge(parts + [own], science=science,
+                made_by={"study": study, "build": build, "folder": own["name"], "folder_id": own.get("folder"),
+                         "host": register.host_here()})
     checks = verify([row for part in parts for row in part.get("chains") or []], own["chains"], by=own["name"],
                      science=science.get("sha256"))
     for entry in dex["laws"]:
         check = checks.get(entry["law"])
         if check is not None:
-            entry["verified"] = [v for v in entry["verified"] if v.get("by") != own["name"]] + [check]
+            check = dict(check, **({"folder": own["folder"]} if own.get("folder") else {}))
+            entry["verified"] = [v for v in entry["verified"]
+                                 if not register.here_by(v, own["name"], own.get("folder"))] + [check]
     from graph_scale_dynamics.operations import dex_changes
     dex["changes"] = dex_changes.between(dex_changes.view_of_parts(parts), dex_changes.view(dex))
+    central = (state or {}).get("universality") or {}
+    dex["classes"] = {"found": ((state or {}).get(dex_groups.STATE) or {}).get("found"),
+                      "central": {key: central.get(key) for key in ("contract", "said", "classes", "laws", "at")
+                                  if central.get(key) is not None} or None}
+    dex["register"] = register.of(dex, state, dex.get("zones_read_in"))
     return dex
 
 
+WATCHED = (("mapped", "zone", "mapped"), ("pushes", "push", "ended"), ("classes", "class", "added"),
+           ("confirmed", "law", "of the dex verified here"), ("verified", "zone", "verified here"),
+           ("hits", "lucky hit", "listed"))
+
+
 def held_now(state: dict | None) -> dict:
-    return {"regions": len((state or {}).get("regions") or []),
-            "confirmed": int((((state or {}).get("dex_check") or {}).get("counts") or {}).get("confirmed") or 0)}
+    from graph_scale_dynamics.operations import dex_groups, register, zone_search
+    state = state or {}
+    groups = state.get(dex_groups.STATE) or {}
+    found = (groups.get("found") or {}).get("counts") or {}
+    noted = (register.held(state).get("verified") or {})
+    return {"regions": len(state.get("regions") or []),
+            "mapped": sum(1 for zone in zone_search.zones(state) if zone.get("stage") == "mapped"),
+            "pushes": len(state.get("pushed_done") or []),
+            "classes": len(groups.get("classes") or []) + int(found.get("classes") or 0)
+                       + len((state.get("universality") or {}).get("classes") or []),
+            "confirmed": int(((state.get("dex_check") or {}).get("counts") or {}).get("confirmed") or 0),
+            "verified": sum(1 for entry in noted.values() if entry.get("here")),
+            "hits": len(state.get("hits") or [])}
 
 
 def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str | None = None) -> Path:
@@ -675,11 +766,51 @@ def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str |
     dex = of_folder(repo, blobs=blobs, import_folder=root / imports.FOLDER, build=build)
     path = write(dex, root / FOLDER, str(dex["made_by"]["study"]))
     counts = document(dex)["counts"]
+    gone = prune(root / FOLDER, str(dex["made_by"]["study"]), keep=path)
     repo.set_flag(FLAG, json.dumps({"at": time.time(), "utc": utc_now(), "path": str(path), "counts": counts,
                                     "why": why or "written on the Map page", **held_now(state),
                                     "changes": (dex.get("changes") or {}).get("words") or [],
+                                    "check": dex["register"]["check"], "pruned": len(gone),
                                     "laws": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"])}, sort_keys=True))
     return path
+
+
+def stamp_of(path: Path) -> tuple[int, ...] | None:
+    found = STAMP.search(name_of(path))
+    return tuple(int(part) for part in found.groups()) if found else None
+
+
+def kept_of(stamps: list[tuple[int, ...]]) -> set[tuple[int, ...]]:
+    newest_first = sorted(stamps, reverse=True)
+    keep: set[tuple[int, ...]] = set()
+    for width, most, before_the_newest in ((4, KEPT_HOURLY, False), (3, KEPT_DAILY, False), (2, KEPT_MONTHLY, True)):
+        seen: list[tuple[int, ...]] = []
+        newest = newest_first[0][:width] if newest_first and before_the_newest else None
+        for stamp in newest_first:
+            if stamp[:width] == newest or stamp[:width] in seen:
+                continue
+            if len(seen) == most:
+                break
+            seen.append(stamp[:width])
+            keep.add(stamp)
+    return keep
+
+
+def prune(folder: Path, label: str, *, keep: Path | None = None) -> list[Path]:
+    folder = Path(folder)
+    if not folder.is_dir():
+        return []
+    ours = {}
+    for path in folder.iterdir():
+        if path.is_file() and path.name.startswith(f"{PREFIX}{label}_") and path.name.endswith(".tar.zst"):
+            stamp = stamp_of(path)
+            if stamp is not None and name_of(path) == f"{PREFIX}{label}_" + STAMP.search(name_of(path)).group(0)[1:]:
+                ours[path] = stamp
+    held = kept_of(list(ours.values()))
+    gone = [path for path, stamp in sorted(ours.items()) if stamp not in held and path != keep]
+    for path in gone:
+        path.unlink(missing_ok=True)
+    return gone
 
 
 def scoring_here(repo, study: str) -> set[str]:
@@ -702,9 +833,11 @@ def news(repo, state: dict, last: dict) -> str | None:
     if now["regions"] > int(last.get("regions") or 0):
         more = now["regions"] - int(last.get("regions") or 0)
         return f"{more} zone{'' if more == 1 else 's'} mapped since the last dex"
-    if now["confirmed"] > int(last.get("confirmed") or 0):
-        more = now["confirmed"] - int(last.get("confirmed") or 0)
-        return f"{more} law{'' if more == 1 else 's'} of the dex verified here since the last dex"
+    for key, what, did in WATCHED:
+        more = now[key] - int(last.get(key) or 0)
+        if more > 0:
+            plural = "" if more == 1 else "es" if what.endswith("ss") else "s"
+            return f"{more} {what}{plural} {did} since the last dex"
     return None
 
 
@@ -726,13 +859,15 @@ def keep(repo, root: Path, *, blobs: Path | None, now: float | None = None, buil
         return None
     clock = time.time() if now is None else float(now)
     last = written(repo)
+    if not last:
+        return write_folder(repo, root, blobs=blobs, build=build, why="the first of this folder")
     since = clock - float(last.get("at") or 0.0)
-    if since >= EVERY_SECONDS:
-        return write_folder(repo, root, blobs=blobs, build=build, why="an hour since the last")
     if since < NEW_GAP_SECONDS or clock - _LOOKED.get(str(root), -1e18) < LOOK_SECONDS:
         return None
     _LOOKED[str(root)] = clock
     why = news(repo, state, last)
+    if why is None and since >= EVERY_SECONDS:
+        why = "a day since the last"
     return None if why is None else write_folder(repo, root, blobs=blobs, build=build, why=why)
 
 
@@ -767,6 +902,7 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
     return done
 
 
-__all__ = ["CONTRACT", "FOLDER", "NAME", "TOP", "absorb", "files", "held_now", "is_dex_path", "keep", "level_of",
-           "like", "merge", "news", "of_folder", "own_part", "part_of_bundle", "part_of_dex", "read_part",
-           "scoring_here", "seeding", "standing", "verify", "write", "write_folder", "written"]
+__all__ = ["CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb", "document", "files",
+           "folder_id", "held_now", "is_dex_path", "keep", "kept_of", "level_of", "like", "merge", "news", "of_folder",
+           "own_part", "part_of_bundle", "part_of_dex", "prune", "read_part", "registered", "scoring_here", "seeding",
+           "stamp_of", "standing", "verify", "write", "write_folder", "written"]

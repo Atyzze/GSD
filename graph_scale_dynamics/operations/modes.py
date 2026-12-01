@@ -23,6 +23,10 @@ def zone_work(state: dict) -> str | None:
         return f"{aside[0].get('label') or str(aside[0].get('law'))[:12]} has its edges read"
     if dex_check.taken(state):
         return "a zone is chosen and waits to be taken"
+    from graph_scale_dynamics.operations import register
+    again = register.verifying(state)
+    if again:
+        return f"{len(again)} zone{'' if len(again) == 1 else 's'} of the register read again here"
     return None
 
 

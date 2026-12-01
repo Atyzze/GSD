@@ -155,8 +155,10 @@ def test_the_laws_of_a_dex_are_grouped_as_they_are_compared_and_their_fingerprin
             "the same light by size: how many probes read at each of four sizes, then one number in a quarter step")
         assert first["bar"][0] == ["empty", "empty", [0, 0, 0, 0], None, None, None]
         assert dex_groups.zone_of(focus.load(repo)) == {a: 1, b: 1, c: 2}
-        assert held["differs"] == [{"law": b, "code": "S179-C8-G2", "where": [
-            {"start": "square", "what": "d_s", "recorded": 2.5, "read": 2.0}]}], "where a law reads otherwise than recorded"
+        assert held["differs"] == [{"law": b, "code": "S179-C8-G2", "beyond": 1, "where": [
+            {"start": "square", "what": "d_s", "recorded": 2.5, "read": 2.0}]}], (
+            "where a law reads otherwise than recorded, and in how many numbers beyond the probes' tolerance")
+        assert held["differs_beyond"] == 1
         assert held["compared"] == 2 and set(dex_groups.prints(repo)) == {a, b, c}, (
             "a fingerprint recorded under another rule is not compared")
         assert held["unread"] == [{"law": e, "code": "S179-C8-G5"}]
@@ -184,4 +186,5 @@ def test_the_laws_of_a_dex_are_grouped_as_they_are_compared_and_their_fingerprin
         assert by[b]["fingerprint"] == here[b], "this folder's reading, not the one it was handed"
         assert "fingerprint" not in by[d], "a law not grouped here carries none from here"
         assert D.document(written)["counts"]["fingerprints"] == 3 and D.document(written)["counts"]["conditions"] == 3
-        assert by[a]["conditions"] == changed and "conditions" not in by[d], "and its conditions, its class's ground"
+        assert by[a]["conditions"] == dict(changed, whole=True) and "conditions" not in by[d], (
+            "and its conditions, its class's ground, marked as read once the probes of every seed had ended")

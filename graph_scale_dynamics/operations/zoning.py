@@ -6,6 +6,7 @@ CONTRACT = "gsd-zoning-1"
 KEY = "zoning"
 PARKED, MAPPED, ALONE, ON_PAPER, LEFT, UNREAD = "parked", "mapped", "alone", "on paper", "left", "not read"
 PASSED = "passed over"
+CENTRAL = "central"
 STATUSES = (PARKED, MAPPED, ALONE, ON_PAPER, PASSED, LEFT, UNREAD)
 DONE = (PARKED, MAPPED, ALONE, ON_PAPER, PASSED)
 WORDS = {PARKED: "its class keeps a lattice or reads nothing: no zone drawn",
@@ -14,6 +15,7 @@ WORDS = {PARKED: "its class keeps a lattice or reads nothing: no zone drawn",
          ON_PAPER: "its term set is forced on paper: written down, never run",
          PASSED: "passed over by the choice of zones: inside a zone already mapped, the central law of one, or "
                  "nothing left to draw a zone around",
+         CENTRAL: "the central law of a zone the register holds: a reading inside its zone, zoned with it",
          LEFT: "its zone waits to be searched, or is being searched",
          UNREAD: "the check has not read it, or denied it"}
 LISTED = 12
@@ -63,6 +65,10 @@ def of_laws(state: dict | None) -> dict[str, str]:
                 MAPPED if zone.get("stage") == "mapped" else ALONE)
         for law in zone.get("laws") or []:
             out[str(law)] = ON_PAPER if word == PASSED and str(law) in paper else word
+    from graph_scale_dynamics.operations import register
+    for law in register.central_laws(state):
+        if out.get(law) == UNREAD:
+            out[law] = CENTRAL
     return out
 
 
@@ -77,6 +83,8 @@ def reading(state: dict | None) -> dict | None:
     left = [zone for zone in offered if zone.get("status") in (dex_groups.WAITING, dex_groups.SEARCHING)
             and not passed(state, zone)]
     by = {status: sum(1 for word in laws.values() if word == status) for status in STATUSES}
+    if CENTRAL in laws.values():
+        by[CENTRAL] = sum(1 for word in laws.values() if word == CENTRAL)
     checked = (state or {}).get(dex_check.STATE) or {}
     grouped_yet = bool(zones)
     done = bool(laws) and grouped_yet and checked.get("done_utc") is not None and not left \
@@ -102,7 +110,7 @@ def reading(state: dict | None) -> dict | None:
 
 
 def said(by: dict, left: int, done: bool, hours_left: float | None) -> str:
-    parts = ", ".join(f"{by[status]:,} {status}" for status in DONE if by.get(status))
+    parts = ", ".join(f"{by[status]:,} {status}" for status in DONE + (CENTRAL,) if by.get(status))
     if done:
         return f"the zoning is done: every law is {parts or 'accounted for'}"
     more = f"; {by[LEFT]:,} laws in {left} zone{'' if left == 1 else 's'} left" if left else ""
@@ -123,5 +131,5 @@ def keep(state: dict) -> dict | None:
     return found
 
 
-__all__ = ["ALONE", "CONTRACT", "DONE", "KEY", "LEFT", "MAPPED", "ON_PAPER", "PARKED", "PASSED", "STATUSES", "UNREAD",
+__all__ = ["ALONE", "CENTRAL", "CONTRACT", "DONE", "KEY", "LEFT", "MAPPED", "ON_PAPER", "PARKED", "PASSED", "STATUSES", "UNREAD",
            "WORDS", "keep", "nothing_to_choose", "of_laws", "on_paper", "passed", "reading", "said"]

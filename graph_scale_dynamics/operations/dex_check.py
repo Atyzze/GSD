@@ -30,14 +30,56 @@ def laws_held(repo, campaign_id: str | None) -> list[str]:
         "SELECT candidate_id FROM campaign_candidates WHERE campaign_id=?", (str(campaign_id),)).fetchall())
 
 
-def owed(repo, state: dict | None) -> list[str]:
-    from graph_scale_dynamics.operations import study_seed
-    if not first(state) or (state or {}).get(ZONE):
+def to_judge(repo, state: dict | None) -> list[str]:
+    from graph_scale_dynamics.operations import register, study_seed
+    if not first(state):
         return []
     gone = study_seed.let_go(state)
     judged = ((state or {}).get(STATE) or {}).get("laws") or {}
+    again = register.verifying(state)
     return [law for law in laws_held(repo, study_seed.campaign_of(state))
-            if law not in gone and (judged.get(law) or {}).get("verdict") is None]
+            if law not in gone and ((judged.get(law) or {}).get("verdict") is None or law in again)]
+
+
+def read_again(repo, state: dict, root: Path | None, blobs: Path | None, science: str | None) -> int:
+    from graph_scale_dynamics.observability import fingerprint as F
+    from graph_scale_dynamics.operations import dex_groups, imports, register, zone_search
+    again = register.verifying(state)
+    if not again:
+        return 0
+    check = state[STATE]
+    folder = None if root is None else Path(root) / imports.FOLDER
+    level = int(check.get("verify_to") or F.AT_N)
+    theirs = None
+    done = 0
+    for law, asked in sorted(again.items()):
+        campaign = str(asked.get("campaign") or "")
+        if not campaign or zone_search.run_whole(repo, campaign, law, level) is None:
+            continue
+        rows: list[dict] = []
+        for record in records(state):
+            path = path_of(folder, str(record["bundle"]))
+            if path is not None:
+                rows += recorded(path).get(law) or []
+        own = chains_here(repo, campaign, blobs, {law}, study=str(state["study"]), science=science)
+        entry = judged(rows, own, [law], by=by_of(str(state["study"])), science=science)[law]
+        if theirs is None:
+            theirs = dex_groups.recorded(folder, records(state))
+        ours = dex_groups.print_of(repo, campaign, law, F.AT_N)
+        register.note(state, law, check=entry, recorded=theirs.get(law), ours=ours, campaign=campaign, n=level,
+                      whole=True)
+        if entry["verdict"] == Z.CONFIRMED:
+            was = check["laws"].get(law) or {}
+            check["laws"][law] = dict(entry, code=was.get("code"), score=was.get("score"), bundle=was.get("bundle"),
+                                      read_in=campaign)
+        done += 1
+    return done
+
+
+def owed(repo, state: dict | None) -> list[str]:
+    if not first(state) or (state or {}).get(ZONE):
+        return []
+    return to_judge(repo, state)
 
 
 def waiting(state: dict | None) -> bool:
@@ -211,7 +253,8 @@ def choose(repo, state: dict, without: set[str] | None = None) -> dict:
     radius = float(state["plan"]["neighbourhood"]["confirm_radius"])
     known, held, off = _codes(state), controls(), study_seed.let_go(state)
     resting = dex_groups.parked(state)
-    without = set(without or ()) | set(resting)
+    from graph_scale_dynamics.operations import register
+    without = set(without or ()) | set(resting) | register.central_laws(state)
     laws = {}
     for law, check in ((state.get(STATE) or {}).get("laws") or {}).items():
         if law in off or law in (without or ()):
@@ -313,7 +356,9 @@ def searched(repo, state: dict) -> dict[str, str]:
     laws = [law for law in ((state.get(STATE) or {}).get("laws") or {}) if law not in out]
     specs = {law: focus._spec_of(repo, campaign_id, law) for law in laws} if found else {}
     out = out | zone_search.passed_over(found, specs)
-    from graph_scale_dynamics.operations import dex_groups
+    from graph_scale_dynamics.operations import dex_groups, register
+    for law in register.central_laws(state):
+        out.setdefault(law, "the central law of a zone the register holds: a reading inside its zone")
     numbers = dex_groups.zone_of(state)
     taken = {numbers[centre]: centre for centre in list(out) if centre in numbers
              and out[centre].startswith(("the centre of", "searched before"))}
@@ -339,25 +384,29 @@ def next_zone(repo, state: dict) -> dict | None:
 
 def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = None, force: bool = False
          ) -> dict | None:
-    from graph_scale_dynamics.operations import focus, imports, study_seed
+    from graph_scale_dynamics.operations import dex_groups, focus, imports, register, study_seed
     from graph_scale_dynamics.reporting import science_contract
     state = focus.load(repo)
-    if not first(state) or state.get(ZONE) or not records(state):
+    if not first(state) or not records(state):
+        return None
+    chosen_before = bool(state.get(ZONE))
+    if chosen_before and not register.verifying(state):
         return None
     clock = time.monotonic() if now is None else float(now)
     if not force and clock - _LAST.get(str(state["study"]), -1e18) < EVERY_SECONDS:
         return None
     _LAST[str(state["study"])] = clock
     campaign_id = study_seed.campaign_of(state)
-    pending = owed(repo, state)
     check = state.setdefault(STATE, {"contract": CONTRACT, "began_utc": utc_now(), "laws": {}})
     check["campaign"] = campaign_id
     check["bundles"] = [r["bundle"] for r in records(state)]
     check["verify_to"] = level_of((repo.campaign(str(campaign_id)) or {}).get("spec"))[1] if campaign_id else None
     science = science_contract.science()[0].get("sha256")
+    added = read_again(repo, state, root, blobs, science)
+    pending = [law for law in to_judge(repo, state) if law not in register.verifying(state)]
     read = read_to_level(repo, campaign_id, pending)
-    ready = [law for law in pending if law in read or decided(repo, campaign_id, law)]
-    added = 0
+    probing = dex_groups.busy(repo, campaign_id, pending) if pending else set()
+    ready = [law for law in pending if (law in read or decided(repo, campaign_id, law)) and law not in probing]
     if ready:
         folder = None if root is None else Path(root) / imports.FOLDER
         rows: list[dict] = []
@@ -373,22 +422,33 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
                                       score=(known.get(law) or {}).get("score"),
                                       bundle=(known.get(law) or {}).get("bundle"))
             added += 1
-    check["counts"] = dict(Z.counts(check["laws"]), owed=len(pending) - added,
-                           held=len(laws_held(repo, campaign_id)))
+    left = len(pending) + len(register.verifying(state)) - len(ready)
+    check["counts"] = dict(Z.counts(check["laws"]), owed=left, held=len(laws_held(repo, campaign_id)))
+    if chosen_before:
+        if added:
+            dex_groups.group(repo, state, root)
+            state["events"].append({"at": utc_now(), "verified_again": added, "owed": left})
+        focus.save(repo, state)
+        return {"checked": added, "owed": left, "chosen": None, "none": False}
     chosen = None
     if not owed(repo, state):
-        from graph_scale_dynamics.operations import dex_groups
         dex_groups.group(repo, state, root)
-        second = dex_groups.second_size(repo, state)
-        if second and second["changed"]:
-            dex_groups.group(repo, state, root)
-        check["second"] = second
-        if not second or not second["waiting"]:
-            left = searched(repo, state)
-            state["passed_over"] = {law: str(why)[:120] for law, why in left.items()}
-            chosen = state[ZONE] = dict(choose(repo, state, without=set(left)), passed_over=len(left))
-            check["done_utc"] = utc_now()
-            state["events"].append({"at": utc_now(), "zone_chosen": chosen.get("code"), "why": chosen["why"][:300]})
+        sampled = (register.verify_again(repo, state, why="a dex of another host: one reading a zone is run here")
+                   if register.held(state).get("sample") == "owed" else None)
+        if sampled and sampled["released"]:
+            check["counts"]["owed"] = sampled["released"]
+        else:
+            second = dex_groups.second_size(repo, state)
+            if second and second["changed"]:
+                dex_groups.group(repo, state, root)
+            check["second"] = second
+            if not second or not second["waiting"]:
+                left_out = searched(repo, state)
+                state["passed_over"] = {law: str(why)[:120] for law, why in left_out.items()}
+                chosen = state[ZONE] = dict(choose(repo, state, without=set(left_out)), passed_over=len(left_out))
+                check["done_utc"] = utc_now()
+                state["events"].append({"at": utc_now(), "zone_chosen": chosen.get("code"),
+                                        "why": chosen["why"][:300]})
     elif added:
         state["events"].append({"at": utc_now(), "dex_checked": added, "owed": check["counts"]["owed"]})
     from graph_scale_dynamics.scheduling import work_groups
@@ -406,6 +466,7 @@ def taken(state: dict) -> dict | None:
 
 
 def words(state: dict) -> str | None:
+    from graph_scale_dynamics.operations import register
     if not first(state):
         return None
     check = (state or {}).get(STATE) or {}
@@ -413,19 +474,30 @@ def words(state: dict) -> str | None:
     if zone is None and not records(state):
         return None
     tally = check.get("counts") or {}
+    carried = int(tally.get("carried") or 0)
     said = (f"{tally.get('confirmed', 0):,} confirmed, {tally.get('denied', 0):,} denied, "
-            f"{tally.get('unmatched', 0):,} with no chain to compare")
+            f"{tally.get('unmatched', 0):,} with no chain to compare"
+            + (f", {carried:,} read in as recorded and not run again" if carried else ""))
     held = tally.get("held") or len({law for r in records(state) for law in list((r.get("laws") or {}))
                                      + list((r.get("laws_only") or {}))})
+    mode, again = register.held(state).get("mode"), len(register.verifying(state))
+    taken = "the dex read in as recorded" if mode in (register.AS_RECORDED, register.ONE_A_ZONE) else "the dex verified"
     second = check.get("second") or {}
     if zone is None and second.get("waiting"):
-        return (f"the dex verified ({said}); before a zone is chosen every law that is not parked is read at "
+        return (f"{taken} ({said}); before a zone is chosen every law that is not parked is read at "
                 f"N={int(second['n']):,}: {int(second['read']):,} of {int(second['wanted']):,} read")
+    left = int(tally.get("owed") or 0)
+    if zone is None and mode in (register.AS_RECORDED, register.ONE_A_ZONE) and left and not again:
+        return (f"{taken} ({said}); {left:,} law{'' if left == 1 else 's'} the record holds no whole reading of "
+                f"{'is' if left == 1 else 'are'} run here first, then a zone is chosen")
+    if zone is None and mode == register.ONE_A_ZONE and again:
+        return (f"{taken} ({said}); one reading a zone is run here and compared with the record before a zone is "
+                f"chosen: {again:,} still to read")
     if zone is None:
         return (f"verifying the dex first: {len(check.get('laws') or {}):,} of {held:,} laws read "
                 f"again ({said}); no law is taken into focus before every law has read")
     if zone.get("chosen") is None:
-        return f"the dex verified ({said}); {zone['why']}"
+        return f"{taken} ({said}); {zone['why']}"
     return None
 
 
@@ -435,7 +507,7 @@ def reading(state: dict | None) -> dict | None:
         return None
     check = (state or {}).get(STATE) or {}
     rows = [dict(entry, law=law) for law, entry in (check.get("laws") or {}).items()]
-    order = {Z.DENIED: 0, Z.UNMATCHED: 1, Z.CONFIRMED: 2}
+    order = {Z.DENIED: 0, Z.UNMATCHED: 1, Z.CONFIRMED: 2, Z.CARRIED: 3}
     rows.sort(key=lambda r: (order.get(r.get("verdict"), 3), -int(r.get("score") or 0), str(r.get("code") or "")))
     return {"contract": CONTRACT, "campaign": check.get("campaign"), "bundles": check.get("bundles") or [],
             "counts": check.get("counts") or {}, "began_utc": check.get("began_utc"), "done_utc": check.get("done_utc"),
@@ -448,4 +520,4 @@ def reading(state: dict | None) -> dict | None:
 
 __all__ = ["CONTRACT", "SCORES_FLAG", "STATE", "ZONE", "by_of", "chains_here", "choose", "controls", "decided", "first", "judged",
            "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "owed", "path_of", "read_to_level", "reading", "recorded",
-           "records", "note_scores", "scores_of", "scores_recorded", "searched", "taken", "verdict_of", "waiting", "words"]
+           "records", "note_scores", "scores_of", "scores_recorded", "searched", "taken", "to_judge", "verdict_of", "waiting", "words"]

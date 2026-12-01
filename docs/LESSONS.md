@@ -29,6 +29,67 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 918
+
+One build on study 183's first bundle (2026-12-01). What went wrong or nearly did, each with its case:
+
+* **A reading is taken when everything it is made of has ended.** The check judged a law when its simulations were
+  done and the grouping read it in the same pass, while the probes of its last seeds were still queued; the
+  reading was a mean over the seeds read so far and was never taken again. 49 laws of study 183 then "read
+  otherwise" on chains the same to the bit, and at least 10 were classed from one seed of three. The zone search
+  had waited on the analysis queue since 910 (`run_whole`); the check did not. When a step waits for a thing to be
+  whole, grep for every other reader of the same thing.
+* **A number that cannot differ, and does, is a fault to find before anything is built on it.** The probes are
+  seeded by the seed, the size and the start; the same graph reads the same. The page had said "49 read otherwise
+  than the dex recorded" since 909 and it was read as a property of the laws.
+* **A count from a reconstruction is not said of the reading.** The first test of the cause rebuilt each law's
+  reading from report 28's means and found 90 laws differing; 39 of those were the rebuild's own (the report holds
+  a probe's mean where the reading says nothing, a probe read on half the seeds or fewer). What held was what
+  needed no rebuild: a number with no standard error has one seed behind it.
+* **A list sent mid-build is answered at once, each point with its build.** The operator sent eight points while
+  918 was half made. Two had their cause in a minute's reading of the code (the two empty cells of the fleet
+  ladder; the seed a design draws); one changed the build (one bar, not two); the rest took a build number.
+* **A sandbox on another CPU reads the table's last digit otherwise.** The bundled OpenBLAS picks its kernel by
+  the CPU; on a Sapphire Rapids Xeon one cell's standard error differs from the host's in the 16th digit and
+  `tests/unit/test_the_d_s_margins_are_measured.py` fails on the untouched tree. `OPENBLAS_CORETYPE=SkylakeX` in
+  the prefix file gives the host's digits (`docs/agent/ENVIRONMENT.md`, section 9). It is also why the register
+  compares a chain to the bit and a probe's reading within its tolerance.
+* **Run the contracts before the pages are written, not after.** The check made once only first set a held
+  law's state itself and set it back to run it again; `tests/contract/test_one_decision_mechanism.py` allows three
+  callers to move a law's state and refused both, an hour of pages later. The mend was the better design: a held
+  law stays held, and a reading of it is bought whole where a zone's steps are bought. A contract test is read
+  with the plan, and run with the first code.
+* **Carrying a record carries its faults.** Taken as recorded, dex 183's ten readings of one seed would have been
+  ten classes of the new study. What marks a partial reading in the record itself (no standard error on any
+  number) decides whether it is taken; what cannot be told from the record is said as a limit.
+* **Say which input a number came from.** "103 zones" was the register of dex 183 made with its folder's grouping;
+  the tool on the file alone prints 244, and a folder carrying it on, 98. Each is right of its own input, and a
+  page that gives one says which.
+* **A default taken on an open question is not a licence to build on it.** Study 184 was designed in 918 on the
+  recommendation while the question stood; the answer was to wait for 183's last data, and its design, criterion,
+  reader and tests came out again. Taking a default is for what the build needs to go on; a study is theirs to ask for.
+* **Run the lane on the untouched tree before the first change**, alone: it found the cell above and one timeout
+  that was only the load of a bundle read beside it.
+* **The digest the plan page carried until 917**, kept here whole. Twice a thing was said of the code before the code
+  was read. A turn was ended on a request to go on. Print a key's or a diff's size before its value; grep code files
+  only. Wait inside a call: the sandbox runs only while a call is open, a detached lane included. Grep for every reader
+  of what a step removes. A file created as root in the tree or under `/dev/shm/gsd-claude` stops the PostgreSQL lane
+  run as `claude`; `chown -R claude:claude` both before a lane. Edit in a clone while a lane runs in the tree. A page's
+  test goes through the path the page reads. The code carries no docstring either, a test included, and every `zip` says
+  `strict=` (821 and 828 each failed their release lane on one). Make each build's changes on the
+  tree it delivers. 806: a clock hides in more places than the engine: grep for every reader of time, and for every
+  rule that reads what is in flight. 807: a confirmation must do work. 809: the fast lane runs in one process; when it
+  touches most of the tree the full lane is faster on two cores. 884: `tools/package_release.py` leaves out a file git
+  does not track (its log says "left out"): `git add` a new file before the release. The PostgreSQL lane runs only as
+  `claude` (`runuser -u claude -- bash -c 'source /home/claude/prefix.sh && ...'`); as root it is skipped. The operator
+  is "they" in every tracked text (`tests/contract/test_the_operator_is_they.py`), and no code or test line carries a
+  rule with its author and date.
+* **Read the standing decisions on a page before changing it** (839, 840). 839 planned a mouse-over on the fleet ladder's cells before reading 787's rule (headers only): read the standing
+  decisions on a page before changing it. 840's plan named `stop_at_move`, which the engines no longer have: a name
+  in a plan is checked against the code. 840's notes said no top scorer had a cut seed, read from an earlier score;
+  841's replay of the whole design found 7 scoring laws a stopping cut gate would lose: a gate is replayed on a
+  bundle's decisions under the whole design (`tools/design_on_a_bundle.py`) before it is called safe.
+
 ## From the session of 917
 
 A build of pages, made while study 183 ran its first hour.
