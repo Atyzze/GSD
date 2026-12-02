@@ -28,6 +28,10 @@ And:
 * Do not build a recommendation on an idea of the operator's before saying it back to them. Their "two sets of probes"
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
+* Do not compare two readings that differ in more than the one thing asked about: a scheme moves an edge as a seed
+  would (935). Do not judge a rule on the data it was chosen on (936).
+* Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
+  was held to (929).
 
 ## From the session of 936
 
@@ -61,6 +65,14 @@ And:
 * **A conformance test reads data the code under test did not make.** The first test ran the engine to make its
   record and then compared the engine with it; it could not fail. Eight chains the fleet recorded for study 181 are
   the fixture that can.
+
+## From the session of 933
+
+* **Price a step before it is bought, and list what is refused.** The decision engine priced a rung's first chunk;
+  the push and the zone search did not, so a seed could pass its budget inside a chunk nobody priced. One function,
+  the engine's own, now prices all three, and every refusal is listed with its price for the operator to read.
+* **A refusal must not leave a waiter behind.** A size refused on the zone search was first queued as nothing and
+  waited for as if it ran; the point is read without it, and bought again it stays refused.
 
 ## From the session of 932
 
