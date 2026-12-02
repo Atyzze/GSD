@@ -630,7 +630,7 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
     second = groups.get(SECOND) or {}
     zoned = (state or {}).get(zoning.KEY) or {}
     judged = check.get("laws") or {}
-    again = register.verifying(state)
+    again = register.to_read_again(state)
     began = check.get("began_utc")
     held = int(check_phase.get("of") or 0)
     names = dict(PHASES)
@@ -697,8 +697,9 @@ def phase_now(phases: list[dict]) -> dict | None:
 def check_title(mode: str | None, level: int, again: int) -> str:
     from graph_scale_dynamics.operations import register
     if mode == register.AS_RECORDED:
-        return ("read in as recorded: the same science on this host model, no law run again"
-                + (f"; {again:,} zone{'' if again == 1 else 's'} read again here to N={int(level):,}" if again else ""))
+        return (f"read in as recorded: the same science on this host model, one reading a zone run here again to "
+                f"N={int(level):,} and compared chain by chain before the zoning"
+                + (f"; {again:,} zone{'' if again == 1 else 's'} being read" if again else ""))
     if mode == register.ONE_A_ZONE:
         return f"read in as recorded, one reading a zone run here to N={int(level):,} and compared with the dex"
     return f"every law run again to N={int(level):,} and compared, chain by chain"
@@ -715,7 +716,7 @@ def sync(repo, state: dict | None) -> dict | None:
     sizes, level, seeds = dex_check.level_of((repo.campaign(str(home)) or {}).get("spec")) if home else ([], 0, 3)
     gone = study_seed.let_go(state)
     held = [law for law in dex_check.laws_held(repo, home) if law not in gone]
-    judged, again = check.get("laws") or {}, register.verifying(state)
+    judged, again = check.get("laws") or {}, register.to_read_again(state)
     cannot = dex_check.cannot(state)
     run_here = [law for law in held if law not in cannot
                 and ((judged.get(law) or {}).get("verdict") != Z.CARRIED or law in again)]

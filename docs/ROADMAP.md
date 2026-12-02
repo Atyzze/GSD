@@ -350,17 +350,9 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    study 183 and holds study 184 (their words of 2026-12-02 05:08), and **928** is the handover (05:10). The
    next ones, reordered on the operator's points of 2026-12-02 09:24 and their go of 10:08: **929** (made) the Dex
    page one story: five phases, one ledger, local time and a clock, the ladder's marks from their own counts;
-   **930** (made) pages that update in place, the law page reading the dex; **931** verified before zoned (its
-   acceptance in `docs/agent/NEXT_BUILD.md`); then, each with its acceptance:
-
-   **932, classes, the unit of the result** (the operator, 09:24: "perhaps of calling it zones, we need to call it
-   classes, since my bet is they'll have multiple zones showing identical behavior"). The found class (the outcomes a
-   zone's starts reach, whichever start: their definition of 2026-12-01 16:27) named from its outcome signature, not
-   its rank, as are outcomes and zones, so K11 does not become K12; the Top page by class, its zones folded under it,
-   its chosen central law (the deepest verified central among its zones) and its readings by size, in the dex and here;
-   the Dex page's two class tables one, scheme 916's words each class's description and still what parks. **Acceptance**:
-   two dexes of 184 written an hour apart name every class and zone alike; on 184's dex the Top page lists its 46
-   classes with their zones under them and the zones no class holds yet apart.
+   **930** (made) pages that update in place, the law page reading the dex; **931** (made) verified before zoned,
+   every tick saying its failure, study 185 designed; **932** classes the unit of the result (its acceptance in
+   `docs/agent/NEXT_BUILD.md`); then, each with its acceptance:
 
    **933, each class pushed to its N limit, every first chunk priced** (the old 930, roadmap item 5, and the operator's
    option C of 10:08: "we set a budget in advance for everything. And then we note it down whenever it's exceeded so we

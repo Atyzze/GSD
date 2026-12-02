@@ -136,6 +136,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_184_criterion.json",
    "laws": 10000,
    "status": "designed on 927 from study 183's bundle of 2026-12-02T04:05:20Z, the dex of 183 to be read in at its start; starts on 927 in a folder of its own"
+  },
+  {
+   "id": "185",
+   "notes": "Study 185, the zoning verified before it begins: 184's design on four new seeds, on the build that verifies a dex taken as recorded; the dex 184 writes once its zoning is done is taken as recorded and one reading a zone run again and compared chain by chain before the second size and the first zone; a zone that differs is read otherwise and searched as the rest; a failing tick of the controller said with its place; on build 931.",
+   "design": "graph_scale_dynamics/resources/readings/study_185_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_185_criterion.json",
+   "laws": 10000,
+   "status": "designed on 931 from study 184's first bundle of 2026-12-02T08:21:37Z, the dex 184 writes once its zoning is done to be read in at its start; starts on 931 in a folder of its own"
   }
  ]
 }

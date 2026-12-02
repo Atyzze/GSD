@@ -29,6 +29,15 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 931
+
+* **A fallback written for one path is a stall on the next.** The search read a centre from the dex's campaign or
+  from the record; a centre read again in the edges' campaign had neither and waited for its wait to be given up.
+  No study had reached it, because only another host's dex made such a run. When a new path joins an old one, walk
+  every reader of the state it changes.
+* **A check that runs once, before the classes move, checks the classes before they moved.** The second size draws
+  new zones; a sample taken before it leaves them unread.
+
 ## From the session of 930
 
 * **A scroll set back after a redraw lands on the page as it is then, not as it will be.** The law page cleared

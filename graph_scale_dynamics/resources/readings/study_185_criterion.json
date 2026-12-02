@@ -1,0 +1,25 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "185",
+ "committed_utc": "2026-12-02T10:45:07Z",
+ "committed_before": "study 185's first start, in any folder, and before any law it names was run in it",
+ "design": "graph_scale_dynamics/resources/readings/study_185_design.json",
+ "design_sha256": "a91cec21997f985627113f6131764c6265484366d2d4de51ff53553b4fb4aea5",
+ "question": "The operator's (2026-12-01 12:01, asked again 2026-12-02 05:08 once study 183 had stopped twice): does the fleet map the dex's zones to the end by itself, with no search left waiting, no step failing, no worker idle while runs are queued and no run claimed only to be stopped, and keep the workers busy afterwards? And, the laws and the seeds being 183's: does build 927 read them as build 916 did?",
+ "read_on": "a bundle's own files only, each prediction by tools/study_185_reading.py, written and tested before this design on 184's reader, P1 and P3 its own: focus.json (the register's verified zones, the dex's check and its second size, the laws this folder cannot run, the zones offered, each zone searched with its edges, the zoning's state, whether the step or a part of it failed, the scouts, the most laws pushed at once), study.json (when the study began, the blind campaigns' graphs) and each campaign's evidence/system.json (its core-seconds, those of its interrupted attempts, the workers)",
+ "numbers_from": "study 184's first bundle of 2026-12-02T08:21:37Z read on build 929 (its notes): the dex of 183 taken as recorded, 12 laws run again and confirmed chain by chain, none differing, 1 it cannot run; 33 zones verified to the bit by the folder's later runs and none read otherwise; 23 zones offered once the second size was read; 114 of 114 laws read at 16,384; 9 of 15 edges held (60%); the rest as 184's criterion, its bands kept until 184's last bundle is read",
+ "predictions": {
+  "P1": "before the first zone is chosen, every zone of the dex this folder can run has had one reading run here and compared with the record chain by chain; none is read otherwise and at least 95% are to the bit",
+  "P2": "of the dex's laws not parked at 4,096, at least 90% are read at N=16,384 before the first zone is chosen, and none is still waited for",
+  "P3": "18 to 30 zones are offered once the second size is read (23 in study 184)",
+  "P4": "at least 50% of the edges read at 16,384 hold where they were found, judged from ten edges; and every edge that does not hold says where it is at 16,384 or that its reading was given up",
+  "P5": "the zoning says it is done within 14 hours of the second size's start, at most 2 searches gave a wait up, and no search was given up for failing",
+  "P6": "the focus's step never failed as a whole and no part of it failed, to the bundle",
+  "P7": "once the zoning is done, the fleet has computed for at least 85% of its workers' time since the study began",
+  "P8": "at most 5% of the study's core-hours went to attempts that were interrupted",
+  "P9": "once the zoning is done the blind draw has run graphs, the scouts have looked at blind laws, and at least 2 laws were pushed side by side"
+ },
+ "not_predicted": "what the blind draw finds; whether the central laws fall into fewer universality classes than there are laws (23 of 23 in study 183); whether 183's six lucky hits are found again, a search from recorded edges making fewer steps than one from nothing; how long a zone the dex records takes to search again, which is the number the benchmark of the zoning starts from",
+ "passes": "when P1 to P9 hold on the first bundle sent after the zoning says it is done, or after 16 hours from the second size's start, whichever comes first; an earlier bundle is a progress reading, each prediction said as holding, failing or not yet",
+ "what_follows": "a pass: a dex taken as recorded is verified before it is used, and the map of zones rests on readings this folder made. A failure of P1 says a reading changed between 927 and 931 or a chain is not what the record holds, the first thing to find, named by its zone; of P3, that 184's classes do not read here as they did there; the rest as 184's criterion"
+}

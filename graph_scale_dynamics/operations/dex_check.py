@@ -573,8 +573,8 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
     chosen = None
     if not owed(repo, state):
         dex_groups.group(repo, state, root)
-        sampled = (register.verify_again(repo, state, why="a dex of another host: one reading a zone is run here")
-                   if register.held(state).get("sample") == "owed" else None)
+        sampled = (register.verify_again(repo, state, why=register.sample_why(state))
+                   if register.sample_owed(state) else None)
         if sampled and sampled["released"]:
             check["counts"]["owed"] = sampled["released"]
         else:
@@ -582,7 +582,12 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
             if second and second["changed"]:
                 dex_groups.group(repo, state, root)
             check["second"] = second
-            if not second or not second["waiting"]:
+            drawn = (register.verify_again(repo, state, why=register.DRAWN_WHY)
+                     if (not second or not second["waiting"]) and register.held(state).get("mode") in register.SAMPLED
+                     and register.one_of_each(state) else None)
+            if drawn and drawn["released"]:
+                check["counts"]["owed"] = drawn["released"]
+            elif not second or not second["waiting"]:
                 left_out = searched(repo, state)
                 state["passed_over"] = {law: str(why)[:120] for law, why in left_out.items()}
                 chosen = state[ZONE] = dict(choose(repo, state, without=set(left_out)), passed_over=len(left_out))
@@ -630,7 +635,7 @@ def words(state: dict) -> str | None:
     if zone is None and mode in (register.AS_RECORDED, register.ONE_A_ZONE) and left and not again:
         return (f"{taken} ({said}); {left:,} law{'' if left == 1 else 's'} the record holds no whole reading of "
                 f"{'is' if left == 1 else 'are'} run here first, then a zone is chosen")
-    if zone is None and mode == register.ONE_A_ZONE and again:
+    if zone is None and mode in register.SAMPLED and again:
         return (f"{taken} ({said}); one reading a zone is run here and compared with the dex before a zone is "
                 f"chosen: {again:,} still to read")
     if zone is None:

@@ -409,6 +409,8 @@ def _focus(repo) -> dict | None:
         found["push_now"] = push.for_the_bundle(repo, found)
         found["failing"] = focus.failing(repo)
         found["failed_before"] = focus.failed_before(repo)
+        from graph_scale_dynamics.operations import ticks
+        found["ticks"] = ticks.for_the_bundle(repo)
     return found
 
 

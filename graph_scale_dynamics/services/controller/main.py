@@ -64,39 +64,38 @@ def timings_of_a_campaign_no_engine_pass_reads(repo: Repo, log: Log, campaign_id
 
 
 def dex_pass(repo: Repo, log: Log, root: Path | None, blobs: Path | None) -> None:
-    from graph_scale_dynamics.domain.version import BUILD_NUMBER
-    from graph_scale_dynamics.operations import dex, dex_check, dex_groups, hosts, imports
+    from graph_scale_dynamics.operations import ticks
     if root is None:
         return
-    try:
-        noted = hosts.note(repo) if hosts.due(repo) and focus.load(repo) is not None else None
-        if noted is not None:
-            log.write("host_noted", host=noted["id"], cpu=str(noted["host"].get("cpu"))[:120])
-        for found in dex.absorb(repo, root / imports.FOLDER):
-            log.write("dex_read_in", bundle=str(found.get("bundle"))[:80], laws=found.get("laws_added"),
-                      standing=found.get("laws_standing"), refused=found.get("refused"))
-        checked = dex_check.keep(repo, root, blobs=blobs)
-        if checked and (checked["checked"] or checked["chosen"] or checked["none"]):
-            log.write("dex_checked", checked=checked["checked"], owed=checked["owed"], zone=checked["chosen"],
-                      no_zone=checked["none"])
-        dex_check.note_scores(repo, focus.load(repo))
-        grouped = dex_groups.keep(repo, root)
-        if grouped:
-            log.write("dex_grouped", laws=grouped["laws"], zones=grouped["zones"], classes=grouped["classes"],
-                      alone=grouped["alone"], differs=grouped["differs"], unread=grouped["unread"])
-        written = dex.keep(repo, root, blobs=blobs, build=BUILD_NUMBER)
-        if written is not None:
-            log.write("dex_written", path=str(written), why=str(dex.written(repo).get("why"))[:200])
-    except Exception as exc:  # noqa: BLE001
-        try:
-            repo.conn.rollback_if_open()
-        except Exception:  # noqa: BLE001
-            pass
-        log.write("dex_failed", error=f"{type(exc).__name__}: {exc}"[:400])
+    ticks.run(repo, log, ticks.DEX, lambda: _dex_pass(repo, log, root, blobs), event="dex_failed")
+
+
+def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
+    from graph_scale_dynamics.domain.version import BUILD_NUMBER
+    from graph_scale_dynamics.operations import dex, dex_check, dex_groups, hosts, imports
+    noted = hosts.note(repo) if hosts.due(repo) and focus.load(repo) is not None else None
+    if noted is not None:
+        log.write("host_noted", host=noted["id"], cpu=str(noted["host"].get("cpu"))[:120])
+    for found in dex.absorb(repo, root / imports.FOLDER):
+        log.write("dex_read_in", bundle=str(found.get("bundle"))[:80], laws=found.get("laws_added"),
+                  standing=found.get("laws_standing"), refused=found.get("refused"))
+    checked = dex_check.keep(repo, root, blobs=blobs)
+    if checked and (checked["checked"] or checked["chosen"] or checked["none"]):
+        log.write("dex_checked", checked=checked["checked"], owed=checked["owed"], zone=checked["chosen"],
+                  no_zone=checked["none"])
+    dex_check.note_scores(repo, focus.load(repo))
+    grouped = dex_groups.keep(repo, root)
+    if grouped:
+        log.write("dex_grouped", laws=grouped["laws"], zones=grouped["zones"], classes=grouped["classes"],
+                  alone=grouped["alone"], differs=grouped["differs"], unread=grouped["unread"])
+    written = dex.keep(repo, root, blobs=blobs, build=BUILD_NUMBER)
+    if written is not None:
+        log.write("dex_written", path=str(written), why=str(dex.written(repo).get("why"))[:200])
 
 
 def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None = None,
                 blobs: Path | None = None) -> dict | None:
+    from graph_scale_dynamics.operations import ticks
     for campaign in active:
         if is_engine_campaign(campaign["spec"]):
             _completion(repo, log, campaign)
@@ -114,26 +113,17 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
         focused = None
     if focused and focused["added"]:
         log.write("study_focus", law=focused["label"], stage=focused["stage"], added=focused["added"])
-    try:
-        pushed = push_ladder.tick(repo)
-    except (ValueError, KeyError, TypeError, IndexError) as exc:
-        log.write("push_ladder_failed", error=f"{type(exc).__name__}: {exc}"[:400])
-        pushed = None
+    pushed = ticks.run(repo, log, ticks.PUSH, lambda: push_ladder.tick(repo), event="push_ladder_failed",
+                       errors=(ValueError, KeyError, TypeError, IndexError))
     if pushed and (pushed.get("queued") or pushed.get("ended")):
         log.write("push_ladder", **{k: v for k, v in pushed.items() if k in ("law", "queued", "seeds", "at_once",
                                                                               "passes", "ended")})
-    try:
-        on_paper = paper_shadow.tick(repo)
-    except paper_shadow.ERRORS as exc:
-        log.write("paper_shadow_failed", error=f"{type(exc).__name__}: {exc}"[:400])
-        on_paper = None
+    on_paper = ticks.run(repo, log, ticks.PAPER, lambda: paper_shadow.tick(repo), event="paper_shadow_failed",
+                         errors=paper_shadow.ERRORS)
     if on_paper and on_paper.get("differ"):
         log.write("paper_shadow", starts=on_paper["starts"], agree=on_paper["agree"], differ=on_paper["differ"])
-    try:
-        scouted = scouts.tick(repo)
-    except scouts.ERRORS as exc:
-        log.write("scouts_failed", error=f"{type(exc).__name__}: {exc}"[:400])
-        scouted = None
+    scouted = ticks.run(repo, log, ticks.SCOUTS, lambda: scouts.tick(repo), event="scouts_failed",
+                        errors=scouts.ERRORS)
     if scouted:
         log.write("scouts", **{key: value for key, value in scouted.items() if isinstance(value, int)})
     dex_pass(repo, log, root, blobs)

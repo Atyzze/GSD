@@ -1199,6 +1199,18 @@ it cannot run. On study 183's bundle of 2026-12-02T04:05Z it reads P5 and P8 as 
 
     python3 tools/study_184_reading.py <bundle or its .tar.zst> [--json <out>]
 
+## tools/study_185_reading.py
+
+Study 185's criterion read on a bundle (931, contract `gsd-study-185-reading-1`;
+`graph_scale_dynamics/resources/readings/study_185_criterion.json`, P1 to P9), 184's reader with its own P1 and P3.
+P1 from `focus.json`: every zone of the dex the folder can run (`dex_groups.zones`) had one reading run here and
+compared with the record (`register.verified`, or a law the check confirmed) before the first zone was chosen
+(`dex_check.done_utc`), none read otherwise (each named with its zone and where), at least 95% to the bit; P3 the
+zones offered, 18 to 30 (23 in study 184). P2 and P4 to P9 are 184's. Beside them, not predicted: what the
+controller's other ticks failed, from the bundle's `ticks`.
+
+    python3 tools/study_185_reading.py <bundle or its .tar.zst> [--json <out>]
+
 ## tools/study_baseline.py
 
 A study's bundle read law by law into one baseline (784): each law's campaign, kind, terms, last decision, largest
