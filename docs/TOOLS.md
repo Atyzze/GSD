@@ -359,6 +359,25 @@ cores on the Rust engine); judged: `docs/readings/damaged_torus_1_judged.md` (D1
     python3 tools/damaged_torus.py run --out <runs.json> [--jobs 2]
     python3 tools/damaged_torus.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
 
+## tools/mender_screen.py
+
+The parked keepers tested for mending (926, contract `gsd-mender-screen-1`; criterion
+`graph_scale_dynamics/resources/readings/mender_screen_criterion.json`, M1 to M4, committed before its seeds ran).
+`keepers` reads a dex's `dex.json` and writes the laws its classing parks as keeping a lattice, each with the
+lattices it keeps (`resources/readings/mender_screen_1_keepers.json`: 150 laws, 175 pairs, of the dex of study 183;
+the operator's dex stays outside the tree, so unpack it in a directory of its own and run this with `-I`). `run`
+starts every law at every lattice it keeps, whole and with 1 edge in 256 rewired, at 4,096 nodes for 250 sweeps
+on three seeds, with P1 as the control, on the engine a worker resolves and under the survey's cap of mean degree
+and work budget (`research/mender_screen.py`); a run already in the file is not run again. `judge` gives each pair
+one of seven words on the medians (mends, clears, eases, frozen, spreads, collapses, loses), counts them by
+lattice, names the ten that end nearest, reports the probes on the first seed and judges the four predictions.
+The 528 runs are `graph_scale_dynamics/resources/readings/mender_screen_1_runs.json` (25 minutes of two cores on
+the Rust engine); judged: `docs/readings/mender_screen_1_judged.md` (passes; none mends).
+
+    python3 -I tools/mender_screen.py keepers <dex folder>/dex.json --out <keepers.json>
+    python3 tools/mender_screen.py run --out <runs.json> [--jobs 2]
+    python3 tools/mender_screen.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
+
 ## tools/planted_control.py
 
 The planted control (923, contract `gsd-planted-control-1`; criterion

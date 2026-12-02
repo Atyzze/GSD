@@ -1758,6 +1758,18 @@ checkpoint's block: the edges that differ from the torus by label, its energy be
 (`research/chained_family.read_graph`). `checks` holds the criterion's nine predictions over the medians and
 names each place one fails.
 
+**The mender screen** (`research/mender_screen.py`, `tools/mender_screen.py`, gsd-mender-screen-1, 926) asks of
+every law a dex parks as a keeper whether it mends a lattice or only keeps one that is whole. `keepers` takes
+them from a dex by the dex's own classing (`observability/conditions.class_of`, role `keeps`), each with the
+lattices it keeps; `lattice` is the start's own graph (`measurements/starts`), `rewired` the same with a share of
+its edges taken out and as many put between random pairs. A run is the engine a worker resolves, called with
+`job_limits`: the survey's cap of mean degree and its work budget for a seed (`job_creation.one_shot_policy`), so
+a start that fills ends at the cap and a run the budget stops is read where it stopped, or not read when its
+damaged start never began. An end is read by label against the lattice and against the whole start's end under
+the same law and seed, since a keeper may move its lattice's edges and still keep it. `classed` gives one of
+seven words on the medians in a fixed order; `judged` counts them and holds the criterion's four predictions.
+Nothing is written to a folder.
+
 ## What the fleet does that the sections above leave out
 
 * **It finds its own size**, up to one worker per physical core: it aims at 75% host CPU, learns what one child costs

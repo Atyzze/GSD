@@ -2140,7 +2140,8 @@ made; a time without a Z is the operator's local time.
 * **The parked keepers are tested for mending** (2026-12-02 03:13, on 924's question "Do you want them tested
   for mending, each started at its lattice with 1 in 256 of the edges rewired? I recommend yes, as a build after
   926": "Yes."; and "How's the general work/road map going currently?", answered in the conversation with the
-  table of 918 to 925 and what waits on them). It is 927; the zoning as a benchmark moves to 928. 925.
+  table of 918 to 925 and what waits on them). Planned at 925 as 927 and made as 926, the push's remainder moving
+  to 927 (926's notes say why); the zoning as a benchmark is 928. 925, 926.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

@@ -90,6 +90,15 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `damaged_torus_1_judged.md` (it does not pass: seven of nine predictions hold, D1 and D8 fail on a torus caught a few
   edges from whole at beta 2; no damage from 1 in 256 up is mended by the law's own moves or by the local walk at
   any temperature, and the whole torus melts at beta 1).
+* Whether the dex's parked keepers mend a lattice or only keep one that is whole (926, `tools/mender_screen.py`):
+  the laws the dex of study 183 classes as keeping a lattice, each with the lattices it keeps,
+  `graph_scale_dynamics/resources/readings/mender_screen_1_keepers.json`, written from the operator's dex before the
+  criterion; its criterion, `graph_scale_dynamics/resources/readings/mender_screen_criterion.json`, committed before
+  any of its seeds ran; the 528 runs as the tool wrote them,
+  `graph_scale_dynamics/resources/readings/mender_screen_1_runs.json`; judged,
+  `graph_scale_dynamics/resources/readings/mender_screen_1_judged.json`, and as a page here,
+  `mender_screen_1_judged.md` (passes: none of 175 pairs mends; 3 clear the edges put in, 11 ease, 84 spread and 77
+  lose more than half of their lattice to a damage of 1 edge in 256).
 * Which lattices a law can tell from a random graph (built at 757, read again on the final code at 816,
   `tools/start_admission.py`): its criterion, `graph_scale_dynamics/resources/readings/start_admission_criterion_2.json`,
   757's in today's names, committed before it was run; judged,

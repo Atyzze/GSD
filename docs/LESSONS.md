@@ -29,6 +29,22 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 926
+
+* **Try a harness at the length it will run, not at two sweeps.** 923's first lesson was written two builds ago:
+  make every ending happen once, small. Every pair was tried for two sweeps and passed; at 250 one law's damaged
+  lattice filled without end and the pass was stopped a third of the way in. A sample at the full length would
+  have shown it in a minute.
+* **"As a job calls it" means its cap and its budget too.** The criterion promised the engine called as a job
+  calls it and the harness called it bare. The fleet never runs a chain without a cap of mean degree and a
+  budget of work; a harness that does can meet a chain the fleet never would.
+* **Change the order of a plan when what a build stands on is unproven, and say so first.** The keepers'
+  screen was approved as the build after the push's remainder. The remainder stands on 925, which has run on no
+  host; the screen stands on nothing unproven. It went first and its notes open with that.
+* **A word in a dex is a reading, not a mechanism.** "Keeps" was read as "holds". Run against a damage it
+  means "does not leave what is perfect": 134 of 175 untouched when whole, 161 of 175 spreading or collapsing
+  when not.
+
 ## From the session of 925
 
 * **Read every bound a number meets before promising it on a page.** The push's table priced a size against the
