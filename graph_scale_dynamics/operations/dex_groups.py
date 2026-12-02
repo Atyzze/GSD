@@ -116,8 +116,41 @@ def parked(state: dict | None) -> dict[str, str]:
 
 
 def order_of(state: dict | None) -> dict[str, int]:
-    return {str(law): int(zone["number"]) for zone in ((state or {}).get(STATE) or {}).get("zones") or []
+    return {str(law): int(zone.get("rank") or zone["number"]) for zone in ((state or {}).get(STATE) or {}).get("zones") or []
             if not zone.get("parked") for law in zone.get("laws") or []}
+
+
+def registry_of(repo, state: dict | None, root) -> dict:
+    from graph_scale_dynamics.operations import dex, dex_check, imports
+    from graph_scale_dynamics.operations import names as N
+    held = N.load(repo)
+    if held[N.ZONE] or root is None:
+        return held
+    folder = Path(root) / imports.FOLDER
+    for record in dex_check.records(state):
+        path = dex_check.path_of(folder, str(record.get("bundle")))
+        if path is None:
+            continue
+        try:
+            document = json.loads(dex.files(path, (dex.NAME,)).get(dex.NAME) or b"{}")
+        except (OSError, ValueError):
+            continue
+        N.seeded(held, document)
+    return held
+
+
+def numbered(registry: dict, zones: list[dict], specs: dict) -> dict[int, int]:
+    from graph_scale_dynamics.operations import names as N
+    from graph_scale_dynamics.operations import zone_choice as Z
+    out, seen = {}, set()
+    for zone in sorted(zones, key=lambda z: int(z["number"])):
+        first = zone["laws"][0]
+        key = N.zone_key(name=zone["name"], terms=Z.term_set(specs[first]), dynamics=Z.dynamics_of(specs[first]))
+        if key in seen:
+            key = f"{key}#{min(zone['laws'])}"
+        seen.add(key)
+        out[int(zone["number"])] = N.zone_number(registry, key)
+    return out
 
 
 def class_of(state: dict | None, law: str) -> dict | None:
@@ -126,7 +159,8 @@ def class_of(state: dict | None, law: str) -> dict | None:
     if zone is None:
         return None
     return {"zone": zone["number"], "class": zone.get("class"), "name": zone.get("name"), "role": zone.get("role"),
-            "parked": zone.get("parked")}
+            "parked": zone.get("parked"),
+            "found": ((held.get("found") or {}).get("zone_class") or {}).get(str(zone["number"]))}
 
 
 def family_of(spec: dict) -> str:
@@ -355,11 +389,15 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
     apart = [{"law": law, "code": (judged.get(law) or {}).get("code"), "where": where,
               "beyond": len(register.reads_as(theirs[law], kept[law]))}
              for law in sorted(kept) if law in theirs and (where := F.differs(theirs[law], kept[law]))]
+    from graph_scale_dynamics.operations import names as N
     from graph_scale_dynamics.operations import universality
+    registry = registry_of(repo, state, root)
+    stable = numbered(registry, found["zones"], specs)
     zones = []
     for zone in found["zones"]:
         first = zone["laws"][0]
-        zones.append({"number": zone["number"], "class": zone["class"], "name": zone["name"], "role": zone["role"],
+        zones.append({"number": stable[int(zone["number"])], "rank": zone["number"], "class": zone["class"],
+                      "name": zone["name"], "role": zone["role"],
                       "parked": zone["parked"], "worn": zone["worn"], "laws": zone["laws"],
                       "codes": {law: (judged.get(law) or {}).get("code") for law in zone["laws"]},
                       "terms": Z.term_set(specs[first]), "dynamics": Z.dynamics_of(specs[first]),
@@ -367,6 +405,8 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
                       "strip": strip(kept[first]), "bar": bar(kept[first]),
                       "words": F.words(kept[first]), "starts": C.strip(conds[first]), "said": C.words(conds[first])})
     classes = [dict({k: v for k, v in entry.items() if k != "key"}, code=(judged.get(entry["of"]) or {}).get("code"),
+                    zones=[stable.get(int(n), n) for n in entry.get("zones") or []],
+                    offered=[stable.get(int(n), n) for n in entry.get("offered") or []],
                     role_words=C.ROLE_WORDS[entry["role"]], starts=C.strip(conds[entry["of"]]),
                     strip=strip(kept[entry["of"]]), bar=bar(kept[entry["of"]]),
                     term_sets=sorted({", ".join(Z.term_set(specs[law])) for law in kept
@@ -385,7 +425,7 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
                     "classes": classes, "alone": found["alone"], "offered": found["offered"],
                     "parked": found["parked"], "differs": apart,
                     "differs_beyond": sum(1 for entry in apart if entry["beyond"]),
-                    "found": universality.found(zones, conds),
+                    "found": universality.found(zones, conds, registry),
                     "as_recorded": len([law for law in kept if conds[law].get(TAKEN)]),
                     "central": len([law for law in judged if law in central and law not in gone]),
                     "awaiting_probes": len(waiting),
@@ -398,6 +438,7 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
                                            "parked": found["parked"]["laws"]})
     repo.set_flag(FLAG, json.dumps(kept, sort_keys=True, separators=(",", ":")))
     repo.set_flag(CONDITIONS_FLAG, json.dumps(conds, sort_keys=True, separators=(",", ":")))
+    N.save(repo, registry)
     return {"laws": len(kept), "zones": len(zones), "classes": len(classes), "alone": found["alone"],
             "offered": found["offered"], "parked": found["parked"]["laws"], "differs": len(apart),
             "unread": len(unread)}

@@ -734,6 +734,8 @@ def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=Non
     dex["classes"] = {"found": ((state or {}).get(dex_groups.STATE) or {}).get("found"),
                       "central": {key: central.get(key) for key in ("contract", "said", "classes", "laws", "at")
                                   if central.get(key) is not None} or None}
+    from graph_scale_dynamics.operations import names
+    dex[names.KEY] = names.load(repo)
     dex["register"] = register.of(dex, state, dex.get("zones_read_in"))
     return dex
 
@@ -765,6 +767,8 @@ def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str |
     state = focus.load(repo)
     dex = of_folder(repo, blobs=blobs, import_folder=root / imports.FOLDER, build=build)
     path = write(dex, root / FOLDER, str(dex["made_by"]["study"]))
+    from graph_scale_dynamics.operations import names
+    names.save(repo, dex[names.KEY])
     counts = document(dex)["counts"]
     from graph_scale_dynamics.operations import register, study_seed
     register.note_top(repo, document(dex), state, study_seed.campaign_of(state) if state else None)

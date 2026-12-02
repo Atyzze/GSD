@@ -121,7 +121,7 @@ function placeBlock(law,campaign,again=false){
     if(p.name) zoneNamed(p.name,document,law);
     const k=p.class, dex=p.dex||{};
     const classLine=el('div',{class:'candidate-place-line'},el('b',{},'class '));
-    if(k){ classLine.append(placeStrip(k.starts,k.shapes),' ',el('b',{},k.name),el('span',{class:'muted'},` \u00b7 ${k.role_words||''}${k.at_n?` \u00b7 its eight starts at N=${placeNumber(k.at_n)}`:''}${p.conditions_from?`, ${p.conditions_from}`:''}${dex.class!=null?` \u00b7 class ${dex.class} and candidate zone ${dex.zone} of the Dex page`:''}`));
+    if(k){ classLine.append(placeStrip(k.starts,k.shapes),' ',el('b',{},k.name),el('span',{class:'muted'},` \u00b7 ${k.role_words||''}${k.at_n?` \u00b7 its eight starts at N=${placeNumber(k.at_n)}`:''}${p.conditions_from?`, ${p.conditions_from}`:''}${dex.zone!=null?` \u00b7 ${dex.found?`class ${dex.found}, `:''}zone ${dex.zone} of the Dex and Top pages`:''}`));
       if(k.parked) classLine.append(el('span',{class:'dex-chip warn',title:k.parked},'parked')); }
     else classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
     box.append(classLine);

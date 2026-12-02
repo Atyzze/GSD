@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.operations import names as N
 
 CONTRACT = "gsd-register-1"
 KEY = "register"
@@ -276,7 +277,7 @@ def plans(dex: dict, state: dict | None, carried: list[dict] | None) -> list[dic
         left -= set(ours)
         number = str(zone.get("number"))
         out.append({"laws": ours, "class": _class_of(zone, scheme), "terms": list(zone.get("terms") or []),
-                    "dynamics": zone.get("dynamics"), "origin": GROUPED,
+                    "dynamics": zone.get("dynamics"), "origin": GROUPED, "number": int(zone["number"]),
                     "found": ({"class": (found.get("zone_class") or {}).get(number)}
                               if (found.get("zone_class") or {}).get(number) else None)})
     for zone in carried or []:
@@ -434,6 +435,36 @@ def sizes_of(rows: list[dict]) -> dict[str, dict]:
             for n, entry in sorted(out.items(), key=lambda item: int(item[0]))}
 
 
+def key_of(plan: dict) -> str:
+    named = (plan.get("class") or {}).get("name")
+    if named:
+        return N.zone_key(name=named, terms=plan.get("terms"), dynamics=plan.get("dynamics"))
+    if plan.get("origin") == REGION and plan.get("laws"):
+        return N.zone_key(centre=sorted(plan["laws"])[0])
+    return N.zone_key(law=(plan.get("laws") or [plan.get("lucky_only")])[0])
+
+
+def numbers_of(found_plans: list[dict], registry: dict | None) -> list[int]:
+    if registry is None:
+        return list(range(1, len(found_plans) + 1))
+    out, seen = [], set()
+    for plan in found_plans:
+        if plan.get("number"):
+            out.append(int(plan["number"]))
+            continue
+        key = key_of(plan)
+        if key in seen:
+            key = f"{key}#{min(plan.get('laws') or [str(plan.get('lucky_only'))])}"
+        seen.add(key)
+        out.append(N.zone_number(registry, key))
+    taken: set[int] = set()
+    for index, number in enumerate(out):
+        if number in taken:
+            out[index] = N.zone_number(registry, f"{key_of(found_plans[index])}@{index}")
+        taken.add(out[index])
+    return out
+
+
 def reached_of(rows: list[dict], *preferred) -> dict:
     out = {}
     for kind in ("imported", "here"):
@@ -461,14 +492,16 @@ def of(dex: dict, state: dict | None = None, carried: list[dict] | None = None) 
             found_plans.append({"laws": [], "class": {"name": None, "role": None, "parked": None, "scheme": None},
                                 "terms": Z.term_set(hit["spec"]), "dynamics": Z.dynamics_of(hit["spec"]),
                                 "origin": ALONE, "found": None, "lucky_only": hit_law})
-    zone_of_law = {law: number + 1 for number, plan in enumerate(found_plans) for law in plan["laws"]}
+    numbers = numbers_of(found_plans, dex.get(N.KEY) if isinstance(dex.get(N.KEY), dict) else None)
+    zone_of_law = {law: numbers[index] for index, plan in enumerate(found_plans) for law in plan["laws"]}
     rows = reading_rows(dex, zone_of_law, own, own_id)
     by_zone: dict[int, list[dict]] = {}
     for row in rows:
         if row.get("zone"):
             by_zone.setdefault(int(row["zone"]), []).append(row)
     zones = []
-    for number, plan in enumerate(found_plans, start=1):
+    for index, plan in enumerate(found_plans):
+        number = numbers[index]
         ours = plan["laws"]
         search, region = next((searches[law] for law in ours if law in searches), (None, None))
         if region is None:
@@ -540,7 +573,7 @@ def rung_of(row: dict) -> dict:
     return {key: value for key, value in row.items() if key not in READING_ADDED}
 
 
-TOP_CONTRACT, TOP_FLAG, TOP_ZONES = "gsd-register-top-1", "dex_register_top", 40
+TOP_CONTRACT, TOP_FLAG, TOP_ZONES = "gsd-register-top-2", "dex_register_top", 40
 
 
 def _reach(sizes: dict, key: str) -> int | None:
@@ -579,6 +612,7 @@ def top(document: dict, state: dict | None = None, home: str | None = None, limi
             "edges": ({"n": int(deep), "read": (edges[deep] or {}).get("read"), "held": (edges[deep] or {}).get("held"),
                        "found": (edges[deep] or {}).get("found")} if deep else None)})
     rows.sort(key=lambda row: (-(int(row["deepest"] or 0)), -(int(row["here_to"] or 0)), int(row["zone"] or 0)))
+    classes, unclassed = by_class(rows, ((document.get("classes") or {}).get("found") or {}).get("classes") or [])
     science = document.get("science") or {}
     return {"contract": TOP_CONTRACT, "made_utc": document.get("made_utc"), "home": None if home is None else str(home),
             "science": {"sha256": science.get("sha256"), "analysis": science.get("analysis_version"),
@@ -586,7 +620,45 @@ def top(document: dict, state: dict | None = None, home: str | None = None, limi
             "counts": {key: (document.get("counts") or {}).get(key) for key in (
                 "zones", "mapped", "not_mapped", "parked", "one_reading", "laws", "readings", "here", "imported",
                 "verified_zones")},
-            "check": document.get("check"), "of": len(rows), "zones": rows[:int(limit)]}
+            "check": document.get("check"), "of": len(rows), "zones": rows[:int(limit)],
+            "classes": classes, "unclassed": unclassed}
+
+
+def _reach_of(rows: list[dict], key: str) -> int | None:
+    return max((int(row[key]) for row in rows if row.get(key)), default=None)
+
+
+def central_of(rows: list[dict]) -> dict | None:
+    central = [row for row in rows if row.get("central") and row.get("law")]
+    if not central:
+        return None
+    best = max(central, key=lambda row: (bool((row.get("verified") or {}).get("here")), int(row.get("here_to") or 0),
+                                         int(row.get("deepest") or 0), -int(row.get("zone") or 0)))
+    return {key: best.get(key) for key in ("zone", "law", "label", "recorded_to", "here_to", "recorded_by", "here_by",
+                                           "verified")}
+
+
+def by_class(rows: list[dict], found: list[dict]) -> tuple[list[dict], list[dict]]:
+    said = {str(entry.get("name")): entry for entry in found}
+    grouped: dict[str, list[dict]] = {}
+    for row in rows:
+        if row.get("found"):
+            grouped.setdefault(str(row["found"]), []).append(row)
+    classes = []
+    for name, mine in grouped.items():
+        entry = said.get(name) or {}
+        classes.append({"name": name, "said": entry.get("said"), "reaches": entry.get("reaches") or [],
+                        "zones": mine, "laws": sum(int(row.get("laws") or 0) for row in mine),
+                        "scheme": sorted({str(row["class"]) for row in mine if row.get("class")}),
+                        "parked": all(row.get("status") == PARKED for row in mine),
+                        "deepest": _reach_of(mine, "deepest"), "recorded_to": _reach_of(mine, "recorded_to"),
+                        "here_to": _reach_of(mine, "here_to"),
+                        "verified": sum(1 for row in mine if (row.get("verified") or {}).get("here")),
+                        "mapped": sum(1 for row in mine if row.get("status") == MAPPED),
+                        "central": central_of(mine)})
+    classes.sort(key=lambda entry: (entry["parked"], -int(entry["deepest"] or 0), -int(entry["here_to"] or 0),
+                                    -entry["laws"], entry["name"]))
+    return classes, [row for row in rows if not row.get("found")]
 
 
 def note_top(repo, document: dict, state: dict | None, home: str | None) -> dict:
@@ -622,7 +694,7 @@ def reading(state: dict | None) -> dict | None:
 
 
 __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GROUPED", "HELD_STATE", "KEY", "MAPPED",
-           "MODES", "MODE_WORDS", "DRAWN_WHY", "SAMPLED", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
+           "MODES", "MODE_WORDS", "DRAWN_WHY", "SAMPLED", "by_class", "central_of", "key_of", "numbers_of", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
            "REGION", "STATUSES", "STATUS_WORDS", "TO_THE_BIT", "WITHIN_TOLERANCE", "begin", "carried_verdict",
            "central_laws", "with_their_central_laws",
            "bought_again", "edges_by_size", "has_reading", "held", "here_by", "hold", "host_here", "is_held", "mode_for",

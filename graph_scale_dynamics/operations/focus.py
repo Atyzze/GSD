@@ -1818,8 +1818,10 @@ def placed(state: dict, summary: dict | None) -> dict | None:
     name = found.get("name") or (search.get("class") or {}).get("name")
     said = []
     if found.get("zone") is not None:
-        said.append(f"candidate zone {found['zone']} of the Dex page")
-    if name:
+        said.append(f"zone {found['zone']} of the Dex and Top pages")
+    if found.get("found"):
+        said.append(f"class {found['found']}" + (f" ({name})" if name else ""))
+    elif name:
         said.append(f"class {found['class']} ({name})" if found.get("class") is not None else f"class: {name}")
     if imported.get("region"):
         said.append(f"study {imported.get('study') or '?'}'s {imported['region']}, searched again")

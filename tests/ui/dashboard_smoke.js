@@ -4344,7 +4344,7 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
                slot: { running: [] }, mode: { mode: 'zone', why: 'a zone is searched' }, register });
   const html = getElementById('topRegister').innerHTML;
   for (const want of ['id=topRegisterTable', '103 zones (45 mapped, 5 not mapped, 48 parked, 5 of one reading) holding 289 laws', '68 run here, 11,412 imported',
-                      'the 3 read deepest are shown', '>f5c045e195fd</code>', 'analysis-5.3.0', '>d85f40ed93cb</code>', 'As of the dex written 2026-12-02 10:10:00',
+                      '>f5c045e195fd</code>', 'analysis-5.3.0', '>d85f40ed93cb</code>', 'As of the dex written 2026-12-02 10:10:00',
                       'S182-C5-77730abf', 'mapped, its central law \u00b7 14 laws', '>1,048,576</a></td><td><b><a class="candidate-link top-reach"', '>16,384</a></b></td>',
                       'verified here within the probes&#39; tolerances', '<b>|degree anchor|</b>', '+15.2211', 'k=19',
                       'term 1 <span class="gsd-term-chip', '15.9175 <span class=muted>\u221210.0% +1.3%</span>', '1 of 6 edges held at N=16,384',
@@ -4360,6 +4360,49 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
   if (html.indexOf('S182-C5-77730abf') > html.indexOf('S181-C5-02c582c1')) throw new Error('the zones stand in the order the register gave: deepest first');
   top.render({ contract: 'gsd-push-1', focus: true, laws_read: 0, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'blind', why: '' }, register: null });
   if (!getElementById('topRegister').innerHTML.includes('no register yet')) throw new Error('a folder that has written no dex says so');
+});
+
+check('932: the Top page lists the classes, each with its zones folded under it and its central law, and the zones no class holds apart', () => {
+  const top = sandbox.GSD_TOP;
+  const zone = (more) => Object.assign({ zone: 9, status: 'mapped', class: 'keeps bcc; the rest another dimension', found: 'K3f9a1c', dynamics: 'zero temperature',
+    terms: [], law: '02'.repeat(32), label: 'S182-Z9-G0', central: true, laws: 5, deepest: 1048576, recorded_to: 1048576, here_to: 16384,
+    recorded_by: '7d'.repeat(32), here_by: 'b5'.repeat(32), verified: { here: true, how: 'to the bit' }, otherwise: [], box: {}, edges: null }, more);
+  const nine = zone({}), ten = zone({ zone: 10, law: '03'.repeat(32), label: 'S182-Z10-G1', central: false, laws: 2, deepest: 4096, recorded_to: 4096, here_to: null, verified: { here: false, how: null } });
+  const alone = zone({ zone: 104, status: 'one reading', class: null, found: null, label: 'S177-C12-G712', law: '71'.repeat(32), central: false, laws: 1, deepest: 4096, recorded_to: 4096, here_to: null });
+  const register = { contract: 'gsd-register-top-2', made_utc: '2026-12-02T09:10:00Z', home: '8', of: 3, science: {}, counts: { zones: 3, laws: 8 },
+    zones: [nine, ten, alone],
+    classes: [{ name: 'K3f9a1c', said: 'a lattice kept at (2.92, 2.98, -); nothing left', reaches: ['O1', 'O2'], zones: [nine, ten], laws: 7,
+                scheme: ['keeps bcc; the rest another dimension'], parked: false, deepest: 1048576, recorded_to: 1048576, here_to: 16384, verified: 1, mapped: 2,
+                central: { zone: 9, law: '02'.repeat(32), label: 'S182-Z9-G0', recorded_to: 1048576, here_to: 16384, verified: { here: true, how: 'to the bit' } } }],
+    unclassed: [alone] };
+  top.render({ contract: 'gsd-push-1', focus: true, laws_read: 0, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'zone', why: '' }, register });
+  const html = getElementById('topRegister').innerHTML;
+  for (const want of ['<b>1 classes</b> of zones', 'holding 2 zones, and 1 zones no class holds yet', 'id="topClass-K3f9a1c"', '>K3f9a1c</b>',
+                      'a lattice kept at (2.92, 2.98, -); nothing left', '2 zones, 7 laws', 'in the dex to N=1,048,576, here to N=16,384',
+                      '1 verified here, 2 mapped', 'its central law <a class="candidate-link map-law"', '>S182-Z9-G0</a> (zone 9, verified here)',
+                      'id=topUnclassed', '1 zones no class holds yet', 'S177-C12-G712']) {
+    if (!html.includes(want)) throw new Error(`the Top page's classes lack "${want}": ${html.slice(0, 2400)}`);
+  }
+  if (html.indexOf('S182-Z10-G1') > html.indexOf('id=topUnclassed') || html.indexOf('S177-C12-G712') < html.indexOf('id=topUnclassed')) {
+    throw new Error('a class holds its own zones and the zones no class holds stand apart after the classes');
+  }
+});
+
+check('932: the Dex page has one table of classes, each by the outcomes its starts reach with the scheme’s words beside them', () => {
+  const groups = { contract: 'gsd-dex-groups-1', laws: 9, families: 3, campaign: '8', alone: 0, searched: 1,
+    zones: [{ number: 4, class: 1, name: 'keeps bcc; the rest another dimension', parked: null, laws: ['a'.repeat(64), 'b'.repeat(64)], codes: {}, terms: ['x'], dynamics: 'z', status: 'searched' },
+            { number: 7, class: 2, name: 'keeps bcc', parked: 'a lattice kept', laws: ['c'.repeat(64)], codes: {}, terms: ['y'], dynamics: 'z', status: 'parked' }],
+    classes: [{ number: 1, name: 'keeps bcc; the rest another dimension', offered: [4], zones: [4], laws: 2 }, { number: 2, name: 'keeps bcc', parked: 'a lattice kept', zones: [7], laws: 1 }],
+    found: { said: 'x', outcomes: [], unsettled: { zones: [11] },
+             classes: [{ name: 'K1a2b3c', said: 'a lattice kept at (2.92, 2.98, -)', reaches: ['O9f'], zones: [4], laws: 2, term_sets: 1 },
+                       { name: 'K4d5e6f', said: 'a lattice kept at (2.92, 2.98, -); nothing left', reaches: ['O9f', 'O1a'], zones: [7], laws: 1, term_sets: 1 }] } };
+  sandbox.GSD_MAP.render({ focus: { focus: { study: '184' } }, groups });
+  const html = getElementById('mapGroups').innerHTML;
+  for (const want of ['id=dexClasses', '>K1a2b3c</b>', 'keeps bcc; the rest another dimension', '1 of 1 zone searched', '>K4d5e6f</b>', '>parked</span>',
+                      '1 zone: 4', '1 zone: 7', '1 zone whose starts have not settled: in no class yet']) {
+    if (!html.includes(want)) throw new Error(`the Dex page's one class table lacks "${want}": ${html.slice(0, 3000)}`);
+  }
+  if (html.includes('dex-classes"><thead><tr><th>class</th><th>what its laws do</th>')) throw new Error('the scheme’s class table is drawn beside the found classes');
 });
 
 check('the Map page shows the work law by law, each with its progress, and why a dex was written', () => {
@@ -4900,7 +4943,7 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
                         classes: [{ name: 'K1', said: 'a lattice kept at (2.89, 2.98, -); a graph no probe reads', zones: [3, 7, 9], laws: 28, term_sets: 11 }] };
   map.render(page);
   const g3 = getElementById('mapGroups').innerHTML;
-  for (const want of ['<details class=dex-universality id=dexFound', 'classes found, not named beforehand: 2,304 readings', 'title="two readings are one outcome when the calibration cannot tell them apart"',
+  for (const want of ['<details class=dex-universality id=dexFound', 'the outcomes the classes are made of, found and not named beforehand: 2,304 readings', 'title="two readings are one outcome when the calibration cannot tell them apart"',
                       '<td><b>O5</b></td><td>a lattice kept at (2.89, 2.98, -)</td><td>180</td><td>165</td><td class=muted>cubic 11, bcc 146, fcc 23</td>',
                       '<td><b>O1</b></td><td>full, at the cap</td><td>70</td><td>38</td><td class=muted>random 11, fcc 33</td>',
                       '<td><b>K1</b></td><td>a lattice kept at (2.89, 2.98, -); a graph no probe reads</td><td>3</td><td>28</td><td>11</td>']) {
