@@ -35,6 +35,8 @@ KNOWN_FROM_THE_TABLE = 1
 INTERVAL_SECONDS = 60.0
 SEARCHING_INTERVAL_SECONDS = 5.0
 FAILED_FLAG = "study_focus_failed"
+PARTS_FLAG = "study_focus_parts_failing"
+FAILED_BEFORE_FLAG = "study_focus_failed_before"
 TYPICAL_EVERY_SECONDS = 300.0
 BEHIND = 10_000_000_000
 BY_SCORE, BY_BUNDLE, BY_OUTLIER, BY_OPERATOR, BY_ZONE = "score", "bundle", "outlier", "operator", "zone"
@@ -266,7 +268,13 @@ def verdict(repo, campaign_id: str, law: str, read_n: int) -> str | None:
         return None
     row = repo.conn.execute("SELECT rule,at_n FROM engine_decisions_latest WHERE campaign_id=? AND candidate_id=?",
                             (str(campaign_id), str(law))).fetchone()
-    return f"stopped: {row['rule']} at {int(row['at_n']):,}" if row is not None else "stopped"
+    return stopped_words(None if row is None else dict(row))
+
+
+def stopped_words(row: dict | None) -> str:
+    if row is None or not row.get("rule"):
+        return "stopped"
+    return f"stopped: {row['rule']}" if row.get("at_n") is None else f"stopped: {row['rule']} at {int(row['at_n']):,}"
 
 
 def _design_for(repo, study: str, holder_campaign: str, tree: Path) -> tuple[dict, int]:
@@ -546,9 +554,12 @@ def suggested(repo, state: dict, free: list[dict]) -> list[dict]:
 
 def free_laws(repo, state: dict, ranked: list[dict]) -> list[dict]:
     from graph_scale_dynamics.operations import dex_groups
+    from graph_scale_dynamics.operations import dex_check
+    if dex_check.zones_only(state):
+        return []
     seen = ({entry["law"] for entry in state["done"]} | set(state.get("inside") or {})
             | set(state.get("skipped") or {}) | {(state.get("current") or {}).get("law")}
-            | set(dex_groups.zone_of(state)))
+            | set(dex_groups.zone_of(state)) | set(dex_check.cannot(state)))
     return [entry for entry in ranked if entry["candidate_id"] not in seen]
 
 
@@ -647,11 +658,13 @@ def _chosen(repo, state: dict, law: str | None, ranked: list | None = None) -> d
         return zone_entry(repo, state, zone)
     if not law and state.get("aside"):
         return None
+    if not law and dex_check.zones_only(state):
+        return None
     ranked = best(repo, state["study"]) if ranked is None else ranked
     if not law:
         from graph_scale_dynamics.operations import dex_groups
         seen = ({entry["law"] for entry in state["done"]} | set(state.setdefault("inside", {}))
-                | set(state.get("skipped") or {}) | set(dex_groups.zone_of(state)))
+                | set(state.get("skipped") or {}) | set(dex_groups.zone_of(state)) | set(dex_check.cannot(state)))
         free = []
         for entry in ranked:
             if entry["candidate_id"] in seen:
@@ -1474,63 +1487,8 @@ def set_aside(repo, state: dict, ranked: list[dict]) -> str | None:
 
 
 def _step(repo, state: dict) -> dict:
-    from graph_scale_dynamics.operations import dex_check
-    renew_depth(repo, state)
-    tidy_depth(repo, state)
-    ranked = [] if dex_check.waiting(state) else best(repo, state["study"])
-    set_aside(repo, state, ranked)
-    added = len(contenders(repo, state, ranked))
-    from graph_scale_dynamics.operations import zone_search
-    for held in list(zone_search.aside(state)):
-        added += zone_search.advance(repo, state, held)
-        if held["stage"] in ENDED:
-            state[zone_search.ASIDE].remove(held)
-            _finish(repo, state, held)
-    current = state.get("current")
-    if current is not None and current["stage"] not in ENDED:
-        added += advance(repo, state)
-        if current.get("search") is not None and current["stage"] not in ENDED \
-                and zone_search.step_aside(repo, state, current):
-            current = None
-    if current is not None and current["stage"] in ENDED:
-        _finish(repo, state, current)
-        current = start_next(repo, state, ranked=ranked)
-        added += len(current["points"]) if current else 0
-    elif current is None:
-        current = start_next(repo, state, ranked=ranked)
-        added += len(current["points"]) if current else 0
-    added += 1 if depth_next(repo, state, ranked) else 0
-    state["zone_first"] = zone_first(repo, state)
-    state["depths"] = {law: dict(depth_of(repo, state, law, entry["of"]), label=entry["label"], of=entry["of"])
-                       for law, entry in state["contenders"].items()}
-    for law, entry in depth_ceilings(repo, state).items():
-        if law in state["depths"]:
-            state["depths"][law]["ceiling"] = entry
-    state["queue"] = queue_of(state, ranked)
-    state["lists"] = lists_of(repo, state, ranked)
-    state["events"] = state["events"][-200:]
-    if state.get("current") and state["current"].get("stage") not in ENDED:
-        state["current"]["depth"] = state["current"].get("depth") or (state["depths"].get(state["current"]["law"]) or {})
-        state["current"]["needs"] = needs(state, state["current"])
-        stamped = state["current"].setdefault("needs_at", {})
-        for need in state["current"]["needs"]:
-            if need["done"]:
-                stamped.setdefault(need["what"], utc_now())
-            else:
-                stamped.pop(need["what"], None)
-    for held in zone_search.aside(state):
-        held["needs"] = needs(state, held)
-    state["waits"] = waits_of(repo, state)
-    from graph_scale_dynamics.operations import zone_search as _zones
-    for held in [state.get("current")] + list(state.get("aside") or []):
-        if held and held.get("search"):
-            _zones.named(state, held)
-    recoded(repo, state)
-    from graph_scale_dynamics.operations import zoning
-    zoning.keep(state)
-    state["typical"] = typical_of(repo, state)
-    save(repo, state)
-    return {"stage": (current or {}).get("stage"), "added": added, "label": (current or {}).get("label")}
+    from graph_scale_dynamics.operations import focus_step
+    return focus_step.run(repo, state)
 
 
 def _behind(repo, campaign_id: str, keep: list[str]) -> dict:
@@ -1585,11 +1543,27 @@ def failing(repo) -> dict | None:
     return found if isinstance(found, dict) and found.get("error") else None
 
 
+def parts_failing(repo) -> dict:
+    try:
+        found = json.loads(repo.get_flag(PARTS_FLAG, "") or "{}")
+    except (TypeError, ValueError):
+        return {}
+    return found if isinstance(found, dict) else {}
+
+
+def note_parts(repo, state: dict) -> None:
+    from graph_scale_dynamics.operations import step_parts
+    now = step_parts.failing(state)
+    if now != parts_failing(repo):
+        repo.set_flag(PARTS_FLAG, json.dumps(now, sort_keys=True) if now else "")
+
+
 def failed(repo, exc: BaseException) -> dict:
     seen = failing(repo) or {}
+    from graph_scale_dynamics.operations import step_parts
     error = f"{type(exc).__name__}: {exc}"[:400]
     found = {"since": seen.get("since") or utc_now(), "last": utc_now(), "times": int(seen.get("times") or 0) + 1,
-             "error": error}
+             "error": error, "where": step_parts.place_of(exc)}
     try:
         repo.conn.rollback_if_open()
     except Exception:  # noqa: BLE001
@@ -1598,8 +1572,22 @@ def failed(repo, exc: BaseException) -> dict:
     return found
 
 
+def failed_before(repo) -> dict | None:
+    try:
+        found = json.loads(repo.get_flag(FAILED_BEFORE_FLAG, "") or "null")
+    except (TypeError, ValueError):
+        return None
+    return found if isinstance(found, dict) and found.get("error") else None
+
+
 def passed(repo) -> None:
-    if failing(repo) is not None:
+    found = failing(repo)
+    if found is not None:
+        earlier = failed_before(repo) or {}
+        repo.set_flag(FAILED_BEFORE_FLAG, json.dumps(
+            {"since": earlier.get("since") or found.get("since"), "last": found.get("last"),
+             "times": int(earlier.get("times") or 0) + int(found.get("times") or 0), "error": found.get("error"),
+             "where": found.get("where"), "passed_utc": utc_now()}, sort_keys=True))
         repo.set_flag(FAILED_FLAG, "")
 
 
@@ -1757,8 +1745,9 @@ def depth_words(state: dict) -> str:
 def failing_words(found: dict | None) -> str | None:
     if not found:
         return None
+    where = f" at {found['where']}" if found.get("where") else ""
     return (f"the focus's step has failed {int(found.get('times') or 1):,} time{'' if found.get('times') == 1 else 's'} "
-            f"since {found.get('since')} ({found.get('error')}); nothing it reads is saved until it passes")
+            f"since {found.get('since')} ({found.get('error')}{where}); nothing it reads is saved until it passes")
 
 
 def chosen_words(current: dict) -> str:
@@ -1782,8 +1771,9 @@ def chosen_words(current: dict) -> str:
 
 
 def doing_of(state: dict) -> str:
+    from graph_scale_dynamics.operations import step_parts
     said = _doing(state)
-    failed_now = failing_words(state.get("failing"))
+    failed_now = "; ".join(found for found in (failing_words(state.get("failing")), step_parts.words(state)) if found)
     return f"{failed_now}. {said}" if failed_now else said
 
 

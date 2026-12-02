@@ -1726,9 +1726,12 @@ function memoryAdmissionRow(rv,gib){
 function scratchAlertsHtml(d){
   const rows=(d.operational_alerts||[]).filter(a=>String(a.alert_key||a.key||'').startsWith('scratch:')||a.source==='scratch');
   return rows.map(a=>`<div class="alert-box ${a.severity==='error'?'bad':'warn'} scratch-alert" data-alert="${esc(a.alert_key||a.key||'')}"><b>the RAM scratch: ${esc(a.message||a.alert_key||'')}</b><div class=muted>since ${esc(a.first_seen_utc||'')} · seen ${esc(a.occurrences||1)}x · <code>uv run python tools/scratch_holders.py</code> lists what fills it</div></div>`).join('');}
+function focusFailingHtml(d){
+  const a=(d.operational_alerts||[]).find(x=>x.code==='FOCUS_STEP_FAILING');
+  return a?`<div class="alert-box bad focus-failing"><b>${esc(a.headline||'')}</b><div class=muted>${esc(a.explanation||'')}</div></div>`:'';}
 function renderStranded(d){const el=document.getElementById('strandedAlert');if(!el)return;
 const behind=(d.operational_alerts||[]).find(a=>a.code==='DECISIONS_BEHIND');
-const behindHtml=scratchAlertsHtml(d)+(behind?`<div class="alert-box ${behind.severity==='info'?'info':'warn'}"><b>${esc(behind.headline)}</b><div class=muted>${esc(behind.explanation||'')}</div></div>`:'');
+const behindHtml=focusFailingHtml(d)+scratchAlertsHtml(d)+(behind?`<div class="alert-box ${behind.severity==='info'?'info':'warn'}"><b>${esc(behind.headline)}</b><div class=muted>${esc(behind.explanation||'')}</div></div>`:'');
 const alert=(d.operational_alerts||[]).find(a=>a.code==='STRANDED_SCIENTIFIC_WORK');if(!alert){el.innerHTML=behindHtml;return}
 const cols=['candidate','state','in this state'], rows=alert.candidates||[], states=Object.entries(alert.by_state||{});
 const table=rows.length?`<table class="service-table stranded-table"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(c=>`<tr><td><a href="${candidateHref(c.candidate_id,c.campaign_id)}" title="${candidateTitle(c)}"><code>${candidateLabel(c)}</code></a></td><td>${esc(c.state||'—')}</td><td class=muted>${c.candidate_state_age_seconds==null?'—':esc(Math.round(c.candidate_state_age_seconds)+'s')}</td></tr>`).join('')}</tbody></table>`:'';

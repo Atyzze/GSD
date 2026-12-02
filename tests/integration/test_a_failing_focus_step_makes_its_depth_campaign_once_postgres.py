@@ -45,10 +45,10 @@ def test_a_step_that_fails_after_its_renewal_renews_once_and_says_so_on_the_map(
         old = state["campaigns"][focus.DEPTH]
         assert max(focus.depth_ladder(repo, old)) == 262144
 
-        def broken(_repo, _state):
+        def broken(_repo, _state, _ranked):
             raise TypeError("keywords must be strings")
 
-        monkeypatch.setattr(focus, "advance", broken)
+        monkeypatch.setattr(focus, "set_aside", broken)
         for _ in range(3):
             with pytest.raises(TypeError):
                 focus.step(repo, force=True)

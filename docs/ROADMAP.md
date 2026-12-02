@@ -42,6 +42,18 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 927 (2026-12-02, on study 183's last bundle):
+
+* **When is study 184 started?** It is the operator's to start, on 927, in a folder of its own, 183's last dex in
+  its import folder (`resources/readings/study_184_design.json`, its criterion beside it). Nothing on 916 unsticks
+  183's zoning; taking S183-Z8-G0 off the push list, or first, frees its three workers.
+* **A zone searched on other seeds?** 184 reads 183's laws on 183's seeds, which tests the build and the loop and
+  says nothing new of the zones. Whether an edge belongs to the law or to the seeds it was found on needs a
+  campaign that runs seeds other than its first ones, which none can today. Recommended: a study after 184.
+* **A dex of 916 read in as recorded?** It records no reading of its laws' starts, so 184 runs every law again
+  (1 h 44 min on 183). A tool could compute those readings from 183's bundle, whose chains hold them. Recommended:
+  no; the dex 184 writes carries them.
+
 Open, from 926 (2026-12-02):
 
 * **Are the three laws that clear a damage run longer and larger?** No parked keeper mends (926). Three, all on
@@ -308,26 +320,27 @@ share read over every size the page draws.
 fixing zones first! scoring and 1M pushes can go after"; fast first, accuracy after, "once we know how much time was
 needed to get it done first, even if somewhat crudely"; each its own build, each free to start a new study, 20:07):
 
-0. **Study 183's last bundle and dex**, which the operator sends once its zones are searched and a few laws are
-   pushed to 1,048,576: read by `tools/study_183_reading.py`, then `tools/dex.py register` on its dex: how many
-   classes rest on a reading of one or two seeds (918), whether one seed at 16,384 classes a law as three would,
-   what the outcomes are once words are settled at 16,384. **Study 184 is designed from it.** What 918's draft
-   held, to weigh then: 183's design with no seed named, each blind batch drawing its own at the start; and a
-   criterion for the register on the host: the dex read in as recorded with nine laws in ten held and not run;
-   the first zone chosen within the hour where the record holds the second size; of the laws the record holds
-   that are read here, four in five as the record has them, judged from five, each other one saying where it
-   differs; the dex written a register with readings run here and readings imported; no law run again denied.
+0. **Study 184's bundle**, the first after its zoning says it is done: read by `tools/study_184_reading.py`, then
+   `tools/dex.py register` on its dex, the first a later study can read in as recorded. 183's last bundle
+   (2026-12-02 04:05Z) is read in 927's notes: it fails its criterion, 4 of 8 holding, on a stall 927 mends. Not
+   read from it and still open: how many classes rest on a reading of one or two seeds (918), and whether one
+   seed at 16,384 classes a law as three would. What 918's draft held for the study that reads a register in: the
+   dex read in as recorded with nine laws in ten held and not run; the first zone chosen within the hour; of the
+   laws the record holds that are read here, four in five as the record has them, each other saying where it
+   differs; no law run again denied.
 2. **The plan to 930** (the operator, 2026-11-29 14:30: "all adjusted all the way up to 930"; reordered on their
    points of 2026-12-01 15:29). 918 to 926 are made; the law page took three builds where one was planned (920
    its push followed, 921 its four tabs, 922 sixteen trends and a plot that says what it lacks) and the planted
    control two (923 the labelled target from empty, 924 the lattice law from damaged tori), so the list below
    runs four numbers past 930 (the push's reach took two as well: 925 its room, its reserves and its refusal).
    926 is the parked keepers tested for mending (their yes of 2026-12-02 03:13 to 924's question), made before
-   the push's remainder because that stands on 925, which has not run on a host. The next two, each with its
-   acceptance in `docs/agent/NEXT_BUILD.md`: **927** what is left of how far a push can go (a size between
-   rungs, a seed read as it finishes, a zone verified from the ground up to a size that is worth its cost);
-   **928** the zoning as a benchmark, its unit a zone verified again by each engine (their word of 11-29
-   13:34), no database, a spec and a conformance test. Then, in this order, a build each: one campaign
+   the push's remainder because that stands on 925, which has not run on a host. **927** mends what stopped
+   study 183 and holds study 184 (their words of 2026-12-02 05:08), and **928** is the handover (05:10), each
+   with its acceptance in `docs/agent/NEXT_BUILD.md`. After them, the two that were planned as 927 and 928:
+   what is left of how far a push can go (a size between rungs, a seed read as it finishes, a zone verified from
+   the ground up to a size that is worth its cost), which waits "until our zoning loop is perfected"; and the
+   zoning as a benchmark, its unit a zone verified again by each engine (their word of 11-29 13:34), no
+   database, a spec and a conformance test. Then, in this order, a build each: one campaign
    for the map, the finite-size table as data in the register (for every start, the size from which its word
    holds); acting on forecasts, on paper and on the classes found where they held 99 times in 100; the atlas, a
    card a zone and a class; C and assembly admitted as reference engines, every zone verified again on each; the

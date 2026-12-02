@@ -65,6 +65,20 @@ def compute(repo, state: dict | None) -> dict | None:
     return {"mode": BLIND, "campaigns": by[BLIND], "laws": [], "why": "no law is pushed and no zone has work"}
 
 
+def side_to(order: dict | None) -> int:
+    from graph_scale_dynamics.scheduling.fleet_halves import EXTENSION_FROM_N
+    return int((order or {}).get("side_to") or EXTENSION_FROM_N - 1)
+
+
+def pushed_may_run(order: dict | None, law: str, n: int) -> bool:
+    laws = [str(x) for x in (order or {}).get("laws") or []]
+    if not laws:
+        return True
+    if str(law) not in laws:
+        return False
+    return laws.index(str(law)) == 0 or int(n) <= side_to(order)
+
+
 def push_campaign(mode: dict | None) -> str | None:
     if not mode or mode.get("mode") != PUSH or not mode.get("campaigns"):
         return None
@@ -113,4 +127,4 @@ def pushing(repo) -> dict | None:
 
 
 __all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PUSH", "ZONE", "compute", "here", "keep", "kind_of", "push_campaign",
-           "pushing", "zone_beside", "zone_work"]
+           "pushed_may_run", "pushing", "side_to", "zone_beside", "zone_work"]

@@ -1,0 +1,25 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "184",
+ "committed_utc": "2026-12-02T04:54:08Z",
+ "committed_before": "study 184's first start, in any folder, and before any law it names was run in it",
+ "design": "graph_scale_dynamics/resources/readings/study_184_design.json",
+ "design_sha256": "7546d4af3a5fd8038026cc1fe4d6e4a5f730b02cc793c2c06cb7f432addec0ec",
+ "question": "The operator's (2026-12-01 12:01, asked again 2026-12-02 05:08 once study 183 had stopped twice): does the fleet map the dex's zones to the end by itself, with no search left waiting, no step failing, no worker idle while runs are queued and no run claimed only to be stopped, and keep the workers busy afterwards? And, the laws and the seeds being 183's: does build 927 read them as build 916 did?",
+ "read_on": "a bundle's own files only, each prediction by tools/study_184_reading.py, written and tested before this design and run on study 183's bundle of 2026-12-02T04:05:20Z first: focus.json (the dex's check and its second size, the laws this folder cannot run, the zones offered, each zone searched with its edges, the zoning's state, whether the step or a part of it failed, the scouts, the most laws pushed at once), study.json (when the study began, the blind campaigns' graphs) and each campaign's evidence/system.json (its core-seconds, those of its interrupted attempts, the workers)",
+ "numbers_from": "study 183's bundle of 2026-12-02T04:05:20Z read on build 927 (its notes): 288 of 289 dex laws confirmed chain by chain and none denied, the one other a law the design cannot run; 138 of 138 laws read at 16,384; 28 zones offered of 289 laws, to which 183's dex adds 22, its zones' central laws; 60 of 97 edges held at 16,384 (62%); 25 zones taken in 9.3 hours, the last read 10.3 hours after the second size's start; 200.1 core-hours in 15.34 hours on 16 workers (82%), of which 33.3 core-hours (16.6%) in interrupted attempts, 33.0 of them the push's; and 45 worker-hours idle, twelve workers for the four hours after the step began to fail",
+ "predictions": {
+  "P1": "once the check is done no law is denied, and at least 90% of the laws this folder can run are confirmed chain by chain against what build 916 recorded",
+  "P2": "of the dex's laws not parked at 4,096, at least 90% are read at N=16,384 before the first zone is chosen, and none is still waited for",
+  "P3": "24 to 40 zones are offered once the second size is read (28 in study 183)",
+  "P4": "at least 50% of the edges read at 16,384 hold where they were found, judged from ten edges; and every edge that does not hold says where it is at 16,384 or that its reading was given up",
+  "P5": "the zoning says it is done within 14 hours of the second size's start, at most 2 searches gave a wait up, and no search was given up for failing",
+  "P6": "the focus's step never failed as a whole and no part of it failed, to the bundle",
+  "P7": "once the zoning is done, the fleet has computed for at least 85% of its workers' time since the study began",
+  "P8": "at most 5% of the study's core-hours went to attempts that were interrupted",
+  "P9": "once the zoning is done the blind draw has run graphs, the scouts have looked at blind laws, and at least 2 laws were pushed side by side"
+ },
+ "not_predicted": "what the blind draw finds; whether the central laws fall into fewer universality classes than there are laws (23 of 23 in study 183); whether 183's six lucky hits are found again, a search from recorded edges making fewer steps than one from nothing; how long a zone the dex records takes to search again, which is the number the benchmark of the zoning starts from",
+ "passes": "when P1 to P9 hold on the first bundle sent after the zoning says it is done, or after 16 hours from the second size's start, whichever comes first; an earlier bundle is a progress reading, each prediction said as holding, failing or not yet",
+ "what_follows": "a pass: the loop runs to its end by itself on this build, the map of zones is the study's result, the dex it writes is the first that records its readings, and the push's remainder and the benchmark of the zoning are built on it. A failure of P1 says a build between 916 and 927 changed what a chain is, the first thing to find; of P2 or P3, that the second size or the classes do not read as they did on the same laws; of P4, that the edges moved though the laws and seeds did not; of P5 or P6, that the loop still stalls or a part of its step still fails, which the bundle now names with its place; of P7 or P8, that workers still idle or runs are still claimed to be stopped; of P9, that nothing follows the zones"
+}

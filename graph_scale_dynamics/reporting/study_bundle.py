@@ -407,6 +407,8 @@ def _focus(repo) -> dict | None:
         from graph_scale_dynamics.operations import push, zone_live
         found["zone_now"] = zone_live.safe(repo, found)
         found["push_now"] = push.for_the_bundle(repo, found)
+        found["failing"] = focus.failing(repo)
+        found["failed_before"] = focus.failed_before(repo)
     return found
 
 

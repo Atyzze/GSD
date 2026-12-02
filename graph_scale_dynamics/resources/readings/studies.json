@@ -128,6 +128,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_183_criterion.json",
    "laws": 10000,
    "status": "designed on 916 from study 182's bundle of 2026-12-01T10:15:43Z, the dex of 182 to be read in at its start; starts on 916 in a folder of its own"
+  },
+  {
+   "id": "184",
+   "notes": "Study 184, the zoning to its end by itself: 183's design on four new seeds, on the build that mends what stopped 183; the dex 183 wrote is run again and checked chain by chain, the same laws on the same seeds; a law the folder cannot run is said so; each recorded zone searched again from its edges; the zoning's end a state of its own, then pushes side by side, the blind draw and its scouts; on build 927.",
+   "design": "graph_scale_dynamics/resources/readings/study_184_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_184_criterion.json",
+   "laws": 10000,
+   "status": "designed on 927 from study 183's bundle of 2026-12-02T04:05:20Z, the dex of 183 to be read in at its start; starts on 927 in a folder of its own"
   }
  ]
 }

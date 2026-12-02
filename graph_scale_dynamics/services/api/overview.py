@@ -343,11 +343,27 @@ def _waiting_to_learn(repo, campaign_id) -> int:
         return 0
 
 
+def _focus_alerts(repo) -> list[dict]:
+    from graph_scale_dynamics.operations import focus
+    from graph_scale_dynamics.operations.lifecycle_recovery import focus_failing_alerts
+    if not callable(getattr(repo, "get_flag", None)):
+        return []
+    try:
+        return focus_failing_alerts(focus.failing(repo), focus.parts_failing(repo))
+    except Exception as exc:
+        _note_swallowed("_focus_alerts", exc)
+        return []
+
+
 def _stranded_work_alerts(repo, campaign_id, analysis_version) -> list[dict]:
     reader = getattr(repo, "stranded_candidates", None)
     if not callable(reader):
         return []
     try:
+        from graph_scale_dynamics.operations.lifecycle_recovery import decided_by_no_engine
+        if callable(getattr(repo, "campaign", None)) and decided_by_no_engine(
+                (repo.campaign(str(campaign_id)) or {}).get("spec")):
+            return []
         rows = reader(str(campaign_id), str(analysis_version), limit=500)
         learning = _waiting_to_learn(repo, campaign_id) if rows else 0
         behind = decision_backlog_alerts(decision_backlog(repo.conn, campaign_id) if rows else {},
@@ -794,7 +810,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         _note_swallowed("build_fast_overview", exc)
         memory_reservations = {"total": 0, "budget": 0, "percent": 0.0}
     compute_utilization["memory_reservation"] = memory_reservations
-    operational_alerts = _stranded_work_alerts(repo, campaign_id, version) + _scratch_alerts(repo)
+    operational_alerts = _focus_alerts(repo) + _stranded_work_alerts(repo, campaign_id, version) + _scratch_alerts(repo)
     stranded = next((a for a in operational_alerts if a.get("code") == "STRANDED_SCIENTIFIC_WORK"), None)
     queued_simulations = int(compute_utilization.get("queued_simulations", 0) or 0)
     queued_analyses = int(analysis_runnable.get("claimable", 0) or 0)

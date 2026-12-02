@@ -2142,6 +2142,20 @@ made; a time without a Z is the operator's local time.
   926": "Yes."; and "How's the general work/road map going currently?", answered in the conversation with the
   table of 918 to 925 and what waits on them). Planned at 925 as 927 and made as 926, the push's remainder moving
   to 927 (926's notes say why); the zoning as a benchmark is 928. 925, 926.
+* **Study 183 stuck twice, study 184 on the build that mends it, then a handover** (2026-12-02 05:08, with
+  study 183's bundle of 04:05Z, its dex of 03:08Z and the Home and Dex pages: "'S183-Z8-G0' got stuck, it keeps
+  restarting somehow at around ~30s it keeps jumping back to ~15s / meanwhile our zoning seems to have gotten
+  stuck again at 24/28? / ive attached the report bundle and latest dex / investigate the new data as deeply as
+  possible to find and address the root cause + check/review the overall zoning process / report back findings
+  and suggest a design for study 184"; and of the push's remainder: "this in between rung size push can wait
+  until our zoning loop is perfected, but no need to abandon the work done on 926 already, keep it, and make 927
+  the one for the new study 184 then". At 05:10: "its also probably time for another handover built as well, so
+  perhaps just finish up your 926 work/build and then let 928 be the handover built prepping the new environment
+  which context data will be filled with study 184 its report bundle instead and 927 starts study 184 yes").
+  What the bundle showed is in 927's notes (`docs/build_notes/BUILD927_NOTES.md`); 927 mends it and holds study
+  184's design; 928 is the handover; the push's remainder and the zoning as a benchmark come after. And at 06:08,
+  of the same laws on the same seeds read again by a later build: "Exactly, that's the beauty of this thing,
+  everything is self-checking/correcting, a ton of stability to rely on, just like lean proofs basically". 927.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue
