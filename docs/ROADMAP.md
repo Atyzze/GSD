@@ -280,7 +280,8 @@ check, the second size and the zoning one timeline with time so far, left and an
 record's own seconds; a term's chip where a page names it by number; the fleet ladder's work one column of five
 numbers; the Top page's zones by their deepest reading, in the record and here, with the hashes they were read
 under. 920 a push followed on the law's own page: a bar for every seed of every size in its state (whole,
-running, taking up its saved state, stored, waiting, failed), as long as its time, read again every four seconds.
+running, taking up its saved state, stored, waiting, failed), as long as its time, read again every four seconds. 921
+the law page's sections in four tabs, the chains first and untouched.
 
 **Next, in order** (reordered at 909 on the operator's word of 2026-11-28 19:48: "shift all coming builds towards
 fixing zones first! scoring and 1M pushes can go after"; fast first, accuracy after, "once we know how much time was
@@ -296,20 +297,20 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    that are read here, four in five as the record has them, judged from five, each other one saying where it
    differs; the dex written a register with readings run here and readings imported; no law run again denied.
 2. **The plan to 930** (the operator, 2026-11-29 14:30: "all adjusted all the way up to 930"; reordered on their
-   points of 2026-12-01 15:29). 918 to 920 are made (920 the push followed on the law page; its tabs moved to
-   921, so each build after is one number later than first planned). The next four, each with its acceptance in
-   `docs/agent/NEXT_BUILD.md`: **921** the law page in four tabs of sixteen plots with their table (a missing
-   point its reason, each start's degree, new trends, a refresh that moves nothing), the rest of 920's plan;
-   **922** known answers from empty (the planted control, P1 from damaged
-   tori, a temperature profile); **923** how far a push can go (memory to where it breaks, a size between rungs,
-   two reserves of 10 GB, a refusal and an override, a seed read as it finishes, a zone verified from the ground
-   up to a size that is worth its cost). Then: **924** the zoning as a benchmark, its unit a zone verified again
-   by each engine (their word of 11-29 13:34), no database, a spec and a conformance test. **925** one campaign for the map; the
-   finite-size table as data in the register (for every start, the size from which its word holds). **926**
-   acting on forecasts, on paper and on the classes found where they held 99 times in 100. **927** the atlas, a
-   card a zone and a class. **928** C and assembly admitted as reference engines, every zone verified again on
-   each. **929** the ledger's first form: claims and attestations as files, two hosts compared, the register its
-   first claim. **930** a model of the map and a handover.
+   points of 2026-12-01 15:29). 918 to 921 are made; the law page took three builds where one was planned (920
+   its push followed, 921 its four tabs, 922 the tabs' plots), so the list below runs two numbers past 930. The
+   next four, each with its acceptance in `docs/agent/NEXT_BUILD.md`: **922** sixteen plots a tab with their
+   table on the law page (a missing point its reason, each start's degree, new trends, a refresh that moves
+   nothing); **923** known answers from empty (the planted control, P1 from damaged tori, a temperature profile);
+   **924** how far a push can go (memory to where it breaks, a size between rungs, two reserves of 10 GB, a
+   refusal and an override, a seed read as it finishes, a zone verified from the ground up to a size that is
+   worth its cost); **925** the zoning as a benchmark, its unit a zone verified again by each engine (their word
+   of 11-29 13:34), no database, a spec and a conformance test. Then, in this order, a build each: one campaign
+   for the map, the finite-size table as data in the register (for every start, the size from which its word
+   holds); acting on forecasts, on paper and on the classes found where they held 99 times in 100; the atlas, a
+   card a zone and a class; C and assembly admitted as reference engines, every zone verified again on each; the
+   ledger's first form, claims and attestations as files, two hosts compared, the register its first claim; a
+   model of the map from the finite-size data, where to look next; a consolidation and a handover.
 3. **Which zones, and by what, the rest** (911, 912): where a class is read, 4,096 or 16,384 (a changer becomes kept
    on 14 of 87 starts between them); every law of the blind draw classed as it is read, and a blind law in a parked
    class not carried into the dex's zones; the zone gate for the blind draw; the law page saying what each start
