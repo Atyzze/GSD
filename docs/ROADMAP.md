@@ -122,6 +122,15 @@ Open, from 913 and 914 (2026-11-29; the plan of four builds the operator said go
   to change after; the first sixteen stay as they are. 920 proposes: tab 1 the eight chains as today, tab 2 what
   the page draws below them today, tab 3 every seed's own points, tab 4 trends not drawn yet
   (`docs/agent/NEXT_BUILD.md`).
+* **A probe group on a GPU?** (2026-12-01 19:46: "could we not eventually port the engine code to be gpu
+  compatible and run in the vram instead? If not, what exactly is the blocker?") Answered: a chain is one random
+  stream consumed in order on adjacency lists that grow and shrink (`engine_rs/src/graph.rs`, `GraphState`;
+  `lib.rs`, one `Mt`), so it is serial by definition and "to the bit" is the project's contract; a card's memory
+  is under the host's 92 GiB, which is what limits a push. What could go there: the probes, which read a fixed
+  graph from many sources (19% of the fleet's time), appended as a new probe group with its own calibration,
+  never in place of the frozen ones; and a sampler that toggles many edges at once, valid at a finite
+  temperature only, as a new engine admitted by the Boltzmann known answers. Recommended: a GPU probe group
+  after the zoning's benchmark gives the unit to compare it by; theirs to ask for.
 * **"Pause all other work" for a law pushed by hand**: read in 916 as the other pushes, the zone search still
   running beside the N-push on the workers it leaves free (their word of 2026-11-28 09:43). If the whole fleet is
   to stop for a manual push, it becomes a switch.
@@ -281,7 +290,9 @@ record's own seconds; a term's chip where a page names it by number; the fleet l
 numbers; the Top page's zones by their deepest reading, in the record and here, with the hashes they were read
 under. 920 a push followed on the law's own page: a bar for every seed of every size in its state (whole,
 running, taking up its saved state, stored, waiting, failed), as long as its time, read again every four seconds. 921
-the law page's sections in four tabs, the chains first and untouched.
+the law page's sections in four tabs, the chains first and untouched. 922 sixteen trends over N on its second
+tab with their table, each from the numbers the chains' plots draw; a plot says why it lacks a size; the kept
+share read over every size the page draws.
 
 **Next, in order** (reordered at 909 on the operator's word of 2026-11-28 19:48: "shift all coming builds towards
 fixing zones first! scoring and 1M pushes can go after"; fast first, accuracy after, "once we know how much time was
@@ -297,11 +308,10 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    that are read here, four in five as the record has them, judged from five, each other one saying where it
    differs; the dex written a register with readings run here and readings imported; no law run again denied.
 2. **The plan to 930** (the operator, 2026-11-29 14:30: "all adjusted all the way up to 930"; reordered on their
-   points of 2026-12-01 15:29). 918 to 921 are made; the law page took three builds where one was planned (920
-   its push followed, 921 its four tabs, 922 the tabs' plots), so the list below runs two numbers past 930. The
-   next four, each with its acceptance in `docs/agent/NEXT_BUILD.md`: **922** sixteen plots a tab with their
-   table on the law page (a missing point its reason, each start's degree, new trends, a refresh that moves
-   nothing); **923** known answers from empty (the planted control, P1 from damaged tori, a temperature profile);
+   points of 2026-12-01 15:29). 918 to 922 are made; the law page took three builds where one was planned (920
+   its push followed, 921 its four tabs, 922 sixteen trends and a plot that says what it lacks), so the list
+   below runs two numbers past 930. The next three, each with its acceptance in `docs/agent/NEXT_BUILD.md`:
+   **923** known answers from empty (the planted control, P1 from damaged tori, a temperature profile);
    **924** how far a push can go (memory to where it breaks, a size between rungs, two reserves of 10 GB, a
    refusal and an override, a seed read as it finishes, a zone verified from the ground up to a size that is
    worth its cost); **925** the zoning as a benchmark, its unit a zone verified again by each engine (their word
@@ -316,7 +326,10 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    class not carried into the dex's zones; the zone gate for the blind draw; the law page saying what each start
    did (913 says it on the Dex page).
 4. **Seeing the zones**: the atlas, a card a zone with its light (909), its shape (908) and its central law's
-   4x4 motif; the law page in pages refreshed in place; a law to the clipboard as an image.
+   4x4 motif; the law page in pages refreshed in place; a law to the clipboard as an image. Left of the law page
+   after 922: its third and fourth tabs as sixteen plots each with their table; four trends whose numbers the
+   page is not yet given (each start's degree at its start against its end, work used of its limit, a seed's
+   seconds, a seed's memory).
 5. **After the zones are solid** (the operator, 19:48: "only for confirming the zone itself will we bother with
    pushing the N"): a zone's central law pushed to 1,048,576, and its claim read again there (908's record of where a
    claim can be read is in the dex); a score between zones, several named scores side by side in the dex with their

@@ -47,12 +47,13 @@ def structure(repo, campaign_id: str, candidate_id: str) -> dict | None:
     campaign_spec = (repo.campaign(str(campaign_id)) or {}).get("spec")
     structure = hold_structure(campaign_spec)
     read = starts_reading(chains, starts, structure=structure)
+    read_every = starts_reading(shown, starts, structure=structure) if elsewhere else read
     state = focus.load(repo) if callable(getattr(repo, "get_flag", None)) else None
     return {"campaign_id": campaign_id, "candidate_id": candidate_id, **_named(repo, state, campaign_id, candidate_id),
             "what_happened": law_story(rows, latest), "read_elsewhere": elsewhere,
             "every_chain": every_chain(every, shown, given_start), "given_start": given_start, "chains": shown,
             "space_score": space_score(chains, law.get("spec") if isinstance(law.get("spec"), dict) else None),
-            "starts_reading": read,
+            "starts_reading": read, "starts_reading_every": read_every,
             "phenotype": law_status.phenotype(chains, focus.place_of(state, str(candidate_id))),
             "score": law_score.score(chains, read, starts=starts, first_given=law_score.given_family(
                 campaign_spec, str(candidate_id), law.get("spec")), structure=structure)}

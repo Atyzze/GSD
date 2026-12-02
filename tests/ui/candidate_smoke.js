@@ -166,6 +166,38 @@ check('the heading names the law C<campaign>-G<n>, and the identity line its has
   if (!alone.includes('no other law, in any campaign, is this function')) throw new Error(`an unmatched function is not said: ${alone}`);
 });
 
+check('922: a trend is derived from the numbers the chains\u2019 plots already draw', () => {
+  const cell = (mean, se, seeds, of) => ({ mean, se, seeds, of, values: [] });
+  const rungs = [
+    { n: 4096, empty: { d_s: cell(2.0, 0.05, 3, 3), d_V: cell(2.0, 0.02, 3, 3), d_w: cell(2.0, 0.01, 2, 3), d_B: cell(null, null, 0, 3),
+                        mean_degree: cell(4.01, 0, 3, 3), reach: cell(20, 0, 3, 3), moved: cell(0.4, 0, 3, 3) } },
+    { n: 1024, empty: { d_s: cell(1.9, 0.1, 3, 3), d_V: cell(2.1, 0.02, 3, 3), d_w: cell(2.0, 0.01, 1, 3), d_B: cell(1.8, 0.2, 3, 3),
+                        mean_degree: cell(4.0, 0, 3, 3), reach: cell(10, 0, 3, 3) } }];
+  sandbox.tcDeriveTrends(rungs);
+  const top = rungs[0].empty, low = rungs[1].empty, near = (a, b) => Math.abs(a - b) < 1e-9;
+  if (!near(top.step_d_s.mean, 0.1) || !near(top.step_d_V.mean, -0.1) || top.step_d_B !== undefined) throw new Error('a probe\u2019s change is its value less the value at the size below, where both read');
+  if (low.step_d_s !== undefined || low.d_reach !== undefined || low.step_degree !== undefined) throw new Error('the smallest size has no size below it');
+  if (!near(top.spread_d_s.mean, 0.05) || low.spread_d_w !== undefined) throw new Error('the spread is the seeds\u2019 standard error, and one seed has none');
+  if (!near(top.read_d_w.mean, 2 / 3) || !near(top.read_d_B.mean, 0) || !near(low.read_d_B.mean, 1)) throw new Error('the share read is the seeds that read of the seeds run');
+  if (!near(top.step_degree.mean, 0.01) || !near(top.einstein_gap.mean, 0) || !near(low.einstein_gap.mean, 1.9 - 2.1)) throw new Error('the degree\u2019s change and the gap of d_s to 2 d_V / d_w');
+  if (!near(top.d_reach.mean, 2)) throw new Error(`a reach that doubles while N grows fourfold implies two dimensions: ${top.d_reach && top.d_reach.mean}`);
+  const one = (key, extra) => Object.assign({ key, label: key, about: 'x' }, extra || {});
+  const series = { empty: [{ n: 1024 }] }, hollow = { empty: [] };
+  const names = sandbox.TC_CHAINS ? null : null;
+  const lacks = (q, rs) => { const all = {}, none = {}; sandbox.tcChainKeys().forEach((k) => { all[k] = k === 'empty' ? series.empty : []; none[k] = []; });
+    const found = sandbox.tcMissing(rs, q, all, none); return found ? String(found.textContent) : null; };
+  const deep = [{ n: 1024, empty: {} }, { n: 262144, empty: {} }, { n: 1048576, empty: { d_s: cell(null, null, 0, 3) } }];
+  if (lacks(one('triangles_per_node', { maxN: 262144 }), deep) !== 'N=262,144: not read yet; N=1,048,576: not computed above N=262,144') {
+    throw new Error(`922: a plot says why it lacks a size: ${lacks(one('triangles_per_node', { maxN: 262144 }), deep)}`);
+  }
+  if (lacks(one('d_s', { probe: true }), deep) !== 'N=262,144: not read yet; N=1,048,576: refused on every seed') throw new Error(`922: a probe refused on every seed says so: ${lacks(one('d_s', { probe: true }), deep)}`);
+  if (lacks(one('einstein', { derived: true }), deep.slice(0, 2)) !== 'N=262,144: a number it is made from is missing') throw new Error('922: a derived number says what it lacks');
+  if (lacks(one('mean_degree'), deep.slice(0, 1)) !== null) throw new Error('922: a plot that lacks no size says nothing');
+  const table = sandbox.trendTable(rungs);
+  const text = String(table.textContent);
+  if (!text.includes('N=4,096') || text.indexOf('N=4,096') > text.indexOf('N=1,024')) throw new Error(`the table has the largest size first: ${text.slice(0, 200)}`);
+});
+
 check('the flow chart is read before the screening table', () => {
   const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
   const assemble = page.indexOf('root.append(tabs.bar, tabs.pane.chains, tabs.pane.flow, tabs.pane.sizes, tabs.pane.record)');
@@ -1233,7 +1265,7 @@ async function pageChecks() {
   if (!asked.some((u) => u.includes('/api/focus/top'))) throw new Error('the law page does not ask whether its law is pushed');
   if (!asked.some((u) => u.includes(`/api/focus/law?law=${id}&campaign=1`))) throw new Error('the law page does not ask for its law\u2019s class and zone (914)');
   const tabButtons = nodesWhere(root, (n) => n.tagName === 'BUTTON' && n.attributes['data-law-tab-button']);
-  if (tabButtons.map((n) => String(n.textContent)).join('|') !== 'the chains|the score and the flow|sizes and graphs|the run\u2019s record') {
+  if (tabButtons.map((n) => String(n.textContent)).join('|') !== 'the chains|trends, flow and score|sizes and graphs|the run\u2019s record') {
     throw new Error(`921: the law page is not in four tabs: ${tabButtons.map((n) => String(n.textContent)).join('|')}`);
   }
   const panes = nodesWhere(root, (n) => n.attributes['data-law-tab']);
@@ -1251,6 +1283,18 @@ async function pageChecks() {
   if (!nodesWhere(paneOf('record'), (n) => n.tagName === 'H2').some((n) => String(n.textContent) === 'candidate context')) throw new Error('921: the fourth tab holds the run\u2019s record');
   if (nodesWhere(root, (n) => hasClass(n, 'candidate-place')).some((n) => panes.some((pane) => nodesWhere(pane, (m) => m === n).length))) {
     throw new Error('921: the law\u2019s class, zone and push stand above the tabs, on every one of them');
+  }
+  const trends = nodesWhere(paneOf('flow'), (n) => n.attributes.id === 'lawTrendsHost');
+  const trendCharts = trends.length ? nodesWhere(trends[0], (n) => hasClass(n, 'tc-chart')) : [];
+  const trendKeys = trendCharts.map((n) => String(n.attributes['data-quantity']));
+  if (trendKeys.join(' ') !== 'step_d_s step_d_V step_d_B step_d_w spread_d_s spread_d_V spread_d_B spread_d_w read_d_s read_d_V read_d_B read_d_w moved step_degree einstein_gap d_reach') {
+    throw new Error(`922: the second tab does not open on sixteen trends, four a row: ${trendKeys.join(' ')}`);
+  }
+  if (nodesWhere(trends[0], (n) => hasClass(n, 'tc-grid')).length !== 4) throw new Error('922: the trends stand in four rows of four');
+  if (nodesWhere(trends[0], (n) => n.tagName === 'TABLE' && hasClass(n, 'tc-trends')).length !== 1) throw new Error('922: the trends have the table of their numbers under them');
+  if (!trendCharts.every((n) => String(n.attributes['data-about'] || '').length > 40)) throw new Error('922: every trend says what it draws');
+  if (inPane('chains', (n) => hasClass(n, 'tc-chart') && /^(step_|spread_|read_|d_reach|einstein_gap)/.test(String(n.attributes['data-quantity']))) !== 0) {
+    throw new Error('922: the first tab is as it was: no trend is drawn among the chains');
   }
   tabButtons[3].onclick();
   if (String(paneOf('record').attributes.class) !== 'law-tab' || String(paneOf('chains').attributes.class) !== 'law-tab law-tab-off'
