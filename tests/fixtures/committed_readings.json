@@ -35,6 +35,7 @@
   "graph_scale_dynamics/resources/readings/mender_screen_1_keepers.json": "23d409386dc008a508fba895b240da5c97d46e5c63816e879e790433559988a5",
   "graph_scale_dynamics/resources/readings/mender_screen_1_runs.json": "ac8635e64b1f3a2aff93d1c2e4fd6e8532be0a18ce890f76c657e50819ea444c",
   "graph_scale_dynamics/resources/readings/mender_screen_criterion.json": "c076c8c974026e2ce6192c68da6b59af24fd37520b801261021427d068e9969f",
+  "graph_scale_dynamics/resources/readings/paper_keepers_criterion.json": "f031cdb1c4f6f6d2182206d63a49761ad8d53df11ea8626e7c2a8c880f39bedc",
   "graph_scale_dynamics/resources/readings/planted_control_1_judged.json": "148a603188ae879502b0a4da4bdd7684573515ca9d827ccfbaa8479d04ad5c47",
   "graph_scale_dynamics/resources/readings/planted_control_1_runs.json": "53494212044b4c8d5afabb502ab8630aff12b76eeb6141dbfb36034f4959fc3a",
   "graph_scale_dynamics/resources/readings/planted_control_criterion.json": "765a9f11c36541f1e036fdb7b6115d78e638bce6e0d58c025a0251bcb57480a7",
