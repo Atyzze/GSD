@@ -411,6 +411,8 @@ def _focus(repo) -> dict | None:
         found["failed_before"] = focus.failed_before(repo)
         from graph_scale_dynamics.operations import ticks
         found["ticks"] = ticks.for_the_bundle(repo)
+        from graph_scale_dynamics.operations import first_chunks
+        found["first_chunks"] = first_chunks.for_the_bundle(repo)
     return found
 
 

@@ -53,7 +53,11 @@ def bought(repo, campaign_id: str, spec: dict, n: int, seeds: int | None = None)
     law = dsl.fingerprint(normalized)
     push_ladder._held(repo, str(campaign_id), law, normalized)
     seeds = seeds_of(repo, campaign_id) if seeds is None else int(seeds)
+    from graph_scale_dynamics.operations import first_chunks
+    refused = first_chunks.refused_sizes(repo, str(campaign_id), law)
     for size in sizes_to(repo, campaign_id, n):
+        if size in refused or first_chunks.checked(repo, str(campaign_id), law, size, by="the zone search") is not None:
+            continue
         push_ladder._queue(repo, str(campaign_id), law, size, seeds)
     return law
 
@@ -64,8 +68,12 @@ def run_whole(repo, campaign_id: str, law: str, n: int) -> dict[int, dict[str, i
             "SELECT n, status, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' "
             "AND n<=? GROUP BY n, status", (str(campaign_id), str(law), int(n))).fetchall():
         cells.setdefault(int(row["n"]), {})[str(row["status"])] = int(row["c"])
+    from graph_scale_dynamics.operations import first_chunks
+    refused = first_chunks.refused_sizes(repo, str(campaign_id), str(law))
     for size in sizes_to(repo, campaign_id, n):
         cell = cells.get(size)
+        if size in refused and not cell:
+            continue
         if not cell or cell.get("queued") or cell.get("leased"):
             return None
     probing = repo.conn.execute(
@@ -83,8 +91,12 @@ def why_not_whole(repo, campaign_id: str, law: str, n: int) -> str | None:
             "SELECT n, status, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' "
             "AND n<=? GROUP BY n, status", (str(campaign_id), str(law), int(n))).fetchall():
         cells.setdefault(int(row["n"]), {})[str(row["status"])] = int(row["c"])
+    from graph_scale_dynamics.operations import first_chunks
+    refused = first_chunks.refused_sizes(repo, str(campaign_id), str(law))
     for size in sizes_to(repo, campaign_id, n):
         cell = cells.get(size)
+        if not cell and size in refused:
+            continue
         if not cell:
             return f"no run of N={size:,} was queued for it"
         if cell.get("queued") or cell.get("leased"):

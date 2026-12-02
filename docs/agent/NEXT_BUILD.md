@@ -1,4 +1,4 @@
-# The next build is 933
+# The next build is 934
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,9 +7,9 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 932
-are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65), 929 (#66), 930 (#67), 931 and 932 stand open,
-each on the one before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 933
+are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 and 933
+stand open, each on the one before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin
 'build-*'`) and branch from it.
 
 **The plan** (the operator, 2026-12-02 10:08: "just keep going until I say stop, or until you encounter a blocker that
@@ -25,15 +25,13 @@ bundle that comes once its zoning is done is read by whichever build is open whe
 P1 fails on its premise (929's notes): the dex was taken as recorded, 298 laws trusted; its band and P3's move into
 the next study's criterion, never into 184's. A prediction that fails for a fault is mended there with a test.
 
-**933, each class pushed to its N limit, every first chunk priced** (the old 930, roadmap item 5, and the operator's
-option C of 10:08: "we set a budget in advance for everything. And then we note it down whenever it's exceeded so we
-can investigate it afterwards"). The push phase takes one central law a class to the largest N it fits (`push_reach`'s
-two reserves), verified from the ground up, stopping at a size worth its cost; a size between rungs run and probed and
-kept out of the frozen score; the first seed that finishes read at once. The push's ladder and the zone search price a
-first chunk before they start it, as the decision engine does (`decisions/engine.first_chunk_prediction`, read, not
-edited): one priced over its budget is not started, one that still passes is noted (929 counts it on the ladder) and
-listed in the bundle. **Acceptance**: the old 930's three lines; every class's central law on the push list in the
-classes' order; a first chunk priced over its budget is not started on either path, in a test.
+**934, the zoning as a benchmark** (the old 931): its unit a class verified again by each engine, no database, a spec
+and a conformance test; its first number the time 184 took to search a recorded zone again. **Acceptance**: one
+recorded zone of 184's dex verified by the Python and the Rust engine from the spec alone, the same to the bit.
+
+**What 933 left** (the old 930's three lines, each a build of its own): a size between rungs run and probed and kept
+out of the frozen score; a rung read once its first seed ends; a zone verified to a size worth its cost apart from the
+budget.
 
 **What 931 left**: study 185 is designed and committed (`study_185_criterion.json`), not started: it reads the dex
 184 writes once its zoning is done. A chain that differs with readings that agree is "within the probes'
@@ -44,8 +42,8 @@ event stream does not name the laws that changed; the Explorer and Reports pages
 by its rank and is a description; study 184's dex carries no registry, so its classes read by rank until a folder on
 932 groups them.
 
-**934 to 936, each with its acceptance, are in `docs/ROADMAP.md`, "Next, in order", item 2**: 934 the zoning as a
-benchmark; 935 a zone searched on other seeds; 936 a consolidation and a handover.
+**935 and 936, each with its acceptance, are in `docs/ROADMAP.md`, "Next, in order", item 2**: 935 a zone searched
+on other seeds; 936 a consolidation and a handover.
 
 **The planted control and the keepers (923, 924, 926)**: the moves reach a known labelled graph from empty inside
 the budget to 1,024; the lattice law keeps a torus given whole and mends none given damaged; of 150 parked
