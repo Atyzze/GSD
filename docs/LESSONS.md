@@ -29,6 +29,21 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 924
+
+* **Set a band from the smallest move the mechanism has, not from the trials' largest number.** D1 allowed a
+  whole torus 2 differing edges at 1,024 because the trials showed none or one. The smallest move that keeps
+  every degree is a swap, which moves four edges at once, and 923's own page describes it. Two seeds of five were
+  caught mid-swap and the prediction fails on a torus the law kept.
+* **A prediction's reference is the thing itself, at the size it is asked.** D8 took a whole torus's end for the
+  plain torus within 1 of its half-volume radius. A trial at 4,096 had shown one extra edge move the radius by
+  0.75, and the band was widened to 1 without asking what one edge does at 16,384: 2.2.
+* **What a table lists is decided before the runs too.** "What is mended" listed the start with every edge
+  rewired as ending nearer, a handful of its edges being the torus's by chance. It was mended after the runs and
+  the notes say so; a table that can only say something true by its construction needs no such note.
+* **Commit, then run, held this time**, and the first two lessons of 923 with it: the harness's endings were
+  made to happen small and both engines were held to one reading before the criterion's seeds were spent.
+
 ## From the session of 923
 
 * **Make every ending a harness can have happen once, small, before a criterion's seeds are spent on it.** The

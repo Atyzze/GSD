@@ -1,4 +1,4 @@
-# The next build is 924
+# The next build is 925
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,10 +7,10 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 923
-are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 923 (#56 to
-#59 and the next) are stacked, each on the one before: branch from `main` once they are merged, or from
-`build-923` (the operator, 2026-12-01 19:54: "Continue with the builds for all the other open standing
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 924
+are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 924 (#56 to
+#60 and the next) are stacked, each on the one before: branch from `main` once they are merged, or from
+`build-924` (the operator, 2026-12-01 19:54: "Continue with the builds for all the other open standing
 issues/requests").
 
 **Study 183 runs on 916** on the operator's host since 2026-12-01 13:45 local. Its first bundle (13:53Z, 68 minutes
@@ -33,20 +33,12 @@ law of 916 is read before its probes end; a law's `numbers` with no standard err
 **The builds, in order** (the road to 930 is `docs/ROADMAP.md`, "Next, in order"). Each is one pull request. Say before a build is released
 what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
 
-**924, the lattice law from damaged tori, and its temperature profile**: the second half of the planted control
-the operator sent on 2026-12-01 13:32 ("P1 from empty and from progressively damaged tori at matched budgets"), and
-what 923's criterion said follows. P1's law (`resources/readings/positive_control_criterion.json`) on the fleet's
-own engine from empty, from the square torus whole, and from the torus with 1 in 256, 1 in 64, 1 in 16, 1 in 4 and
-all of its edges taken out and as many put between random pairs; every start the same sweeps (P1's 250, and ten
-times that at the two smaller sizes) at 1,024, 4,096 and 16,384; by the law's own moves and by the engines' local
-walk (`engine.LOCAL_WALK`), whose add can close a square; at beta 1, 2, 4, 8 and at zero temperature. Read at each
-end: the edges that differ from the torus beside how many differed at the start, the energy beside the torus's
-(923's check holds: the energy alone does not say one lattice was made), squares and nodes of degree 4, and the
-probes' d_s beside the plain torus's. Its criterion is written before its seeds run. Tried on another seed while
-923's runs were waited for, no number of it a result: the whole torus is kept edge for edge from beta 2 to zero
-and melts at beta 1, and no damage is mended by either way of moving, 8 rewired edges of 2,048 included.
-**Acceptance**: a judged reading that says, for each way of moving and each temperature, the largest damage that
-is mended, or that none is; no frozen source touched; nothing a study runs on changed.
+**The planted control is made, in two builds.** 923: the moves reach a known labelled graph from empty in the
+moves counting gives, inside the budget to 1,024. 924: the lattice law keeps a torus it is given whole and mends
+none it is given damaged, 1 in 256 of its edges included, by its own moves or by the local walk; its criterion
+does not pass, D1 and D8 failing on a whole torus caught a few edges from whole (`docs/build_notes/`). A harness
+of that kind: criterion committed, then its runs started; every ending made to happen once, small, first; a band
+set from the smallest move the mechanism has, not from the trials' largest number (`docs/LESSONS.md`).
 
 **925, how far a push can go.** Memory projected past the ceiling to the size that will not fit; the largest N
 that fits with **two reserves of 10 GB** (the operator, 2026-12-01 17:40: one "a baseline for the OS to be able
