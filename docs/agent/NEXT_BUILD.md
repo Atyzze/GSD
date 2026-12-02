@@ -1,4 +1,4 @@
-# The next build is 928
+# The next build is 929
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,15 +7,17 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 927
-are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 927 (#56 to
-#64) are stacked, each on the one before: branch from `main` once they are merged, or from `build-927`.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 928
+are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 928 (#56 to
+#65) are stacked, each on the one before. **While they stand open `main` is build 918**: clone the newest
+`build-<N>` branch (`git ls-remote --heads origin 'build-*'`) and branch from it; once they are merged, from `main`.
+At 928 a fresh clone's full lane failed one test of 4,551, twice, that passes alone and in the working tree's
+gate (`tests/integration/test_a_restart_makes_a_new_admin_link.py`: a fleet not down within its 300 s): if yours
+does too, run it alone, and find why before the first release.
 
-**Study 183 ran on 916 and stopped twice; 927 mends both and holds study 184** (`docs/build_notes/BUILD927_NOTES.md`:
-one line of the focus's step failing on every pass once the last zone had ended; a pushed law claimed by one rule
-and stopped by another). **Study 184** is 183's design on four new seeds, 183's last dex read in: the same laws on
-the same seeds, so what reads differently is a build's fault. It starts on 927 in a folder of its own, on the
-operator's word. Read its bundle before anything is built:
+**Study 184** (927) is 183's design on four new seeds, 183's last dex read in: the same laws on the same seeds,
+so what reads differently is a build's fault. The operator starts it; its first bundle after the Dex page says
+the zoning is done is what 929 begins with. Read it before anything is built:
 
     python3 tools/study_184_reading.py <bundle>      # P1 to P9, each holding, failing or not yet
     python3 tools/schemes_compared.py <bundle>       # the bundle under every scheme, no run
@@ -30,27 +32,42 @@ in a bundle** (as 183's was): the stamps every finished step writes (`zone_first
 bundle's time; a law inserted by a step that never saved (`tables/laws.ndjson.gz` against `focus.json`); the one
 law on the focus's own list (`lists.focus`) and its decision (`tables/decisions.ndjson.gz`); then the step
 replayed on the build the host runs (`git archive <its commit>`), the bundle's chains standing in for the
-database.
+database. A bundle is the operator's data: unpack it outside the tree and read it with `python3 -I`. **What a
+bundle still cannot show**: the controller's other ticks (the push's ladder, the scouts, the paper beside the
+runs, the dex pass) each catch their own failure and write it to the controller's log alone
+(`push_ladder_failed`, `scouts_failed`, `paper_shadow_failed`, `dex_failed`). If 184 stalls after its zoning,
+with P6 holding, ask the operator for those lines first.
 
 **The builds, in order** (`docs/ROADMAP.md`, "Next, in order"). Each is one pull request. Say before a build is
 released what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
 
-**928, the handover** (the operator, 2026-12-02 05:10: "let 928 be the handover built prepping the new environment
-which context data will be filled with study 184 its report bundle"): the pages a context reads first brought to
-927, each fact in one home and what 919 to 927 left stale taken out; the environment brought up from the
-repository alone and its full lane run once; this page's "Where to begin" tried by doing it. **Acceptance**: a
-fresh clone brought up by `docs/agent/ENVIRONMENT.md`, section 10, with nothing else, its lane green and its count
-in the notes; the read-first set inside its limit; no page naming a build as next that is made.
+**929, what study 184's bundle asks for.** Each prediction that fails, found and mended with a test that fails
+without the mend; the bands of P3, P7 and P8 set again if 184 shows them wrong, in a new criterion for the study
+after it and never in 184's; the dex 184 wrote read by `tools/dex.py register`, and a made-up study in a test
+reading such a dex in **as recorded**, no law run again; the controller's other ticks made to say a failure as
+the focus's step does since 927, on Home and in the bundle. If every prediction holds: the map of zones is the
+study's result, written for the operator in one page of plain words, zone by zone. **Acceptance**: the bundle's
+reading in the notes, prediction by prediction; a test for each mend; a dex of 927 read in as recorded in a test.
 
-**Then, in this order** (the operator, 05:08: "this in between rung size push can wait until our zoning loop is
-perfected"): what 184's bundle asks for; **what is left of a push's reach** (925 made its room, its two reserves
-and its refusal, `operations/push_reach.py`, on a made-up host only): a size between rungs when it gains a tenth
-or more over the rung below, run and probed but kept out of the frozen score; the first seed that finishes read
-at once; a zone verified from the ground up to a size worth its cost (2026-12-01 15:29: "stop at reasonable lower
-limits since pushing all to 1M is not feasible"); **the zoning as a benchmark**, its unit a zone verified again
-by each engine, no database, a spec and a conformance test, its first number the time 184 takes to search a
-recorded zone again; **a zone searched on other seeds**, which a campaign cannot do today (its seeds are its
-first ones): whether an edge belongs to the law or to the seeds it was found on.
+**930, what is left of a push's reach** (the operator, 2026-12-02 05:08: it "can wait until our zoning loop is
+perfected"; 925 made its room, its two reserves and its refusal, `operations/push_reach.py`, on a made-up host
+only): a size between rungs when it gains a tenth or more over the rung below, run and probed but kept out of the
+frozen score; the first seed that finishes read at once; a zone verified from the ground up to a size worth its
+cost (2026-12-01 15:29: "stop at reasonable lower limits since pushing all to 1M is not feasible"). Read first
+what the first push that asks for a reserve did on the host. **Acceptance**: a size between rungs run in a test
+and absent from the score; a rung read in a test when one of its three seeds is done; a zone verified to the size
+its limit allows and no further.
+
+**931, the zoning as a benchmark**: its unit a zone verified again by each engine, no database, a spec and a
+conformance test; its first number the time study 184 took to search a recorded zone again. **Acceptance**: one
+recorded zone of 184's dex verified by the Python and the Rust engine from the spec alone, the same to the bit.
+
+**932, a zone searched on other seeds**: a campaign runs only its first seeds today; with a first seed it can be
+told to start from, a study reads 184's zones on seeds 3 to 5 and says, edge by edge, whether an edge belongs to
+the law or to the seeds it was found on (904 made a step's judgment know its seeds' spread,
+`docs/agent/ZONE_MAP.md`, item 9; whether an edge moves on other seeds has not been run). **Acceptance**: a design
+that names its first seed, a test that two campaigns of one law on different seeds share no chain, a criterion
+committed before the study.
 
 **The planted control and the keepers (923, 924, 926)**: the moves reach a known labelled graph from empty inside
 the budget to 1,024; the lattice law keeps a torus given whole and mends none given damaged; of 150 parked

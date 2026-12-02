@@ -2155,7 +2155,8 @@ made; a time without a Z is the operator's local time.
   What the bundle showed is in 927's notes (`docs/build_notes/BUILD927_NOTES.md`); 927 mends it and holds study
   184's design; 928 is the handover; the push's remainder and the zoning as a benchmark come after. And at 06:08,
   of the same laws on the same seeds read again by a later build: "Exactly, that's the beauty of this thing,
-  everything is self-checking/correcting, a ton of stability to rely on, just like lean proofs basically". 927.
+  everything is self-checking/correcting, a ton of stability to rely on, just like lean proofs basically". 927;
+  the handover is 928, made the same morning, its environment brought up from a fresh clone.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

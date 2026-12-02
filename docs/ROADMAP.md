@@ -112,7 +112,8 @@ with all recommendations/projections, keep going"):
 * **What names a zone's class?** The outcomes a zone's starts reach, whichever start reaches them: 43 classes on
   dex 183's 102 zones (per start it would be 71). Two zones that treat different lattices alike are one class;
   their records still say which. 919's pages group by it.
-* **918 on study 183's folder, or 183 run out on 916?** 183 runs out on 916, for its own criterion.
+* **918 on study 183's folder, or 183 run out on 916?** 183 ran out on 916, for its own criterion, and stalled
+  there on 2026-12-02 (927's notes).
 * **A study 184?** Not yet (16:27: "theres no rush for study 184, lets wait until it has at least finished its
   zone search loop as well and pushed a few to 1M and then conclude it, ill send the final dex study over that
   we'll take before finalising our new design for 184 based on what we'll learn from 183"). A design, criterion
@@ -335,12 +336,13 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    runs four numbers past 930 (the push's reach took two as well: 925 its room, its reserves and its refusal).
    926 is the parked keepers tested for mending (their yes of 2026-12-02 03:13 to 924's question), made before
    the push's remainder because that stands on 925, which has not run on a host. **927** mends what stopped
-   study 183 and holds study 184 (their words of 2026-12-02 05:08), and **928** is the handover (05:10), each
-   with its acceptance in `docs/agent/NEXT_BUILD.md`. After them, the two that were planned as 927 and 928:
-   what is left of how far a push can go (a size between rungs, a seed read as it finishes, a zone verified from
-   the ground up to a size that is worth its cost), which waits "until our zoning loop is perfected"; and the
-   zoning as a benchmark, its unit a zone verified again by each engine (their word of 11-29 13:34), no
-   database, a spec and a conformance test. Then, in this order, a build each: one campaign
+   study 183 and holds study 184 (their words of 2026-12-02 05:08), and **928** is the handover (05:10). The
+   next four, each with its acceptance in `docs/agent/NEXT_BUILD.md`: **929** what study 184's bundle asks for;
+   **930** what is left of how far a push can go (a size between rungs, a seed read as it finishes, a zone
+   verified from the ground up to a size that is worth its cost), which waited "until our zoning loop is
+   perfected"; **931** the zoning as a benchmark, its unit a zone verified again by each engine (their word of
+   11-29 13:34), no database, a spec and a conformance test; **932** a zone searched on other seeds, to say
+   whether an edge belongs to the law or to the seeds it was found on. Then, in this order, a build each: one campaign
    for the map, the finite-size table as data in the register (for every start, the size from which its word
    holds); acting on forecasts, on paper and on the classes found where they held 99 times in 100; the atlas, a
    card a zone and a class; C and assembly admitted as reference engines, every zone verified again on each; the

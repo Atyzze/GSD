@@ -1,108 +1,89 @@
-# Handoff: the state of GSD at build 927
+# Handoff: the state of GSD at build 928
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 918 and 919 for a context that opens this archive cold)
+## In five minutes (written at 928 for a context that opens this repository cold)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map
 (`docs/agent/ZONE_MAP.md`). Since 909 (the operator, 2026-11-28 19:48 to 20:07): zones first, scoring and pushes to
 N=1,048,576 after; fast before accurate; no backward compatibility, each build free to start a new study in a new
-folder. **Since 918 the dex is a register of zones only** (the operator, 2026-12-01 14:41): a zone is one record,
-a law is a reading inside it.
+folder. Since 918 the dex is a register of zones only (2026-12-01 14:41): a zone is one record, a law a reading
+inside it. Since 2026-12-02 05:08: nothing new until the zoning loop runs to its end by itself.
 
-**How a study goes now** (913 to 918). A dex put into a folder's `import/` is read in, and how it is taken depends
+**What runs, and what you begin with.** Study 183 (916) stalled on the operator's host at 00:02Z on 2026-12-02 and
+fails its criterion, 4 of 8 holding; its last bundle (04:05Z) and what stopped it are in 927's notes. **Study 184**
+(927) is 183's design on four new seeds with 183's last dex read in, the same laws on the same seeds, and is the
+operator's to start: **its bundle is what the next build begins with**.
+
+    python3 tools/study_184_reading.py <bundle>      # its criterion, P1 to P9, from the bundle alone
+    python3 tools/dex.py register <dex>              # the dex as zones; 184's is the first that records readings
+
+Say first, in one plain sentence, how 184 stands. Then the cause of each prediction that fails, and mend it
+(`docs/agent/NEXT_BUILD.md`, "Where to begin", says where each is read and how a stall is found in a bundle).
+
+**How a study goes now** (913 to 927). A dex put into a folder's `import/` is read in, and how it is taken depends
 on what it carries (`operations/register.py`, `mode_for`): the same science from this host model with its laws'
-readings recorded is taken **as recorded**, no law run again; the same science from another host has **one
-reading a zone** run here and compared; an older dex, or another science, has **every law** run again to N=4,096
-and compared chain by chain, as before 918. Every law has the condition of each of its eight starts
-(`observability/conditions.py`: full, empty, kept, a line, another, dark), read here only once the probes of every
-seed have ended, or taken from the record, and from them its class. A candidate zone is one class inside one term
-set (`operations/dex_groups.py`). **A class that keeps a lattice is parked**: no zone, no search, no central law,
-no push. Under scheme 916 a class is only the words that hold at 4,096 and at 16,384, the second size read on one
-seed where the record does not hold it. What is left is searched zone by zone (`operations/zone_search.py`), up to
-two more having their edges read aside: the lattice control P1 first; then the zones the dex recorded; then the
-zones in the order of their classes. A search switches each term off, steps every coupling both ways and halves
-the gap, each point bought whole in its own campaign, each step judged by all eight starts against the centre,
-each edge read again at 16,384. The centre runs in that campaign when its zone is chosen, and its reading there is
-set beside the record: to the bit, within the probes' tolerances, or otherwise, which is one more reading of the
-zone's range and never an error. The fleet is in one of three modes, never mixed (`operations/modes.py`); when no
-zone waits the focus rests and the blind draw runs. A search that waits on nothing queued or running says on what
-and gives it up after two hours; a zone's laws carry its name (`S183-Z7-G0`); pushes run side by side;
-`operations/scouts.py` lists a law that reads above a line from empty or random. Every way of reading is a named
-part (`observability/schemes.py`); a folder that names no scheme is read by 913's.
+readings recorded is taken **as recorded**, no law run again; from another host **one reading a zone** is run and
+compared; an older dex (every dex written before 918's register ran on a host, 183's among them) or another
+science has **every law** run again to N=4,096 and compared chain by chain. A law the folder's design cannot run
+is said so at the start and offered to nothing (`dex_check.cannot_run`, 927). Every law has the condition of each
+of its eight starts (`observability/conditions.py`: full, empty, kept, a line, another, dark), read only once the
+probes of every seed have ended, and from them its class. A candidate zone is one class inside one term set
+(`operations/dex_groups.py`). **A class that keeps a lattice is parked**: no zone, no search, no push. Under
+scheme 916 a class is only the words that hold at 4,096 and at 16,384, the second size read on one seed. What is
+left is searched zone by zone (`operations/zone_search.py`), up to two more having their edges read aside: the
+zones the dex recorded first, from their recorded edges; then the zones in the order of their classes. A search
+switches each term off, steps every coupling both ways and halves the gap, each point bought whole in its own
+campaign, each step judged by all eight starts against the centre, each edge read again at 16,384. A search that
+waits on nothing queued or running gives it up after two hours. **The step that moves all this**
+(`operations/focus_step.py`) tries each part apart since 927: a part that fails is put back, noted with the last
+line of the tree it went through, shown in red on Home and carried in the bundle, and stops nothing else; a zone
+that ends is saved before the next is chosen. **With a dex read in the focus takes zones only**: after the last
+one the zoning says done, the push runs its laws side by side (`modes.pushed_may_run` is the one rule for the
+claim and the stop) and the blind draw takes the other workers, with `operations/scouts.py` listing a law that
+reads above a line from empty or random. The fleet is in one of three modes, never mixed (`operations/modes.py`).
+Every way of reading is a named part (`observability/schemes.py`).
 
-**The register** (`docs/ARCHITECTURE.md`, "The register of zones"). `dex.json` holds zones and nothing beside
-them; each zone its status, class, term set, centre, central law, edges at each size, whether it was verified
-here, and its laws with their make-up. `readings.ndjson.gz` holds every reading by its size, run here or imported
-and from where. Written when it changes, kept 24 of the last day, 7 daily, 1 monthly. `tools/dex.py register`
-reads either form. **Since 919 the pages read it**: the Top page lists its zones by their deepest reading, in the
-record and here, verified or read otherwise, with the science hash; the Dex page draws the check, the second size
-and the zoning as one timeline with time so far, time left and an end; a term named by its number carries its
-chip; the fleet ladder's work is one column of 5%, median, 95%, most and limit. **Since 920** a law's page
-follows its push: a bar for every seed of every size, coloured by its state and as long as its time, read again
-every four seconds (`push.runs`). **Since 921** the law page's sections stand in four tabs (`lawTabs`): the
-chains, untouched; trends, flow and score; sizes and graphs; the run's record. **Since 922** the second tab opens
-on sixteen trends over N made from the first tab's numbers, and a plot says why it lacks a size. **The planted
-control (923)**: told each edge of a known graph by the energy, the chain from empty rebuilds it edge for edge in
-the moves counting gives, every edge of a torus by a global add, inside the survey's budget to 1,024 and by the
-count not above (`docs/readings/planted_control_1_judged.md`). **From damaged tori (924)** the lattice law P1
-keeps a torus it is given whole from beta 2 to zero, melts it at beta 1, and mends none: of 320 chains started
-with 1 in 256 to 1 in 4 of the edges rewired none came back to the torus's energy, by its own moves or the local
-walk (`docs/readings/damaged_torus_1_judged.md`; its criterion does not pass, D1 and D8 fail). **A push's room
-(925)**: the host less two reserves of 10 GiB, the system's and the scouts'; a push to a size one seed cannot fit
-is refused with where it breaks; either reserve is given to a push on a word, the system's with a warning; a
-pushed seed may hold what it asked, where every seed was stopped at a quarter of the host
-(`operations/push_reach.py`; tested on a made-up host only). **The keepers tested for mending (926)**: of the
-dex's 150 parked keepers, started at each lattice they keep with 1 edge in 256 rewired, none mends; 3 clear the
-damage, 84 spread it and 77 lose more than half of the lattice to it
-(`docs/readings/mender_screen_1_judged.md`): a keeper keeps what is perfect. **What stopped study 183 (927)**: once
-its last zone ended, the focus went back to the method from before zones and failed on every step, on the one law
-of the dex the design cannot run; and a law pushed beside the first was claimed by one rule and stopped by
-another (33 of the push's 71 core-hours). Now a dex-first study takes zones only, a law the folder cannot run is
-said so, a part of the step that fails is put back, noted with its place and stops nothing else
-(`operations/step_parts.py`, `operations/focus_step.py`), and the claim and the stop share one rule
-(`modes.pushed_may_run`). By its criterion 183 fails, 4 of 8 holding.
+**The register and the pages** (`docs/ARCHITECTURE.md`, "The register of zones"). `dex.json` holds zones and
+nothing beside them; `readings.ndjson.gz` every reading by its size, run here or imported. The Top page lists the
+zones by their deepest reading; the Dex page draws the check, the second size and the zoning as one timeline
+(919); a law's page follows its push seed by seed (920), stands in four tabs (921) and draws sixteen trends over N
+(922).
 
-**What runs.** **Study 183 on build 916**, on the operator's host since 2026-12-01 13:45 local, with study 182's
-dex read in. Its first bundle (13:53Z) is read in 918's notes: not judged yet (0 of 8, 8 not yet). At 16:27 its
-Dex page read all 138 laws not parked read at 16,384, 28 zones offered, 177 of 1,904 starts changing their
-word, 2 zones searched and about 11 hours of zoning left: P1 to P3 as predicted, by the page, not yet by a bundle. Study 182 is
-stopped.
+**What 923 to 927 found.** *The moves are not what stops a law from empty at small sizes* (923): told each edge of
+a known graph by the energy, the chain rebuilds it on 53 of 53 runs inside the budget to 1,024; by the same count
+not above. *The lattice law's slope does not lead back* (924): P1 keeps a torus given whole from beta 2 to zero,
+melts it at beta 1, and mends none of 320 damaged ones (`docs/readings/damaged_torus_1_judged.md`; its criterion
+fails on D1 and D8). *A push's room* (925, `operations/push_reach.py`): the host less two reserves of 10 GiB; a
+push that cannot fit is refused with where it breaks; made on a made-up host, **never run on a real one**. *No
+parked keeper mends* (926): of 150 keepers on 175 lattices with 1 edge in 256 rewired, 3 clear the damage, 84
+spread it, 77 lose more than half the lattice (`docs/readings/mender_screen_1_judged.md`). *Study 183* (927): 25
+zones in 9.3 hours, 60 of 97 edges held at 16,384, 138 of 138 laws read at the second size, 23 central laws in
+23 universality classes; then the stall, and 33 of the push's 71 core-hours lost to a claim and a stop that
+disagreed.
 
-**The first thing to do** with the next bundle of 183 (`docs/agent/NEXT_BUILD.md` has the rest):
-
-    python3 tools/study_183_reading.py <bundle>      # its criterion, P1 to P8
-    python3 tools/dex.py register <dex>              # the dex as zones, the classes found
-
-**What the session of 918 learned from the data** (918's notes; dex and bundle of 2026-12-01 13:45Z and 13:53Z).
-The check of 289 laws ran 27,642 chains again and every one was the same to the bit: 63 minutes and 16 core-hours
-for nothing new. 49 laws still "read otherwise than the dex recorded": a law was read while its last seeds'
-probes were queued, at least 10 from one seed of three, in 183 and in 182 alike (mended; a folder of 916 reads its
-laws again once when 918 is applied). The fleet ladder's two empty cells at 16,384: the controller passed over
-the campaigns that hold that size before the scan that fills them (mended).
-By the rule for classes (fixed observables, sameness what the calibration cannot tell apart, the unsettled in no
-class) 2,304 start readings give 26 outcomes, six holding 94% of the settled ones: a graph no probe reads,
-nothing left, a 3D lattice kept, a 2D lattice kept, a line, full. The 102 zones reach them in 43 combinations.
-On the calibration table the same rule finds one outcome a dimension. **Not found**: why study 182's zone 48
-never read its last edge; whether one seed at 16,384 classes a law as three do; why two plots of the law page
-lack points (920). **From 182's last bundle** (916's notes): a law's whole class at 4,096 is its class at 16,384 for 24% of 480
-laws; 83 of 213 edges held; five laws read 1.5 to 1.7 from empty or random at 16,384 and rising (S182-C8-G385,
-S182-C8-G709). **Answered to the operator, so not asked again**: the engine caps
+**Not found, so not to be assumed**: whether an edge belongs to the law or to the seeds it was found on (a
+campaign runs only its first seeds); whether one seed at 16,384 classes a law as three would; why no two central
+laws share a class; what 927's mends do on a host, none having run on one; whether the bands of 184's P3, P7 and
+P8 are right, each set from 183's one bundle; what follows a finished zoning on a host (the blind draw and the
+scouts after the zones), which no study has reached, and whose ticks say a failure in the controller's log only. **Answered to the operator, so not asked again**: the engine caps
 the mean degree only; search at 4,096 and confirm at 16,384; a cut seed ran out of work before it came to rest;
-`cooling` is for laws with a temperature; S182-C8-G319 from empty is a line of closed triangles; a universality
-class is named by (d_s, d_V, d_w); a design with no seeds draws them at the start and `--search-seed` fixes one
-(studies 180 to 183 fix theirs).
+`cooling` is for laws with a temperature; a universality class is named by (d_s, d_V, d_w); a design with no
+seeds draws them at the start and `--search-seed` fixes one (studies 180 to 184 fix theirs); the engine on a GPU
+(`docs/ROADMAP.md`); 183's dex cannot be read in as recorded and idle workers are not given blind runs (927's
+notes).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 928 the handover; then what study
-184's bundle asks for, what is left of a push's reach, the zoning as a benchmark. What is left of the law page is
-in `docs/ROADMAP.md`, "Next, in order", item 4.
+**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 929 what study 184's bundle asks for;
+then what is left of a push's reach, the zoning as a benchmark, a zone searched on other seeds. What is left of
+the law page is in `docs/ROADMAP.md`, "Next, in order", item 4.
 
-**What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 918" and the two
-before it): a reading taken before its probes had ended; a count said of a reconstruction that was not the
-reading; a rule's threshold cutting one cluster in two; a judge finer than the data holds.
+**What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 927" and those
+after it): a loop that stopped read as a loop that waited; a fallback nobody had run since the method changed;
+one exception owning a pass that does six things; one rule kept in two places; a change promised to the operator
+before the bundle was measured.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat and a pull request against `main`, theirs to merge; a bundle of the
@@ -111,14 +92,12 @@ each its build, and go on. The data wins over any page.
 
 **The builds, in one breath** (each one's notes in `docs/build_notes/`; the operator's words in `docs/HISTORY.md`).
 871 to 902: law codes, the dex (882), the zone map (886), a dex read in and checked, a zone searched by stepping
-and halving, the N-push, the fleet's three modes. 903 to 907: laws read on paper, P1
-first, likeness that knows its seeds' spread, zones as classes, study 179. 908 to 912: the Dex page, zones first, the
-fingerprint a trend, the search buying its points whole, the dex studied, studies 180 and 181, a handover. 913: the
-keepers parked, a step judged by every start, the frozen zone on paper, study 182. 914: zones side by side, a search
-that buys at once, the central law to 65,536, the page's waits. 915: every way of reading a named part, a judge
-with a margin, a second score. 916: a class the words that hold at two sizes, no wait without an end, pushes side
-by side, scouts, study 183. 917: the handover. 918: the register of zones, the check made once only, a law read
-whole, classes found. 919: the pages read the register. 920: a push followed on the law's page. 921: the law page in four tabs. 922: sixteen trends on it. 923: the planted control. 924: the lattice law from damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study 184.
+and halving, the N-push, the fleet's three modes. 903 to 912: laws read on paper, zones as classes, the Dex page,
+the search buying its points whole, studies 179 to 181. 913 to 917: the keepers parked, zones side by side, every
+way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
+zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
+damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
+184. 928: this handover.
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -168,7 +147,8 @@ Every build from 762 on was made from the archive before it, and since 855 from 
 sometimes with the operator's words typed above it; a context that opens either is in the same place, and
 `docs/agent/NEXT_BUILD.md` is the page to work from.
 
-1. **Clone `main`** (`docs/agent/ENVIRONMENT.md`, section 10, "From the repository"), **or unpack the archive and make
+1. **Clone `main`, or the newest `build-<N>` branch while its pull requests stand open** (`main` is then an older
+   build; `docs/agent/ENVIRONMENT.md`, section 10, "From the repository"), **or unpack the archive and make
    one commit of it as distributed** ("Baseline: Build <N> as distributed"; it carries no `.git` and no `var/`); bring
    the environment up by section 10 and run the full lane once on the untouched tree, detached (20 to 24 minutes on
    two cores): its count is the newest notes'.
@@ -322,7 +302,7 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 918 merged (#44 to #55); those of 919 to 927 (#56 to #64), each stacked on the
+* **The pull requests**: 902 to 918 merged (#44 to #55); those of 919 to 928 (#56 to #65), each stacked on the
   one before, are theirs to merge, in that order.
 * **Study 184 is theirs to start** on 927 in a folder of its own, 183's last dex in its import folder; its first
   bundle to send is the one after the Dex page says the zoning is done. A class is the outcomes a zone's starts
