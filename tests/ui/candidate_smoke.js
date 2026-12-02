@@ -1183,8 +1183,22 @@ async function pageChecks() {
       ranges: [{ param: 'term 1 c0', from: 0.0115, down: 0.325, up: 0.55, low: 0.0077625, high: 0.017825, inessential: false,
         edge_down: true, edge_up: false }] }],
     push: { listed: false, ended_at: 16384, rule: 'ceiling' },
+    runs: { contract: 'gsd-push-runs-1', live: true,
+      words: { whole: 'its run has ended and is kept', running: 'running now', unfreezing: 'taking up its saved state', stored: 'stored: it ran before',
+               waiting: 'waiting for a worker: not begun', failed: 'its run failed' },
+      sizes: [{ n: 16384, whole: true, counts: { whole: 3 }, typical_seconds: 95, low_seconds: 80, high_seconds: 130, left_seconds: null,
+                seeds: [0, 1, 2].map((seed) => ({ seed, state: 'whole', seconds: [80, 95, 130][seed], campaign: '11' })) },
+              { n: 65536, whole: false, counts: { running: 1, unfreezing: 1, stored: 1 }, typical_seconds: 640, low_seconds: null, high_seconds: null, left_seconds: 480,
+                seeds: [{ seed: 0, state: 'running', seconds: 320, left_seconds: 320, campaign: '11' },
+                        { seed: 1, state: 'unfreezing', seconds: 160, before: 155, left_seconds: 480, campaign: '11' },
+                        { seed: 2, state: 'stored', seconds: 200, before: 200, left_seconds: 440, campaign: '11' }] },
+              { n: 262144, whole: false, counts: { failed: 1, waiting: 2 }, typical_seconds: 5120, low_seconds: null, high_seconds: null, left_seconds: 5120,
+                seeds: [{ seed: 0, state: 'waiting', seconds: 0, left_seconds: 5120, campaign: '11' },
+                        { seed: 1, state: 'failed', seconds: 12, error: 'out of memory', campaign: '11' },
+                        { seed: 2, state: 'waiting', seconds: 0, left_seconds: 5120, campaign: '11' }] }] },
     cost: { read_to: 16384, seeds: 3, words: 'each size priced from this law\u2019s own runs',
-      sizes: [{ n: 65536, run: false, seconds: 640, growth: 1.5, peak_bytes: 1200000000, core_hours: 0.53, hours: 0.18, core_hours_from_here: 0.53 },
+      sizes: [{ n: 16384, run: true, seconds: 95, peak_bytes: 300000000 },
+        { n: 65536, run: false, seconds: 640, growth: 1.5, peak_bytes: 1200000000, core_hours: 0.53, hours: 0.18, core_hours_from_here: 0.53 },
         { n: 262144, run: false, seconds: 5120, growth: 1.5, peak_bytes: 4800000000, core_hours: 4.27, hours: 1.42, core_hours_from_here: 4.8 }] } };
   let structureStatus = 200;
   sandbox.fetch = (url) => {
@@ -1227,6 +1241,22 @@ async function pageChecks() {
     'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
   });
+  const bars = nodesWhere(place[0], (n) => hasClass(n, 'push-seed'));
+  const kinds = bars.map((n) => String(n.attributes.class).replace('push-seed push-seed-', ''));
+  if (kinds.join(' ') !== 'whole whole whole running unfreezing stored waiting failed waiting') {
+    throw new Error(`920: the push table does not draw a bar for every seed of every size in its state: ${kinds.join(' ')}`);
+  }
+  const fills = bars.map((n) => String(n.children[0].attributes.style));
+  if (fills[0] !== 'width:100%' || fills[3] !== 'width:50%' || fills[4] !== 'width:25%' || fills[5] !== 'width:31%' || fills[6] !== 'width:0%' || fills[7] !== 'width:100%') {
+    throw new Error(`920: a bar is as long as its seed's time so far of a seed's time at that size: ${fills.join(' | ')}`);
+  }
+  if (!String(bars[4].attributes.title).includes('seed 1: taking up its saved state; 3 min so far (3 min of it before it was stopped), about 8 min left')
+      || !String(bars[7].attributes.title).includes('its run failed; 12 s so far: out of memory')) {
+    throw new Error(`920: a bar says its seed's state, its time and what is left: ${bars[4].attributes.title} | ${bars[7].attributes.title}`);
+  }
+  ['whole \u00b7 80 s to 2 min a seed', '1 running, 1 unfreezing, 1 stored \u00b7 about 8 min left', '2 waiting, 1 failed \u00b7 about 85 min left', 'its seeds'].forEach((wanted) => {
+    if (!placeText.includes(wanted)) throw new Error(`920: the push table does not say "${wanted}": ${placeText}`);
+  });
   const named = nodesWhere(place[0], (n) => hasClass(n, 'candidate-param-chip'));
   if (named.length !== 1 || !/gsd-term-chip[\s\S]*degree_cube_sum/.test(String(named[0].innerHTML))) {
     throw new Error(`919: "term 1 c0" does not carry its term's chip: ${named.map((n) => String(n.innerHTML)).join(' | ').slice(0, 400)}`);
@@ -1235,7 +1265,7 @@ async function pageChecks() {
   if (strip.map((n) => String(n.textContent)).join('') !== 'eAK') throw new Error('the law page does not draw its starts\u2019 conditions');
   if (!String(strip[1].attributes.title).includes('its curvature: branching')) throw new Error('915: a start\u2019s condition does not say its curvature\u2019s word');
   const pushTo = nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
-  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'push to 65,536|push to 262,144') throw new Error('the law page offers no push to a chosen size with its cost');
+  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'run|push to 65,536|push to 262,144') throw new Error('the law page offers no push to a chosen size with its cost');
   const top_n = sizes[sizes.length - 1];
   if (String(tableCell(root, 'mean_degree', 'given', top_n).textContent) !== '5.500 ± 0.010') throw new Error('the given chain’s own mean degree is not in the table');
   if (String(tableCell(root, 'mean_degree', 'empty', top_n).textContent) !== '4.000 ± 0.010') throw new Error('the mean degree of the chain from empty is not in the table');

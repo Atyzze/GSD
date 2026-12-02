@@ -278,6 +278,78 @@ def sizes(repo, law: str) -> list[dict]:
              "edges": int(r["edges"]) if r["edges"] else None} for r in rows]
 
 
+WHOLE, RUNNING, UNFREEZING, STORED, WAITING, FAILED = "whole", "running", "unfreezing", "stored", "waiting", "failed"
+RUN_STATES = (WHOLE, RUNNING, UNFREEZING, STORED, FAILED, WAITING)
+RUN_WORDS = {WHOLE: "its run has ended and is kept", RUNNING: "running now",
+             UNFREEZING: "taking up its saved state: it ran before and goes on from there",
+             STORED: "stored: it ran before, was stopped with its state saved, and waits for a worker",
+             WAITING: "waiting for a worker: not begun", FAILED: "its run failed"}
+UNFREEZING_SECONDS = 15.0
+RUNS_CONTRACT = "gsd-push-runs-1"
+
+
+def state_of(status: str, tried: int, since_start: float | None) -> str:
+    if status == "done":
+        return WHOLE
+    if status == "leased":
+        return UNFREEZING if tried and since_start is not None and since_start < UNFREEZING_SECONDS else RUNNING
+    if status in ("failed", "lost"):
+        return FAILED
+    return STORED if tried else WAITING
+
+
+def run_rows(repo, law: str) -> list[dict]:
+    return [dict(row) for row in repo.conn.execute(
+        "SELECT j.campaign_id AS campaign_id, j.n AS n, j.seed AS seed, j.status AS status, j.error AS error, "
+        "(SELECT COUNT(*) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NOT NULL) AS tried, "
+        "(SELECT COALESCE(SUM(a.wall_seconds),0) FROM attempts a WHERE a.job_id=j.job_id "
+        "AND a.finished_utc IS NOT NULL) AS spent, "
+        "(SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) AS started "
+        "FROM jobs j WHERE j.candidate_id=? AND j.kind='simulate' AND j.status<>'cancelled' "
+        "ORDER BY j.n, j.seed, j.campaign_id", (str(law),)).fetchall()]
+
+
+def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None) -> dict:
+    from datetime import datetime, timezone
+
+    from graph_scale_dynamics.operations import zone_live
+    clock = now or datetime.now(timezone.utc)
+    best: dict[tuple[int, int], dict] = {}
+    for row in rows:
+        started = zone_live.when(row.get("started"))
+        since = None if started is None else max(0.0, (clock - started).total_seconds())
+        state = state_of(str(row["status"]), int(row.get("tried") or 0), since)
+        spent = float(row.get("spent") or 0.0)
+        seed = {"seed": int(row["seed"]), "state": state, "campaign": str(row["campaign_id"]),
+                "seconds": round(spent + (since if state in (RUNNING, UNFREEZING) and since is not None else 0.0), 1),
+                "before": round(spent, 1) if state in (RUNNING, UNFREEZING, STORED) and spent else None,
+                "error": (str(row.get("error") or "")[:200] or None) if state == FAILED else None}
+        key = (int(row["n"]), int(row["seed"]))
+        if key not in best or RUN_STATES.index(state) < RUN_STATES.index(best[key]["state"]):
+            best[key] = seed
+    out = []
+    for n in sorted({key[0] for key in best}):
+        seeds = [best[key] for key in sorted(best) if key[0] == n]
+        whole = sorted(seed["seconds"] for seed in seeds if seed["state"] == WHOLE and seed["seconds"] > 0)
+        typical = whole[len(whole) // 2] if whole else (priced or {}).get(n)
+        left = None
+        for seed in seeds:
+            if seed["state"] in (WHOLE, FAILED):
+                continue
+            seed["left_seconds"] = None if typical is None else round(max(0.0, float(typical) - seed["seconds"]), 1)
+            if seed["left_seconds"] is not None:
+                left = max(left or 0.0, seed["left_seconds"])
+        counts = {state: sum(1 for seed in seeds if seed["state"] == state) for state in RUN_STATES}
+        out.append({"n": n, "seeds": seeds, "counts": {k: v for k, v in counts.items() if v},
+                    "typical_seconds": None if typical is None else round(float(typical), 1),
+                    "typical_from": "its own seeds at this size" if whole else ("priced from the sizes below"
+                                                                              if typical is not None else None),
+                    "low_seconds": whole[0] if whole else None, "high_seconds": whole[-1] if whole else None,
+                    "left_seconds": left, "whole": bool(seeds) and all(seed["state"] == WHOLE for seed in seeds)})
+    live = any(seed["state"] in (RUNNING, UNFREEZING, STORED, WAITING) for size in out for seed in size["seeds"])
+    return {"contract": RUNS_CONTRACT, "sizes": out, "live": live, "words": dict(RUN_WORDS)}
+
+
 TIME_LEAST, TIME_MOST = 1.0, 3.0
 
 
@@ -387,4 +459,5 @@ def slot(repo, state: dict) -> dict:
 
 __all__ = ["ADOPTED", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
            "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
-           "listed", "move", "past", "reading", "run_seconds", "sizes", "slot", "to", "toggle", "home_of"]
+           "listed", "move", "past", "reading", "run_rows", "run_seconds", "runs", "sizes", "slot", "state_of", "to", "toggle",
+           "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]

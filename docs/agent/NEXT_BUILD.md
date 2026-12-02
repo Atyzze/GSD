@@ -1,4 +1,4 @@
-# The next build is 920
+# The next build is 921
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,9 +7,9 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 919
-are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); 919's pull request is the next: branch from
-`main` once it is merged, or from its branch `build-919` (the operator, 2026-12-01 17:40: "keep making the next
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 920
+are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); 919's and 920's pull requests (#56 and the
+next) are stacked, each on the one before: branch from `main` once they are merged, or from `build-920` (the operator, 2026-12-01 17:40: "keep making the next
 builds in 1 go for as far as you can until you need/have more data from the current study 183").
 
 **Study 183 runs on 916** on the operator's host since 2026-12-01 13:45 local. Its first bundle (13:53Z, 68 minutes
@@ -32,25 +32,25 @@ law of 916 is read before its probes end; a law's `numbers` with no standard err
 **The builds, in order** (the road to 930 is `docs/ROADMAP.md`, "Next, in order"). Each is one pull request. Say before a build is released
 what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
 
-**920, a law page that shows its push and says what it draws, in four tabs.** First the push (2026-12-01
-16:27): in the page's push table a bar for each seed of each size, with its ETA and spread, its state by colour
-(green running, blue freezing or unfreezing, grey stored, red an error, yellow when whole), one click on a size to
-push to it and the ladder built from there, the point added to the plots when a size is whole, the state shown
-again after a resume. Then four tabs of one layout, sixteen plots (4x4) with the table of their numbers under
-them. The operator left the choice to us (17:40: "I really love the current first 4x4 [...] consolidate it as best
-as possible into another 4x4 grid with again the table underneath, make your own suggestions [...] we can adjust
-later"): tab 1 the eight chains as today, untouched; tab 2 what the page draws below it today, brought into
-sixteen; tab 3 every seed's own points; tab 4 trends not drawn yet (each start's degree at its start against its
-end; accepted moves an edge over N; work used of its limit over N; seconds and memory a seed over N; d_s against
-2 d_V / d_w; each probe's change from the size below; the seeds' spread over N; the share of sources a probe
-read). Every point a plot lacks says why: not run yet, refused with its reason, or not computed at this size.
-Find why triangles and squares a node lack the largest size (A3, A4) and why "how much of its start each chain
-keeps" stops at the home campaign's sizes (A16). A refresh that moves no scrollbar and redraws nothing already
-drawn. **Acceptance**: the page's smoke tests draw the push's bars in each of the five states, a missing point
-with each of the three reasons, and four tabs of sixteen; the two causes written in the notes with the query or
-line that showed them; no reading of any law moved.
+**921, the law page in four tabs that says what it draws.** (920 made the push followed on the page; this is the
+rest of its plan.) Four tabs of one layout, sixteen plots (4x4) with the table of their numbers under them. The
+operator left the choice to us (2026-12-01 17:40: "I really love the current first 4x4 [...] consolidate it as
+best as possible into another 4x4 grid with again the table underneath, make your own suggestions [...] we can
+adjust later"; "the tabbed layout 4 tab 4x4 layout can be put in place in advance"): tab 1 the eight chains as
+today, untouched; tab 2 what the page draws below it today (the score, the finite-size flow of every start, each
+chain's graph and curves, the census, the mixing), brought into sixteen; tab 3 every seed's own points; tab 4
+trends not drawn yet (each start's degree at its start against its end; accepted moves an edge over N; work used
+of its limit over N; seconds and memory a seed over N; d_s against 2 d_V / d_w; each probe's change from the size
+below; the seeds' spread over N; the share of sources a probe read). The page's sections are appended to `app`
+one after another in `candidateView` (`candidate.html`, from line 1540): give each tab its own container and hand
+each section its tab's, the tabs' frame first, then the grids. Every point a plot lacks says why: not run yet,
+refused with its reason, or not computed at this size. Find why triangles and squares a node lack the largest
+size (A3, A4) and why "how much of its start each chain keeps" stops at the home campaign's sizes (A16). A
+refresh that moves no scrollbar and redraws nothing already drawn. **Acceptance**: the page's smoke tests draw
+four tabs, sixteen plots on each with their table, and a missing point with each of the three reasons; the two
+causes written in the notes with the query or line that showed them; no reading of any law moved.
 
-**921, known answers from empty.** The planted control the operator sent on 2026-12-01 13:32
+**922, known answers from empty.** The planted control the operator sent on 2026-12-01 13:32
 (`docs/HISTORY.md`): a square torus with its labels permuted, the run starting with no edge, the energy the count
 of edges that differ from the target, zero temperature, ten seeds named beforehand at 64, 256 and 1,024; exact
 recovery inside the survey's budget, proposals tried, target edges still missing; a recovered graph at 1,024 read
@@ -62,7 +62,7 @@ global adds, about 4 million at 1,024, where a chain of 30 sweeps makes about 31
 temperature profile: the same terms at four temperatures beside zero. **Acceptance**: a result file naming where
 the first failure is (the move set, the probes, or neither); nothing a study runs on is changed.
 
-**922, how far a push can go.** Memory projected past the ceiling to the size that will not fit; the largest N
+**923, how far a push can go.** Memory projected past the ceiling to the size that will not fit; the largest N
 that fits with **two reserves of 10 GB** (the operator, 2026-12-01 17:40: one "a baseline for the OS to be able
 to operate within safely", the other "reserved for the small scouts to keep working along side the N-pusher";
 the second may be given to the push, "gimping your total CPU load", and the first only by an override "with
@@ -73,7 +73,7 @@ stopping where the cost of the next size passes what the operator set (15:29: "s
 since pushing all to 1M is not feasible"). **Acceptance**: a refusal, the scouts' reserve given up and the
 override in a test with a made-up host; a size between rungs run in a test and absent from the score.
 
-**923, the zoning as a benchmark** (`docs/ROADMAP.md`, "Next, in order"): its unit a zone verified again by each
+**924, the zoning as a benchmark** (`docs/ROADMAP.md`, "Next, in order"): its unit a zone verified again by each
 engine, no database, a spec and a conformance test.
 
 ## Reading a study's bundle

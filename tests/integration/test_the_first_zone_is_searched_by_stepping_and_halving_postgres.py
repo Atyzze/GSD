@@ -226,6 +226,14 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         assert place["push"]["listed"] and place["push"]["to"] == 65536 and place["cost"]["sizes"] == [], (
             "the law page is told where the push stands; no run of this law here yet to price a deeper one from")
         assert [zone["how"] for zone in place["zones"]] == ["its central law"] and place["zones"][0]["edges"] == 8
+        from graph_scale_dynamics.operations import push
+        assert place["runs"]["contract"] == push.RUNS_CONTRACT and [term["op"] for term in place["terms"]], (
+            "920: the law page is told every seed's state at every size, and 919: the law's terms")
+        rows = push.run_rows(repo, current["law"])
+        assert rows and {"campaign_id", "n", "seed", "status", "tried", "spent", "started", "error"} <= set(rows[0])
+        centre_runs = law_place.reading(repo, state, current["law"], current["of"])["runs"]
+        assert centre_runs["sizes"] and all(len(size["seeds"]) >= 1 for size in centre_runs["sizes"])
+        assert {seed["state"] for size in centre_runs["sizes"] for seed in size["seeds"]} <= set(push.RUN_STATES)
         ranges = {row["param"]: row for row in place["zones"][0]["ranges"]}
         assert set(ranges) == {"term 1 c0", "term 2 c0", "term 3 c0", "beta"}
         assert ranges["beta"]["low"] == pytest.approx(centre["spec"]["dynamics"]["beta"] * 0.675)
