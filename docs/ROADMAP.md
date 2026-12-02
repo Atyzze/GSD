@@ -356,10 +356,9 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    central law a class to its N limit (left for a build of its own: a size between rungs kept out of the frozen
    score, a rung read once its first seed ends, a zone verified to a size worth its cost); **934** (made) the zoning
    as a benchmark: how each chain was run carried in the dex, a zone run again from the dex alone by each engine;
-   **935** a zone searched on other seeds (its acceptance in `docs/agent/NEXT_BUILD.md`); then, with its acceptance:
-
-   **936, a consolidation and a handover**: what 929 to 935 learned into `docs/LESSONS.md`, the read-first pages
-   rewritten, no behaviour changed.
+   **935** (made) a zone searched on other seeds: a design's first seed, study 186 on seeds 3 to 5 with 185 its
+   control, each edge the law's or the seeds'; **936** a consolidation and a handover (its acceptance in
+   `docs/agent/NEXT_BUILD.md`).
 
    Then, in this order, a build each: one campaign
    for the map, the finite-size table as data in the register (for every start, the size from which its word

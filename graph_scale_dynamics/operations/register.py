@@ -109,7 +109,7 @@ def bought_again(repo, state: dict, law: str) -> str | None:
     if not spec:
         return None
     _sizes, level, seeds = dex_check.level_of((repo.campaign(str(home)) or {}).get("spec"))
-    campaign = zone_search.edges_campaign(repo, state)
+    campaign = zone_search.verify_campaign(repo, state)
     zone_search.bought(repo, campaign, spec, int(level), seeds=int(seeds))
     return str(campaign)
 

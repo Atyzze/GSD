@@ -224,7 +224,7 @@ def run_job(spec: dict, job: dict, engine: str) -> dict:
             if recorded.get(name) is not None and recorded.get(name) != mine.get(name):
                 apart.append({"start": start, "what": name, "recorded": recorded.get(name), "read": mine.get(name)})
     return {"engine": engine, "law": job["law"], "n": job["n"], "seed": job["seed"], "chains": len(job["recorded"]),
-            "to_the_bit": not apart, "apart": apart[:12], "seconds": round(seconds, 3),
+            "to_the_bit": not apart, "apart": apart[:12], "read": read, "seconds": round(seconds, 3),
             "recorded_seconds": job.get("recorded_seconds"), "host": job.get("host")}
 
 

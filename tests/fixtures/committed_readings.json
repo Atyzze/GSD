@@ -72,6 +72,8 @@
   "graph_scale_dynamics/resources/readings/study_184_design.json": "7546d4af3a5fd8038026cc1fe4d6e4a5f730b02cc793c2c06cb7f432addec0ec",
   "graph_scale_dynamics/resources/readings/study_185_criterion.json": "da7c3470d29537413b3fa024aadf7a200c25774f6d139daf804879fd93bc4fd8",
   "graph_scale_dynamics/resources/readings/study_185_design.json": "a91cec21997f985627113f6131764c6265484366d2d4de51ff53553b4fb4aea5",
+  "graph_scale_dynamics/resources/readings/study_186_criterion.json": "175a232a34eb015121eed5563587ffe99bc4ea803b52d15c1165bcdd5dcb2b2e",
+  "graph_scale_dynamics/resources/readings/study_186_design.json": "fa8af047aa0d91c533b9064b335d8110f9ab8206ddfbb1130a459b503615edf2",
   "graph_scale_dynamics/resources/readings/study_counters_criterion.json": "3e8a4a59914ae452979f7d50e6628c94840e0db89ba2c2e6267fe02afe28490e",
   "graph_scale_dynamics/resources/readings/table_known_answers_criterion.json": "fe6634047df540d8ee7b538a6f33f410e3f669067ac0614b1e23a26ee58c1999",
   "graph_scale_dynamics/resources/readings/table_known_answers_judged.json": "027d0af9099d6be0e6a6ed6425bf0333e2a8f4f56cf7470a2d693293203df62e",
