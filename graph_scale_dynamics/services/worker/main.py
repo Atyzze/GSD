@@ -985,12 +985,12 @@ def claim_depth_for_owner(repo: Repo, owner: str) -> dict | None:
     if order is None:
         return None
     campaign = str(order["campaign"])
-    for index, law in enumerate(order["laws"]):
+    for law in order["laws"]:
         row = repo.conn.execute(
             "SELECT job_id, n FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND status='queued' "
             "AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) ORDER BY n, created_utc, job_id LIMIT 1",
             (campaign, str(law), utc_now())).fetchone()
-        if row is None or (index and int(row["n"]) > int(order.get("side_to") or EXTENSION_FROM_N - 1)):
+        if row is None or not modes.pushed_may_run(order, str(law), int(row["n"])):
             continue
         job = repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, campaigns=(campaign,),
                              job_id=str(row["job_id"]))

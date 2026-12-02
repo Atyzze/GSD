@@ -804,9 +804,37 @@ free), and `DecisionStore.memory_ceilings` prices the campaign's laws (`depth_re
 the flag, so the price is never a step behind. A renewal adopts a depth campaign of the focus that already fits the
 plan (`depth_fits`: ladder top, seeds, share) before it makes one and saves at once; `tidy_depth` pauses every other
 active depth campaign of the focus. `focus.step` runs `_step` and, on any exception, writes the flag
-`study_focus_failed` (`since`, `last`, `times`, `error`) before it raises; a step that passes clears it, and
-`focus.reading` puts it first in the Map page's line. `focus.verdict` reads a law's kind at `read_n` once its campaign
-has decided at `read_n` or past (`decided_past`), not only once it has ended it.
+`study_focus_failed` (`since`, `last`, `times`, `error`, and since 927 `where`) before it raises; a step that passes
+clears it into `study_focus_failed_before`, and `focus.reading` puts it first in the Map page's line.
+`focus.verdict` reads a law's kind at `read_n` once its campaign has decided at `read_n` or past (`decided_past`),
+not only once it has ended it; a law stopped with no size, as the engine stops one it refuses, reads
+"stopped: invalid_spec" (`stopped_words`, 927: study 183's step failed there on every pass).
+
+**The step, part by part** (927, `operations/focus_step.py`, `operations/step_parts.py`, contract
+`gsd-step-parts-1`). `focus._step` is `focus_step.run`. Its parts are tried apart: each search aside
+(`the search of <label>`), the search in focus, the ending of one, `choosing the next law`, `the start of <label>`,
+and `what the pages read` (depths, lists, needs, waits, names, typical times). `step_parts.guarded` takes the
+state as JSON before a part, and if the part raises it rolls an open transaction back, puts the state back as it
+was, and notes under `state["parts_failing"][part]` when it first and last failed, how often, the error and the
+last line of this tree the error went through (`place_of`); the next part runs. `state["parts_failed"]` counts
+every such failure for good, so a bundle shows one that came and went. A part that passes is cleared. The
+database being away is not a part's failure and passes through to the controller. A zone that ends is saved at
+once (`_checkpoint`), before the next is chosen. A search that fails on every step for the plan's `wait_hours` is
+ended as unconfirmed with the reason (`_end_failing`); a zone or a law that cannot be started in three tries is
+passed over (`dex_check.not_begun`, or `skipped` with its reason). Outside the parts (the depth's renewal, the
+ranking, the contenders, `zone_first`) a failure is the whole step's, as before. The parts failing are also kept
+in the flag `study_focus_parts_failing`, which the overview reads for the alert `FOCUS_STEP_FAILING`
+(`lifecycle_recovery.focus_failing_alerts`, drawn above every other alert on Home); a bundle's `focus.json`
+carries `failing`, `failed_before`, `parts_failing` and `parts_failed`.
+
+**A law this folder cannot run, and the end of the zoning** (927). `dex_check.cannot_run` validates every law the
+check holds as the engine would (`dsl.validate` on the dex campaign's budget and whitelist), once for a given set
+of laws, into `state["cannot_run"]`. Such a law is left out by `dex_check.choose` and `searched`, by the focus's
+free laws, and is placed by `zoning.of_laws` as `cannot run here`, a placed status: it does not hold `done` back
+(on study 183 one such law, "not read", would have). With a dex read in, the focus takes zones only
+(`dex_check.zones_only`): when no zone is taken and none stands aside, `_chosen` returns nothing and the focus's
+list is empty; a plan's `search.after_zones: "score"` asks for the best free scoring law as before 927. Then
+`modes.zone_work` is none and the push runs beside the blind draw.
 
 **The dex** (882, `operations/dex.py`, contract `gsd-dex-1`; since 918 written as `gsd-dex-2`, "The register of
 zones" below, and this form still read). The data a study hands to the next, with no report in
@@ -1145,7 +1173,10 @@ not yet named the next number of the centre's candidate zone in `state["names"]`
 G0; `focus.recoded` writes a name over any label of that law. `push_ladder.step` takes `beside(repo, state)`, the
 first law and as many more as `at_once` allows, runs `_step_law` for each (only the first sets the N-push and may
 queue above `side_to`), and keeps the others in `state["push_side"]`; `modes.compute` lists them and `side_to`, and
-the worker's `claim_depth_for_owner` lets a law beside the first claim sizes up to it. `scouts.tick`, in the
+the worker's `claim_depth_for_owner` lets a law beside the first claim sizes up to it; since 927 the claim and the
+stop a running seed checks (`db/lane_yield.mode_yield_reason`) ask one rule, `modes.pushed_may_run` (on study 183
+the stop still said "below 16,384" and every law beside the first was claimed and stopped in turn), and a seed
+that gave its slot to the mode rests 60 s before it is claimed again (`release_defer_seconds`). `scouts.tick`, in the
 controller's pass every thirty seconds, reads up to 24 laws a pass that it has not seen (flag `scouts_seen`):
 laws of searches at the size they were judged, blind laws with a decision at 4,096 or above; `note_hit` lists and
 pushes a law whose twin start reads another; `look` buys a blind law whose settled role is not parked at the second

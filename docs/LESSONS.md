@@ -29,6 +29,40 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 927
+
+* **When a loop stops, look first for the stamp a finished pass writes.** Study 183's bundle looked like a search
+  waiting on one reading. Two times every finished step writes (`zone_first.at`, `waits.at`) stood four hours
+  behind the bundle while another tick's events went on: the step was not finishing at all. That one comparison
+  turns "what is it waiting for" into "what raises", and a wait's deadline that lives inside the failing step
+  cannot fire.
+* **A fallback nobody has run since the method changed is the next failure.** After the last zone the focus went
+  back to "the best free scoring law", the method from before zones, on a state no test had given it. The test
+  that ran zones one after another broke out of its loop the moment the last zone was recorded, and its made-up
+  study had no scoring law. Run every loop one pass past its end, on a state as full as the host's.
+* **The end of a phase is a state, not the absence of work.** "No zone left" was read off three other things being
+  empty, in the same pass that also chose what came next, so one could fail and take the other with it. A phase
+  that ends is saved as ended before anything is chosen in its place.
+* **One exception must not own a pass that does six things.** The step moved every search, chose the next, kept
+  the pages' lists and gave up waits, all or nothing. Each part now fails alone, is put back, and says the last
+  line of the tree it went through. A failure a page shows and a bundle does not is a failure found a day late:
+  what a bundle copies must include the flags beside the state.
+* **Two copies of one rule drift, and a claim and a stop that disagree are a loop.** The claim had learned a
+  pushed law's limit from the plan; the stop still held the old constant. Nothing rested a stopped seed before
+  it was claimed again, so a third of the push's compute went to attempts interrupted while they were still
+  rebuilding. Put the rule in one function, and test the two callers against each other at every size.
+* **A thing the folder cannot do is a state too.** One law of the dex held a term the design leaves out. It was
+  "not read yet" for ever, kept the zoning from ever saying done, and was the one law left to choose. What cannot
+  run is said so at the start, with the engine's own reason, and offered to nothing.
+* **Measure before promising a change to how work is ordered.** The first report to the operator said idle
+  workers would be given small blind runs. The bundle's own core-hours showed the fleet full until the stall,
+  every idle hour the stall's. It also said the dex would be read in as recorded, before anyone had read whether
+  that dex records anything to carry: it does not. Both were corrected within the hour; both cost nothing to
+  check first.
+* **Replay the host's build, not the tree's.** `git archive` of the commit the host runs, the bundle's chains
+  standing in for the database, a stand-in repository that raises on anything not given to it: the step ran to
+  the same central law the host had committed, which is how the replay was known to be faithful.
+
 ## From the session of 926
 
 * **Try a harness at the length it will run, not at two sweeps.** 923's first lesson was written two builds ago:

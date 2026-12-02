@@ -7,8 +7,9 @@ KEY = "zoning"
 PARKED, MAPPED, ALONE, ON_PAPER, LEFT, UNREAD = "parked", "mapped", "alone", "on paper", "left", "not read"
 PASSED = "passed over"
 CENTRAL = "central"
-STATUSES = (PARKED, MAPPED, ALONE, ON_PAPER, PASSED, LEFT, UNREAD)
-DONE = (PARKED, MAPPED, ALONE, ON_PAPER, PASSED)
+CANNOT = "cannot run here"
+STATUSES = (PARKED, MAPPED, ALONE, ON_PAPER, PASSED, CANNOT, LEFT, UNREAD)
+DONE = (PARKED, MAPPED, ALONE, ON_PAPER, PASSED, CANNOT)
 WORDS = {PARKED: "its class keeps a lattice or reads nothing: no zone drawn",
          MAPPED: "in a zone searched and mapped: its centre, a law read alike to it, or of its candidate zone",
          ALONE: "its zone was searched and no zone stood around its centre",
@@ -16,6 +17,7 @@ WORDS = {PARKED: "its class keeps a lattice or reads nothing: no zone drawn",
          PASSED: "passed over by the choice of zones: inside a zone already mapped, the central law of one, or "
                  "nothing left to draw a zone around",
          CENTRAL: "the central law of a zone the register holds: a reading inside its zone, zoned with it",
+         CANNOT: "this folder's design leaves out something its make-up holds: kept as recorded, run by nothing here",
          LEFT: "its zone waits to be searched, or is being searched",
          UNREAD: "the check has not read it, or denied it"}
 LISTED = 12
@@ -42,10 +44,13 @@ def passed(state: dict | None, zone: dict) -> bool:
     from graph_scale_dynamics.operations import dex_groups
     if zone.get("status") != dex_groups.WAITING:
         return False
+    from graph_scale_dynamics.operations import dex_check
     over = (state or {}).get("passed_over") or {}
     paper = on_paper(state)
+    unrunnable = dex_check.cannot(state)
     laws = [str(law) for law in zone.get("laws") or []]
-    return nothing_to_choose(state) or (bool(laws) and all(law in over or law in paper for law in laws))
+    return nothing_to_choose(state) or (bool(laws) and all(law in over or law in paper or law in unrunnable
+                                                           for law in laws))
 
 
 def of_laws(state: dict | None) -> dict[str, str]:
@@ -69,6 +74,9 @@ def of_laws(state: dict | None) -> dict[str, str]:
     for law in register.central_laws(state):
         if out.get(law) == UNREAD:
             out[law] = CENTRAL
+    for law in dex_check.cannot(state):
+        if law in out:
+            out[law] = CANNOT
     return out
 
 
@@ -82,9 +90,10 @@ def reading(state: dict | None) -> dict | None:
     offered = [zone for zone in zones if zone.get("status") != dex_groups.PARKED]
     left = [zone for zone in offered if zone.get("status") in (dex_groups.WAITING, dex_groups.SEARCHING)
             and not passed(state, zone)]
-    by = {status: sum(1 for word in laws.values() if word == status) for status in STATUSES}
-    if CENTRAL in laws.values():
-        by[CENTRAL] = sum(1 for word in laws.values() if word == CENTRAL)
+    by = {status: sum(1 for word in laws.values() if word == status) for status in STATUSES if status != CANNOT}
+    for word in (CENTRAL, CANNOT):
+        if word in laws.values():
+            by[word] = sum(1 for found in laws.values() if found == word)
     checked = (state or {}).get(dex_check.STATE) or {}
     grouped_yet = bool(zones)
     done = bool(laws) and grouped_yet and checked.get("done_utc") is not None and not left \
@@ -131,5 +140,5 @@ def keep(state: dict) -> dict | None:
     return found
 
 
-__all__ = ["ALONE", "CENTRAL", "CONTRACT", "DONE", "KEY", "LEFT", "MAPPED", "ON_PAPER", "PARKED", "PASSED", "STATUSES", "UNREAD",
+__all__ = ["ALONE", "CANNOT", "CENTRAL", "CONTRACT", "DONE", "KEY", "LEFT", "MAPPED", "ON_PAPER", "PARKED", "PASSED", "STATUSES", "UNREAD",
            "WORDS", "keep", "nothing_to_choose", "of_laws", "on_paper", "passed", "reading", "said"]

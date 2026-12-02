@@ -1183,6 +1183,22 @@ sets; P8 a lucky hit listed and pushed one size deeper. On a bundle of study 182
 
     python3 tools/study_182_reading.py <bundle or its .tar.zst> [--json <out>]
 
+## tools/study_184_reading.py
+
+Study 184's criterion read on a bundle (927, contract `gsd-study-184-reading-1`;
+`graph_scale_dynamics/resources/readings/study_184_criterion.json`, P1 to P9), written, tested and run on study
+183's last bundle before the study was designed. From `focus.json`: P1 the dex's laws confirmed chain by chain
+against the record, none denied, the laws the folder cannot run counted apart; P2 the laws read at 16,384; P3 the
+zones offered; P4 the edges held at 16,384; P5 the hours to the zoning saying it is done, the waits given up and the
+searches given up for failing; P6 whether the focus's step, or a part of it, ever failed, with the place (a bundle
+written before 927 does not carry this and reads "not yet"); P9 what follows the zones. From `study.json` and each
+campaign's `evidence/system.json`: P7 the share of the workers' time the fleet computed, P8 the share of its
+core-hours in interrupted attempts. Beside them, not predicted: the central laws' classes, the lucky hits, the laws
+it cannot run. On study 183's bundle of 2026-12-02T04:05Z it reads P5 and P8 as failing (the zoning not done after
+14.3 hours; 33.3 of 200.1 core-hours interrupted) and P1 to P4 as holding.
+
+    python3 tools/study_184_reading.py <bundle or its .tar.zst> [--json <out>]
+
 ## tools/study_baseline.py
 
 A study's bundle read law by law into one baseline (784): each law's campaign, kind, terms, last decision, largest

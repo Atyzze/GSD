@@ -9,6 +9,9 @@ from graph_scale_dynamics.operations import zone_choice as Z
 
 CONTRACT = "gsd-dex-check-1"
 STATE, ZONE = "dex_check", "zone_chosen"
+CANNOT = "cannot_run"
+AFTER_ZONES, BY_SCORE = "after_zones", "score"
+NOT_BEGUN = "could not be begun"
 EVERY_SECONDS = 60.0
 KEPT = ("law", "n", "seed", "replicate", "chain", "init", "moves", "ran", "science", "source", "seconds")
 SECONDS_FLAG = "dex_seconds"
@@ -24,6 +27,45 @@ def first(state: dict | None) -> bool:
 def records(state: dict | None) -> list[dict]:
     from graph_scale_dynamics.operations import study_seed
     return [r for r in study_seed.records(state) if study_seed.selected(r) and r.get("laws") is not None]
+
+
+def zones_only(state: dict | None) -> bool:
+    from graph_scale_dynamics.operations import zone_search
+    return first(state) and bool(records(state)) and zone_search.planned(state, AFTER_ZONES, None) != BY_SCORE
+
+
+def cannot(state: dict | None) -> dict[str, str]:
+    return dict((((state or {}).get(CANNOT) or {}).get("laws")) or {})
+
+
+def problems_here(campaign_spec: dict | None, made: dict | None) -> list[str]:
+    from graph_scale_dynamics.dsl import dsl
+    spec = campaign_spec or {}
+    if not made:
+        return []
+    return [str(problem) for problem in dsl.validate(made, complexity_budget=spec.get("complexity_budget", 6),
+                                                     operator_whitelist=spec.get("operator_whitelist"))]
+
+
+def cannot_run(repo, state: dict | None) -> dict[str, str]:
+    from graph_scale_dynamics.operations import focus, study_seed
+    laws = ((state or {}).get(STATE) or {}).get("laws") or {}
+    campaign_id = study_seed.campaign_of(state)
+    if state is None or not laws or campaign_id is None:
+        return {}
+    held = state.get(CANNOT) or {}
+    if held.get("of") == len(laws) and held.get("campaign") == str(campaign_id):
+        return cannot(state)
+    spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
+    out = {}
+    for law in sorted(laws):
+        problems = problems_here(spec, focus._spec_of(repo, campaign_id, law))
+        if problems:
+            out[str(law)] = "; ".join(problems)[:300]
+    state[CANNOT] = {"of": len(laws), "campaign": str(campaign_id), "laws": out, "at": utc_now()}
+    for law, why in sorted(out.items()):
+        state.setdefault("events", []).append({"at": utc_now(), "cannot_run": law[:12], "why": why[:200]})
+    return out
 
 
 def laws_held(repo, campaign_id: str | None) -> list[str]:
@@ -303,7 +345,7 @@ def choose(repo, state: dict, without: set[str] | None = None) -> dict:
     known, held, off = _codes(state), controls(), study_seed.let_go(state)
     resting = dex_groups.parked(state)
     from graph_scale_dynamics.operations import register
-    without = set(without or ()) | set(resting) | register.central_laws(state)
+    without = set(without or ()) | set(resting) | register.central_laws(state) | set(cannot_run(repo, state))
     laws = {}
     for law, check in ((state.get(STATE) or {}).get("laws") or {}).items():
         if law in off or law in (without or ()):
@@ -408,6 +450,8 @@ def searched(repo, state: dict) -> dict[str, str]:
     from graph_scale_dynamics.operations import dex_groups, register
     for law in register.central_laws(state):
         out.setdefault(law, "the central law of a zone the register holds: a reading inside its zone")
+    for law, why in cannot_run(repo, state).items():
+        out[law] = f"cannot run here: {why}"
     numbers = dex_groups.zone_of(state)
     taken = {numbers[centre]: centre for centre in list(out) if centre in numbers
              and out[centre].startswith(("the centre of", "searched before"))}
@@ -417,12 +461,22 @@ def searched(repo, state: dict) -> dict[str, str]:
     return out
 
 
+def not_begun(repo, state: dict, why: str) -> dict | None:
+    zone = state.get(ZONE) or {}
+    if not zone.get("chosen") or zone.get("taken_utc"):
+        return None
+    zone[NOT_BEGUN] = str(why)[:400]
+    state.setdefault("events", []).append({"at": utc_now(), "zone_not_begun": zone.get("code"), "why": str(why)[:300]})
+    return next_zone(repo, state)
+
+
 def next_zone(repo, state: dict) -> dict | None:
     zone = state.get(ZONE) or {}
     if zone.get("chosen"):
         state.setdefault("zones_chosen", []).append(
             {"centre": zone.get("centre"), "code": zone.get("code"), "why": zone.get("why"), "at": zone.get("at"),
-             "taken_utc": zone.get("taken_utc"), "ended_utc": utc_now()})
+             "taken_utc": zone.get("taken_utc"), "ended_utc": utc_now(),
+             **({NOT_BEGUN: zone[NOT_BEGUN]} if zone.get(NOT_BEGUN) else {})})
     left = searched(repo, state)
     state["passed_over"] = {law: str(why)[:120] for law, why in left.items()}
     chosen = state[ZONE] = dict(choose(repo, state, without=set(left)), passed_over=len(left))
@@ -568,7 +622,9 @@ def reading(state: dict | None) -> dict | None:
                       for z in zone_search.zones(state)]}
 
 
-__all__ = ["CONTRACT", "SCORES_FLAG", "STATE", "ZONE", "by_of", "chains_here", "choose", "controls", "decided", "first", "judged",
-           "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "owed", "path_of", "read_to_level", "reading", "recorded",
+__all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "NOT_BEGUN", "SCORES_FLAG", "STATE", "ZONE", "by_of", "cannot",
+           "cannot_run", "chains_here", "choose", "controls", "decided", "first", "judged",
+           "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "not_begun", "owed", "path_of",
+           "problems_here", "read_to_level", "reading", "recorded",
            "records", "note_scores", "note_seconds", "scores_of", "scores_recorded", "searched", "seconds_of",
-           "seconds_recorded", "taken", "to_judge", "verdict_of", "waiting", "words"]
+           "seconds_recorded", "taken", "to_judge", "verdict_of", "waiting", "words", "zones_only"]

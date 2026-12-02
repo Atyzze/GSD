@@ -30,9 +30,11 @@ def lane_yield_reason(repo, job: dict) -> str | None:
     return LANE_YIELD_REASON if row is not None else None
 
 
+MODE_YIELD_REST_SECONDS = 60
+
+
 def mode_yield_reason(repo, job: dict) -> str | None:
     from graph_scale_dynamics.operations import modes
-    from graph_scale_dynamics.scheduling.fleet_halves import EXTENSION_FROM_N
     if str(job.get("kind") or "simulate") != "simulate" or job.get("n") is None:
         return None
     mode = modes.here(repo)
@@ -42,11 +44,10 @@ def mode_yield_reason(repo, job: dict) -> str | None:
         return MODE_YIELD_REASON
     if str(job.get("campaign_id")) != modes.push_campaign(mode):
         return None
-    laws, law = [str(x) for x in mode.get("laws") or []], str(job.get("candidate_id"))
-    if not laws or law == laws[0] or (law in laws and int(job["n"]) < EXTENSION_FROM_N):
-        return None
-    return MODE_YIELD_REASON
+    return None if modes.pushed_may_run(mode, str(job.get("candidate_id")), int(job["n"])) else MODE_YIELD_REASON
 
 
 def release_defer_seconds(stop_reason: str | None) -> int | None:
+    if stop_reason == MODE_YIELD_REASON:
+        return MODE_YIELD_REST_SECONDS
     return park_seconds() if stop_reason == LANE_YIELD_REASON else None

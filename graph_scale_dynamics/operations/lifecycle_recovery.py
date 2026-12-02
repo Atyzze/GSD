@@ -6,6 +6,26 @@ RECOVERY_CONTRACT = "gsd-lifecycle-recovery-1"
 
 
 DECISION_WAIT_ALERT_SECONDS = 600.0
+FOCUS_FAILING = "FOCUS_STEP_FAILING"
+FOCUS_FAILING_TEXT = ("The focus's step moves the zone search, chooses the next zone and keeps what the Dex and Top pages "
+                      "read. A part that fails is passed by and tried again on the next step, and the rest is saved; a "
+                      "failure of the whole step saves nothing until it passes. The place named is the last line of this "
+                      "tree the error went through.")
+
+
+def decided_by_no_engine(spec: dict | None) -> bool:
+    from graph_scale_dynamics.operations import push_ladder, zone_search
+    return bool(spec) and (push_ladder.is_push(spec) or zone_search.owned(spec))
+
+
+def focus_failing_alerts(whole: dict | None, parts: dict | None) -> list[dict]:
+    from graph_scale_dynamics.operations import focus, step_parts
+    said = [found for found in (focus.failing_words(whole), step_parts.words({step_parts.KEY: parts or {}})) if found]
+    if not said:
+        return []
+    return [{"severity": "error", "code": FOCUS_FAILING, "headline": "; ".join(said)[:600],
+             "explanation": FOCUS_FAILING_TEXT, "whole": whole, "parts": dict(parts or {}),
+             "contract": RECOVERY_CONTRACT}]
 
 
 LEARNING_TEXT = ("A law decides at a size once no law numbered before it can still change what it learns there: "

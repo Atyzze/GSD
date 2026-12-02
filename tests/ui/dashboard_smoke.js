@@ -3236,6 +3236,21 @@ check('laws the controller has not decided for ten minutes are a warning above t
   if (!/3 law\(s\) await a decision/.test(el.innerHTML)) throw new Error('the backlog alone is not shown');
 });
 
+check('a focus step that fails is an error above every other alert, with the place it failed', () => {
+  const el = getElementById('strandedAlert');
+  sandbox.GSD_APP.renderStranded({ operational_alerts: [
+    { code: 'FOCUS_STEP_FAILING', severity: 'error',
+      headline: "choosing the next law has failed 3 times since 2026-12-02T00:02:17Z: TypeError: int() argument at operations/focus.py, verdict, line 269",
+      explanation: 'A part that fails is passed by and tried again on the next step' },
+    { code: 'DECISIONS_BEHIND', severity: 'warning', headline: '3 law(s) await a decision, the oldest for 11 min', explanation: '' }] });
+  const html = el.innerHTML;
+  if (!/alert-box bad focus-failing/.test(html)) throw new Error(`a failing focus step is not drawn as an error: ${html}`);
+  if (!html.includes('operations/focus.py, verdict, line 269')) throw new Error('the place it failed is not shown');
+  if (html.indexOf('focus-failing') > html.indexOf('await a decision')) throw new Error('it is not above the other alerts');
+  sandbox.GSD_APP.renderStranded({ operational_alerts: [] });
+  if (el.innerHTML.includes('focus-failing')) throw new Error('a step that passes again is still drawn as failing');
+});
+
 check('the RAM scratch alerts are a banner on the System page', () => {
   const el = getElementById('strandedAlert');
   sandbox.GSD_APP.renderStranded({ operational_alerts: [
@@ -4833,6 +4848,14 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
     if (!g2.includes(want)) throw new Error(`916: the Dex page lacks "${want}": ${g2.slice(0, 2600)}`);
   }
   if (g2.includes('dexFound')) throw new Error('918: no found classes are shown where the grouping holds none');
+  page.groups.zones = [1, 2, 3, 4].map(number => ({ number, class: number, status: number === 4 ? 'waiting' : 'searched', laws: ['l' + number], codes: {} }));
+  page.groups.searched = 3;
+  page.focus.zoning.zones = { offered: 4, searched: 3, mapped: 2, left: 0, passed_over: 1 };
+  map.render(page);
+  const passedOver = getElementById('mapGroups').innerHTML;
+  for (const want of ['<b>3 of 3</b> candidate zones searched, 1 passed over', '3 of 3 zones searched, 2 mapped, 1 passed over']) {
+    if (!passedOver.includes(want)) throw new Error(`927: a zone passed over is still counted as one to search (study 183 stood at 24 of 28 with 3 passed over): lacks "${want}": ${passedOver.slice(0, 900)}`);
+  }
   page.groups.found = { said: '2,304 readings of 102 zones\u2019 starts: 2,049 settled, in 26 outcomes the instrument tells apart; nothing acts on it',
                         rule: { same: 'two readings are one outcome when the calibration cannot tell them apart' },
                         outcomes: [{ name: 'O1', said: 'full, at the cap', readings: 70, laws: 38, starts: { given: 11, fcc: 33 } },
