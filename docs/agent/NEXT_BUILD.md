@@ -1,4 +1,4 @@
-# The next build is 925
+# The next build is 926
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,10 +7,10 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 924
-are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 924 (#56 to
-#60 and the next) are stacked, each on the one before: branch from `main` once they are merged, or from
-`build-924` (the operator, 2026-12-01 19:54: "Continue with the builds for all the other open standing
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 925
+are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 925 (#56 to
+#61 and the next) are stacked, each on the one before: branch from `main` once they are merged, or from
+`build-925` (the operator, 2026-12-01 19:54: "Continue with the builds for all the other open standing
 issues/requests").
 
 **Study 183 runs on 916** on the operator's host since 2026-12-01 13:45 local. Its first bundle (13:53Z, 68 minutes
@@ -40,18 +40,28 @@ does not pass, D1 and D8 failing on a whole torus caught a few edges from whole 
 of that kind: criterion committed, then its runs started; every ending made to happen once, small, first; a band
 set from the smallest move the mechanism has, not from the trials' largest number (`docs/LESSONS.md`).
 
-**925, how far a push can go.** Memory projected past the ceiling to the size that will not fit; the largest N
-that fits with **two reserves of 10 GB** (the operator, 2026-12-01 17:40: one "a baseline for the OS to be able
-to operate within safely", the other "reserved for the small scouts to keep working along side the N-pusher";
-the second may be given to the push, "gimping your total CPU load", and the first only by an override "with
-proper warning in place", which "almost guarantees OOM eventually"); a size between rungs when it gains a tenth
-or more, run and probed but kept out of the frozen score; a start refused when it cannot fit, with where it would
-break; no swap to disk. The first seed that finishes read at once. A zone's verification from the ground up,
-stopping where the cost of the next size passes what the operator set (15:29: "stop at reasonable lower limits
-since pushing all to 1M is not feasible"). **Acceptance**: a refusal, the scouts' reserve given up and the
-override in a test with a made-up host; a size between rungs run in a test and absent from the score.
+**926, what is left of a push's reach.** 925 made a push's room with two reserves, a refusal that says where a
+size breaks, either reserve given to a push on a word, and a pushed seed held at its ask
+(`operations/push_reach.py`; a made-up host in its tests, no real one). Left of the operator's words of
+2026-12-01 15:29 and 17:40: **a size between rungs** when it gains a tenth or more over the rung below (the page
+already says the largest size one seed fits), run and probed but kept out of the frozen score, whose table is
+keyed by the rungs; **the first seed that finishes read at once**, not when its rung's third does; **a zone's
+verification from the ground up**, stopping where the cost of the next size passes what the operator set
+(15:29: "stop at reasonable lower limits since pushing all to 1M is not feasible"); "push to the N limit" told
+beforehand where it will stop; a push's room on Home and the System page. Read first what the first push that
+asks for a reserve does on the host, if the operator sends it: 925 has not run on one. **Acceptance**: a size
+between rungs run in a test and absent from the score; a rung read in a test when one of its three seeds is
+done; a zone verified to the size its limit allows and no further.
 
-**926, the zoning as a benchmark** (`docs/ROADMAP.md`, "Next, in order"): its unit a zone verified again by each
+**927, the parked keepers tested for mending** (the operator, 2026-12-02 03:13: "Yes."). The dex parks its
+keepers, laws whose best chain is a lattice they were given. 924's measure tells a law that only keeps a lattice
+from one that mends it: each zone's central law started at its own lattice with 1 in 256 of the edges rewired,
+at 4,096, and the edges that differ counted at the end beside the start's (`research/damaged_torus.py` holds the
+square torus; the other lattices come from `measurements/calibration.control_family_edges`). P1 mends none. Its
+criterion first: what a mender must show, on which seeds. **Acceptance**: a judged reading with every parked
+keeper of the dex the operator last sent as keeps, mends or loses its lattice; no law's class moved by it.
+
+**928, the zoning as a benchmark** (`docs/ROADMAP.md`, "Next, in order"): its unit a zone verified again by each
 engine, no database, a spec and a conformance test.
 
 ## Reading a study's bundle

@@ -53,9 +53,26 @@ def workers(repo) -> int:
     return max(1, int(raw)) if raw.isdigit() else 1
 
 
-def reach(repo) -> int:
-    from graph_scale_dynamics.operations import depth_reach
-    return int(depth_reach.room_now(repo).get("reach_bytes") or 0)
+def reach(repo, kept: str | None = None) -> int:
+    from graph_scale_dynamics.operations import push_reach
+    return int(push_reach.now(repo, kept)["reach_bytes"])
+
+
+def room_of(repo, state: dict | None, law: str, lead: bool = True) -> int:
+    from graph_scale_dynamics.operations import push_reach
+    kept = push_reach.level_of(state, law) if lead else push_reach.BOTH
+    return reach(repo) if kept == push_reach.BOTH else reach(repo, kept)
+
+
+def claim_ceiling(repo, job: dict, ask_bytes: int, quarter_bytes: int | None) -> int | None:
+    from graph_scale_dynamics.operations import modes, push_reach
+    if not job.get("pushed") or not quarter_bytes:
+        return quarter_bytes
+    mode = modes.here(repo) or {}
+    lead = str((mode.get("laws") or [None])[0]) == str(job.get("candidate_id"))
+    kept = push_reach.level_now(repo) if lead else push_reach.BOTH
+    held = reach(repo) if kept == push_reach.BOTH else reach(repo, kept)
+    return push_reach.seed_ceiling(held, int(quarter_bytes), int(ask_bytes))
 
 
 def plan(priced: dict | None, reach_bytes: int, workers_now: int) -> dict:
@@ -348,7 +365,7 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     ladder = [n for n in whole if n <= ceiling]
     top = max(found) if found else None
     if top is None:
-        chosen = plan(None, reach(repo), workers(repo))
+        chosen = plan(None, room_of(repo, state, first, lead), workers(repo))
         _queue(repo, camp, first, ladder[0], chosen["seeds"])
         return {"law": first, "queued": ladder[0], **chosen}
     if found[top]["done"] < 1:
@@ -359,9 +376,9 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     following = next((n for n in ladder if n > top), None)
     if not lead and following is not None and following > side_to(state):
         return None
-    room = reach(repo)
-    priced = None if following is None else price(repo, camp, first, found, following, room)
-    chosen = _plan_of(priced, room, workers(repo)) if following is not None else {"fits": False}
+    held = room_of(repo, state, first, lead)
+    priced = None if following is None else price(repo, camp, first, found, following, held)
+    chosen = _plan_of(priced, held, workers(repo)) if following is not None else {"fits": False}
     if chosen["fits"]:
         _queue(repo, camp, first, following, chosen["seeds"])
         return {"law": first, "queued": following, "needs_bytes": (priced or {}).get("needs_bytes"),
@@ -373,8 +390,8 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     capped = following is None and any(n > ceiling for n in whole)
     why = (f"its ceiling, N={deepest:,}: a law goes higher only when pushed past it" if capped else
            f"the top of its ladder, N={deepest:,}" if following is None else
-           f"not one seed of N={following:,} fits: it needs {need / 1024 ** 3:.1f} GiB, the host admits "
-           f"{room / 1024 ** 3:.1f} GiB")
+           f"not one seed of N={following:,} fits: it needs {need / 1024 ** 3:.1f} GiB, the push may use "
+           f"{held / 1024 ** 3:.1f} GiB with {_kept_words(state, first, lead)}")
     rule = "memory" if following is not None else CEILING_RULE if capped else "ladder"
     listed = next((dict(e) for e in push.entries(state) if str(e["law"]) == str(first)), {})
     ended = _end(state, first, entry, rule, deepest, why)
@@ -429,11 +446,18 @@ def _end(state: dict, law: str, entry: dict, rule: str, deepest: int | None, why
     return {"law": law, "ended": why}
 
 
+def _kept_words(state: dict | None, law: str, lead: bool) -> str:
+    from graph_scale_dynamics.operations import push_reach
+    return push_reach.KEEPS[push_reach.level_of(state, law) if lead else push_reach.BOTH]
+
+
 def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None, reach_bytes: int | None = None,
-             now: float | None = None, ceiling: int | None = None) -> dict:
-    from graph_scale_dynamics.operations import depth_reach, push
+             now: float | None = None, ceiling: int | None = None, kept: str | None = None) -> dict:
+    from graph_scale_dynamics.operations import depth_reach, push, push_reach
     cores = int(workers_now if workers_now is not None else workers(repo))
-    room = int(reach_bytes if reach_bytes is not None else reach(repo))
+    kept = push_reach.level(kept)
+    room = int(reach_bytes if reach_bytes is not None else
+               reach(repo) if kept == push_reach.BOTH else reach(repo, kept))
     found = rungs(repo, campaign_id, law)
     typical = typical_peaks(found)
     times = [{"n": n, "seconds": r["seconds"]} for n, r in sorted(found.items()) if r.get("seconds")]
@@ -508,6 +532,7 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
     end = None if not ahead or not timed else {"n": ahead[-1]["n"], "ends_utc": ahead[-1].get("ends_utc"),
                                                "hours": round((at - clock) / 3600, 2)}
     return {"contract": CONTRACT, "law": law, "campaign": str(campaign_id), "workers": cores, "reach_bytes": room,
+            "kept": kept, "keeps": push_reach.KEEPS[kept],
             "rungs": rows, "limit": limit, "marks": marks, "end": end, "under_way": under_way,
             "ceiling": _past(repo, campaign_id, law, found, whole, ceiling, room, typical, times),
             "now_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(clock))}
@@ -529,7 +554,7 @@ def _past(repo, campaign_id: str, law: str, found: dict, whole: list[int], ceili
 
 def _headroom(repo) -> int | None:
     from graph_scale_dynamics.scheduling import memory
-    return int(memory.admission_headroom(repo.conn).get("headroom_bytes") or 0)
+    return int(memory.admission_headroom(repo.conn, no_floor=memory.floor_given(repo.conn)).get("headroom_bytes") or 0)
 
 
 def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
@@ -550,5 +575,5 @@ def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
 
 
 __all__ = ["CEILING_RULE", "CONTRACT", "EVERY_SECONDS", "NOW", "PUSH", "PUSHED_SLACK", "SEEDS", "asked", "campaign",
-           "at_once", "beside", "claim_bytes", "deeper_where_surprised", "forecast", "is_push", "plan", "price", "pushed", "pushed_ask",
-           "reach", "rungs", "running", "side_to", "step", "surprise", "tick", "trim", "typical_peaks", "workers"]
+           "at_once", "beside", "claim_bytes", "claim_ceiling", "deeper_where_surprised", "forecast", "is_push", "plan", "price", "pushed", "pushed_ask",
+           "reach", "room_of", "rungs", "running", "side_to", "step", "surprise", "tick", "trim", "typical_peaks", "workers"]

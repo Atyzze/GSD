@@ -38,14 +38,14 @@ def reach_bytes(*, available_bytes: int, children_bytes: int, movable_bytes: int
 
 def reach(conn, *, snapshot=None, observations: list[dict] | None = None, now: float | None = None) -> dict:
     from graph_scale_dynamics.scheduling.memory import (
-        admitted, host_available_floor_bytes, lease_memory_observations, system_memory)
+        admitted, floor_given, host_available_floor_bytes, lease_memory_observations, system_memory)
     mem = snapshot or system_memory()
     rows = lease_memory_observations(conn) if observations is None else observations
     scratch = scratch_room(conn, now=now)
     parts = {"available_bytes": max(0, int(mem.available)),
              "children_bytes": sum(int(row.get("current_bytes") or 0) for row in rows if admitted(row)),
              "movable_bytes": int((scratch or {}).get("movable_bytes") or 0),
-             "floor_bytes": host_available_floor_bytes(int(mem.total))}
+             "floor_bytes": host_available_floor_bytes(int(mem.total), given=floor_given(conn))}
     return dict(parts, reach_bytes=reach_bytes(**parts), scratch_read=scratch is not None)
 
 

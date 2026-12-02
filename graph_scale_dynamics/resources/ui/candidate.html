@@ -80,6 +80,7 @@ function lawTabs(){
   return {bar,pane,show}; }
 let placeTimer=null;
 const PLACE_EVERY_MS=4000;
+const PUSH_LEVELS=['both','scouts','none'], PUSH_KEEPS={both:'both reserves kept',scouts:'the scouts\u2019 reserve given to the push',none:'no reserve kept'};
 function placeBytes(b){ return b==null?'?':`${(b/1073741824).toFixed(b<1073741824?2:1)} GiB`; }
 function zoneNamed(name){
   try{
@@ -124,15 +125,25 @@ function placeBlock(law,campaign){
     const cost=p.cost||{}, sizes=cost.sizes||[];
     const pushLine=el('div',{class:'candidate-place-line'},el('b',{},'push '));
     const pushed=p.push;
-    pushLine.append(el('span',{class:'muted'},pushed?(pushed.listed?`on the push list to N=${placeNumber(pushed.to)}${pushed.by?`, by ${pushed.by}`:''}${pushed.since?`, since ${String(pushed.since).slice(11,16)} UTC`:''}`:`its push ended at N=${placeNumber(pushed.ended_at)} (${pushed.rule||'ended'})`):`not pushed${cost.read_to?`; read to N=${placeNumber(cost.read_to)} here`:''}`));
-    if(sizes.length){ const t=el('table',{class:'candidate-place-ranges'},el('thead',{},el('tr',{},el('th',{},'to N'),el('th',{title:'three seeds side by side: the wall time of the size alone'},'time'),el('th',{title:'three seeds: core-hours of the size alone, and from where it stands now'},'core-hours'),el('th',{},'memory a seed'),el('th',{title:'one bar a seed: yellow whole, green running, blue taking up its saved state, grey stored, dashed waiting, red failed; its length is its time so far of a seed\u2019s time at this size'},'its seeds'),el('th',{},'push'))));
+    const reach=p.reach||null, fitBy=new Map(((reach||{}).sizes||[]).map(x=>[+x.n,x]));
+    pushLine.append(el('span',{class:'muted'},pushed?(pushed.listed?`on the push list to N=${placeNumber(pushed.to)}${pushed.room&&PUSH_KEEPS[pushed.room]?`, with ${PUSH_KEEPS[pushed.room]}`:''}${pushed.by?`, by ${pushed.by}`:''}${pushed.since?`, since ${String(pushed.since).slice(11,16)} UTC`:''}`:`its push ended at N=${placeNumber(pushed.ended_at)} (${pushed.rule||'ended'})`):`not pushed${cost.read_to?`; read to N=${placeNumber(cost.read_to)} here`:''}`));
+    if(sizes.length){ const t=el('table',{class:'candidate-place-ranges'},el('thead',{},el('tr',{},el('th',{},'to N'),el('th',{title:'three seeds side by side: the wall time of the size alone'},'time'),el('th',{title:'three seeds: core-hours of the size alone, and from where it stands now'},'core-hours'),el('th',{},'memory a seed'),el('th',{title:'which of the host\u2019s two reserves a push to this size keeps: one seed is priced from this law\u2019s own runs with a tenth kept over, and held against what a push may use'},'fits with'),el('th',{title:'one bar a seed: yellow whole, green running, blue taking up its saved state, grey stored, dashed waiting, red failed; its length is its time so far of a seed\u2019s time at this size'},'its seeds'),el('th',{},'push'))));
       const runsBy=new Map(((p.runs||{}).sizes||[]).map(x=>[+x.n,Object.assign({words:(p.runs||{}).words},x)]));
       const body=el('tbody',{});
-      sizes.forEach(r=>{ const b=el('button',{class:'push-to',title:r.run?'this size has run':'push this law to this size and no further: it joins the push list'},r.run?'run':`push to ${placeNumber(r.n)}`);
-        b.disabled=!p.focus||!!r.run;
-        b.onclick=async()=>{ b.disabled=true; try{ await post({do:'push_to',law,campaign:campaign||undefined,n:r.n}); flashButton(b,'pushed'); load(); } catch(e){ b.title=String(e.message||e); flashButton(b,'refused'); b.disabled=false; } };
-        body.append(el('tr',{},el('td',{},placeNumber(r.n)),el('td',{},r.run?`${placeHours((r.seconds||0)/3600)} a seed, as run`:`about ${placeHours(r.hours)}`),el('td',{},r.run?'':`${r.core_hours} (${r.core_hours_from_here} from here)`),el('td',{},placeBytes(r.peak_bytes)),pushSeeds(runsBy.get(+r.n),!!(pushed&&pushed.listed&&pushed.to&&+r.n<=+pushed.to)),el('td',{},b))); });
-      t.append(body); pushLine.append(t); pushLine.append(el('div',{class:'muted'},cost.words||'')); }
+      sizes.forEach(r=>{ const fit=r.run?null:fitBy.get(+r.n), priced=!!(fit&&fit.needs_bytes!=null), keep=priced?fit.fits:'both';
+        const b=el('button',{class:'push-to',title:r.run?'this size has run':keep===null?`one seed would need about ${placeBytes(fit.needs_bytes)}: with no reserve kept a push may use ${placeBytes(((reach||{}).rooms||{}).none)}`:keep==='none'?`it fits only with no reserve kept: ${(reach||{}).warning||''}`:keep==='scouts'?'it fits with the scouts\u2019 reserve given to the push: the zone search beside it runs on what is left':'push this law to this size and no further: it joins the push list'},r.run?'run':keep===null?'does not fit this host':keep==='none'?`push to ${placeNumber(r.n)} with no reserve kept`:keep==='scouts'?`push to ${placeNumber(r.n)}, the scouts\u2019 reserve given`:`push to ${placeNumber(r.n)}`);
+        b.disabled=!p.focus||!!r.run||keep===null;
+        let armed=false;
+        b.onclick=async()=>{ if(keep==='none'&&!armed){ armed=true; b.classList.add('push-to-armed'); b.textContent=`confirm: ${(reach||{}).warning||'no reserve is kept'}`; return; }
+          b.disabled=true; try{ await post(Object.assign({do:'push_to',law,campaign:campaign||undefined,n:r.n},keep&&keep!=='both'?{room:keep}:{},keep==='none'?{warned:true}:{})); flashButton(b,'pushed'); load(); } catch(e){ b.title=String(e.message||e); flashButton(b,'refused'); b.disabled=false; } };
+        const fitCell=el('td',{class:'push-fit',title:priced?`one seed priced at ${placeBytes(fit.needs_bytes)}${fit.from?`, from ${fit.from}`:''}; side by side: ${PUSH_LEVELS.map(k=>`${(fit.at_once||{})[k]||0} with ${PUSH_KEEPS[k]}`).join(', ')}`:''},r.run?'':!priced?(reach?'not priced':''):keep===null?'not on this host':PUSH_KEEPS[keep]);
+        body.append(el('tr',{},el('td',{},placeNumber(r.n)),el('td',{},r.run?`${placeHours((r.seconds||0)/3600)} a seed, as run`:`about ${placeHours(r.hours)}`),el('td',{},r.run?'':`${r.core_hours} (${r.core_hours_from_here} from here)`),el('td',{},placeBytes(r.peak_bytes)),fitCell,pushSeeds(runsBy.get(+r.n),!!(pushed&&pushed.listed&&pushed.to&&+r.n<=+pushed.to)),el('td',{},b))); });
+      t.append(body); pushLine.append(t); pushLine.append(el('div',{class:'muted'},cost.words||''));
+      if(reach&&reach.rooms){ const h=reach.host||{}, rm=reach.rooms, lg=reach.largest||{};
+        const said=[`a push may use ${placeBytes(rm.both)} of this host\u2019s ${placeBytes(h.total_bytes)} with both reserves kept (${placeBytes(h.reserve_bytes)} for the system, as much for the scouts beside it), ${placeBytes(rm.scouts)} with the scouts\u2019 reserve given to it, ${placeBytes(rm.none)} with none kept`];
+        if(lg.both) said.push(`one seed fits to about N=${placeNumber(lg.both)}, N=${placeNumber(lg.scouts)} and N=${placeNumber(lg.none)} in that order${reach.priced_from?`, priced from ${reach.priced_from}`:''}`);
+        if(reach.breaks) said.push(`it breaks at N=${placeNumber(reach.breaks.n)}, ${placeBytes(reach.breaks.needs_bytes)} a seed, which fits ${reach.breaks.fits?`with ${PUSH_KEEPS[reach.breaks.fits]}`:'nowhere on this host'}`);
+        pushLine.append(el('div',{class:'muted push-reach'},said.join('; ')+'.')); } }
     else pushLine.append(el('span',{class:'muted'},' \u00b7 no run of this law here to price a push from'));
     box.append(pushLine);
   };

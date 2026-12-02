@@ -41,7 +41,7 @@ def kind_of(spec: dict | None) -> str:
 
 
 def compute(repo, state: dict | None) -> dict | None:
-    from graph_scale_dynamics.operations import push, push_ladder
+    from graph_scale_dynamics.operations import push, push_ladder, push_reach
     if not state or state.get("stopped"):
         return None
     active = [c for c in repo.all_campaigns() if str(c.get("status") or "active") == "active"]
@@ -55,9 +55,11 @@ def compute(repo, state: dict | None) -> dict | None:
         camp = str(push_ladder.campaign(repo, state))
         label = (state["contenders"].get(first) or {}).get("label") or first[:12]
         side = [str(law) for law in state.get(push_ladder.SIDE) or [] if str(law) != str(first)]
+        kept = push_reach.level_of(state, first)
         return {"mode": PUSH, "campaigns": [camp] + [c for c in by[beside] if c != camp], "laws": [first] + side,
-                "beside": beside, "side_to": push_ladder.side_to(state),
-                "why": f"{label} is first on the push list; {NAMES[beside]} runs beside it on what the push leaves free"}
+                "beside": beside, "side_to": push_ladder.side_to(state), "room": kept,
+                "why": f"{label} is first on the push list{'' if kept == push_reach.BOTH else ', with ' + push_reach.KEEPS[kept]}"
+                       f"; {NAMES[beside]} runs beside it on what the push leaves free"}
     if why is not None:
         return {"mode": ZONE, "campaigns": by[ZONE], "laws": [], "why": why}
     return {"mode": BLIND, "campaigns": by[BLIND], "laws": [], "why": "no law is pushed and no zone has work"}
@@ -84,7 +86,7 @@ def keep(repo, state: dict | None) -> dict | None:
             setter(FLAG, "")
         return None
     same = was is not None and all(was.get(k) == found.get(k)
-                                   for k in ("mode", "campaigns", "laws", "beside", "side_to"))
+                                   for k in ("mode", "campaigns", "laws", "beside", "side_to", "room"))
     found["since"] = was["since"] if same and was.get("since") else utc_now()
     if not same or was.get("why") != found["why"]:
         setter(FLAG, json.dumps(found, sort_keys=True))
@@ -107,7 +109,7 @@ def pushing(repo) -> dict | None:
     if found is None or found["mode"] != PUSH or not found.get("campaigns") or not found.get("laws"):
         return None
     return {"campaign": push_campaign(found), "laws": [str(x) for x in found["laws"]], "host": True,
-            "side_to": found.get("side_to")}
+            "side_to": found.get("side_to"), "room": found.get("room")}
 
 
 __all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PUSH", "ZONE", "compute", "here", "keep", "kind_of", "push_campaign",

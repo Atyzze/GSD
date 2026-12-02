@@ -1348,7 +1348,8 @@ def act(repo, body: dict, *, tree=None) -> dict:
     elif do == "push_to":
         from graph_scale_dynamics.operations import push
         return {"ok": True, "did": do, **push.to(repo, str(body.get("law") or ""), int(body.get("n") or 0),
-                                                 campaign=body.get("campaign") or None)}
+                                                 campaign=body.get("campaign") or None, room=body.get("room") or None,
+                                                 warned=body.get("warned") is True)}
     elif do in ("push", "unpush"):
         from graph_scale_dynamics.operations import push
         return {"ok": True, "did": do, **push.toggle(repo, str(body.get("law") or ""),

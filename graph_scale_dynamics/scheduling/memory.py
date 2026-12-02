@@ -110,11 +110,11 @@ def memory_pressure_snapshot() -> dict[str, float | bool | None]:
     return result
 
 
-def host_memory_launch_guard(*, snapshot: MemorySnapshot | None = None) -> dict[str, Any]:
+def host_memory_launch_guard(*, snapshot: MemorySnapshot | None = None, floor_given: bool = False) -> dict[str, Any]:
     mem = snapshot or system_memory()
     total = max(1, int(mem.total))
     available = max(0, int(mem.available))
-    min_available = host_available_floor_bytes(total)
+    min_available = host_available_floor_bytes(total, given=floor_given)
     used_fraction = 1.0 - (float(available) / float(total))
     psi = memory_pressure_snapshot()
     reasons: list[str] = []
@@ -517,13 +517,31 @@ def sane_peak_prediction_bytes(conn, spec: dict, n: int, kind: str, *,
     return raw, False, raw
 
 
-def host_available_floor_bytes(total_bytes: int) -> int:
+FLEET_MODE_KEY = "fleet_mode"
+PUSH_MODE = "push"
+NO_RESERVE = "none"
+
+
+def floor_given(conn) -> bool:
+    if conn is None:
+        return False
+    row = conn.execute("SELECT value FROM control WHERE key=?", (FLEET_MODE_KEY,)).fetchone()
+    try:
+        found = json.loads(row["value"]) if row and row["value"] else None
+    except (TypeError, ValueError):
+        return False
+    return isinstance(found, dict) and found.get("mode") == PUSH_MODE and found.get("room") == NO_RESERVE
+
+
+def host_available_floor_bytes(total_bytes: int, *, given: bool = False) -> int:
     override = str(os.environ.get("GSD_HOST_MEMORY_FLOOR_BYTES", "")).strip()
     if override:
         try:
             return max(0, int(override))
         except ValueError:
             pass
+    if given:
+        return 0
     total = max(0, int(total_bytes))
     if total >= HOST_MIN_AVAILABLE_FIXED_FROM_BYTES:
         return int(HOST_MIN_AVAILABLE_BYTES)
@@ -618,11 +636,11 @@ def admitted(row: dict) -> bool:
 
 def admission_headroom(conn, *, snapshot: MemorySnapshot | None = None,
                        observations: list[dict] | None = None,
-                       quantiles: dict | None = None) -> dict[str, Any]:
+                       quantiles: dict | None = None, no_floor: bool = False) -> dict[str, Any]:
     mem = snapshot or system_memory()
     total = max(1, int(mem.total))
     available = max(0, int(mem.available))
-    floor = host_available_floor_bytes(total)
+    floor = host_available_floor_bytes(total, given=bool(no_floor))
     rows = lease_memory_observations(conn) if observations is None else observations
     reserved = {"simulation": 0, "analysis": 0}
     growth = {"simulation": 0, "analysis": 0}
@@ -696,7 +714,7 @@ def memory_shed_reason(conn, job: dict, *, snapshot: MemorySnapshot | None = Non
                        saved_at=None, kind: str = "simulation") -> str | None:
     mem = snapshot or system_memory()
     total = max(1, int(mem.total))
-    floor = host_available_floor_bytes(total)
+    floor = host_available_floor_bytes(total, given=floor_given(conn))
     shed_below = max(0, floor - min(MEMORY_SHED_MARGIN_BYTES, floor // 4))
     available = max(0, int(mem.available))
     if available >= shed_below:
@@ -940,7 +958,7 @@ def recent_launch_reservations(conn, *, seconds: float = LAUNCH_RAMP_SECONDS) ->
         return {"bytes": 0, "count": 0, "readable": False}
 
 
-def launch_ramp_state(conn, *, snapshot: MemorySnapshot | None = None) -> dict[str, Any]:
+def launch_ramp_state(conn, *, snapshot: MemorySnapshot | None = None, no_floor: bool = False) -> dict[str, Any]:
     ramp = recent_launch_reservations(conn, seconds=LAUNCH_RAMP_SECONDS)
     burst = recent_launch_reservations(conn, seconds=LAUNCH_BURST_SECONDS)
     mem = snapshot or system_memory()
@@ -948,7 +966,7 @@ def launch_ramp_state(conn, *, snapshot: MemorySnapshot | None = None) -> dict[s
     available = max(0, int(mem.available))
     unfaulted = max(0, int(ramp["bytes"]))
     effective_available = max(0, available - unfaulted)
-    floor = host_available_floor_bytes(total)
+    floor = host_available_floor_bytes(total, given=no_floor)
     burst_limit = int(available * LAUNCH_BURST_AVAILABLE_FRACTION)
     reasons: list[str] = []
     if effective_available < floor:
@@ -975,7 +993,7 @@ def admit_recorded_claim(conn, *, kind: str, reservation_bytes: int,
                          claim_token: str | None = None,
                          hard_single_job_bytes: int | None = None,
                          snapshot: MemorySnapshot | None = None,
-                         reserved_bytes: int | None = None) -> dict[str, Any]:
+                         reserved_bytes: int | None = None, no_floor: bool = False) -> dict[str, Any]:
     reservation = max(0, int(reservation_bytes))
     budget = max(0, int(budget_bytes))
     hard_cap = int(hard_single_job_bytes) if hard_single_job_bytes else 0
@@ -985,8 +1003,8 @@ def admit_recorded_claim(conn, *, kind: str, reservation_bytes: int,
         reservation = hard_cap
     recorded = recorded_lease_reservations(conn)
     proposed = (int(recorded["total"]) if reserved_bytes is None else int(reserved_bytes)) + reservation
-    guard = host_memory_launch_guard(snapshot=snapshot)
-    ramp = launch_ramp_state(conn, snapshot=snapshot)
+    guard = host_memory_launch_guard(snapshot=snapshot, **({"floor_given": True} if no_floor else {}))
+    ramp = launch_ramp_state(conn, snapshot=snapshot, **({"no_floor": True} if no_floor else {}))
     refusal = None
     if not bool(guard.get("allowed")):
         refusal = "transient_host_pressure"
@@ -1036,17 +1054,19 @@ def admit_recorded_claim(conn, *, kind: str, reservation_bytes: int,
 def locked_admission(repo, *, kind: str, reservation_bytes: int,
                      hard_single_job_bytes: int | None = None, **lease) -> dict[str, Any]:
     quantiles = admission_quantiles(repo.conn)
+    given = {"no_floor": True} if floor_given(repo.conn) else {}
     repo.acquire_blocking_lock(MEMORY_CLAIM_LOCK)
     try:
         snapshot = system_memory()
-        headroom = admission_headroom(repo.conn, snapshot=snapshot, quantiles=quantiles)
+        headroom = admission_headroom(repo.conn, snapshot=snapshot, quantiles=quantiles, **given)
         small = int(reservation_bytes) <= int(headroom["small_pool_limit_bytes"])
         from graph_scale_dynamics.scheduling.memory_hold import held_bytes
         held = held_bytes(repo.conn, job_id=lease.get("job_id")) if kind == "simulation" else 0
         budget = max(0, int(headroom["small_pool_budget_bytes" if small else "budget_bytes"]) - held)
         verdict = admit_recorded_claim(repo.conn, kind=kind, reservation_bytes=reservation_bytes,
                                        budget_bytes=budget, hard_single_job_bytes=hard_single_job_bytes,
-                                       snapshot=snapshot, reserved_bytes=headroom.get("reserved_bytes"), **lease)
+                                       snapshot=snapshot, reserved_bytes=headroom.get("reserved_bytes"),
+                                       **given, **lease)
         return {**verdict, "pool": "small" if small else "large", "lent_bytes": headroom["lent_bytes"],
                 "held_bytes": held}
     finally:
@@ -1106,8 +1126,8 @@ def given_back_limit_bytes(*, snapshot: MemorySnapshot | None = None) -> int:
 
 
 def process_stop_bytes(spec: dict, n, opening_reservation_bytes: int | None, *,
-                       snapshot: MemorySnapshot | None = None) -> tuple[int, str]:
-    ceiling = hard_process_limit_bytes(spec, snapshot=snapshot, n=n)
+                       snapshot: MemorySnapshot | None = None, ceiling_bytes: int | None = None) -> tuple[int, str]:
+    ceiling = int(ceiling_bytes) if ceiling_bytes else hard_process_limit_bytes(spec, snapshot=snapshot, n=n)
     opening = int(opening_reservation_bytes or 0)
     if opening <= 0:
         return ceiling, "ceiling"

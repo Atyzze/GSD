@@ -29,6 +29,19 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 925
+
+* **Read every bound a number meets before promising it on a page.** The push's table priced a size against the
+  host's reach and said it fit; the worker stops every seed at a quarter of the host, a different bound in a
+  different file, and no page said so. The fault was found only because this build had to say where a push
+  breaks. Before a page says "fits", follow the seed from its queue to its stop.
+* **Pass a new argument only when it is on.** Admission's helpers are stood in for by a dozen tests with their
+  old signatures. Calling them with the new keyword always broke three; calling them with it only while the
+  override is on leaves every old call the call it was, which is also the claim the notes make.
+* **A build is the part of its plan that is whole, again.** The plan had the room, the reserves, the refusal, a
+  size between rungs, a seed read at once and a zone verified from the ground up. The first three are one
+  thing and went out; the notes say first what of the acceptance is not met.
+
 ## From the session of 924
 
 * **Set a band from the smallest move the mechanism has, not from the trials' largest number.** D1 allowed a

@@ -180,6 +180,21 @@ reservation is capped at the limit it is stopped at (35% for an analysis given b
 (`SMALL_POOL_FRACTION`) is admitted against a small pool that borrows the growth large children reserved and have not
 taken; the floor is never lent.
 
+**A push's room** (`operations/push_reach.py`, gsd-push-reach-1, 925). A pushed law plans against what the host
+could give once the fleet drains (available, what running children hold, what the scratch may move) less two
+reserves of the floor's size: the system's, which is the floor, and the scouts', kept for the zone search beside
+the push. `rooms` gives the three a push may be given: both kept, the scouts' given to it, none kept.
+`push_ladder.reach(repo)` is the first, so a push plans with one reserve more than it did; the entry of a law
+pushed with a word carries `room`, the fleet's mode carries the first law's, and `push_ladder.room_of` reads it
+for that law alone. `push.to` refuses a size one seed cannot fit (`push_reach.judge`, priced by
+`depth_reach.price` from the law's own peaks) and its words say where it breaks. At a pushed seed's claim
+`push_ladder.claim_ceiling` replaces the quarter of the host by `seed_ceiling`: the larger of the quarter and the
+seed's ask, no more than the room; the worker stops the child there (`process_stop_bytes(ceiling_bytes=)`) and
+caps its settled reservation there. With no reserve kept, `memory.floor_given(conn)` is true while that law
+leads and the floor is 0 in `locked_admission` (the headroom, the launch guard, the ramp), in
+`memory_shed_reason` and in `memory_hold.reach`; each takes the override as an argument passed only when it is
+on, so every other call is the call it was. `GSD_HOST_MEMORY_FLOOR_BYTES`, the host's own setting, stands first.
+
 **The runaway bound** (`process_stop_bytes`). A child is stopped when its resident memory passes four times its
 opening reservation, at least 2 GiB, or the host's ceiling where that is lower. The reservation is a guess (the law's
 own earlier seeds, the rung's peaks, the fleet's profile), so where the bound is that guess's (`runaway`) the stop is the

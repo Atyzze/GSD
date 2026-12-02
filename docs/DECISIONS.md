@@ -123,9 +123,12 @@ divided the same way (`services/analyzer/main.claim_analysis_for_owner`): extens
 bought at, then longest queued; base exploration's by rank. Each claim then meets, in order:
 
 1. the host guard: memory used 90% or more, available under the 10 GiB floor, or pressure (PSI some avg10 at least 5,
-   full at least 1): transient, retried in 5 s;
+   full at least 1): transient, retried in 5 s. Since 925 the floor is 0 while the first law of the push list was
+   pushed with no reserve kept (`memory.floor_given`); the 90% and the pressure stand;
 2. the launch ramp: too much granted in the last 20 s or 2 s: transient;
-3. predicted above the single-job ceiling (25% of the host, every rung and stage): reserves the ceiling and runs;
+3. predicted above the single-job ceiling (25% of the host, every rung and stage): reserves the ceiling and runs.
+   Since 925 a pushed law's seed has its own ceiling, the larger of that quarter and what it asked, no more than
+   the push's room (`push_ladder.claim_ceiling`), and is stopped there;
 4. larger than the whole host less the floor: permanent; the seed or analysis fails, so the law stops on it;
 5. over the budget: transient. A lane's seed (from 1,048,576) refused here has its room held, the first claim any
    worker tries, until it runs, no longer waits, or an hour passes; then a pause of half an hour, doubled for each

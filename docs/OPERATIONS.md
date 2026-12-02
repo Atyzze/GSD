@@ -664,7 +664,12 @@ laws' leftovers; the Map page's first panel says which step it is on and what ea
 the first law of the push list in a campaign of its own: its whole ladder again from N=64, 3 seeds a rung as every
 law's ladder runs (900), the next size bought once a run below it finishes; when memory binds, fewer of the 3 at once,
 in passes; at N=1,048,576, or when not one seed of the next size fits the host's memory, the law is done and the next
-is pushed. Take the first law off, or move another above it, and its runs stop at once, saved. The Top page plots its
+is pushed. Take the first law off, or move another above it, and its runs stop at once, saved. **A push's
+room** (925): a push may use the host less two reserves of 10 GiB, one for the system and one for the scouts
+beside it. On a law's page each size says which it keeps; a size one seed cannot fit is refused with where it
+breaks; "push to N, the scouts' reserve given" hands the scouts' 10 GiB to the push, and "push to N with no
+reserve kept" the system's too, on a second click under its warning: nothing is then shed to save the host.
+It lasts while that law is first on the push list. The Top page plots its
 ladder ahead with the break-points marked (fewer at once than its seeds, two passes, one at a time) and when it ends,
 read again with every finished run. A zone whose ring at 0.1 is not two thirds alike stands at ring 0.01 if that one
 is; else the law is a lucky hit, its readings kept. **The pages follow the fleet** (894): each page opens one event
