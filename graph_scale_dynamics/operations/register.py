@@ -410,6 +410,19 @@ def sizes_of(rows: list[dict]) -> dict[str, dict]:
             for n, entry in sorted(out.items(), key=lambda item: int(item[0]))}
 
 
+def reached_of(rows: list[dict], *preferred) -> dict:
+    out = {}
+    for kind in ("imported", "here"):
+        ours = [row for row in rows if bool(row.get("here")) == (kind == "here") and int(row.get("n") or 0)]
+        if not ours:
+            continue
+        n = max(int(row["n"]) for row in ours)
+        laws = sorted({str(row.get("law")) for row in ours if int(row["n"]) == n})
+        law = next((str(first) for first in preferred if first and str(first) in laws), laws[0])
+        out[kind] = {"n": n, "law": law}
+    return out
+
+
 def of(dex: dict, state: dict | None = None, carried: list[dict] | None = None) -> dict:
     own = (dex.get("made_by") or {}).get("folder")
     own_id = (dex.get("made_by") or {}).get("folder_id")
@@ -463,6 +476,7 @@ def of(dex: dict, state: dict | None = None, carried: list[dict] | None = None) 
             "stage": (search or {}).get("stage"),
             "mapped_in": (region or {}).get("study") if mapped else None, "verified": verified, "sizes": sizes,
             "deepest": max((int(n) for n in sizes), default=None),
+            "reached": reached_of(mine, (central or {}).get("law"), centre),
             "readings": {"all": len(mine), "here": sum(1 for row in mine if row.get("here")),
                          "imported": sum(1 for row in mine if not row.get("here"))},
             "laws": {law: dict({key: laws[law][key] for key in LAW_KEPT if key in laws[law]},
@@ -530,6 +544,8 @@ def top(document: dict, state: dict | None = None, home: str | None = None, limi
             "central": bool(central.get("law")) and shown == central.get("law"), "laws": len(laws),
             "deepest": zone.get("deepest"), "recorded_to": _reach(zone.get("sizes"), "imported"),
             "here_to": _reach(zone.get("sizes"), "here"), "readings": zone.get("readings"),
+            "recorded_by": ((zone.get("reached") or {}).get("imported") or {}).get("law"),
+            "here_by": ((zone.get("reached") or {}).get("here") or {}).get("law"),
             "verified": {"here": bool(verified.get("here")), "how": verified.get("how")},
             "otherwise": [{"law": law, "code": ((laws.get(law) or {}).get("codes") or [None])[0],
                            "where": list((noted[law].get("where") or [])[:4])}

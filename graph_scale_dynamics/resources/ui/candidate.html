@@ -20,7 +20,18 @@ try {
 const el = (t, a={}, ...kids) => { const n = document.createElement(t);
   for (const [k,v] of Object.entries(a)) k=='html'? n.innerHTML=v : n.setAttribute(k,v);
   kids.flat().forEach(k => k!==null && k!==undefined && n.append(k)); return n; };
-async function j(u){ const headers=ADMIN_TOKEN?{'X-GSD-Admin-Token':ADMIN_TOKEN}:{}; const r = await fetch(apiPath(u),{headers}); if(!r.ok){ let why=''; try{ const b=await r.json(); why=b&&b.error?' ('+b.error+')':''; }catch(_){} const e=new Error(u+': '+r.status+why); e.status=r.status; e.retryable=r.status===503; throw e; } return r.json(); }
+const REVISIONS=new Map(), LAW_LIVE={rootBuilt:0,renders:0,patched:0,ticks:0,asked:0,unchanged:0,changed:0}, LAW_NOW={capsule:null,named:null,selected:null};
+window.GSD_LAW_LIVE=LAW_LIVE;
+const copied=x=>typeof structuredClone==='function'?structuredClone(x):JSON.parse(JSON.stringify(x));
+async function jTag(u){ const known=REVISIONS.get(u);
+  const headers=Object.assign(ADMIN_TOKEN?{'X-GSD-Admin-Token':ADMIN_TOKEN}:{},known?{'If-None-Match':known.tag}:{});
+  const r=await fetch(apiPath(u),{headers,cache:'no-store'}); LAW_LIVE.asked++;
+  if(r.status===304&&known){ LAW_LIVE.unchanged++; return {data:copied(known.data),tag:known.tag,changed:false}; }
+  if(!r.ok){ let why=''; try{ const b=await r.json(); why=b&&b.error?' ('+b.error+')':''; }catch(_){} const e=new Error(u+': '+r.status+why); e.status=r.status; e.retryable=r.status===503; throw e; }
+  const data=await r.json(), tag=r.headers&&typeof r.headers.get==='function'?r.headers.get('ETag'):null; LAW_LIVE.changed++;
+  if(tag){ REVISIONS.delete(u); REVISIONS.set(u,{tag,data:copied(data)}); while(REVISIONS.size>160) REVISIONS.delete(REVISIONS.keys().next().value); }
+  return {data,tag,changed:!known||!tag||known.tag!==tag}; }
+async function j(u){ return (await jTag(u)).data; }
 async function jRetry(u,{tries=6,sleep=ms=>new Promise(r=>setTimeout(r,ms)),onWait=null}={}){
   for(let attempt=0;;attempt++){
     try{ return await j(u); }
@@ -67,8 +78,10 @@ function pushSeeds(size,ahead){
 const LAW_TABS=[['chains','the chains','every chain of the law over N: the sixteen plots, the run, and the table of every value they draw'],
   ['flow','trends, flow and score','sixteen trends of the law over N with their table, then how every start\u2019s reading moves with N and what the law scores'],
   ['sizes','sizes and graphs','each size\u2019s jobs, compute and certificate, and every chain\u2019s graph and curves, size by size'],
-  ['record','the run\u2019s record','how the chains mixed and came to rest, what the engine decided and why, and the law\u2019s context']];
-let lawTabShown='chains';
+  ['record','the run\u2019s record','how the chains mixed and came to rest, what the engine decided and why, and the law\u2019s context'],
+  ['dex','in the dex','every reading of this law the dex records, by the folder or bundle that ran it: the sizes run elsewhere and imported, beside this folder\u2019s own']];
+const DEX_ASKED=Number(qs.get('dex'))||null;
+let lawTabShown=DEX_ASKED?'dex':'chains';
 function lawTabs(){
   const pane={}, bar=el('div',{class:'law-tabs',id:'lawTabs',role:'tablist'});
   const show=key=>{ lawTabShown=key;
@@ -83,24 +96,29 @@ let placeTimer=null;
 const PLACE_EVERY_MS=4000;
 const PUSH_LEVELS=['both','scouts','none'], PUSH_KEEPS={both:'both reserves kept',scouts:'the scouts\u2019 reserve given to the push',none:'no reserve kept'};
 function placeBytes(b){ return b==null?'?':`${(b/1073741824).toFixed(b<1073741824?2:1)} GiB`; }
-function zoneNamed(name){
+function zoneNamed(name,scope=document,law=null){
+  if(law) LAW_NOW.named={law,name};
   try{
-    const title=typeof document.querySelector==='function'?document.querySelector('.hdr h1'):null;
+    const title=scope&&typeof scope.querySelector==='function'?scope.querySelector('.hdr h1'):null;
     const first=title&&title.firstElementChild;
     if(!first||first.textContent===name) return;
     const was=first.textContent;
     first.textContent=name; first.className='ensemble-code';
     first.title=`its name in its zone: G0 is a zone\u2019s central law; in its campaign it is ${was}`;
-    const pending=document.querySelector('.identity-pending'); if(pending) pending.textContent=`named by its zone \u00b7 ${was} in its campaign`;
+    const pending=scope.querySelector('.identity-pending'); if(pending) pending.textContent=`named by its zone \u00b7 ${was} in its campaign`;
     if(typeof document.title==='string') document.title=name;
   }catch(_e){ return; }
 }
-function placeBlock(law,campaign){
-  const box=el('div',{class:'candidate-place',id:'candidatePlace'},el('span',{class:'muted'},'its class, its zone and what a push would cost: being read'));
+let PLACE_LIVE=null;
+function placeBlock(law,campaign,again=false){
+  if(again&&PLACE_LIVE&&PLACE_LIVE.law===law) return el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'});
+  const box=el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'},el('span',{class:'muted'},'its class, its zone and what a push would cost: being read'));
+  PLACE_LIVE={law,box};
   const post=async body=>{ const r=await fetch(apiPath('/api/focus'),{method:'POST',cache:'no-store',headers:Object.assign({'Content-Type':'application/json','X-GSD-Page':'candidate'},ADMIN_TOKEN?{'X-GSD-Admin-Token':ADMIN_TOKEN}:{}),body:JSON.stringify(body)}); const out=await r.json().catch(()=>({})); if(!r.ok) throw new Error(out.error||('HTTP '+r.status)); return out; };
-  const draw=p=>{
-    box.textContent='';
-    if(p.name) zoneNamed(p.name);
+  const draw=p=>{ const fresh=el('div',{}); paint(fresh,p);
+    const S=window.GSD_SYSTEM; if(S&&S.patchChildren&&typeof fresh.childNodes!=='undefined') S.patchChildren(box,fresh); else { box.textContent=''; box.append(...(fresh.children||[])); } };
+  const paint=(box,p)=>{
+    if(p.name) zoneNamed(p.name,document,law);
     const k=p.class, dex=p.dex||{};
     const classLine=el('div',{class:'candidate-place-line'},el('b',{},'class '));
     if(k){ classLine.append(placeStrip(k.starts,k.shapes),' ',el('b',{},k.name),el('span',{class:'muted'},` \u00b7 ${k.role_words||''}${k.at_n?` \u00b7 its eight starts at N=${placeNumber(k.at_n)}`:''}${p.conditions_from?`, ${p.conditions_from}`:''}${dex.class!=null?` \u00b7 class ${dex.class} and candidate zone ${dex.zone} of the Dex page`:''}`));
@@ -155,7 +173,7 @@ function placeBlock(law,campaign){
   return box;
 }
 function pushButton(law,campaign){
-  const b=el('button',{class:'push-toggle',title:'push this law to the N limit: it joins the end of the push list, which the depth slot, one worker above the worker count, takes in order, one seed after another, each size bought while it fits half the host\u2019s memory (the Top page shows the order and lets you change it)'},'push to the N limit');
+  const b=el('button',{class:'push-toggle','data-keep':'1',title:'push this law to the N limit: it joins the end of the push list, which the depth slot, one worker above the worker count, takes in order, one seed after another, each size bought while it fits half the host\u2019s memory (the Top page shows the order and lets you change it)'},'push to the N limit');
   let on=false;
   const show=v=>{on=!!v;b.textContent=on?'pushed: stop pushing':'push to the N limit';b.classList.toggle('pushed',on)};
   b.onclick=async()=>{ b.disabled=true;
@@ -1323,7 +1341,8 @@ function renderTwoChains(app,payload,curvesUrl,after){
   let selected=null;
   const pickable=rungs.filter(r=>(r.per_seed||[]).some(s=>(s.checks||[]).length||s.course));
   const preferred=pickable.filter(r=>r.courses>0);
-  selected=((preferred.length?preferred:pickable).slice(-1)[0]||rungs[rungs.length-1]).n;
+  const kept=curvesUrl&&LAW_NOW.selected&&LAW_NOW.selected.law===curvesUrl?LAW_NOW.selected.n:null;
+  selected=rungs.some(r=>r.n===kept)?kept:((preferred.length?preferred:pickable).slice(-1)[0]||rungs[rungs.length-1]).n;
   const rows=el('div',{class:'tc-rows'});
   app.append(rows);
   tcDerive(rungs,payload&&(payload.starts_reading_every||payload.starts_reading));
@@ -1338,7 +1357,7 @@ function renderTwoChains(app,payload,curvesUrl,after){
   app.append(el('h3',{class:'tc-row-title tc-all-title'},'every value the plots above draw, the largest size first'),tcTable(rungs,chains,names,every,payload));
   const curves=el('div',{class:'cv-rows'});
   app.append(curves);
-  if(curvesUrl) renderCurves(curves,payload,curvesUrl,after);
+  const curvesRead=curvesUrl?renderCurves(curves,payload,curvesUrl,after):Promise.resolve();
   if(payload&&payload.starts_reading) app.append(renderStartsReading(payload.starts_reading,explain));
   if(payload&&payload.space_score) ssExplain(payload.space_score,explain);
   const sizes=el('div',{class:'tc-sizes'}), run=el('div',{class:'tc-run'});
@@ -1349,7 +1368,7 @@ function renderTwoChains(app,payload,curvesUrl,after){
   function drawSizes(){
     sizes.textContent='';
     rungs.forEach(r=>{ const tab=el('button',{type:'button',class:'tc-size'+(r.n===selected?' selected':'')},'N='+tcNFull(r.n));
-      tab.onclick=()=>{ selected=r.n; drawSizes(); drawRun(); };
+      tab.onclick=()=>{ selected=r.n; LAW_NOW.selected={law:curvesUrl,n:r.n}; drawSizes(); drawRun(); };
       sizes.append(tab); }); }
   function drawRun(){
     run.textContent='';
@@ -1389,7 +1408,7 @@ function renderTwoChains(app,payload,curvesUrl,after){
         el('td',{},c.wall_seconds===null||c.wall_seconds===undefined?'-':fmtDur(c.wall_seconds)))); }));
     run.append(el('div',{class:'tc-table-wrap'},ct)); }
   drawSizes(); drawRun();
-  return {select:n=>{ selected=n; drawSizes(); drawRun(); }}; }
+  return {select:n=>{ selected=n; LAW_NOW.selected={law:curvesUrl,n}; drawSizes(); drawRun(); },curvesRead}; }
 function renderStructureCensus(app, chains){
   app.append(el('h3',{class:'tc-row-title','id':'structureCensus'},'the census of each chain’s final graphs'));
   if(!(chains||[]).length){
@@ -1607,20 +1626,70 @@ function fillTypeChip(chip,ph,c){
   chip.setAttribute('title',[`its type: ${ph.name}${ph.form?', '+ph.form:''}, read at N=${Number(ph.at_n).toLocaleString('en-US')}, its highest reading`,
     ph.region?`its region ${ph.region}: ${ph.mapped}`:(ph.mapped?`on the map: ${ph.mapped}`:'no GG region yet: the focus names one when it maps this law or one near it'),
     (c.status||{}).text||'', 'state '+String(c.state||'')].filter(Boolean).join('\n')); }
-async function candidateView(id){
+function candidateEndpoint(id){
+  return currentCampaign
+    ?'/candidate-data/'+encodeURIComponent(currentCampaign)+'/'+encodeURIComponent(id)
+    :'/candidate-data/'+encodeURIComponent(id); }
+const DEX_VALUES=[['d_s','d_s','spectral dimension'],['d_V','d_V','volume growth dimension'],['d_B','d_B','ball dimension'],['d_w','d_w','walk dimension'],['mean_degree','⟨d⟩','mean degree'],['connected_fraction','connected','the share of nodes in the largest piece'],['two_core_fraction','two-core','the share of nodes in the two-core']];
+function dexValue(row,key){ const v=row[key]; if(v===null||v===undefined) return el('span',{class:'muted',title:Object.entries((row.refusals||{})[key]||{}).map(([k,n])=>`${n} seeds ${k}`).join('\n')||'not read'},'-');
+  const se=row[key+'_se']; return document.createTextNode(fmt(v)+(se?` ± ${fmt(se)}`:'')); }
+function dexSlug(text){ return String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+function renderDexReadings(host,p,asked){
+  host.append(el('h2',{'data-tone':'teal'},'in the dex'));
+  if(!p||!p.dex){ host.append(el('p',{class:'muted'},(p&&p.why)||'no dex to read')); return; }
+  const sources=p.sources||[];
+  host.append(el('p',{class:'muted dex-law-said'},`${placeNumber(p.readings)} reading${+p.readings===1?'':'s'} of this law in the dex: ${placeNumber(p.imported)} imported from ${placeNumber(sources.filter(g=>!g.here).length)} source${sources.filter(g=>!g.here).length===1?'':'s'}, ${placeNumber(p.here)} run in this folder`
+    +`${p.zone!=null?` · zone ${p.zone}${p.central?', its central law':p.role?`, ${p.role}`:''}`:''}${p.class?` · class ${p.class}`:''} · read from ${p.dex.name}${p.dex.made_utc?`, written ${clockOf(p.dex.made_utc)}`:''}`));
+  if(!sources.length){ host.append(el('p',{class:'muted'},'the dex records no reading of this law')); return; }
+  sources.forEach(g=>{
+    const slug=dexSlug(`${g.here?'here':g.source}-${g.campaign_id||''}`);
+    host.append(el('h3',{class:'tc-row-title dex-law-source',id:'dex-'+slug},`${g.here?'this folder':g.source}${g.campaign_id?`, campaign ${g.campaign_id}`:''}`),
+      el('p',{class:'muted'},`${g.here?'run here':'imported'}${g.study?` · study ${g.study}`:''}${g.via?` · read in from ${g.via}`:''} · to N=${placeNumber(g.to_n)}`));
+    const t=el('table',{class:'dex-law-table'},el('thead',{},el('tr',{},el('th',{},'N'),el('th',{title:'seeds read at this size, and the chains they ran'},'seeds'),
+      ...DEX_VALUES.map(([key,label,about])=>el('th',{title:about},label)),el('th',{title:'the starts its chains ran from'},'starts'))));
+    const body=el('tbody',{});
+    g.rows.forEach(r=>body.append(el('tr',{class:r.n===asked?'dex-asked':'','data-dex-n':String(r.n),id:`dex-${slug}-${r.n}`},
+      el('td',{},placeNumber(r.n)),el('td',{title:`${r.chains} chains`},String(r.seeds)),
+      ...DEX_VALUES.map(([key])=>el('td',{},dexValue(r,key))),el('td',{class:'muted'},String((r.starts||[]).length)))));
+    t.append(body); host.append(t); }); }
+function dexPane(host,law,relabel){
+  host.setAttribute('class','law-dex'); host.setAttribute('id','lawDex');
+  host.append(el('h2',{'data-tone':'teal'},'in the dex'),el('p',{class:'muted'},'reading the dex…'));
+  return jTag('/api/focus/dex-law?law='+encodeURIComponent(law)).then(read=>{ if(read.tag) host.setAttribute('data-drawn',read.tag);
+      host.textContent=''; renderDexReadings(host,read.data,DEX_ASKED); if(relabel) relabel(); })
+    .catch(e=>{ host.textContent=''; host.append(el('h2',{'data-tone':'teal'},'in the dex'),el('p',{class:'muted'},'the dex could not be read: '+(e&&e.message))); }); }
+function showAsked(root){
+  if(!DEX_ASKED||!root||typeof root.querySelector!=='function') return;
+  const row=root.querySelector(`[data-dex-n="${DEX_ASKED}"]`);
+  if(row&&typeof row.scrollIntoView==='function') row.scrollIntoView({block:'center'}); }
+async function dexOnlyView(id,root){
+  LAW_LIVE.renders++;
+  const waits=[];
+  const heading=el('div',{class:'hdr'},el('h1',{},el('code',{},String(id).slice(0,16))),el('span',{class:'muted hdr-hash'},'not in this folder: what the dex records of it'));
+  root.append(heading);
+  const host=el('div',{});
+  root.append(host);
+  waits.push(dexPane(host,id,()=>pgLabel(root)).then(()=>{ const said=host.querySelector&&host.querySelector('.dex-law-said'); return said; }));
+  await Promise.allSettled(waits);
+  return root;
+}
+async function candidateView(id,into=null){
   let d;
+  const waits=[];
   try {
-    const endpoint=currentCampaign
-      ?'/candidate-data/'+encodeURIComponent(currentCampaign)+'/'+encodeURIComponent(id)
-      :'/candidate-data/'+encodeURIComponent(id);
-    d=await jRetry(endpoint,{onWait:n=>{document.getElementById('app').textContent=`the dashboard is busy; asking again (${n})…`}});
+    const endpoint=candidateEndpoint(id);
+    d=await jRetry(endpoint,{onWait:n=>{ if(!into) document.getElementById('app').textContent=`the dashboard is busy; asking again (${n})…`; }});
   } catch(e) {
-    if(!(currentCampaign && e && e.status===404)) throw e;
-    d=await j('/candidate-data/'+encodeURIComponent(id));
+    if(!(e && e.status===404)) throw e;
+    if(!currentCampaign){ const root=into||document.getElementById('app'); if(!into){ root.innerHTML=''; LAW_LIVE.rootBuilt++; } return dexOnlyView(id,root); }
+    try{ d=await j('/candidate-data/'+encodeURIComponent(id)); }
+    catch(again){ if(!(again&&again.status===404)) throw again; const root=into||document.getElementById('app'); if(!into){ root.innerHTML=''; LAW_LIVE.rootBuilt++; } return dexOnlyView(id,root); }
     currentCampaign=String(d.campaign_id||d.candidate?.campaign_id||currentCampaign);
     const u=new URL(location.href);u.searchParams.set('campaign',currentCampaign);history.replaceState(null,'',u);
   }
-  const root=document.getElementById('app'); root.innerHTML='';
+  const root=into||document.getElementById('app');
+  if(!into){ root.innerHTML=''; LAW_LIVE.rootBuilt++; }
+  LAW_LIVE.renders++;
   let app=root;
   const contextSection=el('div',{}), thermSection=el('div',{}), flowSection=el('div',{});
   const tabs=lawTabs();
@@ -1635,7 +1704,7 @@ async function candidateView(id){
     compute:d.compute, active_work:d.active_work
   };
   const code=candidateCode(c,d);
-  if(code) document.title=`${code} · GSD law`;
+  if(code&&!into) document.title=`${code} · GSD law`;
   const lawNumber=(c.candidate_number==null?null:c.candidate_number);
   const scoreChip=el('span',{class:'hdr-score zero',title:'the score, read from every start: reading\u2026'},'\u2026');
   const typeChip=el('span',{class:'state '+c.state,title:((c.status||{}).text||c.state)+' \u00b7 '+c.state},(c.status||{}).word||c.state);
@@ -1655,11 +1724,13 @@ async function candidateView(id){
     c.candidate_id.slice(0,16)));
   const lawIdentity=lawIdentityLine(c,d.identity,d.pushed_as);
   const copyCapsule=el('button',{title:'copy the complete reproducibility/specimen capsule as JSON'},'copy repro JSON');
-  copyCapsule.onclick=async()=>{ const text=JSON.stringify(capsule,null,2); try{ if(await copyTextPortable(text)) flashButton(copyCapsule,'copied'); else { saveJsonPortable(capsule,`GSD-specimen-${c.candidate_id.slice(0,16)}.json`); flashButton(copyCapsule,'saved JSON'); } } catch(_e){ saveJsonPortable(capsule,`GSD-specimen-${c.candidate_id.slice(0,16)}.json`); flashButton(copyCapsule,'saved JSON'); } };
+  LAW_NOW.capsule=capsule;
+  copyCapsule.onclick=async()=>{ const capsule=LAW_NOW.capsule; const text=JSON.stringify(capsule,null,2); try{ if(await copyTextPortable(text)) flashButton(copyCapsule,'copied'); else { saveJsonPortable(capsule,`GSD-specimen-${c.candidate_id.slice(0,16)}.json`); flashButton(copyCapsule,'saved JSON'); } } catch(_e){ saveJsonPortable(capsule,`GSD-specimen-${c.candidate_id.slice(0,16)}.json`); flashButton(copyCapsule,'saved JSON'); } };
   const saveCapsule=el('button',{title:'save the complete reproducibility/specimen capsule as JSON'},'save repro JSON');
-  saveCapsule.onclick=()=>{saveJsonPortable(capsule,`GSD-specimen-${c.candidate_id.slice(0,16)}.json`); flashButton(saveCapsule,'saved');};
+  saveCapsule.onclick=()=>{const capsule=LAW_NOW.capsule; saveJsonPortable(capsule,`GSD-specimen-${c.candidate_id.slice(0,16)}.json`); flashButton(saveCapsule,'saved');};
   const pushToggle=pushButton(c.candidate_id,String(d.campaign_id||c.campaign_id||currentCampaign||''));
   heading.append(el('span',{class:'header-controls'},copyCapsule,saveCapsule,pushToggle)); app.append(heading);
+  if(LAW_NOW.named&&LAW_NOW.named.law===c.candidate_id) zoneNamed(LAW_NOW.named.name,root);
   const reading=beingReadLine(d.being_read); if(reading) app.append(reading);
   const identityFold=el('details',{class:'candidate-identity',id:'candidateIdentity'},
     el('summary',{title:'fold this away to bring the plots up; the page remembers it'},'what this law is: its terms, how it moves, its class, its zone and its push'));
@@ -1672,7 +1743,7 @@ async function candidateView(id){
   if(grammar){ const composition=el('div',{class:'candidate-composition'}); composition.innerHTML=`<div class="candidate-composition-summary">Hamiltonian composition · ${grammar.summary((c.spec||{}).terms||[])} · visual grammar ${grammar.version}</div>${grammar.html((c.spec||{}).terms||[])}<div class="candidate-exact-law">${String(c.law||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</div>`; app.append(composition); }
   else app.append(el('p',{class:'law'},c.law));
   app.append(lawDynamicsBlock(c,d));
-  app.append(placeBlock(c.candidate_id,String(d.campaign_id||c.campaign_id||currentCampaign||'')));
+  app.append(placeBlock(c.candidate_id,String(d.campaign_id||c.campaign_id||currentCampaign||''),!!into));
   app=beforeIdentity;
   app=contextSection;
   app.append(el('h2',{'data-tone':'cyan'},'candidate context'));
@@ -1894,7 +1965,7 @@ async function candidateView(id){
   const belowFloor=s=>connFloor!=null&&s&&s.connected_fraction&&s.connected_fraction.mean!=null&&+s.connected_fraction.mean<connFloor;
   const logDiamText=s=>{ const y=+(s.log_diameter_flags||0), n=+(s.log_diameter_false||0), u=+(s.log_diameter_unknown||0);
     return (s.log_diameter_false===undefined&&s.log_diameter_unknown===undefined)?String(y):`${y} yes \u00b7 ${n} no \u00b7 ${u} unknown`; };
-  const relabel=()=>pgLabel(document.getElementById('app'));
+  const relabel=()=>pgLabel(root);
   const relabelSoon=()=>setTimeout(relabel,0);
   const rungHost=el('div',{class:'rung-ledger',id:'rungLedger'});
   app=flowSection;
@@ -2016,21 +2087,25 @@ async function candidateView(id){
   const readingHost=el('div',{class:'structure-reading'},el('p',{class:'muted'},'reading every chain’s graph…'));
   app.append(readingHost);
   const structureUrl='/structure-data/'+encodeURIComponent(String(d.campaign_id||c.campaign_id||currentCampaign||''))+'/'+encodeURIComponent(c.candidate_id);
-  const readStructure=tries=>j(structureUrl).catch(e=>{ if(tries>0&&e&&e.retryable)
+  LAW_NOW.structureUrl=structureUrl;
+  const readStructure=tries=>jTag(structureUrl).catch(e=>{ if(tries>0&&e&&e.retryable)
     return new Promise(r=>setTimeout(r,Number(e.retry_after_ms)||2000)).then(()=>readStructure(tries-1)); throw e; });
-  readStructure(1)
-    .then(payload=>{ twoChainsHost.textContent=''; renderTwoChains(twoChainsHost,payload,structureUrl.replace('/structure-data/','/curves-data/'),relabel);
+  waits.push(readStructure(1)
+    .then(read=>{ const payload=read.data, drawn=read.tag||(window.GSD_SYSTEM&&window.GSD_SYSTEM.drawnSign?window.GSD_SYSTEM.drawnSign(JSON.stringify(payload)):null);
+      if(drawn) [twoChainsHost,trendsHost,flowHost,scoreHost].forEach(h=>h.setAttribute('data-drawn',drawn));
+      twoChainsHost.textContent=''; const curvesRead=(renderTwoChains(twoChainsHost,payload,structureUrl.replace('/structure-data/','/curves-data/'),relabel)||{}).curvesRead;
       trendsHost.textContent=''; renderTrends(trendsHost,payload);
       flowHost.textContent=''; renderFlowEveryStart(flowHost,payload);
       scoreHost.textContent=''; renderLawScore(scoreHost,payload); fillScoreChip(scoreChip,payload&&payload.score); fillTypeChip(typeChip,payload&&payload.phenotype,c); fillOrigin(originHost,payload);
       renderRungs(payload&&payload.chains||null);
-      readingHost.innerHTML=''; renderEveryChainGraph(readingHost,payload,d.rungs||[]); renderWhatHappened(readingHost,payload); relabel(); })
+      if(drawn&&window.GSD_SYSTEM&&window.GSD_SYSTEM.drawnSign) readingHost.setAttribute('data-drawn',drawn+'|'+window.GSD_SYSTEM.drawnSign(JSON.stringify(d.rungs||[])));
+      readingHost.innerHTML=''; renderEveryChainGraph(readingHost,payload,d.rungs||[]); renderWhatHappened(readingHost,payload); relabel(); return curvesRead; })
     .catch(e=>{ twoChainsHost.textContent=''; twoChainsHost.append(el('h2',{'data-tone':'cyan'},'the chains'),el('p',{class:'muted'},'the chains are unavailable: '+(e&&e.message)));
       trendsHost.textContent=''; trendsHost.append(el('h2',{'data-tone':'cyan'},'trends over N'),el('p',{class:'muted'},'unavailable: '+(e&&e.message)));
       flowHost.textContent=''; flowHost.append(el('h2',{'data-tone':'blue'},'finite-size flow, every start'),el('p',{class:'muted'},'unavailable: '+(e&&e.message)));
       scoreHost.textContent=''; scoreHost.append(el('h2',{'data-tone':'blue'},'the score'),el('p',{class:'muted'},'the score is unavailable: '+(e&&e.message)));
       fillScoreChip(scoreChip,null);
-      readingHost.innerHTML=''; renderEveryChainGraph(readingHost,null,d.rungs||[]); readingHost.append(el('p',{class:'muted'},'every chain’s reading is unavailable: '+(e&&e.message))); relabel(); });
+      readingHost.innerHTML=''; renderEveryChainGraph(readingHost,null,d.rungs||[]); readingHost.append(el('p',{class:'muted'},'every chain’s reading is unavailable: '+(e&&e.message))); relabel(); }));
   const lin=d.lineage;
   if(lin&&(lin.rungs||[]).length){
     app.append(el('h2',{'data-tone':'teal'},'base block, from campaign '+String(lin.source_campaign_id)));
@@ -2051,7 +2126,8 @@ async function candidateView(id){
   }
   tabs.pane.sizes.append(flowSection);
   tabs.pane.record.append(thermSection, contextSection);
-  root.append(tabs.bar, tabs.pane.chains, tabs.pane.flow, tabs.pane.sizes, tabs.pane.record);
+  waits.push(dexPane(tabs.pane.dex.appendChild(el('div',{})),c.candidate_id,relabel));
+  root.append(tabs.bar, tabs.pane.chains, tabs.pane.flow, tabs.pane.sizes, tabs.pane.record, tabs.pane.dex);
   app=tabs.pane.record;
   app.append(el('h2',{'data-tone':'violet'},'engine decision trail'));
   const decisions=d.engine_decisions||[];
@@ -2068,22 +2144,26 @@ async function candidateView(id){
     app.append(dt);
   } else app.append(el('p',{class:'muted'},'no engine decision yet'));
   relabel();
+  await Promise.allSettled(waits);
+  return root;
 }
 
-const LAW_LIVE_EVERY_MS=15000;
 function followLaw(id){
-  const S=window.GSD_SYSTEM; if(!S||!S.onWork) return;
-  let at=Date.now(), timer=null, owed=false;
-  const again=async()=>{ timer=null;
-    if(document.hidden||document.querySelector('.tc-tip-pinned')){ owed=true; return; }
-    owed=false; at=Date.now(); const y=window.scrollY;
-    try{ await candidateView(id); window.scrollTo(0,y); }catch(_){ owed=true; } };
-  const soon=()=>{ if(!timer) timer=setTimeout(again,Math.max(0,LAW_LIVE_EVERY_MS-(Date.now()-at))); };
-  S.onWork(said=>{ if(said&&said.readings) soon(); });
-  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&owed) soon(); });
+  const S=window.GSD_SYSTEM; if(!S||!S.every) return null;
+  const live=document.getElementById('app');
+  const tick=async()=>{
+    if(document.querySelector('.tc-tip-pinned')) return;
+    LAW_LIVE.ticks++;
+    const asked=await jTag(candidateEndpoint(id)).catch(()=>null);
+    const structure=LAW_NOW.structureUrl?await jTag(LAW_NOW.structureUrl).catch(()=>null):null;
+    if(!(asked&&asked.changed)&&!(structure&&structure.changed)) return;
+    const fresh=el('div',{id:'app'});
+    await candidateView(id,fresh);
+    S.patchChildren(live,fresh); LAW_LIVE.patched++; };
+  return S.every('law:'+id,tick,{now:false});
 }
 (async()=>{ try{
-  if(qs.get('candidate')){ await candidateView(qs.get('candidate')); followLaw(qs.get('candidate')); }
+  if(qs.get('candidate')){ const root=await candidateView(qs.get('candidate')); showAsked(root); followLaw(qs.get('candidate')); }
   else { location.replace(HOME); return; }
 }catch(e){ document.getElementById('app').textContent='error: '+e.message; }})();
 </script></body></html>

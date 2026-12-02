@@ -4335,7 +4335,7 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
     science: { sha256: 'f5c045e195fdb4d2991632099f59ce3a6ade3c6976eb2e62c2930cfb26ac264d', analysis: 'analysis-5.3.0',
                calibration_table: 'd85f40ed93cb4709dcd60324d70096dcf56956cc523e37c201f4f1d6c1f9f96a' },
     counts: { zones: 103, mapped: 45, not_mapped: 5, parked: 48, one_reading: 5, laws: 289, readings: 11480, here: 68, imported: 11412, verified_zones: 2 },
-    zones: [zone({}),
+    zones: [zone({ recorded_by: '7d'.repeat(32), here_by: '77'.repeat(32) }),
             zone({ zone: 17, label: 'S181-C5-02c582c1', law: '02'.repeat(32), here_to: 4096, verified: { here: false, how: null }, found: null,
                    otherwise: [{ law: '02'.repeat(32), code: 'S181-C5-02c582c1', where: [{ start: 'bcc', what: 'd_s', recorded: 2.91, read: 2.48, tolerance: 0.05 }] }] }),
             zone({ zone: 66, status: 'one reading', label: 'S177-C12-G712', law: '71'.repeat(32), central: false, laws: 1, here_to: null,
@@ -4345,7 +4345,7 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
   const html = getElementById('topRegister').innerHTML;
   for (const want of ['id=topRegisterTable', '103 zones (45 mapped, 5 not mapped, 48 parked, 5 of one reading) holding 289 laws', '68 run here, 11,412 imported',
                       'the 3 read deepest are shown', '>f5c045e195fd</code>', 'analysis-5.3.0', '>d85f40ed93cb</code>', 'As of the dex written 2026-12-02 10:10:00',
-                      'S182-C5-77730abf', 'mapped, its central law \u00b7 14 laws', '<td>1,048,576</td><td><b>16,384</b></td>',
+                      'S182-C5-77730abf', 'mapped, its central law \u00b7 14 laws', '>1,048,576</a></td><td><b><a class="candidate-link top-reach"', '>16,384</a></b></td>',
                       'verified here within the probes&#39; tolerances', '<b>|degree anchor|</b>', '+15.2211', 'k=19',
                       'term 1 <span class="gsd-term-chip', '15.9175 <span class=muted>\u221210.0% +1.3%</span>', '1 of 6 edges held at N=16,384',
                       'read otherwise: S181-C5-02c582c1 (bcc d_s: recorded 2.91, read 2.48)', '<span class=muted>not run here</span>', '<span class=muted>not searched</span>',
@@ -4353,6 +4353,10 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
     if (!html.includes(want)) throw new Error(`the register on the Top page lacks "${want}": ${html.slice(0, 3200)}`);
   }
   if ((html.match(/data-top-do=push /g) || []).length !== 2) throw new Error('a zone whose law is not on the push list offers a push, one that is does not');
+  if (!html.includes(`candidate=${'7d'.repeat(32)}&amp;campaign=8&amp;dex=1048576`) || !html.includes(`candidate=${'77'.repeat(32)}&amp;campaign=8&amp;dex=16384`)) {
+    throw new Error('930: a size in the dex or here opens the law that reached it, at that size under \u2018in the dex\u2019');
+  }
+  if (!html.includes(`candidate=${'02'.repeat(32)}&amp;campaign=8&amp;dex=1048576`)) throw new Error('930: a zone that names no law reaching its size opens the law it shows');
   if (html.indexOf('S182-C5-77730abf') > html.indexOf('S181-C5-02c582c1')) throw new Error('the zones stand in the order the register gave: deepest first');
   top.render({ contract: 'gsd-push-1', focus: true, laws_read: 0, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'blind', why: '' }, register: null });
   if (!getElementById('topRegister').innerHTML.includes('no register yet')) throw new Error('a folder that has written no dex says so');

@@ -140,6 +140,180 @@
     }
     return r.json();
   }
+  const TICK_MS = 4000, SEEN_MOST = 240;
+  const BOXES = new Map(), SEEN = new Map();
+  const LIVE = {ticks: 0, asked: 0, unchanged: 0, changed: 0, patched: 0, replaced: 0, kept: 0};
+  function phaseOf(key) {
+    let h = 2166136261;
+    for (const ch of String(key)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    return h % TICK_MS;
+  }
+  function untilNext(phase, now = Date.now()) {
+    const wait = (phase - (now % TICK_MS) + TICK_MS) % TICK_MS;
+    return wait < 50 ? wait + TICK_MS : wait;
+  }
+  function stopEvery(key) {
+    const box = BOXES.get(key);
+    if (!box) return;
+    if (box.timer) clearTimeout(box.timer);
+    BOXES.delete(key);
+  }
+  function every(key, fn, {phase = null, now = true} = {}) {
+    stopEvery(key);
+    const box = {key, busy: false, timer: null, runs: 0,
+                 phase: phase == null ? phaseOf(key) : Math.max(0, Math.min(TICK_MS - 1, Math.round(+phase)))};
+    BOXES.set(key, box);
+    const run = async () => {
+      box.timer = null;
+      if (BOXES.get(key) !== box) return;
+      const hidden = typeof document !== 'undefined' && document.hidden;
+      if (!hidden && !box.busy) {
+        box.busy = true; box.runs += 1; LIVE.ticks += 1;
+        try { await fn(); } catch (_) {} finally { box.busy = false; }
+      }
+      if (BOXES.get(key) === box) box.timer = setTimeout(run, untilNext(box.phase));
+    };
+    box.timer = setTimeout(run, now ? 0 : untilNext(box.phase));
+    return () => stopEvery(key);
+  }
+  function boxes() { return [...BOXES.values()].map(b => ({key: b.key, phase: b.phase, runs: b.runs, busy: b.busy})); }
+  async function getFresh(path) {
+    const known = SEEN.get(path);
+    const asked = Object.assign({}, headers(), known ? {'If-None-Match': known.tag} : {});
+    const r = await fetch(api(path), {cache: 'no-store', headers: asked});
+    heardServer(r);
+    LIVE.asked += 1;
+    if (r.status === 304 && known) {
+      LIVE.unchanged += 1;
+      SEEN.delete(path); SEEN.set(path, known);
+      return {data: known.data, changed: false, tag: known.tag};
+    }
+    if (!r.ok) {
+      let detail = '';
+      try { const j = await r.json(); detail = [j.error, j.detail, j.hint].filter(Boolean).join(' · '); } catch (_) {}
+      throw new Error(`GET ${path} → HTTP ${r.status}${detail ? ': ' + detail : ''}`);
+    }
+    const data = await r.json(), tag = r.headers && typeof r.headers.get === 'function' ? r.headers.get('ETag') : null;
+    LIVE.changed += 1;
+    if (tag) {
+      SEEN.delete(path); SEEN.set(path, {tag, data});
+      while (SEEN.size > SEEN_MOST) SEEN.delete(SEEN.keys().next().value);
+    }
+    return {data, changed: !known || known.tag !== tag, tag};
+  }
+  const HANDLERS = ['onclick', 'onchange', 'oninput', 'onsubmit', 'onkeydown', 'onkeyup', 'ontoggle', 'onpointerdown'];
+  const USER_HELD = {DETAILS: ['open'], DIALOG: ['open']};
+  function keyOf(node) {
+    if (!node || node.nodeType !== 1) return null;
+    return node.getAttribute('data-key') || node.getAttribute('id') || null;
+  }
+  function sameKind(a, b) { return !!a && !!b && a.nodeType === b.nodeType && a.nodeName === b.nodeName; }
+  function handled(node) { return HANDLERS.some(name => typeof node[name] === 'function'); }
+  function carryFolds(from, to) {
+    if (typeof from.querySelectorAll !== 'function' || typeof to.querySelectorAll !== 'function') return;
+    const before = [...from.querySelectorAll('details')], after = [...to.querySelectorAll('details')];
+    if (from.nodeName === 'DETAILS') before.unshift(from);
+    if (to.nodeName === 'DETAILS') after.unshift(to);
+    if (before.length !== after.length) return;
+    before.forEach((was, i) => { after[i].open = was.open; });
+  }
+  function replaced(from, to) {
+    carryFolds(from, to);
+    from.replaceWith(to);
+    LIVE.replaced += 1;
+    return to;
+  }
+  function patchAttributes(from, to) {
+    const held = USER_HELD[from.nodeName] || [];
+    const typed = from.nodeName === 'INPUT' || from.nodeName === 'TEXTAREA' || from.nodeName === 'SELECT';
+    const valueMoved = typed && from.getAttribute('value') !== to.getAttribute('value');
+    const checkMoved = typed && from.hasAttribute('checked') !== to.hasAttribute('checked');
+    for (const {name} of [...from.attributes]) {
+      if (!to.hasAttribute(name) && !held.includes(name)) from.removeAttribute(name);
+    }
+    for (const {name, value} of [...to.attributes]) {
+      if (held.includes(name)) continue;
+      if (from.getAttribute(name) !== value) from.setAttribute(name, value);
+    }
+    if (typed && from !== document.activeElement) {
+      if (valueMoved) from.value = to.value;
+      if (checkMoved) from.checked = to.checked;
+    }
+  }
+  function patchNode(from, to) {
+    if (!sameKind(from, to)) return replaced(from, to);
+    if (from.nodeType === 3 || from.nodeType === 8) {
+      if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue;
+      return from;
+    }
+    if (from.nodeType !== 1) return from;
+    if (from.hasAttribute('data-keep') && to.hasAttribute('data-keep')) { LIVE.kept += 1; return from; }
+    const drawn = to.getAttribute('data-drawn');
+    if (drawn != null) {
+      if (from.getAttribute('data-drawn') === drawn) { LIVE.kept += 1; return from; }
+      return replaced(from, to);
+    }
+    if (handled(from) || handled(to)) {
+      if (from.outerHTML === to.outerHTML) { LIVE.kept += 1; return from; }
+      return replaced(from, to);
+    }
+    patchAttributes(from, to);
+    patchChildren(from, to);
+    return from;
+  }
+  function patchChildren(from, to) {
+    const fresh = [...to.childNodes];
+    const keyed = new Map();
+    for (const child of from.childNodes) { const k = keyOf(child); if (k != null && !keyed.has(k)) keyed.set(k, child); }
+    let cursor = from.firstChild;
+    for (const node of fresh) {
+      const k = keyOf(node);
+      let match = null;
+      if (k != null) { match = keyed.get(k) || null; if (match) keyed.delete(k); }
+      else if (cursor && keyOf(cursor) == null && sameKind(cursor, node)) match = cursor;
+      if (!match) { from.insertBefore(node, cursor); continue; }
+      if (match === cursor) cursor = cursor.nextSibling;
+      else from.insertBefore(match, cursor);
+      patchNode(match, node);
+    }
+    while (cursor) { const next = cursor.nextSibling; cursor.remove(); cursor = next; }
+    LIVE.patched += 1;
+    return from;
+  }
+  function patch(from, to) { return patchNode(from, to); }
+  function patchHtml(host, html) {
+    if (!host) return host;
+    const made = document.createElement('template');
+    if (!made || !made.content || typeof host.cloneNode !== 'function' || !host.childNodes) {
+      host.innerHTML = String(html ?? '');
+      return host;
+    }
+    made.innerHTML = String(html ?? '');
+    const fresh = host.cloneNode(false);
+    fresh.append(made.content);
+    return patchChildren(host, fresh);
+  }
+  const INNER = typeof Element !== 'undefined' && Element.prototype
+    ? Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML') : null;
+  function liveHost(host) {
+    if (!host || !INNER || host.__gsdLive) return host;
+    try {
+      Object.defineProperty(host, 'innerHTML', {configurable: true,
+        get() { return INNER.get.call(this); }, set(value) { patchHtml(this, value); }});
+      host.__gsdLive = true;
+    } catch (_) {}
+    return host;
+  }
+  function liveHosts(ids) {
+    return ids.map(id => liveHost(document.getElementById(id))).filter(host => host && host.__gsdLive).length;
+  }
+  function drawnSign(text) {
+    let h = 2166136261;
+    const s = String(text ?? '');
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(36) + ':' + s.length.toString(36);
+  }
+
   let campaign = null, overview = null;
   function setText(id, text) { const e=document.getElementById(id); if(e)e.textContent=text; }
   function setActivePage(page) {
@@ -383,7 +557,7 @@
     }
     return campaignRows;
   }
-  let pollTimer = null, failedPolls = 0;
+  let failedPolls = 0;
   const STALE_AFTER_MS = 3 * 4000;
   function freshnessOf(response, failed) {
     if (failed >= 2) return {state: 'offline', why: 'the dashboard cannot reach its API; what is shown may be old'};
@@ -411,7 +585,6 @@
     }
   }
   async function poll() {
-    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
     try {
       if (!campaign) await selectCampaign();
       const asked=campaign;
@@ -437,9 +610,9 @@
       setText('gsdFresh','offline'); setText('gsdApiDetail',String(e));
       showFreshness(freshnessOf(null, failedPolls), []);
     }
-    finally { showClock(); pollTimer = setTimeout(poll, POLL_MS); }
+    finally { showClock(); }
   }
-  const POLL_MS = 4000, WORK_GATHER_MS = 800;
+  const WORK_GATHER_MS = 800;
   const EVENTS = {source: null, live: false, last: null, handlers: new Set(), timer: null, said: null};
   function heardWork(said) {
     EVENTS.last = Date.now();
@@ -520,7 +693,7 @@
     let theme='dark'; try { theme=localStorage.getItem('gsd-theme')||'dark'; } catch(_) {}
     applyTheme(theme);
     document.getElementById('gsdTheme').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-    installRouter(); watchHeaderHeight(headerHost); poll();
+    installRouter(); watchHeaderHeight(headerHost); every('header', poll, {phase: 0});
   }
 
   const LOCAL_ZONE = (() => {
@@ -592,5 +765,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();

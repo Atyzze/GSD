@@ -335,6 +335,8 @@ def test_the_top_page_s_register_is_every_zone_by_its_deepest_reading_in_the_rec
         "the zone read deepest stands first, shown by its central law")
     assert (first["deepest"], first["recorded_to"], first["here_to"]) == (1048576, 1048576, 16384), (
         "a zone read to 1,048,576 in the record and to 16,384 here")
+    assert (first["recorded_by"], first["here_by"]) == (law["central"], law["centre"]), (
+        "each of those sizes names the law that reached it, so the Top page opens its reading")
     assert first["verified"] == {"here": True, "how": R.WITHIN_TOLERANCE} and first["otherwise"] == []
     assert [term["op"] for term in first["terms"]] == ["degree_cube_sum"] and first["terms"][0]["coeff"]["c0"] is not None, (
         "its coordinates: the terms of the law shown, each with its coupling")
@@ -364,3 +366,41 @@ def test_the_top_page_s_register_is_every_zone_by_its_deepest_reading_in_the_rec
     assert R.top_of(repo)["zones"][0]["law"] == law["central"] and R.top_of(repo)["home"] == "8"
     repo.set_flag(R.TOP_FLAG, "{not json")
     assert R.top_of(repo) is None
+
+
+@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
+def test_a_law_s_readings_in_the_dex_are_read_by_source_beside_this_folder_s_own(tmp_path):
+    import json as J
+
+    from graph_scale_dynamics.operations import dex_law
+    from graph_scale_dynamics.operations import register as R
+    D, dex, state, law = _made()
+    dex["register"] = R.of(dex, state, dex.get("zones_read_in"))
+    path = D.write(dex, tmp_path, "183")
+    made = dex_law.held(path)
+    assert dex_law.held(path) is made, "a dex is read once while it stands unchanged"
+    central = dex_law.of_law(made, law["central"])
+    assert (central["readings"], central["imported"], central["here"], central["to_n"]) == (4, 4, 0, 1048576)
+    assert central["central"] and central["zone"] == 2 and central["codes"] == ["S182-Z1-G0"] and central["spec"]
+    [there] = central["sources"]
+    assert (there["source"], there["campaign_id"], there["here"]) == (THERE, "5", False)
+    assert [row["n"] for row in there["rows"]] == [64, 4096, 65536, 1048576] and there["rows"][-1]["d_s"] == 2.01
+    assert there["rows"][-1]["seeds"] == 3 and there["rows"][-1]["d_s_se"] == 0.01
+    centre = dex_law.of_law(made, law["centre"][:12])
+    assert centre["law"] == law["centre"], "a law is found by the first characters of its id"
+    assert [(g["here"], g["source"], [r["n"] for r in g["rows"]]) for g in centre["sources"]] == [
+        (True, HERE, [64, 4096, 16384]), (False, THERE, [64, 4096])], "this folder's own first, then each source"
+    assert (centre["imported"], centre["here"]) == (2, 3)
+    nothing = dex_law.of_law(made, "ff" * 32)
+    assert nothing["readings"] == 0 and nothing["sources"] == []
+
+    class Repo:
+        flags = {}
+
+        def get_flag(self, key, default=""):
+            return self.flags.get(key, default)
+
+    repo = Repo()
+    assert dex_law.reading(repo, law["central"])["dex"] is None, "a folder that has written no dex says so"
+    repo.flags[D.FLAG] = J.dumps({"path": str(path)})
+    assert dex_law.reading(repo, law["central"])["imported"] == 4

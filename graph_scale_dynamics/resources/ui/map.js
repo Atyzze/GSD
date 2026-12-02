@@ -401,7 +401,7 @@
     return lists.map(l=>`<div class=toolbar><span>study ${esc(l.study)}: ${esc(num(l.held))} laws ${esc(l.gate)} holds at N=${esc(num(l.at_n))} in ${esc(l.bundle||'its bundle')}, ${esc(num(l.run_on))} of them read something (${Object.entries(l.classes||{}).map(([k,v])=>`${esc(k)} ${esc(num(v))}`).join(', ')})</span><button type=button class=gsd-control data-admin-write data-map-do=run_on data-map-study="${esc(l.study)}" title="each named law is decided again at the size its gate held it and goes to the next size; the gate's own counts do not move">run them on</button></div>`).join('')}
   function render(d){
     data=d||data;
-    const put=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html};
+    const put=(id,html)=>{const el=document.getElementById(id);if(el)SYS.patchHtml(el,html)};
     const scope=document.getElementById('mapScope');if(scope)scope.textContent=data&&data.focus?`study ${data.focus.study}`:'';
     const typing=['mapRings','mapConfirm','mapContenders','mapOutward','mapInside','mapPerType','mapStudy'].some(id=>{const el=document.getElementById(id);return el&&document.activeElement===el});
     const box=document.getElementById('mapSettings');if(box)settingsOpen=!!box.open;
@@ -457,10 +457,10 @@
       act(body)});
     root.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('map-import-tick'))pendingTicks[e.target.getAttribute('data-import-name')]=!!e.target.checked;})}
   async function refresh(force){
-    if(busy&&!force)return;busy=true;
-    try{data=await SYS.getJson('/api/focus')}
+    if(busy&&!force)return;busy=true;let changed=true;
+    try{const got=await SYS.getFresh('/api/focus');changed=got.changed||data==null;data=got.data}
     catch(e){note=String((e&&e.message)||e)}
-    finally{busy=false;render(data)}}
+    finally{busy=false;if(changed||force||note)render(data)}}
   window.GSD_MAP={refresh,render,act,bodyFor,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
 })();
 (function(){
@@ -469,8 +469,10 @@
   const num=v=>Number(v).toLocaleString('en-US');
   const gib=b=>b==null?'-':`${(Number(b)/1073741824).toFixed(b<1073741824?2:1)} GiB`;
   const link=(law,camp,label)=>`<a class="candidate-link map-law" href="${esc(MAP.lawHref(law,camp))}" title="the law page of ${esc(law||'')}: its curves over N">${esc(label||String(law||'').slice(0,10))}</a>`;
+  const reachHref=(law,camp,n)=>{const [path,frag]=MAP.lawHref(law,camp).split('#');return `${path}&dex=${encodeURIComponent(n)}${frag!=null?'#'+frag:''}`};
+  const reachLink=(law,camp,n,where,text)=>`<a class="candidate-link top-reach" href="${esc(reachHref(law,camp,n))}" title="the reading at N=${esc(num(n))} in ${esc(where)}: ${esc(String(law||'').slice(0,16))}, opened on its law page under \u2018in the dex\u2019">${esc(text)}</a>`;
   const button=(what,law,camp,text,title,to)=>`<button type=button class=gsd-control data-admin-write data-top-do=${what} data-top-law="${esc(law)}" data-top-campaign="${esc(camp||'')}"${to!=null?` data-top-to="${esc(to)}"`:''} title="${esc(title)}">${esc(text)}</button>`;
-  function put(id,html){const el=document.getElementById(id);if(el)el.innerHTML=html}
+  function put(id,html){const el=document.getElementById(id);if(el)SYS.patchHtml(el,html)}
   const MODE_WORDS={push:'the N-push',zone:'the zone search',blind:'the blind ladder'};
   const hm=t=>esc(SYS.clockLocal(t));
   const hours=h=>h==null?'-':h<1/60?'under a minute':MAP.longText(+h*3600);
@@ -579,7 +581,7 @@
       return (z.verified&&z.verified.here?`<span class="dex-chip good">verified here ${esc(z.verified.how||'')}</span>`:(o.length?'':'<span class=muted>as recorded</span>'))+other};
     const box=z=>{const sides=Object.entries(z.box||{});return sides.length?sides.map(([param,side])=>`<div>${MAP.partHtml(param,z.terms)} ${esc(sig(side.from))} <span class=muted>−${esc(pct(side.down))} +${esc(pct(side.up))}</span></div>`).join('')+(z.edges&&z.edges.read!=null?`<div class=muted>${esc(num(z.edges.held||0))} of ${esc(num(z.edges.read))} edges held at N=${esc(num(z.edges.n))}</div>`:''):'<span class=muted>not searched</span>'};
     const grammar=window.GSD_TERMS;
-    const rows=r.zones.map(z=>`<tr class="top-zone top-zone-${esc(String(z.status||'').replace(/\s+/g,'-'))}"><td class=muted>${esc(z.zone)}</td><td>${link(z.law,r.home,z.label)}<div class=muted>${esc(z.status||'')}${z.central?', its central law':''} · ${esc(num(z.laws||0))} law${+z.laws===1?'':'s'}</div></td><td><b>${esc(z.class||'not classed')}</b>${z.found?` <span class=muted title="the class found for it: the outcomes its starts reach">${esc(z.found)}</span>`:''}<div class=top-zone-terms>${grammar?grammar.html(z.terms||[]):''}</div><div class=muted>${esc(z.dynamics||'')}</div></td><td>${z.recorded_to?esc(num(z.recorded_to)):'<span class=muted>none</span>'}</td><td>${z.here_to?`<b>${esc(num(z.here_to))}</b>`:'<span class=muted>not run here</span>'}</td><td>${verified(z)}</td><td class=top-zone-box>${box(z)}</td><td>${!r.home||!z.law?'':pushedLaws.has(z.law)?'<span class=muted>on the push list</span>':button('push',z.law,r.home,'push to the N limit','put this law at the end of the push list: the N-push runs its ladder again here from N=64')}</td></tr>`).join('');
+    const rows=r.zones.map(z=>`<tr class="top-zone top-zone-${esc(String(z.status||'').replace(/\s+/g,'-'))}"><td class=muted>${esc(z.zone)}</td><td>${link(z.law,r.home,z.label)}<div class=muted>${esc(z.status||'')}${z.central?', its central law':''} · ${esc(num(z.laws||0))} law${+z.laws===1?'':'s'}</div></td><td><b>${esc(z.class||'not classed')}</b>${z.found?` <span class=muted title="the class found for it: the outcomes its starts reach">${esc(z.found)}</span>`:''}<div class=top-zone-terms>${grammar?grammar.html(z.terms||[]):''}</div><div class=muted>${esc(z.dynamics||'')}</div></td><td>${z.recorded_to?reachLink(z.recorded_by||z.law,r.home,z.recorded_to,'the dex',num(z.recorded_to)):'<span class=muted>none</span>'}</td><td>${z.here_to?`<b>${reachLink(z.here_by||z.law,r.home,z.here_to,'this folder',num(z.here_to))}</b>`:'<span class=muted>not run here</span>'}</td><td>${verified(z)}</td><td class=top-zone-box>${box(z)}</td><td>${!r.home||!z.law?'':pushedLaws.has(z.law)?'<span class=muted>on the push list</span>':button('push',z.law,r.home,'push to the N limit','put this law at the end of the push list: the N-push runs its ladder again here from N=64')}</td></tr>`).join('');
     return head+`<table class=top-register id=topRegisterTable><thead><tr><th>zone</th><th>the law shown</th><th title="its class by the scheme in force, the class found for it, and the law's terms with their couplings: its coordinates">what it is, and where</th><th title="the largest size any law of the zone was read at in the dex read in">in the dex to N</th><th title="the largest size any law of the zone was run at in this folder">here to N</th><th title="a run here that reads the zone as the dex does, to the bit or within the probes' tolerances; or one that reads otherwise, with where">verified</th><th title="each coupling at the zone's centre and how far the zone holds below and above it">its box</th><th></th></tr></thead><tbody>${rows}</tbody></table>`}
   function render(d){
     data=d||data;const x=data||{};
@@ -596,9 +598,9 @@
       const to=b.getAttribute('data-top-to');
       act({do:b.getAttribute('data-top-do'),law:b.getAttribute('data-top-law'),campaign:b.getAttribute('data-top-campaign')||undefined,...(to!=null?{to:Number(to)}:{})})})}
   async function refresh(force){
-    if(busy&&!force)return;busy=true;
-    try{data=await SYS.getJson('/api/focus/top')}
+    if(busy&&!force)return;busy=true;let changed=true;
+    try{const got=await SYS.getFresh('/api/focus/top');changed=got.changed||data==null;data=got.data}
     catch(e){note=String((e&&e.message)||e)}
-    finally{busy=false;render(data)}}
+    finally{busy=false;if(changed||force||note)render(data)}}
   window.GSD_TOP={refresh,render,act,get data(){return data},set data(v){data=v}};
 })();

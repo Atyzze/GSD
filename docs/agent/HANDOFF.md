@@ -1,10 +1,10 @@
-# Handoff: the state of GSD at build 929
+# Handoff: the state of GSD at build 930
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 928 for a context that opens this repository cold, brought to 929)
+## In five minutes (written at 928 for a context that opens this repository cold, brought to 930)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map
@@ -52,7 +52,11 @@ Every way of reading is a named part (`observability/schemes.py`).
 nothing beside them; `readings.ndjson.gz` every reading by its size, run here or imported. The Top page lists the
 zones by their deepest reading; the Dex page draws the check, the second size and the zoning as one timeline
 (919); a law's page follows its push seed by seed (920), stands in four tabs (921) and draws sixteen trends over N
-(922).
+(922). Since 930 the pages update in place: one four-second tick in `system.js` that every box joins, each answer
+asked with the revision last seen and answered 304 with no body when nothing changed (`services/api/revisions.py`),
+and a keyed patcher in place of a panel's HTML, so folds, scroll, focus and a plot whose data did not change stay as
+they were. A law's page has a fifth tab, *in the dex*: every reading the folder's dex records of it, by source
+(`operations/dex_law.py`); a law never run here opens on it, and a size on the Top page opens the law that reached it.
 
 **What 923 to 927 found.** *The moves are not what stops a law from empty at small sizes* (923): told each edge of
 a known graph by the energy, the chain rebuilds it on 53 of 53 runs inside the budget to 1,024; by the same count
@@ -77,11 +81,11 @@ seeds draws them at the start and `--search-seed` fixes one (studies 180 to 184 
 (`docs/ROADMAP.md`); 183's dex cannot be read in as recorded and idle workers are not given blind runs (927's
 notes).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 930 pages that update in place; 931
-verified before zoned; 932 classes the unit of the result; 933 each class pushed to its N limit, every first chunk
-priced before it starts (the operator's option C, 10:08); 934 the zoning as a benchmark; 935 a zone searched on other
-seeds; 936 a handover. 929 made the Dex page one story: five phases, one ledger, local time, a clock, the ladder's
-marks from their own counts.
+**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 931 verified before zoned; 932 classes the
+unit of the result; 933 each class pushed to its N limit, every first chunk priced before it starts (the operator's
+option C, 10:08); 934 the zoning as a benchmark; 935 a zone searched on other seeds; 936 a handover. 929 made the Dex
+page one story: five phases, one ledger, local time, a clock, the ladder's marks from their own counts. 930 made the
+pages update in place and the law page read the dex.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 927" and those
 after it): a loop that stopped read as a loop that waited; a fallback nobody had run since the method changed;
@@ -100,7 +104,8 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929: the Dex page one story, five phases from read in to push.
+184. 928: the handover. 929: the Dex page one story, five phases from read in to push. 930: pages that update in
+place, the law page reading the dex.
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -305,8 +310,9 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65) and 929 open, 929 stacked on 928, theirs to
-  merge in that order. 929 may be applied to study 184's folder while it runs: it decides no work.
+* **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65), 929 (#66) and 930 open, each stacked on the
+  one before, theirs to merge in that order. 929 and 930 may be applied to study 184's folder while it runs: they
+  decide no work.
 * **Study 184 runs** on 927 (started 2026-12-02 06:04Z); the bundle to send is the one after the Dex page says the
   zoning is done. A class is the outcomes a zone's starts reach, whichever start (2026-12-01 16:27).
 * **Answered 2026-12-02 10:08**: the budget inside a first chunk, option C: every first chunk priced before it

@@ -207,14 +207,16 @@ def relay(handler, large: LargeBodies, response, *, scrub) -> None:
         handler._send(*scrub(response.read(ERROR_BODY_BYTES)), response.status)
         return
     length = upstream_length(response)
+    tag = response.getheader("ETag")
+    passed = {"ETag": tag} if tag else None
     if length is not None and length <= LARGE_BODY_BYTES:
-        handler._send(response.read(length) if length else b"", content_type, response.status)
+        handler._send(response.read(length) if length else b"", content_type, response.status, extra_headers=passed)
         return
     with large.held("api", length) as held:
         if not held:
             return busy(handler)
         try:
-            framing = send_head(handler, response.status, content_type, length)
+            framing = send_head(handler, response.status, content_type, length, extra_headers=passed)
         except OSError:
             handler.close_connection = True
             return
