@@ -114,6 +114,25 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
 * **Their README is theirs.** They edit `README.md` on `main` between builds: take `main`'s into the tree before a
   release and again before the pull request.
 
+## What the session of 919 to 927 added
+
+* **"It got stuck" comes with a bundle, a dex and two screenshots, and wants the cause, not a guess.** Say within
+  minutes what is already certain, then keep reporting as each thing is proven: the first finding went out before
+  the second was traced. They ask for findings before a build is made on them; report, and go on building unless
+  a decision is theirs alone.
+* **Take back at once what you said and then measured otherwise.** Two claims of the first report were wrong (a
+  dex read in as recorded; idle workers given blind runs). Both were corrected within the hour, in their own
+  paragraph, with the number that showed it. They answered with what they value: "everything is
+  self-checking/correcting, a ton of stability to rely on, just like lean proofs basically".
+* **They reorder the plan mid-build, and nothing made is thrown away.** "No need to abandon the work done on 926
+  already, keep it, and make 927 the one for the new study": renumber, deliver what is made, say in its pull
+  request which of its pages the next build corrects.
+* **A handover is theirs to call** ("its also probably time for another handover built"): pages a context that
+  starts cold reads first, the environment brought up from the repository alone, the next builds each with its
+  acceptance.
+* **What is live is theirs.** A stalled study on their host is told what would free it and what would not; the
+  build that mends it runs the next study, never the stalled folder.
+
 ## How to answer them
 
 * **One plain sentence first**, on what it means, before any number; then what was done, then what they do. Plain

@@ -185,7 +185,14 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    tolerances; a reading that does not match is one more reading of its range. Classes are found, not named
    beforehand (`universality.found`): what the calibration cannot tell apart is one outcome, what does not settle
    is in none.
-14. **Next: every dex law tagged, any set compressed** (the operator, 2026-11-28 13:42 to 15:35). Each law of the dex
+14. **To its end by itself** (made at 927, on study 183's stall; `operations/focus_step.py`,
+   `operations/step_parts.py`): with a dex read in the focus takes zones and nothing else, so after the last zone
+   the zoning says done as a state of its own, the push runs its laws side by side and the blind draw takes the
+   other workers; a law the folder's design cannot run is said so at the start and is no zone's centre; a zone
+   that ends is saved before the next is chosen; a part of the step that fails is put back, said with the line it
+   failed at, and stops no other zone; a search failing for the wait's two hours is given up as unconfirmed. Study
+   184 is the first to run it on a host.
+15. **Next: every dex law tagged, any set compressed** (the operator, 2026-11-28 13:42 to 15:35). Each law of the dex
    gets its zone tags (inside a zone, its centre), carried through every merge; a law near a family that failed as a
    zone becomes a centre in turn; the study counts the laws tagged and says when its dex is zoned; a blind draw inside
    a mapped zone is seen before and not run, and at 99% so refused the draw turns to edges and overlaps; each zone its

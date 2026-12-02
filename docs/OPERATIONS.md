@@ -631,6 +631,19 @@ that reads above a line from empty or random is listed as a lucky hit. Its crite
 `graph_scale_dynamics/resources/readings/study_183_criterion.json`, read by `python3 tools/study_183_reading.py
 <bundle>`. 916 is not applied to study 182's folder: its searches are 913's and its zone names would not match.
 
+**Starting study 184** (927; the operator, 2026-12-02 05:08): end study 183 when its pushes have given what is
+wanted and take its last dex; then in a new folder on 927 `uv run python main.py run --allow-host <host> --study
+184`, with `dex_183_*.tar.zst` in the new folder's `import/`. What to expect: the check, every law run again and
+compared chain by chain with what 916 recorded (1 h 44 min on 183; a dex of 916 holds no readings to take as
+recorded); the Dex page names S176-C15-G7 as "cannot run here" from the start, with the engine's reason; then
+the second size, then the zones, those the dex records searched again from their recorded edges. When no zone is
+left the Dex page says the zoning is done and the focus takes nothing; the push runs two laws side by side and
+the blind draw takes the other workers. A step of the focus that fails, or a part of one, is an error in red at
+the top of Home with the file and line it failed at, and is carried in the bundle. Its criterion:
+`graph_scale_dynamics/resources/readings/study_184_criterion.json`, read by `python3 tools/study_184_reading.py
+<bundle>`; the bundle to send is the first after the zoning says it is done. 927 is not applied to study 183's
+folder: nothing there would be read again, and its stall is the record of what 927 mends.
+
 **A dex read in on 918.** A study that verifies a dex first says on its Dex page how the dex was read in:
 **as recorded** where it is of this science and this host model (no law run again but the few the dex holds no
 whole reading of: 17 of 289 on study 183's first dex), **one reading a zone** from another host, **every law** for
