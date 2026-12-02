@@ -358,8 +358,11 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    as a benchmark: how each chain was run carried in the dex, a zone run again from the dex alone by each engine;
    **935** (made) a zone searched on other seeds: a design's first seed, study 186 on seeds 3 to 5 with 185 its
    control, each edge the law's or the seeds'; **936** (made) the classes compressed by role and kept lattices, the
-   keepers read on paper, a criterion for both judged on 185's or 186's dex; **937** a consolidation and a handover
-   (its acceptance in `docs/agent/NEXT_BUILD.md`).
+   keepers read on paper, a criterion for both judged on 185's or 186's dex; **937** (made) a consolidation and a
+   handover; **938** the first bundles of 185 and 186 read, **939** the paper's keepers as a gate if their criterion
+   holds (both in `docs/agent/NEXT_BUILD.md`). Left by 929 to 936, a build each: a size between rungs kept out of
+   the frozen score; a rung read once its first seed ends; a zone verified to a size worth its cost; one study on
+   both seed sets; the event stream naming the laws that changed; the Explorer and Reports pages drawn in place.
 
    Then, in this order, a build each: one campaign
    for the map, the finite-size table as data in the register (for every start, the size from which its word

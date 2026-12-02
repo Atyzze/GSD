@@ -1,24 +1,24 @@
-# Handoff: the state of GSD at build 936
+# Handoff: the state of GSD at build 937
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 928 for a context that opens this repository cold, brought to 936)
+## In five minutes (written at 937 for a context that opens this repository cold)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map
-(`docs/agent/ZONE_MAP.md`). Since 909 (the operator, 2026-11-28 19:48 to 20:07): zones first, scoring and pushes to
-N=1,048,576 after; fast before accurate; no backward compatibility, each build free to start a new study in a new
-folder. Since 918 the dex is a register of zones only (2026-12-01 14:41): a zone is one record, a law a reading
-inside it. Since 2026-12-02 05:08: nothing new until the zoning loop runs to its end by itself.
+(`docs/agent/ZONE_MAP.md`); since 909 zones first, fast before accurate, each build free to start a new study in a new
+folder; since 918 the dex is a register of zones only, a law a reading inside a zone.
 
-**What runs, and what you begin with.** Study 183 (916) stalled on the operator's host at 00:02Z on 2026-12-02 and
-fails its criterion, 4 of 8 holding; its last bundle (04:05Z) and what stopped it are in 927's notes. **Study 184**
-(927) ended its zoning on 2026-12-02 and went back to the blind draw; its last bundle (14:13Z) and dex (14:11Z) are
-read in 935's notes: 7 of 9 hold. **The plan agreed at 10:08 is in `docs/agent/NEXT_BUILD.md`**. A study's bundle
-is read by its reader (`tools/study_<N>_reading.py <bundle>`) and its dex by `tools/dex.py register <dex>`: say first,
-in one plain sentence, how the study stands, then the cause of each prediction that fails.
+**Where it stands.** Study 184 (927) is the first to map its zones to the end by itself: 118 zones, 315 laws, the
+zoning done in 7.5 hours, then the blind draw (935's notes). None of its laws makes a dimension above 1 from empty or
+random; most keep a lattice they are given, and most of what no probe reads is a random graph at the law's degree
+(936's notes). **Studies 185 and 186** are designed and committed, both reading 184's last dex on one build: 185 on
+seeds 0 to 2, 186 on seeds 3 to 5, so each edge says whether it is the law's or the seeds' (935). A dex is read by
+`tools/dex.py register`, `tools/class_compression.py` and `tools/paper_keepers.py`; a study's bundle by its reader
+(`tools/study_<N>_reading.py`): say first, in one plain sentence, how the study stands, then the cause of each
+prediction that fails.
 
 **How a study goes now** (913 to 927). A dex put into a folder's `import/` is read in, and how it is taken depends
 on what it carries (`operations/register.py`, `mode_for`): the same science from this host model with its laws'
@@ -56,37 +56,24 @@ and a keyed patcher in place of a panel's HTML, so folds, scroll, focus and a pl
 they were. A law's page has a fifth tab, *in the dex*: every reading the folder's dex records of it, by source
 (`operations/dex_law.py`); a law never run here opens on it, and a size on the Top page opens the law that reached it.
 
-**What 923 to 927 found.** *The moves are not what stops a law from empty at small sizes* (923): told each edge of
-a known graph by the energy, the chain rebuilds it on 53 of 53 runs inside the budget to 1,024; by the same count
-not above. *The lattice law's slope does not lead back* (924): P1 keeps a torus given whole from beta 2 to zero,
-melts it at beta 1, and mends none of 320 damaged ones (`docs/readings/damaged_torus_1_judged.md`; its criterion
-fails on D1 and D8). *A push's room* (925, `operations/push_reach.py`): the host less two reserves of 10 GiB; a
-push that cannot fit is refused with where it breaks; made on a made-up host, **never run on a real one**. *No
-parked keeper mends* (926): of 150 keepers on 175 lattices with 1 edge in 256 rewired, 3 clear the damage, 84
-spread it, 77 lose more than half the lattice (`docs/readings/mender_screen_1_judged.md`). *Study 183* (927): 25
-zones in 9.3 hours, 60 of 97 edges held at 16,384, 138 of 138 laws read at the second size, 23 central laws in
-23 universality classes; then the stall, and 33 of the push's 71 core-hours lost to a claim and a stop that
-disagreed.
+**What 923 to 927 found** is in `docs/WHERE_WE_ARE.md`, "The trap from empty": the moves are not what stops a law
+from empty at small sizes; no lattice law and no parked keeper mends a damaged lattice; a push's room (925) has
+not run on a real host.
 
-**Not found, so not to be assumed**: whether an edge belongs to the law or to the seeds it was found on (a
-campaign runs only its first seeds); whether one seed at 16,384 classes a law as three would; why no two central
-laws share a class; what 927's mends do on a host, none having run on one; whether the bands of 184's P3, P7 and
-P8 are right, each set from 183's one bundle; what follows a finished zoning on a host (the blind draw and the
-scouts after the zones), which no study has reached, and whose ticks say a failure in the controller's log only. **Answered to the operator, so not asked again**: the engine caps
+**Not found, so not to be assumed**: whether an edge is the law's or the seeds' (186 asks it); whether one seed at
+16,384 classes a law as three would; whether keeping read on paper holds on laws it was not chosen on (936's
+criterion); what 925's push room does on a host. **Answered to the operator, so not asked again**: the engine caps
 the mean degree only; search at 4,096 and confirm at 16,384; a cut seed ran out of work before it came to rest;
-`cooling` is for laws with a temperature; a universality class is named by (d_s, d_V, d_w); a design with no
-seeds draws them at the start and `--search-seed` fixes one (studies 180 to 184 fix theirs); the engine on a GPU
-(`docs/ROADMAP.md`); 183's dex cannot be read in as recorded and idle workers are not given blind runs (927's
-notes).
+`cooling` is for laws with a temperature; a design with no seeds draws them at the start; the engine on a GPU
+(`docs/ROADMAP.md`).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 937 a handover; then the old 930's three lines (a size between rungs, a rung read at its
-first seed, a zone verified to a size worth its cost). What 929 to 936 made, one line each: `docs/WHERE_WE_ARE.md`,
-"What 800 to 936 changed"; in full, each build's notes.
+**What to build** (`docs/agent/NEXT_BUILD.md`): 185's and 186's first bundles and dexes read when they come, then
+the paper's keepers as a gate once their criterion holds. What 929 to 937 made, one line each:
+`docs/WHERE_WE_ARE.md`, "What 800 to 937 changed"; in full, each build's notes.
 
-**What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 927" and those
-after it): a loop that stopped read as a loop that waited; a fallback nobody had run since the method changed;
-one exception owning a pass that does six things; one rule kept in two places; a change promised to the operator
-before the bundle was measured.
+**What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
+that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
+changed two things at once; a rule judged on the data it was chosen on.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat and a pull request against `main`, theirs to merge; a bundle of the
@@ -100,7 +87,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 936: `docs/WHERE_WE_ARE.md`, "What 800 to 936 changed".
+184. 928: the handover. 929 to 937: `docs/WHERE_WE_ARE.md`, "What 800 to 937 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -306,8 +293,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
 ## What waits on the operator
 
 * **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
-  933 (#70), 934 (#71), 935 (#72) and 936 open, each stacked on the one before, theirs to merge in that order. 931
-  to 936 are for the next study.
+  933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
+  order. 931 to 937 are for the next study.
 * **Studies 185 and 186** (931, 935) are designed and their criteria committed: 184's design, its last dex taken as
   recorded and verified one reading a zone first, 185 on seeds 0 to 2 and 186 on seeds 3 to 5. Theirs to start, both
   on one build (186's control is 185). A class is the outcomes a zone's starts reach (2026-12-01 16:27).

@@ -1,52 +1,36 @@
-# The next build is 937
+# The next build is 938
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: the plan the operator agreed on 2026-12-02, then study 184's bundle when it comes
+## Where to begin: the first bundles of studies 185 and 186, then a gate from paper
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 936
-are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
-933 (#70), 934 (#71), 935 (#72) and 936 stand open, each on the one before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin
-'build-*'`) and branch from it.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 937
+are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65) to 936 (#73) and 937 stand open, each on the one
+before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin 'build-*'`) and
+branch from it.
 
 **The plan** (the operator, 2026-12-02 10:08: "just keep going until I say stop, or until you encounter a blocker that
-you need an answer to from me"): each build one pull request with its acceptance; say before a build is released
-what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
+you need an answer to from me"; 16:03: compress the classes, and find the predictive patterns a blind search can be
+gated by): each build one pull request with its acceptance; say before a build is released what of its plan it does
+not make (`docs/LESSONS.md`, 916's seventh).
 
-**Study 184** (927) ended its zoning on 2026-12-02; its last bundle (14:13Z) and dex (14:11Z) are read in 935's
-notes: 7 of 9 hold, P1 failing on its premise and P3 with 23 zones offered (24 to 40). Studies 185 and 186 read that
-dex, both on one build (186's criterion: 185 is its control).
+**938, the first bundles of 185 and 186 read** (when they come; both run on 935 or later with 184's last dex,
+`dex_184_2026-12-02T14-11-01Z`, in their `import/`): each by its reader; then the edges, 185's against 184's last dex
+(the control: the same seeds, the same scheme) and 186's against it (`tools/seed_edges.py`); then the paper's
+keepers on the new laws (`tools/paper_keepers.py <dex> --zero-only --new-since <184's last dex>`, Q1 to Q3 of
+`paper_keepers_criterion.json`) and the classes compressed (`tools/class_compression.py`). **Acceptance**: each
+prediction said holding, failing or not yet, with its cause where it fails. **Then 939**, if Q1 holds: the strict
+rule as a gate on the blind draw (a lattice start it calls kept written kept on paper and not run, a share let
+through), and the zone search turned to the zones that change a lattice or make a line.
 
-**937, a consolidation and a handover**: what 929 to 936 learned into `docs/LESSONS.md`, the read-first pages
-rewritten, no behaviour changed. **Acceptance**: the read-first set under its limit with room for a build's notes;
-each lesson of 929 to 936 in one place; the gate green with no source changed. Then, on the operator's words of
-16:03 (compress the classes; a predictive pattern as a gate): once `paper_keepers_criterion.json` passes on 185's or
-186's dex, the strict rule as a gate, a share let through; the zone search turned to the zones that change a lattice
-or make a line.
-
-**What 935 left**: a study that searches each zone on both seed sets in one folder; the edges of 184's last dex read
-against 185's and 186's bundles once they come (`tools/seed_edges.py`).
-
-**What 934 left**: the time a zone's search took is the sum of its runs' seconds on their hosts, set beside the same
-runs here; the waits between them on a shared fleet are not in it. A dex written before 934 is read again only where
-its campaign is one its study's design makes (`--rebuild`); a push's or a zone search's campaign is not rebuilt.
-
-**What 933 left** (the old 930's three lines, each a build of its own): a size between rungs run and probed and kept
-out of the frozen score; a rung read once its first seed ends; a zone verified to a size worth its cost apart from the
-budget.
-
-**What 931 left**: study 185 is designed and committed (`study_185_criterion.json`), not started: it reads the dex
-184 writes once its zoning is done. A chain that differs with readings that agree is "within the probes'
-tolerances", never "otherwise" (918's rule); P1 of 185 counts it against its 95% to the bit. **What 930 left**: the
-event stream does not name the laws that changed; the Explorer and Reports pages still draw by `innerHTML`.
-
-**What 932 left**: a class is named by a code and described by its outcomes' words; a scheme class is still numbered
-by its rank and is a description; study 184's dex carries no registry, so its classes read by rank until a folder on
-932 groups them.
-
+**Left by 929 to 936, each a build of its own** (`docs/ROADMAP.md`, item 2): a size between rungs run and kept out of
+the frozen score; a rung read once its first seed ends; a zone verified to a size worth its cost; one study that
+searches each zone on both seed sets; the event stream naming the laws that changed; the Explorer and Reports pages
+drawn in place; a scheme class named by a code. A chain that differs with readings that agree is "within the probes'
+tolerances", never "otherwise" (918).
 
 **The planted control and the keepers (923, 924, 926)**: the moves reach a known labelled graph from empty inside
 the budget to 1,024; the lattice law keeps a torus given whole and mends none given damaged; of 150 parked
