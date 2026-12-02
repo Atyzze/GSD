@@ -181,14 +181,22 @@ LADDER = (65_536, 262_144, 1_048_576, 4_194_304)
 MEMORY_LEAST, MEMORY_MOST = 1.0, 2.0
 
 
-def to(repo, law: str, n: int, *, campaign: str | None = None) -> dict:
-    from graph_scale_dynamics.operations import focus, modes
+def to(repo, law: str, n: int, *, campaign: str | None = None, room: str | None = None,
+       warned: bool = False) -> dict:
+    from graph_scale_dynamics.operations import focus, modes, push_reach
     state = focus._loaded(repo)
     if not str(law or "").strip():
         raise ValueError("name the law to push")
     if int(n) not in LADDER:
         raise ValueError(f"a law is pushed to one of {', '.join(f'{size:,}' for size in LADDER)}")
+    kept = push_reach.level(room)
+    if kept == push_reach.OVERRIDE and not warned:
+        raise ValueError(f"a push with no reserve kept is started only when its warning is confirmed: "
+                         f"{push_reach.WARNING}")
     law, campaign = _found(repo, state, str(law).strip(), campaign)
+    refused = push_reach.judge(push_reach.reading(repo, law, sizes(repo, law), LADDER), int(n), kept)
+    if refused is not None:
+        raise ValueError(push_reach.words(refused))
     held = state.setdefault(KEY, [])
     there = next((e for e in held if e.get("law") == law), None)
     if there is None:
@@ -202,11 +210,15 @@ def to(repo, law: str, n: int, *, campaign: str | None = None) -> dict:
         there["by"] = BY_THE_OPERATOR
     there.pop("to", None)
     there.pop("until", None)
+    there.pop("room", None)
     there["until" if int(n) < CEILING else "to"] = int(n)
-    state["events"].append({"at": utc_now(), "pushed_to": there.get("label"), "to": int(n)})
+    if kept != push_reach.BOTH:
+        there["room"] = kept
+    state["events"].append({"at": utc_now(), "pushed_to": there.get("label"), "to": int(n),
+                            **({} if kept == push_reach.BOTH else {"room": kept, "keeps": push_reach.KEEPS[kept]})})
     modes.keep(repo, state)
     focus.save(repo, state)
-    return {"pushed": laws(state), "to": int(n)}
+    return {"pushed": laws(state), "to": int(n), "room": kept}
 
 
 def bytes_at(found: list[dict], n: int) -> int | None:
@@ -367,7 +379,7 @@ def run_seconds(found: list[dict], n: int) -> dict | None:
 
 
 def reading(repo, state: dict | None, *, limit: int = TOP) -> dict:
-    from graph_scale_dynamics.operations import dex, focus, modes
+    from graph_scale_dynamics.operations import dex, focus, modes, push_reach
     if not state:
         return {"contract": CONTRACT, "pushed": [], "now": None, "top": [], "law": None}
     study = str(state.get("study") or "")
@@ -401,7 +413,8 @@ def reading(repo, state: dict | None, *, limit: int = TOP) -> dict:
         detail = {"law": law, "campaign": of, "label": label, "sizes": found,
                   "pushed": law in marked, "running": law == running, "deepest": (by.get(law) or {}).get("deepest"),
                   "ceiling": ceiling_of(state, law),
-                  "ladder": push_ladder.forecast(repo, str(camp), law, ceiling=ceiling_of(state, law)) if camp else None}
+                  "ladder": push_ladder.forecast(repo, str(camp), law, ceiling=ceiling_of(state, law),
+                                                 kept=push_reach.level_of(state, law)) if camp else None}
     return {"contract": CONTRACT, "pushed": pushed, "now": now, "top": top, "law": detail,
             "laws_read": len(ranked), "slot": slot(repo, state), "done": list(state.get("pushed_done") or [])[-20:],
             "mode": modes.here(repo)}

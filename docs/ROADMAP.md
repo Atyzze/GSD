@@ -42,15 +42,6 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
-Open, from 924 (2026-12-02):
-
-* **Are the parked keepers tested for mending?** The dex parks its keepers, laws whose best chain is a lattice
-  they were given. 924 has a measure that tells a law that only keeps a lattice from one that mends it: start it
-  at its lattice with 1 in 256 of the edges rewired and count the edges that differ at the end. P1 mends none
-  (16 become 25 at 1,024). Recommended: yes, each zone's central law at 4,096, as a build after 926; a law that
-  mends would be the first found, and the test is seconds a law. It needs each keeper's lattice as a start with
-  edges, which the fleet's given starts already are.
-
 Open, for after study 174 (the operator, 2026-11-22 15:50):
 
 * **A tenth or a hundredth let through?** Every acting gate lets a tenth through in 174 (15:55); its 10,000 laws say
@@ -320,15 +311,16 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    that are read here, four in five as the record has them, judged from five, each other one saying where it
    differs; the dex written a register with readings run here and readings imported; no law run again denied.
 2. **The plan to 930** (the operator, 2026-11-29 14:30: "all adjusted all the way up to 930"; reordered on their
-   points of 2026-12-01 15:29). 918 to 924 are made; the law page took three builds where one was planned (920
+   points of 2026-12-01 15:29). 918 to 925 are made; the law page took three builds where one was planned (920
    its push followed, 921 its four tabs, 922 sixteen trends and a plot that says what it lacks) and the planted
    control two (923 the labelled target from empty, 924 the lattice law from damaged tori), so the list below
-   runs three numbers past 930. The next two, each with its acceptance in `docs/agent/NEXT_BUILD.md`:
-   **925** how far a push can go (memory to where it breaks, a size between rungs,
-   two reserves of 10 GB, a refusal and an override, a seed read as it finishes, a zone verified from the ground
-   up to a size that is worth its cost); **926** the zoning as a benchmark, its unit a zone verified again by
-   each engine (their word
-   of 11-29 13:34), no database, a spec and a conformance test. Then, in this order, a build each: one campaign
+   runs four numbers past 930 (the push's reach took two as well: 925 its room, its reserves and its refusal).
+   The next three, each with its acceptance in `docs/agent/NEXT_BUILD.md`: **926** what is left of how far a
+   push can go (a size between rungs, a seed read as it finishes, a zone verified from the ground up to a size
+   that is worth its cost); **927** the parked keepers tested for mending, each zone's central law started at
+   its lattice with 1 in 256 of the edges rewired (their yes of 2026-12-02 03:13 to 924's question); **928** the
+   zoning as a benchmark, its unit a zone verified again by each engine (their word of 11-29 13:34), no
+   database, a spec and a conformance test. Then, in this order, a build each: one campaign
    for the map, the finite-size table as data in the register (for every start, the size from which its word
    holds); acting on forecasts, on paper and on the classes found where they held 99 times in 100; the atlas, a
    card a zone and a class; C and assembly admitted as reference engines, every zone verified again on each; the

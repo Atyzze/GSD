@@ -1232,11 +1232,24 @@ async function pageChecks() {
     cost: { read_to: 16384, seeds: 3, words: 'each size priced from this law\u2019s own runs',
       sizes: [{ n: 16384, run: true, seconds: 95, peak_bytes: 300000000 },
         { n: 65536, run: false, seconds: 640, growth: 1.5, peak_bytes: 1200000000, core_hours: 0.53, hours: 0.18, core_hours_from_here: 0.53 },
-        { n: 262144, run: false, seconds: 5120, growth: 1.5, peak_bytes: 4800000000, core_hours: 4.27, hours: 1.42, core_hours_from_here: 4.8 }] } };
+        { n: 262144, run: false, seconds: 5120, growth: 1.5, peak_bytes: 4800000000, core_hours: 4.27, hours: 1.42, core_hours_from_here: 4.8 }] },
+    reach: { contract: 'gsd-push-reach-1', level: 'both', warning: 'no memory is kept free for the system.',
+      host: { total_bytes: 98784247808, available_bytes: 94489280512, reserve_bytes: 10737418240, quarter_bytes: 24696061952 },
+      rooms: { both: 73014444032, scouts: 83751862272, none: 94489280512 },
+      largest: { both: 240000, scouts: 275000, none: 310000 }, priced_from: 'N=4,096 and N=16,384',
+      breaks: { n: 262144, needs_bytes: 80530636800, fits: 'scouts', from: 'N=4,096 and N=16,384' },
+      sizes: [{ n: 16384, run: true, needs_bytes: 300000000, fits: 'both', at_once: { both: 3, scouts: 3, none: 3 } },
+        { n: 65536, run: false, needs_bytes: 1320000000, from: 'N=4,096 and N=16,384', fits: 'both', at_once: { both: 3, scouts: 3, none: 3 } },
+        { n: 262144, run: false, needs_bytes: 80530636800, from: 'N=4,096 and N=16,384', fits: 'scouts', at_once: { both: 0, scouts: 1, none: 1 } }] } };
   let structureStatus = 200;
-  sandbox.fetch = (url) => {
+  const posted = [];
+  sandbox.fetch = (url, options) => {
     const u = String(url);
     asked.push(u);
+    if (options && options.method === 'POST' && u.endsWith('/api/focus')) {
+      posted.push(JSON.parse(options.body));
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true, pushed: [] }) });
+    }
     const body = u.includes('/candidate-data/') ? data : u.includes('/structure-data/') ? (structureStatus === 200 ? structure : null)
       : u.includes('/api/focus/law') ? placePayload
       : u.includes('/curves-data/') ? curvesPayload(+u.split('/').pop(), CURVE_CHAINS) : null;
@@ -1340,7 +1353,39 @@ async function pageChecks() {
   if (strip.map((n) => String(n.textContent)).join('') !== 'eAK') throw new Error('the law page does not draw its starts\u2019 conditions');
   if (!String(strip[1].attributes.title).includes('its curvature: branching')) throw new Error('915: a start\u2019s condition does not say its curvature\u2019s word');
   const pushTo = nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
-  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'run|push to 65,536|push to 262,144') throw new Error('the law page offers no push to a chosen size with its cost');
+  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'run|push to 65,536|push to 262,144, the scouts\u2019 reserve given') throw new Error(`925: the law page does not offer each size with the least it must be given: ${pushTo.map((n) => String(n.textContent)).join('|')}`);
+  const fits = nodesWhere(place[0], (n) => n.tagName === 'TD' && hasClass(n, 'push-fit'));
+  if (fits.map((n) => String(n.textContent)).join('|') !== '|both reserves kept|the scouts\u2019 reserve given to the push') throw new Error(`925: the push table does not say which reserves each size keeps: ${fits.map((n) => String(n.textContent)).join('|')}`);
+  if (!String(fits[2].attributes.title).includes('one seed priced at 75.0 GiB, from N=4,096 and N=16,384; side by side: 0 with both reserves kept, 1 with the scouts\u2019 reserve given to the push, 1 with no reserve kept')) throw new Error(`925: a size does not say what one seed is priced at and how many run side by side: ${fits[2].attributes.title}`);
+  ['a push may use 68.0 GiB of this host\u2019s 92.0 GiB with both reserves kept (10.0 GiB for the system, as much for the scouts beside it), 78.0 GiB with the scouts\u2019 reserve given to it, 88.0 GiB with none kept',
+    'one seed fits to about N=240,000, N=275,000 and N=310,000 in that order, priced from N=4,096 and N=16,384',
+    'it breaks at N=262,144, 75.0 GiB a seed, which fits with the scouts\u2019 reserve given to the push', 'fits with'].forEach((wanted) => {
+    if (!placeText.includes(wanted)) throw new Error(`925: the push line does not say "${wanted}": ${placeText}`);
+  });
+  await pushTo[2].onclick();
+  await settle();
+  if (posted.length !== 1 || posted[0].do !== 'push_to' || posted[0].n !== 262144 || posted[0].room !== 'scouts' || 'warned' in posted[0]) throw new Error(`925: a push that needs the scouts\u2019 reserve does not ask for it: ${JSON.stringify(posted)}`);
+  await pushTo[1].onclick();
+  await settle();
+  if (posted.length !== 2 || posted[1].n !== 65536 || 'room' in posted[1]) throw new Error(`925: a push that fits with both reserves asks for nothing more: ${JSON.stringify(posted)}`);
+  placePayload.reach.sizes[2].fits = 'none';
+  placePayload.reach.sizes[1].fits = null;
+  placePayload.push = { listed: true, to: 262144, room: 'none', by: 'the operator' };
+  const over = await draw();
+  const overPlace = nodesWhere(over, (n) => hasClass(n, 'candidate-place'))[0];
+  const overTo = nodesWhere(overPlace, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
+  if (overTo.map((n) => String(n.textContent)).join('|') !== 'run|does not fit this host|push to 262,144 with no reserve kept' || !overTo[1].disabled) throw new Error(`925: a size that fits nowhere is not offered, one that fits only the override says so: ${overTo.map((n) => String(n.textContent)).join('|')}`);
+  if (!String(overPlace.textContent).includes('on the push list to N=262,144, with no reserve kept, by the operator')) throw new Error('925: a listed push does not say which reserves it keeps');
+  await overTo[2].onclick();
+  await settle();
+  if (posted.length !== 2 || String(overTo[2].textContent) !== 'confirm: no memory is kept free for the system.') throw new Error(`925: the override is sent on its first click, without its warning read: ${overTo[2].textContent}`);
+  await overTo[2].onclick();
+  await settle();
+  if (posted.length !== 3 || posted[2].room !== 'none' || posted[2].warned !== true) throw new Error(`925: the override confirmed does not say it was warned: ${JSON.stringify(posted)}`);
+  placePayload.reach.sizes[2].fits = 'scouts';
+  placePayload.reach.sizes[1].fits = 'both';
+  placePayload.push = { listed: false, ended_at: 16384, rule: 'ceiling' };
+  await draw();
   const top_n = sizes[sizes.length - 1];
   if (String(tableCell(root, 'mean_degree', 'given', top_n).textContent) !== '5.500 ± 0.010') throw new Error('the given chain’s own mean degree is not in the table');
   if (String(tableCell(root, 'mean_degree', 'empty', top_n).textContent) !== '4.000 ± 0.010') throw new Error('the mean degree of the chain from empty is not in the table');

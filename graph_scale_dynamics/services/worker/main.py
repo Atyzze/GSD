@@ -289,7 +289,8 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
         "user_cpu_seconds": 0.0, "system_cpu_seconds": 0.0,
     }
     peak_rss = 0
-    hard_memory_limit, stop_kind = process_stop_bytes(job["spec"], int(job["n"]), job.get("memory_reservation_bytes"))
+    hard_memory_limit, stop_kind = process_stop_bytes(job["spec"], int(job["n"]), job.get("memory_reservation_bytes"),
+                                                      ceiling_bytes=job.get("memory_ceiling_bytes"))
     held_reservation = max(1, int(job.get("memory_reservation_bytes") or 0) or hard_memory_limit)
     last_renew = time.monotonic()
     last_preempt_check = time.monotonic()
@@ -827,7 +828,7 @@ def restate_reservation(repo: Repo, log: Log, job: dict, owner: str, generation:
         held_pushed = job["pushed"] if "pushed" in job else push_ladder.pushed(repo, job["campaign_id"])
         slack = push_ladder.PUSHED_SLACK if held_pushed else SETTLED_RESERVATION_SLACK
         settled = settled_reservation_bytes(job["spec"], job["n"], "simulation", observed, floor_bytes=floor,
-                                            slack=slack)
+                                            slack=slack, hard_cap_bytes=job.get("memory_ceiling_bytes"))
         return settled if reservation_restatement_is_material(held, settled) else None
 
     now_bytes = unless_the_database_is_away(restated)
@@ -1056,6 +1057,9 @@ def _admitted(repo: Repo, owner: str, job: dict, held: dict | None) -> bool:
             candidate_id=job["candidate_id"], n=int(job["n"]), spec=job["spec"],
         )
         hard_cap = hard_process_limit_bytes(job["spec"], n=int(job["n"]))
+        if pushed is not None:
+            hard_cap = push_ladder.claim_ceiling(repo, job, int(pushed), hard_cap)
+            job["memory_ceiling_bytes"] = hard_cap
         reservation = locked_admission(
             repo, kind="simulation", reservation_bytes=requested, hard_single_job_bytes=hard_cap,
             job_id=job["job_id"], owner=owner, lease_generation=int(job["lease_generation"]),

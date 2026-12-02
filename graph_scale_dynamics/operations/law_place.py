@@ -76,7 +76,8 @@ def pushed_of(state: dict | None, law: str) -> dict | None:
     from graph_scale_dynamics.operations import push
     entry = next((e for e in push.entries(state) if str(e["law"]) == str(law)), None)
     if entry is not None:
-        return {"listed": True, "to": push.ceiling_of(state, law), "by": entry.get("by"), "since": entry.get("since")}
+        return {"listed": True, "to": push.ceiling_of(state, law), "by": entry.get("by"), "since": entry.get("since"),
+                **({"room": entry["room"]} if entry.get("room") else {})}
     done = next((e for e in reversed((state or {}).get("pushed_done") or []) if str(e.get("law")) == str(law)), None)
     if done is not None:
         return {"listed": False, "ended_at": done.get("at_n"), "rule": done.get("rule"), "ended_utc": done.get("ended_utc")}
@@ -90,7 +91,7 @@ def terms_of(spec: dict | None) -> list[dict]:
 
 
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
-    from graph_scale_dynamics.operations import dex_groups, focus, push
+    from graph_scale_dynamics.operations import dex_groups, focus, push, push_reach
     law = str(law)
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
     found, source = conditions_of(repo, state, law, campaign)
@@ -101,6 +102,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "dex": held, "place": focus.place_of(state, law) if state else None,
             "zones": zones_of(repo, state, law, spec) if state else [],
             "push": pushed_of(state, law), "cost": (cost := push.cost(repo, law)), "ladder": list(push.LADDER),
+            "reach": push_reach.reading(repo, law, push.sizes(repo, law), push.LADDER, state),
             "runs": push.runs(push.run_rows(repo, law), {int(row["n"]): float(row["seconds"]) for row in cost["sizes"]
                                                          if not row.get("run") and row.get("seconds")}),
             "focus": state is not None}
