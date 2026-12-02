@@ -859,6 +859,21 @@ its laws scored under the folder's science stand on that score until read here, 
 another science brings its laws alone (`laws_only` in the seed record), each run here from nothing, no score or region
 carried, and is no longer refused.
 
+**How each chain was run, and the zoning as a benchmark** (934, `operations/zone_bench.py`). Since 934 a folder's
+dex holds `executions.ndjson.gz`: a row per way a run was made, keyed by the blake2b of its content
+(`zone_bench.key_of`): the job's `execution` as the controller wrote it into `jobs.spec_json` (its one-shot policy
+with its budget, given starts and work weights, its sweeps multiplier and proposal locality), its record points and
+the engine's version. `own_part` reads them for the folder's laws (`zone_bench.executions_of`, paged by job id) and
+each chain row names its run (`run`); `merge` unions them, and a chain held twice keeps the run of either; `document`
+leaves them out of `dex.json`. With them a chain can be run again from the dex alone: `spec_of` takes a zone's laws,
+a class's (its zones as the register finds them) or one law, and the runs the dex records of them, each with the
+digest it must reproduce (`DIGEST`) and the seconds it took; `run_job` runs one through `scaleflow.run_one_shot` as
+a worker runs a job, on the engine named (`engine_registry.simulate_of`), and reads it back through the folder's own
+compaction (`compact_raw_envelope`, `study_tables.chain_work`), so a difference is the engine's, never the reader's.
+For a dex written before 934, `rebuilt` makes a run's execution again from its study's design in the tree
+(`campaign_spec_of`: the design's campaign by its number, the dex campaign laddered to its verify level), and the
+reading checks the rebuild. Nothing here is read by the score, a gate or a decision.
+
 **A dex verified first, then the first zone** (887, `operations/dex_check.py`, `operations/zone_choice.py`). A study
 whose design carries a `dex` entry with `verified_first` (178) makes no seeded campaign in advance: the first dex or
 bundle read in makes the dex campaign (`study_design.dex_campaign`, kind `seed`, so the Dex step of the fleet's order;

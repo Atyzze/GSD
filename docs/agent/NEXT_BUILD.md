@@ -1,4 +1,4 @@
-# The next build is 934
+# The next build is 935
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,9 +7,9 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 933
-are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 and 933
-stand open, each on the one before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 934
+are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
+933 (#70) and 934 stand open, each on the one before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin
 'build-*'`) and branch from it.
 
 **The plan** (the operator, 2026-12-02 10:08: "just keep going until I say stop, or until you encounter a blocker that
@@ -25,9 +25,15 @@ bundle that comes once its zoning is done is read by whichever build is open whe
 P1 fails on its premise (929's notes): the dex was taken as recorded, 298 laws trusted; its band and P3's move into
 the next study's criterion, never into 184's. A prediction that fails for a fault is mended there with a test.
 
-**934, the zoning as a benchmark** (the old 931): its unit a class verified again by each engine, no database, a spec
-and a conformance test; its first number the time 184 took to search a recorded zone again. **Acceptance**: one
-recorded zone of 184's dex verified by the Python and the Rust engine from the spec alone, the same to the bit.
+**935, a zone searched on other seeds** (the old 932): with a first seed it can be told to start from, a study reads
+184's zones on seeds 3 to 5 and says, edge by edge, whether an edge belongs to the law or to the seeds it was found
+on. **Acceptance**: a design that names its first seed, a test that two campaigns of one law on different seeds
+share no chain, a criterion committed before the study. 934's benchmark is its check: a zone's runs on seeds 0 to 2
+read to the bit from the dex alone (`tools/zone_benchmark.py`), so a difference on seeds 3 to 5 is the seeds'.
+
+**What 934 left**: the time a zone's search took is the sum of its runs' seconds on their hosts, set beside the same
+runs here; the waits between them on a shared fleet are not in it. A dex written before 934 is read again only where
+its campaign is one its study's design makes (`--rebuild`); a push's or a zone search's campaign is not rebuilt.
 
 **What 933 left** (the old 930's three lines, each a build of its own): a size between rungs run and probed and kept
 out of the frozen score; a rung read once its first seed ends; a zone verified to a size worth its cost apart from the
@@ -42,8 +48,8 @@ event stream does not name the laws that changed; the Explorer and Reports pages
 by its rank and is a description; study 184's dex carries no registry, so its classes read by rank until a folder on
 932 groups them.
 
-**935 and 936, each with its acceptance, are in `docs/ROADMAP.md`, "Next, in order", item 2**: 935 a zone searched
-on other seeds; 936 a consolidation and a handover.
+**936, with its acceptance, is in `docs/ROADMAP.md`, "Next, in order", item 2**: a consolidation and a
+handover.
 
 **The planted control and the keepers (923, 924, 926)**: the moves reach a known labelled graph from empty inside
 the budget to 1,024; the lattice law keeps a torus given whole and mends none given damaged; of 150 parked

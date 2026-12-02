@@ -354,13 +354,9 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    every tick saying its failure, study 185 designed; **932** (made) classes the unit of the result under names
    that do not move; **933** (made) every first chunk priced before it starts on the push and the zone search, one
    central law a class to its N limit (left for a build of its own: a size between rungs kept out of the frozen
-   score, a rung read once its first seed ends, a zone verified to a size worth its cost); **934** the zoning as a
-   benchmark (its acceptance in `docs/agent/NEXT_BUILD.md`); then, each with its acceptance:
-
-   **935, a zone searched on other seeds** (the old 932): with a first seed it can be told to start from, a study reads
-   184's zones on seeds 3 to 5 and says, edge by edge, whether an edge belongs to the law or to the seeds it was found
-   on. **Acceptance**: a design that names its first seed, a test that two campaigns of one law on different seeds
-   share no chain, a criterion committed before the study.
+   score, a rung read once its first seed ends, a zone verified to a size worth its cost); **934** (made) the zoning
+   as a benchmark: how each chain was run carried in the dex, a zone run again from the dex alone by each engine;
+   **935** a zone searched on other seeds (its acceptance in `docs/agent/NEXT_BUILD.md`); then, with its acceptance:
 
    **936, a consolidation and a handover**: what 929 to 935 learned into `docs/LESSONS.md`, the read-first pages
    rewritten, no behaviour changed.

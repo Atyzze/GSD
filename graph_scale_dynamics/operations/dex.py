@@ -18,9 +18,10 @@ LAWS_FIRST = "gsd-dex-1"
 CONTRACTS = (LAWS_FIRST, CONTRACT)
 NAME, CHAINS, RUNGS, README = "dex.json", "chains.ndjson.gz", "rungs.ndjson.gz", "README.json"
 READINGS = "readings.ndjson.gz"
+EXECUTIONS = "executions.ndjson.gz"
 STUDY, LAWS, FOCUS = "study.json", "tables/laws.ndjson.gz", "focus.json"
 BUNDLE_CHAINS, BUNDLE_RUNGS = "tables/chains.ndjson.gz", "tables/rungs.ndjson.gz"
-DEX_FILES = (NAME, CHAINS, RUNGS, READINGS)
+DEX_FILES = (NAME, CHAINS, RUNGS, READINGS, EXECUTIONS)
 BUNDLE_FILES = (STUDY, LAWS, FOCUS, BUNDLE_CHAINS, BUNDLE_RUNGS)
 SEEDING_FILES = (NAME, STUDY, LAWS, FOCUS)
 PREFIX = "dex_"
@@ -237,6 +238,7 @@ def part_of_dex(found: dict, name: str) -> dict:
             "hosts": dict(dex.get("hosts") or {}), "zones": zones, "classes": dex.get("classes"),
             "chains": [row for row in _rows(found.get(CHAINS)) if str(row.get("law")) in laws],
             "rungs": [row for row in rungs if str(row.get("law")) in laws],
+            "executions": {str(row["key"]): row for row in _rows(found.get(EXECUTIONS)) if row.get("key")},
             "sources": list(dex.get("sources") or []) + [{"name": name, "kind": DEX, "made_utc": dex.get("made_utc"),
                                                          "study": (dex.get("made_by") or {}).get("study"),
                                                          "science": _dict(dex.get("science")).get("sha256"),
@@ -296,6 +298,7 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
     hosts: dict[str, dict] = {}
     carried: dict[str, list[dict]] = {}
     claims: dict[str, list[dict]] = {}
+    executions: dict[str, dict] = {}
     for part in parts:
         for key, host in (part.get("hosts") or {}).items():
             hosts.setdefault(str(key), dict(host))
@@ -319,14 +322,20 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
                 if check not in held["verified"]:
                     held["verified"].append(check)
         imported = part.get("kind") in (DEX, BUNDLE)
+        for key, held_run in (part.get("executions") or {}).items():
+            executions.setdefault(str(key), dict(held_run))
         for row in part.get("chains") or []:
             key = like(row) + (row.get("science"),) + tuple(str(row.get(k)) for k in RUN_AGAIN)
             kept = chains.get(key)
             if kept is None:
                 chains[key] = dict(row, via=part["name"]) if imported else dict(row)
+            elif row.get("run") and not kept.get("run") and (row.get("source"), row.get("folder")) == (
+                    kept.get("source"), kept.get("folder")):
+                kept["run"] = row["run"]
             elif (row.get("source"), row.get("folder")) != (kept.get("source"), kept.get("folder")):
                 once = {"source": row.get("source"), "campaign_id": row.get("campaign_id"), "host": row.get("host"),
-                        **({"folder": row["folder"]} if row.get("folder") else {})}
+                        **({"folder": row["folder"]} if row.get("folder") else {}),
+                        **({"run": row["run"]} if row.get("run") else {})}
                 if once not in (kept.get("again") or []) and len(kept.get("again") or []) < AGAIN_KEPT:
                     kept.setdefault("again", []).append(once)
         for row in part.get("rungs") or []:
@@ -368,7 +377,7 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
             "top": [law for law in order if laws[law]["score"]][:TOP], "regions": list(regions.values()),
             "lucky": [hit for _law, hit in sorted(lucky.items())], "hosts": hosts,
             "zones_read_in": list(carried.get("zones") or []),
-            "chains": list(chains.values()), "rungs": list(rungs.values())}
+            "chains": list(chains.values()), "rungs": list(rungs.values()), "executions": executions}
 
 
 def like(row: dict) -> tuple:
@@ -446,7 +455,8 @@ def document(dex: dict) -> dict:
                   hosts=len(dex.get("hosts") or {}), outcomes=int(found.get("outcomes") or 0),
                   classes=int(found.get("classes") or 0))
     kept = {key: value for key, value in dex.items()
-            if key not in ("chains", "rungs", "laws", "top", "regions", "lucky", "register", "zones_read_in")}
+            if key not in ("chains", "rungs", "laws", "top", "regions", "lucky", "register", "zones_read_in",
+                           "executions")}
     return kept | {"contract": CONTRACT, "zones": held["zones"], "regions_alone": held["regions_alone"],
                    "check": held["check"], "counts": counts}
 
@@ -481,6 +491,10 @@ def readme() -> dict:
                    "that ran it and `via` the file it was read in from; its seeds (`seed_list`), its starts, how "
                    "many chains, the hosts they ran on, and what the probes read over the rung with their standard "
                    "errors; a row with `summary` false has chains and no rung summary"),
+        EXECUTIONS: ("one row per way a run was made, by its key: the job's execution (its one-shot policy with its "
+                     "budget, given starts and work weights, its sweeps multiplier and proposal locality), its record "
+                     "points and the engine's version; a chain's `run` names its row, so a chain can be run again from "
+                     "the dex alone (tools/zone_benchmark.py)"),
         CHAINS: ("one row per law, size, seed and start from every source, with its zone: what a run again on the "
                  "same science must reproduce to the bit (moves, accepted moves, edges, largest degree, work), "
                  "its seconds and the seed's peak memory with the id of the host they were taken on; `again` "
@@ -492,7 +506,9 @@ def readme() -> dict:
 def members(dex: dict, top: str) -> list[tuple[str, bytes]]:
     held = registered(dex)
     place = held["zone_of_law"]
+    runs = [(f"{top}/{EXECUTIONS}", _gz(row for _key, row in sorted((dex.get("executions") or {}).items())))]
     return [(f"{top}/{NAME}", json.dumps(document(dex), sort_keys=True, indent=1, default=str).encode("utf-8")),
+            *(runs if dex.get("executions") else []),
             (f"{top}/{CHAINS}", _gz(dict(row, zone=place.get(str(row.get("law")))) for row in dex["chains"])),
             (f"{top}/{READINGS}", _gz(held["readings"])),
             (f"{top}/{README}", json.dumps(readme(), indent=1, sort_keys=True).encode("utf-8"))]
@@ -608,10 +624,14 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     seen_hosts = H.history(repo)
     finished = _finished(repo, campaigns, set(laws)) if seen_hosts and laws else {}
     chains = []
+    executions: dict[str, dict] = {}
     if blobs is not None and Path(blobs).is_dir() and laws:
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+        from graph_scale_dynamics.operations import zone_bench
+        runs, executions = zone_bench.executions_of(repo, campaigns, set(laws))
         chains = [dict(_chain(row, str(row["candidate_id"]), name, sha, study), folder=folder,
-                       host=H.at(seen_hosts, finished.get(str(row.get("job_id")))))
+                       host=H.at(seen_hosts, finished.get(str(row.get("job_id")))),
+                       **({"run": runs[str(row.get("job_id"))]} if str(row.get("job_id")) in runs else {}))
                   for row in T.chain_rows(repo, campaigns, BlobStore(Path(blobs)), laws=set(laws))
                   if row.get("candidate_id") is not None]
     for law, found in _probes_from(repo, campaigns, set(laws)).items():
@@ -647,6 +667,7 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     return {"name": name, "kind": OWN, "study": study, "made_utc": utc_now(), "science": science, "laws": laws,
             "folder": folder,
             "regions": regions, "lucky": lucky, "chains": chains, "rungs": rungs, "hosts": H.table(seen_hosts),
+            "executions": executions,
             "sources": [{"name": name, "kind": OWN, "study": study, "made_utc": utc_now(), "science": sha,
                          "laws": len(laws)}]}
 

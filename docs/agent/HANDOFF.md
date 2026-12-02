@@ -1,10 +1,10 @@
-# Handoff: the state of GSD at build 933
+# Handoff: the state of GSD at build 934
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 928 for a context that opens this repository cold, brought to 933)
+## In five minutes (written at 928 for a context that opens this repository cold, brought to 934)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map
@@ -84,16 +84,10 @@ seeds draws them at the start and `--search-seed` fixes one (studies 180 to 184 
 (`docs/ROADMAP.md`); 183's dex cannot be read in as recorded and idle workers are not given blind runs (927's
 notes).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 934 the zoning as a benchmark; 935 a zone
-searched on other seeds; 936 a handover; then the old 930's three lines (a size between rungs, a rung read at its
-first seed, a zone verified to a size worth its cost). 929 made the Dex page one story: five
-phases, one ledger, local time, a clock, the ladder's marks from their own counts. 930 made the pages update in place
-and the law page read the dex. 931 verified a dex taken as recorded before its zoning, put every failing tick of
-the controller on Home and in the bundle, and designed study 185. 932 made the class the unit of the result:
-outcomes, classes and zones under names that do not move (`operations/names.py`), the Top page by class, the Dex
-page's classes in one table. 933 priced every first chunk on the push and the zone search before it
-starts (the operator's option C: one over its budget is not started, and listed) and pushes one central law a class
-to its N limit once the zoning is done.
+**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 935 a zone searched on other seeds; 936 a
+handover; then the old 930's three lines (a size between rungs, a rung read at its
+first seed, a zone verified to a size worth its cost). What 929 to 934 made, one line each: `docs/WHERE_WE_ARE.md`,
+"What 800 to 934 changed"; in full, each build's notes.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 927" and those
 after it): a loop that stopped read as a loop that waited; a fallback nobody had run since the method changed;
@@ -112,9 +106,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929: the Dex page one story, five phases from read in to push. 930: pages that update in
-place, the law page reading the dex. 931: verified before zoned; study 185. 932: classes under names that do not
-move. 933: every first chunk priced; a central law a class to its limit.
+184. 928: the handover. 929 to 934: `docs/WHERE_WE_ARE.md`, "What 800 to 934 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -319,9 +311,9 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 and 933
-  open, each stacked on the one before, theirs to merge in that order. 929 and 930 may be applied to study 184's
-  folder while it runs: they decide no work. 931 to 933 are for the next study.
+* **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
+  933 (#70) and 934 open, each stacked on the one before, theirs to merge in that order. 929 and 930 may be applied
+  to study 184's folder while it runs: they decide no work. 931 to 934 are for the next study.
 * **Study 185** (931) is designed and its criterion committed: 184's design on new seeds, the dex 184 writes once
   its zoning is done put into its import folder, taken as recorded and verified one reading a zone first. Theirs to
   start once 184's last bundle is read.

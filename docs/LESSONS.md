@@ -29,6 +29,19 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 934
+
+* **Record how a thing was made beside what it made.** The dex held every chain's moves, edges and work, what a run
+  again must reproduce, and not the policy, budget and multiplier it was run with: those lived in the folder's
+  database alone, so no chain could be run again from the dex. Keep the how from the first run; rebuilding it later
+  is guesswork that has to be checked.
+* **A rebuild is checked by what it reproduces, and leaves alone what it cannot make.** 184's runs were made again
+  from their studies' designs, and the reading to the bit is what says the rebuild was right; a campaign the design
+  does not make is left without, never given the nearest guess, so a wrong rebuild can only read otherwise.
+* **A conformance test reads data the code under test did not make.** The first test ran the engine to make its
+  record and then compared the engine with it; it could not fail. Eight chains the fleet recorded for study 181 are
+  the fixture that can.
+
 ## From the session of 932
 
 * **A number that orders and a number that names are two numbers.** The zones' numbers were their places in the
