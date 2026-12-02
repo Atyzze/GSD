@@ -1719,6 +1719,19 @@ probes), `tools/replication_conrady.py` (paper 2), `tools/replication_konopka.py
 energy and the instrument's readings, never its decisions; the papers are cited by arXiv id and version in
 `docs/RESEARCH_METHOD.md`, "The papers read".
 
+**The planted control** (`research/planted_control.py`, `tools/planted_control.py`, gsd-planted-control-1, 923)
+asks whether the moves and the budget can reach a known graph from empty when the energy names each of its edges.
+It runs the Python engine's own `run_simulation` and changes no source of it: for the length of a run the engine's
+`GraphState` is a subclass whose `op_deltas` signs the edge count by the target (-1 for a target edge, +1 for any
+other), so the law of one term, `edge_count` at +1, at zero temperature, is the planted energy less the target's
+size; the class is put back in a `finally`. A chain of 30 sweeps is continued from its checkpoint in steps a
+quarter longer until the target is whole or the engine stops at the survey's budget, which a seed's two chains
+share (`chains.run_chains`: the work of the other chains is taken from a chain's room). What a run records is read
+from the checkpoint's own blocks, stopped or not: a chain's moves (`accounting.parts.moves`), the move its last
+target edge went in (`last_decrease_move`), the moves that lowered its energy by kind and scope
+(`accounting.counts`), each chain's work, and the chain the budget ran out in. The Rust engine has no planted
+energy and is not run.
+
 ## What the fleet does that the sections above leave out
 
 * **It finds its own size**, up to one worker per physical core: it aims at 75% host CPU, learns what one child costs

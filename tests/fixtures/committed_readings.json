@@ -1,6 +1,7 @@
 {
  "contract": "gsd-committed-readings-1",
  "files": {
+  "docs/readings/planted_control_1_judged.md": "1dcbd606e38697912a11c2f9f94e0f880ff677ee2d4e06529dfac3e6fa6f213d",
   "docs/readings/score_known_answers_3_judged.md": "23488d4046e38d1bb89129c6c7e75145969b0a04933d86718a5ebd2e83fd6d71",
   "docs/readings/score_known_answers_4_judged.md": "eaaea1455f93e951ef2e933ccb96de35254fc8e6b2e14ba0d24143ed6f07b550",
   "docs/readings/score_known_answers_5_judged.md": "6acc96fb1d15d31f242ca90fac6cc7adca2396cb323ed98379c6c5fa1db5fafc",
@@ -25,6 +26,9 @@
   "graph_scale_dynamics/resources/readings/dimension_test_criterion_4.json": "63a22298ecca5655418663d735e9ac7044db40febb25ee192085dd08a43831f3",
   "graph_scale_dynamics/resources/readings/frozen_early_end_criterion.json": "7ccf63f4a6c0343841ceb70877213d52b751e897709a5f781a9ccf81c315cb23",
   "graph_scale_dynamics/resources/readings/frozen_early_end_judged.json": "16a8d3953927fd80e31fd8a3d695d3a37eb814e4617ab1935346004f1ef11a45",
+  "graph_scale_dynamics/resources/readings/planted_control_1_judged.json": "148a603188ae879502b0a4da4bdd7684573515ca9d827ccfbaa8479d04ad5c47",
+  "graph_scale_dynamics/resources/readings/planted_control_1_runs.json": "53494212044b4c8d5afabb502ab8630aff12b76eeb6141dbfb36034f4959fc3a",
+  "graph_scale_dynamics/resources/readings/planted_control_criterion.json": "765a9f11c36541f1e036fdb7b6115d78e638bce6e0d58c025a0251bcb57480a7",
   "graph_scale_dynamics/resources/readings/positive_control_criterion.json": "b0eb0590c9678da334450b2f89e68fa4c32c2f033d44e04f72c263fb83fd99c2",
   "graph_scale_dynamics/resources/readings/predictor_l2_criterion.json": "bed665d84318654ec6ab1fa3cb19152b8f534dda373538c5e7e8df2d0d42f824",
   "graph_scale_dynamics/resources/readings/score_known_answers_3_judged.json": "ef857dabe401c9a00d16a226b8fc38efb817e36928e5ac87d1cd79ffeb5a05e1",

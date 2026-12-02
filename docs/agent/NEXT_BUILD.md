@@ -1,4 +1,4 @@
-# The next build is 923
+# The next build is 924
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,11 +7,11 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 922
-are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 922 (#56, #57,
-#58 and the next) are stacked, each on the one before: branch from `main` once they are merged, or from
-`build-922` (the operator, 2026-12-01 17:40: "keep making the next
-builds in 1 go for as far as you can until you need/have more data from the current study 183").
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 923
+are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 923 (#56 to
+#59 and the next) are stacked, each on the one before: branch from `main` once they are merged, or from
+`build-923` (the operator, 2026-12-01 19:54: "Continue with the builds for all the other open standing
+issues/requests").
 
 **Study 183 runs on 916** on the operator's host since 2026-12-01 13:45 local. Its first bundle (13:53Z, 68 minutes
 in) is read in 918's notes: not judged yet. Ask for its next bundle and dex if none came with the request, and
@@ -33,19 +33,22 @@ law of 916 is read before its probes end; a law's `numbers` with no standard err
 **The builds, in order** (the road to 930 is `docs/ROADMAP.md`, "Next, in order"). Each is one pull request. Say before a build is released
 what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
 
-**923, known answers from empty.** The planted control the operator sent on 2026-12-01 13:32
-(`docs/HISTORY.md`): a square torus with its labels permuted, the run starting with no edge, the energy the count
-of edges that differ from the target, zero temperature, ten seeds named beforehand at 64, 256 and 1,024; exact
-recovery inside the survey's budget, proposals tried, target edges still missing; a recovered graph at 1,024 read
-by the probes against the square lattice's calibration; the same for a planted random 4-regular graph; then P1
-(`resources/readings/positive_control_criterion.json`) from empty and from tori damaged more and more. Made as a
-harness beside the Python engine, so no frozen source is touched; a term in the grammar needs the operator's word.
-Its criterion is written first. One number to test, by count alone: all 2N target edges need about C(N,2) ln(2N)
-global adds, about 4 million at 1,024, where a chain of 30 sweeps makes about 31 thousand moves. And one law's
-temperature profile: the same terms at four temperatures beside zero. **Acceptance**: a result file naming where
-the first failure is (the move set, the probes, or neither); nothing a study runs on is changed.
+**924, the lattice law from damaged tori, and its temperature profile**: the second half of the planted control
+the operator sent on 2026-12-01 13:32 ("P1 from empty and from progressively damaged tori at matched budgets"), and
+what 923's criterion said follows. P1's law (`resources/readings/positive_control_criterion.json`) on the fleet's
+own engine from empty, from the square torus whole, and from the torus with 1 in 256, 1 in 64, 1 in 16, 1 in 4 and
+all of its edges taken out and as many put between random pairs; every start the same sweeps (P1's 250, and ten
+times that at the two smaller sizes) at 1,024, 4,096 and 16,384; by the law's own moves and by the engines' local
+walk (`engine.LOCAL_WALK`), whose add can close a square; at beta 1, 2, 4, 8 and at zero temperature. Read at each
+end: the edges that differ from the torus beside how many differed at the start, the energy beside the torus's
+(923's check holds: the energy alone does not say one lattice was made), squares and nodes of degree 4, and the
+probes' d_s beside the plain torus's. Its criterion is written before its seeds run. Tried on another seed while
+923's runs were waited for, no number of it a result: the whole torus is kept edge for edge from beta 2 to zero
+and melts at beta 1, and no damage is mended by either way of moving, 8 rewired edges of 2,048 included.
+**Acceptance**: a judged reading that says, for each way of moving and each temperature, the largest damage that
+is mended, or that none is; no frozen source touched; nothing a study runs on changed.
 
-**924, how far a push can go.** Memory projected past the ceiling to the size that will not fit; the largest N
+**925, how far a push can go.** Memory projected past the ceiling to the size that will not fit; the largest N
 that fits with **two reserves of 10 GB** (the operator, 2026-12-01 17:40: one "a baseline for the OS to be able
 to operate within safely", the other "reserved for the small scouts to keep working along side the N-pusher";
 the second may be given to the push, "gimping your total CPU load", and the first only by an override "with
@@ -56,7 +59,7 @@ stopping where the cost of the next size passes what the operator set (15:29: "s
 since pushing all to 1M is not feasible"). **Acceptance**: a refusal, the scouts' reserve given up and the
 override in a test with a made-up host; a size between rungs run in a test and absent from the score.
 
-**925, the zoning as a benchmark** (`docs/ROADMAP.md`, "Next, in order"): its unit a zone verified again by each
+**926, the zoning as a benchmark** (`docs/ROADMAP.md`, "Next, in order"): its unit a zone verified again by each
 engine, no database, a spec and a conformance test.
 
 ## Reading a study's bundle
