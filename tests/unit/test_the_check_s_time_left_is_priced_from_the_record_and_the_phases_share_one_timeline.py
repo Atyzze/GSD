@@ -66,27 +66,50 @@ def test_the_ratio_of_this_host_s_wall_time_to_the_record_is_learned_size_by_siz
     assert dex_groups.wall_ratio(1024, walls, recorded) == 1.0
 
 
-def test_the_check_the_second_size_and_the_zoning_are_one_timeline_each_with_its_time_so_far_and_left():
-    check = {"done": 289, "of": 289, "by_n": [{"n": 4096, "running": 0, "left_seconds": 0.0, "rough": False, "by_record": 0}]}
-    state = {"dex_check": {"began_utc": "2026-12-01T12:44:59Z", "done_utc": "2026-12-01T14:29:00Z"},
-             "dex_groups": {"second": {"n": 16384, "wanted": 138, "read": 136, "gave_up": {"x": "why", "y": "why"}, "waiting": 0,
-                                       "since_utc": "2026-12-01T13:48:10Z", "done_utc": "2026-12-01T14:29:00Z"}},
-             "zoning": {"zones": {"offered": 28, "searched": 3, "passed_over": 0, "mapped": 3, "left": 25}, "done": False,
-                        "since_utc": "2026-12-01T14:29:00Z", "hours": 2.16, "zones_an_hour": 1.39, "hours_left": 16.5,
-                        "said": "the zoning: 224 parked"}}
-    found = dex_groups.timeline(state, check, now="2026-12-01T16:38:20Z")
-    assert [(p["key"], p["done"], p["of"], p["finished"]) for p in found] == [
-        ("check", 289, 289, "2026-12-01T13:48:10Z"), ("second", 138, 138, "2026-12-01T14:29:00Z"), ("zoning", 3, 28, None)]
-    assert [p["elapsed_seconds"] for p in found] == [3791.0, 2450.0, 7760.0]
-    assert [p["left_seconds"] for p in found] == [0.0, 0.0, 59400.0]
-    assert found[2]["zones_an_hour"] == 1.39 and found[2]["mapped"] == 3
-    running = {"done": 40, "of": 289, "by_n": [{"n": 4096, "running": 16, "left_seconds": 48000.0, "rough": True, "by_record": 700}]}
-    early = dex_groups.timeline({"dex_check": {"began_utc": "2026-12-01T12:44:59Z"}}, running, now="2026-12-01T12:54:59Z")
-    assert len(early) == 1 and early[0]["finished"] is None and early[0]["elapsed_seconds"] == 600.0
-    assert early[0]["left_seconds"] == 3000.0 and early[0]["workers_seconds_left"] == 48000.0 and early[0]["rough"], (
-        "what the workers have left, over the runs on it now")
-    waiting = dict(state, dex_groups={"second": {"n": 16384, "wanted": 138, "read": 46, "waiting": 92,
-                                                 "since_utc": "2026-12-01T13:48:10Z"}}, zoning={})
-    second = dex_groups.timeline(waiting, check, now="2026-12-01T14:08:10Z")[1]
-    assert second["finished"] is None and second["left_seconds"] == 2400.0, "92 left at 46 in twenty minutes: forty more"
-    assert dex_groups.timeline({}, {"done": 0, "of": 0, "by_n": []}, now="2026-12-01T14:08:10Z")[0]["elapsed_seconds"] is None
+def _check(run_here: list[str], **more) -> dict:
+    return dict({"done": 311, "of": 311, "run_here": len(run_here), "run_here_laws": run_here, "carried": 298, "cannot": 1,
+                 "classed": 260, "to_class": 260,
+                 "by_n": [{"n": 4096, "running": 0, "left_seconds": 0.0, "rough": False, "by_record": 0}]}, **more)
+
+
+def test_every_phase_from_the_read_in_to_the_push_is_a_row_from_the_first_minute_each_with_its_own_share():
+    started = {"dex_check": {"began_utc": "2026-12-02T06:04:45Z", "laws": {}}, "register": {"mode": "as recorded"}}
+    first = dex_groups.timeline(started, _check(["a", "b"], by_n=[{"n": 64, "running": 2, "left_seconds": 120.0}]),
+                                now="2026-12-02T06:05:45Z")
+    assert [p["key"] for p in first] == ["read", "verify", "class", "zone", "push"], "every phase, before it begins"
+    assert [p["state"] for p in first] == ["done", "under way", "not begun", "not begun", "not begun"]
+    assert first[0]["carried"] == 298 and first[0]["cannot"] == 1 and first[0]["mode"] == "as recorded"
+    assert first[1]["share"] == 0.0 and first[1]["of"] == 2 and first[1]["left_seconds"] == 60.0, (
+        "two laws to run here, two runs on them: what the workers have left over the runs on it now")
+    assert dex_groups.phase_now(first)["key"] == "verify"
+    laws = {"a": {"verdict": "confirmed", "at": "2026-12-02T06:06:59Z"}, "b": {"verdict": "confirmed", "at": "2026-12-02T06:10:13Z"},
+            "c": {"verdict": "carried", "at": "2026-12-02T06:04:45Z"}}
+    later = {"dex_check": {"began_utc": "2026-12-02T06:04:45Z", "done_utc": "2026-12-02T06:23:43Z", "laws": laws},
+             "dex_groups": {"second": {"n": 16384, "seeds": 1, "wanted": 118, "read": 118, "waiting": 0,
+                                       "since_utc": "2026-12-02T06:10:14Z", "done_utc": "2026-12-02T06:23:43Z"}},
+             "zoning": {"zones": {"offered": 24, "searched": 4, "passed_over": 3, "mapped": 4, "left": 17},
+                        "now": [{"zone": 4, "place": 4, "of": 24}], "done": False, "since_utc": "2026-12-02T06:23:43Z",
+                        "hours_left": 8.3, "zones_an_hour": 2.04},
+             "pushed": [], "pushed_done": [{"law": "z1", "by": "zone S184-C8-3a8569fc", "since": "2026-12-02T06:48:25Z",
+                                            "ended_utc": "2026-12-02T06:57:43Z", "until": 65536},
+                                           {"law": "h1", "by": "a lucky hit: random reads 1.948", "since": "2026-12-02T06:50:00Z",
+                                            "until": 16384}]}
+    found = dex_groups.timeline(later, _check(["a", "b"]), now="2026-12-02T08:21:37Z")
+    verify, klass, zone, push = found[1], found[2], found[3], found[4]
+    assert verify["state"] == "done" and verify["finished"] == "2026-12-02T06:10:13Z" and verify["confirmed"] == 2
+    assert verify["trusted"] == 298, "the laws trusted as recorded are said, never counted as verified"
+    assert klass["began"] == "2026-12-02T06:10:13Z" and klass["finished"] == "2026-12-02T06:23:43Z"
+    assert [(s["n"], s["done"], s["of"]) for s in klass["steps"]] == [(4096, 260, 260), (16384, 118, 118)], (
+        "the second size is the class's second step, not a phase of its own")
+    assert zone["state"] == "under way" and (zone["done"], zone["of"]) == (7, 24) and zone["share"] == round(7 / 24, 4)
+    assert zone["left_seconds"] == 29880.0 and zone["searching"] == [{"zone": 4, "place": 4, "of": 24}]
+    assert (push["done"], push["of"], push["to"]) == (1, 1, [65536]), "a zone's central law, not a lucky hit"
+    assert push["state"] == "under way", "a push runs beside the zoning and is not done before it"
+    assert dex_groups.phase_now(found)["key"] == "zone", "the phase now is the first not done"
+    half = dict(later, dex_check=dict(later["dex_check"], done_utc=None),
+                dex_groups={"second": {"n": 16384, "seeds": 1, "wanted": 118, "read": 59, "waiting": 59,
+                                       "since_utc": "2026-12-02T06:10:14Z"}}, zoning={})
+    klass = dex_groups.timeline(half, _check(["a", "b"]), now="2026-12-02T06:17:14Z")[2]
+    assert klass["state"] == "under way" and klass["share"] == 0.75, "N=4,096 whole, N=16,384 half: three quarters"
+    assert klass["left_seconds"] == 420.0, "59 left at 59 in seven minutes: seven more"
+    assert dex_groups.timeline({}, {"done": 0, "of": 0, "by_n": []}, now="2026-12-01T14:08:10Z")[0]["state"] == "not begun"

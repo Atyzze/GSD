@@ -589,48 +589,109 @@ def _between(began: str | None, ended: str | None) -> float | None:
     return None if a is None or b is None else max(0.0, (b - a).total_seconds())
 
 
+PHASES = (("read", "read in"), ("verify", "verify"), ("class", "class"), ("zone", "zone"), ("push", "push"))
+NOT_BEGUN, UNDER_WAY, PHASE_DONE = "not begun", "under way", "done"
+
+
 def _timed(key: str, name: str, done: int, of: int, began: str | None, finished: str | None, left: float | None,
-           now: str, **more) -> dict:
+           now: str, *, share: float | None = None, **more) -> dict:
     elapsed = _between(began, finished or now)
     left = 0.0 if finished else left
+    found = (1.0 if finished else 0.0) if not of else min(1.0, max(0.0, float(done) / float(of)))
+    share = found if share is None else min(1.0, max(0.0, float(share)))
+    state = PHASE_DONE if finished else UNDER_WAY if began else NOT_BEGUN
     return dict(more, key=key, name=name, done=int(done), of=int(of), began=began, finished=finished,
+                share=round(1.0 if finished else min(share, 0.999), 4), state=state,
                 elapsed_seconds=None if elapsed is None else round(elapsed, 1),
                 left_seconds=None if left is None else round(max(0.0, float(left)), 1))
 
 
+def _latest(stamps) -> str | None:
+    found = sorted(str(stamp) for stamp in stamps if stamp)
+    return found[-1] if found else None
+
+
+def zone_pushes(state: dict | None) -> tuple[list[dict], list[dict]]:
+    def by_a_zone(entry: dict) -> bool:
+        return str(entry.get("by") or "").startswith("zone")
+    listed = [dict(e) for e in (state or {}).get("pushed") or [] if e.get("law") and by_a_zone(e)]
+    listed += [dict(e, by=f"zone {e.get('zone') or ''}".strip()) for e in (state or {}).get("central") or []
+               if e.get("law")]
+    ended = [dict(e) for e in (state or {}).get("pushed_done") or [] if e.get("law") and by_a_zone(e)]
+    return listed, ended
+
+
 def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> list[dict]:
-    from graph_scale_dynamics.operations import dex_check, zoning
+    from graph_scale_dynamics.operations import dex_check, register, zoning
+    from graph_scale_dynamics.operations import zone_choice as Z
     now = now or utc_now()
     check = (state or {}).get(dex_check.STATE) or {}
-    second = ((state or {}).get(STATE) or {}).get(SECOND) or {}
+    groups = (state or {}).get(STATE) or {}
+    second = groups.get(SECOND) or {}
     zoned = (state or {}).get(zoning.KEY) or {}
+    judged = check.get("laws") or {}
+    again = register.verifying(state)
+    began = check.get("began_utc")
+    held = int(check_phase.get("of") or 0)
+    names = dict(PHASES)
     out = []
+    out.append(_timed("read", names["read"], held if began else 0, held, began, began if began else None, None, now,
+                      mode=((register.held(state) or {}).get("mode")),
+                      carried=int(check_phase.get("carried") or 0), run_here=int(check_phase.get("run_here") or 0),
+                      cannot=int(check_phase.get("cannot") or 0)))
+    here = [str(law) for law in check_phase.get("run_here_laws") or []]
     rows = check_phase.get("by_n") or []
-    judged = int(check_phase.get("done") or 0) >= int(check_phase.get("of") or 0) > 0
-    ended = (second.get("since_utc") or check.get("done_utc")) if judged else None
+    verified = [law for law in here if law not in again and (judged.get(law) or {}).get("verdict") is not None]
+    every = len(verified) >= len(here)
+    verify_ended = (_latest((judged.get(law) or {}).get("at") for law in here) or began) if began and every else None
     running = sum(int(row.get("running") or 0) for row in rows)
     owed = sum(float(row.get("left_seconds") or 0.0) for row in rows)
-    out.append(_timed("check", "the dex read in", int(check_phase.get("done") or 0), int(check_phase.get("of") or 0),
-                      check.get("began_utc"), ended, owed / max(1, running), now,
-                      workers_seconds_left=round(owed, 1), running=running,
+    tally = {word: sum(1 for law in verified if (judged.get(law) or {}).get("verdict") == word)
+             for word in (Z.CONFIRMED, Z.DENIED, Z.UNMATCHED)}
+    out.append(_timed("verify", names["verify"], len(verified), len(here), began if began else None, verify_ended,
+                      owed / max(1, running), now, workers_seconds_left=round(owed, 1), running=running,
                       rough=any(row.get("rough") for row in rows),
-                      by_record=sum(int(row.get("by_record") or 0) for row in rows)))
-    if second.get("wanted"):
-        read = int(second.get("read") or 0) + len(second.get("gave_up") or {})
-        spent = _between(second.get("since_utc"), now) or 0.0
-        waiting = int(second.get("waiting") or 0)
-        left = (waiting * spent / read) if read and not second.get("done_utc") else None
-        out.append(_timed("second", f"the second size, N={int(second.get('n') or 0):,}", read, int(second["wanted"]),
-                          second.get("since_utc"), second.get("done_utc"), left, now))
+                      by_record=sum(int(row.get("by_record") or 0) for row in rows),
+                      trusted=int(check_phase.get("carried") or 0), again=len(again), **tally))
+    classed_done, classed_of = int(check_phase.get("classed") or 0), int(check_phase.get("to_class") or 0)
+    first_share = (classed_done / classed_of) if classed_of else (1.0 if verify_ended else 0.0)
+    wanted = int(second.get("wanted") or 0)
+    second_read = int(second.get("read") or 0) + len(second.get("gave_up") or {})
+    if second.get("since_utc") and wanted:
+        second_share = second_read / wanted
+    else:
+        second_share = 1.0 if second.get("done_utc") else 0.0
+    spent = _between(second.get("since_utc"), now) or 0.0
+    waiting = int(second.get("waiting") or 0)
+    second_left = (waiting * spent / second_read) if second_read and not second.get("done_utc") else None
+    class_ended = check.get("done_utc") if verify_ended else None
+    out.append(_timed("class", names["class"], classed_done + second_read, classed_of + wanted, verify_ended,
+                      class_ended, second_left, now, share=(first_share + second_share) / 2.0,
+                      steps=[{"n": 4096, "done": classed_done, "of": classed_of},
+                             {"n": int(second.get("n") or SECOND_N), "done": second_read, "of": wanted,
+                              "seeds": int(second.get("seeds") or SECOND_SEEDS), "began": second.get("since_utc")}]))
     zones = zoned.get("zones") or {}
-    if zones.get("offered"):
-        hours = zoned.get("hours_left")
-        out.append(_timed("zoning", "the zoning", int(zones.get("searched") or 0) + int(zones.get("passed_over") or 0),
-                          int(zones["offered"]), zoned.get("since_utc"), zoned.get("done_utc") if zoned.get("done") else None,
-                          None if hours is None else float(hours) * 3600.0, now,
-                          zones_an_hour=zoned.get("zones_an_hour"), mapped=int(zones.get("mapped") or 0),
-                          said=zoned.get("said")))
+    hours = zoned.get("hours_left")
+    zone_began = zoned.get("since_utc") if class_ended else None
+    zone_ended = (zoned.get("done_utc") or now) if zoned.get("done") and zone_began else None
+    out.append(_timed("zone", names["zone"], int(zones.get("searched") or 0) + int(zones.get("passed_over") or 0),
+                      int(zones.get("offered") or 0), zone_began, zone_ended,
+                      None if hours is None else float(hours) * 3600.0, now,
+                      zones_an_hour=zoned.get("zones_an_hour"), mapped=int(zones.get("mapped") or 0),
+                      searched=int(zones.get("searched") or 0), passed_over=int(zones.get("passed_over") or 0),
+                      zones_left=int(zones.get("left") or 0), searching=list(zoned.get("now") or []),
+                      said=zoned.get("said")))
+    listed, ended = zone_pushes(state)
+    push_began = next(iter(sorted(str(e["since"]) for e in listed + ended if e.get("since"))), None)
+    push_ended = (_latest(e.get("ended_utc") for e in ended) or now) if zone_ended and not listed else None
+    out.append(_timed("push", names["push"], len(ended), len(ended) + len(listed), push_began, push_ended, None, now,
+                      to=sorted({int(e["until"]) for e in listed + ended if e.get("until")}),
+                      on_the_list=len(listed)))
     return out
+
+
+def phase_now(phases: list[dict]) -> dict | None:
+    return next((phase for phase in phases if phase.get("state") != PHASE_DONE), None)
 
 
 def check_title(mode: str | None, level: int, again: int) -> str:
@@ -639,7 +700,7 @@ def check_title(mode: str | None, level: int, again: int) -> str:
         return ("read in as recorded: the same science on this host model, no law run again"
                 + (f"; {again:,} zone{'' if again == 1 else 's'} read again here to N={int(level):,}" if again else ""))
     if mode == register.ONE_A_ZONE:
-        return f"read in as recorded, one reading a zone run here to N={int(level):,} and compared with the record"
+        return f"read in as recorded, one reading a zone run here to N={int(level):,} and compared with the dex"
     return f"every law run again to N={int(level):,} and compared, chain by chain"
 
 
@@ -655,7 +716,10 @@ def sync(repo, state: dict | None) -> dict | None:
     gone = study_seed.let_go(state)
     held = [law for law in dex_check.laws_held(repo, home) if law not in gone]
     judged, again = check.get("laws") or {}, register.verifying(state)
-    run_here = [law for law in held if (judged.get(law) or {}).get("verdict") != Z.CARRIED or law in again]
+    cannot = dex_check.cannot(state)
+    run_here = [law for law in held if law not in cannot
+                and ((judged.get(law) or {}).get("verdict") != Z.CARRIED or law in again)]
+    carried = [law for law in held if (judged.get(law) or {}).get("verdict") == Z.CARRIED and law not in again]
     spent, typical = _spent_and_typical(repo, home)
     by_n = _by_size(run_here, list(sizes), _cells_where_each_ran(repo, home, judged, again), typical, seeds,
                     dex_check.seconds_recorded(repo), _walls(repo, home))
@@ -667,7 +731,13 @@ def sync(repo, state: dict | None) -> dict | None:
             "running": sum(row["running"] for row in by_n), "register": taken,
             "phases": [
                 {"key": "check", "title": check_title((taken or {}).get("mode"), int(level), len(again)),
-                 "done": read, "of": len(held), "run_here": len(run_here),
+                 "done": read, "of": len(held), "run_here": len(run_here), "run_here_laws": sorted(run_here),
+                 "carried": len(carried),
+                 "cannot": sum(1 for law in held if law in cannot),
+                 "cannot_laws": [{"law": law, "code": (judged.get(law) or {}).get("code"), "why": str(cannot[law])[:200]}
+                                 for law in held if law in cannot],
+                 "classed": int(groups.get("laws") or 0) + len(groups.get("unread") or []),
+                 "to_class": max(0, len(held) - denied - int(groups.get("central") or 0)),
                  "counts": {k: int(tally.get(k) or 0) for k in ("confirmed", "denied", "unmatched", "carried")},
                  "spent_seconds": sum(spent.get(n, 0.0) for n in sizes), "began": check.get("began_utc"),
                  "finished": check.get("done_utc"), "by_n": by_n, "rough": any(row["rough"] for row in by_n)},
@@ -685,10 +755,12 @@ def sync(repo, state: dict | None) -> dict | None:
                  "awaiting_probes": int(groups.get("awaiting_probes") or 0),
                  "finished": groups.get("at") if check.get("done_utc") and groups.get("laws") else None}]}
     found["timeline"] = timeline(state, found["phases"][0])
+    found["now"] = (phase_now(found["timeline"]) or {}).get("key")
+    found["phases"][0].pop("run_here_laws", None)
     return found
 
 
-__all__ = ["CONDITIONS_FLAG", "CONTRACT", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
+__all__ = ["CONDITIONS_FLAG", "CONTRACT", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
            "TAKEN", "WAITING", "WHOLE", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
-           "sync", "timeline", "wall_ratio", "wanted_of", "zone_of"]
+           "phase_now", "sync", "timeline", "wall_ratio", "wanted_of", "zone_of", "zone_pushes"]

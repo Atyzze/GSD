@@ -1,73 +1,47 @@
-# The next build is 929
+# The next build is 930
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: study 184's bundle, then the builds in order
+## Where to begin: the plan the operator agreed on 2026-12-02, then study 184's bundle when it comes
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 928
-are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 928 (#56 to
-#65) are stacked, each on the one before. **While they stand open `main` is build 918**: clone the newest
-`build-<N>` branch (`git ls-remote --heads origin 'build-*'`) and branch from it; once they are merged, from `main`.
-At 928 a fresh clone's full lane failed one test of 4,551, twice, that passes alone and in the working tree's
-gate (`tests/integration/test_a_restart_makes_a_new_admin_link.py`: a fleet not down within its 300 s): if yours
-does too, run it alone, and find why before the first release.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 929
+are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65) and 929 stand open, 929 on 928. **While they
+stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin 'build-*'`) and branch from it.
 
-**Study 184** (927) is 183's design on four new seeds, 183's last dex read in: the same laws on the same seeds,
-so what reads differently is a build's fault. The operator starts it; its first bundle after the Dex page says
-the zoning is done is what 929 begins with. Read it before anything is built:
+**The plan** (the operator, 2026-12-02 10:08: "just keep going until I say stop, or until you encounter a blocker that
+you need an answer to from me"): each build one pull request with its acceptance; say before a build is released
+what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
+
+**Study 184** (927) runs on the operator's host; its first bundle (08:21Z) is read in 929's notes as progress. **The
+bundle that comes once its zoning is done is read by whichever build is open when it arrives**, first:
 
     python3 tools/study_184_reading.py <bundle>      # P1 to P9, each holding, failing or not yet
-    python3 tools/schemes_compared.py <bundle>       # the bundle under every scheme, no run
     python3 tools/dex.py register <dex>              # the dex as zones: status, readings by size, classes found
-    python3 tools/read_bundle.py <bundle>            # build, campaigns, laws
 
-Say first, in one plain sentence, how 184 stands by its criterion. Then the cause of each prediction that fails:
-P6 names a failing step or part with the last line of the tree it went through (`focus.json`: `failing`,
-`failed_before`, `parts_failing`, `parts_failed`); P1 failing means a build between 916 and 927 changed a chain,
-the first thing to find; P7 and P8 are read from each campaign's `evidence/system.json`. **How a stall is found
-in a bundle** (as 183's was): the stamps every finished step writes (`zone_first.at`, `waits.at`) against the
-bundle's time; a law inserted by a step that never saved (`tables/laws.ndjson.gz` against `focus.json`); the one
-law on the focus's own list (`lists.focus`) and its decision (`tables/decisions.ndjson.gz`); then the step
-replayed on the build the host runs (`git archive <its commit>`), the bundle's chains standing in for the
-database. A bundle is the operator's data: unpack it outside the tree and read it with `python3 -I`. **What a
-bundle still cannot show**: the controller's other ticks (the push's ladder, the scouts, the paper beside the
-runs, the dex pass) each catch their own failure and write it to the controller's log alone
-(`push_ladder_failed`, `scouts_failed`, `paper_shadow_failed`, `dex_failed`). If 184 stalls after its zoning,
-with P6 holding, ask the operator for those lines first.
+P1 fails on its premise (929's notes): the dex was taken as recorded, 298 laws trusted; its band and P3's move into
+the next study's criterion, never into 184's. A prediction that fails for a fault is mended there with a test.
 
-**The builds, in order** (`docs/ROADMAP.md`, "Next, in order"). Each is one pull request. Say before a build is
-released what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
+**930, pages that update in place** (the operator, 09:24: "we dont need 60 frames per second, one every 4 will do,
+but ... gently, on the background, never forcing a full page refresh"; of the stack, 2026-11-27 13:00: "perhaps
+optimize our own instead of adopting a foreign one"). One four-second tick in `system.js` that every box joins with
+its URL, its key and its draw, the requests spread over the four seconds, each asking with the revision it last
+saw and answered "unchanged" with no body; a keyed patcher in place of `innerHTML` on Home, Dex, Top and the law
+page, so folds, scroll, focus and tooltips stay and only what changed is touched; the event stream naming the laws
+and campaigns that changed; the law page in sections, a plot redrawn only when its data's hash changes, its height
+kept, the root never rebuilt and the scroll never set (`followLaw` rebuilds the page today on any reading in the
+folder, and the place box clears itself every four seconds); the law page reading the dex: a law never run here
+shows its imported readings beside this folder's, by source, and a Top page N opens the reading that makes it.
+**Acceptance**: a law page left open ten minutes on a running folder never rebuilds its root and keeps its scroll
+(counted in a test); zone 9's central law of 184's dex shows its 23 imported readings; the Top page's "1,048,576 in
+the dex" opens 7d3517ab's reading.
 
-**929, what study 184's bundle asks for.** Each prediction that fails, found and mended with a test that fails
-without the mend; the bands of P3, P7 and P8 set again if 184 shows them wrong, in a new criterion for the study
-after it and never in 184's; the dex 184 wrote read by `tools/dex.py register`, and a made-up study in a test
-reading such a dex in **as recorded**, no law run again; the controller's other ticks made to say a failure as
-the focus's step does since 927, on Home and in the bundle. If every prediction holds: the map of zones is the
-study's result, written for the operator in one page of plain words, zone by zone. **Acceptance**: the bundle's
-reading in the notes, prediction by prediction; a test for each mend; a dex of 927 read in as recorded in a test.
-
-**930, what is left of a push's reach** (the operator, 2026-12-02 05:08: it "can wait until our zoning loop is
-perfected"; 925 made its room, its two reserves and its refusal, `operations/push_reach.py`, on a made-up host
-only): a size between rungs when it gains a tenth or more over the rung below, run and probed but kept out of the
-frozen score; the first seed that finishes read at once; a zone verified from the ground up to a size worth its
-cost (2026-12-01 15:29: "stop at reasonable lower limits since pushing all to 1M is not feasible"). Read first
-what the first push that asks for a reserve did on the host. **Acceptance**: a size between rungs run in a test
-and absent from the score; a rung read in a test when one of its three seeds is done; a zone verified to the size
-its limit allows and no further.
-
-**931, the zoning as a benchmark**: its unit a zone verified again by each engine, no database, a spec and a
-conformance test; its first number the time study 184 took to search a recorded zone again. **Acceptance**: one
-recorded zone of 184's dex verified by the Python and the Rust engine from the spec alone, the same to the bit.
-
-**932, a zone searched on other seeds**: a campaign runs only its first seeds today; with a first seed it can be
-told to start from, a study reads 184's zones on seeds 3 to 5 and says, edge by edge, whether an edge belongs to
-the law or to the seeds it was found on (904 made a step's judgment know its seeds' spread,
-`docs/agent/ZONE_MAP.md`, item 9; whether an edge moves on other seeds has not been run). **Acceptance**: a design
-that names its first seed, a test that two campaigns of one law on different seeds share no chain, a criterion
-committed before the study.
+**931 to 936, each with its acceptance, are in `docs/ROADMAP.md`, "Next, in order", item 2**: 931 verified before
+zoned; 932 classes the unit of the result; 933 each class pushed to its N limit, every first chunk priced before it
+starts (option C); 934 the zoning as a benchmark; 935 a zone searched on other seeds; 936 a consolidation and a
+handover.
 
 **The planted control and the keepers (923, 924, 926)**: the moves reach a known labelled graph from empty inside
 the budget to 1,024; the lattice law keeps a torus given whole and mends none given damaged; of 150 parked

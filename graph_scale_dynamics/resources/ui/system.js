@@ -50,6 +50,7 @@
           ${navLink('Home','home','/')}${navLink('Dex','map','/dex')}${navLink('Top','top','/top')}${navLink('Campaigns','campaigns','/campaigns')}${navLink('Explorer','explorer','/explorer')}${navLink('Reports','reports','/reports')}${navLink('Calibration','calibration','/calibration')}${navLink('System','system','/system')}
         </nav>
         <div class="gsd-header-actions">
+          <span id="gsdClock" class="gsd-clock live-clock" title="the server's time on its last answer, in your time zone (${esc(zoneName())}): it moves every four seconds while the page hears the server, and turns amber when it has not for twelve">—</span>
           <span id="gsdAdmin" class="gsd-admin-link" hidden></span>
           <button id="gsdTheme" class="gsd-control" title="Toggle light/dark theme">☼</button>
         </div>
@@ -96,8 +97,32 @@
     const b = document.getElementById('gsdTheme');
     if (b) { b.textContent = chosen === 'dark' ? '☼' : '☾'; b.title = `Switch to ${chosen === 'dark' ? 'light' : 'dark'} theme`; }
   }
+  function zoneName() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'local'; } catch (_) { return 'local'; }
+  }
+  const HEARD = {server: null, at: null};
+  function heardServer(response) {
+    const said = response && response.headers && typeof response.headers.get === 'function' ? response.headers.get('Date') : null;
+    const at = said ? Date.parse(said) : NaN;
+    if (Number.isFinite(at)) { HEARD.server = at; HEARD.at = Date.now(); }
+  }
+  function clockLocal(value, {date = false, seconds = false} = {}) {
+    const parsed = value instanceof Date ? value : (typeof value === 'number' ? new Date(value) : parseUtc(value));
+    if (!parsed || Number.isNaN(parsed.getTime())) return value == null ? '' : String(value);
+    const two = n => String(n).padStart(2, '0');
+    const time = `${two(parsed.getHours())}:${two(parsed.getMinutes())}${seconds ? ':' + two(parsed.getSeconds()) : ''}`;
+    return date ? `${parsed.getFullYear()}-${two(parsed.getMonth() + 1)}-${two(parsed.getDate())} ${time}` : time;
+  }
+  function showClock() {
+    const el = document.getElementById('gsdClock');
+    if (!el || HEARD.server == null) return;
+    const quiet = Date.now() - HEARD.at;
+    el.textContent = clockLocal(HEARD.server, {date: true, seconds: true});
+    if (el.classList) { if (quiet > STALE_AFTER_MS) el.classList.add('stale-reading'); else el.classList.remove('stale-reading'); }
+  }
   async function getJson(path) {
     const target=api(path), r = await fetch(target, {cache:'no-store', headers:headers()});
+    heardServer(r);
     if (!r.ok) {
       let detail = '';
       try { const j = await r.json(); detail = [j.error, j.detail, j.hint].filter(Boolean).join(' · '); } catch (_) {}
@@ -412,9 +437,9 @@
       setText('gsdFresh','offline'); setText('gsdApiDetail',String(e));
       showFreshness(freshnessOf(null, failedPolls), []);
     }
-    finally { pollTimer = setTimeout(poll, EVENTS.live ? POLL_LIVE_MS : POLL_MS); }
+    finally { showClock(); pollTimer = setTimeout(poll, POLL_MS); }
   }
-  const POLL_MS = 4000, POLL_LIVE_MS = 15000, WORK_GATHER_MS = 800;
+  const POLL_MS = 4000, WORK_GATHER_MS = 800;
   const EVENTS = {source: null, live: false, last: null, handlers: new Set(), timer: null, said: null};
   function heardWork(said) {
     EVENTS.last = Date.now();
@@ -567,5 +592,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();

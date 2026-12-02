@@ -105,10 +105,14 @@ def reading(state: dict | None) -> dict | None:
     now = zone_live.when(utc_now())
     hours = None if since is None or now is None else max(0.0, (now - since).total_seconds() / 3600.0)
     pace = None if not hours or not searched else len(searched) / hours
+    searching = [zone for zone in left if zone.get("status") == dex_groups.SEARCHING]
     return {"contract": CONTRACT, "laws": len(laws), "by": by, "words": dict(WORDS),
             "zones": {"offered": len(offered), "searched": len(searched),
                       "mapped": sum(1 for zone in searched if zone.get("stage") == "mapped"), "left": len(left),
-                      "passed_over": len(over)},
+                      "passed_over": len(over), "searching": len(searching),
+                      "waiting": len(left) - len(searching)},
+            "now": [{"zone": zone["number"], "place": offered.index(zone) + 1, "of": len(offered),
+                     "class": zone.get("name"), "laws": len(zone.get("laws") or [])} for zone in searching],
             "left": [{"zone": zone["number"], "class": zone.get("name"), "laws": len(zone.get("laws") or []),
                       "status": zone.get("status")} for zone in left[:LISTED]],
             "done": done, "since_utc": checked.get("done_utc"),

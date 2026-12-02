@@ -42,6 +42,16 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 929 (2026-12-02 09:24, the plan for 929 to 936 with every cause of the issues raised that morning; the
+budget inside a first chunk answered at 10:08, option C, `docs/HISTORY.md`):
+
+* **What do the pages call a class?** Recommended: the found class (the outcomes a zone's starts reach, whichever
+  start), named from its signature; scheme 916's words each class's description, still what parks; the central laws'
+  universality classes keep their name. For 932.
+* **How much is a dex taken as recorded verified before zoning?** Recommended: one reading a zone on the record's own
+  seeds to 4,096, every law on the plan's word; about a third of the 1 h 44 min every law took on 183, scaled, not
+  measured. For 931.
+
 Open, from 927 (2026-12-02, on study 183's last bundle):
 
 * **When is study 184 started?** It is the operator's to start, on 927, in a folder of its own, 183's last dex in
@@ -321,7 +331,8 @@ share read over every size the page draws.
 fixing zones first! scoring and 1M pushes can go after"; fast first, accuracy after, "once we know how much time was
 needed to get it done first, even if somewhat crudely"; each its own build, each free to start a new study, 20:07):
 
-0. **Study 184's bundle**, the first after its zoning says it is done: read by `tools/study_184_reading.py`, then
+0. **Study 184's bundle**, the first after its zoning says it is done, read by whichever build is open (its first,
+   of 08:21Z, is read in 929's notes as progress: P1 fails on its premise, the dex taken as recorded): read by `tools/study_184_reading.py`, then
    `tools/dex.py register` on its dex, the first a later study can read in as recorded. 183's last bundle
    (2026-12-02 04:05Z) is read in 927's notes: it fails its criterion, 4 of 8 holding, on a stall 927 mends. Not
    read from it and still open: how many classes rest on a reading of one or two seeds (918), and whether one
@@ -337,12 +348,53 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    926 is the parked keepers tested for mending (their yes of 2026-12-02 03:13 to 924's question), made before
    the push's remainder because that stands on 925, which has not run on a host. **927** mends what stopped
    study 183 and holds study 184 (their words of 2026-12-02 05:08), and **928** is the handover (05:10). The
-   next four, each with its acceptance in `docs/agent/NEXT_BUILD.md`: **929** what study 184's bundle asks for;
-   **930** what is left of how far a push can go (a size between rungs, a seed read as it finishes, a zone
-   verified from the ground up to a size that is worth its cost), which waited "until our zoning loop is
-   perfected"; **931** the zoning as a benchmark, its unit a zone verified again by each engine (their word of
-   11-29 13:34), no database, a spec and a conformance test; **932** a zone searched on other seeds, to say
-   whether an edge belongs to the law or to the seeds it was found on. Then, in this order, a build each: one campaign
+   next ones, reordered on the operator's points of 2026-12-02 09:24 and their go of 10:08: **929** (made) the Dex
+   page one story: five phases, one ledger, local time and a clock, the ladder's marks from their own counts;
+   **930** pages that update in place, the law page reading the dex (its acceptance in `docs/agent/NEXT_BUILD.md`);
+   then, each with its acceptance:
+
+   **931, verified before zoned.** A verify phase between the read in and the class whenever a dex is taken as
+   recorded: one reading a zone on the record's own seeds to the dex's `verify_to`, compared chain by chain (every law
+   on the plan's word), priced on the Dex page from the record's timings before it starts; the zoning begins only when
+   it ends; a reading that differs makes the zone "read otherwise", never an error. The controller's other ticks (the
+   push's ladder, the scouts, the paper, the dex pass) say a failure as the focus's step does since 927, on Home and in
+   the bundle. Study 185 designed on it, 184's dex read in, its criterion's P1 "every zone verified" and P3's band from
+   184's 23. **Acceptance**: a made-up study reading a dex as recorded verifies one reading a zone before its first
+   zone choice; a difference planted in a test is caught and named; a dex of 184 read in by a test, every zone to the
+   bit.
+
+   **932, classes, the unit of the result** (the operator, 09:24: "perhaps of calling it zones, we need to call it
+   classes, since my bet is they'll have multiple zones showing identical behavior"). The found class (the outcomes a
+   zone's starts reach, whichever start: their definition of 2026-12-01 16:27) named from its outcome signature, not
+   its rank, as are outcomes and zones, so K11 does not become K12; the Top page by class, its zones folded under it,
+   its chosen central law (the deepest verified central among its zones) and its readings by size, in the dex and here;
+   the Dex page's two class tables one, scheme 916's words each class's description and still what parks. **Acceptance**:
+   two dexes of 184 written an hour apart name every class and zone alike; on 184's dex the Top page lists its 46
+   classes with their zones under them and the zones no class holds yet apart.
+
+   **933, each class pushed to its N limit, every first chunk priced** (the old 930, roadmap item 5, and the operator's
+   option C of 10:08: "we set a budget in advance for everything. And then we note it down whenever it's exceeded so we
+   can investigate it afterwards"). The push phase takes one central law a class to the largest N it fits
+   (`push_reach`'s two reserves), verified from the ground up, stopping at a size worth its cost; a size between rungs
+   run and probed and kept out of the frozen score; the first seed that finishes read at once. The push's ladder and the
+   zone search price a first chunk before they start it, as the decision engine does (`decisions/engine.first_chunk_prediction`,
+   read, not edited): one priced over its budget is not started, one that still passes is noted (929 counts it on the
+   ladder) and listed in the bundle. **Acceptance**: the old 930's three lines; every class's central law on the push
+   list in the classes' order; a first chunk priced over its budget is not started on either path, in a test.
+
+   **934, the zoning as a benchmark** (the old 931): its unit a class verified again by each engine, no database, a spec
+   and a conformance test; its first number the time 184 took to search a recorded zone again. **Acceptance**: one
+   recorded zone of 184's dex verified by the Python and the Rust engine from the spec alone, the same to the bit.
+
+   **935, a zone searched on other seeds** (the old 932): with a first seed it can be told to start from, a study reads
+   184's zones on seeds 3 to 5 and says, edge by edge, whether an edge belongs to the law or to the seeds it was found
+   on. **Acceptance**: a design that names its first seed, a test that two campaigns of one law on different seeds
+   share no chain, a criterion committed before the study.
+
+   **936, a consolidation and a handover**: what 929 to 935 learned into `docs/LESSONS.md`, the read-first pages
+   rewritten, no behaviour changed.
+
+   Then, in this order, a build each: one campaign
    for the map, the finite-size table as data in the register (for every start, the size from which its word
    holds); acting on forecasts, on paper and on the classes found where they held 99 times in 100; the atlas, a
    card a zone and a class; C and assembly admitted as reference engines, every zone verified again on each; the
@@ -353,7 +405,7 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    class not carried into the dex's zones; the zone gate for the blind draw; the law page saying what each start
    did (913 says it on the Dex page).
 4. **Seeing the zones**: the atlas, a card a zone with its light (909), its shape (908) and its central law's
-   4x4 motif; the law page in pages refreshed in place; a law to the clipboard as an image. Left of the law page
+   4x4 motif, after 936 on 932's classes; the law page refreshed in place is 930's; a law to the clipboard as an image. Left of the law page
    after 922: its third and fourth tabs as sixteen plots each with their table; four trends whose numbers the
    page is not yet given (each start's degree at its start against its end, work used of its limit, a seed's
    seconds, a seed's memory).

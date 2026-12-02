@@ -59,6 +59,14 @@ def test_the_zoning_of_study_184_ends_with_a_law_it_cannot_run_and_the_push_and_
         assert checked["chosen"] == "S176-C11-G7", checked
         said = dex_check.cannot(state)
         assert list(said) == [curved] and "ollivier_curvature" in said[curved], "named before the first zone is taken"
+        synced = dex_groups.sync(repo, state)
+        first = synced["phases"][0]
+        assert first["cannot"] == 1 and [x["law"] for x in first["cannot_laws"]] == [curved]
+        assert first["run_here"] == 2 and all(row["seeds"] == 2 * synced["seeds"] for row in first["by_n"]), (
+            "on study 184 the check owed the seeds of the law it cannot run and said they were left for ever")
+        assert sum(row["by_record"] for row in first["by_n"]) == 0 and "run_here_laws" not in first
+        assert [phase["key"] for phase in synced["timeline"]] == [key for key, _name in dex_groups.PHASES]
+        assert synced["now"] == "zone" and synced["timeline"][1]["state"] == "done", synced["timeline"]
         dex_campaign = str(study_seed.campaign_of(state))
         engine_campaign._stop(DecisionStore(repo, _Quiet(), repo.campaign(dex_campaign)), dex_campaign, curved,
                               "invalid_spec", said[curved], {"problems": [said[curved]]})

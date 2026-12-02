@@ -32,7 +32,10 @@ def test_every_law_is_parked_mapped_alone_or_left_and_the_zoning_is_done_when_no
     found = zoning.reading(state)
     assert found["contract"] == "gsd-zoning-1" and found["by"] == {"parked": 2, "mapped": 2, "alone": 1, "on paper": 0,
                                                                    "passed over": 0, "left": 1, "not read": 1}
-    assert found["zones"] == {"offered": 3, "searched": 2, "mapped": 1, "left": 1, "passed_over": 0}
+    assert found["zones"] == {"offered": 3, "searched": 2, "mapped": 1, "left": 1, "passed_over": 0, "searching": 0,
+                              "waiting": 1}
+    assert sum(found["by"].values()) == found["laws"] == 7, "every law under one word: the ledger sums to the dex"
+    assert found["zones"]["searched"] + found["zones"]["passed_over"] + found["zones"]["left"] == found["zones"]["offered"]
     assert found["done"] is False
     assert found["left"] == [{"zone": 3, "class": "class 3", "laws": 1, "status": "waiting"}]
     assert found["said"].startswith("the zoning: 2 parked, 2 mapped, 1 alone; 1 laws in 1 zone left")

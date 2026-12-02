@@ -5,7 +5,7 @@ import json
 import time
 
 FLAG_PREFIX = "kappa_seconds:"
-KAPPA_SECONDS_CONTRACT = "gsd-kappa-seconds-2"
+KAPPA_SECONDS_CONTRACT = "gsd-kappa-seconds-3"
 SCAN_LIMIT = 2000
 SCAN_INTERVAL_SECONDS = 30.0
 SAMPLE_SIZE = 201
@@ -52,7 +52,9 @@ def scan(repo, campaign_id: str, *, now: float | None = None, limit: int = SCAN_
     after_utc, after_id = state["cursor"]
     rows = repo.conn.execute(
         "SELECT m.analysis_id, m.created_utc, m.n, (m.metrics_json::jsonb #>> '{probe_seconds,kappa}') AS kappa, "
-        "(m.metrics_json::jsonb #>> '{health,rung_terminal,work,units}') AS work "
+        "(m.metrics_json::jsonb #>> '{health,rung_terminal,work,units}') AS work, "
+        "(m.metrics_json::jsonb #>> '{health,rung_terminal,work,budget}') AS budget, "
+        "(m.metrics_json::jsonb #>> '{health,rung_terminal,work,first_chunk,units}') AS first_units "
         "FROM (SELECT analysis_id FROM measurements WHERE campaign_id=? AND (created_utc, analysis_id) > (?, ?) "
         "ORDER BY created_utc, analysis_id LIMIT ?) AS page "
         "JOIN measurements m ON m.campaign_id=? AND m.analysis_id=page.analysis_id "
@@ -61,7 +63,7 @@ def scan(repo, campaign_id: str, *, now: float | None = None, limit: int = SCAN_
     counted = 0
     for row in rows:
         state["cursor"] = [str(row["created_utc"]), str(row["analysis_id"])]
-        note_work(state, int(row["n"]), row["work"])
+        note_work(state, int(row["n"]), row["work"], budget=row["budget"], first=row["first_units"])
         try:
             seconds = float(row["kappa"]) if row["kappa"] is not None else None
         except (TypeError, ValueError):
@@ -75,15 +77,27 @@ def scan(repo, campaign_id: str, *, now: float | None = None, limit: int = SCAN_
     return counted
 
 
-def note_work(state: dict, n: int, work) -> None:
+def _units(value) -> int | None:
     try:
-        units = int(float(work)) if work is not None else None
+        return int(float(value)) if value is not None else None
     except (TypeError, ValueError):
-        units = None
+        return None
+
+
+def note_work(state: dict, n: int, work, *, budget=None, first=None) -> None:
+    units = _units(work)
     if units is None:
         return
     rung = state["rungs"].setdefault(str(int(n)), {"count": 0, "sum": 0.0, "sample": []})
     rung["work_most"] = max(int(rung.get("work_most") or 0), units)
+    own, first_units = _units(budget), _units(first)
+    if own:
+        rung["work_most_share"] = round(max(float(rung.get("work_most_share") or 0.0), units / own), 4)
+        rung["work_budgets"] = sorted(set(rung.get("work_budgets") or []) | {own})
+        if units > own:
+            rung["work_past_own"] = int(rung.get("work_past_own") or 0) + 1
+        if first_units is not None and first_units > own:
+            rung["work_first_past_own"] = int(rung.get("work_first_past_own") or 0) + 1
     rung["work_seeds"] = int(rung.get("work_seeds") or 0) + 1
     kept = rung.setdefault("work_sample", [])
     if len(kept) < SAMPLE_SIZE:
@@ -116,5 +130,9 @@ def ladder_cells(repo, campaign_id: str) -> dict[int, dict]:
                        "kappa_seconds_total": round(float(rung.get("sum") or 0.0), 1),
                        "kappa_timed_measurements": int(rung.get("count") or 0),
                        "work_units_most": rung.get("work_most"), "work_seeds_read": int(rung.get("work_seeds") or 0),
+                       "work_most_share": rung.get("work_most_share"),
+                       "work_budgets": list(rung.get("work_budgets") or []),
+                       "work_past_own": int(rung.get("work_past_own") or 0),
+                       "work_first_past_own": int(rung.get("work_first_past_own") or 0),
                        **work_band(rung)}
     return out

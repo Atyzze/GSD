@@ -88,9 +88,13 @@ def _up(var: Path, fleet: subprocess.Popen, port: int, before: set[str]) -> str:
     raise AssertionError("the dashboard never came up: " + (var / "fleet.log").read_text(errors="replace")[-3000:])
 
 
-def _stopped(fleet: subprocess.Popen, how: int, port: int) -> None:
+def _stopped(fleet: subprocess.Popen, how: int, port: int, var: Path) -> None:
     fleet.send_signal(how)
-    fleet.wait(timeout=DOWN_WITHIN_SECONDS)
+    try:
+        fleet.wait(timeout=DOWN_WITHIN_SECONDS)
+    except subprocess.TimeoutExpired:
+        raise AssertionError(f"the fleet was not down {DOWN_WITHIN_SECONDS} s after signal {how}; its log ends: "
+                             + (var / "fleet.log").read_text(errors="replace")[-6000:]) from None
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         try:
@@ -130,9 +134,9 @@ def test_every_start_makes_a_new_admin_link_and_the_old_one_stops_working(isolat
             assert _writes(port, "") == 403
             seen.add(token)
             if stop is not None:
-                _stopped(fleet, stop, port)
+                _stopped(fleet, stop, port, var)
         assert len(seen) == 3
-        _stopped(fleet, signal.SIGINT, port)
+        _stopped(fleet, signal.SIGINT, port, var)
         fleet = None
     finally:
         if fleet is not None and fleet.poll() is None:

@@ -1,5 +1,4 @@
-
-
+process.env.TZ = 'Europe/Amsterdam';
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -2274,12 +2273,16 @@ check('919: the ladder\u2019s work is one column of five numbers, 5% / median / 
       work_units_most: 1580000000000, work_seeds_read: 27 },
     { n: 16384, laws: 3, graphs: 72, completed: 72, chains_per_seed: 8, seeds_per_law: 3, median_seconds: 110.0, max_seconds: 660.0,
       work_budget: 8000000000000, work_units_p05: 700000000000, work_units_median: 2500000000000, work_units_p95: 8000000000000,
-      work_units_most: 8000000000000, work_seeds_read: 9 },
+      work_units_most: 8000000000000, work_seeds_read: 9, budget_ended_seeds: 2 },
+    { n: 65536, laws: 1, graphs: 24, completed: 24, chains_per_seed: 8, seeds_per_law: 3, median_seconds: 900.0, max_seconds: 1200.0,
+      work_budget: 24000000000000, work_units_p05: 3000000000000, work_units_median: 6000000000000, work_units_p95: 9000000000000,
+      work_units_most: 30000000000000, work_seeds_read: 3, work_past_own: 1, work_first_past_own: 1 },
   ] };
   sandbox.GSD_APP.rungLadderRow();
   const html = getElementById('rungLadder').innerHTML;
   if (!/>0\.11\/0\.4\/1\.21\/1\.58\/1\.6 T<\/td>/.test(html)) throw new Error(`the five numbers of a size are not drawn in one unit: ${html.slice(html.indexOf('<tbody>'), html.indexOf('<tbody>') + 1500)}`);
-  if (!/<span class=warn>0\.7\/2\.5\/8\/8\/8 T \u25b2<\/span>/.test(html)) throw new Error('a size whose heaviest seed is at the limit is not marked');
+  if (!/<span class=warn>0\.7\/2\.5\/8\/8\/8 T \u25b2<\/span>/.test(html)) throw new Error('a size with a seed cut by its budget is not marked from its count of cut seeds');
+  if (!/<span class=warn>3\/6\/9\/30\/24 T \u2191<\/span>/.test(html)) throw new Error('a seed past its own budget is not marked apart from a cut one');
   if (/>budget<|>most used</.test(html)) throw new Error('the two older columns are still drawn');
   const widths = [...html.matchAll(/<col style="width:(\d+)px">/g)].map((m) => +m[1]);
   if (widths.reduce((a, b) => a + b, 0) > 1650) throw new Error(`the ladder is wider than a laptop screen: ${widths.reduce((a, b) => a + b, 0)} px`);
@@ -4108,10 +4111,10 @@ check('the Map page says how the zone is going: its workers, every law where it 
   const map = sandbox.GSD_MAP;
   map.render(Object.assign({}, FOCUS_PAGE, { zone_now: ZONE_NOW }));
   const current = getElementById('mapCurrent').innerHTML, working = getElementById('mapWorking').innerHTML;
-  for (const want of ['on it for <b><span class=map-since data-map-since="2026-11-26T16:02:00Z">28:00</span></b>', '(since 16:02 UTC)',
+  for (const want of ['on it for <b><span class=map-since data-map-since="2026-11-26T16:02:00Z">28:00</span></b>', '(since 17:02)',
                       '<b>2 of 44</b> of its laws read', 'about <b>25 min</b> of work left at its 9 zone workers now',
                       'zone <b>9</b>', 'Dex laws <b>5</b>', "earlier laws' zones: 0 running, 37 queued behind this law's", 'probes 3 running, 12 queued',
-                      'its kind: ring at N=16,384', '(since 16:02 UTC)', 'alike when it reads', '<summary>every law of the zone, where it stands now (3)</summary>',
+                      'its kind: ring at N=16,384', '(since 17:02)', 'alike when it reads', '<summary>every law of the zone, where it stands now (3)</summary>',
                       'running at N=4,096: 1 of 3 seeds done, 1 running, 1 queued', '<b class=warn>held at N=64</b> (budget_hold)', 'square_count off',
                       '1,024: moved', 'stopped: starts_alike at 4,096 <b class=warn>other</b>', '4 of 5']) {
     if (!current.includes(want)) throw new Error(`the law in focus lacks "${want}": ${current.slice(0, 600)}`);
@@ -4234,21 +4237,21 @@ check('the Top page lists the pushed laws, the law being pushed with its ladder 
              end: { n: 1048576, ends_utc: '2026-11-28T22:00:00Z', hours: 35.5 } } },
     slot: { campaign: '17', running: Array.from({ length: 7 }, (_, i) => ({ law, label: 'S178-C15-G133', n: 16384, seed: i + 9, since: '2026-11-27T10:28:00Z', memory_now: 0.5 * G, memory_peak: 0.55 * G, elapsed: 120 })),
             order: [{ law, label: 'S178-C15-G133', queued: 2 }], waiting: [] } });
-  const pushed = getElementById('topPushed').innerHTML, one = getElementById('topLaw').innerHTML, list = getElementById('topList').innerHTML;
+  const pushed = getElementById('topPushed').innerHTML, one = getElementById('topLaw').innerHTML;
   if (/two passes<\/text>|one at a time \u00b7 N=1,048,576<\/text>[\s\S]*two passes \u00b7/.test(getElementById('topLaw').innerHTML)) throw new Error('894: two marks at one size are one label');
   for (const want of ['the fleet is in <b>the N-push</b>', 'S178-C15-G133 is first on the push list', 'the N-push runs 7 seeds of', 'holding 3.5 GiB between them',
                       'top-runs', '0.50 GiB', 'being pushed now', '65,536', 'data-top-do=unpush', 'stop pushing', 'from N=64, in a campaign of its own']) {
     if (!pushed.includes(want)) throw new Error(`the push list lacks "${want}": ${pushed.slice(0, 700)}`);
   }
-  for (const want of ['its ladder again from N=64, 16 workers', '46.0 GiB', 'N=4,194,304 would need 153.6 GiB', 'ends near 22:00 UTC', '35 h 30 min from now',
+  for (const want of ['its ladder again from N=64, 16 workers', '46.0 GiB', 'N=4,194,304 would need 153.6 GiB', 'ends near 23:00', '35 h 30 min from now',
                       'fewer than its 3 seeds at once from N=262,144 (2 at once)', 'two passes from N=1,048,576', 'one seed at a time from N=1,048,576',
                       'top-timeline', 'top-rung-all', 'top-rung-fewer', 'top-rung-one', 'top-rung-now', 'top-mark', 'its seeds all at once', 'one seed at a time</span>',
-                      'two passes, one at a time \u00b7 N=1,048,576</text>', '10:00 UTC to 10:00 UTC',
-                      '<b>under way</b>', '3 of 3', '3, 2 left', '9.6 GiB priced', '10:30 UTC to 10:40 UTC', 'top-chart', 'top-reach', "the host's reach"]) {
+                      'two passes, one at a time \u00b7 N=1,048,576</text>', '11:00 to 11:00',
+                      '<b>under way</b>', '3 of 3', '3, 2 left', '9.6 GiB priced', '11:30 to 11:40', 'top-chart', 'top-reach', "the host's reach"]) {
     if (!one.includes(want)) throw new Error(`the pushed law lacks "${want}": ${one.slice(0, 900)}`);
   }
-  for (const want of ['412 laws have read at least one size', 'S178-C4-G7', '4,096', 'data-top-do=push', 'push to the N limit', 'top-running']) {
-    if (!list.includes(want)) throw new Error(`Top 100 by N lacks "${want}": ${list.slice(0, 500)}`);
+  if ([pushed, one, getElementById('topRegister').innerHTML].some((h) => h.includes('laws have read at least one size'))) {
+    throw new Error('the ten deepest laws are no longer drawn: the register below does their work (929)');
   }
   top.render({ contract: 'gsd-push-1', focus: false, pushed: [], top: [], law: null });
   if (!getElementById('topPushed').innerHTML.includes('no focus in this folder')) throw new Error('a folder with no focus is not said');
@@ -4341,7 +4344,7 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
                slot: { running: [] }, mode: { mode: 'zone', why: 'a zone is searched' }, register });
   const html = getElementById('topRegister').innerHTML;
   for (const want of ['id=topRegisterTable', '103 zones (45 mapped, 5 not mapped, 48 parked, 5 of one reading) holding 289 laws', '68 run here, 11,412 imported',
-                      'the 3 read deepest are shown', '>f5c045e195fd</code>', 'analysis-5.3.0', '>d85f40ed93cb</code>', 'As of the dex written 2026-12-02 09:10:00 UTC',
+                      'the 3 read deepest are shown', '>f5c045e195fd</code>', 'analysis-5.3.0', '>d85f40ed93cb</code>', 'As of the dex written 2026-12-02 10:10:00',
                       'S182-C5-77730abf', 'mapped, its central law \u00b7 14 laws', '<td>1,048,576</td><td><b>16,384</b></td>',
                       'verified here within the probes&#39; tolerances', '<b>|degree anchor|</b>', '+15.2211', 'k=19',
                       'term 1 <span class="gsd-term-chip', '15.9175 <span class=muted>\u221210.0% +1.3%</span>', '1 of 6 edges held at N=16,384',
@@ -4414,45 +4417,67 @@ check('the Map page lists a dex read in as it is verified, then the first zone a
   if (getElementById('mapSeed').innerHTML.includes('verifying the dex')) throw new Error('a folder with no dex first shows a dex check');
 });
 
-check('919: the Dex page draws the check, the second size and the zoning as one timeline, each with its time so far, what is left and when it ends', () => {
+check('929: the Dex page lists every phase from the read in to the push, each a row with its own share, and says which one it is in', () => {
   const map = sandbox.GSD_MAP;
-  const check = { key: 'check', title: 'every law run again to N=4,096 and compared, chain by chain', done: 289, of: 289,
-    counts: { confirmed: 288, denied: 0, unmatched: 1 }, spent_seconds: 43200, began: '2026-12-01T12:44:59Z', finished: '2026-12-01T13:47:55Z',
-    by_n: [{ n: 4096, seeds: 867, done: 867, running: 0, queued: 0, left_seconds: 0, rough: false, by_record: 0 }] };
-  const grouped = { key: 'grouped', title: 'every law classed by the condition of its eight starts at N=4,096, the keepers parked', done: 289, of: 289,
-    zones: 104, classes: 32, alone: 15, offered: 28, parked: { zones: 76, laws: 224, classes: 16 }, differs: 49, compared: 288, finished: '2026-12-01T13:47:55Z' };
+  const curved = 'c9'.repeat(32);
+  const check = { key: 'check', title: 'read in as recorded: the same science on this host model, no law run again', done: 311, of: 311, run_here: 12, carried: 298, cannot: 1,
+    cannot_laws: [{ law: curved, code: 'S176-C15-G7', why: "operator 'ollivier_curvature' is not whitelisted for this campaign" }],
+    counts: { confirmed: 12, denied: 0, unmatched: 1, carried: 298 }, spent_seconds: 2160, began: '2026-12-02T06:04:45Z', finished: '2026-12-02T06:23:43Z',
+    by_n: [{ n: 4096, seeds: 36, done: 36, running: 0, queued: 0, left_seconds: 0, rough: false, by_record: 0 }] };
+  const grouped = { key: 'grouped', title: 'every law classed by the condition of its eight starts at N=4,096, the keepers parked', done: 264, of: 264,
+    zones: 103, classes: 30, alone: 13, offered: 23, parked: { zones: 80, laws: 208, classes: 16 }, differs: 9, compared: 9, finished: '2026-12-02T06:23:43Z' };
   const timeline = [
-    { key: 'check', name: 'the dex read in', done: 289, of: 289, began: '2026-12-01T12:44:59Z', finished: '2026-12-01T13:48:10Z', elapsed_seconds: 3791, left_seconds: 0, running: 0, by_record: 0 },
-    { key: 'second', name: 'the second size, N=16,384', done: 138, of: 138, began: '2026-12-01T13:48:10Z', finished: '2026-12-01T14:29:00Z', elapsed_seconds: 2450, left_seconds: 0 },
-    { key: 'zoning', name: 'the zoning', done: 3, of: 28, began: '2026-12-01T14:29:00Z', finished: null, elapsed_seconds: 7760, left_seconds: 59400, zones_an_hour: 1.39, mapped: 3 }];
-  map.render(Object.assign({}, FOCUS_PAGE, { sync: { contract: 'gsd-dex-groups-4', level: 4096, seeds: 3, running: 0, phases: [check, grouped], timeline } }));
+    { key: 'read', name: 'read in', state: 'done', share: 1, done: 311, of: 311, began: '2026-12-02T06:04:45Z', finished: '2026-12-02T06:04:45Z', elapsed_seconds: 0, left_seconds: 0,
+      mode: 'as recorded', carried: 298, run_here: 12, cannot: 1 },
+    { key: 'verify', name: 'verify', state: 'done', share: 1, done: 12, of: 12, began: '2026-12-02T06:04:45Z', finished: '2026-12-02T06:10:13Z', elapsed_seconds: 328, left_seconds: 0,
+      confirmed: 12, trusted: 298 },
+    { key: 'class', name: 'class', state: 'done', share: 1, done: 378, of: 378, began: '2026-12-02T06:10:13Z', finished: '2026-12-02T06:23:43Z', elapsed_seconds: 810, left_seconds: 0,
+      steps: [{ n: 4096, done: 260, of: 260 }, { n: 16384, done: 118, of: 118, seeds: 1 }] },
+    { key: 'zone', name: 'zone', state: 'under way', share: 0.2917, done: 7, of: 24, began: '2026-12-02T06:23:43Z', finished: null, elapsed_seconds: 7074, left_seconds: 29880,
+      searched: 4, mapped: 4, passed_over: 3, zones_left: 17, zones_an_hour: 2.04, searching: [{ zone: 4, place: 4, of: 24 }, { zone: 10, place: 10, of: 24 }] },
+    { key: 'push', name: 'push', state: 'under way', share: 0.999, done: 4, of: 4, began: '2026-12-02T06:40:30Z', finished: null, elapsed_seconds: 6067, left_seconds: null,
+      to: [65536], on_the_list: 0 }];
+  const zoning = { laws: 311, by: { parked: 207, mapped: 8, 'on paper': 3, left: 41, central: 51, 'cannot run here': 1 },
+    zones: { offered: 24, searched: 4, mapped: 4, passed_over: 3, left: 17, searching: 2, waiting: 15 }, now: [{ zone: 4, place: 4, of: 24 }], zones_an_hour: 2.04, hours_left: 8.3 };
+  const page = (tl) => Object.assign({}, FOCUS_PAGE, { focus: Object.assign({}, FOCUS_PAGE.focus, { zoning }),
+    groups: { contract: 'gsd-dex-groups-4', n: 4096, laws: 260, families: 75, alone: 13, searched: 4, classes: [], zones: [], differs: [] },
+    sync: { contract: 'gsd-dex-groups-4', level: 4096, seeds: 3, running: 0, phases: [check, grouped], timeline: tl, host: 'AMD Ryzen 9 9950X3D, 16 cores' } });
+  map.render(page(timeline));
   let html = getElementById('mapSync').innerHTML;
-  for (const want of ['id=dexTimeline', 'dex-seg-check full', 'dex-seg-second full', 'class="dex-sync-seg dex-seg-zoning live"', 'the zoning 10%',
-                      'id=dexPhases', '<td>3 of 28</td>', '2 h 09 min so far', 'about 16 h 30 min', '3 mapped, 1.39 zones an hour',
-                      'now: <b>the zoning</b>, 3 of 28', '3 h 53 min so far', 'about <b>16 h 30 min</b> left', '288 confirmed', '104 candidate zones']) {
-    if (!html.includes(want)) throw new Error(`the timeline lacks "${want}": ${html.slice(0, 2600)}`);
+  for (const want of ['phase 4 of 5: <b>zone</b>, 7 of 24', 'title="the share of this phase alone, never a blend of phases">29%</span>', 'about <b>8 h 18 min</b> left',
+                      '<b>1 \u00b7 read in</b>', '<b>2 \u00b7 verify</b>', '<b>3 \u00b7 class</b>', '<b>4 \u00b7 zone</b>', '<b>5 \u00b7 push</b>',
+                      'as recorded: 298 trusted as recorded, 12 to run here, <b class=warn>1 cannot run here</b>', '12 confirmed to the bit \u00b7 298 trusted, not run here',
+                      'N=4,096: 260 of 260 \u00b7 N=16,384 on 1 seed: 118 of 118', 'dealt with: 4 searched (4 mapped), 3 passed over \u00b7 17 left \u00b7 2.04 an hour',
+                      'now: zone 4 (4 of 24), zone 10 (10 of 24)', '4 of 4 central laws pushed to N=65,536', 'more as zones are mapped',
+                      'class="dex-phase dex-phase-zone now current"', '1 cannot run here</span>', '12 of 311 laws run here, 298 trusted as recorded',
+                      '207 laws parked in 16 classes', '24 zones offered to the search']) {
+    if (!html.includes(want)) throw new Error(`the phases lack "${want}": ${html.slice(0, 3000)}`);
   }
-  if ((html.match(/dex-sync-seg /g) || []).length !== 3) throw new Error('one segment a phase: the check, the second size, the zoning');
-  const widths = [...html.matchAll(/dex-seg-(\w+)[^"]*" style="flex:([\d.]+)/g)].map((m) => [m[1], +m[2]]);
-  if (!(widths[2][1] > widths[0][1] && widths[0][1] >= widths[1][1])) throw new Error(`a phase is as wide as its time: ${JSON.stringify(widths)}`);
-  if (!/<span class=dex-sync-pct>19%<\/span>/.test(html)) throw new Error(`the share is time so far of time so far and left: ${html.slice(0, 300)}`);
-  if (!/\d\d:\d\d UTC<\/td>/.test(html)) throw new Error('a phase under way says about when it ends');
-  const done = JSON.parse(JSON.stringify(timeline));
-  Object.assign(done[2], { done: 28, finished: '2026-12-02T08:00:00Z', elapsed_seconds: 63060, left_seconds: 0 });
-  map.render(Object.assign({}, FOCUS_PAGE, { sync: { contract: 'gsd-dex-groups-4', level: 4096, seeds: 3, running: 0, phases: [check, grouped], timeline: done } }));
+  if ((html.match(/<tr class="dex-phase /g) || []).length !== 5) throw new Error('one row a phase, every phase from the start');
+  if (/dex-sync-seg|UTC|40%|\b1 unmatched\b/.test(html)) throw new Error(`no segmented bar, no time in UTC, no blended share, the law that cannot run not called unmatched: ${html.slice(0, 600)}`);
+  if (html.includes('dex-sync-sizes')) throw new Error('a phase done folds its sizes away: the 12 seeds of a law that cannot run are never owed');
+  if (!/<td>\d\d:\d\d<\/td><td class="muted dex-phase-note">dealt with: 4 searched/.test(html)) throw new Error('the phase under way says about when it ends, in local time');
+  const groupsHtml = getElementById('mapGroups').innerHTML;
+  for (const want of ['<b>7 of 24</b> zones dealt with: 4 searched (4 mapped), 3 passed over, 17 left', 'searching now: zone 4 (4 of 24)',
+                      'laws, 311 in all: 207 parked, 8 in mapped zones, 3 on paper, 1 cannot run here, 41 in zones left, 51 central laws the dex recorded',
+                      'zones, 7 of 24 dealt with: 4 searched (4 mapped), 3 passed over, 17 left, 2.04 an hour, about 8 h 18 min left']) {
+    if (!groupsHtml.includes(want)) throw new Error(`the zoning lines lack "${want}": ${groupsHtml.slice(0, 1500)}`);
+  }
+  const early = JSON.parse(JSON.stringify(timeline));
+  Object.assign(early[1], { state: 'under way', share: 0.917, done: 11, finished: null, left_seconds: 480, running: 3, by_record: 3, confirmed: 11 });
+  for (const p of early.slice(2)) Object.assign(p, { state: 'not begun', share: 0, done: 0, began: null, finished: null, elapsed_seconds: null, left_seconds: null });
+  const live = Object.assign(JSON.parse(JSON.stringify(check)), { done: 310, finished: null,
+    by_n: [{ n: 4096, seeds: 36, done: 33, running: 3, queued: 0, left_seconds: 480, rough: false, by_record: 3 }] });
+  map.render(Object.assign(page(early), { sync: Object.assign({}, page(early).sync, { phases: [live, grouped] }) }));
   html = getElementById('mapSync').innerHTML;
-  if (!html.includes('<b class=good>done</b>: the dex read in and zoned, in 19 h 15 min') || !/<span class=dex-sync-pct>100%<\/span>/.test(html)) {
-    throw new Error(`a timeline every phase of which is done says so and how long it all took: ${html.slice(0, 500)}`);
+  for (const want of ['phase 2 of 5: <b>verify</b>, 11 of 12', '<b class=live>3</b> running', '3 seeds priced from the dex\'s own timings',
+                      'the 12 laws run here to be compared with the dex, by size; the 298 trusted as recorded are not run', '33 of 36',
+                      'class="dex-phase dex-phase-class ahead"', '<span class=muted>not begun</span>']) {
+    if (!html.includes(want)) throw new Error(`a verify under way lacks "${want}": ${html.slice(0, 2600)}`);
   }
-  const early = [{ key: 'check', name: 'the dex read in', done: 40, of: 289, began: '2026-12-01T12:44:59Z', finished: null, elapsed_seconds: 600,
-                   left_seconds: 3000, rough: true, running: 16, by_record: 700 }];
-  const live = JSON.parse(JSON.stringify(check));
-  Object.assign(live, { done: 40, finished: null, by_n: [{ n: 4096, seeds: 867, done: 120, running: 16, queued: 600, left_seconds: 48000, rough: true, by_record: 700 }] });
-  map.render(Object.assign({}, FOCUS_PAGE, { sync: { contract: 'gsd-dex-groups-4', level: 4096, seeds: 3, running: 16, phases: [live, grouped], timeline: early } }));
-  html = getElementById('mapSync').innerHTML;
-  for (const want of ['~about 50 min', '700 seeds left priced from the record\u2019s own timings \u00b7 16 running', 'now: <b>the dex read in</b>, 40 of 289', 'dex-sync-sizes']) {
-    if (!html.includes(want)) throw new Error(`a check under way lacks "${want}": ${html.slice(0, 2200)}`);
-  }
+  const over = JSON.parse(JSON.stringify(timeline)).map((p) => Object.assign(p, { state: 'done', share: 1, left_seconds: 0 }));
+  map.render(page(over));
+  if (!getElementById('mapSync').innerHTML.includes('every phase done: read in, verified, classed, zoned and pushed')) throw new Error('a sync every phase of which is done says so');
 });
 
 check('919: a term named by its number, and a class\u2019s term sets, carry the term\u2019s chip as the law\u2019s title card draws it', () => {
@@ -4504,35 +4529,42 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
                { n: 4096, seeds: 693, done: 440, running: 6, queued: 20, left_seconds: 15180, rough: false }] },
       { key: 'grouped', title: 'every law grouped by the trend of its four probes over its three highest sizes, to N=4,096', done: 141, of: 231, zones: 60, classes: 44, alone: 49,
         differs: 0, compared: 0, finished: null }] };
+  sync.phases[0].run_here = 231;
+  const phase = (key, name, state, more) => Object.assign({ key, name, state, share: state === 'done' ? 1 : 0, done: 0, of: 0,
+    began: state === 'not begun' ? null : '2026-11-28T15:43:59Z', finished: state === 'done' ? '2026-11-28T15:43:59Z' : null,
+    elapsed_seconds: state === 'not begun' ? null : 0, left_seconds: state === 'done' ? 0 : null }, more);
+  sync.timeline = [phase('read', 'read in', 'done', { done: 231, of: 231, mode: 'every law', run_here: 231, carried: 0 }),
+                   phase('verify', 'verify', 'under way', { done: 141, of: 231, share: 141 / 231, elapsed_seconds: 18000, left_seconds: 2630, running: 6, confirmed: 141, trusted: 0 }),
+                   phase('class', 'class', 'not begun'), phase('zone', 'zone', 'not begun'), phase('push', 'push', 'not begun')];
   map.render(Object.assign({}, FOCUS_PAGE, { sync }));
   let html = getElementById('mapSync').innerHTML;
-  for (const want of ['dex-sync-bar', 'dex-seg-check', 'run again, compared and grouped 61%', '141 confirmed', '60 candidate zones',
-                      '44 classes', '49 laws alone', '6</b> runs on it now', 'AMD Ryzen 9 9950X3D', '<td>4,096</td>', '440 of 693', '4.2 h',
-                      'no run needed: read from what the check measured']) {
+  for (const want of ['phase 2 of 5: <b>verify</b>, 141 of 231', '>61%</span>', '141 run here, confirmed to the bit', '60 candidate zones',
+                      '44 classes', '49 laws alone', '<b class=live>6</b> running', 'AMD Ryzen 9 9950X3D', '<td>4,096</td>', '440 of 693', '4.2 h',
+                      'no run needed: read from what the check measured', 'dex-phase-bar live']) {
     if (!html.includes(want)) throw new Error(`the sync lacks "${want}": ${html.slice(0, 1600)}`);
   }
   if (/>part</.test(html) || /scores|claims/.test(html)) throw new Error('909: the sync has no part column and no score read again');
-  if (html.includes('dex-seg-grouped') || (html.match(/dex-sync-seg/g) || []).length !== 1) throw new Error('918: one bar, the grouping no bar of its own');
+  if ((html.match(/<tr class="dex-phase /g) || []).length !== 5 || html.includes('dex-sync-seg')) throw new Error('929: one row a phase, every phase from the start, and no segmented bar');
   if (html.includes('dexRegister')) throw new Error('a folder that says nothing of how its dex was taken shows no line for it');
-  if (!/class="dex-sync-seg dex-seg-check live"/.test(html)) throw new Error('a part with runs under way is drawn alive');
   const done = JSON.parse(JSON.stringify(sync));
   Object.assign(done.phases[0], { done: 231, finished: '2026-11-28T16:33:51Z', counts: { confirmed: 230, denied: 0, unmatched: 1 },
                                   by_n: done.phases[0].by_n.map((r) => Object.assign(r, { done: r.seeds, running: 0, queued: 0, left_seconds: 0 })) });
   Object.assign(done.phases[1], { done: 231, zones: 116, classes: 94, alone: 97, finished: '2026-11-28T16:34:10Z' });
+  done.timeline = done.timeline.map((p) => Object.assign(p, { state: 'done', share: 1, left_seconds: 0, finished: '2026-11-28T16:33:51Z' }));
   done.running = 0;
   map.render(Object.assign({}, FOCUS_PAGE, { sync: done }));
   html = getElementById('mapSync').innerHTML;
-  if (!html.includes('<b class=good>synced</b>') || !html.includes('in 50 min') || !html.includes('dex-sync-head synced') || html.includes('dex-sync-sizes')) {
-    throw new Error(`a sync done says so, how long it took, and folds its sizes away: ${html.slice(0, 900)}`);
+  if (!html.includes('every phase done') || !html.includes('dex-sync-head synced') || html.includes('dex-sync-sizes')) {
+    throw new Error(`a sync done says so and folds its sizes away: ${html.slice(0, 900)}`);
   }
   const recorded = JSON.parse(JSON.stringify(done));
   recorded.register = { mode: 'as recorded', words: 'read in as recorded: no law run again', why: 'the same science, and every chain it names a host for ran on this host model (0ffb4c1e3a1e)', held: 231, verifying: 2,
                         verified: { 'to the bit': 3, "within the probes' tolerances": 1, otherwise: 1 } };
-  Object.assign(recorded.phases[0], { title: 'read in as recorded: the same science on this host model, no law run again', run_here: 4, counts: { confirmed: 4, denied: 0, unmatched: 0, carried: 227 }, by_n: [] });
+  Object.assign(recorded.phases[0], { title: 'read in as recorded: the same science on this host model, no law run again', run_here: 4, carried: 227, counts: { confirmed: 4, denied: 0, unmatched: 0, carried: 227 }, by_n: [] });
   Object.assign(recorded.phases[1], { as_recorded: 227, awaiting_probes: 2, differs: 5, differs_beyond: 1, compared: 4 });
   map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded }));
   html = getElementById('mapSync').innerHTML;
-  for (const want of ['read in as recorded and grouped 100%', 'the dex read in as recorded and grouped', '227 as recorded, not run again', '4 of 231 laws run here',
+  for (const want of ['227 trusted as recorded, not run here', '4 of 231 laws run here, 227 trusted as recorded',
                       'id=dexRegister', 'how the dex was read in: as recorded', '5 zones read again here', '3 to the bit', '1 within the probes', '1 read otherwise', '>2</b> being read again now',
                       'data-map-do=verify_again', 'verify again: one reading a zone', '227 as the dex recorded them', '2 wait for their probes',
                       '5 read otherwise than the dex recorded, 1 beyond the probes']) {
@@ -4563,7 +4595,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
               status: 'waiting', strip: strip(Array(8).fill(['empty', NO, NO, NO, NO])) }] };
   map.render(Object.assign({}, FOCUS_PAGE, { groups }));
   const g = getElementById('mapGroups').innerHTML;
-  for (const want of ['<b>1 of 3</b> candidate zones searched', 'searching zone 2 now', '5 laws in 2 term sets', '2 zones of more than one law holding 5',
+  for (const want of ['<b>1 of 3</b> zones dealt with: 1 searched', 'searching zone 2 now', '5 laws in 2 term sets', '2 zones of more than one law holding 5',
                       'class=dex-spectrum', 'dex-state-unmoved', 'dex-state-cap', 'square start: unmoved, d_s steady at 2.01, d_V steady at 2, d_w steady at 2.02',
                       'empty start: empty, no probe reads', 'cubic start: moved, d_s rising at 3.1, d_V falling at 2.9, d_B turning at 3, d_w lost',
                       'each probe\'s trend over N=256, 1,024, 4,096', 'class="dex-trend-rising"', '>\u2191</i>', '>\u2193</i>', '>~</i>', '>+</i>', '>\u00d7</i>',
@@ -4603,7 +4635,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
                                 ['another', 'thinned', 'another', 4.2, ['rising']]]) : undefined })) });
   map.render(Object.assign({}, FOCUS_PAGE, { groups: classed }));
   const c = getElementById('mapGroups').innerHTML;
-  for (const want of ['<b>1 of 2</b> candidate zones searched', '<b>2</b> laws parked in 1 classes: no zone, no search, no push',
+  for (const want of ['<b>1 of 2</b> zones dealt with: 1 searched', '<b>2</b> laws parked in 1 classes: no zone, no search, no push',
                       '<table class="dex-groups dex-classes">', '<b>changes tesseract, keeps bcc</b>', 'changes a lattice, which then reads another dimension',
                       '<b>keeps triangular</b>', '<tr class="dex-class dex-class-parked">', 'title="a lattice kept: no zone drawn, no search, no central law, no push">parked</span>',
                       '1 of 1 zone searched', '0 of 1 zone searched', '3 move it', 'S176-C12-G9</a></b> <span class=muted title="the law this row opens on: the centre a search stood on, then the law read to the largest size, then the best score">to show</span>',
@@ -4812,6 +4844,7 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
   page.groups = { contract: 'gsd-dex-groups-3', n: 4096, sizes: [4096], ladder: [64, 256, 1024, 4096], campaign: '8', laws: 0, families: 0, alone: 0,
                   searched: 0, classes: [], zones: [], differs: [] };
   page.focus.zoning = { said: 'the zoning: 152 parked, 12 mapped, 3 alone; 81 laws in 45 zones left, about 6.2 h at the pace so far', done: false,
+                        laws: 248, by: { parked: 152, mapped: 12, alone: 3, left: 81 }, hours_left: 6.2,
                         words: { parked: 'its class keeps a lattice' }, zones: { offered: 48, searched: 3, mapped: 2, left: 45 }, zones_an_hour: 7.3 };
   page.focus.paper = { said: 'paper beside the runs, in shadow: on 10 of 12 lattice starts of 2 laws at zero temperature the paper and the run agree',
                        differ: 2, paper_only: [['S182-C8-G94', 'square']], run_only: [['S182-C8-G94', 'bcc']], owed: 5 };
@@ -4826,8 +4859,8 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
   page.focus.current.search_words = 'its search reads its 1 edges again at N=16,384, 1 read';
   map.render(page);
   const g = getElementById('mapGroups').innerHTML, c = getElementById('mapCurrent').innerHTML;
-  for (const want of ['<div class="dex-zoning" id=dexZoning', '<b>the zoning: 152 parked, 12 mapped, 3 alone; 81 laws in 45 zones left, about 6.2 h at the pace so far</b>',
-                      '3 of 48 zones searched, 2 mapped, 7.3 an hour', 'parked: its class keeps a lattice', '<div class="muted dex-paper" id=dexPaper',
+  for (const want of ['<div class="dex-zoning" id=dexZoning', '<b>the zoning</b> \u00b7 laws, 248 in all: 152 parked, 12 in mapped zones, 3 alone, 81 in zones left',
+                      'zones, 3 of 48 dealt with: 3 searched (2 mapped), 0 passed over, 45 left, 7.3 an hour, about 6 h 12 min left', 'parked: its class keeps a lattice', '<div class="muted dex-paper" id=dexPaper',
                       '<b class=warn>2 differ</b>: S182-C8-G94 square, S182-C8-G94 bcc', '5 laws still to read on paper']) {
     if (!g.includes(want)) throw new Error(`916: the Dex page lacks "${want}": ${g.slice(0, 1500)}`);
   }
@@ -4853,7 +4886,7 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
   page.focus.zoning.zones = { offered: 4, searched: 3, mapped: 2, left: 0, passed_over: 1 };
   map.render(page);
   const passedOver = getElementById('mapGroups').innerHTML;
-  for (const want of ['<b>3 of 3</b> candidate zones searched, 1 passed over', '3 of 3 zones searched, 2 mapped, 1 passed over']) {
+  for (const want of ['<b>4 of 4</b> zones dealt with: 3 searched (2 mapped), 1 passed over, 0 left', 'zones, 4 of 4 dealt with: 3 searched (2 mapped), 1 passed over, 0 left']) {
     if (!passedOver.includes(want)) throw new Error(`927: a zone passed over is still counted as one to search (study 183 stood at 24 of 28 with 3 passed over): lacks "${want}": ${passedOver.slice(0, 900)}`);
   }
   page.groups.found = { said: '2,304 readings of 102 zones\u2019 starts: 2,049 settled, in 26 outcomes the instrument tells apart; nothing acts on it',

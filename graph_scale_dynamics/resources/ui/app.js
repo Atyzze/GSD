@@ -232,9 +232,9 @@ function rungLadderRow(){
     const top=Math.max(...raw.filter(v=>v!==null));
     const [scale,prefix]=[[1e15,'P'],[1e12,'T'],[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,'']].find(([at])=>top>=at)||[1,''];
     const one=v=>{if(v===null)return '\u2013';const x=v/scale;return x>=100?String(Math.round(x)):String(Number(x.toPrecision(x<1?2:3)));};
-    const at=limit!==null&&raw[3]!==null&&raw[3]>=limit;
-    const text=raw.map(one).join('/')+(prefix?' '+prefix:'')+(at?' \u25b2':'');
-    return at?`<span class=warn>${esc(text)}</span>`:esc(text);
+    const cut=(+r.budget_ended_seeds||0)>0, past=(+r.work_past_own||0)>0;
+    const text=raw.map(one).join('/')+(prefix?' '+prefix:'')+(cut?' \u25b2':'')+(past?' \u2191':'');
+    return cut||past?`<span class=warn>${esc(text)}</span>`:esc(text);
   };
   const lawsCell=(r,laws,strong)=>strong?count(r[laws]):plain(r[laws]);
   const timeBand=r=>{
@@ -299,7 +299,7 @@ function rungLadderRow(){
      cell:r=>lawsCell(r,'queued_laws',false), foot:()=>`<b>${esc(sum('queued_laws'))}</b>`},
     {g:'evolve', head:'time per seed', nowrap:true, title:'Wall time of one seed at this N (one law, one random seed, all its graphs): fastest, median, slowest 5% and slowest; + not finished, stopped runs counted.',
      cell:timeBand, foot:()=>em},
-    {g:'evolve', head:'work', nowrap:true, w:168, title:'Work one seed used at this N, in the engines\u2019 units: lightest 5%, median, heaviest 5%, most, and the limit (its budget). \u25b2 a seed was cut at its limit.',
+    {g:'evolve', head:'work', nowrap:true, w:168, title:'Work of one seed at this N in engine units (5%, median, 95%, most, the size\u2019s limit); \u25b2 a seed cut by its budget, under its limit, \u2191 one past its own budget',
      cell:workBand, foot:()=>em},
     {g:'evolve', head:'memory', nowrap:true, title:'Peak memory of one seed at this N, as seeds vary: the lightest, the median, the heaviest 5% and the heaviest.',
      cell:memBand, foot:()=>em},
