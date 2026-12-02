@@ -29,6 +29,13 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 932
+
+* **A number that orders and a number that names are two numbers.** The zones' numbers were their places in the
+  search's order, so a name changed whenever the order did. Keep the order as a rank beside a name given once.
+* **Count a page's numbers against the data before writing the page.** 184's dex has 111 zones, 103 in 46 classes and
+  8 in none; the Top page was checked against that before it was drawn.
+
 ## From the session of 931
 
 * **A fallback written for one path is a stall on the next.** The search read a centre from the dex's campaign or

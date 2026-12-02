@@ -351,18 +351,9 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    next ones, reordered on the operator's points of 2026-12-02 09:24 and their go of 10:08: **929** (made) the Dex
    page one story: five phases, one ledger, local time and a clock, the ladder's marks from their own counts;
    **930** (made) pages that update in place, the law page reading the dex; **931** (made) verified before zoned,
-   every tick saying its failure, study 185 designed; **932** classes the unit of the result (its acceptance in
+   every tick saying its failure, study 185 designed; **932** (made) classes the unit of the result under names
+   that do not move; **933** each class pushed to its N limit, every first chunk priced (its acceptance in
    `docs/agent/NEXT_BUILD.md`); then, each with its acceptance:
-
-   **933, each class pushed to its N limit, every first chunk priced** (the old 930, roadmap item 5, and the operator's
-   option C of 10:08: "we set a budget in advance for everything. And then we note it down whenever it's exceeded so we
-   can investigate it afterwards"). The push phase takes one central law a class to the largest N it fits
-   (`push_reach`'s two reserves), verified from the ground up, stopping at a size worth its cost; a size between rungs
-   run and probed and kept out of the frozen score; the first seed that finishes read at once. The push's ladder and the
-   zone search price a first chunk before they start it, as the decision engine does (`decisions/engine.first_chunk_prediction`,
-   read, not edited): one priced over its budget is not started, one that still passes is noted (929 counts it on the
-   ladder) and listed in the bundle. **Acceptance**: the old 930's three lines; every class's central law on the push
-   list in the classes' order; a first chunk priced over its budget is not started on either path, in a test.
 
    **934, the zoning as a benchmark** (the old 931): its unit a class verified again by each engine, no database, a spec
    and a conformance test; its first number the time 184 took to search a recorded zone again. **Acceptance**: one

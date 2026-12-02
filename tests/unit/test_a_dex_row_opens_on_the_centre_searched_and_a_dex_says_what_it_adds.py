@@ -65,8 +65,12 @@ def test_the_law_in_focus_says_its_candidate_zone_its_class_and_the_region_searc
     place = focus.placed(state, summary)["place"]
     assert place == {"zone": 4, "class": 25, "class_name": "changes square and cubic, keeps bcc", "role": "changes",
                      "region": "Z6", "region_study": "178",
-                     "words": "candidate zone 4 of the Dex page, class 25 (changes square and cubic, keeps bcc), "
+                     "words": "zone 4 of the Dex and Top pages, class 25 (changes square and cubic, keeps bcc), "
                               "study 178's Z6, searched again"}
+    found = dict(state["dex_groups"], found={"zone_class": {"4": "K3f9a1c"}})
+    words = focus.placed({"dex_groups": found}, summary)["place"]["words"]
+    assert words.startswith("zone 4 of the Dex and Top pages, class K3f9a1c (changes square and cubic, keeps bcc)"), (
+        "932: a law names the class found for its zone, by its name that does not move")
     alone = focus.placed({}, {"law": "q", "search": {"class": {"name": "keeps bcc"}}})["place"]
     assert alone["zone"] is None and alone["words"] == "class: keeps bcc", "a law of no dex zone still says its class"
     assert focus.placed({}, None) is None

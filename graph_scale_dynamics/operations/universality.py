@@ -202,13 +202,15 @@ def outcome_words(first: dict) -> str:
     return f"{word} at ({read})"
 
 
-def outcomes_of(readings: list[dict]) -> tuple[list[dict], dict[tuple, str]]:
+def outcomes_of(readings: list[dict], registry: dict | None = None) -> tuple[list[dict], dict[tuple, str]]:
+    from graph_scale_dynamics.operations import names as N
     found: list[dict] = []
     where: dict[tuple, str] = {}
     for reading in sorted((r for r in readings if r["settled"]), key=_order):
         home = next((entry for entry in found if same_outcome(entry["first"], reading)), None)
         if home is None:
-            home = {"name": f"O{len(found) + 1}", "first": reading, "readings": 0, "starts": {}, "laws": set()}
+            name = f"O{len(found) + 1}" if registry is None else N.outcome_name(registry, reading, same_outcome)
+            home = {"name": name, "first": reading, "readings": 0, "starts": {}, "laws": set()}
             found.append(home)
         home["readings"] += 1
         home["starts"][reading["start"]] = home["starts"].get(reading["start"], 0) + 1
@@ -224,10 +226,12 @@ def outcomes_of(readings: list[dict]) -> tuple[list[dict], dict[tuple, str]]:
     return out, where
 
 
-def found(zones: list[dict], conditions: dict[str, dict]) -> dict:
+def found(zones: list[dict], conditions: dict[str, dict], registry: dict | None = None) -> dict:
+    from graph_scale_dynamics.operations import names as N
     readings = [dict(reading, law=str(law)) for zone in zones for law in zone.get("laws") or []
                 if conditions.get(str(law)) for reading in observations(conditions[str(law)])]
-    outcomes, where = outcomes_of(readings)
+    outcomes, where = outcomes_of(readings, registry)
+    place = {entry["name"]: index for index, entry in enumerate(outcomes)}
     said = {entry["name"]: entry["said"] for entry in outcomes}
     classes: dict[tuple, dict] = {}
     by_start: set[tuple] = set()
@@ -237,7 +241,7 @@ def found(zones: list[dict], conditions: dict[str, dict]) -> dict:
         if first is None:
             continue
         mine = observations(conditions[first])
-        reaches = sorted({where[(first, r["start"])] for r in mine if r["settled"]}, key=lambda name: int(name[1:]))
+        reaches = sorted({where[(first, r["start"])] for r in mine if r["settled"]}, key=lambda name: place[name])
         loose = [r["start"] for r in mine if not r["settled"]]
         if not reaches:
             unsettled.append(int(zone["number"]))
@@ -250,8 +254,9 @@ def found(zones: list[dict], conditions: dict[str, dict]) -> dict:
         entry["term_sets"].add(", ".join(zone.get("terms") or []))
         entry["unsettled_starts"] += len(loose)
         placed[int(zone["number"])] = tuple(reaches)
-    ranked = sorted(classes.values(), key=lambda entry: (-entry["laws"], [int(n[1:]) for n in entry["reaches"]]))
-    names = {tuple(entry["reaches"]): f"K{place + 1}" for place, entry in enumerate(ranked)}
+    ranked = sorted(classes.values(), key=lambda entry: (-entry["laws"], [place[n] for n in entry["reaches"]]))
+    names = {tuple(entry["reaches"]): (f"K{rank + 1}" if registry is None else N.class_name(registry, entry["reaches"]))
+             for rank, entry in enumerate(ranked)}
     listed = [{"name": names[tuple(entry["reaches"])], "reaches": entry["reaches"],
                "said": "; ".join(said[name] for name in entry["reaches"]), "zones": sorted(entry["zones"]),
                "laws": entry["laws"], "term_sets": len(entry["term_sets"]),
@@ -260,7 +265,9 @@ def found(zones: list[dict], conditions: dict[str, dict]) -> dict:
     held = sum(entry["readings"] for entry in outcomes)
     most = sorted(outcomes, key=lambda entry: -entry["readings"])
     large = [entry for entry in most if held and entry["readings"] >= 0.02 * held]
-    return {"contract": FOUND_CONTRACT, "at": utc_now(), "rule": dict(RULE), "outcomes": outcomes, "classes": listed,
+    return {"contract": FOUND_CONTRACT, "at": utc_now(), "rule": dict(RULE, named=N.SAID if registry is not None
+                                                                     else "by rank"),
+            "outcomes": outcomes, "classes": listed,
             "zone_class": {str(number): names[key] for number, key in sorted(placed.items())},
             "unsettled": {"zones": sorted(unsettled), "readings": loose_readings},
             "counts": {"zones": len(zones), "classed": len(placed), "readings": len(readings), "settled": held,

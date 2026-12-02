@@ -1209,7 +1209,7 @@ async function pageChecks() {
       said: 'square another, bcc kept', at_n: 4096, shapes: { square: 'branching', bcc: 'flat' }, steadied: ['bcc'], scheme: '915',
       starts: [['empty', 'empty', 'nothing', 'nothing', null, []], ['square', 'another', 'thickened', 'another', 2.01, ['apart']],
         ['bcc', 'kept', 'untouched', 'its own', 3.0, []]] },
-    dex: { zone: 4, class: 25, name: 'changes square, keeps bcc' }, place: { region: null, how: 'in focus now' },
+    dex: { zone: 4, class: 25, name: 'changes square, keeps bcc', found: 'K3f9a1c' }, place: { region: null, how: 'in focus now' },
     scores: { frozen: { score: 27, of: 27, parts: {}, said: 'the score a law was recorded with' },
       makes: { score: 2.5, of: 26, parts: { square: 2, given: 0.5 }, late: [], said: 'what a law makes or changes' } },
     zones: [{ how: 'its centre', label: 'S182-C8-G94', region: 'Z6', stage: 'mapped', edges: 2, held: 1, held_to: null,
@@ -1326,7 +1326,7 @@ async function pageChecks() {
   const place = nodesWhere(root, (n) => hasClass(n, 'candidate-place'));
   if (place.length !== 1) throw new Error(`${place.length} blocks of class, zone and push on the law page`);
   const placeText = String(place[0].textContent);
-  ['changes square, keeps bcc', 'class 25 and candidate zone 4 of the Dex page', 'its eight starts at N=4,096',
+  ['changes square, keeps bcc', 'class K3f9a1c, zone 4 of the Dex and Top pages', 'its eight starts at N=4,096',
     'its centre of the zone around S182-C8-G94, region Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
     '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', 'about 11 min', '0.53 (0.53 from here)',
     '4.27 (4.8 from here)', '1.1 GiB', '4.5 GiB', 'about 1.4 h', 'on a threshold, classed as recorded: bcc', 'read by scheme 915',

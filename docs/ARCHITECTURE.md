@@ -1299,6 +1299,25 @@ same word and, for kept, another and a line, each exponent read on both or neith
 and counts what a class by start would give (`by_start`). `group` keeps it under `state["dex_groups"]["found"]`.
 It reads nothing but the conditions and decides nothing.
 
+**Names that do not move** (932, `operations/names.py`, `gsd-names-1`, the flag `kept_names`). A class is the unit of
+the result, so its name must not change as the dex grows: before 932 an outcome was O and its rank, a class K and its
+rank by laws, and a candidate zone its place in the search's order, so K11 became K12 when a larger class appeared.
+The registry keeps three maps: a zone's key (its class's words by the scheme in force, its terms and its dynamics; a
+region by its centre; a law alone by its id) to the number it was first given; each outcome's first reading and
+name; each class's outcomes to its name. A new outcome is named `O` and six hex characters of a hash of its word and
+(d_s, d_V, d_w) to one decimal, a new class `K` and a hash of its outcomes, so two folders that find the same
+outcomes give them the same names; a new zone takes the next number. `universality.found` names from it when given
+one; `dex_groups.group` numbers its zones from it (`numbered`), keeps the search's order apart as each zone's `rank`
+(`order_of` reads the rank), seeds it once from the dex read in (`registry_of`), and saves it merged with what another
+writer saved (`names.save`: a key kept, a number taken twice moved). `register.of` numbers the register's zones from
+it (`numbers_of`; a grouped zone by its group's number), `dex.of_folder` hands it to the dex and `write_folder` saves
+what the dex added, and the dex carries it (`kept_names`), so a study that reads the dex in keeps its names. The
+Top page lists the register by class (`register.by_class`, `gsd-register-top-2`): each class with its outcomes'
+words, its zones folded under it, the scheme's words for them, how deep it was read in the dex and here, and its
+central law (`central_of`: the deepest verified central law among its zones); the zones no class holds stand apart.
+The Dex page draws one table of classes (`classTable` in `map.js`): each found class with the scheme's words for its
+zones beside it, what parks, and its zones and laws; the outcomes fold beside it.
+
 **The timings of every campaign** (918). `kappa_seconds.scan` was called only from `run_engine_campaign`; the
 controller's loop skips the push campaign and the edges' campaign before it, so their sizes had no curvature
 timing and no most work on the fleet ladder. `controller.timings_of_a_campaign_no_engine_pass_reads` scans them.
