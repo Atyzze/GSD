@@ -1347,3 +1347,29 @@ never refitted under a running study. `sample` is resumable and splits into part
     python3 tools/work_unit_fit.py sample --out <rows.jsonl> [--laws 48] [--part 0 --parts 2]
     python3 tools/work_unit_fit.py write <rows.jsonl> [<rows.jsonl> ...]     # fit them and write the reading
     python3 tools/work_unit_fit.py show                                      # the committed fit
+
+## tools/zone_benchmark.py
+
+The zoning as a benchmark (934, `operations/zone_bench.py`, contracts `gsd-zone-bench-spec-1` and
+`gsd-zone-bench-1`): a zone, a class or a law of a dex run again by each engine from the dex alone, with no database,
+and every chain compared with the record to the bit. `spec` takes the laws (a zone's, every zone's of a class the
+dex's register finds, or one law), each with its spec, and every run the dex records of them as a job: its size, seed
+and replicate, the way it was run (the key of its row in the dex's `executions.ndjson.gz`: the job's one-shot policy
+with its budget, given starts and work weights, its sweeps multiplier, its record points and the engine's version),
+the digest of each chain (`DIGEST`: termination, edges at the end and at their peak, the largest degree, the moves,
+the accepted moves and the work) and the seconds the record took on its host. `run` runs each job on each engine
+named and says, per engine, how many runs read to the bit and how long they took here against the record; a chain
+that reads otherwise is named with its field, and an engine that does not cover one of the law's terms (the
+assembly engine's coverage) says so and is not run.
+
+    python3 tools/zone_benchmark.py spec <dex> --zone 9 [--central] [--to 1024] [--source <name>] [--rebuild] --out <spec.json>
+    python3 tools/zone_benchmark.py spec <dex> --class K12 --out <spec.json>
+    python3 tools/zone_benchmark.py spec <dex> --law 02c582c1 --out <spec.json>
+    python3 tools/zone_benchmark.py run <spec.json> --engine python --engine rust [--n 64 --n 256] [--json <file>]
+
+A dex written before 934 records no execution: `spec` counts its chains as `without_execution`. `--rebuild` makes
+each one again from its study's design in this tree (`zone_bench.rebuilt`: the design's campaign of that number, its
+dex campaign laddered to the design's verify level, then `job_creation.one_shot_policy` at the chain's size, with
+its recorded sweeps multiplier), where the chain's campaign is one the design makes; the others stay without, and a
+rebuild that is wrong reads otherwise, never to the bit by chance. The record's seconds are the fleet host's, its id
+in the dex's hosts table: the time here is this host's, on whatever else it runs.
