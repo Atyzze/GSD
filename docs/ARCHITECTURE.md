@@ -1241,14 +1241,29 @@ zone's choice, and the zoning counts them `central`.
 seconds for every law at every size (a seed's chains summed, averaged over seeds and sources) in the flag
 `dex_seconds`; `dex_groups._by_size` prices a seed left to run from it, times `wall_ratio` (the median of this
 folder's wall time over the record's at that size, from five laws on, else one), and falls back to the folder's
-own median, then to a guess it marks. `dex_groups.timeline` gives the Dex page its phases: the check (from its
-first run to the second size's first buy, or to the zone's choice), the second size (bought to read, its rest at
-the pace so far), and the zoning (zones searched of zones offered, its rest from `zoning`'s pace), each with
-`elapsed_seconds` and `left_seconds`. `register.top` reads the register's document into what the Top page lists
+own median, then to a guess it marks. Since 929 `dex_groups.timeline` gives the Dex page five phases, every one from
+the first minute, in order (`PHASES`): **read in** (every law of the dex taken, with the mode and how many are
+trusted as recorded, to run here and cannot run here), **verify** (the laws run here again and judged, from the
+check's start to the last of them; a law trusted as recorded is not run and not counted as verified; a law the
+folder cannot run, `dex_check.cannot`, is neither run nor owed, so its seeds are never priced as left), **class**
+(the laws classed at N=4,096, then the second size read on one seed: two steps of one phase, its share the mean of
+the two), **zone** (zones dealt with, searched or passed over, of zones offered, with the zones searched now and
+their place among those offered, from `zoning`'s ledger) and **push** (the central laws the zoning put on the push
+list, pushed of listed, `zone_pushes`; it runs beside the zoning). Each carries `state` (not begun, under way,
+done), its own `share`, `elapsed_seconds` and `left_seconds`; `phase_now` is the first not done, and nothing blends
+two phases into one share. `zoning.reading` is the one ledger the page's lines read: every law under one word,
+summing to the dex's laws, and every zone offered searched, passed over or left, with the searching ones' places
+(`now`). `dex_check.read_behind` reads the chains behind a zone the search verified by its print alone
+(`zone_search.advance` notes a recorded centre's reading with no chain check): once the dex pass finds its chains
+here, the zone is to the bit where they agree with the record and read otherwise where one differs. `register.top` reads the register's document into what the Top page lists
 (each zone's law shown, terms and couplings, the largest size imported and run here, verified and read
 otherwise, box and edges), written to the flag `dex_register_top` by `dex.write_folder` and served by
 `/api/focus/top`. `observability/kappa_seconds.py` keeps a sample of every seed's work beside the most
-(`work_band`: 5%, median, 95%). The rows of `zone_live.reading` and `law_place.reading` carry the law's `terms`,
+(`work_band`: 5%, median, 95%) and, since 929, each seed against its own budget as its work record has it
+(`rung_terminal.work.budget`): the heaviest share of it, the budgets seen at the size (a longer chain or a law bought
+on merit has a larger one than the size's), and how many seeds passed theirs, in a first chunk or after it. The
+fleet ladder marks ▲ where a seed was cut by its budget (`budget_ended_seeds`: stopped before a chunk that would not
+fit, so under its limit) and ↑ where one passed its own budget (`work_past_own`); the study view sums both. The rows of `zone_live.reading` and `law_place.reading` carry the law's `terms`,
 so a page can draw the chip of "term 2".
 
 **A push followed on the law's page** (920). `push.run_rows` reads every simulation job of a law in any campaign
@@ -1335,7 +1350,11 @@ and the end. The Top page (`/top`, `GSD_TOP` in `map.js`) reads `/api/focus/top`
 the runs under way with the memory each holds now and at most from the executor's heartbeat (`push.slot`,
 `push._memory_of`), the list with who put each law there and its order buttons, the laws waiting and those done, the
 law's ladder as a timeline with its break-points marked, the rung table and its memory over N against the reach, and
-the study's laws by the deepest N any run of theirs has finished (`push.deepest`). The focus's depth campaign (part
+the register of zones; the list of the study's ten deepest laws (`push.deepest`) is still served and no longer drawn
+(929). Every time on the Dex, Top and law pages is drawn in the viewer's time zone (`GSD_SYSTEM.clockLocal`), and
+the header's clock shows the server's time on its last answer (its `Date`), every four seconds, amber after twelve
+without one. *Working now* gives the second size's runs a role of their own (`zone_live.CLASSING`) and holds its
+columns at fixed widths. The focus's depth campaign (part
 D) takes no law since 893; its readings are kept. **A pushed law keeps the code it was pushed with** (894,
 `push.home_of`): the Top page, Home's live rows (`overview._pushed_as`, `pushed_as`) and the push campaign's law page
 (`law_elsewhere.pushed_as`) name it and link it by the label and campaign it was pushed from, not by its code in the

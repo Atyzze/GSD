@@ -121,6 +121,40 @@ def read_again(repo, state: dict, root: Path | None, blobs: Path | None, science
     return done
 
 
+def read_behind(repo, state: dict, root: Path | None, blobs: Path | None, science: str | None) -> int:
+    from graph_scale_dynamics.operations import imports, register
+    noted = register.held(state).get("verified") or {}
+    behind = {law: entry for law, entry in noted.items()
+              if entry.get("how") != register.TO_THE_BIT and entry.get("campaign") and not entry.get("chains_read")}
+    if not behind:
+        return 0
+    folder = None if root is None else Path(root) / imports.FOLDER
+    changed = 0
+    for law, entry in sorted(behind.items()):
+        rows: list[dict] = []
+        for record in records(state):
+            path = path_of(folder, str(record["bundle"]))
+            if path is not None:
+                rows += recorded(path).get(law) or []
+        own = chains_here(repo, str(entry["campaign"]), blobs, {law}, study=str(state["study"]), science=science)
+        if not own:
+            continue
+        check = judged(rows, own, [law], by=by_of(str(state["study"])), science=science)[law]
+        entry["chains_read"] = utc_now()
+        entry["agree"], entry["differ"] = int(check.get("agree") or 0), int(check.get("differ") or 0)
+        if entry["agree"] and not entry["differ"]:
+            entry["how"], entry["here"] = register.TO_THE_BIT, True
+        elif entry["differ"]:
+            entry["how"], entry["here"] = register.OTHERWISE, False
+            entry["where"] = list(entry.get("where") or []) + [
+                {"start": "its chains", "what": "the chains run again", "recorded": "the record",
+                 "read": f"{entry['differ']} of {entry['differ'] + entry['agree']} differ"}]
+        changed += 1
+    if changed:
+        state.setdefault("events", []).append({"at": utc_now(), "verified_by_chains": changed})
+    return changed
+
+
 def owed(repo, state: dict | None) -> list[str]:
     if not first(state) or (state or {}).get(ZONE):
         return []
@@ -404,9 +438,9 @@ def imported_first(state: dict, without: set[str], laws: dict[str, dict]) -> dic
         name = f"study {origin.get('study') or '?'}'s {zone.get('region') or zone.get('label')}"
         code = entry.get("code") or zone.get("label") or centre[:12]
         edges = sum(1 for p in prior.values() if p.get("hi") is not None)
-        why = (f"{code}, the centre of {name}, searched again from nothing it recorded: its {edges} recorded edges "
-               f"read first, inside and outside, every other line from its recorded extent; a line that reads as "
-               f"recorded is done in two reads, one that does not is stepped and halved from there")
+        why = (f"{code}, the centre of {name}, searched again from what the dex recorded: its {edges} recorded "
+               f"edges read first, inside and outside, every other line from its recorded extent; a line that reads "
+               f"as the dex has it is done in two reads, one that does not is stepped and halved from there")
         from graph_scale_dynamics.operations import dex_groups
         numbers = dex_groups.zone_of(state)
         mates = sorted(law for law, number in numbers.items() if number == numbers.get(centre) and law in laws)
@@ -493,12 +527,14 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
     if not first(state) or not records(state):
         return None
     chosen_before = bool(state.get(ZONE))
-    if chosen_before and not register.verifying(state):
-        return None
     clock = time.monotonic() if now is None else float(now)
     if not force and clock - _LAST.get(str(state["study"]), -1e18) < EVERY_SECONDS:
         return None
     _LAST[str(state["study"])] = clock
+    if chosen_before and not register.verifying(state):
+        if read_behind(repo, state, root, blobs, science_contract.science()[0].get("sha256")):
+            focus.save(repo, state)
+        return None
     campaign_id = study_seed.campaign_of(state)
     check = state.setdefault(STATE, {"contract": CONTRACT, "began_utc": utc_now(), "laws": {}})
     check["campaign"] = campaign_id
@@ -595,7 +631,7 @@ def words(state: dict) -> str | None:
         return (f"{taken} ({said}); {left:,} law{'' if left == 1 else 's'} the record holds no whole reading of "
                 f"{'is' if left == 1 else 'are'} run here first, then a zone is chosen")
     if zone is None and mode == register.ONE_A_ZONE and again:
-        return (f"{taken} ({said}); one reading a zone is run here and compared with the record before a zone is "
+        return (f"{taken} ({said}); one reading a zone is run here and compared with the dex before a zone is "
                 f"chosen: {again:,} still to read")
     if zone is None:
         return (f"verifying the dex first: {len(check.get('laws') or {}):,} of {held:,} laws read "
@@ -625,6 +661,6 @@ def reading(state: dict | None) -> dict | None:
 __all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "NOT_BEGUN", "SCORES_FLAG", "STATE", "ZONE", "by_of", "cannot",
            "cannot_run", "chains_here", "choose", "controls", "decided", "first", "judged",
            "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "not_begun", "owed", "path_of",
-           "problems_here", "read_to_level", "reading", "recorded",
+           "problems_here", "read_behind", "read_to_level", "reading", "recorded",
            "records", "note_scores", "note_seconds", "scores_of", "scores_recorded", "searched", "seconds_of",
            "seconds_recorded", "taken", "to_judge", "verdict_of", "waiting", "words", "zones_only"]

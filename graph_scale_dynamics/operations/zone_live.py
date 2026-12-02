@@ -7,7 +7,9 @@ from graph_scale_dynamics.operations import law_code as LC
 
 CONTRACT = "gsd-zone-now-1"
 PUSHED, ZONE, ZONE_SEEDS, DEPTH, DEX, BLIND, OTHER = "the N-push", "zone", "zone seeds", "depth", "Dex laws", "blind", "other"
-ROLES = (PUSHED, ZONE, ZONE_SEEDS, DEPTH, DEX, BLIND, OTHER)
+CLASSING = "class"
+ROLES = (PUSHED, CLASSING, ZONE, ZONE_SEEDS, DEPTH, DEX, BLIND, OTHER)
+ZONE_LIKE = (PUSHED, CLASSING, ZONE, ZONE_SEEDS, DEPTH)
 WINDOW_HOURS = 6
 RECENT_SECONDS = 3600.0
 RUNNING = "running"
@@ -132,9 +134,26 @@ def search_part(state: dict, campaign: str, law: str) -> str | None:
     return None
 
 
+def second_of(state: dict | None) -> dict:
+    from graph_scale_dynamics.operations import dex_groups
+    return (((state or {}).get(dex_groups.STATE) or {}).get(dex_groups.SECOND)) or {}
+
+
+def classing(state: dict | None, campaign: str, law: str) -> bool:
+    second = second_of(state)
+    edges = str(((state or {}).get("campaigns") or {}).get("E") or "")
+    return (bool(edges) and str(campaign) == edges and str(law) in (second.get("bought") or {})
+            and not second.get("done_utc"))
+
+
 def part_of(state: dict, role: str, campaign: str, law: str) -> str:
     from graph_scale_dynamics.operations import focus as F
     current = state.get("current") or {}
+    if role == CLASSING:
+        second = second_of(state)
+        from graph_scale_dynamics.operations import dex_groups
+        n, seeds = int(second.get("n") or dex_groups.SECOND_N), int(second.get("seeds") or dex_groups.SECOND_SEEDS)
+        return f"its class read again at N={n:,}, {seeds} seed{'' if seeds == 1 else 's'}"
     campaigns = {str(c) for c in (state.get("campaigns") or {}).values()}
     if role == ZONE:
         found = search_part(state, campaign, law)
@@ -205,17 +224,21 @@ def _count(cell: dict, status: str) -> int:
     return int((cell.get(status) or {}).get("count") or 0)
 
 
-def planned_of(spec: dict | None, role: str) -> tuple[list[int], int]:
-    from graph_scale_dynamics.operations import dex_check
+def planned_of(spec: dict | None, role: str, second: dict | None = None) -> tuple[list[int], int]:
+    from graph_scale_dynamics.operations import dex_check, dex_groups
     spec = spec or {}
     if role == DEX:
         sizes, _level, seeds = dex_check.level_of(spec)
         return sizes, seeds
+    if role == CLASSING:
+        top = int((second or {}).get("n") or dex_groups.SECOND_N)
+        return ([int(n) for n in spec.get("ladder") or [] if int(n) <= top],
+                int((second or {}).get("seeds") or dex_groups.SECOND_SEEDS))
     policy = ((spec.get("engine") or {}).get("policy") or {})
     return [int(n) for n in spec.get("ladder") or []], int(spec.get("default_seeds") or policy.get("seeds") or 3)
 
 
-def law_rows(repo, rows: list[dict], medians_of) -> list[dict]:
+def law_rows(repo, rows: list[dict], medians_of, second: dict | None = None) -> list[dict]:
     by: dict[tuple[str, str], list[dict]] = {}
     for row in rows:
         by.setdefault((row["campaign"], row["law"]), []).append(row)
@@ -227,7 +250,7 @@ def law_rows(repo, rows: list[dict], medians_of) -> list[dict]:
         for law in laws:
             running = by[(campaign, law)]
             role = running[0]["role"]
-            sizes, seeds = planned_of(spec, role)
+            sizes, seeds = planned_of(spec, role, second)
             sizes = sorted(set(sizes) | {int(r["n"]) for r in running})
             cells = jobs.get(law) or {}
             planned = len(sizes) * seeds
@@ -432,8 +455,10 @@ def reading(repo, state: dict | None, *, now: datetime | None = None) -> dict | 
         if (campaign, law) not in named:
             named[(campaign, law)] = law_place.terms_of(F._spec_of(repo, campaign, law))
         role = roles.get(campaign, OTHER)
+        if role == ZONE and classing(state, campaign, law):
+            role = CLASSING
         at = row.get("started_utc") or row.get("updated_utc")
-        medians = zone_medians if role in (PUSHED, ZONE, ZONE_SEEDS, DEPTH) else fleet
+        medians = zone_medians if role in ZONE_LIKE else fleet
         home = push.home_of(state, law) if role == PUSHED else None
         rows.append({"role": role, "part": part_of(state, role, campaign, law), "campaign": campaign, "law": law,
                      "terms": named[(campaign, law)],
@@ -441,7 +466,7 @@ def reading(repo, state: dict | None, *, now: datetime | None = None) -> dict | 
                      "home": (home or {}).get("campaign") or campaign, "n": int(row["n"]), "seed": int(row["seed"]),
                      "started_utc": at, "seconds": seconds_since(at, now), "typical": medians.get(str(int(row["n"])))})
     rows.sort(key=lambda r: (ROLES.index(r["role"]), -(r["seconds"] or 0.0)))
-    laws = law_rows(repo, rows, lambda role: zone_medians if role in (PUSHED, ZONE, ZONE_SEEDS, DEPTH) else fleet)
+    laws = law_rows(repo, rows, lambda role: zone_medians if role in ZONE_LIKE else fleet, second_of(state))
     workers = Counter(r["role"] for r in rows)
     found_analyses = repo.conn.execute(
         "SELECT SUM(CASE WHEN status='leased' THEN 1 ELSE 0 END) AS running, "
@@ -477,7 +502,7 @@ def safe(repo, state: dict | None) -> dict | None:
         return {"contract": CONTRACT, "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
 
 
-__all__ = ["BEING_READ", "BLIND", "CONTRACT", "DECIDED", "DECIDER", "DEPTH", "DEX", "FAILED", "HELD", "JUDGED",
+__all__ = ["BEING_READ", "BLIND", "CLASSING", "CONTRACT", "DECIDED", "DECIDER", "DEPTH", "DEX", "FAILED", "HELD", "JUDGED",
            "NEXT_DUE", "NOT_STARTED", "OTHER", "QUEUED", "READ", "PUSHED", "ROLES", "RUNNING", "STAGES", "ZONE",
-           "ZONE_SEEDS", "law_rows", "order", "pace", "part_of", "planned_of", "reached", "reading", "rings_of",
-           "roles_of", "safe", "search_part", "seconds_since", "typical", "when", "where"]
+           "ZONE_LIKE", "ZONE_SEEDS", "classing", "law_rows", "order", "pace", "part_of", "planned_of", "reached", "reading", "rings_of",
+           "roles_of", "safe", "search_part", "second_of", "seconds_since", "typical", "when", "where"]

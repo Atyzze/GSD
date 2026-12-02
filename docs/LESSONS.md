@@ -29,6 +29,22 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 929
+
+* **A number on a page is read against the limit it was held to, not the one printed beside it.** The ladder drew
+  1.72 T against the size's 1.6 T and the first answer to the operator called it an overrun through the first
+  chunk; the design gives a longer chain twice the budget, so that seed used 1.72 T of 3.2 T. Read the seed's own
+  record (`rung_terminal.work.budget`) before saying a limit was passed, and take the claim back at once when it was.
+* **Two counts of one thing on one page will disagree, and the reader cannot tell which.** "3 of 23", "1 of 21" and
+  "searching zone 22" were each right by their own count. One ledger, every line reading it, every word saying
+  whether it counts laws or zones.
+* **A premise of a criterion is a claim to measure before the study starts.** 927 wrote that a dex of 916 holds no
+  readings; `register.mode_for` read the dex and took it as recorded, so P1 could not hold. Run the mode the folder
+  will take on the dex it will be given, before the criterion is committed.
+* **A verifier with nothing to compare must not report agreement.** The zone search noted a recorded centre by its
+  print alone and the page said "within the probes' tolerances" where its chains, never compared, were the same to
+  the bit; say what was compared, and compare the chains when they are there.
+
 ## From the session of 927
 
 * **When a loop stops, look first for the stamp a finished pass writes.** Study 183's bundle looked like a search

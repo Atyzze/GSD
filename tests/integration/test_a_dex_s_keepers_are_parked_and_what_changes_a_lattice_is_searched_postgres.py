@@ -172,7 +172,7 @@ def test_keepers_get_no_zone_and_no_push_the_changer_s_zone_is_searched_by_the_c
         zoning = state["zoning"]
         assert zoning["done"] and zoning["done_utc"] and zoning["by"]["parked"] == 2 and zoning["by"]["mapped"] == 2, (
             "916: every law of the dex is parked or in a mapped zone: the zoning says it is done, and when")
-        assert zoning["zones"] == {"offered": 1, "searched": 1, "mapped": 1, "left": 0, "passed_over": 0}
+        assert zoning["zones"] == {"offered": 1, "searched": 1, "mapped": 1, "left": 0, "passed_over": 0, "searching": 0, "waiting": 0}
         assert any(event.get("zoning") == "done" for event in state["events"])
         edge = search["edges"]["term 1 c0 +"]
         assert edge["told"]["from_n"] == 4096 and edge["told"]["at_n"] == 16384, "what 4,096 foretold, kept beside 16,384"

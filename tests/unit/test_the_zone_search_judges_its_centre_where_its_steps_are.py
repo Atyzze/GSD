@@ -144,7 +144,7 @@ def test_the_centre_of_an_imported_zone_is_chosen_once_its_law_is_verified():
     chosen = dex_check.imported_first(state, set(), laws)
     assert chosen["centre"] == CENTRE and chosen["prior"]["term 1 c0 +"] == {"lo": 0.8, "hi": 0.9}
     assert chosen["imported"] == {"study": "178", "region": "Z1", "label": "S178-C15-G2302", "edges": 1}
-    assert "searched again from nothing it recorded" in chosen["why"]
+    assert "searched again from what the dex recorded" in chosen["why"]
     assert dex_check.imported_first(state, {CENTRE}, laws) is None, "searched once"
     assert dex_check.imported_first(state, set(), {CENTRE: dict(laws[CENTRE], verdict="denied")}) is None, (
         "a centre whose chains did not reproduce is not searched as recorded")

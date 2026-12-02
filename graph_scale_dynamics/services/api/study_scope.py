@@ -16,6 +16,7 @@ CONTRACT = "gsd-study-scope-1"
 TOP = 100
 _LADDER_ADDS = ("abandoned", "analysing", "attempts", "chains", "completed", "done_without_artifact", "graphs",
                 "interrupted", "budget_ended_seeds", "budget_ended_laws", "running_laws", "queued_laws", "running_graphs",
+                "work_past_own", "work_first_past_own",
                 "running_memory_bytes",
                 "analysing_laws", "queued_analyses_laws",
                 "interrupted_seconds", "kappa_timed_measurements", "laws", "measured", "memory_timed_attempts",
@@ -23,7 +24,8 @@ _LADDER_ADDS = ("abandoned", "analysing", "attempts", "chains", "completed", "do
                 "stopped", "left", "still_here", "done", "d_s_ran", "d_V_ran", "d_B_ran", "d_w_ran",
                 "d_s_timed", "d_V_timed", "d_B_timed", "d_w_timed")
 _LADDER_COUNTS_BY_RULE = ("stopped_by_rule", "left_by_rule", "parked_by_rule", "done_by_rule")
-_LADDER_MAX = ("max_seconds", "work_budget", "work_units_most", "budget_seconds", "fallback_reservation_bytes", "peak_bytes_max",
+_LADDER_MAX = ("max_seconds", "work_budget", "work_units_most", "work_most_share", "budget_seconds",
+               "fallback_reservation_bytes", "peak_bytes_max",
                "longest_unfinished_seconds", "running_peak_bytes")
 _LADDER_MIN = ("min_seconds", "peak_bytes_min")
 
@@ -138,6 +140,8 @@ def merge_ladder(ladders: list[list[dict]]) -> list[dict]:
                 merged[key] = min((v for v, _w in numbers), default=None)
             elif key == "max_unfinished":
                 merged[key] = _the_longest_is_unfinished(rows)
+            elif key == "work_budgets":
+                merged[key] = sorted({int(v) for value in values for v in (value or [])})
             elif key in _LADDER_COUNTS_BY_RULE:
                 total: dict = {}
                 for value in values:

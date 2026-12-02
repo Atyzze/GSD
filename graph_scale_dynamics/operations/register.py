@@ -6,7 +6,7 @@ CONTRACT = "gsd-register-1"
 KEY = "register"
 MAPPED, NOT_MAPPED, PARKED, ONE_READING = "mapped", "not mapped", "parked", "one reading"
 STATUSES = (MAPPED, NOT_MAPPED, PARKED, ONE_READING)
-STATUS_WORDS = {MAPPED: "searched: its centre, its edges at each size and its central law are in the record",
+STATUS_WORDS = {MAPPED: "searched: its centre, its edges at each size and its central law are in the dex",
                 NOT_MAPPED: "a class in one term set, more than one law, not searched yet",
                 PARKED: "its class keeps a lattice or reads nothing: no search, no central law, no push",
                 ONE_READING: "one law with no zone drawn around it yet: a lucky hit or a law alone"}
@@ -65,7 +65,7 @@ def mode_for(*, same_science: bool, hosts: list[str] | None, recorded: int, here
     where = ", ".join(named) if named else "no host named"
     return {"mode": ONE_A_ZONE, "host": here, "hosts": named,
             "why": f"the same science from another host ({where}; this one is {here}): one reading a zone is run "
-                   f"here and compared with the record"}
+                   f"here and compared with the dex"}
 
 
 def held(state: dict | None) -> dict:

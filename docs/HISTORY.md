@@ -2157,6 +2157,28 @@ made; a time without a Z is the operator's local time.
   of the same laws on the same seeds read again by a later build: "Exactly, that's the beauty of this thing,
   everything is self-checking/correcting, a ton of stability to rely on, just like lean proofs basically". 927;
   the handover is 928, made the same morning, its environment brought up from a fresh clone.
+* **The Dex page one story, classes over zones, and the budget set in advance for every seed** (2026-12-02 09:24,
+  with study 184's first bundle and dex and nine screenshots of the Dex, Top, law and Home pages: "these numbers
+  dont match ... and 'read in' is not the same as verified is it? [...] and why was 1 of the 311 not read in? / and
+  only 39 seeds? no way ... and what is the 40% even indicating there? / adjust displayed timeframes to local time
+  zone please"; "zoning cant begin until all laws are verified, thus, 1 progress bar to indicate how far along the
+  current phase is"; "please restructure/clean it up so that its always clear what phase/stage we're in, all the way
+  from first reading in the dex to pushing the center laws of each class to the max N possible"; "call it 'in the
+  dex' instead of 'in the record' and perhaps of calling it zones, we need to call it classes, since my bet is
+  they'll have multiple zones showing identical behavior"; "the top page its 'the ten deepest laws' can be removed
+  now"; of the law page: "we dont need 60 frames per second, one every 4 will do, but ... gently, on the background,
+  never forcing a full page refresh"; "a system clock right next to the admin/profile button [...] exact
+  YYYY-MM-DD HH:mm:ss string being updated every for 4s, all data on the same cadence, though perhaps not all
+  started at the same time, each box/graph can have its own event/push queue"; of the fleet ladder's cut and its
+  work; "I want build 929 to focus on solving the bugs/issues I've mentioned here [...] find the causes, propose a
+  build plan for the coming 8 builds"). The causes and the plan were given in a written plan the same morning; at
+  10:01 they asked three options on the budget inside a first chunk, and at 10:08 chose the third: "applying it
+  consistently everywhere is in our benefit because it simplifies the logic and it answers the question as to
+  whether or not a graph remained within its budget. We know because we set a budget in advance for everything. And
+  then we note it down whenever it's exceeded so we can investigate it afterwards to then decide whether or not we
+  want to extend the budget or do something different to these kinds of laws. So I agree with option C"; and "just
+  keep going until I say stop, or until you encounter a blocker that you need an answer to from me". 929 to 936
+  (`docs/agent/NEXT_BUILD.md`).
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

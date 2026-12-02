@@ -78,6 +78,7 @@ function lawTabs(){
     const b=el('button',{class:'law-tab-button',type:'button',title,role:'tab','data-law-tab-button':name},label); b.onclick=()=>show(name); buttons[name]=b; bar.append(b); });
   show(LAW_TABS.some(([name])=>name===lawTabShown)?lawTabShown:'chains');
   return {bar,pane,show}; }
+const clockOf=u=>{ const t=String(u||''), at=new Date(/[Zz]$|[+-]\d\d:?\d\d$/.test(t)?t:t.replace(' ','T')+'Z'); if(Number.isNaN(at.getTime())) return t; const two=n=>String(n).padStart(2,'0'); return `${two(at.getHours())}:${two(at.getMinutes())}`; };
 let placeTimer=null;
 const PLACE_EVERY_MS=4000;
 const PUSH_LEVELS=['both','scouts','none'], PUSH_KEEPS={both:'both reserves kept',scouts:'the scouts\u2019 reserve given to the push',none:'no reserve kept'};
@@ -126,7 +127,7 @@ function placeBlock(law,campaign){
     const pushLine=el('div',{class:'candidate-place-line'},el('b',{},'push '));
     const pushed=p.push;
     const reach=p.reach||null, fitBy=new Map(((reach||{}).sizes||[]).map(x=>[+x.n,x]));
-    pushLine.append(el('span',{class:'muted'},pushed?(pushed.listed?`on the push list to N=${placeNumber(pushed.to)}${pushed.room&&PUSH_KEEPS[pushed.room]?`, with ${PUSH_KEEPS[pushed.room]}`:''}${pushed.by?`, by ${pushed.by}`:''}${pushed.since?`, since ${String(pushed.since).slice(11,16)} UTC`:''}`:`its push ended at N=${placeNumber(pushed.ended_at)} (${pushed.rule||'ended'})`):`not pushed${cost.read_to?`; read to N=${placeNumber(cost.read_to)} here`:''}`));
+    pushLine.append(el('span',{class:'muted'},pushed?(pushed.listed?`on the push list to N=${placeNumber(pushed.to)}${pushed.room&&PUSH_KEEPS[pushed.room]?`, with ${PUSH_KEEPS[pushed.room]}`:''}${pushed.by?`, by ${pushed.by}`:''}${pushed.since?`, since ${clockOf(pushed.since)}`:''}`:`its push ended at N=${placeNumber(pushed.ended_at)} (${pushed.rule||'ended'})`):`not pushed${cost.read_to?`; read to N=${placeNumber(cost.read_to)} here`:''}`));
     if(sizes.length){ const t=el('table',{class:'candidate-place-ranges'},el('thead',{},el('tr',{},el('th',{},'to N'),el('th',{title:'three seeds side by side: the wall time of the size alone'},'time'),el('th',{title:'three seeds: core-hours of the size alone, and from where it stands now'},'core-hours'),el('th',{},'memory a seed'),el('th',{title:'which of the host\u2019s two reserves a push to this size keeps: one seed is priced from this law\u2019s own runs with a tenth kept over, and held against what a push may use'},'fits with'),el('th',{title:'one bar a seed: yellow whole, green running, blue taking up its saved state, grey stored, dashed waiting, red failed; its length is its time so far of a seed\u2019s time at this size'},'its seeds'),el('th',{},'push'))));
       const runsBy=new Map(((p.runs||{}).sizes||[]).map(x=>[+x.n,Object.assign({words:(p.runs||{}).words},x)]));
       const body=el('tbody',{});
@@ -1578,7 +1579,7 @@ function beingReadLine(rows){
   if(!rows.length) return null;
   const num=v=>Number(v).toLocaleString('en-US'), mins=s=>s==null?null:(s<90?`${Math.round(s)} s`:`${Math.round(s/60)} min`);
   const said=rows.map(r=>`N=${num(r.n)} in campaign ${r.campaign}: ${num(r.done)} of ${num(r.runs)} runs done, ${num(r.read)} read, ${num(r.probing)} being probed and ${num(r.waiting)} waiting for a probe`
-    +(r.probe_seconds!=null?`; a probe takes about ${mins(r.probe_seconds)} at this size`:'')+(r.first_due_utc?`, the next reading due about ${String(r.first_due_utc).slice(11,16)} UTC`:''));
+    +(r.probe_seconds!=null?`; a probe takes about ${mins(r.probe_seconds)} at this size`:'')+(r.first_due_utc?`, the next reading due about ${clockOf(r.first_due_utc)}`:''));
   return el('div',{class:'law-being-read',title:'a run done is not yet a reading: its graphs are read by the four probes first, and the curves below gain the size once a probe ends; the page reloads itself when it does'},
     el('b',{},'being read: '),said.join(' · '));
 }
