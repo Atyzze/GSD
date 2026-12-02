@@ -133,6 +133,20 @@ def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None
     }
 
 
+def first_seed(campaign_spec: dict | None) -> int:
+    first = ((campaign_spec or {}).get("study_design") or {}).get("first_seed")
+    if first is None:
+        return 0
+    if isinstance(first, bool) or not isinstance(first, int) or first < 0:
+        raise ValueError(f"a campaign's first seed is a whole number from 0, not {first!r}")
+    return first
+
+
+def seeds_of(campaign_spec: dict | None, count: int) -> list[int]:
+    first = first_seed(campaign_spec)
+    return list(range(first, first + int(count)))
+
+
 def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
                             seeds: range | list[int], requested_by: str | None,
                             sweeps_multiplier: int = 1, *, sealed: bool = False,

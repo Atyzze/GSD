@@ -29,6 +29,17 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 935
+
+* **Change one thing at a time, or the comparison names the wrong cause.** 184 searched again, on the same seeds, the
+  edges 178, 181 and 182 had recorded, and found 4 of 20 where they were: the search's scheme had changed between
+  them. Had 186 been read against those records, every moved edge would have been put on the seeds.
+* **A check against a record runs on the record's own terms.** Moving every campaign to seeds 3 to 5 would have moved
+  the dex's sample too, and every zone would have read "no chain to compare". The verification keeps the record's
+  seeds in a campaign of its own; what is new runs beside it.
+* **The read-first pages are a budget, spent by every build.** 934's first gate failed 1,170 bytes over it: a build
+  that adds a paragraph there moves an older one to its one home.
+
 ## From the session of 934
 
 * **Record how a thing was made beside what it made.** The dex held every chain's moves, edges and work, what a run

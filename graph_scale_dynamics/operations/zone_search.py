@@ -10,6 +10,7 @@ from graph_scale_dynamics.observability import likeness as L
 CONTRACT = "gsd-zone-search-8"
 ZONE_CONTRACT = "gsd-zone-1"
 EDGES = "E"
+VERIFY = "V"
 JUDGE_N = 4096
 FIRST_STEP = 0.1
 STEPS_OUT = 5
@@ -264,6 +265,28 @@ def class_of_centre(found: dict | None) -> dict | None:
         return None
     key = C.class_of(held)
     return {"name": C.class_name(key), "role": key[0], "parked": C.PARKED_WHOLE.get(key[0]), "said": C.words(held)}
+
+
+def verify_campaign(repo, state: dict, *, tree=None) -> str:
+    from graph_scale_dynamics.operations import campaign_control as control
+    from graph_scale_dynamics.operations import focus
+    edges = edges_campaign(repo, state, tree=tree)
+    if on_the_record_s_seeds(repo, edges):
+        return edges
+    if state["campaigns"].get(VERIFY):
+        return str(state["campaigns"][VERIFY])
+    spec = deepcopy((repo.campaign(edges) or {}).get("spec") or {})
+    held = dict(spec.get("study_design") or {})
+    held.pop("first_seed", None)
+    spec["study_design"] = dict(held, focus=dict(held.get("focus") or {}, part=VERIFY))
+    study = str(state["study"])
+    spec["name"] = (f"study {study}: the dex's zones read again on the record's own seeds and compared chain by chain, "
+                    "beside the edges' campaign, which runs on other seeds (group N)")
+    spec["description"] = spec["name"]
+    made = control.create_campaign(repo, spec, search_seed=focus._seed(study, VERIFY),
+                                   reason=f"study {study}'s focus: the dex verified on the record's own seeds")
+    state["campaigns"][VERIFY] = str(made["campaign_id"])
+    return str(made["campaign_id"])
 
 
 def edges_campaign(repo, state: dict, *, tree=None) -> str:
@@ -857,6 +880,11 @@ NOT_READ = "not read"
 NAMES = "names"
 
 
+def on_the_record_s_seeds(repo, campaign_id: str) -> bool:
+    from graph_scale_dynamics.scheduling.job_creation import first_seed
+    return first_seed((repo.campaign(str(campaign_id)) or {}).get("spec")) == 0
+
+
 def zone_number(state: dict, current: dict) -> int | None:
     from graph_scale_dynamics.operations import dex_groups
     if current.get("zone_number") is None:
@@ -1031,7 +1059,8 @@ def advance(repo, state: dict, current: dict) -> int:
     search["centre"] = {"kind": centre["kind"], "curves": sorted(L.locked(centre["curves"])), "read_in": campaign}
     if own.get("recorded"):
         current["kind"], current["kind_from"] = centre["kind"], EDGES_FROM
-        if search.get("verified") is None and own.get("print") and centre.get("print"):
+        if search.get("verified") is None and own.get("print") and centre.get("print") and on_the_record_s_seeds(
+                repo, campaign):
             from graph_scale_dynamics.operations import register
             search["verified"] = register.note(state, str(current["law"]), check=None, recorded=own["print"],
                                                ours=centre["print"], campaign=str(campaign), n=JUDGE_N)
@@ -1499,7 +1528,7 @@ def summary(current: dict) -> dict | None:
                       for k, v in search["lines"].items()}}
 
 
-__all__ = ["AHEAD_DEPTH", "AHEAD_RUNS", "ALIKE", "ASIDE", "read_again_in", "CONFIRM_TO", "CONTRACT", "SIDE_BY_SIDE", "ahead_depth", "aside", "awaited",
+__all__ = ["VERIFY", "on_the_record_s_seeds", "verify_campaign", "AHEAD_DEPTH", "AHEAD_RUNS", "ALIKE", "ASIDE", "read_again_in", "CONFIRM_TO", "CONTRACT", "SIDE_BY_SIDE", "ahead_depth", "aside", "awaited",
            "confirm_to", "first_steps", "followed", "forecasts", "may_step_aside", "moved_to", "planned", "side_by_side",
            "step_aside", "steps_run", "surprise_to", "told_after", "told_before", "waits_on", "INWARD", "OUTWARD", "SURPRISE_TO", "EDGES", "JUDGE_N", "KINETIC_PARAMETERS", "OTHER", "ZONE_CONTRACT", "advance",
            "ahead", "begin", "beside", "by_conditions", "by_curves", "class_of_centre", "judges", "kinetic_lines",

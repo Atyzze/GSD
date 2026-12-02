@@ -1154,6 +1154,21 @@ edge laws in the zone campaign.
 
     python3 tools/study_181_reading.py <bundle or its .tar.zst> [--json <out>]
 
+## tools/seed_edges.py
+
+Each edge of a zone, found on one set of seeds, read against the same zone's edge found on another (935,
+`operations/seed_edges.py`, contract `gsd-seed-edges-1`). Both sides are a dex (its zones' `edges` at the size) or a
+study's bundle (its `focus.json` zones' search edges); zones are matched by their centre law, edges by term and side.
+An edge found again in the same bracket, or with a gap of at most one step (the wider bracket's width) between the
+two, is **the law's**; one found further, or not found again on a zone searched again, is **the seeds'**; one found
+only on the new seeds, or on a zone not yet searched again, is said and not judged.
+
+    python3 tools/seed_edges.py <recorded dex or bundle> <dex or bundle searched again> [--n 4096] [--json <out>]
+
+184's dex of 08:09Z against 184's bundle of 08:21Z (the same seeds 0 to 2): 4 of 20 edges the law's, 11 moved further,
+5 not found again. Those 20 were recorded by the scheme before 916 and searched again under 916: the scheme moves an
+edge as a seed would, so a comparison of seeds is made within one scheme and one build (study 186 against 185).
+
 ## tools/study_182_reading.py
 
 Study 182's criterion read on a bundle (913, contract `gsd-study-182-reading-1`;
@@ -1210,6 +1225,21 @@ zones offered, 18 to 30 (23 in study 184). P2 and P4 to P9 are 184's. Beside the
 controller's other ticks failed, from the bundle's `ticks`.
 
     python3 tools/study_185_reading.py <bundle or its .tar.zst> [--json <out>]
+
+## tools/study_186_reading.py
+
+Study 186's criterion read on a bundle (935, contract `gsd-study-186-reading-1`;
+`graph_scale_dynamics/resources/readings/study_186_criterion.json`, P1 to P11), 185's reader with two predictions of
+its own. P10 from the bundle's `tables/chains.ndjson.gz` and `focus.json`: every chain of a campaign other than the
+dex's (`dex_check.campaign`) ran on a seed from 3, and the dex's on the record's own seeds below 3. P11 from
+`focus.json`'s zones against the dex the folder read in (`--recorded`, 184's): of the edges the dex records at 4,096
+and read again here, at least 50% are the law's (`operations/seed_edges.py`), judged from twenty edges; without
+`--recorded` P11 is not judged.
+
+    python3 tools/study_186_reading.py <bundle or its .tar.zst> --recorded <184's dex> [--json <out>]
+
+On 184's first bundle and the dex it read in (both on seeds 0 to 2) it reads P10 failing, as it must, and P11 4 of 20
+edges the law's: the edges 178, 181 and 182 recorded under the scheme before 916, searched again by 184 under 916.
 
 ## tools/study_baseline.py
 

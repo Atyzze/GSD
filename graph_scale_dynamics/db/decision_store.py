@@ -679,19 +679,19 @@ class DecisionStore:
 
     def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int, work_budget: int,
                       queue_order: int, longer: bool = False, budget_scale: float = 1.0) -> int:
-        from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung
+        from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, seeds_of
         from graph_scale_dynamics.scheduling.limits import work_budget as budget_of
         scale = float(budget_scale or 1.0)
         if int(budget_of(self.spec, int(n)) * scale) != int(work_budget):
             raise RuntimeError(f"N={n}: the job's budget in work and the engine's disagree")
         stretched = {"budget_scale": scale} if scale != 1.0 else {}
         if longer:
-            wanted = list(range(int(seeds)))
+            wanted = seeds_of(self.spec, int(seeds))
             how = self._longer_chain(campaign_id, law, int(n))
         else:
             done = {str(j.get("seed")) for j in self.repo.jobs(campaign_id, candidate_id=law, n=int(n))
                     if int(j.get("n") or 0) == int(n) and j.get("status") == "done"}
-            wanted, how = [s for s in range(int(seeds)) if str(s) not in done], {}
+            wanted, how = [s for s in seeds_of(self.spec, int(seeds)) if str(s) not in done], {}
         candidate = self.repo.candidate(law, campaign_id)
         state = self._law_state(campaign_id, law)
         revive = state in RUNNING_CANDIDATE_STATES or state == CandidateState.PARKED.value

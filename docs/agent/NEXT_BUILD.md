@@ -1,4 +1,4 @@
-# The next build is 935
+# The next build is 936
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,29 +7,26 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 934
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 935
 are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
-933 (#70) and 934 stand open, each on the one before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin
+933 (#70), 934 (#71) and 935 stand open, each on the one before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin
 'build-*'`) and branch from it.
 
 **The plan** (the operator, 2026-12-02 10:08: "just keep going until I say stop, or until you encounter a blocker that
 you need an answer to from me"): each build one pull request with its acceptance; say before a build is released
 what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
 
-**Study 184** (927) runs on the operator's host; its first bundle (08:21Z) is read in 929's notes as progress. **The
-bundle that comes once its zoning is done is read by whichever build is open when it arrives**, first:
+**Study 184** (927) ended its zoning on 2026-12-02; its last bundle (14:13Z) and dex (14:11Z) are read in 935's
+notes: 7 of 9 hold, P1 failing on its premise and P3 with 23 zones offered (24 to 40). Studies 185 and 186 read that
+dex, both on one build (186's criterion: 185 is its control).
 
-    python3 tools/study_184_reading.py <bundle>      # P1 to P9, each holding, failing or not yet
-    python3 tools/dex.py register <dex>              # the dex as zones: status, readings by size, classes found
+**936, a consolidation and a handover**: what 929 to 935 learned into `docs/LESSONS.md`, the read-first pages
+rewritten, no behaviour changed. **Acceptance**: the read-first set under its limit with room for a build's notes;
+each lesson of 929 to 935 in one place; the gate green with no source changed. The operator was asked at 935 whether
+a keeper read on paper (does any one move lower a law's energy on a lattice, at zero temperature) comes first.
 
-P1 fails on its premise (929's notes): the dex was taken as recorded, 298 laws trusted; its band and P3's move into
-the next study's criterion, never into 184's. A prediction that fails for a fault is mended there with a test.
-
-**935, a zone searched on other seeds** (the old 932): with a first seed it can be told to start from, a study reads
-184's zones on seeds 3 to 5 and says, edge by edge, whether an edge belongs to the law or to the seeds it was found
-on. **Acceptance**: a design that names its first seed, a test that two campaigns of one law on different seeds
-share no chain, a criterion committed before the study. 934's benchmark is its check: a zone's runs on seeds 0 to 2
-read to the bit from the dex alone (`tools/zone_benchmark.py`), so a difference on seeds 3 to 5 is the seeds'.
+**What 935 left**: a study that searches each zone on both seed sets in one folder; the edges of 184's last dex read
+against 185's and 186's bundles once they come (`tools/seed_edges.py`).
 
 **What 934 left**: the time a zone's search took is the sum of its runs' seconds on their hosts, set beside the same
 runs here; the waits between them on a shared fleet are not in it. A dex written before 934 is read again only where
@@ -48,8 +45,6 @@ event stream does not name the laws that changed; the Explorer and Reports pages
 by its rank and is a description; study 184's dex carries no registry, so its classes read by rank until a folder on
 932 groups them.
 
-**936, with its acceptance, is in `docs/ROADMAP.md`, "Next, in order", item 2**: a consolidation and a
-handover.
 
 **The planted control and the keepers (923, 924, 926)**: the moves reach a known labelled graph from empty inside
 the budget to 1,024; the lattice law keeps a torus given whole and mends none given damaged; of 150 parked

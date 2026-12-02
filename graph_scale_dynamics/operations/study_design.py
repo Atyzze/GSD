@@ -222,6 +222,9 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
                            f"{design['question']}")
     spec["study_design"] = {"contract": DESIGN_CONTRACT, "study": str(design["study"]), "design": design["path"],
                             "design_sha256": design["sha256"], "campaign": index, "kind": entry["kind"]}
+    first = first_seed_of(design, entry)
+    if first:
+        spec["study_design"]["first_seed"] = first
     if design.get("strata"):
         spec["study_design"]["stratified"] = stratified(design, entry)
     if entry.get("arm"):
@@ -232,6 +235,14 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
         spec["proposer"] = {"pool_min": 1}
         spec["search_policy"] = {"contract": "gsd-hand-1", "kind": "hand"}
     return spec
+
+
+def first_seed_of(design: dict, entry: dict) -> int:
+    first = (design.get("ladder") or {}).get("first_seed", 0)
+    if isinstance(first, bool) or not isinstance(first, int) or first < 0:
+        raise ValueError(f"study {design.get('study')}'s design names its first seed as {first!r}: a whole number "
+                         "from 0")
+    return 0 if entry.get("kind") == SEED else int(first)
 
 
 def entry_of(design: dict, index: int) -> dict:

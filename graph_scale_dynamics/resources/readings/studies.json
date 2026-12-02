@@ -144,6 +144,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_185_criterion.json",
    "laws": 10000,
    "status": "designed on 931 from study 184's first bundle of 2026-12-02T08:21:37Z, the dex 184 writes once its zoning is done to be read in at its start; starts on 931 in a folder of its own"
+  },
+  {
+   "id": "186",
+   "notes": "Study 186, a zone searched on other seeds: 185's design on four new search seeds and chains from seed 3 (seeds 3 to 5) in every campaign but the dex's, which verifies the record on its own seeds; every zone the dex 184 writes once its zoning is done is searched again from its recorded edges, and each edge says whether it is the law's or the seeds'; study 185, on seeds 0 to 2, is its control; on build 935.",
+   "design": "graph_scale_dynamics/resources/readings/study_186_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_186_criterion.json",
+   "laws": 10000,
+   "status": "designed on 935 from study 184's first bundle of 2026-12-02T08:21:37Z and the dex it read in, the dex 184 writes once its zoning is done to be read in at its start; starts on 935 in a folder of its own, beside or after study 185 on the same build"
   }
  ]
 }

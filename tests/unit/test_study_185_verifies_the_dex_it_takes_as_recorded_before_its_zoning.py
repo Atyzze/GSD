@@ -33,8 +33,8 @@ def test_study_185_is_184_s_design_on_new_seeds_with_its_dex_verified_first():
     kept = json.loads((READINGS / "study_184_criterion.json").read_text(encoding="utf-8"))["predictions"]
     assert all(said[name] == kept[name] for name in ("P2", "P4", "P5", "P6", "P7", "P8", "P9"))
     studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
-    assert studies[-1]["id"] == "185" and studies[-1]["criterion"].endswith("study_185_criterion.json")
-    assert "on build 931" in studies[-1]["notes"]
+    entry = next(study for study in studies if study["id"] == "185")
+    assert entry["criterion"].endswith("study_185_criterion.json") and "on build 931" in entry["notes"]
 
 
 def _focus(**verified):

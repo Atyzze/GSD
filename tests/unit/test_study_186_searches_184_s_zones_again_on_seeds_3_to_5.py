@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from graph_scale_dynamics.operations import focus
+from graph_scale_dynamics.operations import seed_edges as E
+from graph_scale_dynamics.operations import study_design as SD
+from graph_scale_dynamics.scheduling.job_creation import first_seed, seeds_of
+from tools import study_185_reading as R185
+from tools import study_186_reading as R
+
+ROOT = Path(__file__).resolve().parents[2]
+READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
+SURVEY = json.loads((ROOT / "graph_scale_dynamics/resources/configs/campaign_engine_survey.json").read_text())
+
+
+def test_study_186_is_185_s_design_on_seeds_from_3_with_its_dex_verified_on_the_record_s_own():
+    design, control = SD.design_for(ROOT, "186"), SD.design_for(ROOT, "185")
+    for other in SD.designed_studies(ROOT):
+        if other != "186":
+            assert not set(design["search_seeds"]) & set(SD.design_for(ROOT, other).get("search_seeds") or []), other
+    assert len(set(design["search_seeds"])) == 4
+    for same in ("campaigns", "engine", "starts", "groups", "law_budget", "dex", "axes", "limits", "focus_plan",
+                 "terms_left_out", "question"):
+        assert design[same] == control[same], same
+    assert design["ladder"] == dict(control["ladder"], first_seed=3)
+    assert focus.plan_for(ROOT, "186")["search"] == focus.plan_for(ROOT, "185")["search"]
+    base = SD.without_terms(design, json.loads(json.dumps(SURVEY)), log=lambda *_a: None)
+    for index, entry in enumerate(design["campaigns"]):
+        assert first_seed(SD.campaign_spec(design, base, entry, index)) == 3, entry["label"]
+    dex = SD.campaign_spec(design, base, SD.dex_entry(design), len(design["campaigns"]))
+    assert first_seed(dex) == 0 and seeds_of(dex, 3) == [0, 1, 2]
+    assert first_seed(SD.campaign_spec(control, base, control["campaigns"][0], 0)) == 0
+    criterion = json.loads((READINGS / "study_186_criterion.json").read_text(encoding="utf-8"))
+    assert criterion["design_sha256"] == hashlib.sha256((READINGS / "study_186_design.json").read_bytes()).hexdigest()
+    assert tuple(criterion["predictions"]) == R.PREDICTED and "tools/study_186_reading.py" in criterion["read_on"]
+    kept = json.loads((READINGS / "study_185_criterion.json").read_text(encoding="utf-8"))["predictions"]
+    assert all(criterion["predictions"][name] == kept[name] for name in R185.PREDICTED)
+    assert "at least 50%" in criterion["predictions"]["P11"] and f"{R.LAW_SHARE:.0%}" == "50%"
+    studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
+    assert studies[-1]["id"] == "186" and studies[-1]["criterion"].endswith("study_186_criterion.json")
+
+
+def test_a_first_seed_is_a_whole_number_from_0():
+    design = SD.design_for(ROOT, "186")
+    for wrong in (-1, 1.5, True, "3"):
+        with pytest.raises(ValueError, match="first seed"):
+            SD.first_seed_of(dict(design, ladder=dict(design["ladder"], first_seed=wrong)), design["campaigns"][0])
+        with pytest.raises(ValueError, match="first seed"):
+            first_seed({"study_design": {"first_seed": wrong}})
+    assert first_seed(None) == 0 and first_seed({}) == 0 and seeds_of({"study_design": {"first_seed": 7}}, 2) == [7, 8]
+
+
+def _zone(centre: str, edges: dict, *, dex: bool) -> dict:
+    rows = [{"param": param, "sign": sign, "lo": lo, "hi": hi} for (param, sign), (lo, hi) in edges.items()]
+    if dex:
+        return {"zone": 9, "centre": centre, "central": {"law": centre, "label": "S184-Z9-G0"},
+                "edges": {"4096": {"edges": rows, "found": len(rows)}, "16384": {"edges": [], "read": 0}}}
+    return {"centre": centre, "label": "S186-Z9-G0",
+            "edges": {f"{row['param']} {'+' if row['sign'] > 0 else '-'}": row for row in rows}}
+
+
+def test_each_edge_is_the_law_s_where_it_is_found_again_within_a_step_and_the_seeds_otherwise():
+    recorded = [_zone("a" * 64, {("term 1 c0", 1): (0.45, 0.5), ("term 1 c0", -1): (0.85, 0.875),
+                                 ("term 2 c0", 1): (0.55, 0.6), ("term 2 c0", -1): (0.65, 0.7),
+                                 ("term 3 c0", 1): (0.9, 1.0)}, dex=True),
+                _zone("b" * 64, {("term 1 c0", 1): (0.1, 0.2)}, dex=True), {"zone": 3, "centre": "c" * 64}]
+    again = [_zone("a" * 64, {("term 1 c0", 1): (0.4625, 0.475), ("term 1 c0", -1): (0.875, 0.9),
+                              ("term 2 c0", 1): (0.7, 0.75), ("term 3 c0", -1): (0.1, 0.2),
+                              ("term 2 c0", -1): (0.75, 0.8)}, dex=False)]
+    found = E.compare(recorded, again, n=4096)
+    by = {(edge["param"], edge["sign"]): edge for edge in found["zones"][0]["edges"]}
+    assert by[("term 1 c0", 1)]["verdict"] == E.LAW and by[("term 1 c0", 1)]["same_bracket"]
+    assert by[("term 1 c0", -1)]["verdict"] == E.LAW and by[("term 1 c0", -1)]["steps_apart"] == 0
+    assert by[("term 2 c0", -1)]["verdict"] == E.LAW and by[("term 2 c0", -1)]["steps_apart"] == 1
+    assert by[("term 2 c0", 1)]["verdict"] == E.SEEDS and by[("term 2 c0", 1)]["steps_apart"] == 2
+    assert by[("term 3 c0", 1)]["verdict"] == E.GONE and by[("term 3 c0", -1)]["verdict"] == E.NEW
+    assert found["zones"][1]["edges"] == [{"verdict": E.UNREAD, "param": "term 1 c0", "sign": 1}]
+    assert len(found["zones"]) == 2, "a zone with no edges recorded is not judged"
+    assert found["counts"] == {E.LAW: 3, E.SEEDS: 1, E.GONE: 1, E.NEW: 1, E.UNREAD: 1}
+    assert found["judged"] == 5 and found["law_share"] == 0.6
+    assert E.words(found).startswith("of 5 recorded edges at N=4,096 read again on the new seeds, 3 are the law's (60%")
+    assert E.words(E.compare(recorded, [], n=4096)).startswith("no recorded edge at N=4,096 read again yet")
+
+
+def _bundle(tmp_path: Path, seeds: dict[str, list[int]]) -> Path:
+    (tmp_path / "tables").mkdir(parents=True, exist_ok=True)
+    with gzip.open(tmp_path / "tables" / "chains.ndjson.gz", "wt", encoding="utf-8") as handle:
+        for campaign, held in seeds.items():
+            for seed in held:
+                handle.write(json.dumps({"campaign_id": campaign, "seed": seed, "chain": "empty"}) + "\n")
+    return tmp_path
+
+
+def test_p10_holds_only_when_every_campaign_but_the_dex_s_runs_from_seed_3(tmp_path):
+    focus_of = {"dex_check": {"campaign": "8"}}
+    held = R.p10(focus_of, R.seeds_by_campaign(_bundle(tmp_path / "a", {"8": [0, 1, 2], "10": [3, 4, 5], "5": [3]})))
+    assert held["holds"] is True and "every one on seeds from 3" in held["read"] and "[0, 1, 2], the record's own" in held["read"]
+    wrong = R.p10(focus_of, R.seeds_by_campaign(_bundle(tmp_path / "b", {"8": [0], "10": [2, 3]})))
+    assert wrong["holds"] is False and "campaign 10 on [2]" in wrong["read"]
+    moved = R.p10(focus_of, R.seeds_by_campaign(_bundle(tmp_path / "c", {"8": [3], "10": [3]})))
+    assert moved["holds"] is False, "the dex's campaign verifies the record on the record's own seeds"
+    assert R.p10(focus_of, {})["holds"] is None
+
+
+def test_p11_is_judged_from_twenty_edges_against_the_dex_read_in(tmp_path):
+    lines = {(f"term {i} c0", sign): (0.1 * i, 0.1 * i + 0.05) for i in range(1, 12) for sign in (1, -1)}
+    recorded = [_zone("a" * 64, lines, dex=True)]
+    same = {key: value for key, value in list(lines.items())[:12]}
+    moved = {key: (lo + 0.5, hi + 0.5) for key, (lo, hi) in list(lines.items())[12:]}
+    held = R.p11({"zones": [_zone("a" * 64, {**same, **moved}, dex=False)]}, recorded, tmp_path)
+    assert held["holds"] is True and "of 22 recorded edges" in held["read"] and "12 are the law's (55%" in held["read"]
+    fewer = R.p11({"zones": [_zone("a" * 64, dict(list(same.items())[:3]), dex=False)]}, recorded[:0], tmp_path)
+    assert fewer["holds"] is None and "judged from 20" in fewer["read"]
+    assert R.p11({"zones": []}, None, tmp_path)["holds"] is None

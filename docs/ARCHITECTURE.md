@@ -874,6 +874,17 @@ For a dex written before 934, `rebuilt` makes a run's execution again from its s
 (`campaign_spec_of`: the design's campaign by its number, the dex campaign laddered to its verify level), and the
 reading checks the rebuild. Nothing here is read by the score, a gate or a decision.
 
+**A first seed** (935). A design may name the first seed its chains run from (`ladder.first_seed`, 0 when absent).
+`study_design.campaign_spec` writes it into every campaign the design makes but the dex's (`first_seed_of`: the
+dex's campaign verifies the record on the record's own seeds), as `study_design.first_seed`, and
+`decision_store.enqueue_seeds` numbers a rung's seeds from it (`job_creation.seeds_of`); the decision engine counts
+seeds and never numbers them, so nothing frozen moves. When the edges' campaign runs on other seeds, the dex's sample
+of one reading a zone is bought in a campaign of its own on the record's seeds (`zone_search.verify_campaign`, the
+focus's campaign `V`, made from the edges' spec without the first seed; `register.bought_again`), and a zone's centre
+read at 4,096 is not compared with the record's print (`zone_search.on_the_record_s_seeds`). An edge found on one
+set of seeds is read against the same zone's edge found on another by `operations/seed_edges.py`: the law's within a
+step, the seeds' further or gone.
+
 **A dex verified first, then the first zone** (887, `operations/dex_check.py`, `operations/zone_choice.py`). A study
 whose design carries a `dex` entry with `verified_first` (178) makes no seeded campaign in advance: the first dex or
 bundle read in makes the dex campaign (`study_design.dex_campaign`, kind `seed`, so the Dex step of the fleet's order;
