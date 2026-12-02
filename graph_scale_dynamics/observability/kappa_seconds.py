@@ -5,7 +5,7 @@ import json
 import time
 
 FLAG_PREFIX = "kappa_seconds:"
-KAPPA_SECONDS_CONTRACT = "gsd-kappa-seconds-1"
+KAPPA_SECONDS_CONTRACT = "gsd-kappa-seconds-2"
 SCAN_LIMIT = 2000
 SCAN_INTERVAL_SECONDS = 30.0
 SAMPLE_SIZE = 201
@@ -85,6 +85,22 @@ def note_work(state: dict, n: int, work) -> None:
     rung = state["rungs"].setdefault(str(int(n)), {"count": 0, "sum": 0.0, "sample": []})
     rung["work_most"] = max(int(rung.get("work_most") or 0), units)
     rung["work_seeds"] = int(rung.get("work_seeds") or 0) + 1
+    kept = rung.setdefault("work_sample", [])
+    if len(kept) < SAMPLE_SIZE:
+        kept.append(units)
+    else:
+        j = _slot("work", int(n), rung["work_seeds"])
+        if j < SAMPLE_SIZE:
+            kept[j] = units
+
+
+def _at(sample: list, share: float):
+    return sample[min(len(sample) - 1, int(share * len(sample)))] if sample else None
+
+
+def work_band(rung: dict) -> dict:
+    work = sorted(int(units) for units in rung.get("work_sample") or [])
+    return {"work_units_p05": _at(work, 0.05), "work_units_median": _at(work, 0.5), "work_units_p95": _at(work, 0.95)}
 
 
 def ladder_cells(repo, campaign_id: str) -> dict[int, dict]:
@@ -99,5 +115,6 @@ def ladder_cells(repo, campaign_id: str) -> dict[int, dict]:
                        "kappa_p05_seconds": tail(0.05), "kappa_p95_seconds": tail(0.95),
                        "kappa_seconds_total": round(float(rung.get("sum") or 0.0), 1),
                        "kappa_timed_measurements": int(rung.get("count") or 0),
-                       "work_units_most": rung.get("work_most"), "work_seeds_read": int(rung.get("work_seeds") or 0)}
+                       "work_units_most": rung.get("work_most"), "work_seeds_read": int(rung.get("work_seeds") or 0),
+                       **work_band(rung)}
     return out

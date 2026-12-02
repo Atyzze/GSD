@@ -83,6 +83,12 @@ def pushed_of(state: dict | None, law: str) -> dict | None:
     return None
 
 
+def terms_of(spec: dict | None) -> list[dict]:
+    return [{"op": term.get("op"), "params": dict(term.get("params") or {}),
+             "coeff": {"c0": (term.get("coeff") or {}).get("c0"), "scale": (term.get("coeff") or {}).get("scale")}}
+            for term in (spec or {}).get("terms") or []]
+
+
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
     from graph_scale_dynamics.operations import dex_groups, focus, push
     law = str(law)
@@ -90,6 +96,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
     found, source = conditions_of(repo, state, law, campaign)
     held = dex_groups.class_of(state, law) if state else None
     return {"contract": CONTRACT, "law": law, "campaign": campaign, "name": ((state or {}).get("names") or {}).get(law),
+            "terms": terms_of(spec),
             "class": class_of(found), "conditions_from": source, "scores": scores_of(repo, state, law, found),
             "dex": held, "place": focus.place_of(state, law) if state else None,
             "zones": zones_of(repo, state, law, spec) if state else [],

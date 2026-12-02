@@ -63,6 +63,9 @@ def test_the_scan_reads_each_measurement_once_and_the_ladder_shows_it(isolated_p
         assert (cells[4096]["work_units_most"], cells[4096]["work_seeds_read"]) == (400, 2), (
             "916: the most work one seed used at a size, kept beside the timings as the scan passes")
         assert cells[1024]["work_units_most"] is None and cells[1024]["work_seeds_read"] == 0
+        assert (cells[4096]["work_units_p05"], cells[4096]["work_units_median"], cells[4096]["work_units_p95"]) == (
+            250, 400, 400), "the spread of the seeds' work beside the most: 5%, the median, 95%"
+        assert cells[1024]["work_units_median"] is None
         ladder = {row["n"]: row for row in rung_distribution_for(repo, campaign_id)}
         assert ladder[4096]["work_units_most"] == 400
     assert ladder[4096]["kappa_median_seconds"] == cells[4096]["kappa_median_seconds"]

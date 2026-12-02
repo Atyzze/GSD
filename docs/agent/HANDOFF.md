@@ -1,10 +1,10 @@
-# Handoff: the state of GSD at build 918
+# Handoff: the state of GSD at build 919
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 918 for a context that opens this archive cold)
+## In five minutes (written at 918 and 919 for a context that opens this archive cold)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map
@@ -38,7 +38,10 @@ part (`observability/schemes.py`); a folder that names no scheme is read by 913'
 them; each zone its status, class, term set, centre, central law, edges at each size, whether it was verified
 here, and its laws with their make-up. `readings.ndjson.gz` holds every reading by its size, run here or imported
 and from where. Written when it changes, kept 24 of the last day, 7 daily, 1 monthly. `tools/dex.py register`
-reads either form.
+reads either form. **Since 919 the pages read it**: the Top page lists its zones by their deepest reading, in the
+record and here, verified or read otherwise, with the science hash; the Dex page draws the check, the second size
+and the zoning as one timeline with time so far, time left and an end; a term named by its number carries its
+chip; the fleet ladder's work is one column of 5%, median, 95%, most and limit.
 
 **What runs.** **Study 183 on build 916**, on the operator's host since 2026-12-01 13:45 local, with study 182's
 dex read in. Its first bundle (13:53Z) is read in 918's notes: not judged yet (0 of 8, 8 not yet). At 16:27 its
@@ -70,9 +73,10 @@ the mean degree only; search at 4,096 and confirm at 16,384; a cut seed ran out 
 class is named by (d_s, d_V, d_w); a design with no seeds draws them at the start and `--search-seed` fixes one
 (studies 180 to 183 fix theirs).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 919 the pages read the register (the Top
-page, the fleet ladder's work column, the check's ETA); 920 the law page in four tabs that says what it draws;
-921 known answers from empty; 922 how far a push can go. Then `docs/ROADMAP.md` to 930.
+**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 920 a push followed on the law page,
+then its four tabs, which they left to us to fill; 921 known answers from empty; 922 how far a push can go, on
+two reserves of 10 GB; 923 the zoning as a benchmark. Then `docs/ROADMAP.md` to 930. They asked for the builds
+one after another until study 183's last data is needed (2026-12-01 17:40).
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "From the session of 918" and the two
 before it): a reading taken before its probes had ended; a count said of a reconstruction that was not the
@@ -92,7 +96,7 @@ keepers parked, a step judged by every start, the frozen zone on paper, study 18
 that buys at once, the central law to 65,536, the page's waits. 915: every way of reading a named part, a judge
 with a margin, a second score. 916: a class the words that hold at two sizes, no wait without an end, pushes side
 by side, scouts, study 183. 917: the handover. 918: the register of zones, the check made once only, a law read
-whole, classes found.
+whole, classes found. 919: the pages read the register.
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -295,18 +299,17 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 917 merged (#44 to #54); 918's is the next, theirs to merge.
+* **The pull requests**: 902 to 918 merged (#44 to #55); 919's is the next, theirs to merge.
 * **918's questions are answered** (2026-12-01 16:27, "agree with all recommendations"): a class is the outcomes
   a zone's starts reach, whichever start; 183 runs out on 916. **Study 184 waits** for 183's final bundle and
   dex, which they send once its zones are searched and a few laws pushed to 1,048,576; it is designed from them
   (`docs/ROADMAP.md`, "Next, in order", item 0).
-* **Asked on 2026-12-01 and not yet built** (`docs/HISTORY.md`): the Top page from the register, the fleet
-  ladder's one column of work, the check's ETA, a term's chip wherever a page names it by number (919); a push
-  followed on the law page, the law page in four tabs, each start's degree, a page that stays still (920); the planted control and a temperature profile (921); the push's reach, a refusal and an
-  override (922).
+* **Asked on 2026-12-01 and not yet built** (`docs/HISTORY.md`): a push followed on the law page, the law page
+  in four tabs, each start's degree, a page that stays still (920); the planted control and a temperature profile
+  (921); the push's reach on two reserves, a refusal and an override (922).
 * **The plan to 930 and its questions** (`docs/ROADMAP.md`, "Next, in order", item 2, and "Questions for the
-  operator"): the 10 GB one reserve or two; a size between rungs kept out of the frozen score; which sixteen plots
-  on which tab; whether a manual push stops the zone search too.
+  operator"): a size between rungs kept out of the frozen score; whether a manual push stops the zone search too.
+  Answered at 17:40: two reserves of 10 GB; the tabs' plots ours to choose for now.
 * **Study 183's next bundle and dex**, once its zoning is done.
 * **Older questions, open** (`docs/ROADMAP.md`, "Questions for the operator"): 913's (an untouched start's runs;
   **a thinned tesseract kept or changed**: 915 carries both readers, `quarter` in force); 910's (where a zone's

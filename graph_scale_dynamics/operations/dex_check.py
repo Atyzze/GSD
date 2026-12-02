@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import time
 from pathlib import Path
 
@@ -9,7 +10,9 @@ from graph_scale_dynamics.operations import zone_choice as Z
 CONTRACT = "gsd-dex-check-1"
 STATE, ZONE = "dex_check", "zone_chosen"
 EVERY_SECONDS = 60.0
-KEPT = ("law", "n", "seed", "replicate", "chain", "init", "moves", "ran", "science", "source")
+KEPT = ("law", "n", "seed", "replicate", "chain", "init", "moves", "ran", "science", "source", "seconds")
+SECONDS_FLAG = "dex_seconds"
+SECONDS_CONTRACT = "gsd-dex-seconds-1"
 _RECORDED: dict[str, tuple[list, dict[str, list[dict]]]] = {}
 _LAST: dict[str, float] = {}
 
@@ -113,6 +116,52 @@ def recorded(path: Path) -> dict[str, list[dict]]:
         by_law.setdefault(str(row.get("law")), []).append({k: row.get(k) for k in KEPT + dex.RUN_AGAIN})
     _RECORDED[str(path)] = (stamp, by_law)
     return by_law
+
+
+def seconds_of(rows_by_law: dict[str, list[dict]]) -> dict[str, dict[str, float]]:
+    out: dict[str, dict[str, float]] = {}
+    for law, rows in rows_by_law.items():
+        seeds: dict[tuple, dict[tuple, float]] = {}
+        for row in rows:
+            if not row.get("ran") or row.get("seconds") is None:
+                continue
+            cell = seeds.setdefault((int(row["n"]), str(row.get("source"))), {})
+            key = (row.get("seed"), row.get("replicate"))
+            cell[key] = cell.get(key, 0.0) + float(row["seconds"])
+        sizes: dict[int, list[float]] = {}
+        for (n, _source), cell in seeds.items():
+            sizes.setdefault(n, []).append(sum(cell.values()) / len(cell))
+        if sizes:
+            out[str(law)] = {str(n): round(sum(means) / len(means), 4) for n, means in sorted(sizes.items())}
+    return out
+
+
+def note_seconds(repo, state: dict, folder: Path | None) -> bool:
+    names = [str(record["bundle"]) for record in records(state)]
+    try:
+        held = json.loads(repo.get_flag(SECONDS_FLAG, "") or "{}")
+    except (TypeError, ValueError):
+        held = {}
+    if held.get("contract") == SECONDS_CONTRACT and held.get("bundles") == names:
+        return False
+    rows: dict[str, list[dict]] = {}
+    for name in names:
+        path = path_of(folder, name)
+        if path is None:
+            continue
+        for law, found in recorded(path).items():
+            rows.setdefault(law, []).extend(found)
+    repo.set_flag(SECONDS_FLAG, json.dumps({"contract": SECONDS_CONTRACT, "bundles": names, "laws": seconds_of(rows)},
+                                           sort_keys=True, separators=(",", ":")))
+    return True
+
+
+def seconds_recorded(repo) -> dict[str, dict[str, float]]:
+    try:
+        held = json.loads(repo.get_flag(SECONDS_FLAG, "") or "{}")
+    except (TypeError, ValueError):
+        return {}
+    return (held.get("laws") or {}) if held.get("contract") == SECONDS_CONTRACT else {}
 
 
 def chains_here(repo, campaign_id: str, blobs: Path | None, laws: set[str], *, study: str, science: str | None
@@ -401,6 +450,7 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
     check["campaign"] = campaign_id
     check["bundles"] = [r["bundle"] for r in records(state)]
     check["verify_to"] = level_of((repo.campaign(str(campaign_id)) or {}).get("spec"))[1] if campaign_id else None
+    note_seconds(repo, state, None if root is None else Path(root) / imports.FOLDER)
     science = science_contract.science()[0].get("sha256")
     added = read_again(repo, state, root, blobs, science)
     pending = [law for law in to_judge(repo, state) if law not in register.verifying(state)]
@@ -520,4 +570,5 @@ def reading(state: dict | None) -> dict | None:
 
 __all__ = ["CONTRACT", "SCORES_FLAG", "STATE", "ZONE", "by_of", "chains_here", "choose", "controls", "decided", "first", "judged",
            "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "owed", "path_of", "read_to_level", "reading", "recorded",
-           "records", "note_scores", "scores_of", "scores_recorded", "searched", "taken", "to_judge", "verdict_of", "waiting", "words"]
+           "records", "note_scores", "note_seconds", "scores_of", "scores_recorded", "searched", "seconds_of",
+           "seconds_recorded", "taken", "to_judge", "verdict_of", "waiting", "words"]

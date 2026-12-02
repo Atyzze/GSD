@@ -317,3 +317,50 @@ def test_a_reading_is_of_one_seed_when_no_number_of_any_start_carries_a_standard
     assert register.has_reading(whole) and not register.one_seed(whole), "a probe that read on one seed is not a partial reading"
     assert register.has_reading(thin) and register.one_seed(thin)
     assert not register.one_seed({"conditions": thin["conditions"]}) and not register.one_seed(None)
+
+
+def test_the_top_page_s_register_is_every_zone_by_its_deepest_reading_in_the_record_and_here_with_its_coordinates():
+    from graph_scale_dynamics.operations import register as R
+    D, dex, state, law = _made()
+    state["register"] = {"contract": R.CONTRACT, "mode": R.AS_RECORDED, "verifying": {}, "verified": {
+        law["centre"]: {"how": R.WITHIN_TOLERANCE, "here": True, "where": []},
+        law["keeper"]: {"how": R.OTHERWISE, "here": False, "where": [
+            {"start": "bcc", "what": "d_s", "recorded": 2.91, "read": 2.48, "tolerance": 0.05}]}}}
+    dex["register"] = R.of(dex, state, dex.get("zones_read_in"))
+    found = R.top(D.document(dex), state, "8")
+    assert found["contract"] == R.TOP_CONTRACT and found["home"] == "8" and found["of"] == len(found["zones"]) == 4
+    assert found["science"]["sha256"] == SCIENCE["sha256"] and found["counts"]["zones"] == 4
+    first = found["zones"][0]
+    assert (first["law"], first["central"], first["label"]) == (law["central"], True, "S182-Z1-G0"), (
+        "the zone read deepest stands first, shown by its central law")
+    assert (first["deepest"], first["recorded_to"], first["here_to"]) == (1048576, 1048576, 16384), (
+        "a zone read to 1,048,576 in the record and to 16,384 here")
+    assert first["verified"] == {"here": True, "how": R.WITHIN_TOLERANCE} and first["otherwise"] == []
+    assert [term["op"] for term in first["terms"]] == ["degree_cube_sum"] and first["terms"][0]["coeff"]["c0"] is not None, (
+        "its coordinates: the terms of the law shown, each with its coupling")
+    assert first["status"] == R.MAPPED and first["edges"] is not None and first["box"] is not None
+    kept = next(zone for zone in found["zones"] if zone["law"] == law["keeper"])
+    assert kept["verified"] == {"here": False, "how": None} and kept["here_to"] is None and kept["recorded_to"] == 4096
+    assert kept["otherwise"] == [{"law": law["keeper"], "code": "S176-C12-G1", "where": [
+        {"start": "bcc", "what": "d_s", "recorded": 2.91, "read": 2.48, "tolerance": 0.05}]}], (
+        "a zone a run here read otherwise says which law and where, the record left as it was")
+    depths = [int(zone["deepest"] or 0) for zone in found["zones"]]
+    assert depths == sorted(depths, reverse=True) and depths[-1] == 0, "a zone no law of which was read stands last"
+    assert len(R.top(D.document(dex), state, "8", limit=2)["zones"]) == 2 and R.top(D.document(dex), state, "8", limit=2)["of"] == 4
+
+    class Flags:
+        def __init__(self):
+            self.kept = {}
+
+        def set_flag(self, key, value):
+            self.kept[key] = value
+
+        def get_flag(self, key, default=""):
+            return self.kept.get(key, default)
+
+    repo = Flags()
+    assert R.top_of(repo) is None, "a folder that has written no dex has no register to show"
+    R.note_top(repo, D.document(dex), state, "8")
+    assert R.top_of(repo)["zones"][0]["law"] == law["central"] and R.top_of(repo)["home"] == "8"
+    repo.set_flag(R.TOP_FLAG, "{not json")
+    assert R.top_of(repo) is None

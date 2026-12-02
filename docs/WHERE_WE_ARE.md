@@ -1,4 +1,4 @@
-# Where we are, at build 918
+# Where we are, at build 919
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -61,25 +61,25 @@ full. On the calibration table the same rule finds one outcome a dimension. Noth
 68% to 81% of the way there from empty, worse as N grows. Until a known law grows its geometry from empty, "nothing
 grows from empty" cannot be told from "nothing can get there under these moves".
 
-## What 800 to 918 changed
+## What 800 to 919 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
 studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
 (886 to 901); laws read on paper, zones as classes (903 to 907); the Dex page, zones first (908 to 912); the keepers
 parked, zones side by side, every way of reading a part you can swap, study 183 (913 to 917). 918: the register of
 zones; a dex of your host and science read in with no law run again; a law read only when its probes have ended.
+919: the pages read it: one timeline for the check and the zoning, the Top page by deepest reading, term chips.
 
 ## What comes next
 
-919 the pages read the register (the Top page by deepest reading, the fleet ladder's one column of work, the
-check's ETA); 920 the law page in four tabs of sixteen plots; 921 known answers from empty; 922 a push's reach.
+920 a push followed on the law page, then its four tabs of sixteen plots; 921 known answers from empty; 922 a
+push's reach on your two reserves of 10 GB; 923 the zoning as a benchmark.
 
 ## The decision in front of you
 
-1. **Merge 918's pull request.** Study 183 runs out on 916; send its last bundle and dex once its zones are
-   searched and a few laws pushed to a million: study 184 is designed from them, on 918 or later.
-2. `docs/ROADMAP.md`'s open questions: the 10 GB one reserve or two; the tabs' plots. (A zone's class is the
-   outcomes its starts reach, whichever start, as you chose: 43 on dex 183.)
+1. **Merge 919's pull request.** Study 183 runs out on 916; send its last bundle and dex once its zones are
+   searched and a few laws pushed to a million: study 184 is designed from them.
+2. Nothing else waits on you: the tabs' plots are ours to propose in 920, yours to change after.
 
 ## Words you will see
 

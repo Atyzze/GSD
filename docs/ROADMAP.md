@@ -111,15 +111,17 @@ Open, from 913 and 914 (2026-11-29; the plan of four builds the operator said go
 * **The margins of 915's judge** are set, not fitted (three standard errors; a tenth of the degree, a tenth of the
   graph, a probe's tolerance). They pass on 181's and 182's bundles; 182's next bundle is their first fair test.
   Recommended: leave them until it is read.
-* **Is the 10 GB one reserve or two?** (2026-11-29 14:30: "always taking for a 10GB underneath it to be safe of not
-  hitting kernel OOM" and "10GB reserved for the smaller N work".) Recommended: two, so the N-push may use about 72
-  of the host's 92 GiB where it stops at 55 today. For 922.
+* **Is the 10 GB one reserve or two?** Answered 2026-12-01 17:40: two. One is the floor the system runs on, the
+  other is kept for the small scouts beside the N-push; the second may be given to the push at the cost of the
+  scouts, the first only by an override with a warning. So the N-push may use about 72 of the host's 92 GiB where
+  it stops at 55 today. For 922.
 * **A size between rungs has no row in the calibration table**, so the frozen score cannot count it. Recommended:
   run and probe it, show it marked between rungs, use it for the reach and the finite-size table, keep it out of
   the score; sizes of 5, 6 or 7 times a power of two, so every lattice start can still be built. For 922.
-* **Which sixteen plots on which tab of the law page?** Four tabs of one layout (2026-12-01 15:29). Recommended:
-  tab 1 the eight chains as today, tab 2 every seed's own points, tab 3 the starts' degrees and what each start
-  ends as, tab 4 sizes, timings and memory; corrected on the page. For 920.
+* **Which sixteen plots on which tab of the law page?** Answered 2026-12-01 17:40: ours to choose for now, theirs
+  to change after; the first sixteen stay as they are. 920 proposes: tab 1 the eight chains as today, tab 2 what
+  the page draws below them today, tab 3 every seed's own points, tab 4 trends not drawn yet
+  (`docs/agent/NEXT_BUILD.md`).
 * **"Pause all other work" for a law pushed by hand**: read in 916 as the other pushes, the zone search still
   running beside the N-push on the workers it leaves free (their word of 2026-11-28 09:43). If the whole fleet is
   to stop for a manual push, it becomes a switch.
@@ -273,7 +275,11 @@ dex of this host and science read in with no law run again, one reading a zone f
 as before, a zone verified to the bit or within the probes' tolerances and a button to verify again; a law read
 only when the probes of every seed have ended (study 183's first bundle: 49 laws read otherwise on chains the same
 to the bit, 10 from one seed); classes found by what the calibration cannot tell apart, judged first on the
-table; the fleet ladder's two empty cells at 16,384; the Dex page's one bar.
+table; the fleet ladder's two empty cells at 16,384; the Dex page's one bar. 919 the pages read the register: the
+check, the second size and the zoning one timeline with time so far, left and an end, the check priced from the
+record's own seconds; a term's chip where a page names it by number; the fleet ladder's work one column of five
+numbers; the Top page's zones by their deepest reading, in the record and here, with the hashes they were read
+under.
 
 **Next, in order** (reordered at 909 on the operator's word of 2026-11-28 19:48: "shift all coming builds towards
 fixing zones first! scoring and 1M pushes can go after"; fast first, accuracy after, "once we know how much time was
@@ -289,18 +295,15 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    that are read here, four in five as the record has them, judged from five, each other one saying where it
    differs; the dex written a register with readings run here and readings imported; no law run again denied.
 2. **The plan to 930** (the operator, 2026-11-29 14:30: "all adjusted all the way up to 930"; reordered on their
-   points of 2026-12-01 15:29). 918 is made. The next four, each with its acceptance in
-   `docs/agent/NEXT_BUILD.md`: **919** the pages read the register (the Top page by deepest reading, recorded,
-   verified here and read otherwise, each with its coordinates and the science hash; the fleet ladder's one
-   column of work, 5/50/95/max/limit; the check's ETA from the record's own timings; a term's chip, as on the
-   law's title card, wherever a page names a term by its number or counts term sets); **920** a law page that
+   points of 2026-12-01 15:29). 918 and 919 are made. The next four, each with its acceptance in
+   `docs/agent/NEXT_BUILD.md`: **920** a law page that
    shows its push where it was asked (a bar for each seed of each size with its ETA and spread, the ladder built
    from the size clicked, the new point in the plots when a size is whole) and says what it draws, in four tabs
    of sixteen plots with their table (a missing point its reason, each start's degree, a refresh that moves
    nothing); **921** known answers from empty (the planted control, P1 from damaged
    tori, a temperature profile); **922** how far a push can go (memory to where it breaks, a size between rungs,
-   a refusal and an override, a seed read as it finishes, a zone verified from the ground up to a size that is
-   worth its cost). Then: **923** the zoning as a benchmark, its unit a zone verified again by each engine (their
+   two reserves of 10 GB, a refusal and an override, a seed read as it finishes, a zone verified from the ground
+   up to a size that is worth its cost). Then: **923** the zoning as a benchmark, its unit a zone verified again by each engine (their
    word of 11-29 13:34), no database, a spec and a conformance test. **924** one campaign for the map; the
    finite-size table as data in the register (for every start, the size from which its word holds). **925**
    acting on forecasts, on paper and on the classes found where they held 99 times in 100. **926** the atlas, a

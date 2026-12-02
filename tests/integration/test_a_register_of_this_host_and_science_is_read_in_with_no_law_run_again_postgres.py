@@ -224,6 +224,19 @@ def test_no_law_is_run_again_the_classes_come_from_the_record_and_a_zone_s_centr
         assert rows and all(row["here"] is False and row["via"] == D.name_of(dropped) for row in rows), (
             "a reading the register brought is marked imported, with the file it came from")
         assert document["counts"]["here"] == 0 and document["counts"]["imported"] == len(rows)
+        from graph_scale_dynamics.operations import zone_live
+        from graph_scale_dynamics.services.api import focus_route
+        assert register.top_of(repo) is None
+        D.write_folder(repo, var.parent, blobs=None, build=919)
+        shown = focus_route.top(repo)["register"]
+        assert shown["home"] == home and shown["of"] == len(document["zones"]) and shown["counts"]["zones"] == shown["of"]
+        mapped_row = next(zone for zone in shown["zones"] if zone["status"] == register.MAPPED)
+        assert mapped_row["verified"]["here"] and [term["op"] for term in mapped_row["terms"]], (
+            "the Top page reads the register the dex was written from: a zone, whether a run here verified it, its terms")
+        assert all(term["coeff"]["c0"] is not None for term in mapped_row["terms"])
+        live = zone_live.reading(repo, state)
+        assert all(isinstance(row.get("terms"), list) for row in live["running"] + live["laws"]), (
+            "every row of the work list carries its law's terms, so a term named by its number can be drawn")
 
 
 def test_a_register_of_another_host_has_one_reading_a_zone_run_here_before_any_zone_is_chosen(

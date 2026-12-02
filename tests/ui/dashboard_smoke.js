@@ -1913,7 +1913,7 @@ check('the whole ladder fits the operator\u2019s screen, and no cell is wider th
                        parked_by_rule: { starts_alike: Math.round(left / 2), starts_apart_twice: 7 } }); }) };
   sandbox.GSD_APP.rungLadderRow();
   const html = getElementById('rungLadder').innerHTML;
-  if (!/>budget</.test(html) || !/>total</.test(html) || /does not close|still here|>gated</.test(html)) {
+  if (!/>work</.test(html) || !/>total</.test(html) || /does not close|still here|>gated</.test(html)) {
     throw new Error('the fleet\u2019s work measured for its width has the budget and the total, and no law column (872)');
   }
   const widths = [...html.matchAll(/<col style="width:(\d+)px">/g)].map((m) => +m[1]);
@@ -2095,7 +2095,7 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
   }
   if (!/7\.3s?[\/<]/.test(html)) throw new Error(`the curvature probe's median did not render: ${html}`);
   for (const h of ['>d_s<', '>d_V<', '>d_B<', '>d_w<', '>curv<', '>etime<', '>ptime<', '>running<',
-                   '>queue<', '>total<', '>time per seed<', '>budget<', '>cut<', '>sum<',
+                   '>queue<', '>total<', '>time per seed<', '>work<', '>cut<', '>sum<',
                    '>evolving laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs<', '>probe timings<',
                    '>graphs<', '>memory<', '>ratio<',
                    '>evolving laws \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs<', '>probe timings<', '>totals<']) {
@@ -2267,6 +2267,24 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
   }
 });
 
+check('919: the ladder\u2019s work is one column of five numbers, 5% / median / 95% / most / limit, in one unit', () => {
+  sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
+    { n: 4096, laws: 9, graphs: 216, completed: 216, chains_per_seed: 8, seeds_per_law: 3, median_seconds: 25.0, max_seconds: 153.0,
+      work_budget: 1600000000000, work_units_p05: 110000000000, work_units_median: 396000000000, work_units_p95: 1210000000000,
+      work_units_most: 1580000000000, work_seeds_read: 27 },
+    { n: 16384, laws: 3, graphs: 72, completed: 72, chains_per_seed: 8, seeds_per_law: 3, median_seconds: 110.0, max_seconds: 660.0,
+      work_budget: 8000000000000, work_units_p05: 700000000000, work_units_median: 2500000000000, work_units_p95: 8000000000000,
+      work_units_most: 8000000000000, work_seeds_read: 9 },
+  ] };
+  sandbox.GSD_APP.rungLadderRow();
+  const html = getElementById('rungLadder').innerHTML;
+  if (!/>0\.11\/0\.4\/1\.21\/1\.58\/1\.6 T<\/td>/.test(html)) throw new Error(`the five numbers of a size are not drawn in one unit: ${html.slice(html.indexOf('<tbody>'), html.indexOf('<tbody>') + 1500)}`);
+  if (!/<span class=warn>0\.7\/2\.5\/8\/8\/8 T \u25b2<\/span>/.test(html)) throw new Error('a size whose heaviest seed is at the limit is not marked');
+  if (/>budget<|>most used</.test(html)) throw new Error('the two older columns are still drawn');
+  const widths = [...html.matchAll(/<col style="width:(\d+)px">/g)].map((m) => +m[1]);
+  if (widths.reduce((a, b) => a + b, 0) > 1650) throw new Error(`the ladder is wider than a laptop screen: ${widths.reduce((a, b) => a + b, 0)} px`);
+});
+
 check('the ladder closes: stopped total, done on the laws number, the budget and the four probes summed (2026-11-14)', () => {
   if (!getElementById('rungLadder')) throw new Error('no ladder element');
   sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
@@ -2302,10 +2320,11 @@ check('the ladder closes: stopped total, done on the laws number, the budget and
   const foot = (html.match(/<tr class=ladder-total>[\s\S]*?<\/tr>/) || [''])[0].match(/<td[^>]*>.*?<\/td>/g) || [];
   const last = bodyRows[1];
   if (at['stop:total'] !== undefined || at['cand:laws'] === undefined) throw new Error('893: the candidates read the selection, its stops only once it is read');
-  if (at['evolve:budget'] !== at['evolve:time per seed'] + 1) throw new Error('the budget does not stand beside the per-seed band');
-  const first = bodyRows[0][at['evolve:budget']], top = last[at['evolve:budget']];
-  if (!/>7\.5 T<\/td>/.test(first) || !/>90 T<\/td>/.test(top) || /title=|units|\u2248/.test(first + top)) {
-    throw new Error(`the rung's budget is its work alone, no word "units", no sandbox time and no mouse-over: ${first} / ${top}`);
+  if (at['evolve:work'] !== at['evolve:time per seed'] + 1) throw new Error('the work does not stand beside the per-seed band');
+  if (at['evolve:budget'] !== undefined || at['evolve:most used'] !== undefined) throw new Error('919: budget and most used are one column of work');
+  const first = bodyRows[0][at['evolve:work']], top = last[at['evolve:work']];
+  if (!/>\u2013\/\u2013\/\u2013\/\u2013\/7\.5 T<\/td>/.test(first) || !/>\u2013\/\u2013\/\u2013\/\u2013\/90 T<\/td>/.test(top) || /title=|units|\u2248/.test(first + top)) {
+    throw new Error(`a rung no seed of which is read shows its limit alone, no word "units", no sandbox time and no mouse-over: ${first} / ${top}`);
   }
   if (at['probe:sum'] + 1 !== at['probe:ptime']) throw new Error('the four probes\u2019 sum does not stand right before ptime');
   if (!/>23s<\/td>/.test(bodyRows[0][at['probe:sum']])) {
@@ -4285,6 +4304,42 @@ check('the Top page shows the push list in its order with who put each law there
   if (!zone.includes('the fleet is in <b>the zone search</b>') || !zone.includes('S178-C15-G2302 is in focus')) throw new Error(`the mode is not said: ${zone.slice(0, 400)}`);
 });
 
+check('919: the Top page reads the register: every zone by its deepest reading, in the record and here, verified or read otherwise, with its coordinates', () => {
+  const top = sandbox.GSD_TOP;
+  const terms = [{ op: 'degree_anchor_abs', params: { k: 19 }, coeff: { c0: 15.2211, scale: 'one' } },
+                 { op: 'degree_cube_sum', params: {}, coeff: { c0: 0.101728, scale: 'one' } }];
+  const zone = (more) => Object.assign({ zone: 15, key: '463fc3bf678f', status: 'mapped', class: 'keeps bcc; the rest another dimension', found: 'K4',
+    dynamics: 'zero temperature', terms, law: '77'.repeat(32), label: 'S182-C5-77730abf', central: true, laws: 14, deepest: 1048576,
+    recorded_to: 1048576, here_to: 16384, readings: { all: 520, here: 3, imported: 517 }, verified: { here: true, how: "within the probes' tolerances" },
+    otherwise: [], box: { 'term 1 c0': { from: 15.9175, down: 0.1, up: 0.0125 }, 'term 2 c0': { from: 0.0968842, down: 0.0125, up: 0.1125 } },
+    edges: { n: 16384, read: 6, held: 1, found: null } }, more);
+  const register = { contract: 'gsd-register-top-1', made_utc: '2026-12-02T09:10:00Z', home: '8', of: 103,
+    science: { sha256: 'f5c045e195fdb4d2991632099f59ce3a6ade3c6976eb2e62c2930cfb26ac264d', analysis: 'analysis-5.3.0',
+               calibration_table: 'd85f40ed93cb4709dcd60324d70096dcf56956cc523e37c201f4f1d6c1f9f96a' },
+    counts: { zones: 103, mapped: 45, not_mapped: 5, parked: 48, one_reading: 5, laws: 289, readings: 11480, here: 68, imported: 11412, verified_zones: 2 },
+    zones: [zone({}),
+            zone({ zone: 17, label: 'S181-C5-02c582c1', law: '02'.repeat(32), here_to: 4096, verified: { here: false, how: null }, found: null,
+                   otherwise: [{ law: '02'.repeat(32), code: 'S181-C5-02c582c1', where: [{ start: 'bcc', what: 'd_s', recorded: 2.91, read: 2.48, tolerance: 0.05 }] }] }),
+            zone({ zone: 66, status: 'one reading', label: 'S177-C12-G712', law: '71'.repeat(32), central: false, laws: 1, here_to: null,
+                   verified: { here: false, how: null }, box: {}, edges: null, class: null, found: null })] };
+  top.render({ contract: 'gsd-push-1', focus: true, laws_read: 3, top: [], law: null, pushed: [{ law: '71'.repeat(32), campaign: '8', label: 'S177-C12-G712' }],
+               slot: { running: [] }, mode: { mode: 'zone', why: 'a zone is searched' }, register });
+  const html = getElementById('topRegister').innerHTML;
+  for (const want of ['id=topRegisterTable', '103 zones (45 mapped, 5 not mapped, 48 parked, 5 of one reading) holding 289 laws', '68 run here, 11,412 imported',
+                      'the 3 read deepest are shown', '>f5c045e195fd</code>', 'analysis-5.3.0', '>d85f40ed93cb</code>', 'As of the dex written 2026-12-02 09:10:00 UTC',
+                      'S182-C5-77730abf', 'mapped, its central law \u00b7 14 laws', '<td>1,048,576</td><td><b>16,384</b></td>',
+                      'verified here within the probes&#39; tolerances', '<b>|degree anchor|</b>', '+15.2211', 'k=19',
+                      'term 1 <span class="gsd-term-chip', '15.9175 <span class=muted>\u221210.0% +1.3%</span>', '1 of 6 edges held at N=16,384',
+                      'read otherwise: S181-C5-02c582c1 (bcc d_s: recorded 2.91, read 2.48)', '<span class=muted>not run here</span>', '<span class=muted>not searched</span>',
+                      'data-top-do=push', 'data-top-campaign="8"', '<span class=muted>on the push list</span>', '<b>not classed</b>']) {
+    if (!html.includes(want)) throw new Error(`the register on the Top page lacks "${want}": ${html.slice(0, 3200)}`);
+  }
+  if ((html.match(/data-top-do=push /g) || []).length !== 2) throw new Error('a zone whose law is not on the push list offers a push, one that is does not');
+  if (html.indexOf('S182-C5-77730abf') > html.indexOf('S181-C5-02c582c1')) throw new Error('the zones stand in the order the register gave: deepest first');
+  top.render({ contract: 'gsd-push-1', focus: true, laws_read: 0, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'blind', why: '' }, register: null });
+  if (!getElementById('topRegister').innerHTML.includes('no register yet')) throw new Error('a folder that has written no dex says so');
+});
+
 check('the Map page shows the work law by law, each with its progress, and why a dex was written', () => {
   const map = sandbox.GSD_MAP;
   const laws = [{ role: 'Dex laws', part: 'a Dex law, read again here', campaign: '15', law: '56'.repeat(32), label: 'S178-C15-G3',
@@ -4342,6 +4397,84 @@ check('the Map page lists a dex read in as it is verified, then the first zone a
   if (!getElementById('mapSeed').innerHTML.includes('no zone chosen')) throw new Error('a dex with no zone in it is not said');
   map.render(FOCUS_PAGE);
   if (getElementById('mapSeed').innerHTML.includes('verifying the dex')) throw new Error('a folder with no dex first shows a dex check');
+});
+
+check('919: the Dex page draws the check, the second size and the zoning as one timeline, each with its time so far, what is left and when it ends', () => {
+  const map = sandbox.GSD_MAP;
+  const check = { key: 'check', title: 'every law run again to N=4,096 and compared, chain by chain', done: 289, of: 289,
+    counts: { confirmed: 288, denied: 0, unmatched: 1 }, spent_seconds: 43200, began: '2026-12-01T12:44:59Z', finished: '2026-12-01T13:47:55Z',
+    by_n: [{ n: 4096, seeds: 867, done: 867, running: 0, queued: 0, left_seconds: 0, rough: false, by_record: 0 }] };
+  const grouped = { key: 'grouped', title: 'every law classed by the condition of its eight starts at N=4,096, the keepers parked', done: 289, of: 289,
+    zones: 104, classes: 32, alone: 15, offered: 28, parked: { zones: 76, laws: 224, classes: 16 }, differs: 49, compared: 288, finished: '2026-12-01T13:47:55Z' };
+  const timeline = [
+    { key: 'check', name: 'the dex read in', done: 289, of: 289, began: '2026-12-01T12:44:59Z', finished: '2026-12-01T13:48:10Z', elapsed_seconds: 3791, left_seconds: 0, running: 0, by_record: 0 },
+    { key: 'second', name: 'the second size, N=16,384', done: 138, of: 138, began: '2026-12-01T13:48:10Z', finished: '2026-12-01T14:29:00Z', elapsed_seconds: 2450, left_seconds: 0 },
+    { key: 'zoning', name: 'the zoning', done: 3, of: 28, began: '2026-12-01T14:29:00Z', finished: null, elapsed_seconds: 7760, left_seconds: 59400, zones_an_hour: 1.39, mapped: 3 }];
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: { contract: 'gsd-dex-groups-4', level: 4096, seeds: 3, running: 0, phases: [check, grouped], timeline } }));
+  let html = getElementById('mapSync').innerHTML;
+  for (const want of ['id=dexTimeline', 'dex-seg-check full', 'dex-seg-second full', 'class="dex-sync-seg dex-seg-zoning live"', 'the zoning 10%',
+                      'id=dexPhases', '<td>3 of 28</td>', '2 h 09 min so far', 'about 16 h 30 min', '3 mapped, 1.39 zones an hour',
+                      'now: <b>the zoning</b>, 3 of 28', '3 h 53 min so far', 'about <b>16 h 30 min</b> left', '288 confirmed', '104 candidate zones']) {
+    if (!html.includes(want)) throw new Error(`the timeline lacks "${want}": ${html.slice(0, 2600)}`);
+  }
+  if ((html.match(/dex-sync-seg /g) || []).length !== 3) throw new Error('one segment a phase: the check, the second size, the zoning');
+  const widths = [...html.matchAll(/dex-seg-(\w+)[^"]*" style="flex:([\d.]+)/g)].map((m) => [m[1], +m[2]]);
+  if (!(widths[2][1] > widths[0][1] && widths[0][1] >= widths[1][1])) throw new Error(`a phase is as wide as its time: ${JSON.stringify(widths)}`);
+  if (!/<span class=dex-sync-pct>19%<\/span>/.test(html)) throw new Error(`the share is time so far of time so far and left: ${html.slice(0, 300)}`);
+  if (!/\d\d:\d\d UTC<\/td>/.test(html)) throw new Error('a phase under way says about when it ends');
+  const done = JSON.parse(JSON.stringify(timeline));
+  Object.assign(done[2], { done: 28, finished: '2026-12-02T08:00:00Z', elapsed_seconds: 63060, left_seconds: 0 });
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: { contract: 'gsd-dex-groups-4', level: 4096, seeds: 3, running: 0, phases: [check, grouped], timeline: done } }));
+  html = getElementById('mapSync').innerHTML;
+  if (!html.includes('<b class=good>done</b>: the dex read in and zoned, in 19 h 15 min') || !/<span class=dex-sync-pct>100%<\/span>/.test(html)) {
+    throw new Error(`a timeline every phase of which is done says so and how long it all took: ${html.slice(0, 500)}`);
+  }
+  const early = [{ key: 'check', name: 'the dex read in', done: 40, of: 289, began: '2026-12-01T12:44:59Z', finished: null, elapsed_seconds: 600,
+                   left_seconds: 3000, rough: true, running: 16, by_record: 700 }];
+  const live = JSON.parse(JSON.stringify(check));
+  Object.assign(live, { done: 40, finished: null, by_n: [{ n: 4096, seeds: 867, done: 120, running: 16, queued: 600, left_seconds: 48000, rough: true, by_record: 700 }] });
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: { contract: 'gsd-dex-groups-4', level: 4096, seeds: 3, running: 16, phases: [live, grouped], timeline: early } }));
+  html = getElementById('mapSync').innerHTML;
+  for (const want of ['~about 50 min', '700 seeds left priced from the record\u2019s own timings \u00b7 16 running', 'now: <b>the dex read in</b>, 40 of 289', 'dex-sync-sizes']) {
+    if (!html.includes(want)) throw new Error(`a check under way lacks "${want}": ${html.slice(0, 2200)}`);
+  }
+});
+
+check('919: a term named by its number, and a class\u2019s term sets, carry the term\u2019s chip as the law\u2019s title card draws it', () => {
+  const map = sandbox.GSD_MAP;
+  const terms = [{ op: 'degree_anchor', params: { k: 3 }, coeff: { c0: 3.85785 } }, { op: 'edge_count', params: {}, coeff: { c0: -6.36824 } },
+                 { op: 'triangle_count', params: {}, coeff: { c0: 0.581087 } }];
+  const row = (label, part) => ({ role: 'zone', part, terms, campaign: '10', law: label.padEnd(64, '0'), label, home: '10',
+                                  sizes: [64, 256, 1024, 4096], seeds: 3, planned: 12, done: 3, running: 1, queued: 0,
+                                  now: [{ n: 4096, seeds: [0] }], seconds: 12, started_utc: '2026-12-01T16:29:20Z', progress: 0.3 });
+  const laws = [row('S183-C10-G2008', 'a step, term 2 c0 up 120%, read to N=4,096'), row('S183-C10-G2925', 'degree_anchor k=20 off, read to N=4,096'),
+                Object.assign(row('S183-C10-G591', 'the centre, read where its steps are, to N=4,096'), { terms: [] })];
+  const running = laws.map((r) => Object.assign({}, r, { n: 4096, seed: 0 }));
+  map.render(Object.assign({}, FOCUS_PAGE, { zone_now: Object.assign({}, ZONE_NOW, { laws, running }) }));
+  const working = getElementById('mapWorking').innerHTML;
+  const step = working;
+  if (!/a step, term 2 <span class="gsd-term-chip gsd-term-negative"[^>]*title="[^"]*edge_count[^"]*">.*?<b>edge<\/b>.*? c0 up 120%/.test(step)) {
+    throw new Error(`the step does not say which term its "term 2" is: ${step.slice(0, 700)}`);
+  }
+  const off = working;
+  if (!/<b>degree anchor<\/b><\/span><span class="muted dex-term-param">k=20<\/span> off, read to/.test(off)) {
+    throw new Error(`a term switched off is not drawn as its chip with its k: ${off.slice(0, 700)}`);
+  }
+  if (!working.includes('<td>the centre, read where its steps are, to N=4,096</td>')) throw new Error('a row that names no term is left as it is');
+  if ((working.match(/a step, term 2 <span class="gsd-term-chip/g) || []).length !== 2) throw new Error('both tables of the work list name the term');
+  const groups = { contract: 'gsd-dex-groups-4', campaign: '8', laws: 23, families: 9, alone: 0, searched: 0, zones: [], sizes: [], ladder: [],
+    classes: [{ number: 1, name: 'keeps bcc; the rest another dimension', role: 'changes', role_words: 'changes a lattice', laws: 20, families: 3,
+                term_sets: ['degree_anchor k=2, induced_square_count', 'degree_cube_sum, square_edge_overlap', 'edge_count, triangle_count, wedge_count'],
+                zones: [], offered: [], parked: null, starts: [] }] };
+  map.render(Object.assign({}, FOCUS_PAGE, { groups }));
+  const c = getElementById('mapGroups').innerHTML;
+  const cell = (c.match(/<td class=dex-term-sets>[\s\S]*?<\/td>/) || [''])[0];
+  if (!/^<td class=dex-term-sets><b>3<\/b><div><span class=dex-term-set>/.test(cell)) throw new Error(`the count of term sets stands before the sets themselves: ${cell.slice(0, 400)}`);
+  for (const want of ['<b>degree anchor</b></span><span class="muted dex-term-param">k=2</span>', '<b>induced square</b>', '<b>\u03a3d\u00b3</b>',
+                      '<b>square overlap</b>', '<summary>and 1 more</summary>', '<b>wedge</b>']) {
+    if (!cell.includes(want)) throw new Error(`the class's term sets lack "${want}": ${cell.slice(0, 1800)}`);
+  }
+  if (cell.indexOf('<summary>') < cell.indexOf('square overlap')) throw new Error('two sets are shown, the rest folded');
 });
 
 check('909: the Dex page opens on a short sync, the work in two kinds, and the dex consolidated into candidate zones, each with its light', () => {
