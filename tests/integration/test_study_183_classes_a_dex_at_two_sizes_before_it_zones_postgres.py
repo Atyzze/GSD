@@ -118,7 +118,9 @@ def test_the_laws_not_parked_are_read_at_16_384_on_one_seed_and_the_zones_are_dr
             "the central law of zone 1 is named for its zone, never by a hex")
         named = sorted(name for name in state["names"].values() if name != "S183-Z1-G0")
         assert named and all(name.startswith("S183-Z1-G") for name in named) and len(set(named)) == len(named)
-        assert [entry["label"] for entry in state["pushed"]] == ["S183-Z1-G0"] and state["pushed"][0]["until"] == 65536
+        assert [entry["label"] for entry in state["pushed"]] == ["S183-Z1-G0"] and "until" not in state["pushed"][0], (
+            "933: the zoning is done, so its class's central law goes on past 65,536 to the N limit")
+        assert state["pushed"][0]["by"].startswith("class K") and len(state["class_pushes"]["classes"]) == 1
         assert all(edge.get("held") is not None for edge in search["edges"].values())
         assert scouts.search_laws(state), "the laws the search ran are there for the scouts to look at"
         assert scouts.tick(repo, force=True) is not None, "they are looked at; none has a reading here, none is a hit"

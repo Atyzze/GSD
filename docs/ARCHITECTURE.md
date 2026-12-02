@@ -1232,6 +1232,19 @@ folder cannot run left out of it (`dex_check.cannot`), and no zone is chosen and
 those are judged. The Dex page's verify phase counts them from the read in (`register.to_read_again`: the laws
 being read and the owed sample's), priced from the record's timings before a seed of them runs. A sample whose
 chains differ is filed `otherwise` and its law stays `carried`, never denied: the zone is searched as the rest.
+**Every first chunk priced** (933, `operations/first_chunks.py`, the operator's option C of 2026-12-02 10:08). Before
+the push's ladder (`push_ladder._step_law`) or the zone search (`zone_search.bought`, which `register.bought_again`
+uses too) queues a size for a law, `first_chunks.priced` builds the law's rungs in that campaign from its seeds' work
+(`DecisionStore.seed_rows`: each seed's first chunk's units, moves and multiplier) and asks the decision engine's own
+`first_chunk_prediction` (read, not edited) against `Policy.from_spec` of the campaign. A size priced over its budget
+is not started and is listed in the flag `first_chunks_refused` (the bundle's `focus.json`, `first_chunks`): the push
+ends at the size below under the rule "first chunk over its budget", and the zone search skips the size, now and when
+the point is bought again, and reads the point without it (`run_whole` and `why_not_whole` pass a refused size with no
+run). A size with nothing below it starts unpriced. **One central law a class to its limit** (933,
+`operations/class_pushes.py`, a part of the focus's step after the zoning's count): once the zoning is done, each
+found class's central law, the one already read deepest among its mapped zones and then the first zone, goes on the
+push list to `push.CEILING` in the classes' order; one listed at 65,536 has its `until` lifted, one whose push ended
+leaves `pushed_done` and is taken up again; `state["class_pushes"]` holds each class pushed, once.
 **The controller's other ticks** (931, `operations/ticks.py`): the push's ladder, the paper's shadow, the scouts
 and the dex pass each run through `ticks.run`, which files a failure under the flag `controller_ticks_failing`
 with its count, error and place (the last line of the tree outside `ticks.py` it went through), keeps a count of

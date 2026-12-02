@@ -380,6 +380,13 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     priced = None if following is None else price(repo, camp, first, found, following, held)
     chosen = _plan_of(priced, held, workers(repo)) if following is not None else {"fits": False}
     if chosen["fits"]:
+        from graph_scale_dynamics.operations import first_chunks
+        refused = first_chunks.checked(repo, camp, first, following, by="the push's ladder")
+        if refused is not None:
+            if any(r["queued"] or r["leased"] for r in found.values()):
+                return None
+            deepest = max((n for n, r in found.items() if r["done"]), default=top)
+            return _end(state, first, entry, first_chunks.RULE, deepest, first_chunks.words(refused))
         _queue(repo, camp, first, following, chosen["seeds"])
         return {"law": first, "queued": following, "needs_bytes": (priced or {}).get("needs_bytes"),
                 "asked_bytes": (priced or {}).get("asked_bytes"), **chosen}

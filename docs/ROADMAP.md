@@ -352,12 +352,10 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    page one story: five phases, one ledger, local time and a clock, the ladder's marks from their own counts;
    **930** (made) pages that update in place, the law page reading the dex; **931** (made) verified before zoned,
    every tick saying its failure, study 185 designed; **932** (made) classes the unit of the result under names
-   that do not move; **933** each class pushed to its N limit, every first chunk priced (its acceptance in
-   `docs/agent/NEXT_BUILD.md`); then, each with its acceptance:
-
-   **934, the zoning as a benchmark** (the old 931): its unit a class verified again by each engine, no database, a spec
-   and a conformance test; its first number the time 184 took to search a recorded zone again. **Acceptance**: one
-   recorded zone of 184's dex verified by the Python and the Rust engine from the spec alone, the same to the bit.
+   that do not move; **933** (made) every first chunk priced before it starts on the push and the zone search, one
+   central law a class to its N limit (left for a build of its own: a size between rungs kept out of the frozen
+   score, a rung read once its first seed ends, a zone verified to a size worth its cost); **934** the zoning as a
+   benchmark (its acceptance in `docs/agent/NEXT_BUILD.md`); then, each with its acceptance:
 
    **935, a zone searched on other seeds** (the old 932): with a first seed it can be told to start from, a study reads
    184's zones on seeds 3 to 5 and says, edge by edge, whether an edge belongs to the law or to the seeds it was found

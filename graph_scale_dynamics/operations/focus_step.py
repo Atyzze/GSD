@@ -20,9 +20,13 @@ def _aside_of(state: dict, law: str) -> dict | None:
 COUNT, CANNOT, PASSING = "the zoning's count", "reading what this folder cannot run", "the passing over after"
 
 
+CLASSES = "the classes' pushes"
+
+
 def _counted(repo, state: dict) -> None:
-    from graph_scale_dynamics.operations import step_parts, zoning
+    from graph_scale_dynamics.operations import class_pushes, step_parts, zoning
     step_parts.guarded(repo, state, COUNT, lambda: zoning.keep(state), undo=False)
+    step_parts.guarded(repo, state, CLASSES, lambda: class_pushes.keep(state), undo=False)
 
 
 def _checkpoint(repo, state: dict) -> None:
