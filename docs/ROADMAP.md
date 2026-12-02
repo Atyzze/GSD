@@ -42,6 +42,15 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 924 (2026-12-02):
+
+* **Are the parked keepers tested for mending?** The dex parks its keepers, laws whose best chain is a lattice
+  they were given. 924 has a measure that tells a law that only keeps a lattice from one that mends it: start it
+  at its lattice with 1 in 256 of the edges rewired and count the edges that differ at the end. P1 mends none
+  (16 become 25 at 1,024). Recommended: yes, each zone's central law at 4,096, as a build after 926; a law that
+  mends would be the first found, and the test is seconds a law. It needs each keeper's lattice as a start with
+  edges, which the fleet's given starts already are.
+
 Open, for after study 174 (the operator, 2026-11-22 15:50):
 
 * **A tenth or a hundredth let through?** Every acting gate lets a tenth through in 174 (15:55); its 10,000 laws say
@@ -139,8 +148,8 @@ Open, from 913 and 914 (2026-11-29; the plan of four builds the operator said go
 * **The planted control in the fleet?** (2026-12-01 13:32.) Made at 923 as a harness beside the Python engine,
   which touches nothing frozen: neither the move set nor the probes fail, and the moves cost what counting gives.
   The energy "one unit for each missing target edge and one for each unwanted edge" is still not a term the
-  language has. A term is needed only if the control is to run in the fleet, on both engines; not recommended
-  before 924 says what the lattice law does from damaged tori.
+  language has. A term is needed only if the control is to run in the fleet, on both engines. Not recommended:
+  924 shows what stops the lattice law is its own landscape, which a planted term would not change.
 * **The blind draw on workers a zone leaves free** (914): not made. With zones side by side there is zone work in
   every stage; a blind law run beside them needs its probes and decisions scheduled in the zone's mode too.
   Recommended: read the idle share on the next study's bundle first.
@@ -311,12 +320,11 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    that are read here, four in five as the record has them, judged from five, each other one saying where it
    differs; the dex written a register with readings run here and readings imported; no law run again denied.
 2. **The plan to 930** (the operator, 2026-11-29 14:30: "all adjusted all the way up to 930"; reordered on their
-   points of 2026-12-01 15:29). 918 to 923 are made; the law page took three builds where one was planned (920
+   points of 2026-12-01 15:29). 918 to 924 are made; the law page took three builds where one was planned (920
    its push followed, 921 its four tabs, 922 sixteen trends and a plot that says what it lacks) and the planted
    control two (923 the labelled target from empty, 924 the lattice law from damaged tori), so the list below
-   runs three numbers past 930. The next three, each with its acceptance in `docs/agent/NEXT_BUILD.md`:
-   **924** the lattice law from empty and from tori damaged more and more, by its own moves and by the local
-   walk, at five temperatures; **925** how far a push can go (memory to where it breaks, a size between rungs,
+   runs three numbers past 930. The next two, each with its acceptance in `docs/agent/NEXT_BUILD.md`:
+   **925** how far a push can go (memory to where it breaks, a size between rungs,
    two reserves of 10 GB, a refusal and an override, a seed read as it finishes, a zone verified from the ground
    up to a size that is worth its cost); **926** the zoning as a benchmark, its unit a zone verified again by
    each engine (their word

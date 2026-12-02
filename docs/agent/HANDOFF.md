@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 923
+# Handoff: the state of GSD at build 924
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -48,7 +48,10 @@ chains, untouched; trends, flow and score; sizes and graphs; the run's record. *
 on sixteen trends over N made from the first tab's numbers, and a plot says why it lacks a size. **The planted
 control (923)**: told each edge of a known graph by the energy, the chain from empty rebuilds it edge for edge in
 the moves counting gives, every edge of a torus by a global add, inside the survey's budget to 1,024 and by the
-count not above (`docs/readings/planted_control_1_judged.md`).
+count not above (`docs/readings/planted_control_1_judged.md`). **From damaged tori (924)** the lattice law P1
+keeps a torus it is given whole from beta 2 to zero, melts it at beta 1, and mends none: of 320 chains started
+with 1 in 256 to 1 in 4 of the edges rewired none came back to the torus's energy, by its own moves or the local
+walk (`docs/readings/damaged_torus_1_judged.md`; its criterion does not pass, D1 and D8 fail).
 
 **What runs.** **Study 183 on build 916**, on the operator's host since 2026-12-01 13:45 local, with study 182's
 dex read in. Its first bundle (13:53Z) is read in 918's notes: not judged yet (0 of 8, 8 not yet). At 16:27 its
@@ -80,8 +83,8 @@ the mean degree only; search at 4,096 and confirm at 16,384; a cut seed ran out 
 class is named by (d_s, d_V, d_w); a design with no seeds draws them at the start and `--search-seed` fixes one
 (studies 180 to 183 fix theirs).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 924 the lattice law from damaged tori
-and its temperature profile; 925 how far a push can go, on two reserves of 10 GB; 926 the zoning as a benchmark. What is left of the law page is in
+**What to build** (`docs/agent/NEXT_BUILD.md`, each with its acceptance): 925 how far a push can go, on two
+reserves of 10 GB; 926 the zoning as a benchmark. What is left of the law page is in
 `docs/ROADMAP.md`, "Next, in order", item 4. Then `docs/ROADMAP.md` to 930. They asked for the builds
 one after another until study 183's last data is needed (2026-12-01 17:40).
 
@@ -103,7 +106,7 @@ keepers parked, a step judged by every start, the frozen zone on paper, study 18
 that buys at once, the central law to 65,536, the page's waits. 915: every way of reading a named part, a judge
 with a margin, a second score. 916: a class the words that hold at two sizes, no wait without an end, pushes side
 by side, scouts, study 183. 917: the handover. 918: the register of zones, the check made once only, a law read
-whole, classes found. 919: the pages read the register. 920: a push followed on the law's page. 921: the law page in four tabs. 922: sixteen trends on it. 923: the planted control.
+whole, classes found. 919: the pages read the register. 920: a push followed on the law's page. 921: the law page in four tabs. 922: sixteen trends on it. 923: the planted control. 924: the lattice law from damaged tori.
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -306,15 +309,15 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 918 merged (#44 to #55); those of 919 to 923 (#56 to #59 and the next), each
+* **The pull requests**: 902 to 918 merged (#44 to #55); those of 919 to 924 (#56 to #60 and the next), each
   stacked on the one before, are theirs to merge, in that order.
 * **918's questions are answered** (2026-12-01 16:27, "agree with all recommendations"): a class is the outcomes
   a zone's starts reach, whichever start; 183 runs out on 916. **Study 184 waits** for 183's final bundle and
   dex, which they send once its zones are searched and a few laws pushed to 1,048,576; it is designed from them
   (`docs/ROADMAP.md`, "Next, in order", item 0).
 * **Asked on 2026-12-01 and not yet built** (`docs/HISTORY.md`): the law page's third and fourth tabs as
-  sixteen plots, each start's degree (`docs/ROADMAP.md`); the lattice law from damaged tori and a temperature profile (924);
-  the push's reach on two reserves, a refusal and an override (925). And asked at 19:46: whether the engine can
+  sixteen plots, each start's degree (`docs/ROADMAP.md`); the push's reach on two reserves, a refusal and an override (925).
+  **Asked of them at 924**: whether the parked keepers are tested for mending (`docs/ROADMAP.md`). And asked at 19:46: whether the engine can
   run on a GPU (answered; `docs/ROADMAP.md`, "Questions for the operator").
 * **The plan to 930 and its questions** (`docs/ROADMAP.md`, "Next, in order", item 2, and "Questions for the
   operator"): a size between rungs kept out of the frozen score; whether a manual push stops the zone search too.

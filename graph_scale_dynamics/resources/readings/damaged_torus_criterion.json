@@ -1,0 +1,114 @@
+{
+ "contract": "gsd-damaged-torus-criterion-1",
+ "committed_utc": "2026-12-02T00:08:26Z",
+ "committed_before": "any run of the seeds it names, and its commit comes before the first of them is started. While the harness was written it was tried on seeds 5 and 6 at 1,024, 4,096 and 16,384, by both ways of moving, at every temperature and both lengths below; those runs are why the bands are where they are, and no number of theirs is a result",
+ "question": "The second half of the planted control the operator sent on 2026-12-01 13:32, 'P1 from empty and from progressively damaged tori at matched budgets', and one law's temperature profile: how much of a square torus must the lattice law be given before it keeps it, and before it mends what is missing? 923 showed the moves can reach any labelled graph by a lottery over pairs that the budget pays for to 1,024; this asks what the law's own energy does when the lattice is nearly there",
+ "harness": "graph_scale_dynamics/research/damaged_torus.py and tools/damaged_torus.py: the engine a fleet's worker resolves on the host (services/worker/engine_registry.resolve_engine; the Rust engine where it is built, the Python engine otherwise, the same chain to the bit), one run a seed holding the chain from empty and one chain from each start of the ladder. No source of an engine is changed and no budget of work is set: every chain of a run makes the same sweeps",
+ "law": "P1 of positive_control_criterion.json as it stands there: degree_anchor k=4 at 5, induced_square_count at -6, square_edge_overlap at 1; moves add 0.425, delete 0.425, swap 0.15, no locality; beta 2 and 250 sweeps unless an arm says otherwise. The square torus has the law's lowest energy, -4 a node",
+ "ways": {
+  "own": "the law's own moves, as the fleet runs the chain from empty and P1's twin: a random pair added, a random edge deleted, two random edges swapped",
+  "walk": "the engines' local walk on the given starts (kernel local_walk): a node, then one of its edges deleted, a swap along a path from it, or an edge to the end of a walk of two or three steps, which can close a square; the chain from empty still moves by the law's own moves"
+ },
+ "ladder": [
+  null,
+  256,
+  64,
+  16,
+  4,
+  1
+ ],
+ "ladder_words": "the plain square torus whole; then with 1 in 256, 1 in 64, 1 in 16, 1 in 4 and every one of its edges taken out, chosen by the seed, and as many edges put between random pairs of nodes that are not torus edges",
+ "seeds": [
+  92401,
+  92402,
+  92403,
+  92404,
+  92405
+ ],
+ "arms": [
+  {
+   "name": "the damage ladder",
+   "sizes": [
+    1024,
+    4096,
+    16384
+   ],
+   "ways": [
+    "own",
+    "walk"
+   ],
+   "betas": [
+    2.0
+   ],
+   "sweeps": [
+    250
+   ],
+   "probe_first_seed": true
+  },
+  {
+   "name": "the temperature profile",
+   "sizes": [
+    4096
+   ],
+   "ways": [
+    "own",
+    "walk"
+   ],
+   "betas": [
+    1.0,
+    4.0,
+    8.0,
+    null
+   ],
+   "sweeps": [
+    250
+   ],
+   "probe_first_seed": false
+  },
+  {
+   "name": "ten times the sweeps",
+   "sizes": [
+    1024,
+    4096
+   ],
+   "ways": [
+    "own",
+    "walk"
+   ],
+   "betas": [
+    2.0
+   ],
+   "sweeps": [
+    2500
+   ],
+   "probe_first_seed": false
+  }
+ ],
+ "arms_words": "every arm on all five seeds: 30 runs of the ladder, 40 of the profile (beta 1, 4, 8 and zero temperature; beta 2 at 4,096 is the ladder's), 20 at ten times the sweeps; 90 runs, about three quarters of an hour of one core. On the first seed of the ladder every end graph and the plain torus are read by the probes (research/chained_family.read_graph: d_s, the half-volume radius, the largest component)",
+ "read_at_each_end": "the edges that differ from the torus (missing and unwanted together) beside how many differed at the start; whether the chain ends edge for edge; whether it ends at the torus's energy (923's check: the energy alone does not say one lattice was made, so the squares, the nodes of degree 4 and the probes stand beside it); its energy as a share of the torus's at the start and at the end",
+ "bands": {
+  "kept_at_beta_2_differ_at_most_a_node": 0.002,
+  "melted_differ_above_a_node": 1.0,
+  "spread_from_one_in_16_at_least": 2.0,
+  "forgotten_within": 0.03,
+  "from_empty_below": 0.85,
+  "plain_d_s_within": 0.1,
+  "plain_radius_within": 1.0,
+  "radius_one_in_256_below": 0.9,
+  "walk_keeps_energy_share_at_least": 0.995
+ },
+ "predictions": {
+  "D1": "it keeps a whole torus: by the law's own moves the whole torus ends edge for edge on every seed at beta 4, beta 8 and zero temperature, and with no more than 2 edges in a thousand nodes differing at beta 2, at every size and both lengths",
+  "D2": "it melts at beta 1: the whole torus ends with more edges differing than it has nodes, on every seed, by both ways of moving",
+  "D3": "it mends nothing by its own moves: from 1 in 256 to 1 in 4, at every size, both lengths and every temperature from beta 2 to zero, no seed ends at the torus's energy, and the median of the edges that differ at the end is above the number that differed at the start",
+  "D4": "nor by the local walk: the same, with the given starts moved by the walk",
+  "D5": "the damage spreads: from 1 in 16 the median of the edges that differ at the end is more than twice the number at the start, by both ways, at every size, both lengths and every temperature from beta 2 to zero",
+  "D6": "a quarter rewired is all forgotten: at ten times the sweeps, by the law's own moves, the starts with 1 in 4 and with every edge rewired and the chain from empty end within 0.03 of one another in their share of the torus's energy (medians), at both sizes",
+  "D7": "from empty it does not get there, and less so the larger the graph: the chain from empty ends below 0.85 of the torus's energy at every size, temperature and length (median), and lower at each larger size of the same length and temperature",
+  "D8": "the probes see the damage: on the ladder's first seed, by the law's own moves, the whole torus's end is read as the plain torus (d_s within 0.1, half-volume radius within 1), the radius falls at each step from whole to 1 in 256 to 1 in 64 to 1 in 16 at every size, and the 1 in 256 end's radius is below 0.9 of the plain torus's",
+  "D9": "the walk moves the labels and not the geometry: by the local walk at beta 2 the whole torus ends with edges that differ on every seed at every size and both lengths, keeps at least 0.995 of the torus's energy on every seed, and on the ladder's first seed is read by the probes as the plain torus (d_s within 0.1, radius within 1)"
+ },
+ "not_predicted": "where between whole and 1 in 256 mending would begin (a single rewired edge is not run); the probes' d_s on the damaged ends, which the tool reports and which is refused on the most damaged at 16,384; any law but P1; the walk as the way a chain from empty moves, which the language does not have; sizes above 16,384",
+ "passes": "when D1 to D9 hold on these runs",
+ "what_follows": "holding: the lattice law keeps a torus it is given whole and mends none it is not, at any temperature, by either way of moving; the build's reading says so with the numbers, and the edges that differ after a damage of 1 in 256 is offered to the operator as a way to tell a law that mends a lattice from one that only keeps it, for the keepers the dex parks. A prediction failing: it is named with its numbers and no band is moved; if D3 or D4 fails because a damage is mended, the largest damage mended is the finding, by size, way and temperature"
+}

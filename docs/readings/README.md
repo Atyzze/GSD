@@ -83,6 +83,13 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `graph_scale_dynamics/resources/readings/planted_control_1_judged.json`, and as a page here,
   `planted_control_1_judged.md` (neither the move set nor the probes fail: 53 of 53 targets recovered edge for edge
   in the moves counting gives, inside the survey's budget up to 1,024, where five runs of thirteen spent it all).
+* What the lattice law does with a torus it is given damaged (924, `tools/damaged_torus.py`): its criterion,
+  `graph_scale_dynamics/resources/readings/damaged_torus_criterion.json`, committed before any of its seeds ran; the 90
+  runs as the tool wrote them, `graph_scale_dynamics/resources/readings/damaged_torus_1_runs.json`; judged,
+  `graph_scale_dynamics/resources/readings/damaged_torus_1_judged.json`, and as a page here,
+  `damaged_torus_1_judged.md` (it does not pass: seven of nine predictions hold, D1 and D8 fail on a torus caught a few
+  edges from whole at beta 2; no damage from 1 in 256 up is mended by the law's own moves or by the local walk at
+  any temperature, and the whole torus melts at beta 1).
 * Which lattices a law can tell from a random graph (built at 757, read again on the final code at 816,
   `tools/start_admission.py`): its criterion, `graph_scale_dynamics/resources/readings/start_admission_criterion_2.json`,
   757's in today's names, committed before it was run; judged,

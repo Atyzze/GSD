@@ -341,6 +341,24 @@ score's points. A bundle made before 841 has no chain's work, and the reader say
 
     python3 tools/lattice_cost.py <bundle or its folder> [--json <out>]
 
+## tools/damaged_torus.py
+
+The lattice law from damaged tori (924, contract `gsd-damaged-torus-1`; criterion
+`graph_scale_dynamics/resources/readings/damaged_torus_criterion.json`, D1 to D9, committed before its seeds ran):
+how much of a square torus P1's law must be given before it keeps it, and before it mends what is missing. `run`
+runs the criterion's 90 runs on the engine a worker resolves on the host (`research/damaged_torus.py`): one run a
+seed holds the chain from empty and a chain from the torus whole and with 1 in 256, 1 in 64, 1 in 16, 1 in 4 and
+all of its edges rewired, by the law's own moves or by the engines' local walk, at beta 1, 2, 4, 8 or zero
+temperature, 250 sweeps or 2,500; a run already in the file is not run again. `judge` reads the file against the
+criterion and writes, for each way of moving, temperature and length, the largest damage that is mended (none),
+where each failing prediction fails, and every start's end: the edges that differ from the torus beside the
+start's, the energy beside the torus's, squares, nodes of degree 4, and the probes on the ladder's first seed. The
+90 runs are `graph_scale_dynamics/resources/readings/damaged_torus_1_runs.json` (a quarter of an hour of two
+cores on the Rust engine); judged: `docs/readings/damaged_torus_1_judged.md` (D1 and D8 fail).
+
+    python3 tools/damaged_torus.py run --out <runs.json> [--jobs 2]
+    python3 tools/damaged_torus.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
+
 ## tools/planted_control.py
 
 The planted control (923, contract `gsd-planted-control-1`; criterion

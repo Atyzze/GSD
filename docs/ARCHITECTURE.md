@@ -1732,6 +1732,17 @@ target edge went in (`last_decrease_move`), the moves that lowered its energy by
 (`accounting.counts`), each chain's work, and the chain the budget ran out in. The Rust engine has no planted
 energy and is not run.
 
+**The damaged tori** (`research/damaged_torus.py`, `tools/damaged_torus.py`, gsd-damaged-torus-1, 924) ask what
+the lattice law P1 does with a torus it is given damaged. Nothing of an engine is replaced: the engine a worker
+resolves (`engine_registry.resolve_engine`) is called as a job calls it, with `given_start` and `more_given`
+carrying edge lists, so one run of a seed holds the chain from empty and a chain from each start, and a start
+may name the engines' own `kernel: local_walk`. A start is the plain torus with a share of its edges taken out
+and as many put between random pairs, drawn from the size, the share and the seed. An end is read from the
+checkpoint's block: the edges that differ from the torus by label, its energy beside the torus's
+(`engine.configuration_energy`), its squares and nodes of degree 4, and where asked the probes
+(`research/chained_family.read_graph`). `checks` holds the criterion's nine predictions over the medians and
+names each place one fails.
+
 ## What the fleet does that the sections above leave out
 
 * **It finds its own size**, up to one worker per physical core: it aims at 75% host CPU, learns what one child costs

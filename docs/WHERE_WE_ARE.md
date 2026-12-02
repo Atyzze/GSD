@@ -1,4 +1,4 @@
-# Where we are, at build 923
+# Where we are, at build 924
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -59,27 +59,27 @@ full. On the calibration table the same rule finds one outcome a dimension. Noth
 
 **The trap from empty** (an outside review, and 854's own run): P1, whose lowest energy is the square lattice, gets
 68% to 81% of the way there from empty, worse as N grows. **The planted control (923)** says the moves are not what
-stops it at small sizes: told each edge of a known graph by the energy, the chain from empty rebuilt it edge for edge on 53 of 53 runs, in the moves counting gives, inside the budget to 1,024. By that count it would take 16 budgets at 4,096 and 2,306 at a million: above 1,024 only a law's own slope can lead a graph to a geometry.
+stops it at small sizes: told each edge of a known graph by the energy, the chain from empty rebuilt it edge for edge on 53 of 53 runs, in the moves counting gives, inside the budget to 1,024. By that count it would take 16 budgets at 4,096 and 2,306 at a million: above 1,024 only a law's own slope can lead a graph to a geometry. **And P1's slope does not (924)**: it keeps a torus it is given whole from beta 2 to zero, melts it at beta 1, and mends none: of 320 chains started with 1 in 256 to 1 in 4 of the edges rewired, none came back to the torus's energy, by its own moves or the local walk; with a quarter rewired it ends where the chain from empty ends.
 
-## What 800 to 923 changed
+## What 800 to 924 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
 studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
 (886 to 901); laws read on paper, zones as classes (903 to 907); the Dex page, zones first (908 to 912); the keepers
 parked, zones side by side, every way of reading a part you can swap, study 183 (913 to 917). 918: the register of
 zones; a dex of your host and science read in with no law run again; a law read only when its probes have ended.
-919: the pages read it. 920 to 922: a law's page follows its push, stands in four tabs, and draws sixteen trends. 923: the planted control.
+919: the pages read it. 920 to 922: a law's page follows its push, stands in four tabs, and draws sixteen trends. 923: the planted control. 924: the lattice law from damaged tori.
 
 ## What comes next
 
-924 the lattice law from tori damaged more and more, and its temperature profile; 925 a push's reach on your two
-reserves of 10 GB; 926 the zoning as a benchmark.
+925 a push's reach on your two reserves of 10 GB; 926 the zoning as a benchmark. Then, if you say so, the
+parked keepers tested for mending.
 
 ## The decision in front of you
 
-1. **Merge the pull requests of 919 to 923, in that order.** Study 183 runs out on 916; send its last bundle
+1. **Merge the pull requests of 919 to 924, in that order.** Study 183 runs out on 916; send its last bundle
    and dex once its zones are searched and a few laws pushed to a million: study 184 is designed from them.
-2. Whether you want a probe group on a GPU planned (`docs/ROADMAP.md`); the trends on the law page are yours to change.
+2. Whether the parked keepers are tested for mending: each started at its lattice with 1 in 256 of the edges rewired (924's measure; seconds a law). And whether you want a probe group on a GPU planned (`docs/ROADMAP.md`).
 
 ## Words you will see
 
