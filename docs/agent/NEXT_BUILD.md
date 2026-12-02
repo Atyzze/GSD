@@ -1,4 +1,4 @@
-# The next build is 931
+# The next build is 932
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,10 +7,10 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 930
-are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65), 929 (#66) and 930 stand open, each on the one
-before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin 'build-*'`) and
-branch from it.
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 931
+are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65), 929 (#66), 930 (#67) and 931 stand open, each
+on the one before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin
+'build-*'`) and branch from it.
 
 **The plan** (the operator, 2026-12-02 10:08: "just keep going until I say stop, or until you encounter a blocker that
 you need an answer to from me"): each build one pull request with its acceptance; say before a build is released
@@ -25,22 +25,23 @@ bundle that comes once its zoning is done is read by whichever build is open whe
 P1 fails on its premise (929's notes): the dex was taken as recorded, 298 laws trusted; its band and P3's move into
 the next study's criterion, never into 184's. A prediction that fails for a fault is mended there with a test.
 
-**931, verified before zoned.** A verify phase between the read in and the class whenever a dex is taken as recorded:
-one reading a zone on the record's own seeds to the dex's `verify_to`, compared chain by chain (every law on the
-plan's word), priced on the Dex page from the record's timings before it starts; the zoning begins only when it ends;
-a reading that differs makes the zone "read otherwise", never an error. The controller's other ticks (the push's
-ladder, the scouts, the paper, the dex pass) say a failure as the focus's step does since 927, on Home and in the
-bundle. Study 185 designed on it, 184's dex read in, its criterion's P1 "every zone verified" and P3's band from 184's
-23. **Acceptance**: a made-up study reading a dex as recorded verifies one reading a zone before its first zone
-choice; a difference planted in a test is caught and named; a dex of 184 read in by a test, every zone to the bit.
+**932, classes, the unit of the result** (the operator, 09:24: "perhaps of calling it zones, we need to call it
+classes, since my bet is they'll have multiple zones showing identical behavior"). The found class (the outcomes a
+zone's starts reach, whichever start: their definition of 2026-12-01 16:27) named from its outcome signature, not its
+rank, as are outcomes and zones, so K11 does not become K12; the Top page by class, its zones folded under it, its
+chosen central law (the deepest verified central among its zones) and its readings by size, in the dex and here; the
+Dex page's two class tables one, scheme 916's words each class's description and still what parks. **Acceptance**: two
+dexes of 184 written an hour apart name every class and zone alike; on 184's dex the Top page lists its 46 classes
+with their zones under them and the zones no class holds yet apart.
 
-**What 930 left for later**: the event stream naming the laws and campaigns that changed (the trigger's payload is
-the schema's; with every box asking on the four-second tick by revision, a page no longer waits on the stream); the
-Explorer and the Reports pages still draw by `innerHTML`.
+**What 931 left**: study 185 is designed and committed (`study_185_criterion.json`), not started: it reads the dex
+184 writes once its zoning is done. A chain that differs with readings that agree is "within the probes'
+tolerances", never "otherwise" (918's rule); P1 of 185 counts it against its 95% to the bit. **What 930 left**: the
+event stream does not name the laws that changed; the Explorer and Reports pages still draw by `innerHTML`.
 
-**932 to 936, each with its acceptance, are in `docs/ROADMAP.md`, "Next, in order", item 2**: 932 classes the unit of
-the result; 933 each class pushed to its N limit, every first chunk priced before it starts (option C); 934 the
-zoning as a benchmark; 935 a zone searched on other seeds; 936 a consolidation and a handover.
+**933 to 936, each with its acceptance, are in `docs/ROADMAP.md`, "Next, in order", item 2**: 933 each class pushed
+to its N limit, every first chunk priced before it starts (option C); 934 the zoning as a benchmark; 935 a zone
+searched on other seeds; 936 a consolidation and a handover.
 
 **The planted control and the keepers (923, 924, 926)**: the moves reach a known labelled graph from empty inside
 the budget to 1,024; the lattice law keeps a torus given whole and mends none given damaged; of 150 parked

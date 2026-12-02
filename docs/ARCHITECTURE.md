@@ -1226,8 +1226,18 @@ carried law's fingerprint and conditions from the dex in `import/` and marks the
 one carried law of every zone that has no reading made here (`one_of_each`) whole in the edges' campaign
 (`register.bought_again`, by `zone_search.bought`: every size to the check's, on every seed, as a zone's steps are
 bought) and lists it under `verifying` with that campaign, where `dex_check.to_judge` finds it even after a zone
-was chosen and `modes.zone_work` keeps the zone mode for it; for one reading a zone it is called once the dex is
-grouped, and no zone is chosen and nothing bought one size up until those are judged. `dex_check.read_again`
+was chosen and `modes.zone_work` keeps the zone mode for it; for as recorded and for one reading a zone it is called
+once the dex is grouped (931: `register.SAMPLED`, `state["register"]["sample"]` owed from the read in), a law the
+folder cannot run left out of it (`dex_check.cannot`), and no zone is chosen and nothing bought one size up until
+those are judged. The Dex page's verify phase counts them from the read in (`register.to_read_again`: the laws
+being read and the owed sample's), priced from the record's timings before a seed of them runs. A sample whose
+chains differ is filed `otherwise` and its law stays `carried`, never denied: the zone is searched as the rest.
+**The controller's other ticks** (931, `operations/ticks.py`): the push's ladder, the paper's shadow, the scouts
+and the dex pass each run through `ticks.run`, which files a failure under the flag `controller_ticks_failing`
+with its count, error and place (the last line of the tree outside `ticks.py` it went through), keeps a count of
+every failure in `controller_ticks_failed`, clears a tick when it passes, and lets the others run; Home shows it
+(`CONTROLLER_TICK_FAILING`, `lifecycle_recovery.ticks_failing_alerts`) and the bundle carries it in `focus.json`'s
+`ticks`. `dex_check.read_again`
 judges such a law once its run there is whole (`zone_search.run_whole`): its chains against the record's, and
 `register.note` files how it reads against the record (`reads_as`: a start's word, and each probe's value within
 `fingerprint.tolerance`): to the bit where its chains agree, within the probes' tolerances, or otherwise (also

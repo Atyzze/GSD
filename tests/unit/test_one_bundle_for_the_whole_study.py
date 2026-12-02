@@ -269,6 +269,8 @@ def test_a_folder_s_focus_goes_into_its_bundle_whole_and_named_on_the_study_s_pa
     assert found.pop("push_now")["contract"] == "gsd-push-1", "897: with the N-push's list, its runs and its forecast"
     assert found.pop("failing") is None and found.pop("failed_before") is None, (
         "927: with whether the focus's step fails or ever failed, which the saved state alone does not hold")
+    assert found.pop("ticks") == {"contract": "gsd-ticks-1", "failing": {}, "ever": {}}, (
+        "931: with whether the controller's other ticks fail or ever failed")
     assert found == named, "whole, every law named by its study, campaign and graph"
     assert json.loads(members[f"{stem}/study.json"])["focus"] == {
         "file": "focus.json", "contract": focus.CONTRACT, "campaigns": state["campaigns"], "done": 1, "regions": ["GG#1"],

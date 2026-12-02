@@ -12,8 +12,8 @@ STATUS_WORDS = {MAPPED: "searched: its centre, its edges at each size and its ce
                 ONE_READING: "one law with no zone drawn around it yet: a lucky hit or a law alone"}
 AS_RECORDED, ONE_A_ZONE, EVERY_LAW = "as recorded", "one reading a zone", "every law"
 MODES = (AS_RECORDED, ONE_A_ZONE, EVERY_LAW)
-MODE_WORDS = {AS_RECORDED: "read in as recorded: the same science on this host model, no law run again; a zone's "
-                           "centre runs when the zone is chosen",
+MODE_WORDS = {AS_RECORDED: "read in as recorded: the same science on this host model; one reading a zone is run "
+                           "here again and compared chain by chain before the zoning begins",
               ONE_A_ZONE: "the same science from another host: one reading a zone is run here and compared with "
                           "the record",
               EVERY_LAW: "every law run again and compared, chain by chain"}
@@ -61,7 +61,7 @@ def mode_for(*, same_science: bool, hosts: list[str] | None, recorded: int, here
     if named == [here]:
         return {"mode": AS_RECORDED, "host": here, "hosts": named,
                 "why": f"the same science, and every chain it names a host for ran on this host model ({here}): "
-                       f"read in as recorded, no law run again"}
+                       f"read in as recorded, one reading a zone run here again and compared before the zoning"}
     where = ", ".join(named) if named else "no host named"
     return {"mode": ONE_A_ZONE, "host": here, "hosts": named,
             "why": f"the same science from another host ({where}; this one is {here}): one reading a zone is run "
@@ -121,9 +121,31 @@ def begin(state: dict, bundle: dict, found: dict, laws: list[str], one_seed: lis
     kept.update(mode=found["mode"], why=why, host=found.get("host"), hosts=found.get("hosts") or [],
                 bundle=bundle["name"], since_utc=utc_now(), held=len(laws), one_seed=thin,
                 held_laws=sorted(set(kept.get("held_laws") or []) | set(laws)))
-    if found["mode"] == ONE_A_ZONE:
+    if found["mode"] in SAMPLED:
         kept["sample"] = "owed"
     return kept
+
+
+SAMPLED = (AS_RECORDED, ONE_A_ZONE)
+DRAWN_WHY = "a zone the second size drew apart has no reading here yet: one is run before the first zone is chosen"
+
+
+def sample_owed(state: dict | None) -> bool:
+    return held(state).get("sample") == "owed"
+
+
+def to_read_again(state: dict | None) -> dict[str, dict]:
+    found = verifying(state)
+    if sample_owed(state):
+        for law, zone in one_of_each(state or {}).items():
+            found.setdefault(law, {"zone": zone, "owed": True})
+    return found
+
+
+def sample_why(state: dict | None) -> str:
+    if held(state).get("mode") == AS_RECORDED:
+        return "a dex taken as recorded: one reading a zone is run here again and compared before the zoning"
+    return "a dex of another host: one reading a zone is run here"
 
 
 def carried_verdict(bundle: dict, law: str) -> dict:
@@ -138,6 +160,7 @@ def one_of_each(state: dict) -> dict[str, int]:
     from graph_scale_dynamics.operations import dex_check, dex_groups
     from graph_scale_dynamics.operations import zone_choice as Z
     judged = ((state.get(dex_check.STATE) or {}).get("laws") or {})
+    cannot = dex_check.cannot(state)
     out: dict[str, int] = {}
     for zone in (state.get(dex_groups.STATE) or {}).get("zones") or []:
         ours = [str(law) for law in zone.get("laws") or []]
@@ -146,7 +169,8 @@ def one_of_each(state: dict) -> dict[str, int]:
         under_way, noted = verifying(state), held(state).get("verified") or {}
         if any(law in under_way or law in noted for law in ours):
             continue
-        first = next((law for law in ours if (judged.get(law) or {}).get("verdict") == Z.CARRIED), None)
+        first = next((law for law in ours if (judged.get(law) or {}).get("verdict") == Z.CARRIED
+                      and law not in cannot), None)
         if first is not None:
             out[first] = int(zone["number"])
     return out
@@ -598,7 +622,7 @@ def reading(state: dict | None) -> dict | None:
 
 
 __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GROUPED", "HELD_STATE", "KEY", "MAPPED",
-           "MODES", "MODE_WORDS", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
+           "MODES", "MODE_WORDS", "DRAWN_WHY", "SAMPLED", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
            "REGION", "STATUSES", "STATUS_WORDS", "TO_THE_BIT", "WITHIN_TOLERANCE", "begin", "carried_verdict",
            "central_laws", "with_their_central_laws",
            "bought_again", "edges_by_size", "has_reading", "held", "here_by", "hold", "host_here", "is_held", "mode_for",

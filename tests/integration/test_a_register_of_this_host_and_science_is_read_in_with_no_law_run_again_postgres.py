@@ -84,7 +84,7 @@ def _jobs(repo, campaign, law=None) -> int:
                                  (str(campaign), str(law))).fetchone()["c"])
 
 
-def test_no_law_is_run_again_the_classes_come_from_the_record_and_a_zone_s_centre_runs_when_it_is_chosen(
+def test_no_law_is_proposed_every_zone_is_read_here_before_the_zoning_and_a_zone_s_centre_runs_when_it_is_chosen(
         isolated_postgres_schema, tmp_path, monkeypatch):
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.operations import dex as D
@@ -103,7 +103,7 @@ def test_no_law_is_run_again_the_classes_come_from_the_record_and_a_zone_s_centr
         home = study_seed.campaign_of(state)
         taken = state["register"]
         assert taken["mode"] == register.AS_RECORDED and taken["held"] == 3 and taken["bundle"] == D.name_of(dropped)
-        assert "no law run again" in taken["why"] and register.host_here() in taken["why"]
+        assert "one reading a zone run here again" in taken["why"] and register.host_here() in taken["why"]
         assert _states(repo, home) == {law: (register.HELD_STATE, "") for law in (k1, c1, c2)}, (
             "every law the register holds a reading of is held in the dex's campaign, none proposed to the fleet")
         assert all(register.is_held(repo, state, home, law) for law in (k1, c1, c2))
@@ -114,28 +114,56 @@ def test_no_law_is_run_again_the_classes_come_from_the_record_and_a_zone_s_centr
         monkeypatch.setattr(zone_choice, "KNOWN_FIRST", ())
         checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
         state = focus.load(repo)
-        assert checked["checked"] == 0 and checked["owed"] == 0 and _jobs(repo, home) == 0, (
-            "the check has nothing to judge and has queued nothing")
+        assert checked["checked"] == 0 and checked["owed"] == 2 and _jobs(repo, home) == 0, (
+            "the check judges nothing and runs nothing in the dex's campaign: one reading a zone is bought instead")
+        edges = str(state["campaigns"]["E"])
+        assert sorted(register.verifying(state)) == sorted([k1, c1]) and _jobs(repo, edges, k1) == 4 * 3
         assert state["dex_check"]["counts"]["carried"] == 3 and state["dex_check"]["counts"]["confirmed"] == 0
         groups = state["dex_groups"]
         assert groups["laws"] == 3 and groups["as_recorded"] == 3 and groups["compared"] == 0 and not groups["differs"]
         held = dex_groups.conditions(repo)
         assert all(held[law][dex_groups.TAKEN] == register.AS_RECORDED and held[law]["numbers"] for law in (k1, c1, c2)), (
             "the reading of each law's starts is the record's, marked as taken from it")
+        assert not (groups.get("second") or {}).get("bought") and checked["chosen"] is None, (
+            "nothing is read one size up before every zone has its reading here")
+        assert "one reading a zone is run here and compared with the dex before a zone is chosen" in dex_check.words(state)
+        sync = dex_groups.sync(repo, state)
+        assert sync["register"]["mode"] == register.AS_RECORDED and sync["phases"][0]["run_here"] == 2
+        assert sync["phases"][0]["counts"]["carried"] == 3
+        assert sync["phases"][0]["title"].startswith("read in as recorded")
+        recorded = D.read_part(dropped)["chains"]
+        with monkeypatch.context() as sample:
+            sample.setattr(zone_search, "run_whole", lambda *_a: {4096: {"done": 3}})
+            sample.setattr(dex_check, "chains_here", lambda repo, campaign_id, blobs, wanted, **_k: [
+                dict(row, source="study 183's folder") for row in recorded if row["law"] in wanted])
+            checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
+        state = focus.load(repo)
+        assert checked["checked"] == 2 and not register.verifying(state)
+        assert {law: entry["how"] for law, entry in state["register"]["verified"].items()} == {
+            k1: register.TO_THE_BIT, c1: register.TO_THE_BIT}, "every zone read here to the bit before the zoning"
+        groups = state["dex_groups"]
         assert sorted(groups["second"]["bought"]) == sorted([c1, c2]) and checked["chosen"] is None, (
             "the record holds no reading one size up: that one is bought, on one seed, as a new reading")
-        edges = str(state["campaigns"]["E"])
-        assert _jobs(repo, edges, c1) == 5 and _jobs(repo, home) == 0
+        assert _jobs(repo, home) == 0
         assert "read in as recorded and not run again" in dex_check.words(state)
-        sync = dex_groups.sync(repo, state)
-        assert sync["register"]["mode"] == register.AS_RECORDED and sync["phases"][0]["run_here"] == 0
-        assert sync["phases"][0]["counts"]["carried"] == 3 and sync["phases"][0]["by_n"][0]["seeds"] == 0
-        assert sync["phases"][0]["title"].startswith("read in as recorded")
         above = {c1: {"n": 16384, "read": True, "seeds": 1, "states": {"empty": "empty", "bcc": "kept", "tesseract": "another"}},
                  c2: {"n": 16384, "read": True, "seeds": 1, "states": {"empty": "empty", "bcc": "kept", "tesseract": "kept"}}}
         monkeypatch.setattr(dex_groups, "above_of", lambda _repo, _campaign, law, _plan: above.get(law))
         checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
         state = focus.load(repo)
+        assert checked["chosen"] is None and sorted(register.verifying(state)) == [c2], (
+            "the second size draws c2 a zone of its own: its reading is run here before the first zone is chosen")
+        assert state["events"][-1]["why"] == register.DRAWN_WHY
+        with monkeypatch.context() as sample:
+            sample.setattr(zone_search, "run_whole", lambda *_a: {4096: {"done": 3}})
+            sample.setattr(dex_check, "chains_here", lambda repo, campaign_id, blobs, wanted, **_k: [
+                dict(row, source="study 183's folder") for row in recorded if row["law"] in wanted])
+            checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
+        state = focus.load(repo)
+        assert state["register"]["verified"][c2]["how"] == register.TO_THE_BIT and not register.verifying(state)
+        if checked["chosen"] is None:
+            checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
+            state = focus.load(repo)
         assert checked["chosen"] == "S176-C11-G7" and state["zone_chosen"]["chosen"]["members"] == [c1]
         centre = {"spec": None}
 
@@ -160,7 +188,8 @@ def test_no_law_is_run_again_the_classes_come_from_the_record_and_a_zone_s_centr
         current = focus.load(repo)["current"]
         assert current["law"] == c1 and str(current["of"]) == str(home)
         centre["spec"] = focus._spec_of(repo, current["of"], current["law"])
-        assert zone_search.as_recorded(repo, focus.load(repo), current)["kind"] == zone_search.RECORDED_KIND
+        assert zone_search.as_recorded(repo, focus.load(repo), current) is None, (
+            "a centre read here before the zoning is not taken from the record")
         for _ in range(60):
             focus.step(repo, force=True)
             state = focus.load(repo)
@@ -176,43 +205,13 @@ def test_no_law_is_run_again_the_classes_come_from_the_record_and_a_zone_s_centr
         assert _jobs(repo, edges, c1) > 5 and _jobs(repo, home) == 0, (
             "a zone's centre is run when its zone is chosen, in the campaign its steps run in; the dex's campaign "
             "has still run nothing")
-        assert search["verified"]["how"] == register.WITHIN_TOLERANCE and search["verified"]["here"]
-        assert state["register"]["verified"][c1]["how"] == register.WITHIN_TOLERANCE
-        assert state["zones"][-1]["verified"]["here"] and state["zones"][-1]["confirm_n"] == 16384
+        assert search.get("verified") is None and state["register"]["verified"][c1]["how"] == register.TO_THE_BIT, (
+            "a centre read here before the zoning is not verified again: its zone's reading is the one made first")
+        assert state["zones"][-1]["confirm_n"] == 16384
 
-        asked = register.verify_again(repo, state)
-        focus.save(repo, state)
-        assert asked["released"] == 2 and sorted(asked["laws"]) == sorted([k1, c2]), (
-            "one reading of every zone not yet read here; the zone whose centre was just read is left alone")
-        assert all(register.is_held(repo, state, home, law) for law in (k1, c1, c2)), (
+        assert register.verify_again(repo, state)["released"] == 0, "every zone was read here before the zoning"
+        assert _jobs(repo, home) == 0 and all(register.is_held(repo, state, home, law) for law in (k1, c1, c2)), (
             "no law's state is moved: the dex's campaign holds each as the record brought it")
-        passed = _controller_pass(repo, home)
-        assert passed["admitted"] == 0 and _jobs(repo, home) == 0
-        assert _jobs(repo, edges, k1) == 4 * 3 and {a["campaign"] for a in register.verifying(state).values()} == {edges}, (
-            "a law read again is bought whole, every size to the check's on every seed, where the zones' steps run")
-        whole_before = zone_search.run_whole(repo, edges, k1, 4096)
-        assert whole_before is None, "its run is not whole while a seed is queued"
-        dex_check.keep(repo, var.parent, blobs=None, force=True)
-        assert sorted(register.verifying(focus.load(repo))) == sorted([k1, c2]), "nothing is judged before its run is whole"
-        state = focus.load(repo)
-        assert sorted(register.verifying(state)) == sorted([k1, c2])
-        assert modes.zone_work(state) == "2 zones of the register read again here"
-        assert state["dex_check"]["laws"][k1]["verdict"] == zone_choice.CARRIED, "its recorded reading stands meanwhile"
-        recorded = D.read_part(dropped)["chains"]
-        monkeypatch.setattr(zone_search, "run_whole", lambda *_a: {4096: {"done": 3}})
-        monkeypatch.setattr(dex_check, "chains_here", lambda repo, campaign_id, blobs, wanted, **_k: [
-            dict(row, source="study 183's folder") for row in recorded if row["law"] in wanted])
-        checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
-        state = focus.load(repo)
-        assert checked["checked"] == 2 and not register.verifying(state)
-        assert state["dex_check"]["laws"][k1]["verdict"] == zone_choice.CONFIRMED
-        assert state["dex_check"]["laws"][k1]["read_in"] == edges
-        assert state["register"]["verified"][k1]["how"] == register.TO_THE_BIT and state["register"]["verified"][k1]["here"]
-        assert dex_groups.conditions(repo)[k1].get(dex_groups.TAKEN) is None and dex_groups.conditions(repo)[k1][dex_groups.WHOLE], (
-            "a law run here is read here, from its whole reading")
-        shown = register.reading(state)
-        assert shown["verified"] == {register.TO_THE_BIT: 2, register.WITHIN_TOLERANCE: 1, register.OTHERWISE: 0}
-        assert register.verify_again(repo, state)["released"] == 0, "nothing is left to read again"
 
         made = D.of_folder(repo, blobs=None, import_folder=var.parent / "import", build=918)
         document = D.document(made)
@@ -336,9 +335,76 @@ def test_a_reading_the_record_made_from_one_seed_is_run_again_here_and_no_zone_i
             dict(row, source="study 183's folder") for row in recorded if row["law"] in wanted])
         checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
         state = focus.load(repo)
-        assert checked["checked"] == 1 and checked["owed"] == 0
+        assert checked["checked"] == 1 and checked["owed"] == 1 and sorted(register.verifying(state)) == [k1], (
+            "the law read from one seed was its zone's reading; the keepers' zone has one read here before the zoning")
         assert {law: entry["verdict"] for law, entry in state["dex_check"]["laws"].items()} == {
             k1: zone_choice.CARRIED, c1: zone_choice.CARRIED, c2: zone_choice.CONFIRMED}
         held = dex_groups.conditions(repo)
         assert held[c2].get(dex_groups.TAKEN) is None and held[c2][dex_groups.WHOLE], "read here, from its whole reading"
         assert held[c1][dex_groups.TAKEN] == register.AS_RECORDED
+
+
+def test_a_register_taken_as_recorded_is_verified_one_reading_a_zone_before_its_first_zone_and_a_difference_is_named(
+        isolated_postgres_schema, tmp_path, monkeypatch):
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.operations import dex as D
+    from graph_scale_dynamics.operations import (dex_check, dex_groups, focus, modes, register, study, study_seed,
+                                                 zone_choice, zone_search)
+    init_db(isolated_postgres_schema.dsn)
+    var = tmp_path / "185" / "main" / "var"
+    k1, c1, c2, classed, dropped = _three(tmp_path, var, [register.host_here()])
+    monkeypatch.setattr(dex_groups, "print_of", lambda _repo, _campaign, law, at_n=4096: T._print())
+    monkeypatch.setattr(dex_groups, "conditions_of",
+                        lambda _repo, _campaign, law, at_n=4096, chains=None: json.loads(json.dumps(classed.get(law))))
+    with Repo(isolated_postgres_schema.dsn) as repo:
+        study.start_study(repo, json.loads(json.dumps(T.SURVEY)), var=var, tree=ROOT, study="185", log=lambda *_a: None)
+        state = focus.load(repo)
+        home = study_seed.campaign_of(state)
+        assert state["register"]["mode"] == register.AS_RECORDED and register.sample_owed(state)
+        assert "one reading a zone run here again and compared before the zoning" in state["register"]["why"]
+        assert all(register.is_held(repo, state, home, law) for law in (k1, c1, c2)), "no law is proposed to the fleet"
+        monkeypatch.setattr(zone_choice, "KNOWN_FIRST", ())
+        checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
+        state = focus.load(repo)
+        assert checked["owed"] == 2 and checked["chosen"] is None and state.get("zone_chosen") is None, (
+            "the first zone waits for every zone's reading")
+        assert sorted(register.verifying(state)) == sorted([k1, c1]) and not register.sample_owed(state)
+        edges = str(state["campaigns"]["E"])
+        assert _jobs(repo, edges, k1) == 4 * 3 and _jobs(repo, edges, c1) == 4 * 3 and _jobs(repo, edges, c2) == 0
+        assert _jobs(repo, home) == 0, "the dex's campaign runs nothing: the reading is bought where the zones' steps run"
+        assert (state["dex_groups"].get("second") or {}).get("bought") in (None, {}), "nothing is read one size up yet"
+        assert "one reading a zone is run here and compared with the dex before a zone is chosen: 2 still to read" in (
+            dex_check.words(state))
+        assert modes.zone_work(state) == "the dex read in is being checked"
+        sync = dex_groups.sync(repo, state)
+        assert sync["now"] == "verify" and sync["phases"][0]["run_here"] == 2 and sync["phases"][0]["carried"] == 1
+        verify = next(phase for phase in sync["timeline"] if phase["key"] == "verify")
+        assert (verify["done"], verify["of"], verify["again"]) == (0, 2, 2), verify
+        assert "one reading a zone run here again to N=4,096" in sync["phases"][0]["title"]
+        recorded = D.read_part(dropped)["chains"]
+        planted = [dict(row, final_edges=int(row["final_edges"]) + 1) if row["law"] == c1 else row for row in recorded]
+        other = T._print()
+        other["starts"]["tesseract"] = dict(other["starts"]["tesseract"], state="kept")
+        monkeypatch.setattr(dex_groups, "print_of",
+                            lambda _repo, _campaign, law, at_n=4096: other if law == c1 else T._print())
+        monkeypatch.setattr(zone_search, "run_whole", lambda *_a: {4096: {"done": 3}})
+        monkeypatch.setattr(dex_check, "chains_here", lambda repo, campaign_id, blobs, wanted, **_k: [
+            dict(row, source="study 185's folder") for row in planted if row["law"] in wanted])
+        checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
+        state = focus.load(repo)
+        assert checked["checked"] == 2 and not register.verifying(state)
+        noted = state["register"]["verified"]
+        assert noted[k1]["how"] == register.TO_THE_BIT and noted[k1]["here"]
+        assert noted[c1]["how"] == register.OTHERWISE and not noted[c1]["here"] and noted[c1]["differ"] > 0, (
+            "the planted difference is caught")
+        assert state["dex_check"]["laws"][c1]["verdict"] == zone_choice.CARRIED, (
+            "a zone read otherwise is one more reading of its range, never an error: its law is not denied")
+        assert state["dex_check"]["counts"]["denied"] == 0
+        assert sorted(state["dex_groups"]["second"]["bought"]) == sorted([c1, c2]), "then the zoning goes on"
+        shown = register.reading(state)
+        assert shown["verified"] == {register.TO_THE_BIT: 1, register.WITHIN_TOLERANCE: 0, register.OTHERWISE: 1}
+        assert [entry["law"] for entry in shown["otherwise"]] == [c1], "the zone read otherwise is named by its law"
+        sync = dex_groups.sync(repo, focus.load(repo))
+        verify = next(phase for phase in sync["timeline"] if phase["key"] == "verify")
+        assert verify["state"] == dex_groups.PHASE_DONE and verify["again"] == 0 and sync["now"] == "class"
+        assert register.verify_again(repo, state)["released"] == 0, "every zone has its reading"

@@ -344,12 +344,13 @@ def _waiting_to_learn(repo, campaign_id) -> int:
 
 
 def _focus_alerts(repo) -> list[dict]:
-    from graph_scale_dynamics.operations import focus
-    from graph_scale_dynamics.operations.lifecycle_recovery import focus_failing_alerts
+    from graph_scale_dynamics.operations import focus, ticks
+    from graph_scale_dynamics.operations.lifecycle_recovery import focus_failing_alerts, ticks_failing_alerts
     if not callable(getattr(repo, "get_flag", None)):
         return []
     try:
-        return focus_failing_alerts(focus.failing(repo), focus.parts_failing(repo))
+        return focus_failing_alerts(focus.failing(repo), focus.parts_failing(repo)) + ticks_failing_alerts(
+            ticks.failing(repo))
     except Exception as exc:
         _note_swallowed("_focus_alerts", exc)
         return []

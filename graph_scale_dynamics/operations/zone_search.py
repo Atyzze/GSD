@@ -157,6 +157,16 @@ def as_recorded(repo, state: dict, current: dict) -> dict | None:
                                "conditions": held, "recorded": True})
 
 
+def read_again_in(repo, state: dict, current: dict) -> dict | None:
+    from graph_scale_dynamics.operations import dex_check
+    law = str(current["law"])
+    judged = ((state.get(dex_check.STATE) or {}).get("laws") or {}).get(law) or {}
+    elsewhere = judged.get("read_in")
+    if not elsewhere or str(elsewhere) == str(current.get("of")):
+        return None
+    return reading(repo, str(elsewhere), law, JUDGE_N)
+
+
 def by_conditions(centre: dict | None, other: dict | None) -> dict | None:
     from graph_scale_dynamics.observability import conditions as C
     if not (centre or {}).get("conditions") or not (other or {}).get("conditions"):
@@ -960,6 +970,8 @@ def advance(repo, state: dict, current: dict) -> int:
     if own is None:
         own = as_recorded(repo, state, current)
     if own is None:
+        own = read_again_in(repo, state, current)
+    if own is None:
         return 0
     if not own.get("recorded") or current.get("kind") is None:
         current["kind"], current["kind_from"] = own["kind"], (RECORDED_FROM if own.get("recorded")
@@ -1475,7 +1487,7 @@ def summary(current: dict) -> dict | None:
                       for k, v in search["lines"].items()}}
 
 
-__all__ = ["AHEAD_DEPTH", "AHEAD_RUNS", "ALIKE", "ASIDE", "CONFIRM_TO", "CONTRACT", "SIDE_BY_SIDE", "ahead_depth", "aside", "awaited",
+__all__ = ["AHEAD_DEPTH", "AHEAD_RUNS", "ALIKE", "ASIDE", "read_again_in", "CONFIRM_TO", "CONTRACT", "SIDE_BY_SIDE", "ahead_depth", "aside", "awaited",
            "confirm_to", "first_steps", "followed", "forecasts", "may_step_aside", "moved_to", "planned", "side_by_side",
            "step_aside", "steps_run", "surprise_to", "told_after", "told_before", "waits_on", "INWARD", "OUTWARD", "SURPRISE_TO", "EDGES", "JUDGE_N", "KINETIC_PARAMETERS", "OTHER", "ZONE_CONTRACT", "advance",
            "ahead", "begin", "beside", "by_conditions", "by_curves", "class_of_centre", "judges", "kinetic_lines",

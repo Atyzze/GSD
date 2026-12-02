@@ -644,6 +644,17 @@ the top of Home with the file and line it failed at, and is carried in the bundl
 <bundle>`; the bundle to send is the first after the zoning says it is done. 927 is not applied to study 183's
 folder: nothing there would be read again, and its stall is the record of what 927 mends.
 
+**Starting study 185** (931): once study 184's Dex page says the zoning is done, send its bundle and take its
+last dex; then in a new folder on 931 `uv run python main.py run --allow-host <host> --study 185`, with
+`dex_184_*.tar.zst` in the new folder's `import/`. What to expect: the dex taken **as recorded** (184's readings,
+this host model), then one law of every zone (about 100) run again to 4,096 on the record's seeds in the edges'
+campaign and compared chain by chain, the Dex page's verify phase priced from the record's timings; then the second
+size, a zone it draws apart read here too, then the zones. A zone whose reading differs is "read otherwise" on the
+Dex and Top pages, never an error. A tick of the controller that fails (the push's ladder, the paper's shadow, the
+scouts, the dex pass) is in red on Home with its place and carried in the bundle. Its criterion:
+`graph_scale_dynamics/resources/readings/study_185_criterion.json`, read by `python3 tools/study_185_reading.py
+<bundle>`.
+
 **A dex read in on 918.** A study that verifies a dex first says on its Dex page how the dex was read in:
 **as recorded** where it is of this science and this host model (no law run again but the few the dex holds no
 whole reading of: 17 of 289 on study 183's first dex), **one reading a zone** from another host, **every law** for

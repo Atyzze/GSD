@@ -35,8 +35,8 @@ def test_study_184_is_183_s_design_on_new_seeds_and_takes_zones_only():
     assert tuple(criterion["predictions"]) == R.PREDICTED
     assert "a bundle's own files only" in criterion["read_on"] and "tools/study_184_reading.py" in criterion["read_on"]
     studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
-    assert studies[-1]["id"] == "184" and studies[-1]["criterion"].endswith("study_184_criterion.json")
-    assert "on build 927" in studies[-1]["notes"]
+    listed = next(entry for entry in studies if entry["id"] == "184")
+    assert listed["criterion"].endswith("study_184_criterion.json") and "on build 927" in listed["notes"]
 
 
 def test_the_reader_s_bands_are_the_criterion_s():

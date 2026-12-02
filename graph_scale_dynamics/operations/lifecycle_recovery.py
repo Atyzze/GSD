@@ -28,6 +28,22 @@ def focus_failing_alerts(whole: dict | None, parts: dict | None) -> list[dict]:
              "contract": RECOVERY_CONTRACT}]
 
 
+TICK_FAILING = "CONTROLLER_TICK_FAILING"
+TICK_FAILING_TEXT = ("The controller's pass runs the focus's step, then the push's ladder, the paper's shadow, the scouts "
+                     "and the dex pass, each apart: one that fails is noted here and in the bundle, the others go on, "
+                     "and it is tried again on the next pass. The place named is the last line of this tree the error "
+                     "went through.")
+
+
+def ticks_failing_alerts(now: dict | None) -> list[dict]:
+    from graph_scale_dynamics.operations import ticks
+    said = ticks.words(now)
+    if not said:
+        return []
+    return [{"severity": "error", "code": TICK_FAILING, "headline": said[:600], "explanation": TICK_FAILING_TEXT,
+             "ticks": dict(now or {}), "contract": RECOVERY_CONTRACT}]
+
+
 LEARNING_TEXT = ("A law decides at a size once no law numbered before it can still change what it learns there: "
                  "a gate's share, or a known result repeats_a_known_result acts on. These wait for such laws, which own the work.")
 
