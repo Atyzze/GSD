@@ -1,0 +1,64 @@
+{
+ "contract": "gsd-mender-screen-criterion-1",
+ "committed_utc": "2026-12-02T03:04:57Z",
+ "committed_before": "any run of the seeds it names, and its commit comes before the first of them is started. While the harness was written it was tried on seed 5 on 24 of the pairs, four of each lattice drawn by a fixed seed, at the size and length below; those runs are why the words and the bands are what they are, and no number of theirs is a result",
+ "question": "The operator's yes of 2026-12-02 03:13 to 924's question: the dex parks its keepers, laws whose best chain is a lattice they were given. Does any of them mend its lattice, or does each only keep one that is whole? 924 found that P1 keeps a whole torus and mends none",
+ "population": "every law the dex the operator last sent (dex_183_2026-12-01T13-45-36Z, made 2026-12-01T13:45:35Z) classes as keeping a lattice, with every lattice it keeps: 150 laws, 175 pairs, written by `tools/mender_screen.py keepers` to resources/readings/mender_screen_1_keepers.json before this criterion",
+ "keepers_sha256": "23d409386dc008a508fba895b240da5c97d46e5c63816e879e790433559988a5",
+ "harness": "graph_scale_dynamics/research/mender_screen.py and tools/mender_screen.py: the engine a fleet's worker resolves on the host, called as a job calls it. One run of a seed holds the chain from empty (not read), a chain from the lattice whole and a chain from the lattice damaged, by the law's own moves and at its own temperature. No source of an engine is changed and nothing is written to a folder: no law's class, score or parking moves",
+ "n": 4096,
+ "one_in": 256,
+ "sweeps": 250,
+ "seeds": [
+  92601,
+  92602,
+  92603
+ ],
+ "damage": "1 in 256 of the lattice's edges taken out, chosen by the seed, and as many put between random pairs of nodes that are not lattice edges: 32 of the square lattice's 8,192 edges to 96 of the fcc's 24,576",
+ "length_words": "250 sweeps for every law, whatever its own: 924's length, and more than the 30 most of these laws are drawn with",
+ "control": {
+  "label": "P1",
+  "start": "square",
+  "from": "positive_control_criterion.json"
+ },
+ "without_triangles": [
+  "square",
+  "cubic",
+  "bcc",
+  "tesseract"
+ ],
+ "with_triangles": [
+  "triangular",
+  "fcc"
+ ],
+ "read_at_each_end": "by label, against the lattice: the lattice's edges kept and the others, for the whole start and the damaged one; of the edges the damage put in, how many are still there; of the edges it took out, how many are back, beside how many of those same edges the whole start's end still holds. A law that keeps its lattice by the probes may still move its edges, so the damaged start is held against the whole start's end under the same law and seed. On the first seed the probes read the plain lattice and both ends (d_s, half-volume radius, largest component)",
+ "words": {
+  "mends": "the edges put in are gone (at most a tenth still there), the edges taken out are back as often as the whole start's end holds them (within a tenth), and it made no others (beyond the whole start's, at most a tenth of the damage)",
+  "clears": "the edges put in are gone and it made no others; the edges taken out are not back",
+  "eases": "the edges in which it differs from the lattice, beyond the whole start's, are fewer than the damage changed, and it is not clear of them",
+  "frozen": "on every seed the whole lattice is untouched and the damage is exactly as it was put",
+  "spreads": "the edges in which it differs from the lattice, beyond the whole start's, are more than the damage changed",
+  "collapses": "the damaged start keeps less than half of the lattice edges the whole start keeps",
+  "loses": "the whole start keeps less than half of the lattice's edges by label at this length",
+  "order": "loses, frozen, mends, collapses, clears, then spreads or eases: the first that holds, on the medians over the seeds"
+ },
+ "bands": {
+  "kept_whole_at_least": 0.5,
+  "still_there_at_most": 0.1,
+  "others_at_most_of_the_damage": 0.1,
+  "back_within": 0.1,
+  "collapsed_below_of_whole": 0.5,
+  "lottery_back_at_most": 0.2,
+  "radius_at_least_of_whole": 0.9,
+  "d_s_within": 0.1
+ },
+ "predictions": {
+  "M1": "the control does not mend: P1 from the square lattice is classed neither mends nor clears, as 924 read it",
+  "M2": "an edge taken out comes back only by lottery where the lattice has no triangle: over the pairs on the square, cubic, bcc and tesseract lattices where anything moved, the median share of the edges taken out that are back is at most 0.2",
+  "M3": "and more often where it has: the same median over the pairs on the triangular and fcc lattices is above that of the lattices without triangles, the local move being able to put back an edge between two neighbours of a node",
+  "M4": "no parked keeper mends its lattice"
+ },
+ "not_predicted": "how many spread, ease, clear, collapse or are frozen, which the tool counts by lattice; what the probes read, which it reports on the first seed; anything at another size, length or damage; a law that keeps no lattice in the dex",
+ "passes": "when M1 to M4 hold on these runs",
+ "what_follows": "M4 holding: the keepers stay parked, each with the word of what it does to its lattice damaged, and the ten that end nearest are named for the operator. M4 failing: a law that mends is the first found; it is run again at ten times the sweeps and at 16,384 before anything more is said of it, and its zone is put to the operator for a search. M1 to M3 failing: each is named with its numbers and no band is moved"
+}

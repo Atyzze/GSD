@@ -1,4 +1,4 @@
-# The next build is 926
+# The next build is 927
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,10 +7,10 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 925
-are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 925 (#56 to
-#61 and the next) are stacked, each on the one before: branch from `main` once they are merged, or from
-`build-925` (the operator, 2026-12-01 19:54: "Continue with the builds for all the other open standing
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 926
+are made (`docs/build_notes/`); 871 to 918 are on `main` (#18 to #55); the pull requests of 919 to 926 (#56 to
+#62 and the next) are stacked, each on the one before: branch from `main` once they are merged, or from
+`build-926` (the operator, 2026-12-01 19:54: "Continue with the builds for all the other open standing
 issues/requests").
 
 **Study 183 runs on 916** on the operator's host since 2026-12-01 13:45 local. Its first bundle (13:53Z, 68 minutes
@@ -36,11 +36,14 @@ what of its plan it does not make (`docs/LESSONS.md`, 916's seventh).
 **The planted control is made, in two builds.** 923: the moves reach a known labelled graph from empty in the
 moves counting gives, inside the budget to 1,024. 924: the lattice law keeps a torus it is given whole and mends
 none it is given damaged, 1 in 256 of its edges included, by its own moves or by the local walk; its criterion
-does not pass, D1 and D8 failing on a whole torus caught a few edges from whole (`docs/build_notes/`). A harness
+does not pass, D1 and D8 failing on a whole torus caught a few edges from whole (`docs/build_notes/`). 926: of
+the dex's 150 parked keepers, on 175 lattices, none mends a damage of 1 edge in 256; 3 clear it, 77 lose more
+than half of their lattice to it. A harness
 of that kind: criterion committed, then its runs started; every ending made to happen once, small, first; a band
-set from the smallest move the mechanism has, not from the trials' largest number (`docs/LESSONS.md`).
+set from the smallest move the mechanism has, not from the trials' largest number; the engine called as a job
+calls it, with the survey's cap and budget (`docs/LESSONS.md`).
 
-**926, what is left of a push's reach.** 925 made a push's room with two reserves, a refusal that says where a
+**927, what is left of a push's reach.** 925 made a push's room with two reserves, a refusal that says where a
 size breaks, either reserve given to a push on a word, and a pushed seed held at its ask
 (`operations/push_reach.py`; a made-up host in its tests, no real one). Left of the operator's words of
 2026-12-01 15:29 and 17:40: **a size between rungs** when it gains a tenth or more over the rung below (the page
@@ -52,14 +55,6 @@ beforehand where it will stop; a push's room on Home and the System page. Read f
 asks for a reserve does on the host, if the operator sends it: 925 has not run on one. **Acceptance**: a size
 between rungs run in a test and absent from the score; a rung read in a test when one of its three seeds is
 done; a zone verified to the size its limit allows and no further.
-
-**927, the parked keepers tested for mending** (the operator, 2026-12-02 03:13: "Yes."). The dex parks its
-keepers, laws whose best chain is a lattice they were given. 924's measure tells a law that only keeps a lattice
-from one that mends it: each zone's central law started at its own lattice with 1 in 256 of the edges rewired,
-at 4,096, and the edges that differ counted at the end beside the start's (`research/damaged_torus.py` holds the
-square torus; the other lattices come from `measurements/calibration.control_family_edges`). P1 mends none. Its
-criterion first: what a mender must show, on which seeds. **Acceptance**: a judged reading with every parked
-keeper of the dex the operator last sent as keeps, mends or loses its lattice; no law's class moved by it.
 
 **928, the zoning as a benchmark** (`docs/ROADMAP.md`, "Next, in order"): its unit a zone verified again by each
 engine, no database, a spec and a conformance test.

@@ -1,0 +1,8345 @@
+{
+ "contract": "gsd-mender-screen-keepers-1",
+ "dex": "dex_183_2026-12-01T13-45-36Z",
+ "dex_json_sha256": "b23c69017bc95bcc5e585f690fce966bfa0e1eb99dd549fa400c263fd18c56f8",
+ "dex_made_utc": "2026-12-01T13:45:35Z",
+ "laws": [
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G25",
+   "law": "200411c142023740edeba8ca62d99778064a876f5015fd3e4892967fcca129b6",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.97166,
+     "kind": "equilibrium",
+     "locality": 0.0964818083733,
+     "move_mix": {
+      "add": 0.433574905381,
+      "delete": 0.433574905381,
+      "swap": 0.132850189239
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -5.01235396112,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 2
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0357806072887,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0267284486277,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G34",
+   "law": "37c81c1294d6c0a2760160cd9302a85c25ca2401e71a0fb207e10d55f5ea74ae",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.837319759775,
+     "move_mix": {
+      "add": 0.0589184116845,
+      "delete": 0.0589184116845,
+      "swap": 0.882163176631
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.9022837205,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0969451566652,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0131088651118,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G43",
+   "law": "4704de2748e8019ebd6c6bf004078bf9e4d5d32dc3496707475f116bdb66e6cd",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.575370811069,
+     "move_mix": {
+      "add": 0.191737870626,
+      "delete": 0.191737870626,
+      "swap": 0.616524258749
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 19.5735540424,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.13181392184,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0100198193806,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G46",
+   "law": "4fe20af35d67fedda1710c261e464eb355ba6b0e9de429eed511001b03281d34",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.844146437613,
+     "move_mix": {
+      "add": 0.0629495418625,
+      "delete": 0.0629495418625,
+      "swap": 0.874100916275
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.7901235371,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0973712379265,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0130205818081,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G49",
+   "law": "5227cd7255c27511ba4b1ffceb041024f1a1410914fcac48adfb1daf8923b5d0",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.830209905983,
+     "move_mix": {
+      "add": 0.055842871438,
+      "delete": 0.055842871438,
+      "swap": 0.888314257124
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 16.0171102503,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0962681867737,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0132105000885,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G79",
+   "law": "91debb054ac256d4d3ef928102fe2dfa1a2c2c8981ebc1207b0894ab0e7ad9e7",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.842591406615,
+     "move_mix": {
+      "add": 0.061607767333,
+      "delete": 0.061607767333,
+      "swap": 0.876784465334
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.7742992657,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0963840376491,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0130374804092,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G82",
+   "law": "960a51b517c7a15f0f17569d24bef2750974e05a8b6cc184519fc684fda86668",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.8387608818,
+     "move_mix": {
+      "add": 0.058877812124,
+      "delete": 0.058877812124,
+      "swap": 0.882244375752
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.9047230081,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0969766551438,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.013129032785,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G106",
+   "law": "ac25415026f7fcc445833ad0bf0e1e4577e3835150bf4da5e94a52e4e480be4d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.830403207194,
+     "move_mix": {
+      "add": 0.05645650501,
+      "delete": 0.05645650501,
+      "swap": 0.88708698998
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.8174690785,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0974335476391,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0130299435369,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G121",
+   "law": "b4e309629f6405a5a9669a61e998af1d2c9d6f3f26b0739dbe8da6ae098e5635",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.838067706713,
+     "move_mix": {
+      "add": 0.0591618159565,
+      "delete": 0.0591618159565,
+      "swap": 0.881676368087
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.917484351,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.096884110111,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0131179924213,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G658",
+   "law": "e1aec77b17180c6b3ba37b2ece7fe92a7b6a205cda9d69344c723f084a2bae26",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.74911048878,
+     "move_mix": {
+      "add": 0.138708838628,
+      "delete": 0.138708838628,
+      "swap": 0.722582322743
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 14.030003413,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0845585395104,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0116067921777,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G691",
+   "law": "e4207fb4042a04a58ec50a41882c777b91cd80032bd9bbe7a14dbdafb210dce0",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.837457867392,
+     "move_mix": {
+      "add": 0.0588803540685,
+      "delete": 0.0588803540685,
+      "swap": 0.882239291863
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.9267853236,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0969616644907,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0131062566971,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G721",
+   "law": "ea12fa5d4993b53fbbb9c77a591ef6c4cf1cf2c185701cba44d8f24eb600b86d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.83806700057,
+     "move_mix": {
+      "add": 0.059161500267,
+      "delete": 0.059161500267,
+      "swap": 0.881676999466
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.9175000157,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0968841999315,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0131179999891,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G787",
+   "law": "f5b55e38b73fbe564ef552a2e3b98ce5c47869f8d2b37c4711a026c23a0990cf",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.838067629448,
+     "move_mix": {
+      "add": 0.0591619300165,
+      "delete": 0.0591619300165,
+      "swap": 0.881676139967
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.9174853745,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0968842507365,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0131179900352,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S178-C15-G67",
+   "law": "6f364db7b709f3a9ec8de91a7304b2d8c977c492eb166122f6a3fa2957773320",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 2.0,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S178-C11-G112",
+   "law": "1cf460899ba5a4478fcc63d27390d3fb11247b38e2794c2ff690e8ea00e8c332",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 2.0,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.4259375,
+      "delete": 0.4259375,
+      "swap": 0.148125
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G823",
+   "law": "008f2df94052ba48adad192e4ed221ce17ead335332d2d0cd2b57cf1246b8086",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.457428841271,
+     "move_mix": {
+      "add": 0.350275636435,
+      "delete": 0.350275636435,
+      "swap": 0.299448727129
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00774980354854,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0139770978406,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.010224092328,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.254201314243,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S181-C6-G349",
+   "law": "05506a0ce7c1ff442b43e84414a68104f20031428fc171fbc32d8851af172c77",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 18.0961,
+     "kind": "equilibrium",
+     "locality": 0.499503,
+     "move_mix": {
+      "add": 0.234661,
+      "delete": 0.234661,
+      "swap": 0.530678
+     },
+     "sweeps": 106
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00994754,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0237573,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -19.4215,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 2.60772,
+       "scale": "one"
+      },
+      "op": "triangle_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G874",
+   "law": "055754bd1b7c0b6941d9a72ec1368b5410c5b04d0d8212a3b1c45e4ed6e3f323",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 3.07246,
+     "kind": "equilibrium",
+     "locality": 0.665754,
+     "move_mix": {
+      "add": 0.16559,
+      "delete": 0.16559,
+      "swap": 0.66882
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.374653,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.118338,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.00564479,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G886",
+   "law": "06517d67448ecbebf712f6935f3624df2c7387a68c329a017bba7f48dca98389",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884303371,
+     "move_mix": {
+      "add": 0.349093386411,
+      "delete": 0.349093386411,
+      "swap": 0.301813227178
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00769578463773,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138655898675,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102933088424,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256088772637,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S182-C5-0882accb",
+   "law": "0882accb13d8618ee8aae98717eeeae5f53255fb979ab1b1f6277730c51a9f61",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.50079,
+     "kind": "equilibrium",
+     "locality": 0.699626,
+     "move_mix": {
+      "add": 0.0081545,
+      "delete": 0.0081545,
+      "swap": 0.983691
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -8.40742925,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -3.5897085,
+       "scale": "one"
+      },
+      "op": "triangle_edge_overlap",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 5.36303625,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G892",
+   "law": "08b69e2f2c30f4c84c3a9ce4b927020e6b2c281ff8ad7357691bf3b3a71cdd38",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 3.05991,
+     "kind": "equilibrium",
+     "locality": 0.502594,
+     "move_mix": {
+      "add": 0.200503,
+      "delete": 0.200503,
+      "swap": 0.598994
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00606614,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 12.112,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.424338,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S181-C5-0d00f5d1",
+   "law": "0d00f5d1006ec0ce5b590db114b3f7ce6686936a1937f5152651cb9b235a9e4c",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 19.792609375,
+     "kind": "equilibrium",
+     "locality": 0.499503,
+     "move_mix": {
+      "add": 0.234661,
+      "delete": 0.234661,
+      "swap": 0.530678
+     },
+     "sweeps": 106
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.01106663825,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0237573,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -18.086271875,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 3.3574395,
+       "scale": "one"
+      },
+      "op": "triangle_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G925",
+   "law": "0f8b6ce90d0c62092a38b10a66e30477fbdc93852b08a70cd2d33e00e684a2b4",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.54812840162,
+     "move_mix": {
+      "add": 0.289933657222,
+      "delete": 0.289933657222,
+      "swap": 0.420132685555
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00537729525926,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00853189936533,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00753301396272,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.308152283156,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps cubic",
+   "kept": [
+    "cubic"
+   ],
+   "label": "S179-C12-G4",
+   "law": "0fa748ea2652165f0adbfcd0594127957594232087cde866d168a455471e1097",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.22063,
+     "kind": "equilibrium",
+     "locality": 0.780728,
+     "move_mix": {
+      "add": 0.48399105,
+      "delete": 0.48399105,
+      "swap": 0.0320179
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -0.156977,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0185242,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0244095,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0182239,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S182-C5-1031f804",
+   "law": "1031f8041ff0f60665da4985edc8afd15ae3a81dcfb2b8237a93448e8c1f7877",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.201292,
+     "kind": "equilibrium",
+     "locality": 0.284791,
+     "move_mix": {
+      "add": 0.1218395,
+      "delete": 0.1218395,
+      "swap": 0.756321
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 1.99615,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0753064,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.34206,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.3271681,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S179-C12-G7",
+   "law": "10ab7155ae945d063b46b4b7798353d6b2d98a076f4ef23d5a56e4a79a120851",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.16352,
+     "kind": "equilibrium",
+     "locality": 0.985399,
+     "move_mix": {
+      "add": 0.2681775,
+      "delete": 0.2681775,
+      "swap": 0.463645
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 4.74027,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -4.55802,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.905083,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square, triangular, cubic, bcc, fcc and tesseract",
+   "kept": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "label": "S181-C6-G415",
+   "law": "1152aac1244c8e82015ce9f19afbe299d260323429907dd3ffa5adfed0fb84e7",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 73.1561,
+     "kind": "equilibrium",
+     "locality": 0.838153,
+     "move_mix": {
+      "add": 0.418217,
+      "delete": 0.418217,
+      "swap": 0.163566
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.869754,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 2
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00608302,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 6.90795,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.407417,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S181-C6-G451",
+   "law": "133b0aaa4d53c226642dfd63ce00707256c71af4c69b8d0fb32203af30daf73a",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 9.11325,
+     "kind": "equilibrium",
+     "locality": 0.194199,
+     "move_mix": {
+      "add": 0.1687295,
+      "delete": 0.1687295,
+      "swap": 0.662541
+     },
+     "sweeps": 68
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0174648,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.99205,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.62223,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.160243,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc and tesseract",
+   "kept": [
+    "bcc",
+    "tesseract"
+   ],
+   "label": "S181-C6-G487",
+   "law": "170d0fd45dbbfab4bdb9026e0b0e8ffbdee8a82030e0011c6efbfca8d934b921",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 11.917,
+     "kind": "equilibrium",
+     "locality": 0.574197,
+     "move_mix": {
+      "add": 0.4078325,
+      "delete": 0.4078325,
+      "swap": 0.184335
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.973303,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.533845,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.60977,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1009",
+   "law": "174b2e877ae1a7e39ee312d360373ca1bcd8d438e3d987593a271e84f6499b65",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 31.7544,
+     "kind": "equilibrium",
+     "locality": 0.191986,
+     "move_mix": {
+      "add": 0.2881885,
+      "delete": 0.2881885,
+      "swap": 0.423623
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.209932,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.017495,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S181-C6-G523",
+   "law": "17ad2e62bfad6f1f5c24bbb9650cdf4aa93203fc1b815078c84a16a9e876e258",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 13.5573,
+     "kind": "equilibrium",
+     "locality": 0.989148,
+     "move_mix": {
+      "add": 0.423971,
+      "delete": 0.423971,
+      "swap": 0.152058
+     },
+     "sweeps": 86
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00620506,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.214549,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 5.47469,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1045",
+   "law": "197b8c59e6d63483eeeecce2fd49b26134982ae95d64ff2d77e61111aab950d4",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.451856008123,
+     "move_mix": {
+      "add": 0.350011220795,
+      "delete": 0.350011220795,
+      "swap": 0.29997755841
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00775938043114,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0137772413731,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0103960906003,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.254534784768,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1057",
+   "law": "1ba6648b7758fa9019eba0b06c05236d60cc46643c7050e643bbe930eb1af7c3",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.29503354886,
+     "move_mix": {
+      "add": 0.403088690844,
+      "delete": 0.403088690844,
+      "swap": 0.193822618313
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0104294295091,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0106706457271,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00724526423681,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.181988259242,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1102",
+   "law": "1fa58c8e7f43e0982c747026da4b8e27900abccf19d9bb66250cb103fc2e4904",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.49117781028,
+     "move_mix": {
+      "add": 0.357161012595,
+      "delete": 0.357161012595,
+      "swap": 0.28567797481
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00724515605828,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0127159275977,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0108376954885,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.271270556273,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1117",
+   "law": "22659cc0e580d4154a68f9bbd95b22d6484f8fec2e9d97c295e4cdf9332d1cd5",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 3.04707,
+     "kind": "equilibrium",
+     "locality": 0.837922,
+     "move_mix": {
+      "add": 0.48068125,
+      "delete": 0.48068125,
+      "swap": 0.0386375
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0628661,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 4.02494,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0315713,
+       "scale": "one"
+      },
+      "op": "triangle_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G1129",
+   "law": "2415353d298bc3ebe8874afd3940311924a7c466fffd2bab93b1e40d87614de9",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 30.5428,
+     "kind": "equilibrium",
+     "locality": 0.524007,
+     "move_mix": {
+      "add": 0.2589845,
+      "delete": 0.2589845,
+      "swap": 0.482031
+     },
+     "sweeps": 59
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0280077,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.303987,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S181-C5-291cbce9",
+   "law": "291cbce9107f16c5c754b3df4fd9b1d465c8c4fd23b622b32de6ed9319e30a79",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.96875,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.1875,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.1125,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G1183",
+   "law": "2a8dbdf2738319858a3595860ac19ab3c4b7be7af67c8b47409f2861ee90193f",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.581966,
+     "kind": "equilibrium",
+     "locality": 0.967388,
+     "move_mix": {
+      "add": 0.2119635,
+      "delete": 0.2119635,
+      "swap": 0.576073
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.73928,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -5.36686,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1216",
+   "law": "311edf8a03a910824c00ef6fb23156a51fce22ab39743b9157df0e1de93b80d9",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.459328523082,
+     "move_mix": {
+      "add": 0.347739469268,
+      "delete": 0.347739469268,
+      "swap": 0.304521061464
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0076548875125,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0137833739788,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0103858114692,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.257384882905,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S181-C6-G97",
+   "law": "312c992e336769433199f342856c4608a5b967c6de323c308e2f9cdaefbf46ef",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.3938,
+     "kind": "equilibrium",
+     "locality": 0.335758,
+     "move_mix": {
+      "add": 0.2403155,
+      "delete": 0.2403155,
+      "swap": 0.519369
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0381046,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.30323,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1237",
+   "law": "313b9b334c3590778bdf0a17ae61b6b590fedb7cacda69a2ff46b3e43f2ea082",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.455234422071,
+     "move_mix": {
+      "add": 0.348946019193,
+      "delete": 0.348946019193,
+      "swap": 0.302107961614
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00770004734671,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138533788786,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0103019589339,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.25631311057,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1282",
+   "law": "36935df806e1e3e7ed60e004697456b3f122fdcdf1e49f4eeb31cb20d70ab72f",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884258063,
+     "move_mix": {
+      "add": 0.349093589945,
+      "delete": 0.349093589945,
+      "swap": 0.301812820109
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00769579476304,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138655879605,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932938427,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256089187274,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1288",
+   "law": "3731907a4760d0cef7868de3dafe239633925b95a1ad2eea189c219a02f510a5",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 23.2064,
+     "kind": "equilibrium",
+     "locality": 0.560936,
+     "move_mix": {
+      "add": 0.1197605,
+      "delete": 0.1197605,
+      "swap": 0.760479
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 2.99662,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0696812,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S178-C11-G115",
+   "law": "3ae042faf61cb46e07f5300da590bc588ab0bf7a94c51277991b9c048614531c",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 2.0,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.075,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc and fcc",
+   "kept": [
+    "bcc",
+    "fcc"
+   ],
+   "label": "S178-C11-G541",
+   "law": "3d37f4915e3b6bd6302e32c6d467daa590168a954e0e06b5c9044013814aa052",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 12.6147,
+     "kind": "equilibrium",
+     "locality": 0.262885,
+     "move_mix": {
+      "add": 0.219195,
+      "delete": 0.219195,
+      "swap": 0.56161
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.79331805,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -6.12627,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1309",
+   "law": "3da0add45f27f2744759c12b96ea529eb495df4223798058ea8d105e9082ce6c",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.291784292718,
+     "move_mix": {
+      "add": 0.293639853776,
+      "delete": 0.293639853776,
+      "swap": 0.412720292448
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00949752989252,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0185901536005,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00626005584847,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.1918388661,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C11-G349",
+   "law": "3e2765bd16bde209c94b6bf12c80373cb1dc80f54ca2782dce8ab6f219f6c73b",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.182904,
+     "kind": "equilibrium",
+     "locality": 0.572025,
+     "move_mix": {
+      "add": 0.145285,
+      "delete": 0.145285,
+      "swap": 0.70943
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.007563,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.6681736875,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 7.17127,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C11-408dbde1",
+   "law": "408dbde107b96e35548b72894fd8be5f353d133875d7e5c268541ef20e38e213",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 12.6147,
+     "kind": "equilibrium",
+     "locality": 0.348322625,
+     "move_mix": {
+      "add": 0.296416375,
+      "delete": 0.296416375,
+      "swap": 0.40716725
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.631716225,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -8.0790185625,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular and fcc",
+   "kept": [
+    "triangular",
+    "fcc"
+   ],
+   "label": "S179-C12-G34",
+   "law": "4598617a56e693ab5c7e8f618dae79fe98184b212edb25d9d47bf11fca1954ff",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 9.09535,
+     "kind": "equilibrium",
+     "locality": 0.825033,
+     "move_mix": {
+      "add": 0.250922,
+      "delete": 0.250922,
+      "swap": 0.498156
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0133163,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": 11.0461,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.988583,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.00127,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1354",
+   "law": "4a1819c69972c6ec799bdd658472729aa36b408bf371c35a90e179f3f5a2e7df",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.403506015039,
+     "move_mix": {
+      "add": 0.374416885501,
+      "delete": 0.374416885501,
+      "swap": 0.251166228999
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00623241532863,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0115579841426,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0121502923493,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.223388568745,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1381",
+   "law": "4b0364c81d82238b427b829dc0c03912c2e07fd7756e598a5f9484a6ed1028b8",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454883559368,
+     "move_mix": {
+      "add": 0.349093396948,
+      "delete": 0.349093396948,
+      "swap": 0.301813206104
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00769579743118,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656123581,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.010293294066,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256088755156,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G1405",
+   "law": "4d75c941c59337935eea474878c6b3cd668c6ec5f2640e058e872c149ff21145",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.7541,
+     "kind": "equilibrium",
+     "locality": 0.583405,
+     "move_mix": {
+      "add": 0.1262825,
+      "delete": 0.1262825,
+      "swap": 0.747435
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0136137,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 17
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.05189,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -15.4871,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0120092,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1423",
+   "law": "522b39a1d0d8f5d1054992dd6dbfb5ad05eedea1affc4ba84b92110b8c5fcf6f",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.5285105924,
+     "move_mix": {
+      "add": 0.330593862309,
+      "delete": 0.330593862309,
+      "swap": 0.338812275382
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00905666602323,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0119971060287,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00901318041051,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.284283433732,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square, triangular, cubic and tesseract",
+   "kept": [
+    "square",
+    "triangular",
+    "cubic",
+    "tesseract"
+   ],
+   "label": "S179-C12-G46",
+   "law": "54a12c01b8fe41ff9d468662f578afb77f525e3c6ad98ec7467c89a2de4e3987",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.216505,
+     "kind": "equilibrium",
+     "locality": 0.802167,
+     "move_mix": {
+      "add": 0.48983045,
+      "delete": 0.48983045,
+      "swap": 0.0203391
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 6.87035,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.369586,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0170885,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps fcc",
+   "kept": [
+    "fcc"
+   ],
+   "label": "S178-C15-G1453",
+   "law": "55b19e8f84b8b112350b4c8c8aa4b1061a2d3aeec92779358ce3d1806bd821e3",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.193836,
+     "kind": "equilibrium",
+     "locality": 0.889491,
+     "move_mix": {
+      "add": 0.088834,
+      "delete": 0.088834,
+      "swap": 0.822332
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 4.67537,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 2.26128,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.196367,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc and tesseract",
+   "kept": [
+    "bcc",
+    "tesseract"
+   ],
+   "label": "S178-C15-G1459",
+   "law": "55d8f28c8f495533ba636e5d1f15655abfd06369f903ef2db97cb4e97bc905c1",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.644758892866,
+     "move_mix": {
+      "add": 0.192755662656,
+      "delete": 0.192755662656,
+      "swap": 0.614488674688
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 11.4080454414,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0595672276679,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.00848542559074,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G1504",
+   "law": "592833e730cca782ccc2965872994a4fc0f7da53f544b976b7ecfb372a498c45",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.646083,
+     "kind": "equilibrium",
+     "locality": 0.438047,
+     "move_mix": {
+      "add": 0.4152705,
+      "delete": 0.4152705,
+      "swap": 0.169459
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.152236,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -4.96022,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1513",
+   "law": "5c1ea524f609daae1fec8a809ea4ff7e2851b19480e98871a0a50bdb16a81da7",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.622286669078,
+     "move_mix": {
+      "add": 0.38053853754,
+      "delete": 0.38053853754,
+      "swap": 0.23892292492
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0100960128622,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0171940233026,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.012936808505,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.194367997915,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C11-5e555264",
+   "law": "5e5552648a140973f2926cf38afe8716a4cff71284c9dc9228c96a172bd4b556",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.420767700265,
+     "move_mix": {
+      "add": 0.300048887317,
+      "delete": 0.300048887317,
+      "swap": 0.399902225366
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.007695789994,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0183719200143,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0120946274928,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.339317924677,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G1528",
+   "law": "62ca1365cfacda2942012771edc9881398b1e2bffbdd0bb59ff0abb2c82e9dbc",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.600686,
+     "kind": "equilibrium",
+     "locality": 0.182512,
+     "move_mix": {
+      "add": 0.1371105,
+      "delete": 0.1371105,
+      "swap": 0.725779
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.345528,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.07906,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.00729848,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc and fcc",
+   "kept": [
+    "bcc",
+    "fcc"
+   ],
+   "label": "S178-C11-G544",
+   "law": "63876ff8de8d1eeab1e4b8a86947d0d71db342127a294bad6b17191fedf4120a",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 12.6147,
+     "kind": "equilibrium",
+     "locality": 0.262885,
+     "move_mix": {
+      "add": 0.219195,
+      "delete": 0.219195,
+      "swap": 0.56161
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.783524,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -6.049691625,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G1549",
+   "law": "64efbff393047ed3f3e2c5133343f65cf5fa6f1522cb79727821191ae8851180",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.286707,
+     "kind": "equilibrium",
+     "locality": 0.370222,
+     "move_mix": {
+      "add": 0.223338,
+      "delete": 0.223338,
+      "swap": 0.553324
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0411722,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 25
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.894481,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 5
+      }
+     },
+     {
+      "coeff": {
+       "c0": -0.162888,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0113434,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1552",
+   "law": "66a699e8759b1ea4a052c0b26a1d629965c47e4b3aeaf5734087875da11476e2",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.529277,
+     "kind": "equilibrium",
+     "locality": 0.515478,
+     "move_mix": {
+      "add": 0.0183515,
+      "delete": 0.0183515,
+      "swap": 0.963297
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0119194,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": 13.9378,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1600",
+   "law": "6ee539c64abea807de9af69bf7fe1809cb639f480507cc0ba0b3073066e65f25",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454883999671,
+     "move_mix": {
+      "add": 0.349093500098,
+      "delete": 0.349093500098,
+      "swap": 0.301812999804
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00769579000494,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656000135,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932999932,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256089000225,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1609",
+   "law": "6fe6231cab0cd6debc101380108457f1bf0bf792c24b795ee0f71914dc7caa9f",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.451551729275,
+     "move_mix": {
+      "add": 0.350387807527,
+      "delete": 0.350387807527,
+      "swap": 0.299224384947
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00762181840397,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0139867919852,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102193792009,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.253752259721,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C11-G1",
+   "law": "764ad5947512413a4f92f426666341beaa70ea45e37b12ad703e6655edb0f784",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884000287,
+     "move_mix": {
+      "add": 0.349093499862,
+      "delete": 0.349093499862,
+      "swap": 0.301813000276
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00139486193641,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656000108,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932999939,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256088999756,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular and fcc",
+   "kept": [
+    "triangular",
+    "fcc"
+   ],
+   "label": "S179-C12-G58",
+   "law": "77fdc17462137e317aa18bc100bb52c0d930be8d41bb93fc5589b5a37bb7f065",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 2.8968,
+     "kind": "equilibrium",
+     "locality": 0.245093,
+     "move_mix": {
+      "add": 0.4923257,
+      "delete": 0.4923257,
+      "swap": 0.0153486
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.07641,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -16.0989,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.048028,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps fcc",
+   "kept": [
+    "fcc"
+   ],
+   "label": "S178-C15-G1645",
+   "law": "7adb7f5eb38ed8b1ecadc1bc5a1a78a48c92a706b3dd9c94f07d83196563deb9",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.896214,
+     "kind": "equilibrium",
+     "locality": 0.10743,
+     "move_mix": {
+      "add": 0.3723185,
+      "delete": 0.3723185,
+      "swap": 0.255363
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 1.17215,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 32
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.013253,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -4.36774,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1651",
+   "law": "7e68de822b4c27c3b6a0dd896e5c92cc930c313e4995da562b4d636768902a0a",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884,
+     "move_mix": {
+      "add": 0.3490935,
+      "delete": 0.3490935,
+      "swap": 0.301813
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00769579,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.256089,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1657",
+   "law": "7e98c34e93fc0044714574922ea2d93eeef9f512090a2ce383d0d9447404e1bd",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884421073,
+     "move_mix": {
+      "add": 0.349093396811,
+      "delete": 0.349093396811,
+      "swap": 0.301813206379
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00769578284309,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.013865610169,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932938847,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256088773321,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1699",
+   "law": "7fc473949f94b0662f0b802e3e802a7892ac32999d7080acfc87eee80ea0f1e4",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.506718613219,
+     "move_mix": {
+      "add": 0.371235000954,
+      "delete": 0.371235000954,
+      "swap": 0.257529998092
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00692521443618,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0165236101823,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00865890639524,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.217721771276,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G1705",
+   "law": "8196634ad7f81215212a16c7ae9cab5a6721d529a1a7f295218501ff85c48b55",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 14.7706,
+     "kind": "equilibrium",
+     "locality": 0.0700785,
+     "move_mix": {
+      "add": 0.0395925,
+      "delete": 0.0395925,
+      "swap": 0.920815
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.181638,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 28
+      }
+     },
+     {
+      "coeff": {
+       "c0": 17.1555,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -18.8736,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1717",
+   "law": "8292e02d9e321aa1d28d90ae4f902bdd0e8f8f1b2baa2001fec03a444bd18e5d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.457210840512,
+     "move_mix": {
+      "add": 0.350520017423,
+      "delete": 0.350520017423,
+      "swap": 0.298959965154
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0076188510501,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.013786288136,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.010190506056,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.258477603553,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1723",
+   "law": "853cdc17358f999461cfb6375351baae91ea35ee9b9f6dd93cc6d56d9cc5dc7f",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.587420276353,
+     "move_mix": {
+      "add": 0.290540184239,
+      "delete": 0.290540184239,
+      "swap": 0.418919631523
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00499089993403,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0186626101746,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00736935222433,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.186210154321,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc and tesseract",
+   "kept": [
+    "bcc",
+    "tesseract"
+   ],
+   "label": "S178-C15-G1768",
+   "law": "86b10b701aced497f00b528700317ad19390ada88cc70f6f7711e1bc2555be23",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.786483847439,
+     "move_mix": {
+      "add": 0.0356321511925,
+      "delete": 0.0356321511925,
+      "swap": 0.928735697615
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 16.9168536675,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0916528537674,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0123382017302,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1774",
+   "law": "8884a2d29b2f2e3534ae703be137db1e5620cb7f6f4a9234de32577ffdddfff4",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.311484764279,
+     "move_mix": {
+      "add": 0.312190802742,
+      "delete": 0.312190802742,
+      "swap": 0.375618394517
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00975434766939,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0168339692885,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0074976098223,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.16146712094,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1783",
+   "law": "89668d0acd788c103ae01f30155c40001800b359436dc0373087e97818466424",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 14.6914,
+     "kind": "equilibrium",
+     "locality": 0.988833,
+     "move_mix": {
+      "add": 0.380412,
+      "delete": 0.380412,
+      "swap": 0.239176
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.071768,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 5
+      }
+     },
+     {
+      "coeff": {
+       "c0": 9.34957,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0299784,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C11-8c43119d",
+   "law": "8c43119dbbbdfc1fc6d73dc0c598736d77cec280fdfc35fc0d4b7f2ddf8a3714",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.182904,
+     "kind": "equilibrium",
+     "locality": 0.414718125,
+     "move_mix": {
+      "add": 0.242831625,
+      "delete": 0.242831625,
+      "swap": 0.51433675
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.010020975,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 12.9686438438,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 9.50193275,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc and tesseract",
+   "kept": [
+    "bcc",
+    "tesseract"
+   ],
+   "label": "S178-C15-G1798",
+   "law": "8c692ad574501711a3edaece94f7f5e3fc056508ddf17be8108fe236bcb65d85",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.97166,
+     "kind": "equilibrium",
+     "locality": 0.0759079278665,
+     "move_mix": {
+      "add": 0.451328734713,
+      "delete": 0.451328734713,
+      "swap": 0.0973425305739
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -5.06810354991,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 2
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0268857636243,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0255560380442,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1816",
+   "law": "8ca90c9210c25a1b7be2beb06be9d3b60f58ccc08f1b6e21da10f322cd9a5a1d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.405744611948,
+     "move_mix": {
+      "add": 0.329534573165,
+      "delete": 0.329534573165,
+      "swap": 0.34093085367
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00878946636082,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0157285075721,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00918516682956,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.29362104701,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1846",
+   "law": "8d7b9b0bd03a01aac72a068f67b55c911946b5ea61df75c9302abee9592e66a4",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.421815884289,
+     "move_mix": {
+      "add": 0.360687396675,
+      "delete": 0.360687396675,
+      "swap": 0.278625206649
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00845567212119,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0125056168633,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00928069417583,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.242318487835,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1855",
+   "law": "8d86b14d135dac470666fbdcec1a480f94126f84e76ef0f8ae4bd3967ad80904",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.423865366955,
+     "move_mix": {
+      "add": 0.3623968565,
+      "delete": 0.3623968565,
+      "swap": 0.275206287
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00699180971911,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0148617866424,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0109807789469,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.278699122565,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S179-C12-G61",
+   "law": "8dd03436568dc48e864a588846bc00baa083b5e0e673428bfa2f75ba39a67f1d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 3.6853,
+     "kind": "equilibrium",
+     "locality": 0.335064,
+     "move_mix": {
+      "add": 0.050333,
+      "delete": 0.050333,
+      "swap": 0.899334
+     },
+     "sweeps": 30
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0203662,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 23
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0330281,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0272115,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1897",
+   "law": "8e9f520af5e5354893e997824ab2d9919f898c2bbe7572aea1e419b05ac3d72a",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.485580194683,
+     "move_mix": {
+      "add": 0.33951679042,
+      "delete": 0.33951679042,
+      "swap": 0.32096641916
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00840919223087,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0130211131581,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00958676368356,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.241753855825,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C11-G406",
+   "law": "923f22dec412696a7af175816ae1b388137303c0e6f0b6f92b7735e52a3cf6dd",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.3938,
+     "kind": "equilibrium",
+     "locality": 0.335758,
+     "move_mix": {
+      "add": 0.2403155,
+      "delete": 0.2403155,
+      "swap": 0.519369
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0381046,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.07516475,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc and tesseract",
+   "kept": [
+    "bcc",
+    "tesseract"
+   ],
+   "label": "S178-C15-G1936",
+   "law": "929786bdd909e3941e181a961eb9f23a597523c35c5988218124da323d1cf56c",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.97166,
+     "kind": "equilibrium",
+     "locality": 0.0792314277687,
+     "move_mix": {
+      "add": 0.439940839976,
+      "delete": 0.439940839976,
+      "swap": 0.120118320048
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -4.79860522456,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 2
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0275169428267,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0246211220813,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C11-934e7e6a",
+   "law": "934e7e6a81ab9a9da475545a36b674242c6e4b9dc3d5a985752ccecf8361e028",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.3938,
+     "kind": "equilibrium",
+     "locality": 0.44487935,
+     "move_mix": {
+      "add": 0.2597918375,
+      "delete": 0.2597918375,
+      "swap": 0.480416325
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0366756775,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.449843375,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G1942",
+   "law": "93caa976479c6b1c26f12d128134712b6f9ff4849841d6754880bf6163bfd0e8",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.85757,
+     "kind": "equilibrium",
+     "locality": 0.309285,
+     "move_mix": {
+      "add": 0.2042545,
+      "delete": 0.2042545,
+      "swap": 0.591491
+     },
+     "sweeps": 51
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -0.0162139,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.289919,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -2.76009,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S181-C5-93fb8559",
+   "law": "93fb8559d15613cb753c4d8b03403f8bba07563a5df6fdb5854dea2b27b8fcc3",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 18.726020625,
+     "kind": "equilibrium",
+     "locality": 0.989148,
+     "move_mix": {
+      "add": 0.423971,
+      "delete": 0.423971,
+      "swap": 0.152058
+     },
+     "sweeps": 86
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00620506,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.20248061875,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 5.9195085625,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G1954",
+   "law": "94b9382658efb8290e32622fa44d7f3a350f1aec7daf225ffbe1d764d544f14d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.641478,
+     "kind": "equilibrium",
+     "locality": 0.587143,
+     "move_mix": {
+      "add": 0.2113355,
+      "delete": 0.2113355,
+      "swap": 0.577329
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -1.0887,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0442445,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0223277,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.22667,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S181-C5-94ec1d35",
+   "law": "94ec1d35a221e8e24691ffc45e5ab21d93f82a81fc288022bdd34c6d610f73bc",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.3938,
+     "kind": "equilibrium",
+     "locality": 0.335758,
+     "move_mix": {
+      "add": 0.2403155,
+      "delete": 0.2403155,
+      "swap": 0.519369
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0366756775,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.449843375,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S178-C11-G130",
+   "law": "99036dd43cccb1948eb8da984ace25732f02f5a77b4c5a65fa7560c178a2a32d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.95,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G1978",
+   "law": "9aefa25591b9b9c8fbaa6c5027ea7d18b228e292aae8ce9c205749a4617c6807",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884,
+     "move_mix": {
+      "add": 0.3490935,
+      "delete": 0.3490935,
+      "swap": 0.301813
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0138656,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102933,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256089,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2005",
+   "law": "9e271e76ab037dc945e3129271a5cc2c91c0c3c334500ee5ce8df10b4de6884b",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.452101719462,
+     "move_mix": {
+      "add": 0.347960069351,
+      "delete": 0.347960069351,
+      "swap": 0.304079861299
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00764404187413,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0137931483754,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102051827459,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.25409873403,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S178-C15-G2017",
+   "law": "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 4.0,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc and fcc",
+   "kept": [
+    "bcc",
+    "fcc"
+   ],
+   "label": "S181-C6-G127",
+   "law": "a2e2c91098eec8f47b652805a11250263342b9fe176f048671cccf8e23ef94fc",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 12.6147,
+     "kind": "equilibrium",
+     "locality": 0.262885,
+     "move_mix": {
+      "add": 0.219195,
+      "delete": 0.219195,
+      "swap": 0.56161
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.783524,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -6.12627,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps fcc",
+   "kept": [
+    "fcc"
+   ],
+   "label": "S179-C12-G73",
+   "law": "a2f49ed2ba7714d57dd0c465a3cfff78ab29e972f0dbd7a1be02bc31c14e7167",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 31.0531,
+     "kind": "equilibrium",
+     "locality": 0.280545,
+     "move_mix": {
+      "add": 0.201198,
+      "delete": 0.201198,
+      "swap": 0.597604
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 1.04232,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 14
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0284366,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 12
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.137824,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0311767,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S178-C11-G133",
+   "law": "a552522d325ae8e0bf9126c34f458daf5b3d4442e622d6db28e7973618055c41",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 2.025,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S181-C5-a5863603",
+   "law": "a58636031da3362c25bb90c7d529789cf92c8383c47b85b2e67b9d505b41b0fc",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.182904,
+     "kind": "equilibrium",
+     "locality": 0.572025,
+     "move_mix": {
+      "add": 0.145285,
+      "delete": 0.145285,
+      "swap": 0.70943
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.010020975,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 12.9686438438,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 9.50193275,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2077",
+   "law": "a59fde14d2d9c22e3abcceefa1aba4ed7d7f9855016a4db19469ff165a50d869",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884000324,
+     "move_mix": {
+      "add": 0.349093499855,
+      "delete": 0.349093499855,
+      "swap": 0.301813000291
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00769579000597,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656000098,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932999931,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256089000137,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2116",
+   "law": "a86bff2284a8831e4669f95fc4a7fa27be76c309541ac3eb64788aa329fc1879",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884,
+     "move_mix": {
+      "add": 0.3490935,
+      "delete": 0.3490935,
+      "swap": 0.301813
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00769579,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102933,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256089,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C11-G4",
+   "law": "ae6d95128b64935e6282476fd103814bcf6c45a8c1fe627cf080b8f51d46933b",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884000287,
+     "move_mix": {
+      "add": 0.349093499862,
+      "delete": 0.349093499862,
+      "swap": 0.301813000276
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.007695789994,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656000108,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0247039199854,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256088999756,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square, triangular, cubic, bcc, fcc and tesseract",
+   "kept": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "label": "S181-C5-ae9de308",
+   "law": "ae9de308d281ce8a16c72bac81260b7ea64d2c5dc45143efaef580ac4a806f03",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 73.1561,
+     "kind": "equilibrium",
+     "locality": 0.838153,
+     "move_mix": {
+      "add": 0.391637525,
+      "delete": 0.391637525,
+      "swap": 0.21672495
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 1.15242405,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 2
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00608302,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 9.67113,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.539827525,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2173",
+   "law": "b11ea24ca0f60e5190323c40b63d35fd660d6b2333c6ba8ee295ce32285e7161",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.4522064826,
+     "move_mix": {
+      "add": 0.350192027999,
+      "delete": 0.350192027999,
+      "swap": 0.299615944002
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00773690246397,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0137408513713,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102241551613,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.258441152189,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G2194",
+   "law": "b1dd4678ba21ff04beeff7e6c40f86cf07af670a7f9c10ae4f8c1b1dd2f8db59",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.91275,
+     "kind": "equilibrium",
+     "locality": 0.165969,
+     "move_mix": {
+      "add": 0.0932535,
+      "delete": 0.0932535,
+      "swap": 0.813493
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00848924,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 23
+      }
+     },
+     {
+      "coeff": {
+       "c0": 1.3889,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00741169,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -2.71359,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C11-G553",
+   "law": "b20bfe8ffa7ff3d1cde5906e5273e9c2fde937f8908e72ba69e725e6a8d0e9c2",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 12.6147,
+     "kind": "equilibrium",
+     "locality": 0.262885,
+     "move_mix": {
+      "add": 0.219195,
+      "delete": 0.219195,
+      "swap": 0.56161
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.4701144,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -6.12627,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular and fcc",
+   "kept": [
+    "triangular",
+    "fcc"
+   ],
+   "label": "S178-C15-G2200",
+   "law": "b38e313d2eac08795545ad306069a056b05c3110b8a3892b9221e3c722502240",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 9.57341,
+     "kind": "equilibrium",
+     "locality": 0.936291,
+     "move_mix": {
+      "add": 0.4820894,
+      "delete": 0.4820894,
+      "swap": 0.0358212
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -0.0364244,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 15
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.620743,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 5
+      }
+     },
+     {
+      "coeff": {
+       "c0": 7.59282,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0286282,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G2212",
+   "law": "b3d0a37ef074439e36a619718d55c09ce431323df25a4ad7196f8b07c577dac7",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 2.67164,
+     "kind": "equilibrium",
+     "locality": 0.277139,
+     "move_mix": {
+      "add": 0.1619005,
+      "delete": 0.1619005,
+      "swap": 0.676199
+     },
+     "sweeps": 66
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.19206,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -5.90737,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -3.21353,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2224",
+   "law": "b456bfe72b21a225a71401da366fe0276b2ff2334bd249b7faf72d9ffc28fe69",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 24.4445,
+     "kind": "equilibrium",
+     "locality": 0.455704,
+     "move_mix": {
+      "add": 0.1870695,
+      "delete": 0.1870695,
+      "swap": 0.625861
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00599952,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 13.2507,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2281",
+   "law": "b8dbe08f56cfcb7f8fad80fcbece6dadbea1d3d251c4725d19ed9e9de7100016",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.497796769727,
+     "move_mix": {
+      "add": 0.33487158483,
+      "delete": 0.33487158483,
+      "swap": 0.33025683034
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00725609810364,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.012832365985,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0110023513228,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.27676067432,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G2293",
+   "law": "b9605e3081c69c0685e344e7e68c5c1bacc171e109439bac7796ea20e945a6ab",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.111257,
+     "kind": "equilibrium",
+     "locality": 0.0426628,
+     "move_mix": {
+      "add": 0.3945245,
+      "delete": 0.3945245,
+      "swap": 0.210951
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 1.4271,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -16.0822,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S181-C6-G37",
+   "law": "ba78fa6c05e0bc3360e451eb0d2dd0e3c273317130d330085fd707dbc9f0ad7a",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884000287,
+     "move_mix": {
+      "add": 0.349093499862,
+      "delete": 0.349093499862,
+      "swap": 0.301813000276
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.007695789994,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656000108,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932999939,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256088999756,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C11-G7",
+   "law": "be0a9663248ebcf34559e083c5ec3c7b74d0ef498b177393f168eedf4b54b1bf",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884000287,
+     "move_mix": {
+      "add": 0.349093499862,
+      "delete": 0.349093499862,
+      "swap": 0.301813000276
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0015391579988,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656000108,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932999939,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256088999756,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C11-G10",
+   "law": "befb7e79baf5cf0796947f21aba8b351e551ee6c2fb5caae7eae5e54c0275b87",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884000287,
+     "move_mix": {
+      "add": 0.349093499862,
+      "delete": 0.349093499862,
+      "swap": 0.301813000276
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0146220009886,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656000108,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932999939,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256088999756,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2341",
+   "law": "bf61deb0452807ceb0911c07554d20730d7a9e39e15f99ef51cf12b0ad261758",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.381636729763,
+     "move_mix": {
+      "add": 0.378062228147,
+      "delete": 0.378062228147,
+      "swap": 0.243875543706
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00876090059614,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0153776604252,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0121537562271,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.22249031366,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2356",
+   "law": "c1c026058ec6c597e46fbfdfcde80a93166be495f536f45ccd1f8e28ac403e66",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.421063446706,
+     "move_mix": {
+      "add": 0.336588144909,
+      "delete": 0.336588144909,
+      "swap": 0.326823710182
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00701940508304,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0125170799767,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0111010273571,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.236568910707,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2389",
+   "law": "c5ef1b47df3a6c7d721ec68e3ab8eef8c7a56aeb1316abf3fea1f80df0ea5c42",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.525251952489,
+     "move_mix": {
+      "add": 0.327087491404,
+      "delete": 0.327087491404,
+      "swap": 0.345825017193
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00654477144558,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0112312420418,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00843819656142,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.224115103641,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S181-C6-G67",
+   "law": "c64bd6232a8d8dd2c5d7a1e044de5e080edb5dbc40dfb56b60852133a3d230a7",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.182904,
+     "kind": "equilibrium",
+     "locality": 0.572025,
+     "move_mix": {
+      "add": 0.145285,
+      "delete": 0.145285,
+      "swap": 0.70943
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.007563,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 9.71889,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 7.17127,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2413",
+   "law": "c7f43e3bea3c21dd13ab205d9fd172e641ee91aee5379aa41b3d2b610b4a7c04",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 18.5251,
+     "kind": "equilibrium",
+     "locality": 0.121642,
+     "move_mix": {
+      "add": 0.2715005,
+      "delete": 0.2715005,
+      "swap": 0.456999
+     },
+     "sweeps": 58
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -0.0175891,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 27
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.307587,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.479093,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0923632,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C11-G13",
+   "law": "cf0aebed7f3079b8b40523ecac4b8e5e9cb14dce4502fc4dc49f09146a62c519",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884000287,
+     "move_mix": {
+      "add": 0.349093499862,
+      "delete": 0.349093499862,
+      "swap": 0.301813000276
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0138524219892,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656000108,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932999939,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256088999756,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S178-C11-G139",
+   "law": "d1a5a53616ca80660060dee95afd5935b5338fc9f473f8b1d43ca80897e0ec2e",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 2.0,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.0625,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C11-G16",
+   "law": "d1ad1b0ba37ca6647934608834d47f23ddeeb46b41abd4c340a99d25e3be0e75",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884000287,
+     "move_mix": {
+      "add": 0.349093499862,
+      "delete": 0.349093499862,
+      "swap": 0.301813000276
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.007695789994,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656000108,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.023674589986,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256088999756,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2458",
+   "law": "d1d11086b42f424669c996076699329916a59dd52cafcac437cf5eadba246644",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.365775385094,
+     "move_mix": {
+      "add": 0.369065020126,
+      "delete": 0.369065020126,
+      "swap": 0.261869959747
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00867429327748,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.01567914497,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.012309517168,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.288546683426,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2464",
+   "law": "d8851acf8d4999c326198522d635cbe250a84b2cb1d7db06a13dbb8efdf85f9b",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.455149262237,
+     "move_mix": {
+      "add": 0.34923008741,
+      "delete": 0.34923008741,
+      "swap": 0.301539825179
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.007689713187,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138555297319,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.010301322913,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.25587410376,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S179-C12-G109",
+   "law": "da9772a4af32f1bf6103e99b00b4cb9ea796a09be841525c437d9af54123045f",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 6.02593,
+     "kind": "equilibrium",
+     "locality": 0.741646,
+     "move_mix": {
+      "add": 0.4855899,
+      "delete": 0.4855899,
+      "swap": 0.0288202
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 16.4929,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": -1.14878,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 5.05718,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S178-C11-G145",
+   "law": "db06984de6e9feea4acca72a961bb66921ae994ec842c66264db4969cbd7029e",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 2.0,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.9875,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2542",
+   "law": "dd7555a5c73c7fbe8aeae60ea4ac36943a0154300b49cef306f93fea6e1838dc",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.451753410926,
+     "move_mix": {
+      "add": 0.347838008747,
+      "delete": 0.347838008747,
+      "swap": 0.304323982507
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00763421649622,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0137572940601,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0103674568779,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.254356547077,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S181-C5-e09d3f94",
+   "law": "e09d3f943bd611ff021c81c56d7ee103be61b32bff16ec3955256536cdb28a8d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 12.6147,
+     "kind": "equilibrium",
+     "locality": 0.262885,
+     "move_mix": {
+      "add": 0.219195,
+      "delete": 0.219195,
+      "swap": 0.56161
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.631716225,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -8.0790185625,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S182-C5-e0d1f825",
+   "law": "e0d1f825333ac7be1779494690bd6fc62c781a70cb2408cb447bcf94144bb0d5",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 37.1188,
+     "kind": "equilibrium",
+     "locality": 0.697887,
+     "move_mix": {
+      "add": 0.025853,
+      "delete": 0.025853,
+      "swap": 0.948294
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.01439625,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": -0.00772732375,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C11-G409",
+   "law": "e2103539edec6ed72ee512765ce0793f18ebfe57d96ed81802f8a529f7341607",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.3938,
+     "kind": "equilibrium",
+     "locality": 0.335758,
+     "move_mix": {
+      "add": 0.2403155,
+      "delete": 0.2403155,
+      "swap": 0.519369
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.04572552,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.30323,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2590",
+   "law": "e2d4599b8962fa687f837d7f731aaa31ba277b4650853c73d745fcee32a30245",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454507903806,
+     "move_mix": {
+      "add": 0.349193612083,
+      "delete": 0.349193612083,
+      "swap": 0.301612775834
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00770017787905,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.013852919222,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0103021141327,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256320409242,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S181-C5-e3a44abc",
+   "law": "e3a44abcdb951e8f0dd7100fd105321088240a5597176bf27e5ca8da130f2377",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884000287,
+     "move_mix": {
+      "add": 0.349093499862,
+      "delete": 0.349093499862,
+      "swap": 0.301813000276
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.007695789994,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656000108,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932999939,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.339317924677,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C11-G412",
+   "law": "e42ab325ab84fc3d392dd82c6293c2443f7d77f6617c987247ffceb7d8bbc9c9",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.3938,
+     "kind": "equilibrium",
+     "locality": 0.335758,
+     "move_mix": {
+      "add": 0.2403155,
+      "delete": 0.2403155,
+      "swap": 0.519369
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0381046,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.824522,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G2629",
+   "law": "e61a7e06c1088b4d7afa68b08c42a7fcf97393fbbc4d12eca87b9976d12201fd",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 78.8996,
+     "kind": "equilibrium",
+     "locality": 0.608023,
+     "move_mix": {
+      "add": 0.2064045,
+      "delete": 0.2064045,
+      "swap": 0.587191
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.128534,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0218261,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.326062,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2638",
+   "law": "e6624615091019d3d5531372155ba06d90492dd546487394e942a552debcf431",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.406995374564,
+     "move_mix": {
+      "add": 0.368592850442,
+      "delete": 0.368592850442,
+      "swap": 0.262814299117
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0068290720198,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0165099863304,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00870911290984,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.220378923813,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C11-G562",
+   "law": "eacebc7b67152f3f15fcbb1202875d573eba3ca6eec4a6dc1bacc68fd436a618",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 12.6147,
+     "kind": "equilibrium",
+     "locality": 0.262885,
+     "move_mix": {
+      "add": 0.219195,
+      "delete": 0.219195,
+      "swap": 0.56161
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.783524,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -10.1083455,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2659",
+   "law": "eae807d10a6b3be2f528b1407402a8101bc2068b6c5c3bd711e9a9e6f3ff0244",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.487236718552,
+     "move_mix": {
+      "add": 0.337817688724,
+      "delete": 0.337817688724,
+      "swap": 0.324364622552
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00697958456644,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0127407073409,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0108389637644,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.280505452625,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2695",
+   "law": "ede9128cce2f9e35ab20a4dab2d08f8484171194d2b631066adeecd8af66df6d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454609801939,
+     "move_mix": {
+      "add": 0.348989671478,
+      "delete": 0.348989671478,
+      "swap": 0.302020657044
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00770084070896,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.013876974089,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102994157188,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.255931407115,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C11-G415",
+   "law": "eee8480409c5c3f411c7ad28e807cb372027df4cd21efce821b05252cda5e51a",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.3938,
+     "kind": "equilibrium",
+     "locality": 0.335758,
+     "move_mix": {
+      "add": 0.2403155,
+      "delete": 0.2403155,
+      "swap": 0.519369
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.027625835,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.30323,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G2707",
+   "law": "ef260be83fba3122e158d75d075a5ffadde005567b277b6e6b72597c77f227f2",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 2.73042,
+     "kind": "equilibrium",
+     "locality": 0.768249,
+     "move_mix": {
+      "add": 0.226037,
+      "delete": 0.226037,
+      "swap": 0.547926
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.889623,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.17724,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.00535456,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -7.80565,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2725",
+   "law": "f1a2c7b4999458530c7e875a16179888dacae8b5046421fc97717696e8dd3bd6",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.29872,
+     "kind": "equilibrium",
+     "locality": 0.967611,
+     "move_mix": {
+      "add": 0.0062605,
+      "delete": 0.0062605,
+      "swap": 0.987479
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.039748,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 14.9571,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0172493,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -10.6517,
+       "scale": "one"
+      },
+      "op": "triangle_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2740",
+   "law": "f270d87c4b46809feb073359df16e542941d50115ed05896bc8d5b9cfc7ea02f",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454884,
+     "move_mix": {
+      "add": 0.3490935,
+      "delete": 0.3490935,
+      "swap": 0.301813
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00769579,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138656,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102933,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256089,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2776",
+   "law": "f4792c317e5ee8a5deeb90d73083c759e6e65491d7f5552607d066fc8d536062",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.630561713387,
+     "move_mix": {
+      "add": 0.290876304419,
+      "delete": 0.290876304419,
+      "swap": 0.418247391162
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00499972837528,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0177825497641,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00672854199743,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.202338323105,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2785",
+   "law": "f55abe636c2f0abaa125adbd79c2853bc70343891a231d9cdea314782b1ad916",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.494938531734,
+     "move_mix": {
+      "add": 0.360176162277,
+      "delete": 0.360176162277,
+      "swap": 0.279647675445
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0072957757528,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0126101741443,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00968445727437,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.272809061812,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S179-C12-G130",
+   "law": "f876ebc8b951c87c6e9b3522bbd77ce08aa55bef2efbd25069e6c65760c4576e",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 6.89358,
+     "kind": "equilibrium",
+     "locality": 0.675297,
+     "move_mix": {
+      "add": 0.47625065,
+      "delete": 0.47625065,
+      "swap": 0.0474987
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 4.47419,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 18
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.452631,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -2.0012,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc",
+   "kept": [
+    "bcc"
+   ],
+   "label": "S178-C15-G2830",
+   "law": "f8aa00700ff5274c0e3581c404c6cc4d5b8638f64e9117f3a3951cd57513d90f",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 4.26281,
+     "kind": "equilibrium",
+     "locality": 0.269133,
+     "move_mix": {
+      "add": 0.3035175,
+      "delete": 0.3035175,
+      "swap": 0.392965
+     },
+     "sweeps": 57
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 1.92094,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": -0.829218,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2869",
+   "law": "fa042710e308b72f8f066dfcbb2ec327bc5423301a017a9b4d3043288596375c",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.588639059296,
+     "move_mix": {
+      "add": 0.310128188488,
+      "delete": 0.310128188488,
+      "swap": 0.379743623023
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00576560881672,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0192421505677,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0069869566704,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.182319688057,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps bcc and tesseract",
+   "kept": [
+    "bcc",
+    "tesseract"
+   ],
+   "label": "S178-C15-G2884",
+   "law": "fa9463e9689b5ddd9da2a0db726cb37be83209c6cf8e83586279eb5fc774e358",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.754087966613,
+     "move_mix": {
+      "add": 0.135396318243,
+      "delete": 0.135396318243,
+      "swap": 0.729207363514
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 19.0032890479,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.112102106781,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0149523249204,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps triangular",
+   "kept": [
+    "triangular"
+   ],
+   "label": "S178-C15-G2917",
+   "law": "ffe86369dde55f897a274d5939b041cc630ec3e32fdd4c29c255b6610bb3e322",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.454883999614,
+     "move_mix": {
+      "add": 0.349093499872,
+      "delete": 0.349093499872,
+      "swap": 0.301813000256
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00769578999529,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0138655999873,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0102932999926,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.256089000191,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   }
+  },
+  {
+   "class": "keeps square",
+   "kept": [
+    "square"
+   ],
+   "label": "S178-C11-e3d10515",
+   "law": "e3d105156c03c5ee167696a4e96e8d47dfe6073902568b5e6c8364570f1a5a2b",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.9875,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.42125,
+      "delete": 0.42125,
+      "swap": 0.1575
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   }
+  }
+ ],
+ "pairs": 175
+}

@@ -2,6 +2,7 @@
  "contract": "gsd-committed-readings-1",
  "files": {
   "docs/readings/damaged_torus_1_judged.md": "d7c107195c651eab2fb9096f02a28825dfe240d512ee0c94b3f3bbeb5a41630d",
+  "docs/readings/mender_screen_1_judged.md": "fd4696443b46563abe8e99e655b5f41d2f1073768b32b71ece3c92e340c88438",
   "docs/readings/planted_control_1_judged.md": "1dcbd606e38697912a11c2f9f94e0f880ff677ee2d4e06529dfac3e6fa6f213d",
   "docs/readings/score_known_answers_3_judged.md": "23488d4046e38d1bb89129c6c7e75145969b0a04933d86718a5ebd2e83fd6d71",
   "docs/readings/score_known_answers_4_judged.md": "eaaea1455f93e951ef2e933ccb96de35254fc8e6b2e14ba0d24143ed6f07b550",
@@ -30,6 +31,10 @@
   "graph_scale_dynamics/resources/readings/dimension_test_criterion_4.json": "63a22298ecca5655418663d735e9ac7044db40febb25ee192085dd08a43831f3",
   "graph_scale_dynamics/resources/readings/frozen_early_end_criterion.json": "7ccf63f4a6c0343841ceb70877213d52b751e897709a5f781a9ccf81c315cb23",
   "graph_scale_dynamics/resources/readings/frozen_early_end_judged.json": "16a8d3953927fd80e31fd8a3d695d3a37eb814e4617ab1935346004f1ef11a45",
+  "graph_scale_dynamics/resources/readings/mender_screen_1_judged.json": "182ebd3ef4287d4249cb33b144a137767273274a0646042ba6dbec3cdc38b2c6",
+  "graph_scale_dynamics/resources/readings/mender_screen_1_keepers.json": "23d409386dc008a508fba895b240da5c97d46e5c63816e879e790433559988a5",
+  "graph_scale_dynamics/resources/readings/mender_screen_1_runs.json": "ac8635e64b1f3a2aff93d1c2e4fd6e8532be0a18ce890f76c657e50819ea444c",
+  "graph_scale_dynamics/resources/readings/mender_screen_criterion.json": "c076c8c974026e2ce6192c68da6b59af24fd37520b801261021427d068e9969f",
   "graph_scale_dynamics/resources/readings/planted_control_1_judged.json": "148a603188ae879502b0a4da4bdd7684573515ca9d827ccfbaa8479d04ad5c47",
   "graph_scale_dynamics/resources/readings/planted_control_1_runs.json": "53494212044b4c8d5afabb502ab8630aff12b76eeb6141dbfb36034f4959fc3a",
   "graph_scale_dynamics/resources/readings/planted_control_criterion.json": "765a9f11c36541f1e036fdb7b6115d78e638bce6e0d58c025a0251bcb57480a7",
