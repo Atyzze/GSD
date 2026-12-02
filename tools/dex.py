@@ -157,6 +157,24 @@ def register(args) -> int:
     return 0
 
 
+def law(args) -> int:
+    from graph_scale_dynamics.operations import dex_law
+    found = dex_law.of_law(dex_law.held(args.dex), args.law)
+    print(f"{found['law']}: {found['readings']:,} readings in {found['dex']['name']}, {found['imported']:,} imported, "
+          f"{found['here']:,} run by the folder that wrote it"
+          + (f"; zone {found['zone']}, {'its central law' if found['central'] else found['role']}" if found["zone"] else ""))
+    for group in found["sources"]:
+        print(f"  {'the folder that wrote it' if group['here'] else group['source']}"
+              f"{', campaign ' + str(group['campaign_id']) if group['campaign_id'] else ''}: to N={int(group['to_n'] or 0):,}")
+        for row in group["rows"]:
+            values = " ".join(f"{key}={row[key]:.3f}" if isinstance(row.get(key), (int, float)) else f"{key}=-"
+                              for key in ("d_s", "d_V", "d_B", "d_w", "mean_degree"))
+            print(f"    N={row['n']:>9,} {row['seeds']} seeds: {values}")
+    if args.json:
+        Path(args.json).write_text(json.dumps(found, indent=1, default=str))
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="tools/dex.py")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -186,9 +204,14 @@ def main(argv=None) -> int:
     registered.add_argument("dex")
     registered.add_argument("--top", type=int, default=25)
     registered.add_argument("--json")
+    one = sub.add_parser("law", help="one law's readings in a dex, by the folder or bundle that ran it, as the law "
+                                     "page's tab 'in the dex' shows them")
+    one.add_argument("dex")
+    one.add_argument("law", help="its id, or its first eight characters or more")
+    one.add_argument("--json")
     args = parser.parse_args(argv)
     try:
-        return {"make": make, "show": show, "zones": zones, "register": register}[args.command](args)
+        return {"make": make, "show": show, "zones": zones, "register": register, "law": law}[args.command](args)
     except ValueError as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2

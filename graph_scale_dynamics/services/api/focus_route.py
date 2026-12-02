@@ -110,11 +110,22 @@ def law(repo, query: dict) -> dict:
     return law_place.reading(repo, focus.load(repo), given, campaign)
 
 
+def dex_law(repo, query: dict) -> dict:
+    from graph_scale_dynamics.operations import dex_law as D
+    given = str((query.get("law") or [""])[0]).strip()
+    if not given:
+        raise ValueError("name the law: /api/focus/dex-law?law=<id>")
+    return D.reading(repo, given)
+
+
 def get(handler, db_path: str, parts: list[str]) -> None:
-    if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"]):
-        return handler._json({"error": "use /api/focus, /api/focus/top or /api/focus/law"}, 404)
+    if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "dex-law"]):
+        return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law or /api/focus/dex-law"}, 404)
     try:
         with Repo(db_path) as repo:
+            if parts[-1] == "dex-law":
+                from urllib.parse import parse_qs, urlparse
+                return handler._json(dex_law(repo, parse_qs(urlparse(handler.path).query)))
             if parts[-1] == "law":
                 from urllib.parse import parse_qs, urlparse
                 return handler._json(law(repo, parse_qs(urlparse(handler.path).query)))

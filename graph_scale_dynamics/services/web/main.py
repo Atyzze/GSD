@@ -263,7 +263,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
         def _proxy(self, upstream_override: str | None = None) -> None:
             body = (getattr(self, "_body", b"") or None) if str(self.command).upper() not in READ_METHODS else None
             headers = {}
-            for key in ("Content-Type", ADMIN_TOKEN_HEADER):
+            for key in ("Content-Type", ADMIN_TOKEN_HEADER, "If-None-Match"):
                 if self.headers.get(key):
                     headers[key] = self.headers[key]
             headers["Host"] = f"{api_host}:{api_port}"

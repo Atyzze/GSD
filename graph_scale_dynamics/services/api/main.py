@@ -21,6 +21,7 @@ from graph_scale_dynamics import PROJECT_ROOT
 from graph_scale_dynamics.db.connection import DatabaseOperationalError
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.services.api.answer_cache import ANSWERS
+from graph_scale_dynamics.services.api import revisions
 from graph_scale_dynamics.domain.cadence import ticks
 from graph_scale_dynamics.domain.model import POLICY_RULE_VERSION as RULE_VERSION, candidate_number_for
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, environment_fingerprint, runtime_fingerprint
@@ -420,10 +421,14 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             pass
 
         def _send_bytes(self, body: bytes, content_type: str, code: int = 200) -> bool:
+            code, body, tag = revisions.answer(self.command, code, body, self.headers.get(revisions.ASKED))
             try:
                 self.send_response(code)
                 self.send_header("Content-Type", content_type)
-                self.send_header("Content-Length", str(len(body)))
+                if code != 304:
+                    self.send_header("Content-Length", str(len(body)))
+                if tag is not None:
+                    self.send_header(revisions.HEADER, tag)
                 self.send_header("Cache-Control", "no-store")
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("X-Frame-Options", "DENY")

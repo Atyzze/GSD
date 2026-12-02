@@ -200,7 +200,7 @@ check('922: a trend is derived from the numbers the chains\u2019 plots already d
 
 check('the flow chart is read before the screening table', () => {
   const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
-  const assemble = page.indexOf('root.append(tabs.bar, tabs.pane.chains, tabs.pane.flow, tabs.pane.sizes, tabs.pane.record)');
+  const assemble = page.indexOf('root.append(tabs.bar, tabs.pane.chains, tabs.pane.flow, tabs.pane.sizes, tabs.pane.record, tabs.pane.dex)');
   if (assemble < 0) throw new Error('921: the tabs are not assembled in an explicit order, the chains first and the run\u2019s record last');
   if (!page.includes('tabs.pane.record.append(thermSection, contextSection)')) throw new Error('the screening is not read before the context');
   if (!page.includes("'candidate context'")) {
@@ -1241,6 +1241,10 @@ async function pageChecks() {
       sizes: [{ n: 16384, run: true, needs_bytes: 300000000, fits: 'both', at_once: { both: 3, scouts: 3, none: 3 } },
         { n: 65536, run: false, needs_bytes: 1320000000, from: 'N=4,096 and N=16,384', fits: 'both', at_once: { both: 3, scouts: 3, none: 3 } },
         { n: 262144, run: false, needs_bytes: 80530636800, from: 'N=4,096 and N=16,384', fits: 'scouts', at_once: { both: 0, scouts: 1, none: 1 } }] } };
+  if (process.env.GSD_LAW_DUMP) {
+    fs.writeFileSync(process.env.GSD_LAW_DUMP, JSON.stringify({ id, data, structure, place: placePayload,
+      curves: Object.fromEntries(sizes.map((n) => [n, curvesPayload(n, CURVE_CHAINS)])) }));
+  }
   let structureStatus = 200;
   const posted = [];
   sandbox.fetch = (url, options) => {
@@ -1278,13 +1282,13 @@ async function pageChecks() {
   if (!asked.some((u) => u.includes('/api/focus/top'))) throw new Error('the law page does not ask whether its law is pushed');
   if (!asked.some((u) => u.includes(`/api/focus/law?law=${id}&campaign=1`))) throw new Error('the law page does not ask for its law\u2019s class and zone (914)');
   const tabButtons = nodesWhere(root, (n) => n.tagName === 'BUTTON' && n.attributes['data-law-tab-button']);
-  if (tabButtons.map((n) => String(n.textContent)).join('|') !== 'the chains|trends, flow and score|sizes and graphs|the run\u2019s record') {
-    throw new Error(`921: the law page is not in four tabs: ${tabButtons.map((n) => String(n.textContent)).join('|')}`);
+  if (tabButtons.map((n) => String(n.textContent)).join('|') !== 'the chains|trends, flow and score|sizes and graphs|the run\u2019s record|in the dex') {
+    throw new Error(`921, 930: the law page is not in five tabs: ${tabButtons.map((n) => String(n.textContent)).join('|')}`);
   }
   const panes = nodesWhere(root, (n) => n.attributes['data-law-tab']);
   const paneOf = (name) => panes.find((n) => n.attributes['data-law-tab'] === name);
-  if (panes.map((n) => n.attributes['data-law-tab']).join(' ') !== 'chains flow sizes record') throw new Error('921: the four panes stand in the tabs\u2019 order');
-  if (panes.map((n) => String(n.attributes.class)).join('|') !== 'law-tab|law-tab law-tab-off|law-tab law-tab-off|law-tab law-tab-off') {
+  if (panes.map((n) => n.attributes['data-law-tab']).join(' ') !== 'chains flow sizes record dex') throw new Error('921: the five panes stand in the tabs\u2019 order');
+  if (panes.map((n) => String(n.attributes.class)).join('|') !== 'law-tab|law-tab law-tab-off|law-tab law-tab-off|law-tab law-tab-off|law-tab law-tab-off') {
     throw new Error(`921: the page opens on the chains and folds the rest: ${panes.map((n) => String(n.attributes.class)).join('|')}`);
   }
   const inPane = (name, pred) => nodesWhere(paneOf(name), pred).length;

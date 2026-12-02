@@ -1354,7 +1354,27 @@ the register of zones; the list of the study's ten deepest laws (`push.deepest`)
 (929). Every time on the Dex, Top and law pages is drawn in the viewer's time zone (`GSD_SYSTEM.clockLocal`), and
 the header's clock shows the server's time on its last answer (its `Date`), every four seconds, amber after twelve
 without one. *Working now* gives the second size's runs a role of their own (`zone_live.CLASSING`) and holds its
-columns at fixed widths. The focus's depth campaign (part
+columns at fixed widths. **The pages update in place** (930). One four-second tick in `system.js`
+(`GSD_SYSTEM.every(key, fn)`): each box joins it with a key whose hash spreads it over the four seconds, is skipped
+while the tab is hidden and while its last call runs; the header, the Dex and Top pages and the law page are boxes.
+Every JSON answer of the API carries an `ETag`, the hash of its body (`services/api/revisions.py`), and a read that
+sends it back as `If-None-Match` is answered 304 with no body; the web process passes both headers through
+(`web/main.py`, `web/streaming.relay`), and `GSD_SYSTEM.getFresh` keeps the last answer of each path. In place of
+`innerHTML` the panels that update are patched (`GSD_SYSTEM.patchChildren`, `patchHtml`; `liveHost` makes a
+panel's own `innerHTML` patch): a node is kept and its attributes and text brought up to date, children matched by
+`data-key` or `id` and else by place; a node marked `data-keep` is never touched, one marked `data-drawn` is kept
+while its mark is the same and replaced whole when it is not, one carrying a handler is kept while its markup is the
+same; a fold's `open` and a field the viewer typed in stay theirs. The law page is drawn once into its root and
+afterwards into a root of its own off the page, its reads (the law, its chains, their curves, the place box, the
+dex) awaited, then patched in: the root is never rebuilt and the scroll never set (`GSD_LAW_LIVE` counts it). Its
+chains, trends, flow, score and graphs are each marked by their answer's `ETag`, so a plot is drawn again only when
+its data changed; the place box asks on its own four seconds while its law runs and is patched, never cleared.
+**A law's readings in the dex** (930, `operations/dex_law.py`, `/api/focus/dex-law?law=`): the folder's newest
+dex (`dex.written`) read once while it stands (`readings.ndjson.gz` and `dex.json`), its rows of the law grouped by
+the folder or bundle that ran them and the campaign, this folder's first; the law page's fifth tab, *in the dex*,
+draws them, and a law this folder never ran opens on that tab alone. The Top page's sizes link the law that reached
+them (`register.reached_of`, a zone's `reached`: the central law where it reached that size, then the centre, else
+the first by id), opened with `&dex=<N>` on its row. `tools/dex.py law <dex> <law>` prints the same. The focus's depth campaign (part
 D) takes no law since 893; its readings are kept. **A pushed law keeps the code it was pushed with** (894,
 `push.home_of`): the Top page, Home's live rows (`overview._pushed_as`, `pushed_as`) and the push campaign's law page
 (`law_elsewhere.pushed_as`) name it and link it by the label and campaign it was pushed from, not by its code in the

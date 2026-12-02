@@ -29,6 +29,17 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 930
+
+* **A scroll set back after a redraw lands on the page as it is then, not as it will be.** The law page cleared
+  its root, drew what it had, set the scroll and only then received its chains: the page was short at that moment,
+  so the scroll fell. Draw off the page, wait for every read, then patch: nothing to put back.
+* **Ask what changed before drawing anything.** A revision on every answer made the ten minutes of an open law page
+  150 asks and 2 draws; without it every tick is a draw, and every draw a chance to lose a fold or a hover.
+* **A closure that holds its element breaks when the element is kept and its twin is thrown away.** A patcher that
+  keeps old nodes keeps their handlers: a handler must read its data where it is kept (`LAW_NOW`), or its element
+  must be replaced whole when its markup changes.
+
 ## From the session of 929
 
 * **A number on a page is read against the limit it was held to, not the one printed beside it.** The ladder drew

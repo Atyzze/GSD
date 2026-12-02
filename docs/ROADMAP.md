@@ -350,18 +350,8 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    study 183 and holds study 184 (their words of 2026-12-02 05:08), and **928** is the handover (05:10). The
    next ones, reordered on the operator's points of 2026-12-02 09:24 and their go of 10:08: **929** (made) the Dex
    page one story: five phases, one ledger, local time and a clock, the ladder's marks from their own counts;
-   **930** pages that update in place, the law page reading the dex (its acceptance in `docs/agent/NEXT_BUILD.md`);
-   then, each with its acceptance:
-
-   **931, verified before zoned.** A verify phase between the read in and the class whenever a dex is taken as
-   recorded: one reading a zone on the record's own seeds to the dex's `verify_to`, compared chain by chain (every law
-   on the plan's word), priced on the Dex page from the record's timings before it starts; the zoning begins only when
-   it ends; a reading that differs makes the zone "read otherwise", never an error. The controller's other ticks (the
-   push's ladder, the scouts, the paper, the dex pass) say a failure as the focus's step does since 927, on Home and in
-   the bundle. Study 185 designed on it, 184's dex read in, its criterion's P1 "every zone verified" and P3's band from
-   184's 23. **Acceptance**: a made-up study reading a dex as recorded verifies one reading a zone before its first
-   zone choice; a difference planted in a test is caught and named; a dex of 184 read in by a test, every zone to the
-   bit.
+   **930** (made) pages that update in place, the law page reading the dex; **931** verified before zoned (its
+   acceptance in `docs/agent/NEXT_BUILD.md`); then, each with its acceptance:
 
    **932, classes, the unit of the result** (the operator, 09:24: "perhaps of calling it zones, we need to call it
    classes, since my bet is they'll have multiple zones showing identical behavior"). The found class (the outcomes a
