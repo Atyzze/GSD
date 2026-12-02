@@ -182,6 +182,22 @@ would have ended there, so its readings at that size are not what this reads. Ab
 
     python3 tools/cap_reading.py <bundle or its .tar.zst> [--caps 16 24] [--json <out>]
 
+## tools/class_compression.py
+
+A dex's zones named by their role and the lattices they keep (936, `operations/compressed_classes.py`, contract
+`gsd-compressed-classes-1`), from each central law's start words that hold at the two largest sizes it was read at
+(`settled`). The role, first that applies: **makes a line** (empty or random reads a line), **changes a lattice**
+(one reads another dimension), **turns a lattice into a line**, **keeps a lattice**, **keeps nothing**; beside it the
+lattices kept. Each group lists the classes the register finds for its zones. Every unread start is named too: **a
+random graph at its degree** where one piece holds 99% of the nodes and its reach is within 1.5 times a random
+graph's of the same degree, **in pieces** where the largest holds under half, else unread otherwise.
+
+    python3 tools/class_compression.py <dex> [--json <out>]
+
+184's dex of 14:11Z: 116 zones in 30 groups where the register finds 44 classes (keeps a lattice 69, changes a
+lattice 26, makes a line 11, turns a lattice into a line 6, keeps nothing 4); of 1,433 unread starts 1,032 are a
+random graph at its degree (72%), 254 in pieces.
+
 ## tools/cluster_reading.py
 
 Every law read at 1,024 on every chain it runs (the eight starts, from `measurements/starts.py` since 824; contract 2)
@@ -843,6 +859,25 @@ against the hashes taken before the lane (`tested_tree`), and only the files the
 tree as it is, so a file that moved after the lane cannot ship. Since 837, in a git checkout it ships only the files
 git tracks, and names every file it left out (`left out, not tracked by git: ...`), so a host's or a tool's leftovers
 in the tree never reach an archive; an unpacked archive with no git ships what it holds.
+
+## tools/paper_keepers.py
+
+Which lattices a law keeps, read from its energy with no run (936, `operations/paper_keepers.py`, contract
+`gsd-paper-keepers-1`). Each lattice is built at `--n` (64 by default) and every move the law proposes from one node
+is priced (each lattice is the same from every node): the deletion of each of its edges, the addition of each edge
+it lacks, each swap of one of its edges with any other; a move the law's mix never proposes is not priced. At zero
+temperature a move that does not raise the energy is taken, so a lattice whose every move raises it is **a strict
+minimum**, kept for ever; one with a move that holds it has **level moves**, one with a move that lowers it **a move
+downhill**. Three rules call a lattice kept: `strict`; `shape`, no add or swap downhill; `shape_level`, no add or swap
+downhill or level. Each is scored against the state each start's reading records in the dex, and judged by
+`graph_scale_dynamics/resources/readings/paper_keepers_criterion.json` (Q1 to Q3, committed before it was read on
+any law outside 184's dex).
+
+    python3 tools/paper_keepers.py <dex> [--n 64] [--zero-only] [--new-since <older dex>] --json <out>
+
+184's dex of 14:11Z, 277 laws at zero temperature (1,662 pairs, 323 recorded kept, 460 s): `strict` called 123 kept,
+122 of them kept on the fleet (99.2%), finding 38%; `shape_level` 183, 178 kept (97.3%), finding 55%; `shape` 256,
+189 kept (73.8%). The one the strict rule missed, 55b19e8f84b8 on bcc, emptied on the fleet.
 
 ## tools/partial_rows.py
 

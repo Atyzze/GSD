@@ -29,6 +29,15 @@ And:
   (2026-11-12 10:42) meant a second set of four; the answer split the four into two pairs, recommended a verdict from
   their agreement, and both went: theirs as more than is needed, the answer's as not what they meant.
 
+## From the session of 936
+
+* **Choose a rule on one dex, judge it on another.** Three paper rules were tried on 184's dex and the best kept;
+  its criterion was committed before it read one law 184 does not hold. A rule judged on the data it was chosen on
+  is a description, not a prediction.
+* **"Kept" is a word about shape, not about energy.** Half of 184's kept lattices are not minima: the law thins them
+  to its degree and they still read as the lattice. A gate built on "no move lowers the energy" misses those and
+  must say so.
+
 ## From the session of 935
 
 * **Change one thing at a time, or the comparison names the wrong cause.** 184 searched again, on the same seeds, the

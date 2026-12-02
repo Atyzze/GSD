@@ -885,6 +885,12 @@ read at 4,096 is not compared with the record's print (`zone_search.on_the_recor
 set of seeds is read against the same zone's edge found on another by `operations/seed_edges.py`: the law's within a
 step, the seeds' further or gone.
 
+**A dex read without a run** (936). `operations/compressed_classes.py` names a zone by its role and the lattices it
+keeps, from its central law's `conditions` (the start words that hold at its two largest sizes), and each unread
+start by its piece and reach. `operations/paper_keepers.py` prices every move a law proposes from one node of each
+lattice with the engine's own energy model (`engine._energy_model`, read, not edited), so the energy says which
+lattices are a strict minimum at zero temperature. Neither is read by the score, a gate or a decision.
+
 **A dex verified first, then the first zone** (887, `operations/dex_check.py`, `operations/zone_choice.py`). A study
 whose design carries a `dex` entry with `verified_first` (178) makes no seeded campaign in advance: the first dex or
 bundle read in makes the dex campaign (`study_design.dex_campaign`, kind `seed`, so the Dex step of the fleet's order;

@@ -1,0 +1,16 @@
+{
+ "contract": "gsd-paper-keepers-criterion-1",
+ "name": "the keepers read on paper",
+ "committed_utc": "2026-12-02T15:31:14Z",
+ "committed_before": "the first dex of study 185 or 186, and before tools/paper_keepers.py ran on any law not in study 184's dex of 2026-12-02T14:11:01Z",
+ "question": "The operator, 2026-12-02 16:03: what predictive patterns can be applied in the blind search as a kind of gate? At zero temperature a lattice is kept for ever where no move the law proposes lowers or holds its energy, which the energy says without a run. Does that, read on paper, say which lattices a law keeps on laws it was not chosen on?",
+ "read_on": "tools/paper_keepers.py <the next dex> --n 64 --zero-only --new-since <184's dex of 14:11:01Z> --json <out>: the laws of the next dex (185's or 186's, the first that comes) that 184's does not hold, at zero temperature, each on the six lattices at N=64, against the state each start's reading records (conditions.starts, at the dex's N=4,096); and tools/class_compression.py <the next dex> for Q3",
+ "numbers_from": "study 184's dex of 2026-12-02T14:11:01Z, where the rules were chosen: of 1,662 law and lattice pairs at zero temperature (277 laws), 323 recorded kept; the strict rule called 123 kept, 122 of them kept (99.2%), finding 38%; the rule with no add or swap downhill or level called 183, 178 kept (97.3%), finding 55%; of 1,433 unread starts, 1,032 a random graph at its degree (72%)",
+ "predictions": {
+  "Q1": "of the new law and lattice pairs the strict rule calls kept, at least 97% are recorded kept; judged from 50 pairs called",
+  "Q2": "the rule with no add or swap downhill or level: at least 95% of the pairs it calls kept are recorded kept, and it finds at least 40% of the pairs recorded kept; judged from 50 pairs recorded kept",
+  "Q3": "of the unread starts of the next dex's zones, at least 60% are a random graph at its degree: one piece (99% of the nodes or more) whose reach is within 1.5 times a random graph's of the same degree"
+ },
+ "passes": "when Q1 to Q3 hold on the first dex of study 185 or 186 that holds 50 new zero-temperature laws",
+ "what_follows": "a pass: the strict rule may stand as a gate in a later build: a start it calls kept is written kept on paper and not run, with a share let through to be run and checked; Q3 names the largest outcome. A failure of Q1 says a lattice that is a minimum at N=64 is not one at 4,096 for some laws (184's one miss, 55b19e8f84b8 on bcc, emptied), the first thing to find before any gate"
+}

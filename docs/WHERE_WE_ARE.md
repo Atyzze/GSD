@@ -1,4 +1,4 @@
-# Where we are, at build 935
+# Where we are, at build 936
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -62,22 +62,22 @@ full. On the calibration table the same rule finds one outcome a dimension. Noth
 68% to 81% of the way there from empty, worse as N grows. **The planted control (923)** says the moves are not what
 stops it at small sizes: told each edge of a known graph by the energy, the chain from empty rebuilt it edge for edge on 53 of 53 runs, in the moves counting gives, inside the budget to 1,024. By that count it would take 16 budgets at 4,096 and 2,306 at a million: above 1,024 only a law's own slope can lead a graph to a geometry. **And P1's slope does not (924)**: it keeps a torus it is given whole from beta 2 to zero, melts it at beta 1, and mends none: of 320 chains started with 1 in 256 to 1 in 4 of the edges rewired, none came back to the torus's energy, by its own moves or the local walk; with a quarter rewired it ends where the chain from empty ends. **Nor does any keeper of the dex (926)**: of 150 parked keepers on 175 lattices, with 1 edge in 256 rewired, none mends, 3 clear the damage, 84 spread it and 77 lose more than half of the lattice to it: a keeper keeps what is perfect.
 
-## What 800 to 935 changed
+## What 800 to 936 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
 studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
 (886 to 901); laws read on paper, zones as classes (903 to 907); the Dex page, zones first (908 to 912); the keepers
 parked, zones side by side, every way of reading a part you can swap, study 183 (913 to 917). 918: the register of
 zones; a dex of your host and science read in with no law run again; a law read only when its probes have ended.
-919: the pages read it. 920 to 922: a law's page follows its push, stands in four tabs, and draws sixteen trends. 923: the planted control. 924: the lattice law from damaged tori. 925: a push's room: two reserves of 10 GiB, a refusal that says where a size breaks, either reserve given on your word. 926: the keepers tested for mending. 927: what stopped study 183 mended (a failing part of the step stops nothing else and says where; one rule for a pushed law), and study 184. 928: the handover. 929: the Dex page one story: five phases, read in to push, each its own row; one count of laws and zones; your time zone and a clock; ▲ and ↑ on the ladder from their own counts. 930: every page updates in place on one four-second tick, never rebuilt, your scroll and folds kept; a law's page reads the dex, and a size on the Top page opens its reading. 931: a dex taken as recorded is verified before the zoning, one reading a zone run here again and compared chain by chain; a failing tick of the controller is on Home and in the bundle; study 185 designed on it. 932: the class is the unit of the result, under a name that does not move; the Top page lists the classes, each with its zones under it. 933: your option C on the push and the zone search, every first chunk priced before it starts and one over its budget not started but listed; once the zoning is done, one central law a class pushed to its N limit. 934: the zoning as a benchmark: a dex carries how each chain was run, and a zone is run again from the dex alone by each engine; zone 9 of 184's dex reads to the bit on Python, C and Rust. 935: a design's first seed; study 186 on seeds 3 to 5, 185 its control: each edge the law's or the seeds'.
+919: the pages read it. 920 to 922: a law's page follows its push, stands in four tabs, and draws sixteen trends. 923: the planted control. 924: the lattice law from damaged tori. 925: a push's room: two reserves of 10 GiB, a refusal that says where a size breaks, either reserve given on your word. 926: the keepers tested for mending. 927: what stopped study 183 mended (a failing part of the step stops nothing else and says where; one rule for a pushed law), and study 184. 928: the handover. 929: the Dex page one story: five phases, read in to push, each its own row; one count of laws and zones; your time zone and a clock; ▲ and ↑ on the ladder from their own counts. 930: every page updates in place on one four-second tick, never rebuilt, your scroll and folds kept; a law's page reads the dex, and a size on the Top page opens its reading. 931: a dex taken as recorded is verified before the zoning, one reading a zone run here again and compared chain by chain; a failing tick of the controller is on Home and in the bundle; study 185 designed on it. 932: the class is the unit of the result, under a name that does not move; the Top page lists the classes, each with its zones under it. 933: your option C on the push and the zone search, every first chunk priced before it starts and one over its budget not started but listed; once the zoning is done, one central law a class pushed to its N limit. 934: the zoning as a benchmark: a dex carries how each chain was run, and a zone is run again from the dex alone by each engine; zone 9 of 184's dex reads to the bit on Python, C and Rust. 935: a design's first seed; study 186 on seeds 3 to 5, 185 its control: each edge the law's or the seeds'. 936: the classes compressed by role and kept lattices (44 to 30 on 184's dex); a lattice no move lowers is kept, read on paper: 122 of 123 on 184's dex.
 
 ## What comes next
 
-936 a handover; then a size between rungs, a rung read at its first seed. Studies 185 and 186 read 184's last dex.
+937 a handover; then the paper's keepers as a gate once its criterion holds, a size between rungs, a rung read at its first seed. Studies 185 and 186 read 184's last dex.
 
 ## The decision in front of you
 
-1. **Merge 928 to 935**, in that order; then studies 185 and 186 on 935, each with 184's last dex in its import.
+1. **Merge 928 to 936**, in that order; then studies 185 and 186 on 935, each with 184's last dex in its import.
 2. Whether the three bcc laws that clear a damage are run longer and larger (926; minutes). 925 has not run on a host: watch its first push that asks for a reserve.
 
 ## Words you will see
