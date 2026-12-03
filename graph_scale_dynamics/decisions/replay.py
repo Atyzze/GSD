@@ -46,7 +46,9 @@ def replay(inputs: dict, order=None) -> Decision:
                    failed_analyses={int(k): v for k, v in (inputs.get("failed_analyses") or {}).items()},
                    standing=inputs.get("standing"), deep_lane_in_flight=lanes, gate=inputs.get("gate"),
                    **({"evidence_failed": inputs["evidence_failed"]} if inputs.get("evidence_failed") else {}),
-                   **({"graphs_to_n": int(inputs["graphs_to_n"])} if inputs.get("graphs_to_n") else {}))
+                   **({"graphs_to_n": int(inputs["graphs_to_n"])} if inputs.get("graphs_to_n") else {}),
+                   **({"past_budget_seeds": {int(k): v for k, v in inputs["past_budget_seeds"].items()}}
+                      if inputs.get("past_budget_seeds") else {}))
     rungs = rungs_from_inputs(inputs.get("rungs"))
     if "chains" in inputs:
         from graph_scale_dynamics.decisions.every_chain import EMPTY, decide_every_chain

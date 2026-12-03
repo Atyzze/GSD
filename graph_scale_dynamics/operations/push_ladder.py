@@ -368,6 +368,15 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
         chosen = plan(None, room_of(repo, state, first, lead), workers(repo))
         _queue(repo, camp, first, ladder[0], chosen["seeds"])
         return {"law": first, "queued": ladder[0], **chosen}
+    from graph_scale_dynamics.operations import first_chunks
+    past = first_chunks.past_sizes(repo, camp, first)
+    if past:
+        if any(r["queued"] or r["leased"] for r in found.values()):
+            return None
+        n = min(past)
+        return _end(state, first, entry, first_chunks.RULE,
+                    max((size for size, r in found.items() if r["done"] and size < n), default=None),
+                    first_chunks.past_words(n, past[n]))
     if found[top]["done"] < 1:
         if found[top]["queued"] or found[top]["leased"]:
             return None
@@ -380,7 +389,6 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     priced = None if following is None else price(repo, camp, first, found, following, held)
     chosen = _plan_of(priced, held, workers(repo)) if following is not None else {"fits": False}
     if chosen["fits"]:
-        from graph_scale_dynamics.operations import first_chunks
         refused = first_chunks.checked(repo, camp, first, following, by="the push's ladder")
         if refused is not None:
             if any(r["queued"] or r["leased"] for r in found.values()):

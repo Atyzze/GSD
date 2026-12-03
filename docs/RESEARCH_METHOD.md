@@ -29,7 +29,7 @@ operator, 2026-11-18 19:15 and 19:18, and 2026-11-20 14:20: "this is our baselin
   floor; since 806 a
   budget per seed in the engines' weighted count of work, fixed per size in the design and the same on every machine
   (no clock ends a seed): a seed whose next chunk would not fit, or whose chunk passes the budget, ends on its last
-  whole chunk, read as it stands, and stops no law; a law whose first chunk at the next size would not fit, predicted from its own seeds a size below, is stopped
+  whole chunk, read as it stands, and stops no law; a law whose first chunk at the next size would not fit, priced from how its own first chunks grew over up to three sizes below, or a seed of which reached its budget before a whole chunk (943), is stopped
   there as costing more than its budget (`over_budget`), a price and not a verdict.
 - **The starts.** Eight, each a chain: empty, a random graph at a drawn degree, and the square, triangular, cubic,
   bcc, fcc and 4D lattices. Every chain decides alike; a hold counts where a lattice kept its reach, its mean degree,

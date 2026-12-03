@@ -31,8 +31,10 @@ class Stream:
 GATES = (
     Gate("failed", "operational", "a seed or its analysis failed for good", False,
          "the rung cannot be completed: nothing is there to let through"),
-    Gate("over_budget", "operational", "the law's first chunk at the next size, predicted from its own seeds a size "
-                                       "below, would not fit that size's budget in work (806)", False,
+    Gate("over_budget", "operational", "the law's first chunk at the next size, priced from how its own first chunks "
+                                       "grew over up to three sizes below, would not fit that size's budget in work "
+                                       "(806, 943), or a seed of it reached that budget before a whole chunk (943)",
+         False,
          "a seed that cannot start is not let through: the budget is the design's, fixed before the study"),
     Gate("memory_ceiling", "operational", "a depth law's next size, priced from its own peak memory at the sizes "
                                           "below, would not fit the host's reach with its free memory kept: settled "

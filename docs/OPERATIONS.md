@@ -479,7 +479,8 @@ Since 806 no clock decides anything a study records (the operator, 2026-11-19 03
 budget in units of the engines' weighted count of work, fixed in the design (`ladder.budgets`, or the shipped spec's
 `engine.policy.work_budgets`), and a seed ends there, between two chunks when the next would not fit and since 840
 inside a chunk that passes it all the same, read on its last whole chunk; a law whose
-first chunk at the next size would not fit, predicted from its own seeds a size below, is stopped `over_budget` and
+first chunk at the next size would not fit, priced from how its own first chunks grew over up to three sizes below
+(943), or a seed of which reached its budget before a whole chunk (943), is stopped `over_budget` and
 starts nothing there. So a study run again, on another machine or the same one loaded, gives the same decision for
 every law and the same readings, and only takes longer or shorter. The unit is fitted once in the sandbox
 (`tools/work_unit_fit.py`); the pages show each size's budget in units with its hours beside, the hours an estimate

@@ -415,18 +415,40 @@ def first_chunk_prediction(rungs, policy: Policy, next_n: int, *, same_size: boo
     if not below:
         return None
     rung = below[-1]
-    rows = [seed for seed in rung.seeds
-            if isinstance(seed.first_chunk_units, int) and isinstance(seed.first_chunk_moves, int)
-            and seed.first_chunk_moves > 0 and isinstance(seed.first_multiplier, int) and seed.first_multiplier > 0]
+    rows = _first_chunks(rung)
     if not rows:
         return None
     per_move = _median([seed.first_chunk_units / seed.first_chunk_moves for seed in rows])
     moves = _median([seed.first_chunk_moves / seed.first_multiplier for seed in rows])
     times = int(multiplier) if multiplier is not None else policy.first_multiplier(int(next_n))
-    predicted = int(math.ceil(per_move * moves * times * int(next_n) / int(rung.n)))
+    sizes = [(int(r.n), _median([s.first_chunk_units / s.first_chunk_moves for s in _first_chunks(r)]))
+             for r in below[-PRICE_SIZES:] if _first_chunks(r)]
+    growth = round(max(0.0, _growth(sizes)), 4) if int(next_n) > int(rung.n) else 0.0
+    priced = per_move * (int(next_n) / int(rung.n)) ** growth
+    predicted = int(math.ceil(priced * moves * times * int(next_n) / int(rung.n)))
     budget = int(math.floor(policy.work_budget(int(next_n)) * float(scale)))
     return {"from_n": int(rung.n), "seeds": len(rows), "units_a_move": round(per_move, 6),
+            "from_sizes": [n for n, _ in sizes], "growth": growth,
             "multiplier": times, "predicted": predicted, "budget": budget, "fits": predicted <= budget}
+
+
+PRICE_SIZES = 3
+
+
+def _first_chunks(rung) -> list:
+    return [seed for seed in rung.seeds
+            if isinstance(seed.first_chunk_units, int) and isinstance(seed.first_chunk_moves, int)
+            and seed.first_chunk_moves > 0 and isinstance(seed.first_multiplier, int) and seed.first_multiplier > 0]
+
+
+def _growth(sizes: list[tuple[int, float]]) -> float:
+    points = [(math.log(n), math.log(per_move)) for n, per_move in sizes if per_move > 0]
+    if len(points) < 2:
+        return 0.0
+    mx = sum(x for x, _ in points) / len(points)
+    my = sum(y for _, y in points) / len(points)
+    spread = sum((x - mx) ** 2 for x, _ in points)
+    return 0.0 if spread <= 0 else sum((x - mx) * (y - my) for x, y in points) / spread
 
 
 def longer_chain_multiplier(rung: Rung, policy: Policy) -> int:
@@ -476,10 +498,10 @@ def budget_gate(law: str, decision: "Decision", rungs, policy: Policy, scale: fl
 def decide(law: str, rungs, policy: Policy = Policy(), *, failed_seeds: dict | None = None,
            standing: dict | None = None, deep_lane_in_flight: int | None = None,
            failed_analyses: dict | None = None, gate: dict | None = None, evidence_failed: str | None = None,
-           graphs_to_n: int | None = None, whole_law: bool = True) -> Decision:
+           graphs_to_n: int | None = None, whole_law: bool = True, past_budget_seeds: dict | None = None) -> Decision:
     decision = _decide(law, rungs, policy, failed_seeds=failed_seeds, standing=standing,
                        deep_lane_in_flight=deep_lane_in_flight, failed_analyses=failed_analyses,
-                       evidence_failed=evidence_failed, graphs_to_n=graphs_to_n)
+                       evidence_failed=evidence_failed, graphs_to_n=graphs_to_n, past_budget_seeds=past_budget_seeds)
     decision = _salt(law, policy, decision, deep_lane_in_flight, rungs=rungs)
     decision = _gate(law, sorted(rungs, key=lambda r: r.n), policy, decision, gate or {})
     if whole_law:
@@ -854,7 +876,7 @@ def _refused_at_the_rung_below(law: str, rungs, policy: Policy, context: dict, r
 def _decide(law: str, rungs, policy: Policy = Policy(), *, failed_seeds: dict | None = None,
             standing: dict | None = None, deep_lane_in_flight: int | None = None,
             failed_analyses: dict | None = None, evidence_failed: str | None = None,
-            graphs_to_n: int | None = None) -> Decision:
+            graphs_to_n: int | None = None, past_budget_seeds: dict | None = None) -> Decision:
     rungs = sorted(rungs, key=lambda r: r.n)
     ladder = policy.ladder()
     notes = ()
@@ -864,6 +886,14 @@ def _decide(law: str, rungs, policy: Policy = Policy(), *, failed_seeds: dict | 
                         at_n=(rungs[-1].n if rungs else None), next_n=next_n,
                         priority=priority, facts=facts or {}, observations=notes)
 
+    past = {int(n): int(k) for n, k in (past_budget_seeds or {}).items() if int(k) > 0}
+    if past:
+        n = min(past)
+        return Decision(law=law, action=STOP, rule=OVER_BUDGET,
+                        reason=(f"{past[n]} seed(s) at N={n:,} reached the size's budget in work before a whole "
+                                f"chunk they could be read from, their first: parked as costing more than its budget "
+                                f"at N={n:,}, with everything it measured below kept"),
+                        at_n=n, next_n=None, facts={"past_budget_seeds": past}, observations=notes)
     failed = {int(n): int(k) for n, k in (failed_seeds or {}).items() if int(k) > 0}
     if failed:
         n = max(failed)

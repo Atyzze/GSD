@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from graph_scale_dynamics.domain.model import (
     INTERRUPTED_ATTEMPT_CLASSES, STORAGE_ATTEMPT_CLASSES, TERMINAL_CANDIDATE_STATES, CandidateState)
-from graph_scale_dynamics.observability.child_diagnostics import NO_SPACE_STOP_TEXT, same_reason_exhausted
+from graph_scale_dynamics.observability.child_diagnostics import (
+    NO_SPACE_STOP_TEXT, PAST_BUDGET_TEXT, same_reason_exhausted)
 from graph_scale_dynamics.operations import memory_giveback as M
 from graph_scale_dynamics.operations import scratch_repair as S
 
@@ -30,7 +31,7 @@ def the_fleets(classes: list[str]) -> bool:
 
 def seed_is_the_fleets(status: str, error: str | None, classes: list[str]) -> bool:
     text = str(error or "")
-    if REFUSED_TEXT in text or NO_SPACE_STOP_TEXT in text or not classes:
+    if REFUSED_TEXT in text or NO_SPACE_STOP_TEXT in text or PAST_BUDGET_TEXT in text or not classes:
         return False
     if status == "lost":
         return same_reason_exhausted(classes) is None

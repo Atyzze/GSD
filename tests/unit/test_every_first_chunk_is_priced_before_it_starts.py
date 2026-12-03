@@ -8,9 +8,18 @@ from graph_scale_dynamics.operations import first_chunks
 SPEC = {"engine": {"policy": {"work_budgets": [[64, 400], [256, 400], [1024, 400], [4096, 1600], [16384, 8000]]}}}
 
 
+class _NoJobs:
+    def execute(self, *_args):
+        return self
+
+    def fetchall(self):
+        return []
+
+
 class Repo:
     def __init__(self):
         self.flags: dict[str, str] = {}
+        self.conn = _NoJobs()
 
     def campaign(self, campaign_id):
         return {"campaign_id": str(campaign_id), "spec": SPEC}
@@ -83,3 +92,23 @@ def test_the_push_s_ladder_ends_a_law_at_the_size_below_a_first_chunk_priced_ove
     monkeypatch.setattr(first_chunks, "priced", lambda *_a: dict(fits=True, predicted=1, budget=2))
     push_ladder._step_law(repo, dict(state, contenders=state["contenders"]), "law-p", True)
     assert [a[3] for a in queued] == [65536], "one priced under its budget is started as before"
+
+
+def test_the_push_s_ladder_ends_a_law_below_a_size_where_a_seed_ran_past_its_budget(monkeypatch):
+    from graph_scale_dynamics.operations import focus, push, push_ladder
+    repo, queued, ended = Repo(), [], []
+    state = {"contenders": {"law-p": {"of": "5", "label": "S184-Z9-G0"}}, "events": []}
+    done = {"queued": 0, "leased": 0, "done": 3, "failed": 0, "seeds": 3}
+    monkeypatch.setattr(push_ladder, "campaign", lambda _repo, _state: "17")
+    monkeypatch.setattr(push_ladder, "_held", lambda *_a: None)
+    monkeypatch.setattr(push_ladder, "trim", lambda *_a: 0)
+    monkeypatch.setattr(push_ladder, "rungs", lambda *_a: {4096: dict(done), 16384: dict(done, done=2, failed=1)})
+    monkeypatch.setattr(push_ladder, "_ladder", lambda *_a: [64, 256, 1024, 4096, 16384, 65536])
+    monkeypatch.setattr(push, "ceiling_of", lambda *_a: 1_048_576)
+    monkeypatch.setattr(push_ladder, "_queue", lambda *a: queued.append(a) or 3)
+    monkeypatch.setattr(focus, "_spec_of", lambda *_a: {})
+    monkeypatch.setattr(push, "ended", lambda _state, law, how: ended.append((law, how)))
+    monkeypatch.setattr(first_chunks, "past_sizes", lambda _repo, campaign, law: {16384: 1})
+    found = push_ladder._step_law(repo, state, "law-p", True)
+    assert queued == [] and found["ended"] == first_chunks.past_words(16384, 1), "943: no size above is bought"
+    assert ended == [("law-p", dict(ended[0][1], rule=first_chunks.RULE, at_n=4096))], "it ends at the size below"

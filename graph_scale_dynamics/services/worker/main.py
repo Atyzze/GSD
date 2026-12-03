@@ -636,7 +636,7 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
                               generation=generation, phase="deployment_fence")
                 raise DeploymentProvenanceFence(error)
             from graph_scale_dynamics.observability.child_diagnostics import (
-                failure_class, same_reason_exhausted,
+                PAST_BUDGET_CLASS, failure_class, same_reason_exhausted,
             )
             campaign = repo.campaign(job["campaign_id"])
             reason_class = failure_class(diagnostics)
@@ -646,7 +646,7 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
             count_capped = bool(max_attempts > 0 and job["attempt_number"] >= max_attempts)
             spent_on_space = no_space_seconds(repo, job["job_id"], wall) if reason_class == NO_SPACE_CLASS else 0.0
             space_stop = no_space_stop(prior_classes, reason_class, spent_on_space)
-            retry_eligible = bool(campaign and campaign["status"] == "active"
+            retry_eligible = bool(campaign and campaign["status"] == "active" and reason_class != PAST_BUDGET_CLASS
                                   and exhausted_class is None and not count_capped and not space_stop)
             retry = retry_eligible
             if exhausted_class is not None:

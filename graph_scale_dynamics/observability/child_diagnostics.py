@@ -11,6 +11,8 @@ from pathlib import Path
 
 NO_SPACE_EXIT_CODE = 74
 NO_SPACE_CLASS = "no_space_left"
+PAST_BUDGET_CLASS = "past_budget_first_chunk"
+PAST_BUDGET_TEXT = "past its budget in work before a whole chunk it could be read from"
 NO_SPACE_STOP = 7
 NO_SPACE_STOP_SECONDS = 24 * 3600.0
 NO_SPACE_COST_FROM = 2
@@ -170,6 +172,8 @@ def failure_class(diagnostics: dict) -> str:
     classification = str(diagnostics.get("classification") or "")
     if receipt.get("error_class") == "deployment_provenance_fence":
         return "provenance_fence"
+    if receipt.get("error_class") == PAST_BUDGET_CLASS:
+        return PAST_BUDGET_CLASS
     if classification == NO_SPACE_CLASS:
         return NO_SPACE_CLASS
     if classification == "python_exception":

@@ -2241,6 +2241,14 @@ made; a time without a Z is the operator's local time.
   when the cut colum itself is already showing"). 942. The passphrase is the folder's own file, never the build's,
   said to them before it was made. Why work passes the cap was answered the same day (93 of 37,726 seeds, every one in
   its first chunk, priced from the size below); pricing it from the two sizes below was asked as 943.
+* **A budget is a ceiling, from the first chunk** (2026-12-03 12:04, on that question: "I think yes, what do you
+  think? what gives the most clear/sensible code practices? to me, setting a budget that then doesnt get respect or
+  went over feels like a bug"; 12:42: "Why 2? Why not look over 3 rungs as well? but yes agreed with the general
+  direction, consistancy is key, whatever reduces complexity and/or improves predictability"). 943: the first chunk
+  is cut at its budget as every other chunk is, a seed so cut ends with nothing read and parks its law over budget at
+  that size, and the price, which now only decides whether a seed starts, is fitted over three sizes below, chosen on
+  185's decisions (`tools/first_chunk_prices.py`). This takes back the first chunk run whole of option C (2026-12-02
+  10:08); the rest of option C, every first chunk priced before it starts, stands.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue
