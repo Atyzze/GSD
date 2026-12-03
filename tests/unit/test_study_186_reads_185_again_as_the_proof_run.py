@@ -38,3 +38,16 @@ def test_its_criterion_was_committed_with_its_design_and_names_what_may_differ()
     assert "the order the zones are taken in" in criterion["may_differ"]
     studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
     assert [s["id"] for s in studies[-3:]] == ["185", "186", "187"]
+
+
+def test_its_second_criterion_reads_it_on_185_s_own_runs_and_supersedes_the_first_before_it_starts():
+    from graph_scale_dynamics.research import study_compare as SC
+    first = json.loads((READINGS / "study_186_criterion.json").read_text(encoding="utf-8"))
+    second = json.loads((READINGS / SC.CRITERION).read_text(encoding="utf-8"))
+    assert SC.CRITERION == "study_186_criterion_2.json" and second["supersedes"].endswith("study_186_criterion.json")
+    assert second["design_sha256"] == first["design_sha256"] and tuple(second["predictions"]) == tuple(first["predictions"])
+    assert second["committed_utc"] > first["committed_utc"] and "185 ran itself" in second["predictions"]["P1"]
+    control = json.loads((READINGS / "proof_rehearsal_1_control_944.json").read_text(encoding="utf-8"))
+    assert control["runs_the_same_as_952"] == control["of_runs"] == 5 and control["rungs_the_same_as_952"] == 8, (
+        "every run and rung rehearsal 1 found apart, build 944 reads alike: none is the overhaul's")
+    assert control["largest_gap"] < 1e-14 and SC.DIGITS == 12

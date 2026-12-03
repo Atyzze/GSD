@@ -117,10 +117,13 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   949 reads is the eight settled words, the outcomes moving eight times the law pairs under noise).
 * Study 186, the overhaul's proof run (952): its design and criterion,
   `graph_scale_dynamics/resources/readings/study_186_design.json` and `study_186_criterion.json` (P1 to P5, read by
-  `tools/study_compare.py`), committed before anything was read; 935's design for 186 is `study_187_design.json` and
-  `study_187_criterion.json`, renumbered at 952. The rehearsal of 20 laws of dex 185 (`tools/proof_rehearsal.py`): its
-  criterion `proof_rehearsal_criterion_1.json` (R1, R2), committed before any seed was run again, and
-  `proof_rehearsal_1_judged.json`.
+  `tools/study_compare.py`), committed before anything was read, and `study_186_criterion_2.json`, which supersedes
+  it before 186 starts: 186 read on the runs 185 made itself, floats to 12 digits. 935's design for 186 is
+  `study_187_design.json` and `study_187_criterion.json`, renumbered at 952. The rehearsals (`tools/proof_rehearsal.py`):
+  rehearsal 1 of 20 laws of dex 185, `proof_rehearsal_criterion_1.json` and `proof_rehearsal_1_judged.json` (R1 fails
+  on 5 of 200 runs, lattice chains at 4,096 recorded by 178, 181 and 182; R2 on 8 of 60 rungs, within 1.8e-15), read
+  again on build 944 alike in every one (`proof_rehearsal_1_control_944.json`); rehearsal 2 of the 10 laws whose runs
+  185 made itself, `proof_rehearsal_criterion_2.json` and `proof_rehearsal_2_judged.json`.
 * Study 185's record (945, `tools/study_record.py`), the reference 186 is read against: every law of dex 185 with its
   words at 4,096 and 16,384 and its scheme 916 class, and every zone,
   `graph_scale_dynamics/resources/readings/study_185_record.json`.
