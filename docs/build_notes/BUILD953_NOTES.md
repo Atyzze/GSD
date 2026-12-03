@@ -7,7 +7,8 @@
 
 - **`docs/agent/OVERHAUL.md`, "What was made"**: each of 945 to 953 against its acceptance, what it left and why, and
   what the overhaul found beside what it made (185's own decisions do not replay whole on 944 nor on 952: 61
-  decision sequences give `stop` where 185 ran on, 942's price against 944's).
+  decision sequences give `stop` where 185 ran on, 942's price against 944's; 934's zone benchmark paired a seed run
+  twice with the other run's chains, fixed at 952).
 - **The read-first pages for the next session**: `docs/WHERE_WE_ARE.md` (what comes next: 186, then 187, then what
   945 to 952 left), `docs/agent/HANDOFF.md` ("In five minutes" with the overhaul made), `docs/agent/NEXT_BUILD.md`
   (954 waits on the operator's word; read 186 first if it has come), `docs/ROADMAP.md`.
