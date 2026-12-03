@@ -34,4 +34,4 @@ vertical slice against the bundle's chain table, the measurements and the rung s
 
 ## Verification
 
-GATE_RESULT
+4618 passed, 41 skipped in 1375.43s (3 lanes at once)
