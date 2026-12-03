@@ -179,8 +179,11 @@ def publish_envelope_artifacts(
             if isinstance(row, dict):
                 peak = max(peak, int(row.get("edges", 0) or 0))
         peak = max(peak, int(final.get("edge_count", 0) or 0))
+    from graph_scale_dynamics.artifact_store.retention import chain_summaries
     return {
         "artifact_manifest_contract": "simulation-artifact-manifest-v1",
+        "chains": chain_summaries(compact),
+        "execution_key": compact.get("execution_spec_hash"),
         "raw_digest": raw_digest,
         "raw_size": int(raw_size),
         "raw_uncompressed_size": int(raw_uncompressed_size),
