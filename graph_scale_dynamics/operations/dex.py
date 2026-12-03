@@ -864,7 +864,20 @@ def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=Non
     from graph_scale_dynamics.operations import names
     dex[names.KEY] = names.load(repo)
     dex["register"] = register.of(dex, state, dex.get("zones_read_in"))
+    dex["classes"] = dict(dex["classes"], **classes_now(dex["register"], dex[names.KEY]))
     return dex
+
+
+def classes_now(held: dict, registry: dict | None) -> dict:
+    from graph_scale_dynamics.classes import reader
+    from graph_scale_dynamics.operations import universality as U
+    zones = [{"number": zone.get("zone"), "laws": list((zone.get("laws") or {}).keys()), "terms": zone.get("terms")}
+             for zone in held.get("zones") or []]
+    conditions = {str(law): entry["conditions"] for zone in held.get("zones") or []
+                  for law, entry in (zone.get("laws") or {}).items() if isinstance(entry.get("conditions"), dict)}
+    raw = folder_table()
+    table = json.loads(raw) if raw else None
+    return {"found": U.found(zones, conditions, registry), "read": reader.read(zones, conditions, table)}
 
 
 WATCHED = (("mapped", "zone", "mapped"), ("pushes", "push", "ended"), ("classes", "class", "added"),

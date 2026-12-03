@@ -209,7 +209,8 @@ def outcomes_of(readings: list[dict], registry: dict | None = None) -> tuple[lis
     for reading in sorted((r for r in readings if r["settled"]), key=_order):
         home = next((entry for entry in found if same_outcome(entry["first"], reading)), None)
         if home is None:
-            name = f"O{len(found) + 1}" if registry is None else N.outcome_name(registry, reading, same_outcome)
+            name = (f"O{len(found) + 1}" if registry is None else
+                    N.outcome_name(registry, reading, same_outcome, {entry["name"] for entry in found}))
             home = {"name": name, "first": reading, "readings": 0, "starts": {}, "laws": set()}
             found.append(home)
         home["readings"] += 1
