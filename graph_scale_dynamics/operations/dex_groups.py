@@ -631,6 +631,12 @@ def _between(began: str | None, ended: str | None) -> float | None:
 
 
 PHASES = (("read", "read in"), ("verify", "verify"), ("class", "class"), ("zone", "zone"), ("push", "push"))
+UNITS = {"read": "laws", "verify": "laws", "class": "laws read at N=16,384", "zone": "zones", "push": "central laws"}
+WHAT = {"read": "the dex's laws and zones taken into this folder, and how each is taken",
+        "verify": "laws run here again and compared with the dex, chain by chain",
+        "class": "each law's eight starts read at N=4,096, then again at N=16,384 on one seed: a class is what holds at both",
+        "zone": "each candidate zone searched, its couplings stepped and halved until its edges hold, or passed over",
+        "push": "the central law of each mapped zone pushed to its N limit"}
 NOT_BEGUN, UNDER_WAY, PHASE_DONE = "not begun", "under way", "done"
 
 
@@ -643,7 +649,7 @@ def _timed(key: str, name: str, done: int, of: int, began: str | None, finished:
     state = PHASE_DONE if finished else UNDER_WAY if began else NOT_BEGUN
     share = 1.0 if finished else 0.0 if state == NOT_BEGUN else min(share, 0.999)
     return dict(more, key=key, name=name, done=int(done), of=int(of), began=began, finished=finished,
-                share=round(share, 4), state=state,
+                share=round(share, 4), state=state, unit=UNITS.get(key), what=WHAT.get(key),
                 elapsed_seconds=None if elapsed is None else round(elapsed, 1),
                 left_seconds=None if left is None else round(max(0.0, float(left)), 1))
 
@@ -696,7 +702,6 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
                       by_record=sum(int(row.get("by_record") or 0) for row in rows),
                       trusted=int(check_phase.get("carried") or 0), again=len(again), **tally))
     classed_done, classed_of = int(check_phase.get("classed") or 0), int(check_phase.get("to_class") or 0)
-    first_share = (classed_done / classed_of) if classed_of else (1.0 if verify_ended else 0.0)
     wanted = int(second.get("wanted") or 0)
     second_read = int(second.get("read") or 0) + len(second.get("gave_up") or {})
     if second.get("since_utc") and wanted:
@@ -707,8 +712,8 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
     waiting = int(second.get("waiting") or 0)
     second_left = (waiting * spent / second_read) if second_read and not second.get("done_utc") else None
     class_ended = check.get("done_utc") if verify_ended else None
-    out.append(_timed("class", names["class"], classed_done + second_read, classed_of + wanted, verify_ended,
-                      class_ended, second_left, now, share=(first_share + second_share) / 2.0,
+    out.append(_timed("class", names["class"], second_read, wanted, verify_ended,
+                      class_ended, second_left, now, share=second_share,
                       steps=[{"n": 4096, "done": classed_done, "of": classed_of},
                              {"n": int(second.get("n") or SECOND_N), "done": second_read, "of": wanted,
                               "seeds": int(second.get("seeds") or SECOND_SEEDS), "began": second.get("since_utc"),
@@ -804,7 +809,7 @@ def sync(repo, state: dict | None) -> dict | None:
     return found
 
 
-__all__ = ["CONDITIONS_FLAG", "CONTRACT", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
+__all__ = ["CONDITIONS_FLAG", "CONTRACT", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
            "TAKEN", "WAITING", "WHOLE", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
            "phase_now", "sync", "timeline", "wall_ratio", "wanted_of", "zone_of", "zone_pushes"]

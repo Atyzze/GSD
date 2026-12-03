@@ -121,7 +121,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "reach": push_reach.reading(repo, law, push.sizes(repo, law), push.LADDER, state),
             "runs": push.runs(push.run_rows(repo, law), {int(row["n"]): float(row["seconds"]) for row in cost["sizes"]
                                                          if not row.get("run") and row.get("seconds")},
-                              prefer=push_campaign_of(state)),
+                              prefer=push_campaign_of(state), probes=push.probe_prices(repo, law)),
             "focus": state is not None}
 
 

@@ -2196,6 +2196,20 @@ made; a time without a Z is the operator's local time.
   analysis/compression of everything being currently displayed on the candidate specific page [...] under a coherent
   layout"; "next build please, meanwhile study 185 is still on going, I am expecting to do more reviews such as text
   box clipping"). 938, to be applied to 185's folder on 937.
+* **A seed evolving then probing, the dex and what is verified, phases that say what they count, and more seeds on a
+  press** (2026-12-02 18:55, 18:58 and 19:04, while 938's gate ran, with 185's dex of 17:40Z and its bundle of
+  17:55Z): of the push table's bars, "these progress bars should also show one (re use same one and reset progress
+  and change color) for the probing which is a green bar filling up that comes after the evolving which is an orange
+  bar filling up, also be sure to track time elapsed and eta"; of the Top page, "maybe it can just be 'dex' and
+  'verified up to' where the dex value shows its global record and verified up to what we've run ourselves to verify
+  in this study [...] so users can load the dex and instantly browse all the zones discovered so far without needing
+  to wait for the blind search"; of the Dex page, "what theh ell is the 'zone' phase? 387 of 387 what? the text is
+  just not informative of what it is, and I remember it starting at 50% before verify was even done, there was never
+  any real progress seen on it"; "also let them rerun/push any rung they want, always starting 3 new seeds of that
+  rung, so that if they want more seeds in their plot, they but have to click the button of which rung theyre
+  interested in and done"; and of a plot that lacked N=65,536 while the push table called its seeds whole: "I was
+  missing the N64k data point [...] the N64k rung being completed as indicated (but the probing wasnt finished yet)".
+  939.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

@@ -1311,9 +1311,10 @@ the two), **zone** (zones dealt with, searched or passed over, of zones offered,
 their place among those offered, from `zoning`'s ledger) and **push** (the central laws the zoning put on the push
 list, pushed of listed, `zone_pushes`; it runs beside the zoning). Each carries `state` (not begun, under way,
 done), its own `share`, `elapsed_seconds` and `left_seconds`; `phase_now` is the first not done, and nothing blends
-two phases into one share. A phase not begun has no share (938): the class phase's first size is often classed in
-full from the readings in before the verify ends, and it is said in the phase's note, not counted as half its share;
-its second size says its laws are chosen once the verify ends (`steps[1].chosen`). The header's clock is the server's
+two phases into one share. A phase not begun has no share (938), and since 939 the class phase counts only its own
+work, the laws not parked read again at 16,384 (`done`, `of`), its first size, classed from the readings in as the
+verify goes, said in its note; its second size says its laws are chosen once the verify ends (`steps[1].chosen`).
+Every phase carries its `unit` (`dex_groups.UNITS`) and a line of what it does (`WHAT`), both on the page. The header's clock is the server's
 time on its last answer (`showClock`), never one of the page's elapsed clocks (`updateLiveClocks` ticks only a
 `.live-clock` that carries its own start). `zoning.reading` is the one ledger the page's lines read: every law under one word,
 summing to the dex's laws, and every zone offered searched, passed over or left, with the searching ones' places
@@ -1338,7 +1339,17 @@ failed or lost: failed), the furthest where a seed ran in two campaigns, its sec
 the median, least and most of its whole seeds, or the price `push.cost` gives, and what is left.
 `law_place.reading` carries it as `runs`; the page reads it again every four seconds while `live`. Since 938 a size
 the law's push has reached in the push campaign shows that campaign's seeds alone (`push.runs(prefer=)`, `climbing`),
-so a climb is followed seed by seed through rungs its own campaign already ran.
+so a climb is followed seed by seed through rungs its own campaign already ran. Since 939 a seed whose chains have
+ended is not whole until its probes have read it: `push.run_rows` reads each simulation's probe from
+`analysis_queue` (`probe_status`, `probe_wall`, `probe_since`) and `push.probe_state` makes it *probing* (leased)
+or *to probe* (queued); its bar fills orange while it evolves and again green while it is probed, each against the
+size's typical time (a probe's from the law's own seeds, else every law's at the size, else priced from the sizes
+below, `push.probe_prices`); each seed carries what is left of its run and its probe, and the size the most left and
+an end (`ends_utc`). **Three more seeds** (939, `push.more_seeds`, `do: more_seeds` on `/api/focus`): a size the law
+ran in a campaign gets three new seeds there, numbered after its last, refused where one would not fit the host with
+both reserves kept and where the size has not run (a push, which climbs every rung below, is the way there); they run
+when that campaign's kind of work runs (`modes.kind_of`), and the page draws a size from the campaign with the most
+seeds, so they join its plots once read.
 
 **The law page's tabs** (921, regrouped at 938). Above the tabs, on every one, the law: its code, terms, dynamics,
 class, zone and push table. Then seven tabs, each a mode, with a line under the bar saying what the one shown holds:
@@ -1384,7 +1395,8 @@ it (`numbers_of`; a grouped zone by its group's number), `dex.of_folder` hands i
 what the dex added, and the dex carries it (`kept_names`), so a study that reads the dex in keeps its names. The
 Top page reads the register by class (`register.by_class`, `gsd-register-top-2`) and, since 938, lists every zone in
 one table, a leaderboard (`boardRows` in `map.js`): a row a zone, its class's code and words in a column of their
-own, sorted by the largest size in the dex, then here, then the zone's number; a press on a heading sorts by it, the
+own, sorted by *dex* (the largest size in the dex, the global record), then *verified up to* (the largest this
+folder ran itself), then the zone's number; a press on a heading sorts by it, the
 other way on a second press, and a field under each heading keeps the rows whose column holds what is typed, every
 field together (`board`, `boardShown`; the body alone is patched while one types, so the field keeps its focus). A
 law is shown by a whole code where it has one (`register.shown_name`): a label of the form `C<n>-G<k>` is kept, a

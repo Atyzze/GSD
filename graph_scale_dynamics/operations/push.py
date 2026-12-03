@@ -324,11 +324,15 @@ def sizes(repo, law: str) -> list[dict]:
 
 
 WHOLE, RUNNING, UNFREEZING, STORED, WAITING, FAILED = "whole", "running", "unfreezing", "stored", "waiting", "failed"
-RUN_STATES = (WHOLE, RUNNING, UNFREEZING, STORED, FAILED, WAITING)
-RUN_WORDS = {WHOLE: "its run has ended and is kept", RUNNING: "running now",
+PROBING, TO_PROBE = "probing", "to probe"
+RUN_STATES = (WHOLE, PROBING, TO_PROBE, RUNNING, UNFREEZING, STORED, FAILED, WAITING)
+RUN_WORDS = {WHOLE: "its run has ended and its probes have read it", RUNNING: "evolving now",
              UNFREEZING: "taking up its saved state: it ran before and goes on from there",
              STORED: "stored: it ran before, was stopped with its state saved, and waits for a worker",
-             WAITING: "waiting for a worker: not begun", FAILED: "its run failed"}
+             WAITING: "waiting for a worker: not begun", FAILED: "its run failed",
+             PROBING: "its chains have ended and the probes are reading its graphs now",
+             TO_PROBE: "its chains have ended; its graphs wait for a probe"}
+MORE_SEEDS = 3
 UNFREEZING_SECONDS = 15.0
 RUNS_CONTRACT = "gsd-push-runs-1"
 
@@ -349,13 +353,82 @@ def run_rows(repo, law: str) -> list[dict]:
         "(SELECT COUNT(*) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NOT NULL) AS tried, "
         "(SELECT COALESCE(SUM(a.wall_seconds),0) FROM attempts a WHERE a.job_id=j.job_id "
         "AND a.finished_utc IS NOT NULL) AS spent, "
-        "(SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) AS started "
+        "(SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) AS started, "
+        "(SELECT q.status FROM analysis_queue q WHERE q.producer_job=j.job_id ORDER BY q.updated_utc DESC LIMIT 1) "
+        "AS probe_status, "
+        "(SELECT q.wall_seconds FROM analysis_queue q WHERE q.producer_job=j.job_id AND q.status='done' "
+        "ORDER BY q.updated_utc DESC LIMIT 1) AS probe_wall, "
+        "(SELECT MAX(q.updated_utc) FROM analysis_queue q WHERE q.producer_job=j.job_id AND q.status='leased') "
+        "AS probe_since "
         "FROM jobs j WHERE j.candidate_id=? AND j.kind='simulate' AND j.status<>'cancelled' "
         "ORDER BY j.n, j.seed, j.campaign_id", (str(law),)).fetchall()]
 
 
-def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, prefer: str | None = None) -> dict:
-    from datetime import datetime, timezone
+def probe_prices(repo, law: str) -> dict[int, float]:
+    own: dict[int, list[float]] = {}
+    for row in repo.conn.execute(
+            "SELECT n, wall_seconds FROM analysis_queue WHERE candidate_id=? AND status='done' "
+            "AND wall_seconds IS NOT NULL", (str(law),)).fetchall():
+        own.setdefault(int(row["n"]), []).append(float(row["wall_seconds"]))
+    found = {n: sorted(v)[len(v) // 2] for n, v in own.items() if v}
+    for row in repo.conn.execute(
+            "SELECT n, AVG(wall_seconds) AS s FROM analysis_queue WHERE status='done' AND wall_seconds IS NOT NULL "
+            "GROUP BY n", ()).fetchall():
+        if int(row["n"]) not in found and row["s"] is not None:
+            found[int(row["n"])] = float(row["s"])
+    known = [{"n": n, "seconds": seconds} for n, seconds in sorted(found.items())]
+    for n in RUNGS:
+        if n not in found:
+            priced = run_seconds(known, n)
+            if priced is not None:
+                found[n] = float(priced["seconds"])
+                known.append({"n": n, "seconds": found[n]})
+    return {int(n): round(float(v), 1) for n, v in sorted(found.items())}
+
+
+def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: int = MORE_SEEDS) -> dict:
+    from graph_scale_dynamics.operations import focus, modes, push_ladder, push_reach
+    from graph_scale_dynamics.scheduling.limits import work_budget
+    state = focus._loaded(repo)
+    if not str(law or "").strip():
+        raise ValueError("name the law to give more seeds")
+    law, campaign = _found(repo, state, str(law).strip(), campaign)
+    ran = sorted(int(row["seed"]) for row in repo.conn.execute(
+        "SELECT DISTINCT seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND n=? "
+        "AND seed IS NOT NULL", (str(campaign), str(law), int(n))).fetchall())
+    if not ran:
+        raise ValueError(f"N={int(n):,} has not run for this law in campaign {campaign}: push it there, which runs "
+                         f"every rung below it first")
+    refused = push_reach.judge(push_reach.reading(repo, law, sizes(repo, law), [int(n)]), int(n), push_reach.BOTH)
+    if refused is not None:
+        raise ValueError(push_reach.words(refused))
+    store = push_ladder._store(repo, str(campaign))
+    if repo.candidate(str(law), str(campaign)) is None:
+        raise ValueError(f"campaign {campaign} does not hold this law")
+    seeds = list(range(max(ran) + 1, max(ran) + 1 + int(count)))
+    made = int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(seeds),
+                                   work_budget=int(work_budget(store.spec, int(n))), queue_order=0, named=seeds,
+                                   by="more seeds, on the operator's press") or 0)
+    mode = modes.here(repo) or {}
+    runs_now = str(campaign) in [str(c) for c in mode.get("campaigns") or []]
+    state.setdefault("events", []).append({"at": utc_now(), "more_seeds": focus.label(repo, campaign, law),
+                                           "n": int(n), "seeds": seeds})
+    focus.save(repo, state)
+    return {"law": law, "campaign": str(campaign), "n": int(n), "seeds": seeds, "queued": made,
+            "runs_now": runs_now,
+            "said": (f"{made} seed{'' if made == 1 else 's'} queued at N={int(n):,} (seeds {seeds[0]} to {seeds[-1]})"
+                     + ("" if runs_now else f"; campaign {campaign} runs once {modes.NAMES.get(modes.kind_of((repo.campaign(str(campaign)) or {}).get('spec')), 'its work')} runs"))}
+
+
+def probe_state(state: str, probe_status) -> str:
+    if state != WHOLE or not probe_status:
+        return state
+    return {"leased": PROBING, "queued": TO_PROBE}.get(str(probe_status), WHOLE)
+
+
+def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, prefer: str | None = None,
+         probes: dict[int, float] | None = None) -> dict:
+    from datetime import datetime, timedelta, timezone
 
     from graph_scale_dynamics.operations import zone_live
     clock = now or datetime.now(timezone.utc)
@@ -366,35 +439,55 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
             continue
         started = zone_live.when(row.get("started"))
         since = None if started is None else max(0.0, (clock - started).total_seconds())
-        state = state_of(str(row["status"]), int(row.get("tried") or 0), since)
+        state = probe_state(state_of(str(row["status"]), int(row.get("tried") or 0), since), row.get("probe_status"))
         spent = float(row.get("spent") or 0.0)
+        probed = zone_live.when(row.get("probe_since"))
+        probing = None if probed is None else max(0.0, (clock - probed).total_seconds())
         seed = {"seed": int(row["seed"]), "state": state, "campaign": str(row["campaign_id"]),
                 "seconds": round(spent + (since if state in (RUNNING, UNFREEZING) and since is not None else 0.0), 1),
                 "before": round(spent, 1) if state in (RUNNING, UNFREEZING, STORED) and spent else None,
+                "probe_seconds": (round(float(row["probe_wall"]), 1) if row.get("probe_wall") is not None else
+                                  round(probing, 1) if state == PROBING and probing is not None else None),
                 "error": (str(row.get("error") or "")[:200] or None) if state == FAILED else None}
         key = (int(row["n"]), int(row["seed"]))
         if key not in best or RUN_STATES.index(state) < RUN_STATES.index(best[key]["state"]):
             best[key] = seed
     out = []
+    ended = (WHOLE, PROBING, TO_PROBE)
     for n in sorted({key[0] for key in best}):
         seeds = [best[key] for key in sorted(best) if key[0] == n]
-        whole = sorted(seed["seconds"] for seed in seeds if seed["state"] == WHOLE and seed["seconds"] > 0)
+        whole = sorted(seed["seconds"] for seed in seeds if seed["state"] in ended and seed["seconds"] > 0)
         typical = whole[len(whole) // 2] if whole else (priced or {}).get(n)
+        read = sorted(seed["probe_seconds"] for seed in seeds if seed["state"] == WHOLE and seed.get("probe_seconds"))
+        probe = read[len(read) // 2] if read else (probes or {}).get(n)
         left = None
         for seed in seeds:
             if seed["state"] in (WHOLE, FAILED):
                 continue
-            seed["left_seconds"] = None if typical is None else round(max(0.0, float(typical) - seed["seconds"]), 1)
-            if seed["left_seconds"] is not None:
-                left = max(left or 0.0, seed["left_seconds"])
+            evolving = (None if typical is None else 0.0 if seed["state"] in (PROBING, TO_PROBE)
+                        else max(0.0, float(typical) - seed["seconds"]))
+            reading = (None if probe is None else max(0.0, float(probe) - float(seed.get("probe_seconds") or 0.0)))
+            seed["left_seconds"] = None if evolving is None else round(evolving, 1)
+            seed["probe_left_seconds"] = None if reading is None else round(reading, 1)
+            whole_left = None if evolving is None else evolving + (reading or 0.0)
+            seed["all_left_seconds"] = None if whole_left is None else round(whole_left, 1)
+            if whole_left is not None:
+                left = max(left or 0.0, whole_left)
         counts = {state: sum(1 for seed in seeds if seed["state"] == state) for state in RUN_STATES}
         out.append({"n": n, "seeds": seeds, "counts": {k: v for k, v in counts.items() if v},
                     "typical_seconds": None if typical is None else round(float(typical), 1),
                     "typical_from": "its own seeds at this size" if whole else ("priced from the sizes below"
                                                                               if typical is not None else None),
+                    "probe_seconds": None if probe is None else round(float(probe), 1),
+                    "probe_from": "its own seeds at this size" if read else ("every law's probes at this size, or "
+                                                                             "priced from the sizes below"
+                                                                             if probe is not None else None),
                     "low_seconds": whole[0] if whole else None, "high_seconds": whole[-1] if whole else None,
-                    "left_seconds": left, "whole": bool(seeds) and all(seed["state"] == WHOLE for seed in seeds)})
-    live = any(seed["state"] in (RUNNING, UNFREEZING, STORED, WAITING) for size in out for seed in size["seeds"])
+                    "left_seconds": left,
+                    "ends_utc": None if left is None else (clock + timedelta(seconds=left)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "whole": bool(seeds) and all(seed["state"] == WHOLE for seed in seeds)})
+    live = any(seed["state"] in (RUNNING, UNFREEZING, STORED, WAITING, PROBING, TO_PROBE)
+               for size in out for seed in size["seeds"])
     return {"contract": RUNS_CONTRACT, "sizes": out, "live": live, "words": dict(RUN_WORDS),
             "climbing": sorted(climbing), "push_campaign": None if prefer is None else str(prefer)}
 
@@ -509,5 +602,5 @@ def slot(repo, state: dict) -> dict:
 
 __all__ = ["ADOPTED", "BASE", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER", "RUNGS", "growth_between", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
            "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
-           "listed", "move", "past", "reading", "run_rows", "run_seconds", "runs", "sizes", "slot", "state_of", "to", "toggle",
+           "listed", "more_seeds", "MORE_SEEDS", "move", "past", "probe_prices", "probe_state", "PROBING", "TO_PROBE", "reading", "run_rows", "run_seconds", "runs", "sizes", "slot", "state_of", "to", "toggle",
            "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]

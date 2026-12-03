@@ -1235,7 +1235,12 @@ async function pageChecks() {
     runs: { contract: 'gsd-push-runs-1', live: true,
       words: { whole: 'its run has ended and is kept', running: 'running now', unfreezing: 'taking up its saved state', stored: 'stored: it ran before',
                waiting: 'waiting for a worker: not begun', failed: 'its run failed' },
-      sizes: [{ n: 16384, whole: true, counts: { whole: 3 }, typical_seconds: 95, low_seconds: 80, high_seconds: 130, left_seconds: null,
+      sizes: [{ n: 4096, whole: false, counts: { probing: 1, 'to probe': 1, whole: 1 }, typical_seconds: 28, probe_seconds: 60, low_seconds: 27, high_seconds: 29,
+                left_seconds: 60, ends_utc: '2026-12-02T18:30:00Z', probe_from: 'its own seeds at this size',
+                seeds: [{ seed: 0, state: 'probing', seconds: 27, probe_seconds: 30, probe_left_seconds: 30, all_left_seconds: 30, campaign: '1' },
+                        { seed: 1, state: 'to probe', seconds: 28, probe_left_seconds: 60, all_left_seconds: 60, campaign: '1' },
+                        { seed: 2, state: 'whole', seconds: 29, probe_seconds: 55, campaign: '1' }] },
+              { n: 16384, whole: true, counts: { whole: 3 }, typical_seconds: 95, low_seconds: 80, high_seconds: 130, left_seconds: null,
                 seeds: [0, 1, 2].map((seed) => ({ seed, state: 'whole', seconds: [80, 95, 130][seed], campaign: '11' })) },
               { n: 65536, whole: false, counts: { running: 1, unfreezing: 1, stored: 1 }, typical_seconds: 640, low_seconds: null, high_seconds: null, left_seconds: 480,
                 seeds: [{ seed: 0, state: 'running', seconds: 320, left_seconds: 320, campaign: '11' },
@@ -1363,18 +1368,23 @@ async function pageChecks() {
   });
   const bars = nodesWhere(place[0], (n) => hasClass(n, 'push-seed'));
   const kinds = bars.map((n) => String(n.attributes.class).replace('push-seed push-seed-', ''));
-  if (kinds.join(' ') !== 'whole whole whole running unfreezing stored waiting failed waiting') {
+  if (kinds.join(' ') !== 'probing to-probe whole whole whole whole running unfreezing stored waiting failed waiting') {
     throw new Error(`920: the push table does not draw a bar for every seed of every size in its state: ${kinds.join(' ')}`);
   }
   const fills = bars.map((n) => String(n.children[0].attributes.style));
-  if (fills[0] !== 'width:100%' || fills[3] !== 'width:50%' || fills[4] !== 'width:25%' || fills[5] !== 'width:31%' || fills[6] !== 'width:0%' || fills[7] !== 'width:100%') {
+  if (fills[0] !== 'width:50%' || fills[1] !== 'width:0%' || fills[3] !== 'width:100%' || fills[6] !== 'width:50%' || fills[7] !== 'width:25%' || fills[8] !== 'width:31%' || fills[9] !== 'width:0%' || fills[10] !== 'width:100%') {
     throw new Error(`920: a bar is as long as its seed's time so far of a seed's time at that size: ${fills.join(' | ')}`);
   }
-  if (!String(bars[4].attributes.title).includes('seed 1: taking up its saved state; 3 min so far (3 min of it before it was stopped), about 8 min left')
-      || !String(bars[7].attributes.title).includes('its run failed; 12 s so far: out of memory')) {
-    throw new Error(`920: a bar says its seed's state, its time and what is left: ${bars[4].attributes.title} | ${bars[7].attributes.title}`);
+  if (!String(bars[7].attributes.title).includes('seed 1: taking up its saved state; evolved 3 min so far (3 min of it before it was stopped), about 8 min left')
+      || !String(bars[10].attributes.title).includes('its run failed; evolved 12 s: out of memory')) {
+    throw new Error(`920: a bar says its seed's state, its time and what is left: ${bars[7].attributes.title} | ${bars[10].attributes.title}`);
   }
-  ['whole \u00b7 80 s to 2 min a seed', '1 running, 1 unfreezing, 1 stored \u00b7 about 8 min left', '2 waiting, 1 failed \u00b7 about 85 min left', 'its seeds'].forEach((wanted) => {
+  if (!String(bars[0].attributes.title).includes('seed 0: probing; evolved 27 s; probed 30 s so far, the probes about 30 s more; read in about 30 s')
+      || !String(bars[1].attributes.title).includes('seed 1: to probe; evolved 28 s, the probes about 60 s; read in about 60 s')) {
+    throw new Error(`939: a seed whose chains ended says it is probed, for how long and what is left: ${bars[0].attributes.title} | ${bars[1].attributes.title}`);
+  }
+  ['whole and read \u00b7 80 s to 2 min a seed', '1 evolving, 1 unfreezing, 1 stored \u00b7 about 8 min left', '2 waiting, 1 failed \u00b7 about 85 min left', 'its seeds',
+   '1 probing, 1 waiting for a probe \u00b7 about 60 s left, read about 19:30'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`920: the push table does not say "${wanted}": ${placeText}`);
   });
   const named = nodesWhere(place[0], (n) => hasClass(n, 'candidate-param-chip'));
@@ -1385,13 +1395,15 @@ async function pageChecks() {
   if (strip.map((n) => String(n.textContent)).join('') !== 'eAK') throw new Error('the law page does not draw its starts\u2019 conditions');
   if (!String(strip[1].attributes.title).includes('its curvature: branching')) throw new Error('915: a start\u2019s condition does not say its curvature\u2019s word');
   const pushTo = nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
-  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'ran here|push to 65,536|push to 262,144, the scouts\u2019 reserve given') throw new Error(`925: the law page does not offer each size with the least it must be given: ${pushTo.map((n) => String(n.textContent)).join('|')}`);
+  const mores = nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-more'));
+  if (mores.length !== 5 || mores.some((n) => String(n.textContent) !== '+3 seeds')) throw new Error(`939: every rung that ran does not offer three more seeds: ${mores.length}`);
+  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'push to 65,536|push to 262,144, the scouts\u2019 reserve given') throw new Error(`925: the law page does not offer each size with the least it must be given: ${pushTo.map((n) => String(n.textContent)).join('|')}`);
   const rungRows = nodesWhere(place[0], (n) => n.tagName === 'TR' && /^push-row-/.test(String(n.attributes.class || '')));
   if (rungRows.map((n) => String(n.children[0].textContent)).join(',') !== '64,256,1,024,4,096,16,384,65,536,262,144') throw new Error(`938: the push table is not a row a rung from 64: ${rungRows.map((n) => String(n.children[0].textContent))}`);
   if (rungRows.map((n) => n.attributes.class).join(' ') !== 'push-row-auto push-row-auto push-row-auto push-row-auto push-row-run push-row-ahead push-row-ahead') throw new Error('938: the four automatic rungs are not marked apart from the sizes a push buys');
   const autos = nodesWhere(place[0], (n) => hasClass(n, 'push-auto'));
   if (autos.length !== 4 || autos.some((n) => String(n.textContent) !== 'automatic, ran')) throw new Error('938: the base block does not say it is automatic, in place of a push button');
-  if (!String(pushTo[2].attributes.title).includes('65,536 is run first, each whole before the next: a push never skips a rung')) throw new Error(`938: a push past an unrun size does not say it climbs it first: ${pushTo[2].attributes.title}`);
+  if (!String(pushTo[1].attributes.title).includes('65,536 is run first, each whole before the next: a push never skips a rung')) throw new Error(`938: a push past an unrun size does not say it climbs it first: ${pushTo[1].attributes.title}`);
   const fits = nodesWhere(place[0], (n) => n.tagName === 'TD' && hasClass(n, 'push-fit'));
   if (fits.map((n) => String(n.textContent)).join('|') !== '|||||both reserves kept|the scouts\u2019 reserve given to the push') throw new Error(`925: the push table does not say which reserves each size keeps: ${fits.map((n) => String(n.textContent)).join('|')}`);
   if (!String(fits[6].attributes.title).includes('one seed priced at 75.0 GiB, from N=4,096 and N=16,384; side by side: 0 with both reserves kept, 1 with the scouts\u2019 reserve given to the push, 1 with no reserve kept')) throw new Error(`925: a size does not say what one seed is priced at and how many run side by side: ${fits[6].attributes.title}`);
@@ -1400,24 +1412,28 @@ async function pageChecks() {
     'it breaks at N=262,144, 75.0 GiB a seed, which fits with the scouts\u2019 reserve given to the push', 'fits with'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`925: the push line does not say "${wanted}": ${placeText}`);
   });
-  await pushTo[2].onclick();
-  await settle();
-  if (posted.length !== 1 || posted[0].do !== 'push_to' || posted[0].n !== 262144 || posted[0].room !== 'scouts' || 'warned' in posted[0]) throw new Error(`925: a push that needs the scouts\u2019 reserve does not ask for it: ${JSON.stringify(posted)}`);
   await pushTo[1].onclick();
   await settle();
+  if (posted.length !== 1 || posted[0].do !== 'push_to' || posted[0].n !== 262144 || posted[0].room !== 'scouts' || 'warned' in posted[0]) throw new Error(`925: a push that needs the scouts\u2019 reserve does not ask for it: ${JSON.stringify(posted)}`);
+  await pushTo[0].onclick();
+  await settle();
   if (posted.length !== 2 || posted[1].n !== 65536 || 'room' in posted[1]) throw new Error(`925: a push that fits with both reserves asks for nothing more: ${JSON.stringify(posted)}`);
+  await mores[4].onclick();
+  await settle();
+  if (posted.length !== 3 || posted[2].do !== 'more_seeds' || posted[2].n !== 16384 || posted[2].law !== id) throw new Error(`939: +3 seeds does not ask for three more of its size: ${JSON.stringify(posted)}`);
+  posted.pop();
   placePayload.reach.sizes[2].fits = 'none';
   placePayload.reach.sizes[1].fits = null;
   placePayload.push = { listed: true, to: 262144, room: 'none', by: 'the operator' };
   const over = await draw();
   const overPlace = nodesWhere(over, (n) => hasClass(n, 'candidate-place'))[0];
   const overTo = nodesWhere(overPlace, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
-  if (overTo.map((n) => String(n.textContent)).join('|') !== 'ran here|does not fit this host|push to 262,144 with no reserve kept' || !overTo[1].disabled) throw new Error(`925: a size that fits nowhere is not offered, one that fits only the override says so: ${overTo.map((n) => String(n.textContent)).join('|')}`);
+  if (overTo.map((n) => String(n.textContent)).join('|') !== 'does not fit this host|push to 262,144 with no reserve kept' || !overTo[0].disabled) throw new Error(`925: a size that fits nowhere is not offered, one that fits only the override says so: ${overTo.map((n) => String(n.textContent)).join('|')}`);
   if (!String(overPlace.textContent).includes('on the push list to N=262,144, with no reserve kept, by the operator')) throw new Error('925: a listed push does not say which reserves it keeps');
-  await overTo[2].onclick();
+  await overTo[1].onclick();
   await settle();
-  if (posted.length !== 2 || String(overTo[2].textContent) !== 'confirm: no memory is kept free for the system.') throw new Error(`925: the override is sent on its first click, without its warning read: ${overTo[2].textContent}`);
-  await overTo[2].onclick();
+  if (posted.length !== 2 || String(overTo[1].textContent) !== 'confirm: no memory is kept free for the system.') throw new Error(`925: the override is sent on its first click, without its warning read: ${overTo[2].textContent}`);
+  await overTo[1].onclick();
   await settle();
   if (posted.length !== 3 || posted[2].room !== 'none' || posted[2].warned !== true) throw new Error(`925: the override confirmed does not say it was warned: ${JSON.stringify(posted)}`);
   placePayload.reach.sizes[2].fits = 'scouts';

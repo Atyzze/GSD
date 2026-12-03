@@ -60,3 +60,32 @@ def test_a_pushed_law_s_seeds_are_its_climb_in_the_push_s_campaign_where_it_has_
     assert [seed["state"] for seed in by[256]["seeds"]] == [push.WHOLE] * 3, "a size the push has not reached keeps its own runs"
     assert found["climbing"] == [64] and found["push_campaign"] == "P7"
     assert push.runs(rows, now=now)["sizes"][0]["whole"], "with no push campaign named, the best run of each seed"
+
+
+def test_a_seed_whose_chains_ended_is_probed_before_it_is_whole_with_what_is_left_and_an_end():
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 2, 18, 0, 0, tzinfo=timezone.utc)
+
+    def row(seed, status, probe=None, wall=None, since=None, started=None, spent=0.0):
+        return {"campaign_id": "10", "n": 65536, "seed": seed, "status": status, "tried": 1 if status == "done" else 0,
+                "spent": spent, "started": started, "probe_status": probe, "probe_wall": wall, "probe_since": since}
+    rows = [row(0, "done", "done", 50.0, spent=500.0), row(1, "done", "leased", since="2026-12-02T17:59:30Z", spent=520.0),
+            row(2, "done", "queued", spent=540.0), row(3, "leased", started="2026-12-02T17:55:00Z")]
+    found = push.runs(rows, now=now, probes={65536: 80.0})["sizes"][0]
+    states = [seed["state"] for seed in found["seeds"]]
+    assert states == [push.WHOLE, push.PROBING, push.TO_PROBE, push.RUNNING]
+    by = {seed["seed"]: seed for seed in found["seeds"]}
+    assert found["probe_seconds"] == 50.0, "a probe's time is its own seeds' where it has one, the price else"
+    assert by[1]["probe_seconds"] == 30.0 and by[1]["probe_left_seconds"] == 20.0 and by[1]["left_seconds"] == 0.0
+    assert by[2]["probe_left_seconds"] == 50.0 and by[2]["all_left_seconds"] == 50.0
+    assert by[3]["seconds"] == 300.0 and by[3]["left_seconds"] == 220.0 and by[3]["all_left_seconds"] == 270.0, (
+        "an evolving seed has its run left and then its probe")
+    assert found["left_seconds"] == 270.0 and found["ends_utc"] == "2026-12-02T18:04:30Z"
+    assert not found["whole"] and found["counts"] == {push.WHOLE: 1, push.PROBING: 1, push.TO_PROBE: 1, push.RUNNING: 1}
+    done = push.runs([row(0, "done", "done", 50.0, spent=500.0)], now=now)["sizes"][0]
+    assert done["whole"] and done["left_seconds"] is None
+
+
+def test_three_more_seeds_are_an_action_of_the_law_page():
+    from graph_scale_dynamics.operations import focus
+    assert "more_seeds" in focus.DOS and push.MORE_SEEDS == 3
