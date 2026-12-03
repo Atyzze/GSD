@@ -108,7 +108,8 @@ def test_a_dex_archive_of_contract_3_is_read_whole_and_converted_back(tmp_path):
 def test_a_fresh_folder_installs_the_table_its_dex_carries_without_measuring_a_cell(tmp_path, monkeypatch):
     from tests.support.calibration_table import skip_if_recalibration_owed
     skip_if_recalibration_owed()
-    from graph_scale_dynamics.calibration import adopt, from_dex, suite
+    from graph_scale_dynamics.calibration import adopt, suite
+    from graph_scale_dynamics.operations import dex_table as from_dex
 
     def refuse(*_, **__):
         raise AssertionError("a calibration cell was measured")
@@ -131,7 +132,7 @@ def test_a_fresh_folder_installs_the_table_its_dex_carries_without_measuring_a_c
 
 
 def test_a_dex_made_on_another_host_model_is_spot_checked(tmp_path, monkeypatch):
-    from graph_scale_dynamics.calibration import from_dex
+    from graph_scale_dynamics.operations import dex_table as from_dex
     here = tmp_path / "main"
     table = SHIPPED.read_bytes()
     _folder(here / "import", X.pack(_second(table), table))

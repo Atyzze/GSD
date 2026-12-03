@@ -1242,7 +1242,7 @@ zone), `readings` (one row a distinct reading) and `reading_rows` (where each re
 pointing at its row), `chain_runs` and `readings` by column (one line a column, its rows where it is absent named),
 `executions`, and `calibration/probe_calibration.json.gz`, the table byte for byte. A folder with no table of its own
 installs the table a contract-3 dex in its `import/` carries when its cells hash is the one the dex's science names
-(`calibration/from_dex.py`, before the tree's seed): with no cell measured when the dex was made on this host model
+(`operations/dex_table.py`, before the tree's seed): with no cell measured when the dex was made on this host model
 (`made_by.host` against `operations/hosts.py`), else with the seed's spot check. `tools/dex.py convert` writes either
 contract from any. **A bundle keeps each evidence file once** (946, `reporting/study_bundle.py`, `copies.json`,
 `gsd-bundle-copies-1`): a campaign's `evidence/probe_calibration.json`, `calibration.json`, `schema.json` or

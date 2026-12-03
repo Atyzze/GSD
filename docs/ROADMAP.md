@@ -232,8 +232,8 @@ Open, none waiting:
 ## Planned builds, in order
 
 **Planned, 945 to 953: the overhaul** (the operator, 2026-12-03 18:30; `docs/agent/OVERHAUL.md`, every build's
-acceptance there). 945, made: readings B and C, the design, the audits, 185's record, GSD B945. 946 the dex of contract
-3 with its calibration table inside; 947 schema 3, seeds, chain runs and readings as rows beside the old tables; 948
+acceptance there). 945, made: readings B and C, the design, the audits, 185's record, GSD B945. 946, made: the dex
+of contract 3 with its calibration table inside, the bundle's copies kept once; 947 schema 3, seeds, chain runs and readings as rows beside the old tables; 948
 the seed policy (tied or islands) and the registry of starts; 949 the class reader on B's answer (the eight settled
 words, the anchored outcomes beside); 950 classes, zones and the study's state as rows, batches; 951 the pages and
 readers on the rows; 952 study 186 ready as the proof run; 953 the handover, a consolidation. After it: the

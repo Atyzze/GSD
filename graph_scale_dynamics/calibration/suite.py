@@ -580,8 +580,8 @@ def resolve_table(root: Path, var: Path) -> tuple[Path, dict | None, str]:
 
 
 def from_dex_source() -> str:
-    from graph_scale_dynamics.calibration import from_dex
-    return from_dex.SOURCE
+    from graph_scale_dynamics.operations import dex_table
+    return dex_table.SOURCE
 
 
 def ensure_calibration(root: Path | None = None, var: Path | None = None, *, log=print,
@@ -606,7 +606,7 @@ def ensure_calibration(root: Path | None = None, var: Path | None = None, *, log
     status["table_source"] = "in_tree" if durable is not None else "none_found"
     status["table_source_path"] = str(durable_path) if durable is not None else None
     def from_a_dex(why: str):
-        from graph_scale_dynamics.calibration import from_dex
+        from graph_scale_dynamics.operations import dex_table as from_dex
         examined = []
         for found in from_dex.candidates(var):
             checked = T.verify(found["table"], fams, seeds=C.AUTHORITATIVE_SEEDS, max_nodes=None, waivers=waivers)

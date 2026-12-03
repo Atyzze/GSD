@@ -540,7 +540,7 @@ def members_of_contract(dex: dict, top: str, table: bytes | None, contract: str)
 
 
 def folder_table() -> bytes | None:
-    from graph_scale_dynamics.calibration.contract import durable_artifact_path
+    from graph_scale_dynamics.calibration import durable_artifact_path
     path = durable_artifact_path()
     return path.read_bytes() if path.is_file() else None
 

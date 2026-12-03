@@ -1,32 +1,29 @@
-# The next build is 946
+# The next build is 947
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 946, the dex of contract 3 with its calibration table inside
+## Where to begin: 947, schema 3: laws, batches, seeds, chain runs and readings as rows
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
 this page and **`docs/agent/OVERHAUL.md`**, the plan of 945 to 953 the operator agreed to on 2026-12-03 at 18:30
-("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 945
-are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 945 were delivered as
-their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-945` and open their
-pull requests before 946's.
+("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 946
+are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 946 were delivered as
+their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-946` and open their
+pull requests before 947's.
 
-**946** (`docs/agent/OVERHAUL.md`, "The design" and "The builds"): the dex of contract 3, a packed folder of rows with
-the calibration table inside, written beside today's dex and read as well as it; `tools/dex.py convert` from dex 1 or 2;
-a folder with no table of its own adopts the dex's when the cells hash matches the dex's science, measuring no cell
-when the dex was made on the same host model and the usual 27-cell check on another; a bundle carries one
-calibration table, schema and log, named by hash in each campaign's evidence.
+**947** (`docs/agent/OVERHAUL.md`, "The design" and "The builds"): the rows of schema 3 in new folders, written
+beside the old tables so the frozen readers read what they read: `laws`, `batches`, `batch_laws`, `seeds`,
+`chain_runs`, `readings`, `rung_readings`. A seed is looked up by its identity (law, N, seed, execution) before it is
+queued, so a batch that asks for chains already run links them instead of running them again.
 
-**Acceptance**: dex 185 reads into the same laws, zones, chains, readings and classes as on 944; 185 to contract 3 and
-back gives the same in every field; its contract-3 file with the table inside is at most 5.5 MB; a fresh folder
-holding only that file starts with the table installed and no cell measured; every reader of this page runs on the
-slimmer bundle. The tools of 945 recheck dex 185 (`tools/study_record.py <dex.json> --study 185 --against
-graph_scale_dynamics/resources/readings/study_185_record.json`, `tools/class_audit.py`, `tools/data_audit.py`).
+**Acceptance**: on a sandbox mini-study (P1 and ten laws of dex 185, seeds 0 to 2, to 4,096) every chain-run row
+equals the chain record in its envelope and in dex 185 to the bit; every reading row equals today's numbers; the rung
+readings at 4,096 equal dex 185's conditions numbers; every decision replays with the same action, rule and next
+size; the full lane.
 
-**What 945 left open** (`docs/build_notes/BUILD945_NOTES.md`): the starts' trial goes with the registry (948); 186's
-design is 952's; the readers of 185's bundle (`tools/study_185_reading.py`) were not run again at 945.
+**What 946 left open** (`docs/build_notes/BUILD946_NOTES.md`): none of its own.
 
 ## Reading a study's bundle
 
