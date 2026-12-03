@@ -83,7 +83,7 @@ def plan(priced: dict | None, reach_bytes: int, workers_now: int) -> dict:
     return {"fits": True, "at_once": at_once, "seeds": SEEDS, "passes": math.ceil(SEEDS / at_once)}
 
 
-def rungs(repo, campaign_id: str, law: str) -> dict[int, dict]:
+def rungs(repo, campaign_id: str, law: str, *, kept: dict[int, list[dict]] | None = None) -> dict[int, dict]:
     from statistics import median
     out: dict[int, dict] = {}
     for row in repo.conn.execute(
@@ -94,6 +94,15 @@ def rungs(repo, campaign_id: str, law: str) -> dict[int, dict]:
         held[key] += int(row["c"])
         held["seeds"] += int(row["c"])
     runs = _runs(repo, campaign_id, law)
+    for n, seeds in (kept or {}).items():
+        if not seeds:
+            continue
+        held = out.setdefault(int(n), {"queued": 0, "leased": 0, "done": 0, "failed": 0, "seeds": 0})
+        held["done"] += len(seeds)
+        held["seeds"] += len(seeds)
+        held["kept"] = len(seeds)
+        held["kept_seeds"] = [int(seed["seed"]) for seed in seeds]
+        runs.update(_runs_of(repo, [str(seed["job_id"]) for seed in seeds]))
     for n, held in out.items():
         mine = [r for r in runs.values() if r["n"] == n]
         whole = [p for r in mine for p in r["whole"]]
@@ -109,12 +118,25 @@ def rungs(repo, campaign_id: str, law: str) -> dict[int, dict]:
     return out
 
 
+RUNS_SQL = ("SELECT j.job_id AS job, j.n AS n, a.exit_code AS code, a.peak_rss_bytes AS peak, a.wall_seconds AS wall, "
+            "a.started_utc AS began, a.finished_utc AS ended FROM jobs j JOIN attempts a ON a.job_id=j.job_id ")
+
+
+def _runs_of(repo, job_ids: list[str]) -> dict[str, dict]:
+    if not job_ids:
+        return {}
+    marks = ",".join("?" for _ in job_ids)
+    return _runs_from(repo.conn.execute(RUNS_SQL + f"WHERE j.job_id IN ({marks})", tuple(job_ids)).fetchall())
+
+
 def _runs(repo, campaign_id: str, law: str) -> dict[str, dict]:
+    return _runs_from(repo.conn.execute(RUNS_SQL + "WHERE j.campaign_id=? AND j.candidate_id=? AND j.kind='simulate'",
+                                        (str(campaign_id), str(law))).fetchall())
+
+
+def _runs_from(rows) -> dict[str, dict]:
     runs: dict[str, dict] = {}
-    for row in repo.conn.execute(
-            "SELECT j.job_id AS job, j.n AS n, a.exit_code AS code, a.peak_rss_bytes AS peak, a.wall_seconds AS wall, "
-            "a.started_utc AS began, a.finished_utc AS ended FROM jobs j JOIN attempts a ON a.job_id=j.job_id "
-            "WHERE j.campaign_id=? AND j.candidate_id=? AND j.kind='simulate'", (str(campaign_id), str(law))).fetchall():
+    for row in rows:
         run = runs.setdefault(str(row["job"]), {"n": int(row["n"]), "whole": [], "cut": [], "wall": 0.0, "done": False,
                                                 "spans": []})
         if row["began"] and row["ended"]:
@@ -148,17 +170,26 @@ def _seconds_between(began: str | None, ended: str | None) -> float | None:
     return max(0.0, (read(ended) - read(began)).total_seconds())
 
 
-def trim(repo, campaign_id: str, law: str) -> int:
+PRESSED = "on the operator's press"
+
+
+def trim(repo, campaign_id: str, law: str, kept: dict[int, list[dict]] | None = None) -> int:
     from graph_scale_dynamics.domain.model import utc_now
     cut = 0
     for n in {int(r["n"]) for r in repo.conn.execute(
             "SELECT n FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND status='queued'",
             (str(campaign_id), str(law))).fetchall()}:
         jobs = repo.conn.execute(
-            "SELECT job_id, status FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND n=? "
-            "AND status IN ('queued','leased','done') ORDER BY CASE status WHEN 'done' THEN 0 WHEN 'leased' THEN 1 "
-            "ELSE 2 END, seed", (str(campaign_id), str(law), int(n))).fetchall()
-        extra = [str(row["job_id"]) for row in jobs[SEEDS:] if str(row["status"]) == "queued"]
+            "SELECT job_id, status, seed, requested_by FROM jobs WHERE campaign_id=? AND candidate_id=? "
+            "AND kind='simulate' AND n=? AND status IN ('queued','leased','done') ORDER BY CASE status WHEN 'done' "
+            "THEN 0 WHEN 'leased' THEN 1 ELSE 2 END, seed", (str(campaign_id), str(law), int(n))).fetchall()
+        held = {int(seed["seed"]) for seed in (kept or {}).get(int(n)) or []}
+        mine = [row for row in jobs if PRESSED not in str(row["requested_by"] or "")]
+        again = [row for row in mine if str(row["status"]) == "queued" and row["seed"] is not None
+                 and int(row["seed"]) in held]
+        rest = [row for row in mine if row not in again]
+        extra = [str(row["job_id"]) for row in again + rest[max(0, SEEDS - len(held)):]
+                 if str(row["status"]) == "queued"]
         for job_id in extra:
             cut += repo.conn.execute("UPDATE jobs SET status='cancelled', updated_utc=? WHERE job_id=? AND "
                                      "status='queued'", (utc_now(), job_id)).rowcount or 0
@@ -282,11 +313,15 @@ def _store(repo, campaign_id: str):
     return DecisionStore(repo, _Said(), repo.campaign(str(campaign_id)) or {"campaign_id": str(campaign_id)})
 
 
-def _queue(repo, campaign_id: str, law: str, n: int, seeds: int) -> int:
+def _queue(repo, campaign_id: str, law: str, n: int, seeds: int, *, besides=()) -> int:
+    from graph_scale_dynamics.scheduling.job_creation import seeds_of
     from graph_scale_dynamics.scheduling.limits import work_budget
     store = _store(repo, campaign_id)
+    taken = {int(seed) for seed in besides}
+    named = [seed for seed in seeds_of(store.spec, int(seeds) + len(taken)) if seed not in taken][:int(seeds)]
     return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=int(seeds),
-                                   work_budget=int(work_budget(store.spec, int(n))), queue_order=0) or 0)
+                                   work_budget=int(work_budget(store.spec, int(n))), queue_order=0,
+                                   **({"named": named} if taken else {})) or 0)
 
 
 def _held(repo, campaign_id: str, law: str, spec: dict) -> None:
@@ -355,15 +390,26 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     now = state.get(NOW) or {}
     if lead and now.get("law") != first:
         state[NOW] = now = {"law": first, "label": entry.get("label"), "campaign": camp, "since": utc_now()}
-    trimmed = trim(repo, camp, first)
+    from graph_scale_dynamics.operations import kept_runs
+    kept = kept_runs.elsewhere(repo, camp, first)
+    trimmed = trim(repo, camp, first, kept)
     if trimmed:
         state.setdefault("events", []).append({"at": utc_now(), "law": entry.get("label"), "trimmed": trimmed,
-                                               "why": f"{SEEDS} seeds a rung: {trimmed} queued seed(s) let go"})
-    found = rungs(repo, camp, first)
+                                               "why": f"{SEEDS} seeds a rung, those it already ran counted: "
+                                                      f"{trimmed} queued seed(s) let go"})
+    found = rungs(repo, camp, first, kept=kept)
     whole = _ladder(repo, camp)
     ceiling = push.ceiling_of(state, first)
     ladder = [n for n in whole if n <= ceiling]
     top = max(found) if found else None
+    short = next((n for n in ladder if top is not None and n <= top and found.get(n, {}).get("kept")
+                  and found[n]["done"] + found[n]["queued"] + found[n]["leased"] < SEEDS), None)
+    if short is not None:
+        if any(r["queued"] or r["leased"] for size, r in found.items() if size < short):
+            return None
+        missing = SEEDS - found[short]["done"] - found[short]["queued"] - found[short]["leased"]
+        _queue(repo, camp, first, short, missing, besides=found[short].get("kept_seeds") or ())
+        return {"law": first, "queued": short, "seeds": missing, "kept": found[short]["kept"]}
     if top is None:
         chosen = plan(None, room_of(repo, state, first, lead), workers(repo))
         _queue(repo, camp, first, ladder[0], chosen["seeds"])
@@ -473,7 +519,8 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
     kept = push_reach.level(kept)
     room = int(reach_bytes if reach_bytes is not None else
                reach(repo) if kept == push_reach.BOTH else reach(repo, kept))
-    found = rungs(repo, campaign_id, law)
+    from graph_scale_dynamics.operations import kept_runs
+    found = rungs(repo, campaign_id, law, kept=kept_runs.elsewhere(repo, campaign_id, law))
     typical = typical_peaks(found)
     times = [{"n": n, "seconds": r["seconds"]} for n, r in sorted(found.items()) if r.get("seconds")]
     clock = time.time() if now is None else float(now)

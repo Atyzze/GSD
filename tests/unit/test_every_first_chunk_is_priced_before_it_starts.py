@@ -68,8 +68,8 @@ def test_the_push_s_ladder_ends_a_law_at_the_size_below_a_first_chunk_priced_ove
     done = {"queued": 0, "leased": 0, "done": 3, "failed": 0, "seeds": 3}
     monkeypatch.setattr(push_ladder, "campaign", lambda _repo, _state: "17")
     monkeypatch.setattr(push_ladder, "_held", lambda *_a: None)
-    monkeypatch.setattr(push_ladder, "trim", lambda *_a: 0)
-    monkeypatch.setattr(push_ladder, "rungs", lambda *_a: {4096: dict(done), 16384: dict(done)})
+    monkeypatch.setattr(push_ladder, "trim", lambda *_a, **_k: 0)
+    monkeypatch.setattr(push_ladder, "rungs", lambda *_a, **_k: {4096: dict(done), 16384: dict(done)})
     monkeypatch.setattr(push_ladder, "_ladder", lambda *_a: [64, 256, 1024, 4096, 16384, 65536])
     monkeypatch.setattr(push, "ceiling_of", lambda *_a: 1_048_576)
     monkeypatch.setattr(push_ladder, "room_of", lambda *_a: 64 * 1024 ** 3)
@@ -101,8 +101,8 @@ def test_the_push_s_ladder_ends_a_law_below_a_size_where_a_seed_ran_past_its_bud
     done = {"queued": 0, "leased": 0, "done": 3, "failed": 0, "seeds": 3}
     monkeypatch.setattr(push_ladder, "campaign", lambda _repo, _state: "17")
     monkeypatch.setattr(push_ladder, "_held", lambda *_a: None)
-    monkeypatch.setattr(push_ladder, "trim", lambda *_a: 0)
-    monkeypatch.setattr(push_ladder, "rungs", lambda *_a: {4096: dict(done), 16384: dict(done, done=2, failed=1)})
+    monkeypatch.setattr(push_ladder, "trim", lambda *_a, **_k: 0)
+    monkeypatch.setattr(push_ladder, "rungs", lambda *_a, **_k: {4096: dict(done), 16384: dict(done, done=2, failed=1)})
     monkeypatch.setattr(push_ladder, "_ladder", lambda *_a: [64, 256, 1024, 4096, 16384, 65536])
     monkeypatch.setattr(push, "ceiling_of", lambda *_a: 1_048_576)
     monkeypatch.setattr(push_ladder, "_queue", lambda *a: queued.append(a) or 3)

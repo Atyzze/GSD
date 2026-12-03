@@ -1,52 +1,66 @@
-# The next build is 944
+# The next build is 945
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: the first bundles of studies 185 and 186, then a gate from paper
+## Where to begin: the overhaul, designed before it is built, with study 185 as the reference
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 943
+`docs/agent/ZONE_MAP.md` and this page, in that order, and `CLAUDE.md`'s rules for a shared repository. 871 to 944
 are made (`docs/build_notes/`); 871 to 927 are on `main`; 928 (#65) to 936 (#73) and 937 stand open, each on the one
 before. **While they stand open** clone the newest `build-<N>` branch (`git ls-remote --heads origin 'build-*'`) and
-branch from it. 938 to 943 were delivered as their archives alone (their session could not push): take each tree
-from `GSD938.tar.zst` to `GSD943.tar.zst` onto `build-937` in turn, push them as `build-938` to `build-943` and open
-their pull requests before 944's.
+branch from it. 938 to 944 were delivered as their archives alone (their session could not push): take each tree
+from `GSD938.tar.zst` to `GSD944.tar.zst` onto `build-937` in turn, push them as `build-938` to `build-944` and open
+their pull requests before 945's.
 
-**The plan** (the operator, 2026-12-02 10:08: "just keep going until I say stop, or until you encounter a blocker that
-you need an answer to from me"; 16:03: compress the classes, and find the predictive patterns a blind search can be
-gated by): each build one pull request with its acceptance; say before a build is released what of its plan it does
-not make (`docs/LESSONS.md`, 916's seventh).
+**944 is the last build of the context that made 871 to 944**, at the operator's word (2026-12-03 14:21): "I want
+the hand off sooner [...] the code for study 186 can come from the new agent". Study 185 runs on 944 and is the last
+stable reference.
 
-**938 to 943 are made** (each its notes): the operator's points on 185's pages (938, 939, 942), the central laws
-ranked by what they heal (940), the clearers run longer and larger (941) and a seed's budget a ceiling from its first
-chunk (943). A point on the pages is a build of its
-own, made at once, before the bundles below if it comes first.
+**The operator's direction** (2026-12-03, 13:26 to 14:21, their words):
 
-**944: the bundles of 185 and 186 read** (185's of
-10:22Z came with 942, 8 of 9 holding; 186's has not come; both read 184's last dex, `dex_184_2026-12-02T14-11-01Z`): each by its reader; then the edges, 185's against 184's last dex
-(the control: the same seeds, the same scheme) and 186's against it (`tools/seed_edges.py`); then the paper's
-keepers on the new laws (`tools/paper_keepers.py <dex> --zero-only --new-since <184's last dex>`, Q1 to Q3 of
-`paper_keepers_criterion.json`) and the classes compressed (`tools/class_compression.py`); and the healing board on
-their dex (`tools/healing_screen.py laws`, then a criterion of its own before its runs). **Acceptance**: each
-prediction said holding, failing or not yet, with its cause where it fails. **Then**, if Q1 holds: the strict
-rule as a gate on the blind draw (a lattice start it calls kept written kept on paper and not run, a share let
-through), and the zone search turned to the zones that change a lattice or make a line.
+* "we have been appending things for many months now, perhaps time to sit back, analyze all we have and then see if
+  we can perhaps overhaul all the pipelines [...] perhaps we would make better data primitive decisions now"; "its
+  time for a simplification without functionality reduction, but simple clearer design all around".
+* "our twin start isnt a kernel of truth anymore, the class is, and then theres a set of laws within it"; laws "can be
+  freely moved around between classes depending on how we classify its behavior".
+* "a law that cant identify its class type from comparing itself to other existing classified laws, must thus declare
+  itself a new class of which it was the first example, for which then always a search for the central/most-stable
+  zone is searched, by looking for edges".
+* "treating each chain start as its own island makes more sense [...] why not instead just apply the same mean degree
+  cap equally over all chain starts? same rules, consistency as much as possible, so that we can isolate what
+  increasing N-rungs do as best as possible".
+* "perhaps these 'campaigns' need to be renamed/retired called back to batches"; "seeds, should be its own object, so
+  that it can be neatly recorded/compared per start".
+* "study 186 is perhaps to confirm the same numbers as 185 despite different db architecture".
 
-**Left by 929 to 936, each a build of its own** (`docs/ROADMAP.md`, item 2): a size between rungs run and kept out of
-the frozen score; a rung read once its first seed ends; a zone verified to a size worth its cost; one study that
-searches each zone on both seed sets; the event stream naming the laws that changed; the Explorer and Reports pages
-drawn in place; a scheme class named by a code. A chain that differs with readings that agree is "within the probes'
-tolerances", never "otherwise" (918).
+**945: the design, written and judged before code** (the operator approves it before 946). Start from
+`docs/agent/INVENTORY.md`, every primitive and name in use at 944 and where it lives. The design says:
 
-**The planted control, the keepers and the healing screens (923, 924, 926, 940, 941)**: the moves reach a known
-labelled graph from empty inside the budget to 1,024; the lattice law keeps a torus given whole and mends none given
-damaged; of 150 parked keepers on 175 lattices none mends a damage of 1 edge in 256, nor any of 45 zones' central laws
-on six lattices at 1 in 256 or 1 in 16, nor the clearers at 16,384 or 2,500 sweeps (926's word *clears* asks nothing
-of the lattice edges lost beside a damage short of half: read a clear by how far its end lies, of the damage put). A harness of that kind: criterion committed, then
-its runs; every ending made to happen once, small, first; a band set from the smallest move the mechanism has;
-the engine called as a job calls it, with the survey's cap and budget (`docs/LESSONS.md`).
+1. **The primitives**, each one row: a class (a behaviour, its first law, its centre and its edges), a law (in one
+   class at a time; each move between classes recorded with its reading), a batch (laws run together under one set of
+   rules; what a campaign was), a seed (a law at one N with one seed number) and a chain run (one start of one seed,
+   its own island: the same cap and stopping rule for every start, nothing of one chain deciding another's length),
+   and a reading (the probes on a chain run's graph). What each of today's tables and words becomes, or why it goes.
+2. **The twins as a reading**: the agreement of chains from different starts read after they end, never a control
+   that stretches or stops another chain.
+3. **A job a chain run**: memory priced and pushed per start. In 185 at N=65,536 the largest start's graph was about
+   28% of the eight together; measure one seed run as one job and as eight before the design relies on it.
+4. **One clean database for 186**; 185's stays readable from its bundles (`tools/replay_bundle.py` and a study bundle's
+   `tables/`).
+5. **186's acceptance**, set from 185's record: where no coupling acted, the same chains bit for bit (each chain's
+   random stream is keyed by engine, law, N and seed, `engine/engine.py`, `stream_context`); everywhere, each law
+   read in 185 read again in the same class, its numbers within their seeds' spread.
+6. **The order of the builds after it**, each with its acceptance; the law page's controls per start (live progress,
+   more seeds and a push per start) come with the chain runs.
+
+**Acceptance** of 945: every table and word of the inventory mapped to its new home or retired, with why; one seed
+measured as one job and as eight; 185's record written as the numbers 186 must reproduce; the operator's approval.
+
+**What 944 left open** (`docs/build_notes/BUILD944_NOTES.md`): the bundles of 185 (10:22Z, 8 of 9 holding) and 186 are
+not read; the healing board and the keepers on the new laws (`tools/healing_screen.py`, `tools/paper_keepers.py`)
+wait on them. The older items are in `docs/ROADMAP.md`, item 2.
 
 ## Reading a study's bundle
 
@@ -91,9 +105,7 @@ one fixed line each (787); a new number goes into a cell or a header's line.
 
 ## The road from here
 
-The zone map (`docs/agent/ZONE_MAP.md`): study 178 on its design, one zone mapped and benchmarked, then the next, the
-dex a list of zones; the paper's study A (100,000 laws drawn blind) waits behind the zones, the blind draw now the base
-load that runs when no zone has work (the operator, 2026-11-26 19:21). The older plan's steps are in
+The overhaul first (above); the zone map it builds on is `docs/agent/ZONE_MAP.md`, the older plan's steps
 `docs/ROADMAP.md`, "Planned builds, in order".
 
 * **What went wrong, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short" and the sessions'

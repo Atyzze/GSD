@@ -6,7 +6,7 @@ from pathlib import Path
 from graph_scale_dynamics.measurements import starts
 
 PAGE = Path(__file__).resolve().parents[2] / "graph_scale_dynamics" / "resources" / "ui" / "candidate.html"
-SHOWN = ["empty", "given", "triangular", "square", "honeycomb", "cubic", "bcc", "fcc", "tesseract"]
+SHOWN = ["empty", "given", "honeycomb", "square", "triangular", "cubic", "bcc", "fcc", "tesseract"]
 ALIKE = ("cubic", "bcc", "fcc")
 
 
@@ -35,7 +35,7 @@ def test_every_start_a_law_runs_has_a_colour_a_mark_and_a_place_on_the_page():
     page = _page()
     styles = _styles(page)
     order = re.search(r"const START_ORDER=\[([^\]]*)\];", page).group(1).replace("'", "").split(",")
-    assert order == SHOWN, "empty, random, triangular, square, then the three cubic lattices together, then 4D"
+    assert order == SHOWN, "944: empty, random, then by dimension, 2D, 3D, 4D, and within one by the degree a node starts with"
     for start in starts.run():
         key = _key(start.name)
         assert key in styles, f"{start.name} runs and the law page gives it no colour of its own"

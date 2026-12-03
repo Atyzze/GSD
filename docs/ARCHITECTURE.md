@@ -1354,10 +1354,17 @@ or *to probe* (queued); its bar fills orange while it evolves and again green wh
 size's typical time (a probe's from the law's own seeds, else every law's at the size, else priced from the sizes
 below, `push.probe_prices`); each seed carries what is left of its run and its probe, and the size the most left and
 an end (`ends_utc`). **Three more seeds** (939, `push.more_seeds`, `do: more_seeds` on `/api/focus`): a size the law
-ran in a campaign gets three new seeds there, numbered after its last, refused where one would not fit the host with
-both reserves kept and where the size has not run (a push, which climbs every rung below, is the way there); they run
-when that campaign's kind of work runs (`modes.kind_of`), and the page draws a size from the campaign with the most
-seeds, so they join its plots once read. **Since 942** the table is N (the four automatic rungs marked *auto*), time a
+ran gets three new seeds, numbered after every seed it has there, refused where one would not fit the host with both
+reserves kept and where the size has not run (a push, which climbs every rung below, is the way there). **Since 944 a
+press runs first** (`scheduling/pressed.py`): its seeds go to the push's campaign when it runs the same chains as the
+law's own (`push.press_campaign`; else to the law's own, refused there if the law has ended in it), marked
+`requested_by` "on the operator's press"; any worker takes them before anything else, whatever the fleet's mode, and
+they never yield to it; with no worker free, the newest run beside them that is not the push's first law gives its
+slot up (`pressed.room_reason` through `lane_yield.mode_yield_reason`, saved and given back a minute later); the push's
+own runs only when the operator said so (`do: let_press_pause`), which the page asks when every worker runs the push
+(`pressed.blocked_by_the_push`). A push to a size asks first when it would pause another law's seeds above what a law
+beside the first may run (`push.pauses`, `confirmed`). The page joins a size's seeds from every campaign that ran the
+same chains (`law_elsewhere.measurements`), so they join its plots once read. **Since 942** the table is N (the four automatic rungs marked *auto*), time a
 seed and memory a seed (each with its N^x), seeds (read so far, and those queued beside them in small), progress (a
 bar a seed, orange while it evolves, green while it is probed and when it is read, the time left the only words) and
 one button: more seeds, as many as fit side by side in memory with both reserves kept, three at most
@@ -1366,10 +1373,17 @@ that), else the push to a size not run. A press shows its seeds queued at once (
 them). When the seeds read grow the page asks for its law again (`LAW_NOW.refresh`), so the plots gain them. The class
 box folds to its class and a line of what runs (`place-folded`, remembered), and the last rung carries a button that
 saves a PNG of the page from its name to A16 of the tab shown (`snapshotLaw`: the page cloned, cut after that plot,
-drawn with the page's own styles in an SVG image and painted on a canvas).
+drawn with the page's own styles in an SVG image and painted on a canvas). **Since 944** the class is one line in the
+identity card (its long words on its name, for a pointer resting there), and the table is the **controls**, a panel of
+its own that folds (`#lawControls`): N, time a seed, its growth, memory a seed, its growth, seeds (read, queued, paused
+with their state saved), progress (a bar only for a seed evolving or probed now, at most three sharing the width, each
+with a clock of its time so far that ticks every second, `pushTick`) and one button. The picture button stands beside
+the repro buttons and copies the PNG to the clipboard and saves it at once (`pictureLaw`; the clipboard takes a
+picture only on https or the machine itself). The legend gives each start its dimension and mean degree at the start,
+the random start its own draw for the law (`startGeometry`), ordered by dimension and then degree.
 
 **The law page's tabs** (921, regrouped at 938). Above the tabs, on every one, the law: its code, terms, dynamics,
-class, zone and push table. Then seven tabs, each a mode, with a line under the bar saying what the one shown holds:
+class, zone and push table. Then seven tabs, each a mode, what each holds on its button's title (a line under the bar until 944):
 *the chains over N* (sixteen plots across N, four rows of four, the table of every value they draw, the starts read
 against each other, the explanation folded last); *trends, flow and score* (sixteen trends, the flow of every start,
 the score); *the probes' curves* (the four curves the probes fitted at one size, the largest first, any size on a
@@ -1445,8 +1459,11 @@ law moved down keeps its runs and goes on where it was when it is first again. *
 campaign of its own, part P (`push_ladder.campaign`, a copy of the focus's depth spec, its ladder from 64 to
 4,194,304), which the controller's decision engine leaves alone (`push_ladder.is_push`): the ladder buys its own
 rungs. `push_ladder.step`, every 5 seconds in the controller (`push_ladder.tick`) and at every focus step
-(`focus.depth_next`), holds the law in the campaign (`EXTENDING`, "pushed to the N limit") and redoes its whole
-ladder from N=64: a rung's seeds are bought once the rung below has a finished run, each priced from the law's own
+(`focus.depth_next`), holds the law in the campaign (`EXTENDING`, "pushed to the N limit") and climbs its ladder
+from N=64, **counting the seeds the law already ran** in any other campaign on the same chains (944,
+`operations/kept_runs.py`: the same law, engine, seed, start multiplier, run policy and budget, compared on the jobs'
+specs; a rung short of three gets only the seeds it lacks, numbered past those, and a queued seed it already ran is let
+go, never one the operator pressed for): a rung's seeds are bought once the rung below has a finished run, each priced from the law's own
 peaks below (`depth_reach.price`) against the host's reach (`push_ladder.reach`, `depth_reach.room_now`), by
 `push_ladder.plan`: `SEEDS` (3) a rung, as every law's ladder runs (900; the operator, 2026-11-27 19:52: "might as well
 stick to the usual 3"; 893 to 899 bought as many as there were workers), all at once while they fit, else as many at

@@ -706,8 +706,8 @@ each line may need next, the one it needs read when it comes to it (marked + on 
 the fleet takes runs and probes in one order, in the zone search the zone of the law in focus, then the Dex laws read
 again (only to the level they are verified at, since 893 also after the check: deeper is the N-push's), then earlier
 laws' leftovers; the Map page's first panel says which step it is on and what each has queued. **The N-push** runs
-the first law of the push list in a campaign of its own: its whole ladder again from N=64, 3 seeds a rung as every
-law's ladder runs (900), the next size bought once a run below it finishes; when memory binds, fewer of the 3 at once,
+the first law of the push list in a campaign of its own: its ladder from N=64, 3 seeds a rung as every law's ladder
+runs (900), the seeds its law already ran elsewhere on the same chains counted and never run again (944), the next size bought once a run below it finishes; when memory binds, fewer of the 3 at once,
 in passes; at N=1,048,576, or when not one seed of the next size fits the host's memory, the law is done and the next
 is pushed. Take the first law off, or move another above it, and its runs stop at once, saved. **A push's
 room** (925): a push may use the host less two reserves of 10 GiB, one for the system and one for the scouts
