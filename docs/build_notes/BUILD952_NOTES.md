@@ -66,6 +66,8 @@ time); 935's tests renumbered 187; 185's test lets 186 share its seeds.
 
 - **Start 186** in a new folder on 952 with dex 185 in its `import/` (`docs/OPERATIONS.md`, "Starting study 186").
   When it is done, send its bundle and dex: `tools/study_compare.py` reads them against 185's.
+- `tests/fixtures/committed_readings.json` moves: the pins of 186's design and three criteria, of 187's design and
+  criterion as renumbered, of the studies index (`studies.json`) and of the rehearsals' criteria and readings.
 
 ## Verification
 
