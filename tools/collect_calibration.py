@@ -214,6 +214,7 @@ def collect(root: Path = ROOT, out_dir: Path | None = None, *, table_path: Path 
 
 
 BUNDLE_MEMBER_SUFFIX = "evidence/probe_calibration.json"
+BUNDLE_TABLE_SUFFIX = "/calibration/probe_calibration.json"
 
 
 def _from_bundle(path: Path) -> dict:
@@ -224,11 +225,16 @@ def _from_bundle(path: Path) -> dict:
     if not zstd:
         raise SystemExit("reading a .tar.zst bundle needs the zstd executable; extract "
                          f"{BUNDLE_MEMBER_SUFFIX} from it and pass that file instead")
+    held = None
     with subprocess.Popen([zstd, "-dc", str(path)], stdout=subprocess.PIPE) as unzstd:
         with tarfile.open(fileobj=unzstd.stdout, mode="r|") as archive:
             for member in archive:
                 if member.isfile() and member.name.endswith(BUNDLE_MEMBER_SUFFIX):
                     return json.loads(archive.extractfile(member).read().decode("utf-8"))
+                if member.isfile() and member.name.endswith(BUNDLE_TABLE_SUFFIX) and held is None:
+                    held = archive.extractfile(member).read()
+    if held is not None:
+        return json.loads(held.decode("utf-8"))
     raise SystemExit(f"{path.name} carries no {BUNDLE_MEMBER_SUFFIX}: the "
                      "table was not in force when it was made")
 

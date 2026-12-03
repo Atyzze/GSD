@@ -924,7 +924,16 @@ alone, and the first line says so. `--json` writes the register's document.
 A folder writes its own dex into `export/` when it changes (a zone mapped, a push ended, a class added, a law or
 a zone verified), at most every ten minutes, else once a day, and on the Map page's "write the dex now"; it keeps
 the newest of each of the last 24 hours and 7 days and of the month before. This tool is for bundles that sit on a
-disk with no folder running. `make` writes the register's form (`gsd-dex-2`) and reads either.
+disk with no folder running. `make` writes the dex of contract 3 (946) and reads every contract.
+
+`convert` (946) writes a dex in contract 3 or 2 from a dex of any contract, under its own name in another folder,
+nothing in it changed: contract 3 is the same register as rows (`operations/dex3.py`): `manifest.json` with each
+table's rows, columns and sha256 and one root hash; the zones and their laws; one row a distinct reading beside where
+each was made; the chain runs by column; the calibration table byte for byte, the dex's own, else `--table`, else
+this folder's when its cells are the ones the dex's science names. Dex 185 is 5.2 MB as written and 4.0 MB in
+contract 3 with its 7 MB table inside; to contract 3 and back it reads the same in every field.
+
+    python3 tools/dex.py convert <dex> --out <folder> [--to 3] [--table <probe_calibration.json>]
 
 ## tools/outputs_of_a_law.py
 
