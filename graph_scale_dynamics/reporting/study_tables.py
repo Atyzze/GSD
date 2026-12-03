@@ -356,4 +356,56 @@ def tables(repo, campaign_ids, blobs=None) -> dict:
             found["chains.ndjson.gz"] = chains
             readme["tables"]["chains.ndjson.gz"] = {"rows": chain_count, "one_row_per": "seed and chain",
                                                     "source": chain_source}
+    for name, (rows_of, one_row_per, source) in row_tables().items():
+        try:
+            data, count = gzip_ndjson(rows_of(repo, campaign_ids))
+        except Exception as exc:  # noqa: BLE001
+            readme["tables"][name] = {"rows": 0, "one_row_per": one_row_per, "source": source,
+                                      "unavailable": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        else:
+            found[name] = data
+            readme["tables"][name] = {"rows": count, "one_row_per": one_row_per, "source": source}
     return dict(found, **{"README.json": json.dumps(readme, indent=1, sort_keys=True).encode("utf-8")})
+
+
+def _each_campaign(read):
+    def rows_of(repo, campaign_ids):
+        for campaign in campaign_ids:
+            yield from read(repo, campaign=str(campaign))
+    return rows_of
+
+
+def _once(read):
+    def rows_of(repo, _campaign_ids):
+        yield from read(repo)
+    return rows_of
+
+
+def _law_class(repo):
+    from graph_scale_dynamics.operations import rows
+    for law, name in rows.law_class(repo).items():
+        yield {"law": law, "class": name}
+
+
+def row_tables() -> dict:
+    from graph_scale_dynamics.operations import rows
+    return {
+        "readings.ndjson.gz": (_each_campaign(rows.readings), "seed and start",
+                               "the view readings (947): each start's probes of each seed, the chain from empty from "
+                               "its measurement's own fields, every other start from its chain_probes"),
+        "rung_readings.ndjson.gz": (_each_campaign(rows.rung_readings), "law, rung and start",
+                                    "the view rung_readings (947): each start over a rung's seeds, from rung_summaries"),
+        "zones.ndjson.gz": (_once(rows.zones), "zone the study searched",
+                            "the view zones (950) over the study's state: its batch, kind, stage, class, role, "
+                            "central law, centre and the size it holds to"),
+        "zone_edges.ndjson.gz": (_once(rows.zone_edges), "edge of a zone",
+                                 "the view zone_edges (950): its parameter, side, bracket, the laws either side and "
+                                 "whether it held"),
+        "classes.ndjson.gz": (_once(rows.classes), "class",
+                              "the view classes (950) over the class reader's block of the newest dex the folder "
+                              "wrote (949): the eight settled words, laws, zones, scheme 916 as its projection, the "
+                              "outcomes"),
+        "law_class.ndjson.gz": (_once(_law_class), "law", "the view law_class (950): each law's class"),
+        "outcomes.ndjson.gz": (_once(rows.outcomes), "outcome",
+                               "the view outcomes (950): each outcome, its readings, laws and starts"),
+    }

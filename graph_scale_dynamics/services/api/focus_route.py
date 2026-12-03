@@ -100,7 +100,19 @@ def top(repo) -> dict:
     from graph_scale_dynamics.operations import push, register
     state = focus.load(repo)
     return dict(push.reading(repo, state), focus=state is not None,
-                register=register.named_now(register.top_of(repo), state))
+                register=register.named_now(register.top_of(repo), state), classes=classes_of(repo))
+
+
+def classes_of(repo) -> dict | None:
+    from graph_scale_dynamics.classes import reader
+    from graph_scale_dynamics.operations import rows
+    if not hasattr(repo, "conn"):
+        return None
+    found = rows.classes(repo)
+    held = repo.conn.execute("SELECT written_utc FROM study_state WHERE key=?", (reader.ROW,)).fetchone()
+    return {"contract": reader.CONTRACT, "rule": reader.RULE["class"], "classes": found,
+            "outcomes": rows.outcomes(repo), "laws": sum(int(entry["laws"] or 0) for entry in found),
+            "written_utc": held["written_utc"] if held else None}
 
 
 def law(repo, query: dict) -> dict:
