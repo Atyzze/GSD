@@ -151,3 +151,25 @@ NDJSON; 948 moves the three frozen run sources for the islands path only; no cal
 from the same host model, the 27-cell check on another; the starts above on from 187, filled in as islands in 186
 read and not acting; the reading first (B and C in 945), the data layer next, the reading layer on B's answer, then
 outward (the replications, a short paper, letters to their authors) after 953.
+
+## What was made (953)
+
+Each build against the acceptance above; what it left is said where it left it, and gathered here.
+
+| build | made | read against its acceptance | left |
+|---|---|---|---|
+| 945 | readings B and C, this design, the audits, 185's record, GSD B945 | B and C judged against criteria committed first: a law's terms predict four of its words in five, the class read as its eight settled words; no arm brings P1 from empty to its lattice | |
+| 946 | the dex of contract 3 with its calibration table inside, `tools/dex.py convert`, a bundle keeping each evidence file once | dex 185 reads as on 944 and the same in every field to contract 3 and back; 4.0 MB with its table; a fresh folder takes the table with no cell measured | |
+| 947 | schema 3: `seed_chains` and the views over what the fleet writes | the slice's chain-run rows equal its envelopes to the bit, its readings and rung readings the bundle's | |
+| 948 | the seed policy (tied, islands) and the registry of starts | 60 of 185's coupled seeds tied to the bit; as islands every twin the same and all 360 skipped chains run | |
+| 949 | the class reader | 315 of 315 laws keep their 916 class, none moves under 30 orders, 0.39% of law pairs under noise; the known answers' A2 and A3 hold, **A1 fails on 14 of 720 lattice cells** (12 of D4), each left unanchored, none at another dimension | whether an outcome should anchor by dimension alone |
+| 950 | the study's state as rows, the zones, edges and classes as views | the flag 86,739 bytes of 185's 1,611,547; every page and the dex read the state whole | "batches" to 951; **the seed looked up by its identity not made** (its key folds in the engine's sources) |
+| 951 | the pages on the rows: a law's class first, each start beside its control, the Top page's classes, the rows in the bundle | the smoke cases on the new payloads; a bundle's tables as the views read them | **"batches" on every page not made** (220 places of text, 470 of the smoke harness) |
+| 952 | study 186 the proof run, its criterion, `tools/study_compare.py`; 935's 186 renumbered 187 | REHEARSAL_RESULT | the two settling seeds at 16,384, for 187 |
+| 953 | the handover, a consolidation | no file of behaviour moved; the read-first set under 30,000 tokens | |
+
+**What the overhaul found beside what it made.** 185's own decisions do not replay whole on 944, the build they were
+read on, nor on 952: of 17,127 decision sequences 61 give `stop` where 185 ran on (the price of 942 against
+944's), one holds a decision with no inputs to replay, and 10,109 of 17,225 decisions differ in one recorded fact
+(`first_chunk.from_sizes`, empty when written, filled on replay). 186 is read against what 185's facts give now.
+
