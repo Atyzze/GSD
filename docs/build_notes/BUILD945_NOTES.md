@@ -62,4 +62,4 @@ and reading B chosen by its own numbers as its criterion says), `test_the_moves_
 
 ## Verification
 
-GATE_RESULT
+4609 passed, 41 skipped in 1487.51s (3 lanes at once)
