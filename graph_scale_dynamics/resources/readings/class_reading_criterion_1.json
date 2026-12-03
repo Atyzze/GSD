@@ -1,0 +1,45 @@
+{
+ "contract": "gsd-class-reading-criterion-1",
+ "committed_utc": "2026-12-03T17:46:00Z",
+ "committed_before": "the tree's tools/class_reading.py read study 185's bundle (14:43Z) and dex 185 (14:46Z). The same numbers were previewed in the sandbox the same day by scripts outside the tree, for the overhaul and zoom-out documents the operator read; the rules below were set after that preview and name what it found, so this reading confirms that the tree's tools give those numbers and fixes the choice they lead to. It is not a test of a fresh hypothesis",
+ "question": "The operator's (2026-12-03 18:10): before the classes and the starts are redone, what is a class for, how many need there be, and which starts and probes are worth running? The zoom-out's answer, agreed at 18:30: a class is a result, named in the shared language, and decisions read it. This reading measures how much of a law's reading its terms predict, what each start and probe adds, how readings are grouped into outcomes and which class a law is given, so that 949 builds the class reader on what is measured",
+ "read_on": {
+  "bundle": "tables/laws.ndjson.gz (each law's spec), tables/chains.ndjson.gz (which seeds ended at the cap) and every campaign's 28-decision-engine.json every_chain values at 4,096 and 1,024: the eight words of every law with all eight starts read at 4,096, by today's rules (observability/conditions.of_start)",
+  "dex": "every law of the dex's zones with all eight starts and their numbers: its words, numbers and standard errors at 4,096 and its words at 16,384 (conditions.above); the calibration cells of the tree's seed table, the same cells as 185's (cells hash f523d0ba)"
+ },
+ "methods": {
+  "nearest_neighbours": "9 neighbours by Euclidean distance on standardised numbers, 5 folds shuffled by seed 0; the paper's numbers are research/degree_screen.py's degree, gap, pinned, shape against degree and per node with its class (7) and verdict (3) as ones and zeros; the law's are beta, zero temperature, locality, the add and swap shares, and per term present, its signed coupling as log10(1 + 1000|c|), and k",
+  "paper_categories": "a table on the screen's class and verdict, the screen's degree below, at or above the start's own degree (for empty and random the degree itself), and zero temperature",
+  "the_other_seven": "a table on the other seven starts' words; where those seven are new to the fold, the law's nearest neighbours",
+  "noise": "each probe moved by a normal draw of its own standard error, the words read again by today's rules, 20 draws from seed 17 (outcomes: seed 5); a law pair moves when the draw changes whether the two share a class",
+  "anchored": "a reading that reads a dimension is anchored at D (1 to 4) when each of its d_s, d_V and d_w lies within the instrument's margin (observability/schemes.margin_of) of the calibration table's ring, square, cubic or hypercubic lattice at the nearest size, the nearest D first; the rest are grouped by complete linkage at the same margin, apart by word and by which probes read"
+ },
+ "parts": {
+  "B1": {
+   "what": "the paper: each start's word at 4,096 predicted by the most common word, by the paper's categories and by nearest neighbours on the paper's and the law's numbers",
+   "expected": "nearest neighbours right for at least 0.75 of laws on every start (preview 0.79 to 0.83; a random forest outside the tree, which the project does not depend on, 0.86 to 0.88)"
+  },
+  "B2": {
+   "what": "the starts: each start's word predicted from the other seven and the law",
+   "rule": "a start is worth running on today's terms where this is right for less than 0.95 of laws",
+   "expected": "all eight worth running (preview: the two starts most alike give the same word in 0.907 of laws)"
+  },
+  "B3": {
+   "what": "the probes, on dex 185's start readings at 4,096: the share whose word changes, and of those that read a dimension the share whose anchor changes, when one probe is taken out",
+   "rule": "a probe is worth reading where taking it out changes a word or an anchor of at least 0.01 of the readings",
+   "expected": "not predicted"
+  },
+  "B4": {
+   "what": "the outcomes, on dex 185's settled readings: four groupings, in this order: anchored, complete linkage, a fixed grid, the first example lowest first (today's)",
+   "rule": "the first grouping that is order-free (no law's class moves under 30 random orders), moves at most 0.005 of law pairs under noise, and leaves at most 0.01 of the pairs it puts in one outcome further apart than the rule",
+   "expected": "anchored (preview: order-free, 0.0036 of law pairs, 381 of 117,107 pairs)"
+  },
+  "B5": {
+   "what": "the class of a law, on dex 185: its role; its scheme 916 key (today's); its eight settled words (a word that differs at 16,384 is unsettled); its settled words and outcomes (B4's grouping). Each with its classes, the classes holding nine tenths of the laws, the law pairs and laws moved under noise, and whether every class lies inside one class of scheme 916",
+   "rule": "the class 949 reads is the finest that lies inside scheme 916's classes and moves at most twice the law pairs the settled words move under noise",
+   "expected": "the settled words and outcomes"
+  }
+ },
+ "passes": "when B1's expectation holds and B2, B4 and B5 choose what is expected; B3 is a reading",
+ "what_follows": "949 builds the class reader on B4's grouping and B5's class, scheme 916 its projection so 185's classes are read as they were; a start B2 finds redundant on today's terms is named for the operator and stays on in 186, which is 185's control; a probe B3 finds no use for is named and stays (the instrument does not move in builds 945 to 953). Anything failing is named with its numbers and no rule is moved"
+}
