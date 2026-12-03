@@ -27,7 +27,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--was", type=Path, required=True, help="185's bundle, unpacked or its .tar.zst")
     parser.add_argument("--was-dex", required=True, help="dex 185, its folder or .tar.zst")
     parser.add_argument("--study", default="186", help="the runs of the new dex compared: this study's own")
-    parser.add_argument("--was-study", default="185", help="the runs of the old dex compared: this study's own")
+    parser.add_argument("--was-study", default="",
+                        help="the runs of the old dex compared: this study's own (none: all of them)")
     parser.add_argument("--digits", type=int, default=SC.DIGITS, help="a rung's floats the same to this many digits")
     parser.add_argument("--json", help="write the whole comparison here")
     args = parser.parse_args(argv)

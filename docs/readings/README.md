@@ -115,15 +115,17 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   and as a page here, `class_reading_1_judged.md` (B5 fails, the rest hold: the paper and the law's terms predict 79
   to 83% of each start's word, every start adds to the other seven, the outcomes are grouped anchored, and the class
   949 reads is the eight settled words, the outcomes moving eight times the law pairs under noise).
-* Study 186, the overhaul's proof run (952): its design and criterion,
-  `graph_scale_dynamics/resources/readings/study_186_design.json` and `study_186_criterion.json` (P1 to P5, read by
-  `tools/study_compare.py`), committed before anything was read, and `study_186_criterion_2.json`, which supersedes
-  it before 186 starts: 186 read on the runs 185 made itself, floats to 12 digits. 935's design for 186 is
-  `study_187_design.json` and `study_187_criterion.json`, renumbered at 952. The rehearsals (`tools/proof_rehearsal.py`):
-  rehearsal 1 of 20 laws of dex 185, `proof_rehearsal_criterion_1.json` and `proof_rehearsal_1_judged.json` (R1 fails
-  on 5 of 200 runs, lattice chains at 4,096 recorded by 178, 181 and 182; R2 on 8 of 60 rungs, within 1.8e-15), read
-  again on build 944 alike in every one (`proof_rehearsal_1_control_944.json`); rehearsal 2 of the 10 laws whose runs
-  185 made itself, `proof_rehearsal_criterion_2.json` and `proof_rehearsal_2_judged.json`.
+* Study 186, the overhaul's proof run (952): its design `graph_scale_dynamics/resources/readings/study_186_design.json` and its criteria, each committed
+  before 186 starts and the later superseding the earlier: `graph_scale_dynamics/resources/readings/study_186_criterion.json`,
+  `graph_scale_dynamics/resources/readings/study_186_criterion_2.json` and `graph_scale_dynamics/resources/readings/study_186_criterion_3.json`, the one `tools/study_compare.py` reads (every
+  run both hold, floats to 12 digits). 935's design for 186 is `graph_scale_dynamics/resources/readings/study_187_design.json` with
+  `graph_scale_dynamics/resources/readings/study_187_criterion.json`, renumbered at 952. The rehearsals (`tools/proof_rehearsal.py`): rehearsal 1 of 20
+  laws of dex 185, `graph_scale_dynamics/resources/readings/proof_rehearsal_criterion_1.json` and `graph_scale_dynamics/resources/readings/proof_rehearsal_1_judged.json` (R1 fails on 5 of
+  200 runs, R2 on 8 of 60 rungs within 1.8e-15), 944 reading the 13 alike in
+  `graph_scale_dynamics/resources/readings/proof_rehearsal_1_control_944.json`, and its seeds run twice read again each against its own record in
+  `graph_scale_dynamics/resources/readings/proof_rehearsal_1_again_judged.json` (201 of 209 runs); rehearsal 2 of the 10 laws whose runs 185 made itself,
+  `graph_scale_dynamics/resources/readings/proof_rehearsal_criterion_2.json`, `graph_scale_dynamics/resources/readings/proof_rehearsal_2_judged.json` (R1 fails on its 6 seeds run twice) and
+  `graph_scale_dynamics/resources/readings/proof_rehearsal_2_again_judged.json` (whole: 106 of 106 runs to the bit, 30 of 30 rungs).
 * Study 185's record (945, `tools/study_record.py`), the reference 186 is read against: every law of dex 185 with its
   words at 4,096 and 16,384 and its scheme 916 class, and every zone,
   `graph_scale_dynamics/resources/readings/study_185_record.json`.

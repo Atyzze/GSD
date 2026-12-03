@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 CONTRACT = "gsd-study-compare-2"
-CRITERION = "study_186_criterion_2.json"
+CRITERION = "study_186_criterion_3.json"
 DIGITS = 12
 RECORD = "study_185_record.json"
 DECIDED = ("action", "rule", "next_n", "at_n")
@@ -204,7 +204,7 @@ def zones(new: dict, was: dict) -> dict:
 
 
 def compared(new_bundle: Path, new_dex, was_bundle: Path, was_dex, tree, record: dict, *,
-             new_study: str | None = "186", was_study: str | None = "185", digits: int | None = DIGITS) -> dict:
+             new_study: str | None = "186", was_study: str | None = None, digits: int | None = DIGITS) -> dict:
     new, was = part_of(new_dex, tree), part_of(was_dex, tree)
     return {"contract": CONTRACT,
             "new": {"dex": new.get("name"), "bundle": Path(new_bundle).name, "study": new_study},

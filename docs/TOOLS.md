@@ -1398,21 +1398,19 @@ it cannot run. On study 183's bundle of 2026-12-02T04:05Z it reads P5 and P8 as 
 ## tools/study_compare.py
 
 Study 186 read against study 185 (952, `research/study_compare.py`, contract `gsd-study-compare-2`; criterion
-`graph_scale_dynamics/resources/readings/study_186_criterion_2.json`, P1 to P5, which supersedes
-`study_186_criterion.json`). By default 186's own runs against 185's own (`--study 186 --was-study 185`), the runs
-185 made on 942 to 944, the builds the overhaul started from: every chain both dexes hold under the same execution
-(law, N, seed, start and the run rebuilt from the study's design) to the bit (P1); each start's numbers at 4,096 of
-the laws 185 read itself, and each rung reading of the same seeds, analysis version and campaign, to `--digits` (12)
-significant digits (P2); every word at 4,096 and the class of scheme 916 of those laws, and every word at 16,384,
-against `study_185_record.json` (P3); each decision sequence of 186 against 185's own facts replayed on this build's
-rules (P4); each zone of the same class and term set, its centre and its edges within a step (P5,
-`operations/seed_edges.py`). The laws dex 185 carries from 176 to 184 are counted beside and judged against nothing.
-On 185 against itself (952's notes): P1 1,560 of 1,560 chains, P2 1,016 of 1,016 numbers and 58 of 58 rungs, P3 127
-of 127 laws (188 carried), P5 95 of 95 zones; 62 of 185's 17,127 decision sequences are given otherwise by its own
-facts on these rules (61 `stop` where 185 ran on, 942's price; one with no inputs), the same 62 on 944's.
+`graph_scale_dynamics/resources/readings/study_186_criterion_3.json`, P1 to P5, which supersedes the first two). By
+default 186's own runs against every run dex 185 holds under the same execution (`--study 186`; `--was-study 185`
+for 185's own alone): every chain both dexes hold under the same execution (law, N, seed, start and the run, recorded
+or rebuilt from the study's design) to the bit (P1); each start's numbers at 4,096, and each rung reading of the same
+seeds, analysis version and campaign, to `--digits` (12) significant digits (P2); every word at 4,096 and 16,384 and
+the class of scheme 916 against `study_185_record.json` (P3); each decision sequence of 186 against 185's own facts
+replayed on this build's rules (P4); each zone of the same class and term set, its centre and its edges within a step
+(P5, `operations/seed_edges.py`). On 185 against itself (952's notes): P1, P2, P3 and P5 whole on every run and on 185's own alone; 62 of 185's 17,127
+decision sequences are given otherwise by its own facts on these rules (61 `stop` where 185 ran on, 942's price; one
+with no inputs), the same 62 on 944's.
 
     python3 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185>
-        [--study 186] [--was-study 185] [--digits 12] [--json <out>]
+        [--study 186] [--was-study <study>] [--digits 12] [--json <out>]
 
 ## tools/proof_rehearsal.py
 
@@ -1420,13 +1418,14 @@ facts on these rules (61 `stop` where 185 ran on, 942's price; one with no input
 taken by rule, one class of scheme 916 at a time (the laws with no class after them), run again from the dex alone
 (the executions rebuilt from each study's design, `operations/zone_bench.py`) on seeds 0 to 2 at 64, 256 and 1,024
 and seed 0 at 4,096; each chain against its record to the bit, each rung read by the analyser's own analysis and
-rung summary against the dex's reading, to the last digit or to `--digits`. Rehearsal 1 (criterion
-`proof_rehearsal_criterion_1.json`, 20 laws of any study) and rehearsal 2 (`proof_rehearsal_criterion_2.json`,
-`--study 185 --digits 12`, every law whose runs 185 made itself); `--write` writes the judged reading `--name` into the
-tree's readings.
+rung summary against the dex's reading, to the last digit or to `--digits`; a seed run twice under two executions is
+two runs, each against its own chains (`zone_bench.spec_of` since 952), and `--again <its --json>` runs again only
+those of an earlier rehearsal. Rehearsal 1 (criterion `proof_rehearsal_criterion_1.json`, 20 laws of any study) and
+rehearsal 2 (`proof_rehearsal_criterion_2.json`, `--study 185 --digits 12`, every law whose runs 185 made itself);
+`--write` writes the judged reading `--name` into the tree's readings.
 
     python3 tools/proof_rehearsal.py <dex 185> [--laws 20] [--study 185] [--digits 12] [--engine rust]
-        [--criterion <name>] [--name <judged name>] [--json <out>] [--write]
+        [--again <an earlier --json>] [--criterion <name>] [--name <judged name>] [--json <out>] [--write]
 
 ## tools/study_185_reading.py
 

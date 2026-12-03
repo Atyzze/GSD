@@ -1,0 +1,460 @@
+{
+ "contract": "gsd-proof-rehearsal-1",
+ "engine": "rust",
+ "study": "185",
+ "digits": 12,
+ "laws": [
+  {
+   "law": "ff5f2a29de5e8286b732ae1eeb1a67dc73a8f368c915459a60b816dbee6128d9",
+   "class_916": "makes more than a line from empty or random; keeps triangular, bcc and tesseract; the rest another dimension",
+   "source": "study 185's folder",
+   "study": "185",
+   "campaign_id": "11"
+  },
+  {
+   "law": "08fa2a6132732addb02fb97fd70c06927876a0a3eb965478d6d24f4a9a3d039a",
+   "class_916": null,
+   "source": "study 185's folder",
+   "study": "185",
+   "campaign_id": "4"
+  },
+  {
+   "law": "20a19e012f8e2289dc2f5be968a8d6cdcc0a149e5f1b0335841ef22427663538",
+   "class_916": null,
+   "source": "study 185's folder",
+   "study": "185",
+   "campaign_id": "4"
+  },
+  {
+   "law": "73823127e80ffaaf32aaf7ce4cbe3299762c640fe654ad395ab7b532e685036f",
+   "class_916": null,
+   "source": "study 185's folder",
+   "study": "185",
+   "campaign_id": "11"
+  },
+  {
+   "law": "79cf50c5101c71b7d05efe620d42e6924b9c5a5a0eabdadd6349876a4e6cfcff",
+   "class_916": null,
+   "source": "study 185's folder",
+   "study": "185",
+   "campaign_id": "4"
+  },
+  {
+   "law": "7f849e21f1a7b1136e6257d63eb2aacae01af73ade4faed8d4d61a428d7907e4",
+   "class_916": null,
+   "source": "study 185's folder",
+   "study": "185",
+   "campaign_id": "11"
+  },
+  {
+   "law": "9ca2d31fdacbbfcd644c4af3a4a39da8c6103d5c2b1bce1f62cb90a44556d514",
+   "class_916": null,
+   "source": "study 185's folder",
+   "study": "185",
+   "campaign_id": "4"
+  },
+  {
+   "law": "b6bef832cc530ae9115a64742f731bf19887bd948b10eb4465dee020d9ca0cff",
+   "class_916": null,
+   "source": "study 185's folder",
+   "study": "185",
+   "campaign_id": "4"
+  },
+  {
+   "law": "d1e544dc587df8975d9c8b326a0ada6932fd9c502a1d1bc3ced7f55ae475a9ec",
+   "class_916": null,
+   "source": "study 185's folder",
+   "study": "185",
+   "campaign_id": "3"
+  },
+  {
+   "law": "fedb4205bf4e6d99ab2d8825cf69e274f8c13b14b661a18a1df1cb8da38a695e",
+   "class_916": null,
+   "source": "study 185's folder",
+   "study": "185",
+   "campaign_id": "11"
+  }
+ ],
+ "usable_laws": 10,
+ "jobs": 106,
+ "chains": 848,
+ "jobs_to_the_bit": 106,
+ "rungs": 30,
+ "rungs_to_the_last_digit": 30,
+ "seconds": 1672.6,
+ "recorded_seconds": 748.3,
+ "seeds_run_twice": [
+  [
+   "08fa2a6132732addb02fb97fd70c06927876a0a3eb965478d6d24f4a9a3d039a",
+   4096,
+   0
+  ],
+  [
+   "20a19e012f8e2289dc2f5be968a8d6cdcc0a149e5f1b0335841ef22427663538",
+   4096,
+   0
+  ],
+  [
+   "79cf50c5101c71b7d05efe620d42e6924b9c5a5a0eabdadd6349876a4e6cfcff",
+   4096,
+   0
+  ],
+  [
+   "9ca2d31fdacbbfcd644c4af3a4a39da8c6103d5c2b1bce1f62cb90a44556d514",
+   4096,
+   0
+  ],
+  [
+   "b6bef832cc530ae9115a64742f731bf19887bd948b10eb4465dee020d9ca0cff",
+   4096,
+   0
+  ],
+  [
+   "ff5f2a29de5e8286b732ae1eeb1a67dc73a8f368c915459a60b816dbee6128d9",
+   4096,
+   0
+  ]
+ ],
+ "run_again": 12,
+ "pairing": "each run paired with its own record (operations/zone_bench.spec_of keys a job by its execution since 952): a seed run twice under two executions is two runs, each against its own chains",
+ "criterion": "gsd-proof-rehearsal-criterion-1",
+ "holds": {
+  "R1": true,
+  "R2": true
+ },
+ "passes": true,
+ "apart": [],
+ "rungs_apart": [],
+ "rung_results": [
+  {
+   "law": "08fa2a6132732addb02fb97fd70c06927876a0a3eb965478d6d24f4a9a3d039a",
+   "n": 64,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "08fa2a6132732addb02fb97fd70c06927876a0a3eb965478d6d24f4a9a3d039a",
+   "n": 256,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "08fa2a6132732addb02fb97fd70c06927876a0a3eb965478d6d24f4a9a3d039a",
+   "n": 1024,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "20a19e012f8e2289dc2f5be968a8d6cdcc0a149e5f1b0335841ef22427663538",
+   "n": 64,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "20a19e012f8e2289dc2f5be968a8d6cdcc0a149e5f1b0335841ef22427663538",
+   "n": 256,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "20a19e012f8e2289dc2f5be968a8d6cdcc0a149e5f1b0335841ef22427663538",
+   "n": 1024,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "73823127e80ffaaf32aaf7ce4cbe3299762c640fe654ad395ab7b532e685036f",
+   "n": 64,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "73823127e80ffaaf32aaf7ce4cbe3299762c640fe654ad395ab7b532e685036f",
+   "n": 256,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "73823127e80ffaaf32aaf7ce4cbe3299762c640fe654ad395ab7b532e685036f",
+   "n": 1024,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "79cf50c5101c71b7d05efe620d42e6924b9c5a5a0eabdadd6349876a4e6cfcff",
+   "n": 64,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "79cf50c5101c71b7d05efe620d42e6924b9c5a5a0eabdadd6349876a4e6cfcff",
+   "n": 256,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "79cf50c5101c71b7d05efe620d42e6924b9c5a5a0eabdadd6349876a4e6cfcff",
+   "n": 1024,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "7f849e21f1a7b1136e6257d63eb2aacae01af73ade4faed8d4d61a428d7907e4",
+   "n": 64,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "7f849e21f1a7b1136e6257d63eb2aacae01af73ade4faed8d4d61a428d7907e4",
+   "n": 256,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "7f849e21f1a7b1136e6257d63eb2aacae01af73ade4faed8d4d61a428d7907e4",
+   "n": 1024,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "9ca2d31fdacbbfcd644c4af3a4a39da8c6103d5c2b1bce1f62cb90a44556d514",
+   "n": 64,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "9ca2d31fdacbbfcd644c4af3a4a39da8c6103d5c2b1bce1f62cb90a44556d514",
+   "n": 256,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "9ca2d31fdacbbfcd644c4af3a4a39da8c6103d5c2b1bce1f62cb90a44556d514",
+   "n": 1024,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "b6bef832cc530ae9115a64742f731bf19887bd948b10eb4465dee020d9ca0cff",
+   "n": 64,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "b6bef832cc530ae9115a64742f731bf19887bd948b10eb4465dee020d9ca0cff",
+   "n": 256,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "b6bef832cc530ae9115a64742f731bf19887bd948b10eb4465dee020d9ca0cff",
+   "n": 1024,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "d1e544dc587df8975d9c8b326a0ada6932fd9c502a1d1bc3ced7f55ae475a9ec",
+   "n": 64,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "d1e544dc587df8975d9c8b326a0ada6932fd9c502a1d1bc3ced7f55ae475a9ec",
+   "n": 256,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "d1e544dc587df8975d9c8b326a0ada6932fd9c502a1d1bc3ced7f55ae475a9ec",
+   "n": 1024,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "fedb4205bf4e6d99ab2d8825cf69e274f8c13b14b661a18a1df1cb8da38a695e",
+   "n": 64,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "fedb4205bf4e6d99ab2d8825cf69e274f8c13b14b661a18a1df1cb8da38a695e",
+   "n": 256,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "fedb4205bf4e6d99ab2d8825cf69e274f8c13b14b661a18a1df1cb8da38a695e",
+   "n": 1024,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "ff5f2a29de5e8286b732ae1eeb1a67dc73a8f368c915459a60b816dbee6128d9",
+   "n": 64,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "ff5f2a29de5e8286b732ae1eeb1a67dc73a8f368c915459a60b816dbee6128d9",
+   "n": 256,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  },
+  {
+   "law": "ff5f2a29de5e8286b732ae1eeb1a67dc73a8f368c915459a60b816dbee6128d9",
+   "n": 1024,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compared": 29,
+   "to_the_last_digit": true
+  }
+ ]
+}

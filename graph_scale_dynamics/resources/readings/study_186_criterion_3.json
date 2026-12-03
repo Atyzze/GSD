@@ -1,0 +1,33 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "186",
+ "committed_utc": "2026-12-03T23:20:06Z",
+ "committed_before": "study 186's first start, in any folder, and before any law it names is run in it; it supersedes study_186_criterion_2.json and study_186_criterion.json, which stay as committed",
+ "supersedes": [
+  "graph_scale_dynamics/resources/readings/study_186_criterion_2.json",
+  "graph_scale_dynamics/resources/readings/study_186_criterion.json"
+ ],
+ "design": "graph_scale_dynamics/resources/readings/study_186_design.json",
+ "design_sha256": "4553d6b895d318417ceb4032fca04cae2cc83cb51df477c02bf98c58c645219f",
+ "question": "The operator's (2026-12-03 15:53): after the overhaul's builds, study 186 must run and give numbers close enough to show the science unchanged and only the data structures leaner. Run as 185 on 185's own seeds and seed policy, does 952 read 185's laws as 942 to 944 did?",
+ "why_a_third": "criterion 2 read 186 on 185's own runs alone, for a reason that did not hold: the 5 runs rehearsal 1 found apart, and build 944 read alike, were each a seed run twice under two executions that the rehearsal paired with the other run's record (operations/zone_bench.spec_of keyed a job by its seed alone; fixed at 952). Each run against its own record, rehearsal 2 holds whole (proof_rehearsal_2_again_judged.json: every run 185 made itself, 106 runs and 848 chains, to the bit; 30 rungs to 12 digits) and rehearsal 1's seeds run twice are read again the same way (proof_rehearsal_1_again_judged.json). What stays from rehearsal 1 is the floor of floats: 8 rungs differ from the record by at most 1.8e-15, the operator's host against this sandbox, 944 and 952 alike. So 186 is read as criterion 1 reads it, every chain, number, word and class both hold, its floats to 12 significant digits",
+ "read_on": "tools/study_compare.py <186's bundle> --dex <the dex 186's folder writes> --was <185's bundle> --was-dex <dex 185> (its defaults: 186's own runs against every run dex 185 holds under the same execution, floats to 12 significant digits), against graph_scale_dynamics/resources/readings/study_185_record.json",
+ "numbers_from": "study 185 itself: its bundle (study_185_2026-12-03T14-43-59Z), its dex (dex_185_2026-12-03T14-46-25Z, sha256 8b568d4a...) and its record (945): 315 laws read, 295 at two sizes, 37 classes of scheme 916, 128 zones",
+ "predictions": {
+  "P1": "every chain of dex 185's chains table that 186 runs again (the same law, N, seed and start under the same execution) is the same to the bit: its termination, final and peak edges, largest degree, moves, accepted moves and work",
+  "P2": "each start's numbers at 4,096 in the dex 186 writes are dex 185's to the digits dex 185 stores, for every law both read at 4,096 on seeds 0 to 2, and each rung reading both hold of the same seeds under the same executions is the same to 12 significant digits",
+  "P3": "every word at 4,096 and at 16,384 on seed 0, and the class of scheme 916, of each of the 315 laws 185's record reads, is the record's wherever 186 reads it",
+  "P4": "every decision 186 makes on a law 185 decided is the decision 185's own facts give on 952's rules (tools/replay_bundle.py's replay of 185's bundle on 952)",
+  "P5": "each zone 186 maps has the centre of 185's zone of the same class and term set, and each of its edges lies within one step of 185's"
+ },
+ "may_differ": [
+  "the order the zones are taken in",
+  "a search given up on its clock",
+  "the second size's wait",
+  "the laws 185 decided under 942's price",
+  "anything 186 alone holds: a law, size or seed 185 did not run"
+ ],
+ "not_predicted": "how long 186 takes, its memory, how many laws the blind batches reach before the operator stops it",
+ "passes": "when P1 to P5 hold over everything both studies hold",
+ "what_follows": "holding: the overhaul moved no science, and 187 (935's design for 186: every zone searched again on seeds 3 to 5) runs on the same build. A prediction failing is named law by law, chain by chain, with the first build of 945 to 952 that moves it, found by running the failing seed on each; nothing is excused"
+}

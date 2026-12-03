@@ -687,12 +687,12 @@ chain seeds and seed policy (tied), with one plan key more: `focus_plan.search.c
 a rung only with the reading of the same seeds under the same executions, analysis version and campaign; the words
 and 916 classes against 185's record; each decision sequence (campaign, law, size) against what 185's own facts give
 on this build's rules (`decisions/replay.replay`); each zone of the same class and term set by its centre and its
-edges (`seed_edges.compare`). By default only each study's own runs are compared (`--study 186 --was-study 185`) and
-floats to 12 significant digits: dex 185 carries most of its readings from studies 176 to 184, made on builds before
-942, and 952's first rehearsal found lattice chains among them that 944 itself runs otherwise
-(`proof_rehearsal_1_control_944.json`), so 186 is read where 185 ran itself, on the builds the overhaul started from
-(`study_186_criterion_2.json`). **The rehearsals** (`research/proof_rehearsal.py`) run laws of dex 185 again from the
-dex alone through the worker's own one-shot run and the analyser's own analysis and rung summary.
+edges (`seed_edges.compare`). 186's own runs are compared with every run dex 185 holds under the same execution, and
+floats to 12 significant digits, the floor between the operator's host and another (`study_186_criterion_3.json`).
+**The rehearsals** (`research/proof_rehearsal.py`) run laws of dex 185 again from the dex alone through the worker's
+own one-shot run and the analyser's own analysis and rung summary. **A seed run twice** under two executions (a law
+pushed again at a size with a larger multiplier, say) is two runs: `zone_bench.spec_of` keys a job by its execution
+since 952, where it kept one execution and the last run's chains, so each run is read against its own record.
 
 ## The seed policy and the registry of starts (948)
 

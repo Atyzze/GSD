@@ -27,19 +27,27 @@ of `docs/agent/OVERHAUL.md`). No schema change, no frozen source (`tools/science
 - **Rehearsal 1** (`tools/proof_rehearsal.py`, `research/proof_rehearsal.py`; criterion
   `proof_rehearsal_criterion_1.json`, committed before any seed was run again): 20 laws of dex 185, one of each of 20
   classes of scheme 916, their seeds 0 to 2 at 64, 256 and 1,024 and seed 0 at 4,096 run again from the dex alone in
-  the Rust engine, each rung read by the analyser's own analysis and summary. **R1 fails**: 195 of 200 runs (1,600
-  chains) are their record to the bit; 5 at 4,096 are not, their bcc and cubic chains run 2 or 4 times shorter or
-  longer than recorded, each recorded by study 178, 181 or 182 on the builds before 942. **R2 fails**: 52 of 60 rungs
-  are the dex's reading to the last digit, 8 are not, by at most 1.8e-15 (`proof_rehearsal_1_judged.json`).
-- **Their control on 944** (`proof_rehearsal_1_control_944.json`): build 944 itself, run in the same sandbox on the
-  same 13, reads each exactly as 952 does. **None of the 13 is the overhaul's**: the 5 runs moved between the builds
-  they were recorded on and 944; the 8 rungs are the operator's host against this sandbox.
-- **So 186 is read where 185 ran itself** (`study_186_criterion_2.json`, committed before 186 starts; the first stays
-  as committed): its chains, rungs, numbers and words against the runs 185 made on 942 to 944, floats to 12
-  significant digits; the laws dex 185 carries from 176 to 184 counted beside and judged against nothing.
-  `tools/study_compare.py` reads it so by default (contract `gsd-study-compare-2`).
+  the Rust engine, each rung read by the analyser's own analysis and summary. As first judged
+  (`proof_rehearsal_1_judged.json`): **R1 failed**, 195 of 200 runs their record to the bit and 5 at 4,096 not, their
+  bcc and cubic chains 2 or 4 times shorter or longer; **R2 failed**, 52 of 60 rungs to the last digit and 8 apart by
+  at most 1.8e-15. Build 944 itself, in the same sandbox, read all 13 exactly as 952 did
+  (`proof_rehearsal_1_control_944.json`), so none is the overhaul's.
 - **Rehearsal 2** (`proof_rehearsal_criterion_2.json`, committed before it ran): the 10 laws whose runs 185 made
-  itself, R1 to the bit and R2 to 12 digits: REHEARSAL2_RESULT
+  itself, R1 to the bit and R2 to 12 digits. As first judged (`proof_rehearsal_2_judged.json`): R2 held, 30 of 30
+  rungs; R1 failed, 94 of 100 runs to the bit and 6 at 4,096 not, the same bcc and cubic pattern.
+- **The cause was the rehearsal's, not the engine's.** Each of the 6, and the 5 of rehearsal 1, is a seed the study
+  ran twice under two executions (the same law, size and seed in the same campaign, pushed again at a larger
+  multiplier: x16 then x128, say); `operations/zone_bench.spec_of` (934) keyed a job by its seed alone, kept the first
+  run's execution and the last run's chains, and so compared a run with the other run's record. Keyed by its execution
+  too, a seed run twice is two runs, each against its own chains (952; a test holds it). Run again that way
+  (`--again`), **rehearsal 2 holds whole** (`proof_rehearsal_2_again_judged.json`): 106 of 106 runs, 848 chains, to
+  the bit, and 30 of 30 rungs to 12 digits, every run 185 made itself on 942 to 944 come again on 952. Rehearsal 1's
+  seeds run twice, run again the same way (`proof_rehearsal_1_again_judged.json`): 201 of 209 runs (1,672 chains) to the bit; the 8 apart are each the second run of a seed run twice, escalated to x32 or x128 by a longer chain in a study before 185, whose execution the dex does not record: rebuilt from the study's design today (its cap x64, its budget 1.6e12 units) it runs otherwise (7) or is refused by its budget (1), so rehearsal 1 still fails as its criterion reads it, for the reach of a rebuilt execution and not for anything 952 runs. What stays of
+  rehearsal 1 is the floor of floats: 8 rungs within 1.8e-15 of a record read on the operator's host.
+- **186's criterion, three times, each before it starts** (the first two stay as committed): the first read every
+  run to the last digit; the second, on rehearsal 1 and its control, read 185's own runs alone, for a reason the
+  pairing then explained away; **the third** (`study_186_criterion_3.json`), which `tools/study_compare.py` reads by
+  default, reads every run dex 185 holds under the same execution as 186's own, its floats to 12 significant digits.
 
 ## What 952 leaves, and why
 
