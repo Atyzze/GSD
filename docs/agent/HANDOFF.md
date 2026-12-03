@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 944
+# Handoff: the state of GSD at build 945
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -14,11 +14,13 @@ folder; since 918 the dex is a register of zones only, a law a reading inside a 
 **Where it stands.** Study 184 (927) is the first to map its zones to the end by itself: 118 zones, 315 laws, the
 zoning done in 7.5 hours, then the blind draw (935's notes). None of its laws makes a dimension above 1 from empty or
 random; most keep a lattice they are given, and most of what no probe reads is a random graph at the law's degree
-(936's notes). **Studies 185 and 186** are designed and committed, both reading 184's last dex on one build: 185 on
-seeds 0 to 2, 186 on seeds 3 to 5, so each edge says whether it is the law's or the seeds' (935). A dex is read by
-`tools/dex.py register`, `tools/class_compression.py` and `tools/paper_keepers.py`; a study's bundle by its reader
-(`tools/study_<N>_reading.py`): say first, in one plain sentence, how the study stands, then the cause of each
-prediction that fails.
+(936's notes). **Study 185** (bundle and dex of 2026-12-03 14:43Z and 14:46Z) is the reference of the overhaul: its
+record is committed at 945 (`graph_scale_dynamics/resources/readings/study_185_record.json`). **Study 186** is the
+overhaul's proof run, designed at 952: dex 185 read again on 185's seeds; 935's design for seeds 3 to 5 becomes 187.
+A dex is read by `tools/dex.py register`, `tools/class_compression.py`, `tools/paper_keepers.py` and, since 945,
+`tools/class_audit.py` and `tools/study_record.py`; a study's bundle by its reader (`tools/study_<N>_reading.py`) and
+`tools/data_audit.py`: say first, in one plain sentence, how the study stands, then the cause of each prediction that
+fails.
 
 **How a study goes now** (913 to 927). A dex put into a folder's `import/` is read in, and how it is taken depends
 on what it carries (`operations/register.py`, `mode_for`): the same science from this host model with its laws'
@@ -62,21 +64,19 @@ since 939 a seed on a law's page is evolving, then probing, then whole and read,
 law from empty at small sizes; no lattice law, no parked keeper and no zone's central law mends a damaged lattice, at 16,384 or 2,500 sweeps either; a push's room (925) has
 not run on a real host.
 
-**Not found, so not to be assumed**: whether an edge is the law's or the seeds' (186 asks it); whether one seed at
+**Not found, so not to be assumed**: whether an edge is the law's or the seeds' (187 asks it); whether one seed at
 16,384 classes a law as three would; whether keeping read on paper holds on laws it was not chosen on (936's
 criterion); what 925's push room does on a host. **Answered to the operator, so not asked again**: the engine caps
 the mean degree only; search at 4,096 and confirm at 16,384; a cut seed ran out of work before it came to rest;
 `cooling` is for laws with a temperature; a design with no seeds draws them at the start; the engine on a GPU
 (`docs/ROADMAP.md`).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`): the overhaul the operator asked for on 2026-12-03, designed at 945
-before it is built (classes first, each start's chain its own island, batches, seeds and chain runs as rows), its
-inventory `docs/agent/INVENTORY.md`; study 186 runs on it, 185 the reference. 938 and 939 answered the operator's
-points on 185's pages; 940 ranked every zone's central law by what it heals, 941 ran the clearers longer and larger,
-942 answered their points of 2026-12-03 11:27, 943 made a seed's budget a ceiling from its first chunk and 944, the
-last build of its context, made the push keep what ran, put a press first and gave the law page its controls. What
-929 to 944 made, one line each: `docs/WHERE_WE_ARE.md`, "What 800 to 944 changed";
-in full, each build's notes.
+**What to build** (`docs/agent/NEXT_BUILD.md`): the overhaul the operator agreed to on 2026-12-03 at 18:30, built
+from 946 to 953 by `docs/agent/OVERHAUL.md`. 945 read first: a law's class is its eight settled words, scheme 916 its
+projection, its anchored outcomes beside it; a law's terms predict four of its words in five; every start adds to the
+others; and no run of P1 from empty, a hundred times longer or cooled, reaches its lattice, so the survey's negatives
+are bounded by its dynamics (`docs/build_notes/BUILD945_NOTES.md`). What 929 to 945 made, one line each:
+`docs/WHERE_WE_ARE.md`, "What 800 to 945 changed"; in full, each build's notes.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -94,7 +94,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 944: `docs/WHERE_WE_ARE.md`, "What 800 to 944 changed".
+184. 928: the handover. 929 to 945: `docs/WHERE_WE_ARE.md`, "What 800 to 945 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -302,10 +302,12 @@ again after the paper's three studies, on the final probes, with a criterion wri
 * **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
   933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
   order. 931 to 937 are for the next study. 938 to 944 went to the operator as their archives alone: their session
-  could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`.
-* **Studies 185 and 186** (931, 935) are designed and their criteria committed: 184's design, its last dex taken as
-  recorded and verified one reading a zone first, 185 on seeds 0 to 2 and 186 on seeds 3 to 5. Theirs to start, both
-  on one build (186's control is 185). A class is the outcomes a zone's starts reach (2026-12-01 16:27).
+  could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`;
+  945 to 953 the same.
+* **Studies 185 and 186**: 185 ran on 942 to 944 and is the overhaul's reference (its record committed at 945);
+  186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), and 935's
+  design for seeds 3 to 5 becomes 187. A class is the outcomes a zone's starts reach (2026-12-01 16:27); since 945
+  read as a law's eight settled words, the outcomes beside them.
 * **Answered 2026-12-02 10:08**: the budget inside a first chunk, option C: every first chunk priced before it
   starts, every seed past its budget noted (929 notes, 933 prices). Open: what the pages call a class (932), how
   much a dex taken as recorded is verified before zoning (931); `docs/ROADMAP.md`, "Questions".
@@ -314,7 +316,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
   which wait until the zoning loop is right (2026-12-02 05:08). **Answered 2026-12-03 10:11**: the laws that
   clear a damage run longer and larger (941). **Answered at 942 and 943**: a seed's budget a ceiling from its first
   chunk, the price fitted over three sizes (943). **Answered at 944**: the push keeps what ran, a press runs first,
-  and the overhaul is the next context's (2026-12-03 14:21). A GPU: answered (`docs/ROADMAP.md`).
+  and the overhaul is the next context's (2026-12-03 14:21). **Answered 2026-12-03 18:30**: every recommendation
+  of the overhaul's plan, 945 to 953 (`docs/agent/OVERHAUL.md`). A GPU: answered (`docs/ROADMAP.md`).
 * **The plan to 930 and its questions** (`docs/ROADMAP.md`, "Next, in order", item 2, and "Questions for the
   operator"): a size between rungs kept out of the frozen score; whether a manual push stops the zone search too.
   Answered at 17:40: two reserves of 10 GB; the tabs' plots ours to choose for now.
@@ -325,7 +328,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
 * **Where the older data's archive goes public** (`docs/ROADMAP.md`, "Questions for the operator", from 902): a
   GitHub release now, recommended, and a Zenodo record with a DOI when the paper goes out.
 * **The sampler** (`docs/ROADMAP.md`, "Still open from before 886", item 1): whether a known law must grow its geometry from empty before more
-  compute goes to blind laws from empty.
+  compute goes to blind laws from empty. 945's reading C: P1 does not, a hundred times longer or cooled; replica
+  exchange and a graph grown node by node are the next ways to try, after 953.
 * **Folders**: every pilot folder once read is theirs to delete.
 
 Builds go on without them while nothing waits on them.

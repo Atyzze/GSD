@@ -1,4 +1,4 @@
-# Where we are, at build 944
+# Where we are, at build 945
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,10 +35,10 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-Study 184 ended its zoning 7.5 hours after its second size began (14 predicted) and went back to the blind draw:
-118 zones, 315 laws, 44 classes; 7 of 9 hold (P1 on its premise; 23 zones offered, 24 to 40 predicted). Of 249 laws
-grouped, 193 keep a lattice given, 37 change one into another dimension, 18 end in a line (8 from nothing); none makes a
-dimension above 1 from empty or random. 278 of the 315 run at zero temperature (935's notes). Study 185 (bundle of 2026-12-03 10:22Z) ended its zoning in 6.9 hours (14 predicted), 98 of 98 zones verified to the bit, 8 of 9 holding (P1 on when two were read); its dex holds 48 zones and 323 laws, 8 more than the evening before.
+Study 185 (bundle and dex of 2026-12-03 14:43Z and 14:46Z) is the reference: 128 zones, 325 laws, 315 read with all
+eight starts, 37 classes under scheme 916; 98 of 98 zones verified to the bit, 8 of its 9 predictions holding. Its
+record, every law's words at 4,096 and 16,384 and its class, is committed (945) as what 186 must read again. Study 184
+before it mapped 118 zones; none of either's laws makes a dimension above 1 from empty or random.
 
 ## What they show
 
@@ -50,35 +50,33 @@ twice a random graph's of their degree and their d rises with N, so not a space 
 counts count every seed; the folder's score counts only seeds that stopped changing: 46 laws on 174's bundle of 23:19Z,
 59 on 06:26Z's (four rings at 19, a lattice at 18), and five of 176's first ten score 0.
 
-**What the dex is (913 to 918).** Of its laws none makes a space: most only keep a lattice they were given, the rest
-wear one down or make a line. Since 913 the keepers are parked; since 915 two laws are compared by a margin (on
-181's steps 11 of 12 edges hold at 16,384). Since 918 the dex is zones only, as you asked: about 100 zones hold
-dex 183's 289 laws, each with every reading by its size, run here or imported. Classes are found, not named beforehand: two
-readings are one outcome where the calibration cannot tell them apart. Of 2,304 start readings six outcomes hold
-94% of those that settled: a graph no probe reads, nothing left, a 3D lattice kept, a 2D lattice kept, a line,
-full. On the calibration table the same rule finds one outcome a dimension. Nothing acts on it yet.
+**What the dex is (913 to 945).** Of its laws none makes a space: most only keep a lattice they were given, the rest wear one down or make a line. The keepers are parked (913); since 918 the dex is zones only, each law with every reading by its size. Since 945 a law's class is its eight words that hold at two sizes: 117 classes of dex 185's 315 laws, scheme 916's 37 their projection; a law's terms predict four of its words in five before it runs.
 
 **The trap from empty** (an outside review, and 854's own run): P1, whose lowest energy is the square lattice, gets
 68% to 81% of the way there from empty, worse as N grows. **The planted control (923)** says the moves are not what
-stops it at small sizes: told each edge of a known graph by the energy, the chain from empty rebuilt it edge for edge on 53 of 53 runs, in the moves counting gives, inside the budget to 1,024. By that count it would take 16 budgets at 4,096 and 2,306 at a million: above 1,024 only a law's own slope can lead a graph to a geometry. **And P1's slope does not (924)**: it keeps a torus it is given whole from beta 2 to zero, melts it at beta 1, and mends none: of 320 chains started with 1 in 256 to 1 in 4 of the edges rewired, none came back to the torus's energy, by its own moves or the local walk; with a quarter rewired it ends where the chain from empty ends. **Nor does any keeper of the dex (926)**: of 150 parked keepers on 175 lattices, with 1 edge in 256 rewired, none mends, 3 clear the damage, 84 spread it and 77 lose more than half of the lattice to it: a keeper keeps what is perfect. **Nor does any zone's central law (940)**: 45 laws of 185's dex at all six lattices, 1 edge in 256 and 1 in 16 rewired, ranked by what they heal: none mends; S184-Z21-G0 clears the square and the bcc lattice of the light damage, the probes reading both whole, and two laws keep all six lattices whole and heal none. Run ten times longer and at 16,384 (941), none mends either: most of what cleared at 250 sweeps stops clearing, and S184-Z21-G0 on bcc is the one pair that clears a light damage at every size and length with the probes reading it whole.
+stops it at small sizes: told each edge of a known graph by the energy, the chain from empty rebuilt it edge for edge on 53 of 53 runs, in the moves counting gives, inside the budget to 1,024. By that count it would take 16 budgets at 4,096 and 2,306 at a million: above 1,024 only a law's own slope can lead a graph to a geometry. **And P1's slope does not (924)**: it keeps a torus it is given whole from beta 2 to zero, melts it at beta 1, and mends none: of 320 chains started with 1 in 256 to 1 in 4 of the edges rewired, none came back to the torus's energy, by its own moves or the local walk; with a quarter rewired it ends where the chain from empty ends. **Nor does any keeper of the dex (926)**: of 150 parked keepers on 175 lattices, with 1 edge in 256 rewired, none mends, 3 clear the damage, 84 spread it and 77 lose more than half of the lattice to it: a keeper keeps what is perfect. **Nor does any zone's central law (940)**: 45 laws of 185's dex at all six lattices, 1 edge in 256 and 1 in 16 rewired, ranked by what they heal: none mends; S184-Z21-G0 clears the square and the bcc lattice of the light damage, the probes reading both whole, and two laws keep all six lattices whole and heal none. Run ten times longer and at 16,384 (941), none mends either: most of what cleared at 250 sweeps stops clearing, and S184-Z21-G0 on bcc is the one pair that clears a light damage at every size and length with the probes reading it whole. **Nor do longer runs or a slow cooling (945)**: a hundred times the sweeps brings P1 from empty to 0.78 of the torus's energy at 1,024 and 0.75 at 4,096; cooled from beta 0.5 to 8, 0.83, 0.79 and 0.73 at 16,384; its ends are a glass of squares (d_s 3.7 to 5.1, the torus 2.0). So the survey's negatives are bounded by its dynamics, and the paper must say so.
 
-## What 800 to 944 changed
+## What 800 to 945 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
 studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
 (886 to 901); laws read on paper, zones as classes (903 to 907); the Dex page, zones first (908 to 912); the keepers
 parked, zones side by side, every way of reading a part you can swap, study 183 (913 to 917). 918: the register of
 zones; a dex of your host and science read in with no law run again; a law read only when its probes have ended.
-919 to 937: the pages follow the push and the dex; the planted control and the damaged tori; a push's room; the Dex page one story; every page updated in place; the class the unit of the result; option C on the push; the zoning as a benchmark on three engines; 186 designed as 185's control; the classes compressed; two handovers. 938: your points on 185's pages: the header clock stays on every page; a law's push table has every rung from 64, the four automatic ones marked, how each grew in time and memory, a bar a seed, and a push button a size that climbs every rung below it first; the class phase has no share before it begins; a law is named by its zone or a whole code before a hash, and one held only in the dex opens on its readings over N beside your own seeds; the Top page is one leaderboard, sorted and filtered by any column; the law page in seven tabs, the curves and the run of one size each their own, the run sixteen plots. 939: a seed's bar fills orange while it evolves and green while it is probed, with what is left and when it is read; the Top page's "dex" and "verified up to"; each Dex page phase says what it does and what it counts; +3 seeds on any rung that ran. 940: every zone's central law ranked by what it heals: none mends, one clears two lattices. 941: the clearers run longer and larger: none mends, clearing mostly passes. 942: your points of 11:27: the push table a line a rung (time, memory, seeds read and queued, a bar a seed, one button: +3 seeds, or +1 where only one fits), the class box folds, a picture of the page to A16, a passphrase in the address, the ladder's work unlit. 943: a seed's budget a ceiling from its first chunk; a seed cut before a whole chunk reads nothing and parks its law over budget at that size; the price fitted over three sizes below. 944: a push counts the seeds its law already ran and runs only what is missing; your press runs first, makes room within seconds and asks before it pauses the push; the law page's controls apart from its class, a bar only for a seed running, with its clock; each start's dimension and degree; the picture copied and saved; the handover to a new context, for the overhaul.
+919 to 937: the pages follow the push and the dex; the planted control and the damaged tori; a push's room; the Dex page one story; every page updated in place; the class the unit of the result; option C on the push; the zoning as a benchmark on three engines; 186 designed as 185's control; the classes compressed; two handovers. 938 to 944: your points on 185's pages (the header clock, the push table a line a rung with a bar a seed, the Top page one leaderboard, the law page in tabs with its controls apart), the clearers run longer and larger, a seed's budget a ceiling from its first chunk, a push that counts the seeds its law already ran, your press first; the handover. 945, the overhaul's first build, reads before it builds: what a class is for (a law's class is its eight words that hold at two sizes, scheme 916 its projection; its terms predict four words in five before it runs; every start adds to the others), whether the moves can reach a lattice (no), the design of 946 to 953 (`docs/agent/OVERHAUL.md`), 185's record, and the header's GSD B945.
 
 ## What comes next
 
-185's reading as its reader gives it, and 186's first bundle when it comes (944); then the paper's keepers as a gate once its criterion holds, a size between rungs, a rung read at its first seed. Studies 185 and 186 read 184's last dex.
+The overhaul as you agreed it (18:30), one build after another: 946 the dex of contract 3 with its calibration table
+inside; 947 seeds, chain runs and readings as rows; 948 each start its own island where a design asks, and the
+registry of starts; 949 the class reader on 945's answer; 950 classes and zones as rows, campaigns called batches; 951
+the pages on the rows; 952 study 186 ready, dex 185 read again on 185's seeds; 953 the handover.
 
 ## The decision in front of you
 
-1. **Merge 928 to 944**, in that order. 938 and 939 change what the pages show and add a push to 16,384 and three more seeds of a size, both on your press; nothing 185 runs by itself changes: apply 939 to 185's folder and restart, the study goes on where it is.
-2. The overhaul's design (945, the next context's) comes to you before any of it is built. With 944, a push no longer runs again the seeds its law ran, and +3 seeds starts within seconds whatever the fleet is doing; when every worker runs the law first on the push list, the page asks you first.
+1. **Merge 928 to 945**, in that order. 945 changes nothing that runs (the header reads GSD B945): nothing to apply.
+2. When 952 comes, start 186 in a new folder with dex 185 in its `import/`; 935's design for 186 (seeds 3 to 5) becomes
+   187.
 
 ## Words you will see
 

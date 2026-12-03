@@ -3379,6 +3379,12 @@ check('577: a study bundle row links its front page first', () => {
   if (/front page</.test(oldRow || '')) throw new Error('a bundle made before 577 has no front page, and none is linked');
 });
 
+check('945: the header names the project before its build, GSD B209', () => {
+  const html = String(getElementById('gsdSystemHeader').innerHTML);
+  const mark = (/<span class="gsd-build-dot"><\/span><span title="[^"]*">([^<]*)<\/span>/.exec(html) || [])[1];
+  if (mark !== 'GSD B209') throw new Error(`the header's build mark reads ${mark}`);
+});
+
 check('577, 862 and 889: the nav reads Home, Map, Top, Campaigns, Explorer, Reports, Calibration, System', () => {
   const html = String(getElementById('gsdSystemHeader').innerHTML);
   const order = [...html.matchAll(/class="gsd-nav-link" data-gsd-page="([a-z]+)"/g)].map((m) => m[1]);

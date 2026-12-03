@@ -451,6 +451,64 @@ second chain, and the count carried to the survey's larger sizes as a projection
     python3 tools/planted_control.py run --out <runs.json> [--jobs 2] [--sizes 64,256]
     python3 tools/planted_control.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
 
+## tools/class_reading.py
+
+Reading B of 945, what a class is (contract `gsd-class-reading-1`; criterion
+`graph_scale_dynamics/resources/readings/class_reading_criterion_1.json`, B1 to B5). From a study bundle it reads
+every law's eight words at 4,096 by today's rules and measures how many of them the paper and the law's terms predict
+on held-out laws (`research/class_prediction.py`: nearest neighbours and a table, no dependency beyond numpy), and how
+many each start's word adds beyond the other seven. From a dex it measures which probes decide a word or an anchor,
+four ways to group settled readings into outcomes (anchored on the calibration table's lattices, complete linkage, a
+fixed grid, today's first example) and four classes of a law (role, scheme 916, the eight settled words, the settled
+words and outcomes), each under noise of one standard error, random orders and the projection onto scheme 916
+(`research/class_audit.py`). `--write` writes `graph_scale_dynamics/resources/readings/class_reading_1_judged.json`;
+`--page` writes the page (`docs/readings/class_reading_1_judged.md`). About 40 seconds on 185's bundle and dex.
+
+    python3 tools/class_reading.py --bundle <bundle> --dex <dex.json> [--draws 20] [--write] [--page <judged.md>]
+
+## tools/class_audit.py
+
+The soundness of the classes on any dex (`research/class_audit.py`, the overhaul's sections 4 and 5): the words read
+back from the stored numbers, how many flip under one standard error of noise, how many change between 4,096 and
+16,384, the four groupings of reading B, the zones whose laws differ in class and the faults of the dex's class block
+(a name given twice, a block older than the dex). Prints JSON.
+
+    python3 tools/class_audit.py <dex.json> [--table <table.json>] [--trials 200] [--draws 20] [--orders 30]
+
+## tools/data_audit.py
+
+The data of a study bundle and a dex as they stand (`research/data_audit.py`, the overhaul's section 6): bytes held
+in copies (one calibration table a campaign), the seeds whose lattice chains never ran because the chain from empty
+reached the cap, seeds at two multipliers, each start's share of a seed's edges by size, how seeds ended, the focus
+flag's keys by size, and a dex's reading and chain rows against the distinct ones. Prints JSON.
+
+    python3 tools/data_audit.py [--bundle <bundle>] [--dex <dex folder>]
+
+## tools/reach_geometry.py
+
+Reading C of 945, can the moves reach a geometry (contract `gsd-reach-geometry-1`; criterion
+`graph_scale_dynamics/resources/readings/reach_geometry_criterion_1.json`, R1 to R5, committed before its seeds ran).
+`run` runs P1 from empty, with the whole square torus given beside it, as the fleet runs it, ten and a hundred times
+longer at beta 2, and cooled by the language's own `dynamics.cooling` from beta 0.5 to 2 and to 8 over 25,000 sweeps,
+at 1,024 and 4,096 on three seeds and the coldest at 16,384 on one (`research/reach_geometry.py`, damaged_torus.py's
+run); a run already in the file is not run again. `judge` reads the file against the criterion: each end's share of
+the torus's energy, squares a node, nodes of degree 4 and, on the first seed, the probes. The 31 runs are
+`graph_scale_dynamics/resources/readings/reach_geometry_1_runs.json` (about 40 minutes of two cores);
+judged: `docs/readings/reach_geometry_1_judged.md`.
+
+    python3 tools/reach_geometry.py run --out <runs.json> [--jobs 2]
+    python3 tools/reach_geometry.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
+
+## tools/study_record.py
+
+A study's record from its dex (`research/study_record.py`, contract `gsd-study-record-1`): the dex's sha256 and
+science, every law's eight words at its size and at the size above as letters, its scheme 916 class and its zone,
+and every zone's status, centre and edges. `--write` writes `study_<study>_record.json` into
+`graph_scale_dynamics/resources/readings/` (185's, from dex 185, is the reference 186 is read against);
+`--against` compares a dex with a committed record word by word and exits 1 on any difference.
+
+    python3 tools/study_record.py <dex.json> --study <id> [--write] [--against <record.json>]
+
 ## tools/starts_bundle.py
 
 Every law's starts in a study bundle, read against what was decided for it.
