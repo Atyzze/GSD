@@ -1,0 +1,4045 @@
+{
+ "contract": "gsd-healing-screen-laws-1",
+ "dex": "dex_185_2026-12-02T17-40-40Z",
+ "dex_json_sha256": "bc896d99cab6a0476a8fb10dbe8be95eb11164961e1a01c99be2628b95d68b30",
+ "dex_made_utc": "2026-12-02T17:40:40Z",
+ "laws": [
+  {
+   "class": "the rest another dimension",
+   "codes": [
+    "S182-C5-6827253f"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K8c19c7",
+   "label": "S182-C5-6827253f",
+   "law": "6827253fdc1fee16cc8b7a6a65d67e66ea5999466f44c2318a2e1d765453f250",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 23.8453,
+     "kind": "equilibrium",
+     "locality": 0.874392,
+     "move_mix": {
+      "add": 0.024544,
+      "delete": 0.024544,
+      "swap": 0.950912
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -0.0276436,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": -1.8946046875,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.15457441875,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 3.216,
+     "state": "another"
+    },
+    "cubic": {
+     "d": null,
+     "state": "full"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "full"
+    },
+    "given": {
+     "d": null,
+     "state": "full"
+    },
+    "square": {
+     "d": null,
+     "state": "full"
+    },
+    "tesseract": {
+     "d": 4.273,
+     "state": "another"
+    },
+    "triangular": {
+     "d": null,
+     "state": "full"
+    }
+   },
+   "zone": 3
+  },
+  {
+   "class": "keeps triangular; the rest another dimension",
+   "codes": [
+    "S182-C5-G166",
+    "S182-C5-4324c3e1",
+    "S183-C5-G37",
+    "S183-Z2-G0",
+    "S184-C5-G61",
+    "S184-Z4-G0"
+   ],
+   "dynamics": "finite temperature",
+   "found": "K1f35cb",
+   "label": "S182-C5-G166",
+   "law": "4324c3e14bb0c4a61919047d343ae5cd2d8495845da1f59056a0bb45336c2637",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 25.6353,
+     "kind": "equilibrium",
+     "locality": 0.732515,
+     "move_mix": {
+      "add": 0.234126,
+      "delete": 0.234126,
+      "swap": 0.531748
+     },
+     "sweeps": 90
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 6.018681,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.10840085,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.08709467,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": 3.155,
+     "state": "another"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": 2.044,
+     "state": "kept"
+    }
+   },
+   "zone": 6
+  },
+  {
+   "class": "keeps bcc; the rest another dimension",
+   "codes": [
+    "S182-C5-G229",
+    "S182-C5-a3e79fa0"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K2c36d8",
+   "label": "S182-C5-G229",
+   "law": "a3e79fa0c40114874a160264bd21daf65c090129ac2f8fe04391a5fa6e9bdcf0",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 15.1406,
+     "kind": "equilibrium",
+     "locality": 0.549031,
+     "move_mix": {
+      "add": 0.357327,
+      "delete": 0.357327,
+      "swap": 0.285346
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.01079469,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 20
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.4573846625,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": -0.00766806,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.2618525,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 3.439,
+     "state": "another"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 7
+  },
+  {
+   "class": "keeps square, cubic, bcc and tesseract; the rest another dimension",
+   "codes": [
+    "S183-Z8-G0",
+    "S184-Z7-G0"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K04e314",
+   "label": "S183-Z8-G0",
+   "law": "d12b4343a8e072a4926bd7bf5a5ca91b05399d07e55036afe37ccf1288c74377",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 48.3305,
+     "kind": "equilibrium",
+     "locality": 0.988965,
+     "move_mix": {
+      "add": 0.334806,
+      "delete": 0.334806,
+      "swap": 0.330388
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0258395547031,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -23.674917,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 7.02918,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 3.194,
+     "state": "another"
+    },
+    "cubic": {
+     "d": 3.19,
+     "state": "another"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": 3.29,
+     "state": "another"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 2.125,
+     "state": "kept"
+    },
+    "tesseract": {
+     "d": 4.045,
+     "state": "another"
+    },
+    "triangular": {
+     "d": 2.191,
+     "state": "another"
+    }
+   },
+   "zone": 8
+  },
+  {
+   "class": "the rest another dimension",
+   "codes": [
+    "S181-C5-02c582c1"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kb72de9",
+   "label": "S181-C5-02c582c1",
+   "law": "02c582c1a4236fe729c638210c122d2b4745c0d0d8e0150e705bd942a2aff3bf",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.204215,
+     "kind": "equilibrium",
+     "locality": 0.18325,
+     "move_mix": {
+      "add": 0.2451342875,
+      "delete": 0.2451342875,
+      "swap": 0.509731425
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.01793255625,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.045011,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.0719703125,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": 3.447,
+     "state": "another"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 9
+  },
+  {
+   "class": "keeps bcc and tesseract; the rest another dimension",
+   "codes": [
+    "S182-C5-G640",
+    "S182-C5-2afdb7d2"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kfe0e50",
+   "label": "S182-C5-G640",
+   "law": "2afdb7d23df8e2655465c70c4bf9a339a06a28993814f8995dd200f971bade2c",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.995884696745,
+     "move_mix": {
+      "add": 0.14484084378,
+      "delete": 0.14484084378,
+      "swap": 0.71031831244
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.3528233864,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0872584380173,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0191266745519,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 3.276,
+     "state": "another"
+    },
+    "empty": {
+     "d": 1.393,
+     "state": "a line"
+    },
+    "fcc": {
+     "d": 3.208,
+     "state": "another"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 2.389,
+     "state": "another"
+    },
+    "tesseract": {
+     "d": 3.85,
+     "state": "kept"
+    },
+    "triangular": {
+     "d": 2.384,
+     "state": "another"
+    }
+   },
+   "zone": 10
+  },
+  {
+   "class": "the rest another dimension",
+   "codes": [
+    "S182-C5-G343",
+    "S182-C5-add4f976"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K0da98f",
+   "label": "S182-C5-G343",
+   "law": "add4f976768cab18ec88796a3fdb783e69b88c9f88ee8d3d00e5a68d63ee1fae",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.648393330977,
+     "move_mix": {
+      "add": 0.154508348998,
+      "delete": 0.154508348998,
+      "swap": 0.690983302004
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 21.0066443042,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0699255350413,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.017384886535,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": 3.215,
+     "state": "another"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 11
+  },
+  {
+   "class": "keeps bcc; the rest another dimension",
+   "codes": [
+    "S182-C5-G358",
+    "S182-C5-1031f804"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kd23abd",
+   "label": "S182-C5-G358",
+   "law": "1031f8041ff0f60665da4985edc8afd15ae3a81dcfb2b8237a93448e8c1f7877",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.201292,
+     "kind": "equilibrium",
+     "locality": 0.284791,
+     "move_mix": {
+      "add": 0.1218395,
+      "delete": 0.1218395,
+      "swap": 0.756321
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 1.99615,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0753064,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.34206,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.3271681,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "full"
+    }
+   },
+   "zone": 13
+  },
+  {
+   "class": "keeps bcc; the rest another dimension",
+   "codes": [
+    "S182-C5-G463",
+    "S182-C5-e0d1f825"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K2c36d8",
+   "label": "S182-C5-G463",
+   "law": "e0d1f825333ac7be1779494690bd6fc62c781a70cb2408cb447bcf94144bb0d5",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 37.1188,
+     "kind": "equilibrium",
+     "locality": 0.697887,
+     "move_mix": {
+      "add": 0.025853,
+      "delete": 0.025853,
+      "swap": 0.948294
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.01439625,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": -0.00772732375,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 14
+  },
+  {
+   "class": "keeps bcc; the rest another dimension",
+   "codes": [
+    "S178-C11-G820",
+    "S178-C11-a85cdf76"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K2e7fd4",
+   "label": "S178-C11-G820",
+   "law": "a85cdf76e5f60718597e456d2e361cece7e9085f283080921f951dc58c7b4b96",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.265601,
+     "kind": "equilibrium",
+     "locality": 0.47081645,
+     "move_mix": {
+      "add": 0.30767625,
+      "delete": 0.30767625,
+      "swap": 0.3846475
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.01029989375,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -5.273977625,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 1.509,
+     "state": "another"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 1.702,
+     "state": "another"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 16
+  },
+  {
+   "class": "keeps fcc; the rest another dimension",
+   "codes": [
+    "S182-C5-G517",
+    "S182-C5-fac3b9ae"
+   ],
+   "dynamics": "finite temperature",
+   "found": "K2c36d8",
+   "label": "S182-C5-G517",
+   "law": "fac3b9aefe684fedecdf4d20b54a4fc88afd34b3a2a691434d8c35d699589e37",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 7.60376,
+     "kind": "equilibrium",
+     "locality": 0.901771,
+     "move_mix": {
+      "add": 0.211234,
+      "delete": 0.211234,
+      "swap": 0.577532
+     },
+     "sweeps": 75
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0066742155,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -4.2276675,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 3.241,
+     "state": "another"
+    },
+    "cubic": {
+     "d": 3.236,
+     "state": "another"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": 2.954,
+     "state": "kept"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 2.238,
+     "state": "another"
+    },
+    "tesseract": {
+     "d": 1.867,
+     "state": "another"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 17
+  },
+  {
+   "class": "keeps square and bcc; the rest a line",
+   "codes": [
+    "S184-Z21-G0"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K923426",
+   "label": "S184-Z21-G0",
+   "law": "6aabca10afadb2b9b84a90f313f8d852bc3fd1427bdeda68be2f08ab7260fee1",
+   "read_at": null,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 93.264,
+     "kind": "equilibrium",
+     "locality": 0.863933,
+     "move_mix": {
+      "add": 0.417273,
+      "delete": 0.417273,
+      "swap": 0.165454
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00793371575,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 2
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0476220154921,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.10459,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -19.9854760803,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {},
+   "zone": 22
+  },
+  {
+   "class": "makes a line from empty or random; the rest a line",
+   "codes": [
+    "S181-C5-429aae60"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K841336",
+   "label": "S181-C5-429aae60",
+   "law": "429aae60c7fa9518fb82e98e4ef22b38c5aba4815deff18a52001b6c83a347c6",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.3059,
+     "kind": "equilibrium",
+     "locality": 0.295844,
+     "move_mix": {
+      "add": 0.277617375,
+      "delete": 0.277617375,
+      "swap": 0.44476525
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 4.730796,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 3
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.36824,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.581087,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 7.63104525,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 1.009,
+     "state": "a line"
+    },
+    "cubic": {
+     "d": 1.013,
+     "state": "a line"
+    },
+    "empty": {
+     "d": 1.029,
+     "state": "a line"
+    },
+    "fcc": {
+     "d": 0.997,
+     "state": "a line"
+    },
+    "given": {
+     "d": 1.007,
+     "state": "a line"
+    },
+    "square": {
+     "d": 0.985,
+     "state": "a line"
+    },
+    "tesseract": {
+     "d": 1.026,
+     "state": "a line"
+    },
+    "triangular": {
+     "d": 0.989,
+     "state": "a line"
+    }
+   },
+   "zone": 24
+  },
+  {
+   "class": "makes a line from empty or random; keeps triangular; the rest a line",
+   "codes": [
+    "S182-C5-G673",
+    "S182-C5-3f66ebb2"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K478430",
+   "label": "S182-C5-G673",
+   "law": "3f66ebb299bc195331206c4f7048215e46624b34499bca4349b604e061ca4cbc",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 22.9094,
+     "kind": "equilibrium",
+     "locality": 0.946796,
+     "move_mix": {
+      "add": 0.49076945,
+      "delete": 0.49076945,
+      "swap": 0.0184611
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.009949252125,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.05465273125,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 24.96042,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 0.973,
+     "state": "a line"
+    },
+    "cubic": {
+     "d": 0.974,
+     "state": "a line"
+    },
+    "empty": {
+     "d": 0.971,
+     "state": "a line"
+    },
+    "fcc": {
+     "d": 0.98,
+     "state": "a line"
+    },
+    "given": {
+     "d": 0.984,
+     "state": "a line"
+    },
+    "square": {
+     "d": 0.975,
+     "state": "a line"
+    },
+    "tesseract": {
+     "d": 0.976,
+     "state": "a line"
+    },
+    "triangular": {
+     "d": 2.0,
+     "state": "kept"
+    }
+   },
+   "zone": 25
+  },
+  {
+   "class": "makes a line from empty or random; the rest a line",
+   "codes": [
+    "S181-C5-88457254"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K841336",
+   "label": "S181-C5-88457254",
+   "law": "884572549a88848f3b0f06b7f1ab2d6b8d487c304a56878058ee3a485ca31d56",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 21.2425,
+     "kind": "equilibrium",
+     "locality": 0.401547,
+     "move_mix": {
+      "add": 0.2670805,
+      "delete": 0.2670805,
+      "swap": 0.465839
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.85468365,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 2
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.139219,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 17
+      }
+     },
+     {
+      "coeff": {
+       "c0": 2.26235,
+       "scale": "one"
+      },
+      "op": "triangle_edge_overlap",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 1.015,
+     "state": "a line"
+    },
+    "cubic": {
+     "d": 1.016,
+     "state": "a line"
+    },
+    "empty": {
+     "d": 1.01,
+     "state": "a line"
+    },
+    "fcc": {
+     "d": 1.005,
+     "state": "a line"
+    },
+    "given": {
+     "d": 1.006,
+     "state": "a line"
+    },
+    "square": {
+     "d": 0.996,
+     "state": "a line"
+    },
+    "tesseract": {
+     "d": 1.009,
+     "state": "a line"
+    },
+    "triangular": {
+     "d": 0.997,
+     "state": "a line"
+    }
+   },
+   "zone": 29
+  },
+  {
+   "class": "makes a line from empty or random; the rest a line",
+   "codes": [
+    "S181-C5-95a442a1"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kb815c2",
+   "label": "S181-C5-95a442a1",
+   "law": "95a442a11abf7c81f7c4815256999f4f7a24db808f7e37c2ac08f470e3227e55",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 5.95272,
+     "kind": "equilibrium",
+     "locality": 0.39740353125,
+     "move_mix": {
+      "add": 0.35288585,
+      "delete": 0.35288585,
+      "swap": 0.2942283
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.7115202,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 13
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.01372996875,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -7.7963344375,
+       "scale": "one"
+      },
+      "op": "triangle_edge_overlap",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 1.021,
+     "state": "a line"
+    },
+    "cubic": {
+     "d": 1.014,
+     "state": "a line"
+    },
+    "empty": {
+     "d": 1.016,
+     "state": "a line"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": 1.018,
+     "state": "a line"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": 1.022,
+     "state": "a line"
+    },
+    "triangular": {
+     "d": null,
+     "state": "full"
+    }
+   },
+   "zone": 30
+  },
+  {
+   "class": "makes a line from empty or random; keeps triangular; the rest a line",
+   "codes": [
+    "S182-C5-G646",
+    "S182-C5-9de2bfbc"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kd9496c",
+   "label": "S182-C5-G646",
+   "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.182904,
+     "kind": "equilibrium",
+     "locality": 0.572025,
+     "move_mix": {
+      "add": 0.145285,
+      "delete": 0.145285,
+      "swap": 0.70943
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00770480625,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.39482990625,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 7.2160904375,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 0.966,
+     "state": "a line"
+    },
+    "cubic": {
+     "d": 1.0,
+     "state": "a line"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": 1.003,
+     "state": "a line"
+    },
+    "given": {
+     "d": 0.997,
+     "state": "a line"
+    },
+    "square": {
+     "d": 0.982,
+     "state": "a line"
+    },
+    "tesseract": {
+     "d": 0.984,
+     "state": "empty"
+    },
+    "triangular": {
+     "d": 2.0,
+     "state": "kept"
+    }
+   },
+   "zone": 32
+  },
+  {
+   "class": "keeps triangular",
+   "codes": [
+    "S178-C11-G97",
+    "S178-C11-5e555264"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K021096",
+   "label": "S178-C11-G97",
+   "law": "5e5552648a140973f2926cf38afe8716a4cff71284c9dc9228c96a172bd4b556",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.21277,
+     "kind": "equilibrium",
+     "locality": 0.420767700265,
+     "move_mix": {
+      "add": 0.300048887317,
+      "delete": 0.300048887317,
+      "swap": 0.399902225366
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.007695789994,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0183719200143,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0120946274928,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.339317924677,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": 2.0,
+     "state": "kept"
+    }
+   },
+   "zone": 33
+  },
+  {
+   "class": "keeps bcc",
+   "codes": [
+    "S182-C5-G274",
+    "S182-C5-77730abf"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kbc801d",
+   "label": "S182-C5-G274",
+   "law": "77730abffd59d586477adc3d6bec1caf4189dbf8e3a04d24fa7d4fb6fd31eaf2",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.492177,
+     "kind": "equilibrium",
+     "locality": 0.838067,
+     "move_mix": {
+      "add": 0.0591615,
+      "delete": 0.0591615,
+      "swap": 0.881677
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 15.221109375,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 19
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.10172841,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0158235875,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 3.05,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": 2.906,
+     "state": "another"
+    }
+   },
+   "zone": 34
+  },
+  {
+   "class": "keeps bcc",
+   "codes": [
+    "S182-C5-G79",
+    "S182-C5-483796da"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K326e44",
+   "label": "S182-C5-G79",
+   "law": "483796da7fe508e787c220b6e605c75e11621901fa4918ba741c8cc07e7bc198",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.97166,
+     "kind": "equilibrium",
+     "locality": 0.0847396,
+     "move_mix": {
+      "add": 0.44464,
+      "delete": 0.44464,
+      "swap": 0.11072
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -4.496877,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 2
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.0303717825,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0297710275,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 3.027,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": 4.445,
+     "state": "another"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 35
+  },
+  {
+   "class": "keeps square",
+   "codes": [
+    "S178-C11-e3d10515"
+   ],
+   "dynamics": "finite temperature",
+   "found": "K021096",
+   "label": "S178-C11-e3d10515",
+   "law": "e3d105156c03c5ee167696a4e96e8d47dfe6073902568b5e6c8364570f1a5a2b",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.9875,
+     "kind": "equilibrium",
+     "move_mix": {
+      "add": 0.42125,
+      "delete": 0.42125,
+      "swap": 0.1575
+     },
+     "sweeps": 250
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      }
+     },
+     {
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 2.0,
+     "state": "kept"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 36
+  },
+  {
+   "class": "keeps bcc",
+   "codes": [
+    "S178-C11-G520",
+    "S178-C11-934e7e6a"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K326e44",
+   "label": "S178-C11-G520",
+   "law": "934e7e6a81ab9a9da475545a36b674242c6e4b9dc3d5a985752ccecf8361e028",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.3938,
+     "kind": "equilibrium",
+     "locality": 0.44487935,
+     "move_mix": {
+      "add": 0.2597918375,
+      "delete": 0.2597918375,
+      "swap": 0.480416325
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0366756775,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.449843375,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "empty"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 37
+  },
+  {
+   "class": "keeps triangular",
+   "codes": [
+    "S178-C11-G379",
+    "S178-C11-8c43119d"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kc36859",
+   "label": "S178-C11-G379",
+   "law": "8c43119dbbbdfc1fc6d73dc0c598736d77cec280fdfc35fc0d4b7f2ddf8a3714",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.182904,
+     "kind": "equilibrium",
+     "locality": 0.414718125,
+     "move_mix": {
+      "add": 0.242831625,
+      "delete": 0.242831625,
+      "swap": 0.51433675
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.010020975,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 12.9686438438,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 9.50193275,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": 2.0,
+     "state": "kept"
+    }
+   },
+   "zone": 39
+  },
+  {
+   "class": "keeps bcc",
+   "codes": [
+    "S182-C5-G616",
+    "S182-C5-2181ce11"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K326e44",
+   "label": "S182-C5-G616",
+   "law": "2181ce116090ae5d082f4ea7613f145c9401cd33dc9375182e11c0f01ec33bc0",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 6.71457,
+     "kind": "equilibrium",
+     "locality": 0.00484008,
+     "move_mix": {
+      "add": 0.2132375,
+      "delete": 0.2132375,
+      "swap": 0.573525
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.005249166375,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -2.440082875,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 1.241,
+     "state": "a line"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 1.319,
+     "state": "a line"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 40
+  },
+  {
+   "class": "keeps bcc and fcc",
+   "codes": [
+    "S178-C11-G667",
+    "S178-C11-408dbde1"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K060332",
+   "label": "S178-C11-G667",
+   "law": "408dbde107b96e35548b72894fd8be5f353d133875d7e5c268541ef20e38e213",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 12.6147,
+     "kind": "equilibrium",
+     "locality": 0.348322625,
+     "move_mix": {
+      "add": 0.296416375,
+      "delete": 0.296416375,
+      "swap": 0.40716725
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.631716225,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -8.0790185625,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "empty"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "full"
+    },
+    "given": {
+     "d": null,
+     "state": "empty"
+    },
+    "square": {
+     "d": null,
+     "state": "empty"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "empty"
+    },
+    "triangular": {
+     "d": null,
+     "state": "empty"
+    }
+   },
+   "zone": 42
+  },
+  {
+   "class": "keeps bcc",
+   "codes": [
+    "S181-C5-G229",
+    "S181-C5-6c3cc392"
+   ],
+   "dynamics": "finite temperature",
+   "found": "Kbc801d",
+   "label": "S181-C5-G229",
+   "law": "6c3cc392cc6a3adc7589d8d7382375fa3be0c9f3647ed7ee4e970f8a66a5be0d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 14.0685796875,
+     "kind": "equilibrium",
+     "locality": 0.194199,
+     "move_mix": {
+      "add": 0.1687295,
+      "delete": 0.1687295,
+      "swap": 0.662541
+     },
+     "sweeps": 68
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0174648,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.99205,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 1.3788955,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.196297675,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": 4.043,
+     "state": "another"
+    },
+    "triangular": {
+     "d": 2.504,
+     "state": "another"
+    }
+   },
+   "zone": 43
+  },
+  {
+   "class": "keeps bcc and tesseract",
+   "codes": [
+    "S181-C5-G247",
+    "S181-C5-290f3df0"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kfdfb36",
+   "label": "S181-C5-G247",
+   "law": "290f3df0825d5f9d6d3386b1a7f31fa100fb06d9b58f3d1c8f9af2e457b358fe",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 11.917,
+     "kind": "equilibrium",
+     "locality": 0.574197,
+     "move_mix": {
+      "add": 0.3778780625,
+      "delete": 0.3778780625,
+      "swap": 0.244243875
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 1.484287075,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 6
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.747383,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.24757175,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 3.036,
+     "state": "another"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": 3.925,
+     "state": "kept"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 44
+  },
+  {
+   "class": "keeps bcc",
+   "codes": [
+    "S182-C5-G526",
+    "S182-C5-b9a5bfa9"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K326e44",
+   "label": "S182-C5-G526",
+   "law": "b9a5bfa9243c11f8d6352e48976955b920219a8cf51629fd75d390558519e2cd",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.332505,
+     "kind": "equilibrium",
+     "locality": 0.599126,
+     "move_mix": {
+      "add": 0.302493,
+      "delete": 0.302493,
+      "swap": 0.395014
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.006985473875,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -3.652821875,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.0125592,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 3.192,
+     "state": "another"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "empty"
+    },
+    "square": {
+     "d": 2.192,
+     "state": "another"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 46
+  },
+  {
+   "class": "keeps bcc",
+   "codes": [
+    "S182-C5-92f3648d"
+   ],
+   "dynamics": "finite temperature",
+   "found": "K2480e5",
+   "label": "S182-C5-92f3648d",
+   "law": "92f3648dfa8bf54d2b8b8199ab5a2e18d19e7299d5e2c47679628f683ca6160d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 3.43464,
+     "kind": "equilibrium",
+     "locality": 0.581731,
+     "move_mix": {
+      "add": 0.0246305,
+      "delete": 0.0246305,
+      "swap": 0.950739
+     },
+     "sweeps": 49
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -0.0688224,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.2894013125,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.4836957125,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 3.084,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 3.287,
+     "state": "another"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "full"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": 4.026,
+     "state": "another"
+    },
+    "triangular": {
+     "d": null,
+     "state": "full"
+    }
+   },
+   "zone": 48
+  },
+  {
+   "class": "keeps triangular",
+   "codes": [
+    "S181-C5-G178",
+    "S181-C5-0d00f5d1"
+   ],
+   "dynamics": "finite temperature",
+   "found": "K021096",
+   "label": "S181-C5-G178",
+   "law": "0d00f5d1006ec0ce5b590db114b3f7ce6686936a1937f5152651cb9b235a9e4c",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 19.792609375,
+     "kind": "equilibrium",
+     "locality": 0.499503,
+     "move_mix": {
+      "add": 0.234661,
+      "delete": 0.234661,
+      "swap": 0.530678
+     },
+     "sweeps": 106
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.01106663825,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0237573,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -18.086271875,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 3.3574395,
+       "scale": "one"
+      },
+      "op": "triangle_edge_overlap",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": 2.0,
+     "state": "kept"
+    }
+   },
+   "zone": 49
+  },
+  {
+   "class": "keeps bcc",
+   "codes": [
+    "S181-C5-0f6fa892"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K9e8ccc",
+   "label": "S181-C5-0f6fa892",
+   "law": "0f6fa89275fef640aa3d901fa6d347ea9fc969f70fa9a135245af659d4266825",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.16352,
+     "kind": "equilibrium",
+     "locality": 0.96692276875,
+     "move_mix": {
+      "add": 0.2681775,
+      "delete": 0.2681775,
+      "swap": 0.463645
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.56981725,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -4.55802,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -1.3576245,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 3.175,
+     "state": "another"
+    },
+    "cubic": {
+     "d": null,
+     "state": "empty"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "full"
+    },
+    "given": {
+     "d": null,
+     "state": "empty"
+    },
+    "square": {
+     "d": null,
+     "state": "empty"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "empty"
+    },
+    "triangular": {
+     "d": null,
+     "state": "full"
+    }
+   },
+   "zone": 53
+  },
+  {
+   "class": "keeps square, triangular, cubic, bcc, fcc and tesseract",
+   "codes": [
+    "S181-C5-G211",
+    "S181-C5-ae9de308"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K2e7f88",
+   "label": "S181-C5-G211",
+   "law": "ae9de308d281ce8a16c72bac81260b7ea64d2c5dc45143efaef580ac4a806f03",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 73.1561,
+     "kind": "equilibrium",
+     "locality": 0.838153,
+     "move_mix": {
+      "add": 0.391637525,
+      "delete": 0.391637525,
+      "swap": 0.21672495
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 1.15242405,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 2
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.00608302,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 9.67113,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.539827525,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.935,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 3.008,
+     "state": "kept"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": 2.995,
+     "state": "kept"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 2.063,
+     "state": "kept"
+    },
+    "tesseract": {
+     "d": 3.929,
+     "state": "kept"
+    },
+    "triangular": {
+     "d": 2.07,
+     "state": "kept"
+    }
+   },
+   "zone": 54
+  },
+  {
+   "class": "keeps bcc",
+   "codes": [
+    "S181-C5-G265",
+    "S181-C5-93fb8559"
+   ],
+   "dynamics": "finite temperature",
+   "found": "K2480e5",
+   "label": "S181-C5-G265",
+   "law": "93fb8559d15613cb753c4d8b03403f8bba07563a5df6fdb5854dea2b27b8fcc3",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 18.726020625,
+     "kind": "equilibrium",
+     "locality": 0.989148,
+     "move_mix": {
+      "add": 0.423971,
+      "delete": 0.423971,
+      "swap": 0.152058
+     },
+     "sweeps": 86
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00620506,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.20248061875,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 5.9195085625,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "full"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 55
+  },
+  {
+   "class": "keeps square, cubic and tesseract",
+   "codes": [
+    "S181-C5-b0cd2b8b"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Ka1a08d",
+   "label": "S181-C5-b0cd2b8b",
+   "law": "b0cd2b8b5d0de3322b4c407542349eea685b3ad87f0580650844431c81088609",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.67384,
+     "kind": "equilibrium",
+     "locality": 0.9561194375,
+     "move_mix": {
+      "add": 0.129421,
+      "delete": 0.129421,
+      "swap": 0.741158
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.009135027,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.689841184375,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 3.356,
+     "state": "another"
+    },
+    "cubic": {
+     "d": 3.219,
+     "state": "another"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "full"
+    },
+    "given": {
+     "d": null,
+     "state": "full"
+    },
+    "square": {
+     "d": 2.055,
+     "state": "kept"
+    },
+    "tesseract": {
+     "d": 4.361,
+     "state": "another"
+    },
+    "triangular": {
+     "d": null,
+     "state": "full"
+    }
+   },
+   "zone": 56
+  },
+  {
+   "class": "keeps bcc and tesseract",
+   "codes": [
+    "S182-C5-G361",
+    "S182-C5-ae550548"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kfdfb36",
+   "label": "S182-C5-G361",
+   "law": "ae550548aadd04e7fcde88e5f518b768fe5a265b1c9b40c8ebebb04ed4105de3",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 19.7398,
+     "kind": "equilibrium",
+     "locality": 0.656514,
+     "move_mix": {
+      "add": 0.368146,
+      "delete": 0.368146,
+      "swap": 0.263708
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 9.132960375,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.00628570775,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.11009611875,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.76116174375,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 3.055,
+     "state": "another"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 2.592,
+     "state": "another"
+    },
+    "tesseract": {
+     "d": 3.932,
+     "state": "kept"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 61
+  },
+  {
+   "class": "keeps cubic, bcc and tesseract",
+   "codes": [
+    "S182-C5-G145",
+    "S182-C5-cdeefa0b"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kfdfb36",
+   "label": "S182-C5-G145",
+   "law": "cdeefa0b6da475f6ba3091cb9108ce05b11f0aa1a6c90b803e1a93d5120b7638",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.129785,
+     "kind": "equilibrium",
+     "locality": 0.703161,
+     "move_mix": {
+      "add": 0.372567,
+      "delete": 0.372567,
+      "swap": 0.254866
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.164354,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 11
+      }
+     },
+     {
+      "coeff": {
+       "c0": 2.00515,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 14
+      }
+     },
+     {
+      "coeff": {
+       "c0": 10.2618869375,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.032131495,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 3.057,
+     "state": "kept"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 2.482,
+     "state": "another"
+    },
+    "tesseract": {
+     "d": 3.931,
+     "state": "kept"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 64
+  },
+  {
+   "class": "keeps square and bcc",
+   "codes": [
+    "S182-C5-G571",
+    "S182-C5-3af960b2"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K088aad",
+   "label": "S182-C5-G571",
+   "law": "3af960b29fd7ecd5adb0192fb22c8df27258f4343299201df6aa0ba3e0a3135a",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 93.264,
+     "kind": "equilibrium",
+     "locality": 0.863933,
+     "move_mix": {
+      "add": 0.417273,
+      "delete": 0.417273,
+      "swap": 0.165454
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00598771,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 2
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.049365225,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.10459,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -18.38735625,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 1.178,
+     "state": "a line"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": 1.138,
+     "state": "a line"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 2.065,
+     "state": "kept"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 68
+  },
+  {
+   "class": "keeps bcc and tesseract",
+   "codes": [
+    "S182-C5-G409",
+    "S182-C5-160868dc"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K4d8a33",
+   "label": "S182-C5-G409",
+   "law": "160868dc2feefa9bb1cf2567fe2841026b6b03899e08d70f3e06c021e776d8d0",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 50.6361,
+     "kind": "equilibrium",
+     "locality": 0.463337,
+     "move_mix": {
+      "add": 0.3136305,
+      "delete": 0.3136305,
+      "swap": 0.372739
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.00731249,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 9.303335625,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.11559405,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 3.429,
+     "state": "another"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": 3.985,
+     "state": "kept"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 83
+  },
+  {
+   "class": "keeps square, cubic, bcc and tesseract",
+   "codes": [
+    "S178-C11-G1072",
+    "S178-C11-e66fd56b"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kf2c73f",
+   "label": "S178-C11-G1072",
+   "law": "e66fd56b14513e4af983ce5c777a1643fc63b94b3075d22328e880f9481d4efe",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 48.3305,
+     "kind": "equilibrium",
+     "locality": 0.9518788125,
+     "move_mix": {
+      "add": 0.28111795,
+      "delete": 0.28111795,
+      "swap": 0.4377641
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.03241919,
+       "scale": "one"
+      },
+      "op": "degree_fourth_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -17.26102,
+       "scale": "one"
+      },
+      "op": "induced_square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 11.0709585,
+       "scale": "one"
+      },
+      "op": "triangle_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": 3.041,
+     "state": "kept"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": 1.734,
+     "state": "another"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": 2.049,
+     "state": "kept"
+    },
+    "tesseract": {
+     "d": 1.234,
+     "state": "a line"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 85
+  },
+  {
+   "class": "nothing holds at both sizes",
+   "codes": [
+    "S182-C5-7ed4110d"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K100b51",
+   "label": "S182-C5-7ed4110d",
+   "law": "7ed4110d58f05875cfb9367479e0ca850dc26e1b71e704ce34a7607c72dbef1d",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 0.139116,
+     "kind": "equilibrium",
+     "locality": 0.729633,
+     "move_mix": {
+      "add": 0.0073625,
+      "delete": 0.0073625,
+      "swap": 0.985275
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 5.41128375,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -9.9751365,
+       "scale": "one"
+      },
+      "op": "square_edge_overlap",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 3.162,
+     "state": "another"
+    },
+    "cubic": {
+     "d": null,
+     "state": "full"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "full"
+    },
+    "given": {
+     "d": null,
+     "state": "empty"
+    },
+    "square": {
+     "d": null,
+     "state": "full"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "full"
+    },
+    "triangular": {
+     "d": null,
+     "state": "full"
+    }
+   },
+   "zone": 86
+  },
+  {
+   "class": "keeps fcc",
+   "codes": [
+    "S182-C5-2ebea953"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K326e44",
+   "label": "S182-C5-2ebea953",
+   "law": "2ebea953e4a21c4f26aa7d92ead2baa966594bad99593c7d090df11a82fa93af",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 8.83904,
+     "kind": "equilibrium",
+     "locality": 0.700946,
+     "move_mix": {
+      "add": 0.312341,
+      "delete": 0.312341,
+      "swap": 0.375318
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.1514376,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.01929304,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.0142466525,
+       "scale": "one"
+      },
+      "op": "triangle_edge_overlap",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": 2.973,
+     "state": "kept"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": 2.103,
+     "state": "another"
+    }
+   },
+   "zone": 87
+  },
+  {
+   "class": "keeps fcc",
+   "codes": [
+    "S182-C5-G427",
+    "S182-C5-679b013f"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kbc801d",
+   "label": "S182-C5-G427",
+   "law": "679b013f2996ca79310af1a2ef635d005ae11016e97866fa126288de51a157e4",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 9.39995,
+     "kind": "equilibrium",
+     "locality": 0.117168,
+     "move_mix": {
+      "add": 0.3533555,
+      "delete": 0.3533555,
+      "swap": 0.293289
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 4.677896125,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 9
+      }
+     },
+     {
+      "coeff": {
+       "c0": -0.032804,
+       "scale": "one"
+      },
+      "op": "edge_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -2.25995425,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 3.416,
+     "state": "another"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": 2.954,
+     "state": "kept"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "dark"
+    }
+   },
+   "zone": 92
+  },
+  {
+   "class": "keeps bcc",
+   "codes": [
+    "S182-C5-G607",
+    "S182-C5-0882accb"
+   ],
+   "dynamics": "zero temperature",
+   "found": "K8c24e0",
+   "label": "S182-C5-G607",
+   "law": "0882accb13d8618ee8aae98717eeeae5f53255fb979ab1b1f6277730c51a9f61",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 1.50079,
+     "kind": "equilibrium",
+     "locality": 0.699626,
+     "move_mix": {
+      "add": 0.0081545,
+      "delete": 0.0081545,
+      "swap": 0.983691
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": -8.40742925,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -3.5897085,
+       "scale": "one"
+      },
+      "op": "triangle_edge_overlap",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 5.36303625,
+       "scale": "one"
+      },
+      "op": "wedge_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.973,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "empty"
+    },
+    "fcc": {
+     "d": null,
+     "state": "full"
+    },
+    "given": {
+     "d": null,
+     "state": "full"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": null,
+     "state": "dark"
+    },
+    "triangular": {
+     "d": null,
+     "state": "full"
+    }
+   },
+   "zone": 93
+  },
+  {
+   "class": "keeps bcc and fcc",
+   "codes": [
+    "S182-C5-G214",
+    "S182-C5-fd988b8d"
+   ],
+   "dynamics": "finite temperature",
+   "found": "Kbc801d",
+   "label": "S182-C5-G214",
+   "law": "fd988b8dc9a63ddd55e53eee9304a6d815abae21e7d69f93dc425357d902e36e",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 2.50525,
+     "kind": "equilibrium",
+     "locality": 0.476882,
+     "move_mix": {
+      "add": 0.108875,
+      "delete": 0.108875,
+      "swap": 0.78225
+     },
+     "sweeps": 75
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 0.0773310225,
+       "scale": "one"
+      },
+      "op": "degree_anchor_abs",
+      "params": {
+       "k": 16
+      }
+     },
+     {
+      "coeff": {
+       "c0": 11.68961625,
+       "scale": "one"
+      },
+      "op": "degree_neighbor_gradient",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": 0.9390098,
+       "scale": "one"
+      },
+      "op": "degree_square_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -12.3451,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.997,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": 2.934,
+     "state": "kept"
+    },
+    "given": {
+     "d": null,
+     "state": "full"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": 4.235,
+     "state": "another"
+    },
+    "triangular": {
+     "d": null,
+     "state": "full"
+    }
+   },
+   "zone": 96
+  },
+  {
+   "class": "keeps bcc and tesseract",
+   "codes": [
+    "S182-C5-G439",
+    "S182-C5-676ea047"
+   ],
+   "dynamics": "zero temperature",
+   "found": "Kfdfb36",
+   "label": "S182-C5-G439",
+   "law": "676ea047bdd866ef32dc9910fd551d35b23dfe030229f4f8eb48217f50971bf1",
+   "read_at": 4096,
+   "spec": {
+    "dsl_version": 1,
+    "dynamics": {
+     "beta": 10.8128,
+     "kind": "equilibrium",
+     "locality": 0.0466495,
+     "move_mix": {
+      "add": 0.406197,
+      "delete": 0.406197,
+      "swap": 0.187606
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    },
+    "init": "empty",
+    "terms": [
+     {
+      "coeff": {
+       "c0": 1.0418125,
+       "scale": "one"
+      },
+      "op": "degree_anchor",
+      "params": {
+       "k": 29
+      }
+     },
+     {
+      "coeff": {
+       "c0": 0.2726854875,
+       "scale": "one"
+      },
+      "op": "degree_cube_sum",
+      "params": {}
+     },
+     {
+      "coeff": {
+       "c0": -0.844184,
+       "scale": "one"
+      },
+      "op": "square_count",
+      "params": {}
+     }
+    ]
+   },
+   "starts": {
+    "bcc": {
+     "d": 2.977,
+     "state": "kept"
+    },
+    "cubic": {
+     "d": null,
+     "state": "dark"
+    },
+    "empty": {
+     "d": null,
+     "state": "dark"
+    },
+    "fcc": {
+     "d": null,
+     "state": "dark"
+    },
+    "given": {
+     "d": null,
+     "state": "dark"
+    },
+    "square": {
+     "d": null,
+     "state": "dark"
+    },
+    "tesseract": {
+     "d": 3.96,
+     "state": "kept"
+    },
+    "triangular": {
+     "d": 2.698,
+     "state": "another"
+    }
+   },
+   "zone": 98
+  }
+ ]
+}

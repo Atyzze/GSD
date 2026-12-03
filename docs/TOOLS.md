@@ -394,6 +394,26 @@ the Rust engine); judged: `docs/readings/mender_screen_1_judged.md` (passes; non
     python3 tools/mender_screen.py run --out <runs.json> [--jobs 2]
     python3 tools/mender_screen.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
 
+## tools/healing_screen.py
+
+Every zone's central law ranked by what it heals (940, contract `gsd-healing-screen-1`; criterion
+`graph_scale_dynamics/resources/readings/healing_screen_criterion.json`, H1 to H6, committed before its seeds ran).
+`laws` reads a dex's `dex.json` and writes each zone's central law with its spec, its found class and what its
+starts end as in the dex (`resources/readings/healing_screen_1_laws.json`: 45 laws of 108 zones, of study 185's dex
+of 2026-12-02 17:40Z; unpack the operator's dex in a directory of its own and run this with `-I`). `run` starts
+every law at all six lattices, whole and with 1 edge in 256 and 1 in 16 rewired in the same run, at 4,096 nodes for
+250 sweeps on three seeds, with P1 on the square lattice as the control, on the engine a worker resolves and under
+the survey's cap of mean degree and work budget (`research/healing_screen.py`); a run already in the file is not run
+again. `judge` gives each pair and damage one of eight words on the medians (926's seven and *fills*), ranks the
+laws by points, reads the pairs that heal closer (how far each damaged end lies from the whole start's end, of the
+damage put, and what the probes read on the first seed), counts the words by lattice and damage and judges the six
+predictions. The 813 runs are `graph_scale_dynamics/resources/readings/healing_screen_1_runs.json` (35 minutes of
+two cores on the Rust engine); judged: `docs/readings/healing_screen_1_judged.md` (H3 and H6 fail; none mends).
+
+    python3 -I tools/healing_screen.py laws <dex folder>/dex.json --out <laws.json>
+    python3 tools/healing_screen.py run --out <runs.json> [--jobs 2]
+    python3 tools/healing_screen.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
+
 ## tools/planted_control.py
 
 The planted control (923, contract `gsd-planted-control-1`; criterion

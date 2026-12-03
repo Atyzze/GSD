@@ -1961,6 +1961,17 @@ the same law and seed, since a keeper may move its lattice's edges and still kee
 seven words on the medians in a fixed order; `judged` counts them and holds the criterion's four predictions.
 Nothing is written to a folder.
 
+**The healing screen** (`research/healing_screen.py`, `tools/healing_screen.py`, gsd-healing-screen-1, 940) asks
+the same of every zone's central law, at all six lattices whether the dex says it keeps them or not, at a light
+and a heavy damage, and ranks the laws by it. `central_laws` takes each zone's central law of a dex with its spec,
+its found class and what its starts end as. `run_law` is one call of the engine a worker resolves, under
+`job_limits`: the chain from empty, the lattice whole as the given start and one damaged start a damage as further
+given starts, so each damaged start is held against the same whole end; a damaged start's chain is the chain it
+would be alone. `at_damage` flattens a run to the mender screen's record at one damage, so `rows_at` gives the
+mender screen's words, and an eighth, `fills`, where the whole start ends at the cap or holds more other edges than
+half the lattice's own. `ranked` gives each law points by its words (mends 4, clears 3, eases 2, frozen 1) and
+orders them; `judged` holds the criterion's six predictions. Nothing is written to a folder.
+
 ## What the fleet does that the sections above leave out
 
 * **It finds its own size**, up to one worker per physical core: it aims at 75% host CPU, learns what one child costs

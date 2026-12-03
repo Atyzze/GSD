@@ -2210,6 +2210,17 @@ made; a time without a Z is the operator's local time.
   interested in and done"; and of a plot that lacked N=65,536 while the push table called its seeds whole: "I was
   missing the N64k data point [...] the N64k rung being completed as indicated (but the probing wasnt finished yet)".
   939.
+* **The zones ranked by what they heal, and a study with directed edges** (2026-12-02 19:32, after 939's points:
+  "whats missing is a new study, where we toggle on the ability for edges to be directed with its own set of
+  terms/variants =) so that we can then compare the data sets and see, which ones sustain more structure at what
+  timings/budgets? which is more 'efficient'?"; "am still missing that dual scoring system as well, because yeah,
+  how would/should we rank the classes/zones up anyway? whatever is most 'healing' like perhaps? and thus what
+  arises from randomness and emptyness too, ideally, and in between, see which can restore multiple types of
+  lattices? perhaps we can find 1 law that lets all of them heal? even if it's a boring 2d circle, it is still ...
+  a structure, better than nothing, and from there, a search/hope for more?"; 2026-12-03 02:35: "continue
+  building"). 940: every zone's central law of 185's dex started at the six lattices, damaged lightly and heavily,
+  and ranked by what it heals, beside what its starts from empty and random end as. The directed edges:
+  `docs/ROADMAP.md`, "Unscheduled", after the paper's studies.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

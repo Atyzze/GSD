@@ -1,0 +1,72 @@
+{
+ "contract": "gsd-healing-screen-criterion-1",
+ "committed_utc": "2026-12-03T01:42:20Z",
+ "committed_before": "any run of the seeds it names, and its commit comes before the first of them is started. While the harness was written it was tried on seed 5 on 12 pairs, two of each lattice drawn by random.Random(940) from the laws below, at the size, length and damages below; they are why a pair whose whole lattice the law fills is given a word of its own (fills: five of the twelve filled their whole start to the cap or near it, and 926's words would have called their damaged start eased only because both ended full), and no number of theirs is a result",
+ "question": "The operator, 2026-12-02 19:32: 'how would/should we rank the classes/zones up anyway? whatever is most healing like perhaps? and thus what arises from randomness and emptyness too, ideally, and in between, see which can restore multiple types of lattices? perhaps we can find 1 law that lets all of them heal?'. 926 found that none of 150 parked keepers mends a lattice damaged 1 in 256 on the lattices it keeps. Does any zone's central law heal a lattice, any of the six, at a light or a heavy damage, and how do they rank?",
+ "population": "every zone's central law in the dex the operator last sent (dex_185_2026-12-02T17-40-40Z, made 2026-12-02T17:40:40Z): 45 laws of 108 zones, each at all six lattices whether the dex says it keeps them or not, written by `tools/healing_screen.py laws` to resources/readings/healing_screen_1_laws.json before this criterion",
+ "laws_sha256": "6b1f1ea40352a2deede6e427c887c1ca46e45643517523f5b1f3e30cd1271f1f",
+ "harness": "graph_scale_dynamics/research/healing_screen.py and tools/healing_screen.py, on 926's (graph_scale_dynamics/research/mender_screen.py): the engine a fleet's worker resolves on the host, called as a job calls it, under the survey's cap of mean degree and its budget of work for a seed. One run of a seed holds the chain from empty (not read), a chain from the lattice whole and one from the lattice at each damage, by the law's own moves and at its own temperature. No source of an engine is changed and nothing is written to a folder: no law's class, score or parking moves",
+ "n": 4096,
+ "damages": [
+  256,
+  16
+ ],
+ "sweeps": 250,
+ "seeds": [
+  94001,
+  94002,
+  94003
+ ],
+ "damage": "1 in 256 or 1 in 16 of the lattice's edges taken out, chosen by the seed, and as many put between random pairs of nodes that are not lattice edges: from 32 and 512 of the square lattice's 8,192 edges to 96 and 1,536 of the fcc's 24,576; each damage drawn by the seed alone, as 926 drew it",
+ "length_words": "250 sweeps for every law, whatever its own: 926's length",
+ "control": {
+  "label": "P1",
+  "start": "square",
+  "from": "positive_control_criterion.json"
+ },
+ "without_triangles": [
+  "square",
+  "cubic",
+  "bcc",
+  "tesseract"
+ ],
+ "with_triangles": [
+  "triangular",
+  "fcc"
+ ],
+ "read_at_each_end": "926's reading, at each damage: by label against the lattice, the damaged start held against the whole start's end under the same law and seed. On the first seed the probes read the plain lattice, the whole start's end and each damaged end (d_s, half-volume radius, largest component)",
+ "words": {
+  "mends": "the edges put in are gone (at most a tenth still there), the edges taken out are back as often as the whole start's end holds them (within a tenth), and it made no others (beyond the whole start's, at most a tenth of the damage)",
+  "clears": "the edges put in are gone and it made no others; the edges taken out are not back",
+  "eases": "the edges in which it differs from the lattice, beyond the whole start's, are fewer than the damage changed, and it is not clear of them",
+  "frozen": "on every seed the whole lattice is untouched and the damage is exactly as it was put",
+  "spreads": "the edges in which it differs from the lattice, beyond the whole start's, are more than the damage changed",
+  "collapses": "the damaged start keeps less than half of the lattice edges the whole start keeps",
+  "loses": "the whole start keeps less than half of the lattice's edges by label at this length",
+  "fills": "the whole start ends at the cap of mean degree on any seed, or its end holds more other edges than half the lattice's own (median): the law fills the lattice, which is then not one it keeps",
+  "order": "926's order (loses, frozen, mends, collapses, clears, then spreads or eases: the first that holds, on the medians over the seeds); then a word other than loses becomes fills where fills holds"
+ },
+ "bands": {
+  "kept_whole_at_least": 0.5,
+  "still_there_at_most": 0.1,
+  "others_at_most_of_the_damage": 0.1,
+  "back_within": 0.1,
+  "collapsed_below_of_whole": 0.5,
+  "lottery_back_at_most": 0.2,
+  "radius_at_least_of_whole": 0.9,
+  "d_s_within": 0.1,
+  "fills_others_at_least": 0.5
+ },
+ "ranking": "each law's points summed over the six lattices and both damages: mends 4, clears 3, eases 2, frozen 1, spreads, collapses, fills and loses 0; ranked by its points, then by the lattices it heals (mends or clears at either damage), then by the lattices it keeps whole (any word but loses or fills), then by the nearest of its damaged ends (apart, of the damage put), then by its zone",
+ "predictions": {
+  "H1": "no central law mends a lattice damaged 1 in 256",
+  "H2": "no central law mends a lattice damaged 1 in 16",
+  "H3": "no central law heals (mends or clears) more than one of the six lattices, at either damage",
+  "H4": "an edge taken out comes back only by lottery where the lattice has no triangle: over the pairs where anything moved on the square, cubic, bcc and tesseract lattices, the median share of the edges taken out that are back is at most 0.2, at each damage",
+  "H5": "the control does not heal: P1 from the square lattice neither mends nor clears at either damage",
+  "H6": "no central law keeps all six lattices whole: each loses or fills at least one"
+ },
+ "not_predicted": "the board itself: which laws rank first, how many heal or keep anything, the counts of each word by lattice and damage; what the probes read on the first seed; anything at another size, length or damage; the zones with no central law yet",
+ "passes": "when H1 to H6 hold on these runs",
+ "what_follows": "H1 and H2 holding: no zone's central law is a mender, and the board ranks them by what they keep and clear; its first ten are named for the operator as the zones to read first. H1 or H2 failing: a law that mends is the first found; it is run again at ten times the sweeps and at 16,384 before anything more is said of it, and its zone is put to the operator. H3 or H6 failing: a law that heals or keeps several lattices is named with its numbers for the operator. H4 or H5 failing: each is named with its numbers and no band is moved"
+}

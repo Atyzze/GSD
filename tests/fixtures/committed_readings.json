@@ -2,6 +2,7 @@
  "contract": "gsd-committed-readings-1",
  "files": {
   "docs/readings/damaged_torus_1_judged.md": "d7c107195c651eab2fb9096f02a28825dfe240d512ee0c94b3f3bbeb5a41630d",
+  "docs/readings/healing_screen_1_judged.md": "e351cf79f461e4c0e1e3c176a7154e00a9e60fab90c710a8f05d92f8cbd2bc68",
   "docs/readings/mender_screen_1_judged.md": "fd4696443b46563abe8e99e655b5f41d2f1073768b32b71ece3c92e340c88438",
   "docs/readings/planted_control_1_judged.md": "1dcbd606e38697912a11c2f9f94e0f880ff677ee2d4e06529dfac3e6fa6f213d",
   "docs/readings/score_known_answers_3_judged.md": "23488d4046e38d1bb89129c6c7e75145969b0a04933d86718a5ebd2e83fd6d71",
@@ -31,6 +32,10 @@
   "graph_scale_dynamics/resources/readings/dimension_test_criterion_4.json": "63a22298ecca5655418663d735e9ac7044db40febb25ee192085dd08a43831f3",
   "graph_scale_dynamics/resources/readings/frozen_early_end_criterion.json": "7ccf63f4a6c0343841ceb70877213d52b751e897709a5f781a9ccf81c315cb23",
   "graph_scale_dynamics/resources/readings/frozen_early_end_judged.json": "16a8d3953927fd80e31fd8a3d695d3a37eb814e4617ab1935346004f1ef11a45",
+  "graph_scale_dynamics/resources/readings/healing_screen_1_judged.json": "1f9e9afd4801de10bdcaab1fa64d0dd08edc30a82ff5167e8dfe436a3643b607",
+  "graph_scale_dynamics/resources/readings/healing_screen_1_laws.json": "6b1f1ea40352a2deede6e427c887c1ca46e45643517523f5b1f3e30cd1271f1f",
+  "graph_scale_dynamics/resources/readings/healing_screen_1_runs.json": "fa4ed4c6e51d4fc292acd2128799d785dc947f9b607ea229dd957dc2536b0b2f",
+  "graph_scale_dynamics/resources/readings/healing_screen_criterion.json": "a8441f1dc38e4313e46b09862a2c45738a72c477eb212abe1666a8395595f0da",
   "graph_scale_dynamics/resources/readings/mender_screen_1_judged.json": "182ebd3ef4287d4249cb33b144a137767273274a0646042ba6dbec3cdc38b2c6",
   "graph_scale_dynamics/resources/readings/mender_screen_1_keepers.json": "23d409386dc008a508fba895b240da5c97d46e5c63816e879e790433559988a5",
   "graph_scale_dynamics/resources/readings/mender_screen_1_runs.json": "ac8635e64b1f3a2aff93d1c2e4fd6e8532be0a18ce890f76c657e50819ea444c",
