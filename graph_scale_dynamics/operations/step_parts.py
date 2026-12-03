@@ -14,13 +14,17 @@ GIVEN_UP_AFTER = 3
 ZONE, NEXT, SHOWN = "the search of", "choosing the next law", "what the pages read"
 
 
+def ours(filename) -> bool:
+    path = str(filename).replace("\\", "/")
+    return f"/{PACKAGE}/" in path and not path.endswith(OWN_FILE)
+
+
 def place_of(exc: BaseException) -> str | None:
-    frames = [frame for frame in traceback.extract_tb(exc.__traceback__)
-              if PACKAGE in str(frame.filename) and not str(frame.filename).endswith(OWN_FILE)]
+    frames = [frame for frame in traceback.extract_tb(exc.__traceback__) if ours(frame.filename)]
     if not frames:
         return None
     last = frames[-1]
-    path = str(last.filename).replace("\\", "/").split(PACKAGE + "/", 1)[-1]
+    path = str(last.filename).replace("\\", "/").rsplit(f"/{PACKAGE}/", 1)[-1]
     return f"{path}, {last.name}, line {last.lineno}"
 
 
@@ -116,5 +120,5 @@ def words(state: dict | None) -> str | None:
     return "; ".join(f"{part} has {said(entry)}" for part, entry in sorted(held.items()))
 
 
-__all__ = ["CONTRACT", "EVER", "GIVEN_UP_AFTER", "KEY", "NEXT", "SHOWN", "ZONE", "clear", "error_of", "ever_failed", "failing", "guarded",
+__all__ = ["CONTRACT", "EVER", "GIVEN_UP_AFTER", "KEY", "NEXT", "SHOWN", "ZONE", "clear", "error_of", "ever_failed", "failing", "guarded", "ours",
            "hours_failing", "kept", "note", "passes_through", "place_of", "put_back", "said", "settled", "words"]

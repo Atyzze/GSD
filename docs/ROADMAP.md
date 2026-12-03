@@ -359,8 +359,11 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    **935** (made) a zone searched on other seeds: a design's first seed, study 186 on seeds 3 to 5 with 185 its
    control, each edge the law's or the seeds'; **936** (made) the classes compressed by role and kept lattices, the
    keepers read on paper, a criterion for both judged on 185's or 186's dex; **937** (made) a consolidation and a
-   handover; **938** the first bundles of 185 and 186 read, **939** the paper's keepers as a gate if their criterion
-   holds (both in `docs/agent/NEXT_BUILD.md`). Left by 929 to 936, a build each: a size between rungs kept out of
+   handover; **938** (made, the operator's points of 2026-12-02 18:12 on 185's pages) the header clock kept, every
+   rung of a push in one table with its growth and seeds, the class phase with no share before it begins, laws named
+   before hashed and a dex-held law drawn from the dex, the Top page one leaderboard, the law page in seven tabs;
+   **939** the first bundles of 185 and 186 read, **940** the paper's keepers as a gate if their criterion holds
+   (both in `docs/agent/NEXT_BUILD.md`). Left by 929 to 936, a build each: a size between rungs kept out of
    the frozen score; a rung read once its first seed ends; a zone verified to a size worth its cost; one study on
    both seed sets; the event stream naming the laws that changed; the Explorer and Reports pages drawn in place.
 
@@ -376,7 +379,8 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    did (913 says it on the Dex page).
 4. **Seeing the zones**: the atlas, a card a zone with its light (909), its shape (908) and its central law's
    4x4 motif, after 936 on 932's classes; the law page refreshed in place is 930's; a law to the clipboard as an image. Left of the law page
-   after 922: its third and fourth tabs as sixteen plots each with their table; four trends whose numbers the
+   after 922 (938 made the run of one size sixteen plots, and the curves a tab of their own): the sizes and the
+   record as plots with their table; four trends whose numbers the
    page is not yet given (each start's degree at its start against its end, work used of its limit, a seed's
    seconds, a seed's memory).
 5. **After the zones are solid** (the operator, 19:48: "only for confirming the zone itself will we bother with

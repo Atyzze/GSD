@@ -182,3 +182,9 @@ def test_a_failing_step_is_an_alert_and_a_campaign_no_engine_decides_raises_none
     assert not lifecycle_recovery.decided_by_no_engine({"study_design": {"focus": {"part": "N"}}})
     assert not lifecycle_recovery.decided_by_no_engine(None)
     assert not lifecycle_recovery.decided_by_no_engine({"engine": {"policy": {}}, "ladder": [64]})
+
+
+def test_a_line_of_this_tree_is_one_inside_its_package_folder_not_one_in_a_folder_that_shares_its_name():
+    assert step_parts.ours("/home/claude/build/graph_scale_dynamics_build_938/graph_scale_dynamics/operations/zone_search.py")
+    assert not step_parts.ours("/home/claude/build/graph_scale_dynamics_build_938/tests/unit/test_a_part.py")
+    assert not step_parts.ours("/home/claude/build/GSD/graph_scale_dynamics/operations/step_parts.py")

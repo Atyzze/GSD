@@ -98,7 +98,9 @@ def act(repo, body: dict) -> dict:
 
 def top(repo) -> dict:
     from graph_scale_dynamics.operations import push, register
-    return dict(push.reading(repo, focus.load(repo)), focus=focus.load(repo) is not None, register=register.top_of(repo))
+    state = focus.load(repo)
+    return dict(push.reading(repo, state), focus=state is not None,
+                register=register.named_now(register.top_of(repo), state))
 
 
 def law(repo, query: dict) -> dict:
@@ -112,10 +114,13 @@ def law(repo, query: dict) -> dict:
 
 def dex_law(repo, query: dict) -> dict:
     from graph_scale_dynamics.operations import dex_law as D
+    from graph_scale_dynamics.operations import register
     given = str((query.get("law") or [""])[0]).strip()
     if not given:
         raise ValueError("name the law: /api/focus/dex-law?law=<id>")
-    return D.reading(repo, given)
+    found = D.reading(repo, given)
+    names = (focus.load(repo) or {}).get("names") or {}
+    return dict(found, name=register.shown_name(found.get("law"), None, found.get("codes"), names))
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:

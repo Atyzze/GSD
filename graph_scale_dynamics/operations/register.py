@@ -580,9 +580,25 @@ def _reach(sizes: dict, key: str) -> int | None:
     return max((int(n) for n, entry in (sizes or {}).items() if int((entry or {}).get(key) or 0)), default=None)
 
 
+def whole_code(code) -> bool:
+    from graph_scale_dynamics.operations import law_code as LC
+    parsed = LC.parse(code) if code else None
+    return parsed is not None and parsed["graph"] is not None
+
+
+def shown_name(law, label, codes, names_here: dict | None = None):
+    if label and whole_code(label):
+        return label
+    given = (names_here or {}).get(str(law or ""))
+    if given:
+        return given
+    return next((code for code in codes or [] if whole_code(code)), None) or label or next(iter(codes or []), None)
+
+
 def top(document: dict, state: dict | None = None, home: str | None = None, limit: int = TOP_ZONES) -> dict:
     from graph_scale_dynamics.operations import law_place
     noted = held(state).get("verified") or {}
+    names_here = (state or {}).get("names") or {}
     rows = []
     for zone in document.get("zones") or []:
         laws = zone.get("laws") or {}
@@ -597,14 +613,16 @@ def top(document: dict, state: dict | None = None, home: str | None = None, limi
             "zone": zone.get("zone"), "key": zone.get("key"), "status": zone.get("status"),
             "class": (zone.get("class") or {}).get("name"), "found": (zone.get("found") or {}).get("class"),
             "dynamics": zone.get("dynamics"), "terms": law_place.terms_of(entry.get("spec")),
-            "law": shown, "label": central.get("label") if shown == central.get("law") else (entry.get("codes") or [None])[0],
+            "law": shown, "label": shown_name(shown, central.get("label") if shown == central.get("law") else None,
+                                              entry.get("codes"), names_here),
+            "codes": list(entry.get("codes") or []),
             "central": bool(central.get("law")) and shown == central.get("law"), "laws": len(laws),
             "deepest": zone.get("deepest"), "recorded_to": _reach(zone.get("sizes"), "imported"),
             "here_to": _reach(zone.get("sizes"), "here"), "readings": zone.get("readings"),
             "recorded_by": ((zone.get("reached") or {}).get("imported") or {}).get("law"),
             "here_by": ((zone.get("reached") or {}).get("here") or {}).get("law"),
             "verified": {"here": bool(verified.get("here")), "how": verified.get("how")},
-            "otherwise": [{"law": law, "code": ((laws.get(law) or {}).get("codes") or [None])[0],
+            "otherwise": [{"law": law, "code": shown_name(law, None, (laws.get(law) or {}).get("codes"), names_here),
                            "where": list((noted[law].get("where") or [])[:4])}
                           for law in laws if (noted.get(law) or {}).get("how") == OTHERWISE][:3],
             "box": {param: {"from": side.get("from"), "down": side.get("down"), "up": side.get("up")}
@@ -624,6 +642,24 @@ def top(document: dict, state: dict | None = None, home: str | None = None, limi
             "classes": classes, "unclassed": unclassed}
 
 
+def named_now(found: dict | None, state: dict | None) -> dict | None:
+    if not found:
+        return found
+    names = (state or {}).get("names") or {}
+
+    def named(row: dict | None) -> None:
+        if row and row.get("law"):
+            row["label"] = shown_name(row["law"], row.get("label"), row.get("codes"), names)
+
+    for row in (found.get("zones") or []) + (found.get("unclassed") or []):
+        named(row)
+    for entry in found.get("classes") or []:
+        for row in entry.get("zones") or []:
+            named(row)
+        named(entry.get("central"))
+    return found
+
+
 def _reach_of(rows: list[dict], key: str) -> int | None:
     return max((int(row[key]) for row in rows if row.get(key)), default=None)
 
@@ -634,8 +670,8 @@ def central_of(rows: list[dict]) -> dict | None:
         return None
     best = max(central, key=lambda row: (bool((row.get("verified") or {}).get("here")), int(row.get("here_to") or 0),
                                          int(row.get("deepest") or 0), -int(row.get("zone") or 0)))
-    return {key: best.get(key) for key in ("zone", "law", "label", "recorded_to", "here_to", "recorded_by", "here_by",
-                                           "verified")}
+    return {key: best.get(key) for key in ("zone", "law", "label", "codes", "recorded_to", "here_to", "recorded_by",
+                                           "here_by", "verified")}
 
 
 def by_class(rows: list[dict], found: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -700,5 +736,5 @@ __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GRO
            "bought_again", "edges_by_size", "has_reading", "held", "here_by", "hold", "host_here", "is_held", "mode_for",
            "note", "note_top", "of", "one_seed", "top", "top_of", "TOP_CONTRACT", "TOP_FLAG",
            "one_of_each", "part_of", "plans", "ran_here", "reading", "reading_rows", "reads_as", "rung_of",
-           "sizes_of",
+           "sizes_of", "named_now", "shown_name", "whole_code",
            "verdict_of", "verified_of", "verify_again", "verifying"]

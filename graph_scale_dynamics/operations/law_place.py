@@ -90,6 +90,21 @@ def terms_of(spec: dict | None) -> list[dict]:
             for term in (spec or {}).get("terms") or []]
 
 
+def push_campaign_of(state: dict | None) -> str | None:
+    from graph_scale_dynamics.operations import push_ladder
+    camp = ((state or {}).get("campaigns") or {}).get(push_ladder.PUSH)
+    return None if not camp else str(camp)
+
+
+def climbed_of(repo, state: dict | None, law: str) -> list[int]:
+    from graph_scale_dynamics.operations import push_ladder
+    camp = push_campaign_of(state)
+    if not camp:
+        return []
+    return sorted(n for n, rung in push_ladder.rungs(repo, str(camp), str(law)).items()
+                  if int(rung.get("done") or 0) >= push_ladder.SEEDS)
+
+
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
     from graph_scale_dynamics.operations import dex_groups, focus, push, push_reach
     law = str(law)
@@ -101,11 +116,13 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "class": class_of(found), "conditions_from": source, "scores": scores_of(repo, state, law, found),
             "dex": held, "place": focus.place_of(state, law) if state else None,
             "zones": zones_of(repo, state, law, spec) if state else [],
-            "push": pushed_of(state, law), "cost": (cost := push.cost(repo, law)), "ladder": list(push.LADDER),
+            "push": pushed_of(state, law), "cost": (cost := push.cost(repo, law, climbed=climbed_of(repo, state, law))),
+            "ladder": list(push.LADDER), "base": list(push.BASE),
             "reach": push_reach.reading(repo, law, push.sizes(repo, law), push.LADDER, state),
             "runs": push.runs(push.run_rows(repo, law), {int(row["n"]): float(row["seconds"]) for row in cost["sizes"]
-                                                         if not row.get("run") and row.get("seconds")}),
+                                                         if not row.get("run") and row.get("seconds")},
+                              prefer=push_campaign_of(state)),
             "focus": state is not None}
 
 
-__all__ = ["CONTRACT", "class_of", "conditions_of", "pushed_of", "ranges_of", "reading", "scores_of", "zones_of"]
+__all__ = ["CONTRACT", "class_of", "climbed_of", "push_campaign_of", "conditions_of", "pushed_of", "ranges_of", "reading", "scores_of", "zones_of"]

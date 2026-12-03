@@ -2179,6 +2179,23 @@ made; a time without a Z is the operator's local time.
   want to extend the budget or do something different to these kinds of laws. So I agree with option C"; and "just
   keep going until I say stop, or until you encounter a blocker that you need an answer to from me". 929 to 936
   (`docs/agent/NEXT_BUILD.md`).
+* **The pages of a running study made whole: a clock that stays, every rung of a push, one leaderboard of zones, and
+  a law page grouped by what it shows** (2026-12-02 18:12, with seven screenshots of study 185 on 937: "this clock is
+  non stop flickering in and out of existence replaced with a '0s' msg/lbl instead, except for when we're on the
+  candidate specific page"; of the push table: "extend the table [...] to also show the data of the first rungs, so
+  we can see how it scaled up in time, and see progress bars for each seed and clearly show which 4 are automatic
+  always computed and then buttons for each layer you want to extend it to, if clicking a higher one, always start
+  with completing the lower ones first, dont skip a rung, because its essential for the memory/timing prediction
+  trends"; "class already at 50%? ehhh? thats confusing"; "some of these laws still show a hex string, and when
+  clicking on them, also loads a hexstring, its supposed to load the previous data of the dex its readings and
+  suppliment our own seeds to whatever level we verified it locally"; of the Top page's register: "it doesnt need to
+  collapse in per zone, instead just add a row for zone type/description and then have 1 big table containing it
+  all, sorted by default by dex highest N followed by here N [...] so there's a leaderboard of what (central)law/zone
+  was pushed to the highest N? make sure the table has filter-able and sort-able colums"; of the law page: the curves
+  and the one size's run each "its own tab at the top", the run "a full 4x4 grid per rung", and "do a full
+  analysis/compression of everything being currently displayed on the candidate specific page [...] under a coherent
+  layout"; "next build please, meanwhile study 185 is still on going, I am expecting to do more reviews such as text
+  box clipping"). 938, to be applied to 185's folder on 937.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

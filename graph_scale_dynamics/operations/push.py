@@ -177,7 +177,9 @@ def past(repo, law: str, *, campaign: str | None = None) -> dict:
     return {"pushed": laws(state), "to": there["to"]}
 
 
-LADDER = (65_536, 262_144, 1_048_576, 4_194_304)
+BASE = (64, 256, 1_024, 4_096)
+LADDER = (16_384, 65_536, 262_144, 1_048_576, 4_194_304)
+RUNGS = BASE + LADDER
 MEMORY_LEAST, MEMORY_MOST = 1.0, 2.0
 
 
@@ -234,33 +236,64 @@ def bytes_at(found: list[dict], n: int) -> int | None:
     return int(at_top * (int(n) / top) ** growth)
 
 
-def cost(repo, law: str, *, seeds: int = 3, found: list[dict] | None = None) -> dict:
+def growth_between(lower: tuple[int, float] | None, upper: tuple[int, float]) -> float | None:
+    import math
+    if lower is None or lower[1] <= 0 or upper[1] <= 0 or upper[0] <= lower[0]:
+        return None
+    return round(math.log(upper[1] / lower[1]) / math.log(upper[0] / lower[0]), 2)
+
+
+def cost(repo, law: str, *, seeds: int = 3, found: list[dict] | None = None, climbed=()) -> dict:
     known = [dict(r) for r in (sizes(repo, law) if found is None else found)]
     read = max((int(r["n"]) for r in known), default=None)
     rows = []
-    for n in LADDER:
+    for n in RUNGS:
         if read is not None and n <= read:
-            here = next(r for r in known if int(r["n"]) == n) if any(int(r["n"]) == n for r in known) else None
+            here = next((r for r in known if int(r["n"]) == n), None)
             if here is not None:
-                rows.append({"n": n, "run": True, "seconds": here.get("seconds"), "peak_bytes": here.get("peak_bytes")})
+                spent = (None if not here.get("seconds") else
+                         round(int(here.get("runs") or 0) * float(here["seconds"]) / 3600.0, 2))
+                rows.append({"n": n, "run": True, "automatic": n in BASE, "seconds": here.get("seconds"),
+                             "peak_bytes": here.get("peak_bytes"), "runs": int(here.get("runs") or 0),
+                             "core_hours_spent": spent})
             continue
         time = run_seconds(known, n)
         if time is None:
+            if n in BASE:
+                rows.append({"n": n, "run": False, "automatic": True, "seconds": None, "peak_bytes": None})
+                continue
             break
         peak = bytes_at(known, n)
-        rows.append({"n": n, "run": False, "seconds": time["seconds"], "growth": time["growth"], "peak_bytes": peak,
+        rows.append({"n": n, "run": False, "automatic": n in BASE, "seconds": time["seconds"],
+                     "growth": time["growth"], "peak_bytes": peak,
                      "core_hours": round(int(seeds) * float(time["seconds"]) / 3600.0, 2),
                      "hours": round(float(time["seconds"]) / 3600.0, 2)})
         known.append({"n": n, "seconds": time["seconds"], "peak_bytes": peak})
     total = 0.0
     for row in rows:
-        if not row["run"]:
+        if not row["run"] and row.get("core_hours") is not None:
             total += float(row["core_hours"])
             row["core_hours_from_here"] = round(total, 2)
-    return {"law": str(law), "read_to": read, "seeds": int(seeds), "sizes": rows,
+    whole = {int(n) for n in climbed}
+    climb, timed, weighed = 0.0, None, None
+    for row in rows:
+        if row.get("seconds"):
+            if int(row["n"]) not in whole:
+                climb += int(seeds) * float(row["seconds"]) / 3600.0
+            row["push_core_hours"] = round(climb, 2)
+            row["time_growth"] = growth_between(timed, (int(row["n"]), float(row["seconds"])))
+            timed = (int(row["n"]), float(row["seconds"]))
+        if row.get("peak_bytes"):
+            row["memory_growth"] = growth_between(weighed, (int(row["n"]), float(row["peak_bytes"])))
+            weighed = (int(row["n"]), float(row["peak_bytes"]))
+    return {"law": str(law), "read_to": read, "seeds": int(seeds), "sizes": rows, "base": list(BASE),
+            "ladder": list(LADDER), "climbed": sorted(whole),
             "words": "each size priced from this law's own runs at the two sizes below it: time grows between "
                      "linearly and with the cube of N, memory between linearly and with its square; three seeds "
-                     "side by side, so the hours are wall time and the core-hours three times that"}
+                     "side by side, so the hours are wall time and the core-hours three times that",
+            "climb": "a push runs the law's ladder again from N=64 in a campaign of its own, three seeds a rung, "
+                     "each rung whole before the next is bought: a push to any size climbs every rung below it "
+                     "first, and never skips one"}
 
 
 def deepest(repo, campaigns: list[str]) -> list[dict]:
@@ -321,13 +354,16 @@ def run_rows(repo, law: str) -> list[dict]:
         "ORDER BY j.n, j.seed, j.campaign_id", (str(law),)).fetchall()]
 
 
-def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None) -> dict:
+def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, prefer: str | None = None) -> dict:
     from datetime import datetime, timezone
 
     from graph_scale_dynamics.operations import zone_live
     clock = now or datetime.now(timezone.utc)
     best: dict[tuple[int, int], dict] = {}
+    climbing = {int(row["n"]) for row in rows if prefer is not None and str(row["campaign_id"]) == str(prefer)}
     for row in rows:
+        if int(row["n"]) in climbing and str(row["campaign_id"]) != str(prefer):
+            continue
         started = zone_live.when(row.get("started"))
         since = None if started is None else max(0.0, (clock - started).total_seconds())
         state = state_of(str(row["status"]), int(row.get("tried") or 0), since)
@@ -359,7 +395,8 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None) 
                     "low_seconds": whole[0] if whole else None, "high_seconds": whole[-1] if whole else None,
                     "left_seconds": left, "whole": bool(seeds) and all(seed["state"] == WHOLE for seed in seeds)})
     live = any(seed["state"] in (RUNNING, UNFREEZING, STORED, WAITING) for size in out for seed in size["seeds"])
-    return {"contract": RUNS_CONTRACT, "sizes": out, "live": live, "words": dict(RUN_WORDS)}
+    return {"contract": RUNS_CONTRACT, "sizes": out, "live": live, "words": dict(RUN_WORDS),
+            "climbing": sorted(climbing), "push_campaign": None if prefer is None else str(prefer)}
 
 
 TIME_LEAST, TIME_MOST = 1.0, 3.0
@@ -470,7 +507,7 @@ def slot(repo, state: dict) -> dict:
             "waiting": [{"law": law, "label": names.get(law), "of": homes.get(law)} for law in on[1:] if law in begun]}
 
 
-__all__ = ["ADOPTED", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
+__all__ = ["ADOPTED", "BASE", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER", "RUNGS", "growth_between", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
            "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
            "listed", "move", "past", "reading", "run_rows", "run_seconds", "runs", "sizes", "slot", "state_of", "to", "toggle",
            "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]

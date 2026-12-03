@@ -223,8 +223,10 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         assert study_seed.seeded_campaign(repo, "178") == current["of"]
         from graph_scale_dynamics.operations import law_place
         place = law_place.reading(repo, state, central["law"], central["of"])
-        assert place["push"]["listed"] and place["push"]["to"] == 65536 and place["cost"]["sizes"] == [], (
-            "the law page is told where the push stands; no run of this law here yet to price a deeper one from")
+        assert place["push"]["listed"] and place["push"]["to"] == 65536, "the law page is told where the push stands"
+        assert [(row["n"], row["automatic"], row["run"], row["seconds"]) for row in place["cost"]["sizes"]] == [
+            (64, True, False, None), (256, True, False, None), (1024, True, False, None), (4096, True, False, None)], (
+            "938: no run of this law here yet: its four automatic rungs stand, and nothing deeper is priced")
         assert [zone["how"] for zone in place["zones"]] == ["its central law"] and place["zones"][0]["edges"] == 8
         from graph_scale_dynamics.operations import push
         assert place["runs"]["contract"] == push.RUNS_CONTRACT and [term["op"] for term in place["terms"]], (
@@ -249,5 +251,5 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         state = focus.load(repo)
         entry = next(e for e in push.entries(state) if e["law"] == central["law"])
         assert entry.get("until") is None and entry["to"] == 4194304 == push.ceiling_of(state, central["law"])
-        with pytest.raises(ValueError, match="pushed to one of 65,536"):
+        with pytest.raises(ValueError, match="pushed to one of 16,384, 65,536"):
             focus.act(repo, {"do": "push_to", "law": central["law"], "n": 100000})

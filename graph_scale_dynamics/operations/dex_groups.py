@@ -641,8 +641,9 @@ def _timed(key: str, name: str, done: int, of: int, began: str | None, finished:
     found = (1.0 if finished else 0.0) if not of else min(1.0, max(0.0, float(done) / float(of)))
     share = found if share is None else min(1.0, max(0.0, float(share)))
     state = PHASE_DONE if finished else UNDER_WAY if began else NOT_BEGUN
+    share = 1.0 if finished else 0.0 if state == NOT_BEGUN else min(share, 0.999)
     return dict(more, key=key, name=name, done=int(done), of=int(of), began=began, finished=finished,
-                share=round(1.0 if finished else min(share, 0.999), 4), state=state,
+                share=round(share, 4), state=state,
                 elapsed_seconds=None if elapsed is None else round(elapsed, 1),
                 left_seconds=None if left is None else round(max(0.0, float(left)), 1))
 
@@ -710,7 +711,8 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
                       class_ended, second_left, now, share=(first_share + second_share) / 2.0,
                       steps=[{"n": 4096, "done": classed_done, "of": classed_of},
                              {"n": int(second.get("n") or SECOND_N), "done": second_read, "of": wanted,
-                              "seeds": int(second.get("seeds") or SECOND_SEEDS), "began": second.get("since_utc")}]))
+                              "seeds": int(second.get("seeds") or SECOND_SEEDS), "began": second.get("since_utc"),
+                              "chosen": bool(second.get("since_utc"))}]))
     zones = zoned.get("zones") or {}
     hours = zoned.get("hours_left")
     zone_began = zoned.get("since_utc") if class_ended else None

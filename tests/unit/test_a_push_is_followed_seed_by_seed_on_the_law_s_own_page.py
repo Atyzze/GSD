@@ -54,6 +54,7 @@ def test_a_seed_run_in_two_campaigns_shows_its_furthest_state_and_a_law_all_whol
     assert [(seed["seed"], seed["state"], seed["campaign"]) for seed in found["sizes"][0]["seeds"]] == [
         (0, push.WHOLE, "8"), (1, push.WHOLE, "8")]
     assert found["live"] is False and found["sizes"][0]["whole"]
-    assert push.runs([], {}, now=NOW) == {"contract": push.RUNS_CONTRACT, "sizes": [], "live": False, "words": dict(push.RUN_WORDS)}
+    assert push.runs([], {}, now=NOW) == {"contract": push.RUNS_CONTRACT, "sizes": [], "live": False, "words": dict(push.RUN_WORDS),
+                                          "climbing": [], "push_campaign": None}
     unpriced = push.runs([_job(1048576, 0, "queued")], {}, now=NOW)["sizes"][0]
     assert unpriced["typical_seconds"] is None and unpriced["left_seconds"] is None and unpriced["typical_from"] is None

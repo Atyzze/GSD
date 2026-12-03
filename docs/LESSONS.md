@@ -771,6 +771,16 @@ The recipes are `docs/agent/ENVIRONMENT.md`.
   waits for the pointer to move (`deferrableRedraw`); a new panel joins it.
 * A test fixture that leaves out what the rule reads passes the rule by accident: the given chain of the tests' pairs
   had no random start, so no pair had twins until 781 gave it one (`tests/support/chains.pair`).
+* A class a script selects by is a contract: the header clock of 929 carried `live-clock` for its looks, and every
+  page that loads `app.js` rewrote it four times a second as an elapsed time with no start, "0.0s", while the law
+  page, which does not load it, kept the clock (938). A ticker selects what carries its own data, and a test runs the
+  ticker beside the element it must leave alone.
+* A share is the share of work the phase itself does: 929's class phase averaged its two sizes and read 50% before
+  it began, its first size classed from the readings in (938). A phase not begun has no share; what is already known
+  is said in its note.
+* A name tested as a substring matches the folder that holds it: `step_parts.place_of` took any path holding
+  `graph_scale_dynamics` for the package's, and a tree unpacked as `graph_scale_dynamics_build_<N>` read the test's
+  own frame as a line of the tree (938). Test a path by its segment (`/graph_scale_dynamics/`).
 
 ## Diagrams and exports (the operator's rules)
 
