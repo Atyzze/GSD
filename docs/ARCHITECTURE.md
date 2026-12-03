@@ -624,6 +624,23 @@ simulations (`FLEET_STOP_GRACE_SECONDS`). A buy that makes no work is recorded w
 to a reader that copies it to the terminal and appends it to `var/log/supervisor.log` (`evidence_sources.TeeStdout`);
 a failed write is counted, never raised. The services' own logs stay in the scratch (`GSD_RUNTIME_LOG_DIR`).
 
+## The primitives as rows (schema 3, 947; `docs/agent/OVERHAUL.md`)
+
+A folder made on 947 or later reads every primitive of the overhaul as a row. One new table: `seed_chains`, a row a
+finished simulate job (its law, N, seed, replicate, sweeps multiplier, execution key and result), written in the
+same transaction as the job's result (`repo_jobs.commit_job_result`, `chains`) from the compact evidence the worker's
+child already makes (`artifact_store/retention.chain_summaries`: each chain's start, how it began, whether it ran
+or ended at the cap, its termination, accepted moves, seconds, final and peak edges, largest degree, mean degree,
+energy and work parts; no histogram, no ledger). The rest are views over what the fleet already writes, so they
+read the same as the tables they come from by construction: `laws` (`candidate_specs`), `batches` (`campaigns`,
+with their role), `batch_laws` (`campaign_candidates`), `chain_runs` (one row a chain of a finished seed),
+`seeds` (a law at one N on one seed number under one execution key, with how many runs made it and in which
+batches), `readings` (each start's probes of each seed: the chain from empty from a measurement's own fields, every
+other start from its `chain_probes`) and `rung_readings` (each start over a rung's seeds, from `rung_summaries`).
+`operations/rows.py` reads them. The old tables stay written as they were, so every frozen reader reads what it
+read; `tests/integration/slice_driver.py` (`check_the_rows`) holds the rows of a real run equal to the bundle's chain
+table, its measurements and its rung summaries.
+
 ## The score read from every start (`observability/law_score.py`, gsd-law-score-9)
 
 The board's and the law page's number, 0 to 100 (the operator, 2026-10-09: 100 only for a law that builds geometry

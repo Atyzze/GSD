@@ -223,7 +223,7 @@ class JobStore:
     def commit_job_result(self, *, job_id: str, owner: str, lease_generation: int,
                           digest: str, size: int, media_type: str, meta: dict,
                           analysis_version: str, attempt: dict | None = None,
-                          retention: dict | None = None) -> bool:
+                          retention: dict | None = None, chains: dict | None = None) -> bool:
         self.begin_transaction(attempts=12)
         try:
             held = self.conn.execute(
@@ -306,6 +306,18 @@ class JobStore:
                     (digest, raw_body_state, retention.get("encoding", "gzip"),
                      companion_hashes["compact"], companion_hashes["checkpoint"], companion_hashes["record"],
                      raw_detail, now, now),
+                )
+            if chains is not None:
+                self.conn.execute(
+                    "INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,replicate,sweeps_multiplier,"
+                    "execution_key,result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?) "
+                    "ON CONFLICT(job_id) DO UPDATE SET sweeps_multiplier=excluded.sweeps_multiplier,"
+                    "execution_key=excluded.execution_key,result_artifact=excluded.result_artifact,"
+                    "chains_json=excluded.chains_json,created_utc=excluded.created_utc",
+                    (job_id, held["campaign_id"], held["candidate_id"], int(held["n"]), int(held["seed"]),
+                     int(held["replicate"] or 0), int(meta.get("sweeps_multiplier") or 1),
+                     str(chains.get("execution_key") or ""), digest,
+                     json.dumps(chains.get("chains") or [], sort_keys=True, separators=(",", ":")), now),
                 )
             fault_hit("simulation.after_artifact_before_job")
             changed = self.conn.execute(
