@@ -2,6 +2,7 @@
  "contract": "gsd-committed-readings-1",
  "files": {
   "docs/readings/damaged_torus_1_judged.md": "d7c107195c651eab2fb9096f02a28825dfe240d512ee0c94b3f3bbeb5a41630d",
+  "docs/readings/healing_longer_1_judged.md": "00b40916e1c472f48bcb4f98e9e6d3e9fe33b2cfb4e207521d7890afe1537b48",
   "docs/readings/healing_screen_1_judged.md": "e351cf79f461e4c0e1e3c176a7154e00a9e60fab90c710a8f05d92f8cbd2bc68",
   "docs/readings/mender_screen_1_judged.md": "fd4696443b46563abe8e99e655b5f41d2f1073768b32b71ece3c92e340c88438",
   "docs/readings/planted_control_1_judged.md": "1dcbd606e38697912a11c2f9f94e0f880ff677ee2d4e06529dfac3e6fa6f213d",
@@ -32,6 +33,10 @@
   "graph_scale_dynamics/resources/readings/dimension_test_criterion_4.json": "63a22298ecca5655418663d735e9ac7044db40febb25ee192085dd08a43831f3",
   "graph_scale_dynamics/resources/readings/frozen_early_end_criterion.json": "7ccf63f4a6c0343841ceb70877213d52b751e897709a5f781a9ccf81c315cb23",
   "graph_scale_dynamics/resources/readings/frozen_early_end_judged.json": "16a8d3953927fd80e31fd8a3d695d3a37eb814e4617ab1935346004f1ef11a45",
+  "graph_scale_dynamics/resources/readings/healing_longer_1_judged.json": "45c71c56caa833af39c6dc1dd501054e82796d2996f3ff5539f9317db3577a43",
+  "graph_scale_dynamics/resources/readings/healing_longer_1_laws.json": "682f75282363308be530633572c1f82061548eb82eaddfdbd4cee19154e66686",
+  "graph_scale_dynamics/resources/readings/healing_longer_1_runs.json": "f17f66582489fa1e9443c9a9c2ee01ecb3c4b520401523897004b956989cb6b6",
+  "graph_scale_dynamics/resources/readings/healing_longer_criterion.json": "2b5341deabad9f2ed746009c3ade623727faf6df2f6235c29922f11609ebaa2c",
   "graph_scale_dynamics/resources/readings/healing_screen_1_judged.json": "1f9e9afd4801de10bdcaab1fa64d0dd08edc30a82ff5167e8dfe436a3643b607",
   "graph_scale_dynamics/resources/readings/healing_screen_1_laws.json": "6b1f1ea40352a2deede6e427c887c1ca46e45643517523f5b1f3e30cd1271f1f",
   "graph_scale_dynamics/resources/readings/healing_screen_1_runs.json": "fa4ed4c6e51d4fc292acd2128799d785dc947f9b607ea229dd957dc2536b0b2f",

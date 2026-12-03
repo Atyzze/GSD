@@ -2221,6 +2221,9 @@ made; a time without a Z is the operator's local time.
   building"). 940: every zone's central law of 185's dex started at the six lattices, damaged lightly and heavily,
   and ranked by what it heals, beside what its starts from empty and random end as. The directed edges:
   `docs/ROADMAP.md`, "Unscheduled", after the paper's studies.
+* **The laws that clear a damage, run longer and larger** (2026-12-03 10:11, of 940's question, whether S184-Z21-G0
+  and the laws that clear one lattice, with 926's three bcc keepers, are run at ten times the sweeps and at 16,384:
+  "Agree with the recommendation"). 941, under a criterion of its own; 185's and 186's bundles move to 942.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

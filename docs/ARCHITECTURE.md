@@ -1972,6 +1972,13 @@ mender screen's words, and an eighth, `fills`, where the whole start ends at the
 half the lattice's own. `ranked` gives each law points by its words (mends 4, clears 3, eases 2, frozen 1) and
 orders them; `judged` holds the criterion's six predictions. Nothing is written to a folder.
 
+**The clearers run longer and larger** (`research/healing_longer.py`, `tools/healing_longer.py`, gsd-healing-longer-1,
+941) take the pairs of a law and a lattice that the healing and mender screens found clearing a damage (`chosen`,
+from their judged readings) and run them again, by the healing screen's `run_law` and words, in arms of a size and a
+length named by the criterion. `cells` gives each arm, pair and damage its word, how far it ends of the damage put
+and whether that is nearer the lattice than the damage put it; `before` holds what the two screens read of the same
+pairs, set beside; `judged` holds the criterion's six predictions. Nothing is written to a folder.
+
 ## What the fleet does that the sections above leave out
 
 * **It finds its own size**, up to one worker per physical core: it aims at 75% host CPU, learns what one child costs

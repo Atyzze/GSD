@@ -414,6 +414,22 @@ two cores on the Rust engine); judged: `docs/readings/healing_screen_1_judged.md
     python3 tools/healing_screen.py run --out <runs.json> [--jobs 2]
     python3 tools/healing_screen.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
 
+## tools/healing_longer.py
+
+The laws that clear a damage, run longer and larger (941, contract `gsd-healing-longer-1`; criterion
+`graph_scale_dynamics/resources/readings/healing_longer_criterion.json`, K1 to K6, committed before its seeds ran).
+`laws` takes every pair of a law and a lattice that 940's healing screen read as healed nearer the lattice than the
+damage put it, and every pair 926's mender screen read as cleared, with their specs from the two screens' law files
+(`resources/readings/healing_longer_1_laws.json`: 9 pairs of 8 laws). `run` runs them and P1 on the square lattice in
+the criterion's three arms (4,096 nodes for 2,500 sweeps, 16,384 for 250 and for 2,500), whole and at 1 in 256 and 1 in
+16 in one run, three seeds each, the heaviest arm first; a run already in the file is not run again. `judge` sets each
+arm's word beside what 940 or 926 read of the same pair and judges the six predictions. The 90 runs are
+`graph_scale_dynamics/resources/readings/healing_longer_1_runs.json`; judged: `docs/readings/healing_longer_1_judged.md`.
+
+    python3 tools/healing_longer.py laws --out <laws.json>
+    python3 tools/healing_longer.py run --out <runs.json> [--jobs 2]
+    python3 tools/healing_longer.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
+
 ## tools/planted_control.py
 
 The planted control (923, contract `gsd-planted-control-1`; criterion

@@ -108,6 +108,14 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `healing_screen_1_judged.md` (does not pass: H3 and H6 fail. None of 45 laws mends any of the six lattices at 1 in
   256 or 1 in 16; 22 pairs clear, 7 of them ending nearer the lattice than the damage put them, and one law,
   S184-Z21-G0, clears both the square and the bcc lattice so; two laws keep all six lattices whole and heal none).
+* The laws that clear a damage, run longer and larger (941, `tools/healing_longer.py`): the nine pairs of a law and a
+  lattice that 940 and 926 found clearing a damage, `graph_scale_dynamics/resources/readings/healing_longer_1_laws.json`;
+  its criterion, `graph_scale_dynamics/resources/readings/healing_longer_criterion.json`, committed before any of its
+  seeds ran; the 90 runs, `graph_scale_dynamics/resources/readings/healing_longer_1_runs.json`; judged,
+  `graph_scale_dynamics/resources/readings/healing_longer_1_judged.json`, and as a page here,
+  `healing_longer_1_judged.md` (does not pass: K3, K4 and K6 fail, K1 is not read. None of the 56 cells read mends; of
+  eight pairs that cleared a light damage at 250 sweeps, three still clear it at 2,500 and two in every arm,
+  S184-Z21-G0 on bcc and S182-C5-G571 on square).
 * Which lattices a law can tell from a random graph (built at 757, read again on the final code at 816,
   `tools/start_admission.py`): its criterion, `graph_scale_dynamics/resources/readings/start_admission_criterion_2.json`,
   757's in today's names, committed before it was run; judged,
