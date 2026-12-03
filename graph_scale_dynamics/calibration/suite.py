@@ -692,8 +692,8 @@ def ensure_calibration(root: Path | None = None, var: Path | None = None, *, log
             T.mark_adopted(durable, source=("the archive's seed" if status["table_source"] == "shipped_seed" else
                                             f"the dex {Path(status['table_source_path']).name}"),
                            notices=report["notices"])
-            notice(f"the {'archive' if status['table_source'] == 'shipped_seed' else 'dex'}'s table adopted after "
-                   f"verification ({report['cells']['current']} current, "
+            adopted_from = "the archive's seed" if status["table_source"] == "shipped_seed" else "the dex's table"
+            notice(f"{adopted_from} adopted after verification ({report['cells']['current']} current, "
                    f"{report['cells']['stale']} stale, {report['cells']['missing']} missing)")
         elif not report["science_fingerprint_matches"] and not origin.get("adopted"):
             T.mark_adopted(durable, source="a different science fingerprint", notices=report["notices"])
