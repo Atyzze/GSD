@@ -43,4 +43,4 @@ folder with no dex saying they are to come); `tests/integration/test_the_study_s
 
 ## Verification
 
-GATE_RESULT
+4640 passed, 41 skipped in 1800.52s (3 lanes at once)
