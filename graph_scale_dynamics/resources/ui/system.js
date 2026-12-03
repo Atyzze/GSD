@@ -8,6 +8,16 @@
   const selfScript=[...document.scripts].find(x=>/\/assets\/system\.js(?:[?#]|$)/.test(x.src));
   const scriptPrefix=(()=>{try{const u=new URL(selfScript?.src||'',location.href);return u.pathname.replace(/\/assets\/system\.js$/, '').replace(/\/$/,'')}catch(_){return ''}})();
   const externalBase = basePath || scriptPrefix || '';
+  try {
+    const here = new URL(location.href), snek = here.searchParams.get('snek');
+    if (snek) {
+      here.searchParams.delete('snek');
+      const hash = new URLSearchParams(here.hash.slice(1));
+      if (!hash.get('admin')) hash.set('admin', snek);
+      here.hash = hash.toString();
+      history.replaceState(history.state, '', here.toString());
+    }
+  } catch (_e) {}
   const admin = new URLSearchParams(location.hash.slice(1)).get('admin') || '';
   const api = p => cfg.relativeApi ? cfg.relativeApi.replace(/\/$/, '') + p : externalBase + p;
   const pageName = () => (window.GSD_ACTIVE_PAGE || (location.pathname.replace(/^\/+/, '').split('/')[0] || 'home'));

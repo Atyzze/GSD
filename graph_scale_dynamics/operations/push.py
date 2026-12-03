@@ -386,7 +386,15 @@ def probe_prices(repo, law: str) -> dict[int, float]:
     return {int(n): round(float(v), 1) for n, v in sorted(found.items())}
 
 
-def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: int = MORE_SEEDS) -> dict:
+def side_by_side(reach: dict, n: int) -> int | None:
+    from graph_scale_dynamics.operations import push_reach
+    row = next((row for row in reach.get("sizes") or [] if int(row["n"]) == int(n)), None)
+    if row is None or row.get("needs_bytes") is None:
+        return None
+    return int((row.get("at_once") or {}).get(push_reach.BOTH) or 0)
+
+
+def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: int | None = None) -> dict:
     from graph_scale_dynamics.operations import focus, modes, push_ladder, push_reach
     from graph_scale_dynamics.scheduling.limits import work_budget
     state = focus._loaded(repo)
@@ -399,9 +407,17 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     if not ran:
         raise ValueError(f"N={int(n):,} has not run for this law in campaign {campaign}: push it there, which runs "
                          f"every rung below it first")
-    refused = push_reach.judge(push_reach.reading(repo, law, sizes(repo, law), [int(n)]), int(n), push_reach.BOTH)
+    reach = push_reach.reading(repo, law, sizes(repo, law), [int(n)])
+    refused = push_reach.judge(reach, int(n), push_reach.BOTH)
     if refused is not None:
         raise ValueError(push_reach.words(refused))
+    fits = side_by_side(reach, int(n))
+    if fits == 0:
+        raise ValueError(f"not one seed of N={int(n):,} fits beside the host's two reserves: its seeds ran past them")
+    if count is None:
+        count = MORE_SEEDS if fits is None else min(MORE_SEEDS, fits)
+    if not 1 <= int(count) <= MORE_SEEDS:
+        raise ValueError(f"more seeds are asked one to {MORE_SEEDS} at a time, not {count}")
     store = push_ladder._store(repo, str(campaign))
     if repo.candidate(str(law), str(campaign)) is None:
         raise ValueError(f"campaign {campaign} does not hold this law")
@@ -415,7 +431,7 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
                                            "n": int(n), "seeds": seeds})
     focus.save(repo, state)
     return {"law": law, "campaign": str(campaign), "n": int(n), "seeds": seeds, "queued": made,
-            "runs_now": runs_now,
+            "runs_now": runs_now, "side_by_side": fits,
             "said": (f"{made} seed{'' if made == 1 else 's'} queued at N={int(n):,} (seeds {seeds[0]} to {seeds[-1]})"
                      + ("" if runs_now else f"; campaign {campaign} runs once {modes.NAMES.get(modes.kind_of((repo.campaign(str(campaign)) or {}).get('spec')), 'its work')} runs"))}
 
@@ -602,5 +618,5 @@ def slot(repo, state: dict) -> dict:
 
 __all__ = ["ADOPTED", "BASE", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER", "RUNGS", "growth_between", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
            "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
-           "listed", "more_seeds", "MORE_SEEDS", "move", "past", "probe_prices", "probe_state", "PROBING", "TO_PROBE", "reading", "run_rows", "run_seconds", "runs", "sizes", "slot", "state_of", "to", "toggle",
+           "listed", "more_seeds", "MORE_SEEDS", "move", "past", "probe_prices", "probe_state", "PROBING", "TO_PROBE", "reading", "run_rows", "run_seconds", "runs", "side_by_side", "sizes", "slot", "state_of", "to", "toggle",
            "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]

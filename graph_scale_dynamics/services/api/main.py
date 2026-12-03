@@ -109,7 +109,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                   calibration_root: str | Path | None = None,
                   repository_root: str | Path | None = None):
     base_path = normalize_base_path(base_path)
-    link = admin_link.AdminLink(admin_token)
+    link = admin_link.AdminLink(admin_token, passphrase=admin_link.passphrase_from_environment())
     _live.RESUME_ROOT = Path(blobs_path)
     readings_route.BLOBS_ROOT = Path(blobs_path)
     from graph_scale_dynamics.calibration import durable_artifact_path as _durable_path

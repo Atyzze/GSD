@@ -1349,7 +1349,16 @@ an end (`ends_utc`). **Three more seeds** (939, `push.more_seeds`, `do: more_see
 ran in a campaign gets three new seeds there, numbered after its last, refused where one would not fit the host with
 both reserves kept and where the size has not run (a push, which climbs every rung below, is the way there); they run
 when that campaign's kind of work runs (`modes.kind_of`), and the page draws a size from the campaign with the most
-seeds, so they join its plots once read.
+seeds, so they join its plots once read. **Since 942** the table is N (the four automatic rungs marked *auto*), time a
+seed and memory a seed (each with its N^x), seeds (read so far, and those queued beside them in small), progress (a
+bar a seed, orange while it evolves, green while it is probed and when it is read, the time left the only words) and
+one button: more seeds, as many as fit side by side in memory with both reserves kept, three at most
+(`push.side_by_side`, the reach's `at_once`; the page sends `count`, `more_seeds` takes one to three and defaults to
+that), else the push to a size not run. A press shows its seeds queued at once (`PUSH_PENDING`, until the size holds
+them). When the seeds read grow the page asks for its law again (`LAW_NOW.refresh`), so the plots gain them. The class
+box folds to its class and a line of what runs (`place-folded`, remembered), and the last rung carries a button that
+saves a PNG of the page from its name to A16 of the tab shown (`snapshotLaw`: the page cloned, cut after that plot,
+drawn with the page's own styles in an SVG image and painted on a canvas).
 
 **The law page's tabs** (921, regrouped at 938). Above the tabs, on every one, the law: its code, terms, dynamics,
 class, zone and push table. Then seven tabs, each a mode, with a line under the bar saying what the one shown holds:

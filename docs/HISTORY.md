@@ -2224,6 +2224,23 @@ made; a time without a Z is the operator's local time.
 * **The laws that clear a damage, run longer and larger** (2026-12-03 10:11, of 940's question, whether S184-Z21-G0
   and the laws that clear one lattice, with 926's three bcc keepers, are run at ten times the sweeps and at 16,384:
   "Agree with the recommendation"). 941, under a criterion of its own; 185's and 186's bundles move to 942.
+* **The push table as one line a rung, a picture of the page, a passphrase, and the ladder's budget** (2026-12-03
+  11:27, with study 185's bundle of 10:22Z and its dex of 09:20Z: "the time is seed is perfect [...] the second
+  column, core hours, feels redundant. Instead, I want to see how many seeds so far have run"; "the colors are off,
+  and I also don't want text there [...] we do want to see the ETA as in the time left"; "initially it fills up in
+  [...] orange, because that is evolving. And then as soon as it's evolved, we start to probing, and probing is green.
+  And once probing is finished, we leave them full and green [...] that's when we increase the seed count. And that is
+  also when we should see the new data points show up in the plots"; "it defaults to 3, and then it automatically
+  switches to 1 for the [rung] where there no longer is enough memory to run multiple in parallel"; "all buttons have
+  a clear feedback [...] the seed column number [...] should basically instantly show that new seeds have been
+  queued"; "a button next to the push to the end limit where we can capture a picture of [...] the candidate page
+  [...] up to plot A16"; "I want to be able to collapse in the class the blue box"; "a second admin token with a fixed
+  value [...] added somewhere in the url should let me carry out admin actions even through the public www domain";
+  on the home page "shrink the empty space [...] between curv and sum", "how come some of these max work values are
+  higher than the cap set? whats the point of a max budget if its not being honored? and why even highlight the colum
+  when the cut colum itself is already showing"). 942. The passphrase is the folder's own file, never the build's,
+  said to them before it was made. Why work passes the cap was answered the same day (93 of 37,726 seeds, every one in
+  its first chunk, priced from the size below); pricing it from the two sizes below was asked as 943.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

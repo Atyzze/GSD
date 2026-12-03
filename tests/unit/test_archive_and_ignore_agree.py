@@ -80,7 +80,7 @@ def test_the_gitignore_states_the_recovery():
     assert "apply-build" in text, "the deletion rule this file exists to explain"
 
 
-@pytest.mark.parametrize("relative", [".env.postgres"])
+@pytest.mark.parametrize("relative", [".env.postgres", ".admin-passphrase"])
 def test_host_state_is_not_in_the_archive_either(relative):
     from tools import package_release as packager
 

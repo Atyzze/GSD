@@ -67,6 +67,9 @@ target/
 # against the packager's exclusion lists, so the two cannot drift apart again.
 .env.postgres
 
+# The folder's admin passphrase (942): the operator's own, never the build's, so never shipped and never deleted.
+.admin-passphrase
+
 # Coverage data and the caches and build products the packager excludes. None
 # of these is dangerous to lose; they are here because "excluded from the
 # archive" and "ignored" must be the same set, and an exception nobody can

@@ -48,7 +48,7 @@ EXCLUDED_PARTS = {
     "node_modules",
 }
 EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".dump", ".so", ".tmp", ".before-adopt"}
-EXCLUDED_NAMES = {".coverage", ".env.postgres", "probe_calibration.json"}
+EXCLUDED_NAMES = {".admin-passphrase", ".coverage", ".env.postgres", "probe_calibration.json"}
 
 
 REQUIRED_RELEASE_PATHS = {
