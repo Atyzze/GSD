@@ -19,10 +19,10 @@ of `docs/agent/OVERHAUL.md`). No schema change, no frozen source (`tools/science
   30,266 chains, P2 2,520 of 2,520 starts' numbers at 4,096 and 1,190 of 1,190 rung readings, P3 315 of 315 laws,
   P5 95 of 95 zones, each the same; P4 17,065 of 17,127 decision sequences, the other 62 given otherwise by 185's own
   facts on this build's rules. **Those 62 are not the overhaul's**: replayed on 944 itself (a clone at 945's base),
-  185's decisions differ in exactly the same places (10,109 of 17,225 in a recorded fact, `first_chunk.from_sizes`
-  recorded empty and filled on replay; 62 sequences in their action, `run_next` recorded and `stop, over_budget`
-  replayed), the price 185's first days ran under (942) and the one its replay reads (944). 186 is read against what
-  185's facts give now, so they are named and not excused.
+  185's decisions differ in exactly the same places: 61 sequences `run_next` as recorded and `stop` replayed, one
+  with a decision of no inputs to replay, and 10,109 of 17,225 decisions in one recorded fact
+  (`first_chunk.from_sizes`, empty when written, filled on replay): the price 185's first days ran under (942)
+  against the one its replay reads (944). 186 is read against what 185's facts give now; they are named, not excused.
 - **The rehearsal** (`tools/proof_rehearsal.py`, `research/proof_rehearsal.py`; criterion
   `proof_rehearsal_criterion_1.json`, R1 and R2, committed before any seed was run again): REHEARSAL_RESULT
 

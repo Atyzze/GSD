@@ -1405,7 +1405,8 @@ to the last digit (P2); every word at 4,096 and 16,384 and the class of scheme 9
 `study_185_record.json` (P3); each decision sequence of 186 against 185's own facts replayed on this build's rules
 (P4); each zone of the same class and term set, its centre and its edges within a step (P5, `operations/seed_edges.py`).
 On 185 against itself (952's notes): P1, P2, P3 and P5 whole; 62 of 185's 17,127 decision sequences are given
-otherwise by its own facts on these rules, the same 62 on 944's (942's price), which 186 is read against.
+otherwise by its own facts on these rules (61 `stop` where 185 ran on, 942's price; one with no inputs), the same 62
+on 944's, so 186 is read against what 185's facts give now.
 
     python3 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185> [--json <out>]
 
