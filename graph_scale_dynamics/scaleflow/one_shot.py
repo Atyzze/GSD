@@ -35,6 +35,13 @@ def shared_numbers(edges, n: int):
     return [(ids[u], ids[v]) for u, v in edges]
 
 
+def edges_of_a_family(family: str, n: int, seed: int, control_family_edges):
+    from graph_scale_dynamics.operations import start_registry
+    if start_registry.is_registered(family):
+        return start_registry.edges(family, n, seed=seed)
+    return control_family_edges(family, n, seed=seed)
+
+
 def starts_of_the_chunk(more_given: list, checkpoint, n: int, seed: int) -> list[dict]:
     from graph_scale_dynamics.measurements.calibration import control_family_edges
     running = {block.get("start") for block in (checkpoint or {}).get("chains") or []}
@@ -43,7 +50,8 @@ def starts_of_the_chunk(more_given: list, checkpoint, n: int, seed: int) -> list
         given = {"name": str(start["name"]), "family": str(start["family"]),
                  **({"kernel": str(start["kernel"])} if start.get("kernel") else {})}
         if given["name"] not in running:
-            given["edges"] = shared_numbers(control_family_edges(given["family"], int(n), seed=int(seed)), n)
+            given["edges"] = shared_numbers(edges_of_a_family(given["family"], int(n), int(seed),
+                                                              control_family_edges), n)
             if given["edges"] is None:
                 raise ValueError(f"the start {given['name']!r} ({given['family']}) cannot be built at N={n}")
         out.append(given)
@@ -121,6 +129,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                 **({"given_start": declared_start(checkpoint)} if given_start is not None else {}),
                 **({"more_given": more_starts(checkpoint)} if more_given else {}),
                 **({"work_budget": stop_at, "work_weights": weights_in_order} if stop_at is not None else {}),
+                **({"seed_policy": one_shot["seed_policy"]} if one_shot.get("seed_policy") else {}),
             )
         except RestoreInterrupted as interrupted:
             if interrupted.reason == "stop_requested":
