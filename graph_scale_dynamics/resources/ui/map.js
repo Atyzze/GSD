@@ -649,7 +649,16 @@
   function render(d){
     data=d||data;const x=data||{};
     if(x.error||x.focus===false){put('topPushed',`<div class=empty>${esc(x.error||'no focus in this folder: start the study first')}</div>`);put('topLaw','');put('topRegister','');return}
-    put('topPushed',pushed(x));put('topLaw',law(x));put('topRegister',registerZones(x));wire()}
+    put('topPushed',pushed(x));put('topLaw',law(x));put('topRegister',registerZones(x));put('topClasses',classesHtml(x.classes));wire()}
+  function classesHtml(c){
+    if(!c||!(c.classes||[]).length)return '<div class=empty>the classes arrive with the first dex this folder writes</div>';
+    const projected=p=>Object.entries(p||{}).map(([name,k])=>`${esc(name)}${k>1?` <span class=muted>(${esc(num(k))})</span>`:''}`).join('; ');
+    const outs=o=>Object.entries(o||{}).slice(0,4).map(([name,k])=>`${esc(name)} <span class=muted>${esc(num(k))}</span>`).join(', ');
+    const rows=c.classes.map(k=>`<tr class=top-class><td>${esc(k.name)}</td><td class=num>${esc(num(k.laws))}</td><td class=muted>${esc((k.zones||[]).length)}</td><td>${projected(k.projection_916)}</td><td>${outs(k.outcomes)}</td></tr>`).join('');
+    const outcomes=(c.outcomes||[]).slice(0,12).map(o=>`<span class=dex-chip title="${esc(o.laws)} laws, ${esc(o.readings)} readings">${esc(o.name)}</span>`).join(' ');
+    return `<div class=muted title="${esc(c.rule||'')}">${esc(num(c.laws))} laws in ${esc(num(c.classes.length))} classes${c.written_utc?`, read when the dex was written at ${esc(c.written_utc)}`:''}</div>`
+      +`<table class="top-classes"><thead><tr><th>class: the eight settled words</th><th>laws</th><th>zones</th><th>scheme 916</th><th>outcomes</th></tr></thead><tbody>${rows}</tbody></table>`
+      +(outcomes?`<div class=top-outcomes><b>outcomes</b> ${outcomes}</div>`:'')}
   async function act(body){
     note='';
     try{await SYS.postJson('/api/focus',body);data=await SYS.getJson('/api/focus/top')}
