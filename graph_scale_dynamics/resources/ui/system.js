@@ -50,7 +50,7 @@
           ${navLink('Home','home','/')}${navLink('Dex','map','/dex')}${navLink('Top','top','/top')}${navLink('Campaigns','campaigns','/campaigns')}${navLink('Explorer','explorer','/explorer')}${navLink('Reports','reports','/reports')}${navLink('Calibration','calibration','/calibration')}${navLink('System','system','/system')}
         </nav>
         <div class="gsd-header-actions">
-          <span id="gsdClock" class="gsd-clock live-clock" title="the server's time on its last answer, in your time zone (${esc(zoneName())}): it moves every four seconds while the page hears the server, and turns amber when it has not for twelve">—</span>
+          <span id="gsdClock" class="gsd-clock" title="the server's time on its last answer, in your time zone (${esc(zoneName())}): it moves every four seconds while the page hears the server, and turns amber when it has not for twelve">—</span>
           <span id="gsdAdmin" class="gsd-admin-link" hidden></span>
           <button id="gsdTheme" class="gsd-control" title="Toggle light/dark theme">☼</button>
         </div>

@@ -82,6 +82,8 @@ def test_every_phase_from_the_read_in_to_the_push_is_a_row_from_the_first_minute
     assert first[1]["share"] == 0.0 and first[1]["of"] == 2 and first[1]["left_seconds"] == 60.0, (
         "two laws to run here, two runs on them: what the workers have left over the runs on it now")
     assert dex_groups.phase_now(first)["key"] == "verify"
+    assert first[2]["share"] == 0.0 and first[2]["steps"][0]["done"] == 260 and not first[2]["steps"][1]["chosen"], (
+        "938: the class phase, not begun, has no share, even with every law classed at 4,096 from the readings in")
     laws = {"a": {"verdict": "confirmed", "at": "2026-12-02T06:06:59Z"}, "b": {"verdict": "confirmed", "at": "2026-12-02T06:10:13Z"},
             "c": {"verdict": "carried", "at": "2026-12-02T06:04:45Z"}}
     later = {"dex_check": {"began_utc": "2026-12-02T06:04:45Z", "done_utc": "2026-12-02T06:23:43Z", "laws": laws},

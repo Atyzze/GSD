@@ -1132,7 +1132,12 @@ written on. The law in focus carries `place`: its candidate zone's number, its c
 is searched again from. `law_place.reading` gives the law page a law's class (from the dex's conditions, or read
 from its own runs), every mapped zone it is the centre of, the central law of, a law of or inside the edges of
 (`zone_search.within`), each parameter's range in its own numbers and which edges held, where its push stands, and
-`push.cost`: each size of `push.LADDER` priced from the law's own runs at the two sizes below it.
+`push.cost`: since 938 every rung, `push.RUNGS`, the base block (`push.BASE`, 64 to 4,096, run for every law unless a
+gate stops it, marked `automatic`) then the sizes a push buys (`push.LADDER`, from 16,384): a size run here with its
+measured time a seed, peak and core-hours spent, one not run priced from the law's own runs at the two sizes below it,
+each with how its time and its memory grew from the size below (`time_growth`, `memory_growth`, the exponent of N).
+`push_core_hours` is what a push to a size spends in all: the push runs its ladder again from N=64 in its own
+campaign, so every rung up to the size not yet whole there (`law_place.climbed_of`); a push never skips a rung.
 
 **What a dex adds** (914, `operations/dex_changes.py`, `gsd-dex-changes-1`). `view` reduces a dex to its laws
 (code, deepest size run, verifications that agree, class, fingerprint), zones and the bytes of each part;
@@ -1306,7 +1311,11 @@ the two), **zone** (zones dealt with, searched or passed over, of zones offered,
 their place among those offered, from `zoning`'s ledger) and **push** (the central laws the zoning put on the push
 list, pushed of listed, `zone_pushes`; it runs beside the zoning). Each carries `state` (not begun, under way,
 done), its own `share`, `elapsed_seconds` and `left_seconds`; `phase_now` is the first not done, and nothing blends
-two phases into one share. `zoning.reading` is the one ledger the page's lines read: every law under one word,
+two phases into one share. A phase not begun has no share (938): the class phase's first size is often classed in
+full from the readings in before the verify ends, and it is said in the phase's note, not counted as half its share;
+its second size says its laws are chosen once the verify ends (`steps[1].chosen`). The header's clock is the server's
+time on its last answer (`showClock`), never one of the page's elapsed clocks (`updateLiveClocks` ticks only a
+`.live-clock` that carries its own start). `zoning.reading` is the one ledger the page's lines read: every law under one word,
 summing to the dex's laws, and every zone offered searched, passed over or left, with the searching ones' places
 (`now`). `dex_check.read_behind` reads the chains behind a zone the search verified by its print alone
 (`zone_search.advance` notes a recorded centre's reading with no chain check): once the dex pass finds its chains
@@ -1327,7 +1336,23 @@ gives each (size, seed) one state by `state_of` (done: whole; leased: running, o
 an attempt after an earlier one is under fifteen seconds old; queued after an attempt: stored; queued: waiting;
 failed or lost: failed), the furthest where a seed ran in two campaigns, its seconds so far, and for each size
 the median, least and most of its whole seeds, or the price `push.cost` gives, and what is left.
-`law_place.reading` carries it as `runs`; the page reads it again every four seconds while `live`.
+`law_place.reading` carries it as `runs`; the page reads it again every four seconds while `live`. Since 938 a size
+the law's push has reached in the push campaign shows that campaign's seeds alone (`push.runs(prefer=)`, `climbing`),
+so a climb is followed seed by seed through rungs its own campaign already ran.
+
+**The law page's tabs** (921, regrouped at 938). Above the tabs, on every one, the law: its code, terms, dynamics,
+class, zone and push table. Then seven tabs, each a mode, with a line under the bar saying what the one shown holds:
+*the chains over N* (sixteen plots across N, four rows of four, the table of every value they draw, the starts read
+against each other, the explanation folded last); *trends, flow and score* (sixteen trends, the flow of every start,
+the score); *the probes' curves* (the four curves the probes fitted at one size, the largest first, any size on a
+press or every size stacked, the largest on top; only the sizes shown are asked for, `renderCurves`); *over the run*
+(one size inside its run, `renderRunTab`: sixteen plots in four rows of four, `RUN_ROWS`: the course of each chain
+(energy, mean degree, triangles, largest component), each chain's own count at every check (effective samples, late
+drift, late changes a node, late edge overlap), the chains against each other (the twins' z in energy and degree, the
+widest gap of any pair, the widest structural gap over its limit) and rest and pace (the late descent share at zero
+temperature, the wall clock, the multiplier, the checks passed in a row), then each seed's end and every check; all
+read from what the run records, no probe being read before the final graph); *sizes and graphs*; *the run's record*;
+*in the dex*. The size chosen in the curves and in the run is kept while the page is patched (`LAW_NOW`).
 
 **A law read whole** (918, `dex_groups.busy`). A law's readings are whole when nothing of it is queued or leased
 in `analysis_queue` or `candidate_evidence_rebuilds` for its campaign. `dex_check.keep` judges only such a law
@@ -1357,9 +1382,15 @@ one; `dex_groups.group` numbers its zones from it (`numbered`), keeps the search
 writer saved (`names.save`: a key kept, a number taken twice moved). `register.of` numbers the register's zones from
 it (`numbers_of`; a grouped zone by its group's number), `dex.of_folder` hands it to the dex and `write_folder` saves
 what the dex added, and the dex carries it (`kept_names`), so a study that reads the dex in keeps its names. The
-Top page lists the register by class (`register.by_class`, `gsd-register-top-2`): each class with its outcomes'
-words, its zones folded under it, the scheme's words for them, how deep it was read in the dex and here, and its
-central law (`central_of`: the deepest verified central law among its zones); the zones no class holds stand apart.
+Top page reads the register by class (`register.by_class`, `gsd-register-top-2`) and, since 938, lists every zone in
+one table, a leaderboard (`boardRows` in `map.js`): a row a zone, its class's code and words in a column of their
+own, sorted by the largest size in the dex, then here, then the zone's number; a press on a heading sorts by it, the
+other way on a second press, and a field under each heading keeps the rows whose column holds what is typed, every
+field together (`board`, `boardShown`; the body alone is patched while one types, so the field keeps its focus). A
+law is shown by a whole code where it has one (`register.shown_name`): a label of the form `C<n>-G<k>` is kept, a
+hashed one gives way to the name this folder gave it in its zone (`S<study>-Z<zone>-G<k>`, the focus state's `names`),
+then to any whole code among the law's codes in the dex; `register.named_now` applies the names given since the dex
+was written when `/api/focus/top` is read.
 The Dex page draws one table of classes (`classTable` in `map.js`): each found class with the scheme's words for its
 zones beside it, what parks, and its zones and laws; the outcomes fold beside it.
 
@@ -1445,8 +1476,11 @@ chains, trends, flow, score and graphs are each marked by their answer's `ETag`,
 its data changed; the place box asks on its own four seconds while its law runs and is patched, never cleared.
 **A law's readings in the dex** (930, `operations/dex_law.py`, `/api/focus/dex-law?law=`): the folder's newest
 dex (`dex.written`) read once while it stands (`readings.ndjson.gz` and `dex.json`), its rows of the law grouped by
-the folder or bundle that ran them and the campaign, this folder's first; the law page's fifth tab, *in the dex*,
-draws them, and a law this folder never ran opens on that tab alone. The Top page's sizes link the law that reached
+the folder or bundle that ran them and the campaign, this folder's first; the law page's last tab, *in the dex*,
+draws them over N, eight plots a line a source (this folder solid, each imported source dashed), then lists them. A
+law this folder never ran opens on a page of its own (`dexOnlyView`): named by `register.shown_name` (the reading's
+`name`) with its zone, role and class, its terms and dynamics from the dex's spec, its class, zone and push box, and
+its readings in the dex beside this folder's own seeds where it ran them. The Top page's sizes link the law that reached
 them (`register.reached_of`, a zone's `reached`: the central law where it reached that size, then the centre, else
 the first by id), opened with `&dex=<N>` on its row. `tools/dex.py law <dex> <law>` prints the same. The focus's depth campaign (part
 D) takes no law since 893; its readings are kept. **A pushed law keeps the code it was pushed with** (894,

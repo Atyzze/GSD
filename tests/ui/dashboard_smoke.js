@@ -214,6 +214,29 @@ check('GSD_SYSTEM exported', () => {
   }
 });
 
+check('938: the header clock keeps the server time while the elapsed clocks tick, on every page that loads app.js', () => {
+  const header = String(getElementById('gsdSystemHeader').innerHTML);
+  const span = (/<span id="gsdClock"[^>]*>/.exec(header) || [''])[0];
+  if (!span || /live-clock/.test(span)) throw new Error(`the header clock is drawn as an elapsed clock: ${span}`);
+  const node = (classes, data, text) => ({ className: classes, dataset: data, textContent: text,
+    classList: { contains: (c) => classes.split(/\s+/).includes(c) } });
+  const clock = node('gsd-clock', {}, '2026-12-02 17:44:29');
+  const elapsed = node('live-clock', { liveBaseS: '75', liveRenderMs: String(Date.now()) }, '');
+  const bare = node('live-clock', {}, 'kept');
+  const matches = (el, selector) => selector.split(',').some((part) => {
+    const want = part.trim();
+    const cls = (/^\.([\w-]+)/.exec(want) || [])[1];
+    const attrs = [...want.matchAll(/\[data-([\w-]+)\]/g)].map((m) => m[1].replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
+    return (!cls || el.classList.contains(cls)) && attrs.every((a) => el.dataset[a] !== undefined);
+  });
+  const before = documentStub.querySelectorAll;
+  documentStub.querySelectorAll = (selector) => [clock, elapsed, bare].filter((el) => matches(el, selector));
+  try { sandbox.GSD_APP.updateLiveClocks(); } finally { documentStub.querySelectorAll = before; }
+  if (clock.textContent !== '2026-12-02 17:44:29') throw new Error(`the header clock became ${clock.textContent}`);
+  if (bare.textContent !== 'kept') throw new Error(`a live clock with no start of its own became ${bare.textContent}`);
+  if (!/^1m15/.test(elapsed.textContent)) throw new Error(`an elapsed clock does not tick: ${elapsed.textContent}`);
+});
+
 check('deferrableRedraw does not invoke redraw inline', () => {
   const { deferrableRedraw } = sandbox.GSD_SYSTEM;
   const element = makeElement('probe');
@@ -4345,7 +4368,7 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
   const html = getElementById('topRegister').innerHTML;
   for (const want of ['id=topRegisterTable', '103 zones (45 mapped, 5 not mapped, 48 parked, 5 of one reading) holding 289 laws', '68 run here, 11,412 imported',
                       '>f5c045e195fd</code>', 'analysis-5.3.0', '>d85f40ed93cb</code>', 'As of the dex written 2026-12-02 10:10:00',
-                      'S182-C5-77730abf', 'mapped, its central law \u00b7 14 laws', '>1,048,576</a></td><td><b><a class="candidate-link top-reach"', '>16,384</a></b></td>',
+                      'S182-C5-77730abf', 'mapped, its central law \u00b7 14 laws', '>1,048,576</a></td><td class=top-n><b><a class="candidate-link top-reach"', '>16,384</a></b></td>',
                       'verified here within the probes&#39; tolerances', '<b>|degree anchor|</b>', '+15.2211', 'k=19',
                       'term 1 <span class="gsd-term-chip', '15.9175 <span class=muted>\u221210.0% +1.3%</span>', '1 of 6 edges held at N=16,384',
                       'read otherwise: S181-C5-02c582c1 (bcc d_s: recorded 2.91, read 2.48)', '<span class=muted>not run here</span>', '<span class=muted>not searched</span>',
@@ -4362,7 +4385,7 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
   if (!getElementById('topRegister').innerHTML.includes('no register yet')) throw new Error('a folder that has written no dex says so');
 });
 
-check('932: the Top page lists the classes, each with its zones folded under it and its central law, and the zones no class holds apart', () => {
+check('938: the Top page lists every zone in one table, a leaderboard by the deepest N in the dex then here, each column sorted on a press and filtered as typed', () => {
   const top = sandbox.GSD_TOP;
   const zone = (more) => Object.assign({ zone: 9, status: 'mapped', class: 'keeps bcc; the rest another dimension', found: 'K3f9a1c', dynamics: 'zero temperature',
     terms: [], law: '02'.repeat(32), label: 'S182-Z9-G0', central: true, laws: 5, deepest: 1048576, recorded_to: 1048576, here_to: 16384,
@@ -4376,16 +4399,38 @@ check('932: the Top page lists the classes, each with its zones folded under it 
                 central: { zone: 9, law: '02'.repeat(32), label: 'S182-Z9-G0', recorded_to: 1048576, here_to: 16384, verified: { here: true, how: 'to the bit' } } }],
     unclassed: [alone] };
   top.render({ contract: 'gsd-push-1', focus: true, laws_read: 0, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'zone', why: '' }, register });
-  const html = getElementById('topRegister').innerHTML;
-  for (const want of ['<b>1 classes</b> of zones', 'holding 2 zones, and 1 zones no class holds yet', 'id="topClass-K3f9a1c"', '>K3f9a1c</b>',
-                      'a lattice kept at (2.92, 2.98, -); nothing left', '2 zones, 7 laws', 'in the dex to N=1,048,576, here to N=16,384',
-                      '1 verified here, 2 mapped', 'its central law <a class="candidate-link map-law"', '>S182-Z9-G0</a> (zone 9, verified here)',
-                      'id=topUnclassed', '1 zones no class holds yet', 'S177-C12-G712']) {
-    if (!html.includes(want)) throw new Error(`the Top page's classes lack "${want}": ${html.slice(0, 2400)}`);
+  let html = getElementById('topRegister').innerHTML;
+  for (const want of ['<b>1 classes</b> of zones', 'holding 2 zones, and 1 zones no class holds yet', 'id=topRegisterTable', '<b>K3f9a1c</b>',
+                      'a lattice kept at (2.92, 2.98, -); nothing left', 'S182-Z9-G0', 'S182-Z10-G1', 'S177-C12-G712',
+                      '<b>3</b> of 3 zones, one row a zone, sorted by in the dex to N largest first, then by here to N',
+                      'data-top-sort="dex"', 'data-top-filter="class"', 'data-top-filter="law"']) {
+    if (!html.includes(want)) throw new Error(`938: the Top page's one table lacks "${want}": ${html.slice(0, 2400)}`);
   }
-  if (html.indexOf('S182-Z10-G1') > html.indexOf('id=topUnclassed') || html.indexOf('S177-C12-G712') < html.indexOf('id=topUnclassed')) {
-    throw new Error('a class holds its own zones and the zones no class holds stand apart after the classes');
-  }
+  if (html.includes('<details') || html.includes('id=topUnclassed')) throw new Error('938: the register still folds its zones under their classes');
+  if ((html.match(/<tr class="top-zone/g) || []).length !== 3) throw new Error('938: the register is not one row a zone');
+  const order = (h) => ['S182-Z9-G0', 'S182-Z10-G1', 'S177-C12-G712'].map((n) => h.indexOf(n));
+  const at = order(html);
+  if (!(at[0] < at[1] && at[1] < at[2])) throw new Error(`938: the board is not sorted by the dex's N, then here, then the zone: ${at}`);
+  top.sortBy('zone');
+  html = getElementById('topRegister').innerHTML;
+  const byZone = order(html);
+  if (!(byZone[2] < byZone[1] && byZone[1] < byZone[0])) throw new Error(`938: a press on zone does not sort it largest first: ${byZone}`);
+  top.sortBy('zone');
+  const back = order(getElementById('topRegister').innerHTML);
+  if (!(back[0] < back[1] && back[1] < back[2])) throw new Error('938: a second press does not turn the sort round');
+  top.sortBy('dex');
+  const body = getElementById('topBoardBody'), said = getElementById('topBoardSaid');
+  top.filterBy('class', 'k3f9');
+  if ((body.innerHTML.match(/<tr class="top-zone/g) || []).length !== 2 || body.innerHTML.includes('S177-C12-G712')) throw new Error(`938: a filter on the class does not keep its zones alone: ${body.innerHTML.slice(0, 600)}`);
+  if (!said.innerHTML.includes('<b>2</b> of 3 zones') || !said.innerHTML.includes('kept where class holds \u201ck3f9\u201d')) throw new Error(`938: the board does not say what it keeps: ${said.innerHTML}`);
+  top.filterBy('here', '16,384');
+  if ((body.innerHTML.match(/<tr class="top-zone/g) || []).length !== 1) throw new Error('938: two filters do not both hold');
+  top.filterBy('class', ''); top.filterBy('here', '');
+  top.filterBy('class', 'not classed');
+  if (!body.innerHTML.includes('S177-C12-G712') || (body.innerHTML.match(/<tr class="top-zone/g) || []).length !== 1) throw new Error('938: a zone no class holds is not found by its words');
+  top.filterBy('class', 'nothing like this');
+  if (!body.innerHTML.includes('no zone holds what the filters ask')) throw new Error('938: an empty board does not say why');
+  top.filterBy('class', '');
 });
 
 check('932: the Dex page has one table of classes, each by the outcomes its starts reach with the scheme’s words beside them', () => {
@@ -4513,15 +4558,19 @@ check('929: the Dex page lists every phase from the read in to the push, each a 
   const early = JSON.parse(JSON.stringify(timeline));
   Object.assign(early[1], { state: 'under way', share: 0.917, done: 11, finished: null, left_seconds: 480, running: 3, by_record: 3, confirmed: 11 });
   for (const p of early.slice(2)) Object.assign(p, { state: 'not begun', share: 0, done: 0, began: null, finished: null, elapsed_seconds: null, left_seconds: null });
+  Object.assign(early[2], { done: 260, of: 260, steps: [{ n: 4096, done: 260, of: 260 }, { n: 16384, done: 0, of: 0, seeds: 1, chosen: false }] });
   const live = Object.assign(JSON.parse(JSON.stringify(check)), { done: 310, finished: null,
     by_n: [{ n: 4096, seeds: 36, done: 33, running: 3, queued: 0, left_seconds: 480, rough: false, by_record: 3 }] });
   map.render(Object.assign(page(early), { sync: Object.assign({}, page(early).sync, { phases: [live, grouped] }) }));
   html = getElementById('mapSync').innerHTML;
   for (const want of ['phase 2 of 5: <b>verify</b>, 11 of 12', '<b class=live>3</b> running', '3 seeds priced from the dex\'s own timings',
                       'the 12 laws run here to be compared with the dex, by size; the 298 trusted as recorded are not run', '33 of 36',
-                      'class="dex-phase dex-phase-class ahead"', '<span class=muted>not begun</span>']) {
+                      'class="dex-phase dex-phase-class ahead"', '<span class=muted>not begun</span>',
+                      'N=4,096: 260 of 260 already classed from the readings in \u00b7 N=16,384 on 1 seed: its laws chosen once the verify ends']) {
     if (!html.includes(want)) throw new Error(`a verify under way lacks "${want}": ${html.slice(0, 2600)}`);
   }
+  const classRow = (/<tr class="dex-phase dex-phase-class[\s\S]*?<\/tr>/.exec(html) || [''])[0];
+  if (/<b>\d+%<\/b>/.test(classRow) || classRow.includes('260 of 260</td>')) throw new Error(`938: a class phase not begun shows a share or a count of its own: ${classRow}`);
   const over = JSON.parse(JSON.stringify(timeline)).map((p) => Object.assign(p, { state: 'done', share: 1, left_seconds: 0 }));
   map.render(page(over));
   if (!getElementById('mapSync').innerHTML.includes('every phase done: read in, verified, classed, zoned and pushed')) throw new Error('a sync every phase of which is done says so');

@@ -200,7 +200,7 @@ check('922: a trend is derived from the numbers the chains\u2019 plots already d
 
 check('the flow chart is read before the screening table', () => {
   const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
-  const assemble = page.indexOf('root.append(tabs.bar, tabs.pane.chains, tabs.pane.flow, tabs.pane.sizes, tabs.pane.record, tabs.pane.dex)');
+  const assemble = page.indexOf('root.append(tabs.bar, tabs.said, tabs.pane.chains, tabs.pane.flow, tabs.pane.curves, tabs.pane.run, tabs.pane.sizes, tabs.pane.record, tabs.pane.dex)');
   if (assemble < 0) throw new Error('921: the tabs are not assembled in an explicit order, the chains first and the run\u2019s record last');
   if (!page.includes('tabs.pane.record.append(thermSection, contextSection)')) throw new Error('the screening is not read before the context');
   if (!page.includes("'candidate context'")) {
@@ -440,37 +440,46 @@ function twoChainsChecks(payload, label) {
   if (!(across._tips || []).every((t) => String(t.head).startsWith('from ') && /^N=[\d,]+: /.test(t.lines[0]))) {
     throw new Error(`${label}: a point's mouse-over does not name its start and its value`);
   }
-  const withCourse = rungs.filter((r) => r.courses > 0);
-  const want = (withCourse.length ? withCourse : rungs)[(withCourse.length ? withCourse : rungs).length - 1].n;
-  if (!text.includes(`over the run, at N=${want.toLocaleString('en-US')}`)) throw new Error(`${label}: the run panel is not at N=${want}`);
-  const runCharts = nodesWhere(app, (n) => hasClass(n, 'tc-run-chart'));
-  if (withCourse.length && !runCharts.some((c) => String(c.innerHTML).includes('<polyline'))) {
-    throw new Error(`${label}: no chain is drawn over the run`);
-  }
-  const stops = nodesWhere(app, (n) => hasClass(n, 'tc-stop'));
-  const selected = rungs.find((r) => r.n === want);
-  if (stops.length !== selected.per_seed.length) throw new Error(`${label}: ${stops.length} stop lines for ${selected.per_seed.length} seeds`);
   const rows = nodesWhere(app, (n) => hasClass(n, 'tc-grid')).map((g) => g.children.map((c) => c.attributes['data-quantity']));
   const wantRows = [['mean_degree', 'giant_fraction', 'triangles_per_node', 'squares_per_node'],
     ['d_s', 'd_V', 'd_B', 'd_w'], ['reach', 'kappa', 'energy_per_node', 'einstein'],
     ['met_from', 'energy_gap', 'checks', 'kept']];
   if (JSON.stringify(rows) !== JSON.stringify(wantRows)) throw new Error(`${label}: the chart rows are ${JSON.stringify(rows)}`);
   if (payload.space_score) spaceScoreChecks(app, payload.space_score, label, count);
-  const detail = nodesWhere(app, (n) => n.tagName === 'DETAILS' && hasClass(n, 'tc-detail'))[0];
-  if (!detail || detail.attributes.open !== undefined) throw new Error(`${label}: one size's detail is not a closed section`);
-  const tabs = nodesWhere(detail, (n) => hasClass(n, 'tc-size'));
+  if (nodesWhere(app, (n) => hasClass(n, 'tc-detail') || hasClass(n, 'tc-size') || hasClass(n, 'cv-rows')).length) {
+    throw new Error(`${label}: 938: the chains over N still carry one size's run or the curves; each is a tab of its own`);
+  }
+  const runApp = makeElement('div');
+  sandbox.renderRunTab(runApp, payload, 'run-' + label);
+  const runText = String(runApp.textContent);
+  const withCourse = rungs.filter((r) => r.courses > 0);
+  const want = (withCourse.length ? withCourse : rungs)[(withCourse.length ? withCourse : rungs).length - 1].n;
+  if (!runText.includes(`over the run, at N=${want.toLocaleString('en-US')}`)) throw new Error(`${label}: the run panel is not at N=${want}`);
+  const runCharts = nodesWhere(runApp, (n) => hasClass(n, 'tc-run-chart'));
+  if (withCourse.length && !runCharts.some((c) => String(c.innerHTML).includes('<polyline'))) {
+    throw new Error(`${label}: no chain is drawn over the run`);
+  }
+  const runRows = nodesWhere(runApp, (n) => hasClass(n, 'tc-run-grid')).map((g) => g.children.map((c) => c.attributes['data-quantity']));
+  const wantRun = [['run_energy', 'run_degree', 'run_triangles', 'run_giant'], ['run_samples', 'run_drift', 'run_changes', 'run_overlap'],
+    ['run_z_energy', 'run_z_degree', 'run_gap', 'run_structure'], ['run_rest', 'run_wall', 'run_multiplier', 'run_passes']];
+  if (JSON.stringify(runRows) !== JSON.stringify(wantRun)) throw new Error(`${label}: 938: the run is not a grid of four by four: ${JSON.stringify(runRows)}`);
+  if (!runCharts.every((c) => String(c.attributes['data-about'] || '').length > 40)) throw new Error(`${label}: 938: a plot over the run does not say what it draws`);
+  const stops = nodesWhere(runApp, (n) => hasClass(n, 'tc-stop'));
+  const selected = rungs.find((r) => r.n === want);
+  if (stops.length !== selected.per_seed.length) throw new Error(`${label}: ${stops.length} stop lines for ${selected.per_seed.length} seeds`);
+  const tabs = nodesWhere(runApp, (n) => hasClass(n, 'tc-size'));
   if (tabs.length !== rungs.length) throw new Error(`${label}: ${tabs.length} size tabs for ${rungs.length} rungs`);
-  if (rungs.length < 2) return { app, text };
+  if (rungs.length < 2) return { app, text, runApp };
   const other = tabs.find((c) => !hasClass(c, 'selected'));
   other.onclick();
-  const after = String(app.textContent);
+  const after = String(runApp.textContent);
   const picked = rungs.find((r) => after.includes(`over the run, at N=${r.n.toLocaleString('en-US')}`) && r.n !== want);
   if (!picked) throw new Error(`${label}: picking another size in the detail does not move its run panel`);
-  return { app, text };
+  return { app, text, runApp };
 }
 
 check('both chains are drawn alike: met or apart per size, overlaid across N, paired in the table, over the run', () => {
-  const { app, text } = twoChainsChecks({ ...CHAINS_PAYLOAD, space_score: SPACE_SCORE }, 'inline');
+  const { app, text, runApp } = twoChainsChecks({ ...CHAINS_PAYLOAD, space_score: SPACE_SCORE }, 'inline');
   if (!nodesWhere(app, (n) => hasClass(n, 'tc-key-item')).some((k) => String(k.attributes.title).includes('from a random geometric graph (2-D, degree 4)'))) {
     throw new Error('the given start is not said in words on its name in the key');
   }
@@ -504,14 +513,19 @@ check('both chains are drawn alike: met or apart per size, overlaid across N, pa
   if (!checksSvg.includes('3: met below') || !checksSvg.includes('N=4,096, seed 2, at 1,600 sweeps: z = 20')) {
     throw new Error('the checks across N do not draw every seed against the line');
   }
-  nodesWhere(app, (n) => hasClass(n, 'tc-size')).find((c) => String(c.textContent).includes('N=4,096')).onclick();
-  const all = String(app.textContent);
+  nodesWhere(runApp, (n) => hasClass(n, 'tc-size')).find((c) => String(c.textContent).includes('N=4,096')).onclick();
+  const all = String(runApp.textContent);
   if (!/at the ceiling: ×8 the declared sweeps/.test(all)) throw new Error('a ceiling run does not say how it stopped');
   if (!all.includes('1,600 (×8)')) throw new Error('the checks table does not list the sweeps of each check');
-  const first = nodesWhere(app, (n) => hasClass(n, 'tc-size'))[0];
+  const byKey = (k) => nodesWhere(runApp, (n) => n.attributes && n.attributes['data-quantity'] === k)[0];
+  const passes = String(byKey('run_passes').innerHTML);
+  if (!passes.includes('2: complete') || !/seed 0, at [\d,]+ sweeps: /.test(passes)) throw new Error(`938: the passes in a row are not drawn against the rule, a point a check: ${passes.slice(0, 300)}`);
+  if (!String(byKey('run_z_energy').innerHTML).includes('3: within noise below')) throw new Error('938: the twins\u2019 gap over the run is not drawn against split z');
+  if (!hasClass(byKey('run_rest'), 'tc-run-none') || !String(byKey('run_rest').textContent).includes('a finite temperature')) throw new Error('938: a law at a finite temperature does not say why it draws no rest');
+  const first = nodesWhere(runApp, (n) => hasClass(n, 'tc-size'))[0];
   first.onclick();
-  if (!String(app.textContent).includes('carry no course of each chain')) throw new Error('a rung without a course does not say why');
-  if (!nodesWhere(app, (n) => hasClass(n, 'tc-checks')).length) throw new Error('the checks are not listed without a course');
+  if (!String(runApp.textContent).includes('carry no course of each chain')) throw new Error('a rung without a course does not say why');
+  if (!nodesWhere(runApp, (n) => hasClass(n, 'tc-checks')).length) throw new Error('the checks are not listed without a course');
 });
 
 check('how far the law is from a space: the stages, each property per size and chain, the chains apart', () => {
@@ -545,7 +559,9 @@ check('a zero-temperature law is read by rest, and a law with no seed says so', 
   sandbox.renderTwoChains(app, cold);
   const text = String(app.textContent);
   if (!text.includes('zero temperature') || !text.includes('need meet, not even the twin starts')) throw new Error('the rest rule is not stated');
-  if (!nodesWhere(app, (n) => hasClass(n, 'tc-run-chart')).some((c) => String(c.innerHTML).includes('late descent share'))) {
+  const run = makeElement('div');
+  sandbox.renderRunTab(run, cold, 'cold');
+  if (!nodesWhere(run, (n) => hasClass(n, 'tc-run-chart')).some((c) => c.attributes['data-quantity'] === 'run_rest' && String(c.innerHTML).includes('late descent share'))) {
     throw new Error('the late descent share is not drawn');
   }
   const none = makeElement('div');
@@ -582,7 +598,7 @@ const FIVE_SCORE = (() => {
 
 check('every chain of a law with a list of starts is drawn alike, each by its start', () => {
   const payload = { ...fiveChains(CHAINS_PAYLOAD), space_score: FIVE_SCORE };
-  const { app, text } = twoChainsChecks(payload, 'five');
+  const { app, text, runApp } = twoChainsChecks(payload, 'five');
   const drawn = nodesWhere(app, (n) => hasClass(n, 'tc-chart') && n.attributes['data-quantity'] === 'mean_degree')[0];
   for (const ink of ['var(--start-empty', 'var(--start-random', 'var(--start-honeycomb', 'var(--start-cubic', 'var(--start-tesseract']) {
     if (!String(drawn.innerHTML).includes(ink)) throw new Error(`the chart does not draw ${ink}`);
@@ -603,9 +619,9 @@ check('every chain of a law with a list of starts is drawn alike, each by its st
   if (String(tableCell(app, 'at_cap', null, 4096).textContent) !== 'tesseract') throw new Error('the chain that ended alone at the cap is not named');
   const checks = String(nodesWhere(app, (n) => n.attributes && n.attributes['data-quantity'] === 'checks')[0].innerHTML);
   if (!checks.includes('N=4,096, seed 2, at 1,600 sweeps: z = 22')) throw new Error('the checks across N do not take the widest chain');
-  nodesWhere(app, (n) => hasClass(n, 'tc-size')).find((c) => String(c.textContent).includes('N=4,096')).onclick();
-  if (String(app.textContent).includes('z, widest other')) throw new Error('the checks table still lists a pair no chain is asked to meet');
-  if (!nodesWhere(app, (n) => n.attributes && String(n.attributes.title || '').includes('the twin starts’ chains')).length) {
+  nodesWhere(runApp, (n) => hasClass(n, 'tc-size')).find((c) => String(c.textContent).includes('N=4,096')).onclick();
+  if (String(runApp.textContent).includes('z, widest other')) throw new Error('the checks table still lists a pair no chain is asked to meet');
+  if (!nodesWhere(runApp, (n) => n.attributes && String(n.attributes.title || '').includes('the twin starts’ chains')).length) {
     throw new Error('the checks table does not say the twins are the pair it reads');
   }
   const cold = fiveChains(CHAINS_PAYLOAD);
@@ -613,7 +629,7 @@ check('every chain of a law with a list of starts is drawn alike, each by its st
   cold.chains.rungs.forEach((r) => r.per_seed.forEach((s) => s.checks.forEach((c) => {
     c.rest = { empty: 0.004, given: 0.001 }; c.more_rest = { honeycomb: 0.002, cubic: 0.5 }; c.rest_limit = 0.01; })));
   const coldApp = makeElement('div');
-  sandbox.renderTwoChains(coldApp, cold);
+  sandbox.renderRunTab(coldApp, cold, 'cold-five');
   nodesWhere(coldApp, (n) => hasClass(n, 'tc-size')).find((c) => String(c.textContent).includes('N=4,096')).onclick();
   const coldText = String(coldApp.textContent);
   for (const want of ['rest, empty', 'rest, random', 'rest, honeycomb', 'rest, tesseract', '50.00%']) {
@@ -1229,10 +1245,14 @@ async function pageChecks() {
                 seeds: [{ seed: 0, state: 'waiting', seconds: 0, left_seconds: 5120, campaign: '11' },
                         { seed: 1, state: 'failed', seconds: 12, error: 'out of memory', campaign: '11' },
                         { seed: 2, state: 'waiting', seconds: 0, left_seconds: 5120, campaign: '11' }] }] },
-    cost: { read_to: 16384, seeds: 3, words: 'each size priced from this law\u2019s own runs',
-      sizes: [{ n: 16384, run: true, seconds: 95, peak_bytes: 300000000 },
-        { n: 65536, run: false, seconds: 640, growth: 1.5, peak_bytes: 1200000000, core_hours: 0.53, hours: 0.18, core_hours_from_here: 0.53 },
-        { n: 262144, run: false, seconds: 5120, growth: 1.5, peak_bytes: 4800000000, core_hours: 4.27, hours: 1.42, core_hours_from_here: 4.8 }] },
+    cost: { read_to: 16384, seeds: 3, words: 'each size priced from this law\u2019s own runs', climb: 'a push never skips a rung',
+      sizes: [{ n: 64, run: true, automatic: true, seconds: 1, peak_bytes: 20000000, runs: 3, core_hours_spent: 0, push_core_hours: 0 },
+        { n: 256, run: true, automatic: true, seconds: 3, peak_bytes: 30000000, runs: 3, core_hours_spent: 0.01, time_growth: 0.79, memory_growth: 0.29, push_core_hours: 0 },
+        { n: 1024, run: true, automatic: true, seconds: 9, peak_bytes: 60000000, runs: 3, core_hours_spent: 0.01, time_growth: 0.79, memory_growth: 0.5, push_core_hours: 0.01 },
+        { n: 4096, run: true, automatic: true, seconds: 28, peak_bytes: 130000000, runs: 6, core_hours_spent: 0.05, time_growth: 0.82, memory_growth: 0.56, push_core_hours: 0.04 },
+        { n: 16384, run: true, automatic: false, seconds: 95, peak_bytes: 300000000, runs: 3, core_hours_spent: 0.08, time_growth: 0.88, memory_growth: 0.6, push_core_hours: 0.12 },
+        { n: 65536, run: false, automatic: false, seconds: 640, growth: 1.5, time_growth: 1.38, memory_growth: 1.0, peak_bytes: 1200000000, core_hours: 0.53, hours: 0.18, core_hours_from_here: 0.53, push_core_hours: 0.65 },
+        { n: 262144, run: false, automatic: false, seconds: 5120, growth: 1.5, time_growth: 1.5, memory_growth: 1.0, peak_bytes: 4800000000, core_hours: 4.27, hours: 1.42, core_hours_from_here: 4.8, push_core_hours: 4.92 }] },
     reach: { contract: 'gsd-push-reach-1', level: 'both', warning: 'no memory is kept free for the system.',
       host: { total_bytes: 98784247808, available_bytes: 94489280512, reserve_bytes: 10737418240, quarter_bytes: 24696061952 },
       rooms: { both: 73014444032, scouts: 83751862272, none: 94489280512 },
@@ -1282,19 +1302,26 @@ async function pageChecks() {
   if (!asked.some((u) => u.includes('/api/focus/top'))) throw new Error('the law page does not ask whether its law is pushed');
   if (!asked.some((u) => u.includes(`/api/focus/law?law=${id}&campaign=1`))) throw new Error('the law page does not ask for its law\u2019s class and zone (914)');
   const tabButtons = nodesWhere(root, (n) => n.tagName === 'BUTTON' && n.attributes['data-law-tab-button']);
-  if (tabButtons.map((n) => String(n.textContent)).join('|') !== 'the chains|trends, flow and score|sizes and graphs|the run\u2019s record|in the dex') {
-    throw new Error(`921, 930: the law page is not in five tabs: ${tabButtons.map((n) => String(n.textContent)).join('|')}`);
+  if (tabButtons.map((n) => String(n.textContent)).join('|') !== 'the chains over N|trends, flow and score|the probes\u2019 curves|over the run|sizes and graphs|the run\u2019s record|in the dex') {
+    throw new Error(`938: the law page is not in seven tabs: ${tabButtons.map((n) => String(n.textContent)).join('|')}`);
   }
   const panes = nodesWhere(root, (n) => n.attributes['data-law-tab']);
   const paneOf = (name) => panes.find((n) => n.attributes['data-law-tab'] === name);
-  if (panes.map((n) => n.attributes['data-law-tab']).join(' ') !== 'chains flow sizes record dex') throw new Error('921: the five panes stand in the tabs\u2019 order');
-  if (panes.map((n) => String(n.attributes.class)).join('|') !== 'law-tab|law-tab law-tab-off|law-tab law-tab-off|law-tab law-tab-off|law-tab law-tab-off') {
+  if (panes.map((n) => n.attributes['data-law-tab']).join(' ') !== 'chains flow curves run sizes record dex') throw new Error('938: the seven panes stand in the tabs\u2019 order');
+  if (panes.map((n) => String(n.attributes.class)).join('|') !== ['law-tab', ...Array(6).fill('law-tab law-tab-off')].join('|')) {
     throw new Error(`921: the page opens on the chains and folds the rest: ${panes.map((n) => String(n.attributes.class)).join('|')}`);
   }
+  const said = nodesWhere(root, (n) => n.attributes.id === 'lawTabSaid')[0];
+  if (!said || !String(said.textContent).startsWith('every chain of the law over N')) throw new Error('938: the tab shown is not said in a line under the tabs');
   const inPane = (name, pred) => nodesWhere(paneOf(name), pred).length;
   if (inPane('chains', (n) => n.attributes.id === 'twoChains') !== 1 || inPane('chains', (n) => n.tagName === 'H2') !== 1) {
-    throw new Error('921: the first tab is the chains, their plots, their run and their table, and nothing else');
+    throw new Error('921: the first tab is the chains, their plots and their table, and nothing else');
   }
+  if (inPane('chains', (n) => hasClass(n, 'cv-cell') || hasClass(n, 'tc-run-chart')) !== 0) throw new Error('938: the chains over N still hold the curves or the run');
+  if (inPane('curves', (n) => n.attributes.id === 'lawCurves') !== 1 || inPane('curves', (n) => hasClass(n, 'cv-cell')) !== CURVE_KINDS.length) {
+    throw new Error('938: the curves tab does not open on the four curves of one size');
+  }
+  if (inPane('run', (n) => n.attributes.id === 'lawRun') !== 1 || inPane('run', (n) => hasClass(n, 'tc-run-chart')) !== 16) throw new Error('938: the run tab is not sixteen plots');
   if (inPane('flow', (n) => hasClass(n, 'law-score')) !== 1 || inPane('flow', (n) => hasClass(n, 'flow-every')) !== 1) throw new Error('921: the second tab holds the score and the flow');
   if (inPane('sizes', (n) => n.attributes.id === 'theRungs') !== 1 || inPane('sizes', (n) => hasClass(n, 'structure-reading')) !== 1) throw new Error('921: the third tab holds the sizes and every chain\u2019s graph');
   if (!nodesWhere(paneOf('record'), (n) => n.tagName === 'H2').some((n) => String(n.textContent) === 'candidate context')) throw new Error('921: the fourth tab holds the run\u2019s record');
@@ -1313,14 +1340,15 @@ async function pageChecks() {
   if (inPane('chains', (n) => hasClass(n, 'tc-chart') && /^(step_|spread_|read_|d_reach|einstein_gap)/.test(String(n.attributes['data-quantity']))) !== 0) {
     throw new Error('922: the first tab is as it was: no trend is drawn among the chains');
   }
-  tabButtons[3].onclick();
+  tabButtons[5].onclick();
   if (String(paneOf('record').attributes.class) !== 'law-tab' || String(paneOf('chains').attributes.class) !== 'law-tab law-tab-off'
-      || String(tabButtons[3].attributes.class) !== 'law-tab-button shown' || tabButtons[0].attributes['aria-selected'] !== 'false') {
+      || String(tabButtons[5].attributes.class) !== 'law-tab-button shown' || tabButtons[0].attributes['aria-selected'] !== 'false') {
     throw new Error('921: a click on a tab shows its pane and folds the others');
   }
+  if (!String(said.textContent).startsWith('how the chains mixed')) throw new Error('938: the line under the tabs does not follow the tab shown');
   await draw();
   const again = nodesWhere(documentStub.getElementById('app'), (n) => n.attributes['data-law-tab']);
-  if (String(again[3].attributes.class) !== 'law-tab') throw new Error('921: a page drawn again, as it is every fifteen seconds of new readings, keeps the tab that was open');
+  if (String(again[5].attributes.class) !== 'law-tab') throw new Error('921: a page drawn again, as it is every fifteen seconds of new readings, keeps the tab that was open');
   nodesWhere(documentStub.getElementById('app'), (n) => n.tagName === 'BUTTON' && n.attributes['data-law-tab-button'])[0].onclick();
   await draw();
   const place = nodesWhere(root, (n) => hasClass(n, 'candidate-place'));
@@ -1328,8 +1356,8 @@ async function pageChecks() {
   const placeText = String(place[0].textContent);
   ['changes square, keeps bcc', 'class K3f9a1c, zone 4 of the Dex and Top pages', 'its eight starts at N=4,096',
     'its centre of the zone around S182-C8-G94, region Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
-    '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', 'about 11 min', '0.53 (0.53 from here)',
-    '4.27 (4.8 from here)', '1.1 GiB', '4.5 GiB', 'about 1.4 h', 'on a threshold, classed as recorded: bcc', 'read by scheme 915',
+    '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', 'about 11 min', '0.53 (0.65 for a push)',
+    '4.27 (4.92 for a push)', '1.1 GiB', '4.5 GiB', 'about 1.4 h', ' N^1.38', ' N^0.56', 'automatic, ran', 'a push never skips a rung', 'on a threshold, classed as recorded: bcc', 'read by scheme 915',
     'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
   });
@@ -1357,10 +1385,16 @@ async function pageChecks() {
   if (strip.map((n) => String(n.textContent)).join('') !== 'eAK') throw new Error('the law page does not draw its starts\u2019 conditions');
   if (!String(strip[1].attributes.title).includes('its curvature: branching')) throw new Error('915: a start\u2019s condition does not say its curvature\u2019s word');
   const pushTo = nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
-  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'run|push to 65,536|push to 262,144, the scouts\u2019 reserve given') throw new Error(`925: the law page does not offer each size with the least it must be given: ${pushTo.map((n) => String(n.textContent)).join('|')}`);
+  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'ran here|push to 65,536|push to 262,144, the scouts\u2019 reserve given') throw new Error(`925: the law page does not offer each size with the least it must be given: ${pushTo.map((n) => String(n.textContent)).join('|')}`);
+  const rungRows = nodesWhere(place[0], (n) => n.tagName === 'TR' && /^push-row-/.test(String(n.attributes.class || '')));
+  if (rungRows.map((n) => String(n.children[0].textContent)).join(',') !== '64,256,1,024,4,096,16,384,65,536,262,144') throw new Error(`938: the push table is not a row a rung from 64: ${rungRows.map((n) => String(n.children[0].textContent))}`);
+  if (rungRows.map((n) => n.attributes.class).join(' ') !== 'push-row-auto push-row-auto push-row-auto push-row-auto push-row-run push-row-ahead push-row-ahead') throw new Error('938: the four automatic rungs are not marked apart from the sizes a push buys');
+  const autos = nodesWhere(place[0], (n) => hasClass(n, 'push-auto'));
+  if (autos.length !== 4 || autos.some((n) => String(n.textContent) !== 'automatic, ran')) throw new Error('938: the base block does not say it is automatic, in place of a push button');
+  if (!String(pushTo[2].attributes.title).includes('65,536 is run first, each whole before the next: a push never skips a rung')) throw new Error(`938: a push past an unrun size does not say it climbs it first: ${pushTo[2].attributes.title}`);
   const fits = nodesWhere(place[0], (n) => n.tagName === 'TD' && hasClass(n, 'push-fit'));
-  if (fits.map((n) => String(n.textContent)).join('|') !== '|both reserves kept|the scouts\u2019 reserve given to the push') throw new Error(`925: the push table does not say which reserves each size keeps: ${fits.map((n) => String(n.textContent)).join('|')}`);
-  if (!String(fits[2].attributes.title).includes('one seed priced at 75.0 GiB, from N=4,096 and N=16,384; side by side: 0 with both reserves kept, 1 with the scouts\u2019 reserve given to the push, 1 with no reserve kept')) throw new Error(`925: a size does not say what one seed is priced at and how many run side by side: ${fits[2].attributes.title}`);
+  if (fits.map((n) => String(n.textContent)).join('|') !== '|||||both reserves kept|the scouts\u2019 reserve given to the push') throw new Error(`925: the push table does not say which reserves each size keeps: ${fits.map((n) => String(n.textContent)).join('|')}`);
+  if (!String(fits[6].attributes.title).includes('one seed priced at 75.0 GiB, from N=4,096 and N=16,384; side by side: 0 with both reserves kept, 1 with the scouts\u2019 reserve given to the push, 1 with no reserve kept')) throw new Error(`925: a size does not say what one seed is priced at and how many run side by side: ${fits[6].attributes.title}`);
   ['a push may use 68.0 GiB of this host\u2019s 92.0 GiB with both reserves kept (10.0 GiB for the system, as much for the scouts beside it), 78.0 GiB with the scouts\u2019 reserve given to it, 88.0 GiB with none kept',
     'one seed fits to about N=240,000, N=275,000 and N=310,000 in that order, priced from N=4,096 and N=16,384',
     'it breaks at N=262,144, 75.0 GiB a seed, which fits with the scouts\u2019 reserve given to the push', 'fits with'].forEach((wanted) => {
@@ -1378,7 +1412,7 @@ async function pageChecks() {
   const over = await draw();
   const overPlace = nodesWhere(over, (n) => hasClass(n, 'candidate-place'))[0];
   const overTo = nodesWhere(overPlace, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
-  if (overTo.map((n) => String(n.textContent)).join('|') !== 'run|does not fit this host|push to 262,144 with no reserve kept' || !overTo[1].disabled) throw new Error(`925: a size that fits nowhere is not offered, one that fits only the override says so: ${overTo.map((n) => String(n.textContent)).join('|')}`);
+  if (overTo.map((n) => String(n.textContent)).join('|') !== 'ran here|does not fit this host|push to 262,144 with no reserve kept' || !overTo[1].disabled) throw new Error(`925: a size that fits nowhere is not offered, one that fits only the override says so: ${overTo.map((n) => String(n.textContent)).join('|')}`);
   if (!String(overPlace.textContent).includes('on the push list to N=262,144, with no reserve kept, by the operator')) throw new Error('925: a listed push does not say which reserves it keeps');
   await overTo[2].onclick();
   await settle();
@@ -1405,11 +1439,24 @@ async function pageChecks() {
   if (places.some((p) => p < 0) || places.some((p, i) => i && p < places[i - 1])) throw new Error(`the sections are ${heads.join(' | ')}`);
   const chainsAt = heads.findIndex((h) => h.includes('five chains'));
   if (!(chainsAt >= 0 && chainsAt < places[0])) throw new Error('the chains are not the first section of the readings');
-  sizes.forEach((n) => { if (!asked.includes(`/curves-data/1/${id}/${n}`)) throw new Error(`the curves of N=${n} were not asked for: ${asked}`); });
-  if (nodesWhere(root, (n) => hasClass(n, 'cv-size')).length) throw new Error('the curves still wait behind a size button');
+  const largest = Math.max(...sizes);
+  const curvesAsked = asked.filter((u) => u.includes('/curves-data/'));
+  if (curvesAsked.some((u) => !u.endsWith(`/${largest}`)) || !curvesAsked.length) throw new Error(`938: the curves tab does not open on the largest size alone: ${curvesAsked}`);
+  const pickers = nodesWhere(root, (n) => hasClass(n, 'cv-size'));
+  if (pickers.map((n) => String(n.textContent)).join(',') !== [...sizes.slice().sort((a, b) => a - b).map((n) => 'N=' + n.toLocaleString('en-US')), 'every size, stacked'].join(',')
+      || !hasClass(pickers.find((n) => n.attributes['data-cv-n'] === String(largest)), 'selected')) {
+    throw new Error(`938: the curves do not offer each size and every size stacked, the largest chosen: ${pickers.map((n) => String(n.textContent))}`);
+  }
+  if (nodesWhere(root, (n) => hasClass(n, 'cv-cell')).length !== CURVE_KINDS.length) throw new Error('the curves of one size are not drawn four');
+  const curveLetter = nodesWhere(root, (n) => n.tagName === 'H2' && n.attributes.id === 'everyChainCurves')[0].attributes['data-letter'];
+  const firstCurves = nodesWhere(root, (n) => hasClass(n, 'cv-cell'));
+  if (firstCurves.map((c) => c.attributes['data-num']).join(',') !== [1, 2, 3, 4].map((i) => curveLetter + i).join(',')) throw new Error(`938: the curves are not numbered in their own section: ${firstCurves.map((c) => c.attributes['data-num'])}`);
+  pickers.find((n) => n.attributes['data-cv-n'] === 'all').onclick();
+  await settle();
+  sizes.forEach((n) => { if (!asked.includes(`/curves-data/1/${id}/${n}`)) throw new Error(`the curves of N=${n} were not asked for once every size is pressed: ${asked}`); });
   const curveRows = nodesWhere(root, (n) => hasClass(n, 'cv-n')).map((n) => String(n.textContent));
-  if (curveRows.join(',') !== sizes.slice().sort((a, b) => a - b).map((n) => 'N=' + n.toLocaleString('en-US')).join(',')) {
-    throw new Error(`the curves are not a row a size, the smallest first: ${curveRows}`);
+  if (curveRows.join(',') !== sizes.slice().sort((a, b) => b - a).map((n) => 'N=' + n.toLocaleString('en-US')).join(',')) {
+    throw new Error(`938: every size stacked is not a row a size, the largest first: ${curveRows}`);
   }
   if (nodesWhere(root, (n) => hasClass(n, 'cv-cell')).length !== CURVE_KINDS.length * sizes.length) throw new Error('the curves are not drawn four a size');
   const h2 = nodesWhere(root, (n) => n.tagName === 'H2');
@@ -1429,9 +1476,9 @@ async function pageChecks() {
   }
   const tableHead = nodesWhere(tableOf(root), (n) => n.tagName === 'TH')[0];
   if (tableHead.attributes['data-num'] !== letter + '17') throw new Error(`the table is not numbered after the grid: ${tableHead.attributes['data-num']}`);
-  const curveCells = plots.filter((n) => hasClass(n, 'cv-cell'));
-  if (curveCells[0].attributes['data-num'] !== letter + '18' || curveCells[curveCells.length - 1].attributes['data-num'] !== letter + (17 + curveCells.length)) {
-    throw new Error('the curves are not numbered after the table, row by row');
+  const curveCells = nodesWhere(root, (n) => hasClass(n, 'cv-cell'));
+  if (curveCells[0].attributes['data-num'] !== curveLetter + '1' || curveCells[curveCells.length - 1].attributes['data-num'] !== curveLetter + curveCells.length) {
+    throw new Error('the curves are not numbered in their own section, row by row');
   }
   if (!curveCells.every((c) => (c._tips || []).length && c._tips.every((t) => /, seed \d+$/.test(t.head) && /^N=[\d,]+$/.test(t.lines[0])))) {
     throw new Error('a curve’s mouse-over does not name its start, its seed and its size');

@@ -164,11 +164,17 @@ function answersAt(dump, minute) {
       const r = row && row.getBoundingClientRect();
       return { rows: document.querySelectorAll('#lawDex .dex-law-table tbody tr').length, asked: row ? row.getAttribute('data-dex-n') : null,
                inView: !!r && r.top >= 0 && r.bottom <= window.innerHeight, said: (document.querySelector('.dex-law-said') || {}).textContent || '',
-               heading: (document.querySelector('.hdr') || {}).textContent || '' };
+               heading: (document.querySelector('.hdr') || {}).textContent || '',
+               name: (document.querySelector('.hdr .ensemble-code') || {}).textContent || '',
+               plots: document.querySelectorAll('#lawDex .dex-chart svg').length,
+               lines: document.querySelectorAll('#lawDex .dex-chart polyline.dex-line').length,
+               place: !!document.querySelector('#candidateIdentity .candidate-place') };
     });
     expect(opened.rows === 9 && opened.asked === '1048576', `a law never run here opens on its dex readings at N=1,048,576: ${JSON.stringify(opened)}`);
     expect(opened.inView, 'the reading asked for is in view');
-    expect(opened.said.includes('9 imported from 2 sources') && opened.heading.includes('not in this folder'), `the page says where its readings come from: ${opened.said}`);
+    expect(opened.said.includes('9 imported from 2 sources') && opened.heading.includes('not run in this folder: read in the dex to N=1,048,576'), `the page says where its readings come from: ${opened.said} | ${opened.heading}`);
+    expect(opened.name === 'S182-C5-7d3517ab' && opened.heading.includes('zone 9'), `938: a law held only in the dex is named by its code and its zone, not its hash: ${opened.name} | ${opened.heading}`);
+    expect(opened.plots === 6 && opened.lines >= 6 && opened.place, `938: a law held only in the dex draws its readings over N, a line a source, beside its class, zone and push: ${JSON.stringify(opened)}`);
 
     const bare = await browser.newPage();
     await bare.route('**/*', (route) => {

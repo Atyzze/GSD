@@ -184,24 +184,30 @@ def test_a_central_law_is_pushed_to_the_plan_s_size_and_the_operator_s_button_go
     assert push.ceiling_of(state, "o1") == push.CEILING == 1_048_576, "a law the operator pushed goes to the ceiling"
     state["pushed"][0]["to"] = 4_194_304
     assert push.ceiling_of(state, "c1") == 4_194_304, "pushed past its ceiling, the larger number rules"
-    assert push.LADDER == (65_536, 262_144, 1_048_576, 4_194_304)
+    assert push.LADDER == (16_384, 65_536, 262_144, 1_048_576, 4_194_304)
+    assert push.RUNGS == push.BASE + push.LADDER and push.BASE == (64, 256, 1_024, 4_096)
 
 
 def test_a_push_is_priced_size_by_size_from_the_law_s_own_runs():
     found = [{"n": 4096, "seconds": 10.0, "peak_bytes": 100_000_000}, {"n": 16384, "seconds": 80.0,
                                                                          "peak_bytes": 300_000_000}]
     cost = push.cost(None, "law", found=found)
-    assert cost["read_to"] == 16384 and [row["n"] for row in cost["sizes"]] == list(push.LADDER)
-    first = cost["sizes"][0]
+    priced = [row for row in cost["sizes"] if not row["run"]]
+    assert cost["read_to"] == 16384 and [row["n"] for row in cost["sizes"] if row["run"]] == [4096, 16384]
+    assert [row["n"] for row in priced] == [65536, 262144, 1048576, 4194304]
+    first = priced[0]
     assert first["growth"] == pytest.approx(1.5) and first["seconds"] == pytest.approx(640.0), (
         "eight times the time for four times the size: N to the 1.5, so 65,536 is eight times 16,384")
     assert first["peak_bytes"] == 1_200_000_000, "memory grew less than linearly: priced linearly, the least"
     assert first["core_hours"] == pytest.approx(0.53) and first["hours"] == pytest.approx(0.18), "three seeds side by side"
-    assert cost["sizes"][1]["seconds"] == pytest.approx(5120.0), "each size priced on the one before"
-    assert cost["sizes"][1]["core_hours_from_here"] == pytest.approx(0.53 + 4.27)
+    assert priced[1]["seconds"] == pytest.approx(5120.0), "each size priced on the one before"
+    assert priced[1]["core_hours_from_here"] == pytest.approx(0.53 + 4.27)
     assert push.bytes_at([{"n": 4096, "peak_bytes": 10}, {"n": 16384, "peak_bytes": 1000}], 65536) == 16000, (
         "memory growing faster than the square is priced at the square")
     run = push.cost(None, "law", found=found + [{"n": 65536, "seconds": 700.0, "peak_bytes": 1_000_000_000}])
-    assert run["sizes"][0] == {"n": 65536, "run": True, "seconds": 700.0, "peak_bytes": 1_000_000_000}
-    assert run["sizes"][1]["run"] is False and run["sizes"][1]["growth"] == pytest.approx(1.565, abs=0.01)
-    assert push.cost(None, "law", found=[])["sizes"] == [], "a law never run here has no price"
+    deep = {row["n"]: row for row in run["sizes"]}
+    assert {key: deep[65536][key] for key in ("n", "run", "seconds", "peak_bytes")} == {
+        "n": 65536, "run": True, "seconds": 700.0, "peak_bytes": 1_000_000_000}
+    assert deep[262144]["run"] is False and deep[262144]["growth"] == pytest.approx(1.565, abs=0.01)
+    assert [row for row in push.cost(None, "law", found=[])["sizes"] if not row["automatic"]] == [], (
+        "a law never run here has no price above the base block")
