@@ -164,6 +164,38 @@ def measured(part: dict, tree, record: dict, *, count: int = 20, engine: str = "
             "results": results, "rung_results": rungs}
 
 
+def repeated(jobs: list[dict]) -> set[tuple]:
+    seen = collections.Counter((job["law"], job["n"], job["seed"]) for job in jobs)
+    return {key for key, count in seen.items() if count > 1}
+
+
+def again(found: dict, part: dict, tree, *, engine: str = "rust", log=None) -> dict:
+    from graph_scale_dynamics.operations import zone_bench
+    part = zone_bench.rebuilt(part, tree)
+    usable = {law["law"]: {key: law[key] for key in ("source", "study", "campaign_id")} for law in found["laws"]}
+    spec, jobs = jobs_of(part, [law["law"] for law in found["laws"]], usable)
+    twice = repeated(jobs)
+    if any(n in SIZES for _law, n, _seed in twice):
+        raise ValueError("a seed run twice below the read size: its rung would have to be read again")
+    kept = [result for result in found["results"] if (result["law"], result["n"], result["seed"]) not in twice]
+    redone = []
+    for index, job in enumerate([job for job in jobs if (job["law"], job["n"], job["seed"]) in twice], start=1):
+        result = run_job(spec, job, engine, analyse=False)
+        result.pop("metrics", None)
+        result["run"] = job["run"]
+        redone.append(result)
+        if log is not None:
+            log(f"again {index}: law {job['law'][:12]} N={job['n']:,} seed {job['seed']} run {job['run'][:8]}: "
+                f"{'to the bit' if result['to_the_bit'] else 'apart'} in {result['seconds']:.1f} s")
+    results = kept + redone
+    return dict(found, results=results, jobs=len(results), chains=sum(r["chains"] for r in results),
+                jobs_to_the_bit=sum(1 for r in results if r["to_the_bit"]),
+                seeds_run_twice=sorted([law, n, seed] for law, n, seed in twice), run_again=len(redone),
+                pairing=("each run paired with its own record (operations/zone_bench.spec_of keys a job by its "
+                         "execution since 952): a seed run twice under two executions is two runs, each against "
+                         "its own chains"))
+
+
 def judged(found: dict, criterion: dict) -> dict:
     holds = {"R1": found["jobs"] > 0 and found["jobs_to_the_bit"] == found["jobs"],
              "R2": found["rungs"] > 0 and found["rungs_to_the_last_digit"] == found["rungs"]}

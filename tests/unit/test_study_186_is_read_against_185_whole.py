@@ -116,3 +116,17 @@ def test_the_rehearsal_takes_its_laws_by_rule_one_class_at_a_time():
     assert PR.rung_apart({"d_s": 1.0, "n": 64, "seeds": 3}, {"d_s": 1.0, "n": 64, "seeds": 3}) == []
     assert PR.rung_apart({"d_s": 1.0, "study": "x"}, {"d_s": 1.1, "study": "y"}) == [
         {"what": "d_s", "recorded": 1.1, "read": 1.0}]
+
+
+def test_a_seed_run_twice_under_two_executions_is_two_runs_each_against_its_own_chains():
+    from graph_scale_dynamics.operations import zone_bench
+    row = {"law": LAW, "n": 4096, "seed": 0, "replicate": 0, "source": "s", "campaign_id": "4", "chain": "bcc",
+           "ran": True, "termination": None, "final_edges": 10, "peak_edges": 11, "max_degree": 3, "accepted_moves": 1,
+           "work_units": 5}
+    part = {"laws": {LAW: {"spec": {"terms": []}}}, "executions": {"x16": {"execution": {"sweeps_multiplier": 16}},
+                                                                    "x128": {"execution": {"sweeps_multiplier": 128}}},
+            "chains": [dict(row, run="x128", moves=31457280), dict(row, run="x16", moves=7864320)]}
+    jobs = zone_bench.spec_of(part, law=LAW)["jobs"]
+    assert sorted((job["run"], job["recorded"]["bcc"]["moves"]) for job in jobs) == [("x128", 31457280),
+                                                                                     ("x16", 7864320)]
+    assert PR.repeated(jobs) == {(LAW, 4096, 0)}

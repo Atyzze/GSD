@@ -23,14 +23,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--digits", type=int, help="a rung's floats the same to this many digits (none: every digit)")
     parser.add_argument("--criterion", default=P.CRITERION, help="the criterion in the tree's readings it is judged by")
     parser.add_argument("--name", default="proof_rehearsal_1_judged.json", help="the judged reading's name")
+    parser.add_argument("--again", help="a rehearsal's whole reading (--json): run again only its seeds run twice, "
+                                        "each against its own record")
     parser.add_argument("--json", help="write the whole reading, every run, here")
     parser.add_argument("--write", action="store_true", help="write the judged reading into the tree")
     args = parser.parse_args(argv)
     from graph_scale_dynamics.operations import dex
     part = dex.read_part(args.dex)
     record = json.loads(committed.path("study_185_record.json").read_text(encoding="utf-8"))
-    found = P.measured(part, ROOT, record, count=args.laws, engine=args.engine, study=args.study, digits=args.digits,
-                       log=lambda line: print(line, file=sys.stderr, flush=True))
+    def log(line):
+        print(line, file=sys.stderr, flush=True)
+    if args.again:
+        earlier = json.loads(Path(args.again).read_text(encoding="utf-8"))
+        found = P.again(earlier, part, ROOT, engine=args.engine, log=log)
+    else:
+        found = P.measured(part, ROOT, record, count=args.laws, engine=args.engine, study=args.study,
+                           digits=args.digits, log=log)
     if args.json:
         Path(args.json).write_text(json.dumps(found, indent=1, default=str) + "\n", encoding="utf-8")
     judged = P.judged(found, json.loads(committed.path(args.criterion).read_text(encoding="utf-8")))
