@@ -451,6 +451,17 @@ second chain, and the count carried to the survey's larger sizes as a projection
     python3 tools/planted_control.py run --out <runs.json> [--jobs 2] [--sizes 64,256]
     python3 tools/planted_control.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
 
+## tools/islands_effect.py
+
+What running a seed's chains as islands changes (948, `research/islands_effect.py`, contract
+`gsd-islands-effect-1`). From a study bundle it finds the seeds whose lattice chains were skipped because the chain
+from empty reached the cap, picks some of each size, each of its own law, and runs each again in this tree twice,
+tied and as islands, with the campaign's own policy from the study's design: whether tied it is the bundle's record
+to the bit, whether as islands the recorded chains are the same, and which skipped chains now run, with what they
+ended at. On 185's bundle, 60 seeds to 1,024 in nine minutes: `graph_scale_dynamics/resources/readings/islands_effect_1.json`.
+
+    python3 tools/islands_effect.py <bundle> [--at-most 1024] [--per-size 4] [--engine rust] [--json <file>]
+
 ## tools/class_reading.py
 
 Reading B of 945, what a class is (contract `gsd-class-reading-1`; criterion

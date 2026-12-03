@@ -641,6 +641,32 @@ other start from its `chain_probes`) and `rung_readings` (each start over a rung
 read; `tests/integration/slice_driver.py` (`check_the_rows`) holds the rows of a real run equal to the bundle's chain
 table, its measurements and its rung summaries.
 
+## The seed policy and the registry of starts (948)
+
+**Tied or islands.** A campaign's `sampling_contract.seed_policy` names how a seed's chains run
+(`scheduling/job_creation.seed_policy_of`). **Tied**, the default and every campaign before 948, is the path as it
+was, the policy not even named in the job's execution so no execution key moves: the chains run one after another
+in one job, and when both twins reach the mean-degree cap, or the chain from empty ends for any other reason, the
+chains after them are skipped (`engine/chains.run_chains`). **Islands** (`one_shot["seed_policy"] = "islands"`,
+passed by `scaleflow/one_shot.run_one_shot` to the engine's `run_simulation(seed_policy=...)` and on to
+`run_chains(islands=True)`): every chain runs to its own end under the same rules, the cap ending only the chain
+that reaches it. What still ties them under islands: the work budget is counted over the seed's chains together and
+the certificate decides the seed's sweeps multiplier for every chain at once (`docs/agent/OVERHAUL.md`). The random
+streams are keyed by start as before, so a chain no coupling touched gives the same bits either way: on 60 of 185's
+2,819 seeds to 1,024 whose lattice chains were skipped, run again in the sandbox, every seed tied is its record to
+the bit, and as islands its two twins are the same and all 360 skipped chains run
+(`graph_scale_dynamics/resources/readings/islands_effect_1.json`, `tools/islands_effect.py`).
+
+**The registry of starts** (`operations/start_registry.py`, `gsd-start-registry-1`): every start past the eight is
+registered once, under a hash of its name, builder, degree and dimension, with what it is (dimension, degree, local
+structure) and whether it is on by default: ring, ladder, honeycomb and diamond on; four four-cycles on for laws that
+make a line; the Laves net and the random 3-regular graph registered and off. A campaign names one in
+`sampling_contract.given_starts` as `{"name": "ladder", "family": "registry:ladder"}`; `job_creation.given_starts`
+checks it can be built at the size and `one_shot.starts_of_the_chunk` builds it (`one_shot.edges_of_a_family`).
+The diamond and the Laves net are built in a periodic box of cells as near a cube as the size allows, so they reach
+every size of the ladder; a start whose every node is not at its degree is not built. A start switched on later
+for laws already run is filled in by running their seeds again as islands with it on: no recorded chain moves.
+
 ## The score read from every start (`observability/law_score.py`, gsd-law-score-9)
 
 The board's and the law page's number, 0 to 100 (the operator, 2026-10-09: 100 only for a law that builds geometry

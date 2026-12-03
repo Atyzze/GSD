@@ -1357,6 +1357,10 @@ def configuration_energy(candidate_spec: dict, n: int, edges) -> float:
     return energy
 
 
+TIED, ISLANDS = "tied", "islands"
+SEED_POLICIES = (None, TIED, ISLANDS)
+
+
 def run_simulation(candidate_spec: dict, n: int, seed: int, *, record_points: int = 240,
                    engine_contract_version: str | None = None,
                    target_sweeps: int | None = None,
@@ -1366,8 +1370,10 @@ def run_simulation(candidate_spec: dict, n: int, seed: int, *, record_points: in
                    mean_degree_cap: float | None = None,
                    chain_runner=None, stop_file: str | None = None,
                    given_start: dict | None = None, more_given: list | None = None,
-                   work_budget: int | None = None, work_weights=None) -> dict:
+                   work_budget: int | None = None, work_weights=None, seed_policy: str | None = None) -> dict:
     from graph_scale_dynamics.engine import chains as C
+    if seed_policy not in SEED_POLICIES:
+        raise ValueError(f"a seed's chains run {' or '.join(p for p in SEED_POLICIES if p)}, not {seed_policy!r}")
     contract_version = engine_contract_version or ENGINE_VERSION
     if contract_version not in COMPATIBLE_ENGINE_VERSIONS:
         raise ValueError(f"unsupported engine contract {contract_version!r}")
@@ -1448,7 +1454,7 @@ def run_simulation(candidate_spec: dict, n: int, seed: int, *, record_points: in
                        segment=segment, start_move=start_move, record_points=record_points,
                        late_from_move=late_from_move, sweeps=sweeps, stop_file=stop_file, restore=_restore_graph,
                        empty_energy=empty_energy, identity=identity, work_budget=work_budget,
-                       work_weights=work_weights)
+                       work_weights=work_weights, islands=seed_policy == ISLANDS)
     if "stopped" in ran:
         return ran["stopped"]
     termination = ran["termination"]

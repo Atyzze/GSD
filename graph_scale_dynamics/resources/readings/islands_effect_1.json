@@ -1,0 +1,5840 @@
+{
+ "contract": "gsd-islands-effect-1",
+ "bundle": "study_185_2026-12-03T14-43-59Z",
+ "engine": "rust",
+ "at_most_n": 1024,
+ "coupled_seeds": 2819,
+ "by_size": {
+  "64": 779,
+  "256": 880,
+  "1024": 1160
+ },
+ "run": 60,
+ "tied_to_the_bit": 60,
+ "recorded_chains": 120,
+ "recorded_chains_the_same": 120,
+ "chains_skipped_tied": 360,
+ "chains_run_only_as_islands": 360,
+ "results": [
+  {
+   "job_id": "7cdbc9759e4477b7850c7062029092f2562a670c77cc689de7b062e3244c724a",
+   "campaign_id": "1",
+   "law": "1026731be361d9650af508bd59948952ba4edd0c05cefeaa807b21c852030ee3",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 54,
+     "moves": 1728,
+     "accepted_moves": 937,
+     "work_units": 4424533
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 47,
+     "moves": 1606,
+     "accepted_moves": 875,
+     "work_units": 4157652
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 49,
+     "moves": 1448,
+     "accepted_moves": 871,
+     "work_units": 3772954
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 1372,
+     "accepted_moves": 805,
+     "work_units": 3590099
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 48,
+     "moves": 1203,
+     "accepted_moves": 660,
+     "work_units": 3081829
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 46,
+     "moves": 1315,
+     "accepted_moves": 798,
+     "work_units": 3407656
+    }
+   }
+  },
+  {
+   "job_id": "03fb1ac46fe2d8fa8c3a49373e3ba99100e260075d29c0b01c924b22a1f6dcc7",
+   "campaign_id": "1",
+   "law": "1380f2616db1054af6d76500c249e29d5f93c9dd8c25ec9680ea2c7db729efe8",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 49,
+     "moves": 1666,
+     "accepted_moves": 901,
+     "work_units": 5556763
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 52,
+     "moves": 1512,
+     "accepted_moves": 838,
+     "work_units": 5045965
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 49,
+     "moves": 1488,
+     "accepted_moves": 839,
+     "work_units": 5104540
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 50,
+     "moves": 1322,
+     "accepted_moves": 771,
+     "work_units": 4552077
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 1093,
+     "accepted_moves": 641,
+     "work_units": 3796820
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 1309,
+     "accepted_moves": 773,
+     "work_units": 4478165
+    }
+   }
+  },
+  {
+   "job_id": "8b71ec0f4bcd5b3254ad8ef447a12d1438065ba1151b4d807ddb95cc62f652d9",
+   "campaign_id": "1",
+   "law": "1d2a9c8ba6078861e007407047f015710029e2f4746d2c6fe6d375089bc7c99e",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 48,
+     "moves": 3014,
+     "accepted_moves": 1023,
+     "work_units": 209439759
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 47,
+     "moves": 2888,
+     "accepted_moves": 913,
+     "work_units": 204095191
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 2713,
+     "accepted_moves": 985,
+     "work_units": 202506302
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 2540,
+     "accepted_moves": 897,
+     "work_units": 181472323
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 2158,
+     "accepted_moves": 696,
+     "work_units": 170915481
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 2467,
+     "accepted_moves": 907,
+     "work_units": 181424101
+    }
+   }
+  },
+  {
+   "job_id": "fcbd7724d7e96d3df39bb1f4a37c78934c7b1a80833f63394cbe47531b160809",
+   "campaign_id": "1",
+   "law": "2253917e619ef36a91a6063a58b1a0b00be172c65bb7453d55f9cfc2447ca39a",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 3389,
+     "accepted_moves": 1128,
+     "work_units": 188395547
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 3116,
+     "accepted_moves": 1040,
+     "work_units": 199409639
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 3294,
+     "accepted_moves": 1091,
+     "work_units": 198455868
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 41,
+     "moves": 2781,
+     "accepted_moves": 964,
+     "work_units": 185101898
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 39,
+     "moves": 2636,
+     "accepted_moves": 807,
+     "work_units": 203754294
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 40,
+     "moves": 2942,
+     "accepted_moves": 942,
+     "work_units": 211295120
+    }
+   }
+  },
+  {
+   "job_id": "94a08cf0aa613f8c8dae388034973243f0e0bfe7398c146dd49e7c33b8549436",
+   "campaign_id": "1",
+   "law": "2621b82c2ce3f2d8496840c87b6245b08a1443d5472419dced814602cabe389b",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 6135,
+     "accepted_moves": 1152,
+     "work_units": 313082555
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 3657,
+     "accepted_moves": 1047,
+     "work_units": 251231516
+    },
+    "cubic": {
+     "termination": null,
+     "final_edges": 1024,
+     "peak_edges": 1024,
+     "max_degree": 32,
+     "moves": 221184,
+     "accepted_moves": 1358,
+     "work_units": 43766058767
+    },
+    "bcc": {
+     "termination": null,
+     "final_edges": 1024,
+     "peak_edges": 1024,
+     "max_degree": 32,
+     "moves": 221184,
+     "accepted_moves": 1249,
+     "work_units": 43683143261
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 2777,
+     "accepted_moves": 815,
+     "work_units": 230344498
+    },
+    "tesseract": {
+     "termination": null,
+     "final_edges": 1024,
+     "peak_edges": 1024,
+     "max_degree": 32,
+     "moves": 221184,
+     "accepted_moves": 1211,
+     "work_units": 43922380130
+    }
+   }
+  },
+  {
+   "job_id": "eaa0e96ab426d9b3705459233023e4195f378f2c86d7b549b22f9f64087e2a0b",
+   "campaign_id": "1",
+   "law": "30022c876ea3fb9b1d527785f4e1615b2e6bf4d0e195ac5933d5b12a9c4090fe",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 33,
+     "moves": 4360,
+     "accepted_moves": 2017,
+     "work_units": 12326369
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 33,
+     "moves": 3872,
+     "accepted_moves": 1830,
+     "work_units": 10966893
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 35,
+     "moves": 3528,
+     "accepted_moves": 1730,
+     "work_units": 10181276
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 33,
+     "moves": 4152,
+     "accepted_moves": 1830,
+     "work_units": 11527829
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 33,
+     "moves": 3289,
+     "accepted_moves": 1425,
+     "work_units": 8849240
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 35,
+     "moves": 3449,
+     "accepted_moves": 1644,
+     "work_units": 9862238
+    }
+   }
+  },
+  {
+   "job_id": "c2c51794ab62746abf46bf088eccd8df93982618ccdb1d82c14f7970fdb0bc38",
+   "campaign_id": "1",
+   "law": "347b9d36ccb980f3e7fbdc1d4c000c3c470b0da657dae9cbbe97a51be2746653",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 3230,
+     "accepted_moves": 1082,
+     "work_units": 153409407
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 3224,
+     "accepted_moves": 965,
+     "work_units": 151662748
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 47,
+     "moves": 2971,
+     "accepted_moves": 1008,
+     "work_units": 141205808
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 40,
+     "moves": 2675,
+     "accepted_moves": 928,
+     "work_units": 135749248
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 2336,
+     "accepted_moves": 710,
+     "work_units": 138884095
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 2645,
+     "accepted_moves": 948,
+     "work_units": 120932017
+    }
+   }
+  },
+  {
+   "job_id": "2c0bf90d5681f61ca3f31de114aee1ac9b28ae7b2a95a012d70ac275bbca3403",
+   "campaign_id": "1",
+   "law": "3581cc8ff4206bc90ab6d73dead65950dadad3b70127d963e0f5d6cddaab8558",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 41,
+     "moves": 4770,
+     "accepted_moves": 1544,
+     "work_units": 157616494
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 41,
+     "moves": 4184,
+     "accepted_moves": 1337,
+     "work_units": 122182829
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 3758,
+     "accepted_moves": 1321,
+     "work_units": 110248814
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 3797,
+     "accepted_moves": 1174,
+     "work_units": 120781538
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 41,
+     "moves": 3277,
+     "accepted_moves": 1010,
+     "work_units": 121812391
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 3771,
+     "accepted_moves": 1167,
+     "work_units": 119528530
+    }
+   }
+  },
+  {
+   "job_id": "7824851c4d9e1b2564fa06b267e558961e9b4d28cd6d2627700e3953cd5ad50d",
+   "campaign_id": "1",
+   "law": "39d727c2e3c589150158ee4a3a140b15b4382537532512354d4e9c8fbc915bfd",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 2307,
+     "accepted_moves": 979,
+     "work_units": 38345317
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 46,
+     "moves": 2102,
+     "accepted_moves": 894,
+     "work_units": 36260711
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 2163,
+     "accepted_moves": 907,
+     "work_units": 34911908
+    },
+    "bcc": {
+     "termination": null,
+     "final_edges": 1024,
+     "peak_edges": 1024,
+     "max_degree": 32,
+     "moves": 167936,
+     "accepted_moves": 863,
+     "work_units": 6637041586
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 1560,
+     "accepted_moves": 687,
+     "work_units": 30830210
+    },
+    "tesseract": {
+     "termination": null,
+     "final_edges": 1024,
+     "peak_edges": 1024,
+     "max_degree": 32,
+     "moves": 167936,
+     "accepted_moves": 869,
+     "work_units": 6613384534
+    }
+   }
+  },
+  {
+   "job_id": "18bc1bc0dfbb079d692986ccff5b4b12729962198aa0ae02f0367972bc2baa4d",
+   "campaign_id": "1",
+   "law": "3a616b48f646bf706b4feccb3957714ab0e74d132419669cccfb4db9057bfb1b",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 52,
+     "moves": 1596,
+     "accepted_moves": 900,
+     "work_units": 35751996
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 51,
+     "moves": 1606,
+     "accepted_moves": 834,
+     "work_units": 34053155
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 50,
+     "moves": 1496,
+     "accepted_moves": 841,
+     "work_units": 36787972
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 46,
+     "moves": 1335,
+     "accepted_moves": 782,
+     "work_units": 31102040
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 1182,
+     "accepted_moves": 648,
+     "work_units": 29706801
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 1340,
+     "accepted_moves": 776,
+     "work_units": 30536523
+    }
+   }
+  },
+  {
+   "job_id": "071b4e071d8e2ce5be2257d3cdbb7acf1ad3482f25ed86cdf215b0e2e5501cba",
+   "campaign_id": "1",
+   "law": "3b1e0af3da6ced03a5f69fbfef7d7e4672cc5930e527cf658fd361c867acf806",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 49,
+     "moves": 1670,
+     "accepted_moves": 901,
+     "work_units": 35768204
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 1580,
+     "accepted_moves": 833,
+     "work_units": 32840934
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 51,
+     "moves": 1521,
+     "accepted_moves": 835,
+     "work_units": 37399072
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 50,
+     "moves": 1323,
+     "accepted_moves": 770,
+     "work_units": 30438246
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 1180,
+     "accepted_moves": 643,
+     "work_units": 29146162
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 50,
+     "moves": 1322,
+     "accepted_moves": 773,
+     "work_units": 28493603
+    }
+   }
+  },
+  {
+   "job_id": "19d4a1eea0862b7dea65f0aa7c560c4bc69d4c625c1d8b777b0e67c39227a048",
+   "campaign_id": "1",
+   "law": "3e4c035c70259bf9e1d25aa1a50bf3a2a9d0125bea4ddced8c663259e42c3c9b",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 48,
+     "moves": 2140,
+     "accepted_moves": 948,
+     "work_units": 119258574
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 2031,
+     "accepted_moves": 870,
+     "work_units": 109476967
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 1745,
+     "accepted_moves": 881,
+     "work_units": 89839819
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 46,
+     "moves": 1584,
+     "accepted_moves": 834,
+     "work_units": 89622258
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 48,
+     "moves": 1489,
+     "accepted_moves": 668,
+     "work_units": 93168918
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 1675,
+     "accepted_moves": 811,
+     "work_units": 101648263
+    }
+   }
+  },
+  {
+   "job_id": "bac1cbc108e57b4535f482a9a922a6d55d48090b179b929f45d0631afae93b8b",
+   "campaign_id": "1",
+   "law": "446dc3fd9d181cff677dafea157f3e3684bcab1da2bd70db75810a4a8f0ddb71",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 41,
+     "moves": 2796,
+     "accepted_moves": 1142,
+     "work_units": 141723339
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 2465,
+     "accepted_moves": 967,
+     "work_units": 127129998
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 2458,
+     "accepted_moves": 966,
+     "work_units": 132781603
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 2392,
+     "accepted_moves": 891,
+     "work_units": 150245724
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 1993,
+     "accepted_moves": 731,
+     "work_units": 130203274
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 2341,
+     "accepted_moves": 870,
+     "work_units": 148967521
+    }
+   }
+  },
+  {
+   "job_id": "62ebdc140561afb05c60920f29ff537e136f64688a65467fe2467d243b6c7174",
+   "campaign_id": "1",
+   "law": "455c88e14c64cff5faf99dd613669014f0b284632f184bd8059874bfd2b2e834",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 46,
+     "moves": 2003,
+     "accepted_moves": 964,
+     "work_units": 42312241
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 41,
+     "moves": 1876,
+     "accepted_moves": 874,
+     "work_units": 40975609
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 41,
+     "moves": 1919,
+     "accepted_moves": 895,
+     "work_units": 41686058
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 46,
+     "moves": 1710,
+     "accepted_moves": 838,
+     "work_units": 38662202
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 38,
+     "moves": 1537,
+     "accepted_moves": 675,
+     "work_units": 37526786
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 46,
+     "moves": 1751,
+     "accepted_moves": 830,
+     "work_units": 40616647
+    }
+   }
+  },
+  {
+   "job_id": "9661ee0f83358f9eb920982ea918224ee44a0207fb3106ba661b98ffa2e0f1f6",
+   "campaign_id": "1",
+   "law": "5a39f208046e612d00827a4447840397c95eb9f10ad0e35503dca52a1f1b3803",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 50,
+     "moves": 2136,
+     "accepted_moves": 906,
+     "work_units": 83467628
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 47,
+     "moves": 1751,
+     "accepted_moves": 843,
+     "work_units": 84008391
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 2775,
+     "accepted_moves": 849,
+     "work_units": 77638855
+    },
+    "bcc": {
+     "termination": null,
+     "final_edges": 1019,
+     "peak_edges": 1019,
+     "max_degree": 32,
+     "moves": 393216,
+     "accepted_moves": 971,
+     "work_units": 13968193155
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 1204,
+     "accepted_moves": 651,
+     "work_units": 60863141
+    },
+    "tesseract": {
+     "termination": null,
+     "final_edges": 1021,
+     "peak_edges": 1021,
+     "max_degree": 32,
+     "moves": 393216,
+     "accepted_moves": 965,
+     "work_units": 13808253576
+    }
+   }
+  },
+  {
+   "job_id": "f128ce727edf1789d53d93a729333c1b50e02246175fe74757c7d2922f6ca90c",
+   "campaign_id": "1",
+   "law": "6efe3239d6ce970c585371ee6c935c41e9f37fc3a385cf7c3fbe8ff3eeae1ad4",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 2311,
+     "accepted_moves": 983,
+     "work_units": 43181189
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 2136,
+     "accepted_moves": 898,
+     "work_units": 36195692
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 2038,
+     "accepted_moves": 911,
+     "work_units": 37351845
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 1879,
+     "accepted_moves": 845,
+     "work_units": 34958444
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 1695,
+     "accepted_moves": 708,
+     "work_units": 34250533
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 47,
+     "moves": 1836,
+     "accepted_moves": 829,
+     "work_units": 36611610
+    }
+   }
+  },
+  {
+   "job_id": "7971af2593db2f33b4e041574cdbb06ddb3efe72bb1dadf953da0f67d5aae368",
+   "campaign_id": "1",
+   "law": "72d1f75f2eb83d7e7ce2a7ce5c8e1ad3ed6c7e2fecbc17c9dad27e3592e156ca",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 48,
+     "moves": 1956,
+     "accepted_moves": 913,
+     "work_units": 48237596
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 50,
+     "moves": 1865,
+     "accepted_moves": 842,
+     "work_units": 50233249
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 49,
+     "moves": 1598,
+     "accepted_moves": 849,
+     "work_units": 41450097
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 46,
+     "moves": 1488,
+     "accepted_moves": 791,
+     "work_units": 38755828
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 1244,
+     "accepted_moves": 650,
+     "work_units": 31320337
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 53,
+     "moves": 1467,
+     "accepted_moves": 789,
+     "work_units": 37128302
+    }
+   }
+  },
+  {
+   "job_id": "e73538c752b6ca326fae0bbf6163bb1c2d076a872f26c6e402d4575a13d036e4",
+   "campaign_id": "1",
+   "law": "780b8acdf67958904bbf741b7a3be822cce7dbd9c8d58648e869e295567bd9d9",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 41,
+     "moves": 1836,
+     "accepted_moves": 905,
+     "work_units": 90066064
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 40,
+     "moves": 1720,
+     "accepted_moves": 840,
+     "work_units": 85644484
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 40,
+     "moves": 1717,
+     "accepted_moves": 842,
+     "work_units": 86376582
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 40,
+     "moves": 1585,
+     "accepted_moves": 771,
+     "work_units": 82766970
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 1320,
+     "accepted_moves": 645,
+     "work_units": 83982752
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 1538,
+     "accepted_moves": 774,
+     "work_units": 88198958
+    }
+   }
+  },
+  {
+   "job_id": "3aff09e336a53b8760b1a890b22733b457e195415d8632a59c726020da8c0a76",
+   "campaign_id": "1",
+   "law": "7e4153be0d580daef66079b11583462aa901c68f8b6e5eaade5106946b289931",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 2003,
+     "accepted_moves": 971,
+     "work_units": 129255751
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 43,
+     "moves": 1891,
+     "accepted_moves": 886,
+     "work_units": 129438618
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 1907,
+     "accepted_moves": 899,
+     "work_units": 126103654
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 41,
+     "moves": 1747,
+     "accepted_moves": 820,
+     "work_units": 124500295
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 41,
+     "moves": 1523,
+     "accepted_moves": 671,
+     "work_units": 117952040
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 42,
+     "moves": 1829,
+     "accepted_moves": 810,
+     "work_units": 124741011
+    }
+   }
+  },
+  {
+   "job_id": "5395feafde6b8f7cbe27972c578cdb87c1f2febb174aa302509cbb3a188062d9",
+   "campaign_id": "1",
+   "law": "80455e1b97c41ae31b2ab3a90c1ace66c5d72a6a884bf4a6e74816a44730aef6",
+   "n": 64,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 48,
+     "moves": 2440,
+     "accepted_moves": 1184,
+     "work_units": 73843956
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 48,
+     "moves": 2260,
+     "accepted_moves": 1134,
+     "work_units": 73970920
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 50,
+     "moves": 2165,
+     "accepted_moves": 1037,
+     "work_units": 71244026
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 50,
+     "moves": 1999,
+     "accepted_moves": 875,
+     "work_units": 67866130
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 45,
+     "moves": 1489,
+     "accepted_moves": 727,
+     "work_units": 61292746
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 1025,
+     "peak_edges": 1025,
+     "max_degree": 44,
+     "moves": 1981,
+     "accepted_moves": 865,
+     "work_units": 67039838
+    }
+   }
+  },
+  {
+   "job_id": "9c7692c6397b7de7fc183e033f52570cbc3409478b3c351a836b145630d44fb3",
+   "campaign_id": "1",
+   "law": "1026731be361d9650af508bd59948952ba4edd0c05cefeaa807b21c852030ee3",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 85,
+     "moves": 5224,
+     "accepted_moves": 3802,
+     "work_units": 14101809
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 60,
+     "moves": 4941,
+     "accepted_moves": 3532,
+     "work_units": 13355998
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 61,
+     "moves": 4576,
+     "accepted_moves": 3535,
+     "work_units": 12494921
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 61,
+     "moves": 4135,
+     "accepted_moves": 3236,
+     "work_units": 11241268
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 54,
+     "moves": 3758,
+     "accepted_moves": 2738,
+     "work_units": 10465523
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 61,
+     "moves": 3986,
+     "accepted_moves": 3238,
+     "work_units": 10886139
+    }
+   }
+  },
+  {
+   "job_id": "cd404c6ec90206e17503d2f483f156b5ef6f1bd82e2a3943b0c3a272cd78f280",
+   "campaign_id": "1",
+   "law": "115577f7a552123aa65ad88f97541494e2c95901f303529080f3a26630c6d3e9",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 75,
+     "moves": 38836,
+     "accepted_moves": 3680,
+     "work_units": 418841944
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 63,
+     "moves": 6189,
+     "accepted_moves": 3340,
+     "work_units": 238215104
+    },
+    "cubic": {
+     "termination": null,
+     "final_edges": 4064,
+     "peak_edges": 4064,
+     "max_degree": 45,
+     "moves": 491520,
+     "accepted_moves": 6187,
+     "work_units": 12970200969
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 45,
+     "moves": 439887,
+     "accepted_moves": 5339,
+     "work_units": 12448742170
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 53,
+     "moves": 4212,
+     "accepted_moves": 2573,
+     "work_units": 178421123
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 46,
+     "moves": 436596,
+     "accepted_moves": 5683,
+     "work_units": 12459665473
+    }
+   }
+  },
+  {
+   "job_id": "5c3fb3cc20ffc7369b756f5d11245f1d4ac9588be12424dcf3159be436e48db5",
+   "campaign_id": "1",
+   "law": "1380f2616db1054af6d76500c249e29d5f93c9dd8c25ec9680ea2c7db729efe8",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 76,
+     "moves": 5521,
+     "accepted_moves": 3616,
+     "work_units": 18324419
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 71,
+     "moves": 5164,
+     "accepted_moves": 3361,
+     "work_units": 17303479
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 63,
+     "moves": 4471,
+     "accepted_moves": 3359,
+     "work_units": 15089730
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 59,
+     "moves": 4067,
+     "accepted_moves": 3105,
+     "work_units": 14005252
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 52,
+     "moves": 3710,
+     "accepted_moves": 2583,
+     "work_units": 12959522
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 61,
+     "moves": 3910,
+     "accepted_moves": 3092,
+     "work_units": 13340323
+    }
+   }
+  },
+  {
+   "job_id": "9b06af9a9f7be189afb39b00c7c777b129c57d830e9bdf06721cd4dddefd80dd",
+   "campaign_id": "1",
+   "law": "1ed9a2180c3fc256004b4f8f2fc8304ee4d1bf69490cce7a6a88579234deae44",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 45,
+     "moves": 11502,
+     "accepted_moves": 6287,
+     "work_units": 305071698
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 44,
+     "moves": 10365,
+     "accepted_moves": 5708,
+     "work_units": 277644035
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 46,
+     "moves": 10330,
+     "accepted_moves": 5605,
+     "work_units": 272790853
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 42,
+     "moves": 10145,
+     "accepted_moves": 5260,
+     "work_units": 285584637
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 42,
+     "moves": 9478,
+     "accepted_moves": 5094,
+     "work_units": 269523751
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 45,
+     "moves": 9967,
+     "accepted_moves": 5291,
+     "work_units": 275040124
+    }
+   }
+  },
+  {
+   "job_id": "d668c4616d62448145c5d15807bd12f6e9269e4adf2b6cc1bf26a198a5f9dbcd",
+   "campaign_id": "1",
+   "law": "2253917e619ef36a91a6063a58b1a0b00be172c65bb7453d55f9cfc2447ca39a",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 52,
+     "moves": 13179,
+     "accepted_moves": 4918,
+     "work_units": 851699698
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 52,
+     "moves": 12612,
+     "accepted_moves": 4255,
+     "work_units": 859966393
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 48,
+     "moves": 11672,
+     "accepted_moves": 4351,
+     "work_units": 782185471
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 46,
+     "moves": 10975,
+     "accepted_moves": 3819,
+     "work_units": 789225933
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 47,
+     "moves": 9483,
+     "accepted_moves": 3013,
+     "work_units": 783768570
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 46,
+     "moves": 11205,
+     "accepted_moves": 4080,
+     "work_units": 812117979
+    }
+   }
+  },
+  {
+   "job_id": "0ef671a5efd22e786c7406f54a5df558ded7b90ac9f8fdc2f1660ce81d976db0",
+   "campaign_id": "1",
+   "law": "30022c876ea3fb9b1d527785f4e1615b2e6bf4d0e195ac5933d5b12a9c4090fe",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 39,
+     "moves": 13534,
+     "accepted_moves": 9631,
+     "work_units": 58610254
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 38,
+     "moves": 12343,
+     "accepted_moves": 8824,
+     "work_units": 53526440
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 38,
+     "moves": 11513,
+     "accepted_moves": 8423,
+     "work_units": 50213259
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 39,
+     "moves": 11225,
+     "accepted_moves": 8083,
+     "work_units": 48763049
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 38,
+     "moves": 8628,
+     "accepted_moves": 6178,
+     "work_units": 36931385
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 38,
+     "moves": 10831,
+     "accepted_moves": 7798,
+     "work_units": 46922210
+    }
+   }
+  },
+  {
+   "job_id": "5efc157cba132e1d01308cb22de75a7d622684c5797b95809bc62d437f55f3b8",
+   "campaign_id": "1",
+   "law": "347b9d36ccb980f3e7fbdc1d4c000c3c470b0da657dae9cbbe97a51be2746653",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 63,
+     "moves": 10485,
+     "accepted_moves": 4653,
+     "work_units": 576938948
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 62,
+     "moves": 10018,
+     "accepted_moves": 4065,
+     "work_units": 566049931
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 61,
+     "moves": 9621,
+     "accepted_moves": 4412,
+     "work_units": 530314395
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 58,
+     "moves": 8844,
+     "accepted_moves": 4145,
+     "work_units": 526555439
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 48,
+     "moves": 8114,
+     "accepted_moves": 2891,
+     "work_units": 560037376
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 54,
+     "moves": 8700,
+     "accepted_moves": 4068,
+     "work_units": 497320069
+    }
+   }
+  },
+  {
+   "job_id": "df4581da148651d32d952285428eeca647ca08a982adc4ed3f078a3ffe384be3",
+   "campaign_id": "1",
+   "law": "3581cc8ff4206bc90ab6d73dead65950dadad3b70127d963e0f5d6cddaab8558",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 60,
+     "moves": 16080,
+     "accepted_moves": 8879,
+     "work_units": 348387763
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 58,
+     "moves": 14795,
+     "accepted_moves": 8012,
+     "work_units": 317296379
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 53,
+     "moves": 14367,
+     "accepted_moves": 7912,
+     "work_units": 312813770
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 54,
+     "moves": 13497,
+     "accepted_moves": 7162,
+     "work_units": 302889357
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 50,
+     "moves": 11324,
+     "accepted_moves": 5718,
+     "work_units": 275088333
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 59,
+     "moves": 13419,
+     "accepted_moves": 7118,
+     "work_units": 300623651
+    }
+   }
+  },
+  {
+   "job_id": "734383453879548319edac62c74326c526914f907bdf0f8df021397675c5e6b9",
+   "campaign_id": "1",
+   "law": "39d727c2e3c589150158ee4a3a140b15b4382537532512354d4e9c8fbc915bfd",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 51,
+     "moves": 25390,
+     "accepted_moves": 4497,
+     "work_units": 816739375
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 44,
+     "moves": 21665,
+     "accepted_moves": 3800,
+     "work_units": 755512278
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 48,
+     "moves": 32488,
+     "accepted_moves": 4744,
+     "work_units": 988703278
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 41,
+     "moves": 115314,
+     "accepted_moves": 4778,
+     "work_units": 3566576062
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 41,
+     "moves": 28310,
+     "accepted_moves": 3670,
+     "work_units": 1109568905
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 41,
+     "moves": 106087,
+     "accepted_moves": 4679,
+     "work_units": 3298296121
+    }
+   }
+  },
+  {
+   "job_id": "2d0a721f36f29a5977ffcb347ff86bb11c1ed460ee5f716bb6b8ba6cc63b5858",
+   "campaign_id": "1",
+   "law": "3a616b48f646bf706b4feccb3957714ab0e74d132419669cccfb4db9057bfb1b",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 68,
+     "moves": 5833,
+     "accepted_moves": 3591,
+     "work_units": 83613721
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 67,
+     "moves": 5716,
+     "accepted_moves": 3336,
+     "work_units": 85081931
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 68,
+     "moves": 4548,
+     "accepted_moves": 3338,
+     "work_units": 54487485
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 60,
+     "moves": 4199,
+     "accepted_moves": 3081,
+     "work_units": 52153662
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 47,
+     "moves": 3823,
+     "accepted_moves": 2562,
+     "work_units": 54689197
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 56,
+     "moves": 4077,
+     "accepted_moves": 3092,
+     "work_units": 48524067
+    }
+   }
+  },
+  {
+   "job_id": "323da46cacbe8e4eff70f4474a6270cd94365290322b74f95b2f8decfd044ed5",
+   "campaign_id": "1",
+   "law": "3b1e0af3da6ced03a5f69fbfef7d7e4672cc5930e527cf658fd361c867acf806",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 62,
+     "moves": 6302,
+     "accepted_moves": 3594,
+     "work_units": 92384964
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 65,
+     "moves": 5978,
+     "accepted_moves": 3333,
+     "work_units": 89855433
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 73,
+     "moves": 5327,
+     "accepted_moves": 3355,
+     "work_units": 65274892
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 58,
+     "moves": 4995,
+     "accepted_moves": 3086,
+     "work_units": 63002183
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 54,
+     "moves": 4414,
+     "accepted_moves": 2561,
+     "work_units": 62046616
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 60,
+     "moves": 5066,
+     "accepted_moves": 3147,
+     "work_units": 57583672
+    }
+   }
+  },
+  {
+   "job_id": "ec748cf4dffee592a2f502836060c9d0f0a8c8f11feb17c24249e365660efb91",
+   "campaign_id": "1",
+   "law": "3e4c035c70259bf9e1d25aa1a50bf3a2a9d0125bea4ddced8c663259e42c3c9b",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 73,
+     "moves": 6781,
+     "accepted_moves": 3680,
+     "work_units": 314592100
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 71,
+     "moves": 6717,
+     "accepted_moves": 3379,
+     "work_units": 330162551
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 64,
+     "moves": 5714,
+     "accepted_moves": 3424,
+     "work_units": 273147436
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 53,
+     "moves": 5188,
+     "accepted_moves": 3137,
+     "work_units": 244259917
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 53,
+     "moves": 4892,
+     "accepted_moves": 2596,
+     "work_units": 276389583
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 59,
+     "moves": 5081,
+     "accepted_moves": 3201,
+     "work_units": 253203956
+    }
+   }
+  },
+  {
+   "job_id": "97ce1ffc5b26585c1a6b28f091c4c209f213f88df3207c927232090d1269a123",
+   "campaign_id": "1",
+   "law": "446dc3fd9d181cff677dafea157f3e3684bcab1da2bd70db75810a4a8f0ddb71",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 52,
+     "moves": 10490,
+     "accepted_moves": 4925,
+     "work_units": 496846557
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 48,
+     "moves": 9235,
+     "accepted_moves": 3979,
+     "work_units": 495541809
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 50,
+     "moves": 9591,
+     "accepted_moves": 4045,
+     "work_units": 518784450
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 48,
+     "moves": 8682,
+     "accepted_moves": 3565,
+     "work_units": 492339609
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 48,
+     "moves": 7239,
+     "accepted_moves": 2795,
+     "work_units": 493466289
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 47,
+     "moves": 8451,
+     "accepted_moves": 3688,
+     "work_units": 474919984
+    }
+   }
+  },
+  {
+   "job_id": "c8557dfad83a4f6cfa69e8a626cd74b0c037e9c40e44e7a9470e8943b8990347",
+   "campaign_id": "1",
+   "law": "455c88e14c64cff5faf99dd613669014f0b284632f184bd8059874bfd2b2e834",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 45,
+     "moves": 8323,
+     "accepted_moves": 4063,
+     "work_units": 121070645
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 45,
+     "moves": 8077,
+     "accepted_moves": 3680,
+     "work_units": 128231638
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 43,
+     "moves": 7835,
+     "accepted_moves": 3896,
+     "work_units": 120410158
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 43,
+     "moves": 7271,
+     "accepted_moves": 3547,
+     "work_units": 114251494
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 48,
+     "moves": 6319,
+     "accepted_moves": 2751,
+     "work_units": 123483686
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 43,
+     "moves": 7113,
+     "accepted_moves": 3591,
+     "work_units": 104716763
+    }
+   }
+  },
+  {
+   "job_id": "e3689f3f8358f60bbef9f87dc285c0012128a199d7c37273643f2e9d360fe555",
+   "campaign_id": "1",
+   "law": "5a39f208046e612d00827a4447840397c95eb9f10ad0e35503dca52a1f1b3803",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 73,
+     "moves": 8084,
+     "accepted_moves": 3593,
+     "work_units": 215674411
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 68,
+     "moves": 5868,
+     "accepted_moves": 3338,
+     "work_units": 194891161
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 59,
+     "moves": 6142,
+     "accepted_moves": 3351,
+     "work_units": 151996455
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 45,
+     "moves": 452792,
+     "accepted_moves": 4489,
+     "work_units": 9297581170
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 53,
+     "moves": 3959,
+     "accepted_moves": 2567,
+     "work_units": 137759331
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 57,
+     "moves": 41771,
+     "accepted_moves": 3140,
+     "work_units": 371493171
+    }
+   }
+  },
+  {
+   "job_id": "3cbe61c804ff50c3c9129736e396228206d892a23abf0009ad32bbd82fb4c166",
+   "campaign_id": "1",
+   "law": "63c399deb307fc2cbeb29c53cef9f1ab42bab6c143fc37ffafc9ef35b93d0e5b",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 61,
+     "moves": 7322,
+     "accepted_moves": 4978,
+     "work_units": 24637173
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 49,
+     "moves": 7075,
+     "accepted_moves": 4879,
+     "work_units": 24235583
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 51,
+     "moves": 6729,
+     "accepted_moves": 4609,
+     "work_units": 23044675
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 47,
+     "moves": 6135,
+     "accepted_moves": 4217,
+     "work_units": 21218993
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 53,
+     "moves": 5845,
+     "accepted_moves": 3923,
+     "work_units": 20689676
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 53,
+     "moves": 6168,
+     "accepted_moves": 4190,
+     "work_units": 21173494
+    }
+   }
+  },
+  {
+   "job_id": "68963727af9a876673865e648cb90e2b9d82c5a6602aec784fc4cd8f536feb87",
+   "campaign_id": "1",
+   "law": "6dc4c60ab9286d7a4c37e8a8fdcfff0a4a9edb66ec8302d34bfe03c20353bdce",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 68,
+     "moves": 18319,
+     "accepted_moves": 14974,
+     "work_units": 101028905
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 57,
+     "moves": 17169,
+     "accepted_moves": 14052,
+     "work_units": 95115279
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 63,
+     "moves": 17039,
+     "accepted_moves": 14037,
+     "work_units": 94734941
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 56,
+     "moves": 15467,
+     "accepted_moves": 12634,
+     "work_units": 85111358
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 57,
+     "moves": 13585,
+     "accepted_moves": 10882,
+     "work_units": 74032963
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 58,
+     "moves": 15533,
+     "accepted_moves": 12702,
+     "work_units": 85635878
+    }
+   }
+  },
+  {
+   "job_id": "48021a34b689d4465d4dda657335a21b12b86d1571e309f7376918de36645227",
+   "campaign_id": "1",
+   "law": "6efe3239d6ce970c585371ee6c935c41e9f37fc3a385cf7c3fbe8ff3eeae1ad4",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 62,
+     "moves": 7658,
+     "accepted_moves": 3828,
+     "work_units": 232621597
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 59,
+     "moves": 7154,
+     "accepted_moves": 3500,
+     "work_units": 227965059
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 60,
+     "moves": 6796,
+     "accepted_moves": 3531,
+     "work_units": 220567090
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 54,
+     "moves": 6134,
+     "accepted_moves": 3235,
+     "work_units": 197190467
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 48,
+     "moves": 5664,
+     "accepted_moves": 2652,
+     "work_units": 205820190
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 58,
+     "moves": 6062,
+     "accepted_moves": 3277,
+     "work_units": 194326503
+    }
+   }
+  },
+  {
+   "job_id": "38a02ff2352cb61203e0da81d498c2100c4c83097832b487b4a14fcf43119904",
+   "campaign_id": "1",
+   "law": "72d1f75f2eb83d7e7ce2a7ce5c8e1ad3ed6c7e2fecbc17c9dad27e3592e156ca",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 58,
+     "moves": 6203,
+     "accepted_moves": 3616,
+     "work_units": 109224237
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 60,
+     "moves": 6061,
+     "accepted_moves": 3341,
+     "work_units": 111843096
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 60,
+     "moves": 4960,
+     "accepted_moves": 3359,
+     "work_units": 79873875
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 60,
+     "moves": 4455,
+     "accepted_moves": 3101,
+     "work_units": 70710837
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 54,
+     "moves": 4263,
+     "accepted_moves": 2568,
+     "work_units": 78476350
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 55,
+     "moves": 4354,
+     "accepted_moves": 3115,
+     "work_units": 65072972
+    }
+   }
+  },
+  {
+   "job_id": "2e34ed1cc5fd65f6cdfe28bc59e90b8f0abfd3e18590e50c89f4cf8614db6cea",
+   "campaign_id": "1",
+   "law": "780b8acdf67958904bbf741b7a3be822cce7dbd9c8d58648e869e295567bd9d9",
+   "n": 256,
+   "seed": 0,
+   "multiplier": 4,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 45,
+     "moves": 7179,
+     "accepted_moves": 3739,
+     "work_units": 166696612
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 47,
+     "moves": 6482,
+     "accepted_moves": 3408,
+     "work_units": 162021486
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 49,
+     "moves": 6374,
+     "accepted_moves": 3403,
+     "work_units": 157990750
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 44,
+     "moves": 6109,
+     "accepted_moves": 3116,
+     "work_units": 158973620
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 46,
+     "moves": 5244,
+     "accepted_moves": 2578,
+     "work_units": 158305273
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 4097,
+     "peak_edges": 4097,
+     "max_degree": 45,
+     "moves": 6002,
+     "accepted_moves": 3135,
+     "work_units": 155710242
+    }
+   }
+  },
+  {
+   "job_id": "0bcba9c7ad73c249ee3e8512c24c3a58bcd5738cd350b705f8be2e4acfbf3f97",
+   "campaign_id": "1",
+   "law": "1026731be361d9650af508bd59948952ba4edd0c05cefeaa807b21c852030ee3",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 86,
+     "moves": 19879,
+     "accepted_moves": 15376,
+     "work_units": 54875186
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 88,
+     "moves": 18980,
+     "accepted_moves": 14291,
+     "work_units": 52536006
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 76,
+     "moves": 17492,
+     "accepted_moves": 14244,
+     "work_units": 48730444
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 61,
+     "moves": 15814,
+     "accepted_moves": 13053,
+     "work_units": 43945995
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 56,
+     "moves": 14570,
+     "accepted_moves": 11030,
+     "work_units": 41337102
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 68,
+     "moves": 15428,
+     "accepted_moves": 13086,
+     "work_units": 43144717
+    }
+   }
+  },
+  {
+   "job_id": "383cbc857cb9cc20380d8dc3084b56f28f6f9bdb1fcd34ceadc9e9e5710f1100",
+   "campaign_id": "1",
+   "law": "115577f7a552123aa65ad88f97541494e2c95901f303529080f3a26630c6d3e9",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 90,
+     "moves": 249216,
+     "accepted_moves": 14568,
+     "work_units": 2297609903
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 69,
+     "moves": 25470,
+     "accepted_moves": 13321,
+     "work_units": 1012365903
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 81,
+     "moves": 320706,
+     "accepted_moves": 13558,
+     "work_units": 2580257003
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 74,
+     "moves": 813883,
+     "accepted_moves": 12611,
+     "work_units": 7862451467
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 61,
+     "moves": 16829,
+     "accepted_moves": 10253,
+     "work_units": 682722043
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 68,
+     "moves": 717038,
+     "accepted_moves": 13302,
+     "work_units": 6947368519
+    }
+   }
+  },
+  {
+   "job_id": "d2de75bc59ba8f3fdea1df7b10a4fc3fb883eb4a7bdbddadc08157add8e5eeab",
+   "campaign_id": "1",
+   "law": "1380f2616db1054af6d76500c249e29d5f93c9dd8c25ec9680ea2c7db729efe8",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 81,
+     "moves": 20980,
+     "accepted_moves": 14480,
+     "work_units": 69543659
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 75,
+     "moves": 20381,
+     "accepted_moves": 13454,
+     "work_units": 67893898
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 71,
+     "moves": 17391,
+     "accepted_moves": 13450,
+     "work_units": 58777046
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 65,
+     "moves": 15946,
+     "accepted_moves": 12394,
+     "work_units": 54404741
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 63,
+     "moves": 14756,
+     "accepted_moves": 10359,
+     "work_units": 51573737
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 67,
+     "moves": 15040,
+     "accepted_moves": 12389,
+     "work_units": 51469554
+    }
+   }
+  },
+  {
+   "job_id": "e94bdf4c5f224dd2abb0b2291e10ce1c19329a2de160efa8608617d36fc20d53",
+   "campaign_id": "1",
+   "law": "1cf75d02fecfaee30a0c0ad697a291e1975dffbf1bc4d3d2de0d91bce8ff99fc",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 94,
+     "moves": 54384,
+     "accepted_moves": 14396,
+     "work_units": 1176310491
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 65,
+     "moves": 28768,
+     "accepted_moves": 13330,
+     "work_units": 964265700
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 57,
+     "moves": 364869,
+     "accepted_moves": 15510,
+     "work_units": 6232275962
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 52,
+     "moves": 289300,
+     "accepted_moves": 13657,
+     "work_units": 5835574980
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 59,
+     "moves": 18528,
+     "accepted_moves": 10252,
+     "work_units": 646397396
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 48,
+     "moves": 266864,
+     "accepted_moves": 14105,
+     "work_units": 5601805131
+    }
+   }
+  },
+  {
+   "job_id": "84cdb790d2d215cef23ee4ff339c46acfdf3b6b9e5be47f41e9bfa08e495e9c7",
+   "campaign_id": "1",
+   "law": "1ed9a2180c3fc256004b4f8f2fc8304ee4d1bf69490cce7a6a88579234deae44",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 52,
+     "moves": 32406,
+     "accepted_moves": 19974,
+     "work_units": 646615284
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 53,
+     "moves": 32011,
+     "accepted_moves": 19519,
+     "work_units": 659077094
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 54,
+     "moves": 30603,
+     "accepted_moves": 18458,
+     "work_units": 642493512
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 47,
+     "moves": 29298,
+     "accepted_moves": 17026,
+     "work_units": 626578776
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 51,
+     "moves": 27571,
+     "accepted_moves": 16205,
+     "work_units": 614795386
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 52,
+     "moves": 28802,
+     "accepted_moves": 17058,
+     "work_units": 624695170
+    }
+   }
+  },
+  {
+   "job_id": "4ba5182fef68bb8a5d822d3d6d12b4446fd8b8e922a3a11d6827dca23449b2e3",
+   "campaign_id": "1",
+   "law": "2253917e619ef36a91a6063a58b1a0b00be172c65bb7453d55f9cfc2447ca39a",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 56,
+     "moves": 54130,
+     "accepted_moves": 18442,
+     "work_units": 2945769175
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 56,
+     "moves": 50550,
+     "accepted_moves": 16018,
+     "work_units": 2992161345
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 53,
+     "moves": 51089,
+     "accepted_moves": 16704,
+     "work_units": 2975137911
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 56,
+     "moves": 46414,
+     "accepted_moves": 14358,
+     "work_units": 2938735932
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 55,
+     "moves": 43933,
+     "accepted_moves": 11077,
+     "work_units": 3191637195
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 56,
+     "moves": 45823,
+     "accepted_moves": 14793,
+     "work_units": 2788008945
+    }
+   }
+  },
+  {
+   "job_id": "a2f34e2be5f517ae4334277395e77cc593f2abc990c9ff98d8f03236d8687389",
+   "campaign_id": "1",
+   "law": "2621b82c2ce3f2d8496840c87b6245b08a1443d5472419dced814602cabe389b",
+   "n": 1024,
+   "seed": 1,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 96,
+     "moves": 209375,
+     "accepted_moves": 17155,
+     "work_units": 13050392073
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 73,
+     "moves": 63291,
+     "accepted_moves": 13546,
+     "work_units": 5945633261
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 81,
+     "moves": 108610,
+     "accepted_moves": 14592,
+     "work_units": 5962416966
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 67,
+     "moves": 446373,
+     "accepted_moves": 13628,
+     "work_units": 15413942830
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 67,
+     "moves": 42090,
+     "accepted_moves": 10435,
+     "work_units": 4235511582
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 70,
+     "moves": 162026,
+     "accepted_moves": 13900,
+     "work_units": 6668219948
+    }
+   }
+  },
+  {
+   "job_id": "fcbe670bf8a1d236d7176d4d50a669c8c5ebed7611af6cb1f77b4e3172f1c266",
+   "campaign_id": "1",
+   "law": "30022c876ea3fb9b1d527785f4e1615b2e6bf4d0e195ac5933d5b12a9c4090fe",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 41,
+     "moves": 50639,
+     "accepted_moves": 40134,
+     "work_units": 245679096
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 40,
+     "moves": 46219,
+     "accepted_moves": 36581,
+     "work_units": 224188062
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 40,
+     "moves": 45562,
+     "accepted_moves": 36198,
+     "work_units": 220678345
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 41,
+     "moves": 42053,
+     "accepted_moves": 33426,
+     "work_units": 204093178
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 39,
+     "moves": 35036,
+     "accepted_moves": 27574,
+     "work_units": 169090207
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 40,
+     "moves": 40910,
+     "accepted_moves": 32559,
+     "work_units": 197535359
+    }
+   }
+  },
+  {
+   "job_id": "266189636abbb9d9eaae4b1a2dcd52632620466ddc557ac7ec9bf2ee309fa212",
+   "campaign_id": "1",
+   "law": "347b9d36ccb980f3e7fbdc1d4c000c3c470b0da657dae9cbbe97a51be2746653",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 73,
+     "moves": 39635,
+     "accepted_moves": 20526,
+     "work_units": 2102208844
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 65,
+     "moves": 37651,
+     "accepted_moves": 17345,
+     "work_units": 2007382687
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 75,
+     "moves": 35734,
+     "accepted_moves": 18695,
+     "work_units": 1911109975
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 61,
+     "moves": 32969,
+     "accepted_moves": 17465,
+     "work_units": 1801727339
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 56,
+     "moves": 30002,
+     "accepted_moves": 13042,
+     "work_units": 1865453448
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 68,
+     "moves": 32732,
+     "accepted_moves": 17304,
+     "work_units": 1791073794
+    }
+   }
+  },
+  {
+   "job_id": "4e4696af474c776e055f1b174425cba52e47c18fc3b3638a90c6f46c6d4de29a",
+   "campaign_id": "1",
+   "law": "3581cc8ff4206bc90ab6d73dead65950dadad3b70127d963e0f5d6cddaab8558",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 67,
+     "moves": 60454,
+     "accepted_moves": 46184,
+     "work_units": 745652698
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 57,
+     "moves": 56107,
+     "accepted_moves": 42878,
+     "work_units": 695267440
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 65,
+     "moves": 56796,
+     "accepted_moves": 43288,
+     "work_units": 707996183
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 57,
+     "moves": 51778,
+     "accepted_moves": 39192,
+     "work_units": 656638693
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 52,
+     "moves": 43807,
+     "accepted_moves": 32464,
+     "work_units": 589213879
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 56,
+     "moves": 52256,
+     "accepted_moves": 39633,
+     "work_units": 654934493
+    }
+   }
+  },
+  {
+   "job_id": "c339f7f73c76ec2bc608d7198ae97507b330d38849b675c2668a68086ecc2dcb",
+   "campaign_id": "1",
+   "law": "39d727c2e3c589150158ee4a3a140b15b4382537532512354d4e9c8fbc915bfd",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 52,
+     "moves": 147674,
+     "accepted_moves": 19777,
+     "work_units": 5642627094
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 47,
+     "moves": 95268,
+     "accepted_moves": 14958,
+     "work_units": 3575407046
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 56,
+     "moves": 209619,
+     "accepted_moves": 20452,
+     "work_units": 8298154136
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 54,
+     "moves": 1020307,
+     "accepted_moves": 19997,
+     "work_units": 67773022961
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 45,
+     "moves": 137087,
+     "accepted_moves": 16025,
+     "work_units": 6126494415
+    },
+    "tesseract": {
+     "termination": null,
+     "final_edges": 12831,
+     "peak_edges": 12831,
+     "max_degree": 40,
+     "moves": 2686976,
+     "accepted_moves": 23949,
+     "work_units": 68432879600
+    }
+   }
+  },
+  {
+   "job_id": "b2d460f71ada9017dce817cc1ad87318550d2ec96fdb9ab09b7b2fa62f74e82b",
+   "campaign_id": "1",
+   "law": "3a616b48f646bf706b4feccb3957714ab0e74d132419669cccfb4db9057bfb1b",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 78,
+     "moves": 22620,
+     "accepted_moves": 14364,
+     "work_units": 282109083
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 77,
+     "moves": 22112,
+     "accepted_moves": 13316,
+     "work_units": 300439292
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 74,
+     "moves": 18145,
+     "accepted_moves": 13344,
+     "work_units": 196965009
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 71,
+     "moves": 16516,
+     "accepted_moves": 12307,
+     "work_units": 189006052
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 58,
+     "moves": 15468,
+     "accepted_moves": 10245,
+     "work_units": 204661218
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 65,
+     "moves": 15549,
+     "accepted_moves": 12316,
+     "work_units": 148724449
+    }
+   }
+  },
+  {
+   "job_id": "e171b973b60bd47bc7cbccf23206bfc32ccae71b6957f37764aca20cc5ef4ada",
+   "campaign_id": "1",
+   "law": "3b1e0af3da6ced03a5f69fbfef7d7e4672cc5930e527cf658fd361c867acf806",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 72,
+     "moves": 25681,
+     "accepted_moves": 14362,
+     "work_units": 362780861
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 67,
+     "moves": 24822,
+     "accepted_moves": 13328,
+     "work_units": 373936745
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 70,
+     "moves": 22631,
+     "accepted_moves": 13401,
+     "work_units": 264428178
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 61,
+     "moves": 20830,
+     "accepted_moves": 12385,
+     "work_units": 254685094
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 53,
+     "moves": 18602,
+     "accepted_moves": 10242,
+     "work_units": 258748755
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 81,
+     "moves": 24582,
+     "accepted_moves": 12686,
+     "work_units": 243000469
+    }
+   }
+  },
+  {
+   "job_id": "ba966725b7a67434317651fa004e3adf8704d731342609a9a191acdd407b7c72",
+   "campaign_id": "1",
+   "law": "3e4c035c70259bf9e1d25aa1a50bf3a2a9d0125bea4ddced8c663259e42c3c9b",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 75,
+     "moves": 26341,
+     "accepted_moves": 14455,
+     "work_units": 1119501911
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 79,
+     "moves": 25760,
+     "accepted_moves": 13412,
+     "work_units": 1162680583
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 76,
+     "moves": 22579,
+     "accepted_moves": 13429,
+     "work_units": 993220886
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 63,
+     "moves": 20591,
+     "accepted_moves": 12360,
+     "work_units": 925963264
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 57,
+     "moves": 19418,
+     "accepted_moves": 10293,
+     "work_units": 1005354120
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 65,
+     "moves": 19451,
+     "accepted_moves": 12438,
+     "work_units": 821245735
+    }
+   }
+  },
+  {
+   "job_id": "aadaaaa49cacbea436e67f84f0be1a0c6ae53b77948f2d799a25b81b91b4f214",
+   "campaign_id": "1",
+   "law": "408548365dbae0ab0cffbb7a38f04a57f2a61befce04261129ef44f56eeefa59",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 221,
+     "moves": 48345,
+     "accepted_moves": 18012,
+     "work_units": 4480057350
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 196,
+     "moves": 43131,
+     "accepted_moves": 17668,
+     "work_units": 3057812344
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 171,
+     "moves": 35761,
+     "accepted_moves": 16671,
+     "work_units": 1962741717
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 191,
+     "moves": 34011,
+     "accepted_moves": 16024,
+     "work_units": 1588557268
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 135,
+     "moves": 31614,
+     "accepted_moves": 15678,
+     "work_units": 1220644022
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 165,
+     "moves": 31904,
+     "accepted_moves": 15765,
+     "work_units": 1363869280
+    }
+   }
+  },
+  {
+   "job_id": "5fd1df81679c9d06105bf9d0b299b72694b4a2883459ba4f288cf82a1e627a4f",
+   "campaign_id": "1",
+   "law": "446dc3fd9d181cff677dafea157f3e3684bcab1da2bd70db75810a4a8f0ddb71",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 53,
+     "moves": 44322,
+     "accepted_moves": 21887,
+     "work_units": 1715181261
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 52,
+     "moves": 36939,
+     "accepted_moves": 15138,
+     "work_units": 1762616462
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 59,
+     "moves": 39590,
+     "accepted_moves": 16003,
+     "work_units": 1797244114
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 53,
+     "moves": 35358,
+     "accepted_moves": 13870,
+     "work_units": 1773052404
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 49,
+     "moves": 29454,
+     "accepted_moves": 10964,
+     "work_units": 1816316889
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 57,
+     "moves": 35682,
+     "accepted_moves": 14345,
+     "work_units": 1738701170
+    }
+   }
+  },
+  {
+   "job_id": "52555cd9698b2a85aecbe6a7cc7f69eb9ee18f73593c963c1ac6d448848345bb",
+   "campaign_id": "1",
+   "law": "4489d648dc17207f18b11fc3e10f8a3bab56b0018671ad026bdbfd557aab43b2",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 91,
+     "moves": 23580,
+     "accepted_moves": 18356,
+     "work_units": 664197317
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 81,
+     "moves": 24289,
+     "accepted_moves": 15892,
+     "work_units": 740015966
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 84,
+     "moves": 20939,
+     "accepted_moves": 15497,
+     "work_units": 603387562
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 63,
+     "moves": 20349,
+     "accepted_moves": 13044,
+     "work_units": 638152414
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 57,
+     "moves": 18665,
+     "accepted_moves": 10441,
+     "work_units": 625658770
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 72,
+     "moves": 18584,
+     "accepted_moves": 13994,
+     "work_units": 560286939
+    }
+   }
+  },
+  {
+   "job_id": "2cc696b74cdeeeab106e5d6ab8ed9e2fbf77d4d2567ee0821a4a676335e443c3",
+   "campaign_id": "1",
+   "law": "455c88e14c64cff5faf99dd613669014f0b284632f184bd8059874bfd2b2e834",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 43,
+     "moves": 154627,
+     "accepted_moves": 32832,
+     "work_units": 2702386647
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 41,
+     "moves": 125730,
+     "accepted_moves": 27359,
+     "work_units": 2280853921
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 41,
+     "moves": 148970,
+     "accepted_moves": 31657,
+     "work_units": 2617892206
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 44,
+     "moves": 131493,
+     "accepted_moves": 28478,
+     "work_units": 2345412094
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 43,
+     "moves": 72496,
+     "accepted_moves": 17549,
+     "work_units": 1482435455
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 43,
+     "moves": 145948,
+     "accepted_moves": 30349,
+     "work_units": 2571586009
+    }
+   }
+  },
+  {
+   "job_id": "64b579af210684e6578ea4c31db1cdf762f784540405d4632cd673d50e9fd615",
+   "campaign_id": "1",
+   "law": "555b03207e6d9656edf90536eee2efdc586e8b7570694d2c7f5413f80ed8216c",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 54,
+     "moves": 91702,
+     "accepted_moves": 42803,
+     "work_units": 1812537695
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 61,
+     "moves": 85585,
+     "accepted_moves": 40935,
+     "work_units": 1724447281
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 55,
+     "moves": 85579,
+     "accepted_moves": 40844,
+     "work_units": 1717552215
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 56,
+     "moves": 79877,
+     "accepted_moves": 39102,
+     "work_units": 1625944034
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 52,
+     "moves": 66792,
+     "accepted_moves": 34514,
+     "work_units": 1380552655
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 61,
+     "moves": 79944,
+     "accepted_moves": 38826,
+     "work_units": 1630205491
+    }
+   }
+  },
+  {
+   "job_id": "66baf93115a70d696881bb025e51aa217a9971d5d9dd0f9ee1be7fb771f402c5",
+   "campaign_id": "1",
+   "law": "5a39f208046e612d00827a4447840397c95eb9f10ad0e35503dca52a1f1b3803",
+   "n": 1024,
+   "seed": 0,
+   "multiplier": 16,
+   "skipped": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "recorded": [
+    "empty",
+    "given"
+   ],
+   "tied_to_the_bit": true,
+   "tied_skipped": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "the_same_as_islands": [
+    "empty",
+    "given"
+   ],
+   "run_as_islands": [
+    "bcc",
+    "cubic",
+    "fcc",
+    "square",
+    "tesseract",
+    "triangular"
+   ],
+   "new": {
+    "square": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 82,
+     "moves": 29149,
+     "accepted_moves": 14349,
+     "work_units": 825657280
+    },
+    "triangular": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 66,
+     "moves": 23735,
+     "accepted_moves": 13321,
+     "work_units": 798189778
+    },
+    "cubic": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 78,
+     "moves": 26797,
+     "accepted_moves": 13333,
+     "work_units": 568875861
+    },
+    "bcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 88,
+     "moves": 300725,
+     "accepted_moves": 12306,
+     "work_units": 2310130483
+    },
+    "fcc": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 62,
+     "moves": 15900,
+     "accepted_moves": 10245,
+     "work_units": 518496980
+    },
+    "tesseract": {
+     "termination": "mean_degree_cap",
+     "final_edges": 16385,
+     "peak_edges": 16385,
+     "max_degree": 72,
+     "moves": 234426,
+     "accepted_moves": 12333,
+     "work_units": 1780554307
+    }
+   }
+  }
+ ]
+}

@@ -140,7 +140,8 @@ def _fresh_state(chain: dict, *, ctx, runner, chain_ctx, rng_of, n: int, empty_e
 
 def run_chains(*, ctx, runner, chains: list[dict], stream_context: tuple, checkpoint: dict, segment: dict,
                start_move: int, record_points: int, late_from_move: int, sweeps: int, stop_file,
-               restore, empty_energy, identity: dict, work_budget: int | None = None, work_weights=None) -> dict:
+               restore, empty_energy, identity: dict, work_budget: int | None = None, work_weights=None,
+               islands: bool = False) -> dict:
     n = int(ctx.n)
     incoming = {block.get("start"): block for block in (checkpoint or {}).get("chains") or []}
     names = [chain["name"] for chain in chains]
@@ -155,7 +156,7 @@ def run_chains(*, ctx, runner, chains: list[dict], stream_context: tuple, checkp
         block = incoming.get(name)
         if block is not None and block.get("kernel") != chain["kernel"]:
             raise ValueError(f"sampling checkpoint kernel mismatch for {name!r}: a chain goes on as it began")
-        carried = (ended_by is not None or bool((block or {}).get("ended"))
+        carried = ((ended_by is not None and not islands) or bool((block or {}).get("ended"))
                    or (stopped_at is not None and index < stopped_at))
         if carried:
             if block is not None:
@@ -209,10 +210,11 @@ def run_chains(*, ctx, runner, chains: list[dict], stream_context: tuple, checkp
             block["ended"] = dict(termination)
         elif name == FROM_EMPTY:
             run_termination = termination
-            if reason is not None:
+            if reason is not None and not islands:
                 ended_by = reason
         blocks[name] = block
-        if reason == "mean_degree_cap" and chain["is_twin"] and every_twin_ended(chains, blocks, incoming):
+        if (reason == "mean_degree_cap" and chain["is_twin"] and not islands
+                and every_twin_ended(chains, blocks, incoming)):
             run_termination = dict(termination, chain=name)
             ended_by = reason
         records.append(chain_record(chain, block, n=n, sweeps=sweeps, termination=termination, seconds=seconds,

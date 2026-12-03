@@ -45,6 +45,7 @@
   "graph_scale_dynamics/resources/readings/healing_screen_1_laws.json": "6b1f1ea40352a2deede6e427c887c1ca46e45643517523f5b1f3e30cd1271f1f",
   "graph_scale_dynamics/resources/readings/healing_screen_1_runs.json": "fa4ed4c6e51d4fc292acd2128799d785dc947f9b607ea229dd957dc2536b0b2f",
   "graph_scale_dynamics/resources/readings/healing_screen_criterion.json": "a8441f1dc38e4313e46b09862a2c45738a72c477eb212abe1666a8395595f0da",
+  "graph_scale_dynamics/resources/readings/islands_effect_1.json": "ce920da92591c4434ee0253573ed6b131896e334e45c3970965323b368ee8a4d",
   "graph_scale_dynamics/resources/readings/mender_screen_1_judged.json": "182ebd3ef4287d4249cb33b144a137767273274a0646042ba6dbec3cdc38b2c6",
   "graph_scale_dynamics/resources/readings/mender_screen_1_keepers.json": "23d409386dc008a508fba895b240da5c97d46e5c63816e879e790433559988a5",
   "graph_scale_dynamics/resources/readings/mender_screen_1_runs.json": "ac8635e64b1f3a2aff93d1c2e4fd6e8532be0a18ce890f76c657e50819ea444c",
