@@ -1,28 +1,27 @@
-# The next build is 950
+# The next build is 951
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 950, classes, zones and the study's state as rows; batches
+## Where to begin: 951, the pages and readers on the rows; batches
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
 this page and **`docs/agent/OVERHAUL.md`**, the plan of 945 to 953 the operator agreed to on 2026-12-03 at 18:30
-("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 949
-are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 949 were delivered as
-their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-949` and open their
-pull requests before 950's.
+("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 950
+are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 950 were delivered as
+their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-950` and open their
+pull requests before 951's.
 
-**950** (`docs/agent/OVERHAUL.md`, "The builds"): the six focus keys that hold readings (`dex_groups`, `regions`,
-`zones`, `register`, `names`, `universality`) leave the control flag for rows (classes, law_class, outcomes, zones,
-zone_edges), so the flag keeps the fleet's steering only; a seed looked up by its identity in `seeds` before it is
-queued, retiring 944's comparison of job specs; campaigns said as batches with their role wherever an operator reads
-them.
+**951** (`docs/agent/OVERHAUL.md`, "The builds"): a law's page and the Map read the class first (its eight settled
+words, `classes/reader.py`, 916's class as its projection, each start's outcome beside), each start's curves and
+controls from the rows (`operations/rows.py`: `rung_readings`, `chain_runs`, `zones`, `zone_edges`, `law_class`);
+and, moved from 950 (`docs/build_notes/BUILD950_NOTES.md`), campaigns said as batches with their role wherever an
+operator reads them, "campaign" kept only where a frozen source or a stored name reads it.
 
-**Acceptance**: on a mini-study the focus flag at most 100 KB (1.6 MB in 185); every page answer and the dex the same
-as on 949 for the same state; the full lane.
+**Acceptance**: the UI smoke cases on real rows; every reader of this page on the new bundle; the full lane.
 
-**What 949 left open** (`docs/build_notes/BUILD949_NOTES.md`): A1 of the anchors fails on 14 cells, named.
+**What 950 left open**: the seed looked up by its identity (953 decides).
 
 ## Reading a study's bundle
 

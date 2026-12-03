@@ -47,6 +47,13 @@
 -- over a rung's seeds). A database from before 947 is refused by the ledger, which is the
 -- intended cost (see docs/build_notes/BUILD947_NOTES.md).
 
+-- Build 950 edited it deliberately for the overhaul: the study's state as rows (`study_state`, one
+-- row a key of the focus state that holds a reading or a record, written only when it changes, the
+-- control flag keeping the fleet's steering), and views over it: `zones` and `zone_edges` (the zones
+-- the study searched), `classes`, `law_class` and `outcomes` (the class reader's block of the newest
+-- dex the folder wrote). A database from before 950 is refused by the ledger, which is the intended
+-- cost (see docs/build_notes/BUILD950_NOTES.md).
+
 -- Editing. The ledger stores this file's checksum. Change the file and every
 -- existing database refuses to start until it is recreated, which is the
 -- point: there is exactly one schema and it is this one.
@@ -1251,6 +1258,15 @@ CREATE UNLOGGED TABLE service_heartbeats (
 )
 WITH (fillfactor='50');
 
+-- table study_state
+
+CREATE TABLE study_state (
+    key text NOT NULL,
+    body_json text NOT NULL,
+    digest text NOT NULL,
+    written_utc text NOT NULL
+);
+
 -- view batch_laws
 
 CREATE VIEW batch_laws AS
@@ -1304,6 +1320,30 @@ CREATE VIEW chain_runs AS
    FROM seed_chains sc,
     LATERAL jsonb_array_elements((sc.chains_json)::jsonb) chain(value);
 
+-- view classes
+
+CREATE VIEW classes AS
+ SELECT (c.value ->> 'name'::text) AS name,
+    (c.value -> 'key'::text) AS words,
+    ((c.value ->> 'laws'::text))::integer AS laws,
+    (c.value -> 'zones'::text) AS zones,
+    (c.value -> 'projection_916'::text) AS projection_916,
+    (c.value -> 'outcomes'::text) AS outcomes,
+    s.written_utc
+   FROM study_state s,
+    LATERAL jsonb_array_elements(((s.body_json)::jsonb -> 'classes'::text)) c(value)
+  WHERE (s.key = 'classes'::text);
+
+-- view law_class
+
+CREATE VIEW law_class AS
+ SELECT l.key AS law,
+    (l.value #>> '{}'::text[]) AS class,
+    s.written_utc
+   FROM study_state s,
+    LATERAL jsonb_each(((s.body_json)::jsonb -> 'law_class'::text)) l(key, value)
+  WHERE (s.key = 'classes'::text);
+
 -- view laws
 
 CREATE VIEW laws AS
@@ -1318,6 +1358,18 @@ CREATE VIEW laws AS
     cs.complexity,
     cs.created_utc
    FROM candidate_specs cs;
+
+-- view outcomes
+
+CREATE VIEW outcomes AS
+ SELECT (o.value ->> 'name'::text) AS name,
+    ((o.value ->> 'readings'::text))::integer AS readings,
+    ((o.value ->> 'laws'::text))::integer AS laws,
+    (o.value -> 'starts'::text) AS starts,
+    s.written_utc
+   FROM study_state s,
+    LATERAL jsonb_array_elements(((s.body_json)::jsonb -> 'outcomes'::text)) o(value)
+  WHERE (s.key = 'classes'::text);
 
 -- view readings
 
@@ -1391,6 +1443,50 @@ CREATE VIEW seeds AS
     array_agg(sc.job_id ORDER BY sc.created_utc) AS jobs
    FROM seed_chains sc
   GROUP BY sc.candidate_id, sc.n, sc.seed, sc.replicate, sc.execution_key;
+
+-- view zone_edges
+
+CREATE VIEW zone_edges AS
+ SELECT (z.value ->> 'region'::text) AS zone,
+    (z.value ->> 'label'::text) AS label,
+    e.key AS edge,
+    (e.value ->> 'param'::text) AS param,
+    ((e.value ->> 'sign'::text))::integer AS sign,
+    ((e.value ->> 'lo'::text))::double precision AS lo,
+    ((e.value ->> 'hi'::text))::double precision AS hi,
+    (e.value ->> 'lo_law'::text) AS lo_law,
+    (e.value ->> 'hi_law'::text) AS hi_law,
+    ((e.value ->> 'held'::text))::boolean AS held,
+    ((e.value ->> 'changed'::text))::boolean AS changed,
+    e.value AS body
+   FROM study_state s,
+    LATERAL jsonb_array_elements((s.body_json)::jsonb) z(value),
+    LATERAL jsonb_each(
+        CASE
+            WHEN (jsonb_typeof((z.value -> 'edges'::text)) = 'object'::text) THEN (z.value -> 'edges'::text)
+            ELSE '{}'::jsonb
+        END) e(key, value)
+  WHERE ((s.key = 'zones'::text) AND (jsonb_typeof((s.body_json)::jsonb) = 'array'::text));
+
+-- view zones
+
+CREATE VIEW zones AS
+ SELECT (z.value ->> 'region'::text) AS zone,
+    (z.value ->> 'label'::text) AS label,
+    (z.value ->> 'of'::text) AS batch,
+    (z.value ->> 'kind'::text) AS kind,
+    (z.value ->> 'stage'::text) AS stage,
+    ((z.value -> 'class'::text) ->> 'name'::text) AS class,
+    ((z.value -> 'class'::text) ->> 'role'::text) AS role,
+    ((z.value -> 'central'::text) ->> 'law'::text) AS central_law,
+    (z.value ->> 'centre'::text) AS centre,
+    ((z.value ->> 'held_to'::text))::bigint AS held_to,
+    (z.value ->> 'ended_utc'::text) AS ended_utc,
+    z.value AS body,
+    s.written_utc
+   FROM study_state s,
+    LATERAL jsonb_array_elements((s.body_json)::jsonb) z(value)
+  WHERE ((s.key = 'zones'::text) AND (jsonb_typeof((s.body_json)::jsonb) = 'array'::text));
 
 -- default campaign_events campaign_event_id
 
@@ -1670,6 +1766,11 @@ ALTER TABLE ONLY service_cursors
 
 ALTER TABLE ONLY service_heartbeats
     ADD CONSTRAINT service_heartbeats_pkey PRIMARY KEY (service);
+
+-- constraint study_state study_state_pkey
+
+ALTER TABLE ONLY study_state
+    ADD CONSTRAINT study_state_pkey PRIMARY KEY (key);
 
 -- index analysis_attempts_artifact
 

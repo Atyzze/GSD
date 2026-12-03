@@ -641,6 +641,25 @@ other start from its `chain_probes`) and `rung_readings` (each start over a rung
 read; `tests/integration/slice_driver.py` (`check_the_rows`) holds the rows of a real run equal to the bundle's chain
 table, its measurements and its rung summaries.
 
+## The study's state as rows (950)
+
+**The flag keeps the fleet's steering; the study's readings and records are rows.** The focus state is one dict in
+code as before (`focus.load`, `focus.save`), and every page, bundle and dex reads it whole. Underneath, on a database
+(`repo.save_study_state`, `repo.study_state`), each key of `focus.ROWS` (the readings: `dex_groups`, `dex_check`,
+`regions`, `zones`, `register`, `names`, `universality`, `scouts`; the records: `done`, `events`, `seeded`,
+`passed_over`, `zones_chosen`, `pushed`, `pushed_done`, `hits`, `region_of`, `own_kinds`, `class_pushes`, `depths`,
+`lists`, `regions_let_go`) is a row of `study_state` (key, its JSON, its sha256, when written), and the flag
+`study_focus` keeps the rest (the queue, the zone and push in hand, the contenders, the plan, the lean, the clocks)
+with the keys held in rows named under `in_rows`. A save writes, in one transaction under one advisory lock, only the
+rows whose digest changed, removes the rows of the keys the state no longer holds (and no other row), then the flag;
+so two saves at once end as the last one whole, as one flag did, and a save no longer rewrites the whole state (1.7
+MB in 185) when one key moved. A load reads the flag and the rows in one statement, and a flag naming a row the
+database does not hold is said, never read as empty. A repo with no rows (the tests' doubles) keeps the whole state in
+the flag as before. Views read the rows: `zones` (one row a zone the study searched: its batch, kind, stage, class,
+role, central law, centre, the size it holds to) and `zone_edges` (one row an edge of a zone: its parameter, side,
+bracket, the laws either side, whether it held), and from the newest dex the folder wrote (`dex.write_folder` keeps
+its class block as the row `classes`), `classes`, `law_class` and `outcomes`. `operations/rows.py` reads them.
+
 ## The seed policy and the registry of starts (948)
 
 **Tied or islands.** A campaign's `sampling_contract.seed_policy` names how a seed's chains run
@@ -807,7 +826,8 @@ policy) and outside the let-through ledger and the gates' learning batches: **N*
 1e-9 to 0.4, every parameter moved at once, `research/perturb.variants`) to 16,384; **S**, the law itself on twice the
 design's seeds to 16,384, each seed read alone (`seed_kinds`) beside its own campaign's; **D**, the law in focus and the
 study's best five to 262,144, its learning gates recording only. N and S are work group N, D group D, beside A, the
-blind draw (an ungrouped campaign is A when the shares name A). Its state is the flag `study_focus`. At the end of every
+blind draw (an ungrouped campaign is A when the shares name A). Its state is the flag `study_focus` and, from 950,
+the rows of `study_state` ("The study's state as rows"). At the end of every
 controller pass, at most once a minute (`step`): the rings' tallies at 16,384 against the law's kind, the law's
 sensitivity (its seeds, its exact parameters, or robust), D's kinds against the law's own campaign's at each whole
 size; then confirmed (two thirds of the ring of 0.1) or ended unconfirmed, rings outward to 0.8 or lines halved four

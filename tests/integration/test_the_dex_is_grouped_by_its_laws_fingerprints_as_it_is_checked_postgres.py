@@ -188,3 +188,12 @@ def test_the_laws_of_a_dex_are_grouped_as_they_are_compared_and_their_fingerprin
         assert D.document(written)["counts"]["fingerprints"] == 3 and D.document(written)["counts"]["conditions"] == 3
         assert by[a]["conditions"] == dict(changed, whole=True) and "conditions" not in by[d], (
             "and its conditions, its class's ground, marked as read once the probes of every seed had ended")
+        flag = repo.get_flag(focus.FLAG, "")
+        held = {row["key"] for row in repo.conn.execute("SELECT key FROM study_state").fetchall()}
+        assert len(flag) <= 100_000 and not set(json.loads(flag)) & set(focus.ROWS), (
+            "the flag keeps the fleet's steering; the study's readings and records are rows")
+        assert {"dex_groups", "dex_check"} <= held
+        loaded = focus.load(repo)
+        for row in repo.conn.execute(
+                "SELECT key, body_json FROM study_state WHERE key IN ('dex_groups','dex_check')").fetchall():
+            assert json.loads(row["body_json"]) == loaded[row["key"]], row["key"]

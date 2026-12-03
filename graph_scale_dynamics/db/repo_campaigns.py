@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import json
+import random
 import secrets
+import time
 from typing import Callable
 
 from graph_scale_dynamics.db.connection import DatabaseOperationalError
@@ -213,6 +216,68 @@ class CampaignStore:
         ).fetchall()
         return frozenset(str(r["key"])[len(self.EXTEND_ONLY_PREFIX):]
                          for r in rows if str(r["value"]) == "1")
+
+    def study_state(self, flag: str) -> tuple[str, dict[str, str]]:
+        found = self.conn.execute(
+            "SELECT 'flag' AS kind, key, value AS body FROM control WHERE key=? "
+            "UNION ALL SELECT 'row' AS kind, key, body_json AS body FROM study_state",
+            (flag,),
+        ).fetchall()
+        value = next((row["body"] for row in found if row["kind"] == "flag"), "")
+        return value or "", {row["key"]: row["body"] for row in found if row["kind"] == "row"}
+
+    def save_study_state(self, flag: str, value: str, rows: dict[str, str], owned: tuple[str, ...]) -> None:
+        digests = {key: hashlib.sha256(body.encode("utf-8")).hexdigest() for key, body in rows.items()}
+
+        def written() -> None:
+            self.conn.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (f"study_state:{flag}",))
+            held = {row["key"]: row["digest"] for row in self.conn.execute(
+                "SELECT key, digest FROM study_state").fetchall()}
+            now = utc_now()
+            for key in sorted(rows):
+                if held.get(key) != digests[key]:
+                    self.conn.execute(
+                        "INSERT INTO study_state(key,body_json,digest,written_utc) VALUES(?,?,?,?) "
+                        "ON CONFLICT(key) DO UPDATE SET body_json=excluded.body_json,digest=excluded.digest,"
+                        "written_utc=excluded.written_utc",
+                        (key, rows[key], digests[key], now),
+                    )
+            for key in sorted((set(held) & set(owned)) - set(rows)):
+                self.conn.execute("DELETE FROM study_state WHERE key=?", (key,))
+            self.conn.execute(
+                "INSERT INTO control(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                (flag, value),
+            )
+
+        self._in_one_transaction(written)
+
+    def put_study_state(self, key: str, body: str) -> None:
+        self._write(
+            "INSERT INTO study_state(key,body_json,digest,written_utc) VALUES(?,?,?,?) "
+            "ON CONFLICT(key) DO UPDATE SET body_json=excluded.body_json,digest=excluded.digest,"
+            "written_utc=excluded.written_utc",
+            (key, body, hashlib.sha256(body.encode("utf-8")).hexdigest(), utc_now()),
+        )
+
+    def _in_one_transaction(self, work: Callable[[], None], attempts: int = 8) -> None:
+        if self.conn.in_transaction:
+            work()
+            return
+        last: DatabaseOperationalError | None = None
+        for attempt in range(max(1, attempts)):
+            try:
+                self.begin_transaction()
+                work()
+                self.conn.execute("COMMIT")
+                return
+            except DatabaseOperationalError as exc:
+                self.conn.rollback_if_open()
+                if not retryable_db_error(exc):
+                    raise
+                last = exc
+                time.sleep(min(1.5, 0.025 * (2 ** attempt)) * (0.75 + 0.5 * random.random()))
+        raise DatabaseOperationalError(
+            f"the study's state could not be written: the database stayed busy ({last})", transient=True)
 
     def set_flag_if_absent(self, key: str, value: str) -> str:
         self._write("INSERT INTO control(key,value) VALUES(?,?) ON CONFLICT DO NOTHING", (key, value))
