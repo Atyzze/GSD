@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from graph_scale_dynamics.research import proof_rehearsal as P  # noqa: E402
+from graph_scale_dynamics.resources import committed  # noqa: E402
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="tools/proof_rehearsal.py: see docs/TOOLS.md")
+    parser.add_argument("dex", help="dex 185, its folder or its .tar.zst")
+    parser.add_argument("--laws", type=int, default=20)
+    parser.add_argument("--engine", default="rust")
+    parser.add_argument("--json", help="write the whole reading, every run, here")
+    parser.add_argument("--write", action="store_true", help="write the judged reading into the tree")
+    args = parser.parse_args(argv)
+    from graph_scale_dynamics.operations import dex
+    part = dex.read_part(args.dex)
+    record = json.loads(committed.path("study_185_record.json").read_text(encoding="utf-8"))
+    found = P.measured(part, ROOT, record, count=args.laws, engine=args.engine,
+                       log=lambda line: print(line, file=sys.stderr, flush=True))
+    if args.json:
+        Path(args.json).write_text(json.dumps(found, indent=1, default=str) + "\n", encoding="utf-8")
+    judged = P.judged(found, json.loads(committed.path(P.CRITERION).read_text(encoding="utf-8")))
+    if args.write:
+        committed.path("proof_rehearsal_1_judged.json").write_text(json.dumps(judged, indent=1, default=str) + "\n",
+                                                                    encoding="utf-8")
+    print(f"{len(judged['laws'])} laws: {judged['jobs_to_the_bit']} of {judged['jobs']} runs ({judged['chains']} chains) "
+          f"to the bit, {judged['rungs_to_the_last_digit']} of {judged['rungs']} rungs to the last digit; "
+          f"R1 {'holds' if judged['holds']['R1'] else 'fails'}, R2 {'holds' if judged['holds']['R2'] else 'fails'}")
+    return 0 if judged["passes"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
