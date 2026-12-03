@@ -666,15 +666,22 @@ scouts, the dex pass) is in red on Home with its place and carried in the bundle
 `graph_scale_dynamics/resources/readings/study_185_criterion.json`, read by `python3 tools/study_185_reading.py
 <bundle>`.
 
-**Starting study 186** (935): 185's design on chains from seed 3. In a new folder on 935 or later, with the same
-`dex_184_*.tar.zst` in its `import/`, `uv run python main.py run --allow-host <host> --study 186`; run study 185 on
-the same build, beside it or before it, for it is the control: the same design on seeds 0 to 2. What to expect: as
-185's, but every campaign other than the dex's runs its chains on seeds 3 to 5; the dex's sample of one reading a
-zone runs on the record's own seeds 0 to 2 in a campaign of its own beside the edges' (named "the dex's zones read
-again on the record's own seeds"), and a zone's centre read on seeds 3 to 5 is not compared with the record's print.
+**Starting study 186** (952): the overhaul's proof run, 185 read again on 185's own seeds. In a new folder on 952
+or later (the ledger refuses a database from before 950), with dex 185 (`dex_185_2026-12-03T14-46-25Z.tar.zst`) in
+its `import/`, `uv run python main.py run --allow-host <host> --study 186`. What to expect: every law of the dex run
+again here to 4,096 on the record's seeds 0 to 2 (the plan asks for every law, so nothing is taken as recorded), then
+at 16,384 on seed 0, then the zoning as 185's; the blind batches draw 185's laws again on its four search seeds.
 Its criterion: `graph_scale_dynamics/resources/readings/study_186_criterion.json`, read by `python3
-tools/study_186_reading.py <bundle> --recorded <184's dex>`; beside it `python3 tools/seed_edges.py <184's dex>
-<185's bundle>`, the control.
+tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185>`.
+
+**Starting study 187** (935, as 186; renumbered 187 at 952): 185's design on chains from seed 3. In a new folder on
+952 or later, with the dex 186 writes (or dex 185) in its `import/`, `uv run python main.py run --allow-host <host>
+--study 187`; 185 and 186 are its controls: the same design on seeds 0 to 2. What to expect: as 185's, but every
+campaign other than the dex's runs its chains on seeds 3 to 5; the dex's sample of one reading a zone runs on the
+record's own seeds 0 to 2 in a campaign of its own beside the edges' (named "the dex's zones read again on the
+record's own seeds"), and a zone's centre read on seeds 3 to 5 is not compared with the record's print. Its criterion:
+`graph_scale_dynamics/resources/readings/study_187_criterion.json`, read by `python3 tools/study_187_reading.py
+<bundle> --recorded <184's dex>`; beside it `python3 tools/seed_edges.py <184's dex> <185's bundle>`, the control.
 
 **A dex read in on 918.** A study that verifies a dex first says on its Dex page how the dex was read in:
 **as recorded** where it is of this science and this host model (no law run again but the few the dex holds no

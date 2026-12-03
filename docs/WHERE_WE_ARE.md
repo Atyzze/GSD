@@ -76,7 +76,7 @@ the pages on the rows; 952 study 186 ready, dex 185 read again on 185's seeds; 9
 
 1. **Merge 928 to 951**, in that order. 945 changes nothing that runs; 946's folders write the dex of contract 3
    (`tools/dex.py convert --to 2` for an older build); 947 starts only in a new folder. Nothing to apply.
-2. When 952 comes, start 186 in a new folder with dex 185 in its `import/`; 935's design for 186 (seeds 3 to 5) becomes
+2. **Start 186** in a new folder on 952 with dex 185 in its `import/` (`docs/OPERATIONS.md`, "Starting study 186"); 935's design for 186 (seeds 3 to 5) is
    187.
 
 ## Words you will see

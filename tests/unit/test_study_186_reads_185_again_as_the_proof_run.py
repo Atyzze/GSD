@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+from graph_scale_dynamics.operations import focus, register
+from graph_scale_dynamics.operations import study_design as SD
+from graph_scale_dynamics.scheduling.job_creation import first_seed
+
+ROOT = Path(__file__).resolve().parents[2]
+READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
+SURVEY = json.loads((ROOT / "graph_scale_dynamics/resources/configs/campaign_engine_survey.json").read_text())
+
+
+def test_study_186_is_185_s_design_on_185_s_seeds_with_every_law_of_its_dex_run_again():
+    design, was = SD.design_for(ROOT, "186"), SD.design_for(ROOT, "185")
+    for same in ("search_seeds", "ladder", "campaigns", "engine", "starts", "groups", "law_budget", "dex", "axes",
+                 "limits", "terms_left_out", "question", "starts_reading", "finds", "focus"):
+        assert design[same] == was[same], same
+    assert design["focus_plan"]["search"] == dict(was["focus_plan"]["search"], check=register.EVERY_LAW)
+    assert focus.plan_for(ROOT, "186")["search"]["check"] == register.EVERY_LAW
+    taken = register.mode_for(same_science=True, hosts=["here"], recorded=315, here="here", asked=register.EVERY_LAW)
+    assert taken["mode"] == register.EVERY_LAW, "the same science on the same host model is still read again whole"
+    base = SD.without_terms(design, json.loads(json.dumps(SURVEY)), log=lambda *_a: None)
+    for index, entry in enumerate(design["campaigns"]):
+        assert first_seed(SD.campaign_spec(design, base, entry, index)) == 0, entry["label"]
+        assert "seed_policy" not in (SD.campaign_spec(design, base, entry, index).get("sampling_contract") or {}), (
+            "tied, as every campaign before 948: no execution key moves")
+    assert "settling" in design["decided"] and "187" in design["decided"]["settling"]
+
+
+def test_its_criterion_was_committed_with_its_design_and_names_what_may_differ():
+    criterion = json.loads((READINGS / "study_186_criterion.json").read_text(encoding="utf-8"))
+    assert criterion["design_sha256"] == hashlib.sha256((READINGS / "study_186_design.json").read_bytes()).hexdigest()
+    assert tuple(criterion["predictions"]) == ("P1", "P2", "P3", "P4", "P5")
+    assert "tools/study_compare.py" in criterion["read_on"] and "study_185_record.json" in criterion["read_on"]
+    assert "the order the zones are taken in" in criterion["may_differ"]
+    studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
+    assert [s["id"] for s in studies[-3:]] == ["185", "186", "187"]

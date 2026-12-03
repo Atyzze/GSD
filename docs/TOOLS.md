@@ -1407,17 +1407,17 @@ controller's other ticks failed, from the bundle's `ticks`.
 
     python3 tools/study_185_reading.py <bundle or its .tar.zst> [--json <out>]
 
-## tools/study_186_reading.py
+## tools/study_187_reading.py
 
-Study 186's criterion read on a bundle (935, contract `gsd-study-186-reading-1`;
-`graph_scale_dynamics/resources/readings/study_186_criterion.json`, P1 to P11), 185's reader with two predictions of
+Study 187's criterion read on a bundle (935 as 186's, renumbered 187 at 952, contract `gsd-study-187-reading-1`;
+`graph_scale_dynamics/resources/readings/study_187_criterion.json`, P1 to P11), 185's reader with two predictions of
 its own. P10 from the bundle's `tables/chains.ndjson.gz` and `focus.json`: every chain of a campaign other than the
 dex's (`dex_check.campaign`) ran on a seed from 3, and the dex's on the record's own seeds below 3. P11 from
 `focus.json`'s zones against the dex the folder read in (`--recorded`, 184's): of the edges the dex records at 4,096
 and read again here, at least 50% are the law's (`operations/seed_edges.py`), judged from twenty edges; without
 `--recorded` P11 is not judged.
 
-    python3 tools/study_186_reading.py <bundle or its .tar.zst> --recorded <184's dex> [--json <out>]
+    python3 tools/study_187_reading.py <bundle or its .tar.zst> --recorded <184's dex> [--json <out>]
 
 On 184's first bundle and the dex it read in (both on seeds 0 to 2) it reads P10 failing, as it must, and P11 4 of 20
 edges the law's: the edges 178, 181 and 182 recorded under the scheme before 916, searched again by 184 under 916.

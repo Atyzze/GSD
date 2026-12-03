@@ -1,0 +1,13 @@
+{
+ "contract": "gsd-proof-rehearsal-criterion-1",
+ "committed_utc": "2026-12-03T20:27:22Z",
+ "committed_before": "graph_scale_dynamics/research/proof_rehearsal.py and tools/proof_rehearsal.py were written, and before any seed of dex 185 was run again on 952",
+ "question": "The overhaul's 952 acceptance (docs/agent/OVERHAUL.md): a rehearsal of 20 laws of dex 185 passes the comparison whole. Run again on this build from dex 185 alone, do 20 of its laws give their recorded chains to the bit and their recorded readings to the last digit?",
+ "laws": "chosen by rule before any is run: of dex 185's laws with a reading at N=1,024 on seeds 0 to 2 from a study whose design is in this tree and whose chains the dex holds for every seed at 64, 256, 1,024 and seed 0 at 4,096, one law of each class of scheme 916 (the class with most laws first, its laws by id), then the next law by id of each class in the same order, until 20",
+ "predictions": {
+  "R1": "every chain of those laws' seeds 0 to 2 at 64, 256 and 1,024, and of seed 0 at 4,096, run again from the dex alone (operations/zone_bench.py's way: the execution rebuilt from the study's design in this tree, the engine in Rust), is its record to the bit: termination, final and peak edges, largest degree, moves, accepted moves and work",
+  "R2": "each of their rungs at 64, 256 and 1,024, its three seeds read by the analysis the analyser runs (scaleflow/one_shot.analyze_one_shot_envelope with measurements/analysis.analyze_envelope) and summed by the rung summary it writes (scaleflow/flow.rung_summary, flattened as reporting/study_tables.rung_row), is dex 185's stored reading to the last digit: d_s, d_V, d_B and d_w with their standard errors and valid fractions, the mean degree and the seeds"
+ },
+ "passes": "when R1 and R2 hold for every chain and rung of the 20 laws",
+ "what_follows": "holding: 952 runs and reads 185's laws as 185's builds did, from the dex alone, and 186 is ready as the proof run. A chain or rung that differs is named with its law, size, seed and start, and 186 waits until the build that moved it is found"
+}
