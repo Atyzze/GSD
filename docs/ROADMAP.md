@@ -42,13 +42,6 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
-Open, from 940 (the central laws ranked by what they heal, `docs/readings/healing_screen_1_judged.md`):
-
-* **Are the laws that clear run longer and larger?** None of 45 central laws mends; S184-Z21-G0 clears the square
-  and the bcc lattice damaged 1 in 256, and five others clear one lattice (with 926's three bcc keepers, the same
-  question). Recommended: yes, the six at ten times the sweeps and at 16,384 under a criterion of their own, about an
-  hour of the sandbox, to see whether an edge taken out ever comes back.
-
 Open, from 929 (2026-12-02 09:24, the plan for 929 to 936 with every cause of the issues raised that morning; the
 budget inside a first chunk answered at 10:08, option C, `docs/HISTORY.md`):
 
@@ -70,13 +63,6 @@ Open, from 927 (2026-12-02, on study 183's last bundle):
 * **A dex of 916 read in as recorded?** It records no reading of its laws' starts, so 184 runs every law again
   (1 h 44 min on 183). A tool could compute those readings from 183's bundle, whose chains hold them. Recommended:
   no; the dex 184 writes carries them.
-
-Open, from 926 (2026-12-02):
-
-* **Are the three laws that clear a damage run longer and larger?** No parked keeper mends (926). Three, all on
-  bcc, clear the edges a damage puts in and make no others; the edges it takes out do not come back in 250
-  sweeps at 4,096, and the probes read their end as the whole lattice. Recommended: yes, at ten times the sweeps
-  and at 16,384, as a second reading by the same tool with a criterion of its own; minutes of the sandbox.
 
 Open, for after study 174 (the operator, 2026-11-22 15:50):
 
@@ -508,9 +494,10 @@ a Steam game").
   probes both ways, before any law runs. Then the same blind draw on both kinds at one budget, compared by the
   structure each keeps a unit of work.
 * **The healing board on the pages** (940's reading, the operator's 19:32 "how would/should we rank the
-  classes/zones up anyway? whatever is most 'healing' like perhaps?"): once its reading has been seen by them, a
-  column on the Top page's leaderboard, each zone's points and the lattices its central law heals, filled when a
-  dex is read in by the same harness at a size and length a host can afford a zone.
+  classes/zones up anyway? whatever is most 'healing' like perhaps?"): a column on the Top page's leaderboard, each
+  zone's points and the lattices its central law clears, filled when a dex is read in by the same harness at a size
+  and length a host can afford a zone. Held off by 941: clearing at 250 sweeps is mostly a passing state (its K3
+  and K4 fail), so the board goes on the pages only if a later screen finds a clearing that holds.
 
 * **A shared mapping effort, once one node has proven it** (the operator, 2026-11-25 11:08 and 11:10): when the zone
   mapping is confirmed on the host and only needs more compute, a node's bundle seeds another's study (865's seed is
