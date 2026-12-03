@@ -112,6 +112,9 @@ def test_every_phase_from_the_read_in_to_the_push_is_a_row_from_the_first_minute
                 dex_groups={"second": {"n": 16384, "seeds": 1, "wanted": 118, "read": 59, "waiting": 59,
                                        "since_utc": "2026-12-02T06:10:14Z"}}, zoning={})
     klass = dex_groups.timeline(half, _check(["a", "b"]), now="2026-12-02T06:17:14Z")[2]
-    assert klass["state"] == "under way" and klass["share"] == 0.75, "N=4,096 whole, N=16,384 half: three quarters"
+    assert klass["state"] == "under way" and klass["share"] == 0.5 and (klass["done"], klass["of"]) == (59, 118), (
+        "939: the class phase counts its own work, the laws read again at 16,384: half of them, half its share")
+    assert klass["unit"] == "laws read at N=16,384" and "eight starts" in klass["what"]
+    assert [p["unit"] for p in found] == ["laws", "laws", "laws read at N=16,384", "zones", "central laws"]
     assert klass["left_seconds"] == 420.0, "59 left at 59 in seven minutes: seven more"
     assert dex_groups.timeline({}, {"done": 0, "of": 0, "by_n": []}, now="2026-12-01T14:08:10Z")[0]["state"] == "not begun"

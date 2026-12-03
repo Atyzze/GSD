@@ -678,14 +678,17 @@ class DecisionStore:
         return {n: [seeds[s] for s in sorted(seeds)] for n, seeds in found.items()}
 
     def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int, work_budget: int,
-                      queue_order: int, longer: bool = False, budget_scale: float = 1.0) -> int:
+                      queue_order: int, longer: bool = False, budget_scale: float = 1.0,
+                      named: list[int] | None = None, by: str = "decider") -> int:
         from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, seeds_of
         from graph_scale_dynamics.scheduling.limits import work_budget as budget_of
         scale = float(budget_scale or 1.0)
         if int(budget_of(self.spec, int(n)) * scale) != int(work_budget):
             raise RuntimeError(f"N={n}: the job's budget in work and the engine's disagree")
         stretched = {"budget_scale": scale} if scale != 1.0 else {}
-        if longer:
+        if named:
+            wanted, how = [int(seed) for seed in named], {}
+        elif longer:
             wanted = seeds_of(self.spec, int(seeds))
             how = self._longer_chain(campaign_id, law, int(n))
         else:
@@ -695,7 +698,7 @@ class DecisionStore:
         candidate = self.repo.candidate(law, campaign_id)
         state = self._law_state(campaign_id, law)
         revive = state in RUNNING_CANDIDATE_STATES or state == CandidateState.PARKED.value
-        return int(enqueue_simulation_rung(self.repo, self.log, self.campaign, candidate, int(n), wanted, "decider",
+        return int(enqueue_simulation_rung(self.repo, self.log, self.campaign, candidate, int(n), wanted, by,
                                            queue_priority=queue_priority(queue_order, n), revive_cancelled=revive,
                                            **how, **stretched) or 0)
 

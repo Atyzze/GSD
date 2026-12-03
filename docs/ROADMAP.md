@@ -362,7 +362,9 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    handover; **938** (made, the operator's points of 2026-12-02 18:12 on 185's pages) the header clock kept, every
    rung of a push in one table with its growth and seeds, the class phase with no share before it begins, laws named
    before hashed and a dex-held law drawn from the dex, the Top page one leaderboard, the law page in seven tabs;
-   **939** the first bundles of 185 and 186 read, **940** the paper's keepers as a gate if their criterion holds
+   **939** (made, their points of 18:55 to 19:04) a seed evolving then probing with its time and end, "dex" and
+   "verified up to", the Dex page's phases saying what they count, three more seeds of a size on a press;
+   **940** the first bundles of 185 and 186 read, **941** the paper's keepers as a gate if their criterion holds
    (both in `docs/agent/NEXT_BUILD.md`). Left by 929 to 936, a build each: a size between rungs kept out of
    the frozen score; a rung read once its first seed ends; a zone verified to a size worth its cost; one study on
    both seed sets; the event stream naming the laws that changed; the Explorer and Reports pages drawn in place.

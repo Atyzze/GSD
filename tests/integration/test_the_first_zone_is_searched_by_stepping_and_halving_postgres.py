@@ -236,6 +236,19 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         centre_runs = law_place.reading(repo, state, current["law"], current["of"])["runs"]
         assert centre_runs["sizes"] and all(len(size["seeds"]) >= 1 for size in centre_runs["sizes"])
         assert {seed["state"] for size in centre_runs["sizes"] for seed in size["seeds"]} <= set(push.RUN_STATES)
+        assert {"probe_status", "probe_wall", "probe_since"} <= set(rows[0]), "939: each seed's probe is read beside its run"
+        assert all("probe_seconds" in size and "ends_utc" in size for size in centre_runs["sizes"]), "939: a probe's time and an end"
+        deepest = max(rows, key=lambda row: (int(row["n"]), str(row["campaign_id"])))
+        ran, home = int(deepest["n"]), str(deepest["campaign_id"])
+        seeds_before = {int(row["seed"]) for row in rows if int(row["n"]) == ran and str(row["campaign_id"]) == home}
+        more = focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": ran})
+        assert more["did"] == "more_seeds" and more["seeds"] == [max(seeds_before) + 1 + i for i in range(3)] and more["queued"] == 3, (
+            "939: three new seeds of a size the law ran, numbered after its last")
+        again = {int(row["seed"]) for row in push.run_rows(repo, current["law"]) if int(row["n"]) == ran
+                 and str(row["campaign_id"]) == home}
+        assert again == seeds_before | set(more["seeds"])
+        with pytest.raises(ValueError, match="has not run for this law"):
+            focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": 4194304})
         ranges = {row["param"]: row for row in place["zones"][0]["ranges"]}
         assert set(ranges) == {"term 1 c0", "term 2 c0", "term 3 c0", "beta"}
         assert ranges["beta"]["low"] == pytest.approx(centre["spec"]["dynamics"]["beta"] * 0.675)

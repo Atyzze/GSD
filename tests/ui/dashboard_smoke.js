@@ -4402,8 +4402,8 @@ check('938: the Top page lists every zone in one table, a leaderboard by the dee
   let html = getElementById('topRegister').innerHTML;
   for (const want of ['<b>1 classes</b> of zones', 'holding 2 zones, and 1 zones no class holds yet', 'id=topRegisterTable', '<b>K3f9a1c</b>',
                       'a lattice kept at (2.92, 2.98, -); nothing left', 'S182-Z9-G0', 'S182-Z10-G1', 'S177-C12-G712',
-                      '<b>3</b> of 3 zones, one row a zone, sorted by in the dex to N largest first, then by here to N',
-                      'data-top-sort="dex"', 'data-top-filter="class"', 'data-top-filter="law"']) {
+                      '<b>3</b> of 3 zones, one row a zone, sorted by dex largest first, then by verified up to',
+                      'data-top-sort="dex"', 'data-top-filter="class"', 'data-top-filter="law"', '>dex<span class=top-sort-arrow>', '>verified up to<span class=top-sort-arrow>']) {
     if (!html.includes(want)) throw new Error(`938: the Top page's one table lacks "${want}": ${html.slice(0, 2400)}`);
   }
   if (html.includes('<details') || html.includes('id=topUnclassed')) throw new Error('938: the register still folds its zones under their classes');
@@ -4540,12 +4540,20 @@ check('929: the Dex page lists every phase from the read in to the push, each a 
                       '<b>1 \u00b7 read in</b>', '<b>2 \u00b7 verify</b>', '<b>3 \u00b7 class</b>', '<b>4 \u00b7 zone</b>', '<b>5 \u00b7 push</b>',
                       'as recorded: 298 trusted as recorded, 12 to run here, <b class=warn>1 cannot run here</b>', '12 confirmed to the bit \u00b7 298 trusted, not run here',
                       'N=4,096: 260 of 260 \u00b7 N=16,384 on 1 seed: 118 of 118', 'dealt with: 4 searched (4 mapped), 3 passed over \u00b7 17 left \u00b7 2.04 an hour',
-                      'now: zone 4 (4 of 24), zone 10 (10 of 24)', '4 of 4 central laws pushed to N=65,536', 'more as zones are mapped',
+                      'searching now: zone 4 (4th of 24 in the order), zone 10 (10th of 24 in the order)', '4 of 4 central laws pushed to N=65,536', 'more as zones are mapped',
                       'class="dex-phase dex-phase-zone now current"', '1 cannot run here</span>', '12 of 311 laws run here, 298 trusted as recorded',
                       '207 laws parked in 16 classes', '24 zones offered to the search']) {
     if (!html.includes(want)) throw new Error(`the phases lack "${want}": ${html.slice(0, 3000)}`);
   }
   if ((html.match(/<tr class="dex-phase /g) || []).length !== 5) throw new Error('one row a phase, every phase from the start');
+  map.render(page(timeline.map((p) => Object.assign({}, p, { unit: { read: 'laws', verify: 'laws', class: 'laws read at N=16,384', zone: 'zones', push: 'central laws' }[p.key],
+    what: p.key === 'zone' ? 'each candidate zone searched, its couplings stepped and halved until its edges hold, or passed over' : `what ${p.key} does` }))));
+  const said = getElementById('mapSync').innerHTML;
+  for (const want of ['phase 4 of 5: <b>zone</b> (each candidate zone searched, its couplings stepped and halved until its edges hold, or passed over), 7 of 24 zones',
+                      '7 of 24 <span class=muted>zones</span>', '<b>3 \u00b7 class</b><div class=dex-phase-what>what class does</div>', '4 of 4 <span class=muted>central laws</span>']) {
+    if (!said.includes(want)) throw new Error(`939: a phase does not say what it does and what it counts: "${want}"`);
+  }
+  map.render(page(timeline));
   if (/dex-sync-seg|UTC|40%|\b1 unmatched\b/.test(html)) throw new Error(`no segmented bar, no time in UTC, no blended share, the law that cannot run not called unmatched: ${html.slice(0, 600)}`);
   if (html.includes('dex-sync-sizes')) throw new Error('a phase done folds its sizes away: the 12 seeds of a law that cannot run are never owed');
   if (!/<td>\d\d:\d\d<\/td><td class="muted dex-phase-note">dealt with: 4 searched/.test(html)) throw new Error('the phase under way says about when it ends, in local time');

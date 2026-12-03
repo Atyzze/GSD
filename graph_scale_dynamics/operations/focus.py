@@ -21,7 +21,7 @@ NEIGHBOURHOOD, BOUNDARIES, MAPPED, UNCONFIRMED, INVALIDATED, PARKED = (
 ENDED = (MAPPED, UNCONFIRMED, INVALIDATED, PARKED)
 ROBUST, ITS_SEEDS, ITS_DIGITS = "robust", "its seeds", "its exact parameters"
 DOS = ("start", "law", "skip", "back", "stop", "settings", "split", "run_on", "seed", "lean", "order", "push", "unpush",
-       "push_move", "push_past", "push_to")
+       "push_move", "push_past", "push_to", "more_seeds")
 QUEUE_LENGTH = 100
 FOCUS_LIST, DEPTH_LIST = "focus", "depth"
 LIST_SHOWN = 10
@@ -1363,6 +1363,10 @@ def act(repo, body: dict, *, tree=None) -> dict:
         return {"ok": True, "did": do, **push.to(repo, str(body.get("law") or ""), int(body.get("n") or 0),
                                                  campaign=body.get("campaign") or None, room=body.get("room") or None,
                                                  warned=body.get("warned") is True)}
+    elif do == "more_seeds":
+        from graph_scale_dynamics.operations import push
+        return {"ok": True, "did": do, **push.more_seeds(repo, str(body.get("law") or ""), int(body.get("n") or 0),
+                                                         campaign=body.get("campaign") or None)}
     elif do in ("push", "unpush"):
         from graph_scale_dynamics.operations import push
         return {"ok": True, "did": do, **push.toggle(repo, str(body.get("law") or ""),

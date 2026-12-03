@@ -778,6 +778,9 @@ The recipes are `docs/agent/ENVIRONMENT.md`.
 * A share is the share of work the phase itself does: 929's class phase averaged its two sizes and read 50% before
   it began, its first size classed from the readings in (938). A phase not begun has no share; what is already known
   is said in its note.
+* A state is whole when what reads it has read it: 920's push table called a seed whole when its chains ended, and
+  the operator looked for its size on the plots, which gain it only when the probes end (939). Show each stage a
+  thing passes through on its way to the page, with its time and what is left.
 * A name tested as a substring matches the folder that holds it: `step_parts.place_of` took any path holding
   `graph_scale_dynamics` for the package's, and a tree unpacked as `graph_scale_dynamics_build_<N>` read the test's
   own frame as a line of the tree (938). Test a path by its segment (`/graph_scale_dynamics/`).

@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 938
+# Handoff: the state of GSD at build 939
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -55,7 +55,8 @@ asked with the revision last seen and answered 304 with no body when nothing cha
 and a keyed patcher in place of a panel's HTML, so folds, scroll, focus and a plot whose data did not change stay as
 they were. A law's page has a tab *in the dex*: every reading the folder's dex records of it over N, by source
 (`operations/dex_law.py`); a law never run here opens on a page of its own drawn from them, and a size on the Top page
-opens the law that reached it. Since 938 the Top page is one leaderboard of zones, sorted and filtered by any column.
+opens the law that reached it. Since 938 the Top page is one leaderboard of zones, sorted and filtered by any column;
+since 939 a seed on a law's page is evolving, then probing, then whole and read, and any rung that ran takes 3 more seeds.
 
 **What 923 to 927 found** is in `docs/WHERE_WE_ARE.md`, "The trap from empty": the moves are not what stops a law
 from empty at small sizes; no lattice law and no parked keeper mends a damaged lattice; a push's room (925) has
@@ -68,9 +69,10 @@ the mean degree only; search at 4,096 and confirm at 16,384; a cut seed ran out 
 `cooling` is for laws with a temperature; a design with no seeds draws them at the start; the engine on a GPU
 (`docs/ROADMAP.md`).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`): 185's and 186's first bundles and dexes read when they come (939),
-then the paper's keepers as a gate once their criterion holds. 938 answered the operator's points on 185's pages.
-What 929 to 938 made, one line each: `docs/WHERE_WE_ARE.md`, "What 800 to 938 changed"; in full, each build's notes.
+**What to build** (`docs/agent/NEXT_BUILD.md`): 185's and 186's first bundles and dexes read when they come (940),
+then the paper's keepers as a gate once their criterion holds. 938 and 939 answered the operator's points on 185's
+pages. What 929 to 939 made, one line each: `docs/WHERE_WE_ARE.md`, "What 800 to 939 changed"; in full, each build's
+notes.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -88,7 +90,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 938: `docs/WHERE_WE_ARE.md`, "What 800 to 938 changed".
+184. 928: the handover. 929 to 939: `docs/WHERE_WE_ARE.md`, "What 800 to 939 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -295,8 +297,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 * **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
   933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
-  order. 931 to 937 are for the next study. 938 went to the operator as its archive alone: this session could not
-  push to the repository, so its pull request is opened by the next session that can, on `build-937`.
+  order. 931 to 937 are for the next study. 938 and 939 went to the operator as their archives alone: their session
+  could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`.
 * **Studies 185 and 186** (931, 935) are designed and their criteria committed: 184's design, its last dex taken as
   recorded and verified one reading a zone first, 185 on seeds 0 to 2 and 186 on seeds 3 to 5. Theirs to start, both
   on one build (186's control is 185). A class is the outcomes a zone's starts reach (2026-12-01 16:27).
