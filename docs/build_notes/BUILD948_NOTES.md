@@ -46,4 +46,4 @@ registered starts and the islands policy and the one-shot loop builds them, tied
 
 ## Verification
 
-GATE_RESULT
+4622 passed, 41 skipped in 1944.67s (3 lanes at once)
