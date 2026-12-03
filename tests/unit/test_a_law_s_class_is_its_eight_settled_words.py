@@ -90,3 +90,25 @@ def test_a_dex_is_classed_from_the_zones_it_holds_when_it_is_written():
     assert set(found) == {"found", "read"}
     assert set(found["read"]["law_class"]) == {"a", "b"}
     assert found["read"]["classes"][0]["zones"] == [3]
+
+
+def test_the_reader_is_checked_on_a_dex_as_949_s_acceptance_asks():
+    from graph_scale_dynamics.classes import checked
+    laws = {f"law{i}": {"conditions": _law({"square": "kept", "fcc": "kept" if i % 2 else "dark"},
+                                           square_d=1.8 + 0.05 * i)} for i in range(8)}
+    dex = {"zones": [{"zone": 1, "class": {"name": "keeps square"}, "laws": dict(list(laws.items())[:4])},
+                     {"zone": 2, "laws": dict(list(laws.items())[4:])}]}
+    found = checked.measured(dex, _refs_table(), orders=4, draws=3)
+    assert found["laws_keeping_their_916_class"] == [8, 8]
+    assert found["classes_holding_two_916_classes"] == 0
+    assert found["laws_moved_by_order"] == [0, 0]
+    assert 0.0 <= found["law_pairs_moved_by_noise"] <= 1.0
+    assert found["laws_whose_916_class_is_their_zone_s"][1] == 4
+
+
+def test_the_committed_check_on_dex_185_meets_949_s_acceptance():
+    found = json.loads((READINGS / "class_reader_185.json").read_text(encoding="utf-8"))
+    assert found["laws_keeping_their_916_class"] == [315, 315]
+    assert found["classes_holding_two_916_classes"] == 0
+    assert found["laws_moved_by_order"] == [0, 0] and found["orders"] == 30
+    assert found["law_pairs_moved_by_noise"] <= 0.005
