@@ -1395,6 +1395,38 @@ it cannot run. On study 183's bundle of 2026-12-02T04:05Z it reads P5 and P8 as 
 
     python3 tools/study_184_reading.py <bundle or its .tar.zst> [--json <out>]
 
+## tools/study_compare.py
+
+Study 186 read against study 185 (952, `research/study_compare.py`, contract `gsd-study-compare-2`; criterion
+`graph_scale_dynamics/resources/readings/study_186_criterion_3.json`, P1 to P5, which supersedes the first two). By
+default 186's own runs against every run dex 185 holds under the same execution (`--study 186`; `--was-study 185`
+for 185's own alone): every chain both dexes hold under the same execution (law, N, seed, start and the run, recorded
+or rebuilt from the study's design) to the bit (P1); each start's numbers at 4,096, and each rung reading of the same
+seeds, analysis version and campaign, to `--digits` (12) significant digits (P2); every word at 4,096 and 16,384 and
+the class of scheme 916 against `study_185_record.json` (P3); each decision sequence of 186 against 185's own facts
+replayed on this build's rules (P4); each zone of the same class and term set, its centre and its edges within a step
+(P5, `operations/seed_edges.py`). On 185 against itself (952's notes): P1, P2, P3 and P5 whole on every run and on 185's own alone; 62 of 185's 17,127
+decision sequences are given otherwise by its own facts on these rules (61 `stop` where 185 ran on, 942's price; one
+with no inputs), the same 62 on 944's.
+
+    python3 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185>
+        [--study 186] [--was-study <study>] [--digits 12] [--json <out>]
+
+## tools/proof_rehearsal.py
+
+952's rehearsals of the proof run (`research/proof_rehearsal.py`, contract `gsd-proof-rehearsal-1`): laws of dex 185
+taken by rule, one class of scheme 916 at a time (the laws with no class after them), run again from the dex alone
+(the executions rebuilt from each study's design, `operations/zone_bench.py`) on seeds 0 to 2 at 64, 256 and 1,024
+and seed 0 at 4,096; each chain against its record to the bit, each rung read by the analyser's own analysis and
+rung summary against the dex's reading, to the last digit or to `--digits`; a seed run twice under two executions is
+two runs, each against its own chains (`zone_bench.spec_of` since 952), and `--again <its --json>` runs again only
+those of an earlier rehearsal. Rehearsal 1 (criterion `proof_rehearsal_criterion_1.json`, 20 laws of any study) and
+rehearsal 2 (`proof_rehearsal_criterion_2.json`, `--study 185 --digits 12`, every law whose runs 185 made itself);
+`--write` writes the judged reading `--name` into the tree's readings.
+
+    python3 tools/proof_rehearsal.py <dex 185> [--laws 20] [--study 185] [--digits 12] [--engine rust]
+        [--again <an earlier --json>] [--criterion <name>] [--name <judged name>] [--json <out>] [--write]
+
 ## tools/study_185_reading.py
 
 Study 185's criterion read on a bundle (931, contract `gsd-study-185-reading-1`;
@@ -1407,17 +1439,17 @@ controller's other ticks failed, from the bundle's `ticks`.
 
     python3 tools/study_185_reading.py <bundle or its .tar.zst> [--json <out>]
 
-## tools/study_186_reading.py
+## tools/study_187_reading.py
 
-Study 186's criterion read on a bundle (935, contract `gsd-study-186-reading-1`;
-`graph_scale_dynamics/resources/readings/study_186_criterion.json`, P1 to P11), 185's reader with two predictions of
+Study 187's criterion read on a bundle (935 as 186's, renumbered 187 at 952, contract `gsd-study-187-reading-1`;
+`graph_scale_dynamics/resources/readings/study_187_criterion.json`, P1 to P11), 185's reader with two predictions of
 its own. P10 from the bundle's `tables/chains.ndjson.gz` and `focus.json`: every chain of a campaign other than the
 dex's (`dex_check.campaign`) ran on a seed from 3, and the dex's on the record's own seeds below 3. P11 from
 `focus.json`'s zones against the dex the folder read in (`--recorded`, 184's): of the edges the dex records at 4,096
 and read again here, at least 50% are the law's (`operations/seed_edges.py`), judged from twenty edges; without
 `--recorded` P11 is not judged.
 
-    python3 tools/study_186_reading.py <bundle or its .tar.zst> --recorded <184's dex> [--json <out>]
+    python3 tools/study_187_reading.py <bundle or its .tar.zst> --recorded <184's dex> [--json <out>]
 
 On 184's first bundle and the dex it read in (both on seeds 0 to 2) it reads P10 failing, as it must, and P11 4 of 20
 edges the law's: the edges 178, 181 and 182 recorded under the scheme before 916, searched again by 184 under 916.

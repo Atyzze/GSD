@@ -1,0 +1,13 @@
+{
+ "contract": "gsd-proof-rehearsal-criterion-1",
+ "committed_utc": "2026-12-03T22:22:40Z",
+ "committed_before": "rehearsal 2 was run: no seed of its laws was run again on 952 before this was committed",
+ "question": "Rehearsal 1 (proof_rehearsal_1_judged.json) failed R1 on 5 of 200 runs and R2 on 8 of 60 rungs, and its control (proof_rehearsal_1_control_944.json) read every one of those 13 on build 944 exactly as 952 does: the 5 runs are lattice chains at 4,096 recorded by studies 178, 181 and 182 on builds before 942, the 8 rungs differ from the record by at most 1.8e-15 (the operator's host against this sandbox). The overhaul's question is 944 against 952: do the runs study 185 made itself, on 942 to 944, come again on 952?",
+ "laws": "every law of dex 185 whose runs study 185 made itself for seeds 0 to 2 at 64, 256 and 1,024 and for seed 0 at 4,096, taken by criterion 1's rule (one class of scheme 916 at a time, its laws by id): 10 laws, all there are",
+ "predictions": {
+  "R1": "every chain of those laws' seeds 0 to 2 at 64, 256 and 1,024 and of seed 0 at 4,096, run again from dex 185 alone on this build as criterion 1 runs it, is its record to the bit",
+  "R2": "each of their rungs at 64, 256 and 1,024, read and summed as criterion 1 reads them, is dex 185's stored reading to 12 significant digits (to 1e-12 for a value nearer zero): the floor rehearsal 1's control set, 944 and 952 agreeing to the last digit in this sandbox and the record, read on the operator's host, within 1.8e-15 of both"
+ },
+ "passes": "when R1 and R2 hold for every chain and rung of the 10 laws",
+ "what_follows": "holding: the runs 185 made on 942 to 944 come again on 952, and 186 is read against them (study_186_criterion_2.json). A chain or rung that differs is named and run again on 944 to say whose it is"
+}

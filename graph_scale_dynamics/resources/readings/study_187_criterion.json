@@ -1,0 +1,27 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "187",
+ "committed_utc": "2026-12-02T13:57:30Z",
+ "committed_before": "study 187's first start (renumbered from 186 at 952, before any start of either), in any folder, and before any law it names was run in it on a seed from 3",
+ "design": "graph_scale_dynamics/resources/readings/study_187_design.json",
+ "design_sha256": "45292eb23a6a98aeb8ee9bf8edfce740e5303cb9654f04386b2409989b8555a3",
+ "question": "The plan the operator agreed on 2026-12-02 10:08, its 935: is an edge of a zone the law's or the seeds' it was found on? Every zone 184 maps was found on seeds 0 to 2. Searched again from its recorded edges on seeds 3 to 5, on the same design and build as study 185 (seeds 0 to 2), an edge found again where it was is the law's; one that moves or is gone was the seeds'.",
+ "read_on": "a bundle's own files and the dex it read in: P1 to P9 as study 185's criterion, by tools/study_185_reading.py; P10 from the bundle's tables/chains.ndjson.gz (each chain's campaign and seed) and focus.json (the dex's campaign, dex_check.campaign); P11 from focus.json's zones (the edges each search found at 4,096) against the dex's zones (operations/seed_edges.py); all by tools/study_187_reading.py <bundle> --recorded <184's dex>, written and tested before this design on 184's first bundle and dex",
+ "numbers_from": "study 185's criterion (931) for P1 to P9, kept as they are; for P11, study 184's first bundle (08:21Z) against the dex it read in (08:09Z): of 20 edges recorded by 178's, 181's and 182's searches (the scheme before 916) and searched again by 184 on the same seeds 0 to 2 under scheme 916, 4 were found again in the same bracket or a step from it, 11 moved further and 5 were not found again: the scheme alone moved 16 of 20, so 187 is read against 184's last dex, whose zones 184 searched under 916, and 185, the same design on seeds 0 to 2, is its control; 184's edges held from 4,096 to 16,384 on 9 of 15 (60%), the band P11 takes",
+ "predictions": {
+  "P1": "before the first zone is chosen, every zone of the dex this folder can run has had one reading run here and compared with the record chain by chain; none is read otherwise and at least 95% are to the bit",
+  "P2": "of the dex's laws not parked at 4,096, at least 90% are read at N=16,384 before the first zone is chosen, and none is still waited for",
+  "P3": "18 to 30 zones are offered once the second size is read (23 in study 184)",
+  "P4": "at least 50% of the edges read at 16,384 hold where they were found, judged from ten edges; and every edge that does not hold says where it is at 16,384 or that its reading was given up",
+  "P5": "the zoning says it is done within 14 hours of the second size's start, at most 2 searches gave a wait up, and no search was given up for failing",
+  "P6": "the focus's step never failed as a whole and no part of it failed, to the bundle",
+  "P7": "once the zoning is done, the fleet has computed for at least 85% of its workers' time since the study began",
+  "P8": "at most 5% of the study's core-hours went to attempts that were interrupted",
+  "P9": "once the zoning is done the blind draw has run graphs, the scouts have looked at blind laws, and at least 2 laws were pushed side by side",
+  "P10": "every chain this folder runs outside the dex's own campaign runs on a seed from 3, and the dex's campaign, which verifies the record, on the record's own seeds below 3: two seed sets that share no chain",
+  "P11": "of the edges 184's dex records at N=4,096 read again here on seeds 3 to 5, at least 50% are the law's: found again in the same bracket or a step from it; judged from twenty edges, each edge said as the law's, the seeds' (moved further or not found again), or not read yet"
+ },
+ "not_predicted": "whether an edge that moves moves inward or outward, and by how many steps; whether a zone whose edges are the seeds' keeps its class; how 185's edges, on seeds 0 to 2 and the same build, compare with 184's: that is the control, read beside P11 by tools/seed_edges.py <184's dex> <185's bundle>, and a P11 that fails is read against it",
+ "passes": "when P1 to P11 hold on the first bundle sent after the zoning says it is done, or after 16 hours from the second size's start, whichever comes first; an earlier bundle is a progress reading, each prediction said as holding, failing or not yet",
+ "what_follows": "a pass: a zone's edge found on three seeds is the law's at least half the time, and a map drawn on seeds 0 to 2 stands; the edges that moved say where a zone must be read on more seeds before it is drawn. A failure of P11 with 185 holding its own edges on seeds 0 to 2 says the edges are the seeds': a zone is drawn from six seeds or more; with 185 moving them too, the build or the scheme moves them and the seeds are not yet told apart. A failure of P10 is a chain run on the record's seeds outside the dex's campaign, the first thing to find; of P1 to P9, as 185's criterion"
+}

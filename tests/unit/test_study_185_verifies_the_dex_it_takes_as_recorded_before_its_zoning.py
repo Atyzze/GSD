@@ -16,8 +16,9 @@ def test_study_185_is_184_s_design_on_new_seeds_with_its_dex_verified_first():
     design, before = SD.design_for(ROOT, "185"), SD.design_for(ROOT, "184")
     assert len(set(design["search_seeds"])) == 4
     for other in SD.designed_studies(ROOT):
-        if other != "185":
+        if other not in ("185", "186"):
             assert not set(design["search_seeds"]) & set(SD.design_for(ROOT, other).get("search_seeds") or []), other
+    assert SD.design_for(ROOT, "186")["search_seeds"] == design["search_seeds"], "186, the proof run, draws 185's laws again"
     for same in ("ladder", "campaigns", "engine", "starts", "groups", "law_budget", "dex", "axes", "limits", "focus_plan",
                  "terms_left_out", "question"):
         assert design[same] == before[same], same

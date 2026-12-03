@@ -1,0 +1,498 @@
+{
+ "contract": "gsd-proof-rehearsal-control-1",
+ "read_on": "every run and rung of proof_rehearsal_1_judged.json that is not its record, run again in this sandbox on build 944 itself (a clone of the tree at 1066ed8, 'Baseline: Build 944 as distributed', the overhaul's base) through the same research/proof_rehearsal.py, against 952's own reads",
+ "runs": [
+  {
+   "law": "02c582c1a4236fe729c638210c122d2b4745c0d0d8e0150e705bd942a2aff3bf",
+   "n": 4096,
+   "seed": 0,
+   "to_the_bit_on_944": false,
+   "the_same_as_952": true,
+   "apart": [
+    {
+     "start": "bcc",
+     "what": "final_edges",
+     "recorded": 61518,
+     "read": 56909
+    },
+    {
+     "start": "bcc",
+     "what": "peak_edges",
+     "recorded": 61522,
+     "read": 56909
+    },
+    {
+     "start": "bcc",
+     "what": "max_degree",
+     "recorded": 61,
+     "read": 56
+    },
+    {
+     "start": "bcc",
+     "what": "moves",
+     "recorded": 3932160,
+     "read": 1966080
+    },
+    {
+     "start": "bcc",
+     "what": "accepted_moves",
+     "recorded": 106228,
+     "read": 89122
+    },
+    {
+     "start": "bcc",
+     "what": "work_units",
+     "recorded": 283859456701,
+     "read": 110656161159
+    },
+    {
+     "start": "cubic",
+     "what": "final_edges",
+     "recorded": 60757,
+     "read": 56740
+    },
+    {
+     "start": "cubic",
+     "what": "peak_edges",
+     "recorded": 60757,
+     "read": 56741
+    },
+    {
+     "start": "cubic",
+     "what": "max_degree",
+     "recorded": 59,
+     "read": 53
+    },
+    {
+     "start": "cubic",
+     "what": "moves",
+     "recorded": 3932160,
+     "read": 1966080
+    },
+    {
+     "start": "cubic",
+     "what": "accepted_moves",
+     "recorded": 102664,
+     "read": 86973
+    },
+    {
+     "start": "cubic",
+     "what": "work_units",
+     "recorded": 287412523605,
+     "read": 112176876992
+    }
+   ]
+  },
+  {
+   "law": "160868dc2feefa9bb1cf2567fe2841026b6b03899e08d70f3e06c021e776d8d0",
+   "n": 4096,
+   "seed": 0,
+   "to_the_bit_on_944": false,
+   "the_same_as_952": true,
+   "apart": [
+    {
+     "start": "bcc",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "bcc",
+     "what": "work_units",
+     "recorded": 354229357943,
+     "read": 88513075344
+    },
+    {
+     "start": "cubic",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "cubic",
+     "what": "accepted_moves",
+     "recorded": 18855,
+     "read": 573
+    },
+    {
+     "start": "cubic",
+     "what": "work_units",
+     "recorded": 274941880680,
+     "read": 68541673705
+    },
+    {
+     "start": "empty",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "empty",
+     "what": "work_units",
+     "recorded": 18251875530,
+     "read": 4563923938
+    },
+    {
+     "start": "fcc",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "fcc",
+     "what": "accepted_moves",
+     "recorded": 75598,
+     "read": 39173
+    },
+    {
+     "start": "fcc",
+     "what": "work_units",
+     "recorded": 505436528520,
+     "read": 123406587447
+    },
+    {
+     "start": "given",
+     "what": "final_edges",
+     "recorded": 24575,
+     "read": 24574
+    },
+    {
+     "start": "given",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    }
+   ]
+  },
+  {
+   "law": "1cf460899ba5a4478fcc63d27390d3fb11247b38e2794c2ff690e8ea00e8c332",
+   "n": 4096,
+   "seed": 0,
+   "to_the_bit_on_944": false,
+   "the_same_as_952": true,
+   "apart": [
+    {
+     "start": "bcc",
+     "what": "final_edges",
+     "recorded": 8213,
+     "read": 8204
+    },
+    {
+     "start": "bcc",
+     "what": "moves",
+     "recorded": 16384000,
+     "read": 32768000
+    },
+    {
+     "start": "bcc",
+     "what": "accepted_moves",
+     "recorded": 252921,
+     "read": 312760
+    },
+    {
+     "start": "bcc",
+     "what": "work_units",
+     "recorded": 90013159188,
+     "read": 182947460302
+    },
+    {
+     "start": "cubic",
+     "what": "final_edges",
+     "recorded": 8222,
+     "read": 8214
+    },
+    {
+     "start": "cubic",
+     "what": "moves",
+     "recorded": 16384000,
+     "read": 32768000
+    },
+    {
+     "start": "cubic",
+     "what": "accepted_moves",
+     "recorded": 152001,
+     "read": 202418
+    },
+    {
+     "start": "cubic",
+     "what": "work_units",
+     "recorded": 91450820416,
+     "read": 184606239724
+    },
+    {
+     "start": "empty",
+     "what": "final_edges",
+     "recorded": 8216,
+     "read": 8205
+    },
+    {
+     "start": "empty",
+     "what": "moves",
+     "recorded": 16384000,
+     "read": 32768000
+    },
+    {
+     "start": "empty",
+     "what": "accepted_moves",
+     "recorded": 289645,
+     "read": 347965
+    },
+    {
+     "start": "empty",
+     "what": "work_units",
+     "recorded": 89690308055,
+     "read": 182720648278
+    }
+   ]
+  },
+  {
+   "law": "3af960b29fd7ecd5adb0192fb22c8df27258f4343299201df6aa0ba3e0a3135a",
+   "n": 4096,
+   "seed": 0,
+   "to_the_bit_on_944": false,
+   "the_same_as_952": true,
+   "apart": [
+    {
+     "start": "bcc",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "bcc",
+     "what": "work_units",
+     "recorded": 168683573174,
+     "read": 42169310013
+    },
+    {
+     "start": "cubic",
+     "what": "final_edges",
+     "recorded": 9000,
+     "read": 8857
+    },
+    {
+     "start": "cubic",
+     "what": "max_degree",
+     "recorded": 9,
+     "read": 7
+    },
+    {
+     "start": "cubic",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "cubic",
+     "what": "accepted_moves",
+     "recorded": 7909,
+     "read": 4711
+    },
+    {
+     "start": "cubic",
+     "what": "work_units",
+     "recorded": 118953310586,
+     "read": 30760376803
+    },
+    {
+     "start": "empty",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "empty",
+     "what": "work_units",
+     "recorded": 11403924332,
+     "read": 2850877218
+    },
+    {
+     "start": "fcc",
+     "what": "final_edges",
+     "recorded": 7239,
+     "read": 6983
+    },
+    {
+     "start": "fcc",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "fcc",
+     "what": "accepted_moves",
+     "recorded": 25484,
+     "read": 24952
+    }
+   ]
+  },
+  {
+   "law": "3e76f5e8e2f53b53496761e1cb2c6fd5e48981141156ad3f99d96fa51ae5e8ad",
+   "n": 4096,
+   "seed": 0,
+   "to_the_bit_on_944": false,
+   "the_same_as_952": true,
+   "apart": [
+    {
+     "start": "bcc",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "bcc",
+     "what": "work_units",
+     "recorded": 152585568825,
+     "read": 38161732911
+    },
+    {
+     "start": "cubic",
+     "what": "final_edges",
+     "recorded": 10821,
+     "read": 12381
+    },
+    {
+     "start": "cubic",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "cubic",
+     "what": "accepted_moves",
+     "recorded": 3816,
+     "read": 465
+    },
+    {
+     "start": "cubic",
+     "what": "work_units",
+     "recorded": 121683566926,
+     "read": 30895326376
+    },
+    {
+     "start": "empty",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "empty",
+     "what": "work_units",
+     "recorded": 8877911588,
+     "read": 2219061866
+    },
+    {
+     "start": "fcc",
+     "what": "final_edges",
+     "recorded": 5828,
+     "read": 5619
+    },
+    {
+     "start": "fcc",
+     "what": "moves",
+     "recorded": 31457280,
+     "read": 7864320
+    },
+    {
+     "start": "fcc",
+     "what": "accepted_moves",
+     "recorded": 21945,
+     "read": 21343
+    },
+    {
+     "start": "fcc",
+     "what": "work_units",
+     "recorded": 85471765434,
+     "read": 21877524046
+    }
+   ]
+  }
+ ],
+ "rungs": [
+  {
+   "law": "1cf460899ba5a4478fcc63d27390d3fb11247b38e2794c2ff690e8ea00e8c332",
+   "n": 64,
+   "to_the_last_digit_on_944": false,
+   "the_same_as_952": true,
+   "largest_gap": 1.7763568394002505e-15,
+   "largest_relative_gap_above_1e-12": 2.99119220948126e-16
+  },
+  {
+   "law": "1cf460899ba5a4478fcc63d27390d3fb11247b38e2794c2ff690e8ea00e8c332",
+   "n": 1024,
+   "to_the_last_digit_on_944": false,
+   "the_same_as_952": true,
+   "largest_gap": 4.371503159461554e-16,
+   "largest_relative_gap_above_1e-12": 2.3413343500775124e-14
+  },
+  {
+   "law": "2ec1368dd509abef1045f721032475a924390345460152aa03126056ec0ffa23",
+   "n": 64,
+   "to_the_last_digit_on_944": false,
+   "the_same_as_952": true,
+   "largest_gap": 4.440892098500626e-16,
+   "largest_relative_gap_above_1e-12": 3.3101012253099723e-15
+  },
+  {
+   "law": "2ec1368dd509abef1045f721032475a924390345460152aa03126056ec0ffa23",
+   "n": 256,
+   "to_the_last_digit_on_944": false,
+   "the_same_as_952": true,
+   "largest_gap": 4.0939474033052647e-16,
+   "largest_relative_gap_above_1e-12": 7.752713222823768e-15
+  },
+  {
+   "law": "2ec1368dd509abef1045f721032475a924390345460152aa03126056ec0ffa23",
+   "n": 1024,
+   "to_the_last_digit_on_944": false,
+   "the_same_as_952": true,
+   "largest_gap": 4.440892098500626e-16,
+   "largest_relative_gap_above_1e-12": 4.1124530251623384e-14
+  },
+  {
+   "law": "3a8569fc609493fbbbdb78db37fd060f68f6e41612c3c61a8db20a7c606e0734",
+   "n": 64,
+   "to_the_last_digit_on_944": false,
+   "the_same_as_952": true,
+   "largest_gap": 2.220446049250313e-16,
+   "largest_relative_gap_above_1e-12": 9.657832960103893e-16
+  },
+  {
+   "law": "3a8569fc609493fbbbdb78db37fd060f68f6e41612c3c61a8db20a7c606e0734",
+   "n": 256,
+   "to_the_last_digit_on_944": false,
+   "the_same_as_952": true,
+   "largest_gap": 6.661338147750939e-16,
+   "largest_relative_gap_above_1e-12": 1.0784856003980948e-14
+  },
+  {
+   "law": "3a8569fc609493fbbbdb78db37fd060f68f6e41612c3c61a8db20a7c606e0734",
+   "n": 1024,
+   "to_the_last_digit_on_944": false,
+   "the_same_as_952": true,
+   "largest_gap": 6.661338147750939e-16,
+   "largest_relative_gap_above_1e-12": 1.6390919349279048e-14
+  }
+ ],
+ "runs_the_same_as_952": 5,
+ "of_runs": 5,
+ "rungs_the_same_as_952": 8,
+ "of_rungs": 8,
+ "sources": [
+  [
+   "178",
+   "study 178's folder"
+  ],
+  [
+   "181",
+   "study 181's folder"
+  ],
+  [
+   "182",
+   "study 182's folder"
+  ]
+ ],
+ "said": "944 reads each of the 5 runs and 8 rungs exactly as 952 does, so none of their differences from the record is the overhaul's. The 5 runs are lattice chains (bcc, cubic) at 4,096 recorded by studies 178, 181 and 182 on the builds they ran on, whose lengths in moves 944 and 952 alike run 2 or 4 times shorter or longer: a change between those builds and 944. The 8 rungs differ from the record in the last one to three of 16 digits, the record read on the operator's host and these in the sandbox: the host's floating point",
+ "largest_gap": 1.7763568394002505e-15,
+ "largest_relative_gap_above_1e-12": 4.1124530251623384e-14
+}
