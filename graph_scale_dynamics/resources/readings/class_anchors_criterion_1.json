@@ -1,0 +1,49 @@
+{
+ "contract": "gsd-class-anchors-criterion-1",
+ "committed_utc": "2026-12-03T19:48:24Z",
+ "committed_before": "the anchors were read on any cell of the calibration table by graph_scale_dynamics/classes/outcomes.py; reading B (class_reading_1_judged.json) read them only on laws",
+ "question": "The overhaul's 949 (docs/agent/OVERHAUL.md, 'The class reader'): an outcome is named by the calibration table's lattice it cannot be told from. Does that name what the instrument's own known graphs are: every lattice at its dimension, and no graph without a dimension at any?",
+ "read_on": "every cell of the tree's seed table (calibration/seed_table.json, the cells of 185) from N=4,096, its d_s, d_V and d_w with their standard errors as a reading, anchored by classes/outcomes.anchor_of against the table's own ring, square, cubic and 4D lattices at the nearest size",
+ "predictions": {
+  "A1": "every cell of a periodic lattice from 4,096 where two probes or more read anchors at the lattice's dimension: the ring at 1; the square, triangular and honeycomb lattices at 2; the cubic lattice, its quotient, bcc and fcc at 3; the 4D lattice, its quotient, A4 and D4 at 4",
+  "A2": "no cell of an Erdos-Renyi graph, a random regular graph or a hyperbolic graph or tiling anchors at any dimension",
+  "A3": "no cell of the uniform random tree or of the Sierpinski gasket or carpet anchors at any dimension"
+ },
+ "dimensions": {
+  "periodic_ring": 1,
+  "periodic_square_lattice": 2,
+  "periodic_triangular_lattice": 2,
+  "periodic_honeycomb_lattice": 2,
+  "periodic_cubic_lattice": 3,
+  "periodic_cubic_quotient": 3,
+  "periodic_body_centred_cubic_lattice": 3,
+  "periodic_face_centred_cubic_lattice": 3,
+  "periodic_hypercubic_lattice_4d": 4,
+  "periodic_tesseract_quotient": 4,
+  "periodic_a4_lattice": 4,
+  "periodic_d4_lattice": 4
+ },
+ "without": {
+  "A2": [
+   "erdos_renyi_degree_16",
+   "erdos_renyi_degree_2",
+   "erdos_renyi_degree_32",
+   "erdos_renyi_degree_6",
+   "erdos_renyi_dense",
+   "erdos_renyi_mid",
+   "erdos_renyi_sparse",
+   "random_3_regular",
+   "random_4_regular",
+   "hyperbolic_geometric_graph",
+   "hyperbolic_triangle_tiling"
+  ],
+  "A3": [
+   "uniform_random_tree",
+   "sierpinski_gasket",
+   "sierpinski_carpet"
+  ]
+ },
+ "from_n": 4096,
+ "passes": "when A1 to A3 hold",
+ "what_follows": "holding: the class reader names its outcomes by these anchors. A prediction failing is named with every cell it fails on and no margin is moved; the outcomes it names stay a reading beside the class, which does not rest on them (reading B)"
+}
