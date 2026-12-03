@@ -42,16 +42,6 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
-Open, from 942 (study 185's bundle of 2026-12-03 10:22Z, on the operator's "how come some of these max work values
-are higher than the cap set?"):
-
-* **Is a first chunk priced from the law's two sizes below?** Every chunk after a seed's first is cut at its budget;
-  the first runs whole, priced before the size is bought from the law's seeds a size below (option C, 2026-12-02
-  10:08). In 185 that price fell short for 93 of 37,726 seeds, at 1,024 to 16,384, each past its budget in its first
-  chunk, by up to 4.8 times. Priced from how the law's first chunk grew between its two sizes below, those laws would
-  be parked over budget instead. Recommended: yes, as 943, with the outputs of a law said before and after (it moves
-  which laws are parked, and nothing a law reads).
-
 Open, from 929 (2026-12-02 09:24, the plan for 929 to 936 with every cause of the issues raised that morning; the
 budget inside a first chunk answered at 10:08, option C, `docs/HISTORY.md`):
 

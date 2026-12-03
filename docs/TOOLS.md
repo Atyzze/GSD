@@ -515,6 +515,18 @@ laws stopped would have gone on and 28 that went on would have stopped).
 
     python3 tools/gate_variants.py <bundle or its folder> [--variant <key=value> ...] [--every-campaign] [--json <out>]
 
+## tools/first_chunk_prices.py
+
+The ways to price a first chunk judged on what a study's laws cost (943, contract `gsd-first-chunk-prices-1`). It
+reads a bundle's `tables/decisions.ndjson.gz`, where each decision that bought a size records its law's cost a move in
+its first chunks at the size it came from (`facts.first_chunk`), takes each law's next size as what it cost in fact,
+and counts for each way, over every size a law climbed to: those over their budget in fact, those it would have
+started that ran past, and those it would have parked that would have fit. On study 185's bundle of 2026-12-03 10:22Z:
+4,600 sizes priced, 13 over their budget; one size below started all 13; two sizes 3, parking 14 that fit; three
+sizes fitted 3, parking 9 (943's way); the steepest of the last two 3, parking 15.
+
+    python3 -I tools/first_chunk_prices.py <study bundle folder, or its decisions.ndjson.gz> [--json <out>]
+
 ## tools/gates_map.py
 
 The map of gates and streams, drawn from the code.

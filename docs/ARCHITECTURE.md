@@ -147,15 +147,23 @@ times the moves the next multiplier asks of the chains still running (`predicted
 the same is stopped inside** (in 172, 127 seeds ran past their budget, since work a move can climb): both engines
 weigh the chain's work every `WORK_CHECK_MOVES` (64) moves against the room the seed has left (`work_room`,
 `engine.units_spent`), stop at the same move, and the seed ends with reason `budget` on its last whole chunk, the cut
-chunk's work spent and its state dropped, so a seed cut inside reads what a seed refused that chunk reads. The first
-chunk has no whole chunk before it and runs whole: a law's first chunk is weighed before the size is bought.
+chunk's work spent and its state dropped, so a seed cut inside reads what a seed refused that chunk reads. **Since 943
+the first chunk is cut at the budget too**: a seed's budget is a ceiling in every chunk. A seed cut before a whole
+chunk it could be read from (`one_shot.PastBudgetBeforeAWholeChunk`, the class `past_budget_first_chunk` in its
+child's terminal receipt) ends with nothing read and is never tried again (the worker's failure path, which gives it
+no retry, and `failure_repair`, which counts it the law's own); its law is parked `over_budget` at that size
+(`decisions/engine._decide`, from `DecisionStore.law_evidence`'s `past_budget_seeds`), a push ends at the size below
+and the zone search skips the size (`first_chunks.past_sizes`). The price before a size is bought only saves the
+waste of seeds bound to be cut.
 `rung_terminal.work` (`gsd-seed-work-1`) holds the seed's units, moves, budget, its first chunk, at a budget end the
 chunk it refused, and `cut_inside_a_chunk` (the multiplier, the chain, the move and the units spent) where it was cut
 inside. A seed whose first chunk
 would not fit is not started: the decision engine predicts it from the law's own seeds a size below
 (`decisions/engine.first_chunk_prediction`: the median units a move of their first chunks, times their median moves
-a multiplier scaled by the sizes' ratio, times the next size's first multiplier; a longer chain at the same size from
-that size's own seeds, its reason saying so since 835) and parks the law by `over_budget` (`budget_gate`, an
+a multiplier scaled by the sizes' ratio, times the next size's first multiplier; since 943 the units a move grown as
+they grew over up to three sizes below, the slope of their logs fitted and never below none, `growth` and
+`from_sizes` in its facts; a longer chain at the same size from that size's own seeds, its reason saying so since
+835) and parks the law by `over_budget` (`budget_gate`, an
 operational stop like `failed`, no verdict and no let-through). `engine.policy.seconds_a_unit` turns units into estimated seconds for the pages and
 the ETAs only (`limits.estimated_seconds`); the pages show each size's budget in units with its estimate beside. The
 worker and the analyzer have no watchdog: a lost or hung process is the fleet's heartbeat and lease to catch. A

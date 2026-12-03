@@ -203,12 +203,38 @@ def test_both_engines_cut_a_chunk_at_the_same_move_and_the_same_work(law, policy
         engine_module.WORK_CHECK_MOVES - 1), cuts
 
 
-def test_the_first_chunk_runs_whole_whatever_the_budget(law, policy):
-    ended = _run(law, dict(policy, work_budget=1))
-    terminal = ended["rung_terminal"]
-    assert (terminal["reason"], terminal["chunks"]) == ("budget", 1)
-    assert "cut_inside_a_chunk" not in terminal["work"] and terminal["work"]["units"] > 1, (
-        "a seed has no whole chunk to end on before its first: a law's first chunk is weighed before it is bought")
+@pytest.mark.parametrize("engine", ["python", "rust"])
+def test_a_first_chunk_is_cut_at_its_budget_and_nothing_is_read(law, policy, engine):
+    if engine == "rust":
+        require_rust_engine()
+    rows = _run(law, policy)["sampling_checkpoints"]
+    budget = int(rows[0]["work_units"]) // 3
+    with pytest.raises(O.PastBudgetBeforeAWholeChunk) as cut:
+        _run(law, dict(policy, work_budget=budget), engine)
+    record = cut.value.record
+    assert record["budget"] == budget and budget <= record["units"] < int(rows[0]["work_units"]), (
+        "943: the budget is a ceiling in the first chunk too, weighed every 64 moves as in every other")
+    assert record["at_move"] % engine_module.WORK_CHECK_MOVES == engine_module.WORK_CHECK_MOVES - 1
+    assert record["chunks"] == 0 and record["multiplier"] == int(rows[0]["multiplier"])
+    assert "past its budget in work before a whole chunk" in str(cut.value)
+
+
+def test_both_engines_cut_a_first_chunk_at_the_same_move_and_the_same_work(law, policy):
+    require_rust_engine()
+    rows = _run(law, policy)["sampling_checkpoints"]
+    records = []
+    for engine in ("python", "rust"):
+        with pytest.raises(O.PastBudgetBeforeAWholeChunk) as cut:
+            _run(law, dict(policy, work_budget=int(rows[0]["work_units"]) // 2), engine)
+        records.append(cut.value.record)
+    assert records[0] == records[1]
+
+
+def test_a_first_chunk_under_its_budget_reads_as_it_did(law, policy):
+    whole = _run(law, policy)
+    fitted = _run(law, dict(policy, work_budget=int(whole["sampling_checkpoints"][0]["work_units"]) * 50))
+    assert _stable(fitted["sampling_checkpoints"][0]) == _stable(whole["sampling_checkpoints"][0]), (
+        "a budget the first chunk stays under changes nothing it reads")
 
 
 @pytest.mark.parametrize("engine", ["python", "rust"])
@@ -259,7 +285,7 @@ def test_a_seed_resumed_from_its_save_is_cut_at_the_budget_as_one_never_stopped(
     assert terminal["classification"] == never_stopped["rung_terminal"]["classification"]
 
 
-def test_a_state_saved_before_840_goes_on_and_its_chunk_runs_whole(law, policy, monkeypatch):
+def test_a_state_with_no_whole_chunk_in_it_is_cut_at_its_budget_and_nothing_is_read(law, policy, monkeypatch):
     rows = _run(law, policy)["sampling_checkpoints"]
     budget = _a_budget_inside_the_third_chunk(rows)
     monkeypatch.setattr(O, "predicted_chunk_units", lambda *args, **kwargs: 0)
@@ -267,10 +293,10 @@ def test_a_state_saved_before_840_goes_on_and_its_chunk_runs_whole(law, policy, 
     _run(law, dict(policy, work_budget=budget), on_chunk=lambda state: saved.append(_as_read_from_disk(state)))
     old = [s for s in saved if not s.get("in_chunk") and len(s["history"]) == 2][0]
     old.pop("whole_envelope")
-    resumed = _run(law, dict(policy, work_budget=budget), resume=old)
-    work = resumed["rung_terminal"]["work"]
-    assert "cut_inside_a_chunk" not in work and resumed["rung_terminal"]["chunks"] >= 3, (
-        "with no whole chunk in its state there is nothing to end on, so that one chunk runs as it did before")
+    with pytest.raises(O.PastBudgetBeforeAWholeChunk) as cut:
+        _run(law, dict(policy, work_budget=budget), resume=old)
+    assert cut.value.record["chunks"] == 2 and cut.value.record["units"] >= budget, (
+        "943: with no whole chunk in its state there is nothing to end on, and the budget is a ceiling all the same")
 
 
 def test_a_chunk_stopped_at_a_point_of_work_stops_alike_on_both_engines_and_goes_on_to_the_chunk_never_stopped(

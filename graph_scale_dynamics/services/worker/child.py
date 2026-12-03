@@ -11,7 +11,8 @@ import psutil
 import sys
 from pathlib import Path
 
-from graph_scale_dynamics.observability.child_diagnostics import enable_fatal_tracebacks, write_terminal_receipt
+from graph_scale_dynamics.observability.child_diagnostics import (
+    PAST_BUDGET_CLASS, enable_fatal_tracebacks, write_terminal_receipt)
 from graph_scale_dynamics.observability.evidence_sources import runtime_import_snapshot
 from graph_scale_dynamics.artifact_store.blobstore import BlobStore
 from graph_scale_dynamics.artifact_store.streaming_envelope import publish_envelope_artifacts
@@ -26,7 +27,8 @@ from graph_scale_dynamics.services.worker.engine_registry import engine_sources_
 
 RUN_ENGINE: dict = {}
 from graph_scale_dynamics.engine.engine import COMPATIBLE_ENGINE_VERSIONS, ENGINE_VERSION
-from graph_scale_dynamics.scaleflow.one_shot import ONE_SHOT_CONTRACT, ONE_SHOT_CONTRACTS, StopRequested, run_one_shot
+from graph_scale_dynamics.scaleflow.one_shot import (
+    ONE_SHOT_CONTRACT, ONE_SHOT_CONTRACTS, PastBudgetBeforeAWholeChunk, StopRequested, run_one_shot)
 
 STOPPED_EXIT_CODE = 75
 from graph_scale_dynamics.artifact_store.resume_state import (
@@ -208,6 +210,10 @@ def main(argv: list[str]) -> int:
             receipt, status="failure", stage="simulation_child", exc=exc,
             extra={"error_class": "deployment_provenance_fence", "retryable": True},
         )
+        raise
+    except PastBudgetBeforeAWholeChunk as exc:
+        write_terminal_receipt(receipt, status="failure", stage="simulation_child", exc=exc,
+                               extra={"error_class": PAST_BUDGET_CLASS, "retryable": False, "work": exc.record})
         raise
     except BaseException as exc:
         write_terminal_receipt(receipt, status="failure", stage="simulation_child", exc=exc)

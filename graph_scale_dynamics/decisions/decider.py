@@ -85,7 +85,7 @@ def _given_rungs(store: Store, campaign_id: str, law: str, evidence: dict, polic
 
 def decision_inputs(law: str, rungs: list, policy: Policy, *, failed_seeds=None, failed_analyses=None,
                     standing=None, deep_lane_in_flight=None, gate=None, chains=None, starts_reading=None,
-                    evidence_failed=None, graphs_to_n=None, learned=None) -> dict:
+                    evidence_failed=None, graphs_to_n=None, learned=None, past_budget_seeds=None) -> dict:
     return {"contract": DECISION_INPUTS_CONTRACT, "law": str(law),
             **({"chains": {str(name): [asdict(rung) for rung in rows] for name, rows in chains.items()},
                 "chain_order": [str(name) for name in chains], "last_rung_completes": True}
@@ -101,6 +101,7 @@ def decision_inputs(law: str, rungs: list, policy: Policy, *, failed_seeds=None,
             **({"evidence_failed": str(evidence_failed)} if evidence_failed else {}),
             **({"graphs_to_n": int(graphs_to_n)} if evidence_failed and graphs_to_n else {}),
             **({"learned": dict(learned)} if learned else {}),
+            **({"past_budget_seeds": {str(k): v for k, v in past_budget_seeds.items()}} if past_budget_seeds else {}),
             "policy": asdict(policy), "policy_fingerprint": policy_fingerprint(policy),
             "rules_revision": rules_revision(policy), "engine": ENGINE_VERSION}
 
@@ -426,13 +427,15 @@ def decide_pass(store: Store, campaign_id: str, policy: Policy = Policy(), *, ho
                                      standing=evidence.get("standing"), deep_lane_in_flight=dict(lanes),
                                      gate=gate, chains=every, starts_reading=starts_reading,
                                      evidence_failed=evidence.get("evidence_failed"), graphs_to_n=graphs_to_n,
-                                     learned=learned)
+                                     learned=learned, past_budget_seeds=evidence.get("past_budget_seeds"))
             context = {"lane_occupancy": {str(n): c for n, c in lanes.items()},
                        "queue_depth": queue_at_start + enqueued, "pass_position": position,
                        "pass_size": len(order), "competing_for_lanes": competing,
                        "rank_among_competitors": (again.index(law) if law in again else None)}
             context_of_the_rules = dict(failed_seeds=evidence.get("failed_seeds"),
                                         failed_analyses=evidence.get("failed_analyses"),
+                                        **({"past_budget_seeds": evidence["past_budget_seeds"]}
+                                           if evidence.get("past_budget_seeds") else {}),
                                         standing=evidence.get("standing"), deep_lane_in_flight=lanes, gate=gate,
                                         **({"evidence_failed": evidence["evidence_failed"],
                                             **({"graphs_to_n": graphs_to_n} if graphs_to_n else {})}

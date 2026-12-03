@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 942
+# Handoff: the state of GSD at build 943
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -69,11 +69,11 @@ the mean degree only; search at 4,096 and confirm at 16,384; a cut seed ran out 
 `cooling` is for laws with a temperature; a design with no seeds draws them at the start; the engine on a GPU
 (`docs/ROADMAP.md`).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`): the first chunk priced from two sizes below if the operator says yes
-(943), then 185's and 186's bundles and dexes read,
+**What to build** (`docs/agent/NEXT_BUILD.md`): 185's and 186's bundles and dexes read (944),
 then the paper's keepers as a gate once their criterion holds. 938 and 939 answered the operator's points on 185's
-pages; 940 ranked every zone's central law by what it heals, 941 ran the clearers longer and larger, and 942 answered their
-points of 2026-12-03 11:27. What 929 to 942 made, one line each: `docs/WHERE_WE_ARE.md`, "What 800 to 942 changed";
+pages; 940 ranked every zone's central law by what it heals, 941 ran the clearers longer and larger, 942 answered their
+points of 2026-12-03 11:27 and 943 made a seed's budget a ceiling from its first chunk. What 929 to 943 made, one line
+each: `docs/WHERE_WE_ARE.md`, "What 800 to 943 changed";
 in full, each build's notes.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
@@ -92,7 +92,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 942: `docs/WHERE_WE_ARE.md`, "What 800 to 942 changed".
+184. 928: the handover. 929 to 943: `docs/WHERE_WE_ARE.md`, "What 800 to 943 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -299,7 +299,7 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 * **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
   933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
-  order. 931 to 937 are for the next study. 938 to 942 went to the operator as their archives alone: their session
+  order. 931 to 937 are for the next study. 938 to 943 went to the operator as their archives alone: their session
   could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`.
 * **Studies 185 and 186** (931, 935) are designed and their criteria committed: 184's design, its last dex taken as
   recorded and verified one reading a zone first, 185 on seeds 0 to 2 and 186 on seeds 3 to 5. Theirs to start, both
@@ -310,8 +310,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
 * **Asked on 2026-12-01 and not yet built** (`docs/HISTORY.md`): the law page's third and fourth tabs as
   sixteen plots, each start's degree (`docs/ROADMAP.md`); a size between rungs and the first seed read at once,
   which wait until the zoning loop is right (2026-12-02 05:08). **Answered 2026-12-03 10:11**: the laws that
-  clear a damage run longer and larger (941). **Asked at 942**: whether a first chunk is priced from the law's two
-  sizes below (943). A GPU: answered (`docs/ROADMAP.md`).
+  clear a damage run longer and larger (941). **Answered at 942 and 943**: a seed's budget a ceiling from its first
+  chunk, the price fitted over three sizes (943). A GPU: answered (`docs/ROADMAP.md`).
 * **The plan to 930 and its questions** (`docs/ROADMAP.md`, "Next, in order", item 2, and "Questions for the
   operator"): a size between rungs kept out of the frozen score; whether a manual push stops the zone search too.
   Answered at 17:40: two reserves of 10 GB; the tabs' plots ours to choose for now.

@@ -5,12 +5,23 @@ import time
 from graph_scale_dynamics.domain import chain_list as CL
 from graph_scale_dynamics.scaleflow.engine_door import RestoreInterrupted, run_simulation
 from graph_scale_dynamics.scaleflow import equilibration as eq
+from graph_scale_dynamics.observability.child_diagnostics import PAST_BUDGET_TEXT
 
 ONE_SHOT_CONTRACT = eq.SAMPLING_CURRENT
 ONE_SHOT_CONTRACTS = (eq.SAMPLING_1, ONE_SHOT_CONTRACT)
 
 RESUME_CONTRACT = "one-shot-resume-1"
 SAVE_EVERY_UNITS = 8 * 10 ** 12
+
+
+
+
+class PastBudgetBeforeAWholeChunk(RuntimeError):
+    def __init__(self, record: dict):
+        self.record = dict(record)
+        super().__init__(f"{PAST_BUDGET_TEXT}: {int(record['units']):,} units of work, its budget "
+                         f"{int(record['budget']):,}, at move {int(record['at_move']):,} of the chain from "
+                         f"{record.get('chain')} at x{int(record['multiplier'])}")
 
 
 class StopRequested(Exception):
@@ -98,8 +109,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     cut_inside = None
     units_at_the_last_save = units_of_a_checkpoint(checkpoint, weights_in_order)
     while True:
-        stop_at = work_stop(budget if history and envelope is not None else None, save_every_units,
-                            units_at_the_last_save)
+        stop_at = work_stop(budget, save_every_units, units_at_the_last_save)
         try:
             chunk = simulate(
                 candidate_spec, n, seed, record_points=record_points,
@@ -118,8 +128,11 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             raise
         termination = chunk.get("termination") or {}
         if chunk.get("stopped"):
-            at_the_budget = (termination.get("reason") == "work_budget" and history and envelope is not None
-                             and int(chunk["work_units"]) >= budget)
+            at_the_budget = termination.get("reason") == "work_budget" and int(chunk["work_units"]) >= budget
+            if at_the_budget and not (history and envelope is not None):
+                raise PastBudgetBeforeAWholeChunk({
+                    "budget": int(budget), "units": int(chunk["work_units"]), "at_move": int(termination["at_move"]),
+                    "chain": termination.get("chain_stopped"), "multiplier": int(multiplier), "chunks": len(history)})
             if at_the_budget:
                 terminal_reason = "budget"
                 cut_inside = {"multiplier": int(multiplier), "chain": termination.get("chain_stopped"),

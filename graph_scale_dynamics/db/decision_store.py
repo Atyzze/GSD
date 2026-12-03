@@ -333,14 +333,19 @@ class DecisionStore:
         from graph_scale_dynamics.decisions.evidence import (
             _b143_rung_sampling_state, _build_four_rung_phenotype, _rung_cell)
         from graph_scale_dynamics.scheduling.base_block import base_sizes
-        failed = {int(r["n"]): int(r["c"]) for r in self.repo.conn.execute(
-            "SELECT n,COUNT(*) c FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' "
-            "AND status='failed' GROUP BY n", (str(campaign_id), str(law))).fetchall()}
+        from graph_scale_dynamics.observability.child_diagnostics import PAST_BUDGET_TEXT
+        failed, past = {}, {}
+        for r in self.repo.conn.execute(
+                "SELECT n,error FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' "
+                "AND status='failed'", (str(campaign_id), str(law))).fetchall():
+            held = past if PAST_BUDGET_TEXT in str(r["error"] or "") else failed
+            held[int(r["n"])] = held.get(int(r["n"]), 0) + 1
         unanalysed = {int(r["n"]): int(r["c"]) for r in self.repo.conn.execute(
             "SELECT a.n,COUNT(*) c " + _UNSUPERSEDED_FAILED_ANALYSIS + " GROUP BY a.n",
             (str(campaign_id), str(law), self.analysis_contract(campaign_id))).fetchall()}
-        if failed or unanalysed:
-            return {"entries": {}, "phenotype": None, "failed_seeds": failed, "failed_analyses": unanalysed}
+        if failed or unanalysed or past:
+            return {"entries": {}, "phenotype": None, "failed_seeds": failed, "failed_analyses": unanalysed,
+                    **({"past_budget_seeds": past} if past else {})}
         if self.requeue_cancelled_analyses(campaign_id, law):
             return {"pending": True, "pending_reasons": [CANCELLED_ANALYSIS_REQUEUED]}
         rebuild = self.repo.conn.execute(

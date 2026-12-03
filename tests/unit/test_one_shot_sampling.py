@@ -77,8 +77,14 @@ def test_mean_degree_cap_stops_the_chain_and_refuses_every_probe(law, policy):
     assert curves == {}
 
 
+def _first_chunk_and_one(law, policy, n: int) -> int:
+    whole = run_one_shot(law, n, 1, one_shot=policy, initial_multiplier=4)
+    return int(whole["sampling_checkpoints"][0]["work_units"]) + 1
+
+
 def test_budget_exit_keeps_the_trajectory_so_far(law, policy):
-    envelope = run_one_shot(law, 1024, 1, one_shot=dict(policy, work_budget=1), initial_multiplier=4)
+    budget = _first_chunk_and_one(law, policy, 1024)
+    envelope = run_one_shot(law, 1024, 1, one_shot=dict(policy, work_budget=budget), initial_multiplier=4)
     terminal = envelope["rung_terminal"]
     assert terminal["reason"] == "budget" and terminal["work"]["contract"] == WORK_RECORD_CONTRACT
     assert terminal["work"]["next_chunk_predicted"] > 0 and len(envelope["sampling_checkpoints"]) == 1
@@ -117,10 +123,12 @@ def _identity_fields(envelope, law):
     return cid
 
 
-@pytest.mark.parametrize("override", [{}, {"mean_degree_cap": 4.0}, {"work_budget": 1}])
+@pytest.mark.parametrize("override", [{}, {"mean_degree_cap": 4.0}, {"work_budget": "its first chunk and one"}])
 def test_every_exit_publishes_through_the_streaming_envelope_contract(tmp_path, law, policy, override):
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.artifact_store.streaming_envelope import publish_envelope_artifacts
+    if override.get("work_budget"):
+        override = {"work_budget": _first_chunk_and_one(law, policy, 256)}
     envelope = run_one_shot(law, 256, 1, one_shot=dict(policy, **override), initial_multiplier=4)
     cid = _identity_fields(envelope, law)
     assert envelope["moves"] == envelope["sweeps"] * 256
