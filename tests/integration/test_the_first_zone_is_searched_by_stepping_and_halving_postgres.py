@@ -245,8 +245,12 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         assert more["did"] == "more_seeds" and more["seeds"] == [max(seeds_before) + 1 + i for i in range(3)] and more["queued"] == 3, (
             "939: three new seeds of a size the law ran, numbered after its last")
         again = {int(row["seed"]) for row in push.run_rows(repo, current["law"]) if int(row["n"]) == ran
-                 and str(row["campaign_id"]) == home}
-        assert again == seeds_before | set(more["seeds"])
+                 and str(row["campaign_id"]) in (home, more["campaign"])}
+        assert again >= seeds_before | set(more["seeds"])
+        marked = repo.conn.execute("SELECT DISTINCT requested_by FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? "
+                                   "AND seed>?", (more["campaign"], current["law"], ran, max(seeds_before))).fetchall()
+        assert [row["requested_by"] for row in marked] == ["more seeds, on the operator's press"], (
+            "944: a press is marked, run before any other work and never given back to the mode")
         one = focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": ran, "count": 1})
         assert one["seeds"] == [max(more["seeds"]) + 1] and one["queued"] == 1, "942: one more seed, on a press for one"
         for wrong in (0, 4, True, "3"):

@@ -101,7 +101,9 @@ def climbed_of(repo, state: dict | None, law: str) -> list[int]:
     camp = push_campaign_of(state)
     if not camp:
         return []
-    return sorted(n for n, rung in push_ladder.rungs(repo, str(camp), str(law)).items()
+    from graph_scale_dynamics.operations import kept_runs
+    return sorted(n for n, rung in push_ladder.rungs(repo, str(camp), str(law),
+                                                     kept=kept_runs.elsewhere(repo, str(camp), str(law))).items()
                   if int(rung.get("done") or 0) >= push_ladder.SEEDS)
 
 

@@ -200,7 +200,7 @@ check('922: a trend is derived from the numbers the chains\u2019 plots already d
 
 check('the flow chart is read before the screening table', () => {
   const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
-  const assemble = page.indexOf('root.append(tabs.bar, tabs.said, tabs.pane.chains, tabs.pane.flow, tabs.pane.curves, tabs.pane.run, tabs.pane.sizes, tabs.pane.record, tabs.pane.dex)');
+  const assemble = page.indexOf('root.append(tabs.bar, tabs.pane.chains, tabs.pane.flow, tabs.pane.curves, tabs.pane.run, tabs.pane.sizes, tabs.pane.record, tabs.pane.dex)');
   if (assemble < 0) throw new Error('921: the tabs are not assembled in an explicit order, the chains first and the run\u2019s record last');
   if (!page.includes('tabs.pane.record.append(thermSection, contextSection)')) throw new Error('the screening is not read before the context');
   if (!page.includes("'candidate context'")) {
@@ -709,9 +709,11 @@ check('the eight starts: each its own colour, in the page\u2019s order, the char
   const app = makeElement('div');
   sandbox.renderTwoChains(app, { ...payload, space_score: SPACE_SCORE, starts_reading: STARTS_READING });
   const items = nodesWhere(app, (n) => hasClass(n, 'tc-key-item'));
-  const shown = items.map((n) => String(n.children[n.children.length - 1].textContent ?? n.children[n.children.length - 1]));
-  const wanted = ['empty', 'random', 'triangular', 'square', 'cubic', 'bcc', 'fcc', 'tesseract'];
-  if (shown.join(',') !== wanted.join(',')) throw new Error(`the page shows the starts as ${shown}, not ${wanted}`);
+  const shown = items.map((n) => String(n.children[1].textContent ?? n.children[1]));
+  const wanted = ['empty', 'random', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'];
+  if (shown.join(',') !== wanted.join(',')) throw new Error(`944: the page does not show the starts by their dimension, then their degree: ${shown}, not ${wanted}`);
+  const geometry = items.map((n) => (n.children[2] ? String(n.children[2].textContent) : ''));
+  if (geometry.join(',') !== '⟨d⟩ 0,⟨d⟩ 2.8,2D ⟨d⟩ 4,2D ⟨d⟩ 6,3D ⟨d⟩ 6,3D ⟨d⟩ 8,3D ⟨d⟩ 12,4D ⟨d⟩ 8') throw new Error(`944: each start does not say its dimension and its mean degree at the start, the random one its own draw: ${geometry}`);
   const inks = items.map((n) => (/var\(--start-[a-z-]+/.exec(String(n.children[0].attributes.style)) || [''])[0]);
   if (new Set(inks).size !== 8 || inks.some((ink) => !ink)) throw new Error(`two starts share a colour: ${inks}`);
   wanted.forEach((name, i) => { if (inks[i] !== `var(--start-${name}`) throw new Error(`${name} is drawn in ${inks[i]}`); });
@@ -1302,9 +1304,11 @@ async function pageChecks() {
     throw new Error(`the rungs table is not one row a size: ${rows.map((r) => String(r.children[0].textContent))}`);
   }
   if (nodesWhere(tables[0], (n) => hasClass(n, 'ec-chain')).length) throw new Error('the rungs table still repeats every chain’s reading');
-  const pushes = nodesWhere(root, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-toggle'));
-  if (pushes.length !== 1 || String(pushes[0].textContent) !== 'push to the N limit') throw new Error('the law page has no push to the N limit toggle (889)');
-  if (!asked.some((u) => u.includes('/api/focus/top'))) throw new Error('the law page does not ask whether its law is pushed');
+  if (nodesWhere(root, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-toggle')).length) throw new Error('944: the header still has a push to the N limit toggle: the controls push');
+  const headerSnaps = nodesWhere(root, (n) => hasClass(n, 'header-controls')).flatMap((h) => nodesWhere(h, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap')));
+  if (headerSnaps.length !== 1) throw new Error('944: the picture button is not beside the repro buttons');
+  if (nodesWhere(root, (n) => n.tagName === 'CODE' && hasClass(n, 'hdr-hash')).length) throw new Error('944: the header still shows the short hash');
+  if (nodesWhere(root, (n) => n.tagName === 'SUMMARY' && String(n.textContent).startsWith('what this law is')).length) throw new Error('944: the identity is still folded under a line');
   if (!asked.some((u) => u.includes(`/api/focus/law?law=${id}&campaign=1`))) throw new Error('the law page does not ask for its law\u2019s class and zone (914)');
   const tabButtons = nodesWhere(root, (n) => n.tagName === 'BUTTON' && n.attributes['data-law-tab-button']);
   if (tabButtons.map((n) => String(n.textContent)).join('|') !== 'the chains over N|trends, flow and score|the probes\u2019 curves|over the run|sizes and graphs|the run\u2019s record|in the dex') {
@@ -1316,8 +1320,7 @@ async function pageChecks() {
   if (panes.map((n) => String(n.attributes.class)).join('|') !== ['law-tab', ...Array(6).fill('law-tab law-tab-off')].join('|')) {
     throw new Error(`921: the page opens on the chains and folds the rest: ${panes.map((n) => String(n.attributes.class)).join('|')}`);
   }
-  const said = nodesWhere(root, (n) => n.attributes.id === 'lawTabSaid')[0];
-  if (!said || !String(said.textContent).startsWith('every chain of the law over N')) throw new Error('938: the tab shown is not said in a line under the tabs');
+  if (nodesWhere(root, (n) => n.attributes.id === 'lawTabSaid').length) throw new Error('944: the tab shown is still said in a line under the tabs');
   const inPane = (name, pred) => nodesWhere(paneOf(name), pred).length;
   if (inPane('chains', (n) => n.attributes.id === 'twoChains') !== 1 || inPane('chains', (n) => n.tagName === 'H2') !== 1) {
     throw new Error('921: the first tab is the chains, their plots and their table, and nothing else');
@@ -1350,7 +1353,7 @@ async function pageChecks() {
       || String(tabButtons[5].attributes.class) !== 'law-tab-button shown' || tabButtons[0].attributes['aria-selected'] !== 'false') {
     throw new Error('921: a click on a tab shows its pane and folds the others');
   }
-  if (!String(said.textContent).startsWith('how the chains mixed')) throw new Error('938: the line under the tabs does not follow the tab shown');
+  if (!String(tabButtons[5].attributes.title).startsWith('how the chains mixed')) throw new Error('944: a tab says what it holds when the pointer rests on it');
   await draw();
   const again = nodesWhere(documentStub.getElementById('app'), (n) => n.attributes['data-law-tab']);
   if (String(again[5].attributes.class) !== 'law-tab') throw new Error('921: a page drawn again, as it is every fifteen seconds of new readings, keeps the tab that was open');
@@ -1359,37 +1362,41 @@ async function pageChecks() {
   const place = nodesWhere(root, (n) => hasClass(n, 'candidate-place'));
   if (place.length !== 1) throw new Error(`${place.length} blocks of class, zone and push on the law page`);
   const placeText = String(place[0].textContent);
-  ['changes square, keeps bcc', 'class K3f9a1c, zone 4 of the Dex and Top pages', 'its eight starts at N=4,096',
+  ['changes square, keeps bcc', 'class K3f9a1c, zone 4 of the Dex and Top pages',
     'its centre of the zone around S182-C8-G94, region Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
     '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', 'about 11 min',
-    '1.1 GiB', '4.5 GiB', 'about 1.4 h', ' N^1.38', ' N^0.56', ' auto', 'a push never skips a rung', 'on a threshold, classed as recorded: bcc', 'read by scheme 915',
-    'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)', ' 60 s left', ' 8 min left', ' 85 min left'].forEach((wanted) => {
+    '1.1 GiB', '4.5 GiB', 'about 1.4 h', 'N^1.38', 'N^0.56', ' auto',
+    'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)', '60 s left', '8 min left', '85 min left'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
+  });
+  const className = nodesWhere(place[0], (n) => hasClass(n, 'place-class-name'))[0];
+  ['its eight starts at N=4,096', 'on a threshold, classed as recorded: bcc', 'read by scheme 915'].forEach((wanted) => {
+    if (!className || !String(className.attributes.title).includes(wanted)) throw new Error(`944: the class's name does not keep "${wanted}" for a pointer resting on it`);
+    if (placeText.includes(wanted)) throw new Error(`944: the class still spells "${wanted}" out on the page`);
   });
   ['0.65 for a push', 'core-hours', 'whole and read', 'evolving, 1 unfreezing', 'automatic, ran'].forEach((gone) => {
     if (placeText.includes(gone)) throw new Error(`942: the push table still says "${gone}": its columns are N, time, memory, seeds, progress and one button`);
   });
   const pushHeads = nodesWhere(place[0], (n) => n.tagName === 'TH').map((n) => String(n.textContent));
-  if (!pushHeads.join('|').endsWith('N|time a seed|memory a seed|seeds|progress|push')) throw new Error(`942: the push table's columns are not N, time, memory, seeds, progress and push: ${pushHeads.join('|')}`);
+  if (!pushHeads.join('|').endsWith('N|time a seed|growth|memory a seed|growth|seeds|progress|push')) throw new Error(`944: the controls' columns are not N, time, growth, memory, growth, seeds, progress and push: ${pushHeads.join('|')}`);
   const bars = nodesWhere(place[0], (n) => hasClass(n, 'push-seed'));
   const kinds = bars.map((n) => String(n.attributes.class).replace('push-seed push-seed-', ''));
-  if (kinds.join(' ') !== 'probing to-probe whole whole whole whole running unfreezing stored waiting failed waiting') {
-    throw new Error(`920: the push table does not draw a bar for every seed of every size in its state: ${kinds.join(' ')}`);
-  }
+  if (kinds.join(' ') !== 'probing running unfreezing') throw new Error(`944: the controls draw a bar for a seed not running: ${kinds.join(' ')}`);
+  const widths = bars.map((n) => String(n.attributes.style));
+  if (widths.join(' ') !== 'width:156px width:76px width:76px') throw new Error(`944: one seed running takes the whole width, two share it: ${widths.join(' ')}`);
   const fills = bars.map((n) => String(n.children[0].attributes.style));
-  if (fills[0] !== 'width:50%' || fills[1] !== 'width:0%' || fills[3] !== 'width:100%' || fills[6] !== 'width:50%' || fills[7] !== 'width:25%' || fills[8] !== 'width:31%' || fills[9] !== 'width:0%' || fills[10] !== 'width:100%') {
-    throw new Error(`920: a bar is as long as its seed's time so far of a seed's time at that size: ${fills.join(' | ')}`);
+  if (fills.join(' ') !== 'width:50% width:50% width:25%') throw new Error(`920: a bar is as long as its seed's time so far of a seed's time at that size: ${fills.join(' | ')}`);
+  if (String(bars[0].attributes.title) !== 'seed 0: probing; read in about 30 s' || String(bars[2].attributes.title) !== 'seed 1: taking up its saved state; 3 min of it before it was stopped') {
+    throw new Error(`944: a bar says its seed's state and what is left: ${bars[0].attributes.title} | ${bars[2].attributes.title}`);
   }
-  if (!String(bars[7].attributes.title).includes('seed 1: taking up its saved state; evolved 3 min so far (3 min of it before it was stopped), about 8 min left')
-      || !String(bars[10].attributes.title).includes('its run failed; evolved 12 s: out of memory')) {
-    throw new Error(`920: a bar says its seed's state, its time and what is left: ${bars[7].attributes.title} | ${bars[10].attributes.title}`);
+  const clocks = nodesWhere(place[0], (n) => hasClass(n, 'push-clock'));
+  if (clocks.map((n) => String(n.textContent)).join(' ') !== '0:30 5:20 2:40' || clocks.some((n) => !/^\d+$/.test(String(n.attributes['data-from'])))) {
+    throw new Error(`944: a seed running has no clock of the time it has run: ${clocks.map((n) => String(n.textContent)).join(' ')}`);
   }
-  if (!String(bars[0].attributes.title).includes('seed 0: probing; evolved 27 s; probed 30 s so far, the probes about 30 s more; read in about 30 s')
-      || !String(bars[1].attributes.title).includes('seed 1: to probe; evolved 28 s, the probes about 60 s; read in about 60 s')) {
-    throw new Error(`939: a seed whose chains ended says it is probed, for how long and what is left: ${bars[0].attributes.title} | ${bars[1].attributes.title}`);
-  }
+  sandbox.pushTick(clocks.slice(0, 1), Number(clocks[0].attributes['data-from']) + 95000);
+  if (String(clocks[0].textContent) !== '1:35') throw new Error(`944: a clock does not tick: ${clocks[0].textContent}`);
   const counted = () => nodesWhere(nodesWhere(documentStub.getElementById('app'), (n) => hasClass(n, 'candidate-place'))[0], (n) => n.tagName === 'TD' && hasClass(n, 'push-count')).map((n) => String(n.textContent));
-  if (counted().join('|') !== '3|3|3|1|3|0 +1 queued|0 +2 queued') throw new Error(`942: the seeds column is not the seeds read so far with those queued beside them: ${counted().join('|')}`);
+  if (counted().join('|') !== '3|3|3|1|3|0 1 paused|0 +2 queued') throw new Error(`944: the seeds column is not the seeds read so far with those queued and those paused beside them: ${counted().join('|')}`);
   const named = nodesWhere(place[0], (n) => hasClass(n, 'candidate-param-chip'));
   if (named.length !== 1 || !/gsd-term-chip[\s\S]*degree_cube_sum/.test(String(named[0].innerHTML))) {
     throw new Error(`919: "term 1 c0" does not carry its term's chip: ${named.map((n) => String(n.innerHTML)).join(' | ').slice(0, 400)}`);
@@ -1403,9 +1410,8 @@ async function pageChecks() {
   const rungRows = nodesWhere(place[0], (n) => n.tagName === 'TR' && /^push-row-/.test(String(n.attributes.class || '')));
   if (rungRows.map((n) => String(n.children[0].textContent)).join(',') !== '64 auto,256 auto,1,024 auto,4,096 auto,16,384,65,536,262,144') throw new Error(`938: the push table is not a row a rung from 64, the four automatic marked: ${rungRows.map((n) => String(n.children[0].textContent))}`);
   if (rungRows.map((n) => n.attributes.class).join(' ') !== 'push-row-auto push-row-auto push-row-auto push-row-auto push-row-run push-row-ahead push-row-ahead') throw new Error('938: the four automatic rungs are not marked apart from the sizes a push buys');
-  const snaps = nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap'));
-  if (snaps.length !== 1 || !nodesWhere(rungRows[6], (n) => n === snaps[0]).length || !String(snaps[0].attributes.title).includes('A16')) throw new Error('942: the last rung has no button for a picture of the page to A16');
-  ['a push may use 68.0 GiB of this host’s 92.0 GiB with both reserves kept (10.0 GiB for the system, as much for the scouts beside it), 78.0 GiB with the scouts’ reserve given to it, 88.0 GiB with none kept',
+  if (nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap')).length) throw new Error('944: the picture button is still in the push table');
+  ['a push may use 68.0 GiB of this host’s 92.0 GiB, 78.0 GiB with the scouts’ reserve given to it, 88.0 GiB with none kept',
     'one seed fits to about N=240,000, N=275,000 and N=310,000 in that order, priced from N=4,096 and N=16,384',
     'it breaks at N=262,144, 75.0 GiB a seed, which fits with the scouts’ reserve given to the push'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`925: the push line does not say "${wanted}": ${placeText}`);
@@ -1414,8 +1420,8 @@ async function pageChecks() {
   await settle();
   if (posted.length !== 1 || posted[0].do !== 'more_seeds' || posted[0].n !== 16384 || posted[0].law !== id || posted[0].count !== 3) throw new Error(`942: +3 seeds does not ask for three more of its size: ${JSON.stringify(posted)}`);
   if (counted()[4] !== '3 +3 queued') throw new Error(`942: a press does not show its seeds queued at once: ${counted().join('|')}`);
-  const queuedBars = nodesWhere(nodesWhere(documentStub.getElementById('app'), (n) => hasClass(n, 'candidate-place'))[0], (n) => hasClass(n, 'push-seed') && String(n.attributes.title) === 'queued on your press: not begun');
-  if (queuedBars.length !== 3) throw new Error(`942: the seeds asked for are not drawn queued: ${queuedBars.length}`);
+  const queuedBars = nodesWhere(nodesWhere(documentStub.getElementById('app'), (n) => hasClass(n, 'candidate-place'))[0], (n) => hasClass(n, 'push-seed') && hasClass(n, 'push-seed-waiting'));
+  if (queuedBars.length) throw new Error(`944: a seed not begun still draws a bar: ${queuedBars.length}`);
   posted.pop();
   placePayload.reach.sizes[1].at_once = { both: 1, scouts: 1, none: 2 };
   const one = await draw();
@@ -1424,20 +1430,20 @@ async function pageChecks() {
   await oneMores[5].onclick();
   await settle();
   if (posted.length !== 1 || posted[0].count !== 1 || posted[0].n !== 65536) throw new Error(`942: +1 seed does not ask for one: ${JSON.stringify(posted)}`);
-  if (counted()[5] !== '0 +2 queued') throw new Error(`942: a second press adds to the seeds queued: ${counted().join('|')}`);
+  if (counted()[5] !== '0 +1 queued 1 paused') throw new Error(`944: a second press adds to the seeds queued: ${counted().join('|')}`);
   posted.pop();
   placePayload.reach.sizes[1].at_once = { both: 3, scouts: 3, none: 3 };
   const box = nodesWhere(documentStub.getElementById('app'), (n) => hasClass(n, 'candidate-place'))[0];
+  const controls = nodesWhere(box, (n) => n.attributes.id === 'lawControls')[0];
   const fold = nodesWhere(box, (n) => n.tagName === 'BUTTON' && hasClass(n, 'place-fold'))[0];
-  if (!fold || String(box.attributes.class) !== 'candidate-place') throw new Error('942: the class box has no fold, or opens folded');
+  if (!controls || !fold || String(controls.attributes.class) !== 'law-controls') throw new Error('944: the controls have no fold, or open folded');
+  if (nodesWhere(controls, (n) => hasClass(n, 'dex-cond')).length) throw new Error('944: the class is still inside the controls');
   fold.onclick();
-  if (String(box.attributes.class) !== 'candidate-place place-folded') throw new Error('942: the fold does not fold the class box');
-  const summary = nodesWhere(box, (n) => hasClass(n, 'place-fold-summary')).map((n) => String(n.textContent));
-  if (summary.join('') !== 'its push ended at N=16,384 · N=4,096: 1 of 3 read, 60 s left · N=65,536: 0 of 3 read, 8 min left · N=262,144: 0 of 3 read, 85 min left') throw new Error(`942: the folded box does not keep a line of what runs and what is left: ${summary.join('')}`);
-  const kept = nodesWhere(box, (n) => n.tagName === 'DIV' && hasClass(n, 'place-keep')).length;
-  if (kept !== 2) throw new Error(`942: the folded box keeps ${kept} lines, not its class and that line`);
+  if (String(controls.attributes.class) !== 'law-controls place-folded' || String(box.attributes.class) !== 'candidate-place') throw new Error('944: the fold does not fold the controls alone');
+  const summary = nodesWhere(controls, (n) => hasClass(n, 'law-controls-head')).map((n) => String(n.textContent));
+  if (summary.join('') !== '▸controlsits push ended at N=16,384 · N=4,096: 1 of 3 read, 60 s left · N=65,536: 0 of 3 read, 8 min left · N=262,144: 0 of 3 read, 85 min left') throw new Error(`944: the folded controls do not keep a line of what runs and what is left: ${summary.join('')}`);
   fold.onclick();
-  if (String(box.attributes.class) !== 'candidate-place') throw new Error('942: the fold does not open again');
+  if (String(controls.attributes.class) !== 'law-controls') throw new Error('944: the fold does not open again');
   placePayload.cost.sizes[5].run = false;
   const savedRuns = placePayload.runs.sizes;
   placePayload.runs.sizes = savedRuns.slice(0, 2);

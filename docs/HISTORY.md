@@ -2241,6 +2241,18 @@ made; a time without a Z is the operator's local time.
   when the cut colum itself is already showing"). 942. The passphrase is the folder's own file, never the build's,
   said to them before it was made. Why work passes the cap was answered the same day (93 of 37,726 seeds, every one in
   its first chunk, priced from the size below); pricing it from the two sizes below was asked as 943.
+* **The overhaul, and the handover before it** (2026-12-03 13:26 to 14:21). On the law page: "when I click push
+  to, it doesnt just push to that, it also redoes every single seed from scratch [...] so that's not correct";
+  "within 4-8s the page should start reflecting that you've queued up more seed(s)"; when that stops work put first,
+  a box: "see other priority work [...] OR, pause/delay that and push your latest preference through". On the data:
+  "treating each chain start as its own island makes more sense [...] why not instead just apply the same mean
+  degree cap equally over all chain starts?"; "our twin start isnt a kernel of truth anymore, the class is"; "perhaps
+  these 'campaigns' need to be renamed/retired called back to batches"; "its time for a simplification without
+  functionality reduction". And: "1 more build to apply to the existing 185 study [...] then do the handover that will
+  prep it for 186 with the new data/cleaned fundamentals and then the new agent can get to town on that in a new clean
+  fresh context while 185 can continue to function as a our last stable reference point". 944: the push keeps the
+  seeds its law ran, a press runs first and asks before it pauses the push, the law page's controls stand apart from
+  its class; the overhaul's brief and its inventory (`docs/agent/NEXT_BUILD.md`, `docs/agent/INVENTORY.md`).
 * **A budget is a ceiling, from the first chunk** (2026-12-03 12:04, on that question: "I think yes, what do you
   think? what gives the most clear/sensible code practices? to me, setting a budget that then doesnt get respect or
   went over feels like a bug"; 12:42: "Why 2? Why not look over 3 rungs as well? but yes agreed with the general

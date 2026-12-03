@@ -34,9 +34,14 @@ MODE_YIELD_REST_SECONDS = 60
 
 
 def mode_yield_reason(repo, job: dict) -> str | None:
-    from graph_scale_dynamics.operations import modes
-    if str(job.get("kind") or "simulate") != "simulate" or job.get("n") is None:
+    from graph_scale_dynamics.scheduling import pressed
+    if str(job.get("kind") or "simulate") != "simulate" or job.get("n") is None or pressed.is_pressed(job):
         return None
+    return _mode_reason(repo, job) or pressed.room_reason(repo, job)
+
+
+def _mode_reason(repo, job: dict) -> str | None:
+    from graph_scale_dynamics.operations import modes
     mode = modes.here(repo)
     if mode is None:
         return None
@@ -48,6 +53,7 @@ def mode_yield_reason(repo, job: dict) -> str | None:
 
 
 def release_defer_seconds(stop_reason: str | None) -> int | None:
-    if stop_reason == MODE_YIELD_REASON:
+    from graph_scale_dynamics.scheduling.pressed import YIELD_REASON
+    if stop_reason in (MODE_YIELD_REASON, YIELD_REASON):
         return MODE_YIELD_REST_SECONDS
     return park_seconds() if stop_reason == LANE_YIELD_REASON else None

@@ -1006,6 +1006,12 @@ def in_mode(offered: list, allowed: tuple[str, ...]) -> list:
 
 def claim_simulation_for_owner(repo: Repo, owner: str) -> dict | None:
     from graph_scale_dynamics.operations import modes
+    from graph_scale_dynamics.scheduling import pressed
+    if getattr(repo, "conn", None) is not None:
+        job = pressed.claim(repo, owner, lambda jid: repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS,
+                                                                    job_id=jid), lambda job: _admitted(repo, owner, job, None))
+        if job is not None:
+            return job
     mode = modes.here(repo)
     allowed = None if mode is None else tuple(str(c) for c in mode["campaigns"])
     if allowed is not None:

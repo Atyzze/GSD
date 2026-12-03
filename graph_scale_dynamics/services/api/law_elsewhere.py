@@ -50,24 +50,53 @@ def richer(repo, candidate_id: str, campaign_id: str, payload: list[dict]) -> li
     return [taken.get(n) or own[n] for n in sorted(set(own) | set(taken))]
 
 
+def _same_chains(repo, candidate_id: str, campaign_id: str):
+    from graph_scale_dynamics.operations import kept_runs
+    law = repo.candidate(str(candidate_id), str(campaign_id)) or {}
+    if not isinstance(law.get("spec"), dict):
+        return lambda other, n: False
+    keys: dict[tuple[str, int], str | None] = {}
+
+    def key(campaign: str, n: int) -> str | None:
+        if (campaign, n) not in keys:
+            keys[(campaign, n)] = kept_runs.wanted_key((repo.campaign(campaign) or {}).get("spec") or {},
+                                                       str(candidate_id), law["spec"], int(n))
+        return keys[(campaign, n)]
+    return lambda other, n: key(str(other), int(n)) is not None and key(str(other), int(n)) == key(str(campaign_id), int(n))
+
+
 def measurements(repo, candidate_id: str, campaign_id: str, rows: list[dict]) -> tuple[list[dict], list[dict]]:
     here: dict[int, list[dict]] = {}
     for row in rows:
         here.setdefault(int(row["n"]), []).append(row)
+    same = _same_chains(repo, candidate_id, campaign_id)
+    joined: dict[int, list[str]] = {}
     best: dict[int, tuple[str, list[dict]]] = {}
     for other in others(repo, candidate_id, campaign_id):
         by: dict[int, list[dict]] = {}
         for row in repo.measurements(str(candidate_id), _version(repo, other), other):
             by.setdefault(int(row["n"]), []).append(row)
         for n, found in by.items():
+            if _version(repo, other) == _version(repo, campaign_id) and same(other, n):
+                seeds = {row.get("seed") for row in here.get(n, [])}
+                more = [row for row in found if row.get("seed") not in seeds]
+                if more:
+                    here.setdefault(n, []).extend(more)
+                    joined.setdefault(n, []).append(str(other))
+                continue
             if len(found) > len(here.get(n, [])) and (n not in best or len(found) > len(best[n][1])):
                 best[n] = (other, found)
+    best = {n: pair for n, pair in best.items() if len(pair[1]) > len(here.get(n, []))}
+    if joined:
+        rows = [row for n in sorted(here) for row in here[n]]
+    said = [{"n": n, "campaigns": joined[n], "rows": len(here[n]), "joined": True} for n in sorted(joined)
+            if n not in best]
     if not best:
-        return list(rows), []
+        return list(rows), said
     kept = [row for row in rows if int(row["n"]) not in best]
     added = [row for n in sorted(best) for row in best[n][1]]
-    said = [{"n": n, "campaign": best[n][0], "rows": len(best[n][1]), "here": len(here.get(n, []))}
-            for n in sorted(best)]
+    said += [{"n": n, "campaign": best[n][0], "rows": len(best[n][1]), "here": len(here.get(n, []))}
+             for n in sorted(best)]
     return kept + added, said
 
 

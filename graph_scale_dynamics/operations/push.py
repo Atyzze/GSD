@@ -183,8 +183,25 @@ RUNGS = BASE + LADDER
 MEMORY_LEAST, MEMORY_MOST = 1.0, 2.0
 
 
+def pauses(repo, state: dict, law: str) -> dict | None:
+    from graph_scale_dynamics.operations import focus, modes, push_ladder
+    first = ahead(state, {})
+    camp = ((state or {}).get("campaigns") or {}).get(push_ladder.PUSH)
+    if first is None or str(first) == str(law) or not camp:
+        return None
+    above = modes.side_to(modes.here(repo))
+    rows = repo.conn.execute(
+        "SELECT n, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' "
+        "AND status='leased' AND n>? GROUP BY n", (str(camp), str(first), int(above))).fetchall()
+    if not rows:
+        return None
+    return {"law": str(first), "campaign": str(camp), "label": focus.label(repo, str(camp), str(first)),
+            "running": sum(int(row["c"]) for row in rows), "n": max(int(row["n"]) for row in rows),
+            "said": "pushing this law first pauses the seeds of the law first on the push list now, each saved"}
+
+
 def to(repo, law: str, n: int, *, campaign: str | None = None, room: str | None = None,
-       warned: bool = False) -> dict:
+       warned: bool = False, confirmed: bool = False) -> dict:
     from graph_scale_dynamics.operations import focus, modes, push_reach
     state = focus._loaded(repo)
     if not str(law or "").strip():
@@ -199,6 +216,9 @@ def to(repo, law: str, n: int, *, campaign: str | None = None, room: str | None 
     refused = push_reach.judge(push_reach.reading(repo, law, sizes(repo, law), LADDER), int(n), kept)
     if refused is not None:
         raise ValueError(push_reach.words(refused))
+    paused = pauses(repo, state, law)
+    if paused is not None and not confirmed:
+        return {"asks": paused, "pushed": laws(state), "to": int(n), "room": kept}
     held = state.setdefault(KEY, [])
     there = next((e for e in held if e.get("law") == law), None)
     if there is None:
@@ -394,19 +414,41 @@ def side_by_side(reach: dict, n: int) -> int | None:
     return int((row.get("at_once") or {}).get(push_reach.BOTH) or 0)
 
 
-def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: int | None = None) -> dict:
-    from graph_scale_dynamics.operations import focus, modes, push_ladder, push_reach
+def press_campaign(repo, state: dict, law: str, home: str, n: int) -> str:
+    from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES
+    from graph_scale_dynamics.operations import focus, kept_runs, push_ladder
+    camp = str(push_ladder.campaign(repo, state))
+    if camp == str(home):
+        return camp
+    spec = focus._spec_of(repo, str(home), str(law))
+    same = (kept_runs.wanted_key((repo.campaign(camp) or {}).get("spec") or {}, law, spec, int(n))
+            == kept_runs.wanted_key((repo.campaign(str(home)) or {}).get("spec") or {}, law, spec, int(n)))
+    if same:
+        push_ladder._held(repo, camp, str(law), spec)
+        return camp
+    row = repo.conn.execute("SELECT state FROM campaign_candidates WHERE campaign_id=? AND candidate_id=?",
+                            (str(home), str(law))).fetchone()
+    if row is not None and str(row["state"]) in TERMINAL_CANDIDATE_STATES:
+        raise ValueError(f"this law has ended in campaign {home} ({str(row['state']).lower()}) and its chains there are "
+                         f"not the push's: push it, and its seeds run in the push's campaign")
+    return str(home)
+
+
+def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: int | None = None,
+               may_pause: bool = False) -> dict:
+    from graph_scale_dynamics.operations import focus, push_ladder, push_reach
+    from graph_scale_dynamics.scheduling import pressed
     from graph_scale_dynamics.scheduling.limits import work_budget
     state = focus._loaded(repo)
     if not str(law or "").strip():
         raise ValueError("name the law to give more seeds")
-    law, campaign = _found(repo, state, str(law).strip(), campaign)
+    law, home = _found(repo, state, str(law).strip(), campaign)
     ran = sorted(int(row["seed"]) for row in repo.conn.execute(
-        "SELECT DISTINCT seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND n=? "
-        "AND seed IS NOT NULL", (str(campaign), str(law), int(n))).fetchall())
+        "SELECT DISTINCT seed FROM jobs WHERE candidate_id=? AND kind='simulate' AND n=? AND seed IS NOT NULL "
+        "AND status<>'cancelled'", (str(law), int(n))).fetchall())
     if not ran:
-        raise ValueError(f"N={int(n):,} has not run for this law in campaign {campaign}: push it there, which runs "
-                         f"every rung below it first")
+        raise ValueError(f"N={int(n):,} has not run for this law: push it there, which runs every rung below it first")
+    campaign = press_campaign(repo, state, str(law), str(home), int(n))
     reach = push_reach.reading(repo, law, sizes(repo, law), [int(n)])
     refused = push_reach.judge(reach, int(n), push_reach.BOTH)
     if refused is not None:
@@ -424,16 +466,30 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     seeds = list(range(max(ran) + 1, max(ran) + 1 + int(count)))
     made = int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(seeds),
                                    work_budget=int(work_budget(store.spec, int(n))), queue_order=0, named=seeds,
-                                   by="more seeds, on the operator's press") or 0)
-    mode = modes.here(repo) or {}
-    runs_now = str(campaign) in [str(c) for c in mode.get("campaigns") or []]
-    state.setdefault("events", []).append({"at": utc_now(), "more_seeds": focus.label(repo, campaign, law),
-                                           "n": int(n), "seeds": seeds})
+                                   by=pressed.BY + (f"; {pressed.MAY_PAUSE}" if may_pause else "")) or 0)
+    blocked = None if may_pause else pressed.blocked_by_the_push(repo)
+    if blocked is not None:
+        blocked["label"] = focus.label(repo, blocked["campaign"], blocked["law"])
+    state.setdefault("events", []).append({"at": utc_now(), "more_seeds": focus.label(repo, home, law),
+                                           "n": int(n), "seeds": seeds, "in": str(campaign)})
     focus.save(repo, state)
-    return {"law": law, "campaign": str(campaign), "n": int(n), "seeds": seeds, "queued": made,
-            "runs_now": runs_now, "side_by_side": fits,
-            "said": (f"{made} seed{'' if made == 1 else 's'} queued at N={int(n):,} (seeds {seeds[0]} to {seeds[-1]})"
-                     + ("" if runs_now else f"; campaign {campaign} runs once {modes.NAMES.get(modes.kind_of((repo.campaign(str(campaign)) or {}).get('spec')), 'its work')} runs"))}
+    return {"law": law, "campaign": str(campaign), "home": str(home), "n": int(n), "seeds": seeds, "queued": made,
+            "runs_now": blocked is None, "side_by_side": fits, "blocked": blocked,
+            "said": (f"{made} seed{'' if made == 1 else 's'} queued at N={int(n):,} (seeds {seeds[0]} to {seeds[-1]}), "
+                     + (f"to start once a worker is free: every worker runs {blocked['label']}, first on the push list"
+                        if blocked else "first in the queue: the next free worker takes them, within seconds"))}
+
+
+def let_pause(repo, law: str, n: int) -> dict:
+    from graph_scale_dynamics.scheduling import pressed
+    if not str(law or "").strip() or int(n) <= 0:
+        raise ValueError("name the law and the size its pressed seeds wait at")
+    moved = repo.conn.execute(
+        "UPDATE jobs SET requested_by=?, updated_utc=? WHERE candidate_id LIKE ? AND n=? AND kind='simulate' "
+        "AND status='queued' AND requested_by=?", (f"{pressed.BY}; {pressed.MAY_PAUSE}", utc_now(),
+                                                   f"{str(law).strip()}%", int(n), pressed.BY)).rowcount or 0
+    return {"law": str(law), "n": int(n), "may_pause": int(moved),
+            "said": f"{moved} pressed seed{'' if moved == 1 else 's'} at N={int(n):,} may pause the push's first law"}
 
 
 def probe_state(state: str, probe_status) -> str:
