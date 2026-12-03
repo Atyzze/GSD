@@ -49,4 +49,4 @@ now holds its flag under 100 KB with its readings in rows.
 
 ## Verification
 
-GATE_RESULT
+4636 passed, 41 skipped in 1808.53s (3 lanes at once)
