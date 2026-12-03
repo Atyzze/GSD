@@ -3,6 +3,7 @@ from __future__ import annotations
 import collections
 
 CONTRACT = "gsd-classes-1"
+ROW = "classes"
 UNSETTLED = "unsettled"
 ANCHORS = ("d1", "d2", "d3", "d4")
 SHORT = {"empty": "empty", "given": "random", "square": "square", "triangular": "triangular", "cubic": "cubic",

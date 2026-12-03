@@ -50,3 +50,43 @@ def seeds(repo, *, law: str | None = None) -> list[dict]:
     return [dict(row) for row in repo.conn.execute(
         f"SELECT law,n,seed,replicate,execution_key,runs,first_utc FROM seeds{where} ORDER BY law,n,seed",
         values).fetchall()]
+
+
+ZONE_COLUMNS = ("zone", "label", "batch", "kind", "stage", "class", "role", "central_law", "centre", "held_to",
+                "ended_utc")
+EDGE_COLUMNS = ("zone", "label", "edge", "param", "sign", "lo", "hi", "lo_law", "hi_law", "held", "changed")
+CLASS_COLUMNS = ("name", "words", "laws", "zones", "projection_916", "outcomes")
+OUTCOME_COLUMNS = ("name", "readings", "laws", "starts")
+JSON_COLUMNS = ("words", "zones", "projection_916", "outcomes", "starts")
+
+
+def _read(repo, view: str, columns, order: str) -> list[dict]:
+    out = []
+    for row in repo.conn.execute(f"SELECT {','.join(columns)} FROM {view} ORDER BY {order}").fetchall():
+        entry = dict(row)
+        for column in JSON_COLUMNS:
+            if isinstance(entry.get(column), str):
+                entry[column] = json.loads(entry[column])
+        out.append(entry)
+    return out
+
+
+def zones(repo) -> list[dict]:
+    return _read(repo, "zones", ZONE_COLUMNS, "zone,label")
+
+
+def zone_edges(repo) -> list[dict]:
+    return _read(repo, "zone_edges", EDGE_COLUMNS, "zone,label,edge")
+
+
+def classes(repo) -> list[dict]:
+    return _read(repo, "classes", CLASS_COLUMNS, "laws DESC,name")
+
+
+def law_class(repo) -> dict[str, str]:
+    return {str(row["law"]): str(row["class"]) for row in
+            repo.conn.execute("SELECT law, class FROM law_class ORDER BY law").fetchall()}
+
+
+def outcomes(repo) -> list[dict]:
+    return _read(repo, "outcomes", OUTCOME_COLUMNS, "readings DESC,name")

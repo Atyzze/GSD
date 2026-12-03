@@ -909,6 +909,10 @@ def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str |
     path = write(dex, root / FOLDER, str(dex["made_by"]["study"]))
     from graph_scale_dynamics.operations import names
     names.save(repo, dex[names.KEY])
+    keep = getattr(repo, "put_study_state", None)
+    if callable(keep) and isinstance((dex.get("classes") or {}).get("read"), dict):
+        from graph_scale_dynamics.classes import reader
+        keep(reader.ROW, json.dumps(dex["classes"]["read"], sort_keys=True, separators=(",", ":")))
     counts = document(dex)["counts"]
     from graph_scale_dynamics.operations import register, study_seed
     register.note_top(repo, document(dex), state, study_seed.campaign_of(state) if state else None)

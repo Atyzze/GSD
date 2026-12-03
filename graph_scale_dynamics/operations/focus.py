@@ -12,6 +12,10 @@ from graph_scale_dynamics.operations import law_code as LC
 
 CONTRACT = "gsd-focus-1"
 FLAG = "study_focus"
+IN_ROWS = "in_rows"
+ROWS = ("class_pushes", "depths", "dex_check", "dex_groups", "done", "events", "hits", "lists", "names", "own_kinds",
+        "passed_over", "pushed", "pushed_done", "region_of", "regions", "regions_let_go", "register", "scouts", "seeded",
+        "universality", "zones", "zones_chosen")
 PLAN = "graph_scale_dynamics/resources/readings/focus_plan_1.json"
 KIND = "focus"
 NEIGHBOURS, DEPTH, SEEDS = "N", "D", "S"
@@ -52,11 +56,26 @@ def plan(tree=None) -> dict:
     return json.loads(committed.resolve(PLAN, tree).read_text(encoding="utf-8"))
 
 
+def stored(repo) -> tuple[str, dict[str, str]]:
+    read = getattr(repo, "study_state", None)
+    if callable(read):
+        return read(FLAG)
+    return repo.get_flag(FLAG, "") or "", {}
+
+
 def load(repo) -> dict | None:
+    flag, rows = stored(repo)
     try:
-        state = json.loads(repo.get_flag(FLAG, "") or "null")
+        state = json.loads(flag or "null")
     except (TypeError, ValueError):
         return None
+    if isinstance(state, dict) and IN_ROWS in state:
+        named = list(state.pop(IN_ROWS) or [])
+        missing = sorted(set(named) - set(rows))
+        if missing:
+            raise RuntimeError(f"the study's state names rows its database does not hold: {', '.join(missing)}")
+        for key in named:
+            state[key] = json.loads(rows[key])
     return coded(state) if isinstance(state, dict) and state.get("contract") == CONTRACT else None
 
 
@@ -90,7 +109,14 @@ def coded(state: dict) -> dict:
 def save(repo, state: dict) -> None:
     from graph_scale_dynamics.observability import schemes
     schemes.keep(repo, state)
-    repo.set_flag(FLAG, json.dumps(state, sort_keys=True, separators=(",", ":")))
+    keep = getattr(repo, "save_study_state", None)
+    if not callable(keep):
+        repo.set_flag(FLAG, json.dumps(state, sort_keys=True, separators=(",", ":")))
+        return
+    rows = {key: json.dumps(state[key], sort_keys=True, separators=(",", ":")) for key in ROWS if key in state}
+    steering = {key: value for key, value in state.items() if key not in rows}
+    steering[IN_ROWS] = sorted(rows)
+    keep(FLAG, json.dumps(steering, sort_keys=True, separators=(",", ":")), rows, ROWS)
 
 
 def plan_for(tree, study) -> dict:
