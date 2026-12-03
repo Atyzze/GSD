@@ -109,8 +109,10 @@ def test_the_rehearsal_takes_its_laws_by_rule_one_class_at_a_time():
                        "3" * 64: {"class_916": "keeps square"}, "4" * 64: {"class_916": "keeps bcc"}}}
     usable = {law: {"source": "s"} for law in record["laws"]}
     from unittest import mock
-    with mock.patch.object(PR, "sources_of", return_value=usable):
-        assert PR.chosen({}, ROOT, record, 3) == ["1" * 64, "3" * 64, "2" * 64]
+    with mock.patch.object(PR, "sources_of", return_value=dict(usable, **{"5" * 64: {"source": "s"}})):
+        assert PR.chosen({}, ROOT, record, 3) == ["1" * 64, "3" * 64, "5" * 64]
+        assert PR.chosen({}, ROOT, record, 5) == ["1" * 64, "3" * 64, "5" * 64, "2" * 64, "4" * 64], (
+            "a law with no class in the record is taken after the classes, and not left out")
     assert PR.rung_apart({"d_s": 1.0, "n": 64, "seeds": 3}, {"d_s": 1.0, "n": 64, "seeds": 3}) == []
     assert PR.rung_apart({"d_s": 1.0, "study": "x"}, {"d_s": 1.1, "study": "y"}) == [
         {"what": "d_s", "recorded": 1.1, "read": 1.0}]

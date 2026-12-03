@@ -9,6 +9,7 @@ SIZES = (64, 256, 1024)
 TOP = 4096
 SEEDS = (0, 1, 2)
 READ_AT = 1024
+UNCLASSED = "no class in 185's record"
 IDENTITY = ("analysis_version", "campaign_id", "candidate_id", "law", "n", "here", "hosts", "science", "seed_list",
             "source", "starts", "study", "via", "zone", "chains")
 
@@ -51,10 +52,8 @@ def chosen(part: dict, tree, record: dict, count: int = 20, study: str | None = 
     usable = sources_of(part, tree, study)
     by_class: dict[str, list[str]] = collections.defaultdict(list)
     for law in sorted(usable):
-        name = ((record.get("laws") or {}).get(law) or {}).get("class_916")
-        if name:
-            by_class[name].append(law)
-    order = sorted(by_class, key=lambda name: (-len(by_class[name]), name))
+        by_class[((record.get("laws") or {}).get(law) or {}).get("class_916") or UNCLASSED].append(law)
+    order = sorted(by_class, key=lambda name: (name == UNCLASSED, -len(by_class[name]), name))
     out: list[str] = []
     depth = 0
     while len(out) < count and any(depth < len(by_class[name]) for name in order):
@@ -155,7 +154,8 @@ def measured(part: dict, tree, record: dict, *, count: int = 20, engine: str = "
     for result in results:
         result.pop("metrics", None)
     return {"contract": CONTRACT, "engine": engine, "study": study, "digits": digits,
-            "laws": [{"law": law, "class_916": record["laws"][law]["class_916"], **usable[law]} for law in laws],
+            "laws": [{"law": law, "class_916": ((record.get("laws") or {}).get(law) or {}).get("class_916"),
+                      **usable[law]} for law in laws],
             "usable_laws": len(usable), "jobs": len(results), "chains": sum(r["chains"] for r in results),
             "jobs_to_the_bit": sum(1 for r in results if r["to_the_bit"]),
             "rungs": len(rungs), "rungs_to_the_last_digit": sum(1 for r in rungs if r["to_the_last_digit"]),
