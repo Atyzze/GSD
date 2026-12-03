@@ -42,6 +42,16 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 942 (study 185's bundle of 2026-12-03 10:22Z, on the operator's "how come some of these max work values
+are higher than the cap set?"):
+
+* **Is a first chunk priced from the law's two sizes below?** Every chunk after a seed's first is cut at its budget;
+  the first runs whole, priced before the size is bought from the law's seeds a size below (option C, 2026-12-02
+  10:08). In 185 that price fell short for 93 of 37,726 seeds, at 1,024 to 16,384, each past its budget in its first
+  chunk, by up to 4.8 times. Priced from how the law's first chunk grew between its two sizes below, those laws would
+  be parked over budget instead. Recommended: yes, as 943, with the outputs of a law said before and after (it moves
+  which laws are parked, and nothing a law reads).
+
 Open, from 929 (2026-12-02 09:24, the plan for 929 to 936 with every cause of the issues raised that morning; the
 budget inside a first chunk answered at 10:08, option C, `docs/HISTORY.md`):
 
@@ -493,6 +503,14 @@ a Steam game").
   directed lattice. Its first build is the known answers: directed lattices and their undirected twins read by the
   probes both ways, before any law runs. Then the same blind draw on both kinds at one budget, compared by the
   structure each keeps a unit of work.
+* **Laws and moves designed together, for healing** (940 and 941, the operator's "perhaps we can find 1 law that lets
+  all of them heal?"): no law of the blind draw mends. Putting back an edge taken out is a matter of the moves: a local
+  move toggles an edge between two neighbours of a node, so on the triangular and fcc lattices it can propose a removed
+  edge (laws there put back 30% to 69% of them) and on the square, cubic, bcc and tesseract lattices it cannot (0% to
+  3%, by lottery). Taking away what was put in is a matter of the terms, and the clearers do it where nothing comes
+  back. 924 found the square lattice's own law with the local walk, which reaches, still does not mend. A study would
+  pair a term that rewards the missing edge with a move that can propose it, on one lattice at a time, and judge them
+  by 940's and 941's words.
 * **The healing board on the pages** (940's reading, the operator's 19:32 "how would/should we rank the
   classes/zones up anyway? whatever is most 'healing' like perhaps?"): a column on the Top page's leaderboard, each
   zone's points and the lattices its central law clears, filled when a dex is read in by the same harness at a size

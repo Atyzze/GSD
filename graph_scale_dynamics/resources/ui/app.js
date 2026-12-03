@@ -234,9 +234,11 @@ function rungLadderRow(){
     const top=Math.max(...raw.filter(v=>v!==null));
     const [scale,prefix]=[[1e15,'P'],[1e12,'T'],[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,'']].find(([at])=>top>=at)||[1,''];
     const one=v=>{if(v===null)return '\u2013';const x=v/scale;return x>=100?String(Math.round(x)):String(Number(x.toPrecision(x<1?2:3)));};
-    const cut=(+r.budget_ended_seeds||0)>0, past=(+r.work_past_own||0)>0;
-    const text=raw.map(one).join('/')+(prefix?' '+prefix:'')+(cut?' \u25b2':'')+(past?' \u2191':'');
-    return cut||past?`<span class=warn>${esc(text)}</span>`:esc(text);
+    return esc(raw.map(one).join('/')+(prefix?' '+prefix:''));
+  };
+  const pastCell=r=>{
+    const k=+r.work_past_own||0;
+    return k?`<small class=ladder-share>\u2191${esc(k)} past</small>`:'';
   };
   const lawsCell=(r,laws,strong)=>strong?count(r[laws]):plain(r[laws]);
   const timeBand=r=>{
@@ -291,8 +293,8 @@ function rungLadderRow(){
      cell:r=>plain(kindAt(r,kind)), foot:()=>`<b>${esc(kindAll(kind))}</b>`})):[]),
     ...(sel?[{g:'stop', head:'total', title:'Laws of the selection stopped at this N by any rule: broke, no d, known and cost; cut is not in it.',
      cell:r=>plain(stoppedAt(r)), foot:()=>`<b>${esc([...ruleCount.values()].reduce((a,v)=>a+v,0))}</b>`}]:[]),
-    {g:'stop', head:'cut', title:'Laws with a seed cut by its work budget at this N before it settled: the law goes on, so it is not in total.',
-     cell:r=>{const n=+r.budget_ended_laws||0;return n?lawsCell(r,'budget_ended_laws',false):((+r.graphs||0)?'<span class=muted>0</span>':em);},
+    {g:'stop', head:'cut', title:'Laws with a seed cut by its work budget at this N; under it \u2191 the seeds past their own budget in a first chunk, priced before the size is bought.',
+     cell:r=>{const n=+r.budget_ended_laws||0;return (n?lawsCell(r,'budget_ended_laws',false):((+r.graphs||0)?'<span class=muted>0</span>':em))+pastCell(r);},
      foot:()=>`<b>${esc(sum('budget_ended_laws'))}</b>`},
     {g:'evolve', head:'running', w:56, title:'Laws with a seed being evolved or probed at this N right now: the worker that grows a seed probes it at once.',
      cell:r=>`${(+r.running_laws||0)+(+r.analysing_laws||0)?`<b>${esc((+r.running_laws||0)+(+r.analysing_laws||0))}</b>`:'<span class=muted>0</span>'}`+bar((+r.running||0)+(+r.analysing||0),maxEvolve,'live'),
@@ -301,7 +303,7 @@ function rungLadderRow(){
      cell:r=>lawsCell(r,'queued_laws',false), foot:()=>`<b>${esc(sum('queued_laws'))}</b>`},
     {g:'evolve', head:'time per seed', nowrap:true, title:'Wall time of one seed at this N (one law, one random seed, all its graphs): fastest, median, slowest 5% and slowest; + not finished, stopped runs counted.',
      cell:timeBand, foot:()=>em},
-    {g:'evolve', head:'work', nowrap:true, w:168, title:'Work of one seed at this N in engine units (5%, median, 95%, most, the size\u2019s limit); \u25b2 a seed cut by its budget, under its limit, \u2191 one past its own budget',
+    {g:'evolve', head:'work', nowrap:true, w:168, title:'Work of one seed at this N in engine units: 5%, median, 95%, most, and the size\u2019s limit.',
      cell:workBand, foot:()=>em},
     {g:'evolve', head:'memory', nowrap:true, title:'Peak memory of one seed at this N, as seeds vary: the lightest, the median, the heaviest 5% and the heaviest.',
      cell:memBand, foot:()=>em},
@@ -338,7 +340,8 @@ function rungLadderRow(){
   };
   const cells=rows.map(r=>COLS.map(c=>c.cell(r))), feet=COLS.map(c=>c.foot(rows));
   const fit=(c,i)=>Math.max(+c.w||0, Math.ceil(Math.max(String(c.head||'').length, textChars(feet[i]),
-    ...cells.map(row=>textChars(row[i])))*LADDER_HEAD_CHAR_PX)+LADDER_HEAD_PAD_PX);
+    ...cells.map(row=>textChars(row[i])))*LADDER_HEAD_CHAR_PX)+LADDER_HEAD_PAD_PX,
+    Math.ceil(Math.max(smallChars(feet[i]),...cells.map(row=>smallChars(row[i])))*LADDER_SMALL_CHAR_PX)+LADDER_HEAD_PAD_PX);
   const widths=COLS.map(fit);
   const colgroup='<colgroup>'+widths.map(w=>`<col style="width:${w}px">`).join('')+'</colgroup>';
   const seedWords=ladderPerLaw(rows);
@@ -493,10 +496,14 @@ function ladderBandDuration(seconds){
   return `${Math.round(s/3600)}h`;
 }
 function textChars(html){
-  return String(html==null?'':html).split(/<small class=ladder-share|<span class="run-bar/)[0].replace(/<[^>]*>/g,'')
+  return String(html==null?'':html).split(/<small class="?ladder-share|<span class="run-bar/)[0].replace(/<[^>]*>/g,'')
     .replace(/&[a-z0-9#]+;/gi,'x').length;
 }
-const LADDER_HEAD_CHAR_PX=7, LADDER_HEAD_PAD_PX=13;
+function smallChars(html){
+  const parts=String(html==null?'':html).split(/<small class="?ladder-share[^>]*>/).slice(1);
+  return Math.max(0,...parts.map(s=>s.split('</small>')[0].replace(/<[^>]*>/g,'').replace(/&[a-z0-9#]+;/gi,'x').length));
+}
+const LADDER_HEAD_CHAR_PX=7, LADDER_HEAD_PAD_PX=13, LADDER_SMALL_CHAR_PX=6;
 function snapshotStagesText(cycle){const by={};for(const st of (cycle&&cycle.snapshot_stages)||[]){const k=String(st.stage||'').replace(/^peer_/,'peers\u2019 ').replace(/_/g,' ');if(!k||k==='done')continue;by[k]=(by[k]||0)+(+st.seconds||0)}
   return Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(([,v])=>v>=0.5).map(([k,v])=>`${k} ${Math.round(v)}s`).join(' \u00b7 ')}
 function durationText(seconds){const s=Math.max(0,Number(seconds)||0);if(s<60)return `${s.toFixed(1)}s`;const m=Math.floor(s/60),r=(s%60).toFixed(1).padStart(4,'0');if(m<60)return `${m}m${r}s`;const h=Math.floor(m/60),rm=m%60;return `${h}h${String(rm).padStart(2,'0')}m${String(Math.floor(s%60)).padStart(2,'0')}s`}

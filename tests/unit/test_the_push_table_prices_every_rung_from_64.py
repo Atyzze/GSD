@@ -89,3 +89,16 @@ def test_a_seed_whose_chains_ended_is_probed_before_it_is_whole_with_what_is_lef
 def test_three_more_seeds_are_an_action_of_the_law_page():
     from graph_scale_dynamics.operations import focus
     assert "more_seeds" in focus.DOS and push.MORE_SEEDS == 3
+
+
+def test_more_seeds_are_as_many_as_fit_side_by_side_and_never_more_than_three():
+    from graph_scale_dynamics.operations import push_reach
+    host = {"total_bytes": 100 * 2 ** 30, "available_bytes": 96 * 2 ** 30, "reserve_bytes": 10 * 2 ** 30,
+            "quarter_bytes": 25 * 2 ** 30}
+    sizes = [{"n": 4096, "runs": 3, "peak_bytes": 2 ** 30, "seconds": 20.0},
+             {"n": 16384, "runs": 3, "peak_bytes": 30 * 2 ** 30, "seconds": 90.0}]
+    reach = push_reach.how_far(sizes, host, [4096, 16384, 65536])
+    assert push.side_by_side(reach, 4096) == 3, "three fit side by side where a seed is small"
+    assert push.side_by_side(reach, 16384) == 2 and min(push.MORE_SEEDS, push.side_by_side(reach, 16384)) == 2
+    assert push.side_by_side(reach, 65536) == 0, "a size priced past the room fits none"
+    assert push.side_by_side(reach, 1048576 * 64) is None, "a size the reading does not hold is not priced"

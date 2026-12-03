@@ -69,7 +69,7 @@ details{{border-left:2px solid #25313d;padding-left:10px;margin:7px 0}} summary{
 <script>window.GSD_UI_CONFIG={{relativeApi:"..",navPrefix:"../",homeHref:"../",buildNumber:"{BUILD_NUMBER}",runtimeFingerprint:"{runtime_fingerprint()}",runtimeShort:"{runtime_fingerprint()[:8]}",devMode:{"true" if dev_mode_provenance()["development_mode"] else "false"},activePage:"reports"}};</script><script src="../assets/system.js"></script>
 <script>
 const CODE={json.dumps(code)}; const NUMBER={int(number)}; const POLL_MS=4000; const REQUEST_TIMEOUT_MS=1800; let displayedRevision=null; let inFlight=false; let currentPayload=null; let currentCampaign=null;
-const HASH=new URLSearchParams(location.hash.slice(1)); const ADMIN_TOKEN=HASH.get('admin')||'';
+const HASH=new URLSearchParams(location.hash.slice(1)); const ADMIN_TOKEN=HASH.get('admin')||new URLSearchParams(location.search).get('snek')||'';
 document.querySelectorAll('.navcode').forEach(a=>{{if(Number(a.textContent)===NUMBER)a.classList.add('active'); if(location.hash)a.href+=location.hash;}});
 function esc(v){{return String(v).replace(/[&<>"']/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]))}}
 function candidateLink(k,v){{if(v===null||v===undefined)return null; const key=String(k||'').toLowerCase(); if(!['candidate','candidate_id','candidateid'].includes(key))return null; const id=String(v); let href='../candidate?candidate='+encodeURIComponent(id)+(currentCampaign?'&campaign='+encodeURIComponent(currentCampaign):''); if(ADMIN_TOKEN)href+='#admin='+encodeURIComponent(ADMIN_TOKEN); return `<a class=\"candidate-link\" href=\"${{href}}\">${{esc(id)}}</a>`;}}

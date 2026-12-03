@@ -1361,11 +1361,16 @@ async function pageChecks() {
   const placeText = String(place[0].textContent);
   ['changes square, keeps bcc', 'class K3f9a1c, zone 4 of the Dex and Top pages', 'its eight starts at N=4,096',
     'its centre of the zone around S182-C8-G94, region Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
-    '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', 'about 11 min', '0.53 (0.65 for a push)',
-    '4.27 (4.92 for a push)', '1.1 GiB', '4.5 GiB', 'about 1.4 h', ' N^1.38', ' N^0.56', 'automatic, ran', 'a push never skips a rung', 'on a threshold, classed as recorded: bcc', 'read by scheme 915',
-    'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)'].forEach((wanted) => {
+    '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', 'about 11 min',
+    '1.1 GiB', '4.5 GiB', 'about 1.4 h', ' N^1.38', ' N^0.56', ' auto', 'a push never skips a rung', 'on a threshold, classed as recorded: bcc', 'read by scheme 915',
+    'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)', ' 60 s left', ' 8 min left', ' 85 min left'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
   });
+  ['0.65 for a push', 'core-hours', 'whole and read', 'evolving, 1 unfreezing', 'automatic, ran'].forEach((gone) => {
+    if (placeText.includes(gone)) throw new Error(`942: the push table still says "${gone}": its columns are N, time, memory, seeds, progress and one button`);
+  });
+  const pushHeads = nodesWhere(place[0], (n) => n.tagName === 'TH').map((n) => String(n.textContent));
+  if (!pushHeads.join('|').endsWith('N|time a seed|memory a seed|seeds|progress|push')) throw new Error(`942: the push table's columns are not N, time, memory, seeds, progress and push: ${pushHeads.join('|')}`);
   const bars = nodesWhere(place[0], (n) => hasClass(n, 'push-seed'));
   const kinds = bars.map((n) => String(n.attributes.class).replace('push-seed push-seed-', ''));
   if (kinds.join(' ') !== 'probing to-probe whole whole whole whole running unfreezing stored waiting failed waiting') {
@@ -1383,45 +1388,70 @@ async function pageChecks() {
       || !String(bars[1].attributes.title).includes('seed 1: to probe; evolved 28 s, the probes about 60 s; read in about 60 s')) {
     throw new Error(`939: a seed whose chains ended says it is probed, for how long and what is left: ${bars[0].attributes.title} | ${bars[1].attributes.title}`);
   }
-  ['whole and read \u00b7 80 s to 2 min a seed', '1 evolving, 1 unfreezing, 1 stored \u00b7 about 8 min left', '2 waiting, 1 failed \u00b7 about 85 min left', 'its seeds',
-   '1 probing, 1 waiting for a probe \u00b7 about 60 s left, read about 19:30'].forEach((wanted) => {
-    if (!placeText.includes(wanted)) throw new Error(`920: the push table does not say "${wanted}": ${placeText}`);
-  });
+  const counted = () => nodesWhere(nodesWhere(documentStub.getElementById('app'), (n) => hasClass(n, 'candidate-place'))[0], (n) => n.tagName === 'TD' && hasClass(n, 'push-count')).map((n) => String(n.textContent));
+  if (counted().join('|') !== '3|3|3|1|3|0 +1 queued|0 +2 queued') throw new Error(`942: the seeds column is not the seeds read so far with those queued beside them: ${counted().join('|')}`);
   const named = nodesWhere(place[0], (n) => hasClass(n, 'candidate-param-chip'));
   if (named.length !== 1 || !/gsd-term-chip[\s\S]*degree_cube_sum/.test(String(named[0].innerHTML))) {
     throw new Error(`919: "term 1 c0" does not carry its term's chip: ${named.map((n) => String(n.innerHTML)).join(' | ').slice(0, 400)}`);
   }
   const strip = nodesWhere(place[0], (n) => hasClass(n, 'dex-cond'));
-  if (strip.map((n) => String(n.textContent)).join('') !== 'eAK') throw new Error('the law page does not draw its starts\u2019 conditions');
-  if (!String(strip[1].attributes.title).includes('its curvature: branching')) throw new Error('915: a start\u2019s condition does not say its curvature\u2019s word');
-  const pushTo = nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
+  if (strip.map((n) => String(n.textContent)).join('') !== 'eAK') throw new Error('the law page does not draw its starts’ conditions');
+  if (!String(strip[1].attributes.title).includes('its curvature: branching')) throw new Error('915: a start’s condition does not say its curvature’s word');
   const mores = nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-more'));
-  if (mores.length !== 5 || mores.some((n) => String(n.textContent) !== '+3 seeds')) throw new Error(`939: every rung that ran does not offer three more seeds: ${mores.length}`);
-  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'push to 65,536|push to 262,144, the scouts\u2019 reserve given') throw new Error(`925: the law page does not offer each size with the least it must be given: ${pushTo.map((n) => String(n.textContent)).join('|')}`);
+  if (mores.map((n) => String(n.textContent)).join('|') !== '+3 seeds|+3 seeds|+3 seeds|+3 seeds|+3 seeds|+3 seeds|+1 seed') throw new Error(`942: every rung with seeds does not offer as many more as fit side by side: ${mores.map((n) => String(n.textContent)).join('|')}`);
+  if (!mores[6].disabled || !String(mores[6].attributes.title).includes('not even one seed of N=262,144 fits')) throw new Error('942: a size where not one seed fits beside the reserves offers more seeds');
   const rungRows = nodesWhere(place[0], (n) => n.tagName === 'TR' && /^push-row-/.test(String(n.attributes.class || '')));
-  if (rungRows.map((n) => String(n.children[0].textContent)).join(',') !== '64,256,1,024,4,096,16,384,65,536,262,144') throw new Error(`938: the push table is not a row a rung from 64: ${rungRows.map((n) => String(n.children[0].textContent))}`);
+  if (rungRows.map((n) => String(n.children[0].textContent)).join(',') !== '64 auto,256 auto,1,024 auto,4,096 auto,16,384,65,536,262,144') throw new Error(`938: the push table is not a row a rung from 64, the four automatic marked: ${rungRows.map((n) => String(n.children[0].textContent))}`);
   if (rungRows.map((n) => n.attributes.class).join(' ') !== 'push-row-auto push-row-auto push-row-auto push-row-auto push-row-run push-row-ahead push-row-ahead') throw new Error('938: the four automatic rungs are not marked apart from the sizes a push buys');
-  const autos = nodesWhere(place[0], (n) => hasClass(n, 'push-auto'));
-  if (autos.length !== 4 || autos.some((n) => String(n.textContent) !== 'automatic, ran')) throw new Error('938: the base block does not say it is automatic, in place of a push button');
-  if (!String(pushTo[1].attributes.title).includes('65,536 is run first, each whole before the next: a push never skips a rung')) throw new Error(`938: a push past an unrun size does not say it climbs it first: ${pushTo[1].attributes.title}`);
-  const fits = nodesWhere(place[0], (n) => n.tagName === 'TD' && hasClass(n, 'push-fit'));
-  if (fits.map((n) => String(n.textContent)).join('|') !== '|||||both reserves kept|the scouts\u2019 reserve given to the push') throw new Error(`925: the push table does not say which reserves each size keeps: ${fits.map((n) => String(n.textContent)).join('|')}`);
-  if (!String(fits[6].attributes.title).includes('one seed priced at 75.0 GiB, from N=4,096 and N=16,384; side by side: 0 with both reserves kept, 1 with the scouts\u2019 reserve given to the push, 1 with no reserve kept')) throw new Error(`925: a size does not say what one seed is priced at and how many run side by side: ${fits[6].attributes.title}`);
-  ['a push may use 68.0 GiB of this host\u2019s 92.0 GiB with both reserves kept (10.0 GiB for the system, as much for the scouts beside it), 78.0 GiB with the scouts\u2019 reserve given to it, 88.0 GiB with none kept',
+  const snaps = nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap'));
+  if (snaps.length !== 1 || !nodesWhere(rungRows[6], (n) => n === snaps[0]).length || !String(snaps[0].attributes.title).includes('A16')) throw new Error('942: the last rung has no button for a picture of the page to A16');
+  ['a push may use 68.0 GiB of this host’s 92.0 GiB with both reserves kept (10.0 GiB for the system, as much for the scouts beside it), 78.0 GiB with the scouts’ reserve given to it, 88.0 GiB with none kept',
     'one seed fits to about N=240,000, N=275,000 and N=310,000 in that order, priced from N=4,096 and N=16,384',
-    'it breaks at N=262,144, 75.0 GiB a seed, which fits with the scouts\u2019 reserve given to the push', 'fits with'].forEach((wanted) => {
+    'it breaks at N=262,144, 75.0 GiB a seed, which fits with the scouts’ reserve given to the push'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`925: the push line does not say "${wanted}": ${placeText}`);
   });
+  await mores[4].onclick();
+  await settle();
+  if (posted.length !== 1 || posted[0].do !== 'more_seeds' || posted[0].n !== 16384 || posted[0].law !== id || posted[0].count !== 3) throw new Error(`942: +3 seeds does not ask for three more of its size: ${JSON.stringify(posted)}`);
+  if (counted()[4] !== '3 +3 queued') throw new Error(`942: a press does not show its seeds queued at once: ${counted().join('|')}`);
+  const queuedBars = nodesWhere(nodesWhere(documentStub.getElementById('app'), (n) => hasClass(n, 'candidate-place'))[0], (n) => hasClass(n, 'push-seed') && String(n.attributes.title) === 'queued on your press: not begun');
+  if (queuedBars.length !== 3) throw new Error(`942: the seeds asked for are not drawn queued: ${queuedBars.length}`);
+  posted.pop();
+  placePayload.reach.sizes[1].at_once = { both: 1, scouts: 1, none: 2 };
+  const one = await draw();
+  const oneMores = nodesWhere(nodesWhere(one, (n) => hasClass(n, 'candidate-place'))[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-more'));
+  if (String(oneMores[5].textContent) !== '+1 seed' || oneMores[5].disabled) throw new Error('942: a size where one seed fits at a time does not offer one');
+  await oneMores[5].onclick();
+  await settle();
+  if (posted.length !== 1 || posted[0].count !== 1 || posted[0].n !== 65536) throw new Error(`942: +1 seed does not ask for one: ${JSON.stringify(posted)}`);
+  if (counted()[5] !== '0 +2 queued') throw new Error(`942: a second press adds to the seeds queued: ${counted().join('|')}`);
+  posted.pop();
+  placePayload.reach.sizes[1].at_once = { both: 3, scouts: 3, none: 3 };
+  const box = nodesWhere(documentStub.getElementById('app'), (n) => hasClass(n, 'candidate-place'))[0];
+  const fold = nodesWhere(box, (n) => n.tagName === 'BUTTON' && hasClass(n, 'place-fold'))[0];
+  if (!fold || String(box.attributes.class) !== 'candidate-place') throw new Error('942: the class box has no fold, or opens folded');
+  fold.onclick();
+  if (String(box.attributes.class) !== 'candidate-place place-folded') throw new Error('942: the fold does not fold the class box');
+  const summary = nodesWhere(box, (n) => hasClass(n, 'place-fold-summary')).map((n) => String(n.textContent));
+  if (summary.join('') !== 'its push ended at N=16,384 · N=4,096: 1 of 3 read, 60 s left · N=65,536: 0 of 3 read, 8 min left · N=262,144: 0 of 3 read, 85 min left') throw new Error(`942: the folded box does not keep a line of what runs and what is left: ${summary.join('')}`);
+  const kept = nodesWhere(box, (n) => n.tagName === 'DIV' && hasClass(n, 'place-keep')).length;
+  if (kept !== 2) throw new Error(`942: the folded box keeps ${kept} lines, not its class and that line`);
+  fold.onclick();
+  if (String(box.attributes.class) !== 'candidate-place') throw new Error('942: the fold does not open again');
+  placePayload.cost.sizes[5].run = false;
+  const savedRuns = placePayload.runs.sizes;
+  placePayload.runs.sizes = savedRuns.slice(0, 2);
+  const unrun = await draw();
+  const pushTo = nodesWhere(nodesWhere(unrun, (n) => hasClass(n, 'candidate-place'))[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
+  if (pushTo.map((n) => String(n.textContent)).join('|') !== 'push to 65,536|push to 262,144, the scouts’ reserve given') throw new Error(`925: the law page does not offer each size with the least it must be given: ${pushTo.map((n) => String(n.textContent)).join('|')}`);
+  if (!String(pushTo[1].attributes.title).includes('65,536 is run first, each whole before the next: a push never skips a rung')) throw new Error(`938: a push past an unrun size does not say it climbs it first: ${pushTo[1].attributes.title}`);
+  if (!String(pushTo[1].attributes.title).includes('one seed priced at 75.0 GiB, from N=4,096 and N=16,384; side by side: 0 with both reserves kept, 1 with the scouts’ reserve given to the push, 1 with no reserve kept')) throw new Error(`925: a size does not say what one seed is priced at and how many run side by side: ${pushTo[1].attributes.title}`);
   await pushTo[1].onclick();
   await settle();
-  if (posted.length !== 1 || posted[0].do !== 'push_to' || posted[0].n !== 262144 || posted[0].room !== 'scouts' || 'warned' in posted[0]) throw new Error(`925: a push that needs the scouts\u2019 reserve does not ask for it: ${JSON.stringify(posted)}`);
+  if (posted.length !== 1 || posted[0].do !== 'push_to' || posted[0].n !== 262144 || posted[0].room !== 'scouts' || 'warned' in posted[0]) throw new Error(`925: a push that needs the scouts’ reserve does not ask for it: ${JSON.stringify(posted)}`);
   await pushTo[0].onclick();
   await settle();
   if (posted.length !== 2 || posted[1].n !== 65536 || 'room' in posted[1]) throw new Error(`925: a push that fits with both reserves asks for nothing more: ${JSON.stringify(posted)}`);
-  await mores[4].onclick();
-  await settle();
-  if (posted.length !== 3 || posted[2].do !== 'more_seeds' || posted[2].n !== 16384 || posted[2].law !== id) throw new Error(`939: +3 seeds does not ask for three more of its size: ${JSON.stringify(posted)}`);
-  posted.pop();
   placePayload.reach.sizes[2].fits = 'none';
   placePayload.reach.sizes[1].fits = null;
   placePayload.push = { listed: true, to: 262144, room: 'none', by: 'the operator' };
@@ -1439,6 +1469,7 @@ async function pageChecks() {
   placePayload.reach.sizes[2].fits = 'scouts';
   placePayload.reach.sizes[1].fits = 'both';
   placePayload.push = { listed: false, ended_at: 16384, rule: 'ceiling' };
+  placePayload.runs.sizes = savedRuns;
   await draw();
   const top_n = sizes[sizes.length - 1];
   if (String(tableCell(root, 'mean_degree', 'given', top_n).textContent) !== '5.500 ± 0.010') throw new Error('the given chain’s own mean degree is not in the table');

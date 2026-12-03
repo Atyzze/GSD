@@ -1,9 +1,9 @@
 <!doctype html><html><head><meta charset="utf-8"><title>Candidate · Build __GSD_BUILD_NUMBER__</title>
-<link rel="stylesheet" href="assets/system.css?v=__GSD_BUILD_NUMBER__"><style>.tc-missing{font-size:10px;padding:0 6px 4px}.law-tabs{display:flex;gap:6px;margin:14px 0 6px;border-bottom:1px solid var(--line,#30363d)}.law-tab-button{background:none;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;color:var(--muted,#8b949e);padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.law-tab-button.shown{color:var(--text,#e6edf3);border-color:var(--line,#30363d);background:var(--panel,#0d1117);font-weight:600}.law-tab-off{height:0;overflow:hidden;visibility:hidden}.push-seed{display:inline-block;width:52px;height:10px;border-radius:3px;background:rgba(255,255,255,.07);margin-right:4px;overflow:hidden;vertical-align:middle}.push-seed-fill{display:block;height:100%;transition:width .8s ease}.push-seed-running .push-seed-fill{background:#f0883e}
-.push-seed-probing .push-seed-fill{background:#3fb950}
-.push-seed-to-probe{outline:1px dashed #3fb950;outline-offset:-1px}
+<link rel="stylesheet" href="assets/system.css?v=__GSD_BUILD_NUMBER__"><style>.tc-missing{font-size:10px;padding:0 6px 4px}.law-tabs{display:flex;gap:6px;margin:14px 0 6px;border-bottom:1px solid var(--line,#30363d)}.law-tab-button{background:none;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;color:var(--muted,#8b949e);padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}.law-tab-button.shown{color:var(--text,#e6edf3);border-color:var(--line,#30363d);background:var(--panel,#0d1117);font-weight:600}.law-tab-off{height:0;overflow:hidden;visibility:hidden}.push-seed{display:inline-block;width:52px;height:10px;border-radius:3px;background:rgba(255,255,255,.07);margin-right:4px;overflow:hidden;vertical-align:middle}.push-seed-fill{display:block;height:100%;transition:width .8s ease}.push-seed-running .push-seed-fill,.push-seed-unfreezing .push-seed-fill{background:#f0883e}.push-seed-stored .push-seed-fill{background:#f0883e;opacity:.45}
+.push-seed-probing .push-seed-fill,.push-seed-whole .push-seed-fill{background:#3fb950}
+.push-seed-to-probe{outline:1px solid #3fb950;outline-offset:-1px}
 .push-more{font-size:11px;padding:1px 7px;margin-left:4px;white-space:nowrap}
-.push-acts{white-space:nowrap}.push-seed-unfreezing .push-seed-fill{background:#58a6ff}.push-seed-stored .push-seed-fill{background:#8b949e}.push-seed-waiting{outline:1px dashed #6e7681;outline-offset:-1px}.push-seed-ahead{outline:1px dotted #484f58;outline-offset:-1px}.push-seed-failed .push-seed-fill{background:#f85149}.push-seed-whole{box-shadow:0 0 6px rgba(227,179,65,.75)}.push-seed-whole .push-seed-fill{background:#e3b341}.push-seeds{white-space:nowrap}
+.push-acts{white-space:nowrap}.push-seed-waiting{outline:1px dashed #6e7681;outline-offset:-1px}.push-seed-ahead{outline:1px dotted #484f58;outline-offset:-1px}.push-seed-failed .push-seed-fill{background:#f85149}.push-seeds{white-space:nowrap}.push-count{white-space:nowrap;font-variant-numeric:tabular-nums}.push-queued{color:var(--amber,#e3b341);font-size:11px}.push-auto-mark{color:var(--muted);font-size:10px}.candidate-place-ranges.push-rungs{width:auto}.push-rungs td,.push-rungs th{padding-right:18px}.push-snap{font-size:11px;padding:1px 7px;margin-left:6px;white-space:nowrap}.place-fold{background:none;border:1px solid var(--line2,#30363d);border-radius:3px;color:var(--muted);font-size:11px;line-height:1;padding:1px 5px;cursor:pointer;vertical-align:baseline}.place-fold-summary{display:none}.candidate-place.place-folded>.place-fold-summary{display:block}.candidate-place.place-folded>*:not(.place-keep){display:none}
 .push-growth{color:var(--muted);font-size:10px;margin-left:4px;font-variant-numeric:tabular-nums}
 .push-auto{color:var(--muted);font-size:11px;border:1px solid var(--line2,#30363d);border-radius:3px;padding:1px 6px;white-space:nowrap}
 .push-rungs td:nth-child(-n+4){white-space:nowrap}
@@ -15,8 +15,8 @@
 .cv-sizes .tc-size[data-cv-n="all"]{margin-left:8px}.tc-run-title{font:600 12px/1.2 system-ui,sans-serif;margin:10px 0 2px;color:var(--text)}.tc-runs{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:8px 12px;margin:6px 0}.tc-stop{margin:2px 0}.tc-checks td.tc-result-fail{color:var(--bad)}.tc-checks td.tc-result-pass{color:var(--green)}.ss{margin:2px 0 14px}.ss-facts{max-width:160ch;margin:2px 0 6px}.fs{margin:2px 0 14px}.fs-facts{max-width:160ch;margin:2px 0 6px}.fs-distances{width:auto}.fs-distances td,.fs-distances th{font-variant-numeric:tabular-nums;padding-right:14px}.fs-group{display:inline-block;border:1px solid var(--line2);border-radius:4px;padding:0 6px;margin:1px 6px 1px 0;white-space:nowrap}.fs-chain{font-weight:600}.fs-class{font-weight:650}.fs-fate.fs-holds{color:var(--green)}.fs-fate.fs-changed,.fs-fate.fs-stretched,.fs-fate.fs-partly{color:var(--amber)}.fs-fate.fs-melted,.fs-fate.fs-fell_apart,.fs-fate.fs-dense{color:var(--muted)}.fs-fate.fs-unmoved{color:var(--blue)}.fs-distances td.ss-within{color:var(--green)}.fs-distances td.ss-beyond{color:var(--bad)}.fs-distances td.ss-none{color:var(--muted)}.fs-detail{margin:4px 0 0}.fs-detail>summary{cursor:pointer;font:600 12px/1.6 system-ui,sans-serif}.tc-chart{position:relative}.tc-tip{position:absolute;z-index:6;pointer-events:none;width:max-content;max-width:300px;font:11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:5px;padding:4px 7px;box-shadow:0 3px 10px rgba(0,0,0,.35)}.tc-tip[hidden]{display:none}.tc-tip b{display:block;font-weight:650}.tc-ring{fill:none;stroke-width:2;pointer-events:none}.tc-tip-pinned{border-color:var(--text)}.tc-tip-hint{font-size:10px;margin-top:2px}.tc-head{position:absolute;top:0;left:0;right:34px;height:22px;cursor:help;z-index:4;border-radius:5px 5px 0 0}.tc-head:hover,.tc-head-open{background:color-mix(in srgb,var(--text) 6%,transparent)}.tc-bubble{position:absolute;top:26px;left:8px;right:8px;z-index:7;font:12px/1.45 system-ui,sans-serif;color:var(--text);background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:7px 9px;box-shadow:0 4px 14px rgba(0,0,0,.4)}.tc-bubble[hidden]{display:none}.tc-bubble::before{content:'';position:absolute;top:-6px;left:18px;width:10px;height:10px;background:var(--panel2);border-left:1px solid var(--line2);border-top:1px solid var(--line2);transform:rotate(45deg)}.pg-num{position:absolute;top:3px;right:5px;font:650 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);cursor:help;background:var(--panel);padding:1px 3px;border-radius:3px}h2[data-letter]::before{content:attr(data-letter);display:inline-block;min-width:1.4em;margin-right:8px;padding:0 5px;border:1px solid var(--line2);border-radius:4px;text-align:center;font:650 13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}th[data-num]::before,td[data-num]::before{content:attr(data-num)' ';font:650 10px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}.tc-all{width:auto}.tc-all td,.tc-all th{font-variant-numeric:tabular-nums;padding:1px 14px 1px 4px;white-space:nowrap;text-align:right}.tc-all th.tc-q,.tc-all td.tc-q,.tc-all td.tc-start{text-align:left}.tc-all td.tc-q{vertical-align:top;font-weight:600;white-space:normal;max-width:26ch}.tc-all td.tc-start{font-weight:600}.tc-all tr.tc-q-first>td{border-top:1px solid var(--line2)}.tc-all tr.tc-group>th{text-align:left;padding-top:12px;font:650 12px/1.4 system-ui,sans-serif;color:var(--text);white-space:normal;border-bottom:1px solid var(--line2)}.tc-all .tc-group-note{font-weight:400;width:0;min-width:100%;max-width:160ch;margin:1px 0 2px}.tc-all td.fs-class{white-space:normal;max-width:24ch}.tc-all td.tc-hollow{color:var(--muted)}.tc-all td.ss-within{color:var(--green)}.tc-all td.ss-beyond{color:var(--bad)}.tc-all td.ss-none{color:var(--muted)}.tc-all td.fs-groups{text-align:left;white-space:normal;min-width:16ch;max-width:26ch}.tc-all .fs-group{white-space:normal}.cv-n{margin-top:14px}.cv-about{max-width:160ch}.tc-meet-seed{margin:1px 0;font-size:11px}.rung-read{margin:4px 0 0}.law-being-read{margin:2px 0 8px;font-size:12px;color:var(--amber)}</style></head><body><div id="gsdSystemHeader"></div><main class="candidate-content"><div id="app"><div class="hdr"><h1>Research runtime</h1><span class="muted">connecting to local API…</span><span class="header-controls"><button disabled>■ pause compute</button></span></div><h2 data-tone="cyan">campaigns</h2><p class="muted">live campaign state is loading asynchronously; the dashboard shell is already interactive</p><h2 data-tone="green">best candidates</h2><p class="muted">waiting for compact live summary…</p><h2 data-tone="violet">dimension landscape</h2><p class="muted">waiting for compact live summary…</p></div></main><script>window.GSD_UI_CONFIG={basePath:__GSD_BASE_PATH_JSON__,buildNumber:"__GSD_BUILD_NUMBER__",runtimeFingerprint:"__GSD_RUNTIME_FINGERPRINT__",runtimeShort:"__GSD_RUNTIME_SHORT__",devMode:__GSD_DEV_MODE__,homeHref:"/"};</script><script src="assets/system.js?v=__GSD_BUILD_NUMBER__"></script><script src="assets/term_visual.js?v=__GSD_BUILD_NUMBER__"></script><script>
 const qs = new URLSearchParams(location.search);
 const fragment = new URLSearchParams(location.hash.startsWith('#')?location.hash.slice(1):location.hash);
-const ADMIN_TOKEN=fragment.get('admin')||'';
-if(ADMIN_TOKEN){ fragment.delete('admin'); const h=fragment.toString(); history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:'')); }
+const ADMIN_TOKEN=fragment.get('admin')||qs.get('snek')||'';
+if(ADMIN_TOKEN){ fragment.delete('admin'); const kept=new URLSearchParams(location.search); kept.delete('snek'); const s=kept.toString(), h=fragment.toString(); history.replaceState(null,'',location.pathname+(s?'?'+s:'')+(h?'#'+h:'')); }
 const BASE_PATH=__GSD_BASE_PATH_JSON__;
 const HOME=window.GSD_SYSTEM?.route('/') || (BASE_PATH||'')+'/';
 const apiPath=u=>window.GSD_SYSTEM?.api ? window.GSD_SYSTEM.api(u) : (BASE_PATH||'')+u;
@@ -74,26 +74,79 @@ function placeStrip(starts,shapes){
 function placeNumber(v){ return v==null?'?':Number(v).toLocaleString('en-US'); }
 function placeHours(h){ return h==null?'?':h<1?`${Math.max(1,Math.round(h*60))} min`:`${(+h).toFixed(h<10?1:0)} h`; }
 function placeTime(s){ if(s==null||!isFinite(+s)) return '?'; s=+s; return s<90?`${Math.round(s)} s`:s<5400?`${Math.round(s/60)} min`:`${(s/3600).toFixed(1)} h`; }
-const PUSH_SEED_WORDS={ahead:'ahead: bought when the size below is whole'};
-function pushSeeds(size,ahead){
+const PUSH_SEED_WORDS={ahead:'ahead: bought when the size below is whole',queued:'queued on your press: not begun'};
+const PUSH_PENDING=new Map(), PUSH_PENDING_MS=120000, MORE_SEEDS=3, PLACE_FOLD_KEY='gsd-law-place';
+function placeFolded(){ try{ return localStorage.getItem(PLACE_FOLD_KEY)==='folded'; }catch(_e){ return false; } }
+function pushPending(n,seen){ const p=PUSH_PENDING.get(+n); if(!p) return 0;
+  const extra=Math.max(0,p.base+p.count-(+seen||0));
+  if(!extra||Date.now()-p.at>PUSH_PENDING_MS){ PUSH_PENDING.delete(+n); return 0; }
+  return extra; }
+function pushCounted(size,n,ran){ const counts=(size&&size.counts)||{}, extra=pushPending(n,((size&&size.seeds)||[]).length);
+  return {whole:size?counts.whole||0:+ran||0, queued:(counts.waiting||0)+(counts.stored||0)+extra, extra,
+    evolving:(counts.running||0)+(counts.unfreezing||0), probing:(counts.probing||0)+(counts['to probe']||0), failed:counts.failed||0}; }
+function pushSeedsCount(size,n,ran){ const c=pushCounted(size,n,ran);
+  const said=[`${c.whole} seed${c.whole===1?'':'s'} evolved and read at this size`,c.evolving?`${c.evolving} evolving`:'',c.probing?`${c.probing} being probed`:'',c.queued?`${c.queued} queued`:'',c.failed?`${c.failed} failed`:''].filter(Boolean).join('; ');
+  const td=el('td',{class:'push-count',title:said+': the count goes up as a seed’s probes finish, and the plots below gain it then'},el('b',{},String(c.whole)));
+  if(c.queued) td.append(el('small',{class:'push-queued'},` +${c.queued} queued`));
+  return td; }
+function pushSeeds(size,ahead,n){
   const cell=el('td',{class:'push-seeds'});
-  if(!size){ if(ahead){ for(let i=0;i<3;i+=1) cell.append(el('span',{class:'push-seed push-seed-ahead',title:PUSH_SEED_WORDS.ahead})); cell.append(el('span',{class:'muted'},' ahead')); }
-    return cell; }
+  const seeds=(size&&size.seeds)||[], extra=pushPending(n,seeds.length), shown=seeds.length+extra+(!size&&ahead?3:0);
+  const width=shown<=3?52:Math.max(10,Math.floor(156/shown));
+  const bar=(kind,title,share,seed)=>el('span',Object.assign({class:`push-seed push-seed-${kind}`,title,style:`width:${width}px`},seed==null?{}:{'data-seed':String(seed)}),
+    el('span',{class:'push-seed-fill',style:`width:${Math.round(100*share)}%`}));
+  if(!size){ if(ahead) for(let i=0;i<3;i+=1) cell.append(bar('ahead',PUSH_SEED_WORDS.ahead,0)); return cell; }
   const typical=size.typical_seconds, probe=size.probe_seconds, evolving=['running','unfreezing','stored','waiting'];
   const fill=(done,of)=>of?Math.max(0.03,Math.min(0.99,(+done||0)/of)):0.5;
-  (size.seeds||[]).forEach(seed=>{
+  seeds.forEach(seed=>{
     const st=String(seed.state||''), still=evolving.includes(st);
     const share=st==='whole'||st==='failed'?1:st==='waiting'||st==='to probe'?0:st==='probing'?fill(seed.probe_seconds,probe):fill(seed.seconds,typical);
     const said=`seed ${seed.seed}: ${(size.words||{})[st]||st}; evolved ${placeTime(seed.seconds)}${still?' so far':''}${seed.before?` (${placeTime(seed.before)} of it before it was stopped)`:''}${still&&seed.left_seconds!=null?`, about ${placeTime(seed.left_seconds)} left`:''}`
       +`${seed.probe_seconds!=null?`; probed ${placeTime(seed.probe_seconds)}${st==='probing'?' so far':''}`:''}${st!=='whole'&&seed.probe_left_seconds!=null&&st!=='failed'?`, the probes about ${placeTime(seed.probe_left_seconds)}${st==='probing'?' more':''}`:''}`
       +`${st!=='whole'&&st!=='failed'&&seed.all_left_seconds!=null?`; read in about ${placeTime(seed.all_left_seconds)}`:''}${seed.error?`: ${seed.error}`:''}`;
-    cell.append(el('span',{class:`push-seed push-seed-${st.replace(/\s+/g,'-')}`,title:said,'data-seed':String(seed.seed)},el('span',{class:'push-seed-fill',style:`width:${Math.round(100*share)}%`}))); });
-  const counts=size.counts||{}, words={running:'evolving',unfreezing:'unfreezing',stored:'stored',waiting:'waiting',probing:'probing','to probe':'waiting for a probe'};
-  const live=['running','unfreezing','stored','waiting','probing','to probe'].filter(k=>counts[k]).map(k=>`${counts[k]} ${words[k]}`).join(', ');
-  const spread=size.low_seconds!=null?`${placeTime(size.low_seconds)} to ${placeTime(size.high_seconds)} a seed`:'';
-  const probed=size.probe_seconds!=null?`, probed in about ${placeTime(size.probe_seconds)}`:'';
-  cell.append(el('span',{class:size.whole?'push-seeds-said good':'push-seeds-said',title:size.probe_from?`a probe\u2019s time from ${size.probe_from}`:''},size.whole?` whole and read \u00b7 ${spread}${probed}`:` ${live}${counts.failed?`${live?', ':''}${counts.failed} failed`:''}${size.left_seconds!=null?` \u00b7 about ${placeTime(size.left_seconds)} left${size.ends_utc?`, read about ${clockOf(size.ends_utc)}`:''}`:''}${spread?` \u00b7 ${spread} so far`:''}`));
+    cell.append(bar(st.replace(/\s+/g,'-'),said,share,seed.seed)); });
+  for(let i=0;i<extra;i+=1) cell.append(bar('waiting',PUSH_SEED_WORDS.queued,0));
+  if(!size.whole&&size.left_seconds!=null) cell.append(el('span',{class:'push-seeds-said',title:`${size.ends_utc?`read about ${clockOf(size.ends_utc)}; `:''}orange while a seed evolves, green while its probes read it and when it is read`},` ${placeTime(size.left_seconds)} left`));
   return cell; }
+function snapshotEnd(app){
+  const shown=Array.from(app.querySelectorAll('[data-num]')).filter(n=>n.getClientRects().length&&!n.closest('.law-tab-off'));
+  return shown.find(n=>n.getAttribute('data-num')==='A16')||shown.filter(n=>/^A\d+$/.test(n.getAttribute('data-num')||'')).pop()||null; }
+function snapshotCss(){
+  const out=[];
+  Array.from(document.styleSheets||[]).forEach(sheet=>{ try{ Array.from(sheet.cssRules||[]).forEach(rule=>out.push(rule.cssText)); }catch(_e){ return; } });
+  return out.join('\n'); }
+async function snapshotLaw(){
+  const app=document.getElementById('app');
+  if(!app) throw new Error('no law on this page');
+  const end=snapshotEnd(app), box=app.getBoundingClientRect(), bottom=end?end.getBoundingClientRect().bottom:box.bottom;
+  const pad=14, inner=Math.ceil(box.width), width=inner+2*pad, height=Math.ceil(bottom-box.top)+2*pad+24;
+  if(width<10||height<10) throw new Error('nothing to picture');
+  const clone=app.cloneNode(true);
+  clone.querySelectorAll('.law-tab-off,.push-snap,script').forEach(n=>n.remove());
+  if(end){ const mark=end.getAttribute('data-num'), last=clone.querySelector(`[data-num="${mark}"]`);
+    for(let at=last; at&&at!==clone; at=at.parentNode){ while(at.nextSibling) at.parentNode.removeChild(at.nextSibling); } }
+  const root=getComputedStyle(document.documentElement), body=getComputedStyle(document.body), vars=[];
+  for(let i=0;i<root.length;i+=1){ const name=root[i]; if(name.startsWith('--')) vars.push(`${name}:${root.getPropertyValue(name)}`); }
+  const frame=document.createElement('div');
+  clone.setAttribute('style',`width:${inner}px`);
+  frame.setAttribute('style',`${vars.join(';')};box-sizing:border-box;padding:${pad}px;width:${width}px;height:${height}px;overflow:hidden;background:${body.backgroundColor};color:${body.color};font-family:${body.fontFamily};font-size:${body.fontSize};line-height:${body.lineHeight}`);
+  const style=document.createElement('style'); style.textContent=snapshotCss();
+  frame.append(style,clone);
+  const markup=new XMLSerializer().serializeToString(frame);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${markup}</foreignObject></svg>`;
+  const img=new Image();
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  await img.decode();
+  const scale=Math.max(1,Math.min(2,window.devicePixelRatio||1)), canvas=document.createElement('canvas');
+  canvas.width=Math.round(width*scale); canvas.height=Math.round(height*scale);
+  const ctx=canvas.getContext('2d'); ctx.scale(scale,scale); ctx.drawImage(img,0,0);
+  const blob=await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(new Error('the browser would not make the picture')),'image/png'));
+  const name=String((document.title||'law').split(' · ')[0]).replace(/[^A-Za-z0-9._-]+/g,'-'), stamp=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+  const url=URL.createObjectURL(blob), a=el('a',{href:url,download:`GSD-${name}-${stamp}.png`});
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+  return 'saved'; }
+function pushSummary(sizes){
+  return (sizes||[]).filter(s=>!s.whole&&s.left_seconds!=null).map(s=>`N=${placeNumber(s.n)}: ${(s.counts||{}).whole||0} of ${(s.seeds||[]).length} read, ${placeTime(s.left_seconds)} left`).join(' · '); }
 const LAW_TABS=[['chains','the chains over N','every chain of the law over N: sixteen plots, the table of every value they draw, and the starts read against each other'],
   ['flow','trends, flow and score','sixteen trends of the law over N with their table, then how every start\u2019s reading moves with N and what the law scores'],
   ['curves','the probes\u2019 curves','what the four probes fitted at one size, one line a seed and a start: the largest size first, any other on a press, or every size stacked'],
@@ -133,19 +186,27 @@ function zoneNamed(name,scope=document,law=null){
 let PLACE_LIVE=null;
 function placeBlock(law,campaign,again=false){
   if(again&&PLACE_LIVE&&PLACE_LIVE.law===law) return el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'});
-  const box=el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'},el('span',{class:'muted'},'its class, its zone and what a push would cost: being read'));
+  const box=el('div',{class:placeFolded()?'candidate-place place-folded':'candidate-place',id:'candidatePlace','data-keep':'1'},el('span',{class:'muted'},'its class, its zone and what a push would cost: being read'));
   PLACE_LIVE={law,box};
+  let last=null;
+  const holder=box;
+  const folding=on=>{ holder.setAttribute('class',on?'candidate-place place-folded':'candidate-place'); try{ localStorage.setItem(PLACE_FOLD_KEY,on?'folded':'open'); }catch(_e){ return; } };
   const post=async body=>{ const r=await fetch(apiPath('/api/focus'),{method:'POST',cache:'no-store',headers:Object.assign({'Content-Type':'application/json','X-GSD-Page':'candidate'},ADMIN_TOKEN?{'X-GSD-Admin-Token':ADMIN_TOKEN}:{}),body:JSON.stringify(body)}); const out=await r.json().catch(()=>({})); if(!r.ok) throw new Error(out.error||('HTTP '+r.status)); return out; };
-  const draw=p=>{ const fresh=el('div',{}); paint(fresh,p);
+  const draw=p=>{ last=p; const fresh=el('div',{}); paint(fresh,p);
     const S=window.GSD_SYSTEM; if(S&&S.patchChildren&&typeof fresh.childNodes!=='undefined') S.patchChildren(box,fresh); else { box.textContent=''; box.append(...(fresh.children||[])); } };
   const paint=(box,p)=>{
     if(p.name) zoneNamed(p.name,document,law);
     const k=p.class, dex=p.dex||{};
-    const classLine=el('div',{class:'candidate-place-line'},el('b',{},'class '));
+    const folded=String(holder.getAttribute('class')||'').includes('place-folded');
+    const fold=el('button',{class:'place-fold',type:'button',title:'fold the class, the zone and the push table into this line and the one under it, to see more of the plots; the page remembers it','aria-expanded':folded?'false':'true'},folded?'\u25b8':'\u25be');
+    fold.onclick=()=>{ const on=!String(holder.getAttribute('class')||'').includes('place-folded'); folding(on); fold.textContent=on?'\u25b8':'\u25be'; fold.setAttribute('aria-expanded',on?'false':'true'); };
+    const classLine=el('div',{class:'candidate-place-line place-keep'},fold,' ',el('b',{},'class '));
     if(k){ classLine.append(placeStrip(k.starts,k.shapes),' ',el('b',{},k.name),el('span',{class:'muted'},` \u00b7 ${k.role_words||''}${k.at_n?` \u00b7 its eight starts at N=${placeNumber(k.at_n)}`:''}${p.conditions_from?`, ${p.conditions_from}`:''}${dex.zone!=null?` \u00b7 ${dex.found?`class ${dex.found}, `:''}zone ${dex.zone} of the Dex and Top pages`:''}`));
       if(k.parked) classLine.append(el('span',{class:'dex-chip warn',title:k.parked},'parked')); }
     else classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
     box.append(classLine);
+    const pushedNow=p.push, going=pushSummary((p.runs||{}).sizes);
+    box.append(el('div',{class:'candidate-place-line muted place-keep place-fold-summary'},[pushedNow?(pushedNow.listed?`pushed to N=${placeNumber(pushedNow.to)}`:`its push ended at N=${placeNumber(pushedNow.ended_at)}`):'not pushed',going||'nothing running'].join(' \u00b7 ')));
     if(k&&k.said) box.append(el('div',{class:'candidate-place-line muted'},k.said+(k.steadied&&k.steadied.length?` \u00b7 on a threshold, classed as recorded: ${k.steadied.join(', ')}`:'')+(k.scheme?` \u00b7 read by scheme ${k.scheme}`:'')));
     const sc=p.scores;
     if(sc){ const made=sc.makes||{}, frozen=sc.frozen||{}, parts=Object.entries(made.parts||{}).map(([name,v])=>`${name==='given'?'random':name} ${v}`).join(', ');
@@ -167,33 +228,41 @@ function placeBlock(law,campaign,again=false){
     const pushed=p.push;
     const reach=p.reach||null, fitBy=new Map(((reach||{}).sizes||[]).map(x=>[+x.n,x]));
     pushLine.append(el('span',{class:'muted'},pushed?(pushed.listed?`on the push list to N=${placeNumber(pushed.to)}${pushed.room&&PUSH_KEEPS[pushed.room]?`, with ${PUSH_KEEPS[pushed.room]}`:''}${pushed.by?`, by ${pushed.by}`:''}${pushed.since?`, since ${clockOf(pushed.since)}`:''}`:`its push ended at N=${placeNumber(pushed.ended_at)} (${pushed.rule||'ended'})`):`not pushed${cost.read_to?`; read to N=${placeNumber(cost.read_to)} here`:''}`));
-    if(sizes.length){ const t=el('table',{class:'candidate-place-ranges push-rungs'},el('thead',{},el('tr',{},el('th',{title:'every rung of the ladder: the four of the base block, which every law runs unless a gate stops it, then the sizes a push buys'},'N'),el('th',{title:'one seed’s wall time at this size, as run here or priced from the two sizes below; N^x is how it grew from the size below'},'time a seed'),el('th',{title:'three seeds: core-hours of the size alone, and what a push to it spends in all, its ladder again from N=64 in the push’s own campaign, every rung not yet whole there'},'core-hours'),el('th',{title:'the largest peak of a seed at this size, as run or priced; N^x is how it grew from the size below'},'memory a seed'),el('th',{title:'which of the host’s two reserves a push to this size keeps: one seed is priced from this law’s own runs with a tenth kept over, and held against what a push may use'},'fits with'),el('th',{title:'one bar a seed, filled twice: orange while its chains evolve, then green from empty again while the probes read its graphs, each as long as its time so far of a seed’s time at this size; yellow when it is whole and read, blue taking up its saved state, grey stored, dashed waiting, red failed; on the right what is left and about when the size is read; while the law is pushed, the push’s own climb'},'its seeds'),el('th',{},'push'))));
+    if(sizes.length){ const t=el('table',{class:'candidate-place-ranges push-rungs'},el('thead',{},el('tr',{},el('th',{title:'every rung of the ladder: the four of the base block, marked auto, which every law runs unless a gate stops it, then the sizes a push buys'},'N'),el('th',{title:'one seed’s wall time at this size, as run here or priced from the two sizes below; N^x is how it grew from the size below: near 1 it grows as N, and a trend that holds lets the sizes above be priced'},'time a seed'),el('th',{title:'the largest peak of a seed at this size, as run or priced; N^x is how it grew from the size below'},'memory a seed'),el('th',{title:'seeds evolved and read at this size so far; beside them, in small, the seeds queued and not begun, shown the moment a press asks for them'},'seeds'),el('th',{title:'one bar a seed: orange filling while its chains evolve, then green filling again from empty while the probes read its graphs, and full green once it is read; red failed, dashed queued, dotted ahead. On the right only the time left'},'progress'),el('th',{},'push'))));
       const runsBy=new Map(((p.runs||{}).sizes||[]).map(x=>[+x.n,Object.assign({words:(p.runs||{}).words},x)]));
       const body=el('tbody',{});
-            const grew=(g,what)=>g==null?null:el('small',{class:'push-growth',title:`${what} grew as N to the power ${(+g).toFixed(2)} from the size below`},` N^${(+g).toFixed(2)}`);
-      sizes.forEach(r=>{ const auto=!!r.automatic, fit=r.run||auto?null:fitBy.get(+r.n), priced=!!(fit&&fit.needs_bytes!=null), keep=priced?fit.fits:'both';
+      const grew=(g,what)=>g==null?null:el('small',{class:'push-growth',title:`${what} grew as N to the power ${(+g).toFixed(2)} from the size below`},` N^${(+g).toFixed(2)}`);
+      const more=(n,many)=>{ const k=Math.max(1,many);
+        const m=el('button',{class:'push-more','data-more':String(n),title:many===0?`not even one seed of N=${placeNumber(n)} fits beside the host’s reserves`:`${k} new seed${k===1?'':'s'} of this law at N=${placeNumber(n)}, numbered after the last it ran, in this campaign: ${k===1?'one at a time, as only one fits in memory beside the host’s reserves at this size; press again for another':'three, as three fit side by side in memory at this size'}. The seeds count shows them queued at once; each draws its graphs as every seed does, and the plots gain it once its probes have read it`},`+${k} seed${k===1?'':'s'}`);
+        m.disabled=!p.focus||many===0;
+        m.onclick=async()=>{ const size=runsBy.get(+n), seen=((size&&size.seeds)||[]).length;
+          PUSH_PENDING.set(+n,{count:pushPending(n,seen)+k,base:seen,at:Date.now()}); if(last) draw(last);
+          try{ const out=await post({do:'more_seeds',law,campaign:campaign||undefined,n,count:k}); const now=holder.querySelector?holder.querySelector(`button[data-more="${n}"]`):null; if(now){ now.title=out.said||now.title; flashButton(now,'queued'); } load(); }
+          catch(e){ PUSH_PENDING.delete(+n); if(last) draw(last); const now=holder.querySelector?holder.querySelector(`button[data-more="${n}"]`):m; if(now){ now.title=String(e.message||e); flashButton(now,'refused'); } } };
+        return m; };
+      sizes.forEach((r,i)=>{ const auto=!!r.automatic, every=fitBy.get(+r.n), fit=r.run||auto?null:every, priced=!!(fit&&fit.needs_bytes!=null), keep=priced?fit.fits:'both';
+        const size=runsBy.get(+r.n), ran=!!(r.run||(size&&(size.seeds||[]).length)), atOnce=every&&every.at_once&&every.at_once.both!=null?+every.at_once.both:null;
         const below=sizes.filter(x=>!x.run&&+x.n<+r.n).map(x=>placeNumber(x.n));
         const climb=below.length?`. Its ladder runs again from N=64, so ${below.join(', ')} ${below.length===1?'is':'are'} run first, each whole before the next: a push never skips a rung`:'';
+        const fitWords=priced?`; one seed priced at ${placeBytes(fit.needs_bytes)}${fit.from?`, from ${fit.from}`:''}; side by side: ${PUSH_LEVELS.map(k=>`${(fit.at_once||{})[k]||0} with ${PUSH_KEEPS[k]}`).join(', ')}`:'';
         let act;
-        const more=()=>{ const m=el('button',{class:'push-more',title:`three new seeds of this law at N=${placeNumber(r.n)}, numbered after the last it ran, in this campaign: each draws its graphs as every seed does, and the plots gain them once their probes have read them`},'+3 seeds');
-          m.disabled=!p.focus;
-          m.onclick=async()=>{ m.disabled=true; try{ const out=await post({do:'more_seeds',law,campaign:campaign||undefined,n:r.n}); m.title=out.said||m.title; flashButton(m,'queued'); load(); } catch(e){ m.title=String(e.message||e); flashButton(m,'refused'); } finally{ m.disabled=!p.focus; } };
-          return m; };
-        if(auto) act=el('span',{class:'push-acts'},el('span',{class:'push-auto',title:'the base block: every law runs N=64 to 4,096, three seeds a rung, unless a gate stops it; a push climbs it again first, in its own campaign'},r.run?'automatic, ran':'automatic'),r.run?more():null);
-        else if(r.run) act=more();
-        else { const b=el('button',{class:'push-to',title:r.run?'this size has run':keep===null?`one seed would need about ${placeBytes(fit.needs_bytes)}: with no reserve kept a push may use ${placeBytes(((reach||{}).rooms||{}).none)}`:(keep==='none'?`it fits only with no reserve kept: ${(reach||{}).warning||''}`:keep==='scouts'?'it fits with the scouts’ reserve given to the push: the zone search beside it runs on what is left':'push this law to this size and no further: it joins the push list')+climb},r.run?'ran here':keep===null?'does not fit this host':keep==='none'?`push to ${placeNumber(r.n)} with no reserve kept`:keep==='scouts'?`push to ${placeNumber(r.n)}, the scouts’ reserve given`:`push to ${placeNumber(r.n)}`);
-          b.disabled=!p.focus||!!r.run||keep===null;
+        if(ran) act=more(r.n,atOnce==null?MORE_SEEDS:Math.min(MORE_SEEDS,atOnce));
+        else if(auto) act=el('span',{class:'push-auto',title:'the base block: every law runs N=64 to 4,096, three seeds a rung, unless a gate stops it; a push climbs it again first, in its own campaign'},'automatic');
+        else { const b=el('button',{class:'push-to',title:(keep===null?`one seed would need about ${placeBytes(fit.needs_bytes)}: with no reserve kept a push may use ${placeBytes(((reach||{}).rooms||{}).none)}`:(keep==='none'?`it fits only with no reserve kept: ${(reach||{}).warning||''}`:keep==='scouts'?'it fits with the scouts’ reserve given to the push: the zone search beside it runs on what is left':`push this law to this size and no further: it joins the push list, with ${PUSH_KEEPS.both}`))+fitWords+climb},keep===null?'does not fit this host':keep==='none'?`push to ${placeNumber(r.n)} with no reserve kept`:keep==='scouts'?`push to ${placeNumber(r.n)}, the scouts’ reserve given`:`push to ${placeNumber(r.n)}`);
+          b.disabled=!p.focus||keep===null;
           let armed=false;
           b.onclick=async()=>{ if(keep==='none'&&!armed){ armed=true; b.classList.add('push-to-armed'); b.textContent=`confirm: ${(reach||{}).warning||'no reserve is kept'}`; return; }
             b.disabled=true; try{ await post(Object.assign({do:'push_to',law,campaign:campaign||undefined,n:r.n},keep&&keep!=='both'?{room:keep}:{},keep==='none'?{warned:true}:{})); flashButton(b,'pushed'); load(); } catch(e){ b.title=String(e.message||e); flashButton(b,'refused'); b.disabled=false; } };
           act=b; }
-        const fitCell=el('td',{class:'push-fit',title:priced?`one seed priced at ${placeBytes(fit.needs_bytes)}${fit.from?`, from ${fit.from}`:''}; side by side: ${PUSH_LEVELS.map(k=>`${(fit.at_once||{})[k]||0} with ${PUSH_KEEPS[k]}`).join(', ')}`:''},r.run||auto?'':!priced?(reach?'not priced':''):keep===null?'not on this host':PUSH_KEEPS[keep]);
+        const acts=el('td',{class:'push-acts'},act);
+        if(i===sizes.length-1){ const snap=el('button',{class:'push-snap',type:'button',title:'save a picture of this law’s page, from its name down to the sixteenth plot of the tab shown (A16 on the chains over N), the header left out: a PNG to talk about this law by'},'📷 picture');
+          snap.onclick=async()=>{ snap.disabled=true; try{ const said=await snapshotLaw(); flashButton(snap,said); } catch(e){ snap.title=String(e.message||e); flashButton(snap,'failed'); } finally{ snap.disabled=false; } };
+          acts.append(snap); }
         const time=r.run?`${placeTime(r.seconds||0)} a seed, as run`:r.seconds==null?'not run here':`about ${placeHours(r.hours)}`;
-        const cores=r.run?(r.core_hours_spent!=null?`${r.core_hours_spent} spent`:''):r.core_hours==null?'':`${r.core_hours} (${r.push_core_hours!=null?r.push_core_hours:r.core_hours_from_here} for a push)`;
-        body.append(el('tr',{class:auto?'push-row-auto':r.run?'push-row-run':'push-row-ahead'},el('td',{},placeNumber(r.n)),el('td',{title:r.run&&r.runs?`the mean of ${r.runs} whole runs here`:''},time,grew(r.time_growth,'its time')),el('td',{title:r.run&&r.runs?`${r.runs} whole runs at this size, in every campaign`:''},cores),el('td',{},r.peak_bytes==null?'':placeBytes(r.peak_bytes),grew(r.memory_growth,'its memory')),fitCell,pushSeeds(runsBy.get(+r.n),!!(pushed&&pushed.listed&&pushed.to&&+r.n<=+pushed.to)),el('td',{},act))); });
+        body.append(el('tr',{class:auto?'push-row-auto':r.run?'push-row-run':'push-row-ahead'},el('td',{},placeNumber(r.n),auto?el('small',{class:'push-auto-mark',title:'one of the four rungs every law runs'},' auto'):null),el('td',{title:r.run&&r.runs?`the mean of ${r.runs} whole runs here`:''},time,grew(r.time_growth,'its time')),el('td',{},r.peak_bytes==null?'':placeBytes(r.peak_bytes),grew(r.memory_growth,'its memory')),pushSeedsCount(size,r.n,r.run?r.runs:0),pushSeeds(size,!!(pushed&&pushed.listed&&pushed.to&&+r.n<=+pushed.to),r.n),acts)); });
       t.append(body); pushLine.append(t); pushLine.append(el('div',{class:'muted'},[cost.climb,cost.words].filter(Boolean).join('; ')));
       if(reach&&reach.rooms){ const h=reach.host||{}, rm=reach.rooms, lg=reach.largest||{};
-        const said=[`a push may use ${placeBytes(rm.both)} of this host\u2019s ${placeBytes(h.total_bytes)} with both reserves kept (${placeBytes(h.reserve_bytes)} for the system, as much for the scouts beside it), ${placeBytes(rm.scouts)} with the scouts\u2019 reserve given to it, ${placeBytes(rm.none)} with none kept`];
+        const said=[`a push may use ${placeBytes(rm.both)} of this host’s ${placeBytes(h.total_bytes)} with both reserves kept (${placeBytes(h.reserve_bytes)} for the system, as much for the scouts beside it), ${placeBytes(rm.scouts)} with the scouts’ reserve given to it, ${placeBytes(rm.none)} with none kept`];
         if(lg.both) said.push(`one seed fits to about N=${placeNumber(lg.both)}, N=${placeNumber(lg.scouts)} and N=${placeNumber(lg.none)} in that order${reach.priced_from?`, priced from ${reach.priced_from}`:''}`);
         if(reach.breaks) said.push(`it breaks at N=${placeNumber(reach.breaks.n)}, ${placeBytes(reach.breaks.needs_bytes)} a seed, which fits ${reach.breaks.fits?`with ${PUSH_KEEPS[reach.breaks.fits]}`:'nowhere on this host'}`);
         pushLine.append(el('div',{class:'muted push-reach'},said.join('; ')+'.')); } }
@@ -202,7 +271,11 @@ function placeBlock(law,campaign,again=false){
   };
   const follow=p=>{ if(placeTimer){ clearTimeout(placeTimer); placeTimer=null; }
     if(p&&((p.runs&&p.runs.live)||(p.push&&p.push.listed))) placeTimer=setTimeout(()=>{ placeTimer=null; if(document.hidden||!document.body.contains(box)){ if(document.body.contains(box)) follow(p); return; } load(); },PLACE_EVERY_MS); };
-  const load=()=>j(`/api/focus/law?law=${encodeURIComponent(law)}${campaign?`&campaign=${encodeURIComponent(campaign)}`:''}`).then(p=>{ draw(p); follow(p); }).catch(e=>{ box.textContent=''; box.append(el('span',{class:'muted'},'its class and zone could not be read: '+String(e.message||e))); });
+  let readSeen=null;
+  const load=()=>j(`/api/focus/law?law=${encodeURIComponent(law)}${campaign?`&campaign=${encodeURIComponent(campaign)}`:''}`).then(p=>{ draw(p); follow(p);
+    const read=((p.runs||{}).sizes||[]).reduce((a,s)=>a+(+((s.counts||{}).whole)||0),0);
+    if(readSeen!=null&&read>readSeen&&typeof LAW_NOW.refresh==='function') LAW_NOW.refresh();
+    readSeen=read; }).catch(e=>{ box.textContent=''; box.append(el('span',{class:'muted'},'its class and zone could not be read: '+String(e.message||e))); });
   load();
   return box;
 }
@@ -2320,6 +2393,7 @@ function followLaw(id){
     const fresh=el('div',{id:'app'});
     await candidateView(id,fresh);
     S.patchChildren(live,fresh); LAW_LIVE.patched++; };
+  LAW_NOW.refresh=()=>{ tick().catch(()=>null); };
   return S.every('law:'+id,tick,{now:false});
 }
 (async()=>{ try{

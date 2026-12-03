@@ -2304,8 +2304,9 @@ check('919: the ladder\u2019s work is one column of five numbers, 5% / median / 
   sandbox.GSD_APP.rungLadderRow();
   const html = getElementById('rungLadder').innerHTML;
   if (!/>0\.11\/0\.4\/1\.21\/1\.58\/1\.6 T<\/td>/.test(html)) throw new Error(`the five numbers of a size are not drawn in one unit: ${html.slice(html.indexOf('<tbody>'), html.indexOf('<tbody>') + 1500)}`);
-  if (!/<span class=warn>0\.7\/2\.5\/8\/8\/8 T \u25b2<\/span>/.test(html)) throw new Error('a size with a seed cut by its budget is not marked from its count of cut seeds');
-  if (!/<span class=warn>3\/6\/9\/30\/24 T \u2191<\/span>/.test(html)) throw new Error('a seed past its own budget is not marked apart from a cut one');
+  if (!/>0\.7\/2\.5\/8\/8\/8 T<\/td>/.test(html) || !/>3\/6\/9\/30\/24 T<\/td>/.test(html)) throw new Error('942: the work column is the five numbers alone, unmarked');
+  if (/class=warn>[^<]*T|\u25b2/.test(html)) throw new Error('942: the work column is still lit, or marks a cut the cut column says');
+  if (!/\u21911 past<\/small>/.test(html) || !html.includes('the seeds past their own budget in a first chunk')) throw new Error('942: a seed past its own budget is not counted under cut');
   if (/>budget<|>most used</.test(html)) throw new Error('the two older columns are still drawn');
   const widths = [...html.matchAll(/<col style="width:(\d+)px">/g)].map((m) => +m[1]);
   if (widths.reduce((a, b) => a + b, 0) > 1650) throw new Error(`the ladder is wider than a laptop screen: ${widths.reduce((a, b) => a + b, 0)} px`);
@@ -2440,6 +2441,8 @@ check('908: a probe under a millisecond reads in microseconds, and the peak memo
     throw new Error(`the probing's peak memory, median and heaviest, sits under sum: ${rows[0][at.sum]}`);
   }
   if (/ladder-memory/.test(rows[1][at.sum])) throw new Error('a size with no probing peak recorded shows none');
+  const widths = [...html.matchAll(/<col style="width:(\d+)px">/g)].map((m) => +m[1]);
+  if (widths[at.sum] !== '1.2/1.5 G'.length * 6 + 13) throw new Error(`942: sum is as wide as its numbers or its small memory line, not both end to end: ${widths[at.sum]} px`);
 });
 
 check('no page calls d_V a Hausdorff dimension: each mention says it is not one', () => {

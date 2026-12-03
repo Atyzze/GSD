@@ -1365,8 +1365,11 @@ def act(repo, body: dict, *, tree=None) -> dict:
                                                  warned=body.get("warned") is True)}
     elif do == "more_seeds":
         from graph_scale_dynamics.operations import push
+        asked = body.get("count")
+        if asked is not None and (isinstance(asked, bool) or not isinstance(asked, int)):
+            raise ValueError("count is a whole number of seeds")
         return {"ok": True, "did": do, **push.more_seeds(repo, str(body.get("law") or ""), int(body.get("n") or 0),
-                                                         campaign=body.get("campaign") or None)}
+                                                         campaign=body.get("campaign") or None, count=asked)}
     elif do in ("push", "unpush"):
         from graph_scale_dynamics.operations import push
         return {"ok": True, "did": do, **push.toggle(repo, str(body.get("law") or ""),

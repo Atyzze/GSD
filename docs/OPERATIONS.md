@@ -185,6 +185,16 @@ study's delete, a new campaign's start), and a refused write's note says the lin
 console (System) says each accepted admin write and, at most once a minute, how many were refused and with which kind
 of link, never a token (`services/api/admin_link.py`).
 
+**A passphrase that outlives a start** (942, the operator's 2026-12-03 11:27). The first line of the folder's own file
+`.admin-passphrase`, four characters or more, is taken as this run's token too: by every start, and read again when the
+file changes, with no restart. It is ignored by git and never put in an archive, as `.env.postgres` is, so a build
+neither ships nor deletes it, and no doc or test names it; take the file away to stop it. Add `?snek=<passphrase>` to
+any page's address, on the host or at the public address: the page moves it into the fragment as `#admin=`
+(`system.js`, the law page, the reports page) and carries it from page to page as it carries the link's token. That
+first request carries it in its address to the web process and to any proxy before it, whose logs may keep it; anyone
+who can reach the public address can try passphrases, so a longer line is the harder to guess.
+
+
 ### Starting a campaign
 
 **new campaign** starts from *the shipped defaults*, which draw every axis uniformly over its whole range, or from a
