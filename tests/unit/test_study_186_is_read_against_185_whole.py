@@ -130,3 +130,18 @@ def test_a_seed_run_twice_under_two_executions_is_two_runs_each_against_its_own_
     assert sorted((job["run"], job["recorded"]["bcc"]["moves"]) for job in jobs) == [("x128", 31457280),
                                                                                      ("x16", 7864320)]
     assert PR.repeated(jobs) == {(LAW, 4096, 0)}
+
+
+def test_a_run_today_s_budget_refuses_is_said_and_the_rehearsal_goes_on(monkeypatch):
+    from graph_scale_dynamics.scaleflow import one_shot
+    from graph_scale_dynamics.services.worker import engine_registry
+
+    def refused(*_a, **_k):
+        raise one_shot.PastBudgetBeforeAWholeChunk({"budget": 1, "units": 2, "at_move": 3, "chain": "tesseract",
+                                                    "multiplier": 32, "chunks": 0})
+    monkeypatch.setattr(one_shot, "run_one_shot", refused)
+    monkeypatch.setattr(engine_registry, "simulate_of", lambda _engine: None)
+    spec = {"laws": {LAW: {}}, "executions": {"x32": {"execution": {"sweeps_multiplier": 32, "one_shot": {}}}}}
+    found = PR.run_job(spec, {"law": LAW, "n": 4096, "seed": 0, "run": "x32", "recorded": {"bcc": {}}}, "rust",
+                       analyse=False)
+    assert not found["to_the_bit"] and "budget" in found["refused"]

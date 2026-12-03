@@ -85,12 +85,19 @@ def run_job(spec: dict, job: dict, engine: str, *, analyse: bool) -> dict:
     held = spec["executions"][job["run"]]
     execution = held["execution"]
     one_shot = dict(execution["one_shot"])
+    from graph_scale_dynamics.scaleflow.one_shot import PastBudgetBeforeAWholeChunk
     began = time.monotonic()
-    envelope = run_one_shot(spec["laws"][job["law"]], int(job["n"]), int(job["seed"]), one_shot=one_shot,
-                            initial_multiplier=int(execution.get("sweeps_multiplier") or 1),
-                            record_points=int(held.get("record_points") or 240),
-                            proposal_locality=float(execution.get("proposal_locality") or 0.0),
-                            engine_contract_version=ENGINE_VERSION, simulate=simulate_of(engine))
+    try:
+        envelope = run_one_shot(spec["laws"][job["law"]], int(job["n"]), int(job["seed"]), one_shot=one_shot,
+                                initial_multiplier=int(execution.get("sweeps_multiplier") or 1),
+                                record_points=int(held.get("record_points") or 240),
+                                proposal_locality=float(execution.get("proposal_locality") or 0.0),
+                                engine_contract_version=ENGINE_VERSION, simulate=simulate_of(engine))
+    except PastBudgetBeforeAWholeChunk as exc:
+        return {"law": job["law"], "n": int(job["n"]), "seed": int(job["seed"]), "chains": len(job["recorded"]),
+                "to_the_bit": False, "apart": [], "refused": str(exc)[:300],
+                "seconds": round(time.monotonic() - began, 3), "recorded_seconds": job.get("recorded_seconds"),
+                "metrics": None}
     read = zone_bench.digests_of(envelope, int(job["n"]), (one_shot.get("work_unit") or {}).get("weights"))
     apart = []
     for start, recorded in sorted(job["recorded"].items()):
