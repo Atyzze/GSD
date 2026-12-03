@@ -19,20 +19,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("dex", help="dex 185, its folder or its .tar.zst")
     parser.add_argument("--laws", type=int, default=20)
     parser.add_argument("--engine", default="rust")
+    parser.add_argument("--study", help="only the laws whose runs this study made itself")
+    parser.add_argument("--digits", type=int, help="a rung's floats the same to this many digits (none: every digit)")
+    parser.add_argument("--criterion", default=P.CRITERION, help="the criterion in the tree's readings it is judged by")
+    parser.add_argument("--name", default="proof_rehearsal_1_judged.json", help="the judged reading's name")
     parser.add_argument("--json", help="write the whole reading, every run, here")
     parser.add_argument("--write", action="store_true", help="write the judged reading into the tree")
     args = parser.parse_args(argv)
     from graph_scale_dynamics.operations import dex
     part = dex.read_part(args.dex)
     record = json.loads(committed.path("study_185_record.json").read_text(encoding="utf-8"))
-    found = P.measured(part, ROOT, record, count=args.laws, engine=args.engine,
+    found = P.measured(part, ROOT, record, count=args.laws, engine=args.engine, study=args.study, digits=args.digits,
                        log=lambda line: print(line, file=sys.stderr, flush=True))
     if args.json:
         Path(args.json).write_text(json.dumps(found, indent=1, default=str) + "\n", encoding="utf-8")
-    judged = P.judged(found, json.loads(committed.path(P.CRITERION).read_text(encoding="utf-8")))
+    judged = P.judged(found, json.loads(committed.path(args.criterion).read_text(encoding="utf-8")))
     if args.write:
-        committed.path("proof_rehearsal_1_judged.json").write_text(json.dumps(judged, indent=1, default=str) + "\n",
-                                                                    encoding="utf-8")
+        committed.path(args.name).write_text(json.dumps(judged, indent=1, default=str) + "\n", encoding="utf-8")
     print(f"{len(judged['laws'])} laws: {judged['jobs_to_the_bit']} of {judged['jobs']} runs "
           f"({judged['chains']} chains) to the bit, {judged['rungs_to_the_last_digit']} of {judged['rungs']} rungs to "
           f"the last digit; "

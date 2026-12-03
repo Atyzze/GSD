@@ -5,8 +5,9 @@ import gzip
 import json
 from pathlib import Path
 
-CONTRACT = "gsd-study-compare-1"
-CRITERION = "study_186_criterion.json"
+CONTRACT = "gsd-study-compare-2"
+CRITERION = "study_186_criterion_2.json"
+DIGITS = 12
 RECORD = "study_185_record.json"
 DECIDED = ("action", "rule", "next_n", "at_n")
 RUNG_IDENTITY = ("analysis_version", "campaign_id", "law", "n", "science", "source", "study", "via")
@@ -31,14 +32,25 @@ def part_of(path, tree) -> dict:
     return zone_bench.rebuilt(dex.read_part(path), tree)
 
 
-def chains(new: dict, was: dict) -> dict:
+def own(rows, study: str | None):
+    return [row for row in rows or [] if study is None or str(row.get("study")) == str(study)]
+
+
+def same(a, b, digits: int | None = DIGITS) -> bool:
+    import math
+    if digits is None or not all(isinstance(v, float) for v in (a, b)):
+        return a == b
+    return math.isclose(a, b, rel_tol=10.0 ** -digits, abs_tol=10.0 ** -digits)
+
+
+def chains(new: dict, was: dict, *, new_study: str | None = None, was_study: str | None = None) -> dict:
     from graph_scale_dynamics.operations import zone_bench
     held = {}
-    for row in was.get("chains") or []:
+    for row in own(was.get("chains"), was_study):
         if row.get("run") and row.get("ran", True):
             held.setdefault((str(row["law"]), int(row["n"]), int(row["seed"]), str(row["chain"]), str(row["run"])), row)
     compared, apart = 0, []
-    for row in new.get("chains") or []:
+    for row in own(new.get("chains"), new_study):
         key = (str(row["law"]), int(row["n"]), int(row["seed"]), str(row["chain"]), str(row.get("run")))
         if not row.get("run") or not row.get("ran", True) or key not in held:
             continue
@@ -59,13 +71,14 @@ def _sources_by_run(part: dict) -> dict[tuple, frozenset]:
     return {key: frozenset(value) for key, value in out.items()}
 
 
-def rungs(new: dict, was: dict) -> dict:
+def rungs(new: dict, was: dict, *, new_study: str | None = None, was_study: str | None = None,
+          digits: int | None = DIGITS) -> dict:
     runs_new, runs_was = _sources_by_run(new), _sources_by_run(was)
     was_rungs = collections.defaultdict(list)
-    for row in was.get("rungs") or []:
+    for row in own(was.get("rungs"), was_study):
         was_rungs[(str(row["law"]), int(row["n"]))].append(row)
     compared, apart = 0, []
-    for row in new.get("rungs") or []:
+    for row in own(new.get("rungs"), new_study):
         law, n = str(row["law"]), int(row["n"])
         mine = runs_new.get((law, n, str(row.get("source")), str(row.get("campaign_id"))))
         if not mine:
@@ -74,22 +87,31 @@ def rungs(new: dict, was: dict) -> dict:
                  if runs_was.get((law, n, str(other.get("source")), str(other.get("campaign_id")))) == mine
                  and other.get("seeds") == row.get("seeds")
                  and other.get("analysis_version") == row.get("analysis_version")]
-        same = [other for other in alike if (other.get("source"), other.get("campaign_id"))
+        ours = [other for other in alike if (other.get("source"), other.get("campaign_id"))
                 == (row.get("source"), row.get("campaign_id"))]
-        match = (same or alike or [None])[0]
+        match = (ours or alike or [None])[0]
         if match is None:
             continue
         compared += 1
         keys = sorted((set(row) & set(match)) - set(RUNG_IDENTITY))
-        differ = [key for key in keys if row[key] != match[key]]
+        differ = [key for key in keys if not same(row[key], match[key], digits)]
         if differ:
             apart.append({"law": law, "n": n, "what": differ[:8]})
     return {"compared": compared, "same": compared - len(apart), "apart": apart[:40], "apart_count": len(apart)}
 
 
-def numbers(new: dict, was: dict, n: int = 4096) -> dict:
+def read_by(part: dict, study: str | None, n: int) -> set[str] | None:
+    if study is None:
+        return None
+    return {str(row["law"]) for row in own(part.get("rungs"), study) if int(row["n"]) == int(n)}
+
+
+def numbers(new: dict, was: dict, n: int = 4096, *, was_study: str | None = None) -> dict:
     compared, apart = 0, []
+    only = read_by(was, was_study, n)
     for law, entry in sorted((new.get("laws") or {}).items()):
+        if only is not None and law not in only:
+            continue
         mine = entry.get("conditions") or {}
         theirs = ((was.get("laws") or {}).get(law) or {}).get("conditions") or {}
         if int(mine.get("n") or 0) != n or int(theirs.get("n") or 0) != n:
@@ -101,12 +123,15 @@ def numbers(new: dict, was: dict, n: int = 4096) -> dict:
     return {"compared": compared, "same": compared - len(apart), "apart": apart[:40], "apart_count": len(apart)}
 
 
-def words(new: dict, record: dict) -> dict:
+def words(new: dict, record: dict, *, read_here: set[str] | None = None) -> dict:
     from graph_scale_dynamics.observability import conditions as C
     from graph_scale_dynamics.observability import schemes as S
     letters = record["letters"]
-    compared, apart, classes = 0, [], 0
+    compared, apart, classes, carried = 0, [], 0, 0
     for law, held in sorted((record.get("laws") or {}).items()):
+        if read_here is not None and law not in read_here:
+            carried += 1
+            continue
         found = ((new.get("laws") or {}).get(law) or {}).get("conditions") or {}
         if int(found.get("n") or 0) != int(held.get("n") or 0) or len(found.get("starts") or {}) != len(C.ORDER):
             continue
@@ -124,7 +149,8 @@ def words(new: dict, record: dict) -> dict:
             apart.append({"law": law, "what": what, "here": {"words": at, "above": up, "class_916": name},
                           "record": {k: held.get(k) for k in ("words", "above", "class_916")}})
     return {"compared": compared, "same": compared - len(apart), "classes_916_same": classes,
-            "of": len(record.get("laws") or {}), "apart": apart[:40], "apart_count": len(apart)}
+            "of": len(record.get("laws") or {}), "carried_from_older_builds": carried, "apart": apart[:40],
+            "apart_count": len(apart)}
 
 
 def decisions(new_root: Path, was_root: Path) -> dict:
@@ -152,7 +178,8 @@ def decisions(new_root: Path, was_root: Path) -> dict:
     for key in sorted(set(mine) & set(replayed)):
         compared += 1
         if mine[key] != replayed[key]:
-            apart.append({"campaign_id": key[0], "law": key[1], "at_n": key[2], "here": mine[key], "was": replayed[key]})
+            apart.append({"campaign_id": key[0], "law": key[1], "at_n": key[2], "here": mine[key],
+                          "was": replayed[key]})
     moved = sum(1 for key, held in recorded_was.items() if held != replayed[key])
     return {"compared": compared, "same": compared - len(apart),
             "was_replayed": sum(1 for held in replayed.values() for one in held if one is not None),
@@ -176,12 +203,17 @@ def zones(new: dict, was: dict) -> dict:
             "edges": edges["counts"], "edges_further": far[:40], "edges_further_count": len(far)}
 
 
-def compared(new_bundle: Path, new_dex, was_bundle: Path, was_dex, tree, record: dict) -> dict:
+def compared(new_bundle: Path, new_dex, was_bundle: Path, was_dex, tree, record: dict, *,
+             new_study: str | None = "186", was_study: str | None = "185", digits: int | None = DIGITS) -> dict:
     new, was = part_of(new_dex, tree), part_of(was_dex, tree)
-    return {"contract": CONTRACT, "new": {"dex": new.get("name"), "bundle": Path(new_bundle).name},
-            "was": {"dex": was.get("name"), "bundle": Path(was_bundle).name},
-            "P1": chains(new, was), "P2": {"numbers": numbers(new, was), "rungs": rungs(new, was)},
-            "P3": words(new, record), "P4": decisions(new_bundle, was_bundle), "P5": zones(new, was)}
+    return {"contract": CONTRACT,
+            "new": {"dex": new.get("name"), "bundle": Path(new_bundle).name, "study": new_study},
+            "was": {"dex": was.get("name"), "bundle": Path(was_bundle).name, "study": was_study}, "digits": digits,
+            "P1": chains(new, was, new_study=new_study, was_study=was_study),
+            "P2": {"numbers": numbers(new, was, was_study=was_study),
+                   "rungs": rungs(new, was, new_study=new_study, was_study=was_study, digits=digits)},
+            "P3": words(new, record, read_here=read_by(was, was_study, 4096)),
+            "P4": decisions(new_bundle, was_bundle), "P5": zones(new, was)}
 
 
 def judged(found: dict) -> dict:

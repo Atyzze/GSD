@@ -22,8 +22,15 @@ def designed(tree) -> set[str]:
     return set(SD.designed_studies(tree))
 
 
-def sources_of(part: dict, tree) -> dict[str, dict]:
-    studies = designed(tree)
+def same(found, stored, digits: int | None) -> bool:
+    import math
+    if digits is None or not all(isinstance(v, float) for v in (found, stored)):
+        return found == stored
+    return math.isclose(found, stored, rel_tol=10.0 ** -digits, abs_tol=10.0 ** -digits)
+
+
+def sources_of(part: dict, tree, study: str | None = None) -> dict[str, dict]:
+    studies = designed(tree) if study is None else {str(study)} & designed(tree)
     chains = collections.defaultdict(set)
     for row in part.get("chains") or []:
         if row.get("ran", True) and row.get("run"):
@@ -40,8 +47,8 @@ def sources_of(part: dict, tree) -> dict[str, dict]:
     return out
 
 
-def chosen(part: dict, tree, record: dict, count: int = 20) -> list[str]:
-    usable = sources_of(part, tree)
+def chosen(part: dict, tree, record: dict, count: int = 20, study: str | None = None) -> list[str]:
+    usable = sources_of(part, tree, study)
     by_class: dict[str, list[str]] = collections.defaultdict(list)
     for law in sorted(usable):
         name = ((record.get("laws") or {}).get(law) or {}).get("class_916")
@@ -99,12 +106,13 @@ def run_job(spec: dict, job: dict, engine: str, *, analyse: bool) -> dict:
             "recorded_seconds": job.get("recorded_seconds"), "metrics": metrics}
 
 
-def rung_apart(found: dict, stored: dict) -> list[dict]:
+def rung_apart(found: dict, stored: dict, digits: int | None = None) -> list[dict]:
     keys = sorted((set(found) & set(stored)) - set(IDENTITY))
-    return [{"what": key, "recorded": stored[key], "read": found[key]} for key in keys if found[key] != stored[key]]
+    return [{"what": key, "recorded": stored[key], "read": found[key]} for key in keys
+            if not same(found[key], stored[key], digits)]
 
 
-def rungs_of(part: dict, usable: dict[str, dict], results: list[dict]) -> list[dict]:
+def rungs_of(part: dict, usable: dict[str, dict], results: list[dict], digits: int | None = None) -> list[dict]:
     import math
 
     from graph_scale_dynamics.reporting import study_tables as T
@@ -121,18 +129,20 @@ def rungs_of(part: dict, usable: dict[str, dict], results: list[dict]) -> list[d
         summary = rung_summary([result["metrics"] for result in held])
         mine = {key: (None if isinstance(value, float) and not math.isfinite(value) else value)
                 for key, value in T.rung_row(usable[law]["campaign_id"], law, n, "", summary).items()}
-        apart = [{"what": "stored reading", "recorded": None, "read": "none"}] if row is None else rung_apart(mine, row)
+        apart = ([{"what": "stored reading", "recorded": None, "read": "none"}] if row is None
+                 else rung_apart(mine, row, digits))
         out.append({"law": law, "n": n, "seeds": [result["seed"] for result in held],
                     "compared": 0 if row is None else len((set(mine) & set(row)) - set(IDENTITY)),
                     "to_the_last_digit": not apart, "apart": apart[:12]})
     return out
 
 
-def measured(part: dict, tree, record: dict, *, count: int = 20, engine: str = "rust", log=None) -> dict:
+def measured(part: dict, tree, record: dict, *, count: int = 20, engine: str = "rust", log=None,
+             study: str | None = None, digits: int | None = None) -> dict:
     from graph_scale_dynamics.operations import zone_bench
     part = zone_bench.rebuilt(part, tree)
-    usable = sources_of(part, tree)
-    laws = chosen(part, tree, record, count)
+    usable = sources_of(part, tree, study)
+    laws = chosen(part, tree, record, count, study)
     spec, jobs = jobs_of(part, laws, usable)
     results = []
     for index, job in enumerate(jobs, start=1):
@@ -141,11 +151,11 @@ def measured(part: dict, tree, record: dict, *, count: int = 20, engine: str = "
         if log is not None:
             log(f"{index}/{len(jobs)} law {job['law'][:12]} N={job['n']:,} seed {job['seed']}: "
                 f"{'to the bit' if result['to_the_bit'] else 'apart'} in {result['seconds']:.1f} s")
-    rungs = rungs_of(part, usable, results)
+    rungs = rungs_of(part, usable, results, digits)
     for result in results:
         result.pop("metrics", None)
-    return {"contract": CONTRACT, "engine": engine, "laws": [{"law": law, "class_916": record["laws"][law]["class_916"],
-                                                             **usable[law]} for law in laws],
+    return {"contract": CONTRACT, "engine": engine, "study": study, "digits": digits,
+            "laws": [{"law": law, "class_916": record["laws"][law]["class_916"], **usable[law]} for law in laws],
             "usable_laws": len(usable), "jobs": len(results), "chains": sum(r["chains"] for r in results),
             "jobs_to_the_bit": sum(1 for r in results if r["to_the_bit"]),
             "rungs": len(rungs), "rungs_to_the_last_digit": sum(1 for r in rungs if r["to_the_last_digit"]),
