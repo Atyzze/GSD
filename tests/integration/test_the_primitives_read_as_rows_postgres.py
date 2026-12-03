@@ -70,6 +70,8 @@ def test_each_start_s_probes_are_a_reading_and_each_start_over_its_seeds_a_rung_
     with Repo(isolated_postgres_schema.dsn) as repo:
         campaign = _campaign(repo, tmp_path)
         version = repo.campaign_analysis_contract(campaign)
+        _finished(repo, campaign, "job-a", 0, "x1")
+        artifact = f"{'job-a':0<64}"[:64]
         metrics = {"d_s": {"valid": True, "value": 2.1, "se": 0.01}, "d_V": {"valid": False, "refusal": "X"},
                    "half_volume_radius": 4.0,
                    "chain_probes": {"square": {"d_s": {"valid": True, "value": 1.98, "se": 0.02},
@@ -78,7 +80,7 @@ def test_each_start_s_probes_are_a_reading_and_each_start_over_its_seeds_a_rung_
         repo.conn.execute(
             "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
             "metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
-            (campaign, "an-1", LAW, 64, 0, version, "art-1", json.dumps(metrics), "2026-12-03T00:00:00Z"))
+            (campaign, "an-1", LAW, 64, 0, version, artifact, json.dumps(metrics), "2026-12-03T00:00:00Z"))
         read = {r["start"]: r for r in rows.readings(repo, law=LAW)}
         assert sorted(read) == ["empty", "given", "square"]
         assert (read["empty"]["d_s"], read["empty"]["d_s_se"], read["empty"]["d_v"]) == (2.1, 0.01, None)
