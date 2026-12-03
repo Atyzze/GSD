@@ -99,6 +99,15 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `graph_scale_dynamics/resources/readings/mender_screen_1_judged.json`, and as a page here,
   `mender_screen_1_judged.md` (passes: none of 175 pairs mends; 3 clear the edges put in, 11 ease, 84 spread and 77
   lose more than half of their lattice to a damage of 1 edge in 256).
+* Which zone's central law heals a lattice, and how they rank (940, `tools/healing_screen.py`): every zone's central
+  law of study 185's dex, `graph_scale_dynamics/resources/readings/healing_screen_1_laws.json`, written from the
+  operator's dex before the criterion; its criterion,
+  `graph_scale_dynamics/resources/readings/healing_screen_criterion.json`, committed before any of its seeds ran; the
+  813 runs as the tool wrote them, `graph_scale_dynamics/resources/readings/healing_screen_1_runs.json`; judged,
+  `graph_scale_dynamics/resources/readings/healing_screen_1_judged.json`, and as a page here,
+  `healing_screen_1_judged.md` (does not pass: H3 and H6 fail. None of 45 laws mends any of the six lattices at 1 in
+  256 or 1 in 16; 22 pairs clear, 7 of them ending nearer the lattice than the damage put them, and one law,
+  S184-Z21-G0, clears both the square and the bcc lattice so; two laws keep all six lattices whole and heal none).
 * Which lattices a law can tell from a random graph (built at 757, read again on the final code at 816,
   `tools/start_admission.py`): its criterion, `graph_scale_dynamics/resources/readings/start_admission_criterion_2.json`,
   757's in today's names, committed before it was run; judged,

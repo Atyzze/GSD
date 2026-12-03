@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 939
+# Handoff: the state of GSD at build 940
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -58,8 +58,8 @@ they were. A law's page has a tab *in the dex*: every reading the folder's dex r
 opens the law that reached it. Since 938 the Top page is one leaderboard of zones, sorted and filtered by any column;
 since 939 a seed on a law's page is evolving, then probing, then whole and read, and any rung that ran takes 3 more seeds.
 
-**What 923 to 927 found** is in `docs/WHERE_WE_ARE.md`, "The trap from empty": the moves are not what stops a law
-from empty at small sizes; no lattice law and no parked keeper mends a damaged lattice; a push's room (925) has
+**What 923 to 927 and 940 found** is in `docs/WHERE_WE_ARE.md`, "The trap from empty": the moves are not what stops a
+law from empty at small sizes; no lattice law, no parked keeper and no zone's central law mends a damaged lattice; a push's room (925) has
 not run on a real host.
 
 **Not found, so not to be assumed**: whether an edge is the law's or the seeds' (186 asks it); whether one seed at
@@ -69,10 +69,10 @@ the mean degree only; search at 4,096 and confirm at 16,384; a cut seed ran out 
 `cooling` is for laws with a temperature; a design with no seeds draws them at the start; the engine on a GPU
 (`docs/ROADMAP.md`).
 
-**What to build** (`docs/agent/NEXT_BUILD.md`): 185's and 186's first bundles and dexes read when they come (940),
+**What to build** (`docs/agent/NEXT_BUILD.md`): 185's and 186's first bundles and dexes read when they come (941),
 then the paper's keepers as a gate once their criterion holds. 938 and 939 answered the operator's points on 185's
-pages. What 929 to 939 made, one line each: `docs/WHERE_WE_ARE.md`, "What 800 to 939 changed"; in full, each build's
-notes.
+pages; 940 ranked every zone's central law by what it heals. What 929 to 940 made, one line each:
+`docs/WHERE_WE_ARE.md`, "What 800 to 940 changed"; in full, each build's notes.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -90,7 +90,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 939: `docs/WHERE_WE_ARE.md`, "What 800 to 939 changed".
+184. 928: the handover. 929 to 940: `docs/WHERE_WE_ARE.md`, "What 800 to 940 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -297,7 +297,7 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 * **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
   933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
-  order. 931 to 937 are for the next study. 938 and 939 went to the operator as their archives alone: their session
+  order. 931 to 937 are for the next study. 938 to 940 went to the operator as their archives alone: their session
   could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`.
 * **Studies 185 and 186** (931, 935) are designed and their criteria committed: 184's design, its last dex taken as
   recorded and verified one reading a zone first, 185 on seeds 0 to 2 and 186 on seeds 3 to 5. Theirs to start, both
@@ -307,8 +307,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
   much a dex taken as recorded is verified before zoning (931); `docs/ROADMAP.md`, "Questions".
 * **Asked on 2026-12-01 and not yet built** (`docs/HISTORY.md`): the law page's third and fourth tabs as
   sixteen plots, each start's degree (`docs/ROADMAP.md`); a size between rungs and the first seed read at once,
-  which wait until the zoning loop is right (2026-12-02 05:08). **Asked of them at 926**: whether the three bcc
-  laws that clear a damage are run longer and larger. A GPU: answered (`docs/ROADMAP.md`).
+  which wait until the zoning loop is right (2026-12-02 05:08). **Asked of them at 926 and 940**: whether the
+  laws that clear a damage (926's three, 940's six) are run longer and larger. A GPU: answered (`docs/ROADMAP.md`).
 * **The plan to 930 and its questions** (`docs/ROADMAP.md`, "Next, in order", item 2, and "Questions for the
   operator"): a size between rungs kept out of the frozen score; whether a manual push stops the zone search too.
   Answered at 17:40: two reserves of 10 GB; the tabs' plots ours to choose for now.

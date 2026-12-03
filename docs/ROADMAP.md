@@ -42,6 +42,13 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 940 (the central laws ranked by what they heal, `docs/readings/healing_screen_1_judged.md`):
+
+* **Are the laws that clear run longer and larger?** None of 45 central laws mends; S184-Z21-G0 clears the square
+  and the bcc lattice damaged 1 in 256, and five others clear one lattice (with 926's three bcc keepers, the same
+  question). Recommended: yes, the six at ten times the sweeps and at 16,384 under a criterion of their own, about an
+  hour of the sandbox, to see whether an edge taken out ever comes back.
+
 Open, from 929 (2026-12-02 09:24, the plan for 929 to 936 with every cause of the issues raised that morning; the
 budget inside a first chunk answered at 10:08, option C, `docs/HISTORY.md`):
 
@@ -490,6 +497,20 @@ a Steam game").
   science"; in the end a quiet discovery "that, frankly, we're all scientists".
 
 ## Unscheduled
+
+* **A study with directed edges** (the operator, 2026-12-02 19:32: "a new study, where we toggle on the ability for
+  edges to be directed with its own set of terms/variants =) so that we can then compare the data sets and see,
+  which ones sustain more structure at what timings/budgets? which is more 'efficient'?"): after the paper's
+  studies. An edge with a direction is a new kind of graph for every part of the engine: the moves (an edge added
+  one way, turned round), the terms (in and out degree, directed cycles and triangles), the probes (a walk that
+  follows the edges reads another dimension than one that ignores them) and the calibration table, which has no
+  directed lattice. Its first build is the known answers: directed lattices and their undirected twins read by the
+  probes both ways, before any law runs. Then the same blind draw on both kinds at one budget, compared by the
+  structure each keeps a unit of work.
+* **The healing board on the pages** (940's reading, the operator's 19:32 "how would/should we rank the
+  classes/zones up anyway? whatever is most 'healing' like perhaps?"): once its reading has been seen by them, a
+  column on the Top page's leaderboard, each zone's points and the lattices its central law heals, filled when a
+  dex is read in by the same harness at a size and length a host can afford a zone.
 
 * **A shared mapping effort, once one node has proven it** (the operator, 2026-11-25 11:08 and 11:10): when the zone
   mapping is confirmed on the host and only needs more compute, a node's bundle seeds another's study (865's seed is
