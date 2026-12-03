@@ -35,15 +35,17 @@ def is_bundle(path: Path) -> bool:
         return False
     if path.is_file():
         return path.name.endswith(ARCHIVE_ENDINGS)
-    return path.is_dir() and any((path / name).is_file() or len(list(path.glob(f"*/{name}"))) == 1
-                                 for name in (STUDY, DEX))
+    from graph_scale_dynamics.operations import dex as D
+    return path.is_dir() and (any((path / name).is_file() or len(list(path.glob(f"*/{name}"))) == 1
+                                  for name in (STUDY, DEX)) or D.is_dex_path(path))
 
 
 def _stamp(path: Path) -> list:
     if path.is_file():
         st = path.stat()
         return [st.st_size, st.st_mtime_ns]
-    inner = next((p for name in (STUDY, DEX) for p in [path / name, *path.glob(f"*/{name}")] if p.is_file()), path)
+    inner = next((p for name in (STUDY, DEX, "manifest.json") for p in [path / name, *path.glob(f"*/{name}")]
+                  if p.is_file()), path)
     st = inner.stat()
     return [st.st_size, st.st_mtime_ns]
 
