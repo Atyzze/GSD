@@ -18,6 +18,9 @@ no file of behaviour moves): the read-first pages rewritten for the rows, under 
 left open said in one place for the next session: study 186 to run and be read by `tools/study_compare.py`, then 187;
 "batches" on every page; the seed looked up by its identity; the anchors' A1 on D4.
 
+**Acceptance**: no file of behaviour moves (`tests/unit/test_build_cadence.py`); the read-first set under 30,000
+tokens (`tests/unit/test_the_read_first_set_is_small.py`); the full lane.
+
 **What 952 left open** (`docs/build_notes/BUILD952_NOTES.md`): the two settling seeds at 16,384, for 187.
 
 ## Reading a study's bundle
