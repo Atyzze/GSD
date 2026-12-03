@@ -92,7 +92,8 @@ def run_job(spec: dict, job: dict, engine: str, *, analyse: bool) -> dict:
         for name in zone_bench.DIGEST:
             if recorded.get(name) is not None and recorded.get(name) != mine.get(name):
                 apart.append({"start": start, "what": name, "recorded": recorded.get(name), "read": mine.get(name)})
-    metrics = analyze_one_shot_envelope(envelope, seed=int(job["seed"]), analyzer=analyze_envelope)[0] if analyse else None
+    metrics = (analyze_one_shot_envelope(envelope, seed=int(job["seed"]), analyzer=analyze_envelope)[0]
+               if analyse else None)
     return {"law": job["law"], "n": int(job["n"]), "seed": int(job["seed"]), "chains": len(job["recorded"]),
             "to_the_bit": not apart, "apart": apart[:12], "seconds": round(time.monotonic() - began, 3),
             "recorded_seconds": job.get("recorded_seconds"), "metrics": metrics}

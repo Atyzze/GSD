@@ -1395,6 +1395,31 @@ it cannot run. On study 183's bundle of 2026-12-02T04:05Z it reads P5 and P8 as 
 
     python3 tools/study_184_reading.py <bundle or its .tar.zst> [--json <out>]
 
+## tools/study_compare.py
+
+Study 186 read against study 185 (952, `research/study_compare.py`, contract `gsd-study-compare-1`; criterion
+`graph_scale_dynamics/resources/readings/study_186_criterion.json`, P1 to P5): every chain both dexes hold under the
+same execution (law, N, seed, start and the run rebuilt from the study's design) to the bit (P1); each start's
+numbers at 4,096 in the two dexes, and each rung reading of the same seeds, the same analysis version and campaign,
+to the last digit (P2); every word at 4,096 and 16,384 and the class of scheme 916 against
+`study_185_record.json` (P3); each decision sequence of 186 against 185's own facts replayed on this build's rules
+(P4); each zone of the same class and term set, its centre and its edges within a step (P5, `operations/seed_edges.py`).
+On 185 against itself (952's notes): P1, P2, P3 and P5 whole; 62 of 185's 17,127 decision sequences are given
+otherwise by its own facts on these rules, the same 62 on 944's (942's price), which 186 is read against.
+
+    python3 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185> [--json <out>]
+
+## tools/proof_rehearsal.py
+
+952's rehearsal of the proof run (`research/proof_rehearsal.py`, contract `gsd-proof-rehearsal-1`; criterion
+`graph_scale_dynamics/resources/readings/proof_rehearsal_criterion_1.json`, R1 and R2, committed first): 20 laws of
+dex 185 taken by rule, one class of scheme 916 at a time, run again from the dex alone (the executions rebuilt from
+each study's design, `operations/zone_bench.py`) on seeds 0 to 2 at 64, 256 and 1,024 and seed 0 at 4,096; each
+chain against its record to the bit, each rung read by the analyser's own analysis and rung summary against the
+dex's reading to the last digit. `--write` writes `proof_rehearsal_1_judged.json` into the tree's readings.
+
+    python3 tools/proof_rehearsal.py <dex 185> [--laws 20] [--engine rust] [--json <out>] [--write]
+
 ## tools/study_185_reading.py
 
 Study 185's criterion read on a bundle (931, contract `gsd-study-185-reading-1`;

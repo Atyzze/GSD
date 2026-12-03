@@ -33,8 +33,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.write:
         committed.path("proof_rehearsal_1_judged.json").write_text(json.dumps(judged, indent=1, default=str) + "\n",
                                                                     encoding="utf-8")
-    print(f"{len(judged['laws'])} laws: {judged['jobs_to_the_bit']} of {judged['jobs']} runs ({judged['chains']} chains) "
-          f"to the bit, {judged['rungs_to_the_last_digit']} of {judged['rungs']} rungs to the last digit; "
+    print(f"{len(judged['laws'])} laws: {judged['jobs_to_the_bit']} of {judged['jobs']} runs "
+          f"({judged['chains']} chains) to the bit, {judged['rungs_to_the_last_digit']} of {judged['rungs']} rungs to "
+          f"the last digit; "
           f"R1 {'holds' if judged['holds']['R1'] else 'fails'}, R2 {'holds' if judged['holds']['R2'] else 'fails'}")
     return 0 if judged["passes"] else 1
 

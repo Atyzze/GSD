@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 951
+# Handoff: the state of GSD at build 952
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -78,8 +78,8 @@ others; and no run of P1 from empty, a hundred times longer or cooled, reaches i
 are bounded by its dynamics (`docs/build_notes/BUILD945_NOTES.md`). 946 made the dex of contract 3 with its
 calibration table inside (`docs/ARCHITECTURE.md`, "The dex of contract 3"); 947 the primitives as rows ("The
 primitives as rows"); 948 the seed policy and the registry of starts; 949 the class reader (`docs/ARCHITECTURE.md`, "The class
-reader"); 950 the study's state as rows; 951 the pages on the rows. What 929 to 951 made, one line each:
-`docs/WHERE_WE_ARE.md`, "What 800 to 951 changed"; in full, each build's notes.
+reader"); 950 the study's state as rows; 951 the pages on the rows; 952 study 186 ready as the proof run. What
+929 to 952 made, one line each: `docs/WHERE_WE_ARE.md`, "What 800 to 952 changed"; in full, each build's notes.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -97,7 +97,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 951: `docs/WHERE_WE_ARE.md`, "What 800 to 951 changed".
+184. 928: the handover. 929 to 952: `docs/WHERE_WE_ARE.md`, "What 800 to 952 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
