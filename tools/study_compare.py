@@ -45,10 +45,16 @@ def lines(found: dict) -> list[str]:
         if not part.get("read", True):
             out.append(f"{name} not read: {part['why']}")
         elif name == "P4":
-            out.append(f"P4 {said[found['holds']['P4']]}: {part['same']:,} of {part['compared']:,} the same")
+            out.append(f"P4 {said[found['holds']['P4']]}: {part['same']:,} of {part['compared']:,} the same, "
+                       f"{part['under_942s_price_count']:,} decided by 185 under 942's price (the criterion lets them "
+                       f"differ), {part['apart_count']:,} apart; {part['was_without_inputs']:,} of 185's kept nothing "
+                       "to replay and are read as recorded")
         else:
+            counts = part.get("edges") or {}
             out.append(f"P5 {said[found['holds']['P5']]}: {part['centres_same']} of {part['compared']} zones' "
-                       f"centres the same, {part['edges_further_count']} edges further than a step")
+                       f"centres the same, {sum(int(v) for v in counts.values())} edges read, "
+                       f"{part['edges_further_count']} further than a step"
+                       + (f" (read from {part['read_from']})" if part.get("read_from") else ""))
     return out
 
 

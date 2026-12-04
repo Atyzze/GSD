@@ -1,40 +1,36 @@
-# The next build is 957
+# The next build is 958
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 957, the one recompute and 187
+## Where to begin: 958, 186 read whole
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-this page and `docs/agent/OVERHAUL.md` ("What was made"), and `CLAUDE.md`'s rules for a shared repository. 871 to 956
-are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 956 were delivered as
-their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-956` and open their
-pull requests before 957's.
+this page and `docs/agent/OVERHAUL.md` ("What was made"), and `CLAUDE.md`'s rules for a shared repository. 871 to 957
+are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 957 were delivered as
+their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-957` and open their
+pull requests before 958's.
 
-**956** (`docs/build_notes/BUILD956_NOTES.md`) keeps each start with its rung and in the dex, draws it on the law
-page, names every law by a code and runs the ladder and the ring beside 186's read-in; it goes into 186's folder.
+**957** (`docs/build_notes/BUILD957_NOTES.md`) read 186's bundle of 17:24Z against 185's: P4 and P5 hold so far. It
+makes the one recompute a press of the Dex page (`operations/recompute.py`, the laws onto the push list), reads 187
+against 186 (`study_187_criterion_2.json`), runs the record's longer chain at the second size, and writes no grouping
+event while a law waits on its probes.
 
-**957 begins with what the operator sends**: 186's last bundle and dex with 185's bundle and dex 185, read first by
-`python3 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185>` (criterion
-`graph_scale_dynamics/resources/readings/study_186_criterion_3.json`); one sentence whether the overhaul moved any
-science, then each failing prediction with its cause (P3's 8 are known). Then, in this order:
+**958 begins with 186's last bundle and dex**, read with 185's bundle (in the session's uploads at 957, sent again if
+gone) and dex 185 if sent: `python3 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle>
+[--was-dex <dex 185>]` (criterion `study_186_criterion_3.json`); one sentence whether the overhaul moved any science,
+then each failing prediction with its cause (P3's 8 laws, read on shorter chains, are known). Then:
 
-1. **The one recompute** (the operator, 2026-12-04 15:30: "its fine if we have to recompute/store it one final
-   time"): one reading a size above each law's own reading here, on the record's seeds and chain lengths, in a
-   campaign of its own read beside like `operations/beside.py`, so every reading of the dex carries each start. On
-   dex 186 of 10:00Z: 505 readings of 296 laws, about 105 chain-hours as recorded, plus probes. Count it again on
-   186's last dex, price it, and offer it as a press.
-2. **187 brought up to date**: 935's design on seeds 3 to 5, the registry's new starts on (ring, ladder, honeycomb,
-   diamond from 948), a criterion of its own committed before it runs.
-3. **What 955 saw and left**: the second size (16,384 on seed 0) runs no longer chain where the record holds one (26
-   laws); 186's focus wrote a grouping event every minute with the same counts. Then what 945 to 952 left
-   (`docs/agent/OVERHAUL.md`, "What was made").
-4. **Then the cleaning round** the operator asked about at 15:15, its scope set from the inventory
-   (`docs/agent/INVENTORY.md`) before it starts.
+1. **The recompute and the new starts as they run**: once 186 is done the operator presses both on the Dex page;
+   read the push list's progress and the readings it adds (each start to the dex's deepest size), and what the ladder
+   and the ring read beside the read-in.
+2. **187**: its design as committed, read by `tools/study_187_reading.py <bundle> --recorded <186's dex>`.
+3. **The cleaning round** the operator asked about (2026-12-04 15:15), its scope set from the inventory
+   (`docs/agent/INVENTORY.md`) before it starts; small items for it: `app.js`'s live hosts still name the Top page's
+   boxes 956 took out (`topPushed`, `topLaw`, `topClasses`); then what 945 to 952 left (`docs/agent/OVERHAUL.md`).
 
-**Acceptance**: 186's reading said whole, each failing prediction with its cause; the recompute's count and price; the
-full lane.
+**Acceptance**: 186's reading said whole, each failing prediction with its cause; the full lane.
 
 ## Reading a study's bundle
 

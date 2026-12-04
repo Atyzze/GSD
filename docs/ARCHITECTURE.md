@@ -719,6 +719,23 @@ engine reads each to the read-in's size. `dex.own_part` reads its rung rows and 
 is its own, `engine/chains.stream_of`, and the work room of the first two the same), so where they come out the same
 they fold into the read-in's rows and the dex's check reads any that do not; its ladder and ring are its own.
 
+## The one recompute, and the second size on the record's length (957)
+
+**The recompute** (`operations/recompute.py`, contract `gsd-recompute-1`; `focus_route.act`, `do: recompute`). Read
+from the dex this folder wrote last (`recompute.planned`, kept by the file's stamp): for each law, the sizes the dex
+holds it at above the deepest one it carries each start at or this folder ran (a reading with `per_start`, or `here`),
+priced at the record's own chain time of one reading a size (the source and campaign with the most seeds there). A
+press puts each such law on the push list after any already there (`push.add`, by "the recompute"), until its deepest
+size, from the campaign that holds it here (the read-in's first); the push's own ladder, kept runs, memory and room
+then run it, and the dex written after carries each start. A law on the list already, or held in no campaign here, is
+said and left.
+
+**The second size reads the record's length** (`dex_groups.longer_first`, `recorded_chains`). Once a law's run at the
+second size is whole, before its conditions there are read, `dex_check.longer_owed` on the record's chains (the dexes
+read in) and this folder's chain runs at that size: where the record ran a seed both ran at a longer length, it is run
+once more at it (`dex_check.buy_longer`, by "the second size"), the law's wait restarted, and its reading is the
+longest run of each seed, as at the read-in (955). Each law is asked once (`held["longer"]`).
+
 ## Study 186 read against 185 (952)
 
 **The proof run.** Study 186's design (`study_186_design.json`) is 185's, field for field, on 185's own search seeds,

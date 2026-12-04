@@ -118,3 +118,16 @@ def test_p11_is_judged_from_twenty_edges_against_the_dex_read_in(tmp_path):
     fewer = R.p11({"zones": [_zone("a" * 64, dict(list(same.items())[:3]), dex=False)]}, recorded[:0], tmp_path)
     assert fewer["holds"] is None and "judged from 20" in fewer["read"]
     assert R.p11({"zones": []}, None, tmp_path)["holds"] is None
+
+
+def test_187_is_read_against_the_dex_186_writes_by_a_second_criterion_and_the_first_stays_as_committed():
+    first = json.loads((READINGS / "study_187_criterion.json").read_text(encoding="utf-8"))
+    second = json.loads((READINGS / "study_187_criterion_2.json").read_text(encoding="utf-8"))
+    assert second["supersedes"] == ["graph_scale_dynamics/resources/readings/study_187_criterion.json"]
+    assert second["design_sha256"] == first["design_sha256"] == hashlib.sha256(
+        (READINGS / "study_187_design.json").read_bytes()).hexdigest(), "the design is the one committed"
+    assert tuple(second["predictions"]) == R.PREDICTED
+    assert all(second["predictions"][name] == first["predictions"][name] for name in R.PREDICTED if name != "P11")
+    assert "the dex 186 writes" in second["predictions"]["P11"] and "at least 50%" in second["predictions"]["P11"]
+    assert "--recorded <186's dex>" in second["read_on"] and R.CRITERION.endswith("study_187_criterion_2.json")
+    assert second["committed_utc"] > first["committed_utc"]

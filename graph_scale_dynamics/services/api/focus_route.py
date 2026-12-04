@@ -45,7 +45,16 @@ def answer(repo) -> dict:
             "workload": work_groups.reading(repo), "defaults": focus.settings_of(focus.plan()),
             "run_on": run_on.reading(repo), "run_on_lists": run_on.lists(focus.studies(repo)),
             "imports": imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
-            "sync": sync_of(repo, state), "groups": groups_of(state), "beside": beside_of(repo, state)}
+            "sync": sync_of(repo, state), "groups": groups_of(state), "beside": beside_of(repo, state),
+            "recompute": recompute_of(repo, state)}
+
+
+def recompute_of(repo, state) -> dict | None:
+    from graph_scale_dynamics.operations import recompute
+    try:
+        return recompute.reading(repo, state)
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"{type(exc).__name__}: {exc}"[:300]}
 
 
 def beside_of(repo, state) -> dict | None:
@@ -96,6 +105,9 @@ def act(repo, body: dict) -> dict:
     if do == "beside":
         from graph_scale_dynamics.operations import beside
         return {"ok": True, "did": do, "beside": beside.run(repo, focus.load(repo))}
+    if do == "recompute":
+        from graph_scale_dynamics.operations import recompute
+        return {"ok": True, "did": do, "recompute": recompute.run(repo, focus.load(repo))}
     if do == "dex":
         from graph_scale_dynamics.operations import dex
         root = folder_root()

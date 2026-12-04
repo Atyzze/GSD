@@ -258,7 +258,13 @@
     const card=(p,body)=>`<div class="dex-sync-card dex-card-${esc(p.key)}${phaseShare(p)>=1?' full':''}"><div class=dex-sync-card-head><b>${esc(p.title)}</b></div><div class=dex-sync-count><b>${esc(num(p.done||0))}</b> of ${esc(num(p.of||0))}</div>${body}</div>`;
     const tl=shownPhases(y.timeline), current=tl.find(p=>p.state!=='done')||null;
     const head=tl.length?phasesTable(tl,current,y.host):'<div class=dex-sync-head><span class=dex-sync-words>the dex is being read in: its phases arrive with the next pass</span></div>';
-    return head+syncCards(check,grouped,recorded,left,card,ledger)+registerLine(y.register)+besideLine(d.beside)+sizeRows(check)}
+    return head+syncCards(check,grouped,recorded,left,card,ledger)+registerLine(y.register)+besideLine(d.beside)+recomputeLine(d.recompute)+sizeRows(check)}
+  function recomputeLine(r){
+    if(!r||r.error||!+r.laws&&!+r.on_the_list&&!+r.done)return '';
+    const hours=s=>`${(+s/3600).toFixed(+s<36000?1:0)} chain-hours`;
+    const sizes=Object.entries(r.by_n||{}).filter(([,v])=>+v.readings).map(([n,v])=>`${esc(num(n))}: ${esc(num(v.readings))}`).join(', ');
+    const going=+r.on_the_list||+r.done?` · <b>${esc(num(r.done||0))}</b> done, ${esc(num(r.on_the_list||0))} on the push list`:'';
+    return `<div class="toolbar dex-recompute" id=dexRecompute><span><b>each start above what this folder read</b> <span class=muted title="${esc(sizes)}">${+r.laws?`${esc(num(r.readings))} reading${+r.readings===1?'':'s'} of ${esc(num(r.laws))} law${+r.laws===1?'':'s'} hold the chain from empty alone, about ${esc(hours(r.chain_seconds))} as recorded`:'every reading of the dex carries each start'}${going}</span></span>${+r.laws&&!+r.on_the_list?`<button type=button class=gsd-control data-admin-write data-map-do=recompute title="${esc(r.said||'')}">recompute them on the push list</button>`:''}</div>`}
   function besideLine(b){
     if(!b||b.error||!b.read_in)return '';
     const runs=(b.campaigns||[]).map(c=>`campaign ${esc(c.campaign)}: ${esc((c.starts||[]).join(' and '))}, <b>${esc(num(c.read||0))}</b> of ${esc(num(c.laws||0))} laws read to the read-in's size${c.status&&c.status!=='active'?` (${esc(c.status)})`:''}`).join(' · ');
@@ -444,10 +450,12 @@
     if(what==='dex')return {do:'dex'};
     if(what==='verify_again')return {do:'verify_again'};
     if(what==='beside')return {do:'beside'};
+    if(what==='recompute')return {do:'recompute'};
     if(what==='order')return {do:'order',list:button.getAttribute('data-map-list'),law:law||'',move:button.getAttribute('data-map-move')};
     if(what==='run_on_clear')return {do:'run_on',clear:true};
     return {do:'settings',settings:{radii:parseRings(value('mapRings')),confirm_share:+value('mapConfirm'),contenders:+value('mapContenders'),outward_most:+value('mapOutward'),inside_share:+value('mapInside'),mapped_per_type:+value('mapPerType')||3}}}
   function doneNote(body,d){
+    if(body.do==='recompute'&&d&&d.recompute)return `${num(d.recompute.added||0)} law${+d.recompute.added===1?'':'s'} put on the push list for the recompute${+d.recompute.listed_already?`, ${num(d.recompute.listed_already)} on it already`:''}${+d.recompute.not_held_here?`, ${num(d.recompute.not_held_here)} not held here`:''}`;
     if(body.do==='beside'&&d&&d.beside)return `campaign ${d.beside.campaign}${d.beside.created?', made now,':''} runs ${(d.beside.starts||[]).join(' and ')} beside the read-in: ${num(d.beside.added||0)} law${+d.beside.added===1?'':'s'} added, ${num(d.beside.laws||0)} in all`;
     if(body.do==='verify_again'&&d&&d.verify_again)return `${num(d.verify_again.released||0)} zone${+d.verify_again.released===1?'':'s'} of ${num(d.verify_again.zones||0)} set to run one reading again here`;
     if(body.do!=='synchronize'||!d)return `done: ${body.do}`;
