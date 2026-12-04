@@ -49,4 +49,4 @@ the campaign beside), the slice's rows (at least one start read), and the three 
 
 ## Verification
 
-GATE_RESULT
+4676 passed, 41 skipped in 1568.58s (3 lanes at once)
