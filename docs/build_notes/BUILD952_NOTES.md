@@ -71,4 +71,4 @@ time); 935's tests renumbered 187; 185's test lets 186 share its seeds.
 
 ## Verification
 
-GATE_RESULT
+4650 passed, 41 skipped in 1755.51s (3 lanes at once)
