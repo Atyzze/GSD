@@ -13,9 +13,12 @@ CANNOT = "cannot_run"
 AFTER_ZONES, BY_SCORE = "after_zones", "score"
 NOT_BEGUN = "could not be begun"
 EVERY_SECONDS = 60.0
-KEPT = ("law", "n", "seed", "replicate", "chain", "init", "moves", "ran", "science", "source", "seconds")
+KEPT = ("law", "n", "seed", "replicate", "chain", "init", "moves", "ran", "science", "source", "seconds",
+        "sweeps_multiplier")
 SECONDS_FLAG = "dex_seconds"
 SECONDS_CONTRACT = "gsd-dex-seconds-1"
+LONGER = "longer"
+LONGER_WHY = "the dex check: run once more on the longer chain its record ran at this size"
 _RECORDED: dict[str, tuple[list, dict[str, list[dict]]]] = {}
 _LAST: dict[str, float] = {}
 
@@ -289,6 +292,48 @@ def read_to_level(repo, campaign_id: str | None, laws: list[str] | None = None) 
         and not (by_n.get(n) or {}).get("leased") for n in sizes)}
 
 
+def _sweeps(row: dict) -> int:
+    return int(row.get("sweeps_multiplier") or 0)
+
+
+def longer_owed(recorded_rows: list[dict], own: list[dict], laws: list[str], level: int,
+                bought: dict | None = None) -> dict[str, dict[int, dict]]:
+    bought = bought or {}
+    out: dict[str, dict[int, dict]] = {}
+    for law in laws:
+        mine = [row for row in own if str(row["law"]) == str(law) and row.get("ran", True)]
+        theirs = [row for row in recorded_rows if str(row["law"]) == str(law) and row.get("ran", True)]
+        for n in sorted({int(row["n"]) for row in mine if int(row["n"]) <= int(level)}):
+            if str(n) in (bought.get(str(law)) or {}):
+                continue
+            here = max(_sweeps(row) for row in mine if int(row["n"]) == n)
+            longest = max((_sweeps(row) for row in theirs if int(row["n"]) == n), default=0)
+            ran = {int(row["seed"]) for row in mine if int(row["n"]) == n}
+            seeds = sorted({int(row["seed"]) for row in theirs if int(row["n"]) == n and _sweeps(row) == longest} & ran)
+            if longest > here and seeds:
+                out.setdefault(str(law), {})[n] = {"sweeps": longest, "seeds": seeds, "here": here}
+    return out
+
+
+def buy_longer(repo, campaign_id: str, law: str, n: int, sweeps: int, seeds: list[int]) -> int | None:
+    from graph_scale_dynamics.decisions.engine import Policy
+    from graph_scale_dynamics.domain.model import RUNNING_CANDIDATE_STATES, CandidateState
+    from graph_scale_dynamics.operations import push_ladder
+    from graph_scale_dynamics.scheduling.limits import work_budget
+    store = push_ladder._store(repo, str(campaign_id))
+    state = store._law_state(str(campaign_id), str(law))
+    if state != CandidateState.DONE.value and state not in RUNNING_CANDIDATE_STATES:
+        return None
+    scale = float(Policy.from_spec(store.spec).longer_chain_budget_scale)
+    with store.one_transaction():
+        repo.set_candidate_state(str(law), CandidateState.EXTENDING.value, LONGER_WHY, str(campaign_id),
+                                 only_from={CandidateState.DONE.value})
+        return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=len(seeds),
+                                       work_budget=int(work_budget(store.spec, int(n)) * scale), queue_order=0,
+                                       longer=True, longer_to=int(sweeps), budget_scale=scale,
+                                       named=[int(seed) for seed in seeds], by="the dex check") or 0)
+
+
 def verdict_of(check: dict | None) -> str:
     if check and int(check.get("differ") or 0):
         return Z.DENIED
@@ -546,7 +591,10 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
     pending = [law for law in to_judge(repo, state) if law not in register.verifying(state)]
     read = read_to_level(repo, campaign_id, pending)
     probing = dex_groups.busy(repo, campaign_id, pending) if pending else set()
-    ready = [law for law in pending if (law in read or decided(repo, campaign_id, law)) and law not in probing]
+    bought = {law for law, sizes in (check.get(LONGER) or {}).items() if any(
+        (entry or {}).get("jobs") for entry in sizes.values())}
+    ready = [law for law in pending if (law in read or (law not in bought and decided(repo, campaign_id, law)))
+             and law not in probing]
     if ready:
         folder = None if root is None else Path(root) / imports.FOLDER
         rows: list[dict] = []
@@ -556,6 +604,15 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
                 found = recorded(path)
                 rows += [row for law in ready for row in found.get(law) or []]
         own = chains_here(repo, campaign_id, blobs, set(ready), study=str(state["study"]), science=science)
+        held_back = set()
+        for law, sizes in sorted(longer_owed(rows, own, ready, int(check.get("verify_to") or 0),
+                                             check.get(LONGER)).items()):
+            for n, wanted in sorted(sizes.items()):
+                made = buy_longer(repo, str(campaign_id), law, n, wanted["sweeps"], wanted["seeds"])
+                check.setdefault(LONGER, {}).setdefault(law, {})[str(n)] = dict(wanted, jobs=made, at=utc_now())
+                if made:
+                    held_back.add(law)
+        ready = [law for law in ready if law not in held_back]
         known = _codes(state)
         for law, entry in judged(rows, own, ready, by=by_of(str(state["study"])), science=science).items():
             check["laws"][law] = dict(entry, code=(known.get(law) or {}).get("code"),
@@ -638,9 +695,12 @@ def words(state: dict) -> str | None:
     if zone is None and mode in register.SAMPLED and again:
         return (f"{taken} ({said}); one reading a zone is run here and compared with the dex before a zone is "
                 f"chosen: {again:,} still to read")
+    longer = sum(1 for law, sizes in (check.get(LONGER) or {}).items()
+                 if law not in (check.get("laws") or {}) and any((entry or {}).get("jobs") for entry in sizes.values()))
     if zone is None:
         return (f"verifying the dex first: {len(check.get('laws') or {}):,} of {held:,} laws read "
-                f"again ({said}); no law is taken into focus before every law has read")
+                f"again ({said})" + (f"; {longer:,} run once more on the longer chain their record ran" if longer
+                                     else "") + "; no law is taken into focus before every law has read")
     if zone.get("chosen") is None:
         return f"{taken} ({said}); {zone['why']}"
     return None
@@ -663,8 +723,9 @@ def reading(state: dict | None) -> dict | None:
                       for z in zone_search.zones(state)]}
 
 
-__all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "NOT_BEGUN", "SCORES_FLAG", "STATE", "ZONE", "by_of", "cannot",
-           "cannot_run", "chains_here", "choose", "controls", "decided", "first", "judged",
+__all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "LONGER", "LONGER_WHY", "NOT_BEGUN", "SCORES_FLAG", "STATE",
+           "ZONE", "buy_longer", "by_of", "cannot", "cannot_run", "chains_here", "choose", "controls", "decided",
+           "first", "judged", "longer_owed",
            "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "not_begun", "owed", "path_of",
            "problems_here", "read_behind", "read_to_level", "reading", "recorded",
            "records", "note_scores", "note_seconds", "scores_of", "scores_recorded", "searched", "seconds_of",

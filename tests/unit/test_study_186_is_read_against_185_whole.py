@@ -42,7 +42,8 @@ def test_a_chain_or_rung_is_compared_only_with_the_one_run_the_same_way():
     assert SC.chains({"chains": [_chain(run="another way")]}, was)["compared"] == 0
     new = {"chains": [_chain(source="186"), _chain(seed=1, source="186")], "rungs": [_rung(source="186")]}
     assert SC.rungs(new, {"chains": [_chain()], "rungs": [_rung()]}) == {
-        "compared": 0, "same": 0, "apart": [], "apart_count": 0}, "a rung of other seeds is not this rung"
+        "compared": 0, "same": 0, "on_other_chains": 1, "apart": [], "apart_count": 0}, (
+        "a rung of other seeds is not this rung")
     assert SC.rungs(new, was)["same"] == 1
     new_one = {"chains": [_chain(source="186")], "rungs": [_rung(source="186", d_s=1.5000001)]}
     was_one = {"chains": [_chain()], "rungs": [_rung()]}
