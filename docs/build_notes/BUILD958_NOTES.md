@@ -76,4 +76,4 @@ own first, the named rehearsal), the landscape's smoke case (no count of draws, 
 
 ## Verification
 
-GATE_RESULT
+4685 passed, 41 skipped in 1453.43s (3 lanes at once)
