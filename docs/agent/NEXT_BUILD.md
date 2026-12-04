@@ -1,30 +1,32 @@
-# The next build is 948
+# The next build is 949
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 948, the seed policy and the registry of starts
+## Where to begin: 949, the class reader on reading B's answer
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
 this page and **`docs/agent/OVERHAUL.md`**, the plan of 945 to 953 the operator agreed to on 2026-12-03 at 18:30
-("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 947
-are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 947 were delivered as
-their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-947` and open their
-pull requests before 948's.
+("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 948
+are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 948 were delivered as
+their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-948` and open their
+pull requests before 949's.
 
-**948** (`docs/agent/OVERHAUL.md`, "The design"): a design names how a seed's chains run, **tied** (185's, the
-default, its path untouched) or **islands** (one chain run its own cap, budget and certificate, the twins' agreement
-read after both end); the registry of starts, each start registered once under its own hash with its builder and
-reference cells, switched on per study, zone or law and filled in later as islands. The frozen sources
-`engine/chains.py`, `scaleflow/one_shot.py` and `scaleflow/equilibration.py` move for the islands path only, the
-tied path byte for byte, and are re-anchored by name in the notes.
+**949** (`docs/agent/OVERHAUL.md`, "The class reader"; `docs/readings/class_reading_1_judged.md`): a package
+`graph_scale_dynamics/classes/` reading each law's class as its eight settled words (a word that differs at the size
+above is unsettled), scheme 916 its projection; each read start's outcome anchored on the calibration table's
+lattices beside it (d1 to d4, the rest grouped by complete linkage), one name for one outcome; the class block of a
+dex recomputed whenever the dex is written; `universality.found` reading its outcomes from it and still acting on
+nothing. Known answers committed before any law is read: every lattice family of the table anchors at its dimension
+from 4,096, and no random graph, tree or hyperbolic family anchors at any.
 
-**Acceptance**: under tied every chain of dex 185's seeds read again is the same to the bit; under islands every
-chain no coupling touched the same, each coupled one listed; the Boltzmann known answers and engine parity read again.
+**Acceptance** (on dex 185): 315 of 315 laws keep their scheme 916 class (313 read back from their numbers, the two
+others as recorded); no law's class moves under 30 random orders; the outcomes move at most 0.5% of law pairs under
+one standard error of noise; the known answers pass.
 
-**What 947 left open** (`docs/build_notes/BUILD947_NOTES.md`): the seed looked up by its identity before it is
-queued (950).
+**What 948 left open** (`docs/build_notes/BUILD948_NOTES.md`): each registered start's reference cells; the budget
+and the certificate still act on a seed as a whole under islands.
 
 ## Reading a study's bundle
 

@@ -59,6 +59,13 @@ RESERVED_START_NAMES = frozenset({"empty", "given"})
 _START_NAME = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 
 
+def reaches(family: str, n: int, control_family_reaches) -> bool:
+    from graph_scale_dynamics.operations import start_registry
+    if start_registry.is_registered(family):
+        return start_registry.reaches(family, n)
+    return control_family_reaches(family, n)
+
+
 def given_starts(campaign_spec: dict, n, candidate_id: str | None = None,
                 candidate_spec: dict | None = None) -> list[dict] | None:
     sampling = (campaign_spec or {}).get("sampling_contract") or {}
@@ -86,7 +93,7 @@ def given_starts(campaign_spec: dict, n, candidate_id: str | None = None,
                 raise ValueError(f"the start {name!r} draws its degree from the law's id; make the job with one")
             cap = float((limits(campaign_spec).get("mean_degree_window") or {}).get("max") or 16.0)
             family = random_starts.drawn_family(str(candidate_id), name, cap)
-        if n is None or not family or not control_family_reaches(family, int(n)):
+        if n is None or not family or not reaches(family, int(n), control_family_reaches):
             raise ValueError(f"the start {name!r} ({family or 'no family'}) cannot be built at exactly N={n}; "
                              f"a near-miss is not that start")
         kernel = start.get("kernel")
@@ -128,9 +135,19 @@ def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None
         "work_unit": work_unit(campaign_spec),
         **more,
         **({"lattice_chains_meet": False} if starts and sampling.get("lattice_chains_meet") is False else {}),
+        **({"seed_policy": seed_policy_of(sampling)} if seed_policy_of(sampling) else {}),
         **({"analysis_version": str(campaign_spec["analysis_version"])}
            if campaign_spec.get("analysis_version") else {}),
     }
+
+
+def seed_policy_of(sampling: dict) -> str | None:
+    found = sampling.get("seed_policy")
+    if found in (None, "tied"):
+        return None
+    if found != "islands":
+        raise ValueError(f"a seed's chains run tied or as islands, not {found!r}")
+    return found
 
 
 def first_seed(campaign_spec: dict | None) -> int:

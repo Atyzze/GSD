@@ -97,6 +97,10 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `reach_geometry_1_judged.md` (R3 fails, the rest hold: no arm brings P1's chain from empty to its lattice; a hundred
   times the sweeps reaches 0.78 of the torus's energy at 1,024 and 0.75 at 4,096, cooled to beta 8 0.83, 0.79 and
   0.73 at 16,384, and a cooling to beta 2 ends below the same sweeps at beta 2).
+* What running a seed's chains as islands changes (948, `tools/islands_effect.py`): on 60 of the 2,819 seeds of
+  study 185 to 1,024 whose lattice chains were skipped when the chain from empty reached the cap, run again in the
+  sandbox, `graph_scale_dynamics/resources/readings/islands_effect_1.json` (every seed tied is its record to the bit;
+  as islands both twins are the same and all 360 skipped chains run).
 * What a class is, reading B (945, `tools/class_reading.py`): its criterion,
   `graph_scale_dynamics/resources/readings/class_reading_criterion_1.json`, committed after the sandbox preview it
   names; judged on study 185's bundle and dex 185, `graph_scale_dynamics/resources/readings/class_reading_1_judged.json`,
