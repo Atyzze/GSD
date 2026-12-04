@@ -38,7 +38,7 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 Study 185 (bundle and dex of 2026-12-03 14:43Z and 14:46Z) is the reference: 128 zones, 315 laws read with all
 eight starts, 37 classes under scheme 916; its record, every law's words at 4,096 and 16,384 and its class, is what
 186 must read again. Study 186, the proof run, runs on 953: read so far at 955, every chain it ran again is 185's to
-the bit; 8 of the 315 laws read other words at 4,096, each read by 185 on a longer chain than 186's read-in ran. None
+the bit; 8 of the 315 laws read other words at 4,096, each holding a longer chain in the record than 186 ran. None
 of their laws makes a dimension above 1 from empty or random.
 
 ## What they show

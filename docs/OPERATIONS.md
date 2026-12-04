@@ -681,7 +681,7 @@ at 16,384 on seed 0, then the zoning as 185's; the blind batches draw 185's laws
 Its criterion: `graph_scale_dynamics/resources/readings/study_186_criterion.json`, read by `python3
 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185>`. Read at 955 on its
 bundle of 2026-12-04 10:35Z and dex alone (`--was` and `--was-dex` left out: the dex's runs of every other study are
-the record): P1 and P2 hold, P3's 8 laws read on shorter chains than 185 read them.
+the record): P1 and P2 hold, P3's 8 laws read on shorter chains than the record holds.
 
 **Starting study 187** (935, as 186; renumbered 187 at 952): 185's design on chains from seed 3. In a new folder on
 952 or later, with the dex 186 writes (or dex 185) in its `import/`, `uv run python main.py run --allow-host <host>

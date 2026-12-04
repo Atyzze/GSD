@@ -240,7 +240,7 @@ Open, none waiting:
 ## Planned builds, in order
 
 **Made, 955: study 186 read so far** (its bundle of 2026-12-04 10:35Z and dex of 10:00Z): no science moved; P3's 8
-laws read on shorter chains than 185 read them, so a read-in now runs the record's longer chains first, and
+laws read on shorter chains than the record holds, so a read-in now runs the record's longer chains first, and
 `tools/study_compare.py` reads the dex a study writes. **Next, 956**: 186's last bundle and dex with 185's bundle and
 dex 185 read first (`docs/agent/NEXT_BUILD.md`), then what 955 saw (the second size's longer chains, the view
 `rung_readings`, the grouping every minute) and what 945 to 952 left.

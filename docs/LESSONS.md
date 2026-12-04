@@ -36,8 +36,8 @@ And:
 ## From the session of 955
 
 * **Reproduce what the record ran, not only its seeds.** 186's read-in ran every law of dex 185 again on its seeds
-  and read it on its first chain; 107 of the record's laws had been read on chains run again longer, and 8 of them
-  read other words. A run meant to repeat a record repeats its lengths too (`dex_check.longer_owed`).
+  and read it on its first chain; 107 of the record's laws hold chains run again longer, and 8 of them read other
+  words. A run meant to repeat a record repeats its lengths too (`dex_check.longer_owed`).
 * **Match like with like before calling a reading apart.** Paired by their seeds and runs, 86 of 186's rung readings
   looked apart, some only in the folder they were read in; paired on the very same chains, 1,366 of 1,366 were the
   same. An identity field (the folder) is not a reading, and a comparison names what it paired.

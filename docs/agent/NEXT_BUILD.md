@@ -13,7 +13,7 @@ their archives alone: take each tree onto `build-937` in turn, push them as `bui
 pull requests before 956's.
 
 **955 read 186 so far** (`docs/build_notes/BUILD955_NOTES.md`, the bundle of 2026-12-04 10:35Z and the dex of
-10:00Z): P1 and P2 hold on all they read; P3 fails on 8 of 315 laws, each read in the record on a longer chain than
+10:00Z): P1 and P2 hold on all they read; P3 fails on 8 of 315 laws, each holding a longer chain in the record than
 186's read-in ran; P4 and P5 wait on 185's bundle and on 186's zones. 955 makes a read-in run the record's longer
 chains first, and `tools/study_compare.py` read the dex a study writes (without dex 185 the new dex's other runs are
 the record).
