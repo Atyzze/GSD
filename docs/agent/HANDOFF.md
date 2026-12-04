@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 952
+# Handoff: the state of GSD at build 953
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -15,8 +15,10 @@ folder; since 918 the dex is a register of zones only, a law a reading inside a 
 zoning done in 7.5 hours, then the blind draw (935's notes). None of its laws makes a dimension above 1 from empty or
 random; most keep a lattice they are given, and most of what no probe reads is a random graph at the law's degree
 (936's notes). **Study 185** (bundle and dex of 2026-12-03 14:43Z and 14:46Z) is the reference of the overhaul: its
-record is committed at 945 (`graph_scale_dynamics/resources/readings/study_185_record.json`). **Study 186** is the
-overhaul's proof run, designed at 952: dex 185 read again on 185's seeds; 935's design for seeds 3 to 5 becomes 187.
+record is committed at 945 (`graph_scale_dynamics/resources/readings/study_185_record.json`). **The overhaul (945 to
+953) is made** (`docs/agent/OVERHAUL.md`, "What was made"): the dex carries its calibration table, every primitive
+and the study's state are rows, a law's class is its eight settled words. **Study 186** is its proof run, ready on
+952: dex 185 read again on 185's seeds, read by `tools/study_compare.py`; 935's design for seeds 3 to 5 is 187.
 A dex is read by `tools/dex.py register`, `tools/class_compression.py`, `tools/paper_keepers.py` and, since 945,
 `tools/class_audit.py` and `tools/study_record.py`; a study's bundle by its reader (`tools/study_<N>_reading.py`) and
 `tools/data_audit.py`: say first, in one plain sentence, how the study stands, then the cause of each prediction that
@@ -78,8 +80,9 @@ others; and no run of P1 from empty, a hundred times longer or cooled, reaches i
 are bounded by its dynamics (`docs/build_notes/BUILD945_NOTES.md`). 946 made the dex of contract 3 with its
 calibration table inside (`docs/ARCHITECTURE.md`, "The dex of contract 3"); 947 the primitives as rows ("The
 primitives as rows"); 948 the seed policy and the registry of starts; 949 the class reader (`docs/ARCHITECTURE.md`, "The class
-reader"); 950 the study's state as rows; 951 the pages on the rows; 952 study 186 ready as the proof run. What
-929 to 952 made, one line each: `docs/WHERE_WE_ARE.md`, "What 800 to 952 changed"; in full, each build's notes.
+reader"); 950 the study's state as rows; 951 the pages on the rows; 952 study 186 ready as the proof run; 953
+the handover. What 929 to 953 made, one line each: `docs/WHERE_WE_ARE.md`, "What 800 to 953 changed"; in full,
+each build's notes.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -97,7 +100,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 952: `docs/WHERE_WE_ARE.md`, "What 800 to 952 changed".
+184. 928: the handover. 929 to 953: `docs/WHERE_WE_ARE.md`, "What 800 to 953 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
