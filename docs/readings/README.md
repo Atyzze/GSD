@@ -101,6 +101,14 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   study 185 to 1,024 whose lattice chains were skipped when the chain from empty reached the cap, run again in the
   sandbox, `graph_scale_dynamics/resources/readings/islands_effect_1.json` (every seed tied is its record to the bit;
   as islands both twins are the same and all 360 skipped chains run).
+* The class reader on dex 185 (949, `tools/class_reader.py`),
+  `graph_scale_dynamics/resources/readings/class_reader_185.json`: 315 laws in 117 classes, 315 of 315 keeping their
+  916 class and no class holding two; no law moved under 30 random orders; 0.39% of law pairs moved by noise.
+* The class reader's anchors on the instrument's known graphs (949, `tools/class_anchors.py`): its criterion,
+  `graph_scale_dynamics/resources/readings/class_anchors_criterion_1.json`, committed before any cell was read;
+  judged, `graph_scale_dynamics/resources/readings/class_anchors_1_judged.json` (A1 fails on 14 of 720 lattice cells
+  from 4,096, 12 of them D4's, each left unanchored and none at another dimension; A2 and A3 hold: no random graph,
+  tree, fractal or hyperbolic graph anchors).
 * What a class is, reading B (945, `tools/class_reading.py`): its criterion,
   `graph_scale_dynamics/resources/readings/class_reading_criterion_1.json`, committed after the sandbox preview it
   names; judged on study 185's bundle and dex 185, `graph_scale_dynamics/resources/readings/class_reading_1_judged.json`,

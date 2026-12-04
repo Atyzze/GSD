@@ -94,10 +94,10 @@ def signature(first: dict, exponents=("d_s", "d_V", "d_w")) -> str:
     return f"{first.get('state')}:" + ",".join(values)
 
 
-def outcome_name(registry: dict, first: dict, same) -> str:
+def outcome_name(registry: dict, first: dict, same, taken_now=()) -> str:
     held = registry.setdefault(OUTCOME, [])
     for entry in held:
-        if same(entry["first"], first):
+        if entry["name"] not in taken_now and same(entry["first"], first):
             return entry["name"]
     taken = {entry["name"] for entry in held}
     stem = "O" + _short(signature(first))

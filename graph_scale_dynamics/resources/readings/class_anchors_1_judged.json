@@ -1,0 +1,314 @@
+{
+ "contract": "gsd-class-anchors-1",
+ "criterion": "gsd-class-anchors-criterion-1",
+ "holds": {
+  "A1": false,
+  "A2": true,
+  "A3": true
+ },
+ "passes": false,
+ "failing": [
+  "A1"
+ ],
+ "broken": {
+  "A1": [
+   {
+    "family": "periodic_honeycomb_lattice",
+    "cell": "periodic_honeycomb_lattice:128:9",
+    "n": 16384,
+    "probes": 3,
+    "anchor": null
+   },
+   {
+    "family": "periodic_a4_lattice",
+    "cell": "periodic_a4_lattice:28:7",
+    "n": 614656,
+    "probes": 3,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:12:9",
+    "n": 10368,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:20:0",
+    "n": 80000,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:20:1",
+    "n": 80000,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:20:2",
+    "n": 80000,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:20:3",
+    "n": 80000,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:20:4",
+    "n": 80000,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:20:5",
+    "n": 80000,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:20:6",
+    "n": 80000,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:20:7",
+    "n": 80000,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:20:8",
+    "n": 80000,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:20:9",
+    "n": 80000,
+    "probes": 2,
+    "anchor": null
+   },
+   {
+    "family": "periodic_d4_lattice",
+    "cell": "periodic_d4_lattice:28:5",
+    "n": 307328,
+    "probes": 3,
+    "anchor": null
+   }
+  ]
+ },
+ "broken_counts": {
+  "A1": 14,
+  "A2": 0,
+  "A3": 0
+ },
+ "by_family": {
+  "balanced_binary_tree": {
+   "cells": 43,
+   "read": 0,
+   "anchors": {
+    "None": 43
+   }
+  },
+  "erdos_renyi_degree_16": {
+   "cells": 50,
+   "read": 0,
+   "anchors": {
+    "None": 50
+   }
+  },
+  "erdos_renyi_degree_2": {
+   "cells": 53,
+   "read": 0,
+   "anchors": {
+    "None": 53
+   }
+  },
+  "erdos_renyi_degree_32": {
+   "cells": 50,
+   "read": 0,
+   "anchors": {
+    "None": 50
+   }
+  },
+  "erdos_renyi_degree_6": {
+   "cells": 53,
+   "read": 0,
+   "anchors": {
+    "None": 53
+   }
+  },
+  "erdos_renyi_dense": {
+   "cells": 53,
+   "read": 0,
+   "anchors": {
+    "None": 53
+   }
+  },
+  "erdos_renyi_mid": {
+   "cells": 53,
+   "read": 0,
+   "anchors": {
+    "None": 53
+   }
+  },
+  "erdos_renyi_sparse": {
+   "cells": 53,
+   "read": 0,
+   "anchors": {
+    "None": 53
+   }
+  },
+  "hyperbolic_geometric_graph": {
+   "cells": 40,
+   "read": 0,
+   "anchors": {
+    "None": 40
+   }
+  },
+  "hyperbolic_triangle_tiling": {
+   "cells": 50,
+   "read": 0,
+   "anchors": {
+    "None": 50
+   }
+  },
+  "periodic_a4_lattice": {
+   "cells": 70,
+   "read": 70,
+   "anchors": {
+    "4": 69,
+    "None": 1
+   }
+  },
+  "periodic_body_centred_cubic_lattice": {
+   "cells": 50,
+   "read": 50,
+   "anchors": {
+    "3": 50
+   }
+  },
+  "periodic_cubic_lattice": {
+   "cells": 60,
+   "read": 60,
+   "anchors": {
+    "3": 60
+   }
+  },
+  "periodic_cubic_quotient": {
+   "cells": 50,
+   "read": 50,
+   "anchors": {
+    "3": 50
+   }
+  },
+  "periodic_d4_lattice": {
+   "cells": 70,
+   "read": 70,
+   "anchors": {
+    "4": 58,
+    "None": 12
+   }
+  },
+  "periodic_face_centred_cubic_lattice": {
+   "cells": 50,
+   "read": 50,
+   "anchors": {
+    "3": 50
+   }
+  },
+  "periodic_honeycomb_lattice": {
+   "cells": 60,
+   "read": 60,
+   "anchors": {
+    "2": 59,
+    "None": 1
+   }
+  },
+  "periodic_hypercubic_lattice_4d": {
+   "cells": 80,
+   "read": 80,
+   "anchors": {
+    "4": 80
+   }
+  },
+  "periodic_ring": {
+   "cells": 60,
+   "read": 60,
+   "anchors": {
+    "1": 60
+   }
+  },
+  "periodic_square_lattice": {
+   "cells": 60,
+   "read": 60,
+   "anchors": {
+    "2": 60
+   }
+  },
+  "periodic_tesseract_quotient": {
+   "cells": 50,
+   "read": 50,
+   "anchors": {
+    "4": 50
+   }
+  },
+  "periodic_triangular_lattice": {
+   "cells": 60,
+   "read": 60,
+   "anchors": {
+    "2": 60
+   }
+  },
+  "random_3_regular": {
+   "cells": 53,
+   "read": 0,
+   "anchors": {
+    "None": 53
+   }
+  },
+  "random_4_regular": {
+   "cells": 60,
+   "read": 0,
+   "anchors": {
+    "None": 60
+   }
+  },
+  "sierpinski_carpet": {
+   "cells": 30,
+   "read": 30,
+   "anchors": {
+    "None": 30
+   }
+  },
+  "sierpinski_gasket": {
+   "cells": 50,
+   "read": 50,
+   "anchors": {
+    "None": 50
+   }
+  },
+  "uniform_random_tree": {
+   "cells": 53,
+   "read": 52,
+   "anchors": {
+    "None": 53
+   }
+  }
+ }
+}

@@ -1,0 +1,401 @@
+{
+ "contract": "gsd-class-reader-checked-1",
+ "counts": {
+  "laws": 315,
+  "classes": 117,
+  "readings": 2298,
+  "outcomes": 33,
+  "anchored": 490,
+  "unsettled_words": 202
+ },
+ "laws_keeping_their_916_class": [
+  315,
+  315
+ ],
+ "classes_holding_two_916_classes": 0,
+ "laws_whose_916_class_is_their_zone_s": [
+  279,
+  295
+ ],
+ "laws_moved_by_order": [
+  0,
+  0
+ ],
+ "orders": 30,
+ "law_pairs_moved_by_noise": 0.00391,
+ "draws": 20,
+ "largest_classes": [
+  {
+   "name": "kept: triangular; dark: empty, random, square, cubic, bcc, fcc, 4D",
+   "laws": 58,
+   "projection_916": {
+    "keeps triangular": 58
+   }
+  },
+  {
+   "name": "kept: bcc; dark: random, square, triangular, cubic, fcc; empty: empty; unsettled: 4D",
+   "laws": 19,
+   "projection_916": {
+    "keeps bcc": 19
+   }
+  },
+  {
+   "name": "kept: bcc; dark: empty, random, square, cubic, fcc; unsettled: triangular, 4D",
+   "laws": 15,
+   "projection_916": {
+    "keeps bcc": 15
+   }
+  },
+  {
+   "name": "kept: bcc; dark: empty, random, square, triangular, cubic, fcc; unsettled: 4D",
+   "laws": 13,
+   "projection_916": {
+    "keeps bcc": 13
+   }
+  },
+  {
+   "name": "kept: square; dark: empty, random, triangular, cubic, bcc, fcc, 4D",
+   "laws": 12,
+   "projection_916": {
+    "keeps square": 12
+   }
+  },
+  {
+   "name": "kept: bcc; another: 4D; dark: random, square, triangular, cubic, fcc; empty: empty",
+   "laws": 11,
+   "projection_916": {
+    "keeps bcc; the rest another dimension": 11
+   }
+  },
+  {
+   "name": "kept: bcc; empty: empty, random, square, triangular, cubic, 4D; full: fcc",
+   "laws": 10,
+   "projection_916": {
+    "keeps bcc": 10
+   }
+  },
+  {
+   "name": "a line: empty, random, square, triangular, cubic, bcc, fcc, 4D",
+   "laws": 8,
+   "projection_916": {
+    "makes a line from empty or random; the rest a line": 8
+   }
+  }
+ ],
+ "outcomes": [
+  {
+   "name": "dark",
+   "readings": 1369,
+   "laws": 268,
+   "starts": {
+    "empty": 163,
+    "given": 241,
+    "square": 205,
+    "triangular": 131,
+    "cubic": 195,
+    "bcc": 98,
+    "fcc": 193,
+    "tesseract": 143
+   }
+  },
+  {
+   "name": "empty",
+   "readings": 260,
+   "laws": 133,
+   "starts": {
+    "empty": 133,
+    "given": 30,
+    "square": 23,
+    "triangular": 16,
+    "cubic": 23,
+    "bcc": 6,
+    "fcc": 6,
+    "tesseract": 23
+   }
+  },
+  {
+   "name": "kept d3",
+   "readings": 213,
+   "laws": 189,
+   "starts": {
+    "cubic": 19,
+    "bcc": 167,
+    "fcc": 27
+   }
+  },
+  {
+   "name": "kept d2",
+   "readings": 110,
+   "laws": 108,
+   "starts": {
+    "square": 25,
+    "triangular": 85
+   }
+  },
+  {
+   "name": "a line d1",
+   "readings": 106,
+   "laws": 16,
+   "starts": {
+    "empty": 12,
+    "given": 15,
+    "square": 13,
+    "triangular": 8,
+    "cubic": 15,
+    "bcc": 15,
+    "fcc": 13,
+    "tesseract": 15
+   }
+  },
+  {
+   "name": "full",
+   "readings": 81,
+   "laws": 44,
+   "starts": {
+    "given": 14,
+    "square": 3,
+    "triangular": 20,
+    "cubic": 4,
+    "bcc": 1,
+    "fcc": 39
+   }
+  },
+  {
+   "name": "kept d4",
+   "readings": 32,
+   "laws": 32,
+   "starts": {
+    "tesseract": 32
+   }
+  },
+  {
+   "name": "another d3",
+   "readings": 24,
+   "laws": 21,
+   "starts": {
+    "cubic": 10,
+    "bcc": 8,
+    "fcc": 6
+   }
+  },
+  {
+   "name": "another unanchored xx- 4",
+   "readings": 16,
+   "laws": 16,
+   "starts": {
+    "tesseract": 16
+   }
+  },
+  {
+   "name": "another unanchored xx- 6",
+   "readings": 14,
+   "laws": 14,
+   "starts": {
+    "cubic": 2,
+    "bcc": 2,
+    "fcc": 10
+   }
+  },
+  {
+   "name": "another unanchored xx- 7",
+   "readings": 14,
+   "laws": 12,
+   "starts": {
+    "cubic": 5,
+    "bcc": 5,
+    "fcc": 4
+   }
+  },
+  {
+   "name": "a line unanchored xxx 2",
+   "readings": 6,
+   "laws": 6,
+   "starts": {
+    "square": 1,
+    "tesseract": 5
+   }
+  },
+  {
+   "name": "kept unanchored xxx 1",
+   "readings": 6,
+   "laws": 6,
+   "starts": {
+    "square": 5,
+    "triangular": 1
+   }
+  },
+  {
+   "name": "kept unanchored xxx 2",
+   "readings": 6,
+   "laws": 6,
+   "starts": {
+    "square": 5,
+    "triangular": 1
+   }
+  },
+  {
+   "name": "another d4",
+   "readings": 5,
+   "laws": 5,
+   "starts": {
+    "cubic": 1,
+    "bcc": 1,
+    "tesseract": 3
+   }
+  },
+  {
+   "name": "another unanchored xxx 1",
+   "readings": 5,
+   "laws": 4,
+   "starts": {
+    "square": 3,
+    "triangular": 2
+   }
+  },
+  {
+   "name": "another unanchored xxx 2",
+   "readings": 5,
+   "laws": 5,
+   "starts": {
+    "triangular": 5
+   }
+  },
+  {
+   "name": "a line unanchored xxx 5",
+   "readings": 4,
+   "laws": 4,
+   "starts": {
+    "triangular": 3,
+    "tesseract": 1
+   }
+  },
+  {
+   "name": "a line unanchored xxx 3",
+   "readings": 3,
+   "laws": 3,
+   "starts": {
+    "triangular": 2,
+    "tesseract": 1
+   }
+  },
+  {
+   "name": "another unanchored xx- 5",
+   "readings": 3,
+   "laws": 3,
+   "starts": {
+    "cubic": 2,
+    "fcc": 1
+   }
+  },
+  {
+   "name": "a line unanchored xx- 1",
+   "readings": 2,
+   "laws": 2,
+   "starts": {
+    "cubic": 2
+   }
+  },
+  {
+   "name": "a line unanchored xxx 1",
+   "readings": 2,
+   "laws": 2,
+   "starts": {
+    "square": 1,
+    "fcc": 1
+   }
+  },
+  {
+   "name": "another unanchored xxx 3",
+   "readings": 2,
+   "laws": 2,
+   "starts": {
+    "tesseract": 2
+   }
+  },
+  {
+   "name": "a line unanchored -xx 1",
+   "readings": 1,
+   "laws": 1,
+   "starts": {
+    "empty": 1
+   }
+  },
+  {
+   "name": "a line unanchored xx- 2",
+   "readings": 1,
+   "laws": 1,
+   "starts": {
+    "square": 1
+   }
+  },
+  {
+   "name": "a line unanchored xx- 3",
+   "readings": 1,
+   "laws": 1,
+   "starts": {
+    "square": 1
+   }
+  },
+  {
+   "name": "a line unanchored xxx 4",
+   "readings": 1,
+   "laws": 1,
+   "starts": {
+    "tesseract": 1
+   }
+  },
+  {
+   "name": "a line unanchored xxx 6",
+   "readings": 1,
+   "laws": 1,
+   "starts": {
+    "fcc": 1
+   }
+  },
+  {
+   "name": "a line unanchored xxx 7",
+   "readings": 1,
+   "laws": 1,
+   "starts": {
+    "bcc": 1
+   }
+  },
+  {
+   "name": "another unanchored xx- 1",
+   "readings": 1,
+   "laws": 1,
+   "starts": {
+    "cubic": 1
+   }
+  },
+  {
+   "name": "another unanchored xx- 2",
+   "readings": 1,
+   "laws": 1,
+   "starts": {
+    "fcc": 1
+   }
+  },
+  {
+   "name": "another unanchored xx- 3",
+   "readings": 1,
+   "laws": 1,
+   "starts": {
+    "triangular": 1
+   }
+  },
+  {
+   "name": "another unanchored xxx 4",
+   "readings": 1,
+   "laws": 1,
+   "starts": {
+    "tesseract": 1
+   }
+  }
+ ],
+ "dex": {
+  "made_utc": "2026-12-03T14:46:24Z",
+  "contract": "gsd-dex-2",
+  "zones": 128
+ }
+}

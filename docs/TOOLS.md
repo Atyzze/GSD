@@ -477,6 +477,26 @@ words and outcomes), each under noise of one standard error, random orders and t
 
     python3 tools/class_reading.py --bundle <bundle> --dex <dex.json> [--draws 20] [--write] [--page <judged.md>]
 
+## tools/class_anchors.py
+
+The class reader's anchors on the instrument's own known graphs (949, `classes/known_answers.py`, contract
+`gsd-class-anchors-1`; criterion `graph_scale_dynamics/resources/readings/class_anchors_criterion_1.json`, A1 to A3,
+committed before it was read): every cell of the seed table from 4,096 read as a reading and anchored against the
+table's own ring, square, cubic and 4D lattices; family by family, which dimension each anchors at. `--write` writes
+`graph_scale_dynamics/resources/readings/class_anchors_1_judged.json`.
+
+    python3 tools/class_anchors.py [--table <table.json>] [--write]
+
+## tools/class_reader.py
+
+949's acceptance of the class reader on a dex (`classes/checked.py`, contract `gsd-class-reader-checked-1`): each
+law's 916 class against its class's projection, the classes that would hold two of 916's, the laws moved under
+`--orders` random orders of the zones and laws, and the law pairs whose outcomes move under one standard error of
+noise (`--draws` draws). `--write <name>` writes the reading into `graph_scale_dynamics/resources/readings/`; on dex
+185 it is `class_reader_185.json`.
+
+    python3 tools/class_reader.py <dex.json> [--table <table.json>] [--orders 30] [--draws 20] [--write <name>]
+
 ## tools/class_audit.py
 
 The soundness of the classes on any dex (`research/class_audit.py`, the overhaul's sections 4 and 5): the words read

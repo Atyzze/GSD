@@ -667,6 +667,25 @@ The diamond and the Laves net are built in a periodic box of cells as near a cub
 every size of the ladder; a start whose every node is not at its degree is not built. A start switched on later
 for laws already run is filled in by running their seeds again as islands with it on: no recorded chain moves.
 
+## The class reader (`classes/`, 949, `gsd-classes-1`)
+
+Read up from below, on reading B's answer (`docs/readings/class_reading_1_judged.md`). **A law's class is its eight
+settled words** (`classes/reader.settled_words`): the word each start ends as where it is the same at the size read
+and the size above, `unsettled` where it is not; scheme 916's class is its projection, so no class holds two of
+916's (`reader.projection`). Each start's sub-word is how it got there (`did`: untouched, thinned, thickened,
+rewired, breaking, in pieces; for the twins nothing, a graph, the wanted degree). **Beside the class, each start that
+reads a dimension and holds has an outcome** (`classes/outcomes.py`): anchored at d1 to d4 where each probe it reads
+lies within the instrument's margin of the table's ring, square, cubic or 4D lattice at the nearest size, the nearest
+first; the rest grouped by complete linkage at the same margin, apart by word and by which probes read; order-free,
+and named by what it is ("kept d2", "a line d1", "another unanchored xx- 3"). On the table's own known graphs from
+4,096 (`graph_scale_dynamics/resources/readings/class_anchors_1_judged.json`, its criterion first) every lattice anchors at its dimension but 14 of
+720 cells (12 of D4, one of A4, one honeycomb, unanchored, none at another dimension), and no random graph, tree,
+fractal or hyperbolic graph anchors. **A dex is classed when it is written** (`dex.classes_now`): `classes.found`
+(the outcomes and zone classes of `operations/universality.py`, as before, its names given once a pass so no two
+outcomes share one, `names.outcome_name(..., taken_now)`) and `classes.read` (this reader) are recomputed from the
+register's zones and the folder's table, never carried from an older step. Nothing acts on either: parking, the
+zones' order and the push read scheme 916.
+
 ## The score read from every start (`observability/law_score.py`, gsd-law-score-9)
 
 The board's and the law page's number, 0 to 100 (the operator, 2026-10-09: 100 only for a law that builds geometry
