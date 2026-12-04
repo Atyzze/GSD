@@ -1231,6 +1231,25 @@ each zone's central law at its deepest size (the push's campaign, else its own) 
 (d_s, d_V, d_w), and groups the cards greedily by `alike`. `kappa_seconds.scan` reads each measurement's
 `health.rung_terminal.work.units` beside the curvature's seconds and keeps the largest a size.
 
+**The dex of contract 3** (946, `operations/dex3.py`, `gsd-dex-3`). A folder writes its dex in contract 3; every
+reader still goes through `dex.files`, which reads a contract-3 dex, folder or archive, back into the files of
+`gsd-dex-2` (`dex3.unpack`, checked first against every table's sha256 and the manifest's root hash), so nothing
+past it knows which it read. The archive holds `manifest.json` (the contract, who made it, the science, the
+register's own fields as `document`, the calibration table it carries with its sha256, its cells hash as the science
+names it and a second hash over the cells' science fields alone, and every table's rows, columns, layout and
+sha256 of its uncompressed rows, with one root hash over them), `zones` and `laws` (a row a zone, a row a law in a
+zone), `readings` (one row a distinct reading) and `reading_rows` (where each reading the register lists was made,
+pointing at its row), `chain_runs` and `readings` by column (one line a column, its rows where it is absent named),
+`executions`, and `calibration/probe_calibration.json.gz`, the table byte for byte. A folder with no table of its own
+installs the table a contract-3 dex in its `import/` carries when its cells hash is the one the dex's science names
+(`operations/dex_table.py`, before the tree's seed): with no cell measured when the dex was made on this host model
+(`made_by.host` against `operations/hosts.py`), else with the seed's spot check. `tools/dex.py convert` writes either
+contract from any. **A bundle keeps each evidence file once** (946, `reporting/study_bundle.py`, `copies.json`,
+`gsd-bundle-copies-1`): a campaign's `evidence/probe_calibration.json`, `calibration.json`, `schema.json` or
+`supervisor_tail.log` the same byte for byte as one already in the bundle (the table at
+`calibration/probe_calibration.json` first) is left out and named in `copies.json` beside the file that holds its bytes;
+every member stays a plain file.
+
 **The register of zones** (918, `operations/register.py`, `gsd-register-1`; the file `gsd-dex-2`). `dex.merge`
 still joins parts into laws, chains, rungs, regions and lucky hits in memory; what is written is `register.of(dex,
 state, carried)`. `plans` puts every law into exactly one zone, by the first that holds it: the folder's own

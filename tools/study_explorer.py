@@ -20,6 +20,9 @@ def _table(study: Path) -> dict | None:
     study = Path(study)
     if study.is_file():
         return json.loads(study.read_text(encoding="utf-8"))
+    from graph_scale_dynamics.reporting import science_contract
+    if (study / science_contract.TABLE_IN_BUNDLE).is_file():
+        return json.loads((study / science_contract.TABLE_IN_BUNDLE).read_text(encoding="utf-8"))
     for found in sorted(study.glob("**/evidence/probe_calibration.json")):
         return json.loads(found.read_text(encoding="utf-8"))
     return None

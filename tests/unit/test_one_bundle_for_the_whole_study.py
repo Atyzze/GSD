@@ -127,7 +127,14 @@ def test_the_study_bundle_holds_every_campaign_whole_beside_the_study_and_the_tr
         part = campaign["bundle"]
         assert part.startswith(f"campaign_{campaign['campaign_id']}_reports_")
         assert f"{stem}/{part}/bundle.json" in members and f"{stem}/{part}/28-decision-engine.json" in members
-        assert f"{stem}/{part}/evidence/probe_calibration.json" in members, "each part is a whole bundle"
+        held = f"{stem}/{part}/evidence/probe_calibration.json"
+        if held not in members:
+            listed = {c["path"]: c for c in json.loads(members[f"{stem}/{B.COPIES}"])["copies"]}
+            copy = listed[f"{part}/evidence/probe_calibration.json"]
+            assert members[f"{stem}/{copy['same_as']}"] == json.dumps({"contract": "the table"}).encode("utf-8"), (
+                "946: a copy left out is named beside the file that holds its bytes")
+    tables = [name for name in members if name.endswith("evidence/probe_calibration.json")]
+    assert len(tables) == 1, f"946: the same table is held once, not in every part: {tables}"
     anchors = json.loads(members[f"{stem}/anchors.json"])
     assert anchors["anchors"] == [ANCHOR] and anchors["by_status"] == {"probe_around": 1}
     assert study["anchors"] == {"count": 1, "by_status": {"probe_around": 1}, "file": "anchors.json"}

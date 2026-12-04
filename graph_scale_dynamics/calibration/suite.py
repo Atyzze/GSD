@@ -579,6 +579,11 @@ def resolve_table(root: Path, var: Path) -> tuple[Path, dict | None, str]:
     return working, T.load(working), "working"
 
 
+def from_dex_source() -> str:
+    from graph_scale_dynamics.operations import dex_table
+    return dex_table.SOURCE
+
+
 def ensure_calibration(root: Path | None = None, var: Path | None = None, *, log=print,
                        dev_mode: bool | None = None, profile: str | None = None,
                        workers: int | None = None, families=None) -> dict:
@@ -600,6 +605,27 @@ def ensure_calibration(root: Path | None = None, var: Path | None = None, *, log
     durable = T.load(durable_path)
     status["table_source"] = "in_tree" if durable is not None else "none_found"
     status["table_source_path"] = str(durable_path) if durable is not None else None
+    def from_a_dex(why: str):
+        from graph_scale_dynamics.operations import dex_table as from_dex
+        examined = []
+        for found in from_dex.candidates(var):
+            checked = T.verify(found["table"], fams, seeds=C.AUTHORITATIVE_SEEDS, max_nodes=None, waivers=waivers)
+            if not checked["usable"]:
+                examined.append(f"{found['name']}: not usable ({'; '.join(checked['notices'][:1]) or 'refused'})")
+                continue
+            status["table_source"] = from_dex.SOURCE
+            status["table_source_path"] = str(found["path"])
+            status["dex_same_host"] = found["same_host"]
+            examined.append(f"{found['name']}: used")
+            status["candidates_examined"] = examined
+            notice(f"{why}; installing the calibration table the dex {found['name']} carries, its cells the ones "
+                   "its science names, "
+                   + ("made on this host model, so no cell is measured" if found["same_host"] else
+                      f"made on another host model ({found['made_on']}), so its cells are spot-checked here"))
+            return found["table"]
+        status["dex_candidates_examined"] = examined
+        return None
+
     def from_the_seed(why: str):
         examined = []
         for candidate in C.candidate_table_paths(root):
@@ -621,6 +647,8 @@ def ensure_calibration(root: Path | None = None, var: Path | None = None, *, log
         status["candidates_examined"] = examined
         return None
 
+    if durable is None:
+        durable = from_a_dex(f"no table at {durable_path}")
     if durable is None:
         durable = from_the_seed(f"no table at {durable_path}")
     authoritative_seeds = C.AUTHORITATIVE_SEEDS
@@ -645,7 +673,11 @@ def ensure_calibration(root: Path | None = None, var: Path | None = None, *, log
 
     if durable is not None and not owed_now:
         origin = durable.get("origin") or {}
-        if status["table_source"] == "shipped_seed":
+        if status["table_source"] == from_dex_source() and status.get("dex_same_host"):
+            T.mark_adopted(durable, source=f"the dex {Path(status['table_source_path']).name}, made on this host model",
+                           notices=report["notices"])
+            notice("the dex's table installed as it was made: no cell measured")
+        elif status["table_source"] in ("shipped_seed", from_dex_source()):
             from graph_scale_dynamics.calibration import adopt as ADOPT
             spot = ADOPT.spot_check(durable)
             status["spot_check"] = {k: spot[k] for k in ("sampled", "worst_deviation", "worst_host_spread")} | {
@@ -657,8 +689,11 @@ def ensure_calibration(root: Path | None = None, var: Path | None = None, *, log
             notice(f"spot check: {spot['sampled']} cell(s) measured again here, "
                    + (f"{len(spot['moved'])} moved ({', '.join(sorted(moved))}: their cells are measured again)"
                       if moved else f"none moved (worst deviation {spot['worst_deviation']:.1e})"))
-            T.mark_adopted(durable, source="the archive's seed", notices=report["notices"])
-            notice(f"the archive's seed adopted after verification ({report['cells']['current']} current, "
+            T.mark_adopted(durable, source=("the archive's seed" if status["table_source"] == "shipped_seed" else
+                                            f"the dex {Path(status['table_source_path']).name}"),
+                           notices=report["notices"])
+            adopted_from = "the archive's seed" if status["table_source"] == "shipped_seed" else "the dex's table"
+            notice(f"{adopted_from} adopted after verification ({report['cells']['current']} current, "
                    f"{report['cells']['stale']} stale, {report['cells']['missing']} missing)")
         elif not report["science_fingerprint_matches"] and not origin.get("adopted"):
             T.mark_adopted(durable, source="a different science fingerprint", notices=report["notices"])

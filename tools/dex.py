@@ -175,6 +175,20 @@ def law(args) -> int:
     return 0
 
 
+def convert(args) -> int:
+    from graph_scale_dynamics.operations import dex3
+    table = Path(args.table).read_bytes() if args.table else None
+    contract = dex3.CONTRACT if args.to == "3" else D.CONTRACT
+    path = D.converted(args.dex, Path(args.out), contract=contract, table=table)
+    part = D.read_part(path)
+    carried = D.table_in(path) if contract == dex3.CONTRACT else None
+    print(f"{path}: contract {contract}, {len(part['laws'])} laws, {len(part.get('zones') or [])} zones, "
+          f"{len(part.get('chains') or [])} chains, {path.stat().st_size:,} bytes"
+          + ("" if contract != dex3.CONTRACT else
+             f"; its calibration table {'inside' if carried is not None else 'not carried'}"))
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="tools/dex.py")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -209,9 +223,17 @@ def main(argv=None) -> int:
     one.add_argument("dex")
     one.add_argument("law", help="its id, or its first eight characters or more")
     one.add_argument("--json")
+    turned = sub.add_parser("convert", help="write a dex in contract 3 (its calibration table inside) or 2, "
+                                            "from a dex of either; nothing in it changes")
+    turned.add_argument("dex")
+    turned.add_argument("--out", required=True, help="the folder the converted dex is written into, under its own name")
+    turned.add_argument("--to", choices=("3", "2"), default="3")
+    turned.add_argument("--table", help="the calibration table to carry (default: the dex's own, else this folder's "
+                                        "when its cells are the ones the dex's science names)")
     args = parser.parse_args(argv)
     try:
-        return {"make": make, "show": show, "zones": zones, "register": register, "law": law}[args.command](args)
+        return {"make": make, "show": show, "zones": zones, "register": register, "law": law,
+                "convert": convert}[args.command](args)
     except ValueError as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2

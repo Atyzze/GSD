@@ -323,6 +323,14 @@ def _finds(ready: list[dict], records: dict, *, sid: str, built: str) -> dict:
     return dict(out, unavailable=failed) if failed else out
 
 
+TABLE_COPY = "evidence/probe_calibration.json"
+COPIED = (TABLE_COPY, "evidence/calibration.json", "evidence/schema.json", "evidence/supervisor_tail.log")
+COPIES, COPIES_CONTRACT = "copies.json", "gsd-bundle-copies-1"
+COPIES_READING = ("an evidence file the same, byte for byte, as one already in the bundle is kept once: each entry "
+                  "names a campaign's file left out, the file in the bundle that holds the same bytes, and their "
+                  "sha256; the calibration table is kept at calibration/probe_calibration.json")
+
+
 def _write_tar_zstd(target: Path, members) -> None:
     zstd = shutil.which("zstd")
     if not zstd:
@@ -547,8 +555,11 @@ def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None =
             yield f"{stem}/map.json", _compact(the_map)
         if the_focus:
             yield f"{stem}/focus.json", _compact(the_focus)
+        kept: dict[tuple[str, str], str] = {}
+        copies: list[dict] = []
         if table is not None:
             yield f"{stem}/{science_contract.TABLE_IN_BUNDLE}", table
+            kept[(TABLE_COPY, hashlib.sha256(table).hexdigest())] = science_contract.TABLE_IN_BUNDLE
         for name in sorted(study_tables):
             yield f"{stem}/tables/{name}", study_tables[name]
         for part in ready:
@@ -557,7 +568,18 @@ def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None =
                 raise BundleIncoherent(f"campaign {part['campaign_id']}'s part is {part_stem}, its manifest says "
                                        f"{stems[part['campaign_id']]}")
             for name in sorted(files):
+                if name in COPIED:
+                    digest = hashlib.sha256(files[name]).hexdigest()
+                    first = kept.get((name, digest))
+                    if first is not None:
+                        copies.append({"path": f"{part_stem}/{name}", "same_as": first, "sha256": digest,
+                                       "bytes": len(files[name])})
+                        continue
+                    kept[(name, digest)] = f"{part_stem}/{name}"
                 yield f"{stem}/{part_stem}/{name}", files[name]
+        if copies:
+            yield f"{stem}/{COPIES}", _compact({"contract": COPIES_CONTRACT, "reading": COPIES_READING,
+                                                "copies": copies})
 
     folder = bundles_dir(base)
     target = folder / f"{stem}.tar.zst"
