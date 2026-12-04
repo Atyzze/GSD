@@ -25,4 +25,4 @@ None new: a consolidation moves no code. The read-first set stays under 30,000 t
 
 ## Verification
 
-GATE_RESULT
+4650 passed, 41 skipped in 1876.59s (3 lanes at once)
