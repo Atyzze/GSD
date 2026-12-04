@@ -686,6 +686,10 @@ function liveBudgetHtml(lease){
   const about=isFinite(budget)&&budget>0?`, about ${budgetText(budget)} where the unit was fitted`:'';
   return `<span title="${esc(`this seed's budget in units of work${about}; no clock ends it`)}">${esc(units)}</span>`;
 }
+function liveLongestFirst(seens, ran){
+  return seens.map(seen=>({seen, ran:ran(seen)})).sort((a,b)=>(b.ran-a.ran)||(b.seen.lease.n-a.seen.lease.n)
+    ||(LIVE_KIND_RANK[a.seen.lease.kind]-LIVE_KIND_RANK[b.seen.lease.kind])||(a.seen.lease.key<b.seen.lease.key?-1:1)).map(x=>x.seen);
+}
 function liveEnsureDom(root){
   if(liveDom&&liveDom.root===root&&liveDom.grid.parentNode===root) return liveDom;
   root.innerHTML='';
@@ -731,7 +735,18 @@ const LAW_GROUPS={A:['A','blind','the blind draw: a law drawn at random by the s
   S:['S','zone seeds','the zone worker: the law in focus run again on more seeds, a lucky hit told from a law that holds (group N)'],D:['D','depth','a depth campaign of the focus: it takes no law of its own now, its readings kept (group D)'],
   P:['P','pushed','the N-push: the first law of the Top page\u2019s push list, its ladder again from N=64, 3 seeds a rung, the next size bought once a run below it finishes, to N=1,048,576 or until not one seed of the next size fits the host\u2019s memory'],
   E:['E','zone edges','the zone\u2019s search: a step along one parameter from the zone\u2019s centre, read to N=4,096 to find where the zone ends'],
-  X:['X','seeded','a law seeded from another study\u2019s bundle'],C:['C','control','a standing control of known answer'],'?':['?','other','a campaign outside the study\u2019s groups']};
+  X:['X','seeded','a law seeded from another study\u2019s bundle'],C:['C','control','a standing control of known answer'],
+  V:['V','zone verify','the zone search\u2019s dex check: a zone of the dex read again on the record\u2019s own seeds, beside the edges\u2019 campaign'],'?':['?','other','a campaign outside the study\u2019s groups']};
+const CAMPAIGN_ROLE={A:'blind draw',X:'the dex read in',C:'standing controls',N:'zone laws',S:'focus law\u2019s seeds',D:'depth seeker',P:'the N-push',E:'zone steps and edges',V:'zone verify','?':''};
+const CAMPAIGN_EMPTY={N:'empty until a zone\u2019s search moves its central law off the zone\u2019s centre, or the focus takes a law outside a zone: its neighbours run here',
+  S:'empty until the focus takes a law outside a zone: it runs again here on its seeds; a zone\u2019s centre runs where it was found',
+  D:'empty: the depth seeker\u2019s, whose work the N-push took over, in a campaign of its own',
+  E:'empty until the zone search takes its first zone'};
+function campaignRoleHtml(row){
+  const g=lawGroupOf([row],row.campaign_id), word=CAMPAIGN_ROLE[g[0]]||'', name=String(row.name||'').replace(/^study \S+: /,'');
+  const batch=g[0]==='A'?(/batch \d+ of \d+/.exec(name)||[''])[0]:'';
+  const empty=!+row.laws_total&&!+row.work_queued&&!+row.slots_held&&!+row.analyses_running?(CAMPAIGN_EMPTY[g[0]]||'empty: no law given to it yet'):'';
+  return `${word?`<div class="muted campaign-role" title="${esc(`${g[2]}${name?`; its name: ${name}`:''}`)}">${esc(word)}${batch?`, ${esc(batch)}`:''}</div>`:''}${empty?`<div class="muted campaign-empty" title="${esc(empty)}">empty</div>`:''}`;}
 function lawGroup(cid){return lawGroupOf((studyNow||{}).campaigns||[],cid)}
 function lawGroupOf(rows,cid){const r=(rows||[]).find(x=>String(x.campaign_id)===String(cid));if(!r)return LAW_GROUPS['?'];
   if(isStandingControls(r))return LAW_GROUPS.C;if(r.design_kind==='seed')return LAW_GROUPS.X;
@@ -770,7 +785,8 @@ function renderLive(d){
     } else if(now-seen.ended>LIVE_LINGER_MS) liveSeen.delete(key);
   }
   const dom=liveEnsureDom(root);
-  const rows=[...liveSeen.values()].sort((a,b)=>a.since-b.since);
+  const ran=seen=>liveElapsedSeconds(seen.lease, now, livePayloadAt);
+  const rows=liveLongestFirst([...liveSeen.values()], ran);
   if(!rows.length){
     const u=d.compute_utilization||{}, ana=Number(u.analysis_busy||0), backlog=Number(d.analysis_backlog||0);
     for(const law of dom.laws.values()) law.el.remove();
@@ -827,8 +843,7 @@ function renderLive(d){
     livePatch(law.scoreCell, 'html', (score==null?liveScoreEmpty():`<span class=live-score>${esc(score)}</span>`)
       +(moved?'<wbr>'+moved:''), v=>{ law.scoreCell.innerHTML=v; });
     livePatch(law.computeCell, 'html', liveWeight(row), v=>{ law.computeCell.innerHTML=v; });
-    const ordered=seens.slice().sort((a,b)=>(b.lease.n-a.lease.n)
-      ||(LIVE_KIND_RANK[a.lease.kind]-LIVE_KIND_RANK[b.lease.kind])||(a.lease.key<b.lease.key?-1:1));
+    const ordered=liveLongestFirst(seens, ran);
     const keep=new Set();
     let previousN=null, index=0;
     for(const seen of ordered){
@@ -1356,8 +1371,8 @@ function markHomeLoading(){const home=document.getElementById('gsdHome');if(!hom
     const failed=landscapeFailure&&landscapeFailure.campaign===String(campaign)?landscapeFailure.error:null;
     note.innerHTML=`<span class=spinner></span> loading campaign ${esc(homeLoading.campaign)}: ${failed?`its landscape could not be built (${esc(failed)}); asking again, less often`:homeLoading.overview?`its overview is here, its landscape is on its way${landWaiting&&landWaiting.campaign===String(campaign)&&landWaiting.of>1?` (${fmt(landWaiting.read)} of ${fmt(landWaiting.of)} batches read)`:''}`:'asking for its overview and landscape'}; what is dimmed below is still the campaign before`}
   else if(note)note.remove()}
-let landWaiting=null;let landTimer=null;function scheduleLandscape(delay){clearTimeout(landTimer);landTimer=setTimeout(pollLandscape,delay)}
-async function pollLandscape(){landTimer=null;if(!campaign||landBusy){scheduleLandscape(4000);return}landBusy=true;const asked=campaign;let delay=4000 ;try{const meta=await get('/api/landscape/'+encodeURIComponent(campaign)+'?meta=1');if(!meta.pending){landPending={campaign:null,polls:0};landscapeFailure=null}if(meta.pending){ if(landPending.campaign!==String(asked))landPending={campaign:String(asked),polls:0};landPending.polls++;landscapeFailure=meta.last_refresh_error?{campaign:String(asked),error:String(meta.last_refresh_error)}:null;landWaiting=Array.isArray(meta.batches)&&Array.isArray(meta.waiting_for)?{campaign:String(asked),read:meta.batches.length-meta.waiting_for.length,of:meta.batches.length}:null;const base=Math.max(250,Number(meta.retry_after_ms||500));delay=landscapeFailure?Math.min(30000,1000*2**Math.min(5,landPending.polls)):Math.min(4000,base*2**Math.min(4,landPending.polls-1));markHomeLoading()}else if(meta.revision&&meta.revision!==landscapeRevision){const body=await get('/api/landscape/'+encodeURIComponent(campaign));if(String(asked)!==String(campaign)){delay=250}else if(!body.pending&&Array.isArray(body.dimension_points)){landscape=body;landscapeRevision=body.revision||meta.revision;if(last)renderHome(last);if(currentPage==='explorer'&&explorerLoaded)drawExplorer()}else delay=4000}}catch(e){console.warn('landscape refresh',e);delay=4000}finally{landBusy=false;scheduleLandscape(delay)}}
+let landWaiting=null;let landTimer=null;const LAND_PENDING_MOST_MS=2000;function scheduleLandscape(delay){clearTimeout(landTimer);landTimer=setTimeout(pollLandscape,delay)}
+async function pollLandscape(){landTimer=null;if(!campaign||landBusy){scheduleLandscape(4000);return}landBusy=true;const asked=campaign;let delay=4000 ;try{const meta=await get('/api/landscape/'+encodeURIComponent(campaign)+'?meta=1');if(!meta.pending){landPending={campaign:null,polls:0};landscapeFailure=null}if(meta.pending){ if(landPending.campaign!==String(asked))landPending={campaign:String(asked),polls:0};landPending.polls++;landscapeFailure=meta.last_refresh_error?{campaign:String(asked),error:String(meta.last_refresh_error)}:null;const readBefore=landWaiting&&landWaiting.campaign===String(asked)?landWaiting.read:null;landWaiting=Array.isArray(meta.batches)&&Array.isArray(meta.waiting_for)?{campaign:String(asked),read:meta.batches.length-meta.waiting_for.length,of:meta.batches.length}:null;if(landWaiting&&((readBefore!=null&&landWaiting.read>readBefore)||landWaiting.read>=landWaiting.of))landPending.polls=1;const base=Math.max(250,Number(meta.retry_after_ms||500));delay=landscapeFailure?Math.min(30000,1000*2**Math.min(5,landPending.polls)):Math.min(LAND_PENDING_MOST_MS,base*2**Math.min(4,landPending.polls-1));markHomeLoading()}else if(meta.revision&&meta.revision!==landscapeRevision){const body=await get('/api/landscape/'+encodeURIComponent(campaign));if(String(asked)!==String(campaign)){delay=250}else if(!body.pending&&Array.isArray(body.dimension_points)){landscape=body;landscapeRevision=body.revision||meta.revision;if(last)renderHome(last);if(currentPage==='explorer'&&explorerLoaded)drawExplorer()}else delay=4000}}catch(e){console.warn('landscape refresh',e);delay=4000}finally{landBusy=false;scheduleLandscape(delay)}}
 function humanize(value){return String(value||'').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}
 function setSelectOptions(id,values,allLabel){const el=document.getElementById(id);if(!el)return;const keep=el.value;el.innerHTML=`<option value="">${esc(allLabel)}</option>`+(values||[]).map(v=>`<option value="${esc(v)}">${esc(humanize(v))}</option>`).join('');if([...el.options].some(o=>o.value===keep))el.value=keep}
 function renderExplorerFilters(){const f=explorerMeta.filter_options||{},ops=f.operators||[...new Set(explorerRows.flatMap(x=>(x.terms||[]).map(t=>t.op).filter(Boolean)))].sort();setSelectOptions('explorerState',f.states||[...new Set(explorerRows.map(x=>x.state).filter(Boolean))].sort(),'all states');setSelectOptions('explorerCoupling',f.coupling_strata||['weak','moderate','strong','extreme'],'all coupling strengths');setSelectOptions('explorerScaling',f.scaling_profiles||['unscaled','mixed','scaled'],'all scaling profiles');setSelectOptions('explorerCoeffScale',f.coefficient_scales||['one','log_N','inv_log_N','inv_N','inv_sqrt_N','power'],'all coefficient scales');setSelectOptions('explorerMinN',(f.rungs||[]).map(String),'any measured / scheduled N');const root=document.getElementById('explorerTerms');if(root)root.innerHTML=ops.map(op=>`<button type="button" class="filter-pill${explorerSelectedTerms.has(op)?' active':''}" data-op="${esc(op)}" title="Filter for Hamiltonians containing ${esc(op)}">${esc(TERMS.label?TERMS.label(op):humanize(op))}</button>`).join('')||'<span class=muted>no term vocabulary available</span>'}
@@ -1992,7 +2007,7 @@ function campaignWorkLine(row){
     +((w.unpriced_rungs||[]).length?` Not priced, no seed finished there yet: N=${w.unpriced_rungs.map(n).join(', ')}.`:'')
     +((w.rungs_priced_at_a_floor||[]).length?` Priced at a floor, most seeds reach their budget: N=${w.rungs_priced_at_a_floor.map(n).join(', ')}.`:'');
   const climbing=+w.laws_climbing||0,refill=climbing?`${n(climbing)} law${climbing===1?'':'s'} still climbing: each rung one earns queues its seeds (four times the size of the last), and a rung whose seeds disagree or fail asks for more, so this count can rise again until every one of them stops, settles or reaches the top. `:'';
-  return `<div class="work-left" title="${esc(refill+tip)}"><div><b>${n(w.graphs_queued)}</b> graphs queued</div>${climbing?`<div class=muted>${n(climbing)} law${climbing===1?'':'s'} still climbing</div>`:''}${+w.core_hours_expected>+w.core_hours_left?`<div class=muted title="the queued seeds at their size's mean time, which the slow seeds raise above the median, and the sizes the laws still climbing are expected to buy, from the share of laws that went on at each size">about ${esc(Number(w.core_hours_expected).toFixed(1))} core-h with the sizes to come</div>`:''}${+w.core_hours_left>0||!(w.unpriced_rungs||[]).length?`<div>&ge;${esc(Number(w.core_hours_left).toFixed(1))} core-h left</div><div class=muted>&ge;${esc(hoursText(w.hours_at_last_hours_pace))} &middot; last hour's pace</div><div class=muted>&ge;${esc(hoursText(w.hours_at_fair_share))} &middot; a fair share</div>`:`<div class=muted>${esc(notPriced(w.unpriced_rungs).replace(/^ \u00b7 /,''))}</div>`}</div>`;}
+  return `<div class="work-left" title="${esc(refill+tip)}"><div class=work-line><b>${n(w.graphs_queued)}</b> graphs queued</div>${climbing?`<div class=muted>${n(climbing)} law${climbing===1?'':'s'} still climbing</div>`:''}${+w.core_hours_expected>+w.core_hours_left?`<div class=muted title="the queued seeds at their size's mean time, which the slow seeds raise above the median, and the sizes the laws still climbing are expected to buy, from the share of laws that went on at each size">about ${esc(Number(w.core_hours_expected).toFixed(1))} core-h with the sizes to come</div>`:''}${+w.core_hours_left>0||!(w.unpriced_rungs||[]).length?`<div>&ge;${esc(Number(w.core_hours_left).toFixed(1))} core-h left</div><div class=muted>&ge;${esc(hoursText(w.hours_at_last_hours_pace))} &middot; last hour's pace</div><div class=muted>&ge;${esc(hoursText(w.hours_at_fair_share))} &middot; a fair share</div>`:`<div class=muted>${esc(notPriced(w.unpriced_rungs).replace(/^ \u00b7 /,''))}</div>`}</div>`;}
 function studyWorkLine(d){
   const w=d&&d.work_left;if(!w||!w.campaigns)return '';
   return `<div class="muted work-left-study" title="every campaign still at work: its work left summed, at the fleet's pace in the last hour (${esc(w.cores_last_hour)} cores) and at the whole pool (${esc(w.pool)} slots); at least, since the rungs a settled rung buys are not queued yet">the study: &ge;${esc(Number(w.core_hours_left).toFixed(1))} core-hours left in ${esc(w.campaigns)} campaign(s) &middot; &ge;${esc(hoursText(w.hours_at_last_hours_pace))} at the last hour's pace &middot; &ge;${esc(hoursText(w.hours_at_the_whole_pool))} on the whole pool${+w.core_hours_expected>+w.core_hours_left?` &middot; about ${esc(Number(w.core_hours_expected).toFixed(1))} core-hours with the sizes to come${+w.hours_expected_at_last_hours_pace>0?`, ${esc(hoursText(w.hours_expected_at_last_hours_pace))} at the last hour's pace`:''}`:''}</div>`;}
@@ -2018,8 +2033,9 @@ function renderCampaigns(d){
   const err=campaignActionError?`<div class="alert-box warn">${esc(campaignActionError)}</div>`:'';
   const rows=d.campaigns.map(row=>{
     const state=String(row.state||'');
-    return `<tr data-campaign-row="${esc(row.campaign_id)}"${row.campaign_id===campaignSelected?' class="selected"':''}>
-      <td class="mono"><a href="#" data-open-campaign="${esc(row.campaign_id)}">${esc(row.campaign_id)}</a>${row.parent_campaign_id?`<div class="muted">from ${esc(row.parent_campaign_id)}</div>`:''}</td>
+    const role=campaignRoleHtml(row), idle=role.includes('campaign-empty');
+    return `<tr data-campaign-row="${esc(row.campaign_id)}"${row.campaign_id===campaignSelected||idle?` class="${[row.campaign_id===campaignSelected?'selected':'',idle?'campaign-idle':''].filter(Boolean).join(' ')}"`:''}>
+      <td class="mono"><a href="#" data-open-campaign="${esc(row.campaign_id)}">${esc(row.campaign_id)}</a>${row.parent_campaign_id?`<div class="muted">from ${esc(row.parent_campaign_id)}</div>`:''}${role}</td>
       <td class="state"><span class="report-badge ${esc(CAMPAIGN_STATE_CLASS[state]||'idle')}" title="${esc(campaignStateTitle(row,state))}">${esc(state)}</span>${campaignActionButton(row,'pause','pause','stop this campaign spending the fleet, keeping its work')}${campaignActionButton(row,'resume','resume','let it claim work again')}${campaignActionButton(row,'reopen','reopen','bring a closed campaign back with its own seed')}${campaignActionButton(row,'delete','delete','remove this campaign and everything it measured, permanently')}${campaignStateNote(row,state)}</td>
       <td>${SYS.localTimeHtml?SYS.localTimeHtml(row.created_utc,{dateOnly:true}):esc(row.created_utc||'')}</td>
       <td class="num share">${campaignShareCell(row,d.worker_pool||0)}</td>

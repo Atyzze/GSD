@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from functools import lru_cache
 
-CONTRACT = "gsd-law-place-2"
+CONTRACT = "gsd-law-place-3"
 
 
 def conditions_of(repo, state: dict | None, law: str, campaign: str | None) -> tuple[dict | None, str | None]:
@@ -167,18 +167,21 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
     found, source = conditions_of(repo, state, law, campaign)
     held = dex_groups.class_of(state, law) if state else None
+    rows, probes = push.run_rows(repo, law), push.probe_prices(repo, law)
+    windows = push.seed_windows(rows, probes)
     return {"contract": CONTRACT, "law": law, "campaign": campaign, "name": ((state or {}).get("names") or {}).get(law),
             "terms": terms_of(spec),
             "settled": settled_of(found), "class": class_of(found), "conditions_from": source,
             "scores": scores_of(repo, state, law, found), "curves": curves_of(repo, law, campaign),
             "dex": held, "place": focus.place_of(state, law) if state else None,
             "zones": zones_of(repo, state, law, spec) if state else [],
-            "push": pushed_of(state, law), "cost": (cost := push.cost(repo, law, climbed=climbed_of(repo, state, law))),
+            "push": pushed_of(state, law),
+            "cost": (cost := push.cost(repo, law, climbed=climbed_of(repo, state, law), windows=windows)),
             "ladder": list(push.LADDER), "base": list(push.BASE),
             "reach": push_reach.reading(repo, law, push.sizes(repo, law), push.LADDER, state),
-            "runs": push.runs(push.run_rows(repo, law), {int(row["n"]): float(row["seconds"]) for row in cost["sizes"]
-                                                         if not row.get("run") and row.get("seconds")},
-                              prefer=push_campaign_of(state), probes=push.probe_prices(repo, law)),
+            "runs": push.runs(rows, {int(row["n"]): float(row["seconds"]) for row in cost["sizes"]
+                                     if not row.get("run") and row.get("seconds")},
+                              prefer=push_campaign_of(state), probes=probes, windows=windows),
             "focus": state is not None}
 
 
