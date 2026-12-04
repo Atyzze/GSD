@@ -33,6 +33,18 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 956
+
+* **A frozen file is read, never edited, even for a pure function beside it.** Each start's block went first into
+  `observability/two_chains.py`, which the science freeze holds; `tests/contract/test_science_freeze.py` refused it,
+  and the block moved to a module of its own that reads the frozen one (`observability/rung_starts.py`).
+* **A view is only as full as what writes its rows.** `rung_readings` (947) read per-start blocks no writer ever made,
+  and its check passed on zero rows. A check over rows asks for at least one, and a new view is read on a real folder
+  before the page that reads it is called done.
+* **A campaign beside a study is kept out of the study's lists by what it is, not by a filter in each reader.** The
+  campaign of the new starts carries its study under `study_design.beside`, so every list that steers the study,
+  matched on `study_design.study`, never sees it; only the dex's readings ask for it by name.
+
 ## From the session of 955
 
 * **Reproduce what the record ran, not only its seeds.** 186's read-in ran every law of dex 185 again on its seeds

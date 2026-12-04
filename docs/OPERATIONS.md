@@ -696,6 +696,19 @@ record's own seeds"), and a zone's centre read on seeds 3 to 5 is not compared w
 than the dex campaign's first run, the law is run once more at that length on the same seeds before it is judged;
 the focus line says how many laws wait on such a run ("run once more on the longer chain their record ran").
 
+**The new starts beside a read-in** (956). On the Dex page, under the register's line, "run the ladder and ring
+beside the read-in" (admin) makes one campaign that runs every law of the read-in again from its random start, the
+ladder and the ring, to the read-in's size on its seeds, each chain its own island; it runs on what the zone search
+and the push leave free, and nothing it reads steers the study. Press it once the study is done; the line then says
+how many of its laws are read. Its readings join the dex beside the read-in's, and a law's page draws the ladder and
+the ring with its other starts.
+
+**Every start over N, and every law by a code** (956). A law opened from the Top page opens on its readings in the
+dex: a line a start, this folder's solid and the dex's dashed and hollow, not verified here, to the deepest size the
+dex holds; above the sizes this folder ran the dex holds the chain from empty alone until they are run once more here
+(957). A folder on 956 fills each start into the rung summaries it wrote before, as its dex is next written. The Top
+page is the register alone; "stop pushing" and "past N=..." are on the law page's push line.
+
 **A dex read in on 918.** A study that verifies a dex first says on its Dex page how the dex was read in:
 **as recorded** where it is of this science and this host model (no law run again but the few the dex holds no
 whole reading of: 17 of 289 on study 183's first dex), **one reading a zone** from another host, **every law** for

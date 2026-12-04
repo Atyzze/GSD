@@ -681,6 +681,44 @@ outcomes. **A study bundle carries the rows** (`reporting/study_tables.row_table
 `zones`, `zone_edges`, `classes`, `law_class` and `outcomes` as gzip NDJSON beside the tables it carried, each named
 in `tables/README.json`, read as rows by pandas or duckdb with no nested JSON to undo.
 
+## Each start kept with its rung, the dex's readings, and the starts beside a read-in (956)
+
+**A rung summary keeps each start's numbers** (`observability/rung_starts.py`, contract `rung-starts-1`): beside the
+chain from empty's numbers a summary has always held, `empty`, `given` (the first given start) and `more_given` (the
+others by name), each quantity of `two_chains.QUANTITIES` its mean, standard error and seeds, read over the rung's
+seeds exactly as the class reads them (`two_chains.chains_per_rung`, the best run of each seed). The analyzer writes
+them into every summary it rebuilds (`services/analyzer/main._rebuild_candidate`, the campaign's given starts passed
+in); a summary written before is filled once where the dex writer already reads a law's chains for its claims
+(`dex_claims.probes_of_law`, `filled_starts`; `AnalysisStore.fill_rung_starts`): only a rung whose summary counts the
+same seeds, by a compare and set on the row read, no event and no rebuild queued, so nothing it fills reaches a
+decision. The view `rung_readings` (947) reads them, so the law page's "each start over N" and the bundle's
+`rung_readings` table hold rows. `two_chains.py` is frozen and is not edited; the module beside it reads it.
+
+**The dex's readings carry each start** (`reporting/study_tables.rung_row`, `per_start`: start to quantity to
+[mean, standard error] for d_s, d_V, d_B, d_w, mean degree, giant fraction and reach). The register's reading rows
+(`register.reading_rows`) give a reading of the record this folder's numbers when it is the same reading
+(`register.same_reading`: the same seeds, recorded on both, and every field the same but where it was made, its chain
+count, and `per_start`), and nothing when its seeds were not recorded; a reading carrying its own keeps them, so a
+dex read in passes them on. The law page's dex tab (`dex_law.of_law`, `gsd-dex-law-2`, `starts_to_n`; `candidate.html`,
+`dexChart`, `dexStartTables`) draws a line a start, this folder solid and the dex dashed, at each size the reading
+with the most seeds, the chain from empty from its own fields where no start is kept, to the deepest size the dex
+holds. The Top page's links open it there (`?tab=dex`).
+
+**No law is named by a hash.** `register.hashed_only` is a law whose every code is a campaign and a hash (a law
+whose origin campaign gave it no graph number); `dex.own_part` gives it the code this folder gave it where it ran it,
+so the dex carries it on; `register.first_named` is the code a dex seeding a study names a law by, a zone name kept.
+
+**The starts beside a read-in** (`operations/beside.py`, contract `gsd-beside-1`; `focus_route.act`, `do: beside`).
+One campaign: the read-in's spec, its first given start (the random one) and the asked starts after it (the ladder and
+the ring, `start_registry.declared`), `seed_policy` islands, and its study written as `study_design.beside` (`study`,
+`of`, `starts`) with no `study` key, so `focus.own_campaigns`, `study_map.study_campaigns` and `dex.study_campaigns`
+do not list it: no score, zone, class, push or claim reads it. `modes.kind_of` calls it blind, so it runs on what
+the zone search and the push leave free, at the blind ladder's tier. The read-in's laws go in as proposed and the
+engine reads each to the read-in's size. `dex.own_part` reads its rung rows and chains beside the study's
+(`beside.campaigns`): its chains from empty and from random draw the same streams as the read-in's (a chain's stream
+is its own, `engine/chains.stream_of`, and the work room of the first two the same), so where they come out the same
+they fold into the read-in's rows and the dex's check reads any that do not; its ladder and ring are its own.
+
 ## Study 186 read against 185 (952)
 
 **The proof run.** Study 186's design (`study_186_design.json`) is 185's, field for field, on 185's own search seeds,

@@ -503,7 +503,10 @@ def readme() -> dict:
                    "(run in the folder that wrote this register) or not, and then `source` the folder or bundle "
                    "that ran it and `via` the file it was read in from; its seeds (`seed_list`), its starts, how "
                    "many chains, the hosts they ran on, and what the probes read over the rung with their standard "
-                   "errors; a row with `summary` false has chains and no rung summary"),
+                   "errors, the chain from empty's in its own fields and every start's in `per_start` (start to "
+                   "quantity to [mean, standard error], read over the seeds as the class reads them); an imported "
+                   "row has `per_start` where this folder read the same seeds to the same numbers; a row with "
+                   "`summary` false has chains and no rung summary"),
         EXECUTIONS: ("one row per way a run was made, by its key: the job's execution (its one-shot policy with its "
                      "budget, given starts and work weights, its sweeps multiplier and proposal locality), its record "
                      "points and the engine's version; a chain's `run` names its row, so a chain can be run again from "
@@ -651,7 +654,7 @@ def seeding(part: dict) -> dict:
     sha = (part.get("science") or {}).get("sha256")
     order = ranked(part["laws"], sha)
     specs = {law: part["laws"][law]["spec"] for law in order}
-    codes = {law: (part["laws"][law].get("codes") or [law[:10]])[0] for law in order}
+    codes = {law: register.first_named(part["laws"][law].get("codes"), law[:10]) for law in order}
     scoring, laws_only = [], []
     for place, law in enumerate(order):
         here = standing(part["laws"][law], sha)
@@ -690,14 +693,19 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     sha = science.get("sha256")
     name = f"study {study}'s folder"
     campaigns = study_campaigns(repo, study)
+    from graph_scale_dynamics.operations import beside
+    read = campaigns + beside.campaigns(repo, study)
     points: dict = {}
-    rung_rows = list(T.rung_rows(repo, campaigns, points))
+    rung_rows = list(T.rung_rows(repo, read, points))
     laws: dict[str, dict] = {}
     specs: dict[str, dict] = {}
+    own_codes: dict[str, tuple[str, str]] = {}
     for row in T.law_rows(repo, campaigns, points):
         law, spec = str(row["candidate_id"]), _dict(row.get("spec"))
         if spec:
             specs.setdefault(law, spec)
+        if row.get("graph") is not None and row.get("code"):
+            own_codes.setdefault(law, (str(row["code"]), str(row.get("campaign_id"))))
         score = int(_dict(row.get("law_score")).get("score") or 0)
         if score > 0 and spec:
             entry = laws.setdefault(law, _entry(law, spec))
@@ -725,23 +733,32 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
         if spec:
             entry = laws.setdefault(str(held["law"]), _entry(str(held["law"]), spec))
             _add_seen(entry, _seen(name, study, held.get("label"), None, None, sha, held.get("of")))
+    from graph_scale_dynamics.operations import register
+    for law, entry in laws.items():
+        if law in own_codes and register.hashed_only(entry["codes"]):
+            code, campaign = own_codes[law]
+            _add_seen(entry, _seen(name, study, code, None, None, sha, campaign))
     from graph_scale_dynamics.operations import hosts as H
     folder = folder_id(repo)
     seen_hosts = H.history(repo)
-    finished = _finished(repo, campaigns, set(laws)) if seen_hosts and laws else {}
+    finished = _finished(repo, read, set(laws)) if seen_hosts and laws else {}
     chains = []
     executions: dict[str, dict] = {}
     if blobs is not None and Path(blobs).is_dir() and laws:
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         from graph_scale_dynamics.operations import zone_bench
-        runs, executions = zone_bench.executions_of(repo, campaigns, set(laws))
+        runs, executions = zone_bench.executions_of(repo, read, set(laws))
         chains = [dict(_chain(row, str(row["candidate_id"]), name, sha, study), folder=folder,
                        host=H.at(seen_hosts, finished.get(str(row.get("job_id")))),
                        **({"run": runs[str(row.get("job_id"))]} if str(row.get("job_id")) in runs else {}))
-                  for row in T.chain_rows(repo, campaigns, BlobStore(Path(blobs)), laws=set(laws))
+                  for row in T.chain_rows(repo, read, BlobStore(Path(blobs)), laws=set(laws))
                   if row.get("candidate_id") is not None]
+    from graph_scale_dynamics.operations import dex_claims
+    filled = dex_claims.FILLED[0]
     for law, found in _probes_from(repo, campaigns, set(laws)).items():
         laws[law]["claim"] = {"probes_from": found}
+    if dex_claims.FILLED[0] != filled:
+        rung_rows = list(T.rung_rows(repo, read, {}))
     from graph_scale_dynamics.observability import fingerprint as F
     from graph_scale_dynamics.operations import dex_groups
     read, classed = dex_groups.prints(repo), dex_groups.conditions(repo)

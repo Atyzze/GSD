@@ -2294,6 +2294,28 @@ made; a time without a Z is the operator's local time.
   new/fresh so why should it take that long??". And: "I mainly want a new buiild 954 to address these minor issues
   brought up". 954, all of them; "ALL lower rung behavior of this class" read as every size the law ran, asked back
   (`docs/ROADMAP.md`, "Questions for the operator").
+* **186 read so far, its new starts, and the road after** (2026-12-04 11:41, 186's bundle of 10:35Z and dex of
+  10:00Z sent without words, read at 955; 14:29: "but so all in all, the data migration to the new schema was highly
+  succesful then? and what about the different/new starts like honeycomb since its only mean degree 3 etc"; 15:15:
+  "well I think we wanted to be able to turn them on afterwards right? so enabling those two new starts on 186 seems
+  sensible, and then what will 187 be about though? did we finish our classing mechanism already? what else is left
+  on the roadmap? could we benefit from another major deep cleaning/restructure round?"). Answered: so far yes, P4 and
+  P5 not yet read; the honeycomb's limit is not its degree but that no term tells it from a random graph of degree
+  3; the ladder and the ring on 186's read-in (956), 187 brought up to date and the one recompute (957), then the
+  cleaning round.
+* **The Top page the register alone, no hex codes, and a dex law read as if verified** (2026-12-04 15:30, with four
+  screenshots of 955's Top page and a law page): "on the top page , the entire box/section in yellow can be gotten
+  rid of, its clutter/repeat of what is already visible on other pages, the top page should really just have 1
+  box/element/table which is just listing all central/top laws exactly as the 'register' is already doing, and thus
+  that tible can straight away start naming its colums no pretext needing, and 'verified' colum can be left out as
+  'verified up to' already shows the same thing and 'push to the N limit' button can be removed from that page/list
+  since that is available on the candidate specific page, also there are still SGC codes with a hex string"; "when
+  clicking on one of these there, [...] it should by default show all the dex readings all the way to its max N it
+  was already reached, now It feels that data is gone? and its fine if we have to recompute/store it one final time
+  but a dex record should just load in all its measured probe values from the past, as in, dex laws should read as
+  if they were verified, but obviously arent verified until manually reran and checking the seeds". 956: the Top
+  page one table, every law named by a code, each start kept with its rung and drawn to the dex's deepest size,
+  the record's readings above this folder's dashed and marked not verified here; the one recompute above them, 957.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

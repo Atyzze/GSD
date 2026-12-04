@@ -19,10 +19,13 @@ const tagOf = (body) => '"' + crypto.createHash('sha256').update(body).digest('h
 
 function dexLaw(id) {
   const row = (n, d) => ({ n, seeds: 3, chains: 24, starts: ['empty', 'given', 'square'], summary: true, refusals: {},
-    d_s: d, d_s_se: 0.01, d_V: d + 0.02, d_B: null, d_w: 2.1, mean_degree: 4.0, connected_fraction: 1, two_core_fraction: 0.9 });
-  return { contract: 'gsd-dex-law-1', law: id, dex: { name: 'dex_184_2026-12-02T08-09-16Z', made_utc: '2026-12-02T08:09:16Z' },
+    d_s: d, d_s_se: 0.01, d_V: d + 0.02, d_B: null, d_w: 2.1, mean_degree: 4.0, connected_fraction: 1, two_core_fraction: 0.9,
+    ...(n <= 4096 ? { per_start: { empty: { d_s: [d, 0.01], mean_degree: [4.0, 0.01] },
+                                   given: { d_s: [d + 0.5, 0.02], d_V: [d + 0.6, 0.02], mean_degree: [5.0, 0.01], giant_fraction: [1, 0] },
+                                   square: { d_s: [2.0, 0.01], mean_degree: [4.0, 0.0] } } } : {}) });
+  return { contract: 'gsd-dex-law-2', law: id, dex: { name: 'dex_184_2026-12-02T08-09-16Z', made_utc: '2026-12-02T08:09:16Z' },
     zone: 9, role: 'member', central: false, codes: ['S182-C5-7d3517ab'], class: 'keeps bcc', status: 'mapped',
-    readings: 9, imported: 9, here: 0, to_n: 1048576,
+    readings: 9, imported: 9, here: 0, to_n: 1048576, starts_to_n: 4096,
     sources: [{ here: false, source: "study 182's folder", campaign_id: '5', study: '182', via: 'dex_183_2026-12-02T03-08-54Z',
                 to_n: 1048576, rows: [64, 256, 1024, 4096, 16384, 65536, 262144, 1048576].map((n, i) => row(n, 2 + i / 100)) },
               { here: false, source: "study 181's folder", campaign_id: '8', study: '181', via: 'dex_183_2026-12-02T03-08-54Z',
@@ -179,13 +182,20 @@ function answersAt(dump, minute) {
                name: (document.querySelector('.hdr .ensemble-code') || {}).textContent || '',
                plots: document.querySelectorAll('#lawDex .dex-chart svg').length,
                lines: document.querySelectorAll('#lawDex .dex-chart polyline.dex-line').length,
+               starts: [...document.querySelectorAll('#lawDex .dex-chart[data-quantity=dex_d_s] polyline.dex-line')].map((l) => l.getAttribute('data-start') + ':' + l.getAttribute('data-here')).join(','),
+               reach: (document.querySelector('#lawDex .dex-starts-reach') || {}).textContent || '',
+               tables: [...document.querySelectorAll('#lawDex .dex-start-table')].map((t) => t.getAttribute('data-start') + ':' + t.querySelectorAll('tbody tr').length).join(','),
                place: !!document.querySelector('#candidateIdentity .candidate-place') };
     });
     expect(opened.rows === 9 && opened.asked === '1048576', `a law never run here opens on its dex readings at N=1,048,576: ${JSON.stringify(opened)}`);
     expect(opened.inView, 'the reading asked for is in view');
     expect(opened.said.includes('9 imported from 2 sources') && opened.heading.includes('not run in this folder: read in the dex to N=1,048,576'), `the page says where its readings come from: ${opened.said} | ${opened.heading}`);
     expect(opened.name === 'S182-C5-7d3517ab' && opened.heading.includes('zone 9'), `938: a law held only in the dex is named by its code and its zone, not its hash: ${opened.name} | ${opened.heading}`);
-    expect(opened.plots === 6 && opened.lines >= 6 && opened.place, `938: a law held only in the dex draws its readings over N, a line a source, beside its class, zone and push: ${JSON.stringify(opened)}`);
+    expect(opened.plots === 5 && opened.lines === 11 && opened.place, `956: a law held only in the dex draws every start over N, beside its class, zone and push: ${JSON.stringify(opened)}`);
+    expect(opened.starts === 'empty:0,given:0,square:0', `956: each start a dashed line where the dex has it: ${opened.starts}`);
+    expect(opened.reach.includes('each start is read to N=4,096; above it, to N=1,048,576, the dex holds the chain from empty alone'), `956: the page says where each start's numbers end: ${opened.reach}`);
+    expect(opened.tables === 'empty:8,given:4,square:4', `956: a table a start, to its deepest reading: ${opened.tables}`);
+
 
     const bare = await browser.newPage();
     await bare.route('**/*', (route) => {

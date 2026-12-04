@@ -1,0 +1,66 @@
+from __future__ import annotations
+
+import math
+
+from graph_scale_dynamics.observability import two_chains
+
+CONTRACT = "rung-starts-1"
+KEPT_CELL = ("mean", "se", "seeds")
+PER_START = ("d_s", "d_V", "d_B", "d_w", "mean_degree", "giant_fraction", "reach")
+
+
+def _number(value) -> float | None:
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)):
+        return float(value)
+    return None
+
+
+def _short(value: float | None, digits: int = 6) -> float | None:
+    return None if value is None else float(f"{value:.{digits}g}")
+
+
+def _kept(side: dict) -> dict:
+    out = {}
+    for key in two_chains.QUANTITIES:
+        cell = side.get(key) if isinstance(side.get(key), dict) else {}
+        if cell.get("mean") is not None:
+            out[key] = {part: cell[part] for part in KEPT_CELL if cell.get(part) is not None}
+    return out
+
+
+def block(rung: dict) -> dict:
+    out: dict = {"starts_contract": CONTRACT}
+    for chain in two_chains.CHAINS:
+        if isinstance(rung.get(chain), dict):
+            out[chain] = _kept(rung[chain])
+    more = {name: _kept(side) for name, side in sorted((rung.get("more_given") or {}).items())
+            if isinstance(side, dict)}
+    if more:
+        out["more_given"] = more
+    return out
+
+
+def blocks(chains: dict | None) -> dict[int, tuple[int, dict]]:
+    return {int(rung["n"]): (int(rung["seeds"]), block(rung)) for rung in (chains or {}).get("rungs") or []}
+
+
+def of_measurements(measurements: list[dict], starts: list | None = None) -> dict[int, tuple[int, dict]]:
+    return blocks(two_chains.chains_per_rung(measurements, starts))
+
+
+def per_start_of(summary: dict | None) -> dict | None:
+    if not isinstance(summary, dict) or summary.get("starts_contract") != CONTRACT:
+        return None
+    sides = {chain: summary[chain] for chain in two_chains.CHAINS if isinstance(summary.get(chain), dict)}
+    sides.update({name: side for name, side in sorted((summary.get("more_given") or {}).items())
+                  if isinstance(side, dict)})
+    out = {}
+    for start, side in sides.items():
+        cells = {key: [_short(_number(side[key].get("mean"))), _short(_number(side[key].get("se")), 4)]
+                 for key in PER_START if isinstance(side.get(key), dict) and _number(side[key].get("mean")) is not None}
+        if cells:
+            out[start] = cells
+    return out
+
+
+__all__ = ["CONTRACT", "KEPT_CELL", "PER_START", "block", "blocks", "of_measurements", "per_start_of"]
