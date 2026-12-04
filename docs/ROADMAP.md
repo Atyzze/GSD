@@ -42,6 +42,14 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 954 (2026-12-04 10:07, the operator's points on 186's pages):
+
+* **A seed's window above the sizes a law ran: its class's other laws too?** Their words: "just give a time window
+  with a min-max as best as possible based on ALL lower rung behavior of this class". 954 reads it as every size the
+  law itself ran (the least and the most growth between any two, held between N and N cubed). Recommended: keep it;
+  the class's laws widen the window only above the law's own sizes, and few of them run past 16,384 today. For 955 if
+  they say so.
+
 Open, from 929 (2026-12-02 09:24, the plan for 929 to 936 with every cause of the issues raised that morning; the
 budget inside a first chunk answered at 10:08, option C, `docs/HISTORY.md`):
 
@@ -230,6 +238,12 @@ Open, none waiting:
   growth class, below). Not asked for; theirs to say.
 
 ## Planned builds, in order
+
+**Made, 954: the operator's points on 186's pages** (2026-12-04 10:07): a seed's time one window, its run and its
+probes together, on the law and Top pages, the time left counted down from it; Now researching longest first; the
+evolving blue and the probing green on every page; the Dex page's sync its table, a read in that took no time left
+out; each campaign's part said, an empty one why; a fresh study's landscape in seconds. **Next, 955**: study 186's
+bundle and dex read first (`docs/agent/NEXT_BUILD.md`), then what 945 to 952 left.
 
 **Made, 945 to 953: the overhaul** (the operator, 2026-12-03 18:30; `docs/agent/OVERHAUL.md`, every build's acceptance
 there). 945, made: readings B and C, the design, the audits, 185's record, GSD B945. 946, made: the dex of contract 3

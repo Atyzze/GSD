@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 953
+# Handoff: the state of GSD at build 954
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -17,8 +17,10 @@ random; most keep a lattice they are given, and most of what no probe reads is a
 (936's notes). **Study 185** (bundle and dex of 2026-12-03 14:43Z and 14:46Z) is the reference of the overhaul: its
 record is committed at 945 (`graph_scale_dynamics/resources/readings/study_185_record.json`). **The overhaul (945 to
 953) is made** (`docs/agent/OVERHAUL.md`, "What was made"): the dex carries its calibration table, every primitive
-and the study's state are rows, a law's class is its eight settled words. **Study 186** is its proof run, ready on
-952: dex 185 read again on 185's seeds, read by `tools/study_compare.py`; 935's design for seeds 3 to 5 is 187.
+and the study's state are rows, a law's class is its eight settled words. **Study 186** is its proof run, running
+on 953 since 2026-12-04: dex 185 read again on 185's seeds, read by `tools/study_compare.py` once its bundle and dex
+come; 935's design for seeds 3 to 5 is 187. **954** is the operator's points on 186's pages, no science moved
+(`docs/build_notes/BUILD954_NOTES.md`).
 A dex is read by `tools/dex.py register`, `tools/class_compression.py`, `tools/paper_keepers.py` and, since 945,
 `tools/class_audit.py` and `tools/study_record.py`; a study's bundle by its reader (`tools/study_<N>_reading.py`) and
 `tools/data_audit.py`: say first, in one plain sentence, how the study stands, then the cause of each prediction that
@@ -81,8 +83,8 @@ are bounded by its dynamics (`docs/build_notes/BUILD945_NOTES.md`). 946 made the
 calibration table inside (`docs/ARCHITECTURE.md`, "The dex of contract 3"); 947 the primitives as rows ("The
 primitives as rows"); 948 the seed policy and the registry of starts; 949 the class reader (`docs/ARCHITECTURE.md`, "The class
 reader"); 950 the study's state as rows; 951 the pages on the rows; 952 study 186 ready as the proof run; 953
-the handover. What 929 to 953 made, one line each: `docs/WHERE_WE_ARE.md`, "What 800 to 953 changed"; in full,
-each build's notes.
+the handover; 954 the operator's points on 186's pages. What 929 to 954 made, one line each: `docs/WHERE_WE_ARE.md`,
+"What 800 to 954 changed"; in full, each build's notes. 955 reads 186's bundle and dex first.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -100,7 +102,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 953: `docs/WHERE_WE_ARE.md`, "What 800 to 953 changed".
+184. 928: the handover. 929 to 954: `docs/WHERE_WE_ARE.md`, "What 800 to 954 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -164,6 +166,9 @@ sometimes with the operator's words typed above it; a context that opens either 
 
 ## What is live
 
+* **Study 186** runs on the operator's host on 953 (2026-12-04, its screenshots read at 954), dex 185 in its
+  import folder; its Campaigns page read at 954: 1 to 4 the blind batches, 5 to 7 the focus's N, S and D, 8 the dex
+  read in, 9 the standing controls, 10 the N-push. 954 is not applied to it; its bundle and dex come when it is done.
 * **Study 183** (916) ran on the operator's host from 2026-12-01 13:45 local, 182's dex read in; its zoning
   stalled at 00:02Z on the 2nd and its last bundle (04:05Z) is read in 927's notes. **Study 184** is designed
   (927) and theirs to start, 183's last dex in its import folder. 182's last bundle is read in 916's notes, 181's
@@ -309,10 +314,12 @@ again after the paper's three studies, on the final probes, with a criterion wri
   933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
   order. 931 to 937 are for the next study. 938 to 944 went to the operator as their archives alone: their session
   could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`;
-  945 to 953 the same.
+  945 to 954 the same.
 * **Studies 185 and 186**: 185 ran on 942 to 944 and is the overhaul's reference (its record committed at 945);
-  186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), and 935's
-  design for seeds 3 to 5 becomes 187. A class is the outcomes a zone's starts reach (2026-12-01 16:27); since 945
+  186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running on
+  953 since 2026-12-04, its bundle and dex to come; 935's design for seeds 3 to 5 becomes 187. **Asked at 954**:
+  whether a seed's window above the sizes a law ran should take its class's other laws in (`docs/ROADMAP.md`,
+  "Questions for the operator"). A class is the outcomes a zone's starts reach (2026-12-01 16:27); since 945
   read as a law's eight settled words, the outcomes beside them.
 * **Answered 2026-12-02 10:08**: the budget inside a first chunk, option C: every first chunk priced before it
   starts, every seed past its budget noted (929 notes, 933 prices). Open: what the pages call a class (932), how
