@@ -55,4 +55,4 @@ and the Dex page's smoke check.
 
 ## Verification
 
-GATE_RESULT
+4681 passed, 41 skipped in 1496.41s (3 lanes at once)
