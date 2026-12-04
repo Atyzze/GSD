@@ -1,27 +1,26 @@
-# The next build is 953
+# The next build is 954
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 953, the handover, a consolidation
+## Where to begin: 954, after the overhaul
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-this page and **`docs/agent/OVERHAUL.md`**, the plan of 945 to 953 the operator agreed to on 2026-12-03 at 18:30
-("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 952
-are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 952 were delivered as
-their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-952` and open their
-pull requests before 953's.
+this page and `docs/agent/OVERHAUL.md` ("What was made"), and `CLAUDE.md`'s rules for a shared repository. 871 to 953
+are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 953 were delivered as
+their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-953` and open their
+pull requests before 954's.
 
-**953** (`docs/agent/OVERHAUL.md`, "The builds"): the handover, a consolidation (`tests/unit/test_build_cadence.py`:
-no file of behaviour moves): the read-first pages rewritten for the rows, under 30,000 tokens, and what 945 to 952
-left open said in one place for the next session: study 186 to run and be read by `tools/study_compare.py`, then 187;
-"batches" on every page; the seed looked up by its identity; the anchors' A1 on D4.
+**954 waits on the operator's word.** If 186's bundle and dex have come, read them first:
+`python3 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185>`, its
+criterion `graph_scale_dynamics/resources/readings/study_186_criterion_3.json` (P1 to P5, what may differ named; the
+two before it superseded); say in one sentence whether the overhaul moved any science, then each prediction that fails
+with its cause, run again on 944 where it is a chain. Then what 945 to 952 left (`docs/agent/OVERHAUL.md`, "What was
+made"): "batches" on every page with the smoke harness beside it; the seed looked up by its identity or 944's
+comparison kept; whether an outcome anchors by dimension alone; the two settling seeds and 187.
 
-**Acceptance**: no file of behaviour moves (`tests/unit/test_build_cadence.py`); the read-first set under 30,000
-tokens (`tests/unit/test_the_read_first_set_is_small.py`); the full lane.
-
-**What 952 left open** (`docs/build_notes/BUILD952_NOTES.md`): the two settling seeds at 16,384, for 187.
+**Acceptance**: 186's reading said whole, each failing prediction with its cause; whatever 954 then makes, the full lane.
 
 ## Reading a study's bundle
 
