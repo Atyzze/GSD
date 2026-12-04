@@ -159,7 +159,8 @@ def _reservation_observation(peaks: dict[str, float | int]) -> int:
 def commit_completed_result(repo: Repo, log: Log, *, job: dict, owner: str,
                             generation: int, digest: str, size: int, meta: dict,
                             attempt: dict | None = None, retention: dict | None = None,
-                            max_wait_seconds: float | None = None) -> tuple[bool, float]:
+                            max_wait_seconds: float | None = None,
+                            chains: dict | None = None) -> tuple[bool, float]:
     limit = float(max_wait_seconds or os.environ.get("GSD_RESULT_COMMIT_WAIT_SECONDS", "600"))
     started = time.monotonic()
     notice_at = 0.0
@@ -184,6 +185,7 @@ def commit_completed_result(repo: Repo, log: Log, *, job: dict, owner: str,
                 job_id=job["job_id"], owner=owner, lease_generation=generation,
                 digest=digest, size=size, media_type="application/json", meta=payload,
                 analysis_version=ANALYSIS_VERSION, attempt=attempt_payload, retention=retention,
+                chains=chains,
             ), waited
         except DatabaseOperationalError as exc:
             if not retryable_db_error(exc):
@@ -547,6 +549,8 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
             committed, commit_wait = commit_completed_result(
                 repo, log, job=job, owner=owner, generation=generation,
                 digest=digest, size=size,
+                chains=({"chains": extracted["chains"], "execution_key": extracted.get("execution_key")}
+                        if isinstance(extracted.get("chains"), list) else None),
                 meta={"schema": RAW_ENVELOPE_SCHEMA, "n": job["n"],
                       "seed": job["seed"], "lease_generation": generation,
                       "storage_encoding": raw_encoding,

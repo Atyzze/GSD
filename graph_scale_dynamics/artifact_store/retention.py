@@ -57,6 +57,24 @@ def compact_payload(envelope: dict, histograms: dict[str, dict]) -> dict:
     })
 
 
+CHAIN_FINAL = ("edge_count", "peak_edge_count", "max_degree", "mean_degree", "energy")
+
+
+def chain_summaries(compact: dict) -> list[dict]:
+    out = []
+    for chain in compact.get("chains") or []:
+        final = chain.get("final") if isinstance(chain.get("final"), dict) else {}
+        termination = chain.get("termination")
+        out.append(_finite({
+            "start": chain.get("start"), "init": chain.get("init"), "skipped": bool(chain.get("skipped")),
+            "ended": bool(chain.get("ended")),
+            "termination": termination.get("reason") if isinstance(termination, dict) else termination,
+            "accepted_moves": chain.get("accepted_moves"), "seconds": chain.get("seconds"),
+            "final": {key: final.get(key) for key in CHAIN_FINAL if key in final},
+            "parts": (chain.get("accounting") or {}).get("parts")}))
+    return out
+
+
 def compact_raw_envelope(envelope: dict) -> dict:
     n = int(envelope["n"])
     return compact_payload(envelope, {block.get("start"): degree_histogram(n, block.get("edge_list"))

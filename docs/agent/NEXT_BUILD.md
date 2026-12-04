@@ -1,29 +1,30 @@
-# The next build is 947
+# The next build is 948
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 947, schema 3: laws, batches, seeds, chain runs and readings as rows
+## Where to begin: 948, the seed policy and the registry of starts
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
 this page and **`docs/agent/OVERHAUL.md`**, the plan of 945 to 953 the operator agreed to on 2026-12-03 at 18:30
-("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 946
-are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 946 were delivered as
-their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-946` and open their
-pull requests before 947's.
+("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 947
+are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 947 were delivered as
+their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-947` and open their
+pull requests before 948's.
 
-**947** (`docs/agent/OVERHAUL.md`, "The design" and "The builds"): the rows of schema 3 in new folders, written
-beside the old tables so the frozen readers read what they read: `laws`, `batches`, `batch_laws`, `seeds`,
-`chain_runs`, `readings`, `rung_readings`. A seed is looked up by its identity (law, N, seed, execution) before it is
-queued, so a batch that asks for chains already run links them instead of running them again.
+**948** (`docs/agent/OVERHAUL.md`, "The design"): a design names how a seed's chains run, **tied** (185's, the
+default, its path untouched) or **islands** (one chain run its own cap, budget and certificate, the twins' agreement
+read after both end); the registry of starts, each start registered once under its own hash with its builder and
+reference cells, switched on per study, zone or law and filled in later as islands. The frozen sources
+`engine/chains.py`, `scaleflow/one_shot.py` and `scaleflow/equilibration.py` move for the islands path only, the
+tied path byte for byte, and are re-anchored by name in the notes.
 
-**Acceptance**: on a sandbox mini-study (P1 and ten laws of dex 185, seeds 0 to 2, to 4,096) every chain-run row
-equals the chain record in its envelope and in dex 185 to the bit; every reading row equals today's numbers; the rung
-readings at 4,096 equal dex 185's conditions numbers; every decision replays with the same action, rule and next
-size; the full lane.
+**Acceptance**: under tied every chain of dex 185's seeds read again is the same to the bit; under islands every
+chain no coupling touched the same, each coupled one listed; the Boltzmann known answers and engine parity read again.
 
-**What 946 left open** (`docs/build_notes/BUILD946_NOTES.md`): none of its own.
+**What 947 left open** (`docs/build_notes/BUILD947_NOTES.md`): the seed looked up by its identity before it is
+queued (950).
 
 ## Reading a study's bundle
 

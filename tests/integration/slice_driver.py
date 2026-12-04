@@ -168,6 +168,41 @@ def run_engine(var_dir: Path, database: str) -> None:
         assert repo.base_block_phenotype(candidate, ANALYSIS_VERSION, campaign) is not None, "no phenotype written"
         assert repo.campaign(campaign)["status"] == "completed"
         check_the_record(repo, var_dir, campaign, candidate)
+        check_the_rows(repo, var_dir, campaign)
+
+
+def check_the_rows(repo, var_dir: Path, campaign: str) -> None:
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    from graph_scale_dynamics.observability import conditions as C
+    from graph_scale_dynamics.operations import rows
+    from graph_scale_dynamics.reporting import study_tables
+
+    store = BlobStore(var_dir / "blobs")
+    recorded = {(r["job_id"], r["chain"]): r for r in study_tables.chain_rows(repo, [campaign], store)
+                if r.get("evidence") == "compact"}
+    held = {(r["job_id"], r["start"]): r for r in rows.chain_runs(repo, campaign=campaign)}
+    assert recorded and set(held) == set(recorded), (sorted(set(held) ^ set(recorded))[:6], len(held), len(recorded))
+    for key, row in held.items():
+        for field in ("final_edges", "peak_edges", "max_degree", "moves", "accepted_moves", "ran", "ended_at_cap"):
+            assert row[field] == recorded[key][field], (key, field, row[field], recorded[key][field])
+    seeds = rows.seeds(repo)
+    assert seeds and all(seed["runs"] >= 1 for seed in seeds)
+    for measured in repo.conn.execute("SELECT candidate_id,n,seed,metrics_json FROM measurements WHERE campaign_id=?",
+                                      (campaign,)).fetchall():
+        metrics = json.loads(measured["metrics_json"])
+        read = {r["start"]: r for r in rows.readings(repo, campaign=campaign, law=measured["candidate_id"],
+                                                     n=int(measured["n"])) if r["seed"] == measured["seed"]}
+        assert set(read) == {"empty", *(metrics.get("chain_probes") or {})}, sorted(read)
+        assert read["empty"]["d_s"] == ((metrics.get("d_s") or {}).get("value")), (read["empty"], metrics.get("d_s"))
+    for summary in repo.conn.execute("SELECT candidate_id,n,summary_json FROM rung_summaries WHERE campaign_id=?",
+                                     (campaign,)).fetchall():
+        sides = C.sides_of(json.loads(summary["summary_json"]))
+        read = {r["start"]: r for r in rows.rung_readings(repo, campaign=campaign, law=summary["candidate_id"],
+                                                          n=int(summary["n"]))}
+        assert set(read) == set(sides), (sorted(read), sorted(sides))
+        for start, side in sides.items():
+            assert read[start]["mean_degree"] == ((side.get("mean_degree") or {}).get("mean")), (start, side)
+    print("ROWS", len(held), "chain runs,", len(seeds), "seeds", flush=True)
 
 
 def check_the_record(repo, var_dir: Path, campaign: str, candidate: str) -> None:

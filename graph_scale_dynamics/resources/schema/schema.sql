@@ -40,6 +40,13 @@
 -- table of their own (`anchors`), not JSON rows in `control`; no foreign key, because an anchor
 -- outlives its campaign (see docs/build_notes/BUILD529_NOTES.md).
 
+-- Build 947 edited it deliberately for the overhaul (docs/agent/OVERHAUL.md): every seed's chains
+-- as rows (`seed_chains`, written with the job's result), and the primitives read as rows by
+-- views over what the fleet already writes: `laws`, `batches`, `batch_laws`, `seeds`,
+-- `chain_runs`, `readings` (each start's probes of each seed) and `rung_readings` (each start
+-- over a rung's seeds). A database from before 947 is refused by the ledger, which is the
+-- intended cost (see docs/build_notes/BUILD947_NOTES.md).
+
 -- Editing. The ledger stores this file's checksum. Change the file and every
 -- existing database refuses to start until it is recreated, which is the
 -- point: there is exactly one schema and it is this one.
@@ -1209,6 +1216,23 @@ CREATE UNLOGGED TABLE scheduler_state (
 )
 WITH (fillfactor='50');
 
+-- table seed_chains
+
+CREATE TABLE seed_chains (
+    job_id text NOT NULL,
+    campaign_id text NOT NULL,
+    candidate_id text NOT NULL,
+    n bigint NOT NULL,
+    seed integer NOT NULL,
+    replicate integer DEFAULT 0 NOT NULL,
+    sweeps_multiplier integer DEFAULT 1 NOT NULL,
+    execution_key text NOT NULL,
+    result_artifact text NOT NULL,
+    chains_json text NOT NULL,
+    created_utc text NOT NULL,
+    CONSTRAINT seed_chains_n_check CHECK ((n > 0))
+);
+
 -- table service_cursors
 
 CREATE TABLE service_cursors (
@@ -1226,6 +1250,147 @@ CREATE UNLOGGED TABLE service_heartbeats (
     detail_json text
 )
 WITH (fillfactor='50');
+
+-- view batch_laws
+
+CREATE VIEW batch_laws AS
+ SELECT cc.campaign_id AS batch_id,
+    cc.candidate_id AS law,
+    cc.candidate_number,
+    cc.state,
+    cc.state_reason,
+    cc.created_utc,
+    cc.updated_utc
+   FROM campaign_candidates cc;
+
+-- view batches
+
+CREATE VIEW batches AS
+ SELECT c.campaign_id AS batch_id,
+    c.campaign_role AS role,
+    c.status,
+    c.parent_campaign_id AS parent_batch_id,
+    c.search_seed,
+    c.created_utc,
+    c.created_build,
+    c.spec_hash,
+    c.spec_json
+   FROM campaigns c;
+
+-- view chain_runs
+
+CREATE VIEW chain_runs AS
+ SELECT sc.job_id,
+    sc.campaign_id,
+    sc.candidate_id,
+    sc.n,
+    sc.seed,
+    sc.replicate,
+    sc.sweeps_multiplier,
+    sc.execution_key,
+    (chain.value ->> 'start'::text) AS start,
+    (chain.value ->> 'init'::text) AS init,
+    (NOT COALESCE(((chain.value ->> 'skipped'::text))::boolean, false)) AS ran,
+    COALESCE(((chain.value ->> 'ended'::text))::boolean, false) AS ended_at_cap,
+    (chain.value ->> 'termination'::text) AS termination,
+    ((chain.value #>> '{final,edge_count}'::text[]))::bigint AS final_edges,
+    ((chain.value #>> '{final,peak_edge_count}'::text[]))::bigint AS peak_edges,
+    ((chain.value #>> '{final,max_degree}'::text[]))::bigint AS max_degree,
+    ((chain.value #>> '{parts,moves}'::text[]))::bigint AS moves,
+    ((chain.value ->> 'accepted_moves'::text))::bigint AS accepted_moves,
+    ((chain.value ->> 'seconds'::text))::double precision AS seconds,
+    (chain.value -> 'parts'::text) AS work_parts,
+    sc.result_artifact
+   FROM seed_chains sc,
+    LATERAL jsonb_array_elements((sc.chains_json)::jsonb) chain(value);
+
+-- view laws
+
+CREATE VIEW laws AS
+ SELECT cs.candidate_id AS law,
+    cs.spec_json,
+    cs.dynamics,
+    cs.regime,
+    cs.beta,
+    cs.locality,
+    cs.zero_temperature,
+    cs.swap_share,
+    cs.complexity,
+    cs.created_utc
+   FROM candidate_specs cs;
+
+-- view readings
+
+CREATE VIEW readings AS
+ SELECT m.campaign_id,
+    m.candidate_id,
+    m.n,
+    m.seed,
+    m.analysis_version,
+    m.input_artifact,
+    side.start,
+    ((side.probes #>> '{d_s,value}'::text[]))::double precision AS d_s,
+    ((side.probes #>> '{d_s,se}'::text[]))::double precision AS d_s_se,
+    ((side.probes #>> '{d_V,value}'::text[]))::double precision AS d_v,
+    ((side.probes #>> '{d_V,se}'::text[]))::double precision AS d_v_se,
+    ((side.probes #>> '{d_B,value}'::text[]))::double precision AS d_b,
+    ((side.probes #>> '{d_B,se}'::text[]))::double precision AS d_b_se,
+    ((side.probes #>> '{d_w,value}'::text[]))::double precision AS d_w,
+    ((side.probes #>> '{d_w,se}'::text[]))::double precision AS d_w_se,
+    ((side.probes ->> 'half_volume_radius'::text))::double precision AS half_volume_radius,
+    side.probes
+   FROM measurements m,
+    LATERAL ( SELECT 'empty'::text AS start,
+            ((m.metrics_json)::jsonb - 'chain_probes'::text) AS probes
+        UNION ALL
+         SELECT each.key AS start,
+            each.value AS probes
+           FROM jsonb_each(COALESCE(((m.metrics_json)::jsonb -> 'chain_probes'::text), '{}'::jsonb)) each(key, value)) side;
+
+-- view rung_readings
+
+CREATE VIEW rung_readings AS
+ SELECT r.campaign_id,
+    r.candidate_id,
+    r.n,
+    r.analysis_version,
+    side.start,
+    ((side.numbers #>> '{d_s,mean}'::text[]))::double precision AS d_s,
+    ((side.numbers #>> '{d_s,se}'::text[]))::double precision AS d_s_se,
+    ((side.numbers #>> '{d_V,mean}'::text[]))::double precision AS d_v,
+    ((side.numbers #>> '{d_V,se}'::text[]))::double precision AS d_v_se,
+    ((side.numbers #>> '{d_B,mean}'::text[]))::double precision AS d_b,
+    ((side.numbers #>> '{d_B,se}'::text[]))::double precision AS d_b_se,
+    ((side.numbers #>> '{d_w,mean}'::text[]))::double precision AS d_w,
+    ((side.numbers #>> '{d_w,se}'::text[]))::double precision AS d_w_se,
+    ((side.numbers #>> '{mean_degree,mean}'::text[]))::double precision AS mean_degree,
+    ((side.numbers #>> '{giant_fraction,mean}'::text[]))::double precision AS giant_fraction,
+    side.numbers
+   FROM rung_summaries r,
+    LATERAL ( SELECT twin.key AS start,
+            twin.value AS numbers
+           FROM jsonb_each((r.summary_json)::jsonb) twin(key, value)
+          WHERE ((twin.key = ANY (ARRAY['empty'::text, 'given'::text])) AND (jsonb_typeof(twin.value) = 'object'::text))
+        UNION ALL
+         SELECT more.key AS start,
+            more.value AS numbers
+           FROM jsonb_each(COALESCE(((r.summary_json)::jsonb -> 'more_given'::text), '{}'::jsonb)) more(key, value)
+          WHERE (jsonb_typeof(more.value) = 'object'::text)) side;
+
+-- view seeds
+
+CREATE VIEW seeds AS
+ SELECT sc.candidate_id AS law,
+    sc.n,
+    sc.seed,
+    sc.replicate,
+    sc.execution_key,
+    count(*) AS runs,
+    min(sc.created_utc) AS first_utc,
+    array_agg(DISTINCT sc.campaign_id) AS batches,
+    array_agg(sc.job_id ORDER BY sc.created_utc) AS jobs
+   FROM seed_chains sc
+  GROUP BY sc.candidate_id, sc.n, sc.seed, sc.replicate, sc.execution_key;
 
 -- default campaign_events campaign_event_id
 
@@ -1490,6 +1655,11 @@ ALTER TABLE ONLY rung_summaries
 
 ALTER TABLE ONLY scheduler_state
     ADD CONSTRAINT scheduler_state_pkey PRIMARY KEY (singleton);
+
+-- constraint seed_chains seed_chains_pkey
+
+ALTER TABLE ONLY seed_chains
+    ADD CONSTRAINT seed_chains_pkey PRIMARY KEY (job_id);
 
 -- constraint service_cursors service_cursors_pkey
 
@@ -1795,6 +1965,14 @@ CREATE INDEX resource_telemetry_phase_time ON resource_telemetry USING btree (ca
 -- index rung_operational_terminals_candidate
 
 CREATE INDEX rung_operational_terminals_candidate ON rung_operational_terminals USING btree (campaign_id, candidate_id, analysis_version, n);
+
+-- index seed_chains_identity
+
+CREATE INDEX seed_chains_identity ON seed_chains USING btree (candidate_id, n, seed, replicate, execution_key);
+
+-- index seed_chains_campaign
+
+CREATE INDEX seed_chains_campaign ON seed_chains USING btree (campaign_id, candidate_id, n);
 
 -- trigger campaign_candidates campaign_candidates_state_history
 

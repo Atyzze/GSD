@@ -4,7 +4,7 @@ from tests.support import split_sources
 
 ROOT = Path(__file__).resolve().parents[2]
 
-SHIPPED_SCHEMA_SHA256 = "be568138ca72b98155c873cc71c8fa5da2a204c08d672b91d02791391e9c2ec1"
+SHIPPED_SCHEMA_SHA256 = "6b7bca8c06028ca6530e8e7930ecf8a7ccab895146a1618707b7e6b349ed188f"
 
 
 def imports_of(path: Path) -> set[str]:
