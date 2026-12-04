@@ -1,25 +1,27 @@
-# The next build is 952
+# The next build is 953
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 952, study 186 ready as the proof run
+## Where to begin: 953, the handover, a consolidation
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
 this page and **`docs/agent/OVERHAUL.md`**, the plan of 945 to 953 the operator agreed to on 2026-12-03 at 18:30
-("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 951
-are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 951 were delivered as
-their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-951` and open their
-pull requests before 952's.
+("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 952
+are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 952 were delivered as
+their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-952` and open their
+pull requests before 953's.
 
-**952** (`docs/agent/OVERHAUL.md`, "Study 186: the proof run"): 186's design (dex 185 read again on 185's own seeds and
-seed policy, tied, scheme 916 acting, the new classes beside and not acting, two settling seeds at 16,384), its
-criterion committed first, a tool comparing a 186 bundle with `study_185_record.json` (chains to the bit,
-numbers to the digits dex 185 stores, words and 916 classes, decisions replayed, zones), and 935's design for 186
-(seeds 3 to 5) renumbered 187. **Acceptance**: a rehearsal of 20 laws of dex 185 passes the comparison whole.
+**953** (`docs/agent/OVERHAUL.md`, "The builds"): the handover, a consolidation (`tests/unit/test_build_cadence.py`:
+no file of behaviour moves): the read-first pages rewritten for the rows, under 30,000 tokens, and what 945 to 952
+left open said in one place for the next session: study 186 to run and be read by `tools/study_compare.py`, then 187;
+"batches" on every page; the seed looked up by its identity; the anchors' A1 on D4.
 
-**What 951 left open** (`docs/build_notes/BUILD951_NOTES.md`): "batches" on every page and file, after 953.
+**Acceptance**: no file of behaviour moves (`tests/unit/test_build_cadence.py`); the read-first set under 30,000
+tokens (`tests/unit/test_the_read_first_set_is_small.py`); the full lane.
+
+**What 952 left open** (`docs/build_notes/BUILD952_NOTES.md`): the two settling seeds at 16,384, for 187.
 
 ## Reading a study's bundle
 

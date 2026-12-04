@@ -124,7 +124,7 @@ def spec_of(part: dict, *, zone: int | None = None, law: str | None = None, to_n
             missing += 1
             continue
         job = jobs.setdefault((str(row["law"]), str(row.get("source")), str(row.get("campaign_id")), int(row["n"]),
-                               int(row["seed"]), int(row.get("replicate") or 0)),
+                               int(row["seed"]), int(row.get("replicate") or 0), str(key)),
                               {"law": str(row["law"]), "n": int(row["n"]), "seed": int(row["seed"]),
                                "replicate": int(row.get("replicate") or 0), "source": row.get("source"),
                                "campaign_id": row.get("campaign_id"), "run": key, "recorded": {},
@@ -136,7 +136,7 @@ def spec_of(part: dict, *, zone: int | None = None, law: str | None = None, to_n
             "science": (part.get("science") or {}).get("sha256"), "dex": part.get("name"),
             "executions": {key: executions[key] for key in sorted({job["run"] for job in jobs.values()})},
             "jobs": sorted(jobs.values(), key=lambda job: (job["n"], chosen.index(job["law"]), job["seed"],
-                                                           str(job["source"]))),
+                                                           str(job["source"]), str(job["run"]))),
             "without_execution": missing}
 
 

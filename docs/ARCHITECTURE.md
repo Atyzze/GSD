@@ -677,6 +677,23 @@ outcomes. **A study bundle carries the rows** (`reporting/study_tables.row_table
 `zones`, `zone_edges`, `classes`, `law_class` and `outcomes` as gzip NDJSON beside the tables it carried, each named
 in `tables/README.json`, read as rows by pandas or duckdb with no nested JSON to undo.
 
+## Study 186 read against 185 (952)
+
+**The proof run.** Study 186's design (`study_186_design.json`) is 185's, field for field, on 185's own search seeds,
+chain seeds and seed policy (tied), with one plan key more: `focus_plan.search.check` is `every law`, so the register
+(`register.mode_for`) runs every law of dex 185 again here, none taken as recorded. **The comparison**
+(`research/study_compare.py`): both dexes read as parts with every chain's execution rebuilt from its study's design
+(`zone_bench.rebuilt`), so a chain is compared only with the one run the same way (law, N, seed, start, execution);
+a rung only with the reading of the same seeds under the same executions, analysis version and campaign; the words
+and 916 classes against 185's record; each decision sequence (campaign, law, size) against what 185's own facts give
+on this build's rules (`decisions/replay.replay`); each zone of the same class and term set by its centre and its
+edges (`seed_edges.compare`). 186's own runs are compared with every run dex 185 holds under the same execution, and
+floats to 12 significant digits, the floor between the operator's host and another (`study_186_criterion_3.json`).
+**The rehearsals** (`research/proof_rehearsal.py`) run laws of dex 185 again from the dex alone through the worker's
+own one-shot run and the analyser's own analysis and rung summary. **A seed run twice** under two executions (a law
+pushed again at a size with a larger multiplier, say) is two runs: `zone_bench.spec_of` keys a job by its execution
+since 952, where it kept one execution and the last run's chains, so each run is read against its own record.
+
 ## The seed policy and the registry of starts (948)
 
 **Tied or islands.** A campaign's `sampling_contract.seed_policy` names how a seed's chains run

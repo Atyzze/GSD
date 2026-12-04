@@ -14,8 +14,8 @@ if str(ROOT) not in sys.path:
 from tools import conditions_reading as R  # noqa: E402
 from tools import study_185_reading as B  # noqa: E402
 
-CONTRACT = "gsd-study-186-reading-1"
-CRITERION = "graph_scale_dynamics/resources/readings/study_186_criterion.json"
+CONTRACT = "gsd-study-187-reading-1"
+CRITERION = "graph_scale_dynamics/resources/readings/study_187_criterion.json"
 FIRST_SEED = 3
 LAW_SHARE, EDGES_AT_LEAST = 0.5, 20
 PREDICTED = B.PREDICTED + ("P10", "P11")
@@ -84,7 +84,7 @@ def verdict(found: dict) -> str:
 def render(found: dict) -> str:
     said = {True: "holds", False: "fails", None: "not yet"}
     judged = [found["predictions"][name]["holds"] for name in PREDICTED]
-    head = (f"Study {found['study']} on build {found['build']} at {found['read_utc']}: by study 186's criterion it "
+    head = (f"Study {found['study']} on build {found['build']} at {found['read_utc']}: by study 187's criterion it "
             f"{verdict(found)} ({sum(1 for h in judged if h is True)} of {len(PREDICTED)} hold, "
             f"{sum(1 for h in judged if h is False)} fail, {sum(1 for h in judged if h is None)} not yet)")
     lines = B.render(found).splitlines()
@@ -96,8 +96,8 @@ def render(found: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="tools/study_186_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", type=Path, help="a bundle of study 186, unpacked or its .tar.zst")
+    parser = argparse.ArgumentParser(description="tools/study_187_reading.py: see docs/TOOLS.md")
+    parser.add_argument("bundle", type=Path, help="a bundle of study 187, unpacked or its .tar.zst")
     parser.add_argument("--recorded", type=Path, help="the dex the folder read in (184's), for P11")
     parser.add_argument("--json", type=Path)
     args = parser.parse_args(argv)

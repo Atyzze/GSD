@@ -68,7 +68,7 @@ def test_a_design_s_first_seed_moves_every_campaign_but_the_dex_s_and_two_seed_s
     assert not ours & theirs, "two campaigns of one law on seeds 0 to 2 and 3 to 5 share no chain"
 
 
-def test_study_186_verifies_the_dex_on_the_record_s_seeds_in_a_campaign_of_its_own_and_searches_on_seeds_from_3(
+def test_study_187_verifies_the_dex_on_the_record_s_seeds_in_a_campaign_of_its_own_and_searches_on_seeds_from_3(
         isolated_postgres_schema, tmp_path):
     import shutil
 
@@ -80,10 +80,10 @@ def test_study_186_verifies_the_dex_on_the_record_s_seeds_in_a_campaign_of_its_o
     if shutil.which("zstd") is None:
         pytest.skip("zstd is not installed")
     init_db(isolated_postgres_schema.dsn)
-    var = tmp_path / "186" / "main" / "var"
+    var = tmp_path / "187" / "main" / "var"
     k1, _c1, _c2, _classed, _dropped = RT._three(tmp_path, var, [register.host_here()])
     with Repo(isolated_postgres_schema.dsn) as repo:
-        study.start_study(repo, json.loads(json.dumps(T.SURVEY)), var=var, tree=ROOT, study="186", log=lambda *_a: None)
+        study.start_study(repo, json.loads(json.dumps(T.SURVEY)), var=var, tree=ROOT, study="187", log=lambda *_a: None)
         state = focus.load(repo)
         home = str(study_seed.campaign_of(state))
         edges = str(zone_search.edges_campaign(repo, state))
