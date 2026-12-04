@@ -58,4 +58,4 @@ probing fills are the two colours (`tests/ui/live_law_check.js`).
 
 ## Verification
 
-GATE_RESULT
+4659 passed, 41 skipped in 1563.49s (3 lanes at once)
