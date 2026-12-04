@@ -58,4 +58,4 @@ the record's longer chain bought once on its seeds, the law waiting on it, then 
 
 ## Verification
 
-GATE_RESULT
+4666 passed, 41 skipped in 1528.49s (3 lanes at once)
