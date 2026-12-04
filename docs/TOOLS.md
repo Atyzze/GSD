@@ -1397,19 +1397,25 @@ it cannot run. On study 183's bundle of 2026-12-02T04:05Z it reads P5 and P8 as 
 
 ## tools/study_compare.py
 
-Study 186 read against study 185 (952, `research/study_compare.py`, contract `gsd-study-compare-2`; criterion
-`graph_scale_dynamics/resources/readings/study_186_criterion_3.json`, P1 to P5, which supersedes the first two). By
-default 186's own runs against every run dex 185 holds under the same execution (`--study 186`; `--was-study 185`
-for 185's own alone): every chain both dexes hold under the same execution (law, N, seed, start and the run, recorded
-or rebuilt from the study's design) to the bit (P1); each start's numbers at 4,096, and each rung reading of the same
-seeds, analysis version and campaign, to `--digits` (12) significant digits (P2); every word at 4,096 and 16,384 and
-the class of scheme 916 against `study_185_record.json` (P3); each decision sequence of 186 against 185's own facts
-replayed on this build's rules (P4); each zone of the same class and term set, its centre and its edges within a step
-(P5, `operations/seed_edges.py`). On 185 against itself (952's notes): P1, P2, P3 and P5 whole on every run and on 185's own alone; 62 of 185's 17,127
-decision sequences are given otherwise by its own facts on these rules (61 `stop` where 185 ran on, 942's price; one
-with no inputs), the same 62 on 944's.
+Study 186 read against study 185 (952, `research/study_compare.py`, contract `gsd-study-compare-3` since 955;
+criterion `graph_scale_dynamics/resources/readings/study_186_criterion_3.json`, P1 to P5, which supersedes the first
+two). By default 186's own runs against every run dex 185 holds under the same execution (`--study 186`;
+`--was-study 185` for 185's own alone). A run the new dex folded into an earlier row as the same (its `again` list) is
+the study's own (955). P1: every chain both hold under the same execution (law, N, seed, start and the run, recorded or
+rebuilt from the study's design) to the bit, and apart from it the runs the same under an execution recorded
+otherwise, apart under one, or run here alone. P2: each start's numbers at 4,096 to `--digits` (12) significant digits,
+and each rung reading against one read from the very same chains (law, N, seed, start, length and digest; the folder a
+reading was taken in is not a reading). P3: every word at 4,096, the words at 16,384 and the class of scheme 916 where
+both read those sizes, against `study_185_record.json`, each law apart with the chain lengths read here and in the
+record. P4: each decision sequence of 186 against 185's own facts replayed on this build's rules. P5: each zone of the
+same class and term set, its centre and its edges within a step (`operations/seed_edges.py`). Without `--was-dex` the
+new dex's runs of every other study are the record, and P2's numbers and P5 are said not read; without `--was`, P4. On
+185 against itself (952's notes): P1, P2, P3 and P5 whole; 62 of 185's 17,127 decision sequences are given otherwise by
+its own facts on these rules (61 `stop` where 185 ran on, 942's price; one with no inputs), the same 62 on 944's. On
+186's bundle of 2026-12-04 10:35Z and dex of 10:00Z alone (955's notes): P1 and P2 hold, P3 fails on 8 laws read on
+shorter chains than the record, P4 and P5 not read; 15 s.
 
-    python3 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185>
+    python3 tools/study_compare.py <186's bundle> --dex <186's dex> [--was <185's bundle>] [--was-dex <dex 185>]
         [--study 186] [--was-study <study>] [--digits 12] [--json <out>]
 
 ## tools/proof_rehearsal.py

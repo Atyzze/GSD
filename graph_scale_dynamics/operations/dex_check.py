@@ -17,8 +17,7 @@ KEPT = ("law", "n", "seed", "replicate", "chain", "init", "moves", "ran", "scien
         "sweeps_multiplier")
 SECONDS_FLAG = "dex_seconds"
 SECONDS_CONTRACT = "gsd-dex-seconds-1"
-LONGER = "longer"
-LONGER_WHY = "the dex check: run once more on the longer chain its record ran at this size"
+LONGER, LONGER_RULE = "longer", "longer_chain"
 _RECORDED: dict[str, tuple[list, dict[str, list[dict]]]] = {}
 _LAST: dict[str, float] = {}
 
@@ -326,8 +325,8 @@ def buy_longer(repo, campaign_id: str, law: str, n: int, sweeps: int, seeds: lis
         return None
     scale = float(Policy.from_spec(store.spec).longer_chain_budget_scale)
     with store.one_transaction():
-        repo.set_candidate_state(str(law), CandidateState.EXTENDING.value, LONGER_WHY, str(campaign_id),
-                                 only_from={CandidateState.DONE.value})
+        store.set_law_state(str(campaign_id), str(law), CandidateState.EXTENDING.value, rule=LONGER_RULE,
+                            next_n=int(n), done_ok=True)
         return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=len(seeds),
                                        work_budget=int(work_budget(store.spec, int(n)) * scale), queue_order=0,
                                        longer=True, longer_to=int(sweeps), budget_scale=scale,
@@ -723,8 +722,8 @@ def reading(state: dict | None) -> dict | None:
                       for z in zone_search.zones(state)]}
 
 
-__all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "LONGER", "LONGER_WHY", "NOT_BEGUN", "SCORES_FLAG", "STATE",
-           "ZONE", "buy_longer", "by_of", "cannot", "cannot_run", "chains_here", "choose", "controls", "decided",
+__all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "LONGER", "LONGER_RULE", "NOT_BEGUN", "SCORES_FLAG",
+           "STATE", "ZONE", "buy_longer", "by_of", "cannot", "cannot_run", "chains_here", "choose", "controls", "decided",
            "first", "judged", "longer_owed",
            "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "not_begun", "owed", "path_of",
            "problems_here", "read_behind", "read_to_level", "reading", "recorded",

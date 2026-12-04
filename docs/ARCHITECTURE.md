@@ -1075,7 +1075,15 @@ by the start (`study.read_in_at_start`), before the fleet's first pass. The dex 
 own `verify_to` (`tools/dex.py make --verify-to`, carried through `dex.merge`) asks for more, never past the design's
 top; the level is filed as `study_design.verify_to`. `dex_check.read_to_level` judges a law once every seed has run at
 every size to the level, or once it is decided, so a campaign made before 888 with a deeper ladder is judged at 4,096
-too. In a study that verifies its dex first its laws are read in term set by term set, the largest first
+too. **Since 955 a law runs the record's longer chain before it is judged** (`dex_check.longer_owed`,
+`buy_longer`): at each size to the level where the dex in `import/` holds the law's chains at a longer length
+(`sweeps_multiplier`) than the dex campaign ran, on seeds the campaign ran, the law (decided `ladder_complete`, or still
+running) is taken up again through the store (`set_law_state(done_ok=True)`, `EXTENDING`, rule `longer_chain`) and
+that rung bought once more at the record's length on those seeds, through the store's own longer chain
+(`DecisionStore.enqueue_seeds(longer_to=)`, stage `longer`, the engine's `longer_chain_budget_scale`); the state's `dex_check.longer` keeps what was bought, and the law is judged once those
+seeds have run, on both lengths, its reading taking each seed's longest run (`select_best_runs`). Before 955 the dex
+campaign's last rung closed a law before the engine's longer-chain rule was reached, and 186 read 107 of 185's laws on
+shorter chains than 185 had. In a study that verifies its dex first its laws are read in term set by term set, the largest first
 (`study_seed.reading_order`), and the Dex step of the fleet's order claims `by_law` (`work_groups.claim_bounds`):
 `ORDER BY` the job's rank, the law's admission, its size, first with `max_n` the level (4,096), then without, so every
 law reads to 4,096 before any law goes deeper. "Working now" groups the runs under way by law (`zone_live.law_rows`):

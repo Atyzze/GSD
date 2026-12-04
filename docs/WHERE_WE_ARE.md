@@ -1,4 +1,4 @@
-# Where we are, at build 954
+# Where we are, at build 955
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,10 +35,11 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-Study 185 (bundle and dex of 2026-12-03 14:43Z and 14:46Z) is the reference: 128 zones, 325 laws, 315 read with all
-eight starts, 37 classes under scheme 916; 98 of 98 zones verified to the bit, 8 of its 9 predictions holding. Its
-record, every law's words at 4,096 and 16,384 and its class, is committed (945) as what 186 must read again. Study 184
-before it mapped 118 zones; none of either's laws makes a dimension above 1 from empty or random.
+Study 185 (bundle and dex of 2026-12-03 14:43Z and 14:46Z) is the reference: 128 zones, 315 laws read with all
+eight starts, 37 classes under scheme 916; its record, every law's words at 4,096 and 16,384 and its class, is what
+186 must read again. Study 186, the proof run, runs on 953: read so far at 955, every chain it ran again is 185's to
+the bit; 8 of the 315 laws read other words at 4,096, each read by 185 on a longer chain than 186's read-in ran. None
+of their laws makes a dimension above 1 from empty or random.
 
 ## What they show
 
@@ -56,19 +57,19 @@ counts count every seed; the folder's score counts only seeds that stopped chang
 68% to 81% of the way there from empty, worse as N grows. **The planted control (923)** says the moves are not what
 stops it at small sizes: told each edge of a known graph by the energy, the chain from empty rebuilt it edge for edge on 53 of 53 runs, in the moves counting gives, inside the budget to 1,024. By that count it would take 16 budgets at 4,096 and 2,306 at a million: above 1,024 only a law's own slope can lead a graph to a geometry. **And P1's slope does not (924)**: it keeps a torus it is given whole from beta 2 to zero, melts it at beta 1, and mends none: of 320 chains started with 1 in 256 to 1 in 4 of the edges rewired, none came back to the torus's energy, by its own moves or the local walk; with a quarter rewired it ends where the chain from empty ends. **Nor does any keeper of the dex (926)**: of 150 parked keepers on 175 lattices, with 1 edge in 256 rewired, none mends, 3 clear the damage, 84 spread it and 77 lose more than half of the lattice to it: a keeper keeps what is perfect. **Nor does any zone's central law (940)**: 45 laws of 185's dex at all six lattices, 1 edge in 256 and 1 in 16 rewired, ranked by what they heal: none mends; S184-Z21-G0 clears the square and the bcc lattice of the light damage, the probes reading both whole, and two laws keep all six lattices whole and heal none. Run ten times longer and at 16,384 (941), none mends either: most of what cleared at 250 sweeps stops clearing, and S184-Z21-G0 on bcc is the one pair that clears a light damage at every size and length with the probes reading it whole. **Nor do longer runs or a slow cooling (945)**: a hundred times the sweeps brings P1 from empty to 0.78 of the torus's energy at 1,024 and 0.75 at 4,096; cooled from beta 0.5 to 8, 0.83, 0.79 and 0.73 at 16,384; its ends are a glass of squares (d_s 3.7 to 5.1, the torus 2.0). So the survey's negatives are bounded by its dynamics, and the paper must say so.
 
-## What 800 to 954 changed
+## What 800 to 955 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
 studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
 (886 to 901); laws read on paper, zones as classes (903 to 907); the Dex page, zones first (908 to 912); the keepers
 parked, zones side by side, every way of reading a part you can swap, study 183 (913 to 917). 918: the register of
 zones; a dex of your host and science read in with no law run again; a law read only when its probes have ended.
-919 to 937: the pages follow the push and the dex; the planted control and the damaged tori; a push's room; the Dex page one story; every page updated in place; the class the unit of the result; option C on the push; the zoning as a benchmark on three engines; 186 designed as 185's control; the classes compressed; two handovers. 938 to 944: your points on 185's pages (the header clock, the push table a line a rung with a bar a seed, the Top page one leaderboard, the law page in tabs with its controls apart), the clearers run longer and larger, a seed's budget a ceiling from its first chunk, a push that counts the seeds its law already ran, your press first; the handover. 945, the overhaul's first build, reads before it builds: what a class is for (a law's class is its eight words that hold at two sizes, scheme 916 its projection; its terms predict four words in five before it runs; every start adds to the others), whether the moves can reach a lattice (no), the design of 946 to 953 (`docs/agent/OVERHAUL.md`), 185's record, and the header's GSD B945. 946: the dex of contract 3, rows with the calibration table inside (dex 185, 5.2 MB without its table, is 4.0 MB with it, the same in every field), a fresh folder that takes the dex's table with no cell measured, and a bundle that keeps each evidence file once (94 MB of 185's 312). 947: schema 3, every seed's chains, each start's readings and each start over its seeds as rows, in a new folder. 948: each start its own island where a design asks (on 60 of 185's seeds whose lattice chains were skipped at the cap, every recorded chain the same and all 360 skipped ones run), and the registry of starts (ring, ladder, honeycomb, diamond on from 187). 949: the class reader, a law's class its eight settled words with 916 its projection, each start's outcome named by the lattice it reads like, the dex classed whenever it is written. 950: the study's state as rows, the flag keeping the steering (86 KB of 185's 1.6 MB), the zones, edges and classes as views. 951: a law's page says its class by its words first, each start beside its control; the Top page's classes; the rows in the bundle. 952: study 186 the proof run (185 again on its own seeds, every law of dex 185 run again), its criterion and `tools/study_compare.py`; 935's 186 is 187; laws of dex 185 rehearsed from the dex alone: every run 185 made itself, 106 of 106, comes again on 952 to the bit. 953: the overhaul's handover (`docs/agent/OVERHAUL.md`, "What was made"). 954: your points on 186's pages: a seed's time one window, its run and its probes together, on the law and Top pages, the time left inside it; Now researching longest first; blue while a seed evolves and green while it is probed, everywhere; the Dex page's sync its table; each campaign's part said; a fresh study's landscape in seconds (13 batches: 51.6 s on 953, 5.6 s).
+919 to 937: the pages follow the push and the dex; the planted control and the damaged tori; a push's room; the Dex page one story; every page updated in place; the class the unit of the result; option C on the push; the zoning as a benchmark on three engines; 186 designed as 185's control; the classes compressed; two handovers. 938 to 944: your points on 185's pages (the header clock, the push table a line a rung with a bar a seed, the Top page one leaderboard, the law page in tabs with its controls apart), the clearers run longer and larger, a seed's budget a ceiling from its first chunk, a push that counts the seeds its law already ran, your press first; the handover. 945, the overhaul's first build, reads before it builds: what a class is for (a law's class is its eight words that hold at two sizes, scheme 916 its projection; its terms predict four words in five before it runs; every start adds to the others), whether the moves can reach a lattice (no), the design of 946 to 953 (`docs/agent/OVERHAUL.md`), 185's record, and the header's GSD B945. 946: the dex of contract 3, rows with the calibration table inside (dex 185, 5.2 MB without its table, is 4.0 MB with it, the same in every field), a fresh folder that takes the dex's table with no cell measured, and a bundle that keeps each evidence file once (94 MB of 185's 312). 947: schema 3, every seed's chains, each start's readings and each start over its seeds as rows, in a new folder. 948: each start its own island where a design asks (on 60 of 185's seeds whose lattice chains were skipped at the cap, every recorded chain the same and all 360 skipped ones run), and the registry of starts (ring, ladder, honeycomb, diamond on from 187). 949: the class reader, a law's class its eight settled words with 916 its projection, each start's outcome named by the lattice it reads like, the dex classed whenever it is written. 950: the study's state as rows, the flag keeping the steering (86 KB of 185's 1.6 MB), the zones, edges and classes as views. 951: a law's page says its class by its words first, each start beside its control; the Top page's classes; the rows in the bundle. 952: study 186 the proof run (185 again on its own seeds, every law of dex 185 run again), its criterion and `tools/study_compare.py`; 935's 186 is 187; laws of dex 185 rehearsed from the dex alone: every run 185 made itself, 106 of 106, comes again on 952 to the bit. 953: the overhaul's handover (`docs/agent/OVERHAUL.md`, "What was made"). 954: your points on 186's pages: a seed's time one window, its run and its probes together, on the law and Top pages, the time left inside it; Now researching longest first; blue while a seed evolves and green while it is probed, everywhere; the Dex page's sync its table; each campaign's part said; a fresh study's landscape in seconds (13 batches: 51.6 s on 953, 5.6 s). 955: 186 read so far (no science moved; P3's 8 laws read on shorter chains than the record); a read-in runs the record's longer chains first.
 
 ## What comes next
 
-1. **Study 186**, the proof run, running on 953: 185 again on 185's own seeds, every law of dex 185 run again. Its
-   bundle and dex, read by `tools/study_compare.py` against 185's, say whether the overhaul moved any science (P1 to P5).
+1. **Study 186**, the proof run, running on 953: its last bundle and dex, with 185's bundle and dex 185, read P4 and
+   P5 and judge it (`tools/study_compare.py`); P1 and P2 hold so far.
 2. **Study 187**: 935's design, every zone searched again on seeds 3 to 5, the registry's new starts on.
 3. **Left open by 945 to 952**: "batches" on every page; the seed looked up by its identity; whether an outcome anchors
    by dimension alone (A1 fails on 14 lattice cells, 12 of D4); the two settling seeds at 16,384, for 187. Then the
@@ -76,8 +77,8 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## The decision in front of you
 
-1. **Merge 928 to 954**, in that order. 947 and 950 start only in a new folder (the ledger refuses an older database).
-2. **Send 186's bundle and dex** when it is done; 954 goes into the next folder, or onto 186's once it is done.
+1. **Merge 928 to 955**, in that order. 947 and 950 start only in a new folder (the ledger refuses an older database).
+2. **Let 186 finish on 953**, then send its bundle and dex with 185's bundle and dex 185; 955 goes into the next folder.
 
 ## Words you will see
 

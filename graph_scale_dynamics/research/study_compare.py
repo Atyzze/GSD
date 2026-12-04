@@ -326,4 +326,5 @@ def judged(found: dict) -> dict:
              "P5": (found["P5"]["compared"] > 0 and found["P5"]["centres_same"] == found["P5"]["compared"]
                     and not found["P5"]["edges_further_count"]) if read(found["P5"]) else None}
     return dict(found, holds=holds, passes=all(value is True for value in holds.values()),
-                failing=[k for k, v in holds.items() if v is False], not_read=[k for k, v in holds.items() if v is None])
+                failing=[k for k, v in holds.items() if v is False],
+                not_read=[k for k, v in holds.items() if v is None])
