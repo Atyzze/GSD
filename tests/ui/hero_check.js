@@ -12,7 +12,7 @@ function loadPlaywright() {
 const [uiDir, dumpPath, widthsArg] = process.argv.slice(2);
 const WIDTHS = (widthsArg || '1100,1280,1440,1749,1920').split(',').map(Number);
 const META = '970 measured candidates 8,900 refused 1,092 at a limit 1 at 1 probe 3 at 2 0 at 3 0 at 4 2 by Einstein '
-  + 'include lattice starts 9,902 proposal opportunities';
+  + 'include lattice starts';
 
 function measure({ filters, meta }) {
   document.getElementById('homeFilters').innerHTML = filters;

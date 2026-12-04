@@ -2323,6 +2323,20 @@ made; a time without a Z is the operator's local time.
   to wait for that to finish?"). 957: 186 read so far against 185's bundle (P4 and P5 hold, P5 from the bundles'
   zones without dex 185), the one recompute as a press, 187 read against 186, and 955's two loose ends; 186's
   last reading after it.
+* **The proposer's count off Home, the Einstein band in 3D, and the order of 186's last files** (2026-12-04 21:41,
+  with screenshots of Home and the Dex page on 957 and dex 185 of the 4th 07:55Z: "320 proposal opportunities?
+  what??? like ... what in the hell is that even talking about ... please remove ..."; "how come we dont have any
+  readings at 3d at the einstein bar level? while only for 2d?"; "do I generate a study bundle and dex now? or do I
+  do the ladder and thing first?"). Answered: the count was every law the blind proposer drew, chosen or not, and
+  it left the page (958); a 3D lattice reads d_B and d_w only from 16,384, so a 3D law reaches the 5th band only
+  with a reading at 65,536 too, and none of 186's ran past 16,384 (S186-C5-G16 pushed there would show one); the
+  bundle and dex first, then the ladder and ring, then the recompute, and that dex is 187's record. The dex 185 sent
+  is the one 186 read in, not the record's of the 3rd: 958 reads 186 with it.
+* **The handover of 958 and the plan for 959 to 966** (2026-12-04 21:46: "its also definitely time for a handover
+  build, so ill let you plan the coming 8 builds from here with this context still in mind, so that the next agent
+  can do all the remaining work when given just the archive you've yet to make 958"). 958: the plan in
+  `docs/agent/NEXT_BUILD.md` (186 judged, the new starts and the recompute read, 187 started and judged, the
+  cleaning round in two, the replications, the short paper and the next handover).
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

@@ -28,7 +28,6 @@ Held under about 30,000 tokens by `tests/unit/test_the_read_first_set_is_small.p
 
     docs/WHERE_WE_ARE.md         the whole project on one page, in plain words (the operator's page)
     docs/agent/HANDOFF.md        what is true right now, and where everything else lives
-    docs/agent/ZONE_MAP.md       where the project is heading: zones, their behaviour, how one is mapped
     docs/agent/NEXT_BUILD.md     the next build: what it is, what blocks it, how to make and release it
     docs/agent/WORKING_WITH_THE_OPERATOR.md   how the operator sends, decides and wants answers
     docs/agent/ENVIRONMENT.md    section 10 only: the cold start in order
@@ -39,6 +38,7 @@ Then as needed:
     docs/paper/GSD_PAPER.md      the paper, a working draft for a reader new to the project: what was built, what the
                                  two baseline bundles show, what it cannot do yet, and what it asks of readers
     docs/agent/OVERHAUL.md       the overhaul of 945 to 953: what a class is for, the design, each build's acceptance
+    docs/agent/ZONE_MAP.md       the zone map's protocol: zones, their behaviour, how one is mapped (read first until 958)
     docs/ROADMAP.md              questions for the operator, planned builds, constraints, open questions, cadence
     docs/RESEARCH_METHOD.md      the question, the design, what the data settled, each number with its source
     docs/readings/README.md      every reading in the tree and what it is

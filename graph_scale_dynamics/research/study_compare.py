@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-CONTRACT = "gsd-study-compare-4"
+CONTRACT = "gsd-study-compare-5"
 CRITERION = "study_186_criterion_3.json"
 DIGITS = 12
 RECORD = "study_185_record.json"
@@ -15,6 +15,12 @@ RUNG_IDENTITY = ("analysis_version", "campaign_id", "folder", "law", "n", "scien
 TABLE = Path("tables") / "decisions.ndjson.gz"
 AT_N, ABOVE_N = 4096, 16384
 STUDY_OF = re.compile(r"^study[ _]([^ _']+)")
+DEX_OF = re.compile(r"^dex_([^_]+)_")
+SHORTER = "read here on shorter chains than the record"
+ONE_SEED = "the old dex's number is one seed's"
+ANOTHER_RUN = "the old dex holds the law from another study's run"
+OTHERWISE = "otherwise"
+CAUSES = (SHORTER, ONE_SEED, ANOTHER_RUN, OTHERWISE)
 
 
 def _order(row: dict) -> str:
@@ -164,9 +170,39 @@ def read_by(part: dict, study: str | None, n: int) -> set[str] | None:
     return {str(row["law"]) for row in own(part.get("rungs"), study) if int(row["n"]) == int(n)}
 
 
-def numbers(new: dict, was: dict, n: int = 4096, *, was_study: str | None = None) -> dict:
+def study_of_dex(part: dict | None) -> str | None:
+    if not part:
+        return None
+    if part.get("study"):
+        return str(part["study"])
+    found = DEX_OF.match(str(part.get("name") or ""))
+    return found.group(1) if found else None
+
+
+def one_seed(numbers: dict) -> bool:
+    spreads = [value[1] for held in (numbers or {}).values() for value in (held or {}).values()
+               if isinstance(value, list) and len(value) == 2]
+    return bool(spreads) and all(spread is None for spread in spreads)
+
+
+def cause(law: str, theirs: dict, sweeps: dict, own: set[str] | None) -> str:
+    lengths = sweeps.get(law) or {}
+    if lengths and lengths["here"] < lengths["record"]:
+        return SHORTER
+    if one_seed(theirs.get("numbers") or {}):
+        return ONE_SEED
+    if own is not None and law not in own:
+        return ANOTHER_RUN
+    return OTHERWISE
+
+
+def numbers(new: dict, was: dict, n: int = 4096, *, was_study: str | None = None, new_study: str | None = None,
+            own_study: str | None = None) -> dict:
     compared, apart = 0, []
     only = read_by(was, was_study, n)
+    sweeps = sweeps_at(new, new_study) if new_study is not None else {}
+    own = read_by(was, own_study, n) if own_study else None
+    tally: dict[str, dict] = {name: {"laws": set(), "starts": 0} for name in CAUSES}
     for law, entry in sorted((new.get("laws") or {}).items()):
         if only is not None and law not in only:
             continue
@@ -177,8 +213,15 @@ def numbers(new: dict, was: dict, n: int = 4096, *, was_study: str | None = None
         for start, held in sorted((theirs.get("numbers") or {}).items()):
             compared += 1
             if (mine.get("numbers") or {}).get(start) != held:
-                apart.append({"law": law, "start": start})
-    return {"compared": compared, "same": compared - len(apart), "apart": apart[:40], "apart_count": len(apart)}
+                why = cause(law, theirs, sweeps, own)
+                apart.append({"law": law, "start": start, "cause": why})
+                tally[why]["laws"].add(law)
+                tally[why]["starts"] += 1
+    return {"compared": compared, "same": compared - len(apart), "apart": apart[:40], "apart_count": len(apart),
+            "causes": {name: {"laws": len(held["laws"]), "starts": held["starts"]} for name, held in tally.items()
+                       if held["starts"]},
+            "laws_by_cause": {name: sorted(held["laws"]) for name, held in tally.items() if held["laws"]},
+            "otherwise_count": tally[OTHERWISE]["starts"], "old_study": own_study}
 
 
 def sweeps_at(part: dict, study: str | None, n: int = AT_N) -> dict[str, dict[str, int]]:
@@ -301,6 +344,62 @@ def focus_zones(root: Path | None) -> list[dict]:
             if isinstance(zone, dict) and zone.get("stage") == "mapped"]
 
 
+def _class_name(zone: dict) -> str:
+    return str((zone.get("class") or {}).get("name") or "")
+
+
+def _terms(zone: dict) -> frozenset:
+    return frozenset(zone.get("core") or zone.get("terms") or [])
+
+
+def _held_terms(zone: dict) -> frozenset:
+    return frozenset(zone.get("terms") or []) | _terms(zone)
+
+
+def mapped(new_zones: list[dict], *pools: list[dict]) -> dict:
+    from graph_scale_dynamics.operations import seed_edges as E
+    pairs, apart, alone = [], [], []
+    by_pool = [0] * len(pools)
+    for zone in new_zones:
+        found = [[other for other in pool if _class_name(other) == _class_name(zone)
+                  and _terms(zone) <= _held_terms(other)] for pool in pools]
+        index = next((i for i, held in enumerate(found) if held), None)
+        held = found[index] if index is not None else []
+        if index is not None:
+            by_pool[index] += 1
+        if not held:
+            alone.append({"class": _class_name(zone), "terms": sorted(_terms(zone)), "centre": E.key_of(zone)})
+            continue
+        same = [other for other in held if E.key_of(other) == E.key_of(zone)]
+        match = (same or sorted(held, key=lambda other: (len(_held_terms(other)), str(E.key_of(other)))))[0]
+        pairs.append((match, zone))
+        if not same:
+            apart.append({"class": _class_name(zone), "terms": sorted(_terms(zone)), "here": E.key_of(zone),
+                          "was": E.key_of(match)})
+    edges = E.compare([was for was, _ in pairs], [zone for _, zone in pairs], n=4096)
+    far = [dict(line, zone=entry["zone"]) for entry in edges["zones"] for line in entry["edges"]
+           if line["verdict"] not in (E.LAW, E.UNREAD)]
+    return {"compared": len(pairs), "centres_same": len(pairs) - len(apart), "centres_apart": apart[:40],
+            "mapped_here_alone": alone[:40], "mapped_here_alone_count": len(alone), "matched_by_pool": by_pool,
+            "edges": edges["counts"],
+            "edges_further": far[:40], "edges_further_count": len(far)}
+
+
+def zones_read(new_bundle: Path, new: dict, was: dict | None, was_bundle: Path | None) -> dict:
+    here = focus_zones(new_bundle)
+    in_dex = list((was or {}).get("zones") or [])
+    in_bundle = focus_zones(was_bundle)
+    if here and (in_dex or in_bundle):
+        against = ", else ".join(name for name, held in (("the zone the old bundle's focus mapped", in_bundle),
+                                                         ("the old dex's zone", in_dex)) if held)
+        return dict(mapped(here, in_bundle, in_dex), pools=["the old bundle's focus", "the old dex"],
+                    read_from=f"the zones the new bundle's focus mapped, each against {against} of its class and "
+                              "terms")
+    if was is not None:
+        return dict(zones(new, was), read_from="every zone both dexes hold")
+    return not_read("185's zones are in dex 185 or 185's bundle: give --was-dex or --was")
+
+
 def zones(new: dict, was: dict) -> dict:
     from graph_scale_dynamics.operations import seed_edges as E
     def keyed(part):
@@ -331,18 +430,15 @@ def compared(new_bundle: Path, new_dex, was_bundle: Path | None, was_dex, tree, 
             "was": {"dex": (was or {}).get("name"), "bundle": Path(was_bundle).name if was_bundle else None,
                     "study": was_study, "in_the_new_dex": was is None}, "digits": digits,
             "P1": chains(new, against, new_study=new_study, was_study=was_study, besides=besides),
-            "P2": {"numbers": (numbers(new, was, was_study=was_study) if was is not None
+            "P2": {"numbers": (numbers(new, was, was_study=was_study, new_study=new_study,
+                                       own_study=study_of_dex(was)) if was is not None
                                else not_read("each start's numbers at 4,096 are dex 185's own: give --was-dex")),
                    "rungs": rungs(new, against, new_study=new_study, was_study=was_study, besides=besides,
                                   digits=digits)},
             "P3": words(new, record, read_here=read_by(against, was_study, AT_N), new_study=new_study),
             "P4": (decisions(new_bundle, was_bundle) if was_bundle is not None
                    else not_read("185's decisions are in 185's bundle: give --was")),
-            "P5": (zones(new, was) if was is not None
-                   else dict(zones({"zones": focus_zones(new_bundle)}, {"zones": focus_zones(was_bundle)}),
-                             read_from="the zones each bundle's focus mapped")
-                   if was_bundle is not None and focus_zones(was_bundle)
-                   else not_read("185's zones are in dex 185 or 185's bundle: give --was-dex or --was"))}
+            "P5": zones_read(new_bundle, new, was, was_bundle)}
 
 
 def judged(found: dict) -> dict:

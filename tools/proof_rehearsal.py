@@ -18,6 +18,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/proof_rehearsal.py: see docs/TOOLS.md")
     parser.add_argument("dex", help="dex 185, its folder or its .tar.zst")
     parser.add_argument("--laws", type=int, default=20)
+    parser.add_argument("--law", action="append", default=[],
+                        help="run these laws (a code's id or its first characters), in place of the rule's choice")
     parser.add_argument("--engine", default="rust")
     parser.add_argument("--study", help="only the laws whose runs this study made itself")
     parser.add_argument("--digits", type=int, help="a rung's floats the same to this many digits (none: every digit)")
@@ -38,7 +40,10 @@ def main(argv: list[str] | None = None) -> int:
         found = P.again(earlier, part, ROOT, engine=args.engine, log=log)
     else:
         found = P.measured(part, ROOT, record, count=args.laws, engine=args.engine, study=args.study,
-                           digits=args.digits, log=log)
+                           digits=args.digits, log=log, named=args.law or None)
+        if found.get("named_not_runnable"):
+            log("not runnable from this dex (no reading at 1,024 on three seeds of a designed study): "
+                + ", ".join(found["named_not_runnable"]))
     if args.json:
         Path(args.json).write_text(json.dumps(found, indent=1, default=str) + "\n", encoding="utf-8")
     judged = P.judged(found, json.loads(committed.path(args.criterion).read_text(encoding="utf-8")))

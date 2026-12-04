@@ -3088,7 +3088,7 @@ check('the landscape has one filter, whether lattice starts count, and labels it
   const law = (id, d_s, band, extra) => ({ ...LAW, candidate_id: id.padEnd(64, '0'), d_s_estimate: d_s, landscape_band: band,
     stability_contracting_probes: [], stability_contracting_tier: 0, ...(extra || {}) });
   sandbox.GSD_APP.campaign = '1';
-  sandbox.GSD_APP.landscapePayload = { campaign_id: '1', revision: 'r2', top_candidates: [], exposure: {}, limits: {}, lattice_who: LATTICE_WHO,
+  sandbox.GSD_APP.landscapePayload = { campaign_id: '1', revision: 'r2', top_candidates: [], exposure: { opportunities: 320, selected: 2 }, limits: {}, lattice_who: LATTICE_WHO,
     dimension_points: [law('a', 1.2, 'flowing', { landscape_band_with_lattices: 'flowing' }),
                        law('b', 2.0, 'flowing', { landscape_band_with_lattices: 'tier2' })],
     counts: { measured_candidates: 2, refused_candidates: 4, band_candidates: { flowing: 2 } },
@@ -3101,6 +3101,8 @@ check('the landscape has one filter, whether lattice starts count, and labels it
   let caption = getElementById('landMeta').innerHTML;
   if (!/id=landLattices>/.test(caption) || !/include lattice starts/.test(caption)) throw new Error(`no lattice toggle: ${caption}`);
   if (!/0 at 1 probe · 0 at 2 · 0 at 3 · 0 at 4/.test(caption)) throw new Error(`the bands are not counted as labelled: ${caption}`);
+  if (/opportunit|320/.test(caption)) throw new Error(`the proposer's draws are counted on the landscape: ${caption}`);
+  if (!/a 3D law reaches the 5th band only once it is read at 65,536/.test(caption)) throw new Error(`the 5th band does not say why no 3D law is in it: ${caption}`);
   if (sandbox.GSD_APP.landChainPoints().some((p) => p.landscape_band !== 'flowing')) throw new Error('off, a lattice band is drawn');
   sandbox.GSD_APP.chooseLandLattices(true);
   caption = getElementById('landMeta').innerHTML;

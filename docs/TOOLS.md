@@ -1397,7 +1397,7 @@ it cannot run. On study 183's bundle of 2026-12-02T04:05Z it reads P5 and P8 as 
 
 ## tools/study_compare.py
 
-Study 186 read against study 185 (952, `research/study_compare.py`, contract `gsd-study-compare-4` since 957;
+Study 186 read against study 185 (952, `research/study_compare.py`, contract `gsd-study-compare-5` since 958;
 criterion `graph_scale_dynamics/resources/readings/study_186_criterion_3.json`, P1 to P5, which supersedes the first
 two). By default 186's own runs against every run dex 185 holds under the same execution (`--study 186`;
 `--was-study 185` for 185's own alone). A run the new dex folded into an earlier row as the same (its `again` list) is
@@ -1405,15 +1405,20 @@ the study's own (955). P1: every chain both hold under the same execution (law, 
 rebuilt from the study's design) to the bit, and apart from it the runs the same under an execution recorded
 otherwise, apart under one, or run here alone. P2: each start's numbers at 4,096 to `--digits` (12) significant digits,
 and each rung reading against one read from the very same chains (law, N, seed, start, length and digest; the folder a
-reading was taken in is not a reading). P3: every word at 4,096, the words at 16,384 and the class of scheme 916 where
+reading was taken in is not a reading); each start apart is given the first cause it has (read here on shorter
+chains than the record, the old dex's number one seed's, the old dex holding the law from another study's run,
+otherwise) and every law of a cause is named (`laws_by_cause`, 958), the verdict staying the criterion's. P3: every word at 4,096, the words at 16,384 and the class of scheme 916 where
 both read those sizes, against `study_185_record.json`, each law apart with the chain lengths read here and in the
 record. P4: each decision sequence of 186 against 185's own facts replayed on this build's rules; one 185 kept no
 inputs for is read as recorded, and one whose 185 seed ran past its budget is said as decided under 942's price, which
-the criterion lets differ (957). P5: each zone of the same class and term set, its centre and its edges within a step
-(`operations/seed_edges.py`), from the dexes' zones or, without `--was-dex`, from the zones each bundle's focus mapped
-(957). Without `--was-dex` the new dex's runs of every other study are the record and P2's numbers are said not read;
+the criterion lets differ (957). P5: each zone the new bundle's focus mapped against 185's zone of its class and terms (its core
+within the other's terms), 185's own focus first and dex 185's after, its centre and its edges within a step
+(`operations/seed_edges.py`; 958: a dex's mapped zone carries the edges of the study that first mapped it); with no
+bundle's focus, every zone both dexes hold. Without `--was-dex` the new dex's runs of every other study are the record and P2's numbers are said not read;
 without `--was`, P4. On 186's bundle of 2026-12-04 17:24Z against 185's (957's notes): P4 294 of 295, the one apart
-under 942's price; P5 14 of 14 zones, 58 of 58 edges in the very bracket. On
+under 942's price; P5 14 of 14 zones, 58 of 58 edges in the very bracket; with the dex 185 186 read in (of
+2026-12-04 07:55Z, not the record's) P2's 149 starts apart are 86 read on shorter chains, 8 one seed's, 55 another
+study's run, 0 otherwise (958's notes). On
 185 against itself (952's notes): P1, P2, P3 and P5 whole; 62 of 185's 17,127 decision sequences are given otherwise by
 its own facts on these rules (61 `stop` where 185 ran on, 942's price; one with no inputs), the same 62 on 944's. On
 186's bundle of 2026-12-04 10:35Z and dex of 10:00Z alone (955's notes): P1 and P2 hold, P3 fails on 8 laws read on
@@ -1430,11 +1435,13 @@ taken by rule, one class of scheme 916 at a time (the laws with no class after t
 and seed 0 at 4,096; each chain against its record to the bit, each rung read by the analyser's own analysis and
 rung summary against the dex's reading, to the last digit or to `--digits`; a seed run twice under two executions is
 two runs, each against its own chains (`zone_bench.spec_of` since 952), and `--again <its --json>` runs again only
-those of an earlier rehearsal. Rehearsal 1 (criterion `proof_rehearsal_criterion_1.json`, 20 laws of any study) and
+those of an earlier rehearsal; `--law <id>` (repeatable, an id or its first characters) runs those laws in place
+of the rule's choice and says which it cannot run from the dex (958; for 186's laws read on shorter chains).
+Rehearsal 1 (criterion `proof_rehearsal_criterion_1.json`, 20 laws of any study) and
 rehearsal 2 (`proof_rehearsal_criterion_2.json`, `--study 185 --digits 12`, every law whose runs 185 made itself);
 `--write` writes the judged reading `--name` into the tree's readings.
 
-    python3 tools/proof_rehearsal.py <dex 185> [--laws 20] [--study 185] [--digits 12] [--engine rust]
+    python3 tools/proof_rehearsal.py <dex 185> [--laws 20 | --law <id> ...] [--study 185] [--digits 12] [--engine rust]
         [--again <an earlier --json>] [--criterion <name>] [--name <judged name>] [--json <out>] [--write]
 
 ## tools/study_185_reading.py

@@ -242,8 +242,14 @@ Open, none waiting:
 **Made, 957: what the wait for 186 allowed** (2026-12-04 18:27): 186's bundle of 17:24Z read against 185's (P4 and
 P5 hold so far); the one recompute a press of the Dex page, onto the push list; 187 read against the dex 186 writes
 (its second criterion); the second size runs the record's longer chain; no grouping event while a law waits on its
-probes. **Next, 958**: 186's last bundle and dex read whole (`docs/agent/NEXT_BUILD.md`), the recompute and the new
-starts as they run, 187, then the cleaning round.
+probes.
+
+**Made, 958: the handover** (2026-12-04 21:46, "plan the coming 8 builds from here"), with the operator's points of
+21:41: the proposer's count off Home, why no 3D law is in the Einstein band (it needs a reading at 65,536), 186's
+last files before either press, and 186 read with the dex 185 it read in (every start apart has a cause). **Next,
+959 to 966** (`docs/agent/NEXT_BUILD.md`, "The plan for 959 to 966"): 186 judged whole; the new starts and the
+recompute read; 187 started and judged; the cleaning round, code then pages; the replications; the short paper's
+draft and the next handover.
 
 **Made, 956: the operator's points of 2026-12-04 15:30, and the new starts on 186** (asked 15:15): the Top page the
 register alone; no law named by a hex string; each start's numbers kept with its rung (the view `rung_readings`
