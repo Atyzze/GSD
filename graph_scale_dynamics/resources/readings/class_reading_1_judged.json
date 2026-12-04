@@ -1,0 +1,402 @@
+{
+ "contract": "gsd-class-reading-1",
+ "criterion": "gsd-class-reading-criterion-1",
+ "holds": {
+  "B1": true,
+  "B2": true,
+  "B4": true,
+  "B5": false
+ },
+ "passes": false,
+ "failing": [
+  "B5"
+ ],
+ "starts_worth_running": [
+  "empty",
+  "given",
+  "square",
+  "triangular",
+  "cubic",
+  "bcc",
+  "fcc",
+  "tesseract"
+ ],
+ "probes_worth_reading": [
+  "d_s",
+  "d_V",
+  "d_w"
+ ],
+ "grouping": "anchored",
+ "class": "settled words",
+ "found": {
+  "paper_and_starts": {
+   "contract": "gsd-class-prediction-1",
+   "laws": 2275,
+   "n": 4096,
+   "starts": {
+    "empty": {
+     "most_common": 0.567,
+     "paper_categories": 0.828,
+     "paper_and_terms": 0.825,
+     "the_other_seven_and_the_law": 0.914
+    },
+    "given": {
+     "most_common": 0.639,
+     "paper_categories": 0.71,
+     "paper_and_terms": 0.788,
+     "the_other_seven_and_the_law": 0.931
+    },
+    "square": {
+     "most_common": 0.67,
+     "paper_categories": 0.769,
+     "paper_and_terms": 0.833,
+     "the_other_seven_and_the_law": 0.938
+    },
+    "triangular": {
+     "most_common": 0.646,
+     "paper_categories": 0.736,
+     "paper_and_terms": 0.824,
+     "the_other_seven_and_the_law": 0.904
+    },
+    "cubic": {
+     "most_common": 0.647,
+     "paper_categories": 0.75,
+     "paper_and_terms": 0.815,
+     "the_other_seven_and_the_law": 0.924
+    },
+    "bcc": {
+     "most_common": 0.594,
+     "paper_categories": 0.716,
+     "paper_and_terms": 0.804,
+     "the_other_seven_and_the_law": 0.92
+    },
+    "fcc": {
+     "most_common": 0.624,
+     "paper_categories": 0.739,
+     "paper_and_terms": 0.818,
+     "the_other_seven_and_the_law": 0.917
+    },
+    "tesseract": {
+     "most_common": 0.664,
+     "paper_categories": 0.754,
+     "paper_and_terms": 0.819,
+     "the_other_seven_and_the_law": 0.934
+    }
+   },
+   "role": {
+    "most_common": 0.662,
+    "paper_and_terms": 0.829
+   },
+   "all_eight": {
+    "most_common": 0.424,
+    "paper_and_terms": 0.596,
+    "distinct": 287
+   },
+   "roles": {
+    "dark": 1505,
+    "changes": 369,
+    "line": 213,
+    "keeps": 123,
+    "to_line": 40,
+    "grows": 25
+   }
+  },
+  "probes": {
+   "d_s": {
+    "words_changed": 9,
+    "of_words": 2520,
+    "anchors_changed": 62,
+    "of_anchored_readings": 588
+   },
+   "d_V": {
+    "words_changed": 113,
+    "of_words": 2520,
+    "anchors_changed": 29,
+    "of_anchored_readings": 588
+   },
+   "d_B": {
+    "words_changed": 2,
+    "of_words": 2520,
+    "anchors_changed": 0,
+    "of_anchored_readings": 588
+   },
+   "d_w": {
+    "words_changed": 0,
+    "of_words": 2520,
+    "anchors_changed": 14,
+    "of_anchored_readings": 588
+   }
+  },
+  "groupings": {
+   "readings": 2298,
+   "anchored_readings": {
+    "d1": 106,
+    "d2": 110,
+    "d3": 237,
+    "d4": 37,
+    "unanchored": 98
+   },
+   "methods": {
+    "anchored": {
+     "outcomes": 33,
+     "law_classes": 78,
+     "pairs_further_than_the_rule": [
+      381,
+      117062
+     ],
+     "law_pairs_moved_by_noise": 0.00391,
+     "laws_moved_by_order": [
+      0,
+      0
+     ]
+    },
+    "complete linkage": {
+     "outcomes": 37,
+     "law_classes": 83,
+     "pairs_further_than_the_rule": [
+      259,
+      113325
+     ],
+     "law_pairs_moved_by_noise": 0.04482,
+     "laws_moved_by_order": [
+      0,
+      0
+     ]
+    },
+    "fixed grid": {
+     "outcomes": 18,
+     "law_classes": 51,
+     "pairs_further_than_the_rule": [
+      10696,
+      128702
+     ],
+     "law_pairs_moved_by_noise": 9e-05,
+     "laws_moved_by_order": [
+      0,
+      0
+     ]
+    },
+    "first example, lowest first": {
+     "outcomes": 31,
+     "law_classes": 72,
+     "pairs_further_than_the_rule": [
+      1399,
+      119135
+     ],
+     "law_pairs_moved_by_noise": 0.02624,
+     "laws_moved_by_order": [
+      24,
+      46
+     ]
+    }
+   }
+  },
+  "grouping_chosen": "anchored",
+  "definitions": {
+   "laws": 315,
+   "draws": 20,
+   "grouping": "anchored",
+   "definitions": {
+    "role": {
+     "classes": 6,
+     "classes_holding_nine_tenths": 3,
+     "law_pairs_moved_by_noise": 0.00584,
+     "laws_moved_in_a_draw": 10,
+     "projects_onto_916": false
+    },
+    "scheme 916": {
+     "classes": 37,
+     "classes_holding_nine_tenths": 16,
+     "law_pairs_moved_by_noise": 0.00513,
+     "laws_moved_in_a_draw": 28,
+     "projects_onto_916": true
+    },
+    "settled words": {
+     "classes": 117,
+     "classes_holding_nine_tenths": 86,
+     "law_pairs_moved_by_noise": 0.00025,
+     "laws_moved_in_a_draw": 30,
+     "projects_onto_916": true
+    },
+    "settled words and outcomes": {
+     "classes": 126,
+     "classes_holding_nine_tenths": 95,
+     "law_pairs_moved_by_noise": 0.00245,
+     "laws_moved_in_a_draw": 125,
+     "projects_onto_916": true
+    }
+   }
+  },
+  "audit": {
+   "laws": 315,
+   "words_back_from_numbers": 313,
+   "noise": {
+    "trials": 200,
+    "laws_a_word_flips": {
+     "0.05": 25,
+     "0.25": 10
+    },
+    "laws_the_916_class_moves": {
+     "0.05": 21,
+     "0.25": 8
+    },
+    "most": [
+     [
+      "ff5f2a29de5e",
+      0.545
+     ],
+     [
+      "a85cdf76e5f6",
+      0.48
+     ],
+     [
+      "6f9e3d3601e9",
+      0.385
+     ],
+     [
+      "b1a8d3b7afc2",
+      0.375
+     ],
+     [
+      "2e7f7050be86",
+      0.37
+     ],
+     [
+      "4803254d74b1",
+      0.365
+     ],
+     [
+      "28f1bec615ad",
+      0.325
+     ],
+     [
+      "ae550548aadd",
+      0.315
+     ],
+     [
+      "5476bce4b66f",
+      0.28
+     ],
+     [
+      "4f669e7465cc",
+      0.27
+     ]
+    ]
+   },
+   "second_size": {
+    "laws_read_at_both": 295,
+    "laws_a_word_changes": 129,
+    "seeds_above": {
+     "1": 295
+    },
+    "by_start": {
+     "bcc": [
+      9,
+      295
+     ],
+     "cubic": [
+      33,
+      295
+     ],
+     "empty": [
+      3,
+      295
+     ],
+     "fcc": [
+      12,
+      295
+     ],
+     "given": [
+      14,
+      295
+     ],
+     "square": [
+      25,
+      295
+     ],
+     "tesseract": [
+      67,
+      295
+     ],
+     "triangular": [
+      39,
+      295
+     ]
+    },
+    "kinds": [
+     [
+      "tesseract: dark to another",
+      27
+     ],
+     [
+      "tesseract: another to kept",
+      26
+     ],
+     [
+      "triangular: another to dark",
+      25
+     ],
+     [
+      "square: another to kept",
+      17
+     ],
+     [
+      "given: dark to empty",
+      12
+     ],
+     [
+      "cubic: another to dark",
+      8
+     ],
+     [
+      "fcc: another to dark",
+      8
+     ],
+     [
+      "cubic: another to kept",
+      8
+     ],
+     [
+      "cubic: dark to another",
+      7
+     ],
+     [
+      "cubic: a line to another",
+      5
+     ],
+     [
+      "bcc: another to kept",
+      5
+     ],
+     [
+      "bcc: another to dark",
+      3
+     ]
+    ]
+   },
+   "projection": {
+    "laws": 315,
+    "keys_916_from_numbers": 313
+   },
+   "zones": {
+    "zones_with_two_or_more": 52,
+    "zones_whose_members_differ": 24
+   },
+   "record": {
+    "outcome_names_used_twice": [
+     "O44db71"
+    ],
+    "class_block_made": "2026-12-03T00:03:15Z",
+    "dex_made": "2026-12-03T14:46:24Z",
+    "class_block_zones": 98,
+    "dex_zones": 128
+   }
+  },
+  "inputs": {
+   "bundle": "study_185_2026-12-03T14-43-59Z",
+   "dex": "dex.json",
+   "dex_sha256": "8b568d4a772ae24bb749ba6a352d205db4045d6aecf2ddd97b76cf36e87fcfab",
+   "table_cells": 2584
+  }
+ }
+}

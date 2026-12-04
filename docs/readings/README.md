@@ -90,6 +90,22 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `damaged_torus_1_judged.md` (it does not pass: seven of nine predictions hold, D1 and D8 fail on a torus caught a few
   edges from whole at beta 2; no damage from 1 in 256 up is mended by the law's own moves or by the local walk at
   any temperature, and the whole torus melts at beta 1).
+* Whether the survey's moves can reach a geometry at all, reading C (945, `tools/reach_geometry.py`): its criterion,
+  `graph_scale_dynamics/resources/readings/reach_geometry_criterion_1.json`, committed before any of its seeds ran;
+  the 31 runs, `graph_scale_dynamics/resources/readings/reach_geometry_1_runs.json`; judged,
+  `graph_scale_dynamics/resources/readings/reach_geometry_1_judged.json`, and as a page here,
+  `reach_geometry_1_judged.md` (R3 fails, the rest hold: no arm brings P1's chain from empty to its lattice; a hundred
+  times the sweeps reaches 0.78 of the torus's energy at 1,024 and 0.75 at 4,096, cooled to beta 8 0.83, 0.79 and
+  0.73 at 16,384, and a cooling to beta 2 ends below the same sweeps at beta 2).
+* What a class is, reading B (945, `tools/class_reading.py`): its criterion,
+  `graph_scale_dynamics/resources/readings/class_reading_criterion_1.json`, committed after the sandbox preview it
+  names; judged on study 185's bundle and dex 185, `graph_scale_dynamics/resources/readings/class_reading_1_judged.json`,
+  and as a page here, `class_reading_1_judged.md` (B5 fails, the rest hold: the paper and the law's terms predict 79
+  to 83% of each start's word, every start adds to the other seven, the outcomes are grouped anchored, and the class
+  949 reads is the eight settled words, the outcomes moving eight times the law pairs under noise).
+* Study 185's record (945, `tools/study_record.py`), the reference 186 is read against: every law of dex 185 with its
+  words at 4,096 and 16,384 and its scheme 916 class, and every zone,
+  `graph_scale_dynamics/resources/readings/study_185_record.json`.
 * Whether the dex's parked keepers mend a lattice or only keep one that is whole (926, `tools/mender_screen.py`):
   the laws the dex of study 183 classes as keeping a lattice, each with the lattices it keeps,
   `graph_scale_dynamics/resources/readings/mender_screen_1_keepers.json`, written from the operator's dex before the

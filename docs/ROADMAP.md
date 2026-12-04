@@ -231,6 +231,15 @@ Open, none waiting:
 
 ## Planned builds, in order
 
+**Planned, 945 to 953: the overhaul** (the operator, 2026-12-03 18:30; `docs/agent/OVERHAUL.md`, every build's
+acceptance there). 945, made: readings B and C, the design, the audits, 185's record, GSD B945. 946 the dex of contract
+3 with its calibration table inside; 947 schema 3, seeds, chain runs and readings as rows beside the old tables; 948
+the seed policy (tied or islands) and the registry of starts; 949 the class reader on B's answer (the eight settled
+words, the anchored outcomes beside); 950 classes, zones and the study's state as rows, batches; 951 the pages and
+readers on the rows; 952 study 186 ready as the proof run; 953 the handover, a consolidation. After it: the
+replications on the lean pipeline, a short paper and letters to their authors; replica exchange or a graph grown node
+by node, since no run of P1 from empty reaches its lattice (945, reading C).
+
 **Made, 885 to 891**, the zone map's road (`docs/agent/ZONE_MAP.md`; the operator's words in each build's notes and
 in `docs/HISTORY.md`): 885 one order for runs and probes, zones named Z1, a lucky hit; 887 study 178, a dex read in as
 its own campaign and verified first, the first zone chosen to confirm fast; 888 the dex read again to 4,096 law by

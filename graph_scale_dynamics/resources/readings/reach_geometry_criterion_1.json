@@ -1,0 +1,94 @@
+{
+ "contract": "gsd-reach-geometry-criterion-1",
+ "committed_utc": "2026-12-03T17:44:30Z",
+ "committed_before": "any run of the seeds it names, and its commit comes before the first of them is started. While the harness was written it was tried on seed 5 at 1,024 (250 sweeps and 2,500 at beta 2, and cooled from beta 0.5 to 2 over 2,500) and at 4,096 (250 sweeps); those runs are why the arms are where they are, and no number of theirs is a result",
+ "question": "The zoom-out of 2026-12-03, direction C, agreed by the operator at 18:30 ('Agree with all recommendations, make all the builds'): can the survey's moves reach a geometry at all? P1's lowest energy is the square torus, and the chain from empty ends well short of it as the fleet runs it (931's D7). If a hundred times the sweeps, or a slow cooling, brings the chain from empty to the torus, a negative of the survey is the dynamics' and not the law's; if neither does, the negatives stay bounded by the dynamics, and the paper must say so",
+ "harness": "graph_scale_dynamics/research/reach_geometry.py and tools/reach_geometry.py: damaged_torus.py's run (the engine a fleet's worker resolves on the host, the Rust engine where it is built), one run a seed holding the chain from empty and the whole square torus given beside it; a cooled arm uses the language's own dynamics.cooling (beta rising in a straight line from from_beta to the law's beta over every sweep of the run), which the engines already run. No source of an engine is changed and no budget of work is set",
+ "law": "P1 of positive_control_criterion.json as it stands there: degree_anchor k=4 at 5, induced_square_count at -6, square_edge_overlap at 1; moves add 0.425, delete 0.425, swap 0.15, no locality. Only beta, the sweeps and the cooling change between the arms",
+ "seeds": [
+  94501,
+  94502,
+  94503
+ ],
+ "arms": [
+  {
+   "name": "as run",
+   "beta": 2.0,
+   "sweeps": 250,
+   "sizes": [
+    1024,
+    4096
+   ]
+  },
+  {
+   "name": "ten times longer",
+   "beta": 2.0,
+   "sweeps": 2500,
+   "sizes": [
+    1024,
+    4096
+   ]
+  },
+  {
+   "name": "a hundred times longer",
+   "beta": 2.0,
+   "sweeps": 25000,
+   "sizes": [
+    1024,
+    4096
+   ]
+  },
+  {
+   "name": "cooled to beta 2",
+   "beta": 2.0,
+   "from_beta": 0.5,
+   "sweeps": 25000,
+   "sizes": [
+    1024,
+    4096
+   ]
+  },
+  {
+   "name": "cooled to beta 8",
+   "beta": 8.0,
+   "from_beta": 0.5,
+   "sweeps": 25000,
+   "sizes": [
+    1024,
+    4096,
+    16384
+   ],
+   "seeds_at": {
+    "16384": 1
+   }
+  }
+ ],
+ "arms_words": "five arms on the three seeds at 1,024 and 4,096, and the coldest on the first seed at 16,384: 31 runs, about 35 minutes of one core (a run at 4,096 of 25,000 sweeps about two minutes, the one at 16,384 about ten). On the first seed every end graph and the plain torus are read by the probes (research/chained_family.read_graph: d_s, the half-volume radius, the largest component)",
+ "roles": {
+  "as_run": "as run",
+  "longer": [
+   "as run",
+   "ten times longer",
+   "a hundred times longer"
+  ],
+  "cooled": "cooled to beta 2",
+  "coldest": "cooled to beta 8"
+ },
+ "read_at_each_end": "its energy as a share of the torus's (the torus's energy is the law's lowest, -4 a node), the squares a node (the torus holds one), the share of nodes at degree 4, its mean degree; on the first seed d_s and the half-volume radius beside the plain torus's",
+ "bands": {
+  "as_run_below": 0.85,
+  "torus_kept_at_least": 0.99,
+  "reached_share_at_least": 0.98,
+  "reached_squares_at_least": 0.95
+ },
+ "predictions": {
+  "R1": "the control as 931 read it: as run, the chain from empty ends below 0.85 of the torus's energy on every seed at both sizes, and the torus given beside it is kept (at least 0.99 of its energy on every seed)",
+  "R2": "longer helps: at beta 2 the median share of the chain from empty rises from 250 to 2,500 to 25,000 sweeps, at both sizes",
+  "R3": "cooling helps beyond length: cooled from beta 0.5 to 2 over 25,000 sweeps, the chain from empty ends above the same 25,000 sweeps at beta 2 (medians), at both sizes",
+  "R4": "no arm reaches the lattice: at neither size does any arm end the chain from empty on every seed at 0.98 or more of the torus's energy with 0.95 or more squares a node",
+  "R5": "it is harder the larger the graph: in the coldest arm the median share falls from 1,024 to 4,096 to 16,384"
+ },
+ "not_predicted": "the shares themselves; what the torus given does when the run begins at beta 0.5 (it may melt and form again); replica exchange and a graph grown node by node, which the engines do not run and which are the next ways to try; any law but P1",
+ "passes": "when R1 to R5 hold on these runs",
+ "what_follows": "R4 holding: the survey's moves do not bring the chain from empty to P1's lattice at 4,096 even a hundred times longer or cooled, so a law the survey finds growing no dimension is bounded by its dynamics, and the paper says so; replica exchange and a growing N are named as the next ways to sample, outside builds 945 to 953. R4 failing at an arm and size: the moves can reach the lattice there, and the cheapest such arm is offered to the operator as a chain a design could add (the engines run cooling already), after 953. Any prediction failing is named with its numbers and no band is moved"
+}

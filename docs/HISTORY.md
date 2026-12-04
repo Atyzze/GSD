@@ -2241,6 +2241,21 @@ made; a time without a Z is the operator's local time.
   when the cut colum itself is already showing"). 942. The passphrase is the folder's own file, never the build's,
   said to them before it was made. Why work passes the cap was answered the same day (93 of 37,726 seeds, every one in
   its first chunk, priced from the size below); pricing it from the two sizes below was asked as 943.
+* **The overhaul's plan, the reading first** (2026-12-03 15:53 to 18:30). The brief: "full analysis of data & code
+  please; then recommend road map for the coming 8 builds; the focus being on reviewing whether or not our
+  auto-classification system is sound and whether or not it can be improved, and secondly, reviewing/restructuring
+  all our data with the only limitation with still needing to be compatible with loading in the dex from 185 though it
+  may however export dex in a new better format/table/schema, ideally the callibration table also does not need to be
+  rerun and that should be contained within the dex; at the end of the 8 builds, it should be able to run study 186
+  and give similar enough numbers to make sure our science has remained unchanged [...] and a final 9th build as the
+  handover/consolidation build". On the starts: "perhaps we need to in general generalize adding more latice starts as
+  well, as many as you like, letting the operator hand select which to turn on/off and it can always be selectively
+  later turned on and filled in where needed instead of on by default everywhere"; on the header: "GSD B945". At 18:10,
+  before the starts and classes are redone: what a class is for, the phenotypes and the zones, and sharing the work
+  with the scientists whose papers it reproduces ("simplification, generalizability, and things just being as a
+  result more lean, better compressed, better explained"). At 18:30: "Agree with all recommendations, make all the
+  builds". 945 read what a class is (B) and whether the moves reach a lattice (C) before anything is built; the plan
+  is `docs/agent/OVERHAUL.md`.
 * **The overhaul, and the handover before it** (2026-12-03 13:26 to 14:21). On the law page: "when I click push
   to, it doesnt just push to that, it also redoes every single seed from scratch [...] so that's not correct";
   "within 4-8s the page should start reflecting that you've queued up more seed(s)"; when that stops work put first,
