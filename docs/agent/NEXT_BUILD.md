@@ -1,27 +1,25 @@
-# The next build is 951
+# The next build is 952
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 951, the pages and readers on the rows; batches
+## Where to begin: 952, study 186 ready as the proof run
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
 this page and **`docs/agent/OVERHAUL.md`**, the plan of 945 to 953 the operator agreed to on 2026-12-03 at 18:30
-("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 950
-are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 950 were delivered as
-their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-950` and open their
-pull requests before 951's.
+("Agree with all recommendations, make all the builds"), and `CLAUDE.md`'s rules for a shared repository. 871 to 951
+are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 951 were delivered as
+their archives alone: take each tree onto `build-937` in turn, push them as `build-938` to `build-951` and open their
+pull requests before 952's.
 
-**951** (`docs/agent/OVERHAUL.md`, "The builds"): a law's page and the Map read the class first (its eight settled
-words, `classes/reader.py`, 916's class as its projection, each start's outcome beside), each start's curves and
-controls from the rows (`operations/rows.py`: `rung_readings`, `chain_runs`, `zones`, `zone_edges`, `law_class`);
-and, moved from 950 (`docs/build_notes/BUILD950_NOTES.md`), campaigns said as batches with their role wherever an
-operator reads them, "campaign" kept only where a frozen source or a stored name reads it.
+**952** (`docs/agent/OVERHAUL.md`, "Study 186: the proof run"): 186's design (dex 185 read again on 185's own seeds and
+seed policy, tied, scheme 916 acting, the new classes beside and not acting, two settling seeds at 16,384), its
+criterion committed first, a tool comparing a 186 bundle with `study_185_record.json` (chains to the bit,
+numbers to the digits dex 185 stores, words and 916 classes, decisions replayed, zones), and 935's design for 186
+(seeds 3 to 5) renumbered 187. **Acceptance**: a rehearsal of 20 laws of dex 185 passes the comparison whole.
 
-**Acceptance**: the UI smoke cases on real rows; every reader of this page on the new bundle; the full lane.
-
-**What 950 left open**: the seed looked up by its identity (953 decides).
+**What 951 left open** (`docs/build_notes/BUILD951_NOTES.md`): "batches" on every page and file, after 953.
 
 ## Reading a study's bundle
 
@@ -43,6 +41,9 @@ in 839's, 173's predictions in `study_173_criterion.json`; no bundle is in the t
     python3 tools/budget_reading.py <bundle> --md <dir>/budgets.md          # seeds cut, laws stopped, by size
     python3 tools/bundle_growth.py <bundle> --json <dir>/growth.json --md <dir>/growth.md   # what grows (2 min)
     python3 tools/design_on_a_bundle.py <bundle> --design 173                # 173's rules on it, its predictions (12 s)
+
+From 951 a bundle's `tables/` also holds the rows (`readings`, `rung_readings`, `zones`, `zone_edges`, `classes`,
+`law_class`, `outcomes`; `tables/README.json` names each), read as rows with no nested JSON to undo.
 
 Then "The pilots" of `docs/OPERATIONS.md`: `pilot_reading.py` and `disordered_reading.py bundle` on the unpacked
 folder, `study_baseline.py`, `fleet_reading.py`, `starts_bundle.py`, `score_list.py`. In a clone, copy the tree's

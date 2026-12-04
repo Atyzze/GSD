@@ -1228,6 +1228,15 @@ async function pageChecks() {
       starts: [['empty', 'empty', 'nothing', 'nothing', null, []], ['square', 'another', 'thickened', 'another', 2.01, ['apart']],
         ['bcc', 'kept', 'untouched', 'its own', 3.0, []]] },
     dex: { zone: 4, class: 25, name: 'changes square, keeps bcc', found: 'K3f9a1c' }, place: { region: null, how: 'in focus now' },
+    settled: { contract: 'gsd-classes-1', name: 'kept: bcc; another: square; dark: empty, random, triangular, cubic, fcc, 4D',
+      words: { empty: 'dark', given: 'dark', square: 'another', triangular: 'dark', cubic: 'dark', bcc: 'kept', fcc: 'dark', tesseract: 'dark' },
+      did: {}, projection_916: 'changes square, keeps bcc', anchors: { square: null, bcc: 'd3' }, unsettled: ['fcc'],
+      rule: "a law's class is the word each of its eight starts ends as where that word is the same one size up" },
+    curves: { bcc: [{ n: 4096, d_s: [3.01, 0.04], d_V: [3.1, 0.05], d_B: [null, null], d_w: [2.02, 0.03], mean_degree: 8.0, giant_fraction: 1,
+                      control: { n: 4096, d_s: 2.97, d_V: 3.04, d_B: null, d_w: 2.0 } },
+                    { n: 1024, d_s: [2.9, 0.05], d_V: [3.0, 0.06], d_B: [null, null], d_w: [2.0, 0.04], mean_degree: 8.0, giant_fraction: 1, control: null }],
+              square: [{ n: 4096, d_s: [2.01, 0.02], d_V: [2.2, 0.05], d_B: [null, null], d_w: [2.1, 0.03], mean_degree: 4.4, giant_fraction: 1,
+                         control: { n: 4096, d_s: 1.98, d_V: 2.05, d_B: null, d_w: 2.0 } }] },
     scores: { frozen: { score: 27, of: 27, parts: {}, said: 'the score a law was recorded with' },
       makes: { score: 2.5, of: 26, parts: { square: 2, given: 0.5 }, late: [], said: 'what a law makes or changes' } },
     zones: [{ how: 'its centre', label: 'S182-C8-G94', region: 'Z6', stage: 'mapped', edges: 2, held: 1, held_to: null,
@@ -1368,6 +1377,18 @@ async function pageChecks() {
     '1.1 GiB', '4.5 GiB', 'about 1.4 h', 'N^1.38', 'N^0.56', ' auto',
     'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)', '60 s left', '8 min left', '85 min left'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
+  });
+  const settledName = nodesWhere(place[0], (n) => hasClass(n, 'place-settled-name'))[0];
+  if (!settledName || String(settledName.textContent) !== placePayload.settled.name) throw new Error(`951: a law's class by its eight settled words is not on its class line: ${placeText}`);
+  if (!String(settledName.attributes.title).includes('unsettled, the size above reads another word: fcc')) throw new Error('951: the unsettled start is not named for a pointer resting on the class');
+  if (placeText.indexOf(placePayload.settled.name) > placeText.indexOf('scheme 916: changes square, keeps bcc')) throw new Error(`951: the class does not come first, scheme 916's after it as its projection: ${placeText}`);
+  ['square another', 'bcc kept d3'].forEach((wanted) => {
+    if (!placeText.includes(wanted)) throw new Error(`951: each start's outcome is not beside the class: "${wanted}" in ${placeText}`);
+  });
+  const curveTables = nodesWhere(place[0], (n) => hasClass(n, 'start-curves'));
+  if (curveTables.map((n) => n.attributes['data-start']).join(' ') !== 'square bcc') throw new Error(`951: each start's curves are not drawn in the starts' order: ${curveTables.map((n) => n.attributes['data-start']).join(' ')}`);
+  ['2.01 \u00b1 0.02', '(1.98)', '2.90 \u00b1 0.05', '3.01 \u00b1 0.04', '(2.97)', '8.000'].forEach((wanted) => {
+    if (!placeText.includes(wanted)) throw new Error(`951: a start's reading or its control lattice is not on the page: "${wanted}" in ${placeText}`);
   });
   const className = nodesWhere(place[0], (n) => hasClass(n, 'place-class-name'))[0];
   ['its eight starts at N=4,096', 'on a threshold, classed as recorded: bcc', 'read by scheme 915'].forEach((wanted) => {

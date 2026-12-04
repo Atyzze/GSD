@@ -206,6 +206,22 @@ function zoneNamed(name,scope=document,law=null){
   }catch(_e){ return; }
 }
 let PLACE_LIVE=null;
+function startCurves(curves){
+  const order=['empty','given','square','triangular','cubic','bcc','fcc','tesseract'], called={given:'random',tesseract:'4D'};
+  const probes=['d_s','d_V','d_B','d_w'];
+  const cell=(v,c)=>{ const x=(v||[])[0], se=(v||[])[1]; if(x==null) return el('td',{class:'muted'},'\u2014');
+    return el('td',{title:c==null?'no control lattice for this start at this size':`its control lattice, untouched, reads ${(+c).toFixed(3)}`},
+      (+x).toFixed(2)+(se!=null?` \u00b1 ${(+se).toFixed(2)}`:''),c==null?'':el('span',{class:'muted'},` (${(+c).toFixed(2)})`)); };
+  const box=el('details',{class:'law-start-curves'},el('summary',{},'each start over N, beside its control lattice in brackets'));
+  order.filter(s=>(curves[s]||[]).length).forEach(start=>{
+    const t=el('table',{class:'candidate-place-ranges start-curves','data-start':start},
+      el('thead',{},el('tr',{},el('th',{},called[start]||start),el('th',{},'N'),...probes.map(q=>el('th',{},q)),el('th',{},'mean degree'))));
+    const body=el('tbody',{});
+    curves[start].slice().sort((a,b)=>a.n-b.n).forEach(row=>{ const c=row.control||{};
+      body.append(el('tr',{},el('td',{},''),el('td',{},placeNumber(row.n)),...probes.map(q=>cell(row[q],c[q])),
+        el('td',{},row.mean_degree==null?'\u2014':(+row.mean_degree).toFixed(3)))); });
+    t.append(body); box.append(t); });
+  return box; }
 function placeBlock(law,campaign,again=false){
   if(again&&PLACE_LIVE&&PLACE_LIVE.law===law) return el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'});
   const box=el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'},el('span',{class:'muted'},'its class, its zone and what a push would cost: being read'));
@@ -224,10 +240,15 @@ function placeBlock(law,campaign,again=false){
     const fold=el('button',{class:'place-fold',type:'button',title:'fold the controls into their first line, to see more of the plots; the page remembers it','aria-expanded':folded?'false':'true'},folded?'\u25b8':'\u25be');
     fold.onclick=()=>{ const on=!String(controls.getAttribute('class')||'').includes('place-folded'); controls.setAttribute('class',on?'law-controls place-folded':'law-controls'); folding(on); fold.textContent=on?'\u25b8':'\u25be'; fold.setAttribute('aria-expanded',on?'false':'true'); };
     const classLine=el('div',{class:'candidate-place-line'},el('b',{},'class '));
-    if(k){ classLine.append(placeStrip(k.starts,k.shapes),' ',el('b',{class:'place-class-name',title:[k.role_words,k.at_n?`its eight starts at N=${placeNumber(k.at_n)}`:'',p.conditions_from||'',k.said||'',k.steadied&&k.steadied.length?`on a threshold, classed as recorded: ${k.steadied.join(', ')}`:'',k.scheme?`read by scheme ${k.scheme}`:''].filter(Boolean).join('; ')},k.name),el('span',{class:'muted'},dex.zone!=null?` \u00b7 ${dex.found?`class ${dex.found}, `:''}zone ${dex.zone} of the Dex and Top pages`:''));
+    const settled=p.settled;
+    if(settled) classLine.append(el('b',{class:'place-settled-name',title:[settled.rule||'',(settled.unsettled||[]).length?`unsettled, the size above reads another word: ${settled.unsettled.map(s=>s==='given'?'random':s==='tesseract'?'4D':s).join(', ')}`:''].filter(Boolean).join('; ')},settled.name),' ');
+    if(k){ classLine.append(placeStrip(k.starts,k.shapes),' ',el(settled?'span':'b',{class:'place-class-name',title:[k.role_words,k.at_n?`its eight starts at N=${placeNumber(k.at_n)}`:'',p.conditions_from||'',k.said||'',k.steadied&&k.steadied.length?`on a threshold, classed as recorded: ${k.steadied.join(', ')}`:'',k.scheme?`read by scheme ${k.scheme}`:''].filter(Boolean).join('; ')},settled?`scheme 916: ${k.name}`:k.name),el('span',{class:'muted'},dex.zone!=null?` \u00b7 ${dex.found?`class ${dex.found}, `:''}zone ${dex.zone} of the Dex and Top pages`:''));
       if(k.parked) classLine.append(el('span',{class:'dex-chip warn',title:k.parked},'parked')); }
     else classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
     box.append(classLine);
+    if(settled&&settled.anchors&&Object.keys(settled.anchors).length) box.append(el('div',{class:'candidate-place-line place-outcomes'},el('b',{},'outcomes '),
+      Object.entries(settled.anchors).map(([s,a])=>el('span',{class:'dex-chip',title:a?`reads like the calibration table's ${a} lattice within the instrument's margin`:'reads like no calibration lattice'},`${s==='given'?'random':s==='tesseract'?'4D':s} ${settled.words[s]}${a?' '+a:''}`))));
+    if(p.curves&&Object.keys(p.curves).length) box.append(startCurves(p.curves));
     const pushedNow=p.push, going=pushSummary((p.runs||{}).sizes);
     const sc=p.scores;
     if(sc){ const made=sc.makes||{}, frozen=sc.frozen||{}, parts=Object.entries(made.parts||{}).map(([name,v])=>`${name==='given'?'random':name} ${v}`).join(', ');

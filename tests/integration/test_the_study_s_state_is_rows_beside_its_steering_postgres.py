@@ -106,3 +106,33 @@ def test_the_class_reader_s_block_reads_as_classes_law_class_and_outcomes(isolat
             ("dark: empty, square", 1, ["dark", "dark"], {"the rest dark": 1})]
         assert rows.law_class(repo) == block["law_class"]
         assert rows.outcomes(repo) == [{"name": "kept d2", "readings": 2, "laws": 2, "starts": {"square": 2}}]
+
+
+def test_a_study_bundle_carries_the_rows_as_tables(isolated_postgres_schema):
+    import gzip
+
+    from graph_scale_dynamics.classes import reader
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.operations import focus, rows
+    from graph_scale_dynamics.reporting import study_tables
+
+    init_db(isolated_postgres_schema.dsn)
+    with Repo(isolated_postgres_schema.dsn) as repo:
+        focus.save(repo, _state())
+        repo.put_study_state(reader.ROW, json.dumps({"classes": [{"name": "kept: square", "key": ["kept"], "laws": 1,
+                                                                  "zones": [1], "projection_916": {"keeps square": 1},
+                                                                  "outcomes": {"kept d2": 1}}],
+                                                     "law_class": {LAW: "kept: square"},
+                                                     "outcomes": [{"name": "kept d2", "readings": 1, "laws": 1,
+                                                                   "starts": {"square": 1}}]}))
+        found = study_tables.tables(repo, [])
+        zones = rows.zones(repo)
+    readme = json.loads(found["README.json"])["tables"]
+    read = {name: [json.loads(line) for line in gzip.decompress(found[name]).splitlines()]
+            for name in study_tables.row_tables()}
+    assert {name: readme[name]["rows"] for name in study_tables.row_tables()} == {
+        "readings.ndjson.gz": 0, "rung_readings.ndjson.gz": 0, "zones.ndjson.gz": 2, "zone_edges.ndjson.gz": 2,
+        "classes.ndjson.gz": 1, "law_class.ndjson.gz": 1, "outcomes.ndjson.gz": 1}
+    assert read["zones.ndjson.gz"] == json.loads(json.dumps(zones, default=str))
+    assert read["law_class.ndjson.gz"] == [{"law": LAW, "class": "kept: square"}]
+    assert read["classes.ndjson.gz"][0]["projection_916"] == {"keeps square": 1}

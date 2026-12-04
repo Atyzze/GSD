@@ -4394,6 +4394,24 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
   if (!getElementById('topRegister').innerHTML.includes('no register yet')) throw new Error('a folder that has written no dex says so');
 });
 
+check('951: the Top page reads the classes the class reader wrote with the dex: each by its eight settled words, its laws and zones, scheme 916 as its projection, the outcomes beside', () => {
+  const top = sandbox.GSD_TOP;
+  const classes = { contract: 'gsd-classes-1', rule: "a law's class is the word each of its eight starts ends as", laws: 3, written_utc: '2026-12-03T21:00:00Z',
+    classes: [{ name: 'kept: square; dark: empty, random', words: ['dark', 'dark', 'kept'], laws: 2, zones: [1, 2], projection_916: { 'keeps square': 2 }, outcomes: { 'kept d2': 2 } },
+              { name: 'dark: empty, random, square', words: ['dark', 'dark', 'dark'], laws: 1, zones: [3], projection_916: { 'the rest dark': 1 }, outcomes: {} }],
+    outcomes: [{ name: 'kept d2', readings: 2, laws: 2, starts: { square: 2 } }] };
+  const base = { contract: 'gsd-push-1', focus: true, laws_read: 3, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'zone', why: '' }, register: null };
+  top.render(Object.assign({}, base, { classes }));
+  const html = getElementById('topClasses').innerHTML;
+  for (const want of ['3 laws in 2 classes', 'read when the dex was written at 2026-12-03T21:00:00Z', '<td>kept: square; dark: empty, random</td><td class=num>2</td>',
+                      'keeps square <span class=muted>(2)</span>', 'kept d2 <span class=muted>2</span>', '<b>outcomes</b>', 'title="2 laws, 2 readings">kept d2</span>']) {
+    if (!html.includes(want)) throw new Error(`951: the classes on the Top page lack "${want}": ${html.slice(0, 2000)}`);
+  }
+  if (html.indexOf('kept: square; dark: empty, random') > html.indexOf('dark: empty, random, square')) throw new Error('951: the classes stand as the rows gave them, most laws first');
+  top.render(Object.assign({}, base, { classes: null }));
+  if (!getElementById('topClasses').innerHTML.includes('the classes arrive with the first dex this folder writes')) throw new Error('951: a folder that has written no dex says its classes are to come');
+});
+
 check('938: the Top page lists every zone in one table, a leaderboard by the deepest N in the dex then here, each column sorted on a press and filtered as typed', () => {
   const top = sandbox.GSD_TOP;
   const zone = (more) => Object.assign({ zone: 9, status: 'mapped', class: 'keeps bcc; the rest another dimension', found: 'K3f9a1c', dynamics: 'zero temperature',

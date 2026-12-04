@@ -660,6 +660,23 @@ role, central law, centre, the size it holds to) and `zone_edges` (one row an ed
 bracket, the laws either side, whether it held), and from the newest dex the folder wrote (`dex.write_folder` keeps
 its class block as the row `classes`), `classes`, `law_class` and `outcomes`. `operations/rows.py` reads them.
 
+## The pages on the rows (951)
+
+**A law's page reads its class first.** `law_place.reading` (`gsd-law-place-2`) carries `settled`: the law's class
+as the class reader reads it (`classes/reader.py`: the eight settled words, the unsettled named, each start's sub-word,
+scheme 916's class as its projection) and each start's anchor (`classes/outcomes.anchor_of` against the table in
+force: the lattice it reads like, d1 to d4, or none). `candidate.html` says the class by its words first on the class
+line, then the strip of the eight starts, then scheme 916's class as its projection, and the starts' outcomes beside
+(`place-settled-name`, `place-outcomes`). **Each start over N beside its control**: `law_place.curves_of` reads the
+law's `rung_readings` rows (947) in its campaign, each start's d_s, d_V, d_B and d_w with their standard errors at
+each N, beside its own lattice untouched at the nearest size of the calibration table
+(`observability/starts_reading.table_references`), the control; the page draws them folded under the class
+(`startCurves`). **The Top page reads the classes** (`focus_route.classes_of`, the `classes` and `outcomes` rows of
+the newest dex the folder wrote): each class by its words, its laws and zones, 916's classes it projects to, its
+outcomes. **A study bundle carries the rows** (`reporting/study_tables.row_tables`): `readings`, `rung_readings`,
+`zones`, `zone_edges`, `classes`, `law_class` and `outcomes` as gzip NDJSON beside the tables it carried, each named
+in `tables/README.json`, read as rows by pandas or duckdb with no nested JSON to undo.
+
 ## The seed policy and the registry of starts (948)
 
 **Tied or islands.** A campaign's `sampling_contract.seed_policy` names how a seed's chains run
@@ -1215,7 +1232,7 @@ confirm size); `waits_on` counts their seeds running and queued and says so in w
 and its probes are being read. The Map page draws the line under the law in focus with the searches aside.
 
 **The law a row shows, the place of the law in focus, and a law's place** (914, `dex_groups.shown`,
-`focus.placed`, `operations/law_place.py`, `gsd-law-place-1`, `/api/focus/law`). A zone's and a class's law to show
+`focus.placed`, `operations/law_place.py`, `gsd-law-place-1`, 2 from 951, `/api/focus/law`). A zone's and a class's law to show
 is the centre a search stood or stands on (`centres_of`), then the law read to the largest size (`depths_known`: the
 check's sizes and the depths), then the best score, with the reason; the reading computes it, the kept state is not
 written on. The law in focus carries `place`: its candidate zone's number, its class and the region of the study it

@@ -236,10 +236,10 @@ acceptance there). 945, made: readings B and C, the design, the audits, 185's re
 contract 3 with its calibration table inside, the bundle's copies kept once; 947, made: schema 3, seeds, chain runs and
 readings as rows beside the old tables; 948, made: the seed policy (tied or islands) and the registry of starts; 949,
 made: the class reader on B's answer (the eight settled words, the anchored outcomes beside); 950, made: the study's
-state as rows, the zones, their edges and the classes as views; 951 the pages and readers on the rows, batches; 952
-study 186 ready as the proof run; 953 the handover, a consolidation. After it: the replications on the lean pipeline, a
-short paper and letters to their authors; replica exchange or a graph grown node by node, since no run of P1 from empty
-reaches its lattice (945, reading C).
+state as rows, the zones, their edges and the classes as views; 951, made: the pages and readers on the rows (batches
+after 953); 952 study 186 ready as the proof run; 953 the handover, a consolidation. After it: the replications on the
+lean pipeline, a short paper and letters to their authors; replica exchange or a graph grown node by node, since no run
+of P1 from empty reaches its lattice (945, reading C).
 
 **Made, 885 to 891**, the zone map's road (`docs/agent/ZONE_MAP.md`; the operator's words in each build's notes and
 in `docs/HISTORY.md`): 885 one order for runs and probes, zones named Z1, a lucky hit; 887 study 178, a dex read in as
