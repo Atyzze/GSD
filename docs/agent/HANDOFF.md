@@ -25,8 +25,13 @@ and dex (00:16Z), taken before either press: the overhaul moved no science; P1 a
 every failure is a reading of other chains or of fewer seeds, named law by law
 (`graph_scale_dynamics/resources/readings/study_186_judged.json`, `docs/build_notes/BUILD959_NOTES.md`); its bundle of
 08:26Z reads the same, the ladder and ring adding almost nothing (960). **Since 2026-12-05** three builds clean
-before 187, which runs as the stabilization study (the operator, 12:01 and 12:17; `docs/agent/NEXT_BUILD.md`, 968
-to 970). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from
+before 187, the stabilization study (the operator, 12:01 and 12:17). **187 is ready to start (968)**: its third
+criterion (`study_187_criterion_3.json`) reads first whether the cleaning moved anything on the runs it shares with
+186 (S1 to S3), then 185's predictions and the zone-edge question against the edges 186 found itself; its reader
+ran dry on 186's last bundle (`docs/build_notes/BUILD968_NOTES.md`; next, `docs/agent/NEXT_BUILD.md`, 969 to 971).
+**A dex keeps a zone's first mapping** (found at 968): 45 of the 50 zones dex 186 records edges for carry edges of
+studies 178 to 184, about 45% of which 185 and 186 each found elsewhere on the same seeds; what a dex should record
+is the operator's to say after 187 (970). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from
 its longest run among the campaigns of the same study and starts, its own on a tie; the pages' readings and the
 law page reads it too since 962; a campaign's own report and the decider read the campaign's own runs.
 A dex is read by `tools/dex.py register`, `tools/class_compression.py`, `tools/paper_keepers.py` and, since 945,
@@ -101,8 +106,8 @@ first half (two presses and a count dropped, the push and the controls named whe
 seed's memory (`push.ONE_PRICE`) and one push list (`push.listing`); 964 what nothing calls taken out; 965 the
 per-seed view reading the chain from empty; 966 the housekeeping (two dead tables and two tools out, the rest read
 and left with its reason); 967 no depth campaign, the push's step named for what it is, campaign where the pages said
-batch. What 929 to 967 made: `docs/WHERE_WE_ARE.md`, "What 800 to 967 changed"; in full, each build's notes. 968
-writes 187's third criterion and starts it as the stabilization study.
+batch. What 929 to 968 made: `docs/WHERE_WE_ARE.md`, "What 800 to 968 changed"; in full, each build's notes. 968
+wrote 187's third criterion and ran its reader dry on 186; the operator starts 187, and 969 reads and judges it.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -120,7 +125,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 967: `docs/WHERE_WE_ARE.md`, "What 800 to 967 changed".
+184. 928: the handover. 929 to 968: `docs/WHERE_WE_ARE.md`, "What 800 to 968 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -342,11 +347,12 @@ again after the paper's three studies, on the final probes, with a criterion wri
   186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running
   since 2026-12-04, read so far at 955, 957 and 958, judged whole at 959 on its bundle and dex taken before the
   presses and read again at 960 (the same); 187 is read against that dex, `dex_186_2026-12-05T00-16-12Z` (957), and
-  starts on the cleaned build as the stabilization study (968). **Answered 2026-12-05 12:17** (to six decisions of
+  starts on 968 in a new folder as the stabilization study, its third criterion committed (968; **said at 968**: its
+  P11 reads against the edges 186 found itself and its P3 band is 26 to 43; **asked at 968**: after 187, should a
+  dex record a zone's latest search). **Answered 2026-12-05 12:17** (to six decisions of
   12:05; **asked at 965 and answered 17:32**: the housekeeping of 966 before 187; **asked at 966 and answered 18:56**: the focus's depth names renamed to the push before 187, and campaign the pages' one word, both made at 967): the ladder and ring campaign and the recompute press dropped, the tools of finished pilots and studies
   archived, the standing controls' ladder to 1,048,576, one price of a seed's memory for the table and the push, the
-  pages saying class and zone; the order 961, 962, 963, then 187. **Asked at 961**: say when the cleaning is done to
-  your eye; 187 starts on that word. **Asked at 954**:
+  pages saying class and zone; the order 961, 962, 963, then 187. **Asked at 961 and answered 20:11**: the cleaning is done; 968 is the build 187 starts on. **Asked at 954**:
   whether a seed's window above the sizes a law ran should take its class's other laws in (`docs/ROADMAP.md`,
   "Questions for the operator"). A class is the outcomes a zone's starts reach (2026-12-01 16:27); since 945
   read as a law's eight settled words, the outcomes beside them.

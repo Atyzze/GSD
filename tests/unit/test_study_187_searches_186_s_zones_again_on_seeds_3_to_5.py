@@ -108,16 +108,38 @@ def test_p10_holds_only_when_every_campaign_but_the_dex_s_runs_from_seed_3(tmp_p
     assert R.p10(focus_of, {})["holds"] is None
 
 
-def test_p11_is_judged_from_twenty_edges_against_the_dex_read_in(tmp_path):
+def test_p11_is_judged_from_twenty_edges_against_the_edges_the_study_before_it_found(tmp_path):
     lines = {(f"term {i} c0", sign): (0.1 * i, 0.1 * i + 0.05) for i in range(1, 12) for sign in (1, -1)}
-    recorded = [_zone("a" * 64, lines, dex=True)]
+    before = [_zone("a" * 64, lines, dex=False)]
     same = {key: value for key, value in list(lines.items())[:12]}
     moved = {key: (lo + 0.5, hi + 0.5) for key, (lo, hi) in list(lines.items())[12:]}
-    held = R.p11({"zones": [_zone("a" * 64, {**same, **moved}, dex=False)]}, recorded, tmp_path)
+    here = {"zones": [_zone("a" * 64, {**same, **moved}, dex=False)]}
+    held = R.p11(here, before, tmp_path)
     assert held["holds"] is True and "of 22 recorded edges" in held["read"] and "12 are the law's (55%" in held["read"]
-    fewer = R.p11({"zones": [_zone("a" * 64, dict(list(same.items())[:3]), dex=False)]}, recorded[:0], tmp_path)
+    assert "the edges the dex records" not in held["read"]
+    older = [_zone("a" * 64, {key: (lo + 0.5, hi + 0.5) for key, (lo, hi) in lines.items()}, dex=True)]
+    beside = R.p11(here, before, tmp_path, older)
+    assert beside["holds"] is True, "the dex's edges, a zone's first mapping, are read beside and judge nothing"
+    assert "beside, not judged, the edges the dex records: of 22 recorded edges" in beside["read"]
+    assert "10 are the law's (45%" in beside["read"]
+    fewer = R.p11({"zones": [_zone("a" * 64, dict(list(same.items())[:3]), dex=False)]}, before[:0], tmp_path)
     assert fewer["holds"] is None and "judged from 20" in fewer["read"]
     assert R.p11({"zones": []}, None, tmp_path)["holds"] is None
+    assert "--control <186's last bundle>" in R.p11({"zones": []}, None, tmp_path, older)["read"]
+
+
+def test_a_zone_that_reads_another_class_here_is_said_apart_and_judges_no_edge(tmp_path):
+    lines = {(f"term {i} c0", sign): (0.1 * i, 0.1 * i + 0.05) for i in range(1, 12) for sign in (1, -1)}
+    gone = {key: (lo + 0.5, hi + 0.5) for key, (lo, hi) in lines.items()}
+    before = [dict(_zone("a" * 64, lines, dex=False), **{"class": {"name": "keeps bcc"}}),
+              dict(_zone("b" * 64, lines, dex=False), **{"class": {"name": "keeps bcc"}}),
+              dict(_zone("c" * 64, lines, dex=False), **{"class": {"name": "keeps fcc"}})]
+    here = {"zones": [dict(_zone("a" * 64, lines, dex=False), **{"class": {"name": "keeps bcc"}}),
+                      dict(_zone("b" * 64, gone, dex=False), **{"class": {"name": "every start another"}})]}
+    held = R.p11(here, before, tmp_path)
+    assert held["holds"] is True and "of 22 recorded edges" in held["read"] and "22 are the law's (100%" in held["read"]
+    assert "said apart and not judged, the 1 zones that read another class here: of 22 recorded edges" in held["read"]
+    assert "22 not read yet" in held["read"].split("; said apart")[0], "a zone not searched here yet is not read yet"
 
 
 def test_187_is_read_against_the_dex_186_writes_by_a_second_criterion_and_the_first_stays_as_committed():
@@ -129,5 +151,5 @@ def test_187_is_read_against_the_dex_186_writes_by_a_second_criterion_and_the_fi
     assert tuple(second["predictions"]) == R.PREDICTED
     assert all(second["predictions"][name] == first["predictions"][name] for name in R.PREDICTED if name != "P11")
     assert "the dex 186 writes" in second["predictions"]["P11"] and "at least 50%" in second["predictions"]["P11"]
-    assert "--recorded <186's dex>" in second["read_on"] and R.CRITERION.endswith("study_187_criterion_2.json")
+    assert "--recorded <186's dex>" in second["read_on"]
     assert second["committed_utc"] > first["committed_utc"]

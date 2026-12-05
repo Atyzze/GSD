@@ -685,16 +685,20 @@ the record): P1 and P2 hold, P3's 8 laws read on shorter chains than the record 
 **dex 185 of 2026-12-04 07:55Z** (335 laws, 138 zones; `focus.json`'s register names it), not the record's of the 3rd:
 `--was-dex` takes that one (958). The criterion is `study_186_criterion_3.json` since 952's third.
 
-**Starting study 187** (935, as 186; renumbered 187 at 952; read against 186 since 957): 185's design on chains from
-seed 3. In a new folder on 957 or later, with the dex 186 writes in its `import/`, `uv run python main.py run
---allow-host <host> --study 187`; 186 is its control: the same design on seeds 0 to 2. Its second criterion
-(`study_187_criterion_2.json`) reads it against the dex 186 writes, a third version written before it starts (961's
-notes). It starts on the cleaned build, after the cleaning round (`docs/agent/NEXT_BUILD.md`, 968). What to expect: as 185's, but every
-campaign other than the dex's runs its chains on seeds 3 to 5; the dex's sample of one reading a zone runs on the
-record's own seeds 0 to 2 in a campaign of its own beside the edges' (named "the dex's zones read again on the
-record's own seeds"), and a zone's centre read on seeds 3 to 5 is not compared with the record's print. Read by
-`python3 tools/study_187_reading.py <bundle> --recorded <186's dex>`; beside it `python3 tools/study_compare.py <186's
-bundle> --dex <186's dex> --was <185's bundle>`, the control.
+**Starting study 187** (935's design, renumbered 187 at 952; the stabilization study since the cleaning round, 961
+to 967): 185's design on chains from seed 3. In a **new folder** on 968 or later (the schema moved at 965 and 966),
+with **dex 186 of 00:16Z** (`dex_186_2026-12-05T00-16-12Z`, taken before the presses) in its `import/`, `uv run
+python main.py run --allow-host <host> --study 187`. Its third criterion (`study_187_criterion_3.json`, committed at
+968 before it starts) reads first whether the cleaning moved anything on the runs 187 shares with 186 (S1 to S3:
+chains to the bit, rung readings to 12 digits, a law's words), then 185's predictions and the zone-edge question
+(P11: of the edges 186 found itself, how many are found again on seeds 3 to 5). What to expect: as 186's, but every
+campaign other than the read-in's runs its chains on seeds 3 to 5 and the blind draw on four new search seeds; the
+read-in (campaign 7; no depth campaign since 967 and no ladder and ring since 962) runs every law of the dex again
+on the record's own seeds 0 to 2; a zone's centre read on seeds 3 to 5 is not compared with the record's print.
+Send a bundle and the dex once the read-in and the second size are done (a progress reading), then the first bundle
+and dex after the zoning says it is done, or 16 hours after the second size began (the one judged). Read by `python3
+tools/study_187_reading.py <bundle> --recorded <dex 186 of 00:16Z> --dex <187's dex> --control <186's last bundle, of
+2026-12-05 11:57Z>`.
 
 **A law run again at the record's length** (955). Where the dex read in holds a law's chains run longer at a size
 than the dex campaign's first run, the law is run once more at that length on the same seeds before it is judged;

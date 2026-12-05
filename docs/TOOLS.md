@@ -1447,18 +1447,29 @@ controller's other ticks failed, from the bundle's `ticks`.
 
 ## tools/study_187_reading.py
 
-Study 187's criterion read on a bundle (935 as 186's, renumbered 187 at 952, contract `gsd-study-187-reading-1`;
-`graph_scale_dynamics/resources/readings/study_187_criterion.json`, P1 to P11), 185's reader with two predictions of
-its own. P10 from the bundle's `tables/chains.ndjson.gz` and `focus.json`: every chain of a campaign other than the
-dex's (`dex_check.campaign`) ran on a seed from 3, and the dex's on the record's own seeds below 3. P11 from
-`focus.json`'s zones against the dex the folder read in (`--recorded`, 184's): of the edges the dex records at 4,096
-and read again here, at least 50% are the law's (`operations/seed_edges.py`), judged from twenty edges; without
-`--recorded` P11 is not judged.
+Study 187's criterion read on a bundle (contract `gsd-study-187-reading-2`;
+`graph_scale_dynamics/resources/readings/study_187_criterion_3.json`, committed at 968: S1 to S3, then P1 to P11),
+185's reader with the stabilization readings before it and three predictions of its own. Said first, from the dex
+the folder writes (`--dex`) against the dex it read in (`--recorded`): **S1**, every chain run again under the same
+execution the same to the bit (`study_compare.chains`); **S2**, each rung reading of chains the record also holds a
+reading of the same to 12 digits as one the record holds (`rung_readings`: any reading of those very chains, since
+a dex can list a reading of a campaign's longer runs under its shorter runs' chains); **S3**, every law read at 4,096
+on the record's own numbers has the record's eight words, judged from ten laws, a law on other numbers counted as one
+of the one reading's 19 (named in the criterion) or as another and not judged, a law held as recorded not read.
+**P3**, the zones offered, 26 to 43 (33 in 186). **P10** from the bundle's `tables/chains.ndjson.gz` and `focus.json`:
+every chain of a campaign other than the dex's (`dex_check.campaign`) ran on a seed from 3, and the dex's on the
+record's own seeds below 3. **P11** from `focus.json`'s zones against the zones of the study it is read against
+(`--control`, 186's last bundle): of the edges 186 found itself at 4,096 and read again here, in the zones that read
+the same class in both, at least 50% are the law's (`operations/seed_edges.py`), judged from twenty edges; a zone of
+another class is said apart, and the edges the dex records are read beside, judging nothing (a dex keeps a zone's
+first mapping). Without `--dex` and `--recorded` S1 to S3 are not judged; without `--control`, P11.
 
-    python3 tools/study_187_reading.py <bundle or its .tar.zst> --recorded <184's dex> [--json <out>]
+    python3 tools/study_187_reading.py <bundle or its .tar.zst> --recorded <186's dex> --dex <187's dex> \
+        --control <186's last bundle> [--json <out>]
 
-On 184's first bundle and the dex it read in (both on seeds 0 to 2) it reads P10 failing, as it must, and P11 4 of 20
-edges the law's: the edges 178, 181 and 182 recorded under the scheme before 916, searched again by 184 under 916.
+The dry run of 968, 186's last bundle read as if it were 187's (dex 185 its record, 185's bundle its control): S1
+38,156 of 38,156 chains, S2 1,720 of 1,720 rung readings, S3 293 of 293 laws (22 on other numbers, not judged), P11
+73 of 73 edges, beside it 39 of 71 of the dex's; P10 fails, as it must on seeds 0 to 2.
 
 ## tools/study_baseline.py
 

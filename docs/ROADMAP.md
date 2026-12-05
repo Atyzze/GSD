@@ -44,10 +44,11 @@ Written here in plain words the turn a question is asked; it leaves when answere
 
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 
-* **When 187 starts**: the cleaning round is made (961 to 967); 968 writes 187's third criterion, and 187 starts
-  on the operator's word.
-  187's criterion takes a third version before it starts: 961 moves 19 laws of 186's read-in, nine of them zones'
-  centres (961's notes).
+* **187 is the operator's to start** (968): a new folder, dex 186 of 00:16Z in its `import/`; its third criterion
+  is committed, the 19 laws 961 moves named in it and not judged by S3 (`docs/build_notes/BUILD968_NOTES.md`).
+* **What a dex records of a zone** (found at 968, the operator's to decide after 187): a dex keeps a zone's first
+  mapping; 45 of the 50 zones dex 186 records edges for carry the edges of studies 178 to 184, and on the same
+  seeds 185 and 186 each found about 45% of those elsewhere.
 
 Open, from 954 (2026-12-04 10:07, the operator's points on 186's pages):
 
@@ -245,6 +246,13 @@ Open, none waiting:
   growth class, below). Not asked for; theirs to say.
 
 ## Planned builds, in order
+
+**Made, 968: study 187's third criterion, and its reader run dry on 186** (the operator, 2026-12-05 20:11): 187 is
+judged first on nothing having moved (S1 to S3: chains to the bit, rung readings to 12 digits, a law's words), then
+on 185's predictions and the zone-edge question. The dry run changed two predictions before they were committed: P11
+reads against the edges 186 found itself (a dex keeps a zone's first mapping, of which a study finds only about 55%
+again on the same seeds), and P3's band is 26 to 43 around 186's 33. **Next** (`docs/agent/NEXT_BUILD.md`): the
+operator starts 187; 969 reads and judges it; 970 what a dex records of a zone; 971 the run without a dex designed.
 
 **Made, 967: no depth campaign; the push by its own name; campaign on the pages** (the operator, 2026-12-05 18:56,
 "agree with both"): a study starts with the focus's two campaigns; the depth campaign's renewal, tidying and memory

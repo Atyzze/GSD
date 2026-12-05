@@ -1,15 +1,15 @@
-# The next build is 968
+# The next build is 969
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 968, study 187 started
+## Where to begin: 969, study 187 read and judged
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 967 are made; 871 to 927 are on `main`; 928
-(#65) to 937 stand open, each on the one before; 938 to 967 were delivered as their archives alone (a session that
-can push takes each tree onto `build-937` in turn as `build-938` to `build-967` and opens their pull requests).
+this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 968 are made; 871 to 927 are on `main`; 928
+(#65) to 937 stand open, each on the one before; 938 to 968 were delivered as their archives alone (a session that
+can push takes each tree onto `build-937` in turn as `build-938` to `build-968` and opens their pull requests).
 
 **The operator's direction of 2026-12-05** (12:01, with screenshots of Home, the Dex page and a law page: "ideally
 everything is as simple/consistent as possible", 187 as "stabilization+refactor+clean+consistency/less code"; 12:17,
@@ -19,38 +19,40 @@ everything is as simple/consistent as possible", 187 as "stabilization+refactor+
 controls where they run, and stopped the controls at 1,048,576; 963 made the one price of a seed's memory
 (`push.ONE_PRICE`) and the one push list (`push.listing`); 964 took out what nothing calls; 965 made the per-seed
 view read the chain from empty; 966 dropped two dead tables and two tools; 967 stopped making the depth campaign,
-named the push's step for what it is, and put "campaign" where the pages said batch. 186 is closed (13:04). The files
-the next builds read: dex 186 of 00:16Z (187's record), 186's last bundle of 11:57Z, dex 185 of the 4th at 07:55Z.
+named the push's step for what it is, and put "campaign" where the pages said batch. 186 is closed (13:04). 968
+(20:11: "lets go straight to 968 which is the build that will let me start new study 187 from scratch with 186 dex
+imported right?") wrote 187's third criterion, committed before 187 starts, and ran its reader dry on 186.
 
-## The plan for 968 to 970
+**187 is the operator's to start**, in a new folder on 968 with dex 186 of 00:16Z in its `import/`
+(`docs/OPERATIONS.md`, "Starting study 187"). The files its reading takes, asked for again by name in a new session:
+187's bundle and the dex its folder writes; `dex_186_2026-12-05T00-16-12Z` (its record); 186's last bundle,
+`study_186_2026-12-05T11-57-10Z` (the control P11 reads against).
+
+## The plan for 969 to 971
 
 The numbers go in the order the builds are made; the order is what each waits on. The operator's files do not carry
 over between sessions: ask for them again by name (asking for a bundle is fine; never ask them to run a command).
 Each build also takes the operator's points of its day first.
 
-**968: 187 started, the stabilization study.** Waits on the operator's word that the cleaning is
-done. A new folder; 187's design (`study_187_design.json`, 935's, renumbered at 952) as committed; its record **dex
-186 of 00:16Z**, `dex_186_2026-12-05T00-16-12Z` (taken before the presses), in the new folder's `import/` (the
-recipe: `docs/OPERATIONS.md`, the paragraph on starting study 187). Its criterion's third version, written and
-committed before it starts: first, nothing moved, every law's class and every zone of the record read again as the
-record holds them but the laws 961's notes name (the one reading: 19 laws of 186's read-in, nine of them zones'
-centres; the table of them, law by law, is in 967's notes), each said apart; then the zone-edge question of `study_187_criterion_2.json` beside it (is an edge of a zone
-the law's or the seeds'?), its predictions' bands unmoved unless the one reading moves what they read. Before the
-operator starts it: `python3 tools/study_187_reading.py <186's last bundle, of 11:57Z> --recorded <that dex>` runs end to
-end (a dry run; every prediction "not yet" or read). No ladder and ring beside the read-in. Once 187's read-in and
-second size are done, a bundle, read as progress. The gate's time is not cut yet (966's notes: run each lane by
-itself with pytest's `--durations` first). **Acceptance (968)**: 187's third criterion committed before its
-start, every law 961 names said apart in it; a campaign's number is not what a prediction reads (967 makes no
-depth campaign, so 187's campaigns are numbered one lower than 186's from the read-in on); the dry run above ends with
-every prediction read or "not yet"; the full lane.
+**969: 187 read, then judged whole.** Waits on 187's bundles. A bundle sent once the read-in and the second size
+are done is a progress reading: `python3 tools/study_187_reading.py <bundle> --recorded <dex 186 of 00:16Z> --dex
+<187's dex> --control <186's last bundle>`, S1 to S3 said first, each prediction holding, failing or not yet. The
+first bundle and dex after its zoning says done, or 16 hours after its second size began (the criterion's `passes`),
+is judged: one plain sentence first on each question, did the cleaning move anything on the runs 187 shares with 186
+(S1 to S3; the laws on other numbers than the record's counted and named, the one reading's 19 apart), and is an edge
+of a zone the law's or the seeds' (P11, against the edges 186 found; the dex's edges beside it, on the same seeds 39
+of 71 in 186)? A map drawn on three seeds stands if the edges hold; if they fail with S1 to S3 holding, zones are
+drawn from six seeds or more. A failure is read before it is believed: S2 on a reading written before its campaign's
+longer run ended is read again on the next dex (968's notes, finding 3). Commit its judged reading as 959 commits
+186's. **Acceptance (969)**: the judged reading committed, by the third criterion and no other; every law S3 does
+not judge named with its cause; the full lane.
 
-**969: 187 judged whole.** On the first bundle after its zoning says done, or 16 hours after its second size began
-(the criterion's `passes`): `tools/study_187_reading.py <bundle> --recorded <dex 186 of 00:16Z>`, one plain sentence
-first on each question: did the cleaning move anything but what 961 names, and is an edge of a zone the law's or the
-seeds'? A map drawn on three seeds stands if the edges hold; if they fail where 186 held 185's, zones are drawn from
-six seeds or more. Commit its judged reading as 959 commits 186's.
+**970: what a dex records of a zone, on the operator's word.** 968 found that a dex keeps a zone's first mapping: 45
+of the 50 zones dex 186 records edges for carry the edges of studies 178 to 184, and on the same seeds 185 and 186
+each found about 45% of those elsewhere while 186 found all 73 of 185's own. Whether the dex records the latest
+search, both, or stays as it is, is theirs to say, with 187's P11 in hand; nothing of it moves before.
 
-**970: the run without a dex, designed.** The first test of the study as an instrument that finds: the contender
+**971: the run without a dex, designed.** The first test of the study as an instrument that finds: the contender
 build, a fresh folder, no dex read in, the blind draw and the zoning from nothing. Its question: does a study that
 starts from nothing reach the classes and zones the dex holds, and at what cost? Its criterion written and committed
 before it runs, its numbers from 186 and 187 (which of 187's zones, how many laws drawn before the first, the
@@ -58,10 +60,9 @@ core-hours). Then the replications (papers 1 to 3 of `docs/RESEARCH_METHOD.md`, 
 `tools/replication.py`, each criterion committed before its run) and the short paper's draft
 (`docs/paper/GSD_PAPER.md` on what 185 to 187 and the replications show) follow, and the next handover.
 
-**Standing, any build**: each build goes up as its branch `build-<N>` and a pull request against `main`, on the one
-before while that one stands open (`CLAUDE.md`, "Several workers, one repository"; opened through the REST API,
-`gh api repos/Atyzze/GSD/pulls`, as GraphQL is closed to these sessions); the operator's points of a day
-come before the plan; a study is never read on another criterion than the one committed before its run.
+**Standing, any build**: a session that can push opens the pull requests (above); the operator's points of a day
+come before the plan; a study is never read on another criterion than the one committed before its run. The gate's
+time is not cut yet (966's notes: run each lane by itself with pytest's `--durations` first).
 
 ## Reading a study's bundle
 

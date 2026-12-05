@@ -2358,6 +2358,11 @@ made; a time without a Z is the operator's local time.
 * **The depth names renamed before 187, and campaign the pages' word** (2026-12-05 18:45, on 966's two questions:
   "your thoughts/ideas?"; 18:56, to the recommendation of both: "agree with both"): 967; then 968 writes 187's third
   criterion and starts it.
+* **968, the build 187 starts on** (2026-12-05 20:11: "lets go straight to 968 which is the build that will let me
+  start new study 187 from scratch with 186 dex imported right?"): 187's third criterion committed before its start
+  and its reader run dry on 186's last bundle. Told the same hour what the dry run changed in it (P11 against the
+  edges 186 found itself, P3's band around 186's 33) and asked, for after 187, whether a dex should record a zone's
+  latest search.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue
