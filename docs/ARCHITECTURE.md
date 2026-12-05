@@ -117,7 +117,8 @@ scratch ("Scratch"). At a full lane an audit law's running seeds stop with their
 and resume later (`lane_resumed`, `db/lane_yield.py`).
 
 **The controls** are campaigns of their own (their laws and criteria: `docs/OPERATIONS.md`, "The controls"): the
-standing controls (`operations/standing_controls.py`, to `study_top`, each law's given chain at its answer by
+standing controls (`operations/standing_controls.py`, to `top_of`: the study's top or N=1,048,576, the lower, since 962;
+each law's given chain at its answer by
 `given_start_by_law`, judged by `research/control_verdict.py` against `controls_criterion_2.json` or the design's
 criterion, stamped `controls_judged_by`) and the positive
 control (`tools/benchmark_campaign.py start --kind control`). Each is made only in a study's folder
@@ -715,27 +716,11 @@ holds. The Top page's links open it there (`?tab=dex`).
 whose origin campaign gave it no graph number); `dex.own_part` gives it the code this folder gave it where it ran it,
 so the dex carries it on; `register.first_named` is the code a dex seeding a study names a law by, a zone name kept.
 
-**The starts beside a read-in** (`operations/beside.py`, contract `gsd-beside-1`; `focus_route.act`, `do: beside`).
-One campaign: the read-in's spec, its first given start (the random one) and the asked starts after it (the ladder and
-the ring, `start_registry.declared`), `seed_policy` islands, and its study written as `study_design.beside` (`study`,
-`of`, `starts`) with no `study` key, so `focus.own_campaigns`, `study_map.study_campaigns` and `dex.study_campaigns`
-do not list it: no score, zone, class, push or claim reads it. `modes.kind_of` calls it blind, so it runs on what
-the zone search and the push leave free, at the blind ladder's tier. The read-in's laws go in as proposed and the
-engine reads each to the read-in's size. `dex.own_part` reads its rung rows and chains beside the study's
-(`beside.campaigns`): its chains from empty and from random draw the same streams as the read-in's (a chain's stream
-is its own, `engine/chains.stream_of`, and the work room of the first two the same), so where they come out the same
-they fold into the read-in's rows and the dex's check reads any that do not; its ladder and ring are its own.
+**The starts beside a read-in** (956 to 961) and **the one recompute** (957 to 961) were dropped at 962 (the
+operator, 2026-12-05 12:17): the ladder and the ring added almost nothing to a class (960's notes), and the recompute
+was never pressed. A start of the registry runs where a study's design names it, as any other start.
 
-## The one recompute, and the second size on the record's length (957)
-
-**The recompute** (`operations/recompute.py`, contract `gsd-recompute-1`; `focus_route.act`, `do: recompute`). Read
-from the dex this folder wrote last (`recompute.planned`, kept by the file's stamp): for each law, the sizes the dex
-holds it at above the deepest one it carries each start at or this folder ran (a reading with `per_start`, or `here`),
-priced at the record's own chain time of one reading a size (the source and campaign with the most seeds there). A
-press puts each such law on the push list after any already there (`push.add`, by "the recompute"), until its deepest
-size, from the campaign that holds it here (the read-in's first); the push's own ladder, kept runs, memory and room
-then run it, and the dex written after carries each start. A law on the list already, or held in no campaign here, is
-said and left.
+## The second size on the record's length (957)
 
 **The second size reads the record's length** (`dex_groups.longer_first`, `recorded_chains`). Once a law's run at the
 second size is whole, before its conditions there are read, `dex_check.longer_owed` on the record's chains (the dexes
@@ -1154,7 +1139,10 @@ shorter chains than 185 had. In a study that verifies its dex first its laws are
 (`study_seed.reading_order`), and the Dex step of the fleet's order claims `by_law` (`work_groups.claim_bounds`):
 `ORDER BY` the job's rank, the law's admission, its size, first with `max_n` the level (4,096), then without, so every
 law reads to 4,096 before any law goes deeper. "Working now" groups the runs under way by law (`zone_live.law_rows`):
-its runs done of those planned (seeds times sizes, to the level for a Dex law), what runs now, and its progress. The
+its runs done of those planned (seeds times sizes, to the level for a Dex law), what runs now, and its progress; its
+count line names each run's part: confirming, classing, scouting, pushing (the push and a depth campaign), the
+standing controls (`zone_live.CONTROLS`, taken in by name though they belong to no study), and other campaigns only
+when one runs (962). The
 folder's dex is written every hour, and between the hours when `dex.news` finds what the last one lacks (a law scoring
 here not in it, a zone mapped since, more of the dex verified here), looked at once a minute and never two within ten
 minutes; the `dex_written` flag keeps why, and the ids of the laws it held.

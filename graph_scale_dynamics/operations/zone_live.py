@@ -8,7 +8,8 @@ from graph_scale_dynamics.operations import law_code as LC
 CONTRACT = "gsd-zone-now-1"
 PUSHED, ZONE, ZONE_SEEDS, DEPTH, DEX, BLIND, OTHER = "the N-push", "zone", "zone seeds", "depth", "Dex laws", "blind", "other"
 CLASSING = "class"
-ROLES = (PUSHED, CLASSING, ZONE, ZONE_SEEDS, DEPTH, DEX, BLIND, OTHER)
+CONTROLS = "standing controls"
+ROLES = (PUSHED, CLASSING, ZONE, ZONE_SEEDS, DEPTH, DEX, BLIND, CONTROLS, OTHER)
 ZONE_LIKE = (PUSHED, CLASSING, ZONE, ZONE_SEEDS, DEPTH)
 WINDOW_HOURS = 6
 RECENT_SECONDS = 3600.0
@@ -73,10 +74,14 @@ def typical(repo, zone_campaigns, *, now: datetime | None = None) -> dict:
 
 def roles_of(repo, state: dict) -> dict[str, str]:
     from graph_scale_dynamics.operations import focus as F
+    from graph_scale_dynamics.operations import standing_controls
     study = str(state.get("study"))
     out = {}
     for campaign in repo.all_campaigns():
         design = (campaign.get("spec") or {}).get("study_design") or {}
+        if str(campaign.get("name") or (campaign.get("spec") or {}).get("name")) == standing_controls.NAME:
+            out[str(campaign["campaign_id"])] = CONTROLS
+            continue
         if str(design.get("study")) != study:
             continue
         kind = design.get("kind")
@@ -182,6 +187,8 @@ def part_of(state: dict, role: str, campaign: str, law: str) -> str:
         return "a Dex law, read again here"
     if role == BLIND:
         return "drawn blind"
+    if role == CONTROLS:
+        return "a standing control of known answer"
     return "outside the study's parts"
 
 
@@ -503,6 +510,6 @@ def safe(repo, state: dict | None) -> dict | None:
 
 
 __all__ = ["BEING_READ", "BLIND", "CLASSING", "CONTRACT", "DECIDED", "DECIDER", "DEPTH", "DEX", "FAILED", "HELD", "JUDGED",
-           "NEXT_DUE", "NOT_STARTED", "OTHER", "QUEUED", "READ", "PUSHED", "ROLES", "RUNNING", "STAGES", "ZONE",
+           "CONTROLS", "NEXT_DUE", "NOT_STARTED", "OTHER", "QUEUED", "READ", "PUSHED", "ROLES", "RUNNING", "STAGES", "ZONE",
            "ZONE_LIKE", "ZONE_SEEDS", "classing", "law_rows", "order", "pace", "part_of", "planned_of", "reached", "reading", "rings_of",
            "roles_of", "safe", "search_part", "second_of", "seconds_since", "typical", "when", "where"]

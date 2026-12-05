@@ -146,23 +146,3 @@ def test_the_dex_s_readings_carry_each_start_and_an_imported_one_run_the_same_he
     assert not theirs["here"] and theirs["seed_list"] == [0, 1, 2] and theirs["per_start"] == numbers, \
         "the record's reading this folder ran again to the bit carries this folder's numbers of each start"
     assert "per_start" not in deeper, "a size this folder has not run keeps the chain from empty alone"
-
-
-def test_the_new_starts_run_beside_the_read_in_s_first_start_and_refuse_a_start_it_runs_already():
-    import pytest
-
-    from graph_scale_dynamics.operations import beside
-    read_in = {"name": "study 186: the dex read in", "sampling_contract": {
-        "given_starts": [{"name": "random", "family": "random_at_drawn_degree"},
-                         {"name": "square", "family": "periodic_square_lattice"}], "lattice_chains_meet": False},
-        "study_design": {"study": "186", "kind": "seed", "dex": True, "verify_to": 4096, "first_seed": 0}}
-    spec = beside.spec_for(read_in, study="186", read_in="8")
-    assert [s["name"] for s in spec["sampling_contract"]["given_starts"]] == ["random", "ladder", "ring"]
-    assert spec["sampling_contract"]["lattice_chains_meet"] is False and spec["sampling_contract"]["seed_policy"] == "islands"
-    assert spec["study_design"] == {"verify_to": 4096, "first_seed": 0, "kind": "beside",
-                                    "beside": {"contract": beside.CONTRACT, "study": "186", "of": "8",
-                                               "starts": ["ladder", "ring"]}}
-    assert spec["name"] == "study 186: the ladder and the ring beside its read-in's laws, each to N=4,096, steering nothing"
-    assert read_in["sampling_contract"]["given_starts"][1]["name"] == "square", "the read-in's spec is left as it was"
-    with pytest.raises(ValueError, match="runs \\['square'\\] already"):
-        beside.spec_for(read_in, study="186", read_in="8", starts=("square",))

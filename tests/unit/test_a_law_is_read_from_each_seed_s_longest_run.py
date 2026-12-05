@@ -142,3 +142,12 @@ def test_every_reader_of_a_law_s_conditions_takes_its_rows_from_the_one_rule(mon
     dex_claims._PROBES_FROM.clear()
     dex_claims.probes_of_law(repo, "8", "L")
     assert called == [("8", "L")] * 3
+
+
+def test_the_law_page_reads_a_law_at_its_campaign_s_sizes_by_the_one_rule():
+    from graph_scale_dynamics.services.api import readings_route
+    repo = _186()
+    chosen = {(row["n"], row["seed"]): row["metrics"]["run"]
+              for row in select_best_runs(readings_route._rows(repo, "8", "L"))}
+    assert chosen == {(4096, 0): "5/4096/0/128", (4096, 1): "8/4096/1/16", (4096, 2): "8/4096/2/16"}, (
+        "the page's chains are the classes' chains (962)")

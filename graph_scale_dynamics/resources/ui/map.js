@@ -197,11 +197,11 @@
     const rows=z.running||[], laws=z.laws||[];
     if(!rows.length)return '<div class=empty>nothing is running now</div>';
     const zc=(d.focus&&d.focus.dex_check&&d.focus.dex_check.zone)||{},brought=!!((zc.chosen||{}).imported)||zc.code==='P1';
-    const sideOf=r=>r.role==='Dex laws'?'confirming':r.role==='class'?'classing':r.role==='zone'||r.role==='zone seeds'?(brought?'confirming':'scouting'):r.role==='blind'?'scouting':'other';
-    const SIDE_WORDS={confirming:'confirming what the dex brought',classing:'classing: each law read again at N=16,384 on one seed',scouting:'scouting: new laws and new zones',other:'pushing and leftovers'};
-    const SIDES=['confirming','classing','scouting','other'], byName=(a,b)=>String(a.label||a.law).localeCompare(String(b.label||b.law));
+    const sideOf=r=>r.role==='Dex laws'?'confirming':r.role==='class'?'classing':r.role==='zone'||r.role==='zone seeds'?(brought?'confirming':'scouting'):r.role==='blind'?'scouting':r.role==='the N-push'||r.role==='depth'?'pushing':r.role==='standing controls'?'controls':'other';
+    const SIDE_WORDS={confirming:'confirming what the dex brought',classing:'classing: each law read again at N=16,384 on one seed',scouting:'scouting: new laws and new zones',pushing:'pushing: the push list\u2019s laws to the N limit',controls:'standing controls: known answers read at every size',other:'other campaigns'};
+    const SIDES=['confirming','classing','scouting','pushing','controls','other'], byName=(a,b)=>String(a.label||a.law).localeCompare(String(b.label||b.law));
     const sides=SIDES.map(k=>[k,laws.filter(r=>sideOf(r)===k).sort(byName)]).filter(([,list])=>list.length);
-    const sideLine=`<div class=dex-working-sides>${SIDES.filter(k=>k!=='classing'||laws.some(r=>sideOf(r)===k)).map(k=>{const list=laws.filter(r=>sideOf(r)===k),runs=list.reduce((a,r)=>a+(+r.running||0),0);return `<span class="dex-side dex-side-${k}${runs?'':' idle'}"><b>${esc(num(runs))}</b> ${esc(SIDE_WORDS[k])}</span>`}).join('')}</div>`;
+    const sideLine=`<div class=dex-working-sides>${SIDES.filter(k=>(k!=='classing'&&k!=='other')||laws.some(r=>sideOf(r)===k)).map(k=>{const list=laws.filter(r=>sideOf(r)===k),runs=list.reduce((a,r)=>a+(+r.running||0),0);return `<span class="dex-side dex-side-${k}${runs?'':' idle'}"><b>${esc(num(runs))}</b> ${esc(SIDE_WORDS[k])}</span>`}).join('')}</div>`;
     const byLaw=laws.length?sideLine+`<table class=map-working-laws><colgroup><col class=mw-who><col class=mw-law><col class=mw-what><col class=mw-runs><col class=mw-now><col class=mw-for><col class=mw-progress></colgroup><thead><tr><th>who</th><th>law</th><th>what it is</th><th title="the runs of this law done, of every seed at every size it is planned to read here">its runs</th><th>running now</th><th>running for</th><th>progress</th></tr></thead><tbody>${sides.map(([k,list])=>`<tr class="dex-side-row dex-side-${k}"><td colspan=7>${esc(SIDE_WORDS[k])}</td></tr>`+list.map(r=>`<tr class="map-role dex-side-${k} map-role-${esc(String(r.role).replace(/\s+/g,'-').toLowerCase())}"><td>${esc(r.role)}</td><td>${lawLink(r.law,r.home||r.campaign,r.label)}</td><td class=mw-cut title="${esc(r.part||'')}">${partHtml(r.part,r.terms)}</td><td>${esc(num(r.done||0))} of ${esc(num(r.planned||0))}${r.queued?` <span class=muted>(${esc(num(r.queued))} queued)</span>`:''}</td><td class=mw-cut title="${esc((r.now||[]).map(x=>`N=${num(x.n)}, seed${x.seeds.length===1?'':'s'} ${x.seeds.join(', ')}`).join('; '))}">${(r.now||[]).map(x=>`N=${esc(num(x.n))}, seed${x.seeds.length===1?'':'s'} ${esc(x.seeds.join(', '))}`).join('; ')}</td><td>${since(r.started_utc,r.seconds)}</td><td>${lawBar(r)} <span class=muted>${esc(Math.round(100*(+r.progress||0)))}%</span></td></tr>`).join('')).join('')}</tbody></table>`:'';
     const each=`<table class=map-working><thead><tr><th>who</th><th>law</th><th>what it is</th><th>N</th><th>seed</th><th>running for</th><th title="the median time of one seed at this size over the last ${esc(num((z.typical||{}).hours||6))} hours: the zone's own runs where it has them, else the fleet's">typical</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr class="map-role map-role-${esc(String(r.role).replace(/\s+/g,'-').toLowerCase())}"><td>${esc(r.role)}</td><td>${lawLink(r.law,r.home||r.campaign,r.label)}</td><td>${partHtml(r.part,r.terms)}</td><td>${esc(num(r.n))}</td><td>${esc(r.seed)}</td><td>${since(r.started_utc,r.seconds)}</td><td>${r.typical!=null?esc(forText(r.typical)):'<span class=muted>not timed yet</span>'}</td><td>${runBar(r)}</td></tr>`).join('')}</tbody></table>`;
     return byLaw?`${byLaw}<details class=map-working-each><summary>each run under way (${esc(num(rows.length))})</summary>${each}</details>`:each}
@@ -258,18 +258,7 @@
     const card=(p,body)=>`<div class="dex-sync-card dex-card-${esc(p.key)}${phaseShare(p)>=1?' full':''}"><div class=dex-sync-card-head><b>${esc(p.title)}</b></div><div class=dex-sync-count><b>${esc(num(p.done||0))}</b> of ${esc(num(p.of||0))}</div>${body}</div>`;
     const tl=shownPhases(y.timeline), current=tl.find(p=>p.state!=='done')||null;
     const head=tl.length?phasesTable(tl,current,y.host):'<div class=dex-sync-head><span class=dex-sync-words>the dex is being read in: its phases arrive with the next pass</span></div>';
-    return head+syncCards(check,grouped,recorded,left,card,ledger)+registerLine(y.register)+besideLine(d.beside)+recomputeLine(d.recompute)+sizeRows(check)}
-  function recomputeLine(r){
-    if(!r||r.error||!+r.laws&&!+r.on_the_list&&!+r.done)return '';
-    const hours=s=>`${(+s/3600).toFixed(+s<36000?1:0)} chain-hours`;
-    const sizes=Object.entries(r.by_n||{}).filter(([,v])=>+v.readings).map(([n,v])=>`${esc(num(n))}: ${esc(num(v.readings))}`).join(', ');
-    const going=+r.on_the_list||+r.done?` · <b>${esc(num(r.done||0))}</b> done, ${esc(num(r.on_the_list||0))} on the push list`:'';
-    return `<div class="toolbar dex-recompute" id=dexRecompute><span><b>each start above what this folder read</b> <span class=muted title="${esc(sizes)}">${+r.laws?`${esc(num(r.readings))} reading${+r.readings===1?'':'s'} of ${esc(num(r.laws))} law${+r.laws===1?'':'s'} hold the chain from empty alone, about ${esc(hours(r.chain_seconds))} as recorded`:'every reading of the dex carries each start'}${going}</span></span>${+r.laws&&!+r.on_the_list?`<button type=button class=gsd-control data-admin-write data-map-do=recompute title="${esc(r.said||'')}">recompute them on the push list</button>`:''}</div>`}
-  function besideLine(b){
-    if(!b||b.error||!b.read_in)return '';
-    const runs=(b.campaigns||[]).map(c=>`campaign ${esc(c.campaign)}: ${esc((c.starts||[]).join(' and '))}, <b>${esc(num(c.read||0))}</b> of ${esc(num(c.laws||0))} laws read to the read-in's size${c.status&&c.status!=='active'?` (${esc(c.status)})`:''}`).join(' · ');
-    const named=(b.starts||[]).join(' and ');
-    return `<div class="toolbar dex-beside" id=dexBeside><span><b>new starts beside the read-in</b> <span class=muted>${runs||`the ${esc(named)} have not run on the read-in's laws`}</span></span>${(b.campaigns||[]).length?'':`<button type=button class=gsd-control data-admin-write data-map-do=beside title="${esc(b.said||'')}">run the ${esc(named)} beside the read-in</button>`}</div>`}
+    return head+syncCards(check,grouped,recorded,left,card,ledger)+registerLine(y.register)+sizeRows(check)}
   const STATE_LETTER={empty:'e',cap:'c',unmoved:'u',moved:'',unread:'?'};
   const TREND_MARK={steady:'',rising:'↑',falling:'↓',turning:'~',appears:'+',lost:'×',none:''};
   const PROBE_NAMES=['d_s','d_V','d_B','d_w'];
@@ -449,14 +438,10 @@
     if(what==='open_import')return {do:'open_import'};
     if(what==='dex')return {do:'dex'};
     if(what==='verify_again')return {do:'verify_again'};
-    if(what==='beside')return {do:'beside'};
-    if(what==='recompute')return {do:'recompute'};
     if(what==='order')return {do:'order',list:button.getAttribute('data-map-list'),law:law||'',move:button.getAttribute('data-map-move')};
     if(what==='run_on_clear')return {do:'run_on',clear:true};
     return {do:'settings',settings:{radii:parseRings(value('mapRings')),confirm_share:+value('mapConfirm'),contenders:+value('mapContenders'),outward_most:+value('mapOutward'),inside_share:+value('mapInside'),mapped_per_type:+value('mapPerType')||3}}}
   function doneNote(body,d){
-    if(body.do==='recompute'&&d&&d.recompute)return `${num(d.recompute.added||0)} law${+d.recompute.added===1?'':'s'} put on the push list for the recompute${+d.recompute.listed_already?`, ${num(d.recompute.listed_already)} on it already`:''}${+d.recompute.not_held_here?`, ${num(d.recompute.not_held_here)} not held here`:''}`;
-    if(body.do==='beside'&&d&&d.beside)return `campaign ${d.beside.campaign}${d.beside.created?', made now,':''} runs ${(d.beside.starts||[]).join(' and ')} beside the read-in: ${num(d.beside.added||0)} law${+d.beside.added===1?'':'s'} added, ${num(d.beside.laws||0)} in all`;
     if(body.do==='verify_again'&&d&&d.verify_again)return `${num(d.verify_again.released||0)} zone${+d.verify_again.released===1?'':'s'} of ${num(d.verify_again.zones||0)} set to run one reading again here`;
     if(body.do!=='synchronize'||!d)return `done: ${body.do}`;
     const parts=[];

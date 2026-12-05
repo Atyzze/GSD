@@ -14,6 +14,16 @@ KNOWN_CAMPAIGNS_REREAD_SECONDS = 2.0
 FOCUS_KINDS = ("focus", "seed")
 
 
+CONTROLS_NAME = "campaign-standing-controls"
+
+
+def _name_of(row) -> str:
+    try:
+        return str((json.loads(row["spec_json"] or "{}") or {}).get("name") or "")
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return ""
+
+
 def _design_of(row) -> dict:
     try:
         spec = json.loads(row["spec_json"] or "{}")
@@ -52,6 +62,8 @@ class DashboardWorkers:
             studies = {str(designs[cid].get("study")) for cid in found if designs[cid].get("study") is not None}
             found += [cid for cid, design in designs.items() if cid not in found and design.get("kind") in FOCUS_KINDS
                       and str(design.get("study")) in studies]
+            found += [str(r["campaign_id"]) for r in rows if str(r["campaign_id"]) not in found and studies
+                      and _name_of(r) == CONTROLS_NAME]
             found.sort(key=lambda cid: (not cid.isdigit(), int(cid) if cid.isdigit() else 0, cid))
         except Exception as exc:
             self.note("study batches", exc)

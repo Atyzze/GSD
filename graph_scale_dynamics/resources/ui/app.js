@@ -2,7 +2,7 @@
 'use strict';
 const SYS=window.GSD_SYSTEM, cfg=window.GSD_UI_CONFIG||{}, BASE=String(cfg.basePath||''), ADMIN=new URLSearchParams(location.hash.slice(1)).get('admin')||'';
 const {localTime,localTimeHtml,relativeTime,LOCAL_ZONE,registerLiveRegion,deferrableRedraw,setPinned,getPinned}=window.GSD_SYSTEM;
-const LIVE_HOSTS=['landMeta','best','rungLadder','gatesBox','live','liveGroups','mapSync','mapWorking','mapGroups','mapControls','mapCurrent','mapRegions','mapDepth','mapSeed','mapFocusList','mapDepthList','mapQueue','mapDone','mapRunOn','topPushed','topLaw','topRegister','topClasses','campaignsBody','campaignPanel','gateBody','workAccounting','memoryLedger','bottleneck','services','studyNow'];
+const LIVE_HOSTS=['landMeta','best','rungLadder','gatesBox','live','liveGroups','mapSync','mapWorking','mapGroups','mapControls','mapCurrent','mapRegions','mapDepth','mapSeed','mapFocusList','mapDepthList','mapQueue','mapDone','mapRunOn','topRegister','campaignsBody','campaignPanel','gateBody','workAccounting','memoryLedger','bottleneck','services','studyNow'];
 SYS.liveHosts?.(LIVE_HOSTS);
 const esc=SYS.esc,fmt=SYS.fmt,TERMS=window.GSD_TERMS||{html:()=>'',summary:()=>'',version:'unavailable'};let campaign=null,last=null,landscape=null,landscapeRevision=null,landBusy=false,hitPoints=[];let landscapeFailure=null,landPending={campaign:null,polls:0};let explorerRows=[],explorerMeta={},explorerLoaded=false,explorerSelectedTerms=new Set(),explorerSort={key:'created',dir:-1},currentPage='home';
 const pageMap={home:'gsdHome',map:'gsdMap',top:'gsdTop',campaigns:'gsdCampaigns',explorer:'gsdExplorer',reports:'gsdReports',calibration:'gsdCalibration',system:'gsdSystem'};

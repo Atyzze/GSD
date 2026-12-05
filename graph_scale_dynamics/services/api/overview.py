@@ -32,7 +32,7 @@ from graph_scale_dynamics.research.proposal_intelligence import (
     SCALING_PROFILES, SEARCH_SPACE_VERSION, scaling_profile,
 )
 from graph_scale_dynamics.research.proposal_memory import FAMILY_MEMORY_VERSION
-from graph_scale_dynamics.research.search_measure import SEARCH_MEASURE_VERSION, dimension_landscape
+from graph_scale_dynamics.research.search_measure import SEARCH_MEASURE_VERSION
 from graph_scale_dynamics.scaleflow.equilibration import rung_certified
 from graph_scale_dynamics.scaleflow.flow import summary_dimensions as _summary_dims
 from graph_scale_dynamics.scheduling import rung_eta as _eta
@@ -924,7 +924,6 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         "ladder_runtime": [], "dimension_model": "uncapped_radius_scaling", "proposal_intelligence": None,
         "proposed": proposed, "active": active, "past": [],
         "dimension_points": dimension_nodes,
-        "dimension_landscape": {"version": "live-fast-summary-2", "exposure": {"opportunities": None}, "bins": [], "authoritative_endpoint": True},
         "exploration_map": {"included": False, "available_count": candidate_counts.get(str(campaign_id), 0), "nodes": []},
         "past_research": {"included": False, "available_count": sum(
             int(row["n"] or 0) for row in repo.conn.execute(
@@ -1030,7 +1029,6 @@ def build_overview(repo: Repo, campaign_id: str, *,
     rung_rows = repo.campaign_rung_summaries(campaign_id, version)
     latest_decisions = repo.latest_engine_decisions(campaign_id)
     proposal_rows = {row["candidate_id"]: row for row in repo.proposal_assessments(campaign_id)}
-    proposal_exposure_rows = repo.proposal_exposures(campaign_id)
     proposed, active, past = [], [], []
     exploration_codes = _ensemble_codes(repo, campaign_id) if include_exploration else {}
     exploration_numbers, shared = identity_context(repo, campaign_id, include_exploration)
@@ -1298,7 +1296,6 @@ def build_overview(repo: Repo, campaign_id: str, *,
                  }}
             ),
             "dimension_points": dimension_nodes,
-            "dimension_landscape": dimension_landscape(dimension_nodes, proposal_exposure_rows),
             "past_research": {
                 "included": bool(include_past),
                 "available_count": sum(1 for candidate in candidates if candidate["state"] in terminal),

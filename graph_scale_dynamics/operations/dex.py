@@ -693,8 +693,7 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     sha = science.get("sha256")
     name = f"study {study}'s folder"
     campaigns = study_campaigns(repo, study)
-    from graph_scale_dynamics.operations import beside
-    read = campaigns + beside.campaigns(repo, study)
+    read = campaigns
     points: dict = {}
     rung_rows = list(T.rung_rows(repo, read, points))
     laws: dict[str, dict] = {}

@@ -44,7 +44,7 @@ Written here in plain words the turn a question is asked; it leaves when answere
 
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 
-* **When the cleaning is done**: 962 and 963 clean; 187 starts on the operator's word that it is done to their eye.
+* **When the cleaning is done**: 963 and 964 clean; 187 starts on the operator's word that it is done to their eye.
   187's criterion takes a third version before it starts: 961 moves 19 laws of 186's read-in, nine of them zones'
   centres (961's notes).
 
@@ -245,6 +245,13 @@ Open, none waiting:
 
 ## Planned builds, in order
 
+**Made, 962: the cleaning's first half** (the operator's decisions of 2026-12-05 12:17): the ladder and ring campaign,
+the recompute press and the landscape's count of the proposer's exposures dropped (501 lines out, 127 in); the push and
+the standing controls named where they run (the Dex page's "pushing and leftovers" gone, the controls on Home); the
+law page on the one reading; the standing controls to N=1,048,576. **Next** (`docs/agent/NEXT_BUILD.md`): 963 the
+code's second half (one push list, one definition and one price of a seed's time and memory, class and zone, the
+tools archived), 964 the schema, the docs and the gate, 965 187 the stabilization study.
+
 **Made, 961: one reading of a law at a size, and two faults that cost a law** (the operator, 2026-12-05 12:17, "yes,
 continue"): each seed a campaign reads, from its longest run among the campaigns of the same study and starts, its
 own on a tie (`dex_groups.ONE_READING`), for the classes, the dex and its probes, the zones, the study map, the scouts
@@ -278,7 +285,7 @@ probes.
 **Made, 958: the handover** (2026-12-04 21:46, "plan the coming 8 builds from here"), with the operator's points of
 21:41: the proposer's count off Home, why no 3D law is in the Einstein band (it needs a reading at 65,536), 186's
 last files before either press, and 186 read with the dex 185 it read in (every start apart has a cause). **Next,
-959 to 966** (`docs/agent/NEXT_BUILD.md`, "The plan for 962 to 966", 959 to 961 made since, the order turned at 960 and 961): 186 judged whole; the new starts and the
+959 to 966** (`docs/agent/NEXT_BUILD.md`, "The plan for 963 to 967", 959 to 962 made since, the order turned at 960 to 962): 186 judged whole; the new starts and the
 recompute read; 187 started and judged; the cleaning round, code then pages; the replications; the short paper's
 draft and the next handover.
 

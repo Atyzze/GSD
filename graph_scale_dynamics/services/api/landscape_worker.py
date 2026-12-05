@@ -612,12 +612,6 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
         row["engine_decision"] = latest_decisions.get(row["candidate_id"])
         row["engine_class"] = ENGINE_CLASSES[engine_class(row["engine_decision"])]
 
-    exposure = repo.conn.execute(
-        "SELECT COUNT(*) AS opportunities,COUNT(DISTINCT dependence_unit_id) AS dependence_units,"
-        "COALESCE(SUM(CASE WHEN selected<>0 THEN 1 ELSE 0 END),0) AS selected "
-        "FROM proposal_exposures WHERE campaign_id=?",
-        (str(campaign_id),),
-    ).fetchone() or {}
     counts = {
         "measured_candidates": len(points),
         "unfiltered_measured": sum(1 for p in points if p.get("unfiltered")),
@@ -644,7 +638,7 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
     revision = content_hash({
         "campaign_id": str(campaign_id), "analysis_version": version,
         "latest_rung_utc": latest_rung_utc, "latest_decision_utc": latest_decision_utc,
-        "counts": counts, "exposure": dict(exposure), "points": points, "top_candidates": top_candidates,
+        "counts": counts, "points": points, "top_candidates": top_candidates,
         "refused": len(refused), "every_chain": every_chain,
     })[:20]
     return {
@@ -653,11 +647,6 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
         "revision": revision,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "counts": counts,
-        "exposure": {
-            "opportunities": int(exposure.get("opportunities", 0) or 0),
-            "dependence_units": int(exposure.get("dependence_units", 0) or 0),
-            "selected": int(exposure.get("selected", 0) or 0),
-        },
         "dimension_points": points,
         "every_chain": every_chain,
         "refused_candidates": [],
@@ -708,7 +697,6 @@ def main(argv=None) -> int:
         "revision": payload["revision"],
         "generated_utc": payload["generated_utc"],
         "counts": payload["counts"],
-        "exposure": payload["exposure"],
         "score_model": payload["score_model"]["id"],
         "contract": payload["contract"],
         **({"inputs": args.inputs} if args.inputs else {}),

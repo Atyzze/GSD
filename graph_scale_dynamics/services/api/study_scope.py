@@ -67,13 +67,12 @@ def merge_landscapes(bodies: list[dict]) -> dict:
     if not bodies:
         return {"campaign_id": STUDY, "contract": CONTRACT, "batches": [], "dimension_points": [], "counts": {},
                 "top_candidates": []}
-    points, top, counts, exposure = [], [], {}, {}
+    points, top, counts = [], [], {}
     for body in bodies:
         cid = str(body.get("campaign_id"))
         points.extend(dict(point, campaign_id=point.get("campaign_id") or cid) for point in body.get("dimension_points") or [])
         top.extend(dict(row, campaign_id=row.get("campaign_id") or cid) for row in body.get("top_candidates") or [])
         counts = _add(counts, body.get("counts") or {}) if counts else dict(body.get("counts") or {})
-        exposure = _add(exposure, body.get("exposure") or {}) if exposure else dict(body.get("exposure") or {})
     first = bodies[0]
     batches = [str(b.get("campaign_id")) for b in bodies]
     selection = dict(first.get("selection") or {})
@@ -83,7 +82,7 @@ def merge_landscapes(bodies: list[dict]) -> dict:
             "campaign_id": STUDY, "contract": CONTRACT, "batches": batches,
             "revision": revision_of([b.get("revision") for b in bodies]),
             "generated_utc": max(str(b.get("generated_utc") or "") for b in bodies),
-            "counts": counts, "exposure": exposure, "dimension_points": points, "refused_candidates": [],
+            "counts": counts, "dimension_points": points, "refused_candidates": [],
             "selection": selection, "top_candidates": sorted(top, key=law_rank)[:TOP],
             "lattice_who": list(LATTICE_WHO), "gates_ledger": merge_ledgers(ledgers),
             "every_chain": merge_every_chain(bodies)}

@@ -11,7 +11,6 @@ def _landscape(cid: str, scores: list[int]) -> dict:
             "analysis_version": "analysis-4.0.0", "limits": {}, "score_model": {"id": "x"},
             "selection": {"headline": "one campaign"},
             "counts": {"measured_candidates": len(scores), "tier_candidates": {"0": len(scores), "1": 0}},
-            "exposure": {"opportunities": 10, "selected": 2},
             "dimension_points": [{"candidate_id": f"{cid}-{i}"} for i in range(len(scores))],
             "top_candidates": [{"candidate_id": f"{cid}-{i}", "law_score": {"score": s, "to_n": 4096}}
                                for i, s in enumerate(scores)]}
@@ -23,7 +22,7 @@ def test_the_landscapes_of_every_batch_are_one_map():
     assert len(merged["dimension_points"]) == 5 and {p["campaign_id"] for p in merged["dimension_points"]} == {"1", "2"}
     assert [row["law_score"]["score"] for row in merged["top_candidates"]] == [26, 17, 3, 0, 0], "ranked over all"
     assert merged["counts"]["measured_candidates"] == 5 and merged["counts"]["tier_candidates"] == {"0": 5, "1": 0}
-    assert merged["exposure"] == {"opportunities": 20, "selected": 4}
+    assert "exposure" not in merged, "the proposer's exposures are counted nowhere a page reads (962)"
     assert "all 2 batches" in merged["selection"]["headline"]
     assert merged["revision"] == S.revision_of(["r1", "r2"]), "it moves when any batch's landscape moves"
 
