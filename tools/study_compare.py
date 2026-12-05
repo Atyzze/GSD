@@ -20,12 +20,45 @@ def _root(path: Path) -> Path:
     return unpacked(path, scratch_dir("gsd-compare-")) if path.is_file() else unpacked(path, path)
 
 
+def lines(found: dict) -> list[str]:
+    said = {True: "holds", False: "fails", None: "not read"}
+    out = []
+    p1 = found["P1"]
+    out.append(f"P1 {said[found['holds']['P1']]}: {p1['same']:,} of {p1['compared']:,} chains under the same "
+               f"execution the same to the bit; {p1['same_under_another_execution']:,} more the same to the bit under "
+               f"an execution recorded otherwise, {p1['apart_under_another_execution']:,} apart under one; "
+               f"{p1['alone']:,} run here alone")
+    numbers, rungs = found["P2"]["numbers"], found["P2"]["rungs"]
+    first = (f"{numbers['same']:,} of {numbers['compared']:,} starts' numbers at 4,096" if numbers.get("read", True)
+             else f"each start's numbers not read ({numbers['why']})")
+    out.append(f"P2 {said[found['holds']['P2']]}: {first}; {rungs['same']:,} of {rungs['compared']:,} rung readings "
+               f"on the very same chains the same ({rungs['on_other_chains']:,} read on other chains)")
+    p3 = found["P3"]
+    out.append(f"P3 {said[found['holds']['P3']]}: {p3['same']:,} of {p3['compared']:,} laws the same; words at 4,096 "
+               f"{p3['words_same']:,} of {p3['compared']:,}, at 16,384 {p3['above_same']:,} of "
+               f"{p3['above_compared']:,} read on both, the class {p3['classes_916_same']:,} of "
+               f"{p3['classes_compared']:,} read at the same sizes; {p3['apart_on_shorter_chains']:,} of the "
+               f"{p3['apart_count']:,} apart read here on shorter chains than the record "
+               f"({p3['read_here_on_shorter_chains']:,} laws so read)")
+    for name in ("P4", "P5"):
+        part = found[name]
+        if not part.get("read", True):
+            out.append(f"{name} not read: {part['why']}")
+        elif name == "P4":
+            out.append(f"P4 {said[found['holds']['P4']]}: {part['same']:,} of {part['compared']:,} the same")
+        else:
+            out.append(f"P5 {said[found['holds']['P5']]}: {part['centres_same']} of {part['compared']} zones' "
+                       f"centres the same, {part['edges_further_count']} edges further than a step")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/study_compare.py: see docs/TOOLS.md")
     parser.add_argument("bundle", type=Path, help="186's bundle, unpacked or its .tar.zst")
     parser.add_argument("--dex", required=True, help="the dex 186's folder wrote, its folder or .tar.zst")
-    parser.add_argument("--was", type=Path, required=True, help="185's bundle, unpacked or its .tar.zst")
-    parser.add_argument("--was-dex", required=True, help="dex 185, its folder or .tar.zst")
+    parser.add_argument("--was", type=Path, help="185's bundle, unpacked or its .tar.zst (P4)")
+    parser.add_argument("--was-dex", help="dex 185, its folder or .tar.zst (none: the runs the new dex holds from "
+                                          "every other study; each start's numbers and P5 are then not read)")
     parser.add_argument("--study", default="186", help="the runs of the new dex compared: this study's own")
     parser.add_argument("--was-study", default="",
                         help="the runs of the old dex compared: this study's own (none: all of them)")
@@ -33,19 +66,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", help="write the whole comparison here")
     args = parser.parse_args(argv)
     record = json.loads(committed.path(SC.RECORD).read_text(encoding="utf-8"))
-    found = SC.judged(SC.compared(_root(args.bundle), args.dex, _root(args.was), args.was_dex, ROOT, record,
-                                  new_study=args.study or None, was_study=args.was_study or None,
+    found = SC.judged(SC.compared(_root(args.bundle), args.dex, _root(args.was) if args.was else None, args.was_dex,
+                                  ROOT, record, new_study=args.study or None, was_study=args.was_study or None,
                                   digits=args.digits))
     if args.json:
         Path(args.json).write_text(json.dumps(found, indent=1, default=str) + "\n", encoding="utf-8")
-    said = {True: "holds", False: "fails"}
-    for name in ("P1", "P3", "P4"):
-        print(f"{name} {said[found['holds'][name]]}: {found[name]['same']} of {found[name]['compared']} the same")
-    numbers, rungs = found["P2"]["numbers"], found["P2"]["rungs"]
-    print(f"P2 {said[found['holds']['P2']]}: {numbers['same']} of {numbers['compared']} starts' numbers at 4,096 and "
-          f"{rungs['same']} of {rungs['compared']} rung readings the same")
-    print(f"P5 {said[found['holds']['P5']]}: {found['P5']['centres_same']} of {found['P5']['compared']} zones' centres "
-          f"the same, {found['P5']['edges_further_count']} edges further than a step")
+    for line in lines(found):
+        print(line)
     return 0 if found["passes"] else 1
 
 

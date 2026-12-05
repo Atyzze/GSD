@@ -33,6 +33,17 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 955
+
+* **Reproduce what the record ran, not only its seeds.** 186's read-in ran every law of dex 185 again on its seeds
+  and read it on its first chain; 107 of the record's laws hold chains run again longer, and 8 of them read other
+  words. A run meant to repeat a record repeats its lengths too (`dex_check.longer_owed`).
+* **Match like with like before calling a reading apart.** Paired by their seeds and runs, 86 of 186's rung readings
+  looked apart, some only in the folder they were read in; paired on the very same chains, 1,366 of 1,366 were the
+  same. An identity field (the folder) is not a reading, and a comparison names what it paired.
+* **A tool written before its data is run on the data before it is trusted.** `tools/study_compare.py` found no
+  run of 186 in dex 186: the dex folds a run that repeats an earlier one into that row.
+
 ## From the session of 954
 
 * **One number, one function.** The law page priced a seed's run from the two sizes below and, in the next column,

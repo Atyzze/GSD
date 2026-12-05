@@ -3,15 +3,18 @@ from __future__ import annotations
 import collections
 import gzip
 import json
+import re
 from pathlib import Path
 
-CONTRACT = "gsd-study-compare-2"
+CONTRACT = "gsd-study-compare-3"
 CRITERION = "study_186_criterion_3.json"
 DIGITS = 12
 RECORD = "study_185_record.json"
 DECIDED = ("action", "rule", "next_n", "at_n")
-RUNG_IDENTITY = ("analysis_version", "campaign_id", "law", "n", "science", "source", "study", "via")
+RUNG_IDENTITY = ("analysis_version", "campaign_id", "folder", "law", "n", "science", "source", "study", "via")
 TABLE = Path("tables") / "decisions.ndjson.gz"
+AT_N, ABOVE_N = 4096, 16384
+STUDY_OF = re.compile(r"^study[ _]([^ _']+)")
 
 
 def _order(row: dict) -> str:
@@ -36,6 +39,29 @@ def own(rows, study: str | None):
     return [row for row in rows or [] if study is None or str(row.get("study")) == str(study)]
 
 
+def study_of(source) -> str:
+    found = STUDY_OF.match(str(source or ""))
+    return found.group(1) if found else ""
+
+
+def _taken(who: str, study: str | None, besides: str | None) -> bool:
+    return (study is None or who == str(study)) and (besides is None or who != str(besides))
+
+
+def runs_of(part: dict, study: str | None = None, *, besides: str | None = None) -> list[dict]:
+    out = []
+    for row in part.get("chains") or []:
+        if _taken(str(row.get("study") or study_of(row.get("source"))), study, besides):
+            out.append(row)
+        for again in row.get("again") or []:
+            who = study_of(again.get("source"))
+            if _taken(who, study, besides):
+                out.append(dict(row, source=again.get("source"), campaign_id=again.get("campaign_id"),
+                                run=again.get("run"), folder=again.get("folder"), study=who, again=None,
+                                folded=True))
+    return out
+
+
 def same(a, b, digits: int | None = DIGITS) -> bool:
     import math
     if digits is None or not all(isinstance(v, float) for v in (a, b)):
@@ -43,61 +69,93 @@ def same(a, b, digits: int | None = DIGITS) -> bool:
     return math.isclose(a, b, rel_tol=10.0 ** -digits, abs_tol=10.0 ** -digits)
 
 
-def chains(new: dict, was: dict, *, new_study: str | None = None, was_study: str | None = None) -> dict:
+def chains(new: dict, was: dict, *, new_study: str | None = None, was_study: str | None = None,
+           besides: str | None = None) -> dict:
     from graph_scale_dynamics.operations import zone_bench
-    held = {}
-    for row in own(was.get("chains"), was_study):
-        if row.get("run") and row.get("ran", True):
-            held.setdefault((str(row["law"]), int(row["n"]), int(row["seed"]), str(row["chain"]), str(row["run"])), row)
+    held, seen = {}, set()
+    for row in runs_of(was, was_study, besides=besides):
+        if row.get("ran", True):
+            seen.add((str(row["law"]), int(row["n"]), int(row["seed"]), str(row["chain"])))
+            if row.get("run"):
+                held.setdefault((str(row["law"]), int(row["n"]), int(row["seed"]), str(row["chain"]),
+                                 str(row["run"])), row)
     compared, apart = 0, []
-    for row in own(new.get("chains"), new_study):
+    tally: collections.Counter = collections.Counter()
+    for row in runs_of(new, new_study):
+        if not row.get("ran", True):
+            continue
         key = (str(row["law"]), int(row["n"]), int(row["seed"]), str(row["chain"]), str(row.get("run")))
-        if not row.get("run") or not row.get("ran", True) or key not in held:
+        if not row.get("run") or key not in held:
+            if row.get("folded"):
+                tally["same_under_another_execution"] += 1
+            elif key[:4] in seen:
+                tally["apart_under_another_execution"] += 1
+            else:
+                tally["alone"] += 1
             continue
         compared += 1
+        tally["folded"] += bool(row.get("folded"))
         differ = [name for name in zone_bench.DIGEST
                   if zone_bench.digest(row).get(name) != zone_bench.digest(held[key]).get(name)]
         if differ:
             apart.append({"law": key[0], "n": key[1], "seed": key[2], "start": key[3], "what": differ})
-    return {"compared": compared, "same": compared - len(apart), "apart": apart[:40], "apart_count": len(apart)}
+    return {"compared": compared, "same": compared - len(apart), **{key: int(tally[key]) for key in (
+        "folded", "same_under_another_execution", "apart_under_another_execution", "alone")},
+            "apart": apart[:40], "apart_count": len(apart)}
 
 
-def _sources_by_run(part: dict) -> dict[tuple, frozenset]:
+def chain_sets(part: dict, study: str | None = None, *, besides: str | None = None) -> dict[tuple, frozenset]:
+    from graph_scale_dynamics.operations import zone_bench
     out: dict[tuple, set] = collections.defaultdict(set)
-    for row in part.get("chains") or []:
-        if row.get("run"):
+    for row in runs_of(part, study, besides=besides):
+        if row.get("ran", True):
             out[(str(row["law"]), int(row["n"]), str(row.get("source")), str(row.get("campaign_id")))].add(
-                (int(row["seed"]), str(row["run"])))
+                (int(row["seed"]), str(row.get("chain")), int(row.get("sweeps_multiplier") or 0),
+                 tuple(sorted(zone_bench.digest(row).items()))))
     return {key: frozenset(value) for key, value in out.items()}
 
 
 def rungs(new: dict, was: dict, *, new_study: str | None = None, was_study: str | None = None,
-          digits: int | None = DIGITS) -> dict:
-    runs_new, runs_was = _sources_by_run(new), _sources_by_run(was)
+          besides: str | None = None, digits: int | None = DIGITS) -> dict:
+    mine_sets, their_sets = chain_sets(new, new_study), chain_sets(was, was_study, besides=besides)
     was_rungs = collections.defaultdict(list)
     for row in own(was.get("rungs"), was_study):
-        was_rungs[(str(row["law"]), int(row["n"]))].append(row)
-    compared, apart = 0, []
+        if besides is None or str(row.get("study")) != str(besides):
+            was_rungs[(str(row["law"]), int(row["n"]))].append(row)
+    compared, apart, unmatched = 0, [], 0
     for row in own(new.get("rungs"), new_study):
         law, n = str(row["law"]), int(row["n"])
-        mine = runs_new.get((law, n, str(row.get("source")), str(row.get("campaign_id"))))
+        mine = mine_sets.get((law, n, str(row.get("source")), str(row.get("campaign_id"))))
         if not mine:
             continue
         alike = [other for other in was_rungs.get((law, n), [])
-                 if runs_was.get((law, n, str(other.get("source")), str(other.get("campaign_id")))) == mine
+                 if their_sets.get((law, n, str(other.get("source")), str(other.get("campaign_id")))) == mine
                  and other.get("seeds") == row.get("seeds")
                  and other.get("analysis_version") == row.get("analysis_version")]
-        ours = [other for other in alike if (other.get("source"), other.get("campaign_id"))
-                == (row.get("source"), row.get("campaign_id"))]
-        match = (ours or alike or [None])[0]
-        if match is None:
+        if not alike:
+            unmatched += 1
             continue
+        match = alike[0]
         compared += 1
         keys = sorted((set(row) & set(match)) - set(RUNG_IDENTITY))
         differ = [key for key in keys if not same(row[key], match[key], digits)]
         if differ:
             apart.append({"law": law, "n": n, "what": differ[:8]})
-    return {"compared": compared, "same": compared - len(apart), "apart": apart[:40], "apart_count": len(apart)}
+    return {"compared": compared, "same": compared - len(apart), "on_other_chains": unmatched, "apart": apart[:40],
+            "apart_count": len(apart)}
+
+
+def lengths(part: dict, law: str, n: int, study: str | None) -> dict[str, int]:
+    here = there = 0
+    for row in runs_of(part):
+        if str(row["law"]) != str(law) or int(row["n"]) != int(n):
+            continue
+        sweeps = int(row.get("sweeps_multiplier") or 0)
+        if study is not None and str(row.get("study")) == str(study):
+            here = max(here, sweeps)
+        else:
+            there = max(there, sweeps)
+    return {"here": here, "record": there}
 
 
 def read_by(part: dict, study: str | None, n: int) -> set[str] | None:
@@ -123,11 +181,24 @@ def numbers(new: dict, was: dict, n: int = 4096, *, was_study: str | None = None
     return {"compared": compared, "same": compared - len(apart), "apart": apart[:40], "apart_count": len(apart)}
 
 
-def words(new: dict, record: dict, *, read_here: set[str] | None = None) -> dict:
+def sweeps_at(part: dict, study: str | None, n: int = AT_N) -> dict[str, dict[str, int]]:
+    out: dict[str, dict[str, int]] = collections.defaultdict(lambda: {"here": 0, "record": 0})
+    for row in runs_of(part):
+        if int(row["n"]) != int(n):
+            continue
+        side = "here" if study is not None and str(row.get("study")) == str(study) else "record"
+        held = out[str(row["law"])]
+        held[side] = max(held[side], int(row.get("sweeps_multiplier") or 0))
+    return dict(out)
+
+
+def words(new: dict, record: dict, *, read_here: set[str] | None = None, new_study: str | None = None) -> dict:
     from graph_scale_dynamics.observability import conditions as C
     from graph_scale_dynamics.observability import schemes as S
     letters = record["letters"]
-    compared, apart, classes, carried = 0, [], 0, 0
+    sweeps = sweeps_at(new, new_study) if new_study is not None else {}
+    compared, carried, apart = 0, 0, []
+    tally: collections.Counter = collections.Counter()
     for law, held in sorted((record.get("laws") or {}).items()):
         if read_here is not None and law not in read_here:
             carried += 1
@@ -140,17 +211,31 @@ def words(new: dict, record: dict, *, read_here: set[str] | None = None) -> dict
         above = found.get("above") or {}
         up = ("".join(letters.get(str((above.get("states") or {}).get(name)), "?") for name in C.ORDER)
               if above.get("read") else None)
+        theirs_up = held.get("above")
         name = S.class_name(S.class_of("916", found))
-        what = [label for label, mine, theirs in (("words", at, held.get("words")),
-                                                  ("above", up, held.get("above") if up is not None else None),
-                                                  ("class_916", name, held.get("class_916"))) if mine != theirs]
-        classes += name == held.get("class_916")
+        both_above, alike_sizes = up is not None and theirs_up is not None, (up is None) == (theirs_up is None)
+        what = [label for label, asked, mine, theirs in (
+            ("words", True, at, held.get("words")), ("above", both_above, up, theirs_up),
+            ("class_916", alike_sizes, name, held.get("class_916"))) if asked and mine != theirs]
+        tally.update({"words_same": at == held.get("words"), "above_compared": both_above,
+                      "above_same": both_above and up == theirs_up, "classes_compared": alike_sizes,
+                      "classes_916_same": alike_sizes and name == held.get("class_916"),
+                      "above_here_alone": up is not None and theirs_up is None,
+                      "above_in_the_record_alone": up is None and theirs_up is not None})
         if what:
+            lengths = sweeps.get(law)
+            shorter = bool(lengths) and lengths["here"] < lengths["record"]
+            tally["apart_on_shorter_chains"] += shorter
             apart.append({"law": law, "what": what, "here": {"words": at, "above": up, "class_916": name},
-                          "record": {k: held.get(k) for k in ("words", "above", "class_916")}})
-    return {"compared": compared, "same": compared - len(apart), "classes_916_same": classes,
-            "of": len(record.get("laws") or {}), "carried_from_older_builds": carried, "apart": apart[:40],
-            "apart_count": len(apart)}
+                          "record": {k: held.get(k) for k in ("words", "above", "class_916")},
+                          **({"sweeps_at_4096": lengths, "on_shorter_chains": shorter} if lengths else {})})
+    shorter_than_the_record = sum(1 for law, lengths in sweeps.items() if law in (record.get("laws") or {})
+                                  and lengths["here"] and lengths["here"] < lengths["record"])
+    return {"compared": compared, "same": compared - len(apart), **{key: int(tally[key]) for key in (
+        "words_same", "above_compared", "above_same", "classes_compared", "classes_916_same", "above_here_alone",
+        "above_in_the_record_alone", "apart_on_shorter_chains")},
+            "read_here_on_shorter_chains": shorter_than_the_record, "of": len(record.get("laws") or {}),
+            "carried_from_older_builds": carried, "apart": apart[:40], "apart_count": len(apart)}
 
 
 def decisions(new_root: Path, was_root: Path) -> dict:
@@ -203,25 +288,43 @@ def zones(new: dict, was: dict) -> dict:
             "edges": edges["counts"], "edges_further": far[:40], "edges_further_count": len(far)}
 
 
-def compared(new_bundle: Path, new_dex, was_bundle: Path, was_dex, tree, record: dict, *,
+def not_read(why: str) -> dict:
+    return {"read": False, "why": why, "compared": 0, "apart_count": 0}
+
+
+def compared(new_bundle: Path, new_dex, was_bundle: Path | None, was_dex, tree, record: dict, *,
              new_study: str | None = "186", was_study: str | None = None, digits: int | None = DIGITS) -> dict:
-    new, was = part_of(new_dex, tree), part_of(was_dex, tree)
+    new = part_of(new_dex, tree)
+    was = part_of(was_dex, tree) if was_dex is not None else None
+    against, besides = (was, None) if was is not None else (new, new_study)
     return {"contract": CONTRACT,
             "new": {"dex": new.get("name"), "bundle": Path(new_bundle).name, "study": new_study},
-            "was": {"dex": was.get("name"), "bundle": Path(was_bundle).name, "study": was_study}, "digits": digits,
-            "P1": chains(new, was, new_study=new_study, was_study=was_study),
-            "P2": {"numbers": numbers(new, was, was_study=was_study),
-                   "rungs": rungs(new, was, new_study=new_study, was_study=was_study, digits=digits)},
-            "P3": words(new, record, read_here=read_by(was, was_study, 4096)),
-            "P4": decisions(new_bundle, was_bundle), "P5": zones(new, was)}
+            "was": {"dex": (was or {}).get("name"), "bundle": Path(was_bundle).name if was_bundle else None,
+                    "study": was_study, "in_the_new_dex": was is None}, "digits": digits,
+            "P1": chains(new, against, new_study=new_study, was_study=was_study, besides=besides),
+            "P2": {"numbers": (numbers(new, was, was_study=was_study) if was is not None
+                               else not_read("each start's numbers at 4,096 are dex 185's own: give --was-dex")),
+                   "rungs": rungs(new, against, new_study=new_study, was_study=was_study, besides=besides,
+                                  digits=digits)},
+            "P3": words(new, record, read_here=read_by(against, was_study, AT_N), new_study=new_study),
+            "P4": (decisions(new_bundle, was_bundle) if was_bundle is not None
+                   else not_read("185's decisions are in 185's bundle: give --was")),
+            "P5": zones(new, was) if was is not None else not_read("185's zones are in dex 185: give --was-dex")}
 
 
 def judged(found: dict) -> dict:
+    def read(part: dict) -> bool:
+        return part.get("read", True) is not False
+
+    p2 = found["P2"]
     holds = {"P1": found["P1"]["compared"] > 0 and not found["P1"]["apart_count"],
-             "P2": (found["P2"]["numbers"]["compared"] + found["P2"]["rungs"]["compared"]) > 0
-                   and not found["P2"]["numbers"]["apart_count"] and not found["P2"]["rungs"]["apart_count"],
+             "P2": (p2["numbers"]["compared"] + p2["rungs"]["compared"]) > 0
+                   and not p2["numbers"]["apart_count"] and not p2["rungs"]["apart_count"],
              "P3": found["P3"]["compared"] > 0 and not found["P3"]["apart_count"],
-             "P4": found["P4"]["compared"] > 0 and not found["P4"]["apart_count"],
-             "P5": found["P5"]["compared"] > 0 and found["P5"]["centres_same"] == found["P5"]["compared"]
-                   and not found["P5"]["edges_further_count"]}
-    return dict(found, holds=holds, passes=all(holds.values()), failing=[k for k, v in holds.items() if not v])
+             "P4": (found["P4"]["compared"] > 0 and not found["P4"]["apart_count"]) if read(found["P4"])
+                   else None,
+             "P5": (found["P5"]["compared"] > 0 and found["P5"]["centres_same"] == found["P5"]["compared"]
+                    and not found["P5"]["edges_further_count"]) if read(found["P5"]) else None}
+    return dict(found, holds=holds, passes=all(value is True for value in holds.values()),
+                failing=[k for k, v in holds.items() if v is False],
+                not_read=[k for k, v in holds.items() if v is None])

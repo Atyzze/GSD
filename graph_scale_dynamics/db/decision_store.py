@@ -684,7 +684,7 @@ class DecisionStore:
 
     def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int, work_budget: int,
                       queue_order: int, longer: bool = False, budget_scale: float = 1.0,
-                      named: list[int] | None = None, by: str = "decider") -> int:
+                      named: list[int] | None = None, by: str = "decider", longer_to: int | None = None) -> int:
         from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, seeds_of
         from graph_scale_dynamics.scheduling.limits import work_budget as budget_of
         scale = float(budget_scale or 1.0)
@@ -692,14 +692,14 @@ class DecisionStore:
             raise RuntimeError(f"N={n}: the job's budget in work and the engine's disagree")
         stretched = {"budget_scale": scale} if scale != 1.0 else {}
         if named:
-            wanted, how = [int(seed) for seed in named], {}
+            wanted = [int(seed) for seed in named]
         elif longer:
             wanted = seeds_of(self.spec, int(seeds))
-            how = self._longer_chain(campaign_id, law, int(n))
         else:
             done = {str(j.get("seed")) for j in self.repo.jobs(campaign_id, candidate_id=law, n=int(n))
                     if int(j.get("n") or 0) == int(n) and j.get("status") == "done"}
-            wanted, how = [s for s in seeds_of(self.spec, int(seeds)) if str(s) not in done], {}
+            wanted = [s for s in seeds_of(self.spec, int(seeds)) if str(s) not in done]
+        how = self._longer_chain(campaign_id, law, int(n), to=longer_to) if longer else {}
         candidate = self.repo.candidate(law, campaign_id)
         state = self._law_state(campaign_id, law)
         revive = state in RUNNING_CANDIDATE_STATES or state == CandidateState.PARKED.value
@@ -707,14 +707,17 @@ class DecisionStore:
                                            queue_priority=queue_priority(queue_order, n), revive_cancelled=revive,
                                            **how, **stretched) or 0)
 
-    def _longer_chain(self, campaign_id: str, law: str, n: int) -> dict:
+    def _longer_chain(self, campaign_id: str, law: str, n: int, *, to: int | None = None) -> dict:
         from graph_scale_dynamics.scheduling.job_creation import initial_sweeps_multiplier, one_shot_policy
-        ran = max([int((((m.get("metrics") or {}).get("health") or {}).get("rung_terminal") or {})
-                       .get("final_multiplier") or 1)
-                   for m in best_runs(self._law_measurements(campaign_id, law)) if int(m.get("n") or 0) == int(n)]
-                  + [initial_sweeps_multiplier(self.spec, int(n))])
         one_shot = one_shot_policy(self.spec, int(n), law, (self.repo.candidate(law, campaign_id) or {}).get("spec"))
-        initial = 2 * max(1, ran)
+        if to is not None:
+            initial = int(to)
+        else:
+            ran = max([int((((m.get("metrics") or {}).get("health") or {}).get("rung_terminal") or {})
+                           .get("final_multiplier") or 1)
+                       for m in best_runs(self._law_measurements(campaign_id, law)) if int(m.get("n") or 0) == int(n)]
+                      + [initial_sweeps_multiplier(self.spec, int(n))])
+            initial = 2 * max(1, ran)
         one_shot["max_sweeps_multiplier"] = max(initial, LONGER_CHAIN_CAP_FACTOR * int(one_shot["max_sweeps_multiplier"]))
         return {"sweeps_multiplier": initial, "stage_prefix": LONGER_CHAIN_STAGE,
                 "execution_overrides": {"one_shot": one_shot}}
@@ -746,9 +749,10 @@ class DecisionStore:
         self.repo.conn.execute("COMMIT")
 
     def set_law_state(self, campaign_id: str, law: str, state: str, *, rule: str, next_n,
-                      parked_ok: bool = False) -> int:
+                      parked_ok: bool = False, done_ok: bool = False) -> int:
         if state in RUNNING_CANDIDATE_STATES:
-            allowed = set(RUNNING_CANDIDATE_STATES) | ({CandidateState.PARKED.value} if parked_ok else set())
+            allowed = (set(RUNNING_CANDIDATE_STATES) | ({CandidateState.PARKED.value} if parked_ok else set())
+                       | ({CandidateState.DONE.value} if done_ok else set()))
             return int(bool(self.repo.set_candidate_state(law, state, f"decision engine: {rule}", campaign_id,
                                                           only_from=allowed)))
         result = self.repo.terminalize_candidate(campaign_id, law, state, f"decision engine: {rule}",

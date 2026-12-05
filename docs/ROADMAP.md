@@ -239,11 +239,16 @@ Open, none waiting:
 
 ## Planned builds, in order
 
+**Made, 955: study 186 read so far** (its bundle of 2026-12-04 10:35Z and dex of 10:00Z): no science moved; P3's 8
+laws read on shorter chains than the record holds, so a read-in now runs the record's longer chains first, and
+`tools/study_compare.py` reads the dex a study writes. **Next, 956**: 186's last bundle and dex with 185's bundle and
+dex 185 read first (`docs/agent/NEXT_BUILD.md`), then what 955 saw (the second size's longer chains, the view
+`rung_readings`, the grouping every minute) and what 945 to 952 left.
+
 **Made, 954: the operator's points on 186's pages** (2026-12-04 10:07): a seed's time one window, its run and its
 probes together, on the law and Top pages, the time left counted down from it; Now researching longest first; the
 evolving blue and the probing green on every page; the Dex page's sync its table, a read in that took no time left
-out; each campaign's part said, an empty one why; a fresh study's landscape in seconds. **Next, 955**: study 186's
-bundle and dex read first (`docs/agent/NEXT_BUILD.md`), then what 945 to 952 left.
+out; each campaign's part said, an empty one why; a fresh study's landscape in seconds.
 
 **Made, 945 to 953: the overhaul** (the operator, 2026-12-03 18:30; `docs/agent/OVERHAUL.md`, every build's acceptance
 there). 945, made: readings B and C, the design, the audits, 185's record, GSD B945. 946, made: the dex of contract 3
