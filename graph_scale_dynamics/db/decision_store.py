@@ -40,6 +40,10 @@ LONGER_CHAIN_STAGE = "longer"
 LONGER_CHAIN_CAP_FACTOR = 4
 UNDECIDABLE_PASSES = 5
 UNDECIDABLE_SECONDS = 3600.0
+FIXED_ERROR_SECONDS = 60.0
+FIXED_ERRORS = ("ArithmeticError", "AssertionError", "AttributeError", "FloatingPointError", "IndexError",
+                "KeyError", "LookupError", "NameError", "OverflowError", "TypeError", "UnboundLocalError",
+                "ValueError", "ZeroDivisionError")
 _FAILING: dict[tuple[str, str], dict] = {}
 _PENDING_SAID: dict[tuple[str, str], tuple] = {}
 QUEUE_RANK_STEP = 10_000_000
@@ -661,11 +665,14 @@ class DecisionStore:
 
     def undecidable(self, campaign_id: str, law: str) -> str | None:
         entry = _FAILING.get((str(campaign_id), str(law)))
-        if (not entry or entry["passes"] < UNDECIDABLE_PASSES
-                or time.monotonic() - entry["since"] < UNDECIDABLE_SECONDS):
+        if not entry or entry["passes"] < UNDECIDABLE_PASSES:
             return None
-        return (f"reading it failed the same way on {entry['passes']} passes over "
-                f"{(time.monotonic() - entry['since']) / 3600.0:.1f} h: {entry['error'][:300]}")
+        fixed = str(entry["error"]).split(":", 1)[0].strip() in FIXED_ERRORS
+        if time.monotonic() - entry["since"] < (FIXED_ERROR_SECONDS if fixed else UNDECIDABLE_SECONDS):
+            return None
+        took = time.monotonic() - entry["since"]
+        span = f"{took / 3600.0:.1f} h" if took >= 3600.0 else f"{max(1, round(took / 60.0))} min"
+        return f"reading it failed the same way on {entry['passes']} passes over {span}: {entry['error'][:300]}"
 
     def record_phenotype(self, campaign_id: str, law: str, phenotype) -> None:
         contract = str((self.spec.get("base_block") or {}).get("contract") or "rung-phenotype-3")

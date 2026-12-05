@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 960
+# Handoff: the state of GSD at build 961
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -24,8 +24,11 @@ on the 4th; 935's design for seeds 3 to 5 is 187. **Judged whole at 959** on its
 and dex (00:16Z), taken before either press: the overhaul moved no science; P1 and P4 hold, P2, P3 and P5 fail, and
 every failure is a reading of other chains or of fewer seeds, named law by law
 (`graph_scale_dynamics/resources/readings/study_186_judged.json`, `docs/build_notes/BUILD959_NOTES.md`); its bundle of
-08:26Z reads the same, the ladder and ring adding almost nothing (960). **Since 2026-12-05** 186 is closed and a
-cleaning comes before 187, the contender (`docs/agent/NEXT_BUILD.md`, 961 to 966).
+08:26Z reads the same, the ladder and ring adding almost nothing (960). **Since 2026-12-05** three builds clean
+before 187, which runs as the stabilization study (the operator, 12:01 and 12:17; `docs/agent/NEXT_BUILD.md`, 962
+to 966). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from
+its longest run among the campaigns of the same study and starts, its own on a tie; the pages' readings and the
+every-chain report's scores still read one campaign's runs until 962.
 A dex is read by `tools/dex.py register`, `tools/class_compression.py`, `tools/paper_keepers.py` and, since 945,
 `tools/class_audit.py` and `tools/study_record.py`; a study's bundle by its reader (`tools/study_<N>_reading.py`) and
 `tools/data_audit.py`: say first, in one plain sentence, how the study stands, then the cause of each prediction that
@@ -93,8 +96,9 @@ starts beside the read-in; 957 186 on track, the recompute a press, 187 against 
 proposer's draws off Home, the 5th band's 3D reason said, the comparison giving each cause; 959 186 judged whole, a
 longer chain rebuilt as its folder ran it, and the scouts reading no campaign of known answers; 960 the operator's
 points of the 5th (a push row's columns one set of seeds, time and memory both lowest to highest, a law's graph counted
-to 1,048,576) and 186 closed. What 929 to 960 made: `docs/WHERE_WE_ARE.md`, "What 800 to 960 changed"; in full, each
-build's notes. 961 gives a law's conditions its longest chain's reading; 962 and 963 clean; 964 starts 187.
+to 1,048,576) and 186 closed; 961 one reading of a law at a size and two faults that cost a law. What 929 to 961
+made: `docs/WHERE_WE_ARE.md`, "What 800 to 961 changed"; in full, each build's notes. 962 and 963 clean; 964 starts
+187 as the stabilization study.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -112,7 +116,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 960: `docs/WHERE_WE_ARE.md`, "What 800 to 960 changed".
+184. 928: the handover. 929 to 961: `docs/WHERE_WE_ARE.md`, "What 800 to 961 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -182,8 +186,8 @@ sometimes with the operator's words typed above it; a context that opens either 
   class, 33 zones dealt with, the push); the blind draw and the pushes run on: the operator's of S186-Z10-G0 to
   1,048,576 (since 21:06Z on the 4th, at 262,144 by 00:47Z), the class pushes, and three standing controls the scouts
   took for hits (959 leaves them out from now on). Its bundle and dex of 00:47Z and 00:16Z, taken before the
-  presses, were judged at 959; its bundle of 08:26Z reads the same (960). **The operator closes it** (2026-12-05):
-  the runs under way end, the push stops before the 4,194,304 rung, no recompute; its last bundle comes to 961.
+  presses, were judged at 959; its bundle of 08:26Z reads the same (960). **Closed by the operator** (2026-12-05
+  13:04, with its last bundle of 11:57Z and dex of 09:49Z): no recompute; 961 measured its one reading on that bundle.
 * **Study 183** (916) ran on the operator's host from 2026-12-01 13:45 local, 182's dex read in; its zoning
   stalled at 00:02Z on the 2nd and its last bundle (04:05Z) is read in 927's notes. **Study 184** is designed
   (927) and theirs to start, 183's last dex in its import folder. 182's last bundle is read in 916's notes, 181's
@@ -329,13 +333,16 @@ again after the paper's three studies, on the final probes, with a criterion wri
   933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
   order. 931 to 937 are for the next study. 938 to 944 went to the operator as their archives alone: their session
   could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`;
-  945 to 960 the same.
+  945 to 961 the same.
 * **Studies 185 and 186**: 185 ran on 942 to 944 and is the overhaul's reference (its record committed at 945);
   186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running
   since 2026-12-04, read so far at 955, 957 and 958, judged whole at 959 on its bundle and dex taken before the
   presses and read again at 960 (the same); 187 is read against that dex, `dex_186_2026-12-05T00-16-12Z` (957), and
-  starts on the contender build after the cleaning (964). **Asked at 960**: the order of 961 to 964, and whether the
-  push's price of a seed's memory and the table's are made one (it decides a push). **Asked at 954**:
+  starts on the cleaned build as the stabilization study (964). **Answered 2026-12-05 12:17** (to six decisions of
+  12:05): the ladder and ring campaign and the recompute press dropped, the tools of finished pilots and studies
+  archived, the standing controls' ladder to 1,048,576, one price of a seed's memory for the table and the push, the
+  pages saying class and zone; the order 961, 962, 963, then 187. **Asked at 961**: say when the cleaning is done to
+  your eye; 187 starts on that word. **Asked at 954**:
   whether a seed's window above the sizes a law ran should take its class's other laws in (`docs/ROADMAP.md`,
   "Questions for the operator"). A class is the outcomes a zone's starts reach (2026-12-01 16:27); since 945
   read as a law's eight settled words, the outcomes beside them.

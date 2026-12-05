@@ -244,15 +244,16 @@ def seconds_recorded(repo) -> dict[str, dict[str, float]]:
 
 def chains_here(repo, campaign_id: str, blobs: Path | None, laws: set[str], *, study: str, science: str | None
                 ) -> list[dict]:
-    from graph_scale_dynamics.operations import dex
+    from graph_scale_dynamics.operations import dex, dex_groups
     from graph_scale_dynamics.reporting import study_tables as T
     if blobs is None or not Path(blobs).is_dir() or not laws:
         return []
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     name = by_of(study)
+    found = [row for row in T.chain_rows(repo, dex_groups.alike(repo, str(campaign_id)), BlobStore(Path(blobs)),
+                                         laws=set(laws)) if row.get("candidate_id") is not None]
     return [dex._chain(row, str(row["candidate_id"]), name, science, study)
-            for row in T.chain_rows(repo, [str(campaign_id)], BlobStore(Path(blobs)), laws=set(laws))
-            if row.get("candidate_id") is not None]
+            for row in dex_groups.at_own_pairs(found, str(campaign_id))]
 
 
 def by_of(study: str) -> str:

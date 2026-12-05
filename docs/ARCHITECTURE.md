@@ -1279,6 +1279,20 @@ grouped, and deletes nothing. `dex_groups.group` classes the dex inside the chec
 chosen, and `dex_groups.keep` every minute for the page; each law's conditions are kept under the flag
 `dex_conditions` and written into the dex beside its fingerprint.
 
+**One reading of a law at a size** (961, `dex_groups.ONE_READING`). A campaign reads a law at a size from the seeds
+it ran there, each seed from its longest run among the campaigns of the same study and the very same starts
+(`dex_groups.alike`, kept a minute), its own run on a tie: `dex_groups.rows_of` gathers the rows, another campaign's
+only at a size and seed the campaign holds, and `select_best_runs` picks. A seed is the same draw in every campaign
+(`derive_seed` of the law, size and seed), so a longer run of it elsewhere is the same chain run longer. Every reader
+of a law's conditions reads through it: `chains_of`, `conditions_of` and `print_of`, so the classes, the dex and the
+zone judge; `dex_claims.probes_of_law`; the focus's kinds and types (`focus._rows`); `study_map.kinds_of`; the scouts;
+the push ladder. The kept conditions carry their basis (`BASIS`: the count of rows at the campaign's own sizes and
+seeds across the campaigns alike, from `measurement_keys`) and are read again when it changes (`stale`). A longer run
+is bought only where the study holds none: `longer_first` and `dex_check.chains_here` count the runs of the campaigns
+alike at the campaign's own sizes and seeds (`at_own_pairs`). The decider reads its own campaign's runs, since it
+decides what that campaign runs next, and the analyzer fills a campaign's per-start blocks (`rung_summaries`) from its
+own; the law page's readings and the every-chain report's scores move to the rule at 962.
+
 **A search judged by all eight starts** (913, `operations/zone_search.py`, `gsd-zone-search-5`; the plan's `search`).
 To 912 a step was alike when its kind and the curves of its chain from empty matched the centre's
 (`likeness.alike`); on study 181's steps that judge said alike on 111 of 552 where a lattice or the random start had

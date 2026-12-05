@@ -42,14 +42,11 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
-Open, from 960 (2026-12-05 09:33, the operator's points on 186's last pages and the road to 187):
+Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 
-* **The order of 961 to 964**: the conditions from the longest chain, the cleaning round in two builds, then the
-  contender with 187 started. Recommended as `docs/agent/NEXT_BUILD.md` writes it; 187's criterion takes a third
-  version before it starts if 961 moves a class it reads.
-* **One price of a seed's memory**: the push table shows the counted seeds' window, the push asks
-  `depth_reach.price` (every attempt's peak, the last step's growth, a tenth more), so the line under the table
-  can name a number the column does not. Making them one decides a push; recommended for 962, with their word.
+* **When the cleaning is done**: 962 and 963 clean; 187 starts on the operator's word that it is done to their eye.
+  187's criterion takes a third version before it starts: 961 moves 19 laws of 186's read-in, nine of them zones'
+  centres (961's notes).
 
 Open, from 954 (2026-12-04 10:07, the operator's points on 186's pages):
 
@@ -248,6 +245,16 @@ Open, none waiting:
 
 ## Planned builds, in order
 
+**Made, 961: one reading of a law at a size, and two faults that cost a law** (the operator, 2026-12-05 12:17, "yes,
+continue"): each seed a campaign reads, from its longest run among the campaigns of the same study and starts, its
+own on a tie (`dex_groups.ONE_READING`), for the classes, the dex and its probes, the zones, the study map, the scouts
+and the push; a kept reading read again when its runs change; a longer run not bought where the study holds one;
+measured on 186's last bundle (11:57Z), it moves 19 of the read-in's 334 laws, the 11 central laws of 959's first
+kind to the record's numbers. A start with no band in the dimension rule no longer stops its law; an error the code makes
+stops its law in a minute. **Next, 962 to 966** (`docs/agent/NEXT_BUILD.md`): one list of what runs, one definition of
+a seed's time and memory, one push list and the six decisions' drops; the schema, the docs and the gate; 187 the
+stabilization study; 187 judged; the run without a dex designed.
+
 **Made, 960: the operator's points of 2026-12-05, and 186 closed** (09:33, "we want consistency everywhere"): every
 column of a push row reads the same seeds, the push's own and those it keeps from another campaign under the same
 execution (`push.counted`), and a seed's time and memory are both written lowest to highest on every row, never
@@ -271,7 +278,7 @@ probes.
 **Made, 958: the handover** (2026-12-04 21:46, "plan the coming 8 builds from here"), with the operator's points of
 21:41: the proposer's count off Home, why no 3D law is in the Einstein band (it needs a reading at 65,536), 186's
 last files before either press, and 186 read with the dex 185 it read in (every start apart has a cause). **Next,
-959 to 966** (`docs/agent/NEXT_BUILD.md`, "The plan for 961 to 966", 959 and 960 made since, the order turned at 960): 186 judged whole; the new starts and the
+959 to 966** (`docs/agent/NEXT_BUILD.md`, "The plan for 962 to 966", 959 to 961 made since, the order turned at 960 and 961): 186 judged whole; the new starts and the
 recompute read; 187 started and judged; the cleaning round, code then pages; the replications; the short paper's
 draft and the next handover.
 

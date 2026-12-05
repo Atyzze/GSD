@@ -2337,10 +2337,22 @@ made; a time without a Z is the operator's local time.
   can do all the remaining work when given just the archive you've yet to make 958"). 958: the plan in
   `docs/agent/NEXT_BUILD.md` (186 judged, the new starts and the recompute read, 187 started and judged, the
   cleaning round in two, the replications, the short paper and the next handover).
-* **954 to 958 on GitHub** (2026-12-05 01:54: "did you push it to the github yet?"). Not until then: 954 to 958
-  had gone as archives alone, and 958's pages said 938 on had never been pushed, while `main` held 953 (#90). The
-  five went up as `build-954` to `build-958`, each a pull request on the one before, and the pages were corrected on
-  `build-958`.
+* **A seed's time and memory written one way, and a law's graph counted as far as the calibration counts**
+  (2026-12-05 09:33, with 186's bundle of 08:26Z: "please use the same min-max style for both time a seed and memory
+  a seed"; "why should we not also count squares and triangles ??"): 960, both lowest to highest on every push row,
+  never "about", and the census to N=1,048,576.
+* **A cleaning before 187, and 187 the stabilization study** (2026-12-05 09:33: "deep review/cleaning before we start
+  study 187, as a contender build for the paper, or what d oyou think"; 11:53: "I think it's time to do deep cleaning
+  instead, because we've just added so much things"; 12:01, with screenshots of Home, the Dex page and a law page:
+  "ideally everything is as simple/consistent as possible", 187 as "stabilization+refactor+clean+consistency/less
+  code"). 960 turned the plan; 961 to 963 clean; 187 runs on the cleaned build, judged first on nothing moved (964).
+* **Six decisions for the cleaning** (2026-12-05 12:17, "yes, continue", to the six put at 12:05): the ladder and
+  ring campaign dropped; the recompute press dropped; the tools of finished pilots and studies archived; the standing
+  controls' ladder to 1,048,576; one price of a seed's memory for the table and the push; the pages saying class and
+  zone; the order 961 (one reading of a law at a size), 962, 963, then 187. 961 made the first; 962 the rest.
+* **186 closed** (2026-12-05 13:04: "added the two latest exports from the study 186 still, the last ones, closing
+  it now"): its bundle of 11:57Z and dex of 09:49Z; 961 measured its one reading on that bundle (19 laws); the dex of
+  00:16Z stays 187's record.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

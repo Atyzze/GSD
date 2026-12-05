@@ -245,8 +245,8 @@ def best(repo, study: str, state: dict | None = None) -> list[dict]:
 
 
 def _rows(repo, campaign_id: str, law: str) -> tuple[list[dict], list | None]:
-    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
-    rows = repo.measurements(str(law), ANALYSIS_VERSION, str(campaign_id))
+    from graph_scale_dynamics.operations import dex_groups
+    rows = dex_groups.rows_of(repo, str(campaign_id), str(law))
     spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
     return rows, (spec.get("sampling_contract") or {}).get("given_starts")
 
