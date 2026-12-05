@@ -37,8 +37,8 @@ def test_study_177_starts_from_nothing_and_the_zone_and_depth_workers_take_its_f
         SD.start(repo, design, json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
         kinds = {str(c["campaign_id"]): (c["spec"]["study_design"]["kind"], c["spec"]["study_design"]["group"])
                  for c in repo.all_campaigns()}
-        assert sorted(kinds.values()) == sorted([("blind", "A")] * 10 + [("seed", "N")] + [("focus", "N")] * 2
-                                                + [("focus", "D")])
+        assert sorted(kinds.values()) == sorted([("blind", "A")] * 10 + [("seed", "N")] + [("focus", "N")] * 2), (
+            "the blind draw's ten, the dex's own, the focus's two; no depth campaign")
         seeded = study_seed.seeded_campaign(repo, "177")
         assert _held(repo, seeded) == set(), "nothing seeded"
         state = focus.load(repo)
@@ -57,12 +57,14 @@ def test_study_177_starts_from_nothing_and_the_zone_and_depth_workers_take_its_f
         assert _held(repo, made[focus.SEEDS]) == {first}, "the zone worker runs the law on more seeds"
         assert len(_held(repo, made[focus.NEIGHBOURS])) == len(state["current"]["points"]) > 40, (
             "and its neighbours and its terms switched off")
-        assert _held(repo, made[focus.DEPTH]) == set() and state["depth_now"] is None, (
-            "since 893 the depth worker pushes only the push list, the law in focus is the zone search's")
-        assert [c["campaign_id"] for c in focus.depth_campaigns(repo, "177")] == [made[focus.DEPTH]]
-        spec = repo.campaign(made[focus.DEPTH])["spec"]
-        assert spec["study_design"]["focus"]["memory_share"] == 0.5 and spec["ladder"][-1] == 4194304
-        assert {str(c["campaign_id"]): c.get("workers_target") for c in repo.all_campaigns()}[made[focus.DEPTH]] == 1
+        assert sorted(made) == [focus.NEIGHBOURS, focus.SEEDS] and state["depth_now"] is None, (
+            "no depth campaign is made: the push makes its own when a law is pushed, the law in focus is the zone "
+            "search's")
+        assert not [c for c in repo.all_campaigns() if (((c.get("spec") or {}).get("study_design") or {})
+                                                        .get("focus") or {}).get("part") == focus.DEPTH]
+        spec = focus.campaign_specs(repo, "177", blind[0], state["plan"], ROOT)[focus.DEPTH]
+        assert spec["study_design"]["focus"]["memory_share"] == 0.5 and spec["ladder"][-1] == 4194304, (
+            "the push's campaign is made from this spec: open to the N limit, half the host's memory")
         doing = focus.reading(repo)["doing"]
         assert doing.startswith("in focus: ") and "has failed" not in doing
 
@@ -70,5 +72,5 @@ def test_study_177_starts_from_nothing_and_the_zone_and_depth_workers_take_its_f
         scored.insert(0, {"candidate_id": second, "campaign": blind[1], "score": 5, "graph": 2, "label": "S177C2G2"})
         focus.step(repo, force=True)
         state = focus.load(repo)
-        assert second in state["contenders"] and _held(repo, made[focus.DEPTH]) == set(), (
-            "a better law joins the depth list; the depth worker pushes only the push list (893)")
+        assert second in state["contenders"] and state["depth_now"] is None, (
+            "a better law joins the contenders; the push takes only the push list (893)")

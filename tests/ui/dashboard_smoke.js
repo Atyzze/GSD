@@ -399,10 +399,10 @@ check('954: each campaign says what it is for, an empty one says why it is empty
   const html = String(host.innerHTML);
   const rowOf = (id) => (new RegExp(`<tr data-campaign-row="${id}"[\\s\\S]*?<\\/tr>`).exec(html) || [''])[0];
   const roles = ['1', '5', '6', '7', '8', '10'].map((id) => ((/<div class="muted campaign-role"[^>]*>([^<]*)<\/div>/.exec(rowOf(id)) || [])[1] || ''));
-  if (roles.join('|') !== 'blind draw, batch 1 of 4|zone laws|focus law\u2019s seeds|depth seeker|the dex read in|the N-push') throw new Error(`a campaign does not say what it is for: ${roles.join('|')}`);
+  if (roles.join('|') !== 'blind draw, 1 of 4|zone laws|focus law\u2019s seeds|depth (before 967)|the dex read in|the N-push') throw new Error(`a campaign does not say what it is for: ${roles.join('|')}`);
   const idle = ['1', '5', '6', '7', '8', '10'].filter((id) => /class="[^"]*campaign-idle/.test(rowOf(id)));
   if (idle.join(',') !== '5,6,7') throw new Error(`the campaigns holding nothing are not the ones dimmed: ${idle.join(',')}`);
-  if (!rowOf('7').includes('title="empty: the depth seeker\u2019s, whose work the N-push took over, in a campaign of its own"')) throw new Error(`an empty campaign does not say why: ${rowOf('7').slice(0, 600)}`);
+  if (!rowOf('7').includes('title="empty: no law given to it yet"')) throw new Error(`an empty campaign does not say why: ${rowOf('7').slice(0, 600)}`);
   if (!rowOf('10').includes('<div class=work-line><b>3</b> graphs queued</div>') || !rowOf('10').includes('<div class=muted>time left not known yet (no seed at N=65,536 has ended here)</div>')) {
     throw new Error(`954: the work left's count keeps its line and its long note wraps inside the column: ${rowOf('10').slice(0, 1600)}`);
   }
@@ -3231,12 +3231,12 @@ check('the gates box counts what each gate let through that scored, over every b
   sandbox.GSD_APP.renderHome({ active: [], campaigns: [], runtime_counts: {}, compute_utilization: {}, rung_distribution: [] });
   let box = getElementById('gatesBox').innerHTML;
   if (!/>scored</.test(box) || !/<b>2<\/b> <small class=muted>best 71<\/small>/.test(box)) throw new Error(`no scored count: ${box}`);
-  if (/batch 1/.test(box)) throw new Error('scores read over every batch are named as one batch\u2019s');
+  if (/campaign 1/.test(box)) throw new Error('scores read over every campaign are named as one campaign\u2019s');
   sandbox.GSD_APP.landscapePayload = { ...sandbox.GSD_APP.landscapePayload, revision: 'r-s2',
     gates_ledger: { ...ledger, decisions_read: 78, scored_from: ['1'], scored_at_least: true } };
   sandbox.GSD_APP.renderHome({ active: [], campaigns: [], runtime_counts: {}, compute_utilization: {}, rung_distribution: [] });
   box = getElementById('gatesBox').innerHTML;
-  if (!/scored <small class=muted>batch 1<\/small>/.test(box) || !/<b>\u22652<\/b>/.test(box)) throw new Error(`one batch's scores not named so: ${box}`);
+  if (!/scored <small class=muted>campaign 1<\/small>/.test(box) || !/<b>\u22652<\/b>/.test(box)) throw new Error(`one batch's scores not named so: ${box}`);
   sandbox.GSD_APP.landscapePayload = null;
 });
 
@@ -3561,7 +3561,7 @@ check('Home says which campaign it is loading and stops saying so when it has la
   }
   sandbox.GSD_APP.landWaiting = { campaign: '3', read: 7, of: 10 };
   sandbox.GSD_APP.markHomeLoading();
-  if (!/its landscape is on its way \(7 of 10 batches read\)/.test(getElementById('homeLoadingNote').innerHTML)) {
+  if (!/its landscape is on its way \(7 of 10 campaigns read\)/.test(getElementById('homeLoadingNote').innerHTML)) {
     throw new Error('a study says how many of its batches have their landscape');
   }
   sandbox.GSD_APP.landWaiting = null;
@@ -4013,7 +4013,7 @@ checkAsync('the Explorer draws every batch when the home view is All batches (it
       const select = getElementById(id);
       if (!select.options) select.options = [];
     }
-    if (!/all batches/.test(getElementById('explorerScopeOne').textContent)) {
+    if (!/all campaigns/.test(getElementById('explorerScopeOne').textContent)) {
       throw new Error(`the scope reads "${getElementById('explorerScopeOne').textContent}" where every batch is shown`);
     }
     await app.loadExplorer(true);
@@ -4275,7 +4275,7 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
   if (/seeded so far/.test(seedHtml)) throw new Error('a bundle is one row, not a row and a line of what was seeded');
   const controls = getElementById('mapControls').innerHTML;
   if (!/<details class=map-settings/.test(controls) || / open>/.test(controls.split('<summary>')[0])) throw new Error('the focus\u2019s settings are not folded away');
-  for (const want of ['how far from the law its neighbours are drawn', 'a law goes deeper only on the Top page', 'counts as inside it']) {
+  for (const want of ['how far from the law its neighbours are drawn', 'a law is pushed only from the push list', 'counts as inside it']) {
     if (!controls.includes(want)) throw new Error(`the settings do not say "${want}"`);
   }
   const open = { getAttribute: (k) => ({ 'data-map-do': 'open_import' })[k] || null };
@@ -5077,7 +5077,7 @@ check('one set of filters picks the laws of the landscape and the Top 100 by kin
   app.chooseFilter({ target: { id: 'filterBatch', value: '2', dataset: {} } });
   if (keep() !== 'e') throw new Error(`batch 2, not settled, kept ${keep()}`);
   app.renderFilters(points);
-  if (!getElementById('homeFilters').innerHTML.includes('<b>1</b> of 5 laws: batch C2, not settled')) throw new Error('the line does not say what is chosen');
+  if (!getElementById('homeFilters').innerHTML.includes('<b>1</b> of 5 laws: campaign C2, not settled')) throw new Error('the line does not say what is chosen');
   app.clearFilters();
   if (app.homeFilter.off.size || app.homeFilter.kind) throw new Error('clear left a filter on');
 });

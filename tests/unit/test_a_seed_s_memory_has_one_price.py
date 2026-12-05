@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from graph_scale_dynamics.operations import depth_reach, push, push_ladder, push_reach
+from graph_scale_dynamics.operations import push, push_ladder, push_reach
 
 GIB = 1024 ** 3
 PEAKS = {16_384: [int(0.5 * GIB), int(0.52 * GIB), int(0.6 * GIB)],
@@ -17,7 +17,7 @@ def test_a_size_not_run_is_the_window_of_the_largest_size_grown_and_the_push_ask
     assert found["priced"] and found["from"] == [16_384, 65_536] and found["growth"] == [round(step, 2)] * 2
     assert found["low"] == pytest.approx(PEAKS[65_536][0] * 4 ** step, rel=1e-6), "the lowest peak, grown as the typical seed"
     assert found["high"] == pytest.approx(PEAKS[65_536][2] * 4 ** step, rel=1e-6), "and the highest"
-    assert found["asks"] == math.ceil(found["high"] * depth_reach.SAFETY)
+    assert found["asks"] == math.ceil(found["high"] * push.MEMORY_SAFETY)
     ran = push.seed_memory(PEAKS, 65_536)
     assert not ran["priced"] and ran["asks"] == ran["high"] == PEAKS[65_536][2], "a size that ran asks what it took"
     assert push.seed_memory({}, 65_536) is None and push.seed_memory({262_144: [GIB]}, 65_536) is None
@@ -27,7 +27,7 @@ def test_the_reach_s_line_and_the_table_s_column_are_one_number():
     table = push.memory_windows(PEAKS, set(PEAKS), [16_384, 65_536, 262_144, 1_048_576])
     for n in (262_144, 1_048_576):
         asked = push_reach.needs(PEAKS, n)
-        assert asked["needs_bytes"] == math.ceil(table[n]["high"] * depth_reach.SAFETY) and not asked["run"], n
+        assert asked["needs_bytes"] == math.ceil(table[n]["high"] * push.MEMORY_SAFETY) and not asked["run"], n
         assert asked["from"] == "N=16,384 to N=65,536"
     assert push_reach.needs(PEAKS, 65_536) == {"needs_bytes": PEAKS[65_536][2], "run": True,
                                                "from": "its own run at N=65,536"}

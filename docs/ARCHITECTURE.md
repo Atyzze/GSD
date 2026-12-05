@@ -964,6 +964,13 @@ each region that names it alone in `sources` and that no law mapped here joined 
 in each newly ticked one (`study_seed.seed` from the import folder, or `study_seed.choose` from its record, which
 brings its regions back). A let-go law stays in the seeded campaign and its runs go on: nothing measured is rewritten.
 
+**Since 967 no depth campaign is made.** What follows, to "A law pushed to the N limit", is how the depth campaign
+worked from 873 to 966; of it today: the spec (the ladder open to 4,194,304, the memory share) is the push's own
+campaign's (`push_ladder`, from `focus.campaign_specs`' entry D), `focus.depth_of` is a law's depth on more seeds
+(read from the seeds campaign), `focus.push_step` is the push's step, and the state's keys `depth_now` (the law pushed
+now), `depths` and `contenders` keep their names because bundles carry them. The renewal, the tidying, the memory
+ceilings of `operations/depth_reach.py` and the depth list's hand order are gone (967's notes).
+
 **The depth seeker's reach** (873). The focus's depth campaign climbs a ladder open to 4,194,304
 (`focus_plan_1.json`'s `depth.beyond`; `focus.renew_depth` moves an older focus to a new depth campaign once, the old
 paused). At each step `focus.depth_ceilings` asks `operations/depth_reach.py` to price each contender's next size from

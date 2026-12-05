@@ -181,8 +181,7 @@ def part_of(state: dict, role: str, campaign: str, law: str) -> str:
         now = (state.get("depth_now") or {}).get("law")
         return "the first pushed law, its ladder again from 64" if law == now else "a pushed law, its runs kept"
     if role == DEPTH:
-        now = (state.get("depth_now") or {}).get("law")
-        return "the depth worker's law" if law == now else "an earlier depth law"
+        return "a depth campaign's law, of a folder begun before 967"
     if role == DEX:
         return "a Dex law, read again here"
     if role == BLIND:

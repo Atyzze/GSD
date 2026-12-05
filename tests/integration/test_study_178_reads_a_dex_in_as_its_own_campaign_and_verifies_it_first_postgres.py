@@ -100,8 +100,8 @@ def test_study_178_reads_a_dex_in_as_its_own_campaign_verifies_every_law_first_a
         SD.start(repo, design, json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
         kinds = sorted((c["spec"]["study_design"]["kind"], c["spec"]["study_design"]["group"])
                        for c in repo.all_campaigns())
-        assert kinds == sorted([("blind", "A")] * 10 + [("focus", "N")] * 2 + [("focus", "D")]), (
-            "the blind draw and the focus's three campaigns; no seeded campaign made in advance")
+        assert kinds == sorted([("blind", "A")] * 10 + [("focus", "N")] * 2), (
+            "the blind draw and the focus's two campaigns; no seeded campaign made in advance")
         with pytest.raises(ValueError, match="no seeded campaign"):
             study_seed.seeded_campaign(repo, "178")
         state = focus.load(repo)

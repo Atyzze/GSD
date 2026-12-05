@@ -80,7 +80,6 @@ def test_the_fleet_is_in_one_mode_at_a_time_and_the_push_runs_with_the_zone_besi
     zone = str(state["campaigns"][focus.NEIGHBOURS])
     mode = modes.here(repo)
     assert mode["mode"] == modes.BLIND and camps["blind"] in mode["campaigns"] and zone not in mode["campaigns"]
-    assert str(state["campaigns"][focus.DEPTH]) not in mode["campaigns"]
     from graph_scale_dynamics.operations import study_map
     neighbour = study_map._insert(repo, zone, _law(0.2))
     blind_job = _job(repo, camps["blind"], laws["blind"], 64)

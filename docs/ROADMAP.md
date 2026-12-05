@@ -44,9 +44,8 @@ Written here in plain words the turn a question is asked; it leaves when answere
 
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 
-* **Before 187 or after** (966's notes): the focus's "depth" names renamed to the push and its empty campaign
-  dropped, a refactor 187 would check if it came first; and "batch" or "campaign" as the pages' one word. 187 starts
-  on their word (967).
+* **When 187 starts**: the cleaning round is made (961 to 967); 968 writes 187's third criterion, and 187 starts
+  on the operator's word.
   187's criterion takes a third version before it starts: 961 moves 19 laws of 186's read-in, nine of them zones'
   centres (961's notes).
 
@@ -246,6 +245,12 @@ Open, none waiting:
   growth class, below). Not asked for; theirs to say.
 
 ## Planned builds, in order
+
+**Made, 967: no depth campaign; the push by its own name; campaign on the pages** (the operator, 2026-12-05 18:56,
+"agree with both"): a study starts with the focus's two campaigns; the depth campaign's renewal, tidying and memory
+ceilings and the depth list's hand order are gone (562 lines out, 265 of them code); `focus.push_step`; the pages say
+campaign where they said batch. The state's keys and the plan's `depth` block keep their names (bundles carry them).
+**Next** (`docs/agent/NEXT_BUILD.md`): 968 187's third criterion and its start.
 
 **Made, 966: the housekeeping** (the operator, 2026-12-05 17:32): two tables no code names dropped from the schema
 (a test now holds that every table is named by some code), two tools out (`docs/agent/TOOLS_ARCHIVED.md`), this

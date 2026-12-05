@@ -45,7 +45,7 @@ def front(state: dict | None, line: list[str], held) -> list[str]:
     return first + [law for law in line if law not in first]
 
 
-OWN_LINE = "the depth worker's own line"
+OWN_LINE = "the law pushed when the push list began"
 BY_THE_OPERATOR = "the operator"
 LET_GO = "let_go"
 ADOPTED = "push_list_adopted"
@@ -719,6 +719,7 @@ def memory_windows(peaks: dict[int, list[int]], ran: set[int] | list[int], sizes
     return dict(sorted(out.items()))
 
 
+MEMORY_SAFETY = 1.1
 ONE_PRICE = ("a seed's memory at a size is one window on every page and in every decision of the push: where the "
              "seeds a push row counts ran the size, their lowest to their highest peak; where none did, the window of "
              "the largest size they ran, grown by the steps below it; the push asks the window's highest, and a "
@@ -743,13 +744,12 @@ def seed_peaks(repo, law: str, campaign: str | None = None, *, kept: dict | None
 
 
 def seed_memory(peaks: dict[int, list[int]], n: int) -> dict | None:
-    from graph_scale_dynamics.operations import depth_reach
     held = {int(m): [int(p) for p in ([found] if isinstance(found, (int, float)) else found or []) if p]
             for m, found in (peaks or {}).items()}
     window = memory_windows({m: found for m, found in held.items() if found}, (), [int(n)]).get(int(n))
     if window is None:
         return None
-    asks = int(math.ceil(window["high"] * depth_reach.SAFETY)) if window["priced"] else int(window["high"])
+    asks = int(math.ceil(window["high"] * MEMORY_SAFETY)) if window["priced"] else int(window["high"])
     return dict(window, asks=asks)
 
 
@@ -911,4 +911,4 @@ __all__ = ["ADOPTED", "BASE", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "
            "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
            "listed", "more_seeds", "MORE_SEEDS", "move", "past", "probe_prices", "probe_state", "PROBING", "TO_PROBE", "reading", "run_rows", "run_seconds", "runs", "seed_windows", "side_by_side", "sizes", "slot", "state_of", "to", "toggle",
            "WINDOW_CONTRACT", "WINDOW_WORDS", "window_left", "COUNTED_WORDS", "MEMORY_WORDS", "counted",
-           "memory_windows", "ENDED_SHOWN", "LIST_CONTRACT", "listing", "ONE_PRICE", "peaks_of_rows", "seed_memory", "seed_peaks", "seed_sizes", "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]
+           "memory_windows", "MEMORY_SAFETY", "ENDED_SHOWN", "LIST_CONTRACT", "listing", "ONE_PRICE", "peaks_of_rows", "seed_memory", "seed_peaks", "seed_sizes", "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]

@@ -88,7 +88,7 @@
       <ul class="muted map-settings-words">
         <li><b>rings</b>: how far from the law its neighbours are drawn, and how many on each ring: <code>0.1:8</code> is 8 laws whose couplings differ by up to 10%.</li>
         <li><b>confirm at 0.1 by</b>: the share of the 0.1 ring that must read the law’s own kind before its kind counts as confirmed.</li>
-        <li><b>deep laws</b>: how many of the best laws the focus keeps in its depth list: a law goes deeper only on the Top page's push list.</li>
+        <li><b>deep laws</b>: how many of the best laws the focus keeps as contenders for the push; a law is pushed only from the push list.</li>
         <li><b>widest ring</b>: the farthest the rings go out when a zone is mapped outward.</li>
         <li><b>inside a zone below</b>: a law closer than this share of a mapped zone’s reach to it counts as inside it, and is not focused on again.</li>
         <li><b>a type known after</b>: how many laws of a type must be mapped before the focus prefers types it knows less.</li></ul>

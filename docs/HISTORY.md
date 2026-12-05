@@ -2354,8 +2354,10 @@ made; a time without a Z is the operator's local time.
   it now"): its bundle of 11:57Z and dex of 09:49Z; 961 measured its one reading on that bundle (19 laws); the dex of
   00:16Z stays 187's record.
 * **The housekeeping before 187** (2026-12-05 17:32, asked whether 187 should start before or after the build of
-  old tables, tools, docs and gate: "I feel like house keeping should be done first I think no?"): 966, then 967
-  writes 187's third criterion and starts it.
+  old tables, tools, docs and gate: "I feel like house keeping should be done first I think no?"): 966.
+* **The depth names renamed before 187, and campaign the pages' word** (2026-12-05 18:45, on 966's two questions:
+  "your thoughts/ideas?"; 18:56, to the recommendation of both: "agree with both"): 967; then 968 writes 187's third
+  criterion and starts it.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

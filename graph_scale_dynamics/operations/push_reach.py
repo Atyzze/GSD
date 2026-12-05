@@ -92,7 +92,7 @@ def fits_at(needs_bytes: int | None, found: dict[str, int]) -> str | None:
 
 
 def largest(peaks: dict, room_bytes: int) -> int | None:
-    from graph_scale_dynamics.operations import depth_reach
+    from graph_scale_dynamics.operations import push
     peaks = _lists(peaks)
     top = max(peaks, default=None)
     if top is None or int(room_bytes) <= 0:
@@ -101,7 +101,7 @@ def largest(peaks: dict, room_bytes: int) -> int | None:
     if priced is None:
         return None
     growth, highest = float(priced["growth"]), max(peaks[top])
-    grown = float(room_bytes) / (float(highest) * depth_reach.SAFETY)
+    grown = float(room_bytes) / (float(highest) * push.MEMORY_SAFETY)
     if grown < 1.0:
         return int(top) if int(highest) <= int(room_bytes) else None
     return int(float(top) * grown ** (1.0 / growth))

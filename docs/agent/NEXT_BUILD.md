@@ -1,56 +1,56 @@
-# The next build is 967
+# The next build is 968
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 967, study 187 started
+## Where to begin: 968, study 187 started
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 966 are made; 871 to 927 are on `main`; 928
-(#65) to 937 stand open, each on the one before; 938 to 966 were delivered as their archives alone (a session that
-can push takes each tree onto `build-937` in turn as `build-938` to `build-966` and opens their pull requests).
+this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 967 are made; 871 to 927 are on `main`; 928
+(#65) to 937 stand open, each on the one before; 938 to 967 were delivered as their archives alone (a session that
+can push takes each tree onto `build-937` in turn as `build-938` to `build-967` and opens their pull requests).
 
 **The operator's direction of 2026-12-05** (12:01, with screenshots of Home, the Dex page and a law page: "ideally
 everything is as simple/consistent as possible", 187 as "stabilization+refactor+clean+consistency/less code"; 12:17,
-"yes, continue", to six decisions; 17:32, the housekeeping before 187): the cleaning round is 961 to 966. 961 made
-the one reading of a law at a size (`dex_groups.ONE_READING`); 962 dropped the ladder and ring campaign and the
-recompute press, named the push and the controls where they run, and stopped the controls at 1,048,576; 963 made the
-one price of a seed's memory (`push.ONE_PRICE`) and the one push list (`push.listing`); 964 took out what nothing
-calls; 965 made the per-seed view read the chain from empty; 966 dropped two dead tables and two tools and wrote down
-what was read and left (its notes: the depth worker's names in the focus, "batches" or "campaigns" on the pages, both
-waiting on the operator's word). 186 is closed (13:04). The files the next builds read: dex 186 of 00:16Z (187's
-record), 186's last bundle of 11:57Z, dex 185 of the 4th at 07:55Z.
+"yes, continue", to six decisions; 17:32, the housekeeping before 187; 18:56, the depth names renamed before 187 and
+"campaign" the pages' word): the cleaning round is 961 to 967. 961 made the one reading of a law at a size
+(`dex_groups.ONE_READING`); 962 dropped the ladder and ring campaign and the recompute press, named the push and the
+controls where they run, and stopped the controls at 1,048,576; 963 made the one price of a seed's memory
+(`push.ONE_PRICE`) and the one push list (`push.listing`); 964 took out what nothing calls; 965 made the per-seed
+view read the chain from empty; 966 dropped two dead tables and two tools; 967 stopped making the depth campaign,
+named the push's step for what it is, and put "campaign" where the pages said batch. 186 is closed (13:04). The files
+the next builds read: dex 186 of 00:16Z (187's record), 186's last bundle of 11:57Z, dex 185 of the 4th at 07:55Z.
 
-## The plan for 967 to 969
+## The plan for 968 to 970
 
 The numbers go in the order the builds are made; the order is what each waits on. The operator's files do not carry
 over between sessions: ask for them again by name (asking for a bundle is fine; never ask them to run a command).
-Each build also takes the operator's points of its day first: if they answer 966's two questions (the focus's depth
-names renamed to the push before 187 or after; batch or campaign), that comes before 187's start.
+Each build also takes the operator's points of its day first.
 
-**967: 187 started, the stabilization study.** Waits on the operator's word that the cleaning is
+**968: 187 started, the stabilization study.** Waits on the operator's word that the cleaning is
 done. A new folder; 187's design (`study_187_design.json`, 935's, renumbered at 952) as committed; its record **dex
 186 of 00:16Z**, `dex_186_2026-12-05T00-16-12Z` (taken before the presses), in the new folder's `import/` (the
 recipe: `docs/OPERATIONS.md`, the paragraph on starting study 187). Its criterion's third version, written and
 committed before it starts: first, nothing moved, every law's class and every zone of the record read again as the
 record holds them but the laws 961's notes name (the one reading: 19 laws of 186's read-in, nine of them zones'
-centres), each said apart; then the zone-edge question of `study_187_criterion_2.json` beside it (is an edge of a zone
+centres; the table of them, law by law, is in 967's notes), each said apart; then the zone-edge question of `study_187_criterion_2.json` beside it (is an edge of a zone
 the law's or the seeds'?), its predictions' bands unmoved unless the one reading moves what they read. Before the
 operator starts it: `python3 tools/study_187_reading.py <186's last bundle, of 11:57Z> --recorded <that dex>` runs end to
 end (a dry run; every prediction "not yet" or read). No ladder and ring beside the read-in. Once 187's read-in and
 second size are done, a bundle, read as progress. The gate's time is not cut yet (966's notes: run each lane by
-itself with pytest's `--durations` first). **Acceptance (967)**: 187's third criterion committed before its
-start, every law 961 names said apart in it; the dry run above ends with every prediction read or "not yet"; the
-full lane.
+itself with pytest's `--durations` first). **Acceptance (968)**: 187's third criterion committed before its
+start, every law 961 names said apart in it; a campaign's number is not what a prediction reads (967 makes no
+depth campaign, so 187's campaigns are numbered one lower than 186's from the read-in on); the dry run above ends with
+every prediction read or "not yet"; the full lane.
 
-**968: 187 judged whole.** On the first bundle after its zoning says done, or 16 hours after its second size began
+**969: 187 judged whole.** On the first bundle after its zoning says done, or 16 hours after its second size began
 (the criterion's `passes`): `tools/study_187_reading.py <bundle> --recorded <dex 186 of 00:16Z>`, one plain sentence
 first on each question: did the cleaning move anything but what 961 names, and is an edge of a zone the law's or the
 seeds'? A map drawn on three seeds stands if the edges hold; if they fail where 186 held 185's, zones are drawn from
 six seeds or more. Commit its judged reading as 959 commits 186's.
 
-**969: the run without a dex, designed.** The first test of the study as an instrument that finds: the contender
+**970: the run without a dex, designed.** The first test of the study as an instrument that finds: the contender
 build, a fresh folder, no dex read in, the blind draw and the zoning from nothing. Its question: does a study that
 starts from nothing reach the classes and zones the dex holds, and at what cost? Its criterion written and committed
 before it runs, its numbers from 186 and 187 (which of 187's zones, how many laws drawn before the first, the

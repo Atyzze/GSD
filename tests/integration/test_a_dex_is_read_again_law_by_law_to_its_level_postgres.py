@@ -276,7 +276,7 @@ def test_working_now_groups_the_runs_of_one_law_with_its_progress(isolated_postg
         found = zone_live.reading(repo, focus.load(repo))
         assert len(found["running"]) == 2 and len(found["laws"]) == 1
         row = found["laws"][0]
-        assert row["law"] == first and row["role"] == zone_live.DEX and row["label"] == "S178-C14-G1"
+        assert row["law"] == first and row["role"] == zone_live.DEX and row["label"] == "S178-C13-G1"
         assert (row["done"], row["planned"], row["running"], row["queued"]) == (3, 12, 2, 1)
         assert row["now"] == [{"n": 256, "seeds": [0, 1]}] and row["sizes"] == [64, 256, 1024, 4096]
         assert 0.25 <= row["progress"] < 0.5, "three of twelve runs done, two under way"
