@@ -316,11 +316,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
-  933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
-  order. 931 to 937 are for the next study. 938 to 944 went to the operator as their archives alone: their session
-  could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`;
-  945 to 958 the same.
+* **The pull requests**: 902 to 953 merged (#44 to #90, the last on 2026-12-04); 954 to 958 open from `build-954`
+  to `build-958` (2026-12-05), each stacked on the one before, theirs to merge in that order.
 * **Studies 185 and 186**: 185 ran on 942 to 944 and is the overhaul's reference (its record committed at 945);
   186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running
   since 2026-12-04, read so far at 955, 957 and 958 (dex 185 of 07:55Z sent at 958: every start apart has a cause);

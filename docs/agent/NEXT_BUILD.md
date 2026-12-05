@@ -7,9 +7,9 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 958 are made; 871 to 927 are on `main`; 928
-(#65) to 937 stand open, each on the one before; 938 to 958 were delivered as their archives alone (a session that
-can push takes each tree onto `build-937` in turn as `build-938` to `build-958` and opens their pull requests).
+this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 958 are made; `main` holds 953 (#90,
+merged 2026-12-04); 954 to 958 stand as pull requests from `build-954` to `build-958`, each on the one before, the
+operator's to merge in that order (opened 2026-12-05).
 
 **958 is a handover** (the operator, 2026-12-04 21:46: "plan the coming 8 builds from here [...] so that the next
 agent can do all the remaining work when given just the archive"). Its notes (`docs/build_notes/BUILD958_NOTES.md`)
@@ -126,7 +126,9 @@ Then the question that decides the next studies, put to the operator with a desi
 grown node by node, since no run of P1 from empty reaches its lattice (945's reading C; `docs/ROADMAP.md`, "Still
 open from before 886", item 1). The handover: this page rewritten for the builds after it.
 
-**Standing, any build**: a session that can push opens the pull requests (above); the operator's points of a day
+**Standing, any build**: each build goes up as its branch `build-<N>` and a pull request against `main`, on the one
+before while that one stands open (`CLAUDE.md`, "Several workers, one repository"; opened through the REST API,
+`gh api repos/Atyzze/GSD/pulls`, as GraphQL is closed to these sessions); the operator's points of a day
 come before the plan; a study is never read on another criterion than the one committed before its run.
 
 ## Reading a study's bundle

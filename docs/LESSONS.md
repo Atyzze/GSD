@@ -44,6 +44,9 @@ And:
   zones 186 maps, so it reads those, against 185's own first.
 * **A difference is reported with its cause, and the verdict left as the criterion says.** P2 "fails" on 149 starts;
   each has one of three causes and none is unexplained. Both are said; neither replaces the other.
+* **Look at the repository before writing what it holds.** 958's pages said 938 to 958 were never pushed; `main`
+  held 953 and the branches `build-935` to `build-953` stood on GitHub (`git ls-remote`, `gh api
+  repos/Atyzze/GSD/pulls`). A handover says where the code is from what the remote shows that day.
 * **A script of your own imports the installed tree.** In this sandbox `python3 -I` resolves the package to the
   release tree, not the clone being edited; a reading script puts the clone first on its path, a tool in `tools/`
   already does.

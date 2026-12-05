@@ -2337,6 +2337,10 @@ made; a time without a Z is the operator's local time.
   can do all the remaining work when given just the archive you've yet to make 958"). 958: the plan in
   `docs/agent/NEXT_BUILD.md` (186 judged, the new starts and the recompute read, 187 started and judged, the
   cleaning round in two, the replications, the short paper and the next handover).
+* **954 to 958 on GitHub** (2026-12-05 01:54: "did you push it to the github yet?"). Not until then: 954 to 958
+  had gone as archives alone, and 958's pages said 938 on had never been pushed, while `main` held 953 (#90). The
+  five went up as `build-954` to `build-958`, each a pull request on the one before, and the pages were corrected on
+  `build-958`.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

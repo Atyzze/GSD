@@ -73,7 +73,7 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## The decision in front of you
 
-1. **Merge 928 to 958**, in that order. 947 and 950 start only in a new folder (the ledger refuses an older database).
+1. **Merge 954 to 958**, the pull requests from `build-954` to `build-958`, in that order.
 2. **In 186's folder, now**: its study bundle and dex first, then on the Dex page the ladder and ring, then the
    recompute; leave it running. Keep that dex: it is 187's record. 958 changes nothing 186 runs.
 3. **To the next session**: 958's archive, that bundle and dex, 185's bundle of the 3rd and dex 185 of the 4th 07:55Z.
