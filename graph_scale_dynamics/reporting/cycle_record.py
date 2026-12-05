@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-CYCLE_RECORD_CONTRACT = "gsd-report-cycle-record-1"
-
 _DIRECT_FIELDS: tuple[tuple[str, str], ...] = (
     ("started_utc", "started_utc"),
     ("finished_utc", "finished_utc"),

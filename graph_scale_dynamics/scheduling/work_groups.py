@@ -20,8 +20,6 @@ TIER_SQL = ("CASE WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='focus' "
             "WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='focus' "
             "AND (c.spec_json::jsonb #>> '{study_design,focus,part}') IN ('D','P') THEN 1 "
             "WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='seed' THEN 2 ELSE 3 END")
-GROUP_NAMES = {BLIND: "the blind draw", MAP: "the map of the best", NEIGHBOURS: "the focus law's neighbourhood",
-               DEPTH: "the focus law's depth"}
 
 
 def parse_shares(text) -> dict[str, float]:

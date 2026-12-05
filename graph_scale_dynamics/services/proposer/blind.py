@@ -71,7 +71,6 @@ GRID_PER_TERM_KEYS = ("magnitudes", "signs", "scales", "power_exponents", "ancho
 
 GRID_PER_TERM = "per_term"
 
-GRID_DYNAMICS_KEYS = ("localities", "local_moves", "zero_temperature", "swap_shares")
 _SHARE_KEYS = ("localities", "swap_shares")
 
 DRAW_SIGNIFICANT_FIGURES = 6

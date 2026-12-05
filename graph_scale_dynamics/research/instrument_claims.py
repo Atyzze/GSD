@@ -4,8 +4,6 @@ from __future__ import annotations
 from graph_scale_dynamics.research import document_claims as S
 from graph_scale_dynamics.resources import committed
 
-INSTRUMENT_CLAIMS_CONTRACT = "gsd-instrument-claims-1"
-
 
 def _boltzmann_answers() -> tuple[bool, object]:
     judged = S._json(committed.path("boltzmann_known_answers_4_judged.json", S.ROOT))

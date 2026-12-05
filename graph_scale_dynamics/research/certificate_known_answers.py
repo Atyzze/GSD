@@ -76,14 +76,6 @@ RUNG_CONTRACT = "gsd-certificate-known-answers-2"
 RUNG_CHAIN_NAMES = (CL.FROM_EMPTY, CL.GIVEN, "c2", "c3", "c4", "c5", "c6", "c7")
 
 
-def rung_envelope(series_list) -> dict:
-    names = RUNG_CHAIN_NAMES[:len(series_list)]
-    blocks = [{"start": name, "trajectory": [{"energy": float(v), "move": float(t)} for t, v in enumerate(series)]}
-              for name, series in zip(names, series_list, strict=True)]
-    return {"n": 1, "sweeps": len(series_list[0]), "chains": [{"start": name} for name in names],
-            "sampling_checkpoint": {"chains": blocks}}
-
-
 def own_count_of(series) -> float | None:
     found = certificate.own_count(envelope_of(series), CL.FROM_EMPTY)
     return None if found is None else found["effective_samples"]

@@ -494,10 +494,6 @@ def _terms(zone: dict) -> frozenset:
     return frozenset(zone.get("core") or zone.get("terms") or [])
 
 
-def _held_terms(zone: dict) -> frozenset:
-    return frozenset(zone.get("terms") or []) | _terms(zone)
-
-
 def focus_tries(root: Path | None) -> dict[str, dict]:
     from graph_scale_dynamics.operations import seed_edges as E
     path = Path(root) / "focus.json" if root is not None else None

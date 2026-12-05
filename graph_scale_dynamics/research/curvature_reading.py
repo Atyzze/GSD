@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-CURVATURE_TEST_CONTRACT = "gsd-curvature-test-1"
 COMPARED_AT = 4096
 OUTCOME_AT = 65536
 

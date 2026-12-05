@@ -8,8 +8,6 @@ REASON_PREFIX = "decision engine: "
 NOT_RUN_STATES = frozenset({S.PROPOSED.value, S.VALIDATING.value, S.PILOT_QUEUED.value})
 RUNNING_STATES = frozenset({S.PILOT_RUNNING.value, S.BASE_BLOCK_RUNNING.value, S.EXTENDING.value,
                             S.DISCOVERY_ACTIVE.value, S.ROBUSTNESS_ACTIVE.value})
-SETTLED_STATES = frozenset({S.PARKED.value, S.STOPPED.value, S.QUARANTINE.value, S.REJECTED_HEALTH.value,
-                            S.REJECTED_SCALING.value, S.REJECTED_STATIC.value})
 OVER_BUDGET = "over_budget"
 
 

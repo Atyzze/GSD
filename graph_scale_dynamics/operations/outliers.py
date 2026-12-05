@@ -5,7 +5,6 @@ from functools import lru_cache
 from pathlib import Path
 
 CRITERION = Path(__file__).resolve().parents[1] / "resources" / "readings" / "outliers_1.json"
-LUCKY = "lucky strike"
 
 
 @lru_cache(maxsize=1)

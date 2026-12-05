@@ -1,15 +1,15 @@
-# The next build is 964
+# The next build is 965
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 964, the cleaning's removals
+## Where to begin: 965, the schema's views and the depth worker's state
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 963 are made; 871 to 927 are on `main`; 928
-(#65) to 937 stand open, each on the one before; 938 to 963 were delivered as their archives alone (a session that
-can push takes each tree onto `build-937` in turn as `build-938` to `build-963` and opens their pull requests).
+this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 964 are made; 871 to 927 are on `main`; 928
+(#65) to 937 stand open, each on the one before; 938 to 964 were delivered as their archives alone (a session that
+can push takes each tree onto `build-937` in turn as `build-938` to `build-964` and opens their pull requests).
 
 **The operator's direction of 2026-12-05** (12:01, with screenshots of Home, the Dex page and a law page: "ideally
 everything is as simple/consistent as possible", 187 as "stabilization+refactor+clean+consistency/less code"; 12:17,
@@ -17,51 +17,55 @@ everything is as simple/consistent as possible", 187 as "stabilization+refactor+
 judged first on nothing having moved but what 961 names, the zone-edge question beside it. The six decisions: the
 ladder and ring campaign dropped (962); the recompute press dropped (962); the standing controls' ladder to 1,048,576
 (962); one price of a seed's memory for the table and the push (963); the pages say class and zone (963 for zone and
-region; the rest 964); the tools of finished pilots and studies archived (964). 961 made the one reading of a law at
+region; the rest 966); the tools of finished pilots and studies archived (966). 961 made the one reading of a law at
 a size (`dex_groups.ONE_READING`); 963 the one price of a seed's memory (`push.ONE_PRICE`) and the one push list
-(`push.listing`). 186 is closed (13:04). The files the next builds read: dex 186 of 00:16Z (187's record), 186's
-last bundle of 11:57Z, dex 185 of the 4th at 07:55Z.
+(`push.listing`); 964 took out what nothing calls. 186 is closed (13:04). The files the next builds read: dex 186 of
+00:16Z (187's record), 186's last bundle of 11:57Z, dex 185 of the 4th at 07:55Z.
 
-## The plan for 964 to 968
+## The plan for 965 to 969
 
 The numbers go in the order the builds are made; the order is what each waits on. The operator's files do not carry
 over between sessions: ask for them again by name (asking for a bundle is fine; never ask them to run a command).
 Each build also takes the operator's points of its day first. Every removal is listed in the notes with its reader
-search (`grep` of the name over the code, the tests, the pages and the docs).
+search (`grep` of the name over the code, the tests, the pages and the docs). **What must come before 187 is 965**:
+its schema starts only in a new folder, which 187 is, and it decides what 187's bundle records; 966 changes nothing
+a study runs and may follow 187 if the operator asks for 187 sooner.
 
-**964: the cleaning's removals** (963's notes, "Left for 964"). No behaviour moves:
-- **The tools of finished pilots and studies archived** to `tools/archive/`, chosen by what a tool reads (a finished
-  study's bundle, a pilot's screen), not by age: most old tools carry the instrument's known answers and stay. The
-  studies' readers import one another (185's reads 184's, down to 181's; 173's reads 172's; `bundle_growth` reads
-  172's): what 185's and 187's readers need moves into one module first. Each tool goes with its research module, its
-  tests, its section of `docs/TOOLS.md` and its numbers' checks (`tests/fixtures/numbers_and_checks.json`) once a
-  search shows that nothing the gate, `docs/OPERATIONS.md` or the bundle readers below run reads it.
-- **What nothing calls**: an inventory of 114 names, 498 lines, that no code, test or page references (made at 961
-  by walking every definition; make it again, the frozen sources left out), each removed with its search.
+**965: the schema's views and the depth worker's state.** Its schema changes start only in a new folder.
+- **The view `readings`** reads `{d_s,value}` where a measurement keeps the chain from empty's own as `{d_s,d_s}`
+  (`d_V_window`, `d_B`, `d_w`), so no row of the empty start carries a dimension (959's notes): read a measurement's
+  own keys for the empty start, checked on 186's last bundle's per-seed table against its measurements.
+- **The view `rung_readings`** has no row for 2,072 of 186's 4,393 rungs of campaign 11 (959's notes): find which
+  summaries lack their per-start block (the analyzer writes it, `rung_starts.of_measurements`; the dex fills it
+  late, `dex_claims.filled_starts`) and write it where the summary is written.
+- **The old tables beside the rows of 947**: each reader moved to the rows, a table nothing reads dropped;
+  `landscape_band`'s path for a point with no law score; report 22's buckets beside the law score.
 - **The depth worker's state**: its campaign takes no law since the push took its work; the focus still ranks its
   contenders and keeps the depth list (`focus.contenders`, `lists.depth`, `depth_reach.judge` and `keep`, the Dex
-  page's order route for the depth list): remove what only the worker read, keep what the push and the ring method
-  read (`push.home_of` reads a contender's campaign).
+  page's order route for the depth list): read first what still inserts a law into the depth campaign, then remove
+  what only the worker read and keep what the push and the ring method read (`push.home_of` reads a contender's
+  campaign).
+**Acceptance (965)**: `tools/outputs_of_a_law.py --against` 0 changed, no frozen source touched; the two views carry
+every row on a folder rebuilt from 186's last bundle's tables or on a fresh pilot; the full lane.
+
+**966: the tools archived, the docs and the gate.** A consolidation (the notes' type says so); nothing a study runs
+moves.
+- **The tools of finished pilots and studies archived** to `tools/archive/`, chosen by what a tool reads, one by
+  one (964's notes, "Looked at and left"): the studies' readers are one chain (187's reads 185's, down to 181's):
+  what 185's and 187's readers need moves into one module first; 172's and 173's are in the list below every bundle
+  is read by: say whether they still are. Each tool goes with its tests, its section of `docs/TOOLS.md` and its
+  numbers' checks (`tests/fixtures/numbers_and_checks.json`).
 - **"Batches" off the pages** (11 places of visible text name the blind draw's campaigns as the study names them:
-  say campaign, or the blind draw); **the seed looked up by its identity** (950).
-**Acceptance (964)**: `tools/outputs_of_a_law.py --against` 0 changed, no frozen source touched, the lines removed
-counted, the full lane faster by the tests that left.
+  say campaign, or the blind draw); the seed looked up by its identity (950).
+- **The long pages carry their eras**: `docs/HISTORY.md` (259 KB), `docs/ARCHITECTURE.md` (238 KB), `docs/TOOLS.md`
+  (118 KB), `docs/LESSONS.md` (92 KB), `docs/ROADMAP.md` (70 KB, its "Planned builds" a list of what was made): the
+  past moved to one archive page each, linked, today's part kept; the questions for the operator pruned to the open
+  ones, the answered moved to `docs/HISTORY.md`; the read-first set under 100,000 bytes.
+- **The gate takes 27 minutes**: read `tools/test_suite.py`'s timings and cut the slowest duplicates. Measure the
+  census's ceiling at 4,194,304 on the host if a push has read a law there (960 counts to 1,048,576).
+**Acceptance (966)**: no behaviour moves; every cross-reference resolves; the full lane.
 
-**965: the schema, the docs and the gate.** A consolidation (the notes' type says so); its schema changes start only
-in a new folder, which 187 is. The old tables beside the rows of 947 (each reader moved to the rows, a table nothing
-reads dropped); the view `readings`, which reads `{d_s,value}` where a measurement keeps the chain from empty's own as
-`{d_s,d_s}` (`d_V_window`, `d_B`, `d_w`), so no row of the empty start carries a dimension; the view `rung_readings`,
-which has no row for 2,072 of 186's 4,393 rungs of campaign 11 (959's notes); `landscape_band`'s path for a point
-with no law score; report 22's buckets beside the law score; what nothing calls. The long pages carry their eras:
-`docs/HISTORY.md` (259 KB), `docs/ARCHITECTURE.md` (238 KB), `docs/TOOLS.md` (118 KB), `docs/LESSONS.md` (92 KB),
-`docs/ROADMAP.md` (70 KB, its "Planned builds" a list of what was made): the past moved to one archive page each,
-linked, today's part kept; the questions for the operator pruned to the open ones, the answered moved to
-`docs/HISTORY.md`; the read-first set under 100,000 bytes. The gate takes 24 minutes: read `tools/test_suite.py`'s
-timings and cut the slowest duplicates. Measure the census's ceiling at 4,194,304 on the host if a push has read a
-law there (960 counts to 1,048,576). **Acceptance (965)**: no behaviour moves; every cross-reference resolves; the
-full lane.
-
-**966: 187 started, the stabilization study.** Waits on 962 to 965 and the operator's word that the cleaning is
+**967: 187 started, the stabilization study.** Waits on 965 (and 966 unless the operator asks for 187 first) and the operator's word that the cleaning is
 done. A new folder; 187's design (`study_187_design.json`, 935's, renumbered at 952) as committed; its record **dex
 186 of 00:16Z**, `dex_186_2026-12-05T00-16-12Z` (taken before the presses), in the new folder's `import/` (the
 recipe: `docs/OPERATIONS.md`, the paragraph on starting study 187). Its criterion's third version, written and
@@ -73,13 +77,13 @@ operator starts it: `python3 tools/study_187_reading.py <186's last bundle, of 1
 end (a dry run; every prediction "not yet" or read). No ladder and ring beside the read-in. Once 187's read-in and
 second size are done, a bundle, read as progress.
 
-**967: 187 judged whole.** On the first bundle after its zoning says done, or 16 hours after its second size began
+**968: 187 judged whole.** On the first bundle after its zoning says done, or 16 hours after its second size began
 (the criterion's `passes`): `tools/study_187_reading.py <bundle> --recorded <dex 186 of 00:16Z>`, one plain sentence
 first on each question: did the cleaning move anything but what 961 names, and is an edge of a zone the law's or the
 seeds'? A map drawn on three seeds stands if the edges hold; if they fail where 186 held 185's, zones are drawn from
 six seeds or more. Commit its judged reading as 959 commits 186's.
 
-**968: the run without a dex, designed.** The first test of the study as an instrument that finds: the contender
+**969: the run without a dex, designed.** The first test of the study as an instrument that finds: the contender
 build, a fresh folder, no dex read in, the blind draw and the zoning from nothing. Its question: does a study that
 starts from nothing reach the classes and zones the dex holds, and at what cost? Its criterion written and committed
 before it runs, its numbers from 186 and 187 (which of 187's zones, how many laws drawn before the first, the

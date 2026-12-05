@@ -26,25 +26,9 @@ def analysis_runnable_candidate_sql(state_col: str) -> str:
 def candidate_may_run_job(state: str) -> bool:
     return state not in TERMINAL_CANDIDATE_STATES
 
-_DETERMINISTIC_ANALYSIS_FAILURE_SQL = (
-    "(COALESCE(analysis_queue.error_class,'') LIKE 'analysis_exception%' "
-    "OR COALESCE(analysis_queue.error_class,'') LIKE 'payload_contract%' "
-    "OR COALESCE(analysis_queue.error_class,'') LIKE 'artifact_integrity%' "
-    "OR COALESCE(analysis_queue.error_class,'') LIKE 'envelope_contract%' "
-    "OR COALESCE(analysis_queue.error_class,'') LIKE 'provenance%' "
-    "OR COALESCE(analysis_queue.error_class,'') LIKE 'analysis_provenance%')"
-)
 
 def retryable_db_error(exc: BaseException) -> bool:
     return isinstance(exc, DatabaseOperationalError) and bool(exc.transient)
-
-
-CAMPAIGN_LINK_PURPOSES = frozenset({
-    "confirmation", "audit", "robustness", "frontier_probe",
-})
-CAMPAIGN_LINK_CHANNELS = frozenset({
-    "merit", "uncertainty", "audit", "manual", "top-down",
-})
 
 
 def _validated_search_seed(value: int) -> int:

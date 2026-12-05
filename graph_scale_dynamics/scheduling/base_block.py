@@ -31,10 +31,6 @@ def measurement_seeds(spec: dict) -> int:
     return max(MIN_MEASUREMENT_SEEDS, min(seeds, MAX_MEASUREMENT_SEEDS))
 
 
-LIVE_SIMULATE_STATUSES = frozenset({"queued", "leased"})
-LIVE_ANALYSIS_STATUSES = frozenset({"queued", "leased"})
-
-
 def snapshot_base_sizes(snapshot: dict) -> tuple[int, ...]:
     spec = ((snapshot or {}).get("campaign") or {}).get("spec") or {}
     try:

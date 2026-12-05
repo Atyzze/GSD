@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 963
+# Handoff: the state of GSD at build 964
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -25,8 +25,8 @@ and dex (00:16Z), taken before either press: the overhaul moved no science; P1 a
 every failure is a reading of other chains or of fewer seeds, named law by law
 (`graph_scale_dynamics/resources/readings/study_186_judged.json`, `docs/build_notes/BUILD959_NOTES.md`); its bundle of
 08:26Z reads the same, the ladder and ring adding almost nothing (960). **Since 2026-12-05** three builds clean
-before 187, which runs as the stabilization study (the operator, 12:01 and 12:17; `docs/agent/NEXT_BUILD.md`, 964
-to 968). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from
+before 187, which runs as the stabilization study (the operator, 12:01 and 12:17; `docs/agent/NEXT_BUILD.md`, 965
+to 969). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from
 its longest run among the campaigns of the same study and starts, its own on a tie; the pages' readings and the
 law page reads it too since 962; a campaign's own report and the decider read the campaign's own runs.
 A dex is read by `tools/dex.py register`, `tools/class_compression.py`, `tools/paper_keepers.py` and, since 945,
@@ -98,9 +98,9 @@ longer chain rebuilt as its folder ran it, and the scouts reading no campaign of
 points of the 5th (a push row's columns one set of seeds, time and memory both lowest to highest, a law's graph counted
 to 1,048,576) and 186 closed; 961 one reading of a law at a size and two faults that cost a law; 962 the cleaning's
 first half (two presses and a count dropped, the push and the controls named where they run); 963 one price of a
-seed's memory (`push.ONE_PRICE`) and one push list (`push.listing`). What 929 to 963 made: `docs/WHERE_WE_ARE.md`,
-"What 800 to 963 changed"; in full, each build's notes. 964 and 965 clean; 966 starts 187 as the stabilization
-study.
+seed's memory (`push.ONE_PRICE`) and one push list (`push.listing`); 964 what nothing calls taken out. What 929 to
+964 made: `docs/WHERE_WE_ARE.md`, "What 800 to 964 changed"; in full, each build's notes. 965 and 966 clean; 967
+starts 187 as the stabilization study.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -118,7 +118,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 963: `docs/WHERE_WE_ARE.md`, "What 800 to 963 changed".
+184. 928: the handover. 929 to 964: `docs/WHERE_WE_ARE.md`, "What 800 to 964 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -335,12 +335,12 @@ again after the paper's three studies, on the final probes, with a criterion wri
   933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
   order. 931 to 937 are for the next study. 938 to 944 went to the operator as their archives alone: their session
   could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`;
-  945 to 963 the same.
+  945 to 964 the same.
 * **Studies 185 and 186**: 185 ran on 942 to 944 and is the overhaul's reference (its record committed at 945);
   186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running
   since 2026-12-04, read so far at 955, 957 and 958, judged whole at 959 on its bundle and dex taken before the
   presses and read again at 960 (the same); 187 is read against that dex, `dex_186_2026-12-05T00-16-12Z` (957), and
-  starts on the cleaned build as the stabilization study (966). **Answered 2026-12-05 12:17** (to six decisions of
+  starts on the cleaned build as the stabilization study (967). **Answered 2026-12-05 12:17** (to six decisions of
   12:05): the ladder and ring campaign and the recompute press dropped, the tools of finished pilots and studies
   archived, the standing controls' ladder to 1,048,576, one price of a seed's memory for the table and the push, the
   pages saying class and zone; the order 961, 962, 963, then 187. **Asked at 961**: say when the cleaning is done to

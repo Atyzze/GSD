@@ -34,7 +34,6 @@ RING_BELOW = 1.5
 FLOOR_FROM = 16384
 TRIPLES = ((0, 1, 2), (3, 4, 5), (6, 7, 8))
 LEVELS = tuple(n for n in L.LADDER if n > L.RELIED_FROM)
-FIRST_LEVEL = LEVELS[0]
 
 
 def _json(path: Path) -> dict:

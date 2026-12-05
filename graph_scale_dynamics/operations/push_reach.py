@@ -49,12 +49,6 @@ def level_of(state: dict | None, law: str) -> str:
     return level((entry or {}).get("room"))
 
 
-def lead_level(state: dict | None) -> str:
-    from graph_scale_dynamics.operations import push
-    first = push.ahead(state, {}) if state else None
-    return BOTH if first is None else level_of(state, first)
-
-
 def level_now(repo) -> str:
     from graph_scale_dynamics.operations import modes
     found = modes.here(repo) or {}
@@ -184,5 +178,5 @@ def reading(repo, law: str, sizes: list[dict], ladder, state: dict | None = None
 
 
 __all__ = ["BEYOND", "BOTH", "CONTRACT", "KEEPS", "LEVELS", "OVERRIDE", "SCOUTS_GIVEN", "SEEDS", "WARNING", "fits_at",
-           "host_now", "how_far", "judge", "largest", "lead_level", "level", "level_now", "level_of", "needs", "now",
+           "host_now", "how_far", "judge", "largest", "level", "level_now", "level_of", "needs", "now",
            "peaks_of", "reading", "rooms", "seed_ceiling", "words"]

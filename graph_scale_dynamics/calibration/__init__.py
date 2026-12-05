@@ -9,15 +9,12 @@ from graph_scale_dynamics.calibration.table import cell_is_current
 from graph_scale_dynamics.calibration.table import load as load_table
 from graph_scale_dynamics.calibration.table import write as write_table
 
-PUBLIC = (AUTHORITATIVE_SEEDS, CHANNEL_VALUE_KEYS, CONTRACT, SUITE_FAMILIES, SUITE_VERSION, durable_artifact_path,
-          non_authoritative_artifact_path, CalibrationGateError, ensure_calibration, resolve_table,
-          load_table, write_table, cell_is_current)
 __all__ = ["AUTHORITATIVE_SEEDS", "cell_is_current", "CONTRACT", "SUITE_FAMILIES", "SUITE_VERSION", "durable_artifact_path",
            "non_authoritative_artifact_path", "CalibrationGateError", "ensure_calibration", "resolve_table",
            "load_table", "write_table", "current_suite_fingerprint", "science_fingerprint", "structure_limits",
            "gate_cells", "extension_cells", "d_s_margin_bands", "committed_d_s_margin_bands", "place_d_s_margin",
            "CHANNEL_VALUE_KEYS", "graph_of_a_cell", "readings_judged_as_the_gate_judges", "table_in_force",
-           "cells_of_the_lattice_starts", "counted_on_a_start", "what_reads_a_start"]
+           "cells_of_the_lattice_starts", "counted_on_a_start"]
 
 
 def current_suite_fingerprint(seeds: int | None = None, families=None) -> str:
@@ -111,11 +108,6 @@ def cells_of_the_lattice_starts(table: dict | None) -> dict:
 def counted_on_a_start() -> tuple:
     from graph_scale_dynamics.calibration.start_reading import COUNTED
     return COUNTED
-
-
-def what_reads_a_start() -> dict:
-    from graph_scale_dynamics.calibration import start_reading
-    return dict(start_reading.sources())
 
 
 def the_whole_plan(seeds: int, extension_seeds: int) -> list[dict]:

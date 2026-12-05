@@ -9,7 +9,6 @@ from pathlib import Path
 
 from graph_scale_dynamics.observability.console import iso_utc_now
 
-CONSOLE_LOG_CONTRACT = "gsd-console-log-1"
 MAX_BYTES = 32 * 1024 * 1024
 GENERATIONS = 3
 WARN_EVERY_SECONDS = 60.0

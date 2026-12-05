@@ -12,7 +12,6 @@ FEW_TERMS, MANY_TERMS = "1-2 terms", "3-4 terms"
 STRATA = tuple(f"{t}/{k}/{c}" for t in (ZERO_T, FINITE_T) for k in (SEES_MORE, DEGREE_ONLY)
                for c in (MANY_TERMS, FEW_TERMS))
 VALID_OUTCOMES = frozenset({"admitted", "set_aside", "duplicate_law", "duplicate_identity"})
-SET_ASIDE = "set_aside"
 
 
 def stratum_of(law: dict) -> str:
