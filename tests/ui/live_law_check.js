@@ -143,6 +143,17 @@ function answersAt(dump, minute) {
     expect(end.dexRows === 9, `the dex tab holds the law's 9 imported readings: ${end.dexRows}`);
     expect(end.place.includes('pushed') || end.place.includes('push'), 'the place box is still drawn');
     expect(errors.length === 0, `the page threw: ${errors.slice(0, 3).join(' | ')}`);
+    const inks = await page.evaluate(() => {
+      const fill = (state) => { const el = document.querySelector(`.push-seed-${state} .push-seed-fill`); return el ? getComputedStyle(el).backgroundColor : null; };
+      const swatch = document.createElement('span');
+      document.body.append(swatch);
+      const ink = (name) => { swatch.style.color = `var(${name})`; return getComputedStyle(swatch).color; };
+      const out = { running: fill('running'), probing: fill('probing'), evolve: ink('--evolve'), probe: ink('--probe') };
+      swatch.remove();
+      return out;
+    });
+    expect(inks.running && inks.running === inks.evolve, `954: a seed evolving is drawn in the evolving blue: ${JSON.stringify(inks)}`);
+    expect(inks.probing && inks.probing === inks.probe && inks.probe !== inks.evolve, `954: a seed probed is drawn in the probing green: ${JSON.stringify(inks)}`);
 
     const asked = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     await asked.route('**/*', (route) => {

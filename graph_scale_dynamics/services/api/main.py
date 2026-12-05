@@ -329,6 +329,10 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             workers.done(("landscape", campaign_id), campaign_id not in landscape_refresh_errors)
             with landscape_cache_lock:
                 landscape_refreshing.discard(campaign_id)
+        try:
+            study.batch_done(campaign_id)
+        except Exception as exc:  # noqa: BLE001
+            _note_swallowed("the study's next landscape", exc)
 
     def _schedule_landscape_refresh(campaign_id: str) -> bool:
         campaign_id = str(campaign_id)

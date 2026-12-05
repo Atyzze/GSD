@@ -33,6 +33,20 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 954
+
+* **One number, one function.** The law page priced a seed's run from the two sizes below and, in the next column,
+  the run plus a probe's price: "about 10 min" beside "13 min left". A time shown twice, or on two pages, is
+  computed once and read by both (`push.seed_windows`, read by the law page and the Top page).
+* **A chain of work that moves only when a page asks is as slow as the page's poll.** The study's landscape built
+  one batch per request while Home backed off to one request in 4 s: 51.6 s for 13 fresh batches. Work that is
+  wanted goes on by itself as each step ends (`Scope.batch_done`).
+* **Time the empty case.** A fixed cost paid once a unit hides inside full units and shows when they are empty:
+  every batch re-derived the calibration's control reference (1 s) with nothing to score against it.
+* **No check sees text that runs into its neighbour.** A `white-space: nowrap` line in a table cell overflows
+  visibly, which `tests/ui/layout_check.js` does not flag (it flags text cut off where overflow is hidden): campaign
+  9's work line ran under the next column's words. Long notes in a narrow column wrap.
+
 ## From the session of 936
 
 * **Choose a rule on one dex, judge it on another.** Three paper rules were tried on 184's dex and the best kept;

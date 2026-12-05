@@ -228,14 +228,10 @@
     if(p.key==='zone')return `dealt with: ${esc(num(p.searched||0))} searched (${esc(num(p.mapped||0))} mapped), ${esc(num(p.passed_over||0))} passed over \u00b7 ${esc(num(p.zones_left||0))} left${p.zones_an_hour?` · ${esc(p.zones_an_hour)} an hour`:''}${(p.searching||[]).length?` · searching now: ${p.searching.map(z=>`zone ${esc(z.zone)} (${esc(num(z.place))}${['th','st','nd','rd'][(+z.place%100>10&&+z.place%100<14)?0:Math.min(+z.place%10,4)%4]||'th'} of ${esc(num(z.of))} in the order)`).join(', ')}`:''}`;
     if(p.key==='push')return `${esc(num(p.done||0))} of ${esc(num(p.of||0))} central laws pushed${(p.to||[]).length?` to N=${p.to.map(n=>esc(num(n))).join(', ')}`:''}${+p.on_the_list?` · ${esc(num(p.on_the_list))} on the push list`:''}${p.state!=='done'?' · more as zones are mapped':''}`;
     return ''}
-  function phasesTable(t,current){
+  function phasesTable(t,current,host){
     const rows=t.map((p,i)=>`<tr class="dex-phase dex-phase-${esc(p.key)} ${p.state==='done'?'done':p.state==='under way'?'now':'ahead'}${current&&current.key===p.key?' current':''}" title="${esc(PHASE_TITLE[p.key]||'')}"><td class=dex-phase-name><b>${esc(i+1)} · ${esc(p.name)}</b>${p.what?`<div class=dex-phase-what>${esc(p.what)}</div>`:''}</td><td class=dex-phase-bar-cell><span class="dex-phase-bar${p.state==='under way'?' live':''}"><span style="width:${pct(p.share)}%"></span></span>${p.state==='not begun'?'<b class=muted>-</b>':`<b>${esc(pct(p.share))}%</b>`}</td><td>${p.state==='not begun'?'<span class=muted>not begun</span>':`${esc(num(p.done||0))} of ${esc(num(p.of||0))}${p.unit?` <span class=muted>${esc(p.unit)}</span>`:''}`}</td><td>${p.elapsed_seconds==null?'<span class=muted>not begun</span>':`${esc(longText(p.elapsed_seconds))}${p.state==='done'?'':' so far'}`}</td><td>${p.state==='done'?'<span class=good>done</span>':p.state==='not begun'?'':p.left_seconds==null?'<span class=muted>no pace yet</span>':`${p.rough?'~':''}about ${esc(longText(p.left_seconds))}`}</td><td>${esc(phaseEnds(p))}</td><td class="muted dex-phase-note">${phaseNote(p)}</td></tr>`).join('');
-    return `<table class=dex-phases id=dexPhases><colgroup><col class=dex-col-name><col class=dex-col-bar><col class=dex-col-count><col class=dex-col-time><col class=dex-col-left><col class=dex-col-ends><col></colgroup><thead><tr><th>phase</th><th>its own share</th><th>done</th><th title="from its start to its end, or to now">time</th><th title="what is left at its pace so far; the verifying runs priced from the dex's own timings over the runs on them now">left</th><th title="now plus what is left, in your time zone">ends about</th><th></th></tr></thead><tbody>${rows}</tbody></table>`}
-  function phaseHead(t,current,y){
-    const spent=t.reduce((a,p)=>a+(+p.elapsed_seconds||0),0);
-    if(!current)return `<div class="dex-sync-head synced"><span class=dex-sync-pct>done</span><span class=dex-sync-words>every phase done: read in, verified, classed, zoned and pushed${y.host?` · <span class=muted title="the machine these timings are taken on: a benchmark of it, never science">${esc(y.host)}</span>`:''}</span></div>`;
-    const place=t.indexOf(current)+1;
-    return `<div class=dex-sync-head><span class=dex-sync-pct title="the share of this phase alone, never a blend of phases">${esc(pct(current.share))}%</span><span class=dex-sync-words>phase ${esc(place)} of ${esc(t.length)}: <b>${esc(current.name)}</b>${current.what?` (${esc(current.what)})`:''}, ${esc(num(current.done||0))} of ${esc(num(current.of||0))}${current.unit?` ${esc(current.unit)}`:''}${current.elapsed_seconds!=null?` · ${esc(longText(current.elapsed_seconds))} so far`:''}${current.left_seconds!=null&&current.state==='under way'?` · about <b>${esc(longText(current.left_seconds))}</b> left, ends about ${esc(phaseEnds(current))}`:''}${y.host?` · <span class=muted title="the machine these timings are taken on: a benchmark of it, never science">${esc(y.host)}</span>`:''}</span></div>`}
+    return `<table class=dex-phases id=dexPhases><colgroup><col class=dex-col-name><col class=dex-col-bar><col class=dex-col-count><col class=dex-col-time><col class=dex-col-left><col class=dex-col-ends><col></colgroup><thead><tr><th>phase</th><th>its own share</th><th>done</th><th title="from its start to its end, or to now${host?`; timed on ${esc(host)}, a benchmark of the machine, never science`:''}">time</th><th title="what is left at its pace so far; the verifying runs priced from the dex's own timings over the runs on them now">left</th><th title="now plus what is left, in your time zone">ends about</th><th></th></tr></thead><tbody>${rows}</tbody></table>`}
+  function shownPhases(timeline){return (timeline||[]).filter(p=>!(p.key==='read'&&p.state==='done'&&!(+p.elapsed_seconds>=1)))}
   function registerLine(r){
     if(!r||!r.mode)return '';
     const v=r.verified||{},bit=+v['to the bit']||0,within=+v["within the probes' tolerances"]||0,other=+v.otherwise||0,read=bit+within+other;
@@ -260,8 +256,8 @@
     const ph=y.phases||[],[check,grouped]=ph,mode=y.register&&y.register.mode,recorded=mode==='as recorded'||mode==='one reading a zone';
     const left=phaseLeft(check||{}), ledger=d.focus&&d.focus.zoning;
     const card=(p,body)=>`<div class="dex-sync-card dex-card-${esc(p.key)}${phaseShare(p)>=1?' full':''}"><div class=dex-sync-card-head><b>${esc(p.title)}</b></div><div class=dex-sync-count><b>${esc(num(p.done||0))}</b> of ${esc(num(p.of||0))}</div>${body}</div>`;
-    const tl=y.timeline||[], current=tl.find(p=>p.state!=='done')||null;
-    const head=tl.length?phaseHead(tl,current,y)+phasesTable(tl,current):'<div class=dex-sync-head><span class=dex-sync-words>the dex is being read in: its phases arrive with the next pass</span></div>';
+    const tl=shownPhases(y.timeline), current=tl.find(p=>p.state!=='done')||null;
+    const head=tl.length?phasesTable(tl,current,y.host):'<div class=dex-sync-head><span class=dex-sync-words>the dex is being read in: its phases arrive with the next pass</span></div>';
     return head+syncCards(check,grouped,recorded,left,card,ledger)+registerLine(y.register)+sizeRows(check)}
   const STATE_LETTER={empty:'e',cap:'c',unmoved:'u',moved:'',unread:'?'};
   const TREND_MARK={steady:'',rising:'↑',falling:'↓',turning:'~',appears:'+',lost:'×',none:''};
@@ -486,6 +482,12 @@
   const MODE_WORDS={push:'the N-push',zone:'the zone search',blind:'the blind ladder'};
   const hm=t=>esc(SYS.clockLocal(t));
   const hours=h=>h==null?'-':h<1/60?'under a minute':MAP.longText(+h*3600);
+  const seedTime=s=>{if(s==null||!isFinite(+s))return '?';s=+s;return s<90?`${Math.round(s)} s`:s<5400?`${Math.round(s/60)} min`:`${(s/3600).toFixed(1)} h`};
+  function seedSpan(w){if(!w)return null;const a=seedTime(w.low),b=seedTime(w.high);if(a===b)return `about ${b}`;
+    const [va,ua]=a.split(' '),[,ub]=b.split(' ');return ua===ub?`${va} to ${b}`:`${a} to ${b}`}
+  function seedWords(w){if(!w)return '';const parts=`${seedTime(w.evolve)} of it its chains’ run, ${seedTime(w.probe)} its probes’ read`;
+    return w.priced?`priced from every size it ran, N=${num(w.from[0])} to ${num(w.from[1])}, grown between N^${(+w.growth[0]).toFixed(2)} and N^${(+w.growth[1]).toFixed(2)}; a typical seed about ${seedTime(w.typical)}, ${parts}; the law page shows the same window`
+      :`from the fastest to the slowest of its ${w.seeds} seed${w.seeds===1?'':'s'} at this size; a typical seed ${seedTime(w.typical)}, ${parts}`}
   function modeLine(m){
     if(!m)return '<div class=muted>the fleet has no mode yet: it takes one at the controller’s next pass</div>';
     return `<div class="toolbar top-mode"><span>the fleet is in <b>${esc(MODE_WORDS[m.mode]||m.mode)}</b>${m.beside&&MODE_WORDS[m.beside]?` with <b>${esc(MODE_WORDS[m.beside])}</b> beside it`:''}${m.why?`: ${esc(m.why)}`:''}${m.since?` <span class=muted>(since ${hm(m.since)})</span>`:''}</span><span class=muted>the N-push takes what it needs first while the push list holds a law, and the zone search or the blind ladder runs beside it on the rest (903); else the zone search while a zone has work, else the blind ladder</span></div>`}
@@ -511,16 +513,18 @@
     const t=u=>Date.parse(String(u||'')), t0=t(f.now_utc), t1=Math.max(...rows.map(r=>t(r.ends_utc)));
     if(!isFinite(t0)||!isFinite(t1)||t1<=t0)return '';
     const W=640,L=74,R=14,top=34,row=20,H=top+rows.length*row+26,X=v=>L+(v-t0)/(t1-t0)*(W-L-R);
-    const label={all:'its seeds all at once',fewer:'fewer at once than its seeds',one:'one seed at a time'};
+    const label={all:'its seeds evolving, all at once',fewer:'evolving, fewer at once than its seeds',one:'evolving, one seed at a time',read:'its last seeds read by the probes'};
     const bars=rows.map((r,i)=>{const p=phase(r,f.workers),x0=X(Math.max(t0,t(r.starts_utc))),x1=Math.max(x0+3,X(t(r.ends_utc))),y=top+i*row;
-      return `<text x="${L-6}" y="${y+13}" text-anchor=end class=top-axis>${esc(num(r.n))}</text><rect class="top-rung top-rung-${p}${r.state==='running'?' top-rung-now':''}" x="${x0.toFixed(1)}" y="${y+3}" width="${(x1-x0).toFixed(1)}" height="${row-6}" rx=3><title>N=${num(r.n)}: ${r.seeds} seeds, ${r.at_once} at once, ${r.passes} pass${r.passes===1?'':'es'}${r.seconds?`, a run about ${MAP.forText(r.seconds)}`:''}; ${r.state==='running'?'under way':'ahead'}, ${clock(r.starts_utc)} to ${clock(r.ends_utc)}</title></rect>`}).join('');
+      const xe=Math.min(x1,Math.max(x0,isFinite(t(r.evolved_utc))?X(t(r.evolved_utc)):x1)),span=seedSpan(r.seed);
+      const said=`N=${num(r.n)}: ${r.seeds} seeds, ${r.at_once} at once, ${r.passes} pass${r.passes===1?'':'es'}${span?`, a seed ${span}`:''}; ${r.state==='running'?'under way':'ahead'}, ${clock(r.starts_utc)} to ${clock(r.ends_utc)}`;
+      return `<text x="${L-6}" y="${y+13}" text-anchor=end class=top-axis>${esc(num(r.n))}</text><rect class="top-rung top-rung-${p}${r.state==='running'?' top-rung-now':''}" x="${x0.toFixed(1)}" y="${y+3}" width="${Math.max(1,xe-x0).toFixed(1)}" height="${row-6}" rx=3><title>${esc(said)}: its seeds evolve until ${esc(clock(r.evolved_utc||r.ends_utc))}</title></rect>${x1-xe>=1?`<rect class="top-rung top-rung-read" x="${xe.toFixed(1)}" y="${y+3}" width="${(x1-xe).toFixed(1)}" height="${row-6}" rx=3><title>${esc(said)}: the probes read its last seeds until ${esc(clock(r.ends_utc))}</title></rect>`:''}`}).join('');
     const marks=[['fewer','fewer than its seeds'],['two_passes','two passes'],['one_worker','one at a time']].map(([k,w])=>[(f.marks||{})[k],w]).filter(([m])=>m&&isFinite(t(m.at_utc)));
     const byN=new Map();for(const [m,w] of marks){const at=byN.get(m.n)||{m,words:[]};at.words.push(w);byN.set(m.n,at)}
     const lines=[...byN.values()].map(({m,words},i)=>{const x=X(Math.max(t0,t(m.at_utc))),anchor=x<L+90?'start':x>W-R-90?'end':'middle';
       return `<line class=top-mark x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${top-4}" y2="${H-22}"></line><text x="${x.toFixed(1)}" y="${top-8-(i%2)*12}" text-anchor=${anchor} class=top-axis><title>from N=${num(m.n)}, about ${clock(m.at_utc)}</title>${esc(words.join(', '))} \u00b7 N=${esc(num(m.n))}</text>`}).join('');
     const end=f.end?`<line class=top-mark-end x1="${X(t1).toFixed(1)}" x2="${X(t1).toFixed(1)}" y1="${top-4}" y2="${H-22}"></line>`:'';
     const ticks=[0,.25,.5,.75,1].map(q=>{const v=t0+q*(t1-t0);return `<text x="${X(v).toFixed(1)}" y="${H-8}" text-anchor=${q===0?'start':q===1?'end':'middle'} class=top-axis>${q===0?'now':SYS.clockLocal(v)}</text>`}).join('');
-    const legend=['all','fewer','one'].filter(p=>rows.some(r=>phase(r,f.workers)===p)).map(p=>`<span class=top-key><span class="top-swatch top-rung-${p}"></span>${esc(label[p])}</span>`).join('');
+    const legend=['all','fewer','one'].filter(p=>rows.some(r=>phase(r,f.workers)===p)).concat(rows.some(r=>r.evolved_utc&&r.evolved_utc!==r.ends_utc)?['read']:[]).map(p=>`<span class=top-key><span class="top-swatch top-rung-${p}"></span>${esc(label[p])}</span>`).join('');
     return `<svg class="top-chart top-timeline" viewBox="0 0 ${W} ${H}" role=img aria-label="the rungs ahead over time, with the points where memory binds">${lines}${end}${bars}${ticks}</svg><div class=top-legend>${legend}</div>`}
   const clock=u=>u?SYS.clockLocal(u):'-';
   function breaks(f){
@@ -559,7 +563,8 @@
     return said.length?` title="${esc(said.join('; '))}"`:''}
   function ceilingLine(f){
     const c=f.ceiling;if(!c||!c.next)return '';
-    const cost=c.next_bytes?`; pushed past it, N=${esc(num(c.next))} would ask ${esc(gib(c.next_bytes))} a seed${c.next_fits===false?', more than the host admits':c.next_at_once?`, ${esc(c.next_at_once)} at once`:''}${c.next_seconds?`, a run about ${esc(MAP.forText(c.next_seconds))}`:''}`:'';
+    const span=seedSpan(c.next_seed);
+    const cost=c.next_bytes?`; pushed past it, N=${esc(num(c.next))} would ask ${esc(gib(c.next_bytes))} a seed${c.next_fits===false?', more than the host admits':c.next_at_once?`, ${esc(c.next_at_once)} at once`:''}${span?`, <span title="${esc(seedWords(c.next_seed))}">a seed ${esc(span)}</span>`:c.next_seconds?`, a run about ${esc(MAP.forText(c.next_seconds))}`:''}`:'';
     return `<div class=muted>the N-push stops this law at N=${esc(num(c.n))}, its ceiling${cost}</div>`}
   function underWay(f){
     const u=f.under_way, said=[];
@@ -570,8 +575,8 @@
     return said.join('')}
   function rungTable(f){
     const state={done:'done',running:'<b>under way</b>',ahead:'<span class=muted>ahead</span>'};
-    const rows=(f.rungs||[]).map(r=>`<tr${r.state==='running'?' class=top-running':''}><td>${esc(num(r.n))}</td><td>${state[r.state]||esc(r.state)}</td><td>${r.state==='done'?`${esc(r.done)} of ${esc(r.seeds)}${r.failed?` <span class=warn>${esc(r.failed)} failed</span>`:''}`:`${esc(r.seeds)}${r.state==='running'?`, ${esc(r.left)} left`:''}`}</td><td>${r.at_once!=null?esc(r.at_once):'-'}</td><td>${r.passes!=null?esc(r.passes):'-'}</td><td${memoryWhy(r)}>${r.peak_bytes?esc(gib(r.peak_bytes)):r.needs_bytes?`<span class=muted>${esc(gib(r.needs_bytes))} priced</span>`:'-'}</td><td>${r.seconds!=null?esc(MAP.forText(r.seconds)):'-'}</td><td>${r.hours!=null?esc(hours(r.hours)):'-'}</td><td class=muted>${r.starts_utc&&r.ends_utc?`${esc(clock(r.starts_utc))} to ${esc(clock(r.ends_utc))}`:''}</td></tr>`).join('');
-    return `<table class=top-sizes><thead><tr><th>N</th><th>rung</th><th>seeds</th><th title="how many of its seeds run, or ran, at the same time, one a worker, as memory admits">at once</th><th>passes</th><th title="the largest peak of its whole runs, or what the admission asks to start one seed">memory a seed</th><th title="the mean time of a run, or the time priced from the sizes below">a run takes</th><th title="from its first start to its last finish, or the passes left times a run's time">the rung takes</th><th>from, to</th></tr></thead><tbody>${rows||'<tr><td colspan=9 class=muted>no rung yet</td></tr>'}</tbody></table>`}
+    const rows=(f.rungs||[]).map(r=>`<tr${r.state==='running'?' class=top-running':''}><td>${esc(num(r.n))}</td><td>${state[r.state]||esc(r.state)}</td><td>${r.state==='done'?`${esc(r.done)} of ${esc(r.seeds)}${r.failed?` <span class=warn>${esc(r.failed)} failed</span>`:''}`:`${esc(r.seeds)}${r.state==='running'?`, ${esc(r.left)} left`:''}`}</td><td>${r.at_once!=null?esc(r.at_once):'-'}</td><td>${r.passes!=null?esc(r.passes):'-'}</td><td${memoryWhy(r)}>${r.peak_bytes?esc(gib(r.peak_bytes)):r.needs_bytes?`<span class=muted>${esc(gib(r.needs_bytes))} priced</span>`:'-'}</td><td title="${esc(seedWords(r.seed))}">${r.seed?esc(seedSpan(r.seed)):r.seconds!=null?esc(MAP.forText(r.seconds)):'-'}</td><td>${r.hours!=null?esc(hours(r.hours)):'-'}</td><td class=muted>${r.starts_utc&&r.ends_utc?`${esc(clock(r.starts_utc))} to ${esc(clock(r.ends_utc))}`:''}</td></tr>`).join('');
+    return `<table class=top-sizes><thead><tr><th>N</th><th>rung</th><th>seeds</th><th title="how many of its seeds run, or ran, at the same time, one a worker, as memory admits">at once</th><th>passes</th><th title="the largest peak of its whole runs, or what the admission asks to start one seed">memory a seed</th><th title="one seed from its start until its probes have read it, the same window as the law page's: from its fastest seed to its slowest where it ran, priced from every size it ran where it did not">time a seed</th><th title="from its first start to its last finish; under way and ahead, from its start until the probes have read its last seeds, its passes at a seed's typical run">the rung takes</th><th>from, to</th></tr></thead><tbody>${rows||'<tr><td colspan=9 class=muted>no rung yet</td></tr>'}</tbody></table>`}
   function law(d){
     const l=d.law;if(!l)return '<div class=empty>no law is being pushed: push one and the fleet takes it next</div>';
     const f=l.ladder;

@@ -197,6 +197,7 @@ def merge_overviews(payloads: list[dict]) -> dict:
 
 
 MERGE_RETRY_SECONDS = 60.0
+FOLLOW_SECONDS = 120.0
 
 
 class Scope:
@@ -210,6 +211,7 @@ class Scope:
         self.cache_root, self.python, self.root = Path(cache_root), python, root
         self.merging = threading.Lock()
         self.merge_failed: dict | None = None
+        self.asked_at: float | None = None
 
     def serve(self, handler, kind: str, query) -> None:
         (self.landscape if kind == "landscape" else self.overview)(handler, query)
@@ -234,12 +236,20 @@ class Scope:
         self.merge_failed = ({"revision": wanted, "at": time.monotonic(), "error": (why or ["the merge failed"])[0][:300]}
                              if failed else None)
 
-    def landscape(self, handler, query) -> None:
+    def followed(self) -> bool:
+        return self.asked_at is not None and time.monotonic() - self.asked_at < FOLLOW_SECONDS
+
+    def batch_done(self, campaign_id: str) -> bool:
+        if not self.followed() or str(campaign_id) not in {str(cid) for cid in self.batches() or []}:
+            return False
+        self.advance()
+        return True
+
+    def advance(self, admin: bool = False) -> dict | None:
         ids = self.batches() or []
         if not ids:
-            handler._json({"error": "this folder's study has no batch", "campaign_id": STUDY}, 404)
-            return
-        metas, sources, waiting, errors, admin, due = [], [], [], {}, handler._privileged(), []
+            return None
+        metas, sources, waiting, errors, due = [], [], [], {}, []
         for place, cid in enumerate(ids):
             body_path, _meta_path, meta, age, refreshing, error = self.landscape_status(cid)
             if error and (meta is None or not body_path.is_file()):
@@ -260,12 +270,23 @@ class Scope:
             have = json.loads(meta_path.read_text(encoding="utf-8")).get("revision")
         except (OSError, ValueError):
             have = None
-        import time
         failed = self.merge_failed if (self.merge_failed or {}).get("revision") == wanted else None
         backing_off = failed is not None and time.monotonic() - failed["at"] < MERGE_RETRY_SECONDS
         if not waiting and have != wanted and not backing_off and self.merging.acquire(blocking=False):
             threading.Thread(target=self._merge_in_a_child, args=(sources, wanted), name="gsd-landscape-study",
                              daemon=True).start()
+        return {"ids": ids, "waiting": waiting, "errors": errors, "wanted": wanted, "have": have, "failed": failed,
+                "body": body}
+
+    def landscape(self, handler, query) -> None:
+        self.asked_at = time.monotonic()
+        admin = handler._privileged()
+        found = self.advance(admin)
+        if found is None:
+            handler._json({"error": "this folder's study has no batch", "campaign_id": STUDY}, 404)
+            return
+        ids, waiting, errors, wanted, have, failed, body = (found[key] for key in (
+            "ids", "waiting", "errors", "wanted", "have", "failed", "body"))
         if (query.get("meta") or ["0"])[0] == "1":
             ready = have is not None
             handler._json({"campaign_id": STUDY, "contract": CONTRACT, "batches": ids, "revision": have,

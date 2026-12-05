@@ -497,7 +497,7 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
     floors = noise_floors(_table)
     floors_by_n = noise_floors_by_n(_table)
     from graph_scale_dynamics.research.stability_score import control_family_reference
-    _control_reference = control_family_reference(_table)
+    _control_reference = control_family_reference(_table) if by_id else None
     phenotype_by_id: dict[str, dict] = {}
     for row in repo.conn.execute(
         "SELECT candidate_id,phenotype_json FROM four_rung_phenotypes "

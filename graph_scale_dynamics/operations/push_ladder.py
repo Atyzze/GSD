@@ -200,11 +200,15 @@ def running(repo, campaign_id: str, law: str) -> dict[int, dict]:
     from graph_scale_dynamics.operations import push
     out: dict[int, dict] = {}
     for row in repo.conn.execute(
-            "SELECT job_id, n, lease_owner, memory_reservation_bytes FROM jobs WHERE campaign_id=? AND "
-            "candidate_id=? AND kind='simulate' AND status='leased'", (str(campaign_id), str(law))).fetchall():
-        held = out.setdefault(int(row["n"]), {"running": 0, "held_bytes": 0, "live_bytes": None})
+            "SELECT j.job_id AS job_id, j.n AS n, j.lease_owner AS lease_owner, "
+            "j.memory_reservation_bytes AS memory_reservation_bytes, (SELECT MAX(a.started_utc) FROM attempts a "
+            "WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) AS started FROM jobs j WHERE j.campaign_id=? AND "
+            "j.candidate_id=? AND j.kind='simulate' AND j.status='leased'", (str(campaign_id), str(law))).fetchall():
+        held = out.setdefault(int(row["n"]), {"running": 0, "held_bytes": 0, "live_bytes": None, "started": []})
         held["running"] += 1
         held["held_bytes"] += int(row["memory_reservation_bytes"] or 0)
+        if row["started"]:
+            held["started"].append(str(row["started"]))
         seen = push._memory_of(repo, row["lease_owner"], str(row["job_id"])).get("memory_peak")
         if seen:
             held["live_bytes"] = max(int(seen), int(held["live_bytes"] or 0))
@@ -523,8 +527,9 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
     found = rungs(repo, campaign_id, law, kept=kept_runs.elsewhere(repo, campaign_id, law))
     typical = typical_peaks(found)
     times = [{"n": n, "seconds": r["seconds"]} for n, r in sorted(found.items()) if r.get("seconds")]
+    windows = push.seed_windows(push.run_rows(repo, law), push.probe_prices(repo, law))
     clock = time.time() if now is None else float(now)
-    at, rows, limit, under_way = clock, [], None, None
+    at, rows, limit, under_way, last_end = clock, [], None, None, clock
     whole = _ladder(repo, campaign_id)
     for n in whole:
         if ceiling is not None and n > int(ceiling):
@@ -535,7 +540,7 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
             most = r.get("most_at_once")
             rows.append({"n": n, "state": "done", "seeds": r["seeds"], "done": r["done"], "failed": r["failed"],
                          "peak_bytes": r.get("peak_bytes"), "typical_bytes": r.get("typical_bytes"),
-                         "seconds": r.get("seconds"), "at_once": most,
+                         "seconds": r.get("seconds"), "seed": windows.get(n), "at_once": most,
                          "passes": math.ceil(r["seeds"] / most) if most else None,
                          "hours": None if took is None else round(took / 3600, 3),
                          "starts_utc": r.get("began_utc"), "ends_utc": r.get("ended_utc")})
@@ -561,21 +566,26 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
         else:
             at_once = steady
             passes_left = math.ceil(left / at_once)
-        took = r.get("seconds") if r and r.get("seconds") else (push.run_seconds(times, n) or {}).get("seconds")
-        hours = None if took is None else passes_left * float(took) / 3600
+        window = windows.get(n)
+        took = (r.get("seconds") if r and r.get("seconds") else window["evolve"] if window and window["evolve"]
+                else (push.run_seconds(times, n) or {}).get("seconds"))
+        elapsed = [clock - when for when in (_epoch(s) for s in (r or {}).get("started") or []) if when is not None]
+        begun = at - max(elapsed) if runs_now and elapsed else at
+        timed = _rung_times(at, took, passes_left, min(elapsed) if runs_now and elapsed else None,
+                            float((window or {}).get("probe") or 0.0))
         row = {"n": n, "state": "running" if r else "ahead", "seeds": seeds, "left": left,
                "at_once": at_once, "passes": math.ceil(seeds / at_once),
                "needs_bytes": priced["needs_bytes"], "asked_bytes": priced["asked_bytes"],
                "grown_bytes": priced["grown_bytes"], "expected_bytes": priced["expected_bytes"],
-               "hold_bytes": priced["hold_bytes"], "waits": priced["waits"],
-               "seconds": took, "hours": None if hours is None else round(hours, 3),
-               "starts_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at))}
+               "hold_bytes": priced["hold_bytes"], "waits": priced["waits"], "seed": window,
+               "seconds": took, "hours": None if timed is None else round((timed[1] - begun) / 3600, 3),
+               "starts_utc": _stamp(begun)}
         if r is not None:
             row.update(running=runs_now, held_bytes=int(r.get("held_bytes") or 0), live_bytes=r.get("live_bytes"),
                        cut_bytes=r.get("cut_bytes"))
-        if hours is not None:
-            at += hours * 3600
-            row["ends_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at))
+        if timed is not None:
+            at, last_end = timed
+            row["evolved_utc"], row["ends_utc"] = _stamp(at), _stamp(last_end)
             if r is None:
                 times.append({"n": n, "seconds": took})
         rows.append(row)
@@ -592,16 +602,17 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
              "one_worker": first(lambda row: row["at_once"] == 1 < row["seeds"])}
     timed = all(row.get("hours") is not None for row in ahead)
     end = None if not ahead or not timed else {"n": ahead[-1]["n"], "ends_utc": ahead[-1].get("ends_utc"),
-                                               "hours": round((at - clock) / 3600, 2)}
+                                               "hours": round((last_end - clock) / 3600, 2)}
     return {"contract": CONTRACT, "law": law, "campaign": str(campaign_id), "workers": cores, "reach_bytes": room,
             "kept": kept, "keeps": push_reach.KEEPS[kept],
             "rungs": rows, "limit": limit, "marks": marks, "end": end, "under_way": under_way,
-            "ceiling": _past(repo, campaign_id, law, found, whole, ceiling, room, typical, times),
+            "ceiling": _past(repo, campaign_id, law, found, whole, ceiling, room, typical, times, windows),
+            "window_words": push.WINDOW_WORDS,
             "now_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(clock))}
 
 
 def _past(repo, campaign_id: str, law: str, found: dict, whole: list[int], ceiling: int | None, room: int,
-          typical: dict[int, int], times: list[dict]) -> dict | None:
+          typical: dict[int, int], times: list[dict], windows: dict[int, dict] | None = None) -> dict | None:
     from graph_scale_dynamics.operations import push
     if ceiling is None:
         return None
@@ -609,9 +620,31 @@ def _past(repo, campaign_id: str, law: str, found: dict, whole: list[int], ceili
     out = {"n": int(ceiling), "next": following}
     if following is not None and not (found.get(following) or {}).get("seeds"):
         priced = price(repo, campaign_id, law, found, following, room, typical=typical)
+        window = (windows or {}).get(following)
         out.update(next_bytes=priced["needs_bytes"], next_fits=priced["fits"], next_at_once=priced["at_once"],
-                   next_seconds=(push.run_seconds(times, following) or {}).get("seconds"))
+                   next_seconds=(window["evolve"] if window else (push.run_seconds(times, following) or {})
+                                 .get("seconds")), next_seed=window)
     return out
+
+
+def _epoch(stamp) -> float | None:
+    from datetime import datetime
+    try:
+        return datetime.fromisoformat(str(stamp).replace("Z", "+00:00")).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def _stamp(at: float) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at))
+
+
+def _rung_times(at: float, took, passes: int, youngest: float | None, probe: float) -> tuple[float, float] | None:
+    if took is None:
+        return None
+    first = float(took) if youngest is None else max(0.0, float(took) - float(youngest))
+    evolved = at + first + max(0, int(passes) - 1) * float(took)
+    return evolved, evolved + max(0.0, float(probe))
 
 
 def _headroom(repo) -> int | None:

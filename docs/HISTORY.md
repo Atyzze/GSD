@@ -2276,6 +2276,24 @@ made; a time without a Z is the operator's local time.
   that size, and the price, which now only decides whether a seed starts, is fitted over three sizes below, chosen on
   185's decisions (`tools/first_chunk_prices.py`). This takes back the first chunk run whole of option C (2026-12-02
   10:08); the rest of option C, every first chunk priced before it starts, stands.
+* **One time a seed, the longest run first, the evolving blue, and a study's landscape at once** (2026-12-04 10:07,
+  with six screenshots of 953's pages while study 186 ran). On the law page: "why is there a difference between the
+  time estimation? there shouldnt be, if anything, the time a seed should include the probe time and thus should be
+  higher than the current estimation on the progress colum"; "the white/gold line in front of the N-number can be
+  removed, its visual clutter same for the 'auto' in the first 4 Ns"; "'33 s a seed, as run' is just confusing ...
+  just give a time window with a min-max as best as possible based on ALL lower rung behavior of this class". On the
+  Campaigns page: "what are 5-7 doing there? and what are the others for? also theres some clipping text current in
+  campaign 9". On Home: "the now research show the one running longest at the top and the one running shortest at
+  the bottom, so its easy to find the longest running one, also perhaps lets change the progress bar color of
+  evolving to blue, matching the evolving laws fleet ladder table section [...] lets make sure we use the same colors
+  on the candidate specific overview, also that same blue and green there please"; this takes back the orange of
+  2026-12-02 18:55 and 2026-12-03 11:27. On the Dex page: "both that big % number and the text circled in yellow is
+  all redundan, the table underneath is already showing clearly where we're at"; "Can wonder if the 'read in' phase
+  even needs to be listed considering it took 0 s"; "yet the seed overview of x of 1005 and seeing the running/queue
+  left is perfect". On a fresh folder: "'loading campaign study' [...] it takes like 10s+ despite the campaigns being
+  new/fresh so why should it take that long??". And: "I mainly want a new buiild 954 to address these minor issues
+  brought up". 954, all of them; "ALL lower rung behavior of this class" read as every size the law ran, asked back
+  (`docs/ROADMAP.md`, "Questions for the operator").
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

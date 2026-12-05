@@ -1248,27 +1248,37 @@ async function pageChecks() {
                waiting: 'waiting for a worker: not begun', failed: 'its run failed' },
       sizes: [{ n: 4096, whole: false, counts: { probing: 1, 'to probe': 1, whole: 1 }, typical_seconds: 28, probe_seconds: 60, low_seconds: 27, high_seconds: 29,
                 left_seconds: 60, ends_utc: '2026-12-02T18:30:00Z', probe_from: 'its own seeds at this size',
-                seeds: [{ seed: 0, state: 'probing', seconds: 27, probe_seconds: 30, probe_left_seconds: 30, all_left_seconds: 30, campaign: '1' },
-                        { seed: 1, state: 'to probe', seconds: 28, probe_left_seconds: 60, all_left_seconds: 60, campaign: '1' },
+                left_window: [30, 60], ends_window_utc: ['2026-12-02T18:29:30Z', '2026-12-02T18:30:00Z'],
+                seeds: [{ seed: 0, state: 'probing', seconds: 27, probe_seconds: 30, probe_left_seconds: 30, all_left_seconds: 30, window_left: [10, 30], campaign: '1' },
+                        { seed: 1, state: 'to probe', seconds: 28, probe_left_seconds: 60, all_left_seconds: 60, window_left: [30, 60], campaign: '1' },
                         { seed: 2, state: 'whole', seconds: 29, probe_seconds: 55, campaign: '1' }] },
               { n: 16384, whole: true, counts: { whole: 3 }, typical_seconds: 95, low_seconds: 80, high_seconds: 130, left_seconds: null,
                 seeds: [0, 1, 2].map((seed) => ({ seed, state: 'whole', seconds: [80, 95, 130][seed], campaign: '11' })) },
               { n: 65536, whole: false, counts: { running: 1, unfreezing: 1, stored: 1 }, typical_seconds: 640, low_seconds: null, high_seconds: null, left_seconds: 480,
+                left_window: [300, 480], ends_window_utc: ['2026-12-02T18:35:00Z', '2026-12-02T18:38:00Z'],
                 seeds: [{ seed: 0, state: 'running', seconds: 320, left_seconds: 320, campaign: '11' },
                         { seed: 1, state: 'unfreezing', seconds: 160, before: 155, left_seconds: 480, campaign: '11' },
                         { seed: 2, state: 'stored', seconds: 200, before: 200, left_seconds: 440, campaign: '11' }] },
               { n: 262144, whole: false, counts: { failed: 1, waiting: 2 }, typical_seconds: 5120, low_seconds: null, high_seconds: null, left_seconds: 5120,
+                left_window: [2160, 5580], ends_window_utc: ['2026-12-02T19:06:00Z', '2026-12-02T20:03:00Z'],
                 seeds: [{ seed: 0, state: 'waiting', seconds: 0, left_seconds: 5120, campaign: '11' },
                         { seed: 1, state: 'failed', seconds: 12, error: 'out of memory', campaign: '11' },
                         { seed: 2, state: 'waiting', seconds: 0, left_seconds: 5120, campaign: '11' }] }] },
     cost: { read_to: 16384, seeds: 3, words: 'each size priced from this law\u2019s own runs', climb: 'a push never skips a rung',
-      sizes: [{ n: 64, run: true, automatic: true, seconds: 1, peak_bytes: 20000000, runs: 3, core_hours_spent: 0, push_core_hours: 0 },
-        { n: 256, run: true, automatic: true, seconds: 3, peak_bytes: 30000000, runs: 3, core_hours_spent: 0.01, time_growth: 0.79, memory_growth: 0.29, push_core_hours: 0 },
-        { n: 1024, run: true, automatic: true, seconds: 9, peak_bytes: 60000000, runs: 3, core_hours_spent: 0.01, time_growth: 0.79, memory_growth: 0.5, push_core_hours: 0.01 },
-        { n: 4096, run: true, automatic: true, seconds: 28, peak_bytes: 130000000, runs: 6, core_hours_spent: 0.05, time_growth: 0.82, memory_growth: 0.56, push_core_hours: 0.04 },
-        { n: 16384, run: true, automatic: false, seconds: 95, peak_bytes: 300000000, runs: 3, core_hours_spent: 0.08, time_growth: 0.88, memory_growth: 0.6, push_core_hours: 0.12 },
-        { n: 65536, run: false, automatic: false, seconds: 640, growth: 1.5, time_growth: 1.38, memory_growth: 1.0, peak_bytes: 1200000000, core_hours: 0.53, hours: 0.18, core_hours_from_here: 0.53, push_core_hours: 0.65 },
-        { n: 262144, run: false, automatic: false, seconds: 5120, growth: 1.5, time_growth: 1.5, memory_growth: 1.0, peak_bytes: 4800000000, core_hours: 4.27, hours: 1.42, core_hours_from_here: 4.8, push_core_hours: 4.92 }] },
+      sizes: [{ n: 64, run: true, automatic: true, seconds: 1, peak_bytes: 20000000, runs: 3, core_hours_spent: 0, push_core_hours: 0,
+                seed: { n: 64, low: 1.1, high: 1.4, typical: 1.2, evolve: 1.0, probe: 0.2, seeds: 3, priced: false, from: null, growth: null } },
+        { n: 256, run: true, automatic: true, seconds: 3, peak_bytes: 30000000, runs: 3, core_hours_spent: 0.01, time_growth: 0.79, memory_growth: 0.29, push_core_hours: 0,
+          seed: { n: 256, low: 3.1, high: 3.6, typical: 3.3, evolve: 3.0, probe: 0.3, seeds: 3, priced: false, from: null, growth: [0.69, 0.69] } },
+        { n: 1024, run: true, automatic: true, seconds: 9, peak_bytes: 60000000, runs: 3, core_hours_spent: 0.01, time_growth: 0.79, memory_growth: 0.5, push_core_hours: 0.01,
+          seed: { n: 1024, low: 9.2, high: 10.4, typical: 9.9, evolve: 9.0, probe: 0.9, seeds: 3, priced: false, from: null, growth: [0.81, 0.81] } },
+        { n: 4096, run: true, automatic: true, seconds: 28, peak_bytes: 130000000, runs: 6, core_hours_spent: 0.05, time_growth: 0.82, memory_growth: 0.56, push_core_hours: 0.04,
+          seed: { n: 4096, low: 27.5, high: 31, typical: 30, evolve: 28, probe: 2, seeds: 6, priced: false, from: null, growth: [0.82, 0.82] } },
+        { n: 16384, run: true, automatic: false, seconds: 95, peak_bytes: 300000000, runs: 3, core_hours_spent: 0.08, time_growth: 0.88, memory_growth: 0.6, push_core_hours: 0.12,
+          seed: { n: 16384, low: 82, high: 140, typical: 98, evolve: 95, probe: 3, seeds: 3, priced: false, from: null, growth: [0.88, 0.88] } },
+        { n: 65536, run: false, automatic: false, seconds: 640, growth: 1.5, time_growth: 1.38, memory_growth: 1.0, peak_bytes: 1200000000, core_hours: 0.53, hours: 0.18, core_hours_from_here: 0.53, push_core_hours: 0.65,
+          seed: { n: 65536, low: 540, high: 780, typical: 700, evolve: 640, probe: 60, seeds: 0, priced: true, from: [64, 16384], growth: [1.0, 1.38] } },
+        { n: 262144, run: false, automatic: false, seconds: 5120, growth: 1.5, time_growth: 1.5, memory_growth: 1.0, peak_bytes: 4800000000, core_hours: 4.27, hours: 1.42, core_hours_from_here: 4.8, push_core_hours: 4.92,
+          seed: { n: 262144, low: 2160, high: 5580, typical: 5000, evolve: 4600, probe: 400, seeds: 0, priced: true, from: [64, 16384], growth: [1.0, 1.38] } }] },
     reach: { contract: 'gsd-push-reach-1', level: 'both', warning: 'no memory is kept free for the system.',
       host: { total_bytes: 98784247808, available_bytes: 94489280512, reserve_bytes: 10737418240, quarter_bytes: 24696061952 },
       rooms: { both: 73014444032, scouts: 83751862272, none: 94489280512 },
@@ -1373,9 +1383,9 @@ async function pageChecks() {
   const placeText = String(place[0].textContent);
   ['changes square, keeps bcc', 'class K3f9a1c, zone 4 of the Dex and Top pages',
     'its centre of the zone around S182-C8-G94, region Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
-    '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', 'about 11 min',
-    '1.1 GiB', '4.5 GiB', 'about 1.4 h', 'N^1.38', 'N^0.56', ' auto',
-    'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)', '60 s left', '8 min left', '85 min left'].forEach((wanted) => {
+    '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', '9 to 13 min',
+    '1.1 GiB', '4.5 GiB', '36 min to 1.6 h', 'N^1.00 to 1.38', 'N^0.82', 'N^0.56', 'about 1 s', '28 to 31 s', '82 s to 2 min',
+    'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)', '30 to 60 s left', '5 to 8 min left', '36 min to 1.6 h left'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
   });
   const settledName = nodesWhere(place[0], (n) => hasClass(n, 'place-settled-name'))[0];
@@ -1407,7 +1417,7 @@ async function pageChecks() {
   if (widths.join(' ') !== 'width:156px width:76px width:76px') throw new Error(`944: one seed running takes the whole width, two share it: ${widths.join(' ')}`);
   const fills = bars.map((n) => String(n.children[0].attributes.style));
   if (fills.join(' ') !== 'width:50% width:50% width:25%') throw new Error(`920: a bar is as long as its seed's time so far of a seed's time at that size: ${fills.join(' | ')}`);
-  if (String(bars[0].attributes.title) !== 'seed 0: probing; read in about 30 s' || String(bars[2].attributes.title) !== 'seed 1: taking up its saved state; 3 min of it before it was stopped') {
+  if (String(bars[0].attributes.title) !== 'seed 0: probing; 10 to 30 s left until its probes have read it' || String(bars[2].attributes.title) !== 'seed 1: taking up its saved state; 3 min of it before it was stopped') {
     throw new Error(`944: a bar says its seed's state and what is left: ${bars[0].attributes.title} | ${bars[2].attributes.title}`);
   }
   const clocks = nodesWhere(place[0], (n) => hasClass(n, 'push-clock'));
@@ -1429,7 +1439,16 @@ async function pageChecks() {
   if (mores.map((n) => String(n.textContent)).join('|') !== '+3 seeds|+3 seeds|+3 seeds|+3 seeds|+3 seeds|+3 seeds|+1 seed') throw new Error(`942: every rung with seeds does not offer as many more as fit side by side: ${mores.map((n) => String(n.textContent)).join('|')}`);
   if (!mores[6].disabled || !String(mores[6].attributes.title).includes('not even one seed of N=262,144 fits')) throw new Error('942: a size where not one seed fits beside the reserves offers more seeds');
   const rungRows = nodesWhere(place[0], (n) => n.tagName === 'TR' && /^push-row-/.test(String(n.attributes.class || '')));
-  if (rungRows.map((n) => String(n.children[0].textContent)).join(',') !== '64 auto,256 auto,1,024 auto,4,096 auto,16,384,65,536,262,144') throw new Error(`938: the push table is not a row a rung from 64, the four automatic marked: ${rungRows.map((n) => String(n.children[0].textContent))}`);
+  if (rungRows.map((n) => String(n.children[0].textContent)).join('|') !== '64|256|1,024|4,096|16,384|65,536|262,144') throw new Error(`938, 954: the push table is not a row a rung from 64, each N alone in its cell: ${rungRows.map((n) => String(n.children[0].textContent))}`);
+  const times = rungRows.map((n) => String(n.children[1].textContent));
+  if (times.join('|') !== 'about 1 s|3 to 4 s|9 to 10 s|28 to 31 s|82 s to 2 min|9 to 13 min|36 min to 1.6 h') throw new Error(`954: a seed's time is not its window, its run and its probes together: ${times.join('|')}`);
+  if (!String(rungRows[5].children[1].attributes.title).includes('priced from every size it ran, N=64 to 16,384') || !String(rungRows[4].children[1].attributes.title).includes('from the fastest to the slowest of its 3 seeds here')) {
+    throw new Error(`954: a seed's window does not say where it comes from: ${rungRows[5].children[1].attributes.title}`);
+  }
+  const leftCell = nodesWhere(rungRows[5], (n) => hasClass(n, 'push-seeds-said'))[0];
+  if (!leftCell || String(leftCell.textContent) !== '5 to 8 min left' || !String(leftCell.attributes.title).startsWith('read between ')) {
+    throw new Error(`954: the time left is not the seed's window less what each seed has run: ${leftCell && leftCell.textContent}`);
+  }
   if (rungRows.map((n) => n.attributes.class).join(' ') !== 'push-row-auto push-row-auto push-row-auto push-row-auto push-row-run push-row-ahead push-row-ahead') throw new Error('938: the four automatic rungs are not marked apart from the sizes a push buys');
   if (nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap')).length) throw new Error('944: the picture button is still in the push table');
   ['a push may use 68.0 GiB of this host’s 92.0 GiB, 78.0 GiB with the scouts’ reserve given to it, 88.0 GiB with none kept',
@@ -1462,7 +1481,7 @@ async function pageChecks() {
   fold.onclick();
   if (String(controls.attributes.class) !== 'law-controls place-folded' || String(box.attributes.class) !== 'candidate-place') throw new Error('944: the fold does not fold the controls alone');
   const summary = nodesWhere(controls, (n) => hasClass(n, 'law-controls-head')).map((n) => String(n.textContent));
-  if (summary.join('') !== '▸controlsits push ended at N=16,384 · N=4,096: 1 of 3 read, 60 s left · N=65,536: 0 of 3 read, 8 min left · N=262,144: 0 of 3 read, 85 min left') throw new Error(`944: the folded controls do not keep a line of what runs and what is left: ${summary.join('')}`);
+  if (summary.join('') !== '▸controlsits push ended at N=16,384 · N=4,096: 1 of 3 read, 30 to 60 s left · N=65,536: 0 of 3 read, 5 to 8 min left · N=262,144: 0 of 3 read, 36 min to 1.6 h left') throw new Error(`944: the folded controls do not keep a line of what runs and what is left: ${summary.join('')}`);
   fold.onclick();
   if (String(controls.attributes.class) !== 'law-controls') throw new Error('944: the fold does not open again');
   placePayload.cost.sizes[5].run = false;

@@ -169,3 +169,24 @@ def test_the_stamp_holds_still_without_writes_and_moves_with_one(isolated_postgr
     with Repo(dsn) as repo:
         repo.set_flag(FLAG_PREFIX + campaign_id, json.dumps({"scores": {"x": 1}}))
     assert _stamp(dsn) != grown, "a score board written builds the landscape again"
+
+
+def test_a_campaign_with_no_law_read_is_drawn_without_the_table_s_control_reference(isolated_postgres_schema, tmp_path,
+                                                                                       monkeypatch):
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.research import stability_score
+    from graph_scale_dynamics.services.api import landscape_worker
+    from tests.integration.slice_driver import every_chain_spec
+    init_db(isolated_postgres_schema.dsn)
+    asked = []
+    real = stability_score.control_family_reference
+    monkeypatch.setattr(stability_score, "control_family_reference", lambda table: asked.append(1) or real(table))
+    with Repo(isolated_postgres_schema.dsn) as repo:
+        spec = json.loads(every_chain_spec(tmp_path / "spec.json", let_through=True).read_text())
+        fresh = str(repo.create_campaign(spec, search_seed=2)["campaign_id"])
+        empty = landscape_worker.build_landscape(repo, fresh)
+        assert asked == [] and empty["dimension_points"] == [] and empty["top_candidates"] == [], (
+            "954: a fresh batch reads no source to fingerprint the table's controls it would score nothing against")
+        campaign_id, _version = _campaign(repo, tmp_path)
+        assert landscape_worker.build_landscape(repo, campaign_id)["dimension_points"] and asked == [1], (
+            "a batch with laws read scores them against the controls as before")

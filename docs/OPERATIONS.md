@@ -139,6 +139,13 @@ build's notes and its delivery's first lines; nothing of it enters `docs/reading
 
 ## The Campaigns page
 
+**What each campaign is for** (954): its part under its id. A study made fresh has its blind batches first (*blind
+draw, batch k of n*), then the focus's three (*zone laws*, N; *focus law's seeds*, S; *depth seeker*, D), then *the
+dex read in*, *standing controls* and, once a law is pushed, *the N-push*; a zone search adds *zone steps and edges*
+and *zone verify*. A campaign that holds no law and runs nothing is dimmed and says why on its *empty*: in a study
+whose focus takes zones only, S and D stay empty, and N gets a law only when a zone's search moves its central law
+off the zone's centre.
+
 **Pause and resume**: running chains save at their next tick (`pausing`, then **saving done**); nothing queued is
 cancelled.
 

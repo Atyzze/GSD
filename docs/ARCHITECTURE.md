@@ -564,6 +564,10 @@ reach (over budget, memory ceiling, cut, failed, the deep lane full); a rule of 
 rough time** on Now researching, at a size none of its law has finished, is the law's own time at the size below over
 the seeds that ran there (`rung_eta.own_rung_seconds`, `Repo.dashboard_live_candidate_timing`'s `rung_seeds`), times
 the ratio of the sizes (898: it divided by 3 where the N-push ran 16, so 1,048,576 read 34 h 44 min for about 6.5 h).
+**Since 954 Now researching lists the longest-running first** (`app.js`, `liveLongestFirst`): its laws by their
+longest lease, each law's leases by how long they have run, whatever order the fleet lists them in; a lease's bar is
+the evolving blue or the probing green (`--evolve`, `--probe` in `system.css`, the same on the fleet ladder, the law
+page, the Top page and the Dex page's working list), and one past its typical says so by its multiple alone.
 
 **A resumed run's time** is its own: `rung_terminal.wall_seconds` counts every stretch its save carried
 (`resumed.seconds_before`), and the fleet ladder's "time per
@@ -860,7 +864,11 @@ policy) and outside the let-through ledger and the gates' learning batches: **N*
 1e-9 to 0.4, every parameter moved at once, `research/perturb.variants`) to 16,384; **S**, the law itself on twice the
 design's seeds to 16,384, each seed read alone (`seed_kinds`) beside its own campaign's; **D**, the law in focus and the
 study's best five to 262,144, its learning gates recording only. N and S are work group N, D group D, beside A, the
-blind draw (an ungrouped campaign is A when the shares name A). Its state is the flag `study_focus` and, from 950,
+blind draw (an ungrouped campaign is A when the shares name A). What each holds now: since 893 D takes no law, the
+N-push running depth in a campaign of its own (P); since 910 S runs the law on the design's seeds, and only a law the
+focus took outside a zone, so a study whose focus takes zones only (186) leaves it empty; N holds the neighbours of
+such a law and a zone's central law where the search moves it off the zone's centre (`zone_search._central`). The
+Campaigns page says each campaign's part under its id and why one is empty (954, `app.js`, `campaignRoleHtml`). Its state is the flag `study_focus` and, from 950,
 the rows of `study_state` ("The study's state as rows"). At the end of every
 controller pass, at most once a minute (`step`): the rings' tallies at 16,384 against the law's kind, the law's
 sensitivity (its seeds, its exact parameters, or robust), D's kinds against the law's own campaign's at each whole
@@ -1249,7 +1257,7 @@ confirm size); `waits_on` counts their seeds running and queued and says so in w
 and its probes are being read. The Map page draws the line under the law in focus with the searches aside.
 
 **The law a row shows, the place of the law in focus, and a law's place** (914, `dex_groups.shown`,
-`focus.placed`, `operations/law_place.py`, `gsd-law-place-1`, 2 from 951, `/api/focus/law`). A zone's and a class's law to show
+`focus.placed`, `operations/law_place.py`, `gsd-law-place-1`, 2 from 951, 3 from 954, `/api/focus/law`). A zone's and a class's law to show
 is the centre a search stood or stands on (`centres_of`), then the law read to the largest size (`depths_known`: the
 check's sizes and the depths), then the best score, with the reason; the reading computes it, the kept state is not
 written on. The law in focus carries `place`: its candidate zone's number, its class and the region of the study it
@@ -1262,6 +1270,15 @@ measured time a seed, peak and core-hours spent, one not run priced from the law
 each with how its time and its memory grew from the size below (`time_growth`, `memory_growth`, the exponent of N).
 `push_core_hours` is what a push to a size spends in all: the push runs its ladder again from N=64 in its own
 campaign, so every rung up to the size not yet whole there (`law_place.climbed_of`); a push never skips a rung.
+**Since 954 every row carries `seed`, a seed's window** (`push.seed_windows`, `gsd-seed-window-1`): a seed from its
+start until its probes have read it, its run (every attempt of the job) and its probes' read (its own, or the size's
+price while it waits) together; at a size the law ran, from its fastest whole seed to its slowest; above, priced from
+every size it ran, its fastest at the largest such size grown by the least its time grew between any two of them,
+its slowest by the most, each step held between N and N cubed (`TIME_LEAST`, `TIME_MOST`), a typical seed by the
+last step, its run's share of the typical kept from that size. The page's *time a seed* and its growth read it, the
+progress column counts down from it (`push.runs(windows=)`: each live seed's `window_left`, the size's `left_window`
+and `ends_window_utc`), and the Top page's rung table shows the same numbers. The run's own time stays for the
+core-hours.
 
 **What a dex adds** (914, `operations/dex_changes.py`, `gsd-dex-changes-1`). `view` reduces a dex to its laws
 (code, deepest size run, verifications that agree, class, fingerprint), zones and the bytes of each part;
@@ -1457,7 +1474,10 @@ done), its own `share`, `elapsed_seconds` and `left_seconds`; `phase_now` is the
 two phases into one share. A phase not begun has no share (938), and since 939 the class phase counts only its own
 work, the laws not parked read again at 16,384 (`done`, `of`), its first size, classed from the readings in as the
 verify goes, said in its note; its second size says its laws are chosen once the verify ends (`steps[1].chosen`).
-Every phase carries its `unit` (`dex_groups.UNITS`) and a line of what it does (`WHAT`), both on the page. The header's clock is the server's
+Every phase carries its `unit` (`dex_groups.UNITS`) and a line of what it does (`WHAT`), both on the page.
+Since 954 the page draws the phases' table alone: no share in large type and no line beside it (the table says the
+same), the machine the times are taken on on the *time* column's mouse-over, and a read in that took under a second
+left out, so the phases number from the verify (`map.js`, `shownPhases`). The header's clock is the server's
 time on its last answer (`showClock`), never one of the page's elapsed clocks (`updateLiveClocks` ticks only a
 `.live-clock` that carries its own start). `zoning.reading` is the one ledger the page's lines read: every law under one word,
 summing to the dex's laws, and every zone offered searched, passed over or left, with the searching ones' places
@@ -1485,7 +1505,7 @@ the law's push has reached in the push campaign shows that campaign's seeds alon
 so a climb is followed seed by seed through rungs its own campaign already ran. Since 939 a seed whose chains have
 ended is not whole until its probes have read it: `push.run_rows` reads each simulation's probe from
 `analysis_queue` (`probe_status`, `probe_wall`, `probe_since`) and `push.probe_state` makes it *probing* (leased)
-or *to probe* (queued); its bar fills orange while it evolves and again green while it is probed, each against the
+or *to probe* (queued); its bar fills blue while it evolves (orange before 954) and again green while it is probed, each against the
 size's typical time (a probe's from the law's own seeds, else every law's at the size, else priced from the sizes
 below, `push.probe_prices`); each seed carries what is left of its run and its probe, and the size the most left and
 an end (`ends_utc`). **Three more seeds** (939, `push.more_seeds`, `do: more_seeds` on `/api/focus`): a size the law
@@ -1499,9 +1519,9 @@ slot up (`pressed.room_reason` through `lane_yield.mode_yield_reason`, saved and
 own runs only when the operator said so (`do: let_press_pause`), which the page asks when every worker runs the push
 (`pressed.blocked_by_the_push`). A push to a size asks first when it would pause another law's seeds above what a law
 beside the first may run (`push.pauses`, `confirmed`). The page joins a size's seeds from every campaign that ran the
-same chains (`law_elsewhere.measurements`), so they join its plots once read. **Since 942** the table is N (the four automatic rungs marked *auto*), time a
+same chains (`law_elsewhere.measurements`), so they join its plots once read. **Since 942** the table is N (the four automatic rungs marked *auto* until 954), time a
 seed and memory a seed (each with its N^x), seeds (read so far, and those queued beside them in small), progress (a
-bar a seed, orange while it evolves, green while it is probed and when it is read, the time left the only words) and
+bar a seed, blue while it evolves (orange before 954), green while it is probed and when it is read, the time left the only words) and
 one button: more seeds, as many as fit side by side in memory with both reserves kept, three at most
 (`push.side_by_side`, the reach's `at_once`; the page sends `count`, `more_seeds` takes one to three and defaults to
 that), else the push to a size not run. A press shows its seeds queued at once (`PUSH_PENDING`, until the size holds
@@ -1627,8 +1647,11 @@ any run; the evidence rebuild writes its rung summaries. `push_ladder.forecast` 
 under way (its seeds left) and ahead, each with its seeds, how many at once, its passes, the memory a seed needs (its
 largest and typical whole-run peak, or the price above with what the admission asks, the grown price and the hold),
 the time a run takes (the mean over finished seeds of every attempt's wall, a resumed seed's time before its stop
-counted, or priced from the law's two deepest sizes by `push.run_seconds`), the hours the rung takes and when it
-starts and ends from now; for the rung under way, how many run, what the admission holds for them, and how many more
+counted; since 954 where its campaign has none, the run's part of the law's seed window, else priced from the law's
+two deepest sizes by `push.run_seconds`), the seed window itself (`seed`, the law page's), the hours the rung takes
+and when it starts and ends: since 954 a rung under way from its oldest running seed's start until its youngest's run
+is done and the probes have read it (`_rung_times`, `evolved_utc`, `ends_utc`), the next rung from the end of the runs
+below, as the push buys it; for the rung under way, how many run, what the admission holds for them, and how many more
 the headroom admits now (`under_way`, from `memory.admission_headroom`), the passes left counted from there; the
 ceiling and what the size past it would ask (`ceiling`); the break-points (`marks`: the first rung with fewer
 at once than workers, the first with two passes, the first on one worker), the size past the host's reach (`limit`)
@@ -2203,6 +2226,13 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
   statistics' flush (about 10 s at most), and so at the next look after it; the API's own writes (the workers' import
   records, its heartbeat) are in tables it does not watch. Inputs that cannot be read build the landscape as before.
   `tests/integration/test_the_landscape_s_inputs_postgres.py` holds `TABLES` to every table a landscape build reads.
+  **Since 954 a study's batches go on by themselves**: the study scope (`services/api/study_scope.py`) built one
+  batch per request of the page, and the page asked every 0.5, 1, 2 then 4 s, so a fresh study of 13 batches took
+  51.6 s; now a batch written starts the next one due, and the last one the merge, at once, while a page has asked for
+  the study within `FOLLOW_SECONDS` (`Scope.batch_done`, from `_refresh_landscape`), and Home asks again within half a
+  second when a batch has come, two seconds at most (`LAND_PENDING_MOST_MS`). A batch with no law read builds without
+  the calibration table's control reference, whose fingerprints parse the probes' source (about 1 s a batch). The 13
+  batches take 5.6 s in the sandbox.
 * **One server holds a folder's data** (748). PostgreSQL's own lock (`postmaster.pid`) reads PID 1 in the server's
   namespace and takes any other PID 1 for stale, so the folder's lock is `instance/postgres/server.lock`: an exclusive
   `flock` the start takes and hands to the server, which holds it as long as it lives (`operations/server_lock.py`,
