@@ -126,6 +126,11 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `graph_scale_dynamics/resources/readings/proof_rehearsal_1_again_judged.json` (201 of 209 runs); rehearsal 2 of the 10 laws whose runs 185 made itself,
   `graph_scale_dynamics/resources/readings/proof_rehearsal_criterion_2.json`, `graph_scale_dynamics/resources/readings/proof_rehearsal_2_judged.json` (R1 fails on its 6 seeds run twice) and
   `graph_scale_dynamics/resources/readings/proof_rehearsal_2_again_judged.json` (whole: 106 of 106 runs to the bit, 30 of 30 rungs).
+* Study 186 judged whole (959, `tools/study_compare.py` and `tools/proof_rehearsal.py --longer`), on its last bundle
+  and dex taken before either press, against 185's bundle and the dex 185 186 read in (the criterion's dex read too):
+  `graph_scale_dynamics/resources/readings/study_186_judged.json` (P1 and P4 hold, P2, P3 and P5 fail, every start,
+  law and zone apart named by the reading behind it, and the record's longer chains of the two laws 186 never ran
+  them for run again; no build moved any).
 * Study 185's record (945, `tools/study_record.py`), the reference 186 is read against: every law of dex 185 with its
   words at 4,096 and 16,384 and its scheme 916 class, and every zone,
   `graph_scale_dynamics/resources/readings/study_185_record.json`.

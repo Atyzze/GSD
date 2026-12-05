@@ -64,15 +64,34 @@ def chosen(part: dict, tree, record: dict, count: int = 20, study: str | None = 
     return out
 
 
-def jobs_of(part: dict, laws: list[str], usable: dict[str, dict]) -> tuple[dict, list[dict]]:
+def longest_runs(jobs: list[dict], executions: dict) -> dict[str, str]:
+    best: dict[str, tuple[int, str]] = {}
+    for job in jobs:
+        if int(job["n"]) != TOP:
+            continue
+        sweeps = int(((executions.get(job["run"]) or {}).get("execution") or {}).get("sweeps_multiplier") or 0)
+        held = best.get(job["law"])
+        if held is None or (sweeps, str(job["run"])) > held:
+            best[job["law"]] = (sweeps, str(job["run"]))
+    return {law: run for law, (_sweeps, run) in best.items()}
+
+
+def at_the_top(job: dict, longest: dict[str, str] | None) -> bool:
+    if longest is None:
+        return job["seed"] == 0
+    return str(job["run"]) == longest.get(job["law"])
+
+
+def jobs_of(part: dict, laws: list[str], usable: dict[str, dict], *, longer: bool = False) -> tuple[dict, list[dict]]:
     from graph_scale_dynamics.operations import zone_bench
     spec = {"laws": {}, "executions": {}, "jobs": []}
     for law in laws:
         found = zone_bench.spec_of(part, law=law, to_n=TOP, source=usable[law]["source"])
         spec["laws"].update(found["laws"])
         spec["executions"].update(found["executions"])
+        longest = longest_runs(found["jobs"], found["executions"]) if longer else None
         spec["jobs"] += [job for job in found["jobs"]
-                         if (job["n"] in SIZES and job["seed"] in SEEDS) or (job["n"] == TOP and job["seed"] == 0)]
+                         if (job["n"] in SIZES and job["seed"] in SEEDS) or (job["n"] == TOP and at_the_top(job, longest))]
     return spec, spec["jobs"]
 
 
@@ -149,25 +168,59 @@ def named_of(usable: dict[str, dict], prefixes: list[str]) -> tuple[list[str], l
     return laws, missing
 
 
+def top_read(part: dict, results: list[dict], record: dict) -> list[dict]:
+    from graph_scale_dynamics.observability import conditions as C
+    from graph_scale_dynamics.observability import schemes as S
+    from graph_scale_dynamics.observability import two_chains
+    by_run: dict[tuple, list[dict]] = collections.defaultdict(list)
+    for result in results:
+        if int(result["n"]) == TOP and result.get("metrics") is not None:
+            by_run[(result["law"], str(result.get("run")))].append(result)
+    out = []
+    for (law, run), held in sorted(by_run.items()):
+        held = sorted(held, key=lambda result: result["seed"])
+        entry = (part.get("laws") or {}).get(law) or {}
+        rows = [{"n": TOP, "seed": result["seed"], "metrics": result["metrics"]} for result in held]
+        found = S.enriched("916", two_chains.chains_per_rung(rows), TOP, wanted=C.wanted_degree(entry.get("spec")))
+        mine = (found or {}).get("numbers") or {}
+        stored = (entry.get("conditions") or {}).get("numbers") or {}
+        apart = [{"start": start, "recorded": stored.get(start), "read": mine.get(start)}
+                 for start in sorted(set(stored) | set(mine)) if stored.get(start) != mine.get(start)]
+        line = {"law": law, "run": run, "seeds": [result["seed"] for result in held],
+                "chains_to_the_bit": all(result["to_the_bit"] for result in held),
+                "starts": len(set(stored) | set(mine)), "numbers_the_dex_s": bool(stored) and not apart,
+                "numbers_apart": apart[:8]}
+        held_words = ((record.get("laws") or {}).get(law) or {}).get("words")
+        if found and held_words:
+            read = "".join(record["letters"].get(str((found["starts"].get(name) or {}).get("state")), "?")
+                           for name in C.ORDER)
+            line["words"] = {"read": read, "record": held_words, "the_record_s": read == held_words}
+        out.append(line)
+    return out
+
+
 def measured(part: dict, tree, record: dict, *, count: int = 20, engine: str = "rust", log=None,
-             study: str | None = None, digits: int | None = None, named: list[str] | None = None) -> dict:
+             study: str | None = None, digits: int | None = None, named: list[str] | None = None,
+             longer: bool = False) -> dict:
     from graph_scale_dynamics.operations import zone_bench
     part = zone_bench.rebuilt(part, tree)
     usable = sources_of(part, tree, study)
     laws, missing = named_of(usable, named) if named else (chosen(part, tree, record, count, study), [])
-    spec, jobs = jobs_of(part, laws, usable)
+    spec, jobs = jobs_of(part, laws, usable, longer=longer)
     results = []
     for index, job in enumerate(jobs, start=1):
-        result = run_job(spec, job, engine, analyse=job["n"] in SIZES)
+        result = run_job(spec, job, engine, analyse=job["n"] in SIZES or (longer and job["n"] == TOP))
+        result["run"] = job["run"]
         results.append(result)
         if log is not None:
             log(f"{index}/{len(jobs)} law {job['law'][:12]} N={job['n']:,} seed {job['seed']}: "
                 f"{'to the bit' if result['to_the_bit'] else 'apart'} in {result['seconds']:.1f} s")
-    rungs = rungs_of(part, usable, results, digits)
+    rungs = rungs_of(part, usable, [result for result in results if result["n"] in SIZES], digits)
+    top = top_read(part, results, record) if longer else []
     for result in results:
         result.pop("metrics", None)
     return {"contract": CONTRACT, "engine": engine, "study": study, "digits": digits, "named": list(named or []),
-            "named_not_runnable": missing,
+            "named_not_runnable": missing, "longer": longer,
             "laws": [{"law": law, "class_916": ((record.get("laws") or {}).get(law) or {}).get("class_916"),
                       **usable[law]} for law in laws],
             "usable_laws": len(usable), "jobs": len(results), "chains": sum(r["chains"] for r in results),
@@ -175,7 +228,7 @@ def measured(part: dict, tree, record: dict, *, count: int = 20, engine: str = "
             "rungs": len(rungs), "rungs_to_the_last_digit": sum(1 for r in rungs if r["to_the_last_digit"]),
             "seconds": round(sum(r["seconds"] for r in results), 1),
             "recorded_seconds": round(sum(float(r.get("recorded_seconds") or 0.0) for r in results), 1),
-            "results": results, "rung_results": rungs}
+            "results": results, "rung_results": rungs, "top": top}
 
 
 def repeated(jobs: list[dict]) -> set[tuple]:

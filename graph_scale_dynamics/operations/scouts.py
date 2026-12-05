@@ -128,8 +128,14 @@ def from_searches(repo, state: dict, plan: dict, budget: int) -> int:
 def blind_campaigns(repo) -> list[str]:
     from graph_scale_dynamics.operations import modes
     return [str(c["campaign_id"]) for c in repo.all_campaigns()
-            if modes.kind_of(c.get("spec")) == modes.BLIND
+            if modes.kind_of(c.get("spec")) == modes.BLIND and not known_answers(c.get("spec"))
             and str(c.get("status") or "active") in ("active", "completed")]
+
+
+def known_answers(spec: dict | None) -> bool:
+    from graph_scale_dynamics.operations import standing_controls
+    spec = spec or {}
+    return str(spec.get("name") or "") == standing_controls.NAME or bool(spec.get("controls_criterion"))
 
 
 def decided(repo, campaign_id: str, n: int) -> list[str]:
@@ -258,5 +264,5 @@ def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
 
 
 __all__ = ["BASE_N", "CONTRACT", "DEEP_N", "ERRORS", "HITS", "HIT_TO", "KEY", "SEEN_FLAG", "UP_N", "blind_campaigns",
-           "decided", "deeper_than", "from_searches", "hit_of", "keep", "look", "name_of", "note_hit", "plan_of",
-           "rise", "search_laws", "seen", "tick", "words"]
+           "decided", "deeper_than", "from_searches", "hit_of", "keep", "known_answers", "look", "name_of", "note_hit",
+           "plan_of", "rise", "search_laws", "seen", "tick", "words"]

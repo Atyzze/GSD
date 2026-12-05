@@ -239,6 +239,13 @@ Open, none waiting:
 
 ## Planned builds, in order
 
+**Made, 959: 186 judged whole** (the first of 958's plan, on 186's last bundle and dex before the presses): the
+overhaul moved no science; P1 and P4 hold, P2, P3 and P5 fail, each failure a reading of other chains or of fewer
+seeds, named law by law (`study_186_judged.json`); a longer chain rebuilt as its folder ran it, the rehearsal's
+`--longer`, the comparison's readings, and the scouts read no campaign of known answers. Found for 960: two
+readings of one size stand in 186's folder for 11 laws, its dex keeping the shorter; for 963: the per-seed table has
+no dimension of the chain from empty, and the per-start rung table lacks 2,072 of campaign 11's 4,393 rungs.
+
 **Made, 957: what the wait for 186 allowed** (2026-12-04 18:27): 186's bundle of 17:24Z read against 185's (P4 and
 P5 hold so far); the one recompute a press of the Dex page, onto the push list; 187 read against the dex 186 writes
 (its second criterion); the second size runs the record's longer chain; no grouping event while a law waits on its
@@ -247,7 +254,7 @@ probes.
 **Made, 958: the handover** (2026-12-04 21:46, "plan the coming 8 builds from here"), with the operator's points of
 21:41: the proposer's count off Home, why no 3D law is in the Einstein band (it needs a reading at 65,536), 186's
 last files before either press, and 186 read with the dex 185 it read in (every start apart has a cause). **Next,
-959 to 966** (`docs/agent/NEXT_BUILD.md`, "The plan for 959 to 966"): 186 judged whole; the new starts and the
+959 to 966** (`docs/agent/NEXT_BUILD.md`, "The plan for 960 to 966", 959 made since): 186 judged whole; the new starts and the
 recompute read; 187 started and judged; the cleaning round, code then pages; the replications; the short paper's
 draft and the next handover.
 

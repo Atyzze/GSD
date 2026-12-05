@@ -27,6 +27,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--name", default="proof_rehearsal_1_judged.json", help="the judged reading's name")
     parser.add_argument("--again", help="a rehearsal's whole reading (--json): run again only its seeds run twice, "
                                         "each against its own record")
+    parser.add_argument("--longer", action="store_true",
+                        help="at 4,096 the record's longest chain on every seed it ran, its starts' numbers read and "
+                             "held against the dex's and its words against the record's")
     parser.add_argument("--json", help="write the whole reading, every run, here")
     parser.add_argument("--write", action="store_true", help="write the judged reading into the tree")
     args = parser.parse_args(argv)
@@ -40,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         found = P.again(earlier, part, ROOT, engine=args.engine, log=log)
     else:
         found = P.measured(part, ROOT, record, count=args.laws, engine=args.engine, study=args.study,
-                           digits=args.digits, log=log, named=args.law or None)
+                           digits=args.digits, log=log, named=args.law or None, longer=args.longer)
         if found.get("named_not_runnable"):
             log("not runnable from this dex (no reading at 1,024 on three seeds of a designed study): "
                 + ", ".join(found["named_not_runnable"]))
@@ -53,6 +56,14 @@ def main(argv: list[str] | None = None) -> int:
           f"({judged['chains']} chains) to the bit, {judged['rungs_to_the_last_digit']} of {judged['rungs']} rungs to "
           f"the last digit; "
           f"R1 {'holds' if judged['holds']['R1'] else 'fails'}, R2 {'holds' if judged['holds']['R2'] else 'fails'}")
+    for line in judged.get("top") or []:
+        words = line.get("words") or {}
+        chains = "to the bit" if line["chains_to_the_bit"] else "apart"
+        numbers = "the dex's" if line["numbers_the_dex_s"] else f"{len(line['numbers_apart'])} starts apart from the dex's"
+        said = (f"{words['read']}, the record's" if words.get("the_record_s")
+                else f"{words.get('read')} against the record's {words.get('record')}")
+        print(f"  {line['law'][:12]} at 4,096, run {line['run'][:10]} on seeds {line['seeds']}: chains {chains}; "
+              f"the starts' numbers {numbers}; words {said}")
     return 0 if judged["passes"] else 1
 
 

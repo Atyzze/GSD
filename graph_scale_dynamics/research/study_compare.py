@@ -6,9 +6,17 @@ import json
 import re
 from pathlib import Path
 
-CONTRACT = "gsd-study-compare-5"
+CONTRACT = "gsd-study-compare-6"
 CRITERION = "study_186_criterion_3.json"
 DIGITS = 12
+STORED_DIGITS, SPREAD_DIGITS = 6e-6, 6e-4
+RUNG_KEYS = {"d_s": "d_s", "d_V": "d_v", "d_B": "d_b", "d_w": "d_w", "mean_degree": "mean_degree",
+             "giant_fraction": "giant_fraction"}
+SEED_KEYS = {"d_s": "d_s", "d_V": "d_v", "d_B": "d_b", "d_w": "d_w", "reach": "half_volume_radius"}
+READ_HERE = "the old dex's number read here too, on the chains it was read from"
+ON_FEWER_SEEDS = "the old dex's number read on fewer of the very same seeds"
+NOT_RUN_HERE = "the old dex's number read on chains not run here"
+READINGS = (READ_HERE, ON_FEWER_SEEDS, NOT_RUN_HERE)
 RECORD = "study_185_record.json"
 DECIDED = ("action", "rule", "next_n", "at_n")
 RUNG_IDENTITY = ("analysis_version", "campaign_id", "folder", "law", "n", "science", "source", "study", "via")
@@ -224,6 +232,130 @@ def numbers(new: dict, was: dict, n: int = 4096, *, was_study: str | None = None
             "otherwise_count": tally[OTHERWISE]["starts"], "old_study": own_study}
 
 
+def tables_of(root: Path | None, laws, n: int = AT_N) -> dict | None:
+    folder = Path(root) / "tables" if root is not None else None
+    if folder is None or not (folder / "rung_readings.ndjson.gz").is_file():
+        return None
+    laws = {str(law) for law in laws}
+    rungs: dict[tuple, dict] = collections.defaultdict(dict)
+    seeds: dict[tuple, dict] = collections.defaultdict(lambda: collections.defaultdict(dict))
+    for row in _rows(folder / "rung_readings.ndjson.gz"):
+        if str(row.get("candidate_id")) in laws and int(row.get("n") or 0) == int(n):
+            rungs[(str(row["candidate_id"]), str(row["campaign_id"]))][str(row["start"])] = row
+    for row in _rows(folder / "readings.ndjson.gz"):
+        if str(row.get("candidate_id")) in laws and int(row.get("n") or 0) == int(n):
+            seeds[(str(row["candidate_id"]), str(row["campaign_id"]), str(row["start"]))][int(row["seed"])].update(
+                {key: row.get(column) for key, column in SEED_KEYS.items()})
+    for row in _rows(folder / "chains.ndjson.gz"):
+        if str(row.get("candidate_id")) in laws and int(row.get("n") or 0) == int(n) and row.get("ran", True):
+            held = seeds[(str(row["candidate_id"]), str(row["campaign_id"]), str(row["chain"]))][int(row["seed"])]
+            held["mean_degree"] = 2.0 * float(row.get("final_edges") or 0) / int(n)
+            held["sweeps"] = int(row.get("sweeps_multiplier") or 0)
+    return {"rungs": rungs, "seeds": seeds}
+
+
+def _stored_digits(stored, found) -> bool:
+    if stored is None or found is None:
+        return stored is None and found is None
+    return abs(float(stored) - float(found)) <= STORED_DIGITS * max(1.0, abs(float(stored)))
+
+
+def _spread_digits(stored, found) -> bool:
+    if stored is None or found is None:
+        return stored is None and found is None
+    return abs(float(stored) - float(found)) <= SPREAD_DIGITS * abs(float(stored)) + STORED_DIGITS
+
+
+def rung_gives(numbers: dict, readings: dict) -> bool:
+    read = 0
+    for start, held in (numbers or {}).items():
+        mine = readings.get(start)
+        if mine is None:
+            return False
+        for key, column in RUNG_KEYS.items():
+            stored = (held.get(key) or [None])[0]
+            if stored is None and mine.get(column) is None:
+                continue
+            if not _stored_digits(stored, mine.get(column)):
+                return False
+            read += 1
+    return read > 0
+
+
+def _mean_and_spread(values: list) -> list | None:
+    import math
+    values = [float(value) for value in values if value is not None]
+    if not values:
+        return None
+    mean = sum(values) / len(values)
+    if len(values) < 2:
+        return [mean, None]
+    spread = math.sqrt(sum((value - mean) ** 2 for value in values) / (len(values) - 1))
+    return [mean, spread / math.sqrt(len(values))]
+
+
+def seeds_give(start: str, held: dict, seeds: dict[int, dict]) -> list[list[int]]:
+    import itertools
+    out = []
+    for size in range(1, len(seeds) + 1):
+        for chosen in itertools.combinations(sorted(seeds), size):
+            read, alike = 0, True
+            for key in (*SEED_KEYS, "mean_degree"):
+                found = _mean_and_spread([seeds[seed].get(key) for seed in chosen])
+                stored = held.get(key)
+                if found is None and (stored is None or (start == "empty" and key in SEED_KEYS and key != "reach")):
+                    continue
+                if stored is None or found is None or not _stored_digits(stored[0], found[0]) \
+                        or not _spread_digits(stored[1], found[1]):
+                    alike = False
+                    break
+                read += 1
+            if alike and read:
+                out.append(list(chosen))
+    return out
+
+
+def provenance(new: dict, was: dict, laws, tables: dict | None, n: int = AT_N) -> dict:
+    if tables is None:
+        return not_read("the new bundle carries no rows of each start's readings (tables/rung_readings, 951)")
+    out, tally = {}, {name: {"laws": set(), "starts": 0} for name in READINGS}
+    for law in sorted(set(laws)):
+        mine = (((new.get("laws") or {}).get(law) or {}).get("conditions") or {}).get("numbers") or {}
+        theirs = (((was.get("laws") or {}).get(law) or {}).get("conditions") or {}).get("numbers") or {}
+        campaigns = sorted({campaign for (held, campaign) in tables["rungs"] if held == law}, key=_campaign_order)
+        entry = {"new_number_of": [c for c in campaigns if rung_gives(mine, tables["rungs"][(law, c)])],
+                 "old_number_read_here_in": [c for c in campaigns if rung_gives(theirs, tables["rungs"][(law, c)])],
+                 "starts": {}}
+        for start, held in sorted(theirs.items()):
+            if mine.get(start) == held:
+                continue
+            if entry["old_number_read_here_in"]:
+                said = {"reading": READ_HERE, "campaigns": entry["old_number_read_here_in"]}
+            else:
+                subsets = {campaign: seeds_give(start, held, seeds)
+                           for (other, campaign, chain), seeds in tables["seeds"].items()
+                           if other == law and chain == start}
+                subsets = {campaign: found for campaign, found in subsets.items() if found}
+                fewer = {campaign: [seeds for seeds in found if len(seeds) < len(
+                    tables["seeds"][(law, campaign, start)])] for campaign, found in subsets.items()}
+                fewer = {campaign: found for campaign, found in fewer.items() if found}
+                said = ({"reading": ON_FEWER_SEEDS, "seeds": fewer} if fewer
+                        else {"reading": NOT_RUN_HERE})
+            entry["starts"][start] = said
+            tally[said["reading"]]["laws"].add(law)
+            tally[said["reading"]]["starts"] += 1
+        readings = sorted({said["reading"] for said in entry["starts"].values()}, key=READINGS.index)
+        entry["reading"] = readings[0] if len(readings) == 1 else readings
+        out[law] = entry
+    return {"laws": out, "readings": {name: {"laws": len(held["laws"]), "starts": held["starts"]}
+                                      for name, held in tally.items() if held["starts"]},
+            "laws_by_reading": {name: sorted(held["laws"]) for name, held in tally.items() if held["laws"]}}
+
+
+def _campaign_order(campaign: str):
+    return (int(campaign) if str(campaign).isdigit() else 10 ** 9, str(campaign))
+
+
 def sweeps_at(part: dict, study: str | None, n: int = AT_N) -> dict[str, dict[str, int]]:
     out: dict[str, dict[str, int]] = collections.defaultdict(lambda: {"here": 0, "record": 0})
     for row in runs_of(part):
@@ -320,19 +452,29 @@ def decisions(new_root: Path, was_root: Path) -> dict:
     for row in new_rows:
         mine[(str(row.get("campaign_id")), str(row.get("candidate_id")), int(row.get("at_n") or 0))].append(
             {name: row.get(name) for name in DECIDED})
-    compared, apart, allowed = 0, [], []
+    compared, apart, allowed, deciding = 0, [], [], []
     for key in sorted(set(mine) & set(replayed)):
         compared += 1
-        if mine[key] != [{name: one.get(name) for name in DECIDED} for one in replayed[key]]:
+        theirs = [{name: one.get(name) for name in DECIDED} for one in replayed[key]]
+        if mine[key] != theirs:
             entry = {"campaign_id": key[0], "law": key[1], "at_n": key[2], "here": mine[key], "was": replayed[key]}
-            (allowed if key in priced else apart).append(entry)
+            if still_deciding(mine[key], theirs):
+                deciding.append(entry)
+            else:
+                (allowed if key in priced else apart).append(entry)
     moved = sum(1 for key, held in recorded_was.items()
                 if held != [{name: one.get(name) for name in DECIDED} for one in replayed[key]])
-    return {"compared": compared, "same": compared - len(apart) - len(allowed),
+    return {"compared": compared, "same": compared - len(apart) - len(allowed) - len(deciding),
             "was_replayed": sum(1 for held in replayed.values() for one in held if not one.get("recorded")),
             "was_without_inputs": unreplayed, "was_otherwise_on_these_rules": moved,
             "under_942s_price": allowed[:40], "under_942s_price_count": len(allowed),
+            "still_deciding": deciding[:40], "still_deciding_count": len(deciding),
             "apart": apart[:40], "apart_count": len(apart)}
+
+
+def still_deciding(mine: list[dict], theirs: list[dict]) -> bool:
+    return (0 < len(mine) < len(theirs) and mine == theirs[:len(mine)]
+            and str(mine[-1].get("action")) == "run_next")
 
 
 def focus_zones(root: Path | None) -> list[dict]:
@@ -356,32 +498,68 @@ def _held_terms(zone: dict) -> frozenset:
     return frozenset(zone.get("terms") or []) | _terms(zone)
 
 
-def mapped(new_zones: list[dict], *pools: list[dict]) -> dict:
+def focus_tries(root: Path | None) -> dict[str, dict]:
     from graph_scale_dynamics.operations import seed_edges as E
-    pairs, apart, alone = [], [], []
+    path = Path(root) / "focus.json" if root is not None else None
+    if path is None or not path.is_file():
+        return {}
+    held = json.loads(path.read_text(encoding="utf-8"))
+    return {str(E.key_of(zone)): {"label": zone.get("label"), "stage": zone.get("stage"), "why": zone.get("why")}
+            for zone in held.get("zones") or [] if isinstance(zone, dict) and E.key_of(zone)}
+
+
+def _said(zone: dict) -> dict:
+    from graph_scale_dynamics.operations import seed_edges as E
+    return {"class": _class_name(zone), "terms": sorted(_terms(zone)), "centre": E.key_of(zone),
+            "label": zone.get("label")}
+
+
+def mapped(new_zones: list[dict], *pools: list[dict], tried: dict[str, dict] | None = None) -> dict:
+    from graph_scale_dynamics.operations import seed_edges as E
+    pairs, apart, alone, second = [], [], [], []
     by_pool = [0] * len(pools)
+    taken: set = set()
+    pending = []
     for zone in new_zones:
-        found = [[other for other in pool if _class_name(other) == _class_name(zone)
-                  and _terms(zone) <= _held_terms(other)] for pool in pools]
-        index = next((i for i, held in enumerate(found) if held), None)
-        held = found[index] if index is not None else []
-        if index is not None:
-            by_pool[index] += 1
-        if not held:
-            alone.append({"class": _class_name(zone), "terms": sorted(_terms(zone)), "centre": E.key_of(zone)})
+        key = E.key_of(zone)
+        hit = next(((index, other) for index, pool in enumerate(pools) for other in pool
+                    if key and E.key_of(other) == key and _class_name(other) == _class_name(zone)), None)
+        if hit is None or key in taken:
+            pending.append(zone)
             continue
-        same = [other for other in held if E.key_of(other) == E.key_of(zone)]
-        match = (same or sorted(held, key=lambda other: (len(_held_terms(other)), str(E.key_of(other)))))[0]
+        taken.add(key)
+        by_pool[hit[0]] += 1
+        pairs.append((hit[1], zone))
+    for zone in pending:
+        same_kind = [(index, other) for index, pool in enumerate(pools) for other in pool
+                     if E.key_of(other) and _class_name(other) == _class_name(zone) and _terms(other) == _terms(zone)]
+        free = [(index, other) for index, other in same_kind if E.key_of(other) not in taken]
+        if same_kind and not free:
+            second.append(dict(_said(zone), was=sorted({str(E.key_of(other)) for _index, other in same_kind}),
+                               tried_here=(tried or {}).get(str(E.key_of(zone)))))
+            continue
+        if not free:
+            alone.append(_said(zone))
+            continue
+        index, match = free[0]
+        taken.add(E.key_of(match))
+        by_pool[index] += 1
         pairs.append((match, zone))
-        if not same:
-            apart.append({"class": _class_name(zone), "terms": sorted(_terms(zone)), "here": E.key_of(zone),
-                          "was": E.key_of(match)})
-    edges = E.compare([was for was, _ in pairs], [zone for _, zone in pairs], n=4096)
-    far = [dict(line, zone=entry["zone"]) for entry in edges["zones"] for line in entry["edges"]
-           if line["verdict"] not in (E.LAW, E.UNREAD)]
-    return {"compared": len(pairs), "centres_same": len(pairs) - len(apart), "centres_apart": apart[:40],
+        apart.append({"class": _class_name(zone), "terms": sorted(_terms(zone)), "here": E.key_of(zone),
+                      "was": E.key_of(match)})
+    counts: collections.Counter = collections.Counter()
+    far = []
+    for was, zone in pairs:
+        if E.key_of(was) != E.key_of(zone):
+            continue
+        edges = E.compare([was], [zone], n=4096)
+        counts.update(edges["counts"])
+        far += [dict(line, zone=zone.get("label") or E.key_of(zone)) for entry in edges["zones"]
+                for line in entry["edges"] if line["verdict"] not in (E.LAW, E.UNREAD)]
+    return {"compared": len(pairs) + len(second), "centres_same": len(pairs) - len(apart),
+            "centres_apart": apart[:40], "second_zones": second[:40], "second_zones_count": len(second),
             "mapped_here_alone": alone[:40], "mapped_here_alone_count": len(alone), "matched_by_pool": by_pool,
-            "edges": edges["counts"],
+            "edges": {name: int(counts[name]) for name in (E.LAW, E.SEEDS, E.GONE, E.NEW, E.UNREAD)},
             "edges_further": far[:40], "edges_further_count": len(far)}
 
 
@@ -392,9 +570,10 @@ def zones_read(new_bundle: Path, new: dict, was: dict | None, was_bundle: Path |
     if here and (in_dex or in_bundle):
         against = ", else ".join(name for name, held in (("the zone the old bundle's focus mapped", in_bundle),
                                                          ("the old dex's zone", in_dex)) if held)
-        return dict(mapped(here, in_bundle, in_dex), pools=["the old bundle's focus", "the old dex"],
-                    read_from=f"the zones the new bundle's focus mapped, each against {against} of its class and "
-                              "terms")
+        return dict(mapped(here, in_bundle, in_dex, tried=focus_tries(was_bundle)),
+                    pools=["the old bundle's focus", "the old dex"],
+                    read_from=f"the zones the new bundle's focus mapped, each against {against} of its centre, "
+                              "else of its class and very term set")
     if was is not None:
         return dict(zones(new, was), read_from="every zone both dexes hold")
     return not_read("185's zones are in dex 185 or 185's bundle: give --was-dex or --was")
@@ -425,20 +604,34 @@ def compared(new_bundle: Path, new_dex, was_bundle: Path | None, was_dex, tree, 
     new = part_of(new_dex, tree)
     was = part_of(was_dex, tree) if was_dex is not None else None
     against, besides = (was, None) if was is not None else (new, new_study)
+    held = (numbers(new, was, was_study=was_study, new_study=new_study, own_study=study_of_dex(was))
+            if was is not None else not_read("each start's numbers at 4,096 are dex 185's own: give --was-dex"))
+    if was is not None:
+        apart = {law for laws in (held.get("laws_by_cause") or {}).values() for law in laws}
+        held["readings"] = provenance(new, was, apart, tables_of(new_bundle, apart))
     return {"contract": CONTRACT,
             "new": {"dex": new.get("name"), "bundle": Path(new_bundle).name, "study": new_study},
             "was": {"dex": (was or {}).get("name"), "bundle": Path(was_bundle).name if was_bundle else None,
                     "study": was_study, "in_the_new_dex": was is None}, "digits": digits,
             "P1": chains(new, against, new_study=new_study, was_study=was_study, besides=besides),
-            "P2": {"numbers": (numbers(new, was, was_study=was_study, new_study=new_study,
-                                       own_study=study_of_dex(was)) if was is not None
-                               else not_read("each start's numbers at 4,096 are dex 185's own: give --was-dex")),
+            "P2": {"numbers": held,
                    "rungs": rungs(new, against, new_study=new_study, was_study=was_study, besides=besides,
                                   digits=digits)},
-            "P3": words(new, record, read_here=read_by(against, was_study, AT_N), new_study=new_study),
+            "P3": with_readings(words(new, record, read_here=read_by(against, was_study, AT_N), new_study=new_study),
+                                held.get("readings") if isinstance(held, dict) else None),
             "P4": (decisions(new_bundle, was_bundle) if was_bundle is not None
                    else not_read("185's decisions are in 185's bundle: give --was")),
             "P5": zones_read(new_bundle, new, was, was_bundle)}
+
+
+def with_readings(found: dict, readings: dict | None) -> dict:
+    laws = (readings or {}).get("laws") or {}
+    by: dict[str, list[str]] = collections.defaultdict(list)
+    for entry in found.get("apart") or []:
+        said = (laws.get(entry["law"]) or {}).get("reading")
+        by[said if isinstance(said, str) else "not among the starts apart" if said is None else "several"].append(
+            entry["law"])
+    return dict(found, apart_by_reading=dict(by)) if laws else found
 
 
 def judged(found: dict) -> dict:

@@ -752,6 +752,11 @@ floats to 12 significant digits, the floor between the operator's host and anoth
 own one-shot run and the analyser's own analysis and rung summary. **A seed run twice** under two executions (a law
 pushed again at a size with a larger multiplier, say) is two runs: `zone_bench.spec_of` keys a job by its execution
 since 952, where it kept one execution and the last run's chains, so each run is read against its own record.
+**Judged whole at 959** (`study_186_judged.json`): a number that differs is named by the reading behind it
+(`study_compare.provenance`), a sequence still deciding is not apart, a zone is read against the old study's zone of
+its centre, else of its very class and term set, and a longer chain is rebuilt with the ceiling (four times the
+design's) and budget (`longer_chain_budget_scale` times the size's) its folder gave it (`zone_bench.longer_chain_of`),
+so the rehearsal's `--longer` runs the record's longest chain as it ran.
 
 ## The seed policy and the registry of starts (948)
 
@@ -1420,7 +1425,9 @@ stop a running seed checks (`db/lane_yield.mode_yield_reason`) ask one rule, `mo
 the stop still said "below 16,384" and every law beside the first was claimed and stopped in turn), and a seed
 that gave its slot to the mode rests 60 s before it is claimed again (`release_defer_seconds`). `scouts.tick`, in the
 controller's pass every thirty seconds, reads up to 24 laws a pass that it has not seen (flag `scouts_seen`):
-laws of searches at the size they were judged, blind laws with a decision at 4,096 or above; `note_hit` lists and
+laws of searches at the size they were judged, blind laws with a decision at 4,096 or above (since 959 never a
+campaign of known answers, `scouts.known_answers`: the standing controls' twin starts at its own answer, and three
+controls went onto 186's push list as hits); `note_hit` lists and
 pushes a law whose twin start reads another; `look` buys a blind law whose settled role is not parked at the second
 size, `rise` reads it and pushes it to `scout_to` if its role is still not parked; then `universality.keep` reads
 each zone's central law at its deepest size (the push's campaign, else its own) into a card of states and
