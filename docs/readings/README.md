@@ -226,7 +226,7 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   (865, replacing 856's, which never ran): study 176, A's ten blind batches, the focus from its start and a seeded
   campaign filled from bundles, its criterion committed before its first start;
   `graph_scale_dynamics/resources/readings/study_176_first_ten.json` (856): the ten laws 856's map was to start from
-  (`tools/map_first_ten.py` on the baseline bundles), read now only by its test.
+  (by `tools/map_first_ten.py` on the baseline bundles; the tool left the tree at 966, `docs/agent/TOOLS_ARCHIVED.md`), read now only by its test.
 * `graph_scale_dynamics/resources/readings/study_174_run_on.json` (864): the 193 laws `starts_alike` holds at 16,384 in
   174's bundle of 2026-11-25 09:59Z, each classed by the best reading of its starts there, and the 40 that read
   something, all lines or rings, which the Map page's "run them on" names (`tools/held_by_a_gate.py`).

@@ -998,26 +998,6 @@ CREATE TABLE proposal_policy_epochs (
     CONSTRAINT proposal_policy_epochs_epoch_check CHECK ((epoch >= 1))
 );
 
--- table read_model_facts
-
-CREATE TABLE read_model_facts (
-    fact_table text NOT NULL,
-    fact_key text NOT NULL,
-    payload_json text NOT NULL,
-    updated_utc text NOT NULL
-);
-
--- table read_model_state
-
-CREATE TABLE read_model_state (
-    id integer NOT NULL,
-    watermark bigint DEFAULT 0 NOT NULL,
-    events_applied bigint DEFAULT 0 NOT NULL,
-    rebuilt_utc text,
-    updated_utc text,
-    CONSTRAINT read_model_state_id_check CHECK ((id = 1))
-);
-
 -- table report_cycles
 
 CREATE TABLE report_cycles (
@@ -1702,16 +1682,6 @@ ALTER TABLE ONLY proposal_policy_epochs
 ALTER TABLE ONLY proposal_policy_epochs
     ADD CONSTRAINT proposal_policy_epochs_pkey PRIMARY KEY (campaign_id, epoch);
 
--- constraint read_model_facts read_model_facts_pkey
-
-ALTER TABLE ONLY read_model_facts
-    ADD CONSTRAINT read_model_facts_pkey PRIMARY KEY (fact_table, fact_key);
-
--- constraint read_model_state read_model_state_pkey
-
-ALTER TABLE ONLY read_model_state
-    ADD CONSTRAINT read_model_state_pkey PRIMARY KEY (id);
-
 -- constraint report_cycles report_cycles_pkey
 
 ALTER TABLE ONLY report_cycles
@@ -2035,10 +2005,6 @@ CREATE INDEX proposal_exposures_unit ON proposal_exposures USING btree (campaign
 
 CREATE INDEX proposal_policy_epochs_campaign_created ON proposal_policy_epochs USING btree (campaign_id, created_utc, epoch);
 
--- index read_model_facts_by_table
-
-CREATE INDEX read_model_facts_by_table ON read_model_facts USING btree (fact_table);
-
 -- index report_cycles_by_campaign_started
 
 CREATE INDEX report_cycles_by_campaign_started ON report_cycles USING btree (campaign_id, started_utc DESC);
@@ -2335,9 +2301,3 @@ ALTER TABLE ONLY rung_summaries
     ADD CONSTRAINT rung_summaries_campaign_id_candidate_id_fkey FOREIGN KEY (campaign_id, candidate_id) REFERENCES campaign_candidates(campaign_id, candidate_id) ON DELETE CASCADE;
 
 -- PostgreSQL database dump complete
-
--- seed: the read-model watermark singleton (migration 038 seeded it; a fresh
--- database needs the row before the first fact is applied)
-INSERT INTO read_model_state(id, watermark, events_applied)
-VALUES (1, 0, 0)
-ON CONFLICT (id) DO NOTHING;
