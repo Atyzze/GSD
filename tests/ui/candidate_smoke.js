@@ -204,6 +204,10 @@ check('922: a trend is derived from the numbers the chains\u2019 plots already d
     throw new Error(`922: a plot says why it lacks a size: ${lacks(one('triangles_per_node', { maxN: 262144 }), deep)}`);
   }
   if (lacks(one('d_s', { probe: true }), deep) !== 'N=262,144: not read yet; N=1,048,576: refused on every seed') throw new Error(`922: a probe refused on every seed says so: ${lacks(one('d_s', { probe: true }), deep)}`);
+  const read = [{ n: 1024, empty: {} }, { n: 1048576, empty: { mean_degree: cell(6, 0, 3, 3) } }, { n: 4194304, empty: { mean_degree: cell(6, 0, 3, 3) } }];
+  if (lacks(one('triangles_per_node', { counted: true }), read) !== 'N=1,048,576: not counted on this reading: read under an earlier ceiling, or past the census’s work budget; N=4,194,304: not computed above N=1,048,576') {
+    throw new Error(`960: a count says the census's ceiling the server gives, and a size read under an earlier one: ${lacks(one('triangles_per_node', { counted: true }), read)}`);
+  }
   if (lacks(one('einstein', { derived: true }), deep.slice(0, 2)) !== 'N=262,144: a number it is made from is missing') throw new Error('922: a derived number says what it lacks');
   if (lacks(one('mean_degree'), deep.slice(0, 1)) !== null) throw new Error('922: a plot that lacks no size says nothing');
   const table = sandbox.trendTable(rungs);
@@ -1279,19 +1283,19 @@ async function pageChecks() {
                         { seed: 2, state: 'waiting', seconds: 0, left_seconds: 5120, campaign: '11' }] }] },
     cost: { read_to: 16384, seeds: 3, words: 'each size priced from this law\u2019s own runs', climb: 'a push never skips a rung',
       sizes: [{ n: 64, run: true, automatic: true, seconds: 1, peak_bytes: 20000000, runs: 3, core_hours_spent: 0, push_core_hours: 0,
-                seed: { n: 64, low: 1.1, high: 1.4, typical: 1.2, evolve: 1.0, probe: 0.2, seeds: 3, priced: false, from: null, growth: null } },
+                seed: { n: 64, low: 1.1, high: 1.4, typical: 1.2, evolve: 1.0, probe: 0.2, seeds: 3, priced: false, from: null, growth: null, memory: { n: 64, low: 19000000, high: 20000000, typical: 20000000, seeds: 3, priced: false, from: null, growth: null } } },
         { n: 256, run: true, automatic: true, seconds: 3, peak_bytes: 30000000, runs: 3, core_hours_spent: 0.01, time_growth: 0.79, memory_growth: 0.29, push_core_hours: 0,
-          seed: { n: 256, low: 3.1, high: 3.6, typical: 3.3, evolve: 3.0, probe: 0.3, seeds: 3, priced: false, from: null, growth: [0.69, 0.69] } },
+          seed: { n: 256, low: 3.1, high: 3.6, typical: 3.3, evolve: 3.0, probe: 0.3, seeds: 3, priced: false, from: null, growth: [0.69, 0.69], memory: { n: 256, low: 29000000, high: 30000000, typical: 30000000, seeds: 3, priced: false, from: null, growth: [0.29, 0.29] } } },
         { n: 1024, run: true, automatic: true, seconds: 9, peak_bytes: 60000000, runs: 3, core_hours_spent: 0.01, time_growth: 0.79, memory_growth: 0.5, push_core_hours: 0.01,
-          seed: { n: 1024, low: 9.2, high: 10.4, typical: 9.9, evolve: 9.0, probe: 0.9, seeds: 3, priced: false, from: null, growth: [0.81, 0.81] } },
+          seed: { n: 1024, low: 9.2, high: 10.4, typical: 9.9, evolve: 9.0, probe: 0.9, seeds: 3, priced: false, from: null, growth: [0.81, 0.81], memory: { n: 1024, low: 58000000, high: 60000000, typical: 60000000, seeds: 3, priced: false, from: null, growth: [0.5, 0.5] } } },
         { n: 4096, run: true, automatic: true, seconds: 28, peak_bytes: 130000000, runs: 6, core_hours_spent: 0.05, time_growth: 0.82, memory_growth: 0.56, push_core_hours: 0.04,
-          seed: { n: 4096, low: 27.5, high: 31, typical: 30, evolve: 28, probe: 2, seeds: 6, priced: false, from: null, growth: [0.82, 0.82] } },
+          seed: { n: 4096, low: 27.5, high: 31, typical: 30, evolve: 28, probe: 2, seeds: 6, priced: false, from: null, growth: [0.82, 0.82], memory: { n: 4096, low: 120000000, high: 130000000, typical: 125000000, seeds: 6, priced: false, from: null, growth: [0.56, 0.56] } } },
         { n: 16384, run: true, automatic: false, seconds: 95, peak_bytes: 300000000, runs: 3, core_hours_spent: 0.08, time_growth: 0.88, memory_growth: 0.6, push_core_hours: 0.12,
-          seed: { n: 16384, low: 82, high: 140, typical: 98, evolve: 95, probe: 3, seeds: 3, priced: false, from: null, growth: [0.88, 0.88] } },
+          seed: { n: 16384, low: 82, high: 140, typical: 98, evolve: 95, probe: 3, seeds: 3, priced: false, from: null, growth: [0.88, 0.88], memory: { n: 16384, low: 280000000, high: 300000000, typical: 290000000, seeds: 3, priced: false, from: null, growth: [0.6, 0.6] } } },
         { n: 65536, run: false, automatic: false, seconds: 640, growth: 1.5, time_growth: 1.38, memory_growth: 1.0, peak_bytes: 1200000000, core_hours: 0.53, hours: 0.18, core_hours_from_here: 0.53, push_core_hours: 0.65,
-          seed: { n: 65536, low: 540, high: 780, typical: 700, evolve: 640, probe: 60, seeds: 0, priced: true, from: [64, 16384], growth: [1.0, 1.38] } },
+          seed: { n: 65536, low: 540, high: 780, typical: 700, evolve: 640, probe: 60, seeds: 0, priced: true, from: [64, 16384], growth: [1.0, 1.38], memory: { n: 65536, low: 1100000000, high: 1200000000, typical: 1150000000, seeds: 0, priced: true, from: [64, 16384], growth: [1.0, 1.0] } } },
         { n: 262144, run: false, automatic: false, seconds: 5120, growth: 1.5, time_growth: 1.5, memory_growth: 1.0, peak_bytes: 4800000000, core_hours: 4.27, hours: 1.42, core_hours_from_here: 4.8, push_core_hours: 4.92,
-          seed: { n: 262144, low: 2160, high: 5580, typical: 5000, evolve: 4600, probe: 400, seeds: 0, priced: true, from: [64, 16384], growth: [1.0, 1.38] } }] },
+          seed: { n: 262144, low: 2160, high: 5580, typical: 5000, evolve: 4600, probe: 400, seeds: 0, priced: true, from: [64, 16384], growth: [1.0, 1.38], memory: { n: 262144, low: 4400000000, high: 4800000000, typical: 4600000000, seeds: 0, priced: true, from: [64, 16384], growth: [1.0, 1.0] } } }] },
     reach: { contract: 'gsd-push-reach-1', level: 'both', warning: 'no memory is kept free for the system.',
       host: { total_bytes: 98784247808, available_bytes: 94489280512, reserve_bytes: 10737418240, quarter_bytes: 24696061952 },
       rooms: { both: 73014444032, scouts: 83751862272, none: 94489280512 },
@@ -1397,7 +1401,7 @@ async function pageChecks() {
   ['changes square, keeps bcc', 'class K3f9a1c, zone 4 of the Dex and Top pages',
     'its centre of the zone around S182-C8-G94, region Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
     '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', '9 to 13 min',
-    '1.1 GiB', '4.5 GiB', '36 min to 1.6 h', 'N^1.00 to 1.38', 'N^0.82', 'N^0.56', 'about 1 s', '28 to 31 s', '82 s to 2 min',
+    '1.0 to 1.1 GiB', '4.1 to 4.5 GiB', '0.018 to 0.019 GiB', '36 min to 1.6 h', 'N^1.00 to 1.38', 'N^0.82', 'N^0.56', '1.1 to 1.4 s', '28 to 31 s', '82 s to 2 min',
     'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)', '30 to 60 s left', '5 to 8 min left', '36 min to 1.6 h left'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
   });
@@ -1454,7 +1458,16 @@ async function pageChecks() {
   const rungRows = nodesWhere(place[0], (n) => n.tagName === 'TR' && /^push-row-/.test(String(n.attributes.class || '')));
   if (rungRows.map((n) => String(n.children[0].textContent)).join('|') !== '64|256|1,024|4,096|16,384|65,536|262,144') throw new Error(`938, 954: the push table is not a row a rung from 64, each N alone in its cell: ${rungRows.map((n) => String(n.children[0].textContent))}`);
   const times = rungRows.map((n) => String(n.children[1].textContent));
-  if (times.join('|') !== 'about 1 s|3 to 4 s|9 to 10 s|28 to 31 s|82 s to 2 min|9 to 13 min|36 min to 1.6 h') throw new Error(`954: a seed's time is not its window, its run and its probes together: ${times.join('|')}`);
+  if (times.join('|') !== '1.1 to 1.4 s|3 to 4 s|9 to 10 s|28 to 31 s|82 s to 2 min|9 to 13 min|36 min to 1.6 h') throw new Error(`954: a seed's time is not its window, its run and its probes together: ${times.join('|')}`);
+  const memories = rungRows.map((n) => String(n.children[3].textContent));
+  if (memories.join('|') !== '0.018 to 0.019 GiB|0.027 to 0.028 GiB|0.05 to 0.06 GiB|0.11 to 0.12 GiB|0.26 to 0.28 GiB|1.0 to 1.1 GiB|4.1 to 4.5 GiB') throw new Error(`960: a seed's memory is not its smallest seed to its largest, as its time is: ${memories.join('|')}`);
+  if (rungRows.some((n) => /about/.test(String(n.children[1].textContent) + String(n.children[3].textContent)))) throw new Error('960: a row of the push table says "about" where every other row says lowest to highest');
+  if (!String(rungRows[4].children[3].attributes.title).includes('the same seeds as its time') || !String(rungRows[5].children[3].attributes.title).includes('each held between N and N squared')) {
+    throw new Error(`960: a seed's memory does not say where it comes from: ${rungRows[5].children[3].attributes.title}`);
+  }
+  if (sandbox.placeSpan(150, 209) !== '2.5 to 3.5 min' || sandbox.placeSpan(8.9 * 3600, 8.9 * 3600) !== '8.9 to 8.9 h' || sandbox.placeBytesSpan(2 ** 30, 2 ** 30) !== '1.0 to 1.0 GiB') {
+    throw new Error(`960: two ends that print alike are written with one more decimal, never as "about": ${sandbox.placeSpan(150, 209)} | ${sandbox.placeSpan(8.9 * 3600, 8.9 * 3600)}`);
+  }
   if (!String(rungRows[5].children[1].attributes.title).includes('priced from every size it ran, N=64 to 16,384') || !String(rungRows[4].children[1].attributes.title).includes('from the fastest to the slowest of its 3 seeds here')) {
     throw new Error(`954: a seed's window does not say where it comes from: ${rungRows[5].children[1].attributes.title}`);
   }
@@ -1466,7 +1479,7 @@ async function pageChecks() {
   if (nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap')).length) throw new Error('944: the picture button is still in the push table');
   ['a push may use 68.0 GiB of this host’s 92.0 GiB, 78.0 GiB with the scouts’ reserve given to it, 88.0 GiB with none kept',
     'one seed fits to about N=240,000, N=275,000 and N=310,000 in that order, priced from N=4,096 and N=16,384',
-    'it breaks at N=262,144, 75.0 GiB a seed, which fits with the scouts’ reserve given to the push'].forEach((wanted) => {
+    'it breaks at N=262,144, where a seed asks 75.0 GiB (its largest peak grown from N=4,096 and N=16,384, and a tenth more kept in hand), which fits with the scouts’ reserve given to the push'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`925: the push line does not say "${wanted}": ${placeText}`);
   });
   await mores[4].onclick();
@@ -1504,7 +1517,7 @@ async function pageChecks() {
   const pushTo = nodesWhere(nodesWhere(unrun, (n) => hasClass(n, 'candidate-place'))[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
   if (pushTo.map((n) => String(n.textContent)).join('|') !== 'push to 65,536|push to 262,144, the scouts’ reserve given') throw new Error(`925: the law page does not offer each size with the least it must be given: ${pushTo.map((n) => String(n.textContent)).join('|')}`);
   if (!String(pushTo[1].attributes.title).includes('65,536 is run first, each whole before the next: a push never skips a rung')) throw new Error(`938: a push past an unrun size does not say it climbs it first: ${pushTo[1].attributes.title}`);
-  if (!String(pushTo[1].attributes.title).includes('one seed priced at 75.0 GiB, from N=4,096 and N=16,384; side by side: 0 with both reserves kept, 1 with the scouts’ reserve given to the push, 1 with no reserve kept')) throw new Error(`925: a size does not say what one seed is priced at and how many run side by side: ${pushTo[1].attributes.title}`);
+  if (!String(pushTo[1].attributes.title).includes('one seed asks 75.0 GiB, its largest peak grown from N=4,096 and N=16,384 and a tenth more; side by side: 0 with both reserves kept, 1 with the scouts’ reserve given to the push, 1 with no reserve kept')) throw new Error(`925: a size does not say what one seed is priced at and how many run side by side: ${pushTo[1].attributes.title}`);
   await pushTo[1].onclick();
   await settle();
   if (posted.length !== 1 || posted[0].do !== 'push_to' || posted[0].n !== 262144 || posted[0].room !== 'scouts' || 'warned' in posted[0]) throw new Error(`925: a push that needs the scouts’ reserve does not ask for it: ${JSON.stringify(posted)}`);

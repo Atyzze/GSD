@@ -263,8 +263,31 @@ def growth_between(lower: tuple[int, float] | None, upper: tuple[int, float]) ->
     return round(math.log(upper[1] / lower[1]) / math.log(upper[0] / lower[0]), 2)
 
 
+def _rows_of_windows(windows: dict[int, dict], seeds: int) -> list[dict]:
+    rows = []
+    for n in RUNGS:
+        window = windows.get(int(n))
+        if window is None:
+            if n in BASE:
+                rows.append({"n": n, "run": False, "automatic": True, "seconds": None, "peak_bytes": None,
+                             "seed": None})
+            continue
+        memory = window.get("memory") or {}
+        row = {"n": n, "run": not window["priced"], "automatic": n in BASE, "seconds": window["typical"],
+               "peak_bytes": memory.get("high"), "typical_bytes": memory.get("typical"), "seed": window}
+        if window["priced"]:
+            row.update(growth=window["growth"], hours=round(float(window["typical"]) / 3600.0, 2),
+                       core_hours=round(int(seeds) * float(window["typical"]) / 3600.0, 2))
+        else:
+            row.update(runs=int(window["seeds"]), core_hours_spent=round(float(window.get("total") or 0.0) / 3600.0, 2))
+        rows.append(row)
+    return rows
+
+
 def cost(repo, law: str, *, seeds: int = 3, found: list[dict] | None = None, climbed=(),
          windows: dict[int, dict] | None = None) -> dict:
+    if windows is not None:
+        return _priced_climb(law, _rows_of_windows(windows, seeds), seeds, climbed, windows)
     known = [dict(r) for r in (sizes(repo, law) if found is None else found)]
     read = max((int(r["n"]) for r in known), default=None)
     rows = []
@@ -290,6 +313,11 @@ def cost(repo, law: str, *, seeds: int = 3, found: list[dict] | None = None, cli
                      "core_hours": round(int(seeds) * float(time["seconds"]) / 3600.0, 2),
                      "hours": round(float(time["seconds"]) / 3600.0, 2)})
         known.append({"n": n, "seconds": time["seconds"], "peak_bytes": peak})
+    return _priced_climb(law, rows, seeds, climbed, None, read)
+
+
+def _priced_climb(law: str, rows: list[dict], seeds: int, climbed, windows: dict[int, dict] | None,
+                  read: int | None = None) -> dict:
     total = 0.0
     for row in rows:
         if not row["run"] and row.get("core_hours") is not None:
@@ -304,17 +332,21 @@ def cost(repo, law: str, *, seeds: int = 3, found: list[dict] | None = None, cli
             row["push_core_hours"] = round(climb, 2)
             row["time_growth"] = growth_between(timed, (int(row["n"]), float(row["seconds"])))
             timed = (int(row["n"]), float(row["seconds"]))
-        if row.get("peak_bytes"):
-            row["memory_growth"] = growth_between(weighed, (int(row["n"]), float(row["peak_bytes"])))
-            weighed = (int(row["n"]), float(row["peak_bytes"]))
-        if windows is not None:
-            row["seed"] = windows.get(int(row["n"]))
+        weight = row.get("typical_bytes") or row.get("peak_bytes")
+        if weight:
+            row["memory_growth"] = growth_between(weighed, (int(row["n"]), float(weight)))
+            weighed = (int(row["n"]), float(weight))
+    if windows is not None:
+        read = max((int(row["n"]) for row in rows if row["run"]), default=None)
+    said = ("each size read from the seeds every column counts there; above the sizes it ran, priced from every "
+            "size it ran below" if windows is not None else
+            "each size priced from this law's own runs at the two sizes below it")
     return {"law": str(law), "read_to": read, "seeds": int(seeds), "sizes": rows, "base": list(BASE),
-            "window_contract": WINDOW_CONTRACT, "window_words": WINDOW_WORDS,
-            "ladder": list(LADDER), "climbed": sorted(whole),
-            "words": "each size priced from this law's own runs at the two sizes below it: time grows between "
-                     "linearly and with the cube of N, memory between linearly and with its square; three seeds "
-                     "side by side, so the hours are wall time and the core-hours three times that",
+            "window_contract": WINDOW_CONTRACT, "window_words": WINDOW_WORDS, "memory_words": MEMORY_WORDS,
+            "counted_words": COUNTED_WORDS, "ladder": list(LADDER), "climbed": sorted(whole),
+            "words": f"{said}: time grows between linearly and with the cube of N, memory between linearly and with "
+                     "its square; three seeds side by side, so the hours are wall time and the core-hours three "
+                     "times that",
             "climb": "a push runs the law's ladder again from N=64 in a campaign of its own, three seeds a rung, "
                      "each rung whole before the next is bought: a push to any size climbs every rung below it "
                      "first, and never skips one"}
@@ -373,10 +405,13 @@ def state_of(status: str, tried: int, since_start: float | None) -> str:
 
 def run_rows(repo, law: str) -> list[dict]:
     return [dict(row) for row in repo.conn.execute(
-        "SELECT j.campaign_id AS campaign_id, j.n AS n, j.seed AS seed, j.status AS status, j.error AS error, "
+        "SELECT j.job_id AS job_id, j.campaign_id AS campaign_id, j.n AS n, j.seed AS seed, j.status AS status, "
+        "j.error AS error, "
         "(SELECT COUNT(*) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NOT NULL) AS tried, "
         "(SELECT COALESCE(SUM(a.wall_seconds),0) FROM attempts a WHERE a.job_id=j.job_id "
         "AND a.finished_utc IS NOT NULL) AS spent, "
+        "(SELECT MAX(a.peak_rss_bytes) FROM attempts a WHERE a.job_id=j.job_id "
+        "AND a.finished_utc IS NOT NULL) AS peak, "
         "(SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) AS started, "
         "(SELECT q.status FROM analysis_queue q WHERE q.producer_job=j.job_id ORDER BY q.updated_utc DESC LIMIT 1) "
         "AS probe_status, "
@@ -514,32 +549,60 @@ def window_left(window: dict | None, seed: dict) -> list[float] | None:
     return [round(max(0.0, float(window["low"]) - spent), 1), round(max(0.0, float(window["high"]) - spent), 1)]
 
 
+COUNTED_WORDS = ("every column of a size reads the same seeds: where the push climbs, the seeds its own campaign ran "
+                 "and those another campaign ran under the same execution, which it keeps and does not run again; "
+                 "elsewhere every seed of the law, one run a seed, the furthest on")
+
+
+def _state_now(row: dict, clock) -> tuple[str, float | None]:
+    from graph_scale_dynamics.operations import zone_live
+    started = zone_live.when(row.get("started"))
+    since = None if started is None else max(0.0, (clock - started).total_seconds())
+    return probe_state(state_of(str(row["status"]), int(row.get("tried") or 0), since), row.get("probe_status")), since
+
+
+def counted(rows: list[dict], *, prefer: str | None = None, kept: dict | None = None, now=None) -> list[dict]:
+    from datetime import datetime, timezone
+    clock = now or datetime.now(timezone.utc)
+    taken = {str(run.get("job_id")) for runs_at in (kept or {}).values() for run in runs_at or []}
+    climbing = {int(row["n"]) for row in rows if prefer is not None and str(row["campaign_id"]) == str(prefer)}
+    climbing |= {int(n) for n, runs_at in (kept or {}).items() if runs_at}
+    best: dict[tuple[int, int], tuple[int, dict]] = {}
+    for row in rows:
+        n = int(row["n"])
+        held = str(row.get("job_id")) in taken
+        if n in climbing and str(row["campaign_id"]) != str(prefer) and not held:
+            continue
+        place = RUN_STATES.index(_state_now(row, clock)[0])
+        key = (n, int(row["seed"]))
+        if key not in best or place < best[key][0]:
+            best[key] = (place, dict(row, kept=held))
+    return [best[key][1] for key in sorted(best)]
+
+
 def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, prefer: str | None = None,
-         probes: dict[int, float] | None = None, windows: dict[int, dict] | None = None) -> dict:
+         kept: dict | None = None, probes: dict[int, float] | None = None,
+         windows: dict[int, dict] | None = None) -> dict:
     from datetime import datetime, timedelta, timezone
 
     from graph_scale_dynamics.operations import zone_live
     clock = now or datetime.now(timezone.utc)
+    chosen = counted(rows, prefer=prefer, kept=kept, now=clock)
+    climbing = {int(row["n"]) for row in chosen
+                if prefer is not None and (str(row["campaign_id"]) == str(prefer) or row.get("kept"))}
     best: dict[tuple[int, int], dict] = {}
-    climbing = {int(row["n"]) for row in rows if prefer is not None and str(row["campaign_id"]) == str(prefer)}
-    for row in rows:
-        if int(row["n"]) in climbing and str(row["campaign_id"]) != str(prefer):
-            continue
-        started = zone_live.when(row.get("started"))
-        since = None if started is None else max(0.0, (clock - started).total_seconds())
-        state = probe_state(state_of(str(row["status"]), int(row.get("tried") or 0), since), row.get("probe_status"))
+    for row in chosen:
+        state, since = _state_now(row, clock)
         spent = float(row.get("spent") or 0.0)
         probed = zone_live.when(row.get("probe_since"))
         probing = None if probed is None else max(0.0, (clock - probed).total_seconds())
-        seed = {"seed": int(row["seed"]), "state": state, "campaign": str(row["campaign_id"]),
-                "seconds": round(spent + (since if state in (RUNNING, UNFREEZING) and since is not None else 0.0), 1),
-                "before": round(spent, 1) if state in (RUNNING, UNFREEZING, STORED) and spent else None,
-                "probe_seconds": (round(float(row["probe_wall"]), 1) if row.get("probe_wall") is not None else
-                                  round(probing, 1) if state == PROBING and probing is not None else None),
-                "error": (str(row.get("error") or "")[:200] or None) if state == FAILED else None}
-        key = (int(row["n"]), int(row["seed"]))
-        if key not in best or RUN_STATES.index(state) < RUN_STATES.index(best[key]["state"]):
-            best[key] = seed
+        best[(int(row["n"]), int(row["seed"]))] = {
+            "seed": int(row["seed"]), "state": state, "campaign": str(row["campaign_id"]), "kept": bool(row.get("kept")),
+            "seconds": round(spent + (since if state in (RUNNING, UNFREEZING) and since is not None else 0.0), 1),
+            "before": round(spent, 1) if state in (RUNNING, UNFREEZING, STORED) and spent else None,
+            "probe_seconds": (round(float(row["probe_wall"]), 1) if row.get("probe_wall") is not None else
+                              round(probing, 1) if state == PROBING and probing is not None else None),
+            "error": (str(row.get("error") or "")[:200] or None) if state == FAILED else None}
     out = []
     ended = (WHOLE, PROBING, TO_PROBE)
     for n in sorted({key[0] for key in best}):
@@ -620,10 +683,45 @@ def _exponent(lower: tuple[int, float], upper: tuple[int, float]) -> float | Non
     return math.log(upper[1] / lower[1]) / math.log(upper[0] / lower[0])
 
 
+MEMORY_WORDS = ("a seed's memory is the largest the operating system saw it hold, its chains' run and every attempt it "
+                "took. At a size it ran: from its smallest seed there to its largest, the same seeds as its time. "
+                "Above: the size it ran last, the smallest grown by the least and the largest by the most its memory "
+                "grew between any two sizes it ran (each held between N and N squared), a typical seed by its last step")
+
+
+def _priced_steps(typical: dict[int, float], below: list[int], least: float, most: float) -> tuple[float, float, float]:
+    steps = [_exponent((a, typical[a]), (b, typical[b])) for a, b in zip(below, below[1:], strict=False)]
+    held = [min(most, max(least, g)) for g in steps if g is not None] or [least]
+    return min(held), max(held), held[-1]
+
+
+def memory_windows(peaks: dict[int, list[int]], ran: set[int] | list[int], sizes=RUNGS) -> dict[int, dict]:
+    seen = sorted(n for n, found in peaks.items() if found)
+    typical = {n: float(_upper_median(peaks[n])) for n in seen}
+    out: dict[int, dict] = {}
+    for place, n in enumerate(seen):
+        grew = None if place == 0 else _exponent((seen[place - 1], typical[seen[place - 1]]), (n, typical[n]))
+        out[n] = {"n": n, "low": int(min(peaks[n])), "high": int(max(peaks[n])), "typical": int(typical[n]),
+                  "seeds": len(peaks[n]), "priced": False, "from": None,
+                  "growth": None if grew is None else [round(grew, 2), round(grew, 2)]}
+    for n in sorted({int(m) for m in sizes} - set(out) - {int(m) for m in ran}):
+        below = [m for m in seen if m < n]
+        if not below:
+            continue
+        top = below[-1]
+        least, most, last = _priced_steps(typical, below, MEMORY_LEAST, MEMORY_MOST)
+        scale = n / top
+        out[n] = {"n": n, "low": int(min(peaks[top]) * scale ** least), "high": int(max(peaks[top]) * scale ** most),
+                  "typical": int(typical[top] * scale ** last), "seeds": 0, "priced": True, "from": [below[0], top],
+                  "growth": [round(least, 2), round(most, 2)]}
+    return dict(sorted(out.items()))
+
+
 def seed_windows(rows: list[dict], probes: dict[int, float] | None = None, *, sizes=RUNGS) -> dict[int, dict]:
     priced_probe = {int(n): float(s) for n, s in (probes or {}).items() if s is not None}
     whole: dict[int, list[float]] = {}
     evolved: dict[int, list[float]] = {}
+    peaks: dict[int, list[int]] = {}
     for row in rows:
         spent = float(row.get("spent") or 0.0)
         if str(row.get("status")) != "done" or spent <= 0:
@@ -632,31 +730,33 @@ def seed_windows(rows: list[dict], probes: dict[int, float] | None = None, *, si
         read = row.get("probe_wall")
         whole.setdefault(n, []).append(spent + (float(read) if read is not None else priced_probe.get(n, 0.0)))
         evolved.setdefault(n, []).append(spent)
+        if row.get("peak"):
+            peaks.setdefault(n, []).append(int(row["peak"]))
     ran = sorted(whole)
     typical = {n: _upper_median(whole[n]) for n in ran}
+    memory = memory_windows(peaks, ran, sizes)
     out: dict[int, dict] = {}
     for place, n in enumerate(ran):
         evolve = min(typical[n], _upper_median(evolved[n]))
         grew = None if place == 0 else _exponent((ran[place - 1], typical[ran[place - 1]]), (n, typical[n]))
         out[n] = {"n": n, "low": round(min(whole[n]), 1), "high": round(max(whole[n]), 1),
                   "typical": round(typical[n], 1), "evolve": round(evolve, 1), "probe": round(typical[n] - evolve, 1),
-                  "seeds": len(whole[n]), "priced": False, "from": None,
-                  "growth": None if grew is None else [round(grew, 2), round(grew, 2)]}
+                  "seeds": len(whole[n]), "total": round(sum(whole[n]), 1), "priced": False, "from": None,
+                  "growth": None if grew is None else [round(grew, 2), round(grew, 2)], "memory": memory.get(n)}
     for n in sorted({int(m) for m in sizes} - set(out)):
         below = [m for m in ran if m < n]
         if not below:
             continue
         top = below[-1]
-        steps = [_exponent((a, typical[a]), (b, typical[b])) for a, b in zip(below, below[1:], strict=False)]
-        held = [min(TIME_MOST, max(TIME_LEAST, g)) for g in steps if g is not None] or [TIME_LEAST]
-        least, most, last = min(held), max(held), held[-1]
+        least, most, last = _priced_steps(typical, below, TIME_LEAST, TIME_MOST)
         scale = n / top
         guess = typical[top] * scale ** last
         share = min(1.0, _upper_median(evolved[top]) / typical[top]) if typical[top] > 0 else 1.0
         out[n] = {"n": n, "low": round(min(whole[top]) * scale ** least, 1),
                   "high": round(max(whole[top]) * scale ** most, 1), "typical": round(guess, 1),
                   "evolve": round(guess * share, 1), "probe": round(guess * (1.0 - share), 1), "seeds": 0,
-                  "priced": True, "from": [below[0], top], "growth": [round(least, 2), round(most, 2)]}
+                  "priced": True, "from": [below[0], top], "growth": [round(least, 2), round(most, 2)],
+                  "memory": memory.get(n)}
     return dict(sorted(out.items()))
 
 
@@ -755,5 +855,5 @@ def slot(repo, state: dict) -> dict:
 __all__ = ["ADOPTED", "BASE", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER", "RUNGS", "growth_between", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
            "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
            "listed", "more_seeds", "MORE_SEEDS", "move", "past", "probe_prices", "probe_state", "PROBING", "TO_PROBE", "reading", "run_rows", "run_seconds", "runs", "seed_windows", "side_by_side", "sizes", "slot", "state_of", "to", "toggle",
-           "WINDOW_CONTRACT", "WINDOW_WORDS", "window_left",
-           "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]
+           "WINDOW_CONTRACT", "WINDOW_WORDS", "window_left", "COUNTED_WORDS", "MEMORY_WORDS", "counted",
+           "memory_windows", "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]

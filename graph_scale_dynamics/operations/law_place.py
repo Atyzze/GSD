@@ -161,14 +161,22 @@ def climbed_of(repo, state: dict | None, law: str) -> list[int]:
                   if int(rung.get("done") or 0) >= push_ladder.SEEDS)
 
 
+def census_limits() -> dict:
+    from graph_scale_dynamics.measurements.structure_census import GAP_MAX_N, SQUARE_WORK_BUDGET
+    from graph_scale_dynamics.scaleflow.one_shot import COUNTED_TO
+    return {"counts_to": int(COUNTED_TO), "gap_to": int(GAP_MAX_N), "square_work_budget": int(SQUARE_WORK_BUDGET)}
+
+
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
-    from graph_scale_dynamics.operations import dex_groups, focus, push, push_reach
+    from graph_scale_dynamics.operations import dex_groups, focus, kept_runs, push, push_reach
     law = str(law)
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
     found, source = conditions_of(repo, state, law, campaign)
     held = dex_groups.class_of(state, law) if state else None
+    camp = push_campaign_of(state)
+    kept = kept_runs.elsewhere(repo, camp, law) if camp else {}
     rows, probes = push.run_rows(repo, law), push.probe_prices(repo, law)
-    windows = push.seed_windows(rows, probes)
+    windows = push.seed_windows(push.counted(rows, prefer=camp, kept=kept), probes)
     return {"contract": CONTRACT, "law": law, "campaign": campaign, "name": ((state or {}).get("names") or {}).get(law),
             "terms": terms_of(spec),
             "settled": settled_of(found), "class": class_of(found), "conditions_from": source,
@@ -181,9 +189,10 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "reach": push_reach.reading(repo, law, push.sizes(repo, law), push.LADDER, state),
             "runs": push.runs(rows, {int(row["n"]): float(row["seconds"]) for row in cost["sizes"]
                                      if not row.get("run") and row.get("seconds")},
-                              prefer=push_campaign_of(state), probes=probes, windows=windows),
+                              prefer=camp, kept=kept, probes=probes, windows=windows),
+            "census": census_limits(),
             "focus": state is not None}
 
 
-__all__ = ["CONTRACT", "class_of", "climbed_of", "curves_of", "push_campaign_of", "conditions_of", "pushed_of", "ranges_of",
+__all__ = ["CONTRACT", "census_limits", "class_of", "climbed_of", "curves_of", "push_campaign_of", "conditions_of", "pushed_of", "ranges_of",
            "reading", "scores_of", "settled_of", "zones_of"]

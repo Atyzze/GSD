@@ -688,8 +688,9 @@ the record): P1 and P2 hold, P3's 8 laws read on shorter chains than the record 
 **Starting study 187** (935, as 186; renumbered 187 at 952; read against 186 since 957): 185's design on chains from
 seed 3. In a new folder on 957 or later, with the dex 186 writes in its `import/`, `uv run python main.py run
 --allow-host <host> --study 187`; 186 is its control: the same design on seeds 0 to 2. Its second criterion
-(`study_187_criterion_2.json`) reads it against the dex 186 writes; the ladder and the ring run beside its read-in on
-a press. What to expect: as 185's, but every
+(`study_187_criterion_2.json`) reads it against the dex 186 writes; the ladder and the ring are not pressed beside its
+read-in (960 read them beside 186's: they add almost nothing to a class). It starts on the contender build, after the
+cleaning round (`docs/agent/NEXT_BUILD.md`, 964). What to expect: as 185's, but every
 campaign other than the dex's runs its chains on seeds 3 to 5; the dex's sample of one reading a zone runs on the
 record's own seeds 0 to 2 in a campaign of its own beside the edges' (named "the dex's zones read again on the
 record's own seeds"), and a zone's centre read on seeds 3 to 5 is not compared with the record's print. Read by
@@ -705,7 +706,8 @@ beside the read-in" (admin) makes one campaign that runs every law of the read-i
 ladder and the ring, to the read-in's size on its seeds, each chain its own island; it runs on what the zone search
 and the push leave free, and nothing it reads steers the study. Press it once the study is done; the line then says
 how many of its laws are read. Its readings join the dex beside the read-in's, and a law's page draws the ladder and
-the ring with its other starts.
+the ring with its other starts. Read on 186 (960's notes): most laws read no dimension from them, the ring's line is
+the ring kept, and they set 8 of 310 laws apart from their class, 4 of them only on some seeds.
 
 **The one recompute** (957). On the Dex page, under the new starts' line, the readings of the dex that hold the
 chain from empty alone, above the sizes this folder read each start at, are counted and priced in chain-hours as the

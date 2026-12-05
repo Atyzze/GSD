@@ -409,7 +409,14 @@ the cap by `chain_probes` (contract `gsd-chain-probes-1`: the four probes, the h
 and the log-diameter flag and state, the d_s shape and the whole-range reading), into `chain_probes`, one entry a chain
 named as the engines' list names it. The census, the curvature, the move accounting, the descent record and the chunks'
 timing are one map each, a chain to an entry (`census.cubic`, no `more_given`), and so are `chain_mixing` and
-`chains_course`. A chain at the cap is not read: the chain from empty's probes are refused with
+`chains_course`. **Since 960 every chain's census counts its triangles, cliques, k-core and squares to N=1,048,576**
+(`one_shot.COUNTED_TO`), as the calibration's census has since 531: the census module keeps its own default of
+262,144, since it is in the starts' fingerprint and so in the dex's science, and the reading path asks it for the
+ceiling. Above it, and past the module's work budget for squares (200,000,000 wedges, about mean degree 20 at a
+million nodes), the count says why it is missing; the gap stays at 65,536. The law page takes the ceilings from
+`law_place.census_limits` (`census`), never from its own text. Measured on the sandbox at 1,048,576 nodes: 51 s and a
+3 GiB process peak at mean degree 19, 8 s on a bcc lattice; the calibration's `census_memory.json` has the full census,
+gap included, at 4.8 GiB and 290 s at most. A chain at the cap is not read: the chain from empty's probes are refused with
 `REFUSED_MEAN_DEGREE_ABOVE_WINDOW` where it ended alone, and `limit_refusal` is set only where the rung ended at the
 cap; `ended_at_cap` lists the chains that did. Every reader finds a chain's entry through `domain/chain_list.py`
 (`of_chain`, `chains_in`, `chain_probes`, `probes_of`), which read a seed of 780 and before (`more_given`,
@@ -1345,8 +1352,20 @@ every size it ran, its fastest at the largest such size grown by the least its t
 its slowest by the most, each step held between N and N cubed (`TIME_LEAST`, `TIME_MOST`), a typical seed by the
 last step, its run's share of the typical kept from that size. The page's *time a seed* and its growth read it, the
 progress column counts down from it (`push.runs(windows=)`: each live seed's `window_left`, the size's `left_window`
-and `ends_window_utc`), and the Top page's rung table shows the same numbers. The run's own time stays for the
-core-hours.
+and `ends_window_utc`), and the Top page's rung table shows the same numbers.
+**Since 960 every column of a row reads the same seeds** (`push.counted`, `push.COUNTED_WORDS`): where the push
+climbs, its own campaign's seeds and those another campaign ran under the same execution, which it keeps
+(`kept_runs.elsewhere`, matched by `job_id`); elsewhere every seed of the law, one run a seed, the furthest on.
+`law_place.reading` and `push_ladder.forecast` hand those rows to `seed_windows`, and `push.runs(kept=)` counts the
+same ones, each seed marked `kept`. A window carries `memory` too (`push.memory_windows`, `push.MEMORY_WORDS`): each
+seed's peak is the largest its attempts held (`run_rows`' `peak`); at a size the law ran, from its smallest seed to its
+largest; above, priced as its time is, each step held between N and N squared (`MEMORY_LEAST`, `MEMORY_MOST`); a size
+that ran with no peak recorded has none and is not priced over. With windows, `push.cost` reads every row from them
+(`seconds` its typical, `peak_bytes` the largest, `typical_bytes`, `runs` its seeds, `core_hours_spent` their sum), so
+the table has no second count beside it; called without windows it reads `push.sizes` as before. The page writes
+both as lowest to highest on every row (`placeSpan`, `placeBytesSpan`), one more decimal where the two ends would
+print alike, never "about". The reach (`push_reach`, the line under the table and the push buttons) still prices a seed
+by `depth_reach.price`, every attempt's peak, the last step's growth and a tenth more, and says so.
 
 **What a dex adds** (914, `operations/dex_changes.py`, `gsd-dex-changes-1`). `view` reduces a dex to its laws
 (code, deepest size run, verifications that agree, class, fingerprint), zones and the bytes of each part;

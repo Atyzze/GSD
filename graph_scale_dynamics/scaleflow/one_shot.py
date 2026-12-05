@@ -11,6 +11,7 @@ ONE_SHOT_CONTRACT = eq.SAMPLING_CURRENT
 ONE_SHOT_CONTRACTS = (eq.SAMPLING_1, ONE_SHOT_CONTRACT)
 
 RESUME_CONTRACT = "one-shot-resume-1"
+COUNTED_TO = 1_048_576
 SAVE_EVERY_UNITS = 8 * 10 ** 12
 
 
@@ -433,7 +434,8 @@ def analyze_one_shot_envelope(envelope: dict, *, seed: int = 0, analyzer=None):
     n = int(envelope["n"])
     ran = {name: CL.block(envelope, name) for name in CL.ran_names(envelope)}
     metrics["census"] = {name: census(n, CL.sorted_edges(envelope, name) if name == CL.FROM_EMPTY
-                                      else block.get("edge_list") or [])
+                                      else block.get("edge_list") or [],
+                                      clique_max_n=COUNTED_TO, square_max_n=COUNTED_TO)
                          for name, block in ran.items()}
     if ended:
         metrics["ended_at_cap"] = ended

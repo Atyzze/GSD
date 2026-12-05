@@ -524,10 +524,12 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
     room = int(reach_bytes if reach_bytes is not None else
                reach(repo) if kept == push_reach.BOTH else reach(repo, kept))
     from graph_scale_dynamics.operations import kept_runs
-    found = rungs(repo, campaign_id, law, kept=kept_runs.elsewhere(repo, campaign_id, law))
+    held = kept_runs.elsewhere(repo, campaign_id, law)
+    found = rungs(repo, campaign_id, law, kept=held)
     typical = typical_peaks(found)
     times = [{"n": n, "seconds": r["seconds"]} for n, r in sorted(found.items()) if r.get("seconds")]
-    windows = push.seed_windows(push.run_rows(repo, law), push.probe_prices(repo, law))
+    windows = push.seed_windows(push.counted(push.run_rows(repo, law), prefer=str(campaign_id), kept=held),
+                                push.probe_prices(repo, law))
     clock = time.time() if now is None else float(now)
     at, rows, limit, under_way, last_end = clock, [], None, None, clock
     whole = _ladder(repo, campaign_id)

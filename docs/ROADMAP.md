@@ -42,6 +42,15 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 960 (2026-12-05 09:33, the operator's points on 186's last pages and the road to 187):
+
+* **The order of 961 to 964**: the conditions from the longest chain, the cleaning round in two builds, then the
+  contender with 187 started. Recommended as `docs/agent/NEXT_BUILD.md` writes it; 187's criterion takes a third
+  version before it starts if 961 moves a class it reads.
+* **One price of a seed's memory**: the push table shows the counted seeds' window, the push asks
+  `depth_reach.price` (every attempt's peak, the last step's growth, a tenth more), so the line under the table
+  can name a number the column does not. Making them one decides a push; recommended for 962, with their word.
+
 Open, from 954 (2026-12-04 10:07, the operator's points on 186's pages):
 
 * **A seed's window above the sizes a law ran: its class's other laws too?** Their words: "just give a time window
@@ -239,10 +248,18 @@ Open, none waiting:
 
 ## Planned builds, in order
 
+**Made, 960: the operator's points of 2026-12-05, and 186 closed** (09:33, "we want consistency everywhere"): every
+column of a push row reads the same seeds, the push's own and those it keeps from another campaign under the same
+execution (`push.counted`), and a seed's time and memory are both written lowest to highest on every row, never
+"about" (`push.memory_windows`); a law's graph counted for triangles, cliques and squares to N=1,048,576 as the
+calibration counts it, the census module untouched; 186's bundle of 08:26Z read as 959 judged it; the ladder and
+the ring read (they add almost nothing); the plan turned: 961 the conditions from the longest chain, 962 and 963
+the cleaning, 964 the contender with 187, then the run without a dex.
+
 **Made, 959: 186 judged whole** (the first of 958's plan, on 186's last bundle and dex before the presses): the
 overhaul moved no science; P1 and P4 hold, P2, P3 and P5 fail, each failure a reading of other chains or of fewer
 seeds, named law by law (`study_186_judged.json`); a longer chain rebuilt as its folder ran it, the rehearsal's
-`--longer`, the comparison's readings, and the scouts read no campaign of known answers. Found for 960: two
+`--longer`, the comparison's readings, and the scouts read no campaign of known answers. Found for 960 (961 since 960 turned the plan): two
 readings of one size stand in 186's folder for 11 laws, its dex keeping the shorter; for 963: the per-seed table has
 no dimension of the chain from empty, and the per-start rung table lacks 2,072 of campaign 11's 4,393 rungs.
 
@@ -254,7 +271,7 @@ probes.
 **Made, 958: the handover** (2026-12-04 21:46, "plan the coming 8 builds from here"), with the operator's points of
 21:41: the proposer's count off Home, why no 3D law is in the Einstein band (it needs a reading at 65,536), 186's
 last files before either press, and 186 read with the dex 185 it read in (every start apart has a cause). **Next,
-959 to 966** (`docs/agent/NEXT_BUILD.md`, "The plan for 960 to 966", 959 made since): 186 judged whole; the new starts and the
+959 to 966** (`docs/agent/NEXT_BUILD.md`, "The plan for 961 to 966", 959 and 960 made since, the order turned at 960): 186 judged whole; the new starts and the
 recompute read; 187 started and judged; the cleaning round, code then pages; the replications; the short paper's
 draft and the next handover.
 

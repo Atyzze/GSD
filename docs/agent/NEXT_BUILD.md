@@ -1,109 +1,90 @@
-# The next build is 960
+# The next build is 961
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 960, the new starts and the recompute read
+## Where to begin: 961, a law's conditions from its longest chain
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 959 are made; 871 to 927 are on `main`; 928
-(#65) to 937 stand open, each on the one before; 938 to 959 were delivered as their archives alone (a session that
-can push takes each tree onto `build-937` in turn as `build-938` to `build-959` and opens their pull requests).
+this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 960 are made; 871 to 927 are on `main`; 928
+(#65) to 937 stand open, each on the one before; 938 to 960 were delivered as their archives alone (a session that
+can push takes each tree onto `build-937` in turn as `build-938` to `build-960` and opens their pull requests).
 
-**959 judged 186 whole** (`docs/build_notes/BUILD959_NOTES.md`, `study_186_judged.json`): the overhaul moved no
-science. On the criterion as written P1 and P4 hold and P2, P3 and P5 fail, every failure a reading of other chains
-or of fewer seeds: 11 zones' central laws hold their read-in's 16-sweep reading in 186's dex while its zone campaign
-ran the record's longer chain to the bit and reads the record's numbers; 9 laws' dex 185 numbers were read before 918
-on two seeds of three, or one; 2 laws' record is a 128-sweep chain 186 never ran, one reproduced here to the bit,
-the other cut at its budget since 943. The files 959 read are not in the tree: 186's bundle of 2026-12-05 00:47Z and
-dex of 00:16Z, 185's bundle of the 3rd, dex 185 of the 4th 07:55Z (and of the 3rd 14:46Z, the criterion's).
+**The operator's direction of 2026-12-05 09:33** (960's notes): 186 is closed; a deep review and cleaning comes before
+187, so 187 runs on a contender build for the paper, about classing and zoning with the dex given; the run without a
+dex comes after it as its own study. A review cannot show that nothing can be improved: fix the known faults in
+classing and zoning first, then let 187 measure the mechanism. 960 read 186's bundle of 08:26Z as 959 judged it, and
+the ladder and ring as adding almost nothing. The files the next builds read: 186's last bundle (sent once it is
+closed), dex 186 of 00:16Z (187's record), 185's bundle of the 3rd and dex 185 of the 4th at 07:55Z.
 
-## The plan for 960 to 966
+## The plan for 961 to 966
 
 The numbers go in the order the builds are made; the order is what each waits on. The operator's files do not carry
 over between sessions: ask for them again by name (asking for a bundle is fine; never ask them to run a command).
 Each build also takes the operator's points of its day first.
 
-**960: the new starts and the recompute, read.** Waits on a dex and a bundle of 186's folder once both presses are
-done (the Dex page's two lines say so). The two have never run on a host.
+**961: a law's conditions from its longest chain at a size.** **959 found two readings of one size**: for 11 central
+laws of 186's zones (S186-Z6-G0, Z7, Z8, Z10, Z13, Z14, Z15, Z16, Z20, Z22, Z168) the read-in's 16-sweep reading at
+4,096 (campaign 8) stands beside the zone campaign's run of the record's longer chain (campaign 5), and the folder's
+conditions, so its dex and its zone judge, keep the shorter. Make a law's conditions take its longest chain's reading
+at a size (`dex_groups.conditions_of`, the flag `CONDITIONS_FLAG`), measured first on 186's last bundle
+(`tools/study_compare.py`'s P2 readings should then name none of the first kind), and check whether the push also runs
+a size again at its own length (`dex_groups.longer_first`, `dex_check.buy_longer`). It moves a decision: say which
+classes and zones of 186 it moves, and whether 187's criterion needs a third version (written before 187 starts, its
+predictions' bands unmoved unless the fix moves what they read). **Acceptance (961)**: P2's first kind at zero on 186's
+bundle; every class and zone it moves named; the full lane.
 
-1. The recompute (`operations/recompute.py`): the Dex page's line should say no reading left with the chain from
-   empty alone; each one left, why (a seed the host cannot fit, the push's ceiling of 1,048,576, a law not held
-   here). In the dex, a law's `starts_to_n` (`operations/dex_law.py`) should reach its deepest size.
-2. Nothing run twice, and one reading a size: the push counts a run another campaign made under the same execution
-   (`operations/kept_runs.py`), so the read-in's sizes should not run again. **959 found two readings of one size**:
-   for 11 central laws of 186's zones (S186-Z6-G0, Z7, Z8, Z10, Z13, Z14, Z15, Z16, Z20, Z22, Z168) the read-in's
-   16-sweep reading at 4,096 (campaign 8) stands beside the zone campaign's run of the record's longer chain
-   (campaign 5), and the folder's conditions, so its dex and its zone judge, keep the shorter: make a law's
-   conditions take its longest chain's reading at a size (`dex_groups.conditions_of`, the flag `CONDITIONS_FLAG`),
-   measured first on 186's bundle (`tools/study_compare.py`'s P2 readings should then name none of the first kind),
-   and check whether the push also runs a size again at its own length (`dex_groups.longer_first`,
-   `dex_check.buy_longer`).
-3. The ladder and the ring beside the read-in (`operations/beside.py`, a campaign of kind `beside`, in no study's
-   list): what each law reads from them at 4,096 (and 16,384 where taken); any law whose words from the ladder or
-   the ring differ from its eight starts' is the finding; their readings in the dex and on the law page.
-4. The law page as the operator asked on 2026-12-04 15:30: a dex law opened from the Top page draws every start to
-   its deepest size, this folder's solid. Check three laws of different depth.
+**962: the cleaning round, the code** (the operator asked on 2026-12-04 15:15, "another major deep cleaning/restructure
+round", and again on 2026-12-05 before 187). Scope it first from `docs/agent/INVENTORY.md` and `docs/agent/OVERHAUL.md`
+("What was made", the column "left"), then remove what nothing reads, each removal with its reader search in the
+notes. Known now: `app.js`'s live hosts name the Top page's boxes 956 took out (`topPushed`, `topLaw`, `topClasses`);
+the landscape still counts the proposer's exposures (`landscape_worker`'s `proposal_exposures` query, `overview`'s
+`dimension_landscape`), shown nowhere since 958, though `research/landscape_audit.py` reads the exposures; "batches" on
+the pages (951 left 220 places of text and 470 in the smoke harness); the seed looked up by its identity (950 left it);
+the old tables beside the rows of 947 (move each reader to the rows, drop a table nothing reads: a schema change, so a
+new folder, which 187 is); the view `readings`, which reads `{d_s,value}` where a measurement keeps the chain from
+empty's own as `{d_s,d_s}` (`d_V_window`, `d_B`, `d_w`), so no row of the empty start carries a dimension, and the view
+`rung_readings`, which has no row for 2,072 of 186's 4,393 rungs of campaign 11 (959's notes; both schema);
+`landscape_band`'s path for a point with no law score; report 22's buckets beside the law score. From 960: **one
+definition for every number a page shows** (the operator, 2026-12-05: "we want consistency everywhere"), the push
+table the pattern (`push.counted`, `push.seed_windows`): the Dex page's working table, the system pages' peaks and the
+Top page read a seed's time and memory the same way, or say why not; and one price of a seed's memory for the table
+and the reach (`depth_reach.price`), which decides a push, so only with the operator's word. **Acceptance (962)**: `tools/outputs_of_a_law.py --against` 0 changed, no frozen source touched, the
+lines removed counted, the full lane no slower.
 
-**Acceptance (960)**: the recompute's count at zero or each reading left with its reason; nothing run twice and a
-law's conditions its longest chain's, or the fault fixed; the new starts' words said; the law pages to the deepest
-size; the full lane.
+**963: the cleaning round, the pages, the docs and the gate.** A consolidation (the notes' type says so). The long
+pages carry their eras: `docs/HISTORY.md` (259 KB), `docs/ARCHITECTURE.md` (238 KB), `docs/TOOLS.md` (118 KB),
+`docs/LESSONS.md` (92 KB), `docs/ROADMAP.md` (70 KB, its "Planned builds" a list of what was made): the past moved to
+one archive page each, linked, today's part kept; the questions for the operator pruned to the open ones, the answered
+moved to `docs/HISTORY.md`. The read-first set was at 119,380 of its 120,000 bytes before 958 took
+`docs/agent/ZONE_MAP.md` out of it: keep it under 100,000. The gate takes 25 minutes: read `tools/test_suite.py`'s
+timings and cut the slowest duplicates. Measure the census's ceiling at 4,194,304 on the host if a push has read a law
+there (the analyzer's peak memory at that size; 960 counts to 1,048,576). **Acceptance (963)**: no behaviour moves;
+every cross-reference resolves; the full lane.
 
-**961: study 187 started, read so far.** Waits on the host: 186's folder is closed once 960's files are taken.
-187's design (`study_187_design.json`, 935's, renumbered at 952) and its second criterion (`study_187_criterion_2.json`,
-957, read against "the dex 186 writes") stand as committed; its record is **186's dex of 959**,
-`dex_186_2026-12-05T00-16-12Z` (taken before the presses): say so to the operator, and that dex goes into the new
-folder's `import/` (the recipe: `docs/OPERATIONS.md`,
-the paragraph on starting study 187). Before they start it: `python3 tools/study_187_reading.py <186's last bundle> --recorded <that dex>`
-runs end to end (a dry run on 186's own bundle; every prediction "not yet" or read). In the final dex the zones 186
-searched carry its own edges (`register.py` writes a zone's edges from this folder's search; `mapped_in` names the
-study that first mapped it, 178 to 184 at 10:00Z, which is not a fault). Once 187's read-in and second size are done,
-a bundle: P1, P2 and P10 (the dex's campaign on seeds 0 to 2, every other on seeds from 3) said as a progress reading.
-Then the ladder and ring beside 187's read-in, on a press, so its zones stay classes of eight words.
+**964: the contender, study 187 started.** Waits on 961 to 963 and the operator's word that the cleaning is done.
+187's design (`study_187_design.json`, 935's, renumbered at 952) and its criterion (`study_187_criterion_2.json`, 957,
+or a third from 961) stand as committed; its record is **186's dex of 959**, `dex_186_2026-12-05T00-16-12Z` (taken
+before the presses): that dex goes into the new folder's `import/` (the recipe: `docs/OPERATIONS.md`, the paragraph on
+starting study 187). Before they start it: `python3 tools/study_187_reading.py <186's last bundle> --recorded <that
+dex>` runs end to end (a dry run; every prediction "not yet" or read). The ladder and the ring are not run beside 187's
+read-in: 960 found they add almost nothing. Once 187's read-in and second size are done, a bundle: P1, P2 and P10 said
+as a progress reading.
 
-**962: 187 judged whole.** On the first bundle after its zoning says done, or 16 hours after its second size began
-(the criterion's `passes`): `tools/study_187_reading.py <bundle> --recorded <186's dex of 959>`, P1 to P11, one
-plain sentence first on its question: is an edge of a zone the law's or the seeds'? A pass: a map drawn on three
-seeds stands; P11 failing with 186 holding 185's edges: zones are drawn from six seeds or more. Commit its judged
-reading as 959 commits 186's.
+**965: 187 judged whole.** On the first bundle after its zoning says done, or 16 hours after its second size began
+(the criterion's `passes`): `tools/study_187_reading.py <bundle> --recorded <186's dex of 959>`, P1 to P11, one plain
+sentence first on its question: is an edge of a zone the law's or the seeds'? A pass: a map drawn on three seeds
+stands; P11 failing with 186 holding 185's edges: zones are drawn from six seeds or more. Commit its judged reading
+as 959 commits 186's.
 
-**963: the cleaning round, the code** (the operator asked on 2026-12-04 15:15, "another major deep cleaning/restructure
-round"). It may be made while 187 runs; it is not applied to 187's folder without their word. Scope it first from
-`docs/agent/INVENTORY.md` and `docs/agent/OVERHAUL.md` ("What was made", the column "left"), then remove what nothing
-reads, each removal with its reader search in the notes. Known now: `app.js`'s live hosts name the Top page's boxes
-956 took out (`topPushed`, `topLaw`, `topClasses`); the landscape still counts the proposer's exposures
-(`landscape_worker`'s `proposal_exposures` query, `overview`'s `dimension_landscape`), shown nowhere since 958, though
-`research/landscape_audit.py` reads the exposures; "batches" on the pages (951 left 220 places of text and 470 in the
-smoke harness); the seed looked up by its identity (950 left it); the old tables beside the rows of 947 (move each
-reader to the rows, drop a table nothing reads: a schema change, so a new folder); the view `readings`, which reads
-`{d_s,value}` where a measurement keeps the chain from empty's own as `{d_s,d_s}` (`d_V_window`, `d_B`, `d_w`), so
-no row of the empty start carries a dimension, and the view `rung_readings`, which has no row for 2,072 of 186's
-4,393 rungs of campaign 11 (959's notes; both schema, so the same new folder); `landscape_band`'s path for a point
-with no law score; report 22's buckets beside the law score. **Acceptance (963)**: `tools/outputs_of_a_law.py --against`
-0 changed, no frozen source touched, the lines removed counted, the full lane no slower.
-
-**964: the cleaning round, the pages and the gate.** A consolidation (the notes' type says so). The long pages carry
-their eras: `docs/HISTORY.md` (259 KB), `docs/ARCHITECTURE.md` (238 KB), `docs/TOOLS.md` (118 KB), `docs/LESSONS.md`
-(92 KB), `docs/ROADMAP.md` (70 KB, its "Planned builds" a list of what was made): the past moved to one archive page
-each, linked, today's part kept; the questions for the operator pruned to the open ones, the answered moved to
-`docs/HISTORY.md`. The read-first set was at 119,380 of its 120,000 bytes before 958 took `docs/agent/ZONE_MAP.md`
-out of it: keep it under 100,000. The gate takes 25 minutes: read `tools/test_suite.py`'s timings and cut the
-slowest duplicates. **Acceptance (964)**: no behaviour moves; every cross-reference resolves; the full lane.
-
-**965: the replications on the lean pipeline.** Papers 1 to 3 of `docs/RESEARCH_METHOD.md`, "The papers read"
-(Kelly, Trugenberger and Biancalana 2019 and 2020; Conrady 2010; quantum graphity, Konopka, Markopoulou and Severini
-2008), run again on the final probes by `tools/replication.py` (`docs/OPERATIONS.md`, "The replication programme"),
-each criterion written fresh and committed before its run (their readings were left at 829). Sandbox-sized where it
-can be, the rest a design for the host. **Acceptance (965)**: each paper's criterion committed first, then judged.
-
-**966: the short paper's draft, and the next handover.** `docs/paper/GSD_PAPER.md` on what 185 to 187 and the
-replications show: the instrument on known answers, runs reproduced to the bit across the overhaul (186), what the
-dex holds (no law makes a space from empty or random; most keep a lattice they are given), the trap from empty (945),
-edges the law's or the seeds' (187); the letters to the replicated papers' authors drafted, the operator's to send.
-Then the question that decides the next studies, put to the operator with a design: replica exchange or a graph
-grown node by node, since no run of P1 from empty reaches its lattice (945's reading C; `docs/ROADMAP.md`, "Still
-open from before 886", item 1). The handover: this page rewritten for the builds after it.
+**966: the run without a dex, designed.** The first test of the study as an instrument that finds: the contender
+build, a fresh folder, no dex read in, the blind draw and the zoning from nothing. Its question: does a study that
+starts from nothing reach the classes and zones the dex holds, and at what cost? Its criterion written and committed
+before it runs, its numbers from 186 and 187 (which of 187's zones, how many laws drawn before the first, the
+core-hours). Then the replications (papers 1 to 3 of `docs/RESEARCH_METHOD.md`, "The papers read", by
+`tools/replication.py`, each criterion committed before its run) and the short paper's draft
+(`docs/paper/GSD_PAPER.md` on what 185 to 187 and the replications show) follow, and the next handover.
 
 **Standing, any build**: each build goes up as its branch `build-<N>` and a pull request against `main`, on the one
 before while that one stands open (`CLAUDE.md`, "Several workers, one repository"; opened through the REST API,

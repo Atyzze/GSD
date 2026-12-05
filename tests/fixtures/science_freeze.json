@@ -1,5 +1,5 @@
 {
- "baseline_build": 959,
+ "baseline_build": 960,
  "contract": "gsd-science-freeze-1",
  "files": {
   "engine_rs/src/accounting.rs": "7d634e295021c1338b4b3077877218eb6df9484621bde53ea3c89aa08e88d78a",
@@ -78,7 +78,7 @@
   "graph_scale_dynamics/scaleflow/flow.py": "a3f8375526ff5635db3a6927484889d6bfe7168cdc32ba294fc4aac6b7a07862",
   "graph_scale_dynamics/scaleflow/ladder.py": "c54f069f8c5cdd2b3312fcfb2634c68da70a3bb23fcdd9df795bd0ffd84e97b7",
   "graph_scale_dynamics/scaleflow/observables.py": "701fd1680e350b6bd4c60881e2398432d63c7576e1d05fdd9ecafa6dd676de8e",
-  "graph_scale_dynamics/scaleflow/one_shot.py": "32aa98a6199e84b4c292991439d5be5078c9daddd6b80910d54c5d4502918c0c",
+  "graph_scale_dynamics/scaleflow/one_shot.py": "f3094788a32b10f6cfd2e2112a8d2cd6368f52ab9ad7a7f4893317e3d565cc58",
   "graph_scale_dynamics/scaleflow/probes.py": "255e8a0f94ec8524f97e597763d7a7b8b5458978d53192ca6a0c6996573ae1ee"
  },
  "note": "Re-anchored whenever science sources change deliberately."
