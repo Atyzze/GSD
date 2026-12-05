@@ -1399,7 +1399,7 @@ async function pageChecks() {
   if (place.length !== 1) throw new Error(`${place.length} blocks of class, zone and push on the law page`);
   const placeText = String(place[0].textContent);
   ['changes square, keeps bcc', 'class K3f9a1c, zone 4 of the Dex and Top pages',
-    'its centre of the zone around S182-C8-G94, region Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
+    'its centre of the zone around S182-C8-G94, zone Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
     '0.017825 (+55.0%)', 'down: held, up: not held', 'its push ended at N=16,384 (ceiling)', '9 to 13 min',
     '1.0 to 1.1 GiB', '4.1 to 4.5 GiB', '0.018 to 0.019 GiB', '36 min to 1.6 h', 'N^1.00 to 1.38', 'N^0.82', 'N^0.56', '1.1 to 1.4 s', '28 to 31 s', '82 s to 2 min',
     'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)', '30 to 60 s left', '5 to 8 min left', '36 min to 1.6 h left'].forEach((wanted) => {
@@ -1478,8 +1478,8 @@ async function pageChecks() {
   if (rungRows.map((n) => n.attributes.class).join(' ') !== 'push-row-auto push-row-auto push-row-auto push-row-auto push-row-run push-row-ahead push-row-ahead') throw new Error('938: the four automatic rungs are not marked apart from the sizes a push buys');
   if (nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap')).length) throw new Error('944: the picture button is still in the push table');
   ['a push may use 68.0 GiB of this host’s 92.0 GiB, 78.0 GiB with the scouts’ reserve given to it, 88.0 GiB with none kept',
-    'one seed fits to about N=240,000, N=275,000 and N=310,000 in that order, priced from N=4,096 and N=16,384',
-    'it breaks at N=262,144, where a seed asks 75.0 GiB (its largest peak grown from N=4,096 and N=16,384, and a tenth more kept in hand), which fits with the scouts’ reserve given to the push'].forEach((wanted) => {
+    'one seed fits to about N=240,000, N=275,000 and N=310,000 in that order, priced from its runs at N=4,096 and N=16,384',
+    'it breaks at N=262,144, where a seed asks 75.0 GiB (the highest of its memory a seed there, and a tenth more kept in hand; priced from its runs at N=4,096 and N=16,384), which fits with the scouts’ reserve given to the push'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`925: the push line does not say "${wanted}": ${placeText}`);
   });
   await mores[4].onclick();
@@ -1517,7 +1517,7 @@ async function pageChecks() {
   const pushTo = nodesWhere(nodesWhere(unrun, (n) => hasClass(n, 'candidate-place'))[0], (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-to'));
   if (pushTo.map((n) => String(n.textContent)).join('|') !== 'push to 65,536|push to 262,144, the scouts’ reserve given') throw new Error(`925: the law page does not offer each size with the least it must be given: ${pushTo.map((n) => String(n.textContent)).join('|')}`);
   if (!String(pushTo[1].attributes.title).includes('65,536 is run first, each whole before the next: a push never skips a rung')) throw new Error(`938: a push past an unrun size does not say it climbs it first: ${pushTo[1].attributes.title}`);
-  if (!String(pushTo[1].attributes.title).includes('one seed asks 75.0 GiB, its largest peak grown from N=4,096 and N=16,384 and a tenth more; side by side: 0 with both reserves kept, 1 with the scouts’ reserve given to the push, 1 with no reserve kept')) throw new Error(`925: a size does not say what one seed is priced at and how many run side by side: ${pushTo[1].attributes.title}`);
+  if (!String(pushTo[1].attributes.title).includes('one seed asks 75.0 GiB, the highest of its memory a seed there and a tenth more, priced from its runs at N=4,096 and N=16,384; side by side: 0 with both reserves kept, 1 with the scouts’ reserve given to the push, 1 with no reserve kept')) throw new Error(`925: a size does not say what one seed is priced at and how many run side by side: ${pushTo[1].attributes.title}`);
   await pushTo[1].onclick();
   await settle();
   if (posted.length !== 1 || posted[0].do !== 'push_to' || posted[0].n !== 262144 || posted[0].room !== 'scouts' || 'warned' in posted[0]) throw new Error(`925: a push that needs the scouts’ reserve does not ask for it: ${JSON.stringify(posted)}`);

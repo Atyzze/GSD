@@ -186,7 +186,9 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "push": pushed_of(state, law),
             "cost": (cost := push.cost(repo, law, climbed=climbed_of(repo, state, law), windows=windows)),
             "ladder": list(push.LADDER), "base": list(push.BASE),
-            "reach": push_reach.reading(repo, law, push.sizes(repo, law), push.LADDER, state),
+            "reach": push_reach.reading(
+                repo, law, [{"n": n, "peaks": sorted(found), "peak_bytes": max(found)} for n, found in sorted(
+                    push.seed_peaks(repo, law, camp, kept=kept, rows=rows).items())], push.LADDER, state),
             "runs": push.runs(rows, {int(row["n"]): float(row["seconds"]) for row in cost["sizes"]
                                      if not row.get("run") and row.get("seconds")},
                               prefer=camp, kept=kept, probes=probes, windows=windows),

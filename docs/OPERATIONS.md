@@ -689,7 +689,7 @@ the record): P1 and P2 hold, P3's 8 laws read on shorter chains than the record 
 seed 3. In a new folder on 957 or later, with the dex 186 writes in its `import/`, `uv run python main.py run
 --allow-host <host> --study 187`; 186 is its control: the same design on seeds 0 to 2. Its second criterion
 (`study_187_criterion_2.json`) reads it against the dex 186 writes, a third version written before it starts (961's
-notes). It starts on the cleaned build, after the cleaning round (`docs/agent/NEXT_BUILD.md`, 965). What to expect: as 185's, but every
+notes). It starts on the cleaned build, after the cleaning round (`docs/agent/NEXT_BUILD.md`, 966). What to expect: as 185's, but every
 campaign other than the dex's runs its chains on seeds 3 to 5; the dex's sample of one reading a zone runs on the
 record's own seeds 0 to 2 in a campaign of its own beside the edges' (named "the dex's zones read again on the
 record's own seeds"), and a zone's centre read on seeds 3 to 5 is not compared with the record's print. Read by

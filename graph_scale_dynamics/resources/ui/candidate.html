@@ -277,7 +277,7 @@ function placeBlock(law,campaign,again=false){
     if(sc){ const made=sc.makes||{}, frozen=sc.frozen||{}, parts=Object.entries(made.parts||{}).map(([name,v])=>`${name==='given'?'random':name} ${v}`).join(', ');
       box.append(el('div',{class:'candidate-place-line'},el('b',{},'scores '),el('span',{title:frozen.said||''},`recorded ${frozen.score==null?'none':frozen.score} of ${frozen.of}`),' \u00b7 ',el('span',{title:made.said||''},`makes ${made.score==null?'not read':made.score} of ${made.of}${parts?` (${parts})`:''}`))); }
     (p.zones||[]).forEach(z=>{
-      const line=el('div',{class:'candidate-place-line'},el('b',{},'zone '),`${z.how} of the zone around ${z.label||String(z.centre||'').slice(0,12)}${z.region?`, region ${z.region}`:''}: ${z.stage}${z.edges?`, ${z.held} of ${z.edges} edges held${z.held_to?` at N=${placeNumber(z.held_to)}`:''}`:''}`);
+      const line=el('div',{class:'candidate-place-line'},el('b',{},'zone '),`${z.how} of the zone around ${z.label||String(z.centre||'').slice(0,12)}${z.region?`, zone ${z.region}`:''}: ${z.stage}${z.edges?`, ${z.held} of ${z.edges} edges held${z.held_to?` at N=${placeNumber(z.held_to)}`:''}`:''}`);
       const ranges=(z.ranges||[]).filter(r=>r.from!=null);
       if(ranges.length){ const t=el('table',{class:'candidate-place-ranges'},el('thead',{},el('tr',{},el('th',{},'parameter'),el('th',{},'at its centre'),el('th',{},'the zone holds from'),el('th',{},'to'),el('th',{},'edges'))));
         const body=el('tbody',{});
@@ -320,7 +320,7 @@ function placeBlock(law,campaign,again=false){
         const size=runsBy.get(+r.n), ran=!!(r.run||(size&&(size.seeds||[]).length)), atOnce=every&&every.at_once&&every.at_once.both!=null?+every.at_once.both:null;
         const below=sizes.filter(x=>!x.run&&+x.n<+r.n).map(x=>placeNumber(x.n));
         const climb=below.length?`. The seeds this law already ran are counted, and ${below.join(', ')} ${below.length===1?'is':'are'} run first, each whole before the next: a push never skips a rung`:'';
-        const fitWords=priced?`; one seed asks ${placeBytes(fit.needs_bytes)}${fit.from?`, its largest peak grown from ${fit.from} and a tenth more`:''}; side by side: ${PUSH_LEVELS.map(k=>`${(fit.at_once||{})[k]||0} with ${PUSH_KEEPS[k]}`).join(', ')}`:'';
+        const fitWords=priced?`; one seed asks ${placeBytes(fit.needs_bytes)}${fit.from?`, the highest of its memory a seed there and a tenth more, priced from its runs at ${fit.from}`:''}; side by side: ${PUSH_LEVELS.map(k=>`${(fit.at_once||{})[k]||0} with ${PUSH_KEEPS[k]}`).join(', ')}`:'';
         let act;
         if(ran) act=more(r.n,atOnce==null?MORE_SEEDS:Math.min(MORE_SEEDS,atOnce));
         else if(auto) act=el('span',{class:'push-auto',title:'the base block: every law runs N=64 to 4,096, three seeds a rung, unless a gate stops it; a push counts the seeds it already ran'},'automatic');
@@ -345,8 +345,8 @@ function placeBlock(law,campaign,again=false){
       t.append(body); pushLine.append(t);
       if(reach&&reach.rooms){ const h=reach.host||{}, rm=reach.rooms, lg=reach.largest||{};
         const said=[`a push may use ${placeBytes(rm.both)} of this host’s ${placeBytes(h.total_bytes)}, ${placeBytes(rm.scouts)} with the scouts’ reserve given to it, ${placeBytes(rm.none)} with none kept`];
-        if(lg.both) said.push(`one seed fits to about N=${placeNumber(lg.both)}, N=${placeNumber(lg.scouts)} and N=${placeNumber(lg.none)} in that order${reach.priced_from?`, priced from ${reach.priced_from}`:''}`);
-        if(reach.breaks) said.push(`it breaks at N=${placeNumber(reach.breaks.n)}, where a seed asks ${placeBytes(reach.breaks.needs_bytes)} (its largest peak grown from ${reach.breaks.from||'the sizes it ran'}, and a tenth more kept in hand), which fits ${reach.breaks.fits?`with ${PUSH_KEEPS[reach.breaks.fits]}`:'nowhere on this host'}`);
+        if(lg.both) said.push(`one seed fits to about N=${placeNumber(lg.both)}, N=${placeNumber(lg.scouts)} and N=${placeNumber(lg.none)} in that order${reach.priced_from?`, priced from its runs at ${reach.priced_from}`:''}`);
+        if(reach.breaks) said.push(`it breaks at N=${placeNumber(reach.breaks.n)}, where a seed asks ${placeBytes(reach.breaks.needs_bytes)} (the highest of its memory a seed there, and a tenth more kept in hand; priced from its runs at ${reach.breaks.from||'the sizes it ran'}), which fits ${reach.breaks.fits?`with ${PUSH_KEEPS[reach.breaks.fits]}`:'nowhere on this host'}`);
         pushLine.append(el('div',{class:'muted push-reach'},said.join('; ')+'.')); } }
     else pushLine.append(el('span',{class:'muted'},' \u00b7 no run of this law here to price a push from'));
     outer.append(controls);
@@ -1883,7 +1883,7 @@ function fillTypeChip(chip,ph,c){
   chip.textContent=ph.region?ph.words:String(ph.words||'').split(' \u00b7 ')[0];
   chip.setAttribute('class','state type-chip '+String(c.state||''));
   chip.setAttribute('title',[`its type: ${ph.name}${ph.form?', '+ph.form:''}, read at N=${Number(ph.at_n).toLocaleString('en-US')}, its highest reading`,
-    ph.region?`its region ${ph.region}: ${ph.mapped}`:(ph.mapped?`on the map: ${ph.mapped}`:''),
+    ph.region?`its zone ${ph.region}: ${ph.mapped}`:(ph.mapped?`on the map: ${ph.mapped}`:''),
     (c.status||{}).text||'', 'state '+String(c.state||'')].filter(Boolean).join('\n')); }
 function candidateEndpoint(id){
   return currentCampaign

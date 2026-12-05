@@ -2,7 +2,7 @@
 'use strict';
 const SYS=window.GSD_SYSTEM, cfg=window.GSD_UI_CONFIG||{}, BASE=String(cfg.basePath||''), ADMIN=new URLSearchParams(location.hash.slice(1)).get('admin')||'';
 const {localTime,localTimeHtml,relativeTime,LOCAL_ZONE,registerLiveRegion,deferrableRedraw,setPinned,getPinned}=window.GSD_SYSTEM;
-const LIVE_HOSTS=['landMeta','best','rungLadder','gatesBox','live','liveGroups','mapSync','mapWorking','mapGroups','mapControls','mapCurrent','mapRegions','mapDepth','mapSeed','mapFocusList','mapDepthList','mapQueue','mapDone','mapRunOn','topRegister','campaignsBody','campaignPanel','gateBody','workAccounting','memoryLedger','bottleneck','services','studyNow'];
+const LIVE_HOSTS=['landMeta','best','rungLadder','gatesBox','live','liveGroups','mapSync','mapWorking','mapGroups','mapControls','mapCurrent','mapRegions','mapPush','mapSeed','mapFocusList','mapPushEnded','mapQueue','mapDone','mapRunOn','topRegister','campaignsBody','campaignPanel','gateBody','workAccounting','memoryLedger','bottleneck','services','studyNow'];
 SYS.liveHosts?.(LIVE_HOSTS);
 const esc=SYS.esc,fmt=SYS.fmt,TERMS=window.GSD_TERMS||{html:()=>'',summary:()=>'',version:'unavailable'};let campaign=null,last=null,landscape=null,landscapeRevision=null,landBusy=false,hitPoints=[];let landscapeFailure=null,landPending={campaign:null,polls:0};let explorerRows=[],explorerMeta={},explorerLoaded=false,explorerSelectedTerms=new Set(),explorerSort={key:'created',dir:-1},currentPage='home';
 const pageMap={home:'gsdHome',map:'gsdMap',top:'gsdTop',campaigns:'gsdCampaigns',explorer:'gsdExplorer',reports:'gsdReports',calibration:'gsdCalibration',system:'gsdSystem'};
@@ -1313,7 +1313,7 @@ function renderFilters(points){const host=document.getElementById('homeFilters')
   const pills=o.kinds.map(([k,n])=>`<label class="kind-pill${f.off.has(k)?' off':''}" title="${f.off.has(k)?'hidden: click to show':'shown: click to hide'} the laws whose kind is ${esc(name(k))}"><input type=checkbox data-filter-kind="${esc(k)}"${f.off.has(k)?'':' checked'}>${esc(name(k))} ${esc(n)}</label>`).join('');
   host.innerHTML=`<div class=filter-row>${pills}</div>
   <div class=filter-row><label>one kind <select id=filterKind><option value="">every kind ticked above</option>${o.kinds.map(([k])=>opt(k,name(k),f.kind)).join('')}</select></label>
-  <label title="known: a region the map has marked known; mapping: a region the map is still reading; new: in no region yet">map <select id=filterRegion>${opt('','every law',f.region)}${opt('new','not in a region yet',f.region)}${opt('mapping','in a region being mapped',f.region)}${opt('known','in a known region',f.region)}</select></label>
+  <label title="mapped: a zone the map has mapped; mapping: a zone the map is still reading; new: in no zone yet">zone <select id=filterRegion>${opt('','every law',f.region)}${opt('new','not in a zone yet',f.region)}${opt('mapping','in a zone being mapped',f.region)}${opt('known','in a mapped zone',f.region)}</select></label>
   <label title="A: the blind draw; B: the map of the best">group <select id=filterGroup>${opt('','every group',f.group)}${o.groups.map(g=>opt(g,g==='A'?'A, blind':g==='B'?'B, map':g,f.group)).join('')}</select></label>
   <label>batch <select id=filterBatch>${opt('','every batch',f.batch)}${o.batches.map(b=>opt(b,'C'+b,f.batch)).join('')}</select></label>
   <label title="settled: at least one probe settled under the score">settled <select id=filterSettled>${opt('','settled or not',f.settled)}${opt('settled','settled',f.settled)}${opt('unsettled','not settled',f.settled)}</select></label>

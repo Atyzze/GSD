@@ -39,12 +39,12 @@ def test_each_size_says_what_one_seed_needs_which_reserves_it_fits_with_and_wher
     assert rows[1_048_576]["run"] and rows[1_048_576]["needs_bytes"] == 16 * GIB and rows[1_048_576]["fits"] == R.BOTH
     top = rows[4_194_304]
     assert not top["run"] and top["needs_bytes"] == pytest.approx(16 * 4 * 1.1 * GIB, rel=1e-6), (
-        "priced from its own two largest sizes, growing at least in step with N, a tenth kept over")
-    assert top["fits"] == R.SCOUTS_GIVEN and top["from"] == "N=262,144 and N=1,048,576"
+        "priced from the sizes it ran, growing at least in step with N, a tenth kept over")
+    assert top["fits"] == R.SCOUTS_GIVEN and top["from"] == "N=65,536 to N=1,048,576"
     assert top["at_once"] == {R.BOTH: 0, R.SCOUTS_GIVEN: 1, R.OVERRIDE: 1}
     assert rows[1_048_576]["at_once"] == {R.BOTH: 3, R.SCOUTS_GIVEN: 3, R.OVERRIDE: 3}
     assert reach["breaks"] == {"n": 4_194_304, "needs_bytes": top["needs_bytes"], "fits": R.SCOUTS_GIVEN,
-                               "from": "N=262,144 and N=1,048,576"}
+                               "from": "N=65,536 to N=1,048,576"}
     beyond = rows[16_777_216]
     assert beyond["beyond"] and beyond["fits"] is None and 16_777_216 * 4 not in rows, (
         "the ladder is priced on past its top to the first size that fits nowhere")
@@ -63,8 +63,8 @@ def test_a_start_that_cannot_fit_is_refused_with_where_it_breaks_and_what_would_
     refused = R.judge(reach, 4_194_304, R.BOTH)
     assert refused["fits"] == R.SCOUTS_GIVEN and refused["room_bytes"] == 68 * GIB
     said = R.words(refused)
-    assert said.startswith("N=4,194,304 is not started: one seed would need about 70.4 GiB, priced from N=262,144 "
-                           "and N=1,048,576, and with both reserves kept a push may use 68.0 GiB")
+    assert said.startswith("N=4,194,304 is not started: one seed would need about 70.4 GiB, priced from its runs at N=65,536 "
+                           "to N=1,048,576, and with both reserves kept a push may use 68.0 GiB")
     assert "It fits with the scouts' reserve given to the push (78.0 GiB)" in said
     assert f"The largest size that fits as asked is about N={reach['largest'][R.BOTH]:,}" in said
     assert R.judge(reach, 4_194_304, R.SCOUTS_GIVEN) is None and R.judge(reach, 4_194_304, R.OVERRIDE) is None

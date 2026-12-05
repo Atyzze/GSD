@@ -45,7 +45,12 @@ def answer(repo) -> dict:
             "workload": work_groups.reading(repo), "defaults": focus.settings_of(focus.plan()),
             "run_on": run_on.reading(repo), "run_on_lists": run_on.lists(focus.studies(repo)),
             "imports": imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
-            "sync": sync_of(repo, state), "groups": groups_of(state)}
+            "sync": sync_of(repo, state), "groups": groups_of(state), "push": push_of(state)}
+
+
+def push_of(state) -> dict:
+    from graph_scale_dynamics.operations import push
+    return push.listing(state)
 
 
 def sync_of(repo, state) -> dict | None:

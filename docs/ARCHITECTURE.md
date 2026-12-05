@@ -196,7 +196,7 @@ the push. `rooms` gives the three a push may be given: both kept, the scouts' gi
 `push_ladder.reach(repo)` is the first, so a push plans with one reserve more than it did; the entry of a law
 pushed with a word carries `room`, the fleet's mode carries the first law's, and `push_ladder.room_of` reads it
 for that law alone. `push.to` refuses a size one seed cannot fit (`push_reach.judge`, priced by
-`depth_reach.price` from the law's own peaks) and its words say where it breaks. At a pushed seed's claim
+`push.seed_memory` from the seeds a push row counts, 963) and its words say where it breaks. At a pushed seed's claim
 `push_ladder.claim_ceiling` replaces the quarter of the host by `seed_ceiling`: the larger of the quarter and the
 seed's ask, no more than the room; the worker stops the child there (`process_stop_bytes(ceiling_bytes=)`) and
 caps its settled reservation there. With no reserve kept, `memory.floor_given(conn)` is true while that law
@@ -1366,8 +1366,16 @@ that ran with no peak recorded has none and is not priced over. With windows, `p
 (`seconds` its typical, `peak_bytes` the largest, `typical_bytes`, `runs` its seeds, `core_hours_spent` their sum), so
 the table has no second count beside it; called without windows it reads `push.sizes` as before. The page writes
 both as lowest to highest on every row (`placeSpan`, `placeBytesSpan`), one more decimal where the two ends would
-print alike, never "about". The reach (`push_reach`, the line under the table and the push buttons) still prices a seed
-by `depth_reach.price`, every attempt's peak, the last step's growth and a tenth more, and says so.
+print alike, never "about". **Since 963 a seed's memory has one price** (`push.seed_memory`, `push.ONE_PRICE`):
+where the seeds a push row counts (`push.seed_peaks`) ran a size, their lowest to their highest peak; where none did,
+the window of the largest size they ran, grown by the steps below it (the typical seed's growth, clamped between N and
+its square; the lowest by the least step, the highest by the most); the push asks the window's highest, and a tenth
+more (`depth_reach.SAFETY`) where the size has not run. The table's column (`seed_windows`), the reach (`push_reach.needs`,
+`largest`, the refusal's words, the law page's line) and the ladder (`push_ladder.price`, `pushed_ask`, the forecast's
+limit) all read it, so the line under the table names the column's top and a tenth, and the forecast stops where the
+reach breaks. **One push list** (963, `push.listing`, contract `gsd-push-list-1`): what the push holds in its order,
+the law it pushes now and the last 20 that ended; `push.reading` is built on it, `/api/focus` serves it as `push`,
+and the Dex page draws it as The push list and Pushes ended, where it drew the depth worker's two panels.
 
 **What a dex adds** (914, `operations/dex_changes.py`, `gsd-dex-changes-1`). `view` reduces a dex to its laws
 (code, deepest size run, verifications that agree, class, fingerprint), zones and the bytes of each part;
@@ -1710,7 +1718,7 @@ from N=64, **counting the seeds the law already ran** in any other campaign on t
 `operations/kept_runs.py`: the same law, engine, seed, start multiplier, run policy and budget, compared on the jobs'
 specs; a rung short of three gets only the seeds it lacks, numbered past those, and a queued seed it already ran is let
 go, never one the operator pressed for): a rung's seeds are bought once the rung below has a finished run, each priced from the law's own
-peaks below (`depth_reach.price`) against the host's reach (`push_ladder.reach`, `depth_reach.room_now`), by
+peaks below (`push.seed_memory` since 963) against the host's reach (`push_ladder.reach`, `depth_reach.room_now`), by
 `push_ladder.plan`: `SEEDS` (3) a rung, as every law's ladder runs (900; the operator, 2026-11-27 19:52: "might as well
 stick to the usual 3"; 893 to 899 bought as many as there were workers), all at once while they fit, else as many at
 once as fit, in passes; a rung that holds more (896's G73 bought 8 at 1,048,576) keeps 3 at the next step, the done and
@@ -1718,8 +1726,9 @@ the running first, its other queued seeds let go (`push_ladder.trim`, status `ca
 not one seed of the next size fits, the law is done (`push.ended`, `pushed_done`, rule `memory`, or `ladder` at
 its top) and the next law is pushed. **A seed is priced as the admission will hold it** (897, `push_ladder.price`):
 the peaks are those of whole runs only (exit 0; a run cut short by a restart or a bundle says nothing of a whole run's
-peak), a size grown from the sizes below by their typical (median) whole-run peak (`depth_reach.price`, which still
-decides whether a size is tried at all); a seed is priced at the larger of that and what the admission asks to start
+peak), a size grown from the sizes below (to 962 by their median whole-run peak, `depth_reach.price`; since 963 the
+one price, `push.seed_memory`: the highest peak of the counted seeds grown by the most of their steps, a tenth more,
+which also decides whether a size is tried at all); a seed is priced at the larger of that and what the admission asks to start
 it (`push_ladder.asked`) and, running, is held at `push_ladder.PUSHED_SLACK` (1.1) times its peak (its own typical
 peak where it has whole runs, else the largest of the grown price, its runs under way and its runs cut short), so as
 many fit at once as `1 + (reach - price) // held`. **The admission prices a pushed seed itself** (899, the operator,

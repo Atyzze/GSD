@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 from graph_scale_dynamics.domain.model import utc_now
 
 CONTRACT = "gsd-push-1"
@@ -213,7 +215,7 @@ def to(repo, law: str, n: int, *, campaign: str | None = None, room: str | None 
         raise ValueError(f"a push with no reserve kept is started only when its warning is confirmed: "
                          f"{push_reach.WARNING}")
     law, campaign = _found(repo, state, str(law).strip(), campaign)
-    refused = push_reach.judge(push_reach.reading(repo, law, sizes(repo, law), LADDER), int(n), kept)
+    refused = push_reach.judge(push_reach.reading(repo, law, seed_sizes(repo, law, state), LADDER), int(n), kept)
     if refused is not None:
         raise ValueError(push_reach.words(refused))
     paused = pauses(repo, state, law)
@@ -488,7 +490,7 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     if not ran:
         raise ValueError(f"N={int(n):,} has not run for this law: push it there, which runs every rung below it first")
     campaign = press_campaign(repo, state, str(law), str(home), int(n))
-    reach = push_reach.reading(repo, law, sizes(repo, law), [int(n)])
+    reach = push_reach.reading(repo, law, seed_sizes(repo, law, state), [int(n)])
     refused = push_reach.judge(reach, int(n), push_reach.BOTH)
     if refused is not None:
         raise ValueError(push_reach.words(refused))
@@ -717,11 +719,52 @@ def memory_windows(peaks: dict[int, list[int]], ran: set[int] | list[int], sizes
     return dict(sorted(out.items()))
 
 
+ONE_PRICE = ("a seed's memory at a size is one window on every page and in every decision of the push: where the "
+             "seeds a push row counts ran the size, their lowest to their highest peak; where none did, the window of "
+             "the largest size they ran, grown by the steps below it; the push asks the window's highest, and a "
+             "tenth more where the size has not run")
+
+
+def peaks_of_rows(rows: list[dict]) -> dict[int, list[int]]:
+    peaks: dict[int, list[int]] = {}
+    for row in rows:
+        if str(row.get("status")) == "done" and float(row.get("spent") or 0.0) > 0 and row.get("peak"):
+            peaks.setdefault(int(row["n"]), []).append(int(row["peak"]))
+    return peaks
+
+
+def seed_peaks(repo, law: str, campaign: str | None = None, *, kept: dict | None = None,
+               rows: list[dict] | None = None) -> dict[int, list[int]]:
+    from graph_scale_dynamics.operations import kept_runs
+    if kept is None:
+        kept = kept_runs.elsewhere(repo, str(campaign), str(law)) if campaign else {}
+    found = run_rows(repo, str(law)) if rows is None else rows
+    return peaks_of_rows(counted(found, prefer=None if not campaign else str(campaign), kept=kept))
+
+
+def seed_memory(peaks: dict[int, list[int]], n: int) -> dict | None:
+    from graph_scale_dynamics.operations import depth_reach
+    held = {int(m): [int(p) for p in ([found] if isinstance(found, (int, float)) else found or []) if p]
+            for m, found in (peaks or {}).items()}
+    window = memory_windows({m: found for m, found in held.items() if found}, (), [int(n)]).get(int(n))
+    if window is None:
+        return None
+    asks = int(math.ceil(window["high"] * depth_reach.SAFETY)) if window["priced"] else int(window["high"])
+    return dict(window, asks=asks)
+
+
+def seed_sizes(repo, law: str, state: dict | None = None) -> list[dict]:
+    from graph_scale_dynamics.operations import push_ladder
+    camp = ((state or {}).get("campaigns") or {}).get(push_ladder.PUSH)
+    return [{"n": n, "peaks": sorted(found), "peak_bytes": max(found)}
+            for n, found in sorted(seed_peaks(repo, law, None if not camp else str(camp)).items())]
+
+
 def seed_windows(rows: list[dict], probes: dict[int, float] | None = None, *, sizes=RUNGS) -> dict[int, dict]:
     priced_probe = {int(n): float(s) for n, s in (probes or {}).items() if s is not None}
     whole: dict[int, list[float]] = {}
     evolved: dict[int, list[float]] = {}
-    peaks: dict[int, list[int]] = {}
+    peaks = peaks_of_rows(rows)
     for row in rows:
         spent = float(row.get("spent") or 0.0)
         if str(row.get("status")) != "done" or spent <= 0:
@@ -730,8 +773,6 @@ def seed_windows(rows: list[dict], probes: dict[int, float] | None = None, *, si
         read = row.get("probe_wall")
         whole.setdefault(n, []).append(spent + (float(read) if read is not None else priced_probe.get(n, 0.0)))
         evolved.setdefault(n, []).append(spent)
-        if row.get("peak"):
-            peaks.setdefault(n, []).append(int(row["peak"]))
     ran = sorted(whole)
     typical = {n: _upper_median(whole[n]) for n in ran}
     memory = memory_windows(peaks, ran, sizes)
@@ -760,6 +801,24 @@ def seed_windows(rows: list[dict], probes: dict[int, float] | None = None, *, si
     return dict(sorted(out.items()))
 
 
+LIST_CONTRACT = "gsd-push-list-1"
+ENDED_SHOWN = 20
+
+
+def listing(state: dict | None) -> dict:
+    if not state:
+        return {"contract": LIST_CONTRACT, "pushed": [], "now": None, "done": []}
+    pushed = entries(state)
+    now = state.get("depth_now") or None
+    held = home_of(state, now["law"]) if now and now.get("law") else None
+    if held:
+        now = dict(now, campaign=held["campaign"], label=held["label"], pushed_in=now.get("campaign"))
+    for entry in pushed:
+        entry["ceiling"] = ceiling_of(state, entry["law"])
+    return {"contract": LIST_CONTRACT, "pushed": pushed, "now": now,
+            "done": list(state.get("pushed_done") or [])[-ENDED_SHOWN:]}
+
+
 def reading(repo, state: dict | None, *, limit: int = TOP) -> dict:
     from graph_scale_dynamics.operations import dex, focus, modes, push_reach
     if not state:
@@ -767,15 +826,11 @@ def reading(repo, state: dict | None, *, limit: int = TOP) -> dict:
     study = str(state.get("study") or "")
     campaigns = dex.study_campaigns(repo, study)
     ranked = deepest(repo, campaigns)
-    pushed = entries(state)
-    now = state.get("depth_now") or None
-    held = home_of(state, now["law"]) if now and now.get("law") else None
-    if held:
-        now = dict(now, campaign=held["campaign"], label=held["label"], pushed_in=now.get("campaign"))
+    listed = listing(state)
+    pushed, now = listed["pushed"], listed["now"]
     by = {r["law"]: r for r in ranked}
     for entry in pushed:
         entry["deepest"] = (by.get(entry["law"]) or {}).get("deepest")
-        entry["ceiling"] = ceiling_of(state, entry["law"])
     marked, running = set(laws(state)), (now or {}).get("law")
     top = []
     for row in ranked[:int(limit)]:
@@ -798,7 +853,7 @@ def reading(repo, state: dict | None, *, limit: int = TOP) -> dict:
                   "ladder": push_ladder.forecast(repo, str(camp), law, ceiling=ceiling_of(state, law),
                                                  kept=push_reach.level_of(state, law)) if camp else None}
     return {"contract": CONTRACT, "pushed": pushed, "now": now, "top": top, "law": detail,
-            "laws_read": len(ranked), "slot": slot(repo, state), "done": list(state.get("pushed_done") or [])[-20:],
+            "laws_read": len(ranked), "slot": slot(repo, state), "done": listed["done"],
             "mode": modes.here(repo)}
 
 
@@ -856,4 +911,4 @@ __all__ = ["ADOPTED", "BASE", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "
            "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
            "listed", "more_seeds", "MORE_SEEDS", "move", "past", "probe_prices", "probe_state", "PROBING", "TO_PROBE", "reading", "run_rows", "run_seconds", "runs", "seed_windows", "side_by_side", "sizes", "slot", "state_of", "to", "toggle",
            "WINDOW_CONTRACT", "WINDOW_WORDS", "window_left", "COUNTED_WORDS", "MEMORY_WORDS", "counted",
-           "memory_windows", "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]
+           "memory_windows", "ENDED_SHOWN", "LIST_CONTRACT", "listing", "ONE_PRICE", "peaks_of_rows", "seed_memory", "seed_peaks", "seed_sizes", "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]

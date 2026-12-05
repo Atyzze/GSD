@@ -238,15 +238,15 @@ def asked(repo, campaign_id: str, law: str, n: int) -> int | None:
 def pushed_ask(repo, campaign_id: str, law: str, n: int, *, job_id: str | None = None) -> int | None:
     from statistics import median
 
-    from graph_scale_dynamics.operations import depth_reach
+    from graph_scale_dynamics.operations import push
     from graph_scale_dynamics.scheduling import memory
     runs = _runs(repo, campaign_id, law)
     whole: dict[int, list[int]] = {}
     for run in runs.values():
         whole.setdefault(run["n"], []).extend(run["whole"])
     typical = {m: int(median(v)) for m, v in whole.items() if v}
-    grown = depth_reach.price(typical, int(n))
-    expected = typical.get(int(n)) or (int(grown["needs_bytes"] / depth_reach.SAFETY) if grown else 0)
+    grown = push.seed_memory({m: v for m, v in whole.items() if v and int(m) < int(n)}, int(n))
+    expected = typical.get(int(n)) or (int(grown["typical"]) if grown else 0)
     mine = (runs.get(str(job_id)) or {}) if job_id else {}
     expected = max(int(expected or 0), *(int(p) for p in (mine.get("whole") or []) + (mine.get("cut") or [])), 0)
     if not expected:
@@ -269,19 +269,15 @@ def pushed(repo, campaign_id: str) -> bool:
     return callable(found) and is_push((found(str(campaign_id)) or {}).get("spec") or {})
 
 
-def typical_peaks(found: dict[int, dict]) -> dict[int, int]:
-    return {m: int(r["typical_bytes"]) for m, r in found.items() if r.get("typical_bytes")}
-
-
 def price(repo, campaign_id: str, law: str, found: dict[int, dict], n: int, reach_bytes: int, *,
-          typical: dict[int, int] | None = None) -> dict:
-    from graph_scale_dynamics.operations import depth_reach
-    typical = typical_peaks(found) if typical is None else typical
+          peaks: dict[int, list[int]] | None = None) -> dict:
+    from graph_scale_dynamics.operations import push
+    peaks = push.seed_peaks(repo, str(law), str(campaign_id)) if peaks is None else peaks
     here = found.get(int(n)) or {}
-    grown = depth_reach.price(typical, int(n))
-    grown_bytes = None if grown is None else int(grown["needs_bytes"])
+    grown = push.seed_memory({m: seen for m, seen in peaks.items() if int(m) < int(n)}, int(n))
+    grown_bytes = None if grown is None else int(grown["asks"])
     own = here.get("typical_bytes")
-    expected = int(own) if own else max(int(grown_bytes / depth_reach.SAFETY) if grown_bytes else 0,
+    expected = int(own) if own else max(int(grown["typical"]) if grown else 0,
                                         int(here.get("live_bytes") or 0), int(here.get("cut_bytes") or 0)) or None
     asks = asked(repo, campaign_id, law, int(n))
     first = max(int(asks or 0), int(grown_bytes or 0)) or expected
@@ -518,7 +514,7 @@ def _kept_words(state: dict | None, law: str, lead: bool) -> str:
 
 def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None, reach_bytes: int | None = None,
              now: float | None = None, ceiling: int | None = None, kept: str | None = None) -> dict:
-    from graph_scale_dynamics.operations import depth_reach, push, push_reach
+    from graph_scale_dynamics.operations import push, push_reach
     cores = int(workers_now if workers_now is not None else workers(repo))
     kept = push_reach.level(kept)
     room = int(reach_bytes if reach_bytes is not None else
@@ -526,10 +522,10 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
     from graph_scale_dynamics.operations import kept_runs
     held = kept_runs.elsewhere(repo, campaign_id, law)
     found = rungs(repo, campaign_id, law, kept=held)
-    typical = typical_peaks(found)
     times = [{"n": n, "seconds": r["seconds"]} for n, r in sorted(found.items()) if r.get("seconds")]
-    windows = push.seed_windows(push.counted(push.run_rows(repo, law), prefer=str(campaign_id), kept=held),
-                                push.probe_prices(repo, law))
+    seeds_counted = push.counted(push.run_rows(repo, law), prefer=str(campaign_id), kept=held)
+    peaks = push.peaks_of_rows(seeds_counted)
+    windows = push.seed_windows(seeds_counted, push.probe_prices(repo, law))
     clock = time.time() if now is None else float(now)
     at, rows, limit, under_way, last_end = clock, [], None, None, clock
     whole = _ladder(repo, campaign_id)
@@ -547,7 +543,7 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
                          "hours": None if took is None else round(took / 3600, 3),
                          "starts_utc": r.get("began_utc"), "ends_utc": r.get("ended_utc")})
             continue
-        priced = price(repo, campaign_id, law, found, n, room, typical=typical)
+        priced = price(repo, campaign_id, law, found, n, room, peaks=peaks)
         chosen = _plan_of(priced, room, cores)
         if not chosen["fits"]:
             limit = {"n": n, "needs_bytes": priced["grown_bytes"], "asked_bytes": priced["asked_bytes"],
@@ -591,8 +587,6 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
             if r is None:
                 times.append({"n": n, "seconds": took})
         rows.append(row)
-        if n not in typical and priced["grown_bytes"]:
-            typical[n] = int(priced["grown_bytes"] / depth_reach.SAFETY)
     ahead = [row for row in rows if row["state"] != "done"]
 
     def first(test) -> dict | None:
@@ -608,20 +602,20 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
     return {"contract": CONTRACT, "law": law, "campaign": str(campaign_id), "workers": cores, "reach_bytes": room,
             "kept": kept, "keeps": push_reach.KEEPS[kept],
             "rungs": rows, "limit": limit, "marks": marks, "end": end, "under_way": under_way,
-            "ceiling": _past(repo, campaign_id, law, found, whole, ceiling, room, typical, times, windows),
+            "ceiling": _past(repo, campaign_id, law, found, whole, ceiling, room, peaks, times, windows),
             "window_words": push.WINDOW_WORDS,
             "now_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(clock))}
 
 
 def _past(repo, campaign_id: str, law: str, found: dict, whole: list[int], ceiling: int | None, room: int,
-          typical: dict[int, int], times: list[dict], windows: dict[int, dict] | None = None) -> dict | None:
+          peaks: dict[int, list[int]], times: list[dict], windows: dict[int, dict] | None = None) -> dict | None:
     from graph_scale_dynamics.operations import push
     if ceiling is None:
         return None
     following = next((n for n in whole if n > int(ceiling)), None)
     out = {"n": int(ceiling), "next": following}
     if following is not None and not (found.get(following) or {}).get("seeds"):
-        priced = price(repo, campaign_id, law, found, following, room, typical=typical)
+        priced = price(repo, campaign_id, law, found, following, room, peaks=peaks)
         window = (windows or {}).get(following)
         out.update(next_bytes=priced["needs_bytes"], next_fits=priced["fits"], next_at_once=priced["at_once"],
                    next_seconds=(window["evolve"] if window else (push.run_seconds(times, following) or {})
@@ -673,4 +667,4 @@ def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
 
 __all__ = ["CEILING_RULE", "CONTRACT", "EVERY_SECONDS", "NOW", "PUSH", "PUSHED_SLACK", "SEEDS", "asked", "campaign",
            "at_once", "beside", "claim_bytes", "claim_ceiling", "deeper_where_surprised", "forecast", "is_push", "plan", "price", "pushed", "pushed_ask",
-           "reach", "room_of", "rungs", "running", "side_to", "step", "surprise", "tick", "trim", "typical_peaks", "workers"]
+           "reach", "room_of", "rungs", "running", "side_to", "step", "surprise", "tick", "trim", "workers"]

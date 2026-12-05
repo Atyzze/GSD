@@ -65,19 +65,30 @@ def seed_ceiling(room_bytes: int, quarter_bytes: int, ask_bytes: int) -> int:
     return max(int(quarter_bytes), min(int(room_bytes), int(ask_bytes)))
 
 
-def peaks_of(sizes: list[dict]) -> dict[int, int]:
-    return {int(r["n"]): int(r["peak_bytes"]) for r in sizes or [] if r.get("peak_bytes")}
+def peaks_of(sizes: list[dict]) -> dict[int, list[int]]:
+    out: dict[int, list[int]] = {}
+    for row in sizes or []:
+        found = [int(p) for p in row.get("peaks") or [] if p] or ([int(row["peak_bytes"])] if row.get("peak_bytes") else [])
+        if found:
+            out[int(row["n"])] = found
+    return out
 
 
-def needs(peaks: dict[int, int], n: int) -> dict | None:
-    from graph_scale_dynamics.operations import depth_reach
-    if int(n) in peaks:
-        return {"needs_bytes": int(peaks[int(n)]), "run": True, "from": f"its own run at N={int(n):,}"}
-    priced = depth_reach.price(peaks, int(n))
-    if priced is None:
+def _lists(peaks: dict) -> dict[int, list[int]]:
+    return {int(n): [int(p) for p in ([found] if isinstance(found, (int, float)) else found or []) if p]
+            for n, found in (peaks or {}).items() if found}
+
+
+def needs(peaks: dict, n: int) -> dict | None:
+    from graph_scale_dynamics.operations import push
+    found = push.seed_memory(_lists(peaks), int(n))
+    if found is None:
         return None
-    return {"needs_bytes": int(priced["needs_bytes"]), "run": False, "from": priced["from"],
-            "growth": priced["growth"]}
+    if not found["priced"]:
+        return {"needs_bytes": int(found["asks"]), "run": True, "from": f"its own run at N={int(n):,}"}
+    first, top = found["from"]
+    return {"needs_bytes": int(found["asks"]), "run": False, "growth": found["growth"][1],
+            "from": f"N={top:,}" if first == top else f"N={first:,} to N={top:,}"}
 
 
 def fits_at(needs_bytes: int | None, found: dict[str, int]) -> str | None:
@@ -86,18 +97,19 @@ def fits_at(needs_bytes: int | None, found: dict[str, int]) -> str | None:
     return next((kept for kept in LEVELS if int(needs_bytes) <= int(found[kept])), None)
 
 
-def largest(peaks: dict[int, int], room_bytes: int) -> int | None:
+def largest(peaks: dict, room_bytes: int) -> int | None:
     from graph_scale_dynamics.operations import depth_reach
+    peaks = _lists(peaks)
     top = max(peaks, default=None)
     if top is None or int(room_bytes) <= 0:
         return None
-    priced = depth_reach.price(peaks, int(top) * STEP)
+    priced = needs(peaks, int(top) * STEP)
     if priced is None:
         return None
-    growth = float(priced["growth"])
-    grown = float(room_bytes) / (float(peaks[top]) * depth_reach.SAFETY)
+    growth, highest = float(priced["growth"]), max(peaks[top])
+    grown = float(room_bytes) / (float(highest) * depth_reach.SAFETY)
     if grown < 1.0:
-        return int(top) if int(peaks[top]) <= int(room_bytes) else None
+        return int(top) if int(highest) <= int(room_bytes) else None
     return int(float(top) * grown ** (1.0 / growth))
 
 
@@ -152,7 +164,7 @@ def _gib(value) -> str:
 
 def words(refused: dict) -> str:
     said = (f"N={refused['n']:,} is not started: one seed would need about {_gib(refused['needs_bytes'])}, priced "
-            f"from {refused['from']}, and with {KEEPS[refused['level']]} a push may use {_gib(refused['room_bytes'])}")
+            f"from its runs at {refused['from']}, and with {KEEPS[refused['level']]} a push may use {_gib(refused['room_bytes'])}")
     if refused["fits"] is None:
         said += (f". It does not fit this host as it stands: with no reserve kept a push may use "
                  f"{_gib(refused['host_bytes'])}")

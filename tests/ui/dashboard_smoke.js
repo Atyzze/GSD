@@ -4095,6 +4095,10 @@ checkAsync('the reports page says late, not offline, while the API is busy, and 
 
 const FOCUS_PAGE = {
   contract: 'gsd-map-page-1', studies: [{ study: '174', campaigns: 11 }],
+  push: { contract: 'gsd-push-list-1', now: { law: 'e1'.repeat(32), campaign: '1', label: 'S174C1G100' },
+          pushed: [{ law: 'e1'.repeat(32), of: '1', label: 'S174C1G100', by: 'the operator', to: 4194304, ceiling: 4194304, since: '2026-11-20T07:00:00Z' },
+                   { law: 'e2'.repeat(32), of: '1', label: 'S174C1G7', by: 'class Kff5c0f: its central law, to the N limit', ceiling: 1048576, since: '2026-11-20T07:10:00Z' }],
+          done: [{ law: 'e3'.repeat(32), of: '8', label: 'S174C8G2', by: 'a lucky hit: random reads 1.621 at N=4,096', at_n: 65536, rule: 'ceiling', action: 'settled', ended_utc: '2026-11-20T08:26:02Z' }] },
   workload: { shares: { A: 0.5, N: 0.25, D: 0.25 }, split: 'A=2,D=1,N=1' },
   focus: {
     study: '174', stopped: false, campaigns: { N: '12', S: '13', D: '14' },
@@ -4141,10 +4145,11 @@ check('the Map page shows the law in focus, its rings, seeds, depth, regions, qu
                      'value="1e-9:4, 0.001:4, 0.1:8, 0.2:8"']],
     ['mapFocusList', ['C6-G1015', 'grown ring', 'N=64', 'C8-G2983', 'placed by hand', 'data-map-move=up', 'the suggested order',
                       'S176C15G3</a>', 'from S174C2G3187, 38 there', "38 <span class=muted", "in study 174's bundle", 'candidate=' + '56'.repeat(32) + '&amp;campaign=15']],
-    ['mapDepthList', ['C1-G6940', 'in the depth campaign', 'data-map-list="depth"']],
+    ['mapPushEnded', ['id=dexPushEnded', 'S174C8G2', 'a lucky hit', 'N=65,536', 'ceiling', '2026-11-20 08:26:02']],
     ['mapCurrent', ['C1-G6940', 'halving its boundaries', 'its exact parameters', 'its own seeds reproduced', 'between 0.25 and 0.3125']],
     ['mapRegions', ['GG#1', 'coupling degree_cube_sum', '1.100 to 1.300', '41 laws read its kind']],
-    ['mapDepth', ['262,144', 'C1-G6940']],
+    ['mapPush', ['id=dexPushList', 'S174C1G100', 'the operator', 'N=4,194,304', '<b>pushing now</b>', 'S174C1G7', 'its central law',
+                 'the N limit (N=1,048,576)', 'waiting', '2026-11-20 07:00:00']],
     ['mapQueue', ['C6-G1015', 'skip', 'put back', 'mapped \u00b7 GG#1']],
     ['mapDone', ['C2-G64', 'mapped as GG#1', 'sensitive to robust']]]) {
     for (const want of wants) {
@@ -4154,7 +4159,7 @@ check('the Map page shows the law in focus, its rings, seeds, depth, regions, qu
   }
   if (/focus now|stop the focus|mapSplit|type=range|mapLean/.test(html('mapQueue') + html('mapControls'))) throw new Error('the fleet\u2019s order replaces the slider, focus now, stop and the split');
   if (/depth 1 worker/.test(html('mapControls'))) throw new Error('the depth seeker is always one worker: the slider does not say so');
-  for (const id of ['mapCurrent', 'mapDepth', 'mapQueue', 'mapDone', 'mapFocusList', 'mapDepthList']) {
+  for (const id of ['mapCurrent', 'mapPush', 'mapPushEnded', 'mapQueue', 'mapDone', 'mapFocusList']) {
     if (!/<a class="candidate-link map-law" href="[^"]*candidate=/.test(html(id))) throw new Error(`${id}'s laws do not link to their law page: ${html(id).slice(0, 300)}`);
   }
   if (!/disabled/.test(html('mapFocusList').split('data-map-move=up')[1] || '')) throw new Error('the first law of a list cannot move up');

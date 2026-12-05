@@ -57,7 +57,7 @@
     const z=d&&d.zone_now;if(!z)return '';
     if(z.error)return `<div class="map-zone-now warn">the zone's live reading failed: ${esc(z.error)}</div>`;
     const w=z.workers||{}, an=z.analyses||{}, zone=z.zone;
-    const who=['the N-push','zone','zone seeds','depth','Dex laws','blind','other'].filter(k=>w[k]).map(k=>`${esc(k)} <b>${esc(num(w[k]))}</b>`).join(' · ')||'<b class=warn>nothing running</b>';
+    const who=['the N-push','class','zone','zone seeds','depth','Dex laws','blind','standing controls','other'].filter(k=>w[k]).map(k=>`${esc(k)} <b>${esc(num(w[k]))}</b>`).join(' · ')||'<b class=warn>nothing running</b>';
     const asked='';
     const first=z.zone_first||{}, behind=((first.N||{}).waiting||0)+((first.S||{}).waiting||0);
     const earlier=(z.running||[]).filter(r=>/^an earlier law/.test(r.part||'')).length;
@@ -338,13 +338,15 @@
     const touch=((d.focus.touching)||[]).map(t=>`<li>${esc(t.regions[0])} (${esc(t.kinds[0])}) and ${esc(t.regions[1])} (${esc(t.kinds[1])}) overlap in every coupling: a boundary lies between them</li>`).join('');
     return list.map(r=>`<div class=map-region><div><b>${esc(r.name)}</b> <span class=muted>${esc(r.kind)} · ${esc(r.members)} laws read its kind · from ${esc((r.labels||[]).join(', '))}${r.alike_to!=null?` · every ring to ${esc(r.alike_to)} alike`:''} · ${esc((r.boundaries||[]).length)} boundaries${Object.keys(r.cores||{}).length?` · core terms: ${Object.entries(r.cores).map(([l,c])=>`${esc(c.join(', ')||'none alone')} (${esc(l)})`).join('; ')}`:''}${r.seeded_from?` · seeded from ${esc(r.seeded_from.bundle)}`:''}</span></div>${zoneLines(r)}
       <table class=map-ranges><tbody>${Object.entries(r.ranges||{}).map(([axis,[lo,hi]])=>`<tr><td>${esc(axis)}</td><td>${rangeText(lo,hi)}</td></tr>`).join('')}</tbody></table></div>`).join('')+(touch?`<ul class=map-touching>${touch}</ul>`:'')}
-  function depthTable(d){
-    const all=Object.entries((d&&d.focus&&d.focus.contenders)||{});
-    if(!all.length)return '<div class=empty>no law is being taken deeper yet</div>';
-    const now=(d.focus.depth_now||{}).law,ended=d.focus.depth_done||{};
-    const where=law=>law===now?'<b>now</b>':ended[law]?`<span class=muted>ended${ended[law].rule?` (${esc(ended[law].rule)}${ended[law].at_n?` at N=${esc(num(ended[law].at_n))}`:''})`:''}</span>`:'<span class=muted>waiting</span>';
-    return `<table class=map-depth><thead><tr><th>law</th><th title="the depth worker takes one law at a time: the law in focus first, then the depth list in its order">depth worker</th><th>deepest</th><th>holds its kind to</th><th>invalidated at</th><th title="the next size priced from the law's own peak memory at the sizes below; past half the host's memory, the law is settled at its memory ceiling">memory ceiling</th><th>its kinds in the depth campaign</th></tr></thead><tbody>${all.map(([law,e])=>`<tr><td>${lawLink(law,e.of,e.label,e.origin)}</td><td>${where(law)}</td><td>${esc(size(e.deepest))}</td><td>${esc(size(e.holds_to))}</td><td>${e.invalidated_at!=null?`<b class=warn>${esc(num(e.invalidated_at))}</b>`:'no'}</td><td>${ceilingText(e.ceiling)}</td><td class=muted>${Object.entries(e.kinds||{}).map(([n,k])=>`${esc(num(n))} ${esc(k)}`).join(' · ')}</td></tr>`).join('')}</tbody></table>`}
-  function ceilingText(c){if(!c)return '<span class=muted>not reached</span>';const g=b=>`${(+b/2**30).toFixed(1)} GiB`;return `<b class=warn title="priced from its own peaks at ${esc(c.from||'the sizes below')}, growth ${esc(c.growth)}; ${c.share!=null?`${esc(Math.round(100*c.share))}% of the host's ${esc(g(c.total_bytes||0))}`:`the host's reach ${esc(g(c.reach_bytes||0))} with ${esc(g(c.free_bytes||0))} kept free`}">settled at N=${esc(num(c.reached))}</b>: N=${esc(num(c.next_n))} needs ${esc(g(c.needs_bytes))}, ${esc(g(c.reach_bytes||0))} reachable`}
+  function pushList(d){
+    const p=(d&&d.push)||{},rows=p.pushed||[],now=(p.now||{}).law;
+    if(!rows.length)return '<div class=empty>no law is on the push list</div>';
+    const to=e=>e.to?`N=${esc(num(e.to))}`:`the N limit${e.ceiling?` (N=${esc(num(e.ceiling))})`:''}`;
+    return `<table class=map-queue id=dexPushList><thead><tr><th></th><th>law</th><th title="who put the law on the list: the operator, a class’s central law, a lucky hit of the scouts">put there by</th><th>pushed to</th><th title="the push runs the first law of the list; the rest wait in this order, their runs kept">where it stands</th><th>since</th></tr></thead><tbody>${rows.map((e,i)=>`<tr><td class=muted>${i+1}</td><td>${lawLink(e.law,e.of,e.label,e.origin)}</td><td>${esc(e.by||'')}</td><td>${to(e)}</td><td>${e.law===now?'<b>pushing now</b>':'<span class=muted>waiting</span>'}</td><td class=muted>${esc(String(e.since||'').replace('T',' ').replace('Z',''))}</td></tr>`).join('')}</tbody></table>`}
+  function pushEnded(d){
+    const rows=((d&&d.push)||{}).done||[];
+    if(!rows.length)return '<div class=empty>no push has ended yet</div>';
+    return `<table class=map-queue id=dexPushEnded><thead><tr><th>law</th><th>put there by</th><th>ended at</th><th>why</th><th>when</th></tr></thead><tbody>${rows.slice().reverse().map(e=>`<tr><td>${lawLink(e.law,e.of,e.label,e.origin)}</td><td>${esc(e.by||'')}</td><td>${e.at_n?`N=${esc(num(e.at_n))}`:'<span class=muted>no size</span>'}</td><td>${esc(e.rule||e.action||'')}</td><td class=muted>${esc(String(e.ended_utc||'').replace('T',' ').replace('Z',''))}</td></tr>`).join('')}</tbody></table>`}
   function queue(d){
     const q=(d&&d.focus&&d.focus.queue)||[];
     if(!q.length)return '<div class=empty>the queue arrives with the focus’s first step</div>';
@@ -421,7 +423,7 @@
     {const el=document.getElementById('dexFound');if(el)foundOpen=!!el.open}
     const at=Date.parse(String((data&&data.zone_now&&data.zone_now.at)||''));if(isFinite(at))offsetMs=Date.now()-at;
     if(!typing)put('mapControls',controls(data));
-    put('mapSync',syncPanel(data));put('mapGroups',groupsPanel(data));put('mapCurrent',current(data));put('mapWorking',working(data));put('mapRegions',regions(data));put('mapDepth',depthTable(data));put('mapQueue',queue(data));put('mapFocusList',listTable(data,'focus'));put('mapDepthList',listTable(data,'depth'));put('mapDone',done(data));put('mapRunOn',runOn(data));put('mapSeed',dexCheck(data)+seeds(data));
+    put('mapSync',syncPanel(data));put('mapGroups',groupsPanel(data));put('mapCurrent',current(data));put('mapWorking',working(data));put('mapRegions',regions(data));put('mapPush',pushList(data));put('mapQueue',queue(data));put('mapFocusList',listTable(data,'focus'));put('mapPushEnded',pushEnded(data));put('mapDone',done(data));put('mapRunOn',runOn(data));put('mapSeed',dexCheck(data)+seeds(data));
     document.querySelectorAll('.map-import-tick').forEach(t=>{const k=t.getAttribute('data-import-name');if(k in pendingTicks)t.checked=!!pendingTicks[k]});
     wire();
     if(!ticking&&typeof setInterval==='function'){ticking=true;setInterval(tick,1000)}}
