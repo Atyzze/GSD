@@ -108,6 +108,24 @@ def test_p10_holds_only_when_every_campaign_but_the_dex_s_runs_from_seed_3(tmp_p
     assert R.p10(focus_of, {})["holds"] is None
 
 
+def test_p10_counts_the_two_campaigns_that_verify_the_record_and_names_the_standing_controls_apart(tmp_path):
+    focus_of = {"dex_check": {"campaign": "7"}, "campaigns": {"N": "5", "S": "6", "E": "9", "V": "10"}}
+    assert R.verifying_campaigns(focus_of) == ["7", "10"]
+    root = _bundle(tmp_path / "a", {"7": [0, 1, 2], "10": [0, 1, 2], "9": [3, 4, 5], "1": [3, 4, 5], "8": [0, 1, 2]})
+    (root / "study.json").write_text(json.dumps({"campaigns": [
+        {"campaign_id": "8", "name": "campaign-standing-controls"}, {"campaign_id": "9", "name": "study 187: edges"}]}))
+    assert R.controls_campaigns(root) == ["8"] and R.controls_campaigns(tmp_path / "none") == []
+    held = R.p10(focus_of, R.seeds_by_campaign(root), R.controls_campaigns(root))
+    assert held["holds"] is True, "the verify campaign reads the dex's zones again on the record's own seeds"
+    assert "2 campaigns of the study besides those that verify the record ran chains, every one on seeds from 3" in held["read"]
+    assert "(7, 10) on seeds [0, 1, 2], the record's own" in held["read"]
+    assert "the standing controls (campaign 8) on seeds [0, 1, 2], not judged" in held["read"]
+    as_968_read_it = R.p10({"dex_check": {"campaign": "7"}}, R.seeds_by_campaign(root))
+    assert as_968_read_it["holds"] is False and "campaign 10 on [0, 1, 2]" in as_968_read_it["read"]
+    wrong = _bundle(tmp_path / "b", {"7": [0, 1, 2], "10": [0, 1, 2], "9": [2, 3, 4]})
+    assert R.p10(focus_of, R.seeds_by_campaign(wrong), ["8"])["holds"] is False, "an edge's step on a seed of the record"
+
+
 def test_p11_is_judged_from_twenty_edges_against_the_edges_the_study_before_it_found(tmp_path):
     lines = {(f"term {i} c0", sign): (0.1 * i, 0.1 * i + 0.05) for i in range(1, 12) for sign in (1, -1)}
     before = [_zone("a" * 64, lines, dex=False)]

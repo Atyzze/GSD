@@ -8,7 +8,7 @@ CONTRACT = "gsd-fleet-mode-2"
 FLAG = "fleet_mode"
 PUSH, ZONE, BLIND = "push", "zone", "blind"
 NAMES = {PUSH: "the N-push", ZONE: "the zone search", BLIND: "the blind ladder"}
-ZONE_PARTS = ("N", "S", "E")
+ZONE_PARTS = ("N", "S", "E", "V")
 
 
 def zone_work(state: dict) -> str | None:

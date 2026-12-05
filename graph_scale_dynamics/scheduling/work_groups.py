@@ -10,13 +10,13 @@ BLIND, MAP = "A", "B"
 NEIGHBOURS, DEPTH, PUSHED = "N", "D", "P"
 LAWS_IN_KINDS = ("seed",)
 FOCUS_KIND = "focus"
-ZONE_PARTS = ("N", "S", "E")
+ZONE_PARTS = ("N", "S", "E", "V")
 BEHIND = 10_000_000_000
 ZONE_TIER, DEPTH_TIER, DEX_TIER, BLIND_TIER, LEFTOVER_TIER = range(5)
 TIER_NAMES = ("the zone of the law in focus", "the N-push", "the Dex laws read again", "the blind draw",
               "earlier laws' leftovers")
 TIER_SQL = ("CASE WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='focus' "
-            "AND (c.spec_json::jsonb #>> '{study_design,focus,part}') IN ('N','S','E') THEN 0 "
+            "AND (c.spec_json::jsonb #>> '{study_design,focus,part}') IN ('N','S','E','V') THEN 0 "
             "WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='focus' "
             "AND (c.spec_json::jsonb #>> '{study_design,focus,part}') IN ('D','P') THEN 1 "
             "WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='seed' THEN 2 ELSE 3 END")

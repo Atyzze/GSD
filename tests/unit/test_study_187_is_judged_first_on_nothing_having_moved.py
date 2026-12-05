@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
+
 from tools import study_185_reading as R185
 from tools import study_187_reading as R
 
@@ -47,12 +49,28 @@ def test_187_s_third_criterion_reads_the_stabilization_first_and_the_edges_again
     assert f"{R.LAW_SHARE:.0%}" == "50%" and f"from {'twenty' if R.EDGES_AT_LEAST == 20 else '?'} edges" in third["predictions"]["P11"]
     for given in ("--recorded <186's dex>", "--dex <187's dex>", "--control <186's last bundle>"):
         assert given in third["read_on"], given
-    assert R.CRITERION.endswith("study_187_criterion_3.json") and R.criterion() == third
     assert third["committed_utc"] > second["committed_utc"] and "before any law" in third["committed_before"]
     laws = third["one_reading"]["laws"]
     assert len(laws) == 19 and all(len(law) == 64 and code.startswith("S18") for law, code in laws.items())
+
+
+def test_187_s_fourth_criterion_changes_only_how_p10_names_the_campaigns_there_are():
+    third = json.loads((READINGS / "study_187_criterion_3.json").read_text(encoding="utf-8"))
+    fourth = json.loads((READINGS / "study_187_criterion_4.json").read_text(encoding="utf-8"))
+    assert fourth["supersedes"] == ["graph_scale_dynamics/resources/readings/study_187_criterion_3.json"]
+    assert fourth["design_sha256"] == third["design_sha256"] and fourth["one_reading"] == third["one_reading"]
+    assert tuple(fourth["predictions"]) == R.JUDGED
+    moved = {name for name in R.JUDGED if fourth["predictions"][name] != third["predictions"][name]}
+    assert moved == {"P10"}, "every other prediction is the third criterion's word for word, and no band moves"
+    for said in ("the dex's own and the one that reads its zones again", "the standing controls", "not judged"):
+        assert said in fourth["predictions"]["P10"], said
+    assert "second start" in fourth["committed_before"] and "could not run" in fourth["why_a_fourth"]
+    assert fourth["committed_utc"] > third["committed_utc"]
+    assert all(fourth[key] == third[key] for key in ("question", "numbers_from", "not_predicted", "passes"))
+    assert R.CRITERION.endswith("study_187_criterion_4.json") and R.criterion() == fourth
     pinned = json.loads((ROOT / "tests" / "fixtures" / "committed_readings.json").read_text(encoding="utf-8"))["files"]
-    assert R.CRITERION in pinned, "a criterion is never edited after it is committed"
+    assert R.CRITERION in pinned and "graph_scale_dynamics/resources/readings/study_187_criterion_3.json" in pinned, (
+        "a criterion is never edited after it is committed")
 
 
 def test_s1_holds_when_every_chain_run_again_the_same_way_is_the_record_s_to_the_bit():
@@ -129,3 +147,15 @@ def test_the_stabilization_is_said_first_and_not_judged_until_both_dexes_are_giv
     part = {"chains": [_chain(**HERE)], "rungs": [], "laws": {}}
     again = R.read(tmp_path, new=part, was={"chains": [_chain(final_edges=1)], "rungs": [], "laws": {}})
     assert again["predictions"]["S1"]["holds"] is False and R.verdict(again) == "fails"
+
+
+def test_a_judged_reading_names_the_four_files_it_was_read_on_and_every_prediction():
+    found = {"study": "187", "build": 968, "read_utc": "2026-12-06T10:00:00Z", "not_predicted": {"ticks": {}},
+             "predictions": {name: {"holds": True, "read": "as predicted"} for name in R.JUDGED}}
+    files = {"bundle": "study_187_a", "recorded": "dex_186_a", "dex": "dex_187_a", "control": "study_186_a"}
+    held = R.judged(found, files)
+    assert held["contract"] == "gsd-study-187-judged-1" and held["criterion"] == R.CRITERION
+    assert held["verdict"] == "passes" and held["said_first"] == ["S1", "S2", "S3"] and held["read_on"] == files
+    assert tuple(held["predictions"]) == R.JUDGED and held["study_build"] == 968
+    with pytest.raises(ValueError, match="not given: control, dex"):
+        R.judged(found, {"bundle": "study_187_a", "recorded": "dex_186_a"})

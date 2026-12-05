@@ -33,6 +33,46 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 959 to 969
+
+* **A study is started once in the sandbox before it is handed over.** 187 is the first study on other seeds than
+  the record's, and it alone makes the verify campaign. That campaign was on no list of what the fleet may run
+  (`modes.ZONE_PARTS`, `work_groups.ZONE_PARTS`, `zone_search.owned`), so on 968 the operator's 187 stood still
+  after four laws with 1,464 runs queued and 16 workers idle. Every test passed: none took a run as a worker would
+  while the dex was checked. A dry run of the reader is not a run of the study. `main.py run --study <N>` under the
+  tree, two workers, the operator's dex in the folder's `import/`, shows in twenty minutes what the host shows
+  (`docs/agent/ENVIRONMENT.md`, section 9); the paths a study takes that none before it took are listed first.
+* **A letter added to one list is added to every list that reads it.** Part V was given a campaign (935) and never
+  a mode, a tier or an owner; three lists of the focus's parts lived in three files. When a kind of campaign is
+  made, grep for every place that names its siblings.
+* **A prediction is read against what a real folder holds, not only against its wording.** P10 said "every chain
+  this folder runs outside the dex's own campaign"; a real 187 has a second campaign on the record's seeds and the
+  standing controls, in every folder since 542. The stalled bundle showed it in a minute; the criterion had been
+  through three versions without it.
+* **Run a criterion's reader on the study before it, before the criterion is committed.** 968's dry run of 187's
+  reader on 186's last bundle changed two predictions that could not have told anything: P11 read the dex's edges,
+  of which a study finds only about 55% again on the very same seeds, and P3's band (18 to 30, from 184) had already
+  failed on 186 (33). A dry run costs a minute; a study judged on a prediction that cannot tell costs the study.
+* **A finding is carried to every committed criterion that reads the same thing, the build it is found.** 958 found
+  that a dex's mapped zone carries the edges of the study that first mapped it, and mended 186's P5; 187's P11,
+  written at 957, went on reading those edges until 968.
+* **Where two rows can answer one key, the first is not the answer.** `study_compare.rungs` takes the first reading
+  a dex lists of a chain set; a dex can list a reading of a campaign's longer runs under its shorter runs' chains,
+  and 8 of 3,197 readings between 186's own two dexes came out "apart" that were not. Compare with each, and say
+  how many matched another than the first.
+* **A sentence written into a criterion is checked against the data the same hour.** 968's first draft said 186 had
+  judged thirteen zones' steps against a shorter reading of their centres; the dex's zones showed those laws are
+  members, not what a step is judged against. It was out before the commit because the draft was read against the
+  zones before it was pinned.
+* **A file can be pinned by more than the freeze.** 964 edited a predictor its own test pins by hash; 965 moved the
+  schema past `SHIPPED_SCHEMA_SHA256`. Before editing a file, grep the tests for its name.
+* **What looks dead is read by another name first.** 966 set out to archive about fifty tools and found two plainly
+  free; the depth worker's state was alive under the push. Say what was found, not what the plan counted on.
+* **A number in the notes is measured, and a claim about a log is read from the log.** "About 1,300 lines out" was
+  1,160; "the gate's slowest tests are listed" was not so (the log keeps a lane's output only when it fails).
+* **After a release the tree holds the wheel's `build/` folder.** Remove it before running tests by hand:
+  `tests/contract/test_the_operator_is_they.py` reads every tracked-looking text under the tree.
+
 ## From the session of 958
 
 * **Read which dex a study read in before reading it against one.** 186's criterion names the record's dex 185 of the

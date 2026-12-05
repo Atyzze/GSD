@@ -87,7 +87,8 @@ def roles_of(repo, state: dict) -> dict[str, str]:
         kind = design.get("kind")
         if kind == F.KIND:
             part = (design.get("focus") or {}).get("part")
-            role = {F.NEIGHBOURS: ZONE, F.SEEDS: ZONE_SEEDS, F.DEPTH: DEPTH, "E": ZONE, "P": PUSHED}.get(part, OTHER)
+            role = {F.NEIGHBOURS: ZONE, F.SEEDS: ZONE_SEEDS, F.DEPTH: DEPTH, "E": ZONE, "V": DEX,
+                    "P": PUSHED}.get(part, OTHER)
         else:
             role = {"seed": DEX, "blind": BLIND}.get(kind, OTHER)
         out[str(campaign["campaign_id"])] = role

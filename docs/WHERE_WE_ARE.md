@@ -1,4 +1,4 @@
-# Where we are, at build 968
+# Where we are, at build 969
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -40,7 +40,7 @@ Study 186, the proof run, ran on 957 and read in your dex 185 of the 4th at 07:5
 Your bundle of the 5th at 08:26Z reads as 959 judged it: the comparison again gives the same P1 to P5, P4 on 11,151 decisions with none apart; no zone, edge or class was added in its last 7.7 hours, which went to the push and to blind scouting (1,148 laws, five finds: a ring from empty, four lattices held still). The ladder and the ring beside its read-in (310 laws at 4,096) add almost nothing: most read no dimension, the ring's line is the ring kept, and they set 8 laws apart from their class, 4 of them only on some seeds.
 None of their laws makes a dimension above 1 from empty or random.
 **At 961 a law is read one way at a size**: each seed from its longest run in the study. On 186's last bundle (11:57Z, sent as you closed it) it moves 19 of the read-in's 334 laws: the 11 central laws above go back to the record's numbers, and 2 central laws and 6 others are read from longer runs than any dex read them on.
-**187 is ready to start (968)**: its third criterion is committed, and its reader ran dry on 186's last bundle as if it were 187's: 38,156 of 38,156 chains to the bit, 1,720 of 1,720 rung readings, 293 of 293 laws' words. The dry run also showed that a dex keeps a zone's first mapping: 45 of the 50 zones dex 186 records edges for carry edges from studies 178 to 184, and on the same seeds 186 found only 39 of 71 of those within a step, while it found all 73 of the edges 185 found itself. So 187's edge question is read against the edges 186 found.
+**187's first start, on 968, stood still after four laws**: the campaign that reads one law of each zone again on the record's seeds, which only 187 makes, was not on the list the fleet may run while the dex is checked. 969 mends it, and 187 was started here in the sandbox with your dex to see it pass that point. Its criterion is committed (the fourth: P10 worded for the campaigns 187 has), and its reader ran dry on 186's last bundle as if it were 187's: 38,156 of 38,156 chains to the bit, 1,720 of 1,720 rung readings, 293 of 293 laws' words. The dry run also showed that a dex keeps a zone's first mapping: 45 of the 50 zones dex 186 records edges for carry edges from studies 178 to 184, and on the same seeds 186 found only 39 of 71 of those within a step, while it found all 73 of the edges 185 found itself. So 187's edge question is read against the edges 186 found.
 
 ## What they show
 
@@ -58,7 +58,7 @@ counts count every seed; the folder's score counts only seeds that stopped chang
 68% to 81% of the way there from empty, worse as N grows. **The planted control (923)** says the moves are not what
 stops it at small sizes: told each edge of a known graph by the energy, the chain from empty rebuilt it edge for edge on 53 of 53 runs, in the moves counting gives, inside the budget to 1,024. By that count it would take 16 budgets at 4,096 and 2,306 at a million: above 1,024 only a law's own slope can lead a graph to a geometry. **And P1's slope does not (924)**: it keeps a torus it is given whole from beta 2 to zero, melts it at beta 1, and mends none: of 320 chains started with 1 in 256 to 1 in 4 of the edges rewired, none came back to the torus's energy, by its own moves or the local walk; with a quarter rewired it ends where the chain from empty ends. **Nor does any keeper of the dex (926)**: of 150 parked keepers on 175 lattices, with 1 edge in 256 rewired, none mends, 3 clear the damage, 84 spread it and 77 lose more than half of the lattice to it: a keeper keeps what is perfect. **Nor does any zone's central law (940)**: 45 laws of 185's dex at all six lattices, 1 edge in 256 and 1 in 16 rewired, ranked by what they heal: none mends; S184-Z21-G0 clears the square and the bcc lattice of the light damage, the probes reading both whole, and two laws keep all six lattices whole and heal none. Run ten times longer and at 16,384 (941), none mends either: most of what cleared at 250 sweeps stops clearing, and S184-Z21-G0 on bcc is the one pair that clears a light damage at every size and length with the probes reading it whole. **Nor do longer runs or a slow cooling (945)**: a hundred times the sweeps brings P1 from empty to 0.78 of the torus's energy at 1,024 and 0.75 at 4,096; cooled from beta 0.5 to 8, 0.83, 0.79 and 0.73 at 16,384; its ends are a glass of squares (d_s 3.7 to 5.1, the torus 2.0). So the survey's negatives are bounded by its dynamics, and the paper must say so.
 
-## What 800 to 968 changed
+## What 800 to 969 changed
 
 The probes locked and your table installed (800 to 805); the evidence judged again on the final code (806 to 843);
 studies 174 to 177, the paper's draft, Home, the focus and the Map page (844 to 881); the dex (882) and the zone map
@@ -69,15 +69,15 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **The cleaning round is made** (961 to 967): one reading, one price, one push list, the per-seed view, no depth campaign, and 1,160 lines of code out (790 net of what was added). **968** made 187 ready. **Next: you start 187**; its bundles are read as they come and it is judged on the first one after its zoning ends (969).
-   Then what a dex records of a zone (970, on your word), the run without a dex designed (971), the replications and the paper (`docs/agent/NEXT_BUILD.md`).
+1. **The cleaning round is made** (961 to 967): one reading, one price, one push list, the per-seed view, no depth campaign, and 1,160 lines of code out (790 net of what was added). **968** wrote 187's criterion; **969** mends what stopped 187's first start and is the handover, so a new session can read it from the archive alone. **Next: you start 187 again**; its bundles are read as they come and it is judged on the first one after its zoning ends (970).
+   Then what a dex records of a zone (971, on your word), the run without a dex designed (972), the replications and the paper (`docs/agent/NEXT_BUILD.md`).
 
 ## The decision in front of you
 
-1. **Start 187**: a new folder on 968, `dex_186_2026-12-05T00-16-12Z` in its `import/`, started as study 187. Send a bundle and the dex once the read-in and the second size are done, then again once the zoning says it is done.
-2. **Two things in 187's criterion changed at 968**, each from the dry run: the edge prediction reads against the edges 186 found itself, not the dex's (above), and the zones-offered band is 26 to 43 around 186's 33 (it was 18 to 30, which 186 itself failed). Say so before you start if you want either as it was.
-3. **After 187**: should a dex record a zone's latest search instead of its first? Yours to say (970).
-4. **Merge 928 to 968**, in that order. 947 and 950 start only in a new folder (the ledger refuses an older database).
+1. **Start 187 again**: stop the folder of the first start and leave it; a new folder on 969, a dex of 186 in its `import/` (the 09:49Z one you used or the 00:16Z one: they hold the same), started as study 187. Send a bundle and the dex once the verify and the second size are done, then again once the zoning says it is done; a new session also needs the dex you read in and 186's last bundle (11:57Z) sent again.
+2. **Three things in 187's criterion changed before it runs**: at 968 the edge prediction reads against the edges 186 found itself, not the dex's (above), and the zones-offered band is 26 to 43 around 186's 33 (it was 18 to 30, which 186 itself failed); at 969 the seed-set prediction (P10) counts the two campaigns that verify the record and names the standing controls apart. Say so before you start if you want any as it was.
+3. **After 187**: should a dex record a zone's latest search instead of its first? Yours to say (971).
+4. **Merge 928 to 969**, in that order. 947 and 950 start only in a new folder (the ledger refuses an older database).
 
 ## Words you will see
 

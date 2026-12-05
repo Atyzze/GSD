@@ -686,19 +686,22 @@ the record): P1 and P2 hold, P3's 8 laws read on shorter chains than the record 
 `--was-dex` takes that one (958). The criterion is `study_186_criterion_3.json` since 952's third.
 
 **Starting study 187** (935's design, renumbered 187 at 952; the stabilization study since the cleaning round, 961
-to 967): 185's design on chains from seed 3. In a **new folder** on 968 or later (the schema moved at 965 and 966),
-with **dex 186 of 00:16Z** (`dex_186_2026-12-05T00-16-12Z`, taken before the presses) in its `import/`, `uv run
-python main.py run --allow-host <host> --study 187`. Its third criterion (`study_187_criterion_3.json`, committed at
-968 before it starts) reads first whether the cleaning moved anything on the runs 187 shares with 186 (S1 to S3:
-chains to the bit, rung readings to 12 digits, a law's words), then 185's predictions and the zone-edge question
-(P11: of the edges 186 found itself, how many are found again on seeds 3 to 5). What to expect: as 186's, but every
-campaign other than the read-in's runs its chains on seeds 3 to 5 and the blind draw on four new search seeds; the
-read-in (campaign 7; no depth campaign since 967 and no ladder and ring since 962) runs every law of the dex again
-on the record's own seeds 0 to 2; a zone's centre read on seeds 3 to 5 is not compared with the record's print.
-Send a bundle and the dex once the read-in and the second size are done (a progress reading), then the first bundle
-and dex after the zoning says it is done, or 16 hours after the second size began (the one judged). Read by `python3
-tools/study_187_reading.py <bundle> --recorded <dex 186 of 00:16Z> --dex <187's dex> --control <186's last bundle, of
-2026-12-05 11:57Z>`.
+to 967): 185's design on chains from seed 3. In a **new folder** on **969 or later** (the schema moved at 965 and
+966; on 968 a 187 stands still after four laws, its verify campaign's runs never taken), with a **dex of 186** in its
+`import/` (`dex_186_2026-12-05T00-16-12Z`, taken before the presses, or the last, of 09:49Z, which holds the same
+and two blind laws more), `uv run python main.py run --allow-host <host> --study 187`. Its fourth criterion
+(`study_187_criterion_4.json`, committed at 969 before it runs) reads first whether the cleaning moved anything on
+the runs 187 shares with 186 (S1 to S3: chains to the bit, rung readings to 12 digits, a law's words), then 185's
+predictions and the zone-edge question (P11: of the edges 186 found itself, how many are found again on seeds 3 to
+5). What to expect on a host that takes the dex as recorded: the dex's campaign runs the few laws the dex holds no
+chains for (four, in minutes); then the verify campaign ("the dex's zones read again on the record's own seeds",
+made only where the edges run on other seeds) runs one law of each zone on seeds 0 to 2, about 125 laws, every
+worker busy; then the second size, read in the edges campaign on seed 3; then the zone search, every step on seeds
+3 to 5, and the blind draw on four new search seeds. No depth campaign (967), no ladder and ring (962); a zone's
+centre read on seeds 3 to 5 is not compared with the record's print. Send a bundle and the dex once the verify and
+the second size are done (a progress reading), then the first bundle and dex after the zoning says it is done, or
+16 hours after the second size began (the one judged). Read by `python3 tools/study_187_reading.py <bundle>
+--recorded <the dex of 186 it read in> --dex <187's dex> --control <186's last bundle, of 2026-12-05 11:57Z>`; how to read what it says, and to judge it: `docs/agent/STUDY_187_READING.md`.
 
 **A law run again at the record's length** (955). Where the dex read in holds a law's chains run longer at a size
 than the dex campaign's first run, the law is run once more at that length on the same seeds before it is judged;

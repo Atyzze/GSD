@@ -28,10 +28,15 @@ every failure is a reading of other chains or of fewer seeds, named law by law
 before 187, the stabilization study (the operator, 12:01 and 12:17). **187 is ready to start (968)**: its third
 criterion (`study_187_criterion_3.json`) reads first whether the cleaning moved anything on the runs it shares with
 186 (S1 to S3), then 185's predictions and the zone-edge question against the edges 186 found itself; its reader
-ran dry on 186's last bundle (`docs/build_notes/BUILD968_NOTES.md`; next, `docs/agent/NEXT_BUILD.md`, 969 to 971).
-**A dex keeps a zone's first mapping** (found at 968): 45 of the 50 zones dex 186 records edges for carry edges of
+ran dry on 186's last bundle (`docs/build_notes/BUILD968_NOTES.md`). **187's first start, on 968, stood still**:
+its verify campaign (part V, made only by a study whose edges run on other seeds than the record's) was no campaign
+of the zone mode, so no worker could take its runs; 969 mends it (`zone_search.OWNED`, `modes.ZONE_PARTS`,
+`work_groups.ZONE_PARTS`), rehearsed 187's start in the sandbox, and words P10 for the campaigns there are
+(`study_187_criterion_4.json`). **969 is also the handover**: how 187 is read and judged is one page,
+`docs/agent/STUDY_187_READING.md`; next, `docs/agent/NEXT_BUILD.md`, 970 to 972.
+**A dex keeps a zone's first mapping** (958 saw it for 186's P5, 968 for 187's P11): 45 of the 50 zones dex 186 records edges for carry edges of
 studies 178 to 184, about 45% of which 185 and 186 each found elsewhere on the same seeds; what a dex should record
-is the operator's to say after 187 (970). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from
+is the operator's to say after 187 (971). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from
 its longest run among the campaigns of the same study and starts, its own on a tie; the pages' readings and the
 law page reads it too since 962; a campaign's own report and the decider read the campaign's own runs.
 A dex is read by `tools/dex.py register`, `tools/class_compression.py`, `tools/paper_keepers.py` and, since 945,
@@ -106,8 +111,9 @@ first half (two presses and a count dropped, the push and the controls named whe
 seed's memory (`push.ONE_PRICE`) and one push list (`push.listing`); 964 what nothing calls taken out; 965 the
 per-seed view reading the chain from empty; 966 the housekeeping (two dead tables and two tools out, the rest read
 and left with its reason); 967 no depth campaign, the push's step named for what it is, campaign where the pages said
-batch. What 929 to 968 made: `docs/WHERE_WE_ARE.md`, "What 800 to 968 changed"; in full, each build's notes. 968
-wrote 187's third criterion and ran its reader dry on 186; the operator starts 187, and 969 reads and judges it.
+batch. What 929 to 969 made: `docs/WHERE_WE_ARE.md`, "What 800 to 969 changed"; in full, each build's notes. 968
+wrote 187's third criterion and ran its reader dry on 186; 969 mends what stopped 187's first start and is the
+handover; the operator starts 187 again, and 970 reads and judges it.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -125,7 +131,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 968: `docs/WHERE_WE_ARE.md`, "What 800 to 968 changed".
+184. 928: the handover. 929 to 969: `docs/WHERE_WE_ARE.md`, "What 800 to 969 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -347,9 +353,10 @@ again after the paper's three studies, on the final probes, with a criterion wri
   186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running
   since 2026-12-04, read so far at 955, 957 and 958, judged whole at 959 on its bundle and dex taken before the
   presses and read again at 960 (the same); 187 is read against that dex, `dex_186_2026-12-05T00-16-12Z` (957), and
-  starts on 968 in a new folder as the stabilization study, its third criterion committed (968; **said at 968**: its
-  P11 reads against the edges 186 found itself and its P3 band is 26 to 43; **asked at 968**: after 187, should a
-  dex record a zone's latest search). **Answered 2026-12-05 12:17** (to six decisions of
+  starts again on 969 in a new folder as the stabilization study (its first start, on 968, stood still), its fourth
+  criterion committed (**said at 968**: its P11 reads against the edges 186 found itself and its P3 band is 26 to
+  43; **said at 969**: P10 worded for the campaigns there are; **asked at 968**: after 187, should a dex record a
+  zone's latest search). **Answered 2026-12-05 12:17** (to six decisions of
   12:05; **asked at 965 and answered 17:32**: the housekeeping of 966 before 187; **asked at 966 and answered 18:56**: the focus's depth names renamed to the push before 187, and campaign the pages' one word, both made at 967): the ladder and ring campaign and the recompute press dropped, the tools of finished pilots and studies
   archived, the standing controls' ladder to 1,048,576, one price of a seed's memory for the table and the push, the
   pages saying class and zone; the order 961, 962, 963, then 187. **Asked at 961 and answered 20:11**: the cleaning is done; 968 is the build 187 starts on. **Asked at 954**:
@@ -389,6 +396,7 @@ Builds go on without them while nothing waits on them.
 | the project on one page, in the operator's words | `docs/WHERE_WE_ARE.md` |
 | where the project is heading: zones, their behaviour, how one is mapped | `docs/agent/ZONE_MAP.md` |
 | the next build, how to make and release one | `docs/agent/NEXT_BUILD.md` |
+| study 187 read and judged: the files, the command, what is not a fault | `docs/agent/STUDY_187_READING.md` |
 | the paper, a working draft resting on the baseline, claiming nothing | `docs/paper/GSD_PAPER.md` |
 | how the operator sends, decides and wants answers | `docs/agent/WORKING_WITH_THE_OPERATOR.md` |
 | the cold start, and the sandbox's traps | `docs/agent/ENVIRONMENT.md`, section 10 |

@@ -2363,6 +2363,15 @@ made; a time without a Z is the operator's local time.
   and its reader run dry on 186's last bundle. Told the same hour what the dry run changed in it (P11 against the
   edges 186 found itself, P3's band around 186's 33) and asked, for after 187, whether a dex should record a zone's
   latest search.
+* **A handover build before 187 is read** (2026-12-05 21:37, on what to send back: "can we get a handover build
+  instead? so that a new agent can pick up from a clean context"): 969; 187's reading and judging moves to 970, in
+  a new session, from the archive and four files.
+* **187's first start stood still** (2026-12-05 21:45, with its bundle of 20:43Z, the System page's JSON and two
+  screenshots: "this build is supposed to be a cleanup but ... its less solid than the previous build .... it doesnt
+  even start the proper work and idles at 0 workers ... except for 1 or 2 laws it did start"): the verify campaign,
+  made only by a study on other seeds than the record's, could not be run by the fleet; 969 mends it, rehearses the
+  start in the sandbox, and the handover build carries both. The standard it sets: a build that starts a study is
+  started once here first.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

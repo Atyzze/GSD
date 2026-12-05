@@ -27,6 +27,20 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
 
 ## 9 Habits and traps
 
+* **Starting a study here, to see it run** (969). As the user, from the tree, with `GSD_INTEGRATION_TEST=1`,
+  `GSD_TEST_SCHEMA=<name>` and `PYTHONDONTWRITEBYTECODE=1`: make the schema (`connect_database("folder")`, `CREATE
+  SCHEMA <name>`), then `python3 main.py --var .study_twice_<x>/var init`, the same with `benchmark`, then `run
+  --study <N> --workers 2 --wall <seconds> --no-dashboard --no-browser --no-power-telemetry`, detached. The state
+  folder must lie under the tree (`.study_twice_*/` is ignored); a dex goes in `.study_twice_<x>/import/`. It stops
+  by itself at the wall and the same command takes it up again. Read it meanwhile with
+  `Repo("folder-schema:<name>")`: `repo.all_campaigns()`, the `jobs` table by campaign and status,
+  `focus.load(repo)` (events, `dex_check`, `register`), `modes.here(repo)`. Do not edit the tree while it runs, and
+  remove the folder and `DROP SCHEMA <name> CASCADE` before a lane. Two cores do in twenty minutes what the host
+  does in two; to see one law through, lower its queued runs' `priority`.
+* **After a release the tree holds `build/`**, the wheel's leftover: remove that one folder by its full path before
+  running tests by hand (a contract test reads its texts), then `chown -R claude:claude` the tree.
+* **A removal by wildcard after a `cd` can be refused by the session's own safety check**, and the whole command
+  with it, a commit in the same line included: unpack into a fresh `mktemp -d` and keep removals to one full path.
 * **`gh pr create` is refused here** (its GraphQL call answers 403 through the proxy); the REST call opens the
   pull request: step 14.
 * **A sandbox on a Sapphire Rapids Xeon reads one cell's last digit otherwise** (918): numpy's bundled OpenBLAS

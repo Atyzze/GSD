@@ -69,7 +69,7 @@ def test_a_design_s_first_seed_moves_every_campaign_but_the_dex_s_and_two_seed_s
 
 
 def test_study_187_verifies_the_dex_on_the_record_s_seeds_in_a_campaign_of_its_own_and_searches_on_seeds_from_3(
-        isolated_postgres_schema, tmp_path):
+        isolated_postgres_schema, tmp_path, monkeypatch):
     import shutil
 
     from graph_scale_dynamics.db.repo import Repo, init_db
@@ -97,6 +97,26 @@ def test_study_187_verifies_the_dex_on_the_record_s_seeds_in_a_campaign_of_its_o
         assert register.bought_again(repo, state, k1) == verify
         sampled = sorted({int(job["seed"]) for job in repo.jobs(verify, candidate_id=k1)})
         assert sampled == [0, 1, 2], "the dex's sample runs on the record's own seeds"
+        from graph_scale_dynamics.operations import modes
+        from graph_scale_dynamics.scheduling import memory as M
+        from graph_scale_dynamics.scheduling import work_groups, worker_count
+        from graph_scale_dynamics.services.worker import main as W
+        spec = (repo.campaign(verify) or {}).get("spec")
+        assert zone_search.owned(spec), "the focus buys its runs whole, as the edges campaign's: no engine pass"
+        assert modes.kind_of(spec) == modes.ZONE
+        assert work_groups.tier_of({"design_kind": "focus", "focus_part": zone_search.VERIFY}) == work_groups.ZONE_TIER
+        mode = modes.keep(repo, state)
+        assert mode["mode"] == modes.ZONE and mode["why"] == "the dex read in is being checked"
+        assert verify in mode["campaigns"], "while the dex is checked the fleet runs the campaign that checks it"
+        repo.set_flag(worker_count.MOST_FLAG, "32")
+        repo.set_flag(worker_count.FLAG, "16")
+        monkeypatch.setattr(M, "memory_pressure_snapshot", lambda: {"available": False})
+        monkeypatch.setattr(M, "system_memory", lambda: M.MemorySnapshot(total=98746621952, available=60 * 10 ** 9))
+        monkeypatch.setattr(W, "predicted_claim_peak_bytes", lambda conn, **kw: 10 ** 8)
+        monkeypatch.setattr(W, "hard_process_limit_bytes", lambda spec, **kw: None)
+        taken = W.claim_simulation_for_owner(repo, "executor-0-1")
+        assert taken is not None and str(taken["campaign_id"]) == verify and str(taken["candidate_id"]) == k1, (
+            "a worker takes the verify campaign's run: on 968 none could, and study 187 stood still")
         law = zone_search.bought(repo, edges, json.loads(json.dumps(H12)), 64, seeds=3)
         assert sorted(int(job["seed"]) for job in repo.jobs(edges, candidate_id=law, n=64)) == [3, 4, 5]
 

@@ -15,7 +15,8 @@ from tools import conditions_reading as R  # noqa: E402
 from tools import study_185_reading as B  # noqa: E402
 
 CONTRACT = "gsd-study-187-reading-2"
-CRITERION = "graph_scale_dynamics/resources/readings/study_187_criterion_3.json"
+JUDGED_CONTRACT = "gsd-study-187-judged-1"
+CRITERION = "graph_scale_dynamics/resources/readings/study_187_criterion_4.json"
 FIRST_SEED = 3
 LAW_SHARE, EDGES_AT_LEAST = 0.5, 20
 WORDS_AT, LAWS_AT_LEAST = 4096, 10
@@ -43,19 +44,37 @@ def seeds_by_campaign(root: Path) -> dict[str, set[int]]:
     return found
 
 
-def p10(focus: dict, seeds: dict[str, set[int]]) -> dict:
+def verifying_campaigns(focus: dict) -> list[str]:
     home = str((focus.get("dex_check") or {}).get("campaign") or "")
+    again = str((focus.get("campaigns") or {}).get("V") or "")
+    return [campaign for campaign in dict.fromkeys((home, again)) if campaign]
+
+
+def controls_campaigns(root: Path) -> list[str]:
+    from graph_scale_dynamics.operations import standing_controls
+    path = Path(root) / "study.json"
+    if not path.is_file():
+        return []
+    held = json.loads(path.read_text(encoding="utf-8")).get("campaigns") or []
+    return [str(entry.get("campaign_id")) for entry in held if str(entry.get("name")) == standing_controls.NAME]
+
+
+def p10(focus: dict, seeds: dict[str, set[int]], controls=()) -> dict:
+    verifying, controls = verifying_campaigns(focus), [str(c) for c in controls]
     if not seeds:
         return _judge(None, "no chain has run yet")
-    below = {campaign: sorted(s for s in held if s < FIRST_SEED) for campaign, held in seeds.items()
-             if campaign != home}
+    own = {campaign: held for campaign, held in seeds.items() if campaign not in verifying and campaign not in controls}
+    below = {campaign: sorted(s for s in held if s < FIRST_SEED) for campaign, held in own.items()}
     below = {campaign: held for campaign, held in below.items() if held}
-    record = sorted(s for s in seeds.get(home, set()))
-    ran = sum(1 for campaign in seeds if campaign != home)
-    said = (f"{ran} campaigns besides the dex's ran chains, "
+    record = sorted(set().union(*(seeds.get(campaign, set()) for campaign in verifying)))
+    beside = {campaign: sorted(seeds[campaign]) for campaign in controls if seeds.get(campaign)}
+    said = (f"{len(own)} campaigns of the study besides those that verify the record ran chains, "
             + ("every one on seeds from 3" if not below else
                "on seeds below 3: " + "; ".join(f"campaign {c} on {s}" for c, s in sorted(below.items())))
-            + f"; the dex's campaign ({home or 'not named'}) on seeds {record or 'none yet'}, the record's own")
+            + f"; the campaigns that verify the record ({', '.join(verifying) or 'not named'}) on seeds "
+            f"{record or 'none yet'}, the record's own"
+            + "".join(f"; the standing controls (campaign {c}) on seeds {s}, not judged"
+                      for c, s in sorted(beside.items())))
     if not record:
         return _judge(None if not below else False, said)
     return _judge(not below and all(s < FIRST_SEED for s in record), said)
@@ -219,7 +238,7 @@ def read(root: Path, recorded: list[dict] | None = None, *, control: list[dict] 
     found = B.read(root)
     found.update(contract=CONTRACT, criterion=CRITERION)
     found["predictions"].update(stable(new, was, str(found["study"]), criterion()["one_reading"]["laws"]),
-                                P3=p3(focus), P10=p10(focus, seeds_by_campaign(root)),
+                                P3=p3(focus), P10=p10(focus, seeds_by_campaign(root), controls_campaigns(root)),
                                 P11=p11(focus, control, root, recorded))
     return found
 
@@ -227,6 +246,17 @@ def read(root: Path, recorded: list[dict] | None = None, *, control: list[dict] 
 def verdict(found: dict) -> str:
     judged = [found["predictions"][name]["holds"] for name in JUDGED]
     return "fails" if False in judged else "passes" if all(h is True for h in judged) else "is not judged yet"
+
+
+def judged(found: dict, read_on: dict[str, str]) -> dict:
+    missing = sorted(name for name in ("bundle", "recorded", "dex", "control") if not read_on.get(name))
+    if missing:
+        raise ValueError(f"a judged reading is read on all four files; not given: {', '.join(missing)}")
+    return {"contract": JUDGED_CONTRACT, "study": str(found["study"]), "criterion": CRITERION,
+            "reader": CONTRACT, "study_build": found.get("build"), "read_utc": found.get("read_utc"),
+            "read_on": dict(read_on), "verdict": verdict(found), "said_first": list(STABLE),
+            "predictions": {name: found["predictions"][name] for name in JUDGED},
+            "not_predicted": found.get("not_predicted") or {}}
 
 
 def render(found: dict) -> str:
@@ -251,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dex", type=Path, help="the dex this folder writes (187's), for S1 to S3")
     parser.add_argument("--control", type=Path, help="the last bundle of the study it is read against (186's), for P11")
     parser.add_argument("--json", type=Path)
+    parser.add_argument("--judged", type=Path, help="write the judged reading here: needs all four files")
     args = parser.parse_args(argv)
     from tools.replay_bundle import study_root
     from tools.seed_edges import zones_of
@@ -263,6 +294,10 @@ def main(argv: list[str] | None = None) -> int:
                  control=zones_of(args.control) if args.control else None, new=new, was=was)
     if args.json:
         args.json.write_text(json.dumps(found, indent=1, default=str) + "\n", encoding="utf-8")
+    if args.judged:
+        given = {"bundle": args.bundle, "recorded": args.recorded, "dex": args.dex, "control": args.control}
+        held = judged(found, {name: Path(path).name for name, path in given.items() if path})
+        args.judged.write_text(json.dumps(held, indent=1, default=str) + "\n", encoding="utf-8")
     print(render(found))
     return 0
 
