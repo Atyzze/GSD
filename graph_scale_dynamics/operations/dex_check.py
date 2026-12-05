@@ -314,7 +314,8 @@ def longer_owed(recorded_rows: list[dict], own: list[dict], laws: list[str], lev
     return out
 
 
-def buy_longer(repo, campaign_id: str, law: str, n: int, sweeps: int, seeds: list[int]) -> int | None:
+def buy_longer(repo, campaign_id: str, law: str, n: int, sweeps: int, seeds: list[int], *,
+               by: str = "the dex check") -> int | None:
     from graph_scale_dynamics.decisions.engine import Policy
     from graph_scale_dynamics.domain.model import RUNNING_CANDIDATE_STATES, CandidateState
     from graph_scale_dynamics.operations import push_ladder
@@ -330,7 +331,7 @@ def buy_longer(repo, campaign_id: str, law: str, n: int, sweeps: int, seeds: lis
         return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=len(seeds),
                                        work_budget=int(work_budget(store.spec, int(n)) * scale), queue_order=0,
                                        longer=True, longer_to=int(sweeps), budget_scale=scale,
-                                       named=[int(seed) for seed in seeds], by="the dex check") or 0)
+                                       named=[int(seed) for seed in seeds], by=by) or 0)
 
 
 def verdict_of(check: dict | None) -> str:
@@ -634,7 +635,7 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
         if sampled and sampled["released"]:
             check["counts"]["owed"] = sampled["released"]
         else:
-            second = dex_groups.second_size(repo, state)
+            second = dex_groups.second_size(repo, state, root=root)
             if second and second["changed"]:
                 dex_groups.group(repo, state, root)
             check["second"] = second

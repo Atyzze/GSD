@@ -2316,6 +2316,13 @@ made; a time without a Z is the operator's local time.
   if they were verified, but obviously arent verified until manually reran and checking the seeds". 956: the Top
   page one table, every law named by a code, each start kept with its rung and drawn to the dex's deepest size,
   the record's readings above this folder's dashed and marked not verified here; the one recompute above them, 957.
+* **185 is read, not run; and the wait for 186 is used** (2026-12-04 17:42: "185?? why you asking for that older
+  study? should I apply 956 to it as well then??"; answered: no, 185 is done and nothing in it runs again; its two
+  files are 186's baseline, P2's numbers in dex 185, P4's decisions in its bundle, P5's zones in either. 18:27, with
+  185's bundle and 186's of 17:24Z: "~7H more time for 186 to finish, surely theres other work we can do before having
+  to wait for that to finish?"). 957: 186 read so far against 185's bundle (P4 and P5 hold, P5 from the bundles'
+  zones without dex 185), the one recompute as a press, 187 read against 186, and 955's two loose ends; 186's
+  last reading after it.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

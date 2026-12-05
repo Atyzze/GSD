@@ -683,14 +683,16 @@ tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --w
 bundle of 2026-12-04 10:35Z and dex alone (`--was` and `--was-dex` left out: the dex's runs of every other study are
 the record): P1 and P2 hold, P3's 8 laws read on shorter chains than the record holds.
 
-**Starting study 187** (935, as 186; renumbered 187 at 952): 185's design on chains from seed 3. In a new folder on
-952 or later, with the dex 186 writes (or dex 185) in its `import/`, `uv run python main.py run --allow-host <host>
---study 187`; 185 and 186 are its controls: the same design on seeds 0 to 2. What to expect: as 185's, but every
+**Starting study 187** (935, as 186; renumbered 187 at 952; read against 186 since 957): 185's design on chains from
+seed 3. In a new folder on 957 or later, with the dex 186 writes in its `import/`, `uv run python main.py run
+--allow-host <host> --study 187`; 186 is its control: the same design on seeds 0 to 2. Its second criterion
+(`study_187_criterion_2.json`) reads it against the dex 186 writes; the ladder and the ring run beside its read-in on
+a press. What to expect: as 185's, but every
 campaign other than the dex's runs its chains on seeds 3 to 5; the dex's sample of one reading a zone runs on the
 record's own seeds 0 to 2 in a campaign of its own beside the edges' (named "the dex's zones read again on the
-record's own seeds"), and a zone's centre read on seeds 3 to 5 is not compared with the record's print. Its criterion:
-`graph_scale_dynamics/resources/readings/study_187_criterion.json`, read by `python3 tools/study_187_reading.py
-<bundle> --recorded <184's dex>`; beside it `python3 tools/seed_edges.py <184's dex> <185's bundle>`, the control.
+record's own seeds"), and a zone's centre read on seeds 3 to 5 is not compared with the record's print. Read by
+`python3 tools/study_187_reading.py <bundle> --recorded <186's dex>`; beside it `python3 tools/study_compare.py <186's
+bundle> --dex <186's dex> --was <185's bundle>`, the control.
 
 **A law run again at the record's length** (955). Where the dex read in holds a law's chains run longer at a size
 than the dex campaign's first run, the law is run once more at that length on the same seeds before it is judged;
@@ -702,6 +704,12 @@ ladder and the ring, to the read-in's size on its seeds, each chain its own isla
 and the push leave free, and nothing it reads steers the study. Press it once the study is done; the line then says
 how many of its laws are read. Its readings join the dex beside the read-in's, and a law's page draws the ladder and
 the ring with its other starts.
+
+**The one recompute** (957). On the Dex page, under the new starts' line, the readings of the dex that hold the
+chain from empty alone, above the sizes this folder read each start at, are counted and priced in chain-hours as the
+record ran them; "recompute them on the push list" (admin) puts each such law on the push list after any already there,
+pushed until its deepest size in the dex. Press it once the study is done; the line then says how many are done and
+how many wait on the list.
 
 **Every start over N, and every law by a code** (956). A law opened from the Top page opens on its readings in the
 dex: a line a start, this folder's solid and the dex's dashed and hollow, not verified here, to the deepest size the

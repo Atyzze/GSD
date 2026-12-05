@@ -33,6 +33,18 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 957
+
+* **A wait is used, not sat out.** With 186 seven hours from its end, its newest bundle was read against 185's at
+  once: P4 and P5 hold so far, so the hours went to the next build instead of to a reading that might have failed.
+* **A record that cannot be replayed is read as recorded, not counted apart.** The comparison counted a refusal 185
+  kept no inputs for as a decision apart; the criterion's own allowances (942's price) are read by the tool, not left
+  to the reader.
+* **Compare a count with the list it was counted from.** The grouping compared all unread laws with a stored list that
+  left out the laws waiting on probes, so it wrote the same event every minute for as long as one waited.
+* **A committed criterion is superseded, never edited**, even before its study runs: 187's second criterion is a new
+  file, and the first stays as it was committed (`tests/unit/test_committed_readings_do_not_change.py`).
+
 ## From the session of 956
 
 * **A frozen file is read, never edited, even for a pure function beside it.** Each start's block went first into

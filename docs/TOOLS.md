@@ -1397,7 +1397,7 @@ it cannot run. On study 183's bundle of 2026-12-02T04:05Z it reads P5 and P8 as 
 
 ## tools/study_compare.py
 
-Study 186 read against study 185 (952, `research/study_compare.py`, contract `gsd-study-compare-3` since 955;
+Study 186 read against study 185 (952, `research/study_compare.py`, contract `gsd-study-compare-4` since 957;
 criterion `graph_scale_dynamics/resources/readings/study_186_criterion_3.json`, P1 to P5, which supersedes the first
 two). By default 186's own runs against every run dex 185 holds under the same execution (`--study 186`;
 `--was-study 185` for 185's own alone). A run the new dex folded into an earlier row as the same (its `again` list) is
@@ -1407,9 +1407,13 @@ otherwise, apart under one, or run here alone. P2: each start's numbers at 4,096
 and each rung reading against one read from the very same chains (law, N, seed, start, length and digest; the folder a
 reading was taken in is not a reading). P3: every word at 4,096, the words at 16,384 and the class of scheme 916 where
 both read those sizes, against `study_185_record.json`, each law apart with the chain lengths read here and in the
-record. P4: each decision sequence of 186 against 185's own facts replayed on this build's rules. P5: each zone of the
-same class and term set, its centre and its edges within a step (`operations/seed_edges.py`). Without `--was-dex` the
-new dex's runs of every other study are the record, and P2's numbers and P5 are said not read; without `--was`, P4. On
+record. P4: each decision sequence of 186 against 185's own facts replayed on this build's rules; one 185 kept no
+inputs for is read as recorded, and one whose 185 seed ran past its budget is said as decided under 942's price, which
+the criterion lets differ (957). P5: each zone of the same class and term set, its centre and its edges within a step
+(`operations/seed_edges.py`), from the dexes' zones or, without `--was-dex`, from the zones each bundle's focus mapped
+(957). Without `--was-dex` the new dex's runs of every other study are the record and P2's numbers are said not read;
+without `--was`, P4. On 186's bundle of 2026-12-04 17:24Z against 185's (957's notes): P4 294 of 295, the one apart
+under 942's price; P5 14 of 14 zones, 58 of 58 edges in the very bracket. On
 185 against itself (952's notes): P1, P2, P3 and P5 whole; 62 of 185's 17,127 decision sequences are given otherwise by
 its own facts on these rules (61 `stop` where 185 ran on, 942's price; one with no inputs), the same 62 on 944's. On
 186's bundle of 2026-12-04 10:35Z and dex of 10:00Z alone (955's notes): P1 and P2 hold, P3 fails on 8 laws read on

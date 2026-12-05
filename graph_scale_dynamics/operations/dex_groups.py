@@ -15,7 +15,7 @@ STATE = "dex_groups"
 FLAG = "dex_prints"
 CONDITIONS_FLAG = "dex_conditions"
 EVERY_SECONDS = 60.0
-SECOND = "second"
+SECOND, LONGER = "second", "longer"
 SECOND_N, SECOND_SEEDS, SECOND_WAIT_HOURS, SECOND_AT_ONCE = 16384, 1, 6.0, 16
 ORDER = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
 SEARCHED, SEARCHING, WAITING, PARKED = "searched", "searching", "waiting", "parked"
@@ -220,7 +220,7 @@ def keep(repo, root: Path | None = None, *, now: float | None = None, force: boo
         return None
     _LAST[str(state["study"])] = clock
     found = group(repo, state, root)
-    later = second_size(repo, state, keepers=True) if state.get(dex_check.ZONE) else None
+    later = second_size(repo, state, keepers=True, root=root) if state.get(dex_check.ZONE) else None
     if later and later["changed"]:
         found = group(repo, state, root) or found
         if not state.get("current") and (state.get(dex_check.ZONE) or {}).get("chosen") is None and any(
@@ -266,7 +266,37 @@ def above_of(repo, campaign_id: str, law: str, plan: dict) -> dict | None:
             "degree": {name: cell.get("degree") for name, cell in starts.items() if cell.get("degree") is not None}}
 
 
-def second_size(repo, state: dict, *, keepers: bool = False) -> dict | None:
+def recorded_chains(state: dict, root: Path | None, law: str) -> list[dict]:
+    from graph_scale_dynamics.operations import dex_check, imports
+    folder = None if root is None else Path(root) / imports.FOLDER
+    rows: list[dict] = []
+    for record in dex_check.records(state):
+        path = dex_check.path_of(folder, str(record["bundle"]))
+        if path is not None:
+            rows += dex_check.recorded(path).get(str(law)) or []
+    return rows
+
+
+def longer_first(repo, state: dict, held: dict, campaign: str, law: str, n: int, root: Path | None) -> bool:
+    from graph_scale_dynamics.operations import dex_check, rows, zone_search
+    taken = held.setdefault(LONGER, {})
+    if str(law) in taken or zone_search.run_whole(repo, campaign, law, n) is None:
+        return False
+    own = [dict(row, law=row["candidate_id"]) for row in rows.chain_runs(repo, law=str(law), campaign=str(campaign),
+                                                                          n=int(n))]
+    owed = dex_check.longer_owed(recorded_chains(state, root, law), own, [str(law)], int(n)).get(str(law), {})
+    wanted = owed.get(int(n))
+    if not wanted:
+        return False
+    made = dex_check.buy_longer(repo, str(campaign), str(law), int(n), wanted["sweeps"], wanted["seeds"],
+                                by="the second size")
+    taken[str(law)] = dict(wanted, n=int(n), jobs=made, at=utc_now())
+    if made:
+        held["bought"][str(law)] = utc_now()
+    return bool(made)
+
+
+def second_size(repo, state: dict, *, keepers: bool = False, root: Path | None = None) -> dict | None:
     from graph_scale_dynamics.observability import schemes as S
     from graph_scale_dynamics.operations import focus, study_seed, zone_search
     plan = second_plan(state)
@@ -298,6 +328,8 @@ def second_size(repo, state: dict, *, keepers: bool = False) -> dict | None:
                 continue
             zone_search.bought(repo, campaign, spec, plan["n"], seeds=plan["seeds"])
             held["bought"][law] = utc_now()
+            continue
+        if longer_first(repo, state, held, campaign, law, plan["n"], root):
             continue
         found = above_of(repo, campaign, law, plan)
         if found is None and hours_since(held["bought"][law]) > plan["wait_hours"]:
@@ -377,10 +409,12 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
     kept = {law: kept[law] for law in wanted if law in kept and law in conds}
     conds = {law: conds[law] for law in kept}
     unread = [law for law in wanted if law not in kept]
+    shown = [law for law in unread if law not in waiting]
     held = state.get(STATE) or {}
     above = sum(1 for law in kept if conds[law].get("above"))
     if (set(kept) == before and held.get("laws") == len(kept) and held.get("contract") == CONTRACT and not read_again
-            and len(held.get("unread") or []) == len(unread) and int(held.get("above") or 0) == above):
+            and len(held.get("unread") or []) == len(shown) and int(held.get("awaiting_probes") or 0) == len(waiting)
+            and int(held.get("above") or 0) == above):
         return None
     specs = {law: focus._spec_of(repo, campaign, law) for law in kept}
     families = {law: family_of(spec) for law, spec in specs.items() if spec}
@@ -429,8 +463,7 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
                     "as_recorded": len([law for law in kept if conds[law].get(TAKEN)]),
                     "central": len([law for law in judged if law in central and law not in gone]),
                     "awaiting_probes": len(waiting),
-                    "unread": [{"law": law, "code": (judged.get(law) or {}).get("code")} for law in unread
-                               if law not in waiting],
+                    "unread": [{"law": law, "code": (judged.get(law) or {}).get("code")} for law in shown],
                     "compared": len([law for law in kept if law in theirs and not conds[law].get(TAKEN)]),
                     "tolerance": {probe: F.tolerance(probe) for probe in F.PROBES}}
     state.setdefault("events", []).append({"at": utc_now(), "dex_grouped": len(kept), "zones": len(zones),
@@ -809,7 +842,7 @@ def sync(repo, state: dict | None) -> dict | None:
     return found
 
 
-__all__ = ["CONDITIONS_FLAG", "CONTRACT", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
+__all__ = ["CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
            "TAKEN", "WAITING", "WHOLE", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
            "phase_now", "sync", "timeline", "wall_ratio", "wanted_of", "zone_of", "zone_pushes"]

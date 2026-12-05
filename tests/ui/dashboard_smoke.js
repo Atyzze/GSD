@@ -4688,6 +4688,23 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
       !== 'campaign 12, made now, runs ladder and ring beside the read-in: 334 laws added, 334 in all') throw new Error('956: the page says what the button did');
   map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, beside: null }));
   if (getElementById('mapSync').innerHTML.includes('dexBeside')) throw new Error('956: a folder with no read-in offers no new starts beside it');
+  const priced = { laws: 296, readings: 505, chain_seconds: 376920, on_the_list: 0, done: 0, said: 'each law of the dex run once more here',
+                   by_n: { 16384: { readings: 234, chain_seconds: 72360 }, 65536: { readings: 231, chain_seconds: 207360 } } };
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, recompute: priced }));
+  html = getElementById('mapSync').innerHTML;
+  if (!html.includes('id=dexRecompute') || !html.includes('505 readings of 296 laws hold the chain from empty alone, about 105 chain-hours as recorded')
+      || !html.includes('data-map-do=recompute title="each law of the dex run once more here">recompute them on the push list</button>')) {
+    throw new Error(`957: the Dex page prices the recompute and offers it: ${html.slice(html.indexOf('dexRecompute') - 40, html.indexOf('dexRecompute') + 600)}`);
+  }
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, recompute: Object.assign({}, priced, { on_the_list: 280, done: 16 }) }));
+  html = getElementById('mapSync').innerHTML;
+  if (html.includes('data-map-do=recompute') || !html.includes('<b>16</b> done, 280 on the push list')) throw new Error('957: once pressed the line says how far the recompute is');
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, recompute: { laws: 0, readings: 0, chain_seconds: 0, on_the_list: 0, done: 0 } }));
+  if (getElementById('mapSync').innerHTML.includes('dexRecompute')) throw new Error('957: with every start read there is nothing to recompute');
+  if (JSON.stringify(map.bodyFor({ getAttribute: (name) => (name === 'data-map-do' ? 'recompute' : null) })) !== '{"do":"recompute"}') throw new Error('957: the button asks for the recompute');
+  if (map.doneNote({ do: 'recompute' }, { recompute: { added: 295, listed_already: 1, not_held_here: 0 } }) !== '295 laws put on the push list for the recompute, 1 on it already') {
+    throw new Error('957: the page says what the button did');
+  }
   map.render(Object.assign({}, FOCUS_PAGE, { sync: null }));
   if (!getElementById('mapSync').innerHTML.includes('nothing to sync')) throw new Error('a folder with no dex says there is nothing to sync');
   const strip = (cells) => ['empty', 'given', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'].map((name, i) => [name].concat(cells[i]));

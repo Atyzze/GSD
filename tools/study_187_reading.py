@@ -15,7 +15,7 @@ from tools import conditions_reading as R  # noqa: E402
 from tools import study_185_reading as B  # noqa: E402
 
 CONTRACT = "gsd-study-187-reading-1"
-CRITERION = "graph_scale_dynamics/resources/readings/study_187_criterion.json"
+CRITERION = "graph_scale_dynamics/resources/readings/study_187_criterion_2.json"
 FIRST_SEED = 3
 LAW_SHARE, EDGES_AT_LEAST = 0.5, 20
 PREDICTED = B.PREDICTED + ("P10", "P11")
@@ -59,7 +59,7 @@ def p10(focus: dict, seeds: dict[str, set[int]]) -> dict:
 def p11(focus: dict, recorded: list[dict] | None, root: Path) -> dict:
     from graph_scale_dynamics.operations import seed_edges, zone_search
     if recorded is None:
-        return _judge(None, "the dex the folder read in was not given (--recorded <184's dex>)")
+        return _judge(None, "the dex the folder read in was not given (--recorded <186's dex>)")
     found = seed_edges.compare(recorded, focus.get("zones") or [], n=zone_search.JUDGE_N)
     if found["judged"] < EDGES_AT_LEAST:
         return _judge(None, f"{seed_edges.words(found)}; judged from {EDGES_AT_LEAST}")
@@ -98,7 +98,7 @@ def render(found: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/study_187_reading.py: see docs/TOOLS.md")
     parser.add_argument("bundle", type=Path, help="a bundle of study 187, unpacked or its .tar.zst")
-    parser.add_argument("--recorded", type=Path, help="the dex the folder read in (184's), for P11")
+    parser.add_argument("--recorded", type=Path, help="the dex the folder read in (186's), for P11")
     parser.add_argument("--json", type=Path)
     args = parser.parse_args(argv)
     from tools.replay_bundle import study_root

@@ -183,3 +183,35 @@ def test_the_ladder_and_the_ring_run_beside_the_read_in_in_a_campaign_that_steer
         shown = focus_route.answer(repo)["beside"]
         assert shown["read_in"] == read_in and [(c["campaign"], c["laws"], c["read"]) for c in shown["campaigns"]] == [
             (made, 1, 0)]
+
+
+def test_the_recompute_puts_each_law_on_the_push_list_until_the_deepest_size_the_dex_holds_it(
+        isolated_postgres_schema, tmp_path):
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.dsl import dsl
+    from graph_scale_dynamics.operations import dex as D
+    from graph_scale_dynamics.operations import focus, push, recompute, study_seed
+    from graph_scale_dynamics.operations import study_design as SD
+    from graph_scale_dynamics.services.api import focus_route
+    init_db(isolated_postgres_schema.dsn)
+    spec = dsl.normalize(H12)
+    law = dsl.fingerprint(spec)
+    root = tmp_path / "177" / "main"
+    _dex(tmp_path, law, spec)
+    with Repo(isolated_postgres_schema.dsn) as repo:
+        SD.start(repo, SD.design_for(ROOT, "178"), json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
+        D.absorb(repo, root / "import")
+        read_in = study_seed.seeded_campaign(repo, "178")
+        assert recompute.reading(repo, focus.load(repo)) is None, "no dex written here: nothing to price"
+        D.write_folder(repo, root, blobs=None)
+        shown = focus_route.answer(repo)["recompute"]
+        assert (shown["laws"], shown["readings"], shown["on_the_list"], shown["done"]) == (1, 2, 0, 0)
+        assert sorted(shown["by_n"]) == ["256", "64"], "every size the dex holds it at, none run here yet"
+        done = focus_route.act(repo, {"do": "recompute"})["recompute"]
+        assert (done["added"], done["listed_already"], done["not_held_here"]) == (1, 0, 0)
+        state = focus.load(repo)
+        entry = next(e for e in push.entries(state) if e["law"] == law)
+        assert (entry["by"], entry["until"], entry["of"]) == (recompute.BY, 256, read_in)
+        assert push.ceiling_of(state, law) == 256, "pushed until its deepest size in the dex, no further"
+        assert recompute.run(repo, state)["added"] == 0, "a second press adds nothing"
+        assert focus_route.answer(repo)["recompute"]["on_the_list"] == 1

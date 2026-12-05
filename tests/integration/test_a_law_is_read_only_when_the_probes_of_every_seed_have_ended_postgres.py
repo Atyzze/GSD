@@ -87,3 +87,26 @@ def test_a_law_whose_last_seed_is_still_being_probed_is_neither_judged_nor_read_
         assert again[a]["above"]["n"] == 16384, "and keeps what was read of it one size up"
         assert state["dex_groups"]["awaiting_probes"] == 0 and state["dex_groups"]["contract"] == dex_groups.CONTRACT
         assert dex_groups.group(repo, state, var.parent) is None, "read whole once, it is not read again"
+
+        from graph_scale_dynamics.operations import study_map
+        c, c_spec = T._law(T.CHANGES, 0.22)
+        study_map._insert(repo, home, c_spec)
+        state = focus.load(repo)
+        state["dex_check"]["laws"][c] = {"verdict": zone_choice.CONFIRMED, "code": "S176-C11-G9"}
+        focus.save(repo, state)
+        _probe(repo, home, c, J._job(repo, home, c, 4096, 2, status="done"), "queued")
+
+        def grouped(state) -> int:
+            return sum(1 for event in state.get("events") or [] if "dex_grouped" in event)
+
+        state = focus.load(repo)
+        assert dex_groups.group(repo, state, var.parent) is not None, "a law judged and still probed is said waiting"
+        assert state["dex_groups"]["awaiting_probes"] == 1 and state["dex_groups"]["unread"] == []
+        focus.save(repo, state)
+        state = focus.load(repo)
+        events = grouped(state)
+        assert dex_groups.group(repo, state, var.parent) is None and grouped(state) == events, (
+            "while it waits nothing changes, so no grouping is written again every minute")
+        repo.conn.execute("UPDATE analysis_queue SET status='done' WHERE candidate_id=?", (c,))
+        state = focus.load(repo)
+        assert dex_groups.group(repo, state, var.parent)["laws"] == 3 and state["dex_groups"]["awaiting_probes"] == 0

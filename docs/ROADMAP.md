@@ -239,13 +239,16 @@ Open, none waiting:
 
 ## Planned builds, in order
 
+**Made, 957: what the wait for 186 allowed** (2026-12-04 18:27): 186's bundle of 17:24Z read against 185's (P4 and
+P5 hold so far); the one recompute a press of the Dex page, onto the push list; 187 read against the dex 186 writes
+(its second criterion); the second size runs the record's longer chain; no grouping event while a law waits on its
+probes. **Next, 958**: 186's last bundle and dex read whole (`docs/agent/NEXT_BUILD.md`), the recompute and the new
+starts as they run, 187, then the cleaning round.
+
 **Made, 956: the operator's points of 2026-12-04 15:30, and the new starts on 186** (asked 15:15): the Top page the
 register alone; no law named by a hex string; each start's numbers kept with its rung (the view `rung_readings`
 read at last), carried in the dex and drawn on the law page to the dex's deepest size; the ladder and the ring beside
-186's read-in on a press of the Dex page. **Next, 957**: 186's last bundle and dex with 185's bundle and dex 185 read
-first (`docs/agent/NEXT_BUILD.md`); the one recompute of the readings above each law's own here (on dex 186, 505
-readings of 296 laws, about 105 chain-hours); 187 brought up to date; the second size's longer chains and the
-grouping every minute (955's); then the cleaning round.
+186's read-in on a press of the Dex page.
 
 **Made, 955: study 186 read so far** (its bundle of 2026-12-04 10:35Z and dex of 10:00Z): no science moved; P3's 8
 laws read on shorter chains than the record holds, so a read-in now runs the record's longer chains first, and

@@ -146,3 +146,46 @@ def test_a_run_today_s_budget_refuses_is_said_and_the_rehearsal_goes_on(monkeypa
     found = PR.run_job(spec, {"law": LAW, "n": 4096, "seed": 0, "run": "x32", "recorded": {"bcc": {}}}, "rust",
                        analyse=False)
     assert not found["to_the_bit"] and "budget" in found["refused"]
+
+
+def test_a_decision_185_kept_nothing_to_replay_is_read_as_recorded_and_one_under_942_s_price_may_differ(
+        tmp_path, monkeypatch):
+    from graph_scale_dynamics.decisions import replay as R
+    monkeypatch.setattr(R, "replay", lambda inputs: types.SimpleNamespace(**inputs["gives"]))
+    refused = {"action": "stop", "rule": "invalid_spec", "next_n": None, "at_n": None}
+    longer = {"action": "run_next", "rule": "starts_apart", "next_n": 16384, "at_n": 4096}
+    parked = {"action": "stop", "rule": "over_budget", "next_n": None, "at_n": 4096}
+    past = {"budget_use": [{"seed": 0, "budget_fraction": 1.134515, "reached": True}]}
+    within = {"budget_use": [{"seed": 0, "budget_fraction": 0.95, "reached": False}]}
+    other = "b" * 64
+    was = _decisions(tmp_path / "185", [
+        dict(refused, decision_id="01-a", campaign_id="8", candidate_id=LAW),
+        dict(longer, decision_id="01-b", campaign_id="5", candidate_id=LAW, facts_json=json.dumps(past),
+             inputs_json=json.dumps({"gives": longer})),
+        dict(longer, decision_id="01-c", campaign_id="5", candidate_id=other, facts_json=json.dumps(within),
+             inputs_json=json.dumps({"gives": longer}))])
+    here = _decisions(tmp_path / "186", [dict(refused, decision_id="02-a", campaign_id="8", candidate_id=LAW),
+                                         dict(parked, decision_id="02-b", campaign_id="5", candidate_id=LAW),
+                                         dict(parked, decision_id="02-c", campaign_id="5", candidate_id=other)])
+    found = SC.decisions(here, was)
+    assert found["compared"] == 3 and found["same"] == 1 and found["was_without_inputs"] == 1, \
+        "a refusal 185 kept no inputs for is read as it was recorded, and is the same"
+    assert found["under_942s_price_count"] == 1 and found["under_942s_price"][0]["law"] == LAW, \
+        "a seed 185 ran past its budget is a law decided under 942's price, which the criterion lets differ"
+    assert found["apart_count"] == 1 and found["apart"][0]["law"] == other, "one within its budget is apart"
+
+
+def test_without_dex_185_the_zones_are_read_from_the_zones_each_bundle_s_focus_mapped(tmp_path):
+    def bundle(root: Path, lo: float, hi: float, stage: str = "mapped") -> Path:
+        root.mkdir(parents=True)
+        zone = {"class": {"name": "keeps square"}, "core": ["wedge_count", "edge_count"], "centre": LAW, "stage": stage,
+                "edges": {"term 1 c0 +": {"param": "term 1 c0", "sign": 1, "lo": lo, "hi": hi, "held": True}}}
+        (root / "focus.json").write_text(json.dumps({"zones": [zone]}))
+        return root
+    was = bundle(tmp_path / "185", 0.5, 0.75)
+    here = bundle(tmp_path / "186", 0.5, 0.75)
+    assert [z["terms"] for z in SC.focus_zones(here)] == [["edge_count", "wedge_count"]]
+    found = SC.zones({"zones": SC.focus_zones(here)}, {"zones": SC.focus_zones(was)})
+    assert (found["compared"], found["centres_same"], found["edges_further_count"]) == (1, 1, 0)
+    assert SC.focus_zones(bundle(tmp_path / "unmapped", 0.5, 0.75, stage="searching")) == [], "only a mapped zone"
+    assert SC.focus_zones(None) == [] and SC.focus_zones(tmp_path / "nowhere") == []

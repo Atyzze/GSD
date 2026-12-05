@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-CONTRACT = "gsd-study-compare-3"
+CONTRACT = "gsd-study-compare-4"
 CRITERION = "study_186_criterion_3.json"
 DIGITS = 12
 RECORD = "study_185_record.json"
@@ -238,19 +238,37 @@ def words(new: dict, record: dict, *, read_here: set[str] | None = None, new_stu
             "carried_from_older_builds": carried, "apart": apart[:40], "apart_count": len(apart)}
 
 
+def _facts(row: dict) -> dict:
+    facts = row.get("facts_json")
+    try:
+        found = json.loads(facts) if isinstance(facts, str) else facts
+    except ValueError:
+        found = None
+    return found if isinstance(found, dict) else {}
+
+
+def past_its_budget(facts: dict) -> bool:
+    return any(float(use.get("budget_fraction") or 0.0) > 1.0 for use in facts.get("budget_use") or []
+               if isinstance(use, dict))
+
+
 def decisions(new_root: Path, was_root: Path) -> dict:
     from graph_scale_dynamics.decisions.replay import replay
     replayed: dict[tuple, list] = collections.defaultdict(list)
     recorded_was: dict[tuple, list] = collections.defaultdict(list)
+    priced: set[tuple] = set()
     unreplayed = 0
     was_rows = sorted(_rows(Path(was_root) / TABLE), key=_order)
     for row in was_rows:
         key = (str(row.get("campaign_id")), str(row.get("candidate_id")), int(row.get("at_n") or 0))
-        recorded_was[key].append({name: row.get(name) for name in DECIDED})
+        held = {name: row.get(name) for name in DECIDED}
+        recorded_was[key].append(held)
+        if past_its_budget(_facts(row)):
+            priced.add(key)
         inputs = row.get("inputs_json")
         if not inputs:
             unreplayed += 1
-            replayed[key].append(None)
+            replayed[key].append(dict(held, recorded=True))
             continue
         again = replay(json.loads(inputs) if isinstance(inputs, str) else inputs)
         replayed[key].append({name: getattr(again, name) for name in DECIDED})
@@ -259,17 +277,28 @@ def decisions(new_root: Path, was_root: Path) -> dict:
     for row in new_rows:
         mine[(str(row.get("campaign_id")), str(row.get("candidate_id")), int(row.get("at_n") or 0))].append(
             {name: row.get(name) for name in DECIDED})
-    compared, apart = 0, []
+    compared, apart, allowed = 0, [], []
     for key in sorted(set(mine) & set(replayed)):
         compared += 1
-        if mine[key] != replayed[key]:
-            apart.append({"campaign_id": key[0], "law": key[1], "at_n": key[2], "here": mine[key],
-                          "was": replayed[key]})
-    moved = sum(1 for key, held in recorded_was.items() if held != replayed[key])
-    return {"compared": compared, "same": compared - len(apart),
-            "was_replayed": sum(1 for held in replayed.values() for one in held if one is not None),
-            "was_without_inputs": unreplayed, "was_otherwise_on_these_rules": moved, "apart": apart[:40],
-            "apart_count": len(apart)}
+        if mine[key] != [{name: one.get(name) for name in DECIDED} for one in replayed[key]]:
+            entry = {"campaign_id": key[0], "law": key[1], "at_n": key[2], "here": mine[key], "was": replayed[key]}
+            (allowed if key in priced else apart).append(entry)
+    moved = sum(1 for key, held in recorded_was.items()
+                if held != [{name: one.get(name) for name in DECIDED} for one in replayed[key]])
+    return {"compared": compared, "same": compared - len(apart) - len(allowed),
+            "was_replayed": sum(1 for held in replayed.values() for one in held if not one.get("recorded")),
+            "was_without_inputs": unreplayed, "was_otherwise_on_these_rules": moved,
+            "under_942s_price": allowed[:40], "under_942s_price_count": len(allowed),
+            "apart": apart[:40], "apart_count": len(apart)}
+
+
+def focus_zones(root: Path | None) -> list[dict]:
+    path = Path(root) / "focus.json" if root is not None else None
+    if path is None or not path.is_file():
+        return []
+    held = json.loads(path.read_text(encoding="utf-8"))
+    return [dict(zone, terms=sorted(zone.get("core") or [])) for zone in held.get("zones") or []
+            if isinstance(zone, dict) and zone.get("stage") == "mapped"]
 
 
 def zones(new: dict, was: dict) -> dict:
@@ -309,7 +338,11 @@ def compared(new_bundle: Path, new_dex, was_bundle: Path | None, was_dex, tree, 
             "P3": words(new, record, read_here=read_by(against, was_study, AT_N), new_study=new_study),
             "P4": (decisions(new_bundle, was_bundle) if was_bundle is not None
                    else not_read("185's decisions are in 185's bundle: give --was")),
-            "P5": zones(new, was) if was is not None else not_read("185's zones are in dex 185: give --was-dex")}
+            "P5": (zones(new, was) if was is not None
+                   else dict(zones({"zones": focus_zones(new_bundle)}, {"zones": focus_zones(was_bundle)}),
+                             read_from="the zones each bundle's focus mapped")
+                   if was_bundle is not None and focus_zones(was_bundle)
+                   else not_read("185's zones are in dex 185 or 185's bundle: give --was-dex or --was"))}
 
 
 def judged(found: dict) -> dict:
