@@ -681,7 +681,9 @@ at 16,384 on seed 0, then the zoning as 185's; the blind batches draw 185's laws
 Its criterion: `graph_scale_dynamics/resources/readings/study_186_criterion.json`, read by `python3
 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185>`. Read at 955 on its
 bundle of 2026-12-04 10:35Z and dex alone (`--was` and `--was-dex` left out: the dex's runs of every other study are
-the record): P1 and P2 hold, P3's 8 laws read on shorter chains than the record holds.
+the record): P1 and P2 hold, P3's 8 laws read on shorter chains than the record holds. The operator's 186 read in
+**dex 185 of 2026-12-04 07:55Z** (335 laws, 138 zones; `focus.json`'s register names it), not the record's of the 3rd:
+`--was-dex` takes that one (958). The criterion is `study_186_criterion_3.json` since 952's third.
 
 **Starting study 187** (935, as 186; renumbered 187 at 952; read against 186 since 957): 185's design on chains from
 seed 3. In a new folder on 957 or later, with the dex 186 writes in its `import/`, `uv run python main.py run
@@ -710,6 +712,11 @@ chain from empty alone, above the sizes this folder read each start at, are coun
 record ran them; "recompute them on the push list" (admin) puts each such law on the push list after any already there,
 pushed until its deepest size in the dex. Press it once the study is done; the line then says how many are done and
 how many wait on the list.
+
+**A study's last bundle and dex come before both presses** (958). The ladder and ring and the recompute add runs to
+the folder, and a study's reading against its criterion is made on what it ran by its own plan: take the study
+bundle and the dex first, keep that dex (for 186 it is the record 187 reads in), then press the new starts, then
+the recompute, and take a dex and a bundle again once both lines say done.
 
 **Every start over N, and every law by a code** (956). A law opened from the Top page opens on its readings in the
 dex: a line a start, this folder's solid and the dex's dashed and hollow, not verified here, to the deepest size the

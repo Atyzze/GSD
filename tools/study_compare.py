@@ -31,8 +31,11 @@ def lines(found: dict) -> list[str]:
     numbers, rungs = found["P2"]["numbers"], found["P2"]["rungs"]
     first = (f"{numbers['same']:,} of {numbers['compared']:,} starts' numbers at 4,096" if numbers.get("read", True)
              else f"each start's numbers not read ({numbers['why']})")
+    causes = numbers.get("causes") or {}
+    why = ("; the starts apart: " + ", ".join(f"{held['starts']:,} {name} ({held['laws']:,} laws)"
+                                             for name, held in causes.items())) if causes else ""
     out.append(f"P2 {said[found['holds']['P2']]}: {first}; {rungs['same']:,} of {rungs['compared']:,} rung readings "
-               f"on the very same chains the same ({rungs['on_other_chains']:,} read on other chains)")
+               f"on the very same chains the same ({rungs['on_other_chains']:,} read on other chains){why}")
     p3 = found["P3"]
     out.append(f"P3 {said[found['holds']['P3']]}: {p3['same']:,} of {p3['compared']:,} laws the same; words at 4,096 "
                f"{p3['words_same']:,} of {p3['compared']:,}, at 16,384 {p3['above_same']:,} of "
@@ -51,9 +54,13 @@ def lines(found: dict) -> list[str]:
                        "to replay and are read as recorded")
         else:
             counts = part.get("edges") or {}
+            alone = part.get("mapped_here_alone_count")
             out.append(f"P5 {said[found['holds']['P5']]}: {part['centres_same']} of {part['compared']} zones' "
                        f"centres the same, {sum(int(v) for v in counts.values())} edges read, "
                        f"{part['edges_further_count']} further than a step"
+                       + (f"; {alone} mapped here of a class and terms 185 holds no zone of" if alone else "")
+                       + (f"; {part['matched_by_pool'][1]} matched only in dex 185, against the edges it records"
+                          if len(part.get("matched_by_pool") or []) > 1 and part["matched_by_pool"][1] else "")
                        + (f" (read from {part['read_from']})" if part.get("read_from") else ""))
     return out
 

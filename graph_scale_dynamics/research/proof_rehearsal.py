@@ -143,12 +143,18 @@ def rungs_of(part: dict, usable: dict[str, dict], results: list[dict], digits: i
     return out
 
 
+def named_of(usable: dict[str, dict], prefixes: list[str]) -> tuple[list[str], list[str]]:
+    laws = [law for law in sorted(usable) if any(law.startswith(str(prefix)) for prefix in prefixes)]
+    missing = [str(prefix) for prefix in prefixes if not any(law.startswith(str(prefix)) for law in usable)]
+    return laws, missing
+
+
 def measured(part: dict, tree, record: dict, *, count: int = 20, engine: str = "rust", log=None,
-             study: str | None = None, digits: int | None = None) -> dict:
+             study: str | None = None, digits: int | None = None, named: list[str] | None = None) -> dict:
     from graph_scale_dynamics.operations import zone_bench
     part = zone_bench.rebuilt(part, tree)
     usable = sources_of(part, tree, study)
-    laws = chosen(part, tree, record, count, study)
+    laws, missing = named_of(usable, named) if named else (chosen(part, tree, record, count, study), [])
     spec, jobs = jobs_of(part, laws, usable)
     results = []
     for index, job in enumerate(jobs, start=1):
@@ -160,7 +166,8 @@ def measured(part: dict, tree, record: dict, *, count: int = 20, engine: str = "
     rungs = rungs_of(part, usable, results, digits)
     for result in results:
         result.pop("metrics", None)
-    return {"contract": CONTRACT, "engine": engine, "study": study, "digits": digits,
+    return {"contract": CONTRACT, "engine": engine, "study": study, "digits": digits, "named": list(named or []),
+            "named_not_runnable": missing,
             "laws": [{"law": law, "class_916": ((record.get("laws") or {}).get(law) or {}).get("class_916"),
                       **usable[law]} for law in laws],
             "usable_laws": len(usable), "jobs": len(results), "chains": sum(r["chains"] for r in results),

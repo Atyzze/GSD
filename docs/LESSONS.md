@@ -33,6 +33,24 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 958
+
+* **Read which dex a study read in before reading it against one.** 186's criterion names the record's dex 185 of the
+  3rd; 186 read in the dex of the 4th at 07:55Z, 20 laws and 10 zones larger (`focus.json`, the register's
+  `bundle`). The comparison is made with what the study ran, and says so.
+* **A mode chosen by which files were given must still read what the criterion names.** With dex 185 given, P5
+  compared every zone of two dexes, parked ones too, and then each mapped zone against edges the dex carries from
+  the study that first mapped it (178 to 184): 32 of 71 "further than a step" that were never 185's. P5 names the
+  zones 186 maps, so it reads those, against 185's own first.
+* **A difference is reported with its cause, and the verdict left as the criterion says.** P2 "fails" on 149 starts;
+  each has one of three causes and none is unexplained. Both are said; neither replaces the other.
+* **Look at the repository before writing what it holds.** 958's pages said 938 to 958 were never pushed; `main`
+  held 953 and the branches `build-935` to `build-953` stood on GitHub (`git ls-remote`, `gh api
+  repos/Atyzze/GSD/pulls`). A handover says where the code is from what the remote shows that day.
+* **A script of your own imports the installed tree.** In this sandbox `python3 -I` resolves the package to the
+  release tree, not the clone being edited; a reading script puts the clone first on its path, a tool in `tools/`
+  already does.
+
 ## From the session of 957
 
 * **A wait is used, not sat out.** With 186 seven hours from its end, its newest bundle was read against 185's at
