@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 955
+# Handoff: the state of GSD at build 956
 
 What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
@@ -82,8 +82,9 @@ are bounded by its dynamics (`docs/build_notes/BUILD945_NOTES.md`). 946 made the
 calibration table inside (`docs/ARCHITECTURE.md`, "The dex of contract 3"); 947 the primitives as rows ("The
 primitives as rows"); 948 the seed policy and the registry of starts; 949 the class reader (`docs/ARCHITECTURE.md`, "The class
 reader"); 950 the study's state as rows; 951 the pages on the rows; 952 study 186 ready as the proof run; 953
-the handover; 954 the operator's points on 186's pages; 955 186 read so far. What 929 to 955 made, one line each:
-`docs/WHERE_WE_ARE.md`, "What 800 to 955 changed"; in full, each build's notes. 956 reads 186's last bundle first.
+the handover; 954 the operator's points on 186's pages; 955 186 read so far; 956 each start kept and drawn, the new
+starts beside the read-in. What 929 to 956 made: `docs/WHERE_WE_ARE.md`, "What 800 to 956 changed"; in full, each
+build's notes. 957 reads 186's last bundle first.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that
@@ -101,7 +102,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 955: `docs/WHERE_WE_ARE.md`, "What 800 to 955 changed".
+184. 928: the handover. 929 to 956: `docs/WHERE_WE_ARE.md`, "What 800 to 956 changed".
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -167,7 +168,8 @@ sometimes with the operator's words typed above it; a context that opens either 
 
 * **Study 186** runs on the operator's host on 953 (2026-12-04), dex 185 in its import folder: 1 to 4 the blind
   batches, 5 to 7 the focus's N, S and D, 8 the dex read in, 9 the standing controls, 10 the N-push, 11 the zones'
-  edges. Its bundle of 10:35Z is read at 955; 954 and 955 are not applied to it.
+  edges. Its bundle of 10:35Z is read at 955; 954 and 955 are not applied to it; 956 is for its folder (the new
+  starts on 186, a press on its Dex page).
 * **Study 183** (916) ran on the operator's host from 2026-12-01 13:45 local, 182's dex read in; its zoning
   stalled at 00:02Z on the 2nd and its last bundle (04:05Z) is read in 927's notes. **Study 184** is designed
   (927) and theirs to start, 183's last dex in its import folder. 182's last bundle is read in 916's notes, 181's
@@ -313,11 +315,11 @@ again after the paper's three studies, on the final probes, with a criterion wri
   933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
   order. 931 to 937 are for the next study. 938 to 944 went to the operator as their archives alone: their session
   could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`;
-  945 to 955 the same.
+  945 to 956 the same.
 * **Studies 185 and 186**: 185 ran on 942 to 944 and is the overhaul's reference (its record committed at 945);
   186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running on
   953 since 2026-12-04, read so far at 955; its last bundle and dex, with 185's bundle and dex 185, asked for (P4,
-  P5); 935's design for seeds 3 to 5 becomes 187. **Asked at 954**:
+  P5), and the ladder and the ring pressed once it is done (956); 935's design for seeds 3 to 5 becomes 187 (957). **Asked at 954**:
   whether a seed's window above the sizes a law ran should take its class's other laws in (`docs/ROADMAP.md`,
   "Questions for the operator"). A class is the outcomes a zone's starts reach (2026-12-01 16:27); since 945
   read as a law's eight settled words, the outcomes beside them.

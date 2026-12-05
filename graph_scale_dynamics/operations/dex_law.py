@@ -5,7 +5,7 @@ import json
 import threading
 from pathlib import Path
 
-CONTRACT = "gsd-dex-law-1"
+CONTRACT = "gsd-dex-law-2"
 VALUES = ("d_s", "d_V", "d_B", "d_w", "mean_degree", "connected_fraction", "two_core_fraction", "clustering",
           "effective_samples", "half_volume_radius")
 KEPT = 4
@@ -61,6 +61,8 @@ def _reading(row: dict) -> dict:
         out[key] = row.get(key)
         if f"{key}_se" in row:
             out[f"{key}_se"] = row.get(f"{key}_se")
+    if isinstance(row.get("per_start"), dict):
+        out["per_start"] = row["per_start"]
     return out
 
 
@@ -85,12 +87,14 @@ def of_law(made: dict, law: str) -> dict:
         group["to_n"] = max((r["n"] for r in group["rows"]), default=None)
     entry = made["laws"].get(law) or {}
     imported = sum(len(g["rows"]) for g in sources if not g["here"])
+    each = [r["n"] for g in sources for r in g["rows"] if r.get("per_start")]
     return {"contract": CONTRACT, "law": law, "dex": {"name": made["name"], "made_utc": made["made_utc"]},
             "zone": entry.get("zone"), "role": entry.get("role"), "central": bool(entry.get("central")),
             "codes": entry.get("codes") or [], "class": entry.get("class"), "status": entry.get("status"),
             "spec": entry.get("spec"), "readings": sum(len(g["rows"]) for g in sources), "imported": imported,
             "here": sum(len(g["rows"]) for g in sources if g["here"]),
-            "to_n": max((g["to_n"] or 0 for g in sources), default=0) or None, "sources": sources}
+            "to_n": max((g["to_n"] or 0 for g in sources), default=0) or None,
+            "starts_to_n": max(each, default=0) or None, "sources": sources}
 
 
 def reading(repo, law: str) -> dict:

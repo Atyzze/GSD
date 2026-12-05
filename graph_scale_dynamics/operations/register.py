@@ -415,9 +415,50 @@ def reading_rows(dex: dict, zone_of_law: dict[str, int], own: str | None, own_id
         found = groups[key]
         out.append(made(key, {"study": found["study"], "science": found["science"], "seeds": len(found["seeds"])},
                         False))
+    shared(out)
     out.sort(key=lambda row: (int(row.get("zone") or 0), str(row.get("law")), int(row.get("n") or 0),
                               str(row.get("source")), str(row.get("campaign_id"))))
     return out
+
+
+READING_APART = ("campaign_id", "folder", "here", "hosts", "science", "source", "study", "via", "zone", "per_start",
+                 "chains")
+
+
+def _alike(a, b) -> bool:
+    import math
+    if isinstance(a, bool) or isinstance(b, bool) or a is None or b is None:
+        return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-12)
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(_alike(a[key], b[key]) for key in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_alike(x, y) for x, y in zip(a, b, strict=True))
+    return a == b
+
+
+def same_reading(row: dict, other: dict) -> bool:
+    if not row.get("seed_list") or row.get("seed_list") != other.get("seed_list"):
+        return False
+    return all(_alike(row.get(key), other.get(key)) for key in set(row) | set(other) if key not in READING_APART)
+
+
+def shared(rows: list[dict]) -> int:
+    mine: dict[tuple, list[dict]] = {}
+    for row in rows:
+        if row.get("here") and row.get("per_start"):
+            mine.setdefault((str(row.get("law")), row.get("n")), []).append(row)
+    taken = 0
+    for row in rows:
+        if row.get("here") or row.get("per_start"):
+            continue
+        twin = next((other for other in mine.get((str(row.get("law")), row.get("n"))) or []
+                     if same_reading(row, other)), None)
+        if twin is not None:
+            row["per_start"] = twin["per_start"]
+            taken += 1
+    return taken
 
 
 def sizes_of(rows: list[dict]) -> dict[str, dict]:
@@ -586,6 +627,19 @@ def whole_code(code) -> bool:
     return parsed is not None and parsed["graph"] is not None
 
 
+def hashed(code) -> bool:
+    from graph_scale_dynamics.operations import law_code as LC
+    return bool(code) and not whole_code(code) and LC.parse(code) is not None
+
+
+def hashed_only(codes) -> bool:
+    return all(hashed(code) for code in codes or [] if code)
+
+
+def first_named(codes, otherwise=None):
+    return next((code for code in codes or [] if code and not hashed(code)), next(iter(codes or []), otherwise))
+
+
 def shown_name(law, label, codes, names_here: dict | None = None):
     if label and whole_code(label):
         return label
@@ -736,5 +790,6 @@ __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GRO
            "bought_again", "edges_by_size", "has_reading", "held", "here_by", "hold", "host_here", "is_held", "mode_for",
            "note", "note_top", "of", "one_seed", "top", "top_of", "TOP_CONTRACT", "TOP_FLAG",
            "one_of_each", "part_of", "plans", "ran_here", "reading", "reading_rows", "reads_as", "rung_of",
-           "sizes_of", "named_now", "shown_name", "whole_code",
+           "sizes_of", "named_now", "shown_name", "whole_code", "hashed", "hashed_only", "first_named", "same_reading",
+           "shared", "READING_APART",
            "verdict_of", "verified_of", "verify_again", "verifying"]

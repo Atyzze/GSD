@@ -4297,116 +4297,31 @@ check('a running law says whether the blind draw or the focus drew it (15:18)', 
   if (!/blind<\/span> 6/.test(said) || !/zone<\/span> 3/.test(said) || !/pushed<\/span> 1/.test(said)) throw new Error(`the heading counts ${said}`);
 });
 
-check('the Top page lists the pushed laws, the law being pushed with its ladder ahead, and the laws by N (893)', () => {
+check('956: the Top page is the register alone, its table first: no push list, no law being pushed, no classes, nothing above its headings', () => {
   const top = sandbox.GSD_TOP;
   if (!top) throw new Error('no GSD_TOP');
-  const law = 'c8'.repeat(32), other = 'a1'.repeat(32);
-  const G = 1073741824;
-  top.render({ contract: 'gsd-push-1', focus: true, laws_read: 412,
-    mode: { mode: 'push', why: 'S178-C15-G133 is first on the push list', since: '2026-11-27T10:00:00Z', campaigns: ['17'], laws: [law] },
+  if ('act' in top) throw new Error('956: the Top page acts on nothing: the push is on the law page');
+  const law = 'c8'.repeat(32);
+  const register = { contract: 'gsd-register-top-2', made_utc: '2026-12-02T09:10:00Z', home: '8', of: 1, science: {}, counts: { zones: 1, laws: 1, readings: 40 },
+    zones: [{ zone: 3, status: 'mapped', class: 'keeps bcc', found: null, dynamics: '', terms: [], law, label: 'S178-C15-G133', central: true, laws: 1,
+              deepest: 65536, recorded_to: 65536, here_to: 4096, verified: { here: true, how: 'to the bit' }, otherwise: [], box: {}, edges: null }] };
+  top.render({ contract: 'gsd-push-1', focus: true, laws_read: 412, mode: { mode: 'push', why: 'S178-C15-G133 is first on the push list' },
     pushed: [{ law, of: '15', label: 'S178-C15-G133', since: '2026-11-27T01:30:00Z', deepest: 65536 }],
-    now: { law, label: 'S178-C15-G133', campaign: '17', since: '2026-11-27T10:00:00Z' },
-    top: [{ law, campaign: '15', label: 'S178-C15-G133', deepest: 65536, runs: 21, pushed: true, running: true },
-          { law: other, campaign: '4', label: 'S178-C4-G7', deepest: 4096, runs: 12, pushed: false, running: false }],
-    law: { law, campaign: '15', label: 'S178-C15-G133', running: true, pushed: true, deepest: 65536,
-           ladder: { contract: 'gsd-push-ladder-1', workers: 16, reach_bytes: 46 * G, now_utc: '2026-11-27T10:30:00Z',
-             rungs: [{ n: 64, state: 'done', seeds: 3, done: 3, failed: 0, peak_bytes: 0.05 * G, seconds: 2, at_once: 3, passes: 1, hours: 0.001, starts_utc: '2026-11-27T10:00:00Z', ends_utc: '2026-11-27T10:00:04Z' },
-                     { n: 16384, state: 'running', seeds: 3, left: 2, at_once: 3, passes: 1, needs_bytes: 0.6 * G, seconds: 600, hours: 0.17, starts_utc: '2026-11-27T10:30:00Z', ends_utc: '2026-11-27T10:40:00Z',
-                       evolved_utc: '2026-11-27T10:38:00Z', seed: { n: 16384, low: 540, high: 660, typical: 600, evolve: 560, probe: 40, seeds: 0, priced: true, from: [64, 4096], growth: [1.0, 1.2] } },
-                     { n: 65536, state: 'ahead', seeds: 3, left: 3, at_once: 3, passes: 1, needs_bytes: 2.4 * G, seconds: 2400, hours: 0.67, starts_utc: '2026-11-27T10:40:00Z', ends_utc: '2026-11-27T11:20:00Z' },
-                     { n: 262144, state: 'ahead', seeds: 3, left: 3, at_once: 2, passes: 2, needs_bytes: 9.6 * G, seconds: 9600, hours: 2.67, starts_utc: '2026-11-27T11:20:00Z', ends_utc: '2026-11-27T14:00:00Z' },
-                     { n: 1048576, state: 'ahead', seeds: 3, left: 3, at_once: 1, passes: 3, needs_bytes: 38.4 * G, seconds: 38400, hours: 32, starts_utc: '2026-11-27T14:00:00Z', ends_utc: '2026-11-28T22:00:00Z' }],
-             limit: { n: 4194304, needs_bytes: 153.6 * G, reach_bytes: 46 * G },
-             marks: { fewer: { n: 262144, at_utc: '2026-11-27T11:20:00Z', at_once: 2, seeds: 3 },
-                      two_passes: { n: 1048576, at_utc: '2026-11-27T14:00:00Z', at_once: 1, seeds: 3 },
-                      one_worker: { n: 1048576, at_utc: '2026-11-27T14:00:00Z', at_once: 1, seeds: 3 } },
-             end: { n: 1048576, ends_utc: '2026-11-28T22:00:00Z', hours: 35.5 } } },
-    slot: { campaign: '17', running: Array.from({ length: 7 }, (_, i) => ({ law, label: 'S178-C15-G133', n: 16384, seed: i + 9, since: '2026-11-27T10:28:00Z', memory_now: 0.5 * G, memory_peak: 0.55 * G, elapsed: 120 })),
-            order: [{ law, label: 'S178-C15-G133', queued: 2 }], waiting: [] } });
-  const pushed = getElementById('topPushed').innerHTML, one = getElementById('topLaw').innerHTML;
-  if (/two passes<\/text>|one at a time \u00b7 N=1,048,576<\/text>[\s\S]*two passes \u00b7/.test(getElementById('topLaw').innerHTML)) throw new Error('894: two marks at one size are one label');
-  for (const want of ['the fleet is in <b>the N-push</b>', 'S178-C15-G133 is first on the push list', 'the N-push runs 7 seeds of', 'holding 3.5 GiB between them',
-                      'top-runs', '0.50 GiB', 'being pushed now', '65,536', 'data-top-do=unpush', 'stop pushing', 'from N=64, in a campaign of its own']) {
-    if (!pushed.includes(want)) throw new Error(`the push list lacks "${want}": ${pushed.slice(0, 700)}`);
+    now: { law, label: 'S178-C15-G133', campaign: '17' }, law: { law, campaign: '15', label: 'S178-C15-G133', running: true, pushed: true },
+    slot: { campaign: '17', running: [{ law, n: 16384, seed: 9 }], order: [], waiting: [] },
+    classes: { classes: [{ name: 'kept: square', laws: 2, zones: [1] }], laws: 2 }, register });
+  const html = getElementById('topRegister').innerHTML;
+  if (!html.startsWith('<table class="top-register top-board" id=topRegisterTable><thead><tr>')) throw new Error(`956: the Top page does not open on its table's headings: ${html.slice(0, 300)}`);
+  for (const gone of ['top-runs', 'stop pushing', 'data-top-do', 'top-timeline', 'the fleet is in', 'zones (', 'readings', 'As of the dex written',
+                      'one row a zone', 'kept: square', '>verified</', 'push to the N limit']) {
+    if (html.includes(gone)) throw new Error(`956: the Top page still says "${gone}": ${html.slice(0, 900)}`);
   }
-  for (const want of ['its ladder again from N=64, 16 workers', '46.0 GiB', 'N=4,194,304 would need 153.6 GiB', 'ends near 23:00', '35 h 30 min from now',
-                      'fewer than its 3 seeds at once from N=262,144 (2 at once)', 'two passes from N=1,048,576', 'one seed at a time from N=1,048,576',
-                      'top-timeline', 'top-rung-all', 'top-rung-fewer', 'top-rung-one', 'top-rung-now', 'top-mark', 'its seeds evolving, all at once', 'one seed at a time</span>',
-                      'top-rung-read', 'its last seeds read by the probes', '<th title="one seed from its start until its probes have read it', '>9 to 11 min</td>',
-                      'two passes, one at a time \u00b7 N=1,048,576</text>', '11:00 to 11:00',
-                      '<b>under way</b>', '3 of 3', '3, 2 left', '9.6 GiB priced', '11:30 to 11:40', 'top-chart', 'top-reach', "the host's reach"]) {
-    if (!one.includes(want)) throw new Error(`the pushed law lacks "${want}": ${one.slice(0, 900)}`);
-  }
-  if ([pushed, one, getElementById('topRegister').innerHTML].some((h) => h.includes('laws have read at least one size'))) {
-    throw new Error('the ten deepest laws are no longer drawn: the register below does their work (929)');
+  if (!html.includes('>verified up to<span class=top-sort-arrow>') || !html.includes('top-verified')) throw new Error('956: the verified tick sits in verified up to');
+  for (const id of ['topPushed', 'topLaw', 'topClasses', 'topBoardSaid', 'topRegisterHead']) {
+    if (getElementById(id).innerHTML) throw new Error(`956: the Top page still draws ${id}`);
   }
   top.render({ contract: 'gsd-push-1', focus: false, pushed: [], top: [], law: null });
-  if (!getElementById('topPushed').innerHTML.includes('no focus in this folder')) throw new Error('a folder with no focus is not said');
-});
-
-check('the Top page says how many seeds run now and why, what the admission asks, and where the N-push stops a law (897)', () => {
-  const top = sandbox.GSD_TOP;
-  const law = 'd7'.repeat(32), G = 1073741824;
-  const rung = { n: 1048576, state: 'running', seeds: 8, left: 8, at_once: 4, passes: 2, needs_bytes: 10.06 * G, asked_bytes: 10.06 * G,
-                 grown_bytes: 6.56 * G, hold_bytes: 14.1 * G, live_bytes: 9.4 * G, cut_bytes: 6.8 * G, running: 4, held_bytes: 47.08 * G,
-                 seconds: 32040, hours: 17.8, starts_utc: '2026-11-27T14:30:00Z', ends_utc: '2026-11-28T08:18:00Z' };
-  const ladder = { contract: 'gsd-push-ladder-2', workers: 11, reach_bytes: 54 * G, now_utc: '2026-11-27T14:30:00Z',
-    rungs: [{ n: 262144, state: 'done', seeds: 16, done: 16, failed: 0, peak_bytes: 3.19 * G, typical_bytes: 1.49 * G, seconds: 5736 }, rung],
-    limit: null, marks: { fewer: { n: 1048576, at_utc: '2026-11-27T14:30:00Z', at_once: 4, seeds: 8 } },
-    end: { n: 1048576, ends_utc: '2026-11-28T08:18:00Z', hours: 17.8 },
-    under_way: { n: 1048576, running: 4, held_bytes: 47.08 * G, live_bytes: 9.4 * G, asked_bytes: 10.06 * G, headroom_bytes: 6.29 * G, more: 0 },
-    ceiling: { n: 1048576, next: 4194304, next_bytes: 30.1 * G, next_fits: true, next_at_once: 1, next_seconds: 195540 } };
-  const entry = { law, of: '15', label: 'S178-C15-G73', since: '2026-11-27T07:32:00Z', deepest: 262144, ceiling: 1048576 };
-  top.render({ contract: 'gsd-push-1', focus: true, laws_read: 3, top: [], mode: { mode: 'push', why: 'S178-C15-G73 is first on the push list' },
-    pushed: [entry], now: { law, label: 'S178-C15-G73', campaign: '15' },
-    law: { law, campaign: '15', label: 'S178-C15-G73', running: true, pushed: true, deepest: 262144, ceiling: 1048576, ladder },
-    slot: { campaign: '17', running: [], order: [], waiting: [] },
-    done: [{ law: 'e1'.repeat(32), of: '15', label: 'S178-C15-G5', at_n: 1048576, rule: 'ceiling' }] });
-  const one = getElementById('topLaw').innerHTML, list = getElementById('topPushed').innerHTML;
-  for (const want of ['N=1,048,576 under way: 4 seeds run at once, the admission holding 47.1 GiB for them (the largest at 9.4 GiB so far)',
-                      'the next asks 10.1 GiB and 6.3 GiB is free above the host', 'so it waits for one to finish',
-                      'the N-push stops this law at N=1,048,576, its ceiling; pushed past it, N=4,194,304 would ask 30.1 GiB a seed, 1 at once',
-                      'the admission asks 10.1 GiB to start a seed', 'a running seed held at about 14.1 GiB', 'its runs under way at 9.4 GiB so far',
-                      'a typical run 1.5 GiB, the largest 3.2 GiB', '10.1 GiB priced']) {
-    if (!one.includes(want)) throw new Error(`the pushed law lacks "${want}": ${one.slice(0, 1200)}`);
-  }
-  for (const want of ['data-top-do=push_past', 'past N=1,048,576', 'it stops at N=1,048,576 unless pushed past it', 'S178-C15-G5', '(ceiling)']) {
-    if (!list.includes(want)) throw new Error(`the push list lacks "${want}": ${list.slice(0, 900)}`);
-  }
-  if ((list.match(/data-top-do=push_past/g) || []).length !== 2) throw new Error('a law that ended at its ceiling is offered "past" too');
-  top.render({ contract: 'gsd-push-1', focus: true, laws_read: 3, top: [], pushed: [entry], now: null, slot: { running: [], order: [], waiting: [] },
-    law: { law, campaign: '15', label: 'S178-C15-G73', running: false, pushed: true, ladder: Object.assign({}, ladder, { under_way: null, ceiling: null,
-      rungs: [Object.assign({}, rung, { state: 'ahead', running: 0, needs_bytes: 60 * G, waits: true })] }) } });
-  const waits = getElementById('topLaw').innerHTML;
-  if (!waits.includes('N=1,048,576: the admission asks 60.0 GiB to start one seed, more than the 54.0 GiB the host admits')) {
-    throw new Error(`a rung whose ask passes the host's reach is not said: ${waits.slice(0, 900)}`);
-  }
-  if (waits.includes('under way:') || waits.includes('its ceiling')) throw new Error('a line was said with nothing behind it');
-});
-
-check('the Top page shows the push list in its order with who put each law there, the laws waiting and those done, and the mode when nothing is pushed', () => {
-  const top = sandbox.GSD_TOP;
-  const a = 'b1'.repeat(32), b = 'b2'.repeat(32), c = 'b3'.repeat(32), w = 'b4'.repeat(32), d = 'b5'.repeat(32);
-  top.render({ contract: 'gsd-push-1', focus: true, laws_read: 3, top: [], law: null,
-    mode: { mode: 'push', why: 'S178-C15-G73 is first on the push list' },
-    pushed: [{ law: a, of: '15', label: 'S178-C15-G73', since: '2026-11-27T07:32:00Z', deepest: 65536 },
-             { law: b, of: '15', label: 'S178-C15-G133', since: '2026-11-27T07:33:00Z', deepest: 65536 },
-             { law: c, of: '11', label: 'S178-C11-G900', since: '2026-11-27T09:00:00Z', deepest: null, by: 'zone S178-C15-G2302' }],
-    now: { law: a, label: 'S178-C15-G73', campaign: '17', since: '2026-11-27T07:35:00Z' },
-    slot: { campaign: '17', running: [], order: [{ law: a, label: 'S178-C15-G73', queued: 2 }], waiting: [{ law: w, label: 'S178-C15-G2302' }] },
-    done: [{ law: d, of: '15', label: 'S178-C15-G5', at_n: 1048576, rule: 'memory' }] });
-  const pushed = getElementById('topPushed').innerHTML;
-  for (const want of ['the N-push holds', 'between rungs', '>you</td>', 'zone S178-C15-G2302', 'data-top-do=push_move', 'data-top-to="0"', 'data-top-to="1"',
-                      '>first</button>', '>up</button>', 'waiting, their runs kept', 'S178-C15-G2302', 'pushed to their limit', 'to N=1,048,576 (memory)',
-                      'joins the end of this list', 'its runs stop at once, saved']) {
-    if (!pushed.includes(want)) throw new Error(`the push list lacks "${want}": ${pushed.slice(0, 1200)}`);
-  }
-  const firstRow = pushed.split('<tr>')[2] || '';
-  if (firstRow.includes('data-top-do=push_move')) throw new Error('the first law offers to move up');
-  top.render({ contract: 'gsd-push-1', focus: true, laws_read: 0, top: [], law: null, pushed: [], slot: { running: [] },
-    mode: { mode: 'zone', why: 'S178-C15-G2302 is in focus' } });
-  const zone = getElementById('topPushed').innerHTML;
-  if (!zone.includes('the fleet is in <b>the zone search</b>') || !zone.includes('S178-C15-G2302 is in focus')) throw new Error(`the mode is not said: ${zone.slice(0, 400)}`);
+  if (!getElementById('topRegister').innerHTML.includes('no focus in this folder')) throw new Error('a folder with no focus is not said');
 });
 
 check('919: the Top page reads the register: every zone by its deepest reading, in the record and here, verified or read otherwise, with its coordinates', () => {
@@ -4430,41 +4345,25 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
   top.render({ contract: 'gsd-push-1', focus: true, laws_read: 3, top: [], law: null, pushed: [{ law: '71'.repeat(32), campaign: '8', label: 'S177-C12-G712' }],
                slot: { running: [] }, mode: { mode: 'zone', why: 'a zone is searched' }, register });
   const html = getElementById('topRegister').innerHTML;
-  for (const want of ['id=topRegisterTable', '103 zones (45 mapped, 5 not mapped, 48 parked, 5 of one reading) holding 289 laws', '68 run here, 11,412 imported',
-                      '>f5c045e195fd</code>', 'analysis-5.3.0', '>d85f40ed93cb</code>', 'As of the dex written 2026-12-02 10:10:00',
-                      'S182-C5-77730abf', 'mapped, its central law \u00b7 14 laws', '>1,048,576</a></td><td class=top-n><b><a class="candidate-link top-reach"', '>16,384</a></b></td>',
-                      'verified here within the probes&#39; tolerances', '<b>|degree anchor|</b>', '+15.2211', 'k=19',
-                      'term 1 <span class="gsd-term-chip', '15.9175 <span class=muted>\u221210.0% +1.3%</span>', '1 of 6 edges held at N=16,384',
+  for (const want of ['id=topRegisterTable',
+                      'S182-C5-77730abf', 'mapped, its central law · 14 laws', '>1,048,576</a></td><td class=top-n><b><a class="candidate-link top-reach"', '>16,384</a></b>',
+                      'title="read here as the dex has it, within the probes&#39; tolerances">✓</span>', '<b>|degree anchor|</b>', '+15.2211', 'k=19',
+                      'term 1 <span class="gsd-term-chip', '15.9175 <span class=muted>−10.0% +1.3%</span>', '1 of 6 edges held at N=16,384',
                       'read otherwise: S181-C5-02c582c1 (bcc d_s: recorded 2.91, read 2.48)', '<span class=muted>not run here</span>', '<span class=muted>not searched</span>',
-                      'data-top-do=push', 'data-top-campaign="8"', '<span class=muted>on the push list</span>', '<b>not classed</b>']) {
+                      '<b>not classed</b>']) {
     if (!html.includes(want)) throw new Error(`the register on the Top page lacks "${want}": ${html.slice(0, 3200)}`);
   }
-  if ((html.match(/data-top-do=push /g) || []).length !== 2) throw new Error('a zone whose law is not on the push list offers a push, one that is does not');
+  if (html.includes('data-top-do') || html.includes('on the push list')) throw new Error('956: the register offers no push: that is on the law page');
   if (!html.includes(`candidate=${'7d'.repeat(32)}&amp;campaign=8&amp;dex=1048576`) || !html.includes(`candidate=${'77'.repeat(32)}&amp;campaign=8&amp;dex=16384`)) {
     throw new Error('930: a size in the dex or here opens the law that reached it, at that size under \u2018in the dex\u2019');
   }
   if (!html.includes(`candidate=${'02'.repeat(32)}&amp;campaign=8&amp;dex=1048576`)) throw new Error('930: a zone that names no law reaching its size opens the law it shows');
+  if (!html.includes(`candidate=${'77'.repeat(32)}&amp;campaign=8&amp;tab=dex" title="the law page of ${'77'.repeat(32)}: every start over N, to the deepest size the dex records">S182-C5-77730abf</a>`)) {
+    throw new Error('956: a law of the register opens its page on its readings in the dex, every start over N to its deepest size');
+  }
   if (html.indexOf('S182-C5-77730abf') > html.indexOf('S181-C5-02c582c1')) throw new Error('the zones stand in the order the register gave: deepest first');
   top.render({ contract: 'gsd-push-1', focus: true, laws_read: 0, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'blind', why: '' }, register: null });
   if (!getElementById('topRegister').innerHTML.includes('no register yet')) throw new Error('a folder that has written no dex says so');
-});
-
-check('951: the Top page reads the classes the class reader wrote with the dex: each by its eight settled words, its laws and zones, scheme 916 as its projection, the outcomes beside', () => {
-  const top = sandbox.GSD_TOP;
-  const classes = { contract: 'gsd-classes-1', rule: "a law's class is the word each of its eight starts ends as", laws: 3, written_utc: '2026-12-03T21:00:00Z',
-    classes: [{ name: 'kept: square; dark: empty, random', words: ['dark', 'dark', 'kept'], laws: 2, zones: [1, 2], projection_916: { 'keeps square': 2 }, outcomes: { 'kept d2': 2 } },
-              { name: 'dark: empty, random, square', words: ['dark', 'dark', 'dark'], laws: 1, zones: [3], projection_916: { 'the rest dark': 1 }, outcomes: {} }],
-    outcomes: [{ name: 'kept d2', readings: 2, laws: 2, starts: { square: 2 } }] };
-  const base = { contract: 'gsd-push-1', focus: true, laws_read: 3, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'zone', why: '' }, register: null };
-  top.render(Object.assign({}, base, { classes }));
-  const html = getElementById('topClasses').innerHTML;
-  for (const want of ['3 laws in 2 classes', 'read when the dex was written at 2026-12-03T21:00:00Z', '<td>kept: square; dark: empty, random</td><td class=num>2</td>',
-                      'keeps square <span class=muted>(2)</span>', 'kept d2 <span class=muted>2</span>', '<b>outcomes</b>', 'title="2 laws, 2 readings">kept d2</span>']) {
-    if (!html.includes(want)) throw new Error(`951: the classes on the Top page lack "${want}": ${html.slice(0, 2000)}`);
-  }
-  if (html.indexOf('kept: square; dark: empty, random') > html.indexOf('dark: empty, random, square')) throw new Error('951: the classes stand as the rows gave them, most laws first');
-  top.render(Object.assign({}, base, { classes: null }));
-  if (!getElementById('topClasses').innerHTML.includes('the classes arrive with the first dex this folder writes')) throw new Error('951: a folder that has written no dex says its classes are to come');
 });
 
 check('938: the Top page lists every zone in one table, a leaderboard by the deepest N in the dex then here, each column sorted on a press and filtered as typed', () => {
@@ -4482,9 +4381,8 @@ check('938: the Top page lists every zone in one table, a leaderboard by the dee
     unclassed: [alone] };
   top.render({ contract: 'gsd-push-1', focus: true, laws_read: 0, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'zone', why: '' }, register });
   let html = getElementById('topRegister').innerHTML;
-  for (const want of ['<b>1 classes</b> of zones', 'holding 2 zones, and 1 zones no class holds yet', 'id=topRegisterTable', '<b>K3f9a1c</b>',
+  for (const want of ['id=topRegisterTable', '<b>K3f9a1c</b>',
                       'a lattice kept at (2.92, 2.98, -); nothing left', 'S182-Z9-G0', 'S182-Z10-G1', 'S177-C12-G712',
-                      '<b>3</b> of 3 zones, one row a zone, sorted by dex largest first, then by verified up to',
                       'data-top-sort="dex"', 'data-top-filter="class"', 'data-top-filter="law"', '>dex<span class=top-sort-arrow>', '>verified up to<span class=top-sort-arrow>']) {
     if (!html.includes(want)) throw new Error(`938: the Top page's one table lacks "${want}": ${html.slice(0, 2400)}`);
   }
@@ -4501,10 +4399,14 @@ check('938: the Top page lists every zone in one table, a leaderboard by the dee
   const back = order(getElementById('topRegister').innerHTML);
   if (!(back[0] < back[1] && back[1] < back[2])) throw new Error('938: a second press does not turn the sort round');
   top.sortBy('dex');
-  const body = getElementById('topBoardBody'), said = getElementById('topBoardSaid');
+  const body = getElementById('topBoardBody');
   top.filterBy('class', 'k3f9');
   if ((body.innerHTML.match(/<tr class="top-zone/g) || []).length !== 2 || body.innerHTML.includes('S177-C12-G712')) throw new Error(`938: a filter on the class does not keep its zones alone: ${body.innerHTML.slice(0, 600)}`);
-  if (!said.innerHTML.includes('<b>2</b> of 3 zones') || !said.innerHTML.includes('kept where class holds \u201ck3f9\u201d')) throw new Error(`938: the board does not say what it keeps: ${said.innerHTML}`);
+  top.filterBy('class', '');
+  top.filterBy('here', 'verified');
+  if ((body.innerHTML.match(/<tr class="top-zone/g) || []).length !== 1) throw new Error('956: verified up to filters on its tick too');
+  top.filterBy('here', '');
+  top.filterBy('class', 'k3f9');
   top.filterBy('here', '16,384');
   if ((body.innerHTML.match(/<tr class="top-zone/g) || []).length !== 1) throw new Error('938: two filters do not both hold');
   top.filterBy('class', ''); top.filterBy('here', '');
@@ -4767,6 +4669,25 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
   const button = { getAttribute: (name) => (name === 'data-map-do' ? 'verify_again' : null) };
   if (JSON.stringify(map.bodyFor(button)) !== '{"do":"verify_again"}') throw new Error('the button asks to verify again');
   if (map.doneNote({ do: 'verify_again' }, { verify_again: { released: 37, zones: 40 } }) !== '37 zones of 40 set to run one reading again here') throw new Error('the page says what the button did');
+  const said = 'the read-in\u2019s laws run again from the new starts';
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, beside: { read_in: '8', starts: ['ladder', 'ring'], campaigns: [], said } }));
+  html = getElementById('mapSync').innerHTML;
+  if (!html.includes('id=dexBeside') || !html.includes(`data-map-do=beside title="${said}">run the ladder and ring beside the read-in</button>`)
+      || !html.includes("the ladder and ring have not run on the read-in's laws")) {
+    throw new Error(`956: the Dex page offers the ladder and the ring beside the read-in: ${html.slice(html.indexOf('dexBeside') - 40, html.indexOf('dexBeside') + 600)}`);
+  }
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, beside: { read_in: '8', starts: ['ladder', 'ring'], said,
+    campaigns: [{ campaign: '12', starts: ['ladder', 'ring'], laws: 334, read: 120, status: 'active' }] } }));
+  html = getElementById('mapSync').innerHTML;
+  if (html.includes('data-map-do=beside') || !html.includes("campaign 12: ladder and ring, <b>120</b> of 334 laws read to the read-in's size")) {
+    throw new Error(`956: once pressed the line says how far the new starts are read: ${html.slice(html.indexOf('dexBeside') - 40, html.indexOf('dexBeside') + 600)}`);
+  }
+  const pressed = { getAttribute: (name) => (name === 'data-map-do' ? 'beside' : null) };
+  if (JSON.stringify(map.bodyFor(pressed)) !== '{"do":"beside"}') throw new Error('956: the button asks for the new starts beside the read-in');
+  if (map.doneNote({ do: 'beside' }, { beside: { campaign: '12', created: true, starts: ['ladder', 'ring'], added: 334, laws: 334 } })
+      !== 'campaign 12, made now, runs ladder and ring beside the read-in: 334 laws added, 334 in all') throw new Error('956: the page says what the button did');
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, beside: null }));
+  if (getElementById('mapSync').innerHTML.includes('dexBeside')) throw new Error('956: a folder with no read-in offers no new starts beside it');
   map.render(Object.assign({}, FOCUS_PAGE, { sync: null }));
   if (!getElementById('mapSync').innerHTML.includes('nothing to sync')) throw new Error('a folder with no dex says there is nothing to sync');
   const strip = (cells) => ['empty', 'given', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'].map((name, i) => [name].concat(cells[i]));

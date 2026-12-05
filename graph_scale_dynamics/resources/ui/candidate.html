@@ -187,7 +187,7 @@ const LAW_TABS=[['chains','the chains over N','every chain of the law over N: si
   ['record','the run\u2019s record','how the chains mixed and came to rest, what the engine decided and why, and the law\u2019s context'],
   ['dex','in the dex','every reading of this law the dex records, drawn over N and listed by the folder or bundle that ran it: the sizes run elsewhere and imported, beside this folder\u2019s own']];
 const DEX_ASKED=Number(qs.get('dex'))||null;
-let lawTabShown=DEX_ASKED?'dex':'chains';
+let lawTabShown=DEX_ASKED?'dex':LAW_TABS.some(([name])=>name===qs.get('tab'))?qs.get('tab'):'chains';
 function lawTabs(){
   const pane={}, bar=el('div',{class:'law-tabs',id:'lawTabs',role:'tablist'}), said=el('p',{class:'muted law-tab-said',id:'lawTabSaid'});
   const show=key=>{ lawTabShown=key;
@@ -283,6 +283,12 @@ function placeBlock(law,campaign,again=false){
     const pushed=p.push;
     const reach=p.reach||null, fitBy=new Map(((reach||{}).sizes||[]).map(x=>[+x.n,x]));
     pushLine.append(el('span',{class:'muted'},pushed?(pushed.listed?`on the push list to N=${placeNumber(pushed.to)}${pushed.room&&PUSH_KEEPS[pushed.room]?`, with ${PUSH_KEEPS[pushed.room]}`:''}${pushed.by?`, by ${pushed.by}`:''}${pushed.since?`, since ${clockOf(pushed.since)}`:''}`:`its push ended at N=${placeNumber(pushed.ended_at)} (${pushed.rule||'ended'})`):`not pushed${cost.read_to?`; read to N=${placeNumber(cost.read_to)} here`:''}`));
+    const pushAct=(cls,text,title,asked)=>{ const b=el('button',{class:cls,title},text); b.disabled=!p.focus;
+      b.onclick=async()=>{ b.disabled=true; try{ await post(Object.assign({law,campaign:campaign||undefined},asked)); flashButton(b,'done'); load(); } catch(e){ b.title=String(e.message||e); flashButton(b,'refused'); b.disabled=false; } };
+      return b; };
+    const ceiling=pushed&&(pushed.listed?pushed.to:pushed.rule==='ceiling'?pushed.ended_at:null);
+    if(ceiling) pushLine.append(pushAct('push-past',`past N=${placeNumber(ceiling)}`,`let it go one size past N=${placeNumber(ceiling)}, where the N-push stops a law unless it is pushed past`,{do:'push_past'}));
+    if(pushed&&pushed.listed) pushLine.append(pushAct('push-stop','stop pushing','take it off the push list: if it is first, its runs under way stop at once, saved, and the next law starts',{do:'unpush'}));
     if(sizes.length){ const t=el('table',{class:'candidate-place-ranges push-rungs'},el('thead',{},el('tr',{},el('th',{title:'every rung of the ladder: the four of the base block, which every law runs unless a gate stops it, then the sizes a push buys'},'N'),el('th',{title:'one seed from its start until its probes have read it, its chains’ run and its probes’ read together: from its fastest seed to its slowest where it ran, priced from every size it ran below where it did not. The progress column counts down from the same window'},'time a seed'),el('th',{title:'how a seed’s time grew from the size below, as N to this power: near 1 it grows as N; above the sizes it ran, the least and the most it grew between any two of them'},'growth'),el('th',{title:'the largest peak of a seed at this size, as run or priced'},'memory a seed'),el('th',{title:'how its memory grew from the size below, as N to this power'},'growth'),el('th',{title:'seeds evolved and read at this size so far; beside them, in small, the seeds queued and not begun, shown the moment a press asks for them, and those paused with their state saved'},'seeds'),el('th',{title:'one bar a seed running now, at most three: blue while its chains evolve, green while the probes read its graphs; beside each the time it has run so far, on the right the time left until every seed is read, the time a seed column less what each has run'},'progress'),el('th',{},'push'))));
       const runsBy=new Map(((p.runs||{}).sizes||[]).map(x=>[+x.n,Object.assign({words:(p.runs||{}).words},x)]));
       const body=el('tbody',{});
@@ -1870,28 +1876,61 @@ const DEX_VALUES=[['d_s','d_s','spectral dimension'],['d_V','d_V','volume growth
 function dexValue(row,key){ const v=row[key]; if(v===null||v===undefined) return el('span',{class:'muted',title:Object.entries((row.refusals||{})[key]||{}).map(([k,n])=>`${n} seeds ${k}`).join('\n')||'not read'},'-');
   const se=row[key+'_se']; return document.createTextNode(fmt(v)+(se?` ± ${fmt(se)}`:'')); }
 function dexSlug(text){ return String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
-const DEX_PLOTS=[['d_s','d_s','spectral dimension'],['d_V','d_V','volume growth dimension'],['d_B','d_B','box dimension'],['d_w','d_w','walk dimension'],
-  ['mean_degree','\u27e8d\u27e9 mean degree','mean degree'],['connected_fraction','connected','the share of nodes in the largest piece'],['two_core_fraction','two-core','the share of nodes in the two-core'],['half_volume_radius','reach (half-volume radius)','hops from a typical node to half the graph']];
-const DEX_INKS=['var(--blue,#58a6ff)','var(--amber,#e3b341)','var(--violet,#bc8cff)','var(--orange,#f0883e)','var(--muted,#8b949e)'];
+const DEX_PLOTS=[['d_s','d_s','spectral dimension','d_s'],['d_V','d_V','volume growth dimension','d_V'],['d_B','d_B','box dimension','d_B'],['d_w','d_w','walk dimension','d_w'],
+  ['mean_degree','⟨d⟩ mean degree','mean degree','mean_degree'],['giant_fraction','connected','the share of nodes in the largest piece','connected_fraction'],['reach','reach (half-volume radius)','hops from a typical node to half the graph','half_volume_radius']];
+const DEX_CALLED={given:'random',tesseract:'4D'};
 function dexSourceName(g){ return g.here?'this folder':`${g.source}${g.campaign_id?`, campaign ${g.campaign_id}`:''}`; }
-function dexChart(key,label,about,sources){
+function dexStartValue(row,start,key,top){ const ps=row.per_start||null;
+  if(ps&&ps[start]&&ps[start][key]) return ps[start][key];
+  if(start==='empty'){ const v=row[top]; return v==null?null:[v,row[top+'_se']]; }
+  return null; }
+function dexStartsOf(sources){ const seen=new Set(['empty']);
+  sources.forEach(g=>(g.rows||[]).forEach(r=>Object.keys(r.per_start||{}).forEach(s=>seen.add(s))));
+  return inShownOrder([...seen],s=>s); }
+function dexStyle(start,i){ return START_STYLE[start]||START_OTHER[i%START_OTHER.length]; }
+function dexSeries(sources,start,key,top,here){
+  const best=new Map();
+  sources.filter(g=>!!g.here===here).forEach(g=>(g.rows||[]).forEach(r=>{ const v=dexStartValue(r,start,key,top);
+    if(!v||v[0]===null||v[0]===undefined||!isFinite(+v[0])||!(+r.n>0)) return;
+    const was=best.get(+r.n); if(!was||(+r.seeds||0)>was.seeds) best.set(+r.n,{n:+r.n,y:+v[0],se:v[1],seeds:+r.seeds||0,g}); }));
+  return [...best.values()].sort((a,b)=>a.n-b.n); }
+function dexChart(key,label,about,top,sources,starts){
   const W=360,H=220,L=50,R=12,T=26,B=30;
-  const lines=sources.map((g,i)=>({g,color:g.here?'var(--green,#3fb950)':DEX_INKS[i%DEX_INKS.length],
-    pts:(g.rows||[]).filter(r=>r.n>0&&r[key]!==null&&r[key]!==undefined&&isFinite(+r[key])).map(r=>({n:+r.n,y:+r[key],se:r[key+'_se']}))})).filter(l=>l.pts.length);
+  const lines=[];
+  starts.forEach((start,i)=>{ const style=dexStyle(start,i);
+    [true,false].forEach(here=>{ const pts=dexSeries(sources,start,key,top,here); if(pts.length) lines.push({start,here,style,pts}); }); });
   const box=el('div',{class:'tc-chart dex-chart','data-quantity':'dex_'+key,'data-about':about});
   if(!lines.length){ box.append(el('div',{class:'tc-chart-title'},label),el('p',{class:'muted'},'not read at any size the dex records')); return box; }
-  const ns=[...new Set(lines.flatMap(l=>l.pts.map(p=>p.n)))].sort((a,b)=>a-b), lo=Math.log2(ns[0]), hi=Math.log2(ns[ns.length-1]);
+  const ns=[...new Set(sources.flatMap(g=>(g.rows||[]).map(r=>+r.n)).filter(n=>n>0))].sort((a,b)=>a-b), lo=Math.log2(ns[0]), hi=Math.log2(ns[ns.length-1]);
   const X=n=>L+(hi>lo?(Math.log2(n)-lo)/(hi-lo):0.5)*(W-L-R);
   const [ylo,yhi]=tcRange(lines.flatMap(l=>l.pts.map(p=>p.y)),{floor0:true});
   const axis=tcAxis(ylo,yhi,false,T,H-B,L,W-R), Y=axis.Y;
-  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tcEsc(label)} over N, a line a source">`+axis.svg
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tcEsc(label)} over N, a line a start: this folder solid, the dex dashed">`+axis.svg
     +`<text x="${L}" y="14" font-size="11" font-weight="600" style="fill:var(--text)">${tcEsc(label)}</text>`
     +ns.map(n=>`<text x="${X(n).toFixed(1)}" y="${H-B+13}" font-size="9" text-anchor="middle" style="fill:var(--muted)">${tcN(n)}</text>`).join('')
     +`<text x="${W-R}" y="${H-4}" font-size="9" text-anchor="end" style="fill:var(--muted)">N</text>`;
-  lines.forEach(l=>{ if(l.pts.length>1) svg+=`<polyline class="dex-line" points="${l.pts.map(p=>`${X(p.n).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${l.color};stroke-width:1.5${l.g.here?'':';stroke-dasharray:5 3'}"/>`;
-    l.pts.forEach(p=>{ svg+=`<g>${tcMarker(l.g.here?'circle':'diamond',X(p.n),Y(p.y),l.color,false,3.2)}<title>${tcEsc(dexSourceName(l.g))}, N=${tcNFull(p.n)}: ${tcFmt(p.y,4)}${p.se?` \u00b1 ${tcFmt(p.se,4)}`:''}</title></g>`; }); });
+  lines.forEach(l=>{ if(l.pts.length>1) svg+=`<polyline class="dex-line" data-start="${tcEsc(l.start)}" data-here="${l.here?1:0}" points="${l.pts.map(p=>`${X(p.n).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${l.style.color};stroke-width:1.5${l.here?'':';stroke-dasharray:5 3'}"/>`;
+    l.pts.forEach(p=>{ svg+=`<g>${tcMarker(l.style.mark,X(p.n),Y(p.y),l.style.color,!l.here,3.2)}<title>${tcEsc(DEX_CALLED[l.start]||l.start)}, ${tcEsc(dexSourceName(p.g))}, N=${tcNFull(p.n)}: ${tcFmt(p.y,4)}${p.se?` ± ${tcFmt(p.se,4)}`:''}${l.here?'':', not verified here'}</title></g>`; }); });
   svg+='</svg>';
   box.innerHTML=svg; return box; }
+function dexStartTables(sources,starts){
+  const box=el('details',{class:'law-start-curves dex-start-curves'},el('summary',{},'each start over N as the dex has it: this folder’s reading where it ran it, else the dex’s, marked not verified here'));
+  const probes=[['d_s','d_s'],['d_V','d_V'],['d_B','d_B'],['d_w','d_w'],['mean_degree','mean_degree']];
+  starts.forEach(start=>{
+    const rows=[...new Set(sources.flatMap(g=>(g.rows||[]).map(r=>+r.n)))].filter(n=>n>0).sort((a,b)=>a-b).map(n=>{
+      const pick=here=>{ let best=null; sources.filter(g=>!!g.here===here).forEach(g=>(g.rows||[]).filter(r=>+r.n===n).forEach(r=>{
+        if(!probes.some(([k,t])=>dexStartValue(r,start,k,t))) return; if(!best||(+r.seeds||0)>(+best.r.seeds||0)) best={r,g}; })); return best; };
+      return {n,found:pick(true)||pick(false)}; }).filter(x=>x.found);
+    if(!rows.length) return;
+    const t=el('table',{class:'candidate-place-ranges start-curves dex-start-table','data-start':start},
+      el('thead',{},el('tr',{},el('th',{},DEX_CALLED[start]||start),el('th',{},'N'),...probes.slice(0,4).map(([k])=>el('th',{},k)),el('th',{},'mean degree'),el('th',{},'read by'))));
+    const body=el('tbody',{});
+    rows.forEach(({n,found})=>{ const {r,g}=found;
+      const cell=(k,top)=>{ const v=dexStartValue(r,start,k,top); return el('td',{class:g.here?'':'dex-not-here'},v&&v[0]!=null?(+v[0]).toFixed(k==='mean_degree'?3:2)+(v[1]!=null&&k!=='mean_degree'?` ± ${(+v[1]).toFixed(2)}`:''):'—'); };
+      body.append(el('tr',{'data-dex-start-n':String(n)},el('td',{},''),el('td',{},placeNumber(n)),...probes.map(([k,top])=>cell(k,top)),
+        el('td',{class:'muted'},g.here?'this folder':`${dexSourceName(g)}, not verified here`))); });
+    t.append(body); box.append(t); });
+  return box; }
 function renderDexReadings(host,p,asked){
   host.append(el('h2',{'data-tone':'teal'},'in the dex'));
   if(!p||!p.dex){ host.append(el('p',{class:'muted'},(p&&p.why)||'no dex to read')); return; }
@@ -1900,10 +1939,16 @@ function renderDexReadings(host,p,asked){
     +`${p.zone!=null?` · zone ${p.zone}${p.central?', its central law':p.role?`, ${p.role}`:''}`:''}${p.class?` · class ${p.class}`:''} · read from ${p.dex.name}${p.dex.made_utc?`, written ${clockOf(p.dex.made_utc)}`:''}`));
   if(!sources.length){ host.append(el('p',{class:'muted'},'the dex records no reading of this law')); return; }
   const mine=sources.filter(g=>g.here), theirs=sources.filter(g=>!g.here), deepest=list=>Math.max(0,...list.map(g=>+g.to_n||0));
-  host.append(el('p',{class:'muted dex-law-reach'},`the dex\u2019s readings to N=${placeNumber(deepest(theirs)||null)}${mine.length?`, this folder\u2019s own seeds to N=${placeNumber(deepest(mine))} beside them`:', none of this folder\u2019s own yet'}: a line a source over N, this folder solid in green, each imported source dashed`));
-  const key=el('div',{class:'tc-key dex-key'},...sources.map((g,i)=>el('span',{class:'tc-key-item'},el('span',{class:'tc-swatch',style:`border-top:2px ${g.here?'solid':'dashed'} ${g.here?'var(--green,#3fb950)':DEX_INKS[i%DEX_INKS.length]}`}),dexSourceName(g))));
+  const starts=dexStartsOf(sources);
+  host.append(el('p',{class:'muted dex-law-reach'},`the dex\u2019s readings to N=${placeNumber(deepest(theirs)||null)}${mine.length?`, this folder\u2019s own seeds to N=${placeNumber(deepest(mine))} beside them`:', none of this folder\u2019s own yet'}: a line a start over N, this folder solid, the dex dashed and hollow, not verified here`));
+  if(p.starts_to_n&&p.to_n&&+p.to_n>+p.starts_to_n) host.append(el('p',{class:'muted dex-starts-reach'},`each start is read to N=${placeNumber(p.starts_to_n)}; above it, to N=${placeNumber(p.to_n)}, the dex holds the chain from empty alone, and each start is read there once it is run again here`));
+  else if(!p.starts_to_n) host.append(el('p',{class:'muted dex-starts-reach'},`the dex holds the chain from empty alone for this law: each start is read once it is run again here`));
+  const key=el('div',{class:'tc-key dex-key'},...starts.map((s,i)=>{ const st=dexStyle(s,i); return el('span',{class:'tc-key-item','data-start':s},el('span',{class:'tc-swatch',style:`border-top:2px solid ${st.color}`}),DEX_CALLED[s]||s); }),
+    el('span',{class:'tc-key-item'},el('span',{class:'tc-swatch',style:'border-top:2px solid var(--text)'}),'this folder'),
+    el('span',{class:'tc-key-item'},el('span',{class:'tc-swatch',style:'border-top:2px dashed var(--muted)'}),'the dex, not verified here'));
   host.append(key);
-  [DEX_PLOTS.slice(0,4),DEX_PLOTS.slice(4)].forEach(row=>{ const grid=el('div',{class:'tc-grid dex-grid'}); row.forEach(([k,label,about])=>grid.append(dexChart(k,label,about,sources))); host.append(grid); });
+  [DEX_PLOTS.slice(0,4),DEX_PLOTS.slice(4)].forEach(row=>{ const grid=el('div',{class:'tc-grid dex-grid'}); row.forEach(([k,label,about,top])=>grid.append(dexChart(k,label,about,top,sources,starts))); host.append(grid); });
+  host.append(dexStartTables(sources,starts));
   sources.forEach(g=>{
     const slug=dexSlug(`${g.here?'here':g.source}-${g.campaign_id||''}`);
     host.append(el('h3',{class:'tc-row-title dex-law-source',id:'dex-'+slug},`${g.here?'this folder':g.source}${g.campaign_id?`, campaign ${g.campaign_id}`:''}`),

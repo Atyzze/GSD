@@ -194,14 +194,17 @@ def check_the_rows(repo, var_dir: Path, campaign: str) -> None:
                                                      n=int(measured["n"])) if r["seed"] == measured["seed"]}
         assert set(read) == {"empty", *(metrics.get("chain_probes") or {})}, sorted(read)
         assert read["empty"]["d_s"] == ((metrics.get("d_s") or {}).get("value")), (read["empty"], metrics.get("d_s"))
+    started = 0
     for summary in repo.conn.execute("SELECT candidate_id,n,summary_json FROM rung_summaries WHERE campaign_id=?",
                                      (campaign,)).fetchall():
         sides = C.sides_of(json.loads(summary["summary_json"]))
         read = {r["start"]: r for r in rows.rung_readings(repo, campaign=campaign, law=summary["candidate_id"],
                                                           n=int(summary["n"]))}
         assert set(read) == set(sides), (sorted(read), sorted(sides))
+        started += len(sides)
         for start, side in sides.items():
             assert read[start]["mean_degree"] == ((side.get("mean_degree") or {}).get("mean")), (start, side)
+    assert started, "every rung summary the analyzer writes keeps each start's numbers, read as rows"
     print("ROWS", len(held), "chain runs,", len(seeds), "seeds", flush=True)
 
 

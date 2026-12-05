@@ -12,6 +12,7 @@ import psutil
 from graph_scale_dynamics.operations.process_ownership import owned_env
 from graph_scale_dynamics import PROJECT_ROOT
 from graph_scale_dynamics.observability.chain_mixing import rung_mixing
+from graph_scale_dynamics.observability import rung_starts
 from graph_scale_dynamics.artifact_store.blobstore import BlobStore
 from graph_scale_dynamics.operations.artifact_retention import evict_analyzed_raw_body
 from graph_scale_dynamics.db.repo import Repo, retryable_db_error
@@ -234,7 +235,7 @@ def terminate_current_child() -> None:
 
 
 def _rebuild_candidate(repo: Repo, campaign_id: str, candidate_id: str,
-                       owner: str, claim_token: str) -> bool:
+                       owner: str, claim_token: str, starts: list | None = None) -> bool:
     last: DatabaseOperationalError | None = None
     unknown = False
     for attempt in range(12):
@@ -276,6 +277,9 @@ def _rebuild_candidate(repo: Repo, campaign_id: str, candidate_id: str,
             prior = record
         certified_rungs = {int(n): rung_certified(metric_list)["certified"] is True
                            for n, metric_list in by_n.items()}
+        for n, (_seeds, block) in rung_starts.of_measurements(canonical_measurements, starts).items():
+            if n in summaries:
+                summaries[n] = {**summaries[n], **block}
         try:
             result = repo.complete_candidate_evidence_rebuild(
                 campaign_id=campaign_id, candidate_id=candidate_id,
@@ -879,7 +883,8 @@ def process_new(repo: Repo, blobs: BlobStore, log: Log, owner: str,
                 )
                 continue
             if _rebuild_candidate(
-                repo, campaign_id, candidate_id, owner, token
+                repo, campaign_id, candidate_id, owner, token,
+                (((campaign.get("spec") or {}).get("sampling_contract") or {}).get("given_starts")),
             ):
                 fresh += 1
         except Exception as exc:

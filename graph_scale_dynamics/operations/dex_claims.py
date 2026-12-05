@@ -3,6 +3,7 @@ from __future__ import annotations
 CONTRACT = "gsd-dex-claims-2"
 PROBES = ("d_s", "d_V", "d_B", "d_w")
 _PROBES_FROM: dict[tuple, tuple[int, dict]] = {}
+FILLED = [0]
 
 
 def claim_of(entry: dict, science: str | None, carried: list[dict] | None = None) -> dict | None:
@@ -58,10 +59,28 @@ def probes_of_law(repo, campaign_id: str, law: str) -> dict[str, dict]:
         return kept[1]
     spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
     starts = (spec.get("sampling_contract") or {}).get("given_starts")
-    found = probes_from(two_chains.chains_per_rung(repo.measurements(str(law), ANALYSIS_VERSION, str(campaign_id)),
-                                                   starts)) if held else {}
+    chains = two_chains.chains_per_rung(repo.measurements(str(law), ANALYSIS_VERSION, str(campaign_id)),
+                                        starts) if held else {}
+    found = probes_from(chains)
+    if not filled_starts(repo, campaign_id, law, chains):
+        return found
     _PROBES_FROM[key] = (held, found)
     return found
 
 
-__all__ = ["CONTRACT", "claim_of", "merged_probes", "probes_from", "probes_of_law"]
+def filled_starts(repo, campaign_id: str, law: str, chains: dict) -> bool:
+    from graph_scale_dynamics.db.connection import DatabaseOperationalError
+    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
+    from graph_scale_dynamics.observability import rung_starts
+    fill = getattr(repo, "fill_rung_starts", None)
+    blocks = rung_starts.blocks(chains)
+    if not callable(fill) or not blocks:
+        return True
+    try:
+        FILLED[0] += int(fill(str(campaign_id), str(law), ANALYSIS_VERSION, blocks) or 0)
+    except DatabaseOperationalError:
+        return False
+    return True
+
+
+__all__ = ["CONTRACT", "FILLED", "claim_of", "filled_starts", "merged_probes", "probes_from", "probes_of_law"]

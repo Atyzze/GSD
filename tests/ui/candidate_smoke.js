@@ -106,6 +106,19 @@ check('load candidate page script', () => {
   catch (error) { if (!sandbox.renderLawScore) throw error; }
 });
 
+check('956: a law opened with its tab named opens on that tab, the register\u2019s on its readings in the dex', () => {
+  const shown = (search) => {
+    const other = { ...sandbox, location: { ...sandbox.location, search } };
+    other.window = other; other.globalThis = other;
+    vm.createContext(other);
+    try { vm.runInContext(inline.replace('__GSD_BASE_PATH_JSON__', '""'), other, { filename: 'candidate.html' }); }
+    catch (error) { if (!other.renderLawScore) throw error; }
+    return vm.runInContext('lawTabShown', other);
+  };
+  const found = [shown('?candidate=ab&tab=dex'), shown('?candidate=ab&tab=nowhere'), shown('?candidate=ab'), shown('?candidate=ab&dex=4096&tab=flow')];
+  if (found.join('|') !== 'dex|chains|chains|dex') throw new Error(`the tab a link names is the tab it opens on: ${found.join('|')}`);
+});
+
 check('the page says how the law moves, near its top: temperature, locality and the global moves (2026-11-14 12:14)', () => {
   const text = (node) => String(node.textContent);
   const spec = { init: 'empty', dynamics: { kind: 'equilibrium', beta: 0.184275, locality: 0.887362, sweeps: 33,
@@ -1512,11 +1525,27 @@ async function pageChecks() {
   await overTo[1].onclick();
   await settle();
   if (posted.length !== 3 || posted[2].room !== 'none' || posted[2].warned !== true) throw new Error(`925: the override confirmed does not say it was warned: ${JSON.stringify(posted)}`);
+  const stop = nodesWhere(overPlace, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-stop'));
+  const past = nodesWhere(overPlace, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-past'));
+  if (stop.length !== 1 || String(stop[0].textContent) !== 'stop pushing' || past.length !== 1 || String(past[0].textContent) !== 'past N=262,144') {
+    throw new Error('956: a law on the push list offers to stop its push and to go past its ceiling, on its own page');
+  }
+  await stop[0].onclick();
+  await settle();
+  if (posted.length !== 4 || posted[3].do !== 'unpush' || posted[3].law !== id) throw new Error(`956: stop pushing asks the focus to take it off the list: ${JSON.stringify(posted[3])}`);
+  await past[0].onclick();
+  await settle();
+  if (posted.length !== 5 || posted[4].do !== 'push_past') throw new Error(`956: past N asks the focus to let it go one size on: ${JSON.stringify(posted[4])}`);
   placePayload.reach.sizes[2].fits = 'scouts';
   placePayload.reach.sizes[1].fits = 'both';
   placePayload.push = { listed: false, ended_at: 16384, rule: 'ceiling' };
   placePayload.runs.sizes = savedRuns;
-  await draw();
+  const ended = await draw();
+  const endedPlace = nodesWhere(ended, (n) => hasClass(n, 'candidate-place'))[0];
+  if (nodesWhere(endedPlace, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-stop')).length) throw new Error('956: a push that ended offers no stop');
+  if (nodesWhere(endedPlace, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-past')).map((n) => String(n.textContent)).join('|') !== 'past N=16,384') {
+    throw new Error('956: a push that ended at its ceiling offers to go past it');
+  }
   const top_n = sizes[sizes.length - 1];
   if (String(tableCell(root, 'mean_degree', 'given', top_n).textContent) !== '5.500 ± 0.010') throw new Error('the given chain’s own mean degree is not in the table');
   if (String(tableCell(root, 'mean_degree', 'empty', top_n).textContent) !== '4.000 ± 0.010') throw new Error('the mean degree of the chain from empty is not in the table');

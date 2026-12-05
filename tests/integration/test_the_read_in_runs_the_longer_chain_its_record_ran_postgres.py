@@ -33,14 +33,14 @@ def _chain(law: str, n: int, seed: int, init: str, source: str, sweeps: int) -> 
             "science": _science()["sha256"], "source": source, "study": "177", "sweeps_multiplier": sweeps}
 
 
-def _dex(root: Path, law: str, spec: dict) -> Path:
+def _dex(root: Path, law: str, spec: dict, code: str = "S176-C12-G1") -> Path:
     from graph_scale_dynamics.operations import dex as D
     folder = root / "study_177_2026-11-26T19-33-48Z"
     (folder / "tables").mkdir(parents=True)
     (folder / "study.json").write_text(json.dumps({"study_id": "177", "built_utc": "2026-11-26T19:33:48Z",
                                                    "build_number": 885, "science": _science()}))
     with gzip.open(folder / "tables" / "laws.ndjson.gz", "wt", encoding="utf-8") as handle:
-        handle.write(json.dumps({"campaign_id": "12", "candidate_id": law, "code": "S176-C12-G1", "spec": spec,
+        handle.write(json.dumps({"campaign_id": "12", "candidate_id": law, "code": code, "spec": spec,
                                  "law_score": {"score": 1}, "graph": 1}) + "\n")
     (folder / "focus.json").write_text(json.dumps({"contract": "gsd-focus-1", "regions": []}))
     part = D.read_part(folder)
@@ -99,3 +99,87 @@ def test_a_law_its_record_ran_longer_is_run_once_more_on_that_chain_before_it_is
         entry = focus.load(repo)[dex_check.STATE]["laws"][law]
         assert entry["verdict"] == Z.CONFIRMED and entry["agree"] == len(recorded) and entry["other_length"] == 0, (
             "every chain the record holds, both lengths, run again and the same")
+
+
+def test_a_law_its_record_named_by_a_hex_string_is_named_by_the_code_this_folder_gave_it(
+        isolated_postgres_schema, tmp_path, monkeypatch):
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.domain.model import CandidateState
+    from graph_scale_dynamics.dsl import dsl
+    from graph_scale_dynamics.operations import dex as D
+    from graph_scale_dynamics.operations import dex_check, focus, register, study_seed
+    from graph_scale_dynamics.operations import study_design as SD
+    init_db(isolated_postgres_schema.dsn)
+    spec = dsl.normalize(H12)
+    law = dsl.fingerprint(spec)
+    root = tmp_path / "177" / "main"
+    dropped = _dex(tmp_path, law, spec, code=f"S176-C12-{law[:8]}")
+    recorded = [dict(row, source="study 178's folder") for row in D.read_part(dropped)["chains"]]
+    with Repo(isolated_postgres_schema.dsn) as repo:
+        SD.start(repo, SD.design_for(ROOT, "178"), json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
+        D.absorb(repo, root / "import")
+        made = study_seed.seeded_campaign(repo, "178")
+        focus.step(repo, force=True)
+        repo.set_candidate_state(law, CandidateState.DONE.value, "decision engine: ladder_complete", made)
+        monkeypatch.setattr(dex_check, "decided", lambda *_a: True)
+        monkeypatch.setattr(dex_check, "chains_here", lambda *_a, **_k: [r for r in recorded if r["sweeps_multiplier"] == 4])
+        dex_check.keep(repo, root, blobs=None, force=True)
+        from graph_scale_dynamics.observability import rung_starts
+        block = rung_starts.block({"n": 4096, "seeds": 3, "empty": {"mean_degree": {"mean": 0.0, "se": 0.0}},
+                                         "given": {"mean_degree": {"mean": 6.98, "se": 0.01}}})
+        repo.conn.execute(
+            "INSERT INTO rung_summaries(campaign_id,candidate_id,n,analysis_version,summary_json,created_utc) "
+            "VALUES(?,?,?,?,?,?)", (made, law, 4096, repo.campaign_analysis_contract(made),
+                                    json.dumps({"seeds": 3, "mean_degree": {"mean": 0.0}, **block}),
+                                    "2026-12-04T00:00:00Z"))
+        part = D.own_part(repo, study="178", blobs=None, science=_science(), state=focus.load(repo))
+        assert [row["per_start"] for row in part["rungs"] if row["law"] == law and row["n"] == 4096] == [
+            {"empty": {"mean_degree": [0.0, 0.0]}, "given": {"mean_degree": [6.98, 0.01]}}], "each start rides along"
+        codes = part["laws"][law]["codes"]
+        assert codes[0] == f"S176-C12-{law[:8]}" and len(codes) == 2 and register.whole_code(codes[1]), codes
+        assert codes[1].startswith(f"S178-C{made}-G"), "the code this folder gave it where it ran it"
+        assert register.shown_name(law, codes[0], codes) == codes[1], "a whole code, never the hex string"
+
+
+def test_the_ladder_and_the_ring_run_beside_the_read_in_in_a_campaign_that_steers_nothing(
+        isolated_postgres_schema, tmp_path):
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.dsl import dsl
+    from graph_scale_dynamics.operations import beside, focus, law_code, modes, study_map, study_seed
+    from graph_scale_dynamics.operations import dex as D
+    from graph_scale_dynamics.operations import study_design as SD
+    from graph_scale_dynamics.scheduling import job_creation
+    from graph_scale_dynamics.services.api import focus_route
+    init_db(isolated_postgres_schema.dsn)
+    spec = dsl.normalize(H12)
+    law = dsl.fingerprint(spec)
+    root = tmp_path / "177" / "main"
+    _dex(tmp_path, law, spec)
+    with Repo(isolated_postgres_schema.dsn) as repo:
+        SD.start(repo, SD.design_for(ROOT, "178"), json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
+        assert (focus_route.answer(repo)["beside"] or {}).get("campaigns") in (None, [])
+        D.absorb(repo, root / "import")
+        read_in = study_seed.seeded_campaign(repo, "178")
+        state = focus.load(repo)
+        assert focus_route.answer(repo)["beside"]["campaigns"] == [], "the button stands until it is pressed"
+        done = focus_route.act(repo, {"do": "beside"})["beside"]
+        made = done["campaign"]
+        assert done["created"] and done["added"] == 1 and done["of"] == read_in and made != read_in
+        assert beside.run(repo, state) == dict(done, created=False, added=0), "a second press adds nothing"
+        held = repo.campaign(made)["spec"]
+        starts = held["sampling_contract"]["given_starts"]
+        first = repo.campaign(read_in)["spec"]["sampling_contract"]["given_starts"][0]
+        assert starts == [first, {"name": "ladder", "family": "registry:ladder"},
+                          {"name": "ring", "family": "registry:ring"}], "its random start beside the new two"
+        assert held["sampling_contract"]["seed_policy"] == "islands"
+        assert "study" not in held["study_design"] and held["study_design"]["beside"]["study"] == "178"
+        assert modes.kind_of(held) == modes.BLIND, "the fleet gives it what the zones and the push leave free"
+        assert made not in focus.own_campaigns(repo, "178") and made not in study_map.study_campaigns(repo, "178")
+        assert made not in D.study_campaigns(repo, "178") and beside.campaigns(repo, "178") == [made]
+        assert law_code.study_of(repo, made) == "178"
+        assert repo.candidate(law, made)["state"] == "PROPOSED"
+        policy = job_creation.one_shot_policy(held, 256, law, spec)
+        assert [s["name"] for s in policy["more_given"]] == ["ladder", "ring"] and policy["seed_policy"] == "islands"
+        shown = focus_route.answer(repo)["beside"]
+        assert shown["read_in"] == read_in and [(c["campaign"], c["laws"], c["read"]) for c in shown["campaigns"]] == [
+            (made, 1, 0)]

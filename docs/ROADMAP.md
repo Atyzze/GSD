@@ -239,11 +239,17 @@ Open, none waiting:
 
 ## Planned builds, in order
 
+**Made, 956: the operator's points of 2026-12-04 15:30, and the new starts on 186** (asked 15:15): the Top page the
+register alone; no law named by a hex string; each start's numbers kept with its rung (the view `rung_readings`
+read at last), carried in the dex and drawn on the law page to the dex's deepest size; the ladder and the ring beside
+186's read-in on a press of the Dex page. **Next, 957**: 186's last bundle and dex with 185's bundle and dex 185 read
+first (`docs/agent/NEXT_BUILD.md`); the one recompute of the readings above each law's own here (on dex 186, 505
+readings of 296 laws, about 105 chain-hours); 187 brought up to date; the second size's longer chains and the
+grouping every minute (955's); then the cleaning round.
+
 **Made, 955: study 186 read so far** (its bundle of 2026-12-04 10:35Z and dex of 10:00Z): no science moved; P3's 8
 laws read on shorter chains than the record holds, so a read-in now runs the record's longer chains first, and
-`tools/study_compare.py` reads the dex a study writes. **Next, 956**: 186's last bundle and dex with 185's bundle and
-dex 185 read first (`docs/agent/NEXT_BUILD.md`), then what 955 saw (the second size's longer chains, the view
-`rung_readings`, the grouping every minute) and what 945 to 952 left.
+`tools/study_compare.py` reads the dex a study writes.
 
 **Made, 954: the operator's points on 186's pages** (2026-12-04 10:07): a seed's time one window, its run and its
 probes together, on the law and Top pages, the time left counted down from it; Now researching longest first; the

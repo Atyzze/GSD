@@ -149,6 +149,31 @@ class AnalysisStore:
             raise
         return len(touched)
 
+    def fill_rung_starts(self, campaign_id: str, candidate_id: str, analysis_version: str,
+                         blocks: dict[int, tuple[int, dict]]) -> int:
+        filled = 0
+        for row in self.conn.execute(
+                "SELECT n,summary_json AS body FROM rung_summaries WHERE campaign_id=? AND candidate_id=? "
+                "AND analysis_version=? ORDER BY n", (str(campaign_id), str(candidate_id), analysis_version)).fetchall():
+            n = int(row["n"])
+            if n not in blocks:
+                continue
+            try:
+                summary = json.loads(row["body"])
+            except (TypeError, ValueError):
+                continue
+            seeds, block = blocks[n]
+            if (not isinstance(summary, dict) or summary.get("starts_contract") == block.get("starts_contract")
+                    or summary.get("seeds") != int(seeds)):
+                continue
+            if self._write(
+                    "UPDATE rung_summaries SET summary_json=? WHERE campaign_id=? AND candidate_id=? AND n=? "
+                    "AND analysis_version=? AND summary_json=?",
+                    (json.dumps({**summary, **block}), str(campaign_id), str(candidate_id), n, analysis_version,
+                     row["body"])):
+                filled += 1
+        return filled
+
     def engine_decisions(self, campaign_id: str, candidate_id: str) -> list[dict]:
         rows = self.conn.execute(
             "SELECT decision_id,at_n,next_n,action,rule,reason,priority,queue_order,jobs_created,"
