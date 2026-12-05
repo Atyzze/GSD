@@ -647,7 +647,8 @@ energy and work parts; no histogram, no ledger). The rest are views over what th
 read the same as the tables they come from by construction: `laws` (`candidate_specs`), `batches` (`campaigns`,
 with their role), `batch_laws` (`campaign_candidates`), `chain_runs` (one row a chain of a finished seed),
 `seeds` (a law at one N on one seed number under one execution key, with how many runs made it and in which
-batches), `readings` (each start's probes of each seed: the chain from empty from a measurement's own fields, every
+batches), `readings` (each start's probes of each seed: the chain from empty from a measurement's own fields, read
+under each probe's own key since 965, `d_s.d_s`, `d_V.d_V_window`, `d_B.d_B`, `d_w.d_w`, where to 964 no dimension was read; every
 other start from its `chain_probes`) and `rung_readings` (each start over a rung's seeds, from `rung_summaries`).
 `operations/rows.py` reads them. The old tables stay written as they were, so every frozen reader reads what it
 read; `tests/integration/slice_driver.py` (`check_the_rows`) holds the rows of a real run equal to the bundle's chain

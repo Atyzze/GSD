@@ -1,15 +1,15 @@
-# The next build is 965
+# The next build is 966
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 965, the schema's views and the depth worker's state
+## Where to begin: 966, the housekeeping
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"),
-this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 964 are made; 871 to 927 are on `main`; 928
-(#65) to 937 stand open, each on the one before; 938 to 964 were delivered as their archives alone (a session that
-can push takes each tree onto `build-937` in turn as `build-938` to `build-964` and opens their pull requests).
+this page whole, and `CLAUDE.md`'s rules for a shared repository. 871 to 965 are made; 871 to 927 are on `main`; 928
+(#65) to 937 stand open, each on the one before; 938 to 965 were delivered as their archives alone (a session that
+can push takes each tree onto `build-937` in turn as `build-938` to `build-965` and opens their pull requests).
 
 **The operator's direction of 2026-12-05** (12:01, with screenshots of Home, the Dex page and a law page: "ideally
 everything is as simple/consistent as possible", 187 as "stabilization+refactor+clean+consistency/less code"; 12:17,
@@ -19,37 +19,29 @@ ladder and ring campaign dropped (962); the recompute press dropped (962); the s
 (962); one price of a seed's memory for the table and the push (963); the pages say class and zone (963 for zone and
 region; the rest 966); the tools of finished pilots and studies archived (966). 961 made the one reading of a law at
 a size (`dex_groups.ONE_READING`); 963 the one price of a seed's memory (`push.ONE_PRICE`) and the one push list
-(`push.listing`); 964 took out what nothing calls. 186 is closed (13:04). The files the next builds read: dex 186 of
-00:16Z (187's record), 186's last bundle of 11:57Z, dex 185 of the 4th at 07:55Z.
+(`push.listing`); 964 took out what nothing calls; 965 made the per-seed view read the chain from empty. 186 is closed
+(13:04). The files the next builds read: dex 186 of 00:16Z (187's record), 186's last bundle of 11:57Z, dex 185 of
+the 4th at 07:55Z.
 
-## The plan for 965 to 969
+## The plan for 966 to 969
 
 The numbers go in the order the builds are made; the order is what each waits on. The operator's files do not carry
 over between sessions: ask for them again by name (asking for a bundle is fine; never ask them to run a command).
 Each build also takes the operator's points of its day first. Every removal is listed in the notes with its reader
-search (`grep` of the name over the code, the tests, the pages and the docs). **What must come before 187 is 965**:
-its schema starts only in a new folder, which 187 is, and it decides what 187's bundle records; 966 changes nothing
-a study runs and may follow 187 if the operator asks for 187 sooner.
+search (`grep` of the name over the code, the tests, the pages and the docs). Nothing a study runs, decides or
+records waits on 966 (965's notes); **the operator asked for it before 187** (2026-12-05 17:32: "I feel like house
+keeping should be done first").
 
-**965: the schema's views and the depth worker's state.** Its schema changes start only in a new folder.
-- **The view `readings`** reads `{d_s,value}` where a measurement keeps the chain from empty's own as `{d_s,d_s}`
-  (`d_V_window`, `d_B`, `d_w`), so no row of the empty start carries a dimension (959's notes): read a measurement's
-  own keys for the empty start, checked on 186's last bundle's per-seed table against its measurements.
-- **The view `rung_readings`** has no row for 2,072 of 186's 4,393 rungs of campaign 11 (959's notes): find which
-  summaries lack their per-start block (the analyzer writes it, `rung_starts.of_measurements`; the dex fills it
-  late, `dex_claims.filled_starts`) and write it where the summary is written.
-- **The old tables beside the rows of 947**: each reader moved to the rows, a table nothing reads dropped;
-  `landscape_band`'s path for a point with no law score; report 22's buckets beside the law score.
+**966: the housekeeping: the old tables, the depth worker's state, the tools archived, the docs and the gate.** A
+consolidation (the notes' type says so); nothing a study runs moves.
+- **The old tables beside the rows of 947** (a schema change, so a new folder): each reader moved to the rows, a
+  table nothing reads dropped; `landscape_band`'s path for a point with no law score; report 22's buckets beside the
+  law score.
 - **The depth worker's state**: its campaign takes no law since the push took its work; the focus still ranks its
   contenders and keeps the depth list (`focus.contenders`, `lists.depth`, `depth_reach.judge` and `keep`, the Dex
   page's order route for the depth list): read first what still inserts a law into the depth campaign, then remove
   what only the worker read and keep what the push and the ring method read (`push.home_of` reads a contender's
   campaign).
-**Acceptance (965)**: `tools/outputs_of_a_law.py --against` 0 changed, no frozen source touched; the two views carry
-every row on a folder rebuilt from 186's last bundle's tables or on a fresh pilot; the full lane.
-
-**966: the tools archived, the docs and the gate.** A consolidation (the notes' type says so); nothing a study runs
-moves.
 - **The tools of finished pilots and studies archived** to `tools/archive/`, chosen by what a tool reads, one by
   one (964's notes, "Looked at and left"): the studies' readers are one chain (187's reads 185's, down to 181's):
   what 185's and 187's readers need moves into one module first; 172's and 173's are in the list below every bundle
@@ -65,7 +57,7 @@ moves.
   census's ceiling at 4,194,304 on the host if a push has read a law there (960 counts to 1,048,576).
 **Acceptance (966)**: no behaviour moves; every cross-reference resolves; the full lane.
 
-**967: 187 started, the stabilization study.** Waits on 965 (and 966 unless the operator asks for 187 first) and the operator's word that the cleaning is
+**967: 187 started, the stabilization study.** Waits on 966 and on the operator's word that the cleaning is
 done. A new folder; 187's design (`study_187_design.json`, 935's, renumbered at 952) as committed; its record **dex
 186 of 00:16Z**, `dex_186_2026-12-05T00-16-12Z` (taken before the presses), in the new folder's `import/` (the
 recipe: `docs/OPERATIONS.md`, the paragraph on starting study 187). Its criterion's third version, written and

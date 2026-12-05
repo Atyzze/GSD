@@ -72,7 +72,8 @@ def test_each_start_s_probes_are_a_reading_and_each_start_over_its_seeds_a_rung_
         version = repo.campaign_analysis_contract(campaign)
         _finished(repo, campaign, "job-a", 0, "x1")
         artifact = f"{'job-a':0<64}"[:64]
-        metrics = {"d_s": {"valid": True, "value": 2.1, "se": 0.01}, "d_V": {"valid": False, "refusal": "X"},
+        metrics = {"d_s": {"valid": True, "d_s": 2.1, "se": 0.01}, "d_V": {"valid": False, "refusal": "X"},
+                   "d_B": {"valid": True, "d_B": 2.3, "se": 0.05}, "d_w": {"valid": True, "d_w": 2.6, "se": None},
                    "half_volume_radius": 4.0,
                    "chain_probes": {"square": {"d_s": {"valid": True, "value": 1.98, "se": 0.02},
                                                "half_volume_radius": 3.0},
@@ -83,7 +84,10 @@ def test_each_start_s_probes_are_a_reading_and_each_start_over_its_seeds_a_rung_
             (campaign, "an-1", LAW, 64, 0, version, artifact, json.dumps(metrics), "2026-12-03T00:00:00Z"))
         read = {r["start"]: r for r in rows.readings(repo, law=LAW)}
         assert sorted(read) == ["empty", "given", "square"]
-        assert (read["empty"]["d_s"], read["empty"]["d_s_se"], read["empty"]["d_v"]) == (2.1, 0.01, None)
+        assert (read["empty"]["d_s"], read["empty"]["d_s_se"], read["empty"]["d_v"]) == (2.1, 0.01, None), (
+            "the chain from empty is kept under each probe's own key, as the estimators write it")
+        assert (read["empty"]["d_b"], read["empty"]["d_b_se"], read["empty"]["d_w"], read["empty"]["d_w_se"]) == (
+            2.3, 0.05, 2.6, None)
         assert (read["square"]["d_s"], read["square"]["half_volume_radius"]) == (1.98, 3.0)
         assert read["given"]["d_s"] is None
         summary = {"n": 64, "seeds": 3, "empty": {"d_s": {"mean": 2.05, "se": 0.03}, "mean_degree": {"mean": 4.0}},
