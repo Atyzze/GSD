@@ -3019,6 +3019,16 @@ check('a row that is folding away does not keep its size from the row still runn
   sandbox.GSD_APP.renderHome(frame([], [probe]));
   sandbox.GSD_APP.renderHome(frame([], [probe]));
   if (!/leaving/.test(evolving.className)) throw new Error(`the ended row is not folding: ${evolving.className}`);
+  const endedBar = evolving.children[4].innerHTML;
+  if (/lease-bar[^"]*(stopped|failed)/.test(endedBar)) {
+    throw new Error(`970: a row that ended without failing changed its bar's colour: ${endedBar}`);
+  }
+  const foldCss = fs.readFileSync(path.join(uiDir, 'system.css'), 'utf8');
+  if (!/\.lease\.leaving\.done, \.lease\.leaving\.stopped, \.lease\.leaving\.gone \{ background: rgba\(63,185,130,0\.12\); \}/.test(foldCss)
+      || !/\.lease\.leaving\.failed \{ background: rgba\(210,153,34,0\.12\); \}/.test(foldCss)
+      || /\.lease-bar\.stopped/.test(foldCss) || !/\.lease-bar\.failed > span/.test(foldCss)) {
+    throw new Error('970: a row that ended folds away green, its bar as it was; only a failed one is amber');
+  }
   if (!/N=16384/.test(rung(probed)) || /same-rung/.test(probed.className)) {
     throw new Error(`the row still running lost its size to the row folding above it: "${rung(probed)}" ${probed.className}`);
   }

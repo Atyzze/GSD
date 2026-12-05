@@ -122,6 +122,8 @@ def test_p10_counts_the_two_campaigns_that_verify_the_record_and_names_the_stand
     assert "the standing controls (campaign 8) on seeds [0, 1, 2], not judged" in held["read"]
     as_968_read_it = R.p10({"dex_check": {"campaign": "7"}}, R.seeds_by_campaign(root))
     assert as_968_read_it["holds"] is False and "campaign 10 on [0, 1, 2]" in as_968_read_it["read"]
+    early = R.p10(focus_of, R.seeds_by_campaign(_bundle(tmp_path / "e", {"7": [0, 1, 2], "10": [0, 1, 2], "8": [0]})), ["8"])
+    assert early["holds"] is None and "judged once another campaign of the study has run a chain" in early["read"]
     wrong = _bundle(tmp_path / "b", {"7": [0, 1, 2], "10": [0, 1, 2], "9": [2, 3, 4]})
     assert R.p10(focus_of, R.seeds_by_campaign(wrong), ["8"])["holds"] is False, "an edge's step on a seed of the record"
 

@@ -694,9 +694,10 @@ and two blind laws more), `uv run python main.py run --allow-host <host> --study
 the runs 187 shares with 186 (S1 to S3: chains to the bit, rung readings to 12 digits, a law's words), then 185's
 predictions and the zone-edge question (P11: of the edges 186 found itself, how many are found again on seeds 3 to
 5). What to expect on a host that takes the dex as recorded: the dex's campaign runs the few laws the dex holds no
-chains for (four, in minutes); then the verify campaign ("the dex's zones read again on the record's own seeds",
-made only where the edges run on other seeds) runs one law of each zone on seeds 0 to 2, about 125 laws, every
-worker busy; then the second size, read in the edges campaign on seed 3; then the zone search, every step on seeds
+chains for (four), and the verify campaign ("the dex's zones read again on the record's own seeds", made only where
+the edges run on other seeds) runs one law of each zone on seeds 0 to 2, about 125 laws, every worker busy: at once
+from 970, the dex's own laws taken first and the verify's law by law (on 969 the verify waited for the four, about
+five minutes on three workers); then the second size, read in the edges campaign on seed 3; then the zone search, every step on seeds
 3 to 5, and the blind draw on four new search seeds. No depth campaign (967), no ladder and ring (962); a zone's
 centre read on seeds 3 to 5 is not compared with the record's print. Send a bundle and the dex once the verify and
 the second size are done (a progress reading), then the first bundle and dex after the zoning says it is done, or

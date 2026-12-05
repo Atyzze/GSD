@@ -13,8 +13,10 @@ holds no chains for, and the verify campaign (part V, "the dex's zones read agai
 one law of each zone, about 125 laws of 341, all on the record's seeds 0 to 2. Every other campaign of the study
 runs its chains on seeds 3 to 5, the blind draw on four new search seeds; the standing controls, in every folder,
 run their known answers on seeds 0 to 2. **187's first start, on 968, could not run** (the verify campaign was no
-campaign of the zone search's mode: 969's notes); it was stopped after four laws, and 187 starts again on 969.
-It asks two things, in this order:
+campaign of the zone search's mode: 969's notes); it was stopped after four laws. **187 runs since 2026-12-05
+22:07:17Z on 969**, in `/data/projects/GSD/187/main` on the operator's host, with `dex_186_2026-12-05T09-49-33Z` read
+in. Its bundle of 22:15Z was read at 970 as a first progress reading: nothing judged, the step never failed, the
+verify campaign (10) on every worker. It asks two things, in this order:
 
 1. **Did the cleaning of 961 to 967 move anything?** S1 to S3, on the runs 187 shares with 186.
 2. **Is an edge of a zone the law's or the seeds' it was found on?** P11, against the edges 186 found itself on
@@ -35,7 +37,7 @@ command is not (`docs/agent/WORKING_WITH_THE_OPERATOR.md`).
 |---|---|---|
 | `study_187_<utc>.tar.zst` | a bundle of 187 | `study.json`: `study_id` 187, `build_number` 969 or later; `focus.json`, `dex_check.bundles` names the dex it read in |
 | `dex_187_<utc>.tar.zst` | the dex 187's folder writes, taken with the bundle | its `manifest.json`, `made_utc` within minutes of the bundle's |
-| the dex of 186 that 187 read in | the record: ask for the one `focus.json` names | the operator's first start read in `dex_186_2026-12-05T09-49-33Z` (341 laws); the pages before 969 name `dex_186_2026-12-05T00-16-12Z` (339 laws, 130 zones; 4,562,280 bytes, sha256 `6e9fbf750bb564b8...`). The later one holds every law of the earlier with not a word or number apart, and two blind laws more: either is the record, and the reading takes the one the folder read in |
+| `dex_186_2026-12-05T09-49-33Z.tar.zst` | the record, the dex 187 read in (`focus.json` names it) | 341 laws. The pages before 969 name `dex_186_2026-12-05T00-16-12Z` (339 laws, 130 zones; sha256 `6e9fbf750bb564b8...`); the later one holds every law of the earlier with not a word or number apart, and two blind laws more. The reading takes the one the folder read in |
 | `study_186_2026-12-05T11-57-10Z.tar.zst` | the control, 186's last bundle | 84,068,409 bytes, sha256 `f6c1887ffb709321...`; 29 zones in `focus.json`, 27 with edges, 113 edges at 4,096 |
 
 Uploads arrive under `/mnt/user-data/uploads/`, each name prefixed with an id and `.tar.zst` sometimes written
@@ -107,7 +109,12 @@ P1, P2, P4 to P6, P8 and P9 held; P7 read 79% on that late bundle.
   controls by their name from `study.json`.
 - **P10 names three kinds of campaign.** The two that verify the record run on seeds 0 to 2 and must; every other
   campaign of the study must run from seed 3; the standing controls run on seeds 0 to 2 in every folder and are
-  named, not judged.
+  named, not judged. It says "not yet" while only the verifying campaigns have run (the bundle of 22:15Z).
+- **The verify on 969 ends law by law only at its end.** On 969 the verify campaign's runs are taken smallest size
+  first across all its laws, so "N of 125 laws" stays low until the 4,096 runs end (970 takes them law by law, for
+  the next study). It began 4 min 43 s after the start, behind three laws of the dex's campaign: P7 counts that.
+- **The second size is read on seed 3**, in the edges campaign, where 186 read it on seed 0: the zones offered
+  (P3) and a zone's class can differ from 186's for that reason alone.
 - **P3's band is 26 to 43** (186 offered 33); P1, P2 and P4 to P9 are 185's, read by `tools/study_185_reading.py`.
 
 ## When a prediction fails

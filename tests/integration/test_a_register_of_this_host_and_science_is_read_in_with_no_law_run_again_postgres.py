@@ -327,16 +327,22 @@ def test_a_reading_the_record_made_from_one_seed_is_run_again_here_and_no_zone_i
         monkeypatch.setattr(zone_choice, "KNOWN_FIRST", ())
         checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
         state = focus.load(repo)
-        assert checked["owed"] == 1 and checked["chosen"] is None and state.get("zone_chosen") is None
-        assert "1 law the record holds no whole reading of is run here first" in dex_check.words(state)
+        assert checked["owed"] == 3 and checked["chosen"] is None and state.get("zone_chosen") is None
+        assert sorted(register.verifying(state)) == sorted([k1, c1]), (
+            "one reading of each zone the record holds is asked for at the first pass, beside the law run here")
+        assert ("one reading a zone is run here and compared with the dex before a zone is chosen: 2 still to read, "
+                "beside 1 law the record holds no whole reading of") in dex_check.words(state)
         recorded = D.read_part(dropped)["chains"]
         monkeypatch.setattr(dex_check, "decided", lambda *_a: True)
         monkeypatch.setattr(dex_check, "chains_here", lambda repo, campaign_id, blobs, wanted, **_k: [
             dict(row, source="study 183's folder") for row in recorded if row["law"] in wanted])
         checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
         state = focus.load(repo)
-        assert checked["checked"] == 1 and checked["owed"] == 1 and sorted(register.verifying(state)) == [k1], (
-            "the law read from one seed was its zone's reading; the keepers' zone has one read here before the zoning")
+        assert checked["checked"] == 1 and checked["owed"] == 2 and checked["chosen"] is None
+        assert sorted(register.verifying(state)) == sorted([k1, c1]), (
+            "the law read from one seed is judged on its own reading; the two readings asked for first go on")
+        assert "2 still to read" in dex_check.words(state) and "beside" not in dex_check.words(state)
+        assert dex_groups.keep(repo, var.parent, force=True)["laws"] == 3, "grouped at the controller's next step"
         assert {law: entry["verdict"] for law, entry in state["dex_check"]["laws"].items()} == {
             k1: zone_choice.CARRIED, c1: zone_choice.CARRIED, c2: zone_choice.CONFIRMED}
         held = dex_groups.conditions(repo)

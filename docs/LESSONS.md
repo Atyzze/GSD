@@ -33,8 +33,17 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
-## From the session of 959 to 969
+## From the session of 959 to 970
 
+* **Work that can start is started.** 187's verify waited 4 min 43 s behind three laws it did not depend on,
+  because the check asked for it last, and the fleet stood at three workers of sixteen: to the operator that looked
+  like the stall it had just been mended of. Before a phase is made to wait for another, say what it needs from it.
+* **Where two rules order the same queue, read them together.** A tier decides which campaign is offered, a rank
+  inside the tier which run is taken, and a repair resets ranks: moving the verify campaign into the dex's tier
+  alone would have put its 1,464 runs ahead of the three laws again. The offer is now split by campaign.
+* **A merged number says whose it is.** The fleet ladder took the largest limit of every campaign at a size, and
+  the standing controls' four hours became N=64's "96 T". A row merged over campaigns takes the value most of its
+  graphs ran under, or says the range.
 * **A study is started once in the sandbox before it is handed over.** 187 is the first study on other seeds than
   the record's, and it alone makes the verify campaign. That campaign was on no list of what the fleet may run
   (`modes.ZONE_PARTS`, `work_groups.ZONE_PARTS`, `zone_search.owned`), so on 968 the operator's 187 stood still

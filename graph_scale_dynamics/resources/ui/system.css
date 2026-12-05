@@ -266,14 +266,14 @@ th { white-space: nowrap; overflow-wrap: normal; }
 .lease-bar.probe-split > .segs > b { height: 100%; border-right: 1px solid var(--panel, #0d1117); }
 .lease-bar.probe-split > .segs > b:last-child { border-right: 0; }
 .lease-bar.done > span { transition: width .6s ease-out; }
-.lease-bar.stopped > span { background: var(--amber, #e3b341); }
+.lease-bar.failed > span { background: var(--amber, #e3b341); }
 @keyframes lease-enter { from { max-height: 0; opacity: 0; } to { max-height: 72px; opacity: 1; } }
 @keyframes lease-leave { 0% { max-height: 72px; opacity: 1; } 75% { max-height: 30px; opacity: .85; }
   100% { max-height: 0; opacity: 0; } }
 .lease.entering { animation: lease-enter 4s ease-out; }
 .lease.leaving { animation: lease-leave 4s ease-in forwards; }
-.lease.leaving.done { background: rgba(63,185,130,0.12); }
-.lease.leaving.stopped, .lease.leaving.gone, .lease.leaving.failed { background: rgba(210,153,34,0.12); }
+.lease.leaving.done, .lease.leaving.stopped, .lease.leaving.gone { background: rgba(63,185,130,0.12); }
+.lease.leaving.failed { background: rgba(210,153,34,0.12); }
 @media (prefers-reduced-motion: reduce) { .lease.entering, .lease.leaving { animation: none; } .live-law { transition: none; } }
 .live-score { font-weight: 600; }
 .law-compute { color: var(--muted); }

@@ -44,10 +44,12 @@ Written here in plain words the turn a question is asked; it leaves when answere
 
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 
-* **187 is the operator's to start** (968): a new folder, dex 186 of 00:16Z in its `import/`; its third criterion
-  is committed, the 19 laws 961 moves named in it and not judged by S3 (`docs/build_notes/BUILD968_NOTES.md`).
+* **187 runs on 969** (since 2026-12-05 22:07Z, the dex of 09:49Z read in; its fourth criterion committed, the 19
+  laws 961 moves named in it and not judged by S3): read as its bundles come, judged at 972.
+* **The pass for what is said or made twice** (the operator, 2026-12-05 23:29): 971, the inventory first
+  (`docs/agent/NEXT_BUILD.md`).
 * **What a dex records of a zone** (958 saw it for 186's P5, 968 for 187's P11; the operator's to decide after 187,
-  971): a dex keeps a zone's first
+  973): a dex keeps a zone's first
   mapping; 45 of the 50 zones dex 186 records edges for carry the edges of studies 178 to 184, and on the same
   seeds 185 and 186 each found about 45% of those elsewhere.
 
@@ -248,14 +250,20 @@ Open, none waiting:
 
 ## Planned builds, in order
 
+**Made, 970: the verify starts with the study; a size's own limit on the ladder; an ended row folds green; the
+handover** (the operator, 2026-12-05 23:26 and 23:29): 187 runs on 969; its verify had waited 4 min 43 s behind
+three laws, and is now asked for at the check's first pass and read law by law beside the dex's own laws; the fleet
+ladder's limit at a size is the one most graphs ran under (the standing controls' 96 T had become N=64's); a row
+that ended without failing folds green, its bar's colour kept. **Next** (`docs/agent/NEXT_BUILD.md`): 971 the pass
+for what is said or made twice (the operator's word of 23:29), 972 187 judged, 973 what a dex records of a zone,
+974 the run without a dex designed.
+
 **Made, 969: study 187 can run, and the handover** (the operator, 2026-12-05 21:37: "so that a new agent can pick
 up from a clean context"; 21:45: "it doesnt even start the proper work and idles at 0 workers"): 187's first start,
 on 968, stood still after four laws, its verify campaign on no list the fleet runs from; mended, the start rehearsed
 in the sandbox, P10 worded for the campaigns a 187 has (the fourth criterion). The handover: how 187 is read and
 judged on one page (`docs/agent/STUDY_187_READING.md`), the reader's `--judged`, the plan for a cold start, this
-session's lessons. **Next**
-(`docs/agent/NEXT_BUILD.md`): the operator starts 187; 970 reads and judges it; 971 what a dex records of a zone;
-972 the run without a dex designed.
+session's lessons.
 
 **Made, 968: study 187's third criterion, and its reader run dry on 186** (the operator, 2026-12-05 20:11): 187 is
 judged first on nothing having moved (S1 to S3: chains to the bit, rung readings to 12 digits, a law's words), then

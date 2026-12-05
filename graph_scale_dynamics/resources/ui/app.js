@@ -303,7 +303,7 @@ function rungLadderRow(){
      cell:r=>lawsCell(r,'queued_laws',false), foot:()=>`<b>${esc(sum('queued_laws'))}</b>`},
     {g:'evolve', head:'time per seed', nowrap:true, title:'Wall time of one seed at this N (one law, one random seed, all its graphs): fastest, median, slowest 5% and slowest; + not finished, stopped runs counted.',
      cell:timeBand, foot:()=>em},
-    {g:'evolve', head:'work', nowrap:true, w:168, title:'Work of one seed at this N in engine units: 5%, median, 95%, most, and the size\u2019s limit.',
+    {g:'evolve', head:'work', nowrap:true, w:168, title:'Work of one seed at this N in engine units: 5%, median, 95%, most, and the size\u2019s limit; where campaigns differ, the limit most graphs ran under.',
      cell:workBand, foot:()=>em},
     {g:'evolve', head:'memory', nowrap:true, title:'Peak memory of one seed at this N, as seeds vary: the lightest, the median, the heaviest 5% and the heaviest.',
      cell:memBand, foot:()=>em},
@@ -617,7 +617,7 @@ function liveGraphBar(lease, elapsed, ended){
   const span=Math.max(typical||0, budget||0, elapsed||0)||1;
   let frac=Math.max(0,Math.min(1,(elapsed||0)/span));
   let cls=(typical!=null&&elapsed>typical)?'overdue':(typical==null?'unknown':'live');
-  if(ended){ cls=ended.cls==='done'?'done':'stopped'; if(ended.cls==='done') frac=1; }
+  if(ended){ cls=ended.cls==='failed'?'failed':'done'; if(ended.cls==='done') frac=1; }
   const tick=(isFinite(budget)&&budget>0)?`<i style="left:${Math.round(100*Math.min(1,budget/span))}%" title="budget ${esc(budgetText(budget))}"></i>`:'';
   return `<span class="lease-bar ${cls}"><span style="width:${Math.round(frac*100)}%"></span>${tick}</span>`;
 }
@@ -636,7 +636,7 @@ function liveProbeFacts(lease, elapsed, timings){
 function liveProbeBar(timings, elapsed, ended){
   if(!timings.total) return '<span class="lease-bar probe-split unknown"><span class=fill style="width:0%"></span></span>';
   let frac=Math.max(0,Math.min(1,elapsed/timings.total)), cls=elapsed>timings.total?'overdue':'live';
-  if(ended){ cls=ended.cls==='done'?'done':'stopped'; if(ended.cls==='done') frac=1; }
+  if(ended){ cls=ended.cls==='failed'?'failed':'done'; if(ended.cls==='done') frac=1; }
   const segs=timings.parts.map(x=>`<b style="width:${(100*x.seconds/timings.total).toFixed(1)}%"></b>`).join('');
   return `<span class="lease-bar probe-split ${cls}"><span class=fill style="width:${Math.round(frac*100)}%"></span><em class=segs>${segs}</em></span>`;
 }

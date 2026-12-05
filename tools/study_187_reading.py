@@ -77,7 +77,11 @@ def p10(focus: dict, seeds: dict[str, set[int]], controls=()) -> dict:
                       for c, s in sorted(beside.items())))
     if not record:
         return _judge(None if not below else False, said)
-    return _judge(not below and all(s < FIRST_SEED for s in record), said)
+    if below or not all(s < FIRST_SEED for s in record):
+        return _judge(False, said)
+    if not own:
+        return _judge(None, f"{said}; judged once another campaign of the study has run a chain")
+    return _judge(True, said)
 
 
 def p3(focus: dict) -> dict:

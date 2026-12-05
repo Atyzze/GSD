@@ -972,11 +972,12 @@ def offers(allocation: list[dict], shares: dict | None = None,
         campaigns = allowed_campaigns(allocation, shares)
         return [(campaigns, None, {}), (None, None, {})] if campaigns else [(None, None, {})]
     out: list[tuple[tuple[str, ...] | None, int | None, dict]] = []
-    for tier, rows in found:
-        within = allowed_campaigns(rows)
-        chosen = tuple(str(row["campaign_id"]) for row in rows) if within is None else within
-        for bounds in work_groups.claim_bounds(tier, verifying_to):
-            out.append((chosen, None if tier == work_groups.LEFTOVER_TIER else work_groups.BEHIND, bounds))
+    for tier, every in found:
+        for rows in work_groups.in_turn(tier, every):
+            within = allowed_campaigns(rows)
+            chosen = tuple(str(row["campaign_id"]) for row in rows) if within is None else within
+            for bounds in work_groups.claim_bounds(tier, verifying_to):
+                out.append((chosen, None if tier == work_groups.LEFTOVER_TIER else work_groups.BEHIND, bounds))
     rest = tuple(str(row["campaign_id"]) for row in allocation
                  if work_groups.tier_of(row) != work_groups.DEPTH_TIER
                  and not (verifying_to and work_groups.tier_of(row) == work_groups.DEX_TIER))

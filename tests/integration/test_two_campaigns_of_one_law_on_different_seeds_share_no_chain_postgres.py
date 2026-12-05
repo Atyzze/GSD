@@ -104,7 +104,7 @@ def test_study_187_verifies_the_dex_on_the_record_s_seeds_in_a_campaign_of_its_o
         spec = (repo.campaign(verify) or {}).get("spec")
         assert zone_search.owned(spec), "the focus buys its runs whole, as the edges campaign's: no engine pass"
         assert modes.kind_of(spec) == modes.ZONE
-        assert work_groups.tier_of({"design_kind": "focus", "focus_part": zone_search.VERIFY}) == work_groups.ZONE_TIER
+        assert work_groups.tier_of({"design_kind": "focus", "focus_part": zone_search.VERIFY}) == work_groups.DEX_TIER
         mode = modes.keep(repo, state)
         assert mode["mode"] == modes.ZONE and mode["why"] == "the dex read in is being checked"
         assert verify in mode["campaigns"], "while the dex is checked the fleet runs the campaign that checks it"

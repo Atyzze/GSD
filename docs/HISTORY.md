@@ -2372,6 +2372,17 @@ made; a time without a Z is the operator's local time.
   made only by a study on other seeds than the record's, could not be run by the fleet; 969 mends it, rehearses the
   start in the sandbox, and the handover build carries both. The standard it sets: a build that starts a study is
   started once here first.
+* **187 runs on 969; three points on its start, and the handover as 970** (2026-12-05 23:26, with its bundle of
+  22:15Z: "it looked the same ... but then after a few minutes, suddenly, it got into action, but that delay in
+  between, working on just 3 laws ... and then nothing ... why that delay? please fix"; "the budget on the N64 is
+  suddenly price in T? 96T???"; "when collapsing in when its finished in now researching, dont change the
+  color/background to orange .... switch it to green instead (because orange raises question, is it an alarm? green
+  doesnt) and dont change the color of the progress bar itself"; "a new build 970 that is the handover build for
+  this convo/context, so a new agent knows where we're at and whats running"): 970.
+* **A deep pass for what is said or made twice, as 971** (2026-12-05 23:29, on the Dex page's two lists of the same
+  eleven laws: "whats with this redundance ... for build 971 I reaaaaally feel like doing a deep pass to check for
+  general redundancy like this and spot other inconsistencies where we've bolted together parts that can instead be
+  unified as a whole, better"): the plan's 971, the inventory first.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue
