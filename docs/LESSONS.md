@@ -33,6 +33,16 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 983 and 984
+
+* **A session that cannot reach GitHub does not repeat its archive's words about it.** 983 and 984 were made where the
+  repository could not be read, and their pages kept 970's archive's account (928 to 970 waiting to be merged) after
+  `main` held 970. Where the remote cannot be read, the pages say what was last known and when; the first session that
+  can read it mends them, as the pages commit on `build-984` did.
+* **A fault is ranked by what can reach it.** The review of 970 put the engines' two faults first by their kind; no
+  request of this tree's own reaches either (984 tried both on the built libraries), so for a running study they
+  weighed less than a login that loses its token.
+
 ## From the session of 959 to 970
 
 * **Work that can start is started.** 187's verify waited 4 min 43 s behind three laws it did not depend on,

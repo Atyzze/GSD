@@ -2447,6 +2447,12 @@ made; a time without a Z is the operator's local time.
   typically only care about 1 or 2 starts, currently, I am waiting 8x as much on that 1 candidate where frankly I am
   only interested in seeing the next data point for 1 start, in this case, the random start, due to its largest
   component suddenly seeing a spike at 256k". The plan's 986.
+* **983 and 984 on GitHub** (2026-12-06 15:09: "can you update the github too please?"). Neither had been pushed:
+  their session reached the repository only then, and both were made from 970's archive (983 through 982's) without
+  what 970's pull request was corrected with on GitHub at 13:15. They went up together as `build-984` on `main` at
+  970, one commit a build, each the tree of its archive with `main`'s corrections kept (`import/README.md`, two
+  lessons, two history entries) and the pages' claims about GitHub mended on top; 971 to 982, never gated, were not
+  pushed.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

@@ -11,9 +11,10 @@ context"): bring it up by `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WH
 `docs/agent/HANDOFF.md` ("In five minutes"), this page whole, `docs/agent/PLAN_985_993.md` whole (the plan in full,
 and what was found behind each of the operator's points of 2026-12-06), `docs/agent/STUDY_187_READING.md` whole, and
 `CLAUDE.md`'s rules for a shared repository. 871 to 984 are made; 871 to 970 are on `main` (959 to 970 merged together
-on 2026-12-06, one commit a build); a session from an archive compares its pages with `main` before it writes what
-GitHub holds. 971 to 982, another context's candidates, are held by 983, which repaired and gated them. 984 is the
-handover: documents only.
+on 2026-12-06, one commit a build); 983 and 984 wait together on `build-984`, one commit a build, theirs to merge; 971
+to 982, another context's candidates, were never pushed and are held by 983, which repaired and gated them. A session
+from an archive compares its pages with `main` before it writes what GitHub holds. 984 is the handover: documents
+only.
 
 **What is running** (2026-12-06 13:44 local, from the operator and its bundle of 12:31Z). **Study 187 runs on build
 969** on the operator's host, in `/data/projects/GSD/187/main`, since 2026-12-05 22:07:17Z, with

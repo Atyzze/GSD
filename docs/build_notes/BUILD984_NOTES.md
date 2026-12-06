@@ -24,7 +24,9 @@ does not move.
 - Nothing of the plan is begun: they asked for the handover before any of it.
 - 187's judged reading is not written. Nothing was seen on the host: two causes (no passphrase file in 187's folder;
   the rule that refuses seeds to an ended control) are read from the code and the bundle.
-- No pull request is opened (this session cannot push): 938 to 984 stand as their archives.
+- The build opened no pull request: its session could not reach the repository until the operator asked. 983 and 984
+  then went up together as `build-984` on `main` at 970, one commit a build (`docs/agent/HANDOFF.md`, "What waits on
+  the operator").
 
 ## Verification
 

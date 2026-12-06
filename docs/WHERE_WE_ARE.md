@@ -77,7 +77,7 @@ zones; a dex of your host and science read in with no law run again; a law read 
 1. **187 was read on its bundle of 12:31Z: 13 of 14 predictions hold.** Every chain it ran again is 186's to the bit, and 85 of the 94 edges 186 found are found again on the new seeds. One prediction fails on its wording (120 of 122 zones had a law run again: the grouping moved after the laws were chosen). To commit its judged reading a new session needs the dex you read in (09:49Z; the one sent was 00:16Z), with the bundle, its dex and 186's last bundle sent again. A build goes into the running folder only with every service of it at once.
 2. **Yours to say, each with what is advised** (`docs/agent/PLAN_985_993.md`): whether a law is named by its hash, the first 8 and last 8, with its class (advised: yes, it changes names and no data); whether study 188 asks anything new (you said perhaps nothing); whether the Rust engine's frozen sources may be edited for a fault no study can meet (no hurry).
 3. **After 187**: should a dex record a zone's latest search instead of its first? With 90% of 186's edges found again, the advice is both, the latest shown. And choose a new, longer passphrase: the old one was typed where logs keep it.
-4. **Merge 983 and 984**; 983 holds 971 to 982.
+4. **Merge 983 and 984**: they wait together on GitHub as `build-984`, one commit a build; 983 holds 971 to 982.
 
 ## Words you will see
 
