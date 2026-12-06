@@ -117,6 +117,48 @@ P1, P2, P4 to P6, P8 and P9 held; P7 read 79% on that late bundle.
   (P3) and a zone's class can differ from 186's for that reason alone.
 - **P3's band is 26 to 43** (186 offered 33); P1, P2 and P4 to P9 are 185's, read by `tools/study_185_reading.py`.
 
+## Read at 984: the bundle of 2026-12-06 12:31Z
+
+The operator sent `study_187_2026-12-06T12-31-49Z` (build 969, 14.41 hours in) with `dex_187_2026-12-06T12-36-49Z`,
+then `study_186_2026-12-05T11-57-10Z` (84,068,409 bytes, sha256 `f6c1887ffb709321...`) and, as the record,
+`dex_186_2026-12-05T00-16-12Z` (sha256 `6e9fbf750bb564b8...`): the earlier dex of 186, 339 laws, not the one of 09:49Z
+that `focus.json` names. The zoning said done at 07:02:12Z, so this bundle is the one the criterion judges. The reader
+gave the same lines from 970's tree and from 983's. **Nothing is committed**: `--judged` names its four files, and the
+record must be the dex the folder read in. With it the lines below are read again and written (987).
+
+**The cleaning moved nothing, on what the earlier dex holds**: every chain 187 ran again is 186's to the bit, and
+every law read on the same numbers has the same words. **Of the edges 186 found itself, 85 of 94 are found again on
+the new seeds.**
+
+| | read | |
+|---|---|---|
+| S1 | 11,394 of 11,394 chains run again under the same execution the same to the bit; 576 more the same under an execution recorded otherwise; 7,960 run here alone | holds |
+| S2 | 456 of 456 rung readings the same to 12 digits (2 as another reading than the first the dex lists); 380 read on other chains | holds |
+| S3 | 118 of 118 laws read here on the dex's own numbers have its eight words; not judged, 10 laws on other numbers: S186-Z7-G0 of the one reading's 19, and 9 others (S187-Z1-G0, S187-Z189-G0, S187-Z11-G0, S187-Z25-G0, S187-Z3-G0, S187-Z268-G0, S187-Z24-G0, S187-Z17-G0 and one more) | holds |
+| P1 | 120 of 122 zones had one reading run here and compared, all 120 to the bit, none otherwise | fails |
+| P2 | 126 of 126 laws not parked at 4,096 read at 16,384 | holds |
+| P3 | 27 zones offered (26 to 43); 222 laws parked | holds |
+| P4 | 66 of 102 edges read at 16,384 hold where they were found, 65% | holds |
+| P5 | the zoning done 8.4 hours after the second size's start; no search gave a wait up or was given up | holds |
+| P6 | the focus's step failed 0 times | holds |
+| P7 | 210.7 core-hours in 14.41 hours on 16 workers, 91% | holds |
+| P8 | 0.5% of the core-hours interrupted | holds |
+| P9 | 16,551 graphs drawn blind after the zones, 8,312 blind laws looked at, 2 laws pushed at once | holds |
+| P10 | 7 campaigns of the study on seeds from 3; campaigns 7 and 10 on seeds 0 to 2; the standing controls (8) named | holds |
+| P11 | of 94 edges 186 found at 4,096, 85 are the law's (90%), 8 moved further, 1 was not found again; 3 found only on the new seeds, 19 not read yet. Beside it, of 88 edges the dex records, 56 (64%) | holds |
+
+**Why P1 fails.** The verify campaign chose its 122 laws at 22:12Z, one for each zone as the zones stood. The grouping
+of 07:02Z, after the second size, again has 122 zones but not the same: zones 7 and 25 (S176-C11-G142 and
+S176-C6-G943, one law each, both taken as recorded) hold no law run here, and four verified laws (S183-Z1-G0,
+S183-Z13-G0, S183-C5-G61, S183-C5-G181) lie in no zone. Judged as written it fails; it should have read "every zone as
+the zones stand when the laws are chosen", and 188's criterion says so.
+
+**Beside the predictions.** The folder's own check of the record: 215 laws taken as recorded, 124 run again and
+confirmed (11,928 chains agree, none differs), 2 unmatched (S176-C15-G7 cannot run here; S186-Z241-G0 ran 96 chains
+with nothing in the record compared). 23 central laws in 23 classes; 15 lucky hits, each pushed one size deeper. The
+dex 187 wrote holds 363 laws (the 341 read in and 22 new, each a member) in 157 zones: 49 mapped, 68 parked, 36 of one
+reading, 4 not mapped.
+
 ## When a prediction fails
 
 Read a failure before it is believed, in the criterion's order.
