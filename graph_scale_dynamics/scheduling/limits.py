@@ -11,9 +11,6 @@ DEFAULT_LIMITS = {
     "mean_degree_cap_armed_from_n": 0,
 }
 
-REFUSAL_ABOVE_WINDOW = "REFUSED_MEAN_DEGREE_ABOVE_WINDOW"
-REFUSAL_BELOW_WINDOW = "REFUSED_MEAN_DEGREE_BELOW_WINDOW"
-
 
 def _finite(value, default):
     if isinstance(value, bool) or not isinstance(value, (int, float)):

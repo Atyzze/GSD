@@ -115,20 +115,20 @@ def test_the_law_held_when_893_came_in_is_put_first_once_and_891_s_central_laws_
     repo, _W, focus, camps, laws = folder
     state = focus._loaded(repo)
     state["contenders"][laws["held"]] = {"of": camps["held"], "label": "S178-C3-G1", "joined_utc": "2026-11-27T07:19:30Z"}
-    state["depth_now"] = {"law": laws["held"], "label": "S178-C3-G1", "campaign": str(state["campaigns"][focus.DEPTH]),
+    state["depth_now"] = {"law": laws["held"], "label": "S178-C3-G1", "campaign": str(state["campaigns"][focus.SEEDS]),
                           "since": "2026-11-27T07:19:30Z"}
     state.pop(push.ADOPTED, None)
     push.add(state, laws["steered"], camps["steered"], "S178-C6-G1")
     state["central"] = [{"law": laws["later"], "of": camps["later"], "label": "S178-C7-G1", "zone": "S178-C15-G2302"}]
     focus.save(repo, state)
     state = focus.load(repo)
-    focus.depth_next(repo, state, [])
+    focus.push_step(repo, state, [])
     assert [(e["law"], e.get("by")) for e in state["pushed"]] == [
         (laws["held"], push.OWN_LINE), (laws["steered"], None), (laws["later"], "zone S178-C15-G2302")]
     assert "central" not in state and state[push.ADOPTED]
     state["pushed"] = state["pushed"][1:]
     state["depth_now"] = {"law": laws["held"], "label": "S178-C3-G1", "campaign": "13", "since": "x"}
-    focus.depth_next(repo, state, [])
+    focus.push_step(repo, state, [])
     assert push.laws(state)[0] == laws["steered"] and laws["held"] not in push.laws(state), "once only"
 
 

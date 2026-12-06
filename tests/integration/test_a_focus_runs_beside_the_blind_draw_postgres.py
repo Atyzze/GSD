@@ -39,11 +39,12 @@ def test_a_focus_takes_one_law_of_study_174_into_its_neighbours_its_seeds_and_it
         made = state["campaigns"]
         specs = {str(c["campaign_id"]): c["spec"] for c in repo.all_campaigns()}
         assert set(specs) == set(batches) | set(made.values())
-        assert {name: specs[cid]["study_design"]["group"] for name, cid in made.items()} == {"N": "N", "S": "N", "D": "D"}
+        assert {name: specs[cid]["study_design"]["group"] for name, cid in made.items()} == {"N": "N", "S": "N"}
         assert specs[made["N"]]["ladder"][-1] == specs[made["S"]]["ladder"][-1] == 16384
-        assert specs[made["D"]]["ladder"][-4:] == [65536, 262144, 1048576, 4194304], "open to the memory limit (873)"
+        pushed = focus.campaign_specs(repo, "174", next(iter(batches)), state["plan"], ROOT)[focus.DEPTH]
+        assert pushed["ladder"][-4:] == [65536, 262144, 1048576, 4194304], "the push's spec, open to the memory limit"
         assert specs[made["S"]]["default_seeds"] == specs[made["N"]]["default_seeds"] == 3, "the usual three (911)"
-        assert specs[made["D"]]["engine"]["policy"]["let_through_from"] > 262144
+        assert pushed["engine"]["policy"]["let_through_from"] > 262144
         assert set(let_through_campaigns(repo.conn)) == set(batches), "a focus's chosen laws stay out of the ledger"
         from graph_scale_dynamics.db.decision_store import study_batches
         from graph_scale_dynamics.decisions.engine import Policy
@@ -53,7 +54,7 @@ def test_a_focus_takes_one_law_of_study_174_into_its_neighbours_its_seeds_and_it
         laws = {name: {r["candidate_id"] for r in repo.conn.execute(
             "SELECT candidate_id FROM campaign_candidates WHERE campaign_id=?", (cid,)).fetchall()}
             for name, cid in made.items()}
-        assert laws["S"] == {holder} and laws["D"] == set(), "the law in focus runs on more seeds; no depth of its own"
+        assert laws["S"] == {holder} and "D" not in laws, "the law in focus runs on more seeds; no depth campaign"
         current = state["current"]
         radii = {}
         for point in current["points"].values():
@@ -67,8 +68,7 @@ def test_a_focus_takes_one_law_of_study_174_into_its_neighbours_its_seeds_and_it
         assert current["stage"] == focus.NEIGHBOURHOOD and current["of"] == batches[2]
         one = 1 / 16
         assert work_groups.shares(repo) == pytest.approx({"A": 0.5 * (1 - one), "N": 0.5 * (1 - one), "D": one}), (
-            "its first law leans the folder half to the focus, the depth seeker holding one worker of sixteen")
-        assert {str(c["campaign_id"]): c.get("workers_target") for c in repo.all_campaigns()}[made["D"]] == 1
+            "its first law leans the folder half to the focus, the push's group holding one worker of sixteen")
         allocation = {row["campaign_id"]: row["work_group"] for row in repo.worker_allocation()}
         assert {allocation[cid] for cid in batches} == {None} and allocation[made["S"]] == "N"
 
@@ -80,9 +80,6 @@ def test_a_focus_takes_one_law_of_study_174_into_its_neighbours_its_seeds_and_it
         assert again["campaigns"] == made, "a folder's focus keeps its three campaigns from law to law"
         assert [(d["law"], d["stage"]) for d in again["done"]] == [(holder, focus.UNCONFIRMED)]
         assert again["current"]["law"] == other
-        assert {r["candidate_id"] for r in repo.conn.execute(
-            "SELECT candidate_id FROM campaign_candidates WHERE campaign_id=?", (made["D"],)).fetchall()} == set(), (
-            "the depth campaign takes no law of its own since 893")
         assert again.get("depth_now") is None
         code, text = focus.command(repo, "174", None, True)
         assert code == 0 and f"campaign {made['N']}" in text and "sensitive to: not read yet" in text
@@ -127,7 +124,7 @@ def test_the_map_page_starts_steers_stops_and_starts_the_focus_again(isolated_po
         assert {paused[cid] for cid in batches} == {None}, "the blind draw goes on"
         focus.act(repo, {"do": "start"})
         resumed = {str(c["campaign_id"]): c.get("workers_target") for c in repo.all_campaigns()}
-        assert {resumed[cid] for cid in made.values() if cid != made["D"]} == {None} and resumed[made["D"]] == 1
+        assert {resumed[cid] for cid in made.values()} == {None}
         assert not focus.load(repo)["stopped"]
         focus.act(repo, {"do": "lean", "focus": 0})
         assert focus.load(repo)["stopped"] and work_groups.shares(repo) == {"A": 1.0}
@@ -136,7 +133,7 @@ def test_the_map_page_starts_steers_stops_and_starts_the_focus_again(isolated_po
         focus.act(repo, {"do": "lean", "focus": 0.8})
         assert not focus.load(repo)["stopped"] and work_groups.shares(repo)["N"] == pytest.approx(0.8 * 15 / 16)
         on = {str(c["campaign_id"]): c.get("workers_target") for c in repo.all_campaigns()}
-        assert on[made["D"]] == 1 and on[made["N"]] is None
+        assert on[made["N"]] is None
 
         focus.act(repo, {"do": "skip", "law": holder[:12]})
         state = focus.load(repo)

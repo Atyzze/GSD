@@ -69,7 +69,6 @@ LAW_FIELDS = (
      "(the Classify ranking, 577): a resemblance, not an identification"),
     ("nearest_distance", "distance to it", "how far, in that family's measured seed spreads: 1 or less resembles it"),
 )
-GROWTH_CONTROLS = "campaign-growth-controls"
 AT_CEILING, CEILING_MIN_LAWS = 0.9, 100
 WHOLE = 0.02
 

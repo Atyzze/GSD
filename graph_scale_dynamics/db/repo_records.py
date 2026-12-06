@@ -448,6 +448,16 @@ class RecordStore:
         return [dict(row) | {"detail": json.loads(row["detail_json"] or "{}")}
                 for row in rows]
 
+    def measurement_keys(self, analysis_version: str, campaign_ids, candidate_ids) -> list[dict]:
+        campaigns, laws = [str(c) for c in campaign_ids or []], [str(c) for c in candidate_ids or []]
+        if not campaigns or not laws:
+            return []
+        return [dict(row) for row in self.conn.execute(
+            "SELECT campaign_id, candidate_id, n, seed FROM measurements WHERE analysis_version=? "
+            f"AND campaign_id IN ({','.join('?' for _ in campaigns)}) "
+            f"AND candidate_id IN ({','.join('?' for _ in laws)})",
+            (analysis_version, *campaigns, *laws)).fetchall()]
+
     def measurements(self, candidate_id: str, analysis_version: str,
                      campaign_id: str | None = None) -> list[dict]:
         resolved = self._resolve_campaign_for_candidate(candidate_id, campaign_id)

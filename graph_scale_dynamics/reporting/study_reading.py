@@ -176,13 +176,6 @@ def _predicted(engine: dict) -> dict | None:
             "degree_only": kinds.get(KIND_DEGREES, 0), "prediction": ledger["prediction"]}
 
 
-def _latest_by_law(decisions: list[dict]) -> dict:
-    latest = {}
-    for d in sorted(decisions, key=lambda d: (str(d.get("created_utc") or ""), str(d.get("decision_id") or ""))):
-        latest[str(d.get("candidate_id"))] = d
-    return latest
-
-
 def _gates(tree: dict, decided) -> dict:
     gates = {}
     for gate in tree.get("gates") or []:

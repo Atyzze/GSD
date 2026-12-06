@@ -58,6 +58,9 @@ def start_orphaned_cell(report_dir, ready):
     task = {"key": "orphan:1:0", "family": "orphan", "parameter": 1, "seed": 0, "n": 1, "sleep": 30.0}
     cell = _LargeCell(multiprocessing.get_context("spawn"), task, dict(task), 1, "a test price",
                       target=fake_setup_then_sleep)
-    Path(report_dir, "orphan.pid").write_text(str(cell.process.pid))
+    pid_file = Path(report_dir, "orphan.pid")
+    partial = pid_file.with_suffix(".partial")
+    partial.write_text(str(cell.process.pid))
+    os.replace(partial, pid_file)
     ready.wait(20)
     os._exit(0)

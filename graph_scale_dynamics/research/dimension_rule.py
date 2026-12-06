@@ -72,6 +72,8 @@ def kind_of(chain: str, judged: dict, cal: dict) -> str | None:
         return None
     if chain in GROWN:
         return "grown"
+    if chain not in cal["lattice_bands"] or chain not in cal["lattice_d"]:
+        return None
     judged["own_d"] = own_d(cal, chain, judged["sizes"][-1])
     low, high = cal["lattice_bands"][chain]
     near = abs(judged["d"] - judged["own_d"]) <= (high - low) / 2

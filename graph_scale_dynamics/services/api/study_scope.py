@@ -24,9 +24,10 @@ _LADDER_ADDS = ("abandoned", "analysing", "attempts", "chains", "completed", "do
                 "stopped", "left", "still_here", "done", "d_s_ran", "d_V_ran", "d_B_ran", "d_w_ran",
                 "d_s_timed", "d_V_timed", "d_B_timed", "d_w_timed")
 _LADDER_COUNTS_BY_RULE = ("stopped_by_rule", "left_by_rule", "parked_by_rule", "done_by_rule")
-_LADDER_MAX = ("max_seconds", "work_budget", "work_units_most", "work_most_share", "budget_seconds",
+_LADDER_MAX = ("max_seconds", "work_units_most", "work_most_share",
                "fallback_reservation_bytes", "peak_bytes_max",
                "longest_unfinished_seconds", "running_peak_bytes")
+_LADDER_MOST_RAN_UNDER = ("work_budget", "budget_seconds")
 _LADDER_MIN = ("min_seconds", "peak_bytes_min")
 
 
@@ -67,13 +68,12 @@ def merge_landscapes(bodies: list[dict]) -> dict:
     if not bodies:
         return {"campaign_id": STUDY, "contract": CONTRACT, "batches": [], "dimension_points": [], "counts": {},
                 "top_candidates": []}
-    points, top, counts, exposure = [], [], {}, {}
+    points, top, counts = [], [], {}
     for body in bodies:
         cid = str(body.get("campaign_id"))
         points.extend(dict(point, campaign_id=point.get("campaign_id") or cid) for point in body.get("dimension_points") or [])
         top.extend(dict(row, campaign_id=row.get("campaign_id") or cid) for row in body.get("top_candidates") or [])
         counts = _add(counts, body.get("counts") or {}) if counts else dict(body.get("counts") or {})
-        exposure = _add(exposure, body.get("exposure") or {}) if exposure else dict(body.get("exposure") or {})
     first = bodies[0]
     batches = [str(b.get("campaign_id")) for b in bodies]
     selection = dict(first.get("selection") or {})
@@ -83,7 +83,7 @@ def merge_landscapes(bodies: list[dict]) -> dict:
             "campaign_id": STUDY, "contract": CONTRACT, "batches": batches,
             "revision": revision_of([b.get("revision") for b in bodies]),
             "generated_utc": max(str(b.get("generated_utc") or "") for b in bodies),
-            "counts": counts, "exposure": exposure, "dimension_points": points, "refused_candidates": [],
+            "counts": counts, "dimension_points": points, "refused_candidates": [],
             "selection": selection, "top_candidates": sorted(top, key=law_rank)[:TOP],
             "lattice_who": list(LATTICE_WHO), "gates_ledger": merge_ledgers(ledgers),
             "every_chain": merge_every_chain(bodies)}
@@ -115,6 +115,16 @@ def revision_of(revisions: list) -> str:
 _LADDER_RANGE = frozenset({"seeds_per_law", "chains_per_seed"})
 
 
+def _most_ran_under(numbers: list[tuple]):
+    if not numbers:
+        return None
+    ran = any(weight for _value, weight in numbers)
+    held: dict = {}
+    for value, weight in numbers:
+        held[value] = held.get(value, 0) + (weight if ran else 1)
+    return max(sorted(held), key=lambda value: held[value])
+
+
 def merge_ladder(ladders: list[list[dict]]) -> list[dict]:
     by_n: dict = {}
     for rows in ladders:
@@ -136,6 +146,8 @@ def merge_ladder(ladders: list[list[dict]]) -> list[dict]:
                 merged[f"{key}_most"] = max((v for v, _w in numbers), default=None)
             elif key in _LADDER_MAX:
                 merged[key] = max((v for v, _w in numbers), default=None)
+            elif key in _LADDER_MOST_RAN_UNDER:
+                merged[key] = _most_ran_under(numbers)
             elif key in _LADDER_MIN:
                 merged[key] = min((v for v, _w in numbers), default=None)
             elif key == "max_unfinished":

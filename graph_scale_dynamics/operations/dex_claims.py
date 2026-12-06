@@ -48,21 +48,27 @@ def probes_from(chains: dict) -> dict[str, dict]:
 
 
 def probes_of_law(repo, campaign_id: str, law: str) -> dict[str, dict]:
-    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
     from graph_scale_dynamics.observability import two_chains
-    count = repo.conn.execute("SELECT COUNT(*) AS c FROM measurements WHERE campaign_id=? AND candidate_id=?",
-                              (str(campaign_id), str(law))).fetchone()
-    held = int((count or {})["c"] or 0) if count else 0
+    from graph_scale_dynamics.operations import dex_groups
+    basis = dex_groups.bases(repo, str(campaign_id), [str(law)])
+    if basis is None:
+        count = repo.conn.execute("SELECT COUNT(*) AS c FROM measurements WHERE campaign_id=? AND candidate_id=?",
+                                  (str(campaign_id), str(law))).fetchone()
+        held = int((count or {})["c"] or 0) if count else 0
+    else:
+        held = int(basis.get(str(law)) or 0)
     key = (str(getattr(repo, "db_target", "") or id(repo)), str(campaign_id), str(law))
     kept = _PROBES_FROM.get(key)
     if kept is not None and kept[0] == held:
         return kept[1]
     spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
     starts = (spec.get("sampling_contract") or {}).get("given_starts")
-    chains = two_chains.chains_per_rung(repo.measurements(str(law), ANALYSIS_VERSION, str(campaign_id)),
-                                        starts) if held else {}
+    rows = dex_groups.rows_of(repo, str(campaign_id), str(law)) if held else []
+    chains = two_chains.chains_per_rung(rows, starts) if rows else {}
     found = probes_from(chains)
-    if not filled_starts(repo, campaign_id, law, chains):
+    own = [row for row in rows if str(row.get("campaign_id", campaign_id)) == str(campaign_id)]
+    if not filled_starts(repo, campaign_id, law, chains if len(own) == len(rows) else
+                         (two_chains.chains_per_rung(own, starts) if own else {})):
         return found
     _PROBES_FROM[key] = (held, found)
     return found

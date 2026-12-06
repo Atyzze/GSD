@@ -11,6 +11,7 @@ NEIGHBOURS, DEPTH, PUSHED = "N", "D", "P"
 LAWS_IN_KINDS = ("seed",)
 FOCUS_KIND = "focus"
 ZONE_PARTS = ("N", "S", "E")
+VERIFY_PART = "V"
 BEHIND = 10_000_000_000
 ZONE_TIER, DEPTH_TIER, DEX_TIER, BLIND_TIER, LEFTOVER_TIER = range(5)
 TIER_NAMES = ("the zone of the law in focus", "the N-push", "the Dex laws read again", "the blind draw",
@@ -19,9 +20,9 @@ TIER_SQL = ("CASE WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='focus' "
             "AND (c.spec_json::jsonb #>> '{study_design,focus,part}') IN ('N','S','E') THEN 0 "
             "WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='focus' "
             "AND (c.spec_json::jsonb #>> '{study_design,focus,part}') IN ('D','P') THEN 1 "
-            "WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='seed' THEN 2 ELSE 3 END")
-GROUP_NAMES = {BLIND: "the blind draw", MAP: "the map of the best", NEIGHBOURS: "the focus law's neighbourhood",
-               DEPTH: "the focus law's depth"}
+            "WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='seed' THEN 2 "
+            "WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='focus' "
+            "AND (c.spec_json::jsonb #>> '{study_design,focus,part}')='V' THEN 2 ELSE 3 END")
 
 
 def parse_shares(text) -> dict[str, float]:
@@ -216,9 +217,19 @@ def claim_bounds(tier: int, verifying_to: int | None = None) -> list[dict]:
     return [{}]
 
 
+def in_turn(tier: int, rows: list[dict]) -> list[list[dict]]:
+    if tier != DEX_TIER:
+        return [rows]
+    own = [row for row in rows if row.get("design_kind") in LAWS_IN_KINDS]
+    again = [row for row in rows if row.get("design_kind") not in LAWS_IN_KINDS]
+    return [part for part in (own, again) if part]
+
+
 def tier_of(row: dict) -> int:
     kind, part = row.get("design_kind"), row.get("focus_part")
     if kind == FOCUS_KIND:
+        if part == VERIFY_PART:
+            return DEX_TIER
         return ZONE_TIER if part in ZONE_PARTS else DEPTH_TIER if part in (DEPTH, PUSHED) else BLIND_TIER
     if kind in LAWS_IN_KINDS:
         return DEX_TIER

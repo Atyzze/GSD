@@ -31,8 +31,11 @@ MEMBERS, STEPPING, CONFIRMING, DONE = "members", "edges", "confirming", "done"
 ALIKE, OTHER = "alike", "other"
 
 
+OWNED = (EDGES, VERIFY)
+
+
 def owned(spec: dict | None) -> bool:
-    return (((spec or {}).get("study_design") or {}).get("focus") or {}).get("part") == EDGES
+    return (((spec or {}).get("study_design") or {}).get("focus") or {}).get("part") in OWNED
 
 
 def sizes_to(repo, campaign_id: str, n: int) -> list[int]:

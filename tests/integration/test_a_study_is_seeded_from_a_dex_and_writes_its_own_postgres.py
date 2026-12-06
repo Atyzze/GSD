@@ -114,10 +114,9 @@ def test_no_outlier_before_a_law_scores_and_an_early_one_yields_to_a_scoring_law
 
         state = focus.load(repo)
         focus.start_next(repo, state, chosen={"candidate_id": flicker, "campaign": blind[3], "score": 0})
-        focus.depth_next(repo, state, [])
+        focus.push_step(repo, state, [])
         focus.save(repo, state)
-        old_depth = state["campaigns"][focus.DEPTH]
-        assert state["depth_now"] is None, "893: no law of its own for the depth worker, a score 0 one least"
+        assert state["depth_now"] is None, "893: no law of its own for the push, a score 0 one least"
 
         real = study_map._insert(repo, blind[1], dict(H12, dynamics=dict(H12["dynamics"], beta=0.3)))
         scored.append({"candidate_id": real, "campaign": blind[1], "score": 1, "graph": 2, "label": "S177C2G2"})
@@ -125,7 +124,7 @@ def test_no_outlier_before_a_law_scores_and_an_early_one_yields_to_a_scoring_law
         state = focus.load(repo)
         assert flicker in state["set_aside"] and state["current"]["law"] == real
         assert state["current"]["chosen_by"] == focus.BY_SCORE
-        assert state["campaigns"][focus.DEPTH] == old_depth and _held(repo, old_depth) == set()
+        assert focus.DEPTH not in state["campaigns"], "no depth campaign is made"
         from graph_scale_dynamics.operations import modes
         assert modes.here(repo)["mode"] == modes.ZONE and state["depth_now"] is None, (
             "the law in focus is the zone search's; the depth worker pushes nothing of its own")
@@ -166,9 +165,9 @@ def test_a_law_in_several_campaigns_opens_in_the_one_it_was_drawn_or_seeded_in(i
         made = focus.load(repo)["campaigns"]
         blind = sorted(focus.own_campaigns(repo, "177"), key=int)
         seeded = study_seed.seeded_campaign(repo, "177")
-        assert focus.home_campaign(repo, [made[focus.DEPTH], made[focus.SEEDS], blind[3]]) == blind[3]
-        assert focus.home_campaign(repo, [made[focus.DEPTH], seeded, made[focus.NEIGHBOURS]]) == seeded
-        assert focus.home_campaign(repo, [made[focus.DEPTH], made[focus.NEIGHBOURS]]) == made[focus.NEIGHBOURS]
+        assert focus.home_campaign(repo, [made[focus.SEEDS], blind[3]]) == blind[3]
+        assert focus.home_campaign(repo, [made[focus.SEEDS], seeded, made[focus.NEIGHBOURS]]) == seeded
+        assert focus.home_campaign(repo, [made[focus.SEEDS], made[focus.NEIGHBOURS]]) == made[focus.NEIGHBOURS]
         assert focus.home_campaign(repo, []) is None
 
 
@@ -184,7 +183,6 @@ def test_a_law_skipped_on_881_but_left_to_the_depth_worker_is_dropped_for_the_la
         blind = sorted(focus.own_campaigns(repo, "177"), key=int)
         flicker = study_map._insert(repo, blind[3], H12)
         state = focus.begin(repo, "177", law=flicker[:12], tree=ROOT)
-        old_depth = state["campaigns"][focus.DEPTH]
         assert state.get("depth_now") is None
         focus.skip(repo, flicker[:12])
         assert flicker in focus.load(repo)["contenders"], "as 881 left it: skipped, still the depth worker's law"
@@ -194,7 +192,7 @@ def test_a_law_skipped_on_881_but_left_to_the_depth_worker_is_dropped_for_the_la
         focus.step(repo, force=True)
         state = focus.load(repo)
         assert flicker not in state["contenders"] and state["current"]["law"] == seeded
-        assert state["campaigns"][focus.DEPTH] == old_depth and state["depth_now"] is None
+        assert focus.DEPTH not in state["campaigns"] and state["depth_now"] is None
         assert any(e.get("depth_dropped") == flicker[:12] for e in state["events"])
         needs = {n["what"]: n for n in focus.reading(repo)["current"]["needs"]}
         assert set(needs) == {"its kind", "ring 0.1", "its depth", "its seeds", "every ring", "each term switched off"}

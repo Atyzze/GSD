@@ -139,9 +139,9 @@ build's notes and its delivery's first lines; nothing of it enters `docs/reading
 
 ## The Campaigns page
 
-**What each campaign is for** (954): its part under its id. A study made fresh has its blind batches first (*blind
-draw, batch k of n*), then the focus's three (*zone laws*, N; *focus law's seeds*, S; *depth seeker*, D), then *the
-dex read in*, *standing controls* and, once a law is pushed, *the N-push*; a zone search adds *zone steps and edges*
+**What each campaign is for** (954): its part under its id. A study made fresh has its blind campaigns first (*blind
+draw, k of n*), then the focus's two (*zone laws*, N; *focus law's seeds*, S; to 966 a third, the depth seeker's,
+which took no law), then *the dex read in*, *standing controls* and, once a law is pushed, *the N-push*; a zone search adds *zone steps and edges*
 and *zone verify*. A campaign that holds no law and runs nothing is dimmed and says why on its *empty*: in a study
 whose focus takes zones only, S and D stay empty, and N gets a law only when a zone's search moves its central law
 off the zone's centre.
@@ -685,38 +685,32 @@ the record): P1 and P2 hold, P3's 8 laws read on shorter chains than the record 
 **dex 185 of 2026-12-04 07:55Z** (335 laws, 138 zones; `focus.json`'s register names it), not the record's of the 3rd:
 `--was-dex` takes that one (958). The criterion is `study_186_criterion_3.json` since 952's third.
 
-**Starting study 187** (935, as 186; renumbered 187 at 952; read against 186 since 957): 185's design on chains from
-seed 3. In a new folder on 957 or later, with the dex 186 writes in its `import/`, `uv run python main.py run
---allow-host <host> --study 187`; 186 is its control: the same design on seeds 0 to 2. Its second criterion
-(`study_187_criterion_2.json`) reads it against the dex 186 writes; the ladder and the ring run beside its read-in on
-a press. What to expect: as 185's, but every
-campaign other than the dex's runs its chains on seeds 3 to 5; the dex's sample of one reading a zone runs on the
-record's own seeds 0 to 2 in a campaign of its own beside the edges' (named "the dex's zones read again on the
-record's own seeds"), and a zone's centre read on seeds 3 to 5 is not compared with the record's print. Read by
-`python3 tools/study_187_reading.py <bundle> --recorded <186's dex>`; beside it `python3 tools/study_compare.py <186's
-bundle> --dex <186's dex> --was <185's bundle>`, the control.
+**Starting study 187** (935's design, renumbered 187 at 952; the stabilization study since the cleaning round, 961
+to 967): 185's design on chains from seed 3. In a **new folder** on **969 or later** (the schema moved at 965 and
+966; on 968 a 187 stands still after four laws, its verify campaign's runs never taken), with a **dex of 186** in its
+`import/` (`dex_186_2026-12-05T00-16-12Z`, taken before the presses, or the last, of 09:49Z, which holds the same
+and two blind laws more), `uv run python main.py run --allow-host <host> --study 187`. Its fourth criterion
+(`study_187_criterion_4.json`, committed at 969 before it runs) reads first whether the cleaning moved anything on
+the runs 187 shares with 186 (S1 to S3: chains to the bit, rung readings to 12 digits, a law's words), then 185's
+predictions and the zone-edge question (P11: of the edges 186 found itself, how many are found again on seeds 3 to
+5). What to expect on a host that takes the dex as recorded: the dex's campaign runs the few laws the dex holds no
+chains for (four), and the verify campaign ("the dex's zones read again on the record's own seeds", made only where
+the edges run on other seeds) runs one law of each zone on seeds 0 to 2, about 125 laws, every worker busy: at once
+from 970, the dex's own laws taken first and the verify's law by law (on 969 the verify waited for the four, about
+five minutes on three workers); then the second size, read in the edges campaign on seed 3; then the zone search, every step on seeds
+3 to 5, and the blind draw on four new search seeds. No depth campaign (967), no ladder and ring (962); a zone's
+centre read on seeds 3 to 5 is not compared with the record's print. Send a bundle and the dex once the verify and
+the second size are done (a progress reading), then the first bundle and dex after the zoning says it is done, or
+16 hours after the second size began (the one judged). Read by `python3 tools/study_187_reading.py <bundle>
+--recorded <the dex of 186 it read in> --dex <187's dex> --control <186's last bundle, of 2026-12-05 11:57Z>`; how to read what it says, and to judge it: `docs/agent/STUDY_187_READING.md`.
 
 **A law run again at the record's length** (955). Where the dex read in holds a law's chains run longer at a size
 than the dex campaign's first run, the law is run once more at that length on the same seeds before it is judged;
 the focus line says how many laws wait on such a run ("run once more on the longer chain their record ran").
 
-**The new starts beside a read-in** (956). On the Dex page, under the register's line, "run the ladder and ring
-beside the read-in" (admin) makes one campaign that runs every law of the read-in again from its random start, the
-ladder and the ring, to the read-in's size on its seeds, each chain its own island; it runs on what the zone search
-and the push leave free, and nothing it reads steers the study. Press it once the study is done; the line then says
-how many of its laws are read. Its readings join the dex beside the read-in's, and a law's page draws the ladder and
-the ring with its other starts.
-
-**The one recompute** (957). On the Dex page, under the new starts' line, the readings of the dex that hold the
-chain from empty alone, above the sizes this folder read each start at, are counted and priced in chain-hours as the
-record ran them; "recompute them on the push list" (admin) puts each such law on the push list after any already there,
-pushed until its deepest size in the dex. Press it once the study is done; the line then says how many are done and
-how many wait on the list.
-
-**A study's last bundle and dex come before both presses** (958). The ladder and ring and the recompute add runs to
-the folder, and a study's reading against its criterion is made on what it ran by its own plan: take the study
-bundle and the dex first, keep that dex (for 186 it is the record 187 reads in), then press the new starts, then
-the recompute, and take a dex and a bundle again once both lines say done.
+**The new starts beside a read-in and the one recompute** (956, 957) are gone since 962 (the operator, 2026-12-05
+12:17): the ladder and the ring added almost nothing to a class (960's notes), and the recompute was never pressed. A
+study's last bundle and dex are taken once its own plan is done.
 
 **Every start over N, and every law by a code** (956). A law opened from the Top page opens on its readings in the
 dex: a line a start, this folder's solid and the dex's dashed and hollow, not verified here, to the deepest size the

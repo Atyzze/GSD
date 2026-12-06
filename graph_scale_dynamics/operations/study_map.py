@@ -130,9 +130,9 @@ def decided(repo, campaign_id: str, law: str) -> bool:
 
 
 def kinds_of(repo, campaign_id: str, law: str) -> dict[int, str]:
-    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
     from graph_scale_dynamics.observability import law_kind, two_chains
-    rows = repo.measurements(str(law), ANALYSIS_VERSION, str(campaign_id))
+    from graph_scale_dynamics.operations import dex_groups
+    rows = dex_groups.rows_of(repo, str(campaign_id), str(law))
     spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
     starts = (spec.get("sampling_contract") or {}).get("given_starts")
     return law_kind.kinds(two_chains.chains_per_rung(rows, starts))

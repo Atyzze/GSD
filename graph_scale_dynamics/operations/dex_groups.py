@@ -16,6 +16,11 @@ FLAG = "dex_prints"
 CONDITIONS_FLAG = "dex_conditions"
 EVERY_SECONDS = 60.0
 SECOND, LONGER = "second", "longer"
+BASIS = "basis"
+ALIKE_SECONDS = 60.0
+ONE_READING = ("a law's reading at a size is, for each seed a campaign reads there, that seed's longest run in the "
+               "study: its own campaign's or another's of the same study and the same starts, the longer kept, its "
+               "own on a tie; a campaign reads its own seeds only, so seed sets kept apart stay apart")
 SECOND_N, SECOND_SEEDS, SECOND_WAIT_HOURS, SECOND_AT_ONCE = 16384, 1, 6.0, 16
 ORDER = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
 SEARCHED, SEARCHING, WAITING, PARKED = "searched", "searching", "waiting", "parked"
@@ -40,12 +45,83 @@ def conditions(repo) -> dict[str, dict]:
     return found if isinstance(found, dict) else {}
 
 
-def chains_of(repo, campaign_id: str, law: str) -> dict | None:
+def starts_of(spec: dict | None) -> tuple:
+    given = ((spec or {}).get("sampling_contract") or {}).get("given_starts") or []
+    return tuple(str(start.get("name")) if isinstance(start, dict) else str(start) for start in given)
+
+
+def alike(repo, campaign_id: str) -> list[str]:
+    lister, reader = getattr(repo, "all_campaigns", None), getattr(repo, "campaign", None)
+    if not callable(lister) or not callable(reader):
+        return [str(campaign_id)]
+    here = reader(str(campaign_id)) or {}
+    study = ((here.get("spec") or {}).get("study_design") or {}).get("study")
+    if study is None:
+        return [str(campaign_id)]
+    held = getattr(repo, "_alike", None)
+    if held is None:
+        held = {}
+        try:
+            repo._alike = held
+        except AttributeError:
+            pass
+    found = held.get(str(campaign_id))
+    if found is not None and time.monotonic() - found[0] < ALIKE_SECONDS:
+        return found[1]
+    starts = starts_of(here.get("spec"))
+    out = [str(c["campaign_id"]) for c in lister()
+           if str(((c.get("spec") or {}).get("study_design") or {}).get("study")) == str(study)
+           and starts_of(c.get("spec")) == starts]
+    out = out if str(campaign_id) in out else [str(campaign_id), *out]
+    held[str(campaign_id)] = (time.monotonic(), out)
+    return out
+
+
+def rows_of(repo, campaign_id: str, law: str) -> list[dict]:
     from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
+    own = repo.measurements(str(law), ANALYSIS_VERSION, str(campaign_id))
+    pairs = {(int(row["n"]), int(row["seed"])) for row in own}
+    elsewhere = [row for other in alike(repo, campaign_id) if other != str(campaign_id)
+                 for row in repo.measurements(str(law), ANALYSIS_VERSION, other)
+                 if (int(row["n"]), int(row["seed"])) in pairs]
+    return elsewhere + list(own)
+
+
+def at_own_pairs(rows, campaign_id: str) -> list[dict]:
+    rows, here = list(rows), str(campaign_id)
+    pairs = {(str(row["candidate_id"]), int(row["n"]), int(row["seed"])) for row in rows
+             if str(row.get("campaign_id", here)) == here and row.get("seed") is not None}
+    return [row for row in rows if str(row.get("campaign_id", here)) == here
+            or (row.get("seed") is not None and (str(row["candidate_id"]), int(row["n"]), int(row["seed"])) in pairs)]
+
+
+def bases(repo, campaign_id: str, laws) -> dict[str, int] | None:
+    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
+    keys = getattr(repo, "measurement_keys", None)
+    wanted = sorted({str(law) for law in laws})
+    if not callable(keys) or not wanted:
+        return None
+    rows = keys(ANALYSIS_VERSION, alike(repo, campaign_id), wanted)
+    own: dict[str, set] = {}
+    for row in rows:
+        if str(row["campaign_id"]) == str(campaign_id):
+            own.setdefault(str(row["candidate_id"]), set()).add((int(row["n"]), int(row["seed"])))
+    out = {law: 0 for law in own}
+    for row in rows:
+        if (int(row["n"]), int(row["seed"])) in own.get(str(row["candidate_id"]), ()):
+            out[str(row["candidate_id"])] += 1
+    return out
+
+
+def stale(entry: dict | None, basis: dict[str, int] | None, law: str) -> bool:
+    return basis is not None and str(law) in basis and (entry or {}).get(BASIS) != basis[str(law)]
+
+
+def chains_of(repo, campaign_id: str, law: str) -> dict | None:
     from graph_scale_dynamics.observability import two_chains
     spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
     starts = (spec.get("sampling_contract") or {}).get("given_starts")
-    rows = repo.measurements(str(law), ANALYSIS_VERSION, str(campaign_id))
+    rows = rows_of(repo, campaign_id, law)
     return two_chains.chains_per_rung(rows, starts) if rows else None
 
 
@@ -282,8 +358,9 @@ def longer_first(repo, state: dict, held: dict, campaign: str, law: str, n: int,
     taken = held.setdefault(LONGER, {})
     if str(law) in taken or zone_search.run_whole(repo, campaign, law, n) is None:
         return False
-    own = [dict(row, law=row["candidate_id"]) for row in rows.chain_runs(repo, law=str(law), campaign=str(campaign),
-                                                                          n=int(n))]
+    own = [dict(row, law=row["candidate_id"]) for row in at_own_pairs(
+        [row for other in alike(repo, str(campaign)) for row in rows.chain_runs(repo, law=str(law), campaign=other,
+                                                                                n=int(n))], str(campaign))]
     owed = dex_check.longer_owed(recorded_chains(state, root, law), own, [str(law)], int(n)).get(str(law), {})
     wanted = owed.get(int(n))
     if not wanted:
@@ -384,8 +461,19 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
     folder = None if root is None else Path(root) / imports.FOLDER
     theirs = recorded(folder, dex_check.records(state))
     held_as_recorded = {law for law in wanted if judged[law].get("verdict") == Z.CARRIED}
+    places: dict[str, list[str]] = {}
+    for law in wanted:
+        places.setdefault(str(judged[law].get("read_in") or campaign), []).append(law)
+    basis: dict[str, int] = {}
+    for where, laws in places.items():
+        found = bases(repo, where, laws) if campaign is not None else None
+        if found is None:
+            basis = None
+            break
+        basis.update(found)
     owed = [law for law in wanted if law not in held_as_recorded and campaign is not None
-            and (law not in kept or law not in conds or not conds[law].get(WHOLE) or conds[law].get(TAKEN))]
+            and (law not in kept or law not in conds or not conds[law].get(WHOLE) or conds[law].get(TAKEN)
+                 or stale(conds.get(law), basis, law))]
     earlier = (recorded_conditions(folder, dex_check.records(state)) if owed or held_as_recorded - set(conds)
                else {})
     for law in sorted(held_as_recorded):
@@ -401,6 +489,8 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
         if found is None or mine is None:
             continue
         fresh = dict(S.steadied(name, mine, earlier.get(law)), **{WHOLE: True})
+        if basis is not None and law in basis:
+            fresh[BASIS] = basis[law]
         was = conds.get(law) or {}
         if was.get("above"):
             fresh["above"] = was["above"]
@@ -842,7 +932,7 @@ def sync(repo, state: dict | None) -> dict | None:
     return found
 
 
-__all__ = ["CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
+__all__ = ["ALIKE_SECONDS", "BASIS", "ONE_READING", "alike", "at_own_pairs", "bases", "rows_of", "stale", "starts_of", "CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
            "TAKEN", "WAITING", "WHOLE", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
            "phase_now", "sync", "timeline", "wall_ratio", "wanted_of", "zone_of", "zone_pushes"]

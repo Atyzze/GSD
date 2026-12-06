@@ -27,9 +27,8 @@ ROBUST, ITS_SEEDS, ITS_DIGITS = "robust", "its seeds", "its exact parameters"
 DOS = ("start", "law", "skip", "back", "stop", "settings", "split", "run_on", "seed", "lean", "order", "push", "unpush",
        "push_move", "push_past", "push_to", "more_seeds", "let_press_pause")
 QUEUE_LENGTH = 100
-FOCUS_LIST, DEPTH_LIST = "focus", "depth"
+FOCUS_LIST = "focus"
 LIST_SHOWN = 10
-DEPTH_WORKERS = 1
 DEFAULT_WORKERS = 16
 FIRST_LEAN = 0.5
 TYPE_WORDS = "law-type-2"
@@ -245,8 +244,8 @@ def best(repo, study: str, state: dict | None = None) -> list[dict]:
 
 
 def _rows(repo, campaign_id: str, law: str) -> tuple[list[dict], list | None]:
-    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
-    rows = repo.measurements(str(law), ANALYSIS_VERSION, str(campaign_id))
+    from graph_scale_dynamics.operations import dex_groups
+    rows = dex_groups.rows_of(repo, str(campaign_id), str(law))
     spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
     return rows, (spec.get("sampling_contract") or {}).get("given_starts")
 
@@ -459,7 +458,7 @@ def contenders(repo, state: dict, ranked: list | None = None) -> list[str]:
     for law in [law for law in state["contenders"] if law not in scoring and law != current.get("law")]:
         state["contenders"].pop(law)
         state["events"].append({"at": utc_now(), "depth_dropped": law[:12], "why": "it no longer scores and is not in focus"})
-    wanted = depth_order(state, ranked)[:int(state["plan"]["depth"]["contenders"])]
+    wanted = list(ranked)[:int(state["plan"]["depth"]["contenders"])]
     if current.get("law") and all(e["candidate_id"] != current["law"] for e in wanted):
         wanted.append({"candidate_id": current["law"], "campaign": current["of"], "score": current.get("score")})
     added = []
@@ -589,31 +588,23 @@ def free_laws(repo, state: dict, ranked: list[dict]) -> list[dict]:
     return [entry for entry in ranked if entry["candidate_id"] not in seen]
 
 
-def depth_order(state: dict, ranked: list[dict]) -> list[dict]:
-    hand = {law: place for place, law in enumerate((state.get("order") or {}).get(DEPTH_LIST) or [])}
-    return [ranked[i] for i in sorted(range(len(ranked)),
-                                      key=lambda i: (hand.get(ranked[i]["candidate_id"], len(hand)), i))]
-
-
 def lists_of(repo, state: dict, ranked: list[dict]) -> dict[str, list[dict]]:
     def row(entry: dict) -> dict:
         law = entry["candidate_id"]
         return {"law": law, "campaign": entry["campaign"], "label": entry.get("label"), "score": entry.get("score"),
                 "type": (state.get("types") or {}).get(law),
                 "identified_from": (state.get("identified") or {}).get(law),
-                "placed": law in ((state.get("order") or {}).get(FOCUS_LIST) or [])
-                or law in ((state.get("order") or {}).get(DEPTH_LIST) or []),
+                "placed": law in ((state.get("order") or {}).get(FOCUS_LIST) or []),
                 "in_depth": law in state.get("contenders", {}),
                 **({"origin": entry["origin"]} if entry.get("origin") else {}),
                 **({"standing": entry["standing"]} if entry.get("standing") else {})}
-    return {FOCUS_LIST: [row(e) for e in suggested(repo, state, free_laws(repo, state, ranked))[:LIST_SHOWN]],
-            DEPTH_LIST: [row(e) for e in depth_order(state, ranked)[:LIST_SHOWN]]}
+    return {FOCUS_LIST: [row(e) for e in suggested(repo, state, free_laws(repo, state, ranked))[:LIST_SHOWN]]}
 
 
 def reorder(repo, which: str, given: str, move: str) -> dict:
     state = _loaded(repo)
-    if which not in (FOCUS_LIST, DEPTH_LIST):
-        raise ValueError(f"the list is {FOCUS_LIST} or {DEPTH_LIST}")
+    if which != FOCUS_LIST:
+        raise ValueError(f"the list the operator orders is {FOCUS_LIST}")
     orders = state.setdefault("order", {})
     if move == "reset":
         orders.pop(which, None)
@@ -657,7 +648,6 @@ def _lean(repo, state: dict, share) -> None:
     one = 1.0 / max(2, workers)
     work_groups.set_shares(repo, {work_groups.BLIND: (1.0 - focus_share) * (1.0 - one),
                                   NEIGHBOURS: focus_share * (1.0 - one), DEPTH: one})
-    control.set_workers(repo, state["campaigns"][DEPTH], DEPTH_WORKERS, reason="the depth seeker holds one worker")
 
 
 def lean(repo, share) -> dict:
@@ -793,7 +783,7 @@ def begin(repo, study: str, *, law: str | None = None, tree=None) -> dict:
                  "whitelist": specs[NEIGHBOURS].get("operator_whitelist"), "current": None, "done": [],
                  "seeds": int(specs[DEPTH]["default_seeds"]),
                  "events": [], "began_utc": utc_now()}
-        for name in (NEIGHBOURS, SEEDS, DEPTH):
+        for name in (NEIGHBOURS, SEEDS):
             made = control.create_campaign(repo, specs[name], search_seed=_seed(study, name),
                                            reason=f"study {study}'s focus: {name}")
             state["campaigns"][name] = str(made["campaign_id"])
@@ -816,7 +806,7 @@ def begin(repo, study: str, *, law: str | None = None, tree=None) -> dict:
             (state.get("skipped") or {}).pop(chosen["candidate_id"], None)
             start_next(repo, state, chosen=chosen)
     if state.get("current") and not state.get("depth_now"):
-        depth_next(repo, state, best(repo, state["study"], state))
+        push_step(repo, state, best(repo, state["study"], state))
     save(repo, state)
     return state
 
@@ -1096,7 +1086,7 @@ def advance(repo, state: dict) -> int:
         return 0
     if current["depth"]["invalidated_at"] is not None:
         at = int(current["depth"]["invalidated_at"])
-        _end(state, current, INVALIDATED, f"at N={at:,} its run in the depth campaign read "
+        _end(state, current, INVALIDATED, f"at N={at:,} its run on more seeds read "
              f"{current['depth']['kinds'][str(at)]!r} where its own campaign reads "
              f"{expected({int(n): k for n, k in current['depth']['own'].items()}, at)!r}")
         return 0
@@ -1629,10 +1619,6 @@ def passed(repo) -> None:
         repo.set_flag(FAILED_FLAG, "")
 
 
-def depth_ladder(repo, campaign_id: str) -> list[int]:
-    return [int(n) for n in (((repo.campaign(str(campaign_id)) or {}).get("spec") or {}).get("ladder") or [])]
-
-
 def depth_wanted(found_plan: dict) -> dict:
     depth = found_plan["depth"]
     return {"top": max(int(n) for n in depth["beyond"]),
@@ -1640,90 +1626,7 @@ def depth_wanted(found_plan: dict) -> dict:
             "memory_share": float(depth["memory_share"]) if depth.get("memory_share") else None}
 
 
-def depth_fits(repo, campaign_id: str, wanted: dict) -> bool:
-    spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
-    if max((int(n) for n in spec.get("ladder") or []), default=0) < int(wanted["top"]):
-        return False
-    if wanted["seeds"] is not None and int(spec.get("default_seeds") or 0) != int(wanted["seeds"]):
-        return False
-    share = ((spec.get("study_design") or {}).get("focus") or {}).get("memory_share")
-    return wanted["memory_share"] is None or (share is not None and float(share) == float(wanted["memory_share"]))
-
-
-def depth_campaigns(repo, study: str) -> list[dict]:
-    out = []
-    for campaign in repo.all_campaigns():
-        design = (campaign.get("spec") or {}).get("study_design") or {}
-        if (str(design.get("study")) == str(study) and design.get("kind") == KIND
-                and (design.get("focus") or {}).get("part") == DEPTH):
-            out.append(campaign)
-    return sorted(out, key=lambda c: _number(c["campaign_id"]))
-
-
-def depth_ceilings(repo, state: dict) -> dict[str, dict]:
-    from graph_scale_dynamics.operations import depth_reach
-    campaign_id = state["campaigns"][DEPTH]
-    try:
-        depth_reach.refresh(repo, campaign_id)
-    except Exception as exc:  # noqa: BLE001
-        state["events"].append({"at": utc_now(), "depth_reach_unread": f"{type(exc).__name__}: {exc}"[:200]})
-    return depth_reach.ceilings(repo, campaign_id)
-
-
-def renew_depth(repo, state: dict, tree=None) -> str | None:
-    from graph_scale_dynamics import PROJECT_ROOT
-    from graph_scale_dynamics.operations import campaign_control as control
-    tree = Path(tree) if tree is not None else Path(PROJECT_ROOT)
-    found_plan = plan(tree)
-    wanted = depth_wanted(found_plan)
-    old = str(state["campaigns"][DEPTH])
-    if depth_fits(repo, old, wanted):
-        return None
-    made = next((str(c["campaign_id"]) for c in depth_campaigns(repo, state["study"])
-                 if str(c["campaign_id"]) != old and c.get("status") == "active"
-                 and not control.is_paused(repo, str(c["campaign_id"]))
-                 and depth_fits(repo, str(c["campaign_id"]), wanted)), None)
-    adopted = made is not None
-    if made is None:
-        anchor = next(iter(own_campaigns(repo, state["study"])), None)
-        if anchor is None:
-            return None
-        spec = campaign_specs(repo, state["study"], anchor, found_plan, tree)[DEPTH]
-        made = str(control.create_campaign(
-            repo, spec, search_seed=_seed(state["study"], DEPTH, wanted["top"], wanted["seeds"]),
-            reason=f"study {state['study']}'s focus: the depth seeker, one law at a time on "
-                   f"{wanted['seeds'] or spec.get('default_seeds')} seed, its ladder open to N={wanted['top']:,}"
-        )["campaign_id"])
-    control.pause(repo, old, reason=f"the depth seeker moved to campaign {made}")
-    control.set_workers(repo, made, DEPTH_WORKERS, reason="the depth seeker holds one worker")
-    state["campaigns"][DEPTH] = made
-    state["seeds"] = int(((repo.campaign(made) or {}).get("spec") or {}).get("default_seeds") or state["seeds"])
-    state.setdefault("depth_before", []).append({"campaign": old, "until": utc_now()})
-    state["depth_now"], state["depth_done"] = None, {}
-    state["events"].append({"at": utc_now(), "depth_renewed": made, "from": old, "to_n": wanted["top"],
-                            "seeds": state["seeds"], "adopted": adopted})
-    save(repo, state)
-    return made
-
-
-def tidy_depth(repo, state: dict) -> list[str]:
-    from graph_scale_dynamics.operations import campaign_control as control
-    keep = str(state["campaigns"][DEPTH])
-    paused = []
-    for campaign in depth_campaigns(repo, state["study"]):
-        campaign_id = str(campaign["campaign_id"])
-        if campaign_id == keep or campaign.get("status") != "active" or control.is_paused(repo, campaign_id):
-            continue
-        control.pause(repo, campaign_id, reason=f"one depth seeker: campaign {keep} is the focus's depth campaign; "
-                                                "this one rests, everything it measured kept")
-        paused.append(campaign_id)
-    if paused:
-        state["events"].append({"at": utc_now(), "depth_paused": paused, "kept": keep})
-        save(repo, state)
-    return paused
-
-
-def depth_next(repo, state: dict, ranked: list[dict]) -> str | None:
+def push_step(repo, state: dict, ranked: list[dict]) -> str | None:
     from graph_scale_dynamics.operations import modes, push, push_ladder
     push.adopt_central(state)
     if not state.get(push.ADOPTED):
@@ -1771,7 +1674,7 @@ def origin_words(origin: dict | None) -> str | None:
     return f"{origin.get('score')} in study {origin.get('study')}'s bundle"
 
 
-def depth_words(state: dict) -> str:
+def push_words(state: dict) -> str:
     now = state.get("depth_now")
     done = state.get("pushed_done") or []
     many = f"{len(done)} law{'' if len(done) == 1 else 's'} pushed to their limit"
@@ -1817,7 +1720,7 @@ def doing_of(state: dict) -> str:
 
 def _doing(state: dict) -> str:
     current, read_n = state.get("current"), int(state["plan"]["neighbourhood"]["read_n"])
-    depth = depth_words(state)
+    depth = push_words(state)
     if state.get("stopped"):
         return "off: the focus's campaigns are paused and the blind draw has every worker"
     if current and current.get("stage") not in ENDED:
@@ -1917,7 +1820,8 @@ def words(found: dict | None) -> str:
     current = found.get("current")
     c = found["campaigns"]
     lines = [f"study {found['study']}'s focus: neighbours in campaign {c[NEIGHBOURS]} and more seeds in {c[SEEDS]} "
-             f"(group N), the depth in {c[DEPTH]} (group D)"] + ([f"  {found['doing']}"] if found.get("doing") else [])
+             f"(group N)" + (f", the push in {c['P']}" if c.get("P") else "")] + (
+                 [f"  {found['doing']}"] if found.get("doing") else [])
     if current:
         lines.append(f"  {current['label']} (score {current['score']}"
                      + (f", {origin_words(current.get('origin'))}" if current.get("origin") else "")

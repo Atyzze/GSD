@@ -11,8 +11,6 @@ THRESHOLDS_FILE = Path(__file__).resolve().parents[1] / "resources" / "calibrati
 READING_CONTRACT = "structure-reading-3"
 LOCAL_D_S_WITHIN = 0.4
 GIANT_FRACTION_AT_LEAST = 0.5
-DIAMETER_EXPONENT_AT_MOST = 1.1
-GAP_EXPONENT_AT_LEAST = -2.2
 
 
 @lru_cache(maxsize=1)

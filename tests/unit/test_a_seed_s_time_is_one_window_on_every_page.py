@@ -74,7 +74,7 @@ def test_the_law_page_s_rows_carry_the_window_beside_their_run_times():
     windows = push.seed_windows(_ladder())
     rows = {row["n"]: row for row in push.cost(None, "law", found=found, windows=windows)["sizes"]}
     assert rows[4096]["seed"] == windows[4096] and rows[65536]["seed"] == windows[65536]
-    assert rows[4096]["seconds"] == 33.0, "the run's own time is kept beside it for the core-hours"
+    assert rows[4096]["seconds"] == windows[4096]["typical"], "a row with its window reads its time from it, as every column does"
     assert "seed" not in push.cost(None, "law", found=found)["sizes"][0], "a caller with no windows gets the rows as before"
 
 

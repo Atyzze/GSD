@@ -3,7 +3,6 @@ from __future__ import annotations
 import importlib
 import platform
 import pkgutil
-from pathlib import Path
 
 from graph_scale_dynamics.calibration import fingerprint as FP
 
@@ -77,7 +76,3 @@ def environment() -> dict:
     import scipy
     return {"python": platform.python_version(), "numpy": numpy.__version__, "scipy": scipy.__version__,
             "machine": platform.machine(), "system": platform.system()}
-
-
-def root_of(root=None) -> Path:
-    return Path(root) if root is not None else FP.repository_root()

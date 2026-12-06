@@ -6,7 +6,6 @@ from math import comb
 
 from graph_scale_dynamics.dsl.dsl import SCALES
 
-RUNAWAY_VERSION = "runaway-energy-1"
 STAR, CLIQUE, REGULAR = "star", "clique", "regular"
 SHAPES = (STAR, CLIQUE, REGULAR)
 MAX_POWER = 6

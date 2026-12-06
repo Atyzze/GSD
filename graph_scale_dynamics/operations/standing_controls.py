@@ -10,6 +10,7 @@ NAME = "campaign-standing-controls"
 CRITERION = Path(PROJECT_ROOT) / "graph_scale_dynamics" / "resources" / "readings" / "controls_criterion_2.json"
 BASE_SPEC = Path(PROJECT_ROOT) / "graph_scale_dynamics" / "resources" / "configs" / "campaign_engine_survey.json"
 LEAST_BUDGET_SECONDS = 4 * 3600.0
+LADDER_TOP = 1_048_576
 MADE = Path("controls") / "made.json"
 
 
@@ -82,8 +83,8 @@ def campaign_spec(criterion: dict, base: dict | None = None) -> dict:
         "with tools/positive_control.py check <bundle>.")
     if criterion.get("capped_at"):
         spec["controls_capped_at"] = int(criterion["capped_at"])
-        spec["description"] += (f" In this study to N={int(criterion['capped_at']):,}, its own top: past it the controls "
-                                "read nothing the study asks.")
+        spec["description"] += (f" In this study to N={int(criterion['capped_at']):,}: the study's own top or "
+                                f"N={LADDER_TOP:,}, the lower.")
     return spec
 
 
@@ -91,6 +92,11 @@ def exempt_from_the_bar(spec: dict) -> dict:
     policy = ((spec.setdefault("engine", {})).setdefault("policy", {}))
     policy["promising_bar"] = False
     return spec
+
+
+def top_of(repo) -> int:
+    found = study_top(repo)
+    return min(int(found), LADDER_TOP) if found else LADDER_TOP
 
 
 def study_top(repo) -> int | None:
@@ -139,7 +145,7 @@ def _insert_laws(repo, campaign_id: str, spec: dict, criterion: dict, *, only_mi
 
 
 def ensure(repo, *, criterion: dict | None = None, say=print, var=None) -> dict:
-    criterion = capped(criterion if criterion is not None else load_criterion(), study_top(repo))
+    criterion = capped(criterion if criterion is not None else load_criterion(), top_of(repo))
     return ensure_control_campaign(repo, criterion, contract=STANDING_CONTROLS_CONTRACT,
                                    reason="the standing controls", search_seed=542, say=say, render=render,
                                    var=var)

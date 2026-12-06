@@ -36,6 +36,11 @@ def lines(found: dict) -> list[str]:
                                              for name, held in causes.items())) if causes else ""
     out.append(f"P2 {said[found['holds']['P2']]}: {first}; {rungs['same']:,} of {rungs['compared']:,} rung readings "
                f"on the very same chains the same ({rungs['on_other_chains']:,} read on other chains){why}")
+    readings = numbers.get("readings") or {}
+    if readings.get("readings"):
+        out.append("    each start apart by the reading behind it: " + "; ".join(
+            f"{held['starts']:,} starts of {held['laws']:,} laws, {name}"
+            for name, held in readings["readings"].items()))
     p3 = found["P3"]
     out.append(f"P3 {said[found['holds']['P3']]}: {p3['same']:,} of {p3['compared']:,} laws the same; words at 4,096 "
                f"{p3['words_same']:,} of {p3['compared']:,}, at 16,384 {p3['above_same']:,} of "
@@ -43,6 +48,9 @@ def lines(found: dict) -> list[str]:
                f"{p3['classes_compared']:,} read at the same sizes; {p3['apart_on_shorter_chains']:,} of the "
                f"{p3['apart_count']:,} apart read here on shorter chains than the record "
                f"({p3['read_here_on_shorter_chains']:,} laws so read)")
+    if p3.get("apart_by_reading"):
+        out.append("    each law apart by the reading behind its starts' numbers: " + "; ".join(
+            f"{len(laws)} {name}" for name, laws in p3["apart_by_reading"].items()))
     for name in ("P4", "P5"):
         part = found[name]
         if not part.get("read", True):
@@ -50,15 +58,18 @@ def lines(found: dict) -> list[str]:
         elif name == "P4":
             out.append(f"P4 {said[found['holds']['P4']]}: {part['same']:,} of {part['compared']:,} the same, "
                        f"{part['under_942s_price_count']:,} decided by 185 under 942's price (the criterion lets them "
-                       f"differ), {part['apart_count']:,} apart; {part['was_without_inputs']:,} of 185's kept nothing "
-                       "to replay and are read as recorded")
+                       f"differ), {part.get('still_deciding_count', 0):,} still deciding (186's decisions so far "
+                       f"185's first ones, its next not made yet), {part['apart_count']:,} apart; "
+                       f"{part['was_without_inputs']:,} of 185's kept nothing to replay and are read as recorded")
         else:
             counts = part.get("edges") or {}
             alone = part.get("mapped_here_alone_count")
+            second = part.get("second_zones_count")
             out.append(f"P5 {said[found['holds']['P5']]}: {part['centres_same']} of {part['compared']} zones' "
                        f"centres the same, {sum(int(v) for v in counts.values())} edges read, "
                        f"{part['edges_further_count']} further than a step"
-                       + (f"; {alone} mapped here of a class and terms 185 holds no zone of" if alone else "")
+                       + (f"; {second} a second zone of a class and term set 185 mapped once" if second else "")
+                       + (f"; {alone} mapped here of a class and term set 185 holds no zone of" if alone else "")
                        + (f"; {part['matched_by_pool'][1]} matched only in dex 185, against the edges it records"
                           if len(part.get("matched_by_pool") or []) > 1 and part["matched_by_pool"][1] else "")
                        + (f" (read from {part['read_from']})" if part.get("read_from") else ""))

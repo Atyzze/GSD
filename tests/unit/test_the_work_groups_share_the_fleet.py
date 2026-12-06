@@ -180,3 +180,27 @@ def test_a_folder_with_a_focus_takes_its_work_in_one_order_the_depth_worker_on_a
     assert W.now_on(rows)["name"] == "the Dex laws read again", "the zone's queue holds only earlier laws' runs"
     rows[4]["leased"] = 1
     assert W.now_on(rows)["name"] == "the Dex laws read again"
+
+
+def test_the_verify_campaign_is_read_with_the_dex_s_laws_the_dex_s_own_campaign_first():
+    from graph_scale_dynamics.operations import modes, zone_search
+    from graph_scale_dynamics.services.worker.main import offers
+    again = _focus_row("10", "focus", "V", 0, 1464)
+    assert W.tier_of(again) == W.DEX_TIER and "='V' THEN 2" in W.TIER_SQL
+    spec = {"study_design": {"kind": "focus", "focus": {"part": "V"}}}
+    assert modes.kind_of(spec) == modes.ZONE and zone_search.owned(spec), (
+        "a campaign of the zone search's mode, bought whole by the focus: on 968 it was neither, and 187 stood still")
+    rows = [_focus_row("1", "blind", None, 0, 900), _focus_row("7", "seed", None, 3, 9), again,
+            _focus_row("9", "focus", "E", 0, 0)]
+    assert [(tier, [r["campaign_id"] for r in got]) for tier, got in W.ordered(rows)] == [
+        (W.DEX_TIER, ["7", "10"]), (W.BLIND_TIER, ["1"])]
+    assert W.in_turn(W.DEX_TIER, rows[1:3]) == [[rows[1]], [rows[2]]] and W.in_turn(W.ZONE_TIER, rows) == [rows]
+    taken = [(campaigns, bounds) for campaigns, _under, bounds in offers(rows, {}, 4096)]
+    assert taken[:2] == [(("7",), {"order": W.BY_LAW, "max_n": 4096}), (("10",), {"order": W.BY_LAW, "max_n": 4096})], (
+        "the few laws the dex's campaign runs are taken first and the verify campaign's fill every other worker, "
+        "law by law: neither waits for the other to end")
+    assert W.now_on(rows)["queued"]["the Dex laws read again"] == 1473
+    for part in ("N", "S", "E", "V", "P"):
+        made = {"study_design": {"kind": "focus", "focus": {"part": part}}}
+        assert modes.kind_of(made) != modes.BLIND, f"a focus campaign of part {part} runs in no mode"
+        assert W.tier_of({"design_kind": "focus", "focus_part": part}) != W.BLIND_TIER, part

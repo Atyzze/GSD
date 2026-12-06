@@ -237,11 +237,6 @@ def instrument_claims() -> list[Claim]:
     return found.claims()
 
 
-def _span(values) -> list:
-    found = [v for v in values if v is not None]
-    return [round(min(found), 2), round(max(found), 2)] if found else []
-
-
 def _flat(text: str) -> str:
     return " ".join(text.replace("**", "").split())
 

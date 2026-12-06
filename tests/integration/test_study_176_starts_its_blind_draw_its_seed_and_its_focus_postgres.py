@@ -58,8 +58,7 @@ def test_study_176_starts_ten_blind_batches_an_empty_seeded_campaign_and_its_foc
         _start(repo)
         campaigns = {str(c["campaign_id"]): c["spec"] for c in repo.all_campaigns()}
         kinds = {cid: (spec["study_design"]["kind"], spec["study_design"]["group"]) for cid, spec in campaigns.items()}
-        assert sorted(kinds.values()) == sorted([("blind", "A")] * 10 + [("seed", "N")] + [("focus", "N")] * 2
-                                                + [("focus", "D")])
+        assert sorted(kinds.values()) == sorted([("blind", "A")] * 10 + [("seed", "N")] + [("focus", "N")] * 2)
         seeded = next(cid for cid, kind in kinds.items() if kind[0] == "seed")
         blind = sorted((cid for cid, kind in kinds.items() if kind[0] == "blind"), key=int)
         assert campaigns[seeded]["search_policy"]["kind"] == "hand"
@@ -74,7 +73,7 @@ def test_study_176_starts_ten_blind_batches_an_empty_seeded_campaign_and_its_foc
         assert work_groups.shares(repo) == {"A": 0.5, "N": 0.25, "D": 0.25}
         work_groups.set_shares(repo, {"A": 3, "N": 1})
         _start(repo, made={i: cid for i, cid in enumerate(blind + [seeded])})
-        assert len(repo.all_campaigns()) == 14, "a start again makes nothing twice"
+        assert len(repo.all_campaigns()) == 13, "a start again makes nothing twice"
         assert work_groups.shares(repo) == {"A": 0.75, "N": 0.25}, "a split the operator set is never reset"
     finally:
         repo.close()

@@ -251,9 +251,9 @@ def test_the_operator_s_order_goes_first_and_the_suggested_order_fills_the_rest(
     assert after["order"]["focus"][0] == "ring" and focus.suggested(None, after, ranked)[0]["candidate_id"] == "ring"
     after = focus.reorder(repo, "focus", "sheet", "down")
     assert after["order"]["focus"] == ["ring", "lattice", "late", "sheet"]
-    after = focus.reorder(repo, "depth", "late", "up")
-    assert [e["candidate_id"] for e in focus.depth_order(after, ranked)][:3] == ["ring", "lattice", "late"]
+    with pytest.raises(ValueError, match="the list the operator orders is focus"):
+        focus.reorder(repo, "depth", "late", "up")
     after = focus.reorder(repo, "focus", "", "reset")
-    assert "focus" not in after["order"] and after["order"]["depth"]
+    assert "focus" not in after["order"]
     with pytest.raises(ValueError, match="not on the"):
         focus.reorder(repo, "focus", "nowhere", "up")

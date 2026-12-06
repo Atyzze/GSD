@@ -182,14 +182,31 @@ def rebuilt(part: dict, tree, *, sources=None) -> dict:
             chains.append(row)
             continue
         law = str(row["law"])
-        held = execution_of({"execution": {"sweeps_multiplier": int(row.get("sweeps_multiplier") or 1),
-                                           "one_shot": one_shot_policy(specs[campaign], int(row["n"]), law,
-                                                                       laws[law]["spec"])},
+        multiplier = int(row.get("sweeps_multiplier") or 1)
+        one_shot = one_shot_policy(specs[campaign], int(row["n"]), law, laws[law]["spec"])
+        longer = longer_chain_of(specs[campaign], int(row["n"]), multiplier, one_shot)
+        held = execution_of({"execution": {"sweeps_multiplier": multiplier, "one_shot": longer or one_shot},
                              "record_points": 240, "engine_version": ENGINE_VERSION})
         key = key_of(held)
-        executions.setdefault(key, dict(held, key=key, rebuilt=f"from study {study}'s design"))
+        said = f"from study {study}'s design" + (", a longer chain" if longer else "")
+        executions.setdefault(key, dict(held, key=key, rebuilt=said))
         chains.append(dict(row, run=key))
     return dict(part, chains=chains, executions=executions)
+
+
+def longer_chain_of(spec: dict, n: int, multiplier: int, one_shot: dict | None) -> dict | None:
+    from graph_scale_dynamics.db.decision_store import LONGER_CHAIN_CAP_FACTOR
+    from graph_scale_dynamics.decisions.engine import Policy
+    from graph_scale_dynamics.scheduling.job_creation import initial_sweeps_multiplier
+    from graph_scale_dynamics.scheduling.limits import work_budget
+    if one_shot is None or int(multiplier) <= initial_sweeps_multiplier(spec, int(n)):
+        return None
+    out = dict(one_shot, max_sweeps_multiplier=max(int(multiplier),
+                                                   LONGER_CHAIN_CAP_FACTOR * int(one_shot["max_sweeps_multiplier"])))
+    scale = float(Policy.from_spec(spec).longer_chain_budget_scale)
+    if scale != 1.0:
+        out["work_budget"] = int(work_budget(spec, int(n)) * scale)
+    return out
 
 
 def run_job(spec: dict, job: dict, engine: str) -> dict:
@@ -266,4 +283,4 @@ def words(found: dict) -> str:
 
 
 __all__ = ["CONTRACT", "DIGEST", "SPEC_CONTRACT", "campaign_spec_of", "digest", "digests_of", "execution_of",
-           "executions_of", "key_of", "laws_of", "rebuilt", "run", "run_job", "spec_of", "words"]
+           "executions_of", "key_of", "laws_of", "longer_chain_of", "rebuilt", "run", "run_job", "spec_of", "words"]

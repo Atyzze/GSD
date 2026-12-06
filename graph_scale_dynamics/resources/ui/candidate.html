@@ -71,17 +71,30 @@ function placeStrip(starts,shapes){
   return box;
 }
 function placeNumber(v){ return v==null?'?':Number(v).toLocaleString('en-US'); }
-function placeHours(h){ return h==null?'?':h<1?`${Math.max(1,Math.round(h*60))} min`:`${(+h).toFixed(h<10?1:0)} h`; }
 function placeTime(s){ if(s==null||!isFinite(+s)) return '?'; s=+s; return s<90?`${Math.round(s)} s`:s<5400?`${Math.round(s/60)} min`:`${(s/3600).toFixed(1)} h`; }
-function placeSpan(low,high){ const a=placeTime(low), b=placeTime(high); if(a===b) return `about ${b}`;
-  const [va,ua]=a.split(' '), [,ub]=b.split(' '); return ua===ub?`${va} to ${b}`:`${a} to ${b}`; }
+function placeUnit(s){ return s<90?'s':s<5400?'min':'h'; }
+function placeIn(s,unit,extra){ const v=unit==='s'?s:unit==='min'?s/60:s/3600; return v.toFixed((unit==='h'?1:0)+extra); }
+function placeSpan(low,high){ if(low==null||high==null||!isFinite(+low)||!isFinite(+high)) return '?';
+  const lo=+low, hi=+high, ua=placeUnit(lo), ub=placeUnit(hi);
+  if(ua!==ub) return `${placeIn(lo,ua,0)} ${ua} to ${placeIn(hi,ub,0)} ${ub}`;
+  let extra=0; while(extra<2&&lo!==hi&&placeIn(lo,ua,extra)===placeIn(hi,ub,extra)) extra++;
+  return `${placeIn(lo,ua,extra)} to ${placeIn(hi,ub,extra)} ${ub}`; }
+function placeBytesSpan(low,high){ if(low==null||high==null||!isFinite(+low)||!isFinite(+high)) return '?';
+  const lo=+low/1073741824, hi=+high/1073741824, most=hi<1?4:3; let d=hi<1?2:1;
+  while(d<most&&lo!==hi&&lo.toFixed(d)===hi.toFixed(d)) d++;
+  return `${lo.toFixed(d)} to ${hi.toFixed(d)} GiB`; }
 function placeLeft(span){ if(!span) return null; const [low,high]=span.map(v=>Math.max(0,+v||0));
   if(high<=0) return 'past its window'; if(low<=0) return `up to ${placeTime(high)} left`; return `${placeSpan(low,high)} left`; }
 function placeGrowth(g){ if(!g) return ''; const [a,b]=g.map(v=>(+v).toFixed(2)); return a===b?`N^${a}`:`N^${a} to ${b}`; }
 function placeWindowWords(w){ if(!w) return '';
   const parts=`${placeTime(w.evolve)} of it its chains’ run, ${placeTime(w.probe)} its probes’ read`;
   if(!w.priced) return `from the fastest to the slowest of its ${w.seeds} seed${w.seeds===1?'':'s'} here, each its chains’ run and its probes’ read together; a typical seed ${placeTime(w.typical)}, ${parts}`;
-  return `priced from every size it ran, N=${placeNumber(w.from[0])} to ${placeNumber(w.from[1])}: its fastest seed at N=${placeNumber(w.from[1])} grown as N^${(+w.growth[0]).toFixed(2)}, the least its time grew between two of those sizes, its slowest as N^${(+w.growth[1]).toFixed(2)}, the most (each held between N and N cubed); a typical seed about ${placeTime(w.typical)}, ${parts}`; }
+  return `priced from every size it ran, N=${placeNumber(w.from[0])} to ${placeNumber(w.from[1])}: its fastest seed at N=${placeNumber(w.from[1])} grown as N^${(+w.growth[0]).toFixed(2)}, the least its time grew between two of those sizes, its slowest as N^${(+w.growth[1]).toFixed(2)}, the most (each held between N and N cubed); a typical seed ${placeTime(w.typical)}, ${parts}`; }
+function placeMemoryWords(m){ if(!m) return 'no peak recorded for its seeds here';
+  if(!m.priced) return `from the smallest to the largest peak of its ${m.seeds} seed${m.seeds===1?'':'s'} here, the same seeds as its time; a typical seed ${placeBytes(m.typical)}`;
+  return `priced from every size it ran, N=${placeNumber(m.from[0])} to ${placeNumber(m.from[1])}: its smallest seed at N=${placeNumber(m.from[1])} grown as N^${(+m.growth[0]).toFixed(2)}, the least its memory grew between two of those sizes, its largest as N^${(+m.growth[1]).toFixed(2)}, the most (each held between N and N squared); a typical seed ${placeBytes(m.typical)}`; }
+function placeMemoryGrowthWords(m){ if(!m||!m.growth) return '';
+  return m.priced?`a seed’s memory grew between N^${(+m.growth[0]).toFixed(2)} and N^${(+m.growth[1]).toFixed(2)} between the sizes it ran, each step held between N and N squared`:`a seed’s memory grew as N to the power ${(+m.growth[0]).toFixed(2)} from the size below`; }
 const PUSH_SEED_WORDS={ahead:'ahead: bought when the size below is whole',queued:'queued on your press: not begun'};
 const PUSH_PENDING=new Map(), PUSH_PENDING_MS=120000, MORE_SEEDS=3, PLACE_FOLD_KEY='gsd-law-place';
 function placeFolded(){ try{ return localStorage.getItem(PLACE_FOLD_KEY)==='folded'; }catch(_e){ return false; } }
@@ -92,8 +105,8 @@ function pushPending(n,seen){ const p=PUSH_PENDING.get(+n); if(!p) return 0;
 function pushCounted(size,n,ran){ const counts=(size&&size.counts)||{}, extra=pushPending(n,((size&&size.seeds)||[]).length);
   return {whole:size?counts.whole||0:+ran||0, queued:(counts.waiting||0)+(counts.stored||0)+extra, extra,
     evolving:(counts.running||0)+(counts.unfreezing||0), probing:(counts.probing||0)+(counts['to probe']||0), failed:counts.failed||0}; }
-function pushSeedsCount(size,n,ran){ const c=pushCounted(size,n,ran);
-  const said=[`${c.whole} seed${c.whole===1?'':'s'} evolved and read at this size`,c.evolving?`${c.evolving} evolving`:'',c.probing?`${c.probing} being probed`:'',c.queued?`${c.queued} queued`:'',c.failed?`${c.failed} failed`:''].filter(Boolean).join('; ');
+function pushSeedsCount(size,n,ran){ const c=pushCounted(size,n,ran), kept=((size&&size.seeds)||[]).filter(seed=>seed.kept&&seed.state==='whole');
+  const said=[`${c.whole} seed${c.whole===1?'':'s'} evolved and read at this size`,kept.length?`${kept.length} of them run by campaign ${[...new Set(kept.map(seed=>seed.campaign))].join(', ')} under the same execution, which the push keeps`:'',c.evolving?`${c.evolving} evolving`:'',c.probing?`${c.probing} being probed`:'',c.queued?`${c.queued} queued`:'',c.failed?`${c.failed} failed`:''].filter(Boolean).join('; ');
   const td=el('td',{class:'push-count',title:said+': the count goes up as a seed’s probes finish, and the plots below gain it then'},el('b',{},String(c.whole)));
   const waits=c.queued-((size&&size.counts&&size.counts.stored)||0), paused=(size&&size.counts&&size.counts.stored)||0;
   if(waits) td.append(el('small',{class:'push-queued'},` +${waits} queued`));
@@ -113,12 +126,12 @@ function pushSeeds(size,ahead,n){
     const st=String(seed.state||''), probing=st==='probing', spent=probing?(+seed.probe_seconds||0):(+seed.seconds||0);
     const share=probing?fill(seed.probe_seconds,probe):fill(seed.seconds,typical);
     const left=probing?seed.probe_left_seconds:seed.all_left_seconds;
-    const span=seed.window_left?placeLeft(seed.window_left):left!=null?`about ${placeTime(left)} left`:null;
+    const span=seed.window_left?placeLeft(seed.window_left):null;
     const said=`seed ${seed.seed}: ${(size.words||{})[st]||st}${seed.before?`; ${placeTime(seed.before)} of it before it was stopped`:''}${span?`; ${span} until its probes have read it`:''}`;
     cell.append(el('span',{class:`push-seed push-seed-${st}`,title:said,style:`width:${width}px`,'data-seed':String(seed.seed)},el('span',{class:'push-seed-fill',style:`width:${Math.round(100*share)}%`})),
       el('span',{class:'push-clock','data-from':String(Date.now()-1000*spent),title:probing?'its probes so far':'evolving so far'},placeClock(spent))); });
-  const ends=size.ends_window_utc, said=size.left_window?placeLeft(size.left_window):size.left_seconds!=null?`${placeTime(size.left_seconds)} left`:null;
-  if(said) cell.append(el('span',{class:'push-seeds-said',title:`${ends?`read between ${clockOf(ends[0])} and ${clockOf(ends[1])}, the window of the time a seed column less what each seed has run; `:size.ends_utc?`read about ${clockOf(size.ends_utc)}; `:''}blue while a seed evolves, green while its probes read it`},said));
+  const ends=size.ends_window_utc, said=size.left_window?placeLeft(size.left_window):null;
+  if(said) cell.append(el('span',{class:'push-seeds-said',title:`${ends?`read between ${clockOf(ends[0])} and ${clockOf(ends[1])}, the window of the time a seed column less what each seed has run; `:''}blue while a seed evolves, green while its probes read it`},said));
   return cell; }
 function pushTick(nodes,at){ const now=at==null?Date.now():+at; Array.from(nodes||(document.querySelectorAll?document.querySelectorAll('.push-clock'):[])).forEach(node=>{ const from=+node.getAttribute('data-from'); if(from) node.textContent=placeClock((now-from)/1000); }); }
 if(typeof setInterval==='function'&&typeof document!=='undefined'&&document.querySelectorAll) setInterval(()=>pushTick(),1000);
@@ -178,7 +191,7 @@ function pictureButton(){
   snap.onclick=async()=>{ snap.disabled=true; try{ flashButton(snap,await pictureLaw()); } catch(e){ snap.title=String(e.message||e); flashButton(snap,'failed'); } finally{ snap.disabled=false; } };
   return snap; }
 function pushSummary(sizes){
-  return (sizes||[]).filter(s=>!s.whole&&(s.left_window||s.left_seconds!=null)).map(s=>`N=${placeNumber(s.n)}: ${(s.counts||{}).whole||0} of ${(s.seeds||[]).length} read, ${s.left_window?placeLeft(s.left_window):`${placeTime(s.left_seconds)} left`}`).join(' · '); }
+  return (sizes||[]).filter(s=>!s.whole&&s.left_window).map(s=>`N=${placeNumber(s.n)}: ${(s.counts||{}).whole||0} of ${(s.seeds||[]).length} read, ${placeLeft(s.left_window)}`).join(' · '); }
 const LAW_TABS=[['chains','the chains over N','every chain of the law over N: sixteen plots, the table of every value they draw, and the starts read against each other'],
   ['flow','trends, flow and score','sixteen trends of the law over N with their table, then how every start\u2019s reading moves with N and what the law scores'],
   ['curves','the probes\u2019 curves','what the four probes fitted at one size, one line a seed and a start: the largest size first, any other on a press, or every size stacked'],
@@ -240,7 +253,7 @@ function placeBlock(law,campaign,again=false){
   const holder=box;
   const folding=on=>{ const c=holder.querySelector?holder.querySelector('#lawControls'):null; if(c) c.setAttribute('class',on?'law-controls place-folded':'law-controls'); try{ localStorage.setItem(PLACE_FOLD_KEY,on?'folded':'open'); }catch(_e){ return; } };
   const post=async body=>{ const r=await fetch(apiPath('/api/focus'),{method:'POST',cache:'no-store',headers:Object.assign({'Content-Type':'application/json','X-GSD-Page':'candidate'},ADMIN_TOKEN?{'X-GSD-Admin-Token':ADMIN_TOKEN}:{}),body:JSON.stringify(body)}); const out=await r.json().catch(()=>({})); if(!r.ok) throw new Error(out.error||('HTTP '+r.status)); return out; };
-  const draw=p=>{ last=p; const fresh=el('div',{}); paint(fresh,p);
+  const draw=p=>{ last=p; if(p&&p.census) CENSUS_LIMITS=Object.assign({},CENSUS_LIMITS,p.census); const fresh=el('div',{}); paint(fresh,p);
     const S=window.GSD_SYSTEM; if(S&&S.patchChildren&&typeof fresh.childNodes!=='undefined') S.patchChildren(box,fresh); else { box.textContent=''; box.append(...(fresh.children||[])); } };
   const paint=(outer,p)=>{
     const box=el('div',{class:'law-class-card'}); outer.append(box);
@@ -264,7 +277,7 @@ function placeBlock(law,campaign,again=false){
     if(sc){ const made=sc.makes||{}, frozen=sc.frozen||{}, parts=Object.entries(made.parts||{}).map(([name,v])=>`${name==='given'?'random':name} ${v}`).join(', ');
       box.append(el('div',{class:'candidate-place-line'},el('b',{},'scores '),el('span',{title:frozen.said||''},`recorded ${frozen.score==null?'none':frozen.score} of ${frozen.of}`),' \u00b7 ',el('span',{title:made.said||''},`makes ${made.score==null?'not read':made.score} of ${made.of}${parts?` (${parts})`:''}`))); }
     (p.zones||[]).forEach(z=>{
-      const line=el('div',{class:'candidate-place-line'},el('b',{},'zone '),`${z.how} of the zone around ${z.label||String(z.centre||'').slice(0,12)}${z.region?`, region ${z.region}`:''}: ${z.stage}${z.edges?`, ${z.held} of ${z.edges} edges held${z.held_to?` at N=${placeNumber(z.held_to)}`:''}`:''}`);
+      const line=el('div',{class:'candidate-place-line'},el('b',{},'zone '),`${z.how} of the zone around ${z.label||String(z.centre||'').slice(0,12)}${z.region?`, zone ${z.region}`:''}: ${z.stage}${z.edges?`, ${z.held} of ${z.edges} edges held${z.held_to?` at N=${placeNumber(z.held_to)}`:''}`:''}`);
       const ranges=(z.ranges||[]).filter(r=>r.from!=null);
       if(ranges.length){ const t=el('table',{class:'candidate-place-ranges'},el('thead',{},el('tr',{},el('th',{},'parameter'),el('th',{},'at its centre'),el('th',{},'the zone holds from'),el('th',{},'to'),el('th',{},'edges'))));
         const body=el('tbody',{});
@@ -289,10 +302,9 @@ function placeBlock(law,campaign,again=false){
     const ceiling=pushed&&(pushed.listed?pushed.to:pushed.rule==='ceiling'?pushed.ended_at:null);
     if(ceiling) pushLine.append(pushAct('push-past',`past N=${placeNumber(ceiling)}`,`let it go one size past N=${placeNumber(ceiling)}, where the N-push stops a law unless it is pushed past`,{do:'push_past'}));
     if(pushed&&pushed.listed) pushLine.append(pushAct('push-stop','stop pushing','take it off the push list: if it is first, its runs under way stop at once, saved, and the next law starts',{do:'unpush'}));
-    if(sizes.length){ const t=el('table',{class:'candidate-place-ranges push-rungs'},el('thead',{},el('tr',{},el('th',{title:'every rung of the ladder: the four of the base block, which every law runs unless a gate stops it, then the sizes a push buys'},'N'),el('th',{title:'one seed from its start until its probes have read it, its chains’ run and its probes’ read together: from its fastest seed to its slowest where it ran, priced from every size it ran below where it did not. The progress column counts down from the same window'},'time a seed'),el('th',{title:'how a seed’s time grew from the size below, as N to this power: near 1 it grows as N; above the sizes it ran, the least and the most it grew between any two of them'},'growth'),el('th',{title:'the largest peak of a seed at this size, as run or priced'},'memory a seed'),el('th',{title:'how its memory grew from the size below, as N to this power'},'growth'),el('th',{title:'seeds evolved and read at this size so far; beside them, in small, the seeds queued and not begun, shown the moment a press asks for them, and those paused with their state saved'},'seeds'),el('th',{title:'one bar a seed running now, at most three: blue while its chains evolve, green while the probes read its graphs; beside each the time it has run so far, on the right the time left until every seed is read, the time a seed column less what each has run'},'progress'),el('th',{},'push'))));
+    if(sizes.length){ const t=el('table',{class:'candidate-place-ranges push-rungs'},el('thead',{},el('tr',{},el('th',{title:'every rung of the ladder: the four of the base block, which every law runs unless a gate stops it, then the sizes a push buys'},'N'),el('th',{title:'one seed from its start until its probes have read it, its chains’ run and its probes’ read together: from its fastest seed to its slowest where it ran, priced from every size it ran below where it did not. The progress column counts down from the same window. '+(cost.counted_words||'')},'time a seed'),el('th',{title:'how a seed’s time grew from the size below, as N to this power: near 1 it grows as N; above the sizes it ran, the least and the most it grew between any two of them'},'growth'),el('th',{title:'the most a seed held, from its smallest seed to its largest where it ran, the very seeds of its time; priced from every size it ran below where it did not'},'memory a seed'),el('th',{title:'how a seed’s memory grew from the size below, as N to this power: near 1 it grows as N; above the sizes it ran, the least and the most it grew between any two of them'},'growth'),el('th',{title:'seeds evolved and read at this size so far, the same seeds the time and memory columns read; beside them, in small, the seeds queued and not begun, shown the moment a press asks for them, and those paused with their state saved'},'seeds'),el('th',{title:'one bar a seed running now, at most three: blue while its chains evolve, green while the probes read its graphs; beside each the time it has run so far, on the right the time left until every seed is read, the time a seed column less what each has run'},'progress'),el('th',{},'push'))));
       const runsBy=new Map(((p.runs||{}).sizes||[]).map(x=>[+x.n,Object.assign({words:(p.runs||{}).words},x)]));
       const body=el('tbody',{});
-      const grew=(g,what)=>el('td',{class:'push-growth-cell',title:g==null?'':`${what} grew as N to the power ${(+g).toFixed(2)} from the size below`},g==null?'':`N^${(+g).toFixed(2)}`);
       const more=(n,many)=>{ const k=Math.max(1,many);
         const m=el('button',{class:'push-more','data-more':String(n),title:many===0?`not even one seed of N=${placeNumber(n)} fits beside the host’s reserves`:`${k} new seed${k===1?'':'s'} of this law at N=${placeNumber(n)}, numbered after the last it ran, in this campaign: ${k===1?'one at a time, as only one fits in memory beside the host’s reserves at this size; press again for another':'three, as three fit side by side in memory at this size'}. The seeds count shows them queued at once; each draws its graphs as every seed does, and the plots gain it once its probes have read it`},`+${k} seed${k===1?'':'s'}`);
         m.disabled=!p.focus||many===0;
@@ -308,7 +320,7 @@ function placeBlock(law,campaign,again=false){
         const size=runsBy.get(+r.n), ran=!!(r.run||(size&&(size.seeds||[]).length)), atOnce=every&&every.at_once&&every.at_once.both!=null?+every.at_once.both:null;
         const below=sizes.filter(x=>!x.run&&+x.n<+r.n).map(x=>placeNumber(x.n));
         const climb=below.length?`. The seeds this law already ran are counted, and ${below.join(', ')} ${below.length===1?'is':'are'} run first, each whole before the next: a push never skips a rung`:'';
-        const fitWords=priced?`; one seed priced at ${placeBytes(fit.needs_bytes)}${fit.from?`, from ${fit.from}`:''}; side by side: ${PUSH_LEVELS.map(k=>`${(fit.at_once||{})[k]||0} with ${PUSH_KEEPS[k]}`).join(', ')}`:'';
+        const fitWords=priced?`; one seed asks ${placeBytes(fit.needs_bytes)}${fit.from?`, the highest of its memory a seed there and a tenth more, priced from its runs at ${fit.from}`:''}; side by side: ${PUSH_LEVELS.map(k=>`${(fit.at_once||{})[k]||0} with ${PUSH_KEEPS[k]}`).join(', ')}`:'';
         let act;
         if(ran) act=more(r.n,atOnce==null?MORE_SEEDS:Math.min(MORE_SEEDS,atOnce));
         else if(auto) act=el('span',{class:'push-auto',title:'the base block: every law runs N=64 to 4,096, three seeds a rung, unless a gate stops it; a push counts the seeds it already ran'},'automatic');
@@ -325,14 +337,16 @@ function placeBlock(law,campaign,again=false){
               flashButton(b,'pushed'); load(); } catch(e){ b.title=String(e.message||e); flashButton(b,'refused'); b.disabled=false; } };
           act=b; }
         const acts=el('td',{class:'push-acts'},act);
-        const w=r.seed, time=w?placeSpan(w.low,w.high):r.seconds==null?'not run here':r.run?`about ${placeTime(r.seconds)}`:`about ${placeHours(r.hours)}`;
-        const timeGrew=w?el('td',{class:'push-growth-cell',title:w.growth?(w.priced?`a seed’s time grew between N^${(+w.growth[0]).toFixed(2)} and N^${(+w.growth[1]).toFixed(2)} between the sizes it ran, each step held between N and N cubed`:`a seed’s time grew as N to the power ${(+w.growth[0]).toFixed(2)} from the size below`):''},placeGrowth(w.growth)):grew(r.time_growth,'its time');
-        body.append(el('tr',{class:auto?'push-row-auto':r.run?'push-row-run':'push-row-ahead'},el('td',{},placeNumber(r.n)),el('td',{class:'push-time',title:w?placeWindowWords(w):''},time),timeGrew,el('td',{},r.peak_bytes==null?'':placeBytes(r.peak_bytes)),grew(r.memory_growth,'its memory'),pushSeedsCount(size,r.n,r.run?r.runs:0),pushSeeds(size,!!(pushed&&pushed.listed&&pushed.to&&+r.n<=+pushed.to),r.n),acts)); });
+        const w=r.seed, m=w&&w.memory, time=w?placeSpan(w.low,w.high):'not run here';
+        const timeGrew=el('td',{class:'push-growth-cell',title:w&&w.growth?(w.priced?`a seed’s time grew between N^${(+w.growth[0]).toFixed(2)} and N^${(+w.growth[1]).toFixed(2)} between the sizes it ran, each step held between N and N cubed`:`a seed’s time grew as N to the power ${(+w.growth[0]).toFixed(2)} from the size below`):''},w?placeGrowth(w.growth):'');
+        const memory=el('td',{class:'push-memory',title:w?placeMemoryWords(m):''},m?placeBytesSpan(m.low,m.high):w?'not recorded':'');
+        const memoryGrew=el('td',{class:'push-growth-cell',title:placeMemoryGrowthWords(m)},m?placeGrowth(m.growth):'');
+        body.append(el('tr',{class:auto?'push-row-auto':r.run?'push-row-run':'push-row-ahead'},el('td',{},placeNumber(r.n)),el('td',{class:'push-time',title:w?placeWindowWords(w):''},time),timeGrew,memory,memoryGrew,pushSeedsCount(size,r.n,r.run?r.runs:0),pushSeeds(size,!!(pushed&&pushed.listed&&pushed.to&&+r.n<=+pushed.to),r.n),acts)); });
       t.append(body); pushLine.append(t);
       if(reach&&reach.rooms){ const h=reach.host||{}, rm=reach.rooms, lg=reach.largest||{};
         const said=[`a push may use ${placeBytes(rm.both)} of this host’s ${placeBytes(h.total_bytes)}, ${placeBytes(rm.scouts)} with the scouts’ reserve given to it, ${placeBytes(rm.none)} with none kept`];
-        if(lg.both) said.push(`one seed fits to about N=${placeNumber(lg.both)}, N=${placeNumber(lg.scouts)} and N=${placeNumber(lg.none)} in that order${reach.priced_from?`, priced from ${reach.priced_from}`:''}`);
-        if(reach.breaks) said.push(`it breaks at N=${placeNumber(reach.breaks.n)}, ${placeBytes(reach.breaks.needs_bytes)} a seed, which fits ${reach.breaks.fits?`with ${PUSH_KEEPS[reach.breaks.fits]}`:'nowhere on this host'}`);
+        if(lg.both) said.push(`one seed fits to about N=${placeNumber(lg.both)}, N=${placeNumber(lg.scouts)} and N=${placeNumber(lg.none)} in that order${reach.priced_from?`, priced from its runs at ${reach.priced_from}`:''}`);
+        if(reach.breaks) said.push(`it breaks at N=${placeNumber(reach.breaks.n)}, where a seed asks ${placeBytes(reach.breaks.needs_bytes)} (the highest of its memory a seed there, and a tenth more kept in hand; priced from its runs at ${reach.breaks.from||'the sizes it ran'}), which fits ${reach.breaks.fits?`with ${PUSH_KEEPS[reach.breaks.fits]}`:'nowhere on this host'}`);
         pushLine.append(el('div',{class:'muted push-reach'},said.join('; ')+'.')); } }
     else pushLine.append(el('span',{class:'muted'},' \u00b7 no run of this law here to price a push from'));
     outer.append(controls);
@@ -352,7 +366,7 @@ function fmt(x,d=3){ return (x===null||x===undefined)?'-':(+x).toFixed(d); }
 function fmtDur(x){ x=+(x||0); return x>=5400?`${(x/3600).toFixed(1)}h`:x>=90?`${Math.round(x/60)}m`:`${Math.round(x)}s`; }
 function stat(s){ return s&&s.mean!==null&&s.mean!==undefined ? fmt(s.mean)+(s.se?` ± ${fmt(s.se)}`:'') : 'invalid'; }
 
-const GAP_MAX_N=65536;
+let CENSUS_LIMITS={counts_to:1048576,gap_to:65536};
 function censusExponent(a,b,na,nb){
   if(!(a>0)||!(b>0)||!(na>0)||!(nb>0)||na===nb) return null;
   return Math.log(b/a)/Math.log(nb/na);
@@ -554,8 +568,8 @@ const TC_QUANTITIES=[
   {key:'d_w',label:'d_w',short:'d_w',probe:true,about:'walk dimension, from the walkers’ spread'},
   {key:'kappa',label:'κ mean curvature',short:'κ',digits:4,about:'the mean Ollivier curvature of the giant component’s edges: 0 on a flat grid, negative on a tree-like graph'},
   {key:'energy_per_node',label:'energy / node',short:'energy / node',digits:4,about:'each chain’s final energy per node; the same law on both, so the lower one found the deeper state'},
-  {key:'triangles_per_node',label:'triangles / node',short:'triangles / node',digits:4,maxN:262144,about:'triangles in each chain’s final graph per node (counted to N=262,144)'},
-  {key:'squares_per_node',label:'squares / node',short:'squares / node',maxN:262144,about:'4-cycles in each chain’s final graph per node, where the census counts them'},
+  {key:'triangles_per_node',label:'triangles / node',short:'triangles / node',digits:4,counted:true,about:'triangles in each chain’s final graph per node, counted up to the census’s ceiling'},
+  {key:'squares_per_node',label:'squares / node',short:'squares / node',counted:true,about:'4-cycles in each chain’s final graph per node, counted up to the census’s ceiling and its work budget'},
   {key:'reach',label:'reach (half-volume radius)',short:'reach',logY:true,about:'hops from a typical node to half the graph: it grows as N^(1/d) in d dimensions and as log N on an expander'},
   {key:'einstein',label:'Einstein check, d_s\u00b7d_w / 2d_V',short:'Einstein',digits:3,derived:true,about:'d_s times d_w over twice d_V, from the chain\u2019s own means at each size: 1 on a geometry, where the walk, the volume and the spectrum agree'},
   {key:'kept',label:'how much of its start each chain keeps',short:'kept',digits:3,derived:true,guides:[[0,'a random wiring'],[1,'its start']],
@@ -843,8 +857,10 @@ function tcMissing(rungs,q,series,hollow){
   const drawn=new Set(TC_CHAINS.flatMap(ch=>series[ch.key].concat(hollow[ch.key]).map(p=>+p.n)));
   const lacking=[...new Set((rungs||[]).map(r=>+r.n))].filter(n=>n>0&&!drawn.has(n)).sort((a,b)=>a-b);
   if(!lacking.length) return null;
-  const why=n=>{ if(q.maxN&&n>q.maxN) return `not computed above N=${tcNFull(q.maxN)}`;
+  const limit=q.counted?CENSUS_LIMITS.counts_to:q.maxN;
+  const why=n=>{ if(limit&&n>limit) return `not computed above N=${tcNFull(limit)}`;
     const r=(rungs||[]).find(x=>+x.n===n)||{}, cells=TC_CHAINS.map(ch=>((r[ch.key]||{})[q.key])||null).filter(Boolean);
+    if(q.counted&&TC_CHAINS.some(ch=>(r[ch.key]||{}).mean_degree)) return 'not counted on this reading: read under an earlier ceiling, or past the census’s work budget';
     if(q.probe&&cells.some(s=>+s.of>0&&!(+s.seeds>0))) return 'refused on every seed';
     if(q.derived) return 'a number it is made from is missing';
     return 'not read yet'; };
@@ -1651,6 +1667,7 @@ function renderRunTab(app,payload,key){
     run.append(el('h3',{class:'tc-row-title'},'every check'),el('div',{class:'tc-table-wrap'},ct)); }
   drawSizes(); drawRun();
   return {select:n=>{ selected=n; LAW_NOW.selected={law:key,n}; drawSizes(); drawRun(); }}; }
+function censusUncounted(n){ return n>CENSUS_LIMITS.counts_to?`not computed above N=${CENSUS_LIMITS.counts_to}`:'not counted on this reading: read under an earlier ceiling'; }
 function renderStructureCensus(app, chains){
   app.append(el('h3',{class:'tc-row-title','id':'structureCensus'},'the census of each chain’s final graphs'));
   if(!(chains||[]).length){
@@ -1662,7 +1679,7 @@ function renderStructureCensus(app, chains){
     +'dimension d closes it as N^(-2/d), so the exponent reads -2/d, near 0 means it stays open (an '
     +'expander or random graph). diameter: of the largest component, lower and upper bound, and its '
     +'growth exponent per x4: 1 for a ring, 1/d for a d-dimensional lattice, near 0 for log N. '
-    +'Computed up to N='+GAP_MAX_N.toLocaleString('en-US')+' for the gap and at every N for the diameter.'));
+    +'Computed up to N='+(+CENSUS_LIMITS.gap_to).toLocaleString('en-US')+' for the gap, up to N='+(+CENSUS_LIMITS.counts_to).toLocaleString('en-US')+' for the triangles, cliques and squares, and at every N for the diameter.'));
   const head=[['chain','the start this chain ran from'],['N','rung size'],['gap','spectral gap of the largest component (normalised Laplacian), mean over seeds'],
     ['gap exp','log(gap ratio) / log(N ratio) from the rung below; -2/d for a d-dimensional graph'],
     ['d from gap','-2 / gap exponent, where the exponent is negative'],
@@ -1688,7 +1705,7 @@ function renderStructureCensus(app, chains){
     const missing=(why)=>el('span',{class:'muted',title:why},'n/a');
     const gapCell=gap!==null?el('span',{title:c.spectral_gap&&c.spectral_gap.seed_sd!=null?
         `seed sd ${sci(c.spectral_gap.seed_sd)} over ${c.spectral_gap.seeds} seeds`:''},sci(gap))
-      :missing(!r.summary.census?'no census on this rung':n>GAP_MAX_N?`not computed above N=${GAP_MAX_N}`
+      :missing(!r.summary.census?'no census on this rung':n>CENSUS_LIMITS.gap_to?`not computed above N=${CENSUS_LIMITS.gap_to}`
         :'the solver did not converge, or the component has under three nodes');
     const size=v('largest_component_size'), cyc=v('largest_component_cycle_rank');
     t.append(el('tr',{class:i?'':'ec-first'},...(i?[]:[ecChainCell(chain,rows.length)]),el('td',{},'N='+String(n)),el('td',{},gapCell),
@@ -1699,9 +1716,9 @@ function renderStructureCensus(app, chains){
       el('td',{},size===null?missing('no census'):(size/n).toFixed(3)),
       el('td',{},cyc===null?missing('no census'):(cyc/n).toFixed(4)),
       el('td',{},v('component_count')===null?missing('no census'):v('component_count').toFixed(0)),
-      el('td',{},v('triangles')===null?missing('not computed above N=262144'):v('triangles').toFixed(0)),
-      el('td',{},v('largest_clique')===null?missing('not computed above N=262144'):v('largest_clique').toFixed(1)),
-      el('td',{},v('degeneracy')===null?missing('not computed above N=262144'):v('degeneracy').toFixed(1)),
+      el('td',{},v('triangles')===null?missing(censusUncounted(n)):v('triangles').toFixed(0)),
+      el('td',{},v('largest_clique')===null?missing(censusUncounted(n)):v('largest_clique').toFixed(1)),
+      el('td',{},v('degeneracy')===null?missing(censusUncounted(n)):v('degeneracy').toFixed(1)),
       el('td',{},v('assortativity')===null?missing('undefined on this graph'):v('assortativity').toFixed(3))));
     if(r.summary.census) prev=r;
   }); });
@@ -1866,7 +1883,7 @@ function fillTypeChip(chip,ph,c){
   chip.textContent=ph.region?ph.words:String(ph.words||'').split(' \u00b7 ')[0];
   chip.setAttribute('class','state type-chip '+String(c.state||''));
   chip.setAttribute('title',[`its type: ${ph.name}${ph.form?', '+ph.form:''}, read at N=${Number(ph.at_n).toLocaleString('en-US')}, its highest reading`,
-    ph.region?`its region ${ph.region}: ${ph.mapped}`:(ph.mapped?`on the map: ${ph.mapped}`:''),
+    ph.region?`its zone ${ph.region}: ${ph.mapped}`:(ph.mapped?`on the map: ${ph.mapped}`:''),
     (c.status||{}).text||'', 'state '+String(c.state||'')].filter(Boolean).join('\n')); }
 function candidateEndpoint(id){
   return currentCampaign

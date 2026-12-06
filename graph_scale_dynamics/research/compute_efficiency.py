@@ -13,7 +13,6 @@ from graph_scale_dynamics.research.phenotype_symbols import symbolize_phenotype
 from graph_scale_dynamics.research.proposal_intelligence import proposal_coordinates
 
 FOUR_CYCLE_OPS = frozenset({"square_count", "induced_square_count", "square_edge_overlap"})
-NEIGHBOURHOOD_OPS = frozenset({"triangle_count", "triangle_edge_overlap", "degree_neighbor_gradient", *FOUR_CYCLE_OPS})
 
 
 def _number(value: Any) -> float | None:

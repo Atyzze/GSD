@@ -119,13 +119,18 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   before 186 starts and the later superseding the earlier: `graph_scale_dynamics/resources/readings/study_186_criterion.json`,
   `graph_scale_dynamics/resources/readings/study_186_criterion_2.json` and `graph_scale_dynamics/resources/readings/study_186_criterion_3.json`, the one `tools/study_compare.py` reads (every
   run both hold, floats to 12 digits). 935's design for 186 is `graph_scale_dynamics/resources/readings/study_187_design.json` with
-  `graph_scale_dynamics/resources/readings/study_187_criterion.json`, renumbered at 952. The rehearsals (`tools/proof_rehearsal.py`): rehearsal 1 of 20
+  `graph_scale_dynamics/resources/readings/study_187_criterion.json`, renumbered at 952, superseded by `graph_scale_dynamics/resources/readings/study_187_criterion_2.json` (957, read against 186) and `graph_scale_dynamics/resources/readings/study_187_criterion_3.json` (968: the stabilization first, S1 to S3; P11 against the edges 186 found itself) and `graph_scale_dynamics/resources/readings/study_187_criterion_4.json` (969, committed before 187's second start: P10 worded for the campaigns a 187 has). The rehearsals (`tools/proof_rehearsal.py`): rehearsal 1 of 20
   laws of dex 185, `graph_scale_dynamics/resources/readings/proof_rehearsal_criterion_1.json` and `graph_scale_dynamics/resources/readings/proof_rehearsal_1_judged.json` (R1 fails on 5 of
   200 runs, R2 on 8 of 60 rungs within 1.8e-15), 944 reading the 13 alike in
   `graph_scale_dynamics/resources/readings/proof_rehearsal_1_control_944.json`, and its seeds run twice read again each against its own record in
   `graph_scale_dynamics/resources/readings/proof_rehearsal_1_again_judged.json` (201 of 209 runs); rehearsal 2 of the 10 laws whose runs 185 made itself,
   `graph_scale_dynamics/resources/readings/proof_rehearsal_criterion_2.json`, `graph_scale_dynamics/resources/readings/proof_rehearsal_2_judged.json` (R1 fails on its 6 seeds run twice) and
   `graph_scale_dynamics/resources/readings/proof_rehearsal_2_again_judged.json` (whole: 106 of 106 runs to the bit, 30 of 30 rungs).
+* Study 186 judged whole (959, `tools/study_compare.py` and `tools/proof_rehearsal.py --longer`), on its last bundle
+  and dex taken before either press, against 185's bundle and the dex 185 186 read in (the criterion's dex read too):
+  `graph_scale_dynamics/resources/readings/study_186_judged.json` (P1 and P4 hold, P2, P3 and P5 fail, every start,
+  law and zone apart named by the reading behind it, and the record's longer chains of the two laws 186 never ran
+  them for run again; no build moved any).
 * Study 185's record (945, `tools/study_record.py`), the reference 186 is read against: every law of dex 185 with its
   words at 4,096 and 16,384 and its scheme 916 class, and every zone,
   `graph_scale_dynamics/resources/readings/study_185_record.json`.
@@ -221,7 +226,7 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   (865, replacing 856's, which never ran): study 176, A's ten blind batches, the focus from its start and a seeded
   campaign filled from bundles, its criterion committed before its first start;
   `graph_scale_dynamics/resources/readings/study_176_first_ten.json` (856): the ten laws 856's map was to start from
-  (`tools/map_first_ten.py` on the baseline bundles), read now only by its test.
+  (by `tools/map_first_ten.py` on the baseline bundles; the tool left the tree at 966, `docs/agent/TOOLS_ARCHIVED.md`), read now only by its test.
 * `graph_scale_dynamics/resources/readings/study_174_run_on.json` (864): the 193 laws `starts_alike` holds at 16,384 in
   174's bundle of 2026-11-25 09:59Z, each classed by the best reading of its starts there, and the 40 that read
   something, all lines or rings, which the Map page's "run them on" names (`tools/held_by_a_gate.py`).

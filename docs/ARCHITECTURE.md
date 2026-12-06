@@ -117,7 +117,8 @@ scratch ("Scratch"). At a full lane an audit law's running seeds stop with their
 and resume later (`lane_resumed`, `db/lane_yield.py`).
 
 **The controls** are campaigns of their own (their laws and criteria: `docs/OPERATIONS.md`, "The controls"): the
-standing controls (`operations/standing_controls.py`, to `study_top`, each law's given chain at its answer by
+standing controls (`operations/standing_controls.py`, to `top_of`: the study's top or N=1,048,576, the lower, since 962;
+each law's given chain at its answer by
 `given_start_by_law`, judged by `research/control_verdict.py` against `controls_criterion_2.json` or the design's
 criterion, stamped `controls_judged_by`) and the positive
 control (`tools/benchmark_campaign.py start --kind control`). Each is made only in a study's folder
@@ -195,7 +196,7 @@ the push. `rooms` gives the three a push may be given: both kept, the scouts' gi
 `push_ladder.reach(repo)` is the first, so a push plans with one reserve more than it did; the entry of a law
 pushed with a word carries `room`, the fleet's mode carries the first law's, and `push_ladder.room_of` reads it
 for that law alone. `push.to` refuses a size one seed cannot fit (`push_reach.judge`, priced by
-`depth_reach.price` from the law's own peaks) and its words say where it breaks. At a pushed seed's claim
+`push.seed_memory` from the seeds a push row counts, 963) and its words say where it breaks. At a pushed seed's claim
 `push_ladder.claim_ceiling` replaces the quarter of the host by `seed_ceiling`: the larger of the quarter and the
 seed's ask, no more than the room; the worker stops the child there (`process_stop_bytes(ceiling_bytes=)`) and
 caps its settled reservation there. With no reserve kept, `memory.floor_given(conn)` is true while that law
@@ -409,7 +410,14 @@ the cap by `chain_probes` (contract `gsd-chain-probes-1`: the four probes, the h
 and the log-diameter flag and state, the d_s shape and the whole-range reading), into `chain_probes`, one entry a chain
 named as the engines' list names it. The census, the curvature, the move accounting, the descent record and the chunks'
 timing are one map each, a chain to an entry (`census.cubic`, no `more_given`), and so are `chain_mixing` and
-`chains_course`. A chain at the cap is not read: the chain from empty's probes are refused with
+`chains_course`. **Since 960 every chain's census counts its triangles, cliques, k-core and squares to N=1,048,576**
+(`one_shot.COUNTED_TO`), as the calibration's census has since 531: the census module keeps its own default of
+262,144, since it is in the starts' fingerprint and so in the dex's science, and the reading path asks it for the
+ceiling. Above it, and past the module's work budget for squares (200,000,000 wedges, about mean degree 20 at a
+million nodes), the count says why it is missing; the gap stays at 65,536. The law page takes the ceilings from
+`law_place.census_limits` (`census`), never from its own text. Measured on the sandbox at 1,048,576 nodes: 51 s and a
+3 GiB process peak at mean degree 19, 8 s on a bcc lattice; the calibration's `census_memory.json` has the full census,
+gap included, at 4.8 GiB and 290 s at most. A chain at the cap is not read: the chain from empty's probes are refused with
 `REFUSED_MEAN_DEGREE_ABOVE_WINDOW` where it ended alone, and `limit_refusal` is set only where the rung ended at the
 cap; `ended_at_cap` lists the chains that did. Every reader finds a chain's entry through `domain/chain_list.py`
 (`of_chain`, `chains_in`, `chain_probes`, `probes_of`), which read a seed of 780 and before (`more_given`,
@@ -639,7 +647,8 @@ energy and work parts; no histogram, no ledger). The rest are views over what th
 read the same as the tables they come from by construction: `laws` (`candidate_specs`), `batches` (`campaigns`,
 with their role), `batch_laws` (`campaign_candidates`), `chain_runs` (one row a chain of a finished seed),
 `seeds` (a law at one N on one seed number under one execution key, with how many runs made it and in which
-batches), `readings` (each start's probes of each seed: the chain from empty from a measurement's own fields, every
+batches), `readings` (each start's probes of each seed: the chain from empty from a measurement's own fields, read
+under each probe's own key since 965, `d_s.d_s`, `d_V.d_V_window`, `d_B.d_B`, `d_w.d_w`, where to 964 no dimension was read; every
 other start from its `chain_probes`) and `rung_readings` (each start over a rung's seeds, from `rung_summaries`).
 `operations/rows.py` reads them. The old tables stay written as they were, so every frozen reader reads what it
 read; `tests/integration/slice_driver.py` (`check_the_rows`) holds the rows of a real run equal to the bundle's chain
@@ -708,27 +717,11 @@ holds. The Top page's links open it there (`?tab=dex`).
 whose origin campaign gave it no graph number); `dex.own_part` gives it the code this folder gave it where it ran it,
 so the dex carries it on; `register.first_named` is the code a dex seeding a study names a law by, a zone name kept.
 
-**The starts beside a read-in** (`operations/beside.py`, contract `gsd-beside-1`; `focus_route.act`, `do: beside`).
-One campaign: the read-in's spec, its first given start (the random one) and the asked starts after it (the ladder and
-the ring, `start_registry.declared`), `seed_policy` islands, and its study written as `study_design.beside` (`study`,
-`of`, `starts`) with no `study` key, so `focus.own_campaigns`, `study_map.study_campaigns` and `dex.study_campaigns`
-do not list it: no score, zone, class, push or claim reads it. `modes.kind_of` calls it blind, so it runs on what
-the zone search and the push leave free, at the blind ladder's tier. The read-in's laws go in as proposed and the
-engine reads each to the read-in's size. `dex.own_part` reads its rung rows and chains beside the study's
-(`beside.campaigns`): its chains from empty and from random draw the same streams as the read-in's (a chain's stream
-is its own, `engine/chains.stream_of`, and the work room of the first two the same), so where they come out the same
-they fold into the read-in's rows and the dex's check reads any that do not; its ladder and ring are its own.
+**The starts beside a read-in** (956 to 961) and **the one recompute** (957 to 961) were dropped at 962 (the
+operator, 2026-12-05 12:17): the ladder and the ring added almost nothing to a class (960's notes), and the recompute
+was never pressed. A start of the registry runs where a study's design names it, as any other start.
 
-## The one recompute, and the second size on the record's length (957)
-
-**The recompute** (`operations/recompute.py`, contract `gsd-recompute-1`; `focus_route.act`, `do: recompute`). Read
-from the dex this folder wrote last (`recompute.planned`, kept by the file's stamp): for each law, the sizes the dex
-holds it at above the deepest one it carries each start at or this folder ran (a reading with `per_start`, or `here`),
-priced at the record's own chain time of one reading a size (the source and campaign with the most seeds there). A
-press puts each such law on the push list after any already there (`push.add`, by "the recompute"), until its deepest
-size, from the campaign that holds it here (the read-in's first); the push's own ladder, kept runs, memory and room
-then run it, and the dex written after carries each start. A law on the list already, or held in no campaign here, is
-said and left.
+## The second size on the record's length (957)
 
 **The second size reads the record's length** (`dex_groups.longer_first`, `recorded_chains`). Once a law's run at the
 second size is whole, before its conditions there are read, `dex_check.longer_owed` on the record's chains (the dexes
@@ -752,6 +745,11 @@ floats to 12 significant digits, the floor between the operator's host and anoth
 own one-shot run and the analyser's own analysis and rung summary. **A seed run twice** under two executions (a law
 pushed again at a size with a larger multiplier, say) is two runs: `zone_bench.spec_of` keys a job by its execution
 since 952, where it kept one execution and the last run's chains, so each run is read against its own record.
+**Judged whole at 959** (`study_186_judged.json`): a number that differs is named by the reading behind it
+(`study_compare.provenance`), a sequence still deciding is not apart, a zone is read against the old study's zone of
+its centre, else of its very class and term set, and a longer chain is rebuilt with the ceiling (four times the
+design's) and budget (`longer_chain_budget_scale` times the size's) its folder gave it (`zone_bench.longer_chain_of`),
+so the rehearsal's `--longer` runs the record's longest chain as it ran.
 
 ## The seed policy and the registry of starts (948)
 
@@ -966,6 +964,13 @@ each region that names it alone in `sources` and that no law mapped here joined 
 in each newly ticked one (`study_seed.seed` from the import folder, or `study_seed.choose` from its record, which
 brings its regions back). A let-go law stays in the seeded campaign and its runs go on: nothing measured is rewritten.
 
+**Since 967 no depth campaign is made.** What follows, to "A law pushed to the N limit", is how the depth campaign
+worked from 873 to 966; of it today: the spec (the ladder open to 4,194,304, the memory share) is the push's own
+campaign's (`push_ladder`, from `focus.campaign_specs`' entry D), `focus.depth_of` is a law's depth on more seeds
+(read from the seeds campaign), `focus.push_step` is the push's step, and the state's keys `depth_now` (the law pushed
+now), `depths` and `contenders` keep their names because bundles carry them. The renewal, the tidying, the memory
+ceilings of `operations/depth_reach.py` and the depth list's hand order are gone (967's notes).
+
 **The depth seeker's reach** (873). The focus's depth campaign climbs a ladder open to 4,194,304
 (`focus_plan_1.json`'s `depth.beyond`; `focus.renew_depth` moves an older focus to a new depth campaign once, the old
 paused). At each step `focus.depth_ceilings` asks `operations/depth_reach.py` to price each contender's next size from
@@ -1142,7 +1147,10 @@ shorter chains than 185 had. In a study that verifies its dex first its laws are
 (`study_seed.reading_order`), and the Dex step of the fleet's order claims `by_law` (`work_groups.claim_bounds`):
 `ORDER BY` the job's rank, the law's admission, its size, first with `max_n` the level (4,096), then without, so every
 law reads to 4,096 before any law goes deeper. "Working now" groups the runs under way by law (`zone_live.law_rows`):
-its runs done of those planned (seeds times sizes, to the level for a Dex law), what runs now, and its progress. The
+its runs done of those planned (seeds times sizes, to the level for a Dex law), what runs now, and its progress; its
+count line names each run's part: confirming, classing, scouting, pushing (the push and a depth campaign), the
+standing controls (`zone_live.CONTROLS`, taken in by name though they belong to no study), and other campaigns only
+when one runs (962). The
 folder's dex is written every hour, and between the hours when `dex.news` finds what the last one lacks (a law scoring
 here not in it, a zone mapped since, more of the dex verified here), looked at once a minute and never two within ten
 minutes; the `dex_written` flag keeps why, and the ids of the laws it held.
@@ -1267,6 +1275,20 @@ grouped, and deletes nothing. `dex_groups.group` classes the dex inside the chec
 chosen, and `dex_groups.keep` every minute for the page; each law's conditions are kept under the flag
 `dex_conditions` and written into the dex beside its fingerprint.
 
+**One reading of a law at a size** (961, `dex_groups.ONE_READING`). A campaign reads a law at a size from the seeds
+it ran there, each seed from its longest run among the campaigns of the same study and the very same starts
+(`dex_groups.alike`, kept a minute), its own run on a tie: `dex_groups.rows_of` gathers the rows, another campaign's
+only at a size and seed the campaign holds, and `select_best_runs` picks. A seed is the same draw in every campaign
+(`derive_seed` of the law, size and seed), so a longer run of it elsewhere is the same chain run longer. Every reader
+of a law's conditions reads through it: `chains_of`, `conditions_of` and `print_of`, so the classes, the dex and the
+zone judge; `dex_claims.probes_of_law`; the focus's kinds and types (`focus._rows`); `study_map.kinds_of`; the scouts;
+the push ladder. The kept conditions carry their basis (`BASIS`: the count of rows at the campaign's own sizes and
+seeds across the campaigns alike, from `measurement_keys`) and are read again when it changes (`stale`). A longer run
+is bought only where the study holds none: `longer_first` and `dex_check.chains_here` count the runs of the campaigns
+alike at the campaign's own sizes and seeds (`at_own_pairs`). The decider reads its own campaign's runs, since it
+decides what that campaign runs next, and the analyzer fills a campaign's per-start blocks (`rung_summaries`) from its
+own; the law page's readings and the every-chain report's scores move to the rule at 962.
+
 **A search judged by all eight starts** (913, `operations/zone_search.py`, `gsd-zone-search-5`; the plan's `search`).
 To 912 a step was alike when its kind and the curves of its chain from empty matched the centre's
 (`likeness.alike`); on study 181's steps that judge said alike on 111 of 552 where a lattice or the random start had
@@ -1340,8 +1362,28 @@ every size it ran, its fastest at the largest such size grown by the least its t
 its slowest by the most, each step held between N and N cubed (`TIME_LEAST`, `TIME_MOST`), a typical seed by the
 last step, its run's share of the typical kept from that size. The page's *time a seed* and its growth read it, the
 progress column counts down from it (`push.runs(windows=)`: each live seed's `window_left`, the size's `left_window`
-and `ends_window_utc`), and the Top page's rung table shows the same numbers. The run's own time stays for the
-core-hours.
+and `ends_window_utc`), and the Top page's rung table shows the same numbers.
+**Since 960 every column of a row reads the same seeds** (`push.counted`, `push.COUNTED_WORDS`): where the push
+climbs, its own campaign's seeds and those another campaign ran under the same execution, which it keeps
+(`kept_runs.elsewhere`, matched by `job_id`); elsewhere every seed of the law, one run a seed, the furthest on.
+`law_place.reading` and `push_ladder.forecast` hand those rows to `seed_windows`, and `push.runs(kept=)` counts the
+same ones, each seed marked `kept`. A window carries `memory` too (`push.memory_windows`, `push.MEMORY_WORDS`): each
+seed's peak is the largest its attempts held (`run_rows`' `peak`); at a size the law ran, from its smallest seed to its
+largest; above, priced as its time is, each step held between N and N squared (`MEMORY_LEAST`, `MEMORY_MOST`); a size
+that ran with no peak recorded has none and is not priced over. With windows, `push.cost` reads every row from them
+(`seconds` its typical, `peak_bytes` the largest, `typical_bytes`, `runs` its seeds, `core_hours_spent` their sum), so
+the table has no second count beside it; called without windows it reads `push.sizes` as before. The page writes
+both as lowest to highest on every row (`placeSpan`, `placeBytesSpan`), one more decimal where the two ends would
+print alike, never "about". **Since 963 a seed's memory has one price** (`push.seed_memory`, `push.ONE_PRICE`):
+where the seeds a push row counts (`push.seed_peaks`) ran a size, their lowest to their highest peak; where none did,
+the window of the largest size they ran, grown by the steps below it (the typical seed's growth, clamped between N and
+its square; the lowest by the least step, the highest by the most); the push asks the window's highest, and a tenth
+more (`depth_reach.SAFETY`) where the size has not run. The table's column (`seed_windows`), the reach (`push_reach.needs`,
+`largest`, the refusal's words, the law page's line) and the ladder (`push_ladder.price`, `pushed_ask`, the forecast's
+limit) all read it, so the line under the table names the column's top and a tenth, and the forecast stops where the
+reach breaks. **One push list** (963, `push.listing`, contract `gsd-push-list-1`): what the push holds in its order,
+the law it pushes now and the last 20 that ended; `push.reading` is built on it, `/api/focus` serves it as `push`,
+and the Dex page draws it as The push list and Pushes ended, where it drew the depth worker's two panels.
 
 **What a dex adds** (914, `operations/dex_changes.py`, `gsd-dex-changes-1`). `view` reduces a dex to its laws
 (code, deepest size run, verifications that agree, class, fingerprint), zones and the bytes of each part;
@@ -1420,7 +1462,9 @@ stop a running seed checks (`db/lane_yield.mode_yield_reason`) ask one rule, `mo
 the stop still said "below 16,384" and every law beside the first was claimed and stopped in turn), and a seed
 that gave its slot to the mode rests 60 s before it is claimed again (`release_defer_seconds`). `scouts.tick`, in the
 controller's pass every thirty seconds, reads up to 24 laws a pass that it has not seen (flag `scouts_seen`):
-laws of searches at the size they were judged, blind laws with a decision at 4,096 or above; `note_hit` lists and
+laws of searches at the size they were judged, blind laws with a decision at 4,096 or above (since 959 never a
+campaign of known answers, `scouts.known_answers`: the standing controls' twin starts at its own answer, and three
+controls went onto 186's push list as hits); `note_hit` lists and
 pushes a law whose twin start reads another; `look` buys a blind law whose settled role is not parked at the second
 size, `rise` reads it and pushes it to `scout_to` if its role is still not parked; then `universality.keep` reads
 each zone's central law at its deepest size (the push's campaign, else its own) into a card of states and
@@ -1682,7 +1726,7 @@ from N=64, **counting the seeds the law already ran** in any other campaign on t
 `operations/kept_runs.py`: the same law, engine, seed, start multiplier, run policy and budget, compared on the jobs'
 specs; a rung short of three gets only the seeds it lacks, numbered past those, and a queued seed it already ran is let
 go, never one the operator pressed for): a rung's seeds are bought once the rung below has a finished run, each priced from the law's own
-peaks below (`depth_reach.price`) against the host's reach (`push_ladder.reach`, `depth_reach.room_now`), by
+peaks below (`push.seed_memory` since 963) against the host's reach (`push_ladder.reach`, `depth_reach.room_now`), by
 `push_ladder.plan`: `SEEDS` (3) a rung, as every law's ladder runs (900; the operator, 2026-11-27 19:52: "might as well
 stick to the usual 3"; 893 to 899 bought as many as there were workers), all at once while they fit, else as many at
 once as fit, in passes; a rung that holds more (896's G73 bought 8 at 1,048,576) keeps 3 at the next step, the done and
@@ -1690,8 +1734,9 @@ the running first, its other queued seeds let go (`push_ladder.trim`, status `ca
 not one seed of the next size fits, the law is done (`push.ended`, `pushed_done`, rule `memory`, or `ladder` at
 its top) and the next law is pushed. **A seed is priced as the admission will hold it** (897, `push_ladder.price`):
 the peaks are those of whole runs only (exit 0; a run cut short by a restart or a bundle says nothing of a whole run's
-peak), a size grown from the sizes below by their typical (median) whole-run peak (`depth_reach.price`, which still
-decides whether a size is tried at all); a seed is priced at the larger of that and what the admission asks to start
+peak), a size grown from the sizes below (to 962 by their median whole-run peak, `depth_reach.price`; since 963 the
+one price, `push.seed_memory`: the highest peak of the counted seeds grown by the most of their steps, a tenth more,
+which also decides whether a size is tried at all); a seed is priced at the larger of that and what the admission asks to start
 it (`push_ladder.asked`) and, running, is held at `push_ladder.PUSHED_SLACK` (1.1) times its peak (its own typical
 peak where it has whole runs, else the largest of the grown price, its runs under way and its runs cut short), so as
 many fit at once as `1 + (reach - price) // held`. **The admission prices a pushed seed itself** (899, the operator,

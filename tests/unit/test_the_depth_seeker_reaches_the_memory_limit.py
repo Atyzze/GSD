@@ -5,35 +5,8 @@ import json
 import random
 import time
 
-import pytest
 
 GIB = 1024 ** 3
-
-
-def test_the_next_size_is_priced_from_the_law_s_own_peak_growth():
-    from graph_scale_dynamics.operations import depth_reach as D
-    priced = D.price({16384: 300 * 2 ** 20, 65536: 1 * GIB, 262144: 4 * GIB}, 1048576)
-    assert priced["reached"] == 262144 and priced["from"] == "N=65,536 and N=262,144"
-    assert priced["growth"] == 1.0 and priced["needs_bytes"] == pytest.approx(16 * GIB * D.SAFETY, rel=1e-6)
-    steep = D.price({65536: 1 * GIB, 262144: 32 * GIB}, 1048576)
-    assert steep["growth"] == D.GROWTH_MOST, "never priced steeper than quadratic"
-    flat = D.price({65536: 2 * GIB, 262144: 2 * GIB}, 1048576)
-    assert flat["growth"] == D.GROWTH_LEAST and flat["needs_bytes"] == pytest.approx(8 * GIB * D.SAFETY, rel=1e-6), (
-        "never cheaper than linear in N")
-    assert D.price({262144: 4 * GIB}, 1048576)["growth"] == 1.0, "one size read: linear from it"
-    assert D.price({}, 1048576) is None
-
-
-def test_a_size_past_the_reach_settles_the_law_at_its_memory_ceiling_and_one_that_fits_is_bought():
-    from graph_scale_dynamics.operations import depth_reach as D
-    ladder = [64, 4096, 65536, 262144, 1048576, 4194304]
-    peaks = {65536: 1 * GIB, 262144: 4 * GIB}
-    room = {"reach_bytes": 16 * GIB, "floor_bytes": 10 * GIB}
-    found = D.judge(peaks, ladder, room)
-    assert found["next_n"] == 1048576 and found["needs_bytes"] > 16 * GIB, "4 GiB at 262,144: about 17.6 at 1,048,576"
-    assert found["reach_bytes"] == 16 * GIB and found["free_bytes"] == 10 * GIB
-    assert D.judge(peaks, ladder, {"reach_bytes": 40 * GIB, "floor_bytes": 10 * GIB}) is None, "it fits: bought"
-    assert D.judge({4194304: 50 * GIB}, ladder, room) is None, "the top of the ladder: nothing to buy"
 
 
 def test_the_decision_turns_a_purchase_past_the_ceiling_into_a_stop_and_replays_from_its_inputs():
@@ -100,22 +73,3 @@ def test_a_seed_s_save_packs_its_edges_and_reads_back_the_same_and_fits_1_048_57
         f"eight chains of 1,048,576 nodes at mean degree 32 save in about {at_a_million:.0f}s of their own work "
         f"here, inside the stop's {R.STOP_GRACE_SECONDS:.0f}s; the processor's time, so a busy host does not "
         f"read as a slow save")
-
-
-def test_the_depth_seeker_s_reach_is_half_the_host_s_memory_and_the_ceiling_says_so():
-    from graph_scale_dynamics.decisions import engine as E
-    from graph_scale_dynamics.decisions import memory_ceiling as MC
-    from graph_scale_dynamics.operations import depth_reach as D
-    gib = 1024 ** 3
-    room = D.room_of_share(0.5, 92 * gib)
-    assert room["reach_bytes"] == 46 * gib and room["floor_bytes"] == 46 * gib
-    found = {65536: 4 * gib, 262144: 16 * gib}
-    entry = D.judge(found, [65536, 262144, 1048576, 4194304], room)
-    assert entry["next_n"] == 1048576 and entry["needs_bytes"] > 46 * gib
-    assert entry["share"] == 0.5 and entry["total_bytes"] == 92 * gib
-    assert D.judge({65536: 1 * gib, 262144: 4 * gib}, [65536, 262144, 1048576], room) is None, "17.6 GiB fits 46"
-    decision = E.Decision(law="x", action=E.RUN_NEXT, rule="dimension_shows", reason="r", at_n=262144,
-                          next_n=1048576, priority=None)
-    settled = MC.settle(decision, entry, E.Policy())
-    assert settled.action == E.STOP and settled.rule == MC.RULE
-    assert "past the host's reach of 46.0 GiB with 46.0 GiB kept free" in settled.reason

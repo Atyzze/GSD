@@ -5,17 +5,11 @@ import numpy as np
 from graph_scale_dynamics.measurements import known_answers
 from graph_scale_dynamics.research import planted_geometries as planted
 
-LOOK_ALIKES_CONTRACT = "gsd-look-alikes-1"
-
 Built = tuple[int, list[tuple[int, int]]]
 
 
 def side_of(n: float, dimension: int) -> int:
     return max(3, int(round(n ** (1.0 / dimension))))
-
-
-def crossover_length(per_node: float, dimension: float) -> float:
-    return per_node ** (-1.0 / dimension)
 
 
 def torus(n: float, dimension: int) -> Built:

@@ -1,0 +1,2777 @@
+{
+ "contract": "gsd-study-186-judged-1",
+ "study": "186",
+ "criterion": "graph_scale_dynamics/resources/readings/study_186_criterion_3.json",
+ "build": 959,
+ "read_on": {
+  "bundle": {
+   "name": "study_186_2026-12-05T00-47-07Z",
+   "made_by_build": 957,
+   "taken": "before either press of the Dex page: no ladder or ring chain, nothing on the push list from the recompute"
+  },
+  "dex": {
+   "name": "dex_186_2026-12-05T00-16-12Z",
+   "root_sha256": "880948950b46811943539a1a77c851b47b8b2f081be6b1cec1ae9a543249417e",
+   "made_by_build": 957
+  },
+  "was_bundle": "study_185_2026-12-03T14-43-59Z",
+  "was_dex": {
+   "name": "dex_185_2026-12-04T07-55-10Z",
+   "dex_json_sha256": "e167a717d2b53aa3dedc8e9e6070fe2868048f9b9ab51121f8634b6d15998f8b",
+   "why": "the dex 186 read in (its focus register and its dex's sources name it)"
+  },
+  "criterion_s_dex": {
+   "name": "dex_185_2026-12-03T14-46-25Z",
+   "dex_json_sha256": "8b568d4a772ae24bb749ba6a352d205db4045d6aecf2ddd97b76cf36e87fcfab",
+   "why": "the dex the criterion's numbers_from names; read too, the same verdict"
+  },
+  "commands": [
+   "python3 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185 of 2026-12-04 07:55Z> --json compare.json",
+   "python3 tools/study_compare.py <186's bundle> --dex <186's dex> --was <185's bundle> --was-dex <dex 185 of 2026-12-03 14:46Z> --json compare_criterion_dex.json",
+   "python3 tools/proof_rehearsal.py <dex 185 of 2026-12-04 07:55Z> --law 8748d04fe503 --longer --json r1.json",
+   "python3 tools/proof_rehearsal.py <dex 185 of 2026-12-04 07:55Z> --law e14c362f372e --longer --json r2.json"
+  ],
+  "reader": "gsd-study-compare-6"
+ },
+ "verdict": "The overhaul moved no science: wherever 186 ran again a chain 185's record holds, under the same execution, it is the same to the bit, and every number, word and zone that differs is a reading of other chains or of fewer seeds, read as the record where 186 or this build runs them; as written its criterion fails on P2, P3 and P5 for that reason alone",
+ "as_written": {
+  "P1": "holds",
+  "P2": "fails",
+  "P3": "fails",
+  "P4": "holds",
+  "P5": "fails",
+  "passes": false
+ },
+ "with_the_criterion_s_dex": {
+  "P1": "holds",
+  "P2": "fails",
+  "P3": "fails",
+  "P4": "holds",
+  "P5": "fails",
+  "passes": false
+ },
+ "P1": {
+  "compared": 37332,
+  "same": 37332,
+  "same_under_another_execution": 14736,
+  "apart_under_another_execution": 0,
+  "alone": 536,
+  "apart_count": 0
+ },
+ "P2": {
+  "starts_compared": 2520,
+  "starts_same": 2371,
+  "starts_apart": 149,
+  "rungs_on_the_very_same_chains": {
+   "compared": 1689,
+   "same": 1689,
+   "apart_count": 0
+  },
+  "by_reading": {
+   "the old dex's number read here too, on the chains it was read from": {
+    "starts": 63,
+    "laws": [
+     {
+      "law": "2a65a0434f1f15ca2ff56a345dc4718b98fbd74f5b6e3ad21beaceba6e5ecf75",
+      "code": "S186-C5-G16",
+      "first_code": "S183-C5-G61",
+      "starts": [
+       "cubic",
+       "tesseract"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     },
+     {
+      "law": "38e37bb1a230489635811d32b01e87f5252d18c7f01058b546a125d170c3c7c4",
+      "code": "S186-C5-G142",
+      "first_code": "S183-C5-G4",
+      "starts": [
+       "cubic",
+       "fcc",
+       "given",
+       "square",
+       "tesseract"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     },
+     {
+      "law": "4324c3e14bb0c4a61919047d343ae5cd2d8495845da1f59056a0bb45336c2637",
+      "code": "S186-C5-G13",
+      "first_code": "S182-C5-G166",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     },
+     {
+      "law": "5d2408bed2341c0eb66000aa1f2d6d9e9531dc6ef8a982dc24fc8d6e6fe10af4",
+      "code": "S186-C5-G118",
+      "first_code": "S183-C5-G133",
+      "starts": [
+       "cubic",
+       "empty",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     },
+     {
+      "law": "64692591b3130f5433667846bd7317fd068767ed74ac8a49abc3010a820c5375",
+      "code": "S186-C5-G385",
+      "first_code": "S183-C5-G313",
+      "starts": [
+       "cubic",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     },
+     {
+      "law": "6aabca10afadb2b9b84a90f313f8d852bc3fd1427bdeda68be2f08ab7260fee1",
+      "code": "S186-C5-G172",
+      "first_code": "S184-Z21-G0",
+      "starts": [
+       "cubic",
+       "fcc",
+       "given",
+       "square",
+       "tesseract"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     },
+     {
+      "law": "8adc7e8301a33d6ffa57228f8396b270ca20c98c15f21216cb03b42fd23a9067",
+      "code": "S186-C5-G121",
+      "first_code": "S183-C5-G166",
+      "starts": [
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     },
+     {
+      "law": "94a0c1f9a4dad6258d713d7b7796f78cd586be9edb38f0543c4764c78e072195",
+      "code": "S186-C5-G361",
+      "first_code": "S183-C5-G310",
+      "starts": [
+       "bcc",
+       "cubic",
+       "given",
+       "square",
+       "tesseract"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     },
+     {
+      "law": "c79a2b4c4dd0c2aaa4d5b3e6cbb4e4eec367b361ad2ff1d4f03bcd455428ff22",
+      "code": "S186-C5-G241",
+      "first_code": "S183-C5-G130",
+      "starts": [
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     },
+     {
+      "law": "d12b4343a8e072a4926bd7bf5a5ca91b05399d07e55036afe37ccf1288c74377",
+      "code": "S186-Z8-G0",
+      "first_code": "S183-Z8-G0",
+      "starts": [
+       "bcc",
+       "cubic",
+       "fcc",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     },
+     {
+      "law": "ff5f2a29de5e8286b732ae1eeb1a67dc73a8f368c915459a60b816dbee6128d9",
+      "code": "S186-C5-G25",
+      "first_code": "S185-C5-G70",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_read_here_in_campaign": [
+       "5"
+      ]
+     }
+    ]
+   },
+   "the old dex's number read on fewer of the very same seeds": {
+    "starts": 71,
+    "laws": [
+     {
+      "law": "0882accb13d8618ee8aae98717eeeae5f53255fb979ab1b1f6277730c51a9f61",
+      "code": "S182-C5-G607",
+      "first_code": "S182-C5-G607",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_is_of_seeds": [
+       [
+        0,
+        2
+       ]
+      ]
+     },
+     {
+      "law": "429aae60c7fa9518fb82e98e4ef22b38c5aba4815deff18a52001b6c83a347c6",
+      "code": "S186-C8-G3388",
+      "first_code": "S181-C5-429aae60",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_is_of_seeds": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "law": "539680a336d13773b6821f80b79ee3d125b83c888698b96056d035a4f923b2f3",
+      "code": "S177-C12-G565",
+      "first_code": "S177-C12-G565",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_is_of_seeds": [
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     {
+      "law": "884572549a88848f3b0f06b7f1ab2d6b8d487c304a56878058ee3a485ca31d56",
+      "code": "S186-C8-G3487",
+      "first_code": "S181-C5-88457254",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_is_of_seeds": [
+       [
+        0,
+        2
+       ]
+      ]
+     },
+     {
+      "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+      "code": "S182-C5-G646",
+      "first_code": "S182-C5-G646",
+      "starts": [
+       "bcc",
+       "cubic",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_is_of_seeds": [
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     {
+      "law": "ae9de308d281ce8a16c72bac81260b7ea64d2c5dc45143efaef580ac4a806f03",
+      "code": "S181-C5-G211",
+      "first_code": "S181-C5-G211",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_is_of_seeds": [
+       [
+        2
+       ]
+      ]
+     },
+     {
+      "law": "f270d87c4b46809feb073359df16e542941d50115ed05896bc8d5b9cfc7ea02f",
+      "code": "S176-C11-G79",
+      "first_code": "S176-C11-G79",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_is_of_seeds": [
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     {
+      "law": "f99fdacf107ead41a9dfe5f347e64aa66e6b5ffec112eca078aa9794ee2ca1e8",
+      "code": "S176-C9-G1951",
+      "first_code": "S176-C9-G1951",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_is_of_seeds": [
+       [
+        1,
+        2
+       ]
+      ]
+     },
+     {
+      "law": "fd988b8dc9a63ddd55e53eee9304a6d815abae21e7d69f93dc425357d902e36e",
+      "code": "S182-C5-G214",
+      "first_code": "S182-C5-G214",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ],
+      "old_number_is_of_seeds": [
+       [
+        0,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   "the old dex's number read on chains not run here": {
+    "starts": 15,
+    "laws": [
+     {
+      "law": "8748d04fe503b117a9b7a935d8f2ead1398e8b0d721ca741533ae97ef9ee2df3",
+      "code": "S183-C5-G67",
+      "first_code": "S183-C5-G67",
+      "starts": [
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "8"
+      ]
+     },
+     {
+      "law": "e14c362f372e252a8472eb1997233410b63516d4dd956ffc3c264509cb3611e6",
+      "code": "S186-Z17-G0",
+      "first_code": "S183-C5-G184",
+      "starts": [
+       "bcc",
+       "cubic",
+       "empty",
+       "fcc",
+       "given",
+       "square",
+       "tesseract",
+       "triangular"
+      ],
+      "new_number_of_campaign": [
+       "5",
+       "8"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "P3": {
+  "laws_compared": 315,
+  "laws_same": 307,
+  "apart": [
+   {
+    "law": "2a65a0434f1f15ca2ff56a345dc4718b98fbd74f5b6e3ad21beaceba6e5ecf75",
+    "code": "S186-C5-G16",
+    "first_code": "S183-C5-G61",
+    "here": "DDDDAKDD",
+    "record": "DDDDDKDD",
+    "reading": "the old dex's number read here too, on the chains it was read from"
+   },
+   {
+    "law": "38e37bb1a230489635811d32b01e87f5252d18c7f01058b546a125d170c3c7c4",
+    "code": "S186-C5-G142",
+    "first_code": "S183-C5-G4",
+    "here": "EDKDAKDD",
+    "record": "EDLDLKDD",
+    "reading": "the old dex's number read here too, on the chains it was read from"
+   },
+   {
+    "law": "5d2408bed2341c0eb66000aa1f2d6d9e9531dc6ef8a982dc24fc8d6e6fe10af4",
+    "code": "S186-C5-G118",
+    "first_code": "S183-C5-G133",
+    "here": "DDDDAKDD",
+    "record": "DDDDDKDD",
+    "reading": "the old dex's number read here too, on the chains it was read from"
+   },
+   {
+    "law": "6aabca10afadb2b9b84a90f313f8d852bc3fd1427bdeda68be2f08ab7260fee1",
+    "code": "S186-C5-G172",
+    "first_code": "S184-Z21-G0",
+    "here": "EDKDLKLD",
+    "record": "EDLDLKLD",
+    "reading": "the old dex's number read here too, on the chains it was read from"
+   },
+   {
+    "law": "8adc7e8301a33d6ffa57228f8396b270ca20c98c15f21216cb03b42fd23a9067",
+    "code": "S186-C5-G121",
+    "first_code": "S183-C5-G166",
+    "here": "DDDDDKDD",
+    "record": "LDDDDKDD",
+    "reading": "the old dex's number read here too, on the chains it was read from"
+   },
+   {
+    "law": "94a0c1f9a4dad6258d713d7b7796f78cd586be9edb38f0543c4764c78e072195",
+    "code": "S186-C5-G361",
+    "first_code": "S183-C5-G310",
+    "here": "EDADAAKA",
+    "record": "EDADKAKL",
+    "reading": "the old dex's number read here too, on the chains it was read from"
+   },
+   {
+    "law": "e14c362f372e252a8472eb1997233410b63516d4dd956ffc3c264509cb3611e6",
+    "code": "S186-Z17-G0",
+    "first_code": "S183-C5-G184",
+    "here": "DDADAAKA",
+    "record": "DDLDAAKA",
+    "reading": "the old dex's number read on chains not run here"
+   },
+   {
+    "law": "ff5f2a29de5e8286b732ae1eeb1a67dc73a8f368c915459a60b816dbee6128d9",
+    "code": "S186-C5-G25",
+    "first_code": "S185-C5-G70",
+    "here": "LDAKAKAK",
+    "record": "ADAKAKAK",
+    "reading": "the old dex's number read here too, on the chains it was read from"
+   }
+  ],
+  "words_at_16384": "295 of 295",
+  "class_916": "295 of 295"
+ },
+ "P4": {
+  "compared": 6018,
+  "same": 6006,
+  "apart": 0,
+  "still_deciding": [
+   {
+    "law": "274642f91d888ada8fe2189d37673799f6eb8f654ef11cbb1afb527244d46a7a",
+    "code": "274642f91d88",
+    "first_code": null,
+    "campaign": "1",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "stop",
+      "rule": "starts_alike",
+      "next_n": null,
+      "at_n": 4096
+     }
+    ]
+   },
+   {
+    "law": "607892709862089715ed6f1bbafdadc6b9472b63d905daacb8d57760a4ed3e76",
+    "code": "607892709862",
+    "first_code": null,
+    "campaign": "1",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "run_next",
+      "rule": "starts_apart",
+      "next_n": 16384,
+      "at_n": 4096
+     }
+    ]
+   },
+   {
+    "law": "c41733d64fad984a89100e26c64c8b90d573ad0d1d97bb1f7ec7e337d3ab22b4",
+    "code": "c41733d64fad",
+    "first_code": null,
+    "campaign": "1",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "stop",
+      "rule": "over_budget",
+      "next_n": null,
+      "at_n": 4096
+     }
+    ]
+   },
+   {
+    "law": "e7f898c23a100fc406ea862f50be885f3c83c97447daae67708aa034f556e279",
+    "code": "e7f898c23a10",
+    "first_code": null,
+    "campaign": "1",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "run_next",
+      "rule": "starts_apart",
+      "next_n": 16384,
+      "at_n": 4096
+     }
+    ]
+   },
+   {
+    "law": "0ff52ff1c4670d4444bc34ae9d022e8dc6c608988e36808b3dea884753647370",
+    "code": "0ff52ff1c467",
+    "first_code": null,
+    "campaign": "2",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "run_next",
+      "rule": "starts_apart",
+      "next_n": 16384,
+      "at_n": 4096
+     }
+    ]
+   },
+   {
+    "law": "93da2547da6e8b5760dcab69256509c2bb37bbeac8ab27ef7b5b0045d52f404c",
+    "code": "93da2547da6e",
+    "first_code": null,
+    "campaign": "3",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "run_next",
+      "rule": "starts_apart",
+      "next_n": 16384,
+      "at_n": 4096
+     }
+    ]
+   },
+   {
+    "law": "0b7dfa7d02e9cebc2e9ba29319b35748d888a97dc7c321cd7006880be6a7f184",
+    "code": "0b7dfa7d02e9",
+    "first_code": null,
+    "campaign": "4",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "run_next",
+      "rule": "starts_apart",
+      "next_n": 16384,
+      "at_n": 4096
+     }
+    ]
+   },
+   {
+    "law": "9ab99840848716b9a18d9cdee94e7546087df563dd9437dcec26c992c888dc35",
+    "code": "9ab998408487",
+    "first_code": null,
+    "campaign": "4",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "run_next",
+      "rule": "starts_apart",
+      "next_n": 16384,
+      "at_n": 4096
+     }
+    ]
+   },
+   {
+    "law": "b76f4cd7332daf972c80d1f37e840937af61961cd5742e6cfbc91ba0b44fed4c",
+    "code": "b76f4cd7332d",
+    "first_code": null,
+    "campaign": "4",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "run_next",
+      "rule": "starts_apart",
+      "next_n": 16384,
+      "at_n": 4096
+     }
+    ]
+   },
+   {
+    "law": "d64d1278a0d5ce66a1001e7f1c39228bb5ada7bb0fc596447f746200ab00c759",
+    "code": "d64d1278a0d5",
+    "first_code": null,
+    "campaign": "4",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "run_next",
+      "rule": "starts_apart",
+      "next_n": 16384,
+      "at_n": 4096
+     }
+    ]
+   }
+  ],
+  "under_942s_price": [
+   {
+    "law": "4a43ab3f210a46a82596df7d95086fd9ea069c51059f8d9f6fcda7061ce12263",
+    "code": "4a43ab3f210a",
+    "first_code": null,
+    "campaign": "2",
+    "at_n": 1024,
+    "here": [
+     {
+      "action": "stop",
+      "rule": "over_budget",
+      "next_n": null,
+      "at_n": 1024
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "base_block",
+      "next_n": 4096,
+      "at_n": 1024
+     }
+    ]
+   },
+   {
+    "law": "e14c362f372e252a8472eb1997233410b63516d4dd956ffc3c264509cb3611e6",
+    "code": "S186-Z17-G0",
+    "first_code": "S183-C5-G184",
+    "campaign": "5",
+    "at_n": 4096,
+    "here": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "stop",
+      "rule": "over_budget",
+      "next_n": null,
+      "at_n": 4096
+     }
+    ],
+    "was": [
+     {
+      "action": "run_next",
+      "rule": "longer_chain",
+      "next_n": 4096,
+      "at_n": 4096
+     },
+     {
+      "action": "run_next",
+      "rule": "starts_apart",
+      "next_n": 16384,
+      "at_n": 4096
+     }
+    ]
+   }
+  ],
+  "was_without_inputs": 1
+ },
+ "P5": {
+  "zones_compared": 19,
+  "centres_same": 18,
+  "edges": {
+   "the law's": 73,
+   "the seeds'": 0,
+   "not found again": 0,
+   "found only on the new seeds": 0,
+   "not read yet": 0
+  },
+  "edges_further": 0,
+  "second_zones": [
+   {
+    "class": "keeps fcc; the rest another dimension",
+    "terms": [
+     "degree_fourth_sum",
+     "square_count"
+    ],
+    "centre": "c590443bccea45c9c64a76f28e99cf8572bd80371d78a96f2ff23388487a5bcf",
+    "label": "S186-C8-G2596",
+    "was": [
+     "dab50c59aadcc031c6b6b2b4e2eaae015deaf69c1cc9b4a717c615f60ea9c480"
+    ],
+    "tried_here": {
+     "label": "S185-C8-c590443b",
+     "stage": "unconfirmed",
+     "why": "1 of its 2 laws within 0.1 read alike at N=4,096; 67% must"
+    }
+   }
+  ],
+  "mapped_here_alone": [
+   {
+    "class": "keeps bcc; the rest another dimension",
+    "terms": [
+     "degree_fourth_sum",
+     "degree_square_sum",
+     "square_count"
+    ],
+    "centre": "6c3cc392cc6a3adc7589d8d7382375fa3be0c9f3647ed7ee4e970f8a66a5be0d",
+    "label": "S186-C8-G1603"
+   },
+   {
+    "class": "keeps bcc; the rest another dimension",
+    "terms": [
+     "degree_neighbor_gradient"
+    ],
+    "centre": "42ce8dde6d117d887b79d848c8ef5fcfbb1fbdfb62667a037cda77c53e88a13a",
+    "label": "S186-C8-G1210"
+   },
+   {
+    "class": "keeps bcc; the rest another dimension",
+    "terms": [
+     "degree_fourth_sum",
+     "induced_square_count",
+     "triangle_count"
+    ],
+    "centre": "b9a5bfa9243c11f8d6352e48976955b920219a8cf51629fd75d390558519e2cd",
+    "label": "S186-C8-G2482"
+   },
+   {
+    "class": "keeps bcc; the rest another dimension",
+    "terms": [
+     "square_count",
+     "wedge_count"
+    ],
+    "centre": "92f3648dfa8bf54d2b8b8199ab5a2e18d19e7299d5e2c47679628f683ca6160d",
+    "label": "S186-C8-G3493"
+   },
+   {
+    "class": "keeps bcc and fcc; the rest another dimension",
+    "terms": [
+     "degree_neighbor_gradient",
+     "square_count"
+    ],
+    "centre": "46bb130e2a872de6ebfa4639ce990cd3460e183059abb61c3536ce5c67b75706",
+    "label": "S186-C8-G1231"
+   },
+   {
+    "class": "keeps square, cubic and bcc; the rest a line or another dimension",
+    "terms": [
+     "degree_fourth_sum",
+     "induced_square_count",
+     "triangle_count"
+    ],
+    "centre": "e66fd56b14513e4af983ce5c777a1643fc63b94b3075d22328e880f9481d4efe",
+    "label": "S186-C8-G3001"
+   },
+   {
+    "class": "keeps triangular; the rest a line",
+    "terms": [
+     "degree_fourth_sum",
+     "degree_neighbor_gradient",
+     "induced_square_count"
+    ],
+    "centre": "ad9d710c885fc549c3d537057b76efc6987eab2c75c688dbc6244931bd651a4d",
+    "label": "S186-C8-G2290"
+   },
+   {
+    "class": "makes a line from empty or random; keeps bcc; the rest a line",
+    "terms": [
+     "degree_anchor_abs k=32",
+     "degree_fourth_sum",
+     "square_edge_overlap"
+    ],
+    "centre": "d1e544dc587df8975d9c8b326a0ada6932fd9c502a1d1bc3ced7f55ae475a9ec",
+    "label": "S186-C8-G2731"
+   }
+  ]
+ },
+ "rehearsal_of_the_record_s_longer_chains": {
+  "8748d04fe503": {
+   "law": "8748d04fe503b117a9b7a935d8f2ead1398e8b0d721ca741533ae97ef9ee2df3",
+   "code": "S183-C5-G67",
+   "source": "study 183's folder",
+   "runs": 12,
+   "runs_to_the_bit": 12,
+   "chains": 96,
+   "rungs_to_the_last_digit": "3 of 3",
+   "seconds_here": 854.5,
+   "seconds_recorded": 189.4,
+   "at_4096": [
+    {
+     "law": "8748d04fe503b117a9b7a935d8f2ead1398e8b0d721ca741533ae97ef9ee2df3",
+     "run": "241048fe970f1d2ac4e4",
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "chains_to_the_bit": true,
+     "starts": 8,
+     "numbers_the_dex_s": true,
+     "numbers_apart": [],
+     "words": {
+      "read": "DDDDDKDK",
+      "record": "DDDDDKDK",
+      "the_record_s": true
+     }
+    }
+   ],
+   "refused_at_4096": []
+  },
+  "e14c362f372e": {
+   "law": "e14c362f372e252a8472eb1997233410b63516d4dd956ffc3c264509cb3611e6",
+   "code": "S186-Z17-G0",
+   "source": "study 183's folder",
+   "runs": 12,
+   "runs_to_the_bit": 9,
+   "chains": 96,
+   "rungs_to_the_last_digit": "3 of 3",
+   "seconds_here": 2156.1,
+   "seconds_recorded": 1062.7,
+   "at_4096": [],
+   "refused_at_4096": [
+    {
+     "seed": 0,
+     "why": "past its budget in work before a whole chunk it could be read from: 3,200,000,181,329 units of work, its budget 3,200,000,000,000, at move 35,235,647 of the chain from fcc at x128"
+    },
+    {
+     "seed": 1,
+     "why": "past its budget in work before a whole chunk it could be read from: 3,200,000,085,468 units of work, its budget 3,200,000,000,000, at move 863,487 of the chain from tesseract at x128"
+    },
+    {
+     "seed": 2,
+     "why": "past its budget in work before a whole chunk it could be read from: 3,200,000,096,061 units of work, its budget 3,200,000,000,000, at move 979,839 of the chain from tesseract at x128"
+    }
+   ]
+  }
+ },
+ "whole_past_its_budget": [
+  {
+   "law": "e14c362f372e252a8472eb1997233410b63516d4dd956ffc3c264509cb3611e6",
+   "seed": 0,
+   "run": "4ad9266183f668d54182",
+   "budget_recorded": 3200000000000,
+   "budget_here": 4000000000000,
+   "to_the_bit": true,
+   "apart": [],
+   "seconds": 671.869,
+   "recorded_seconds": 347.364,
+   "refused": null
+  },
+  {
+   "law": "e14c362f372e252a8472eb1997233410b63516d4dd956ffc3c264509cb3611e6",
+   "seed": 1,
+   "run": "4ad9266183f668d54182",
+   "budget_recorded": 3200000000000,
+   "budget_here": 4000000000000,
+   "to_the_bit": true,
+   "apart": [],
+   "seconds": 696.798,
+   "recorded_seconds": 338.309,
+   "refused": null
+  },
+  {
+   "law": "e14c362f372e252a8472eb1997233410b63516d4dd956ffc3c264509cb3611e6",
+   "seed": 2,
+   "run": "4ad9266183f668d54182",
+   "budget_recorded": 3200000000000,
+   "budget_here": 4000000000000,
+   "to_the_bit": true,
+   "apart": [],
+   "seconds": 619.589,
+   "recorded_seconds": 318.808,
+   "refused": null
+  }
+ ],
+ "causes": {
+  "P2": "each number apart is a reading of other chains or of fewer seeds: the old number read here too on the chains it was read from (the record's longer chain, run again to the bit in 186's zone campaign, the new dex keeping the read-in's 16-sweep reading), read on fewer of the very same seeds (dex 185's as recorded from dexes read before 918), or read on chains not run here (the record's 128-sweep chains of S183-C5-G67, read in on 953's design alone, and of S186-Z17-G0, parked over budget at 4,096)",
+  "P3": "each law apart reads its words on the read-in's 16-sweep chain, the record on its longer one",
+  "P4": "none apart: 10 sequences still deciding, their longer chain at 4,096 still running when the bundle was taken, and 2 decided by 185 under 942's price",
+  "P5": "S186-C8-G2596 is a second zone of a class and term set whose first, S186-C8-G2791, is 185's to the centre; 185 left the zone at its centre unconfirmed (1 of its 2 near laws alike at 4,096), one of the two being S186-Z15-G0, alike on its read-in's shorter chain and not on the record's longer one"
+ },
+ "builds_that_move_them": "none of 945 to 952: every chain run again under the same execution is the same to the bit and every reading of the very same chains or seeds the same to every stored digit; the one record not run whole here, S186-Z17-G0's 128-sweep chain at 4,096, ran 1.06 to 1.13 times its budget in its first chunk, which 943 made a ceiling before the overhaul, and run here with its budget raised past that, it is the record's to the bit",
+ "found": {
+  "960": "two readings of one size stand in 186's folder for the 11 central laws of the first kind, its conditions, so its dex and zone judge, keeping the read-in's shorter one",
+  "963": "the view readings reads {d_s,value}, a measurement keeping the chain from empty's own as {d_s,d_s}, so no row of the empty start carries a dimension (0 of 28,732 in 186's bundle); the view rung_readings has no row for 2,072 of campaign 11's 4,393 rungs and 12 of campaign 10's 67",
+  "959": "zone_bench.rebuilt rebuilt a longer chain with its design's ceiling and budget: 264 of 264 of 182's and 183's longer chains at 4,096 are now rebuilt, key for key, as 186's folder ran them; the scouts read the standing controls as drawn blind and pushed C9-G4, C9-G1 and C9-G7 as hits"
+ },
+ "the_operator_s_push": {
+  "law": "S186-Z10-G0",
+  "to": 1048576,
+  "since_utc": "2026-12-04T21:06:25Z",
+  "reached_by_the_bundle": 262144,
+  "said": "its bcc start, a lattice it keeps, reads all four probes at 16,384, 65,536 and 262,144 (d about 3), its tesseract start all four from 65,536 (d about 4); its chain from empty is in pieces and its random start reads nothing; the bundle's score board had not read campaign 10"
+ },
+ "lucky_hits": [
+  {
+   "label": "S186-Z6-G12",
+   "law": "342c22650e3104d257d9f423e2e9f4caaa688d0ff7991ecf04379f2a863e8282",
+   "by": "a lucky hit: random reads 1.621 at N=4,096",
+   "since": "2026-12-04T11:00:52Z",
+   "until": 16384,
+   "settled_at": 16384,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": 1.225,
+      "d_V": 2.039,
+      "d_B": 1.297,
+      "d_w": null,
+      "mean_degree": 1.907,
+      "connected_fraction": 0.605,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       1.283,
+       1
+      ],
+      "d_v": [
+       2.052,
+       1
+      ],
+      "d_b": [
+       1.621,
+       1
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 2.155,
+      "connected_fraction": 0.976,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 6
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z9-G22",
+   "law": "81aea800cd15a15b07c20a1cbefbe0637570375a1dfc6f121bb1ef6021524e95",
+   "by": "a lucky hit: random reads 2.997 at N=4,096",
+   "since": "2026-12-04T12:31:40Z",
+   "until": 16384,
+   "settled_at": 16384,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 0.0,
+      "connected_fraction": 0.0,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       2.997,
+       1
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 0.0,
+      "connected_fraction": 0.0,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 6
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z9-G27",
+   "law": "71cef0aa3549b150f548a4f6973b1017ec57e5fc4bb7b7c86ced9f6f9b97c409",
+   "by": "a lucky hit: random reads 1.948 at N=4,096",
+   "since": "2026-12-04T12:32:40Z",
+   "until": 16384,
+   "settled_at": 16384,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 0.0,
+      "connected_fraction": 0.0,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       1.452,
+       2
+      ],
+      "d_v": [
+       2.445,
+       2
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 0.0,
+      "connected_fraction": 0.0,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 6
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z10-G11",
+   "law": "1355e8ed75d3984de67b5c998e44186db08553fe15ad99931c24a8425c8297e3",
+   "by": "a lucky hit: empty reads 1.554 at N=4,096",
+   "since": "2026-12-04T12:52:50Z",
+   "until": 16384,
+   "settled_at": 16384,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": 1.554,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 7.164,
+      "connected_fraction": 0.222,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": 0.947,
+      "d_V": 1.695,
+      "d_B": null,
+      "d_w": 3.364,
+      "mean_degree": 7.097,
+      "connected_fraction": 0.153,
+      "seeds": 3,
+      "campaign": "10"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z10-G13",
+   "law": "63568249641349397272a1cf797399e8041df664cc237cf41ca31b4bee7d37c7",
+   "by": "a lucky hit: random reads 1.813 at N=4,096",
+   "since": "2026-12-04T12:52:50Z",
+   "until": 16384,
+   "settled_at": 16384,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": 0.695,
+      "d_V": 1.603,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 6.98,
+      "connected_fraction": 0.251,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       1.931,
+       3
+      ],
+      "d_b": [
+       1.694,
+       1
+      ],
+      "d_w": [
+       3.357,
+       1
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": 1.748,
+      "d_B": 1.364,
+      "d_w": 3.392,
+      "mean_degree": 7.003,
+      "connected_fraction": 0.134,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       1.066,
+       2
+      ],
+      "d_v": [
+       2.163,
+       6
+      ],
+      "d_b": [
+       1.591,
+       6
+      ],
+      "d_w": [
+       3.28,
+       6
+      ],
+      "seeds": 6
+     }
+    },
+    "65536": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 7.03,
+      "connected_fraction": 0.276,
+      "seeds": 3,
+      "campaign": "10"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       2.811,
+       1
+      ],
+      "d_b": [
+       1.616,
+       1
+      ],
+      "d_w": [
+       3.35,
+       1
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z10-G17",
+   "law": "4d5492e8a9e873922d75c1329c9a87bbdc41399b7dff79bca24e9e262e6d471e",
+   "by": "a lucky hit: empty reads 1.616 at N=4,096",
+   "since": "2026-12-04T12:54:22Z",
+   "until": 16384,
+   "settled_at": 16384,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": 1.616,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 5.997,
+      "connected_fraction": 0.093,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": 1.035,
+      "d_V": 1.792,
+      "d_B": null,
+      "d_w": 3.762,
+      "mean_degree": 6.041,
+      "connected_fraction": 0.062,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 6
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z10-G15",
+   "law": "abf884f22fd3d8f886506bbb400b9bf9bb629ba15240b9bbf45cc83f4381fb18",
+   "by": "a lucky hit: empty reads 1.515 at N=4,096",
+   "since": "2026-12-04T12:55:22Z",
+   "until": 16384,
+   "settled_at": 16384,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": 1.515,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 6.925,
+      "connected_fraction": 0.125,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": 0.822,
+      "d_V": 1.396,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 6.908,
+      "connected_fraction": 0.059,
+      "seeds": 3,
+      "campaign": "10"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z10-G12",
+   "law": "31e30acef3052a19b5ddd4519f97fb1851559f8456956fc61fd1a0f1532d15d7",
+   "by": "a lucky hit: empty reads 1.57 at N=16,384",
+   "since": "2026-12-04T13:36:31Z",
+   "until": 65536,
+   "settled_at": 65536,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": 0.725,
+      "d_V": 1.263,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 7.871,
+      "connected_fraction": 0.168,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": 1.57,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 7.773,
+      "connected_fraction": 0.069,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "65536": {
+     "empty": {
+      "d_s": null,
+      "d_V": 1.621,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 7.78,
+      "connected_fraction": 0.067,
+      "seeds": 3,
+      "campaign": "10"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z10-G19",
+   "law": "dc61ac9fa2ec622513041731995de4a04deb738bceb5fd66a0c2e046d1beb385",
+   "by": "a lucky hit: empty reads 1.549 at N=16,384",
+   "since": "2026-12-04T13:41:41Z",
+   "until": 65536,
+   "settled_at": 65536,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": 1.381,
+      "d_B": null,
+      "d_w": 4.544,
+      "mean_degree": 6.164,
+      "connected_fraction": 0.082,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": 0.961,
+      "d_V": 1.689,
+      "d_B": 1.549,
+      "d_w": 3.372,
+      "mean_degree": 6.177,
+      "connected_fraction": 0.151,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "65536": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 6.172,
+      "connected_fraction": 0.138,
+      "seeds": 3,
+      "campaign": "10"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z10-G13",
+   "law": "63568249641349397272a1cf797399e8041df664cc237cf41ca31b4bee7d37c7",
+   "by": "a lucky hit: empty reads 1.556 at N=16,384",
+   "since": "2026-12-04T13:42:18Z",
+   "until": 65536,
+   "settled_at": 65536,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": 0.695,
+      "d_V": 1.603,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 6.98,
+      "connected_fraction": 0.251,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       1.931,
+       3
+      ],
+      "d_b": [
+       1.694,
+       1
+      ],
+      "d_w": [
+       3.357,
+       1
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": 1.748,
+      "d_B": 1.364,
+      "d_w": 3.392,
+      "mean_degree": 7.003,
+      "connected_fraction": 0.134,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       1.066,
+       2
+      ],
+      "d_v": [
+       2.163,
+       6
+      ],
+      "d_b": [
+       1.591,
+       6
+      ],
+      "d_w": [
+       3.28,
+       6
+      ],
+      "seeds": 6
+     }
+    },
+    "65536": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 7.03,
+      "connected_fraction": 0.276,
+      "seeds": 3,
+      "campaign": "10"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       2.811,
+       1
+      ],
+      "d_b": [
+       1.616,
+       1
+      ],
+      "d_w": [
+       3.35,
+       1
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-C11-G106",
+   "law": "28d3cd2a1ba90c8276aaba37872c5dfd0d5e473e203e97ea552ae052c9d2cf46",
+   "by": "a lucky hit: random reads 1.679 at N=16,384",
+   "since": "2026-12-04T14:32:58Z",
+   "until": 65536,
+   "settled_at": 65536,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 11.877,
+      "connected_fraction": 0.019,
+      "seeds": 3,
+      "campaign": "8"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 6
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": 0.682,
+      "d_V": 1.125,
+      "d_B": null,
+      "d_w": 2.339,
+      "mean_degree": 11.507,
+      "connected_fraction": 0.005,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       1.918,
+       1
+      ],
+      "d_b": [
+       1.44,
+       1
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "65536": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 11.457,
+      "connected_fraction": 0.001,
+      "seeds": 3,
+      "campaign": "10"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z13-G21",
+   "law": "13ddf5a2762ce8660e2b442b5276ee02a508868d413832bda534439f8dafd619",
+   "by": "a lucky hit: random reads 1.824 at N=16,384",
+   "since": "2026-12-04T14:53:26Z",
+   "until": 65536,
+   "settled_at": 65536,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 11.636,
+      "connected_fraction": 0.008,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 11.3,
+      "connected_fraction": 0.005,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       2.124,
+       1
+      ],
+      "d_b": [
+       1.523,
+       1
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "65536": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 11.299,
+      "connected_fraction": 0.001,
+      "seeds": 3,
+      "campaign": "10"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-Z17-G13",
+   "law": "4f4c2fc2be14b589b9d867ab252c4324d94b3405272b38d2ca313c74af7b226e",
+   "by": "a lucky hit: random reads 1.949 at N=4,096",
+   "since": "2026-12-04T15:55:51Z",
+   "until": 16384,
+   "settled_at": 16384,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": 0.631,
+      "d_V": 1.574,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 13.74,
+      "connected_fraction": 0.202,
+      "seeds": 3,
+      "campaign": "11"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       1.949,
+       1
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 15.53,
+      "connected_fraction": 0.002,
+      "seeds": 3,
+      "campaign": "10"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "C9-G4",
+   "law": "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe",
+   "by": "a lucky hit: random reads 1.981 at N=4,096",
+   "since": "2026-12-04T20:41:58Z",
+   "until": 16384,
+   "settled_at": null,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 4.005,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       1.981,
+       3
+      ],
+      "d_v": [
+       1.999,
+       3
+      ],
+      "d_b": [
+       1.943,
+       3
+      ],
+      "d_w": [
+       1.991,
+       3
+      ],
+      "seeds": 7
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 4.002,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       2.007,
+       3
+      ],
+      "d_v": [
+       2.0,
+       3
+      ],
+      "d_b": [
+       1.943,
+       3
+      ],
+      "d_w": [
+       1.979,
+       3
+      ],
+      "seeds": 4
+     }
+    },
+    "65536": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 4.001,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       1.993,
+       3
+      ],
+      "d_v": [
+       2.0,
+       3
+      ],
+      "d_b": [
+       1.959,
+       3
+      ],
+      "d_w": [
+       1.984,
+       3
+      ],
+      "seeds": 3
+     }
+    },
+    "262144": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 4.001,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       1.994,
+       3
+      ],
+      "d_v": [
+       2.0,
+       3
+      ],
+      "d_b": [
+       1.963,
+       3
+      ],
+      "d_w": [
+       1.981,
+       3
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "C9-G1",
+   "law": "6f364db7b709f3a9ec8de91a7304b2d8c977c492eb166122f6a3fa2957773320",
+   "by": "a lucky hit: random reads 1.956 at N=4,096",
+   "since": "2026-12-04T22:41:07Z",
+   "until": 16384,
+   "settled_at": null,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 4.009,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       1.956,
+       3
+      ],
+      "d_v": [
+       1.999,
+       3
+      ],
+      "d_b": [
+       1.937,
+       3
+      ],
+      "d_w": [
+       1.978,
+       3
+      ],
+      "seeds": 7
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 4.009,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       2.017,
+       3
+      ],
+      "d_v": [
+       2.014,
+       3
+      ],
+      "d_b": [
+       1.944,
+       3
+      ],
+      "d_w": [
+       1.981,
+       3
+      ],
+      "seeds": 4
+     }
+    },
+    "65536": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 4.014,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       2.038,
+       3
+      ],
+      "d_v": [
+       2.358,
+       3
+      ],
+      "d_b": [
+       2.118,
+       3
+      ],
+      "d_w": [
+       1.979,
+       1
+      ],
+      "seeds": 3
+     }
+    },
+    "262144": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 4.018,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       null,
+       0
+      ],
+      "d_v": [
+       null,
+       0
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "C9-G7",
+   "law": "c9b022c38d4087c0734126f6f2ea7617026e6f469f5914d5cb5f9fb14a9ae6e2",
+   "by": "a lucky hit: random reads 2.924 at N=4,096",
+   "since": "2026-12-04T22:43:28Z",
+   "until": 16384,
+   "settled_at": null,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 5.999,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       2.992,
+       3
+      ],
+      "d_v": [
+       2.924,
+       3
+      ],
+      "d_b": [
+       2.774,
+       3
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    },
+    "16384": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 5.973,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       2.974,
+       3
+      ],
+      "d_v": [
+       2.978,
+       3
+      ],
+      "d_b": [
+       2.827,
+       3
+      ],
+      "d_w": [
+       1.941,
+       3
+      ],
+      "seeds": 3
+     }
+    },
+    "65536": {
+     "empty": {
+      "d_s": null,
+      "d_V": null,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 5.945,
+      "connected_fraction": 1.0,
+      "seeds": 3,
+      "campaign": "9"
+     },
+     "random": {
+      "d_s": [
+       2.961,
+       3
+      ],
+      "d_v": [
+       2.994,
+       3
+      ],
+      "d_b": [
+       2.841,
+       3
+      ],
+      "d_w": [
+       1.954,
+       3
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-C4-G2791",
+   "law": "f4391cc25fcbaa8ee5f9148ba5a89ecb45dbd731cf50721434827efca7d9b39b",
+   "by": "a lucky hit: empty reads 1.65 at N=4,096",
+   "since": "2026-12-05T00:15:42Z",
+   "until": 16384,
+   "settled_at": null,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": 1.252,
+      "d_V": 2.048,
+      "d_B": null,
+      "d_w": null,
+      "mean_degree": 1.854,
+      "connected_fraction": 0.508,
+      "seeds": 3,
+      "campaign": "4"
+     },
+     "random": {
+      "d_s": [
+       1.184,
+       1
+      ],
+      "d_v": [
+       2.134,
+       1
+      ],
+      "d_b": [
+       null,
+       0
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  },
+  {
+   "label": "S186-C1-G28",
+   "law": "9ffbda43587e9b39793752ce7974823b2f73c983c27169b5ee97b6fb16c2d4ef",
+   "by": "a lucky hit: random reads 1.82 at N=4,096",
+   "since": "2026-12-05T00:45:48Z",
+   "until": 16384,
+   "settled_at": null,
+   "sizes": {
+    "4096": {
+     "empty": {
+      "d_s": 1.189,
+      "d_V": 1.704,
+      "d_B": 1.404,
+      "d_w": null,
+      "mean_degree": 1.884,
+      "connected_fraction": 0.474,
+      "seeds": 3,
+      "campaign": "1"
+     },
+     "random": {
+      "d_s": [
+       1.235,
+       1
+      ],
+      "d_v": [
+       1.907,
+       1
+      ],
+      "d_b": [
+       1.82,
+       1
+      ],
+      "d_w": [
+       null,
+       0
+      ],
+      "seeds": 3
+     }
+    }
+   }
+  }
+ ],
+ "what_follows": "the overhaul moved no science, so 187 (935's design, every zone of 186 searched again on seeds 3 to 5) runs on the same science, its record dex_186_2026-12-05T00-16-12Z; before it, 960 gives a law's conditions its longest chain's reading"
+}

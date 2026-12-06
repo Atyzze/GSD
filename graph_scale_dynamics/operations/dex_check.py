@@ -123,6 +123,17 @@ def read_again(repo, state: dict, root: Path | None, blobs: Path | None, science
     return done
 
 
+def sample_first(repo, state: dict, root: Path | None) -> int:
+    from graph_scale_dynamics.operations import dex_groups, register
+    if not register.sample_owed(state):
+        return 0
+    if not (state.get(dex_groups.STATE) or {}).get("zones"):
+        dex_groups.group(repo, state, root)
+    if not (state.get(dex_groups.STATE) or {}).get("zones"):
+        return 0
+    return int(register.verify_again(repo, state, why=register.sample_why(state))["released"])
+
+
 def read_behind(repo, state: dict, root: Path | None, blobs: Path | None, science: str | None) -> int:
     from graph_scale_dynamics.operations import imports, register
     noted = register.held(state).get("verified") or {}
@@ -244,15 +255,16 @@ def seconds_recorded(repo) -> dict[str, dict[str, float]]:
 
 def chains_here(repo, campaign_id: str, blobs: Path | None, laws: set[str], *, study: str, science: str | None
                 ) -> list[dict]:
-    from graph_scale_dynamics.operations import dex
+    from graph_scale_dynamics.operations import dex, dex_groups
     from graph_scale_dynamics.reporting import study_tables as T
     if blobs is None or not Path(blobs).is_dir() or not laws:
         return []
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     name = by_of(study)
+    found = [row for row in T.chain_rows(repo, dex_groups.alike(repo, str(campaign_id)), BlobStore(Path(blobs)),
+                                         laws=set(laws)) if row.get("candidate_id") is not None]
     return [dex._chain(row, str(row["candidate_id"]), name, science, study)
-            for row in T.chain_rows(repo, [str(campaign_id)], BlobStore(Path(blobs)), laws=set(laws))
-            if row.get("candidate_id") is not None]
+            for row in dex_groups.at_own_pairs(found, str(campaign_id))]
 
 
 def by_of(study: str) -> str:
@@ -628,6 +640,9 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
         focus.save(repo, state)
         return {"checked": added, "owed": left, "chosen": None, "none": False}
     chosen = None
+    released = sample_first(repo, state, root)
+    if released:
+        check["counts"]["owed"] = left + released
     if not owed(repo, state):
         dex_groups.group(repo, state, root)
         sampled = (register.verify_again(repo, state, why=register.sample_why(state))
@@ -693,8 +708,10 @@ def words(state: dict) -> str | None:
         return (f"{taken} ({said}); {left:,} law{'' if left == 1 else 's'} the record holds no whole reading of "
                 f"{'is' if left == 1 else 'are'} run here first, then a zone is chosen")
     if zone is None and mode in register.SAMPLED and again:
+        own = max(0, left - again)
         return (f"{taken} ({said}); one reading a zone is run here and compared with the dex before a zone is "
-                f"chosen: {again:,} still to read")
+                f"chosen: {again:,} still to read"
+                + (f", beside {own:,} law{'' if own == 1 else 's'} the record holds no whole reading of" if own else ""))
     longer = sum(1 for law, sizes in (check.get(LONGER) or {}).items()
                  if law not in (check.get("laws") or {}) and any((entry or {}).get("jobs") for entry in sizes.values()))
     if zone is None:

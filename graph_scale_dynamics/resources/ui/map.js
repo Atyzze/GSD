@@ -57,7 +57,7 @@
     const z=d&&d.zone_now;if(!z)return '';
     if(z.error)return `<div class="map-zone-now warn">the zone's live reading failed: ${esc(z.error)}</div>`;
     const w=z.workers||{}, an=z.analyses||{}, zone=z.zone;
-    const who=['the N-push','zone','zone seeds','depth','Dex laws','blind','other'].filter(k=>w[k]).map(k=>`${esc(k)} <b>${esc(num(w[k]))}</b>`).join(' · ')||'<b class=warn>nothing running</b>';
+    const who=['the N-push','class','zone','zone seeds','depth','Dex laws','blind','standing controls','other'].filter(k=>w[k]).map(k=>`${esc(k)} <b>${esc(num(w[k]))}</b>`).join(' · ')||'<b class=warn>nothing running</b>';
     const asked='';
     const first=z.zone_first||{}, behind=((first.N||{}).waiting||0)+((first.S||{}).waiting||0);
     const earlier=(z.running||[]).filter(r=>/^an earlier law/.test(r.part||'')).length;
@@ -88,7 +88,7 @@
       <ul class="muted map-settings-words">
         <li><b>rings</b>: how far from the law its neighbours are drawn, and how many on each ring: <code>0.1:8</code> is 8 laws whose couplings differ by up to 10%.</li>
         <li><b>confirm at 0.1 by</b>: the share of the 0.1 ring that must read the law’s own kind before its kind counts as confirmed.</li>
-        <li><b>deep laws</b>: how many of the best laws the focus keeps in its depth list: a law goes deeper only on the Top page's push list.</li>
+        <li><b>deep laws</b>: how many of the best laws the focus keeps as contenders for the push; a law is pushed only from the push list.</li>
         <li><b>widest ring</b>: the farthest the rings go out when a zone is mapped outward.</li>
         <li><b>inside a zone below</b>: a law closer than this share of a mapped zone’s reach to it counts as inside it, and is not focused on again.</li>
         <li><b>a type known after</b>: how many laws of a type must be mapped before the focus prefers types it knows less.</li></ul>
@@ -107,7 +107,7 @@
     return `<div class="map-order" title="within the mode it is in, the fleet takes its work in this order, runs and probes alike: each step takes a worker only when the steps before it have nothing queued, and a run under way is never stopped for one before it; work of another mode waits for its mode">the fleet\u2019s order within its mode: ${steps}${o.held?` \u00b7 next in line: <b>${esc(o.name)}</b>, <span class=warn>held: ${esc(o.held)}</span>`:o.name?` \u00b7 now on: <b>${esc(o.name)}</b>`:''}</div>`}
   function listTable(d,which){
     const rows=((d&&d.focus&&d.focus.lists)||{})[which]||[];
-    if(!rows.length)return `<div class=empty>${which==='focus'?'no scoring law waits for the focus':'no law to take deeper yet'}</div>`;
+    if(!rows.length)return '<div class=empty>no scoring law waits for the focus</div>';
     return `<table class=map-queue><thead><tr><th></th><th>law</th><th>score</th><th>type</th><th>identified from</th><th></th></tr></thead><tbody>${rows.map((e,i)=>`<tr><td class=muted>${i+1}</td><td>${lawLink(e.law,e.campaign,e.label,e.origin)}${e.placed?' <span class=muted title="placed by hand">\u2022</span>':''}</td><td>${scoreText(e)}</td><td>${esc(e.type||'not read yet')}</td><td>${e.identified_from?`N=${esc(num(e.identified_from))}`:'<span class=muted>not yet</span>'}</td><td><button type=button class=chip data-admin-write data-map-do=order data-map-list="${which}" data-map-move=up data-map-law="${esc(e.law)}" ${i?'':'disabled'}>\u2191</button> <button type=button class=chip data-admin-write data-map-do=order data-map-list="${which}" data-map-move=down data-map-law="${esc(e.law)}" ${i<rows.length-1?'':'disabled'}>\u2193</button>${which==='focus'?` <button type=button class=chip data-admin-write data-map-do=skip data-map-law="${esc(e.law)}">skip</button>`:(e.in_depth?' <span class=muted>in the depth campaign</span>':'')}</td></tr>`).join('')}</tbody></table><div class=toolbar><button type=button class=chip data-admin-write data-map-do=order data-map-list="${which}" data-map-move=reset title="forget the order set by hand and take the suggested one">the suggested order</button></div>`}
   function current(d){
     const c=d&&d.focus&&d.focus.current;
@@ -197,11 +197,11 @@
     const rows=z.running||[], laws=z.laws||[];
     if(!rows.length)return '<div class=empty>nothing is running now</div>';
     const zc=(d.focus&&d.focus.dex_check&&d.focus.dex_check.zone)||{},brought=!!((zc.chosen||{}).imported)||zc.code==='P1';
-    const sideOf=r=>r.role==='Dex laws'?'confirming':r.role==='class'?'classing':r.role==='zone'||r.role==='zone seeds'?(brought?'confirming':'scouting'):r.role==='blind'?'scouting':'other';
-    const SIDE_WORDS={confirming:'confirming what the dex brought',classing:'classing: each law read again at N=16,384 on one seed',scouting:'scouting: new laws and new zones',other:'pushing and leftovers'};
-    const SIDES=['confirming','classing','scouting','other'], byName=(a,b)=>String(a.label||a.law).localeCompare(String(b.label||b.law));
+    const sideOf=r=>r.role==='Dex laws'?'confirming':r.role==='class'?'classing':r.role==='zone'||r.role==='zone seeds'?(brought?'confirming':'scouting'):r.role==='blind'?'scouting':r.role==='the N-push'||r.role==='depth'?'pushing':r.role==='standing controls'?'controls':'other';
+    const SIDE_WORDS={confirming:'confirming what the dex brought',classing:'classing: each law read again at N=16,384 on one seed',scouting:'scouting: new laws and new zones',pushing:'pushing: the push list\u2019s laws to the N limit',controls:'standing controls: known answers read at every size',other:'other campaigns'};
+    const SIDES=['confirming','classing','scouting','pushing','controls','other'], byName=(a,b)=>String(a.label||a.law).localeCompare(String(b.label||b.law));
     const sides=SIDES.map(k=>[k,laws.filter(r=>sideOf(r)===k).sort(byName)]).filter(([,list])=>list.length);
-    const sideLine=`<div class=dex-working-sides>${SIDES.filter(k=>k!=='classing'||laws.some(r=>sideOf(r)===k)).map(k=>{const list=laws.filter(r=>sideOf(r)===k),runs=list.reduce((a,r)=>a+(+r.running||0),0);return `<span class="dex-side dex-side-${k}${runs?'':' idle'}"><b>${esc(num(runs))}</b> ${esc(SIDE_WORDS[k])}</span>`}).join('')}</div>`;
+    const sideLine=`<div class=dex-working-sides>${SIDES.filter(k=>(k!=='classing'&&k!=='other')||laws.some(r=>sideOf(r)===k)).map(k=>{const list=laws.filter(r=>sideOf(r)===k),runs=list.reduce((a,r)=>a+(+r.running||0),0);return `<span class="dex-side dex-side-${k}${runs?'':' idle'}"><b>${esc(num(runs))}</b> ${esc(SIDE_WORDS[k])}</span>`}).join('')}</div>`;
     const byLaw=laws.length?sideLine+`<table class=map-working-laws><colgroup><col class=mw-who><col class=mw-law><col class=mw-what><col class=mw-runs><col class=mw-now><col class=mw-for><col class=mw-progress></colgroup><thead><tr><th>who</th><th>law</th><th>what it is</th><th title="the runs of this law done, of every seed at every size it is planned to read here">its runs</th><th>running now</th><th>running for</th><th>progress</th></tr></thead><tbody>${sides.map(([k,list])=>`<tr class="dex-side-row dex-side-${k}"><td colspan=7>${esc(SIDE_WORDS[k])}</td></tr>`+list.map(r=>`<tr class="map-role dex-side-${k} map-role-${esc(String(r.role).replace(/\s+/g,'-').toLowerCase())}"><td>${esc(r.role)}</td><td>${lawLink(r.law,r.home||r.campaign,r.label)}</td><td class=mw-cut title="${esc(r.part||'')}">${partHtml(r.part,r.terms)}</td><td>${esc(num(r.done||0))} of ${esc(num(r.planned||0))}${r.queued?` <span class=muted>(${esc(num(r.queued))} queued)</span>`:''}</td><td class=mw-cut title="${esc((r.now||[]).map(x=>`N=${num(x.n)}, seed${x.seeds.length===1?'':'s'} ${x.seeds.join(', ')}`).join('; '))}">${(r.now||[]).map(x=>`N=${esc(num(x.n))}, seed${x.seeds.length===1?'':'s'} ${esc(x.seeds.join(', '))}`).join('; ')}</td><td>${since(r.started_utc,r.seconds)}</td><td>${lawBar(r)} <span class=muted>${esc(Math.round(100*(+r.progress||0)))}%</span></td></tr>`).join('')).join('')}</tbody></table>`:'';
     const each=`<table class=map-working><thead><tr><th>who</th><th>law</th><th>what it is</th><th>N</th><th>seed</th><th>running for</th><th title="the median time of one seed at this size over the last ${esc(num((z.typical||{}).hours||6))} hours: the zone's own runs where it has them, else the fleet's">typical</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr class="map-role map-role-${esc(String(r.role).replace(/\s+/g,'-').toLowerCase())}"><td>${esc(r.role)}</td><td>${lawLink(r.law,r.home||r.campaign,r.label)}</td><td>${partHtml(r.part,r.terms)}</td><td>${esc(num(r.n))}</td><td>${esc(r.seed)}</td><td>${since(r.started_utc,r.seconds)}</td><td>${r.typical!=null?esc(forText(r.typical)):'<span class=muted>not timed yet</span>'}</td><td>${runBar(r)}</td></tr>`).join('')}</tbody></table>`;
     return byLaw?`${byLaw}<details class=map-working-each><summary>each run under way (${esc(num(rows.length))})</summary>${each}</details>`:each}
@@ -258,18 +258,7 @@
     const card=(p,body)=>`<div class="dex-sync-card dex-card-${esc(p.key)}${phaseShare(p)>=1?' full':''}"><div class=dex-sync-card-head><b>${esc(p.title)}</b></div><div class=dex-sync-count><b>${esc(num(p.done||0))}</b> of ${esc(num(p.of||0))}</div>${body}</div>`;
     const tl=shownPhases(y.timeline), current=tl.find(p=>p.state!=='done')||null;
     const head=tl.length?phasesTable(tl,current,y.host):'<div class=dex-sync-head><span class=dex-sync-words>the dex is being read in: its phases arrive with the next pass</span></div>';
-    return head+syncCards(check,grouped,recorded,left,card,ledger)+registerLine(y.register)+besideLine(d.beside)+recomputeLine(d.recompute)+sizeRows(check)}
-  function recomputeLine(r){
-    if(!r||r.error||!+r.laws&&!+r.on_the_list&&!+r.done)return '';
-    const hours=s=>`${(+s/3600).toFixed(+s<36000?1:0)} chain-hours`;
-    const sizes=Object.entries(r.by_n||{}).filter(([,v])=>+v.readings).map(([n,v])=>`${esc(num(n))}: ${esc(num(v.readings))}`).join(', ');
-    const going=+r.on_the_list||+r.done?` · <b>${esc(num(r.done||0))}</b> done, ${esc(num(r.on_the_list||0))} on the push list`:'';
-    return `<div class="toolbar dex-recompute" id=dexRecompute><span><b>each start above what this folder read</b> <span class=muted title="${esc(sizes)}">${+r.laws?`${esc(num(r.readings))} reading${+r.readings===1?'':'s'} of ${esc(num(r.laws))} law${+r.laws===1?'':'s'} hold the chain from empty alone, about ${esc(hours(r.chain_seconds))} as recorded`:'every reading of the dex carries each start'}${going}</span></span>${+r.laws&&!+r.on_the_list?`<button type=button class=gsd-control data-admin-write data-map-do=recompute title="${esc(r.said||'')}">recompute them on the push list</button>`:''}</div>`}
-  function besideLine(b){
-    if(!b||b.error||!b.read_in)return '';
-    const runs=(b.campaigns||[]).map(c=>`campaign ${esc(c.campaign)}: ${esc((c.starts||[]).join(' and '))}, <b>${esc(num(c.read||0))}</b> of ${esc(num(c.laws||0))} laws read to the read-in's size${c.status&&c.status!=='active'?` (${esc(c.status)})`:''}`).join(' · ');
-    const named=(b.starts||[]).join(' and ');
-    return `<div class="toolbar dex-beside" id=dexBeside><span><b>new starts beside the read-in</b> <span class=muted>${runs||`the ${esc(named)} have not run on the read-in's laws`}</span></span>${(b.campaigns||[]).length?'':`<button type=button class=gsd-control data-admin-write data-map-do=beside title="${esc(b.said||'')}">run the ${esc(named)} beside the read-in</button>`}</div>`}
+    return head+syncCards(check,grouped,recorded,left,card,ledger)+registerLine(y.register)+sizeRows(check)}
   const STATE_LETTER={empty:'e',cap:'c',unmoved:'u',moved:'',unread:'?'};
   const TREND_MARK={steady:'',rising:'↑',falling:'↓',turning:'~',appears:'+',lost:'×',none:''};
   const PROBE_NAMES=['d_s','d_V','d_B','d_w'];
@@ -349,13 +338,15 @@
     const touch=((d.focus.touching)||[]).map(t=>`<li>${esc(t.regions[0])} (${esc(t.kinds[0])}) and ${esc(t.regions[1])} (${esc(t.kinds[1])}) overlap in every coupling: a boundary lies between them</li>`).join('');
     return list.map(r=>`<div class=map-region><div><b>${esc(r.name)}</b> <span class=muted>${esc(r.kind)} · ${esc(r.members)} laws read its kind · from ${esc((r.labels||[]).join(', '))}${r.alike_to!=null?` · every ring to ${esc(r.alike_to)} alike`:''} · ${esc((r.boundaries||[]).length)} boundaries${Object.keys(r.cores||{}).length?` · core terms: ${Object.entries(r.cores).map(([l,c])=>`${esc(c.join(', ')||'none alone')} (${esc(l)})`).join('; ')}`:''}${r.seeded_from?` · seeded from ${esc(r.seeded_from.bundle)}`:''}</span></div>${zoneLines(r)}
       <table class=map-ranges><tbody>${Object.entries(r.ranges||{}).map(([axis,[lo,hi]])=>`<tr><td>${esc(axis)}</td><td>${rangeText(lo,hi)}</td></tr>`).join('')}</tbody></table></div>`).join('')+(touch?`<ul class=map-touching>${touch}</ul>`:'')}
-  function depthTable(d){
-    const all=Object.entries((d&&d.focus&&d.focus.contenders)||{});
-    if(!all.length)return '<div class=empty>no law is being taken deeper yet</div>';
-    const now=(d.focus.depth_now||{}).law,ended=d.focus.depth_done||{};
-    const where=law=>law===now?'<b>now</b>':ended[law]?`<span class=muted>ended${ended[law].rule?` (${esc(ended[law].rule)}${ended[law].at_n?` at N=${esc(num(ended[law].at_n))}`:''})`:''}</span>`:'<span class=muted>waiting</span>';
-    return `<table class=map-depth><thead><tr><th>law</th><th title="the depth worker takes one law at a time: the law in focus first, then the depth list in its order">depth worker</th><th>deepest</th><th>holds its kind to</th><th>invalidated at</th><th title="the next size priced from the law's own peak memory at the sizes below; past half the host's memory, the law is settled at its memory ceiling">memory ceiling</th><th>its kinds in the depth campaign</th></tr></thead><tbody>${all.map(([law,e])=>`<tr><td>${lawLink(law,e.of,e.label,e.origin)}</td><td>${where(law)}</td><td>${esc(size(e.deepest))}</td><td>${esc(size(e.holds_to))}</td><td>${e.invalidated_at!=null?`<b class=warn>${esc(num(e.invalidated_at))}</b>`:'no'}</td><td>${ceilingText(e.ceiling)}</td><td class=muted>${Object.entries(e.kinds||{}).map(([n,k])=>`${esc(num(n))} ${esc(k)}`).join(' · ')}</td></tr>`).join('')}</tbody></table>`}
-  function ceilingText(c){if(!c)return '<span class=muted>not reached</span>';const g=b=>`${(+b/2**30).toFixed(1)} GiB`;return `<b class=warn title="priced from its own peaks at ${esc(c.from||'the sizes below')}, growth ${esc(c.growth)}; ${c.share!=null?`${esc(Math.round(100*c.share))}% of the host's ${esc(g(c.total_bytes||0))}`:`the host's reach ${esc(g(c.reach_bytes||0))} with ${esc(g(c.free_bytes||0))} kept free`}">settled at N=${esc(num(c.reached))}</b>: N=${esc(num(c.next_n))} needs ${esc(g(c.needs_bytes))}, ${esc(g(c.reach_bytes||0))} reachable`}
+  function pushList(d){
+    const p=(d&&d.push)||{},rows=p.pushed||[],now=(p.now||{}).law;
+    if(!rows.length)return '<div class=empty>no law is on the push list</div>';
+    const to=e=>e.to?`N=${esc(num(e.to))}`:`the N limit${e.ceiling?` (N=${esc(num(e.ceiling))})`:''}`;
+    return `<table class=map-queue id=dexPushList><thead><tr><th></th><th>law</th><th title="who put the law on the list: the operator, a class’s central law, a lucky hit of the scouts">put there by</th><th>pushed to</th><th title="the push runs the first law of the list; the rest wait in this order, their runs kept">where it stands</th><th>since</th></tr></thead><tbody>${rows.map((e,i)=>`<tr><td class=muted>${i+1}</td><td>${lawLink(e.law,e.of,e.label,e.origin)}</td><td>${esc(e.by||'')}</td><td>${to(e)}</td><td>${e.law===now?'<b>pushing now</b>':'<span class=muted>waiting</span>'}</td><td class=muted>${esc(String(e.since||'').replace('T',' ').replace('Z',''))}</td></tr>`).join('')}</tbody></table>`}
+  function pushEnded(d){
+    const rows=((d&&d.push)||{}).done||[];
+    if(!rows.length)return '<div class=empty>no push has ended yet</div>';
+    return `<table class=map-queue id=dexPushEnded><thead><tr><th>law</th><th>put there by</th><th>ended at</th><th>why</th><th>when</th></tr></thead><tbody>${rows.slice().reverse().map(e=>`<tr><td>${lawLink(e.law,e.of,e.label,e.origin)}</td><td>${esc(e.by||'')}</td><td>${e.at_n?`N=${esc(num(e.at_n))}`:'<span class=muted>no size</span>'}</td><td>${esc(e.rule||e.action||'')}</td><td class=muted>${esc(String(e.ended_utc||'').replace('T',' ').replace('Z',''))}</td></tr>`).join('')}</tbody></table>`}
   function queue(d){
     const q=(d&&d.focus&&d.focus.queue)||[];
     if(!q.length)return '<div class=empty>the queue arrives with the focus’s first step</div>';
@@ -432,7 +423,7 @@
     {const el=document.getElementById('dexFound');if(el)foundOpen=!!el.open}
     const at=Date.parse(String((data&&data.zone_now&&data.zone_now.at)||''));if(isFinite(at))offsetMs=Date.now()-at;
     if(!typing)put('mapControls',controls(data));
-    put('mapSync',syncPanel(data));put('mapGroups',groupsPanel(data));put('mapCurrent',current(data));put('mapWorking',working(data));put('mapRegions',regions(data));put('mapDepth',depthTable(data));put('mapQueue',queue(data));put('mapFocusList',listTable(data,'focus'));put('mapDepthList',listTable(data,'depth'));put('mapDone',done(data));put('mapRunOn',runOn(data));put('mapSeed',dexCheck(data)+seeds(data));
+    put('mapSync',syncPanel(data));put('mapGroups',groupsPanel(data));put('mapCurrent',current(data));put('mapWorking',working(data));put('mapRegions',regions(data));put('mapPush',pushList(data));put('mapQueue',queue(data));put('mapFocusList',listTable(data,'focus'));put('mapPushEnded',pushEnded(data));put('mapDone',done(data));put('mapRunOn',runOn(data));put('mapSeed',dexCheck(data)+seeds(data));
     document.querySelectorAll('.map-import-tick').forEach(t=>{const k=t.getAttribute('data-import-name');if(k in pendingTicks)t.checked=!!pendingTicks[k]});
     wire();
     if(!ticking&&typeof setInterval==='function'){ticking=true;setInterval(tick,1000)}}
@@ -449,14 +440,10 @@
     if(what==='open_import')return {do:'open_import'};
     if(what==='dex')return {do:'dex'};
     if(what==='verify_again')return {do:'verify_again'};
-    if(what==='beside')return {do:'beside'};
-    if(what==='recompute')return {do:'recompute'};
     if(what==='order')return {do:'order',list:button.getAttribute('data-map-list'),law:law||'',move:button.getAttribute('data-map-move')};
     if(what==='run_on_clear')return {do:'run_on',clear:true};
     return {do:'settings',settings:{radii:parseRings(value('mapRings')),confirm_share:+value('mapConfirm'),contenders:+value('mapContenders'),outward_most:+value('mapOutward'),inside_share:+value('mapInside'),mapped_per_type:+value('mapPerType')||3}}}
   function doneNote(body,d){
-    if(body.do==='recompute'&&d&&d.recompute)return `${num(d.recompute.added||0)} law${+d.recompute.added===1?'':'s'} put on the push list for the recompute${+d.recompute.listed_already?`, ${num(d.recompute.listed_already)} on it already`:''}${+d.recompute.not_held_here?`, ${num(d.recompute.not_held_here)} not held here`:''}`;
-    if(body.do==='beside'&&d&&d.beside)return `campaign ${d.beside.campaign}${d.beside.created?', made now,':''} runs ${(d.beside.starts||[]).join(' and ')} beside the read-in: ${num(d.beside.added||0)} law${+d.beside.added===1?'':'s'} added, ${num(d.beside.laws||0)} in all`;
     if(body.do==='verify_again'&&d&&d.verify_again)return `${num(d.verify_again.released||0)} zone${+d.verify_again.released===1?'':'s'} of ${num(d.verify_again.zones||0)} set to run one reading again here`;
     if(body.do!=='synchronize'||!d)return `done: ${body.do}`;
     const parts=[];

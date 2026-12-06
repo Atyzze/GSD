@@ -2341,6 +2341,57 @@ made; a time without a Z is the operator's local time.
   had gone as archives alone, and 958's pages said 938 on had never been pushed, while `main` held 953 (#90). The
   five went up as `build-954` to `build-958`, each a pull request on the one before, and the pages were corrected on
   `build-958`.
+* **A seed's time and memory written one way, and a law's graph counted as far as the calibration counts**
+  (2026-12-05 09:33, with 186's bundle of 08:26Z: "please use the same min-max style for both time a seed and memory
+  a seed"; "why should we not also count squares and triangles ??"): 960, both lowest to highest on every push row,
+  never "about", and the census to N=1,048,576.
+* **A cleaning before 187, and 187 the stabilization study** (2026-12-05 09:33: "deep review/cleaning before we start
+  study 187, as a contender build for the paper, or what d oyou think"; 11:53: "I think it's time to do deep cleaning
+  instead, because we've just added so much things"; 12:01, with screenshots of Home, the Dex page and a law page:
+  "ideally everything is as simple/consistent as possible", 187 as "stabilization+refactor+clean+consistency/less
+  code"). 960 turned the plan; 961 to 963 clean; 187 runs on the cleaned build, judged first on nothing moved (964).
+* **Six decisions for the cleaning** (2026-12-05 12:17, "yes, continue", to the six put at 12:05): the ladder and
+  ring campaign dropped; the recompute press dropped; the tools of finished pilots and studies archived; the standing
+  controls' ladder to 1,048,576; one price of a seed's memory for the table and the push; the pages saying class and
+  zone; the order 961 (one reading of a law at a size), 962, 963, then 187. 961 made the first; 962 the rest.
+* **186 closed** (2026-12-05 13:04: "added the two latest exports from the study 186 still, the last ones, closing
+  it now"): its bundle of 11:57Z and dex of 09:49Z; 961 measured its one reading on that bundle (19 laws); the dex of
+  00:16Z stays 187's record.
+* **The housekeeping before 187** (2026-12-05 17:32, asked whether 187 should start before or after the build of
+  old tables, tools, docs and gate: "I feel like house keeping should be done first I think no?"): 966.
+* **The depth names renamed before 187, and campaign the pages' word** (2026-12-05 18:45, on 966's two questions:
+  "your thoughts/ideas?"; 18:56, to the recommendation of both: "agree with both"): 967; then 968 writes 187's third
+  criterion and starts it.
+* **968, the build 187 starts on** (2026-12-05 20:11: "lets go straight to 968 which is the build that will let me
+  start new study 187 from scratch with 186 dex imported right?"): 187's third criterion committed before its start
+  and its reader run dry on 186's last bundle. Told the same hour what the dry run changed in it (P11 against the
+  edges 186 found itself, P3's band around 186's 33) and asked, for after 187, whether a dex should record a zone's
+  latest search.
+* **A handover build before 187 is read** (2026-12-05 21:37, on what to send back: "can we get a handover build
+  instead? so that a new agent can pick up from a clean context"): 969; 187's reading and judging moves to 970, in
+  a new session, from the archive and four files.
+* **187's first start stood still** (2026-12-05 21:45, with its bundle of 20:43Z, the System page's JSON and two
+  screenshots: "this build is supposed to be a cleanup but ... its less solid than the previous build .... it doesnt
+  even start the proper work and idles at 0 workers ... except for 1 or 2 laws it did start"): the verify campaign,
+  made only by a study on other seeds than the record's, could not be run by the fleet; 969 mends it, rehearses the
+  start in the sandbox, and the handover build carries both. The standard it sets: a build that starts a study is
+  started once here first.
+* **187 runs on 969; three points on its start, and the handover as 970** (2026-12-05 23:26, with its bundle of
+  22:15Z: "it looked the same ... but then after a few minutes, suddenly, it got into action, but that delay in
+  between, working on just 3 laws ... and then nothing ... why that delay? please fix"; "the budget on the N64 is
+  suddenly price in T? 96T???"; "when collapsing in when its finished in now researching, dont change the
+  color/background to orange .... switch it to green instead (because orange raises question, is it an alarm? green
+  doesnt) and dont change the color of the progress bar itself"; "a new build 970 that is the handover build for
+  this convo/context, so a new agent knows where we're at and whats running"): 970.
+* **A deep pass for what is said or made twice, as 971** (2026-12-05 23:29, on the Dex page's two lists of the same
+  eleven laws: "whats with this redundance ... for build 971 I reaaaaally feel like doing a deep pass to check for
+  general redundancy like this and spot other inconsistencies where we've bolted together parts that can instead be
+  unified as a whole, better"): the plan's 971, the inventory first.
+* **959 to 970 on GitHub** (2026-12-06 13:01: "we forgot to push to the GSD github, can you merge build 970 there
+  too please?"). None of the twelve had been pushed: they were made from 958's archive, which lacked what 958's pull
+  request corrected on GitHub (the entry on 954 to 958 above, and its lesson). They went up together as `build-970`
+  on `main` at 958, one commit a build, each the tree of its archive with GitHub's corrections kept and the pages'
+  claims about GitHub mended on top, and were merged at the operator's word.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

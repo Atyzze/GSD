@@ -130,9 +130,6 @@ def _shown(repo, state: dict, ranked: list) -> None:
     from graph_scale_dynamics.operations import zone_search
     state["depths"] = {law: dict(F.depth_of(repo, state, law, entry["of"]), label=entry["label"], of=entry["of"])
                        for law, entry in state["contenders"].items()}
-    for law, entry in F.depth_ceilings(repo, state).items():
-        if law in state["depths"]:
-            state["depths"][law]["ceiling"] = entry
     state["queue"] = F.queue_of(state, ranked)
     state["lists"] = F.lists_of(repo, state, ranked)
     if state.get("current") and state["current"].get("stage") not in F.ENDED:
@@ -156,8 +153,6 @@ def _shown(repo, state: dict, ranked: list) -> None:
 
 def run(repo, state: dict) -> dict:
     from graph_scale_dynamics.operations import dex_check, step_parts, zone_search
-    F.renew_depth(repo, state)
-    F.tidy_depth(repo, state)
     ranked = [] if dex_check.waiting(state) else F.best(repo, state["study"])
     F.set_aside(repo, state, ranked)
     added = len(F.contenders(repo, state, ranked))
@@ -184,7 +179,7 @@ def run(repo, state: dict) -> dict:
         current = _start_next(repo, state, ranked)
         added += len(current["points"]) if current else 0
     current = state.get("current")
-    added += 1 if F.depth_next(repo, state, ranked) else 0
+    added += 1 if F.push_step(repo, state, ranked) else 0
     state["zone_first"] = F.zone_first(repo, state)
     step_parts.guarded(repo, state, step_parts.SHOWN, lambda: _shown(repo, state, ranked), undo=False)
     state["events"] = state["events"][-200:]

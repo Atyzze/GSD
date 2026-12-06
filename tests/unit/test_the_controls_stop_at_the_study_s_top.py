@@ -28,3 +28,12 @@ def test_the_rungs_are_cut_at_the_top_and_the_criterion_is_otherwise_the_same():
     assert SC.capped(CRITERION, None) is CRITERION
     spec = SC.campaign_spec(cut)
     assert max(spec["ladder"]) == 65536 and spec["controls_capped_at"] == 65536 and "N=65,536" in spec["description"]
+
+
+def test_the_controls_stop_at_1048576_however_far_the_study_goes():
+    push = {"name": "study 187: the laws pushed to the N limit", "ladder": [64, 256, 1024, 4096, 1048576, 4194304]}
+    assert SC.top_of(_Repo([push])) == SC.LADDER_TOP == 1_048_576, "the controls' own top"
+    assert SC.top_of(_Repo([{"name": "study 254: blind", "ladder": [64, 4096, 65536]}])) == 65536
+    assert SC.top_of(_Repo([])) == SC.LADDER_TOP
+    spec = SC.campaign_spec(SC.capped(CRITERION, SC.top_of(_Repo([push]))))
+    assert max(spec["ladder"]) == 1_048_576 and 4194304 not in spec["ladder"]

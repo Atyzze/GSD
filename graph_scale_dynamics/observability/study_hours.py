@@ -5,7 +5,7 @@ import os
 
 CONTRACT = "gsd-study-hours-1"
 PARTS = ("A", "N", "D", "system")
-NAMES = {"A": "the blind draw", "N": "the focus's neighbours, seeds and seeded laws", "D": "the depth seeker",
+NAMES = {"A": "the blind draw", "N": "the focus's neighbours, seeds and seeded laws", "D": "the push",
          "system": "the system's own use beside the science"}
 CONTROLS = "campaign-standing-controls"
 GIB = 1024 ** 3

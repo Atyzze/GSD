@@ -39,7 +39,6 @@ REFERENCE = next(name for name, engine in ENGINES.items() if engine.reference)
 DEFAULT_ENGINE = "rust"
 ENGINE_PYTHON = REFERENCE
 ENGINE_RUST = DEFAULT_ENGINE
-COMPILED = tuple(name for name, engine in ENGINES.items() if engine.extension)
 
 
 def _source_files(engine: Engine, root: Path | None = None) -> list[Path]:

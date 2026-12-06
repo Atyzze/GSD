@@ -15,14 +15,11 @@ SAID = {"given": "random"}
 UNTOUCHED, THINNED, THICKENED, REWIRED = "untouched", "thinned", "thickened", "rewired"
 BREAKING, IN_PIECES, EMPTIED, FULL, UNREAD = "breaking", "in pieces", "emptied", "full", "unread"
 NOTHING, A_GRAPH, AT_WANTED = "nothing", "a graph", "a graph at the wanted degree"
-WEAR = (UNTOUCHED, THINNED, THICKENED, REWIRED, BREAKING, IN_PIECES, EMPTIED, FULL, UNREAD)
 MADE = (NOTHING, A_GRAPH, AT_WANTED, UNTOUCHED, IN_PIECES, FULL, UNREAD)
 OWN, LINE, ANOTHER, DARK = "its own", "a line", "another", "nothing"
-READS = (OWN, LINE, ANOTHER, DARK)
 IS_FULL, IS_EMPTY, IS_KEPT, IS_LINE, IS_ANOTHER, IS_DARK = "full", "empty", "kept", "a line", "another", "dark"
 STATES = (IS_FULL, IS_EMPTY, IS_KEPT, IS_LINE, IS_ANOTHER, IS_DARK)
 APART, RISING, EARLY = "apart", "rising", "early"
-FLAGS = (APART, RISING, EARLY)
 QUARTER = 0.25
 APART_BEYOND = 0.5
 BREAKING_BELOW = 0.9
@@ -448,11 +445,11 @@ def consolidated(found: dict[str, dict], families: dict[str, str], best: dict[st
 
 
 __all__ = ["A_GRAPH", "ANOTHER", "APART", "AT_N", "AT_WANTED", "BREAKING", "CHANGES", "CONTRACT", "DARK", "EARLY",
-           "EARLY_N", "EMPTIED", "EVERY_START", "FLAGS", "FULL", "GROWS", "IN_PIECES", "IS_ANOTHER", "IS_DARK",
+           "EARLY_N", "EMPTIED", "EVERY_START", "FULL", "GROWS", "IN_PIECES", "IS_ANOTHER", "IS_DARK",
            "IS_EMPTY", "IS_FULL", "IS_KEPT", "IS_LINE", "KEEPS", "LINE", "MADE", "STATES", "state_of",
            "MAKES_LINE", "NOTHING", "NO_START_READS", "ONE_ZONE_A_CLASS", "ORDER", "OWN", "PARKED_WHOLE", "QUARTER",
-           "READS", "REWIRED", "RISING", "ROLES", "ROLE_WORDS", "SOUND", "SPACE_PROBES", "THICKENED", "THINNED",
-           "TO_LINE", "TWINS", "UNREAD", "UNTOUCHED", "WEAR", "WORN_APART", "WORN_BREAKING", "alike", "class_name",
+           "REWIRED", "RISING", "ROLES", "ROLE_WORDS", "SOUND", "SPACE_PROBES", "THICKENED", "THINNED",
+           "TO_LINE", "TWINS", "UNREAD", "UNTOUCHED", "WORN_APART", "WORN_BREAKING", "alike", "class_name",
            "class_of", "compared", "consolidated", "differing", "full", "kept", "lattice", "made_of", "middle",
            "moves", "moves_a_kept_lattice", "names", "of_chains", "of_start", "own", "read_of", "reads_of",
            "references", "references_of", "role", "rule", "said", "sides_of", "strip", "table_references", "untouched", "wanted_degree", "wear_of",

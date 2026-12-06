@@ -25,15 +25,4 @@ def step_tolerances(sizes, measured, pairs) -> list | None:
     return out
 
 
-def settled_share(a: tuple, b: tuple) -> float | None:
-    if a[2] is None or b[2] is None:
-        return None
-    from graph_scale_dynamics.calibration import finite_size
-    excess = abs(float(b[1]) - float(a[1])) - finite_size.tolerance(int(a[0]), int(b[0]))
-    noise = MEASURED_SIGMAS * math.hypot(float(a[2]), float(b[2]))
-    if excess <= 0:
-        return 1.0
-    return 0.0 if noise <= 0 else max(0.0, 1.0 - excess / noise)
-
-
-__all__ = ["MEASURED_SIGMAS", "settled_share", "step_tolerances"]
+__all__ = ["MEASURED_SIGMAS", "step_tolerances"]

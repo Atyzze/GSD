@@ -38,6 +38,7 @@ Then as needed:
     docs/paper/GSD_PAPER.md      the paper, a working draft for a reader new to the project: what was built, what the
                                  two baseline bundles show, what it cannot do yet, and what it asks of readers
     docs/agent/OVERHAUL.md       the overhaul of 945 to 953: what a class is for, the design, each build's acceptance
+    docs/agent/STUDY_187_READING.md  study 187 read and judged: the files, the command, what is not a fault
     docs/agent/ZONE_MAP.md       the zone map's protocol: zones, their behaviour, how one is mapped (read first until 958)
     docs/ROADMAP.md              questions for the operator, planned builds, constraints, open questions, cadence
     docs/RESEARCH_METHOD.md      the question, the design, what the data settled, each number with its source

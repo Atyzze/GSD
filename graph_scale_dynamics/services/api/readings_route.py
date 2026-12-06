@@ -25,14 +25,21 @@ def _version(repo, campaign_id: str) -> str:
     return str(((repo.campaign(str(campaign_id)) or {}).get("spec") or {}).get("analysis_version") or ANALYSIS_VERSION)
 
 
+def _rows(repo, campaign_id: str, candidate_id: str) -> list[dict]:
+    from graph_scale_dynamics.operations import dex_groups
+    if _version(repo, campaign_id) == ANALYSIS_VERSION:
+        return dex_groups.rows_of(repo, str(campaign_id), str(candidate_id))
+    return repo.measurements(candidate_id, _version(repo, campaign_id), campaign_id)
+
+
 def structure(repo, campaign_id: str, candidate_id: str) -> dict | None:
-    rows = repo.measurements(candidate_id, _version(repo, campaign_id), campaign_id)
+    rows = _rows(repo, campaign_id, candidate_id)
     if not rows and repo.candidate(candidate_id, campaign_id) is None:
         memberships = repo.candidate_campaign_ids(candidate_id)
         if len(memberships) != 1:
             return None
         campaign_id = str(memberships[0])
-        rows = repo.measurements(candidate_id, _version(repo, campaign_id), campaign_id)
+        rows = _rows(repo, campaign_id, candidate_id)
     decisions = repo.engine_decisions(campaign_id, candidate_id) or []
     latest = decisions[-1] if decisions else None
     from graph_scale_dynamics.observability.every_chain_graph import every_chain
@@ -116,8 +123,7 @@ def curves(repo, campaign_id: str, candidate_id: str, n: int, blobs_root=None) -
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.observability import every_chain_graph
     from graph_scale_dynamics.services.api import law_elsewhere
-    rows = repo.measurements(candidate_id, _version(repo, campaign_id), campaign_id)
-    rows = law_elsewhere.measurements(repo, candidate_id, campaign_id, rows)[0]
+    rows = law_elsewhere.measurements(repo, candidate_id, campaign_id, _rows(repo, campaign_id, candidate_id))[0]
     if not rows:
         return None
     starts = _starts(repo, campaign_id, candidate_id)

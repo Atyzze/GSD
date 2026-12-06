@@ -8,8 +8,6 @@ from scipy.spatial import cKDTree
 
 from graph_scale_dynamics.measurements import known_answers
 
-PLANTED_CONTRACT = "gsd-planted-geometries-1"
-
 
 def _pairs(n: int, a, b) -> list[tuple[int, int]]:
     a, b = np.asarray(a, dtype=np.int64), np.asarray(b, dtype=np.int64)

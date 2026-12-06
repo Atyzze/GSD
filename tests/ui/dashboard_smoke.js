@@ -399,10 +399,10 @@ check('954: each campaign says what it is for, an empty one says why it is empty
   const html = String(host.innerHTML);
   const rowOf = (id) => (new RegExp(`<tr data-campaign-row="${id}"[\\s\\S]*?<\\/tr>`).exec(html) || [''])[0];
   const roles = ['1', '5', '6', '7', '8', '10'].map((id) => ((/<div class="muted campaign-role"[^>]*>([^<]*)<\/div>/.exec(rowOf(id)) || [])[1] || ''));
-  if (roles.join('|') !== 'blind draw, batch 1 of 4|zone laws|focus law\u2019s seeds|depth seeker|the dex read in|the N-push') throw new Error(`a campaign does not say what it is for: ${roles.join('|')}`);
+  if (roles.join('|') !== 'blind draw, 1 of 4|zone laws|focus law\u2019s seeds|depth (before 967)|the dex read in|the N-push') throw new Error(`a campaign does not say what it is for: ${roles.join('|')}`);
   const idle = ['1', '5', '6', '7', '8', '10'].filter((id) => /class="[^"]*campaign-idle/.test(rowOf(id)));
   if (idle.join(',') !== '5,6,7') throw new Error(`the campaigns holding nothing are not the ones dimmed: ${idle.join(',')}`);
-  if (!rowOf('7').includes('title="empty: the depth seeker\u2019s, whose work the N-push took over, in a campaign of its own"')) throw new Error(`an empty campaign does not say why: ${rowOf('7').slice(0, 600)}`);
+  if (!rowOf('7').includes('title="empty: no law given to it yet"')) throw new Error(`an empty campaign does not say why: ${rowOf('7').slice(0, 600)}`);
   if (!rowOf('10').includes('<div class=work-line><b>3</b> graphs queued</div>') || !rowOf('10').includes('<div class=muted>time left not known yet (no seed at N=65,536 has ended here)</div>')) {
     throw new Error(`954: the work left's count keeps its line and its long note wraps inside the column: ${rowOf('10').slice(0, 1600)}`);
   }
@@ -3019,6 +3019,16 @@ check('a row that is folding away does not keep its size from the row still runn
   sandbox.GSD_APP.renderHome(frame([], [probe]));
   sandbox.GSD_APP.renderHome(frame([], [probe]));
   if (!/leaving/.test(evolving.className)) throw new Error(`the ended row is not folding: ${evolving.className}`);
+  const endedBar = evolving.children[4].innerHTML;
+  if (/lease-bar[^"]*(stopped|failed)/.test(endedBar)) {
+    throw new Error(`970: a row that ended without failing changed its bar's colour: ${endedBar}`);
+  }
+  const foldCss = fs.readFileSync(path.join(uiDir, 'system.css'), 'utf8');
+  if (!/\.lease\.leaving\.done, \.lease\.leaving\.stopped, \.lease\.leaving\.gone \{ background: rgba\(63,185,130,0\.12\); \}/.test(foldCss)
+      || !/\.lease\.leaving\.failed \{ background: rgba\(210,153,34,0\.12\); \}/.test(foldCss)
+      || /\.lease-bar\.stopped/.test(foldCss) || !/\.lease-bar\.failed > span/.test(foldCss)) {
+    throw new Error('970: a row that ended folds away green, its bar as it was; only a failed one is amber');
+  }
   if (!/N=16384/.test(rung(probed)) || /same-rung/.test(probed.className)) {
     throw new Error(`the row still running lost its size to the row folding above it: "${rung(probed)}" ${probed.className}`);
   }
@@ -3231,12 +3241,12 @@ check('the gates box counts what each gate let through that scored, over every b
   sandbox.GSD_APP.renderHome({ active: [], campaigns: [], runtime_counts: {}, compute_utilization: {}, rung_distribution: [] });
   let box = getElementById('gatesBox').innerHTML;
   if (!/>scored</.test(box) || !/<b>2<\/b> <small class=muted>best 71<\/small>/.test(box)) throw new Error(`no scored count: ${box}`);
-  if (/batch 1/.test(box)) throw new Error('scores read over every batch are named as one batch\u2019s');
+  if (/campaign 1/.test(box)) throw new Error('scores read over every campaign are named as one campaign\u2019s');
   sandbox.GSD_APP.landscapePayload = { ...sandbox.GSD_APP.landscapePayload, revision: 'r-s2',
     gates_ledger: { ...ledger, decisions_read: 78, scored_from: ['1'], scored_at_least: true } };
   sandbox.GSD_APP.renderHome({ active: [], campaigns: [], runtime_counts: {}, compute_utilization: {}, rung_distribution: [] });
   box = getElementById('gatesBox').innerHTML;
-  if (!/scored <small class=muted>batch 1<\/small>/.test(box) || !/<b>\u22652<\/b>/.test(box)) throw new Error(`one batch's scores not named so: ${box}`);
+  if (!/scored <small class=muted>campaign 1<\/small>/.test(box) || !/<b>\u22652<\/b>/.test(box)) throw new Error(`one batch's scores not named so: ${box}`);
   sandbox.GSD_APP.landscapePayload = null;
 });
 
@@ -3561,7 +3571,7 @@ check('Home says which campaign it is loading and stops saying so when it has la
   }
   sandbox.GSD_APP.landWaiting = { campaign: '3', read: 7, of: 10 };
   sandbox.GSD_APP.markHomeLoading();
-  if (!/its landscape is on its way \(7 of 10 batches read\)/.test(getElementById('homeLoadingNote').innerHTML)) {
+  if (!/its landscape is on its way \(7 of 10 campaigns read\)/.test(getElementById('homeLoadingNote').innerHTML)) {
     throw new Error('a study says how many of its batches have their landscape');
   }
   sandbox.GSD_APP.landWaiting = null;
@@ -4013,7 +4023,7 @@ checkAsync('the Explorer draws every batch when the home view is All batches (it
       const select = getElementById(id);
       if (!select.options) select.options = [];
     }
-    if (!/all batches/.test(getElementById('explorerScopeOne').textContent)) {
+    if (!/all campaigns/.test(getElementById('explorerScopeOne').textContent)) {
       throw new Error(`the scope reads "${getElementById('explorerScopeOne').textContent}" where every batch is shown`);
     }
     await app.loadExplorer(true);
@@ -4095,6 +4105,10 @@ checkAsync('the reports page says late, not offline, while the API is busy, and 
 
 const FOCUS_PAGE = {
   contract: 'gsd-map-page-1', studies: [{ study: '174', campaigns: 11 }],
+  push: { contract: 'gsd-push-list-1', now: { law: 'e1'.repeat(32), campaign: '1', label: 'S174C1G100' },
+          pushed: [{ law: 'e1'.repeat(32), of: '1', label: 'S174C1G100', by: 'the operator', to: 4194304, ceiling: 4194304, since: '2026-11-20T07:00:00Z' },
+                   { law: 'e2'.repeat(32), of: '1', label: 'S174C1G7', by: 'class Kff5c0f: its central law, to the N limit', ceiling: 1048576, since: '2026-11-20T07:10:00Z' }],
+          done: [{ law: 'e3'.repeat(32), of: '8', label: 'S174C8G2', by: 'a lucky hit: random reads 1.621 at N=4,096', at_n: 65536, rule: 'ceiling', action: 'settled', ended_utc: '2026-11-20T08:26:02Z' }] },
   workload: { shares: { A: 0.5, N: 0.25, D: 0.25 }, split: 'A=2,D=1,N=1' },
   focus: {
     study: '174', stopped: false, campaigns: { N: '12', S: '13', D: '14' },
@@ -4141,10 +4155,11 @@ check('the Map page shows the law in focus, its rings, seeds, depth, regions, qu
                      'value="1e-9:4, 0.001:4, 0.1:8, 0.2:8"']],
     ['mapFocusList', ['C6-G1015', 'grown ring', 'N=64', 'C8-G2983', 'placed by hand', 'data-map-move=up', 'the suggested order',
                       'S176C15G3</a>', 'from S174C2G3187, 38 there', "38 <span class=muted", "in study 174's bundle", 'candidate=' + '56'.repeat(32) + '&amp;campaign=15']],
-    ['mapDepthList', ['C1-G6940', 'in the depth campaign', 'data-map-list="depth"']],
+    ['mapPushEnded', ['id=dexPushEnded', 'S174C8G2', 'a lucky hit', 'N=65,536', 'ceiling', '2026-11-20 08:26:02']],
     ['mapCurrent', ['C1-G6940', 'halving its boundaries', 'its exact parameters', 'its own seeds reproduced', 'between 0.25 and 0.3125']],
     ['mapRegions', ['GG#1', 'coupling degree_cube_sum', '1.100 to 1.300', '41 laws read its kind']],
-    ['mapDepth', ['262,144', 'C1-G6940']],
+    ['mapPush', ['id=dexPushList', 'S174C1G100', 'the operator', 'N=4,194,304', '<b>pushing now</b>', 'S174C1G7', 'its central law',
+                 'the N limit (N=1,048,576)', 'waiting', '2026-11-20 07:00:00']],
     ['mapQueue', ['C6-G1015', 'skip', 'put back', 'mapped \u00b7 GG#1']],
     ['mapDone', ['C2-G64', 'mapped as GG#1', 'sensitive to robust']]]) {
     for (const want of wants) {
@@ -4154,7 +4169,7 @@ check('the Map page shows the law in focus, its rings, seeds, depth, regions, qu
   }
   if (/focus now|stop the focus|mapSplit|type=range|mapLean/.test(html('mapQueue') + html('mapControls'))) throw new Error('the fleet\u2019s order replaces the slider, focus now, stop and the split');
   if (/depth 1 worker/.test(html('mapControls'))) throw new Error('the depth seeker is always one worker: the slider does not say so');
-  for (const id of ['mapCurrent', 'mapDepth', 'mapQueue', 'mapDone', 'mapFocusList', 'mapDepthList']) {
+  for (const id of ['mapCurrent', 'mapPush', 'mapPushEnded', 'mapQueue', 'mapDone', 'mapFocusList']) {
     if (!/<a class="candidate-link map-law" href="[^"]*candidate=/.test(html(id))) throw new Error(`${id}'s laws do not link to their law page: ${html(id).slice(0, 300)}`);
   }
   if (!/disabled/.test(html('mapFocusList').split('data-map-move=up')[1] || '')) throw new Error('the first law of a list cannot move up');
@@ -4270,7 +4285,7 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
   if (/seeded so far/.test(seedHtml)) throw new Error('a bundle is one row, not a row and a line of what was seeded');
   const controls = getElementById('mapControls').innerHTML;
   if (!/<details class=map-settings/.test(controls) || / open>/.test(controls.split('<summary>')[0])) throw new Error('the focus\u2019s settings are not folded away');
-  for (const want of ['how far from the law its neighbours are drawn', 'a law goes deeper only on the Top page', 'counts as inside it']) {
+  for (const want of ['how far from the law its neighbours are drawn', 'a law is pushed only from the push list', 'counts as inside it']) {
     if (!controls.includes(want)) throw new Error(`the settings do not say "${want}"`);
   }
   const open = { getAttribute: (k) => ({ 'data-map-do': 'open_import' })[k] || null };
@@ -4671,42 +4686,6 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
   const button = { getAttribute: (name) => (name === 'data-map-do' ? 'verify_again' : null) };
   if (JSON.stringify(map.bodyFor(button)) !== '{"do":"verify_again"}') throw new Error('the button asks to verify again');
   if (map.doneNote({ do: 'verify_again' }, { verify_again: { released: 37, zones: 40 } }) !== '37 zones of 40 set to run one reading again here') throw new Error('the page says what the button did');
-  const said = 'the read-in\u2019s laws run again from the new starts';
-  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, beside: { read_in: '8', starts: ['ladder', 'ring'], campaigns: [], said } }));
-  html = getElementById('mapSync').innerHTML;
-  if (!html.includes('id=dexBeside') || !html.includes(`data-map-do=beside title="${said}">run the ladder and ring beside the read-in</button>`)
-      || !html.includes("the ladder and ring have not run on the read-in's laws")) {
-    throw new Error(`956: the Dex page offers the ladder and the ring beside the read-in: ${html.slice(html.indexOf('dexBeside') - 40, html.indexOf('dexBeside') + 600)}`);
-  }
-  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, beside: { read_in: '8', starts: ['ladder', 'ring'], said,
-    campaigns: [{ campaign: '12', starts: ['ladder', 'ring'], laws: 334, read: 120, status: 'active' }] } }));
-  html = getElementById('mapSync').innerHTML;
-  if (html.includes('data-map-do=beside') || !html.includes("campaign 12: ladder and ring, <b>120</b> of 334 laws read to the read-in's size")) {
-    throw new Error(`956: once pressed the line says how far the new starts are read: ${html.slice(html.indexOf('dexBeside') - 40, html.indexOf('dexBeside') + 600)}`);
-  }
-  const pressed = { getAttribute: (name) => (name === 'data-map-do' ? 'beside' : null) };
-  if (JSON.stringify(map.bodyFor(pressed)) !== '{"do":"beside"}') throw new Error('956: the button asks for the new starts beside the read-in');
-  if (map.doneNote({ do: 'beside' }, { beside: { campaign: '12', created: true, starts: ['ladder', 'ring'], added: 334, laws: 334 } })
-      !== 'campaign 12, made now, runs ladder and ring beside the read-in: 334 laws added, 334 in all') throw new Error('956: the page says what the button did');
-  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, beside: null }));
-  if (getElementById('mapSync').innerHTML.includes('dexBeside')) throw new Error('956: a folder with no read-in offers no new starts beside it');
-  const priced = { laws: 296, readings: 505, chain_seconds: 376920, on_the_list: 0, done: 0, said: 'each law of the dex run once more here',
-                   by_n: { 16384: { readings: 234, chain_seconds: 72360 }, 65536: { readings: 231, chain_seconds: 207360 } } };
-  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, recompute: priced }));
-  html = getElementById('mapSync').innerHTML;
-  if (!html.includes('id=dexRecompute') || !html.includes('505 readings of 296 laws hold the chain from empty alone, about 105 chain-hours as recorded')
-      || !html.includes('data-map-do=recompute title="each law of the dex run once more here">recompute them on the push list</button>')) {
-    throw new Error(`957: the Dex page prices the recompute and offers it: ${html.slice(html.indexOf('dexRecompute') - 40, html.indexOf('dexRecompute') + 600)}`);
-  }
-  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, recompute: Object.assign({}, priced, { on_the_list: 280, done: 16 }) }));
-  html = getElementById('mapSync').innerHTML;
-  if (html.includes('data-map-do=recompute') || !html.includes('<b>16</b> done, 280 on the push list')) throw new Error('957: once pressed the line says how far the recompute is');
-  map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded, recompute: { laws: 0, readings: 0, chain_seconds: 0, on_the_list: 0, done: 0 } }));
-  if (getElementById('mapSync').innerHTML.includes('dexRecompute')) throw new Error('957: with every start read there is nothing to recompute');
-  if (JSON.stringify(map.bodyFor({ getAttribute: (name) => (name === 'data-map-do' ? 'recompute' : null) })) !== '{"do":"recompute"}') throw new Error('957: the button asks for the recompute');
-  if (map.doneNote({ do: 'recompute' }, { recompute: { added: 295, listed_already: 1, not_held_here: 0 } }) !== '295 laws put on the push list for the recompute, 1 on it already') {
-    throw new Error('957: the page says what the button did');
-  }
   map.render(Object.assign({}, FOCUS_PAGE, { sync: null }));
   if (!getElementById('mapSync').innerHTML.includes('nothing to sync')) throw new Error('a folder with no dex says there is nothing to sync');
   const strip = (cells) => ['empty', 'given', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'].map((name, i) => [name].concat(cells[i]));
@@ -5108,7 +5087,7 @@ check('one set of filters picks the laws of the landscape and the Top 100 by kin
   app.chooseFilter({ target: { id: 'filterBatch', value: '2', dataset: {} } });
   if (keep() !== 'e') throw new Error(`batch 2, not settled, kept ${keep()}`);
   app.renderFilters(points);
-  if (!getElementById('homeFilters').innerHTML.includes('<b>1</b> of 5 laws: batch C2, not settled')) throw new Error('the line does not say what is chosen');
+  if (!getElementById('homeFilters').innerHTML.includes('<b>1</b> of 5 laws: campaign C2, not settled')) throw new Error('the line does not say what is chosen');
   app.clearFilters();
   if (app.homeFilter.off.size || app.homeFilter.kind) throw new Error('clear left a filter on');
 });
