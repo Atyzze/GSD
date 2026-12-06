@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import median_or_none as _median
+
 import copy
 import json
 import math
@@ -137,14 +139,6 @@ def run_one(n: int, seed: int, way: str, beta: float | None, sweeps: int, ladder
 
 def temperature(beta: float | None) -> str:
     return ZERO if beta is None else f"{float(beta):g}"
-
-
-def _median(values: list[float]) -> float | None:
-    ordered = sorted(values)
-    if not ordered:
-        return None
-    middle = len(ordered) // 2
-    return float(ordered[middle]) if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2.0
 
 
 def key_of(record: dict) -> tuple:

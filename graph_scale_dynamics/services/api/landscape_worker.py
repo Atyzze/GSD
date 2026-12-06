@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.files import staged_file
+
 from graph_scale_dynamics.domain.model import ensemble_code
 from graph_scale_dynamics.dsl.dsl import dynamics_record
 from graph_scale_dynamics.scaleflow.flow import summary_dimensions as _summary_dims
@@ -7,7 +9,6 @@ import argparse
 from datetime import datetime, timezone
 import json
 import math
-import os
 from pathlib import Path
 
 from graph_scale_dynamics.db.repo import Repo
@@ -688,10 +689,6 @@ def main(argv=None) -> int:
 
     target = Path(args.output)
     meta_target = Path(args.meta)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    body_tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
-    meta_tmp = meta_target.with_name(f".{meta_target.name}.{os.getpid()}.tmp")
-    body_tmp.write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     meta_payload = {
         "campaign_id": payload["campaign_id"],
         "revision": payload["revision"],
@@ -701,9 +698,9 @@ def main(argv=None) -> int:
         "contract": payload["contract"],
         **({"inputs": args.inputs} if args.inputs else {}),
     }
-    meta_tmp.write_text(json.dumps(meta_payload, separators=(",", ":"), allow_nan=False), encoding="utf-8")
-    os.replace(body_tmp, target)
-    os.replace(meta_tmp, meta_target)
+    with staged_file(meta_target) as meta_tmp, staged_file(target) as body_tmp:
+        body_tmp.write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+        meta_tmp.write_text(json.dumps(meta_payload, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     return 0
 
 

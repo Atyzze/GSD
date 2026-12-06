@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import json
+from graph_scale_dynamics.operations import failures
 
-from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.db.control_documents import ControlDocument
 
 CONTRACT = "gsd-ticks-1"
 FLAG, EVER_FLAG = "controller_ticks_failing", "controller_ticks_failed"
@@ -12,11 +12,7 @@ OWN_FILE = "ticks.py"
 
 
 def _read(repo, flag: str) -> dict:
-    try:
-        found = json.loads(repo.get_flag(flag, "") or "{}")
-    except (TypeError, ValueError):
-        return {}
-    return found if isinstance(found, dict) else {}
+    return ControlDocument(repo, flag, default={}).read()
 
 
 def failing(repo) -> dict:
@@ -28,50 +24,27 @@ def ever(repo) -> dict:
 
 
 def _settled(repo) -> None:
-    roll_back = getattr(getattr(repo, "conn", None), "rollback_if_open", None)
-    if callable(roll_back):
-        try:
-            roll_back()
-        except Exception:  # noqa: BLE001
-            pass
+    failures.settled(repo)
 
 
 def place_of(exc: BaseException) -> str | None:
-    import traceback
-
-    from graph_scale_dynamics.operations import step_parts
-    frames = [frame for frame in traceback.extract_tb(exc.__traceback__)
-              if step_parts.PACKAGE in str(frame.filename)
-              and not str(frame.filename).endswith((OWN_FILE, step_parts.OWN_FILE))]
-    if not frames:
-        return None
-    last = frames[-1]
-    path = str(last.filename).replace("\\", "/").split(step_parts.PACKAGE + "/", 1)[-1]
-    return f"{path}, {last.name}, line {last.lineno}"
+    return failures.place_of(exc, exclude=(OWN_FILE, "step_parts.py"))
 
 
 def note(repo, tick: str, exc: BaseException) -> dict:
-    from graph_scale_dynamics.operations import step_parts
     _settled(repo)
-    now = failing(repo)
-    seen = now.get(tick) or {}
-    found = {"since": seen.get("since") or utc_now(), "last": utc_now(), "times": int(seen.get("times") or 0) + 1,
-             "error": step_parts.error_of(exc), "where": place_of(exc)}
-    now[tick] = found
-    repo.set_flag(FLAG, json.dumps(now, sort_keys=True))
-    kept = ever(repo)
-    kept["times"] = int(kept.get("times") or 0) + 1
-    kept.setdefault("first", found["last"])
-    kept.setdefault("ticks", {})[tick] = int((kept.get("ticks") or {}).get(tick) or 0) + 1
-    kept.update(last=found["last"], error=found["error"], where=found["where"], tick=tick)
-    repo.set_flag(EVER_FLAG, json.dumps(kept, sort_keys=True))
+    now, kept = failing(repo), ever(repo)
+    tracker = failures.FailureTracker(now, kept, counts="ticks", latest_name="tick", exclude=(OWN_FILE, "step_parts.py"))
+    found = tracker.record(tick, exc)
+    ControlDocument(repo, FLAG).write(now, sort_keys=True)
+    ControlDocument(repo, EVER_FLAG).write(kept, sort_keys=True)
     return found
 
 
 def passed(repo, tick: str) -> None:
     now = failing(repo)
-    if now.pop(tick, None) is not None:
-        repo.set_flag(FLAG, json.dumps(now, sort_keys=True) if now else "")
+    if failures.FailureTracker(now, {}, counts="ticks").clear(tick):
+        ControlDocument(repo, FLAG).write(now, clear_empty=True, sort_keys=True)
 
 
 def run(repo, log, tick: str, act, *, event: str, errors=(Exception,)):

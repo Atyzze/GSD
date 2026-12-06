@@ -1,22 +1,14 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.records import parse_iso_time as _parse_utc
+
 import re
 from collections import Counter, defaultdict
-from datetime import datetime
 
 from graph_scale_dynamics.domain.model import utc_now
 
 CEILING = re.compile(r"RSS (\d+) bytes >= (\d+) bytes")
 GIB = 1024 ** 3
-
-
-def _parse_utc(value: str | None):
-    if not value:
-        return None
-    try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
-        return None
 
 
 def _later(wake, now) -> bool:

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import re
 
+from graph_scale_dynamics.domain.campaign import CampaignDescriptor
+
 CONTRACT = "gsd-law-code-1"
 _PARSE = re.compile(r"^(?:s(?P<study>[a-z0-9._]+?)-?)?c(?P<campaign>\d+)-?"
                     r"(?:g-?(?P<graph>\d+)|(?P<law>[0-9a-f]{6,64}))$")
@@ -52,9 +54,7 @@ def study_of(repo, campaign_id, known: dict | None = None):
     if known is not None and key in known:
         return known[key]
     campaign = repo.campaign(key) if callable(getattr(repo, "campaign", None)) else None
-    design = ((campaign or {}).get("spec") or {}).get("study_design") or {}
-    study = design.get("study") or (design.get("beside") or {}).get("study")
-    study = None if study in (None, "") else str(study)
+    study = CampaignDescriptor.from_row(campaign).label_study
     if known is not None:
         known[key] = study
     return study

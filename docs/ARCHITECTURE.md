@@ -397,6 +397,30 @@ cancelling out of the other set; the block keeps them as `late_change` (`late-ch
 `(|end| - |added|) / (|end| + |removed|)` (`engine.late_edge_overlap`), the overlap a copy of the graph at that move
 would give, exactly. No graph is copied at any size; the chain record keeps the change's size and overlap.
 
+**One envelope validation contract** (971). `artifact_store/envelope.validate_raw_envelope` is used by
+both ordinary readers and streaming publication. `canonical_edges` checks the same integer endpoint and ordering
+rules for both edge indexes. The streaming index uses sorted unsigned 64-bit keys and bounded search batches for
+late-change relations, with exact pairs beyond the key range; ordinary readers use sets. Both validate the declared
+chain and checkpoint names, final graph counts and degree, trajectory list, provenance and finite values before
+publication. `retention.degree_histogram` supplies the streaming path's compact array histogram. The artifact and
+checkpoint schemas and serialized valid payloads are unchanged; invalid historical artifacts are not rewritten.
+
+**The study's state is written by one at a time** (974, 983, `db/control_documents.py`). Every function that loads
+the state, changes it and saves it (`focus.step` and the controller's five other passes; the operator's sixteen
+actions) runs under one session advisory lock, `control document:study_focus`, from load to save; a call inside a
+call takes it once. The controller's pass waits for it (`patient_pass`: a poll every half second, its heartbeat
+written meanwhile) and its log says at most once a minute how long the locks were held and waited for
+(`study_lock`). An action waits no longer than the connection's `lock_timeout` and then raises `StudyBusy`, which
+`/api/focus` answers 503 with the words to ask again. A repository with no advisory lock (a test's) takes none.
+Every service of a folder runs one build: a writer from before 974 does not take the lock.
+
+**A confirmation by counters** (972, 983, `dex.verify`, `register.counter_agreement`). A law's chains run here are
+compared with every recorded run of the same law, size, seed, start and length. Confirmed: at least one agrees,
+none differs, and no two records of one chain disagree; coverage (`chains`, `other_length`, `complete`) is carried
+and decides nothing. A reading set beside a record (`observability/reading_comparison.compare`) verifies only at
+one size, over a start both hold and with every probe present, else it is "insufficient evidence"; what reads
+apart is still listed, a missing probe and another size among it (`fingerprint.differs`, `register.reads_as`).
+
 **No final graph** (797, the operator's of 2026-11-14 14:33: a chain's edges take far more room than anyone reads). The
 chain record (`chain-record-4`, `artifact_store/chain_record.py`) keeps each chain's graph as its edge count and the
 SHA-256 of its sorted edge list (each edge low end first, the list in order, as little-endian 64-bit words:
@@ -1471,7 +1495,10 @@ each zone's central law at its deepest size (the push's campaign, else its own) 
 (d_s, d_V, d_w), and groups the cards greedily by `alike`. `kappa_seconds.scan` reads each measurement's
 `health.rung_terminal.work.units` beside the curvature's seconds and keeps the largest a size.
 
-**The dex of contract 3** (946, `operations/dex3.py`, `gsd-dex-3`). A folder writes its dex in contract 3; every
+**The dex of contract 3** (946, `operations/dex3.py`, `gsd-dex-3`). A folder writes its dex in contract 3 (contract
+4, 972, `dex3.ROOTED`, is the same archive with its root hash over the whole manifest, written only by
+`tools/dex.py convert --to 4` and read from 972 on; in both a table whose rows, columns or absent places are not
+the manifest's is refused); every
 reader still goes through `dex.files`, which reads a contract-3 dex, folder or archive, back into the files of
 `gsd-dex-2` (`dex3.unpack`, checked first against every table's sha256 and the manifest's root hash), so nothing
 past it knows which it read. The archive holds `manifest.json` (the contract, who made it, the science, the

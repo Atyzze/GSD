@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.files import atomic_write
+
 import json
-import os
 import shutil
 import time
 from pathlib import Path
@@ -33,11 +34,7 @@ def _utc_now() -> str:
 
 
 def _atomic_write(path: Path, data: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    with open(tmp, "wb") as handle:
-        handle.write(data)
-    os.replace(tmp, path)
+    atomic_write(path, data)
 
 
 def _discard(target: Path) -> None:

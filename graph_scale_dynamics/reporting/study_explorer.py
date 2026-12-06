@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import parse_finite_number as _num
+
 import base64
 import gzip
 import json
-import math
 from html import escape
 from pathlib import Path
 
@@ -85,14 +86,6 @@ def ceiling(paths: list) -> dict:
         out[str(n)] = {"laws": len(values), "max": round(values[-1], 3),
                        "p99": round(values[min(len(values) - 1, int(0.99 * len(values)))], 3)}
     return out
-
-
-def _num(value) -> float | None:
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return number if math.isfinite(number) else None
 
 
 def _round(value, digits: int):

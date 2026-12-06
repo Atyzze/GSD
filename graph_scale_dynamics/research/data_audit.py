@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.records import gzip_json_rows as rows
+
 import collections
-import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -11,13 +12,6 @@ SCIENCE = ("d_s", "d_V", "d_B", "d_w", "mean_degree", "half_volume_radius", "con
            "two_core_fraction", "small_world_fraction", "effective_samples")
 CHAIN_BITS = ("law", "n", "seed", "chain", "moves", "accepted_moves", "final_edges", "max_degree", "work_units")
 FROM_N = 4096
-
-
-def rows(path: Path):
-    with gzip.open(path, "rt", encoding="utf-8") as handle:
-        for line in handle:
-            if line.strip():
-                yield json.loads(line)
 
 
 def duplicates(root: Path) -> dict:

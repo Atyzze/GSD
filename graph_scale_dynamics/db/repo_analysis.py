@@ -6,7 +6,7 @@ import time
 
 from graph_scale_dynamics.domain.model import EVIDENCE_SUMMARY_CONTRACT, utc_now
 from graph_scale_dynamics.observability.faults import hit as fault_hit
-from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, _probe_seconds_columns, analysis_runnable_candidate_sql, runnable_candidate_sql
+from graph_scale_dynamics.db.repo_shared import release_deadline, TERMINAL_STATES, _probe_seconds_columns, analysis_runnable_candidate_sql, runnable_candidate_sql
 
 
 class AnalysisStore:
@@ -856,11 +856,7 @@ class AnalysisStore:
                                owner: str, claim_token: str,
                                defer_seconds: int | None = None) -> bool:
         now = utc_now()
-        next_attempt = None
-        if defer_seconds is not None and int(defer_seconds) > 0:
-            next_attempt = time.strftime(
-                "%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + int(defer_seconds))
-            )
+        next_attempt = release_deadline(defer_seconds)
         return self._write(
             "UPDATE analysis_queue SET status=CASE WHEN EXISTS (SELECT 1 FROM campaigns c "
             "JOIN campaign_candidates cc ON cc.campaign_id=analysis_queue.campaign_id "

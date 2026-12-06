@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import math
+from graph_scale_dynamics.domain.numeric import parse_finite_number as _num
+
 from html import escape
 from pathlib import Path
 
@@ -24,14 +25,6 @@ background:var(--chip);border:1px solid var(--line)}code{font-size:12px}
 table.laws thead{display:none}table.laws tr{border-bottom:1px solid var(--line);padding:8px 0}table.laws td{border:0;
 padding:1px 0;text-align:left}table.laws td[data-l]::before{content:attr(data-l) " ";color:var(--muted)}}
 """
-
-
-def _num(value) -> float | None:
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return number if math.isfinite(number) else None
 
 
 def _int(value) -> str:

@@ -1,19 +1,12 @@
 from __future__ import annotations
 
-import math
+from graph_scale_dynamics.domain.numeric import parse_finite_number as _num
+
 from pathlib import Path
 
 from graph_scale_dynamics.research.refused_rungs import masked
 
 PATH_FIELDS = ("d_s", "d_V", "d_B", "d_w", "k")
-
-
-def _num(value) -> float | None:
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return number if math.isfinite(number) else None
 
 
 def law_paths(source: Path, *, ids: bool = False, refused_too: bool = False) -> list:

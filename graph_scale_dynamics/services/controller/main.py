@@ -5,6 +5,7 @@ import json
 import time
 from pathlib import Path
 
+from graph_scale_dynamics.db import control_documents
 from graph_scale_dynamics.db.connection import DatabaseOperationalError
 from graph_scale_dynamics.db.repo import Repo, retryable_db_error
 from graph_scale_dynamics.domain.cadence import idle_backoff, ticks
@@ -17,6 +18,7 @@ from graph_scale_dynamics.services.controller.engine_campaign import run_engine_
 
 TERMINAL = TERMINAL_CANDIDATE_STATES
 IDLE_REST_CEILING_SECONDS = ticks(4)
+STUDY_LOCK_SAID_EVERY = ticks(15)
 
 
 _FINISHED = {"done", "failed", "cancelled", "lost"}
@@ -153,6 +155,8 @@ def main(argv=None) -> int:
     wakes = {"notified": 0, "rest_ran_out": 0}
     passes_total = passes_idle = 0
     last_work: dict = {}
+    lock_spans: list[dict] = []
+    lock_said = time.monotonic()
     try:
         while True:
             try:
@@ -189,8 +193,15 @@ def main(argv=None) -> int:
                                          "rest_seconds": rest, "wakes": dict(wakes),
                                          "passes_total": passes_total, "passes_idle": passes_idle,
                                          "last_working_pass": last_work})
-                finish_pass(repo, log, active, root=Path(args.var).resolve().parent,
-                            blobs=Path(args.blobs) if args.blobs else None)
+                with control_documents.patient_pass(
+                        lambda: repo.heartbeat(service, {"waiting_for": "the study's state"})) as spans:
+                    finish_pass(repo, log, active, root=Path(args.var).resolve().parent,
+                                blobs=Path(args.blobs) if args.blobs else None)
+                lock_spans.extend(spans)
+                if lock_spans and time.monotonic() - lock_said >= STUDY_LOCK_SAID_EVERY:
+                    log.write("study_lock", **control_documents.summed(lock_spans))
+                    lock_spans.clear()
+                    lock_said = time.monotonic()
                 if not repo.fleet_has_work(ANALYSIS_VERSION):
                     log.write("exit", reason="no active campaigns, analysis backlog, or control events remain")
                     return 0

@@ -90,6 +90,11 @@ sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 
+const candidateGetElement=documentStub.getElementById;
+documentStub.getElementById=id=>id==='gsdSystemHeader'?null:candidateGetElement(id);
+vm.runInContext(fs.readFileSync(path.join(uiDir,'system.js'),'utf8'),sandbox,{filename:'system.js'});
+documentStub.getElementById=candidateGetElement;
+
 const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
 const inline = [...page.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
   .map((m) => m[1])

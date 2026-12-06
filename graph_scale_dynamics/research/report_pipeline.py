@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.json_values import report_json as _json_safe_report_value
+
+from graph_scale_dynamics.infrastructure.records import parse_iso_time as _parse_utc
+
+from graph_scale_dynamics.domain.numeric import finite_number as _num
+
 from collections import Counter, defaultdict
-from datetime import date, datetime, time
-from decimal import Decimal
 import math
-from pathlib import Path
-from uuid import UUID
 import json
 import statistics
 
@@ -50,10 +52,6 @@ def _json(row, key):
         return {}
 
 
-def _num(value):
-    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)) else None
-
-
 def _dist(values):
     clean = sorted(v for value in values if (v := _num(value)) is not None)
     if not clean:
@@ -62,15 +60,6 @@ def _dist(values):
         return clean[min(len(clean)-1, max(0, math.ceil(p * len(clean))-1))]
     return {"count": len(clean), "min": clean[0], "median": statistics.median(clean),
             "p90": pct(0.90), "max": clean[-1]}
-
-
-def _parse_utc(value: str | None):
-    if not value:
-        return None
-    try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
-        return None
 
 
 def _seconds_between(a, b):
@@ -929,27 +918,6 @@ def _report_n(snapshot):
 
 def _report_p(snapshot):
     return build_compute_efficiency_report(snapshot)
-
-
-def _json_safe_report_value(value):
-    if isinstance(value, Decimal):
-        if not value.is_finite():
-            return None
-        integral = value.to_integral_value()
-        return int(integral) if value == integral else float(value)
-    if isinstance(value, float):
-        return value if math.isfinite(value) else None
-    if isinstance(value, (datetime, date, time)):
-        return value.isoformat()
-    if isinstance(value, UUID):
-        return str(value)
-    if isinstance(value, Path):
-        return str(value)
-    if isinstance(value, dict):
-        return {str(key): _json_safe_report_value(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple, set)):
-        return [_json_safe_report_value(item) for item in value]
-    return value
 
 
 def _report_decision_engine(snapshot: dict) -> dict:

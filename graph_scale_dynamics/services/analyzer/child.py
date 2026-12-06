@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.json_values import preserve_json_keys as _json_safe
+
 import json
-import math
 try:
     import resource
 except ImportError:  # pragma: no cover
@@ -27,16 +28,6 @@ from graph_scale_dynamics.domain.version import (
     runtime_fingerprint, verify_runtime_fingerprint,
 )
 from graph_scale_dynamics.observability.child_diagnostics import enable_fatal_tracebacks, write_terminal_receipt
-
-
-def _json_safe(value):
-    if isinstance(value, float):
-        return value if math.isfinite(value) else None
-    if isinstance(value, dict):
-        return {key: _json_safe(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_json_safe(item) for item in value]
-    return value
 
 
 def _failure(path: Path | None, stage: str, exc: BaseException, *, retryable: bool) -> None:

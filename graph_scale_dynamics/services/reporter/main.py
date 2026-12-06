@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.files import atomic_write
+
 import json
 import os
 from pathlib import Path
@@ -22,18 +24,10 @@ UNCHANGED_WRITES_SKIPPED = 0
 
 def _atomic_text(path: Path, text: str) -> None:
     global UNCHANGED_WRITE_BYTES_SKIPPED, UNCHANGED_WRITES_SKIPPED
-    path.parent.mkdir(parents=True, exist_ok=True)
     encoded = text.encode("utf-8")
-    try:
-        if path.stat().st_size == len(encoded) and path.read_bytes() == encoded:
-            UNCHANGED_WRITE_BYTES_SKIPPED += len(encoded)
-            UNCHANGED_WRITES_SKIPPED += 1
-            return
-    except OSError:
-        pass
-    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    tmp.write_bytes(encoded)
-    os.replace(tmp, path)
+    if not atomic_write(path, encoded, skip_unchanged=True):
+        UNCHANGED_WRITE_BYTES_SKIPPED += len(encoded)
+        UNCHANGED_WRITES_SKIPPED += 1
 
 
 def _atomic_json(path: Path, payload: dict) -> None:

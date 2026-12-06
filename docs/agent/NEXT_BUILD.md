@@ -1,95 +1,63 @@
-# The next build is 971
+# The next build is 985
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 971, the pass for what is said or made twice
+## Where to begin: 985, the dashboard's door
 
-**Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00; again 2026-12-05 21:37
-and 23:26: "the handover build for this convo/context, so a new agent knows where we're at and whats running"):
-bring it up by `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In
-five minutes"), this page whole, `docs/agent/STUDY_187_READING.md` whole, and `CLAUDE.md`'s rules for a shared
-repository. 871 to 970 are made and on `main` (959 to 970 merged together on 2026-12-06, one commit a build); a
-session from an archive compares its pages with `main` before it writes what GitHub holds.
+**Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00; 2026-12-05 21:37 and
+23:26; again 2026-12-06 14:25: "make the handover build instead that prepares the build archive for the next agent
+context"): bring it up by `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`,
+`docs/agent/HANDOFF.md` ("In five minutes"), this page whole, `docs/agent/PLAN_985_993.md` whole (the plan in full,
+and what was found behind each of the operator's points of 2026-12-06), `docs/agent/STUDY_187_READING.md` whole, and
+`CLAUDE.md`'s rules for a shared repository. 871 to 984 are made; 871 to 970 are on `main` (959 to 970 merged together
+on 2026-12-06, one commit a build); 983 and 984 wait together on `build-984`, one commit a build, theirs to merge; 971
+to 982, another context's candidates, were never pushed and are held by 983, which repaired and gated them. A session
+from an archive compares its pages with `main` before it writes what GitHub holds. 984 is the handover: documents
+only.
 
-**What is running** (2026-12-05 23:30 local). **Study 187 runs on build 969** on the operator's host, in
-`/data/projects/GSD/187/main`, since 22:07:17Z, with `dex_186_2026-12-05T09-49-33Z` read in. It is its second start:
-the first, on 968, stood still (969's notes). Its bundle of 22:15Z, eight minutes in, reads as it should: the verify
-campaign (10) running on every worker, the step never failed, nothing judged yet; at 22:27Z the Dex page showed the
-first zone verified to the bit and the last size of the verify 38% done. Its criterion is
-`study_187_criterion_4.json`. 970 changes nothing 187 computes; whether it goes into the running folder is the
-operator's (the page's fixes would show; the start's fix matters only to the next study).
+**What is running** (2026-12-06 13:44 local, from the operator and its bundle of 12:31Z). **Study 187 runs on build
+969** on the operator's host, in `/data/projects/GSD/187/main`, since 2026-12-05 22:07:17Z, with
+`dex_186_2026-12-05T09-49-33Z` read in. **Its zoning says it is done** (07:02Z): it draws blind and pushes one law
+(S187-Z13-G0 at N=1,048,576), and the operator leaves it so "until we have 'study' 188 ready to go". Its bundle of
+12:31Z is the one its criterion judges; read at 984, 13 of 14 hold and P1 fails on its wording
+(`docs/agent/STUDY_187_READING.md`, "Read at 984"); the judged reading is not committed. Neither 970 nor 983 is in the
+running folder: a build goes into a folder only with every service of it at once.
 
-**The first message of a new session**: ask how 187 stands (which phase the Dex page shows, whether anything stands
-still) and for four files by name (the tree holds none): 187's newest bundle, the dex its folder writes,
-`dex_186_2026-12-05T09-49-33Z` and `study_186_2026-12-05T11-57-10Z`. Read the bundle before anything else
-(`docs/agent/STUDY_187_READING.md`): 187 takes paths no study took before (its second size on seed 3, its zone
-search on seeds 3 to 5), and none of those was rehearsed.
+**The first message of a new session**: ask how 187 stands and for its files by name (the tree holds none, and a file
+does not carry over): `dex_186_2026-12-05T09-49-33Z`, the record 187 read in (at 984 the operator sent the dex of
+00:16Z, which a judged reading cannot name); 187's bundle of 12:31Z and its dex of 12:36Z again, and
+`study_186_2026-12-05T11-57-10Z`. A newer bundle of 187 is read too, as a progress reading.
 
-## The plan for 971 to 974
+## The plan from 985
 
-The numbers go in the order the builds are made; the order is what each waits on. The operator's files do not carry
-over between sessions: ask for them again by name (asking for a bundle is fine; never ask them to run a command).
-Each build also takes the operator's points of its day first, and 187's bundles are read as they come, whatever the
-build in hand: a progress reading needs no build.
+Eight builds, then a handover (the operator, 2026-12-06 13:44: "new roadmap please + with 8 planned builds and a 9th
+handover build"; at 14:25 the handover first, as 984). Each build in full, with what was found in the code and in
+187's bundle behind it and what is the operator's to decide: `docs/agent/PLAN_985_993.md`. The numbers go in the order
+the builds are made; the operator's points of a day come first; a file is asked for by name, a command never.
 
-**971: the pass for what is said or made twice** (the operator, 2026-12-05 23:29, on the Dex page listing the same
-eleven laws twice: "I reaaaaally feel like doing a deep pass to check for general redundancy like this and spot other
-inconsistencies where we've bolted together parts that can instead be unified as a whole, better"). In this order:
+| build | what | waits on |
+|---|---|---|
+| 985 | **The door, kept simple**: the browser keeps the admin token, so a new tab is admin already; `?snek=` the lighter login, for a while; one passphrase file for every study's folder; a wrong guess slowed. A refused press says why in its row; a standing control's page says what it is | nothing |
+| 986 | **Starts by choice**: on a law's page a box a start; they filter the plots, and a press for seeds or a push runs the ticked starts only. The blind draw is untouched | nothing |
+| 987 | **187 judged whole**, by its fourth criterion; and the list of what is said or made twice, sent before any change | `dex_186_2026-12-05T09-49-33Z` |
+| 988 | **The zone made solid**: an edge inside the first step halved as any other; a term that is no part of the core gives the law without it, stepped on the rest; the central law read on both sides | nothing |
+| 989 | **The pages**: the composition drawn as a balance, its plus terms against its minus; the zone's table says whose values it shows and the bracket an edge lies in; the page items of 987's list | the list answered |
+| 990 | **One name a law**: its hash, the first 8 and the last 8, with its class; a code is its history | the operator's word |
+| 991 | **The dex as the root**: a zone one entry around its central law; what a dex records of a zone; one claim a law and size; the base rungs run again from the dex alone | the operator's word |
+| 992 | **Study 188 designed**: perhaps no new question (the operator: "solidify the existing logic"); its criterion committed, its reader run dry on 187, the study started once here | 988 to 991 |
+| 993 | **The handover** | |
 
-1. **The inventory, before any change.** Walk every page against a running study (187's bundle, the operator's
-   screenshots) and the code behind it, and list each fact shown twice and each thing defined in more than one
-   place, with its homes and the one home proposed. Send the operator the list, the page items with a picture in
-   words of before and after: what they see is theirs to decide.
-2. **What is already known**, to start the list:
-   - the Dex page's "Working now": a table by law and, under it, "each run under way", the same rows whenever each
-     law has one run (the operator's case); and the same counts said in the phase table, the cards and the line
-     under them ("125 of 341 laws run here" three times);
-   - **a focus campaign's part is known in six places**, and 187 stood still because one letter was missing from
-     three of them: `modes.ZONE_PARTS`, `work_groups` (`ZONE_PARTS`, `VERIFY_PART`, `tier_of` and the same order
-     again as SQL, `TIER_SQL`), `zone_search.OWNED`, `zone_live.roles_of`, `app.js` (`CAMPAIGN_ROLE`, `LAW_GROUPS`),
-     `observability/study_hours.NAMES`. One table of parts (mode, tier, owner, role, the page's word) that each reads;
-   - three views of the work under way, each with its own rows: Home's "Now researching", the Dex page's "Working
-     now", the Top page;
-   - the readers stacked on one another (`study_187_reading` on 185's on 184's: `B.B.B.second_of`), each with
-     bands as constants beside the criterion that states them;
-   - two comparisons of rung readings (`study_compare.rungs`, the first reading listed; `study_187_reading.
-     rung_readings`, any);
-   - names from before 967 that bundles still carry (`depth_now`, `depth_done`, `depths`, the plan's `depth`, group
-     D; the views `batches` and `batch_laws`);
-   - the dex check and the grouping each on a clock of 60 seconds of its own, so a phase can wait a minute for the
-     next (970 took the largest such wait out, the verify behind three laws);
-   - an event written again for a fact already said: 187's `focus.json` holds "cannot_run" for one law three times
-     in five minutes.
-3. **Then unify, a small build at a time**, the pages first (cheap, seen at once), then the table of parts. Each
-   says which outputs move (none should), and any that touches what the fleet may run is started once in the
-   sandbox (`docs/agent/ENVIRONMENT.md`, section 9) before it is delivered.
-**Acceptance (971)**: the inventory sent and answered; what is unified has one home and a test that fails when a
-second appears; no output of a law moves; the full lane.
+**Acceptance, every build**: what it says is done is shown by a test or by a run here; no output of a law moves unless
+its notes name it; a build that touches what the fleet may run is started once in the sandbox before it is delivered;
+the full lane. Each build's own is in the plan's page, under "The eight builds".
 
-**972: 187 judged whole.** Waits on the first bundle and dex after its zoning says done, or 16 hours after its
-second size began; if they come first, this comes first. Everything it needs is in
-`docs/agent/STUDY_187_READING.md`. `--judged` writes `graph_scale_dynamics/resources/readings/study_187_judged.json`,
-pinned and held by a test as 186's is. **Acceptance (972)**: the judged reading committed, by the fourth criterion
-and no other; S1 to S3 said first; every law S3 does not judge named with its cause; a failure read before it is
-believed; the full lane.
-
-**973: what a dex records of a zone, on the operator's word.** A dex keeps a zone's first mapping (958 saw it for
-186's P5, 968 for 187's P11): 45 of the 50 zones dex 186 records edges for carry the edges of studies 178 to 184,
-and on the same seeds 185 and 186 each found about 45% of those elsewhere while 186 found all 73 of 185's own.
-Whether the dex records the latest search, both, or stays as it is, is theirs to say, with 187's P11 in hand.
-
-**974: the run without a dex, designed.** A fresh folder, no dex read in, the blind draw and the zoning from
-nothing: does a study that starts from nothing reach the classes and zones the dex holds, and at what cost? Its
-criterion committed before it runs, its numbers from 186 and 187, its reader run dry on the study before it (968)
-and the study itself started once in the sandbox (969). Then the replications (`docs/RESEARCH_METHOD.md`, "The
-papers read", by `tools/replication.py`) and the short paper's draft (`docs/paper/GSD_PAPER.md`).
-
-**Standing, any build**: each build goes up as its branch `build-<N>` and a pull request against `main` once its
-gate passes ("How to make a build"; the operator, 2026-11-29 12:56: "push them to github too when finished a build,
-so that I can merge it"); the operator's points of a day come before the plan; a study is never read on another
-criterion than the one committed before its run. The gate's time is not cut yet (966's notes: run each lane by
-itself with pytest's `--durations` first).
+**Standing, any build**: the engines' two faults, which no request of ours can reach (`docs/agent/PLAN_985_993.md`,
+"The engines' doors"; the Rust half is frozen, on the operator's word); one table of a campaign's parts, the code side
+of the pass; each build goes up as its branch `build-<N>` and a pull request against `main` once its gate passes ("How
+to make a build"; the operator, 2026-11-29 12:56: "push them to github too when finished a build, so that I can merge
+it"); a study is never read on another criterion than the one committed before its run; the gate's time is not cut yet
+(966's notes).
 
 ## Reading a study's bundle
 

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import finite_number as _number
+
 import bisect
 import math
 
@@ -10,12 +12,6 @@ COURSE_POINTS = 40
 STRUCTURE_POINTS = 12
 COURSE_FIELDS = ("sweep", "energy_per_node", "mean_degree")
 STRUCTURE_FIELDS = ("sweep", "triangles_per_node", "largest_component_share")
-
-
-def _number(value) -> float | None:
-    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)):
-        return float(value)
-    return None
 
 
 def _short(value: float | None, digits: int = 5) -> float | None:

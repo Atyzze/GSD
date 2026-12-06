@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import parse_finite_number as _finite
+
 import math
 
 from graph_scale_dynamics.research.refused_rungs import masked
@@ -9,15 +11,6 @@ CONTRACT = "gsd-density-coupling-1"
 MIN_READINGS = 20
 
 OUTLIER_FLOORS = 1.0
-
-
-
-def _finite(value):
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return number if math.isfinite(number) else None
 
 
 def _fit(points: list[tuple[float, float]]) -> dict | None:

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import http.client
-import ipaddress
 import json
 import mimetypes
 import os
@@ -14,13 +13,13 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from graph_scale_dynamics.operations.dev_mode import enabled as dev_mode_enabled
+from graph_scale_dynamics.infrastructure import request_policy
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, runtime_fingerprint
 from graph_scale_dynamics.operations.report_home import base_of, current_root
 from graph_scale_dynamics.reporting.study_bundle import STUDY_DIR, bundles_dir, read_index as read_study_index
 from graph_scale_dynamics.services.web import streaming
 from graph_scale_dynamics.services.web.bundle_keeper import AccessCounter, BundleKeeper
 
-LOOPBACK_HOSTNAMES = frozenset({"127.0.0.1", "localhost", "::1", ""})
 CLIENT_DISCONNECTS = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
 ADMIN_TOKEN_HEADER = "X-GSD-Admin-Token"
 GENERIC_FAULT = "internal server error"
@@ -182,29 +181,13 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
             pass
 
         def _allowed_hostname(self, hostname: str) -> bool:
-            hostname = (hostname or "").strip().lower().rstrip(".")
-            allowed = {str(host).strip().lower().rstrip(".") for host in allowed_hosts}
-            if hostname in LOOPBACK_HOSTNAMES or hostname in allowed:
-                return True
-            if bind_host not in ("0.0.0.0", "::", "") and hostname == bind_host.lower():
-                return True
-            try:
-                address = ipaddress.ip_address(hostname)
-            except ValueError:
-                return False
-            return bool(address.is_loopback or address.is_private or address.is_link_local)
+            return request_policy.allowed_hostname(hostname, allowed_hosts, bind_host, normalize_names=True)
 
         def _hostname(self) -> str:
-            host = (self.headers.get("Host") or "").strip().lower()
-            if host.startswith("[") and "]" in host:
-                return host[1:host.index("]")]
-            return host.rsplit(":", 1)[0] if host.count(":") == 1 else host
+            return request_policy.request_hostname(self.headers)
 
         def _path(self) -> str:
-            path = urlparse(self.path).path
-            if base_path and (path == base_path or path.startswith(base_path + "/")):
-                path = path[len(base_path):] or "/"
-            return path
+            return request_policy.route_path(self.path, base_path)
 
         def _send(self, body: bytes, content_type: str, code: int = 200,
                   *, cache_control: str = "no-store",

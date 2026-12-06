@@ -32,17 +32,10 @@ try {
 const el = (t, a={}, ...kids) => { const n = document.createElement(t);
   for (const [k,v] of Object.entries(a)) k=='html'? n.innerHTML=v : n.setAttribute(k,v);
   kids.flat().forEach(k => k!==null && k!==undefined && n.append(k)); return n; };
-const REVISIONS=new Map(), LAW_LIVE={rootBuilt:0,renders:0,patched:0,ticks:0,asked:0,unchanged:0,changed:0}, LAW_NOW={capsule:null,named:null,selected:null};
+const LAW_LIVE={rootBuilt:0,renders:0,patched:0,ticks:0,asked:0,unchanged:0,changed:0}, LAW_NOW={capsule:null,named:null,selected:null};
 window.GSD_LAW_LIVE=LAW_LIVE;
-const copied=x=>typeof structuredClone==='function'?structuredClone(x):JSON.parse(JSON.stringify(x));
-async function jTag(u){ const known=REVISIONS.get(u);
-  const headers=Object.assign(ADMIN_TOKEN?{'X-GSD-Admin-Token':ADMIN_TOKEN}:{},known?{'If-None-Match':known.tag}:{});
-  const r=await fetch(apiPath(u),{headers,cache:'no-store'}); LAW_LIVE.asked++;
-  if(r.status===304&&known){ LAW_LIVE.unchanged++; return {data:copied(known.data),tag:known.tag,changed:false}; }
-  if(!r.ok){ let why=''; try{ const b=await r.json(); why=b&&b.error?' ('+b.error+')':''; }catch(_){} const e=new Error(u+': '+r.status+why); e.status=r.status; e.retryable=r.status===503; throw e; }
-  const data=await r.json(), tag=r.headers&&typeof r.headers.get==='function'?r.headers.get('ETag'):null; LAW_LIVE.changed++;
-  if(tag){ REVISIONS.delete(u); REVISIONS.set(u,{tag,data:copied(data)}); while(REVISIONS.size>160) REVISIONS.delete(REVISIONS.keys().next().value); }
-  return {data,tag,changed:!known||!tag||known.tag!==tag}; }
+const LAW_HTTP=window.GSD_SYSTEM.createHttpClient({resolve:apiPath,requestHeaders:()=>({...window.GSD_SYSTEM.headers(),'X-GSD-Page':'candidate',...(ADMIN_TOKEN?{'X-GSD-Admin-Token':ADMIN_TOKEN}:{})}),capacity:160,copy:true,stats:LAW_LIVE});
+async function jTag(u){return LAW_HTTP.getFresh(u)}
 async function j(u){ return (await jTag(u)).data; }
 async function jRetry(u,{tries=6,sleep=ms=>new Promise(r=>setTimeout(r,ms)),onWait=null}={}){
   for(let attempt=0;;attempt++){
@@ -50,11 +43,7 @@ async function jRetry(u,{tries=6,sleep=ms=>new Promise(r=>setTimeout(r,ms)),onWa
     catch(e){ if(!e.retryable||attempt>=tries-1) throw e; if(onWait) onWait(attempt+1); await sleep(Math.min(4000,500*2**attempt)); }
   }
 }
-async function copyTextPortable(text){
-  if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; }
-  const ta=el('textarea',{style:'position:fixed;left:-10000px;top:-10000px;opacity:0'},text); document.body.append(ta); ta.focus(); ta.select();
-  let ok=false; try{ ok=document.execCommand('copy'); } finally { ta.remove(); } return ok;
-}
+async function copyTextPortable(text){return window.GSD_SYSTEM.copyText(text)}
 function saveJsonPortable(payload,filename){
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}), url=URL.createObjectURL(blob), a=el('a',{href:url,download:filename});
   document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1200);
@@ -71,7 +60,7 @@ function placeStrip(starts,shapes){
   return box;
 }
 function placeNumber(v){ return v==null?'?':Number(v).toLocaleString('en-US'); }
-function placeTime(s){ if(s==null||!isFinite(+s)) return '?'; s=+s; return s<90?`${Math.round(s)} s`:s<5400?`${Math.round(s/60)} min`:`${(s/3600).toFixed(1)} h`; }
+function placeTime(s){return window.GSD_SYSTEM.duration(s,'place')}
 function placeUnit(s){ return s<90?'s':s<5400?'min':'h'; }
 function placeIn(s,unit,extra){ const v=unit==='s'?s:unit==='min'?s/60:s/3600; return v.toFixed((unit==='h'?1:0)+extra); }
 function placeSpan(low,high){ if(low==null||high==null||!isFinite(+low)||!isFinite(+high)) return '?';
@@ -142,7 +131,7 @@ function askBox(said,options){
     options.forEach(([label,value])=>{ const b=el('button',{type:'button'},label); b.onclick=()=>close(value); acts.append(b); });
     const cancel=el('button',{type:'button'},'cancel'); cancel.onclick=()=>close(null); acts.append(cancel);
     card.append(acts); document.body.append(box); }); }
-function lawHref(law,campaign){ return '?candidate='+encodeURIComponent(law)+'&campaign='+encodeURIComponent(campaign); }
+function lawHref(law,campaign){return window.GSD_SYSTEM.lawHref(law,campaign)}
 function snapshotEnd(app){
   const shown=Array.from(app.querySelectorAll('[data-num]')).filter(n=>n.getClientRects().length&&!n.closest('.law-tab-off'));
   return shown.find(n=>n.getAttribute('data-num')==='A16')||shown.filter(n=>/^A\d+$/.test(n.getAttribute('data-num')||'')).pop()||null; }
@@ -252,7 +241,7 @@ function placeBlock(law,campaign,again=false){
   let last=null;
   const holder=box;
   const folding=on=>{ const c=holder.querySelector?holder.querySelector('#lawControls'):null; if(c) c.setAttribute('class',on?'law-controls place-folded':'law-controls'); try{ localStorage.setItem(PLACE_FOLD_KEY,on?'folded':'open'); }catch(_e){ return; } };
-  const post=async body=>{ const r=await fetch(apiPath('/api/focus'),{method:'POST',cache:'no-store',headers:Object.assign({'Content-Type':'application/json','X-GSD-Page':'candidate'},ADMIN_TOKEN?{'X-GSD-Admin-Token':ADMIN_TOKEN}:{}),body:JSON.stringify(body)}); const out=await r.json().catch(()=>({})); if(!r.ok) throw new Error(out.error||('HTTP '+r.status)); return out; };
+  const post=body=>LAW_HTTP.postJson('/api/focus',body);
   const draw=p=>{ last=p; if(p&&p.census) CENSUS_LIMITS=Object.assign({},CENSUS_LIMITS,p.census); const fresh=el('div',{}); paint(fresh,p);
     const S=window.GSD_SYSTEM; if(S&&S.patchChildren&&typeof fresh.childNodes!=='undefined') S.patchChildren(box,fresh); else { box.textContent=''; box.append(...(fresh.children||[])); } };
   const paint=(outer,p)=>{
@@ -1724,7 +1713,7 @@ function renderStructureCensus(app, chains){
   }); });
   app.append(t);
 }
-function short(id){ const c=currentCampaign?'&campaign='+encodeURIComponent(currentCampaign):''; return el('a',{href:'?candidate='+id+c,class:'law'},id.slice(0,12)); }
+function short(id){ return el('a',{href:lawHref(id,currentCampaign),class:'law'},id.slice(0,12)); }
 
 function fmtMoment(s){
   if(!s) return '-';

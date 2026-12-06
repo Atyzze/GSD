@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import parse_finite_number as _num
+
 import json
 import math
 from urllib.parse import quote
@@ -16,14 +18,6 @@ NOT_SCANNED = {"n", "d_s_se", "d_V_se", "d_B_se", "d_w_se"}
 RELATED = {"family_distance": {"d_s", "d_V", "d_B", "d_w"}, "kappa": {"triangles", "squares", "clustering"}}
 TIED = ({"reach", "diameter", "gap"}, {"clustering", "triangles"})
 REGIMES = {True: "zero temperature", False: "finite temperature", None: "not set"}
-
-
-def _num(value) -> float | None:
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return number if math.isfinite(number) else None
 
 
 def regime(record: dict, law: dict | None = None) -> str:

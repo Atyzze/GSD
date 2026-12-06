@@ -44,7 +44,7 @@ function graphOrdinal(row){
   return m?+m[1]:null;
 }
 
-function candidateHref(id,camp){let c=camp??campaign;if(String(c)==='study')c=null;let raw=SYS.route('/candidate'),parts=raw.split('#'),u=parts[0]+'?candidate='+encodeURIComponent(id);if(c)u+='&campaign='+encodeURIComponent(c);return u+(parts[1]?'#'+parts[1]:'')}
+function candidateHref(id,camp){return SYS.lawHref(id,camp??campaign)}
 const oldPagePath={map:'/map'};
 function normalizePage(){const p=location.pathname;for(const page of ['map','top','campaigns','explorer','reports','calibration','system'])if(p===routePath(page))return page;for(const [page,path] of Object.entries(oldPagePath))if(p===routePathOf(path))return page;return'home'}
 function routePathOf(path){try{return new URL(SYS.route(path),location.href).pathname}catch(_){return path}}
@@ -466,35 +466,16 @@ function unitsText(units){
     if(u>=scale) return `${Number((u/scale).toPrecision(3))} ${prefix}`;
   return `${Math.round(u)}`;
 }
-function budgetText(seconds){const s=Math.max(0,Math.round(Number(seconds)||0)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return [h?`${h}h`:'',m?`${m}m`:'',r||(!h&&!m)?`${r}s`:''].join('')}
+function budgetText(seconds){return SYS.duration(seconds,'budget')}
 function ladderSpan(rows,key){const lo=[],hi=[];for(const r of rows||[]){const a=+r[key],b=+(r[key+'_most']??r[key]);if(a>0)lo.push(Math.round(a));if(b>0)hi.push(Math.round(b))}return lo.length?[Math.min(...lo),Math.max(...hi,...lo)]:null}
 function ladderPerLaw(rows){
   const seeds=ladderSpan(rows,'seeds_per_law'),starts=ladderSpan(rows,'chains_per_seed');
   if(!seeds||!starts)return '';
   const span=([a,b],one,many)=>a===b?`${a} ${a===1?one:many}`:`${a} to ${b} ${many}`;
   return ` \u00b7 a law at a size = ${span(seeds,'seed','seeds')} \u00d7 ${span(starts,'start','starts')} = ${span([seeds[0]*starts[0],seeds[1]*starts[1]],'graph','graphs')}`}
-function ladderDuration(seconds){
-  const s=Math.max(0,Number(seconds)||0);
-  if(s<60) return `${s.toFixed(1)}s`;
-  if(s<3600){const m=Math.floor(s/60), r=Math.round(s-60*m); return r===60?`${m+1}m00s`:`${m}m${String(r).padStart(2,'0')}s`;}
-  const h=Math.floor(s/3600), m=Math.round((s-3600*h)/60);
-  return m===60?`${h+1}h00m`:`${h}h${String(m).padStart(2,'0')}m`;
-}
-function ladderProbeDuration(seconds){
-  const s=Math.max(0,Number(seconds)||0);
-  if(s>=1) return ladderBandDuration(s);
-  if(s>=0.001) return `${Math.round(1000*s)}ms`;
-  return `${Math.round(1e6*s)}\u00b5s`;
-}
-function ladderBandDuration(seconds){
-  const s=Math.max(0,Number(seconds)||0);
-  if(s<10) return `${s.toFixed(1)}s`;
-  if(s<60) return `${Math.round(s)}s`;
-  if(s<600){const m=Math.floor(s/60), r=Math.round(s-60*m); return r===60?`${m+1}m00s`:`${m}m${String(r).padStart(2,'0')}s`;}
-  if(s<3600) return `${Math.round(s/60)}m`;
-  if(s<36000){const h=Math.floor(s/3600), m=Math.round((s-3600*h)/60); return m===60?`${h+1}h00m`:`${h}h${String(m).padStart(2,'0')}m`;}
-  return `${Math.round(s/3600)}h`;
-}
+function ladderDuration(seconds){return SYS.duration(seconds,'ladder')}
+function ladderProbeDuration(seconds){return SYS.duration(seconds,'probe')}
+function ladderBandDuration(seconds){return SYS.duration(seconds,'band')}
 function textChars(html){
   return String(html==null?'':html).split(/<small class="?ladder-share|<span class="run-bar/)[0].replace(/<[^>]*>/g,'')
     .replace(/&[a-z0-9#]+;/gi,'x').length;
@@ -506,7 +487,7 @@ function smallChars(html){
 const LADDER_HEAD_CHAR_PX=7, LADDER_HEAD_PAD_PX=13, LADDER_SMALL_CHAR_PX=6;
 function snapshotStagesText(cycle){const by={};for(const st of (cycle&&cycle.snapshot_stages)||[]){const k=String(st.stage||'').replace(/^peer_/,'peers\u2019 ').replace(/_/g,' ');if(!k||k==='done')continue;by[k]=(by[k]||0)+(+st.seconds||0)}
   return Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(([,v])=>v>=0.5).map(([k,v])=>`${k} ${Math.round(v)}s`).join(' \u00b7 ')}
-function durationText(seconds){const s=Math.max(0,Number(seconds)||0);if(s<60)return `${s.toFixed(1)}s`;const m=Math.floor(s/60),r=(s%60).toFixed(1).padStart(4,'0');if(m<60)return `${m}m${r}s`;const h=Math.floor(m/60),rm=m%60;return `${h}h${String(rm).padStart(2,'0')}m${String(Math.floor(s%60)).padStart(2,'0')}s`}
+function durationText(seconds){return SYS.duration(seconds,'live')}
 function liveClock(startUtc,baseSeconds=0){const ms=Date.parse(startUtc||'');if(Number.isFinite(ms))return `<span class="live-clock" data-live-start-ms="${ms}">${esc(durationText((Date.now()-ms)/1000))}</span>`;const base=Math.max(0,Number(baseSeconds)||0);return `<span class="live-clock" data-live-base-s="${base}" data-live-render-ms="${Date.now()}">${esc(durationText(base))}</span>`}
 function updateLiveClocks(){const fresh=document.body&&document.body.dataset.gsdFreshness;if(fresh==='stale'||fresh==='offline')return; document.querySelectorAll('.live-clock[data-live-start-ms],.live-clock[data-live-base-s]').forEach(el=>{const start=Number(el.dataset.liveStartMs),base=Number(el.dataset.liveBaseS),rendered=Number(el.dataset.liveRenderMs);let seconds=0;if(Number.isFinite(start)&&start>0)seconds=(Date.now()-start)/1000;else if(Number.isFinite(base))seconds=base+(Number.isFinite(rendered)?(Date.now()-rendered)/1000:0);el.textContent=durationText(seconds)})}
 
@@ -615,11 +596,9 @@ function liveGraphBar(lease, elapsed, ended){
   const eta=lease.job.eta||{};
   const budget=Number(lease.job.budget_seconds), typical=liveTypical(eta)??liveOwnEstimate(eta);
   const span=Math.max(typical||0, budget||0, elapsed||0)||1;
-  let frac=Math.max(0,Math.min(1,(elapsed||0)/span));
-  let cls=(typical!=null&&elapsed>typical)?'overdue':(typical==null?'unknown':'live');
-  if(ended){ cls=ended.cls==='failed'?'failed':'done'; if(ended.cls==='done') frac=1; }
+  const {fraction,cls}=SYS.progressState(elapsed,span,{typical,ended});
   const tick=(isFinite(budget)&&budget>0)?`<i style="left:${Math.round(100*Math.min(1,budget/span))}%" title="budget ${esc(budgetText(budget))}"></i>`:'';
-  return `<span class="lease-bar ${cls}"><span style="width:${Math.round(frac*100)}%"></span>${tick}</span>`;
+  return SYS.progressBar({classes:`lease-bar ${cls}`,fraction,extra:tick});
 }
 const PROBE_ORDER=['d_s','d_V','d_B','d_w'];
 function probeTimings(d, n){
@@ -634,11 +613,10 @@ function liveProbeFacts(lease, elapsed, timings){
   return `<span title="${esc(`median per probe at this rung: ${split}. The bar is split in these proportions: how long the probes usually take, not which one is running.`)}">${durationText(timings.total)}</span>${liveMultiple(elapsed, timings.total)}`;
 }
 function liveProbeBar(timings, elapsed, ended){
-  if(!timings.total) return '<span class="lease-bar probe-split unknown"><span class=fill style="width:0%"></span></span>';
-  let frac=Math.max(0,Math.min(1,elapsed/timings.total)), cls=elapsed>timings.total?'overdue':'live';
-  if(ended){ cls=ended.cls==='failed'?'failed':'done'; if(ended.cls==='done') frac=1; }
+  if(!timings.total)return SYS.progressBar({classes:'lease-bar probe-split unknown',fraction:0,fillClass:'fill'});
+  const {fraction,cls}=SYS.progressState(elapsed,timings.total,{ended});
   const segs=timings.parts.map(x=>`<b style="width:${(100*x.seconds/timings.total).toFixed(1)}%"></b>`).join('');
-  return `<span class="lease-bar probe-split ${cls}"><span class=fill style="width:${Math.round(frac*100)}%"></span><em class=segs>${segs}</em></span>`;
+  return SYS.progressBar({classes:`lease-bar probe-split ${cls}`,fraction,fillClass:'fill',extra:`<em class=segs>${segs}</em>`});
 }
 function livePhaseHtml(lease){
   const k=LIVE_KIND[lease.kind==='graph'&&lease.job.phase==='committing'?'commit':lease.kind];
@@ -1403,8 +1381,8 @@ const EXPLORER_COLS=[
 const EXPLORER_COL=Object.fromEntries(EXPLORER_COLS.map(c=>[c.key,c]));
 const NATSORT=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
 const TIE=(a,b)=>NATSORT.compare(candidateLabel(a),candidateLabel(b));
-function explorerSorted(rows){const col=EXPLORER_COL[explorerSort.key]||EXPLORER_COL.created,dir=explorerSort.dir;
- return rows.map((x,i)=>[col.get(x),i,x]).sort((a,b)=>{const [p,i,,]=a,[q,j]=b;const pn=p===null||p===undefined||p==='',qn=q===null||q===undefined||q==='';if(pn!==qn)return pn?1:-1;if(pn)return i-j;const c=col.num?(Number(p)-Number(q)):NATSORT.compare(String(p),String(q));return c?c*dir:TIE(a[2],b[2])||(i-j)}).map(r=>r[2])}
+function explorerSorted(rows){const col=EXPLORER_COL[explorerSort.key]||EXPLORER_COL.created;
+ return SYS.tableSort(rows,{value:col.get,direction:explorerSort.dir,numeric:col.num,compareText:(a,b)=>NATSORT.compare(a,b),tie:TIE})}
 const EXPLORER_ROW_CAP=1000;
 const EXPLORER_TYPING_DELAY_MS=500;
 let explorerTypingTimer=null;
@@ -1413,9 +1391,10 @@ function drawExplorerSoon(){
   explorerTypingTimer=setTimeout(()=>{explorerTypingTimer=null;drawExplorer()},EXPLORER_TYPING_DELAY_MS);
 }
 function drawExplorer(){const root=document.getElementById('explorerBody');if(!root)return;const filtered=explorerFilteredRows(),shown=explorerSorted(filtered).slice(0,EXPLORER_ROW_CAP),status=document.getElementById('explorerFilterSummary');const code=lawCodeQuery((document.getElementById('explorerQ')?.value||''));const study=explorerStudy(),camps=study?new Set(explorerRows.map(x=>String(x.campaign_id??campaign))).size:1;if(status)status.textContent=`showing ${shown.length.toLocaleString()} of ${explorerRows.length.toLocaleString()} candidates${study?` of ${camps} campaign${camps===1?'':'s'}`:''}${filtered.length>shown.length?` \u00b7 first ${EXPLORER_ROW_CAP.toLocaleString()} by this sort`:''}${code&&code.campaign!=null&&!study&&String(code.campaign)!==String(campaign)?` \u00b7 ${code.ordinal!=null?`${SYS.lawCode(code.campaign,code.ordinal)} is a law`:`C${code.campaign} holds the laws`} of campaign ${code.campaign}: choose every campaign in the scope above, or campaign ${code.campaign}'s card in The study now on Home, to find ${code.ordinal!=null?'it':'them'}`:''}`;if(!shown.length){root.innerHTML='<div class=empty>no candidates match these filters</div>';return}
- const head=EXPLORER_COLS.map(c=>{const on=explorerSort.key===c.key,arrow=on?(explorerSort.dir>0?'\u25b2':'\u25bc'):'';return `<th style="width:${c.width}" class="sortable${on?' sorted':''}${c.cls?' '+c.cls:''}" data-sort="${c.key}" title="${esc(c.title||('sort by '+c.label))}" aria-sort="${on?(explorerSort.dir>0?'ascending':'descending'):'none'}"><button type=button class=sort-head>${esc(c.label)}<span class=sort-arrow>${arrow}</span></button></th>`}).join('');
- root.innerHTML=`<table class="explorer-table"><thead><tr>${head}</tr></thead><tbody>${shown.map(x=>`<tr>${EXPLORER_COLS.map(c=>`<td${c.cls?` class="${c.cls}"`:''}>${c.cell(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
-function explorerSortBy(key){if(!EXPLORER_COL[key])return;if(explorerSort.key===key)explorerSort.dir=-explorerSort.dir;else explorerSort={key,dir:EXPLORER_COL[key].dir||1}; drawExplorer()}
+ const head=EXPLORER_COLS.map(c=>{const on=explorerSort.key===c.key,arrow=SYS.tableArrow(on,explorerSort.dir);return `<th style="width:${c.width}" class="sortable${on?' sorted':''}${c.cls?' '+c.cls:''}" data-sort="${c.key}" title="${esc(c.title||('sort by '+c.label))}" aria-sort="${on?(explorerSort.dir>0?'ascending':'descending'):'none'}"><button type=button class=sort-head>${esc(c.label)}<span class=sort-arrow>${arrow}</span></button></th>`}).join('');
+ const body=SYS.tableRows(shown,EXPLORER_COLS,(x,c)=>`<td${c.cls?` class="${c.cls}"`:''}>${c.cell(x)}</td>`);
+ SYS.patchHtml(root,SYS.tableHtml({attributes:' class="explorer-table"',head,body}));}
+function explorerSortBy(key){if(!EXPLORER_COL[key])return;explorerSort=SYS.tableNextSort(explorerSort,key,EXPLORER_COL[key].dir||1);drawExplorer()}
 function explorerStudy(){return (document.getElementById('explorerScope')?.value||'')==='study'||String(campaign)==='study'}
 function mergeFilterOptions(metas){const out={};for(const m of metas)for(const [k,v] of Object.entries((m&&m.filter_options)||{}))if(Array.isArray(v))out[k]=[...new Set([...(out[k]||[]),...v])];if(out.rungs)out.rungs.sort((a,b)=>+a-+b);return out}
 let explorerLoadSeq=0;
@@ -1867,7 +1846,7 @@ function heardWork(said){said=said||{};if(currentPage==='top')window.GSD_TOP?.re
 SYS.onWork?.(heardWork);
 window.addEventListener('rr:campaign',ev=>{const next=String(ev.detail.campaign);if(campaign!==next){campaign=next;explorerLoaded=false;explorerRows=[];explorerMeta={};explorerSelectedTerms.clear();landscapeRevision=null;homeLoading={campaign:next,overview:false};markHomeLoading()}renderStudyNow(studyNow);paintCampaignScope();scheduleLandscape(0);if(currentPage==='explorer')loadExplorer(true);if(currentPage==='reports')refreshReports(true);if(currentPage==='campaigns')refreshGate()});window.addEventListener('rr:overview',ev=>{if(homeLoading)homeLoading.overview=true;last=ev.detail;renderHome(last);if(currentPage==='system')renderSystem(last);
   if(currentPage==='reports'){updateLiveClocks();reportTick=(reportTick||0)+1;if(reportTick%5===0)refreshReports()}});
-async function copyText(text){if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();let ok=false;try{ok=document.execCommand('copy')}finally{area.remove()}return ok}
+async function copyText(text){return SYS.copyText(text)}
 
 const GATE_RULE_LABEL={no_finite_dimension:'no finite dimension',no_giant_component:'fragmented (no giant component)',gate_audit:'audited past a refusal'};
 function gateHtml(g){
@@ -1995,7 +1974,7 @@ function campaignGraphsLine(row){
   const n=v=>esc(Number(v||0).toLocaleString('en-US'));
   const finished=row.graphs_finished==null?'':`<span title="graphs the campaign has: each seed of each law at a rung once, however many simulations ran it">${n(row.graphs_finished)} graphs</span> &middot; `;
   return `<div class="muted">${finished}<span title="simulations finished: every finished simulation of every seed of every law, at every rung (a seed run again, as a longer chain, counts again)">${n(row.graphs_total)} simulations</span></div>`;}
-function hoursText(h){if(h==null)return 'unknown';const v=Number(h);if(v<1)return `${Math.round(v*60)} min`;if(v<48)return `${v.toFixed(1)} h`;return `${(v/24).toFixed(1)} days`}
+function hoursText(h){return SYS.duration(h,'age-hours')}
 function campaignWorkLine(row){
   const w=row.work_left;if(!w)return '';
   if(!w.graphs_queued&&!w.laws_to_budget)return '<div class="muted work-left">nothing queued</div>';

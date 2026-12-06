@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import math
+from graph_scale_dynamics.domain.numeric import finite_number as _num
+
 
 SYMBOL_CONTRACT = "phenotype-symbols-2"
 
@@ -25,10 +26,6 @@ DYNAMICS_SYMBOLS = {
     "RESOURCE_LIMIT": "RS",
     "OPERATIONAL_UNRESOLVED": "OU",
 }
-
-
-def _num(value):
-    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)) else None
 
 
 def _probe_track(row: dict, probe: str) -> str:

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import finite_number as _number
+
 import json
 import math
 
@@ -41,12 +43,6 @@ def _loaded(text):
     except (TypeError, ValueError):
         return None
     return found if isinstance(found, dict) else None
-
-
-def _number(value) -> float | None:
-    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)):
-        return float(value)
-    return None
 
 
 def chain_seeds(rows) -> dict:

@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-import math
+from graph_scale_dynamics.domain.numeric import finite_number as finite
+
+__all__ = ["finite"]
 
 
-def finite(value) -> float | None:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return None
-    value = float(value)
-    return value if math.isfinite(value) else None

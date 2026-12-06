@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.db.control_documents import study_mutation
+
 import math
 
 from graph_scale_dynamics.domain.model import utc_now
@@ -106,6 +108,7 @@ def ended(state: dict, law: str, end: dict) -> dict | None:
     return gone
 
 
+@study_mutation
 def move(repo, law: str, to: int) -> dict:
     from graph_scale_dynamics.operations import focus, modes
     state = focus._loaded(repo)
@@ -133,6 +136,7 @@ def _found(repo, state: dict, law: str, campaign: str | None) -> tuple[str, str]
     return str(found["candidate_id"]), str(found["campaign"])
 
 
+@study_mutation
 def toggle(repo, law: str, *, campaign: str | None = None, on: bool = True) -> dict:
     from graph_scale_dynamics.operations import focus, modes
     state = focus._loaded(repo)
@@ -157,6 +161,7 @@ def toggle(repo, law: str, *, campaign: str | None = None, on: bool = True) -> d
     return {"pushed": laws(state)}
 
 
+@study_mutation
 def past(repo, law: str, *, campaign: str | None = None) -> dict:
     from graph_scale_dynamics.operations import focus, modes, push_ladder
     state = focus._loaded(repo)
@@ -202,6 +207,7 @@ def pauses(repo, state: dict, law: str) -> dict | None:
             "said": "pushing this law first pauses the seeds of the law first on the push list now, each saved"}
 
 
+@study_mutation
 def to(repo, law: str, n: int, *, campaign: str | None = None, room: str | None = None,
        warned: bool = False, confirmed: bool = False) -> dict:
     from graph_scale_dynamics.operations import focus, modes, push_reach
@@ -475,6 +481,7 @@ def press_campaign(repo, state: dict, law: str, home: str, n: int) -> str:
     return str(home)
 
 
+@study_mutation
 def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: int | None = None,
                may_pause: bool = False) -> dict:
     from graph_scale_dynamics.operations import focus, push_ladder, push_reach

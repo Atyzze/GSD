@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.records import gzip_json_rows
+
 import collections
-import gzip
 import json
 import re
 from pathlib import Path
@@ -36,12 +37,7 @@ def _order(row: dict) -> str:
 
 
 def _rows(path: Path):
-    if not Path(path).is_file():
-        return
-    with gzip.open(path, "rt", encoding="utf-8") as handle:
-        for line in handle:
-            if line.strip():
-                yield json.loads(line)
+    return gzip_json_rows(path, missing_ok=True)
 
 
 def part_of(path, tree) -> dict:

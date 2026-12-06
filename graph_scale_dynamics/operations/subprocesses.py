@@ -86,3 +86,9 @@ def yield_this_thread(env_key: str = "GSD_DASHBOARD_NICE", default: int = 10) ->
         return True
     except (AttributeError, OSError, ValueError):
         return False
+
+
+def terminate_child(child):
+    if child is not None:
+        kill_process_group(child)
+    return None

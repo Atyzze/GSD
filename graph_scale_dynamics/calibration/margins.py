@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import finite_number as _finite
+
 import math
 import time
 from collections import defaultdict
@@ -7,13 +9,6 @@ from collections import defaultdict
 MARGINS_CONTRACT = "d-s-margins-1"
 SURVEY_RUNGS = (64, 256, 1024, 4096, 16384, 65536, 262144, 1048576)
 GEOMETRY, NULL = "MEASURE", "REFUSE"
-
-
-def _finite(value):
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return None
-    value = float(value)
-    return value if math.isfinite(value) else None
 
 
 def margins(d_s: dict | None, curves: dict | None) -> dict:

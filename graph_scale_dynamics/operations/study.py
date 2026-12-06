@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.db.control_documents import ControlDocument
+
 import json
 from itertools import product
 from pathlib import Path
@@ -366,14 +368,7 @@ def laws_held(repo, campaign_id: str) -> int:
 
 
 def budget_reached(repo, campaign_id: str) -> dict | None:
-    raw = repo.get_flag(f"{BUDGET_REACHED_PREFIX}{campaign_id}", "")
-    if not raw:
-        return None
-    try:
-        record = json.loads(raw)
-    except (TypeError, ValueError):
-        return None
-    return record if isinstance(record, dict) else None
+    return ControlDocument(repo, f"{BUDGET_REACHED_PREFIX}{campaign_id}", default=None).read()
 
 
 def set_law_budget(repo, campaign_id: str, laws: int | None, *,

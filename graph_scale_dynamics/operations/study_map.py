@@ -114,12 +114,8 @@ def enter(repo, state: dict, holder: dict, *, source: str) -> dict:
 
 
 def study_campaigns(repo, study: str) -> list[str]:
-    out = []
-    for campaign in repo.all_campaigns():
-        spec = campaign.get("spec") or {}
-        if str((spec.get("study_design") or {}).get("study")) == str(study):
-            out.append(str(campaign["campaign_id"]))
-    return out
+    from graph_scale_dynamics.operations.study_membership import all_of
+    return all_of(repo).for_study(study)
 
 
 def decided(repo, campaign_id: str, law: str) -> bool:
@@ -130,12 +126,8 @@ def decided(repo, campaign_id: str, law: str) -> bool:
 
 
 def kinds_of(repo, campaign_id: str, law: str) -> dict[int, str]:
-    from graph_scale_dynamics.observability import law_kind, two_chains
-    from graph_scale_dynamics.operations import dex_groups
-    rows = dex_groups.rows_of(repo, str(campaign_id), str(law))
-    spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
-    starts = (spec.get("sampling_contract") or {}).get("given_starts")
-    return law_kind.kinds(two_chains.chains_per_rung(rows, starts))
+    from graph_scale_dynamics.operations.law_reading import LawReading
+    return LawReading.load(repo, campaign_id, law).kinds()
 
 
 def _known_kinds(repo, state: dict, region: dict) -> dict[str, dict]:

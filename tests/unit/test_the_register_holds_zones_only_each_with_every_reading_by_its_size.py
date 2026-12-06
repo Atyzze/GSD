@@ -291,7 +291,7 @@ def test_a_reading_here_matches_the_record_within_the_probes_tolerances_or_is_on
     assert R.note(state, "a" * 64, check=None, recorded=recorded, ours=outside, campaign="10", n=4096)["here"] is False
     assert R.note(state, "b" * 64, check={"agree": 96, "differ": 0}, recorded=recorded, ours=inside, campaign="8", n=4096)["here"]
     shown = R.reading(dict(state, register=dict(state["register"], mode=R.AS_RECORDED, why="because")))
-    assert shown["verified"] == {R.TO_THE_BIT: 1, R.WITHIN_TOLERANCE: 0, R.OTHERWISE: 1}
+    assert shown["verified"] == {R.TO_THE_BIT: 1, R.WITHIN_TOLERANCE: 0, R.OTHERWISE: 1, R.INSUFFICIENT: 0}
     assert shown["otherwise"][0]["law"] == "a" * 64 and shown["otherwise"][0]["where"][0]["what"] == "d_s", (
         "a reading that does not match is listed with where it differs: never an error, nothing recorded is rewritten")
     assert R.reading({}) is None

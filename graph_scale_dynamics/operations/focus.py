@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.operations import failures
+
+from graph_scale_dynamics.db.control_documents import study_mutation
+
+from graph_scale_dynamics.db.control_documents import ControlDocument
+
 import hashlib
 import json
 import time
@@ -244,25 +250,20 @@ def best(repo, study: str, state: dict | None = None) -> list[dict]:
 
 
 def _rows(repo, campaign_id: str, law: str) -> tuple[list[dict], list | None]:
-    from graph_scale_dynamics.operations import dex_groups
-    rows = dex_groups.rows_of(repo, str(campaign_id), str(law))
-    spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
-    return rows, (spec.get("sampling_contract") or {}).get("given_starts")
+    from graph_scale_dynamics.operations.law_reading import LawReading
+    read = LawReading.load(repo, campaign_id, law)
+    return list(read.rows), read.starts
 
 
 def _kinds_of(rows: list[dict], starts) -> dict[int, str]:
-    from graph_scale_dynamics.observability import law_kind, two_chains
-    return {int(n): k for n, k in law_kind.kinds(two_chains.chains_per_rung(rows, starts)).items()}
+    from graph_scale_dynamics.operations.law_reading import LawReading
+    return LawReading(tuple(rows), starts).kinds()
 
 
 def kinds(repo, campaign_id: str, law: str, *, whole: int | None = None) -> dict[int, str]:
+    from graph_scale_dynamics.operations.law_reading import LawReading
     rows, starts = _rows(repo, campaign_id, law)
-    if whole:
-        seeds: dict[int, set] = {}
-        for row in rows:
-            seeds.setdefault(int(row["n"]), set()).add(int(row["seed"]))
-        rows = [row for row in rows if len(seeds[int(row["n"])]) >= int(whole)]
-    return _kinds_of(rows, starts)
+    return _kinds_of(list(LawReading(tuple(rows), starts).at_least(whole).rows), starts)
 
 
 def kinds_so_far(repo, campaign_id: str, law: str, seeds: int) -> dict[str, str]:
@@ -270,9 +271,8 @@ def kinds_so_far(repo, campaign_id: str, law: str, seeds: int) -> dict[str, str]
 
 
 def seed_kinds(repo, campaign_id: str, law: str) -> dict[int, dict[int, str]]:
-    rows, starts = _rows(repo, campaign_id, law)
-    return {seed: _kinds_of([r for r in rows if int(r["seed"]) == seed], starts)
-            for seed in sorted({int(row["seed"]) for row in rows})}
+    from graph_scale_dynamics.operations.law_reading import LawReading
+    return LawReading.load(repo, campaign_id, law).seed_kinds()
 
 
 def decided_past(repo, campaign_id: str, law: str, read_n: int) -> bool:
@@ -521,7 +521,8 @@ def inside(repo, state: dict, entry: dict) -> dict | None:
 
 
 def type_of(repo, state: dict, campaign_id: str, law: str) -> str | None:
-    from graph_scale_dynamics.observability import law_status, two_chains
+    from graph_scale_dynamics.observability import law_status
+    from graph_scale_dynamics.operations.law_reading import LawReading
     from graph_scale_dynamics.operations import study_map
     if state.get("types_by") != TYPE_WORDS:
         state["types"], state["types_by"] = {}, TYPE_WORDS
@@ -531,12 +532,12 @@ def type_of(repo, state: dict, campaign_id: str, law: str) -> str | None:
     if not callable(getattr(repo, "measurements", None)):
         return None
     read_n = int(state["plan"]["neighbourhood"]["read_n"])
-    rows, starts = _rows(repo, campaign_id, law)
-    chains = two_chains.chains_per_rung(rows, starts)
+    reading = LawReading.load(repo, campaign_id, law)
+    chains = reading.chains()
     found = law_status.phenotype(chains, at_n=read_n)
     if study_map.decided(repo, campaign_id, law) and found.get("at_n") is not None:
         kept[law] = found.get("type")
-        state.setdefault("identified", {})[law] = identified_from(_kinds_of(rows, starts))
+        state.setdefault("identified", {})[law] = identified_from(reading.kinds())
     return found.get("type")
 
 
@@ -601,6 +602,7 @@ def lists_of(repo, state: dict, ranked: list[dict]) -> dict[str, list[dict]]:
     return {FOCUS_LIST: [row(e) for e in suggested(repo, state, free_laws(repo, state, ranked))[:LIST_SHOWN]]}
 
 
+@study_mutation
 def reorder(repo, which: str, given: str, move: str) -> dict:
     state = _loaded(repo)
     if which != FOCUS_LIST:
@@ -650,6 +652,7 @@ def _lean(repo, state: dict, share) -> None:
                                   NEIGHBOURS: focus_share * (1.0 - one), DEPTH: one})
 
 
+@study_mutation
 def lean(repo, share) -> dict:
     state = _loaded(repo)
     _lean(repo, state, share)
@@ -759,6 +762,7 @@ def start_next(repo, state: dict, law: str | None = None, chosen: dict | None = 
     return current
 
 
+@study_mutation
 def begin(repo, study: str, *, law: str | None = None, tree=None) -> dict:
     from graph_scale_dynamics import PROJECT_ROOT
     from graph_scale_dynamics.operations import campaign_control as control
@@ -1227,6 +1231,7 @@ def resolve(state: dict, given: str) -> str:
     return found[0]
 
 
+@study_mutation
 def skip(repo, given: str) -> dict:
     state = _loaded(repo)
     law = resolve(state, given)
@@ -1241,6 +1246,7 @@ def skip(repo, given: str) -> dict:
     return state
 
 
+@study_mutation
 def back(repo, given: str) -> dict:
     state = _loaded(repo)
     law = resolve(state, given)
@@ -1252,6 +1258,7 @@ def back(repo, given: str) -> dict:
     return state
 
 
+@study_mutation
 def stop(repo) -> dict:
     from graph_scale_dynamics.operations import campaign_control as control
     state = _loaded(repo)
@@ -1321,6 +1328,7 @@ def settled(found_plan: dict, given: dict) -> dict:
     return out
 
 
+@study_mutation
 def set_next(repo, given: dict) -> dict:
     state = _loaded(repo)
     if not isinstance(given, dict) or not given:
@@ -1423,6 +1431,7 @@ def resolve_any(state: dict, given: str) -> str:
         return given.strip()
 
 
+@study_mutation
 def step(repo, *, now: float | None = None, force: bool = False) -> dict | None:
     state = load(repo)
     if state is None or state.get("stopped"):
@@ -1564,19 +1573,11 @@ def typical_of(repo, state: dict) -> dict:
 
 
 def failing(repo) -> dict | None:
-    try:
-        found = json.loads(repo.get_flag(FAILED_FLAG, "") or "null")
-    except (TypeError, ValueError):
-        return None
-    return found if isinstance(found, dict) and found.get("error") else None
+    return ControlDocument(repo, FAILED_FLAG, default=None, validator=lambda value: bool(value.get("error"))).read()
 
 
 def parts_failing(repo) -> dict:
-    try:
-        found = json.loads(repo.get_flag(PARTS_FLAG, "") or "{}")
-    except (TypeError, ValueError):
-        return {}
-    return found if isinstance(found, dict) else {}
+    return ControlDocument(repo, PARTS_FLAG, default={}).read()
 
 
 def note_parts(repo, state: dict) -> None:
@@ -1588,34 +1589,21 @@ def note_parts(repo, state: dict) -> None:
 
 def failed(repo, exc: BaseException) -> dict:
     seen = failing(repo) or {}
-    from graph_scale_dynamics.operations import step_parts
-    error = f"{type(exc).__name__}: {exc}"[:400]
-    found = {"since": seen.get("since") or utc_now(), "last": utc_now(), "times": int(seen.get("times") or 0) + 1,
-             "error": error, "where": step_parts.place_of(exc)}
-    try:
-        repo.conn.rollback_if_open()
-    except Exception:  # noqa: BLE001
-        pass
-    repo.set_flag(FAILED_FLAG, json.dumps(found, sort_keys=True))
+    found = failures.occurrence(seen, exc, exclude=("step_parts.py",))
+    failures.settled(repo)
+    ControlDocument(repo, FAILED_FLAG).write(found, sort_keys=True)
     return found
 
 
 def failed_before(repo) -> dict | None:
-    try:
-        found = json.loads(repo.get_flag(FAILED_BEFORE_FLAG, "") or "null")
-    except (TypeError, ValueError):
-        return None
-    return found if isinstance(found, dict) and found.get("error") else None
+    return ControlDocument(repo, FAILED_BEFORE_FLAG, validator=lambda value: bool(value.get("error"))).read()
 
 
 def passed(repo) -> None:
     found = failing(repo)
     if found is not None:
         earlier = failed_before(repo) or {}
-        repo.set_flag(FAILED_BEFORE_FLAG, json.dumps(
-            {"since": earlier.get("since") or found.get("since"), "last": found.get("last"),
-             "times": int(earlier.get("times") or 0) + int(found.get("times") or 0), "error": found.get("error"),
-             "where": found.get("where"), "passed_utc": utc_now()}, sort_keys=True))
+        ControlDocument(repo, FAILED_BEFORE_FLAG).write(failures.recovered(earlier, found), sort_keys=True)
         repo.set_flag(FAILED_FLAG, "")
 
 

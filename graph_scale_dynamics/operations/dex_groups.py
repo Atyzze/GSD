@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.db.control_documents import study_mutation
+
+from graph_scale_dynamics.db.control_documents import ControlDocument
+
 import json
 import time
 from pathlib import Path
@@ -30,24 +34,16 @@ _RECORDED_CONDITIONS: dict[str, tuple[list, dict]] = {}
 
 
 def prints(repo) -> dict[str, dict]:
-    try:
-        found = json.loads(repo.get_flag(FLAG, "") or "{}")
-    except (TypeError, ValueError):
-        return {}
-    return found if isinstance(found, dict) else {}
+    return ControlDocument(repo, FLAG, default={}).read()
 
 
 def conditions(repo) -> dict[str, dict]:
-    try:
-        found = json.loads(repo.get_flag(CONDITIONS_FLAG, "") or "{}")
-    except (TypeError, ValueError):
-        return {}
-    return found if isinstance(found, dict) else {}
+    return ControlDocument(repo, CONDITIONS_FLAG, default={}).read()
 
 
 def starts_of(spec: dict | None) -> tuple:
-    given = ((spec or {}).get("sampling_contract") or {}).get("given_starts") or []
-    return tuple(str(start.get("name")) if isinstance(start, dict) else str(start) for start in given)
+    from graph_scale_dynamics.domain.campaign import given_start_names
+    return given_start_names(spec)
 
 
 def alike(repo, campaign_id: str) -> list[str]:
@@ -55,7 +51,9 @@ def alike(repo, campaign_id: str) -> list[str]:
     if not callable(lister) or not callable(reader):
         return [str(campaign_id)]
     here = reader(str(campaign_id)) or {}
-    study = ((here.get("spec") or {}).get("study_design") or {}).get("study")
+    from graph_scale_dynamics.domain.campaign import CampaignDescriptor, StudyMembership
+    descriptor = CampaignDescriptor.from_row(here)
+    study = descriptor.study
     if study is None:
         return [str(campaign_id)]
     held = getattr(repo, "_alike", None)
@@ -68,10 +66,8 @@ def alike(repo, campaign_id: str) -> list[str]:
     found = held.get(str(campaign_id))
     if found is not None and time.monotonic() - found[0] < ALIKE_SECONDS:
         return found[1]
-    starts = starts_of(here.get("spec"))
-    out = [str(c["campaign_id"]) for c in lister()
-           if str(((c.get("spec") or {}).get("study_design") or {}).get("study")) == str(study)
-           and starts_of(c.get("spec")) == starts]
+    out = [c.campaign_id for c in StudyMembership.from_rows(lister()).campaigns
+           if c.study == study and c.starts == descriptor.starts]
     out = out if str(campaign_id) in out else [str(campaign_id), *out]
     held[str(campaign_id)] = (time.monotonic(), out)
     return out
@@ -118,11 +114,9 @@ def stale(entry: dict | None, basis: dict[str, int] | None, law: str) -> bool:
 
 
 def chains_of(repo, campaign_id: str, law: str) -> dict | None:
-    from graph_scale_dynamics.observability import two_chains
-    spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
-    starts = (spec.get("sampling_contract") or {}).get("given_starts")
-    rows = rows_of(repo, campaign_id, law)
-    return two_chains.chains_per_rung(rows, starts) if rows else None
+    from graph_scale_dynamics.operations.law_reading import LawReading
+    reading = LawReading.load(repo, campaign_id, law)
+    return reading.chains() if reading.rows else None
 
 
 def print_of(repo, campaign_id: str, law: str, at_n: int = F.AT_N) -> dict | None:
@@ -286,6 +280,7 @@ def recorded(folder: Path | None, records: list[dict]) -> dict[str, dict]:
     return out
 
 
+@study_mutation
 def keep(repo, root: Path | None = None, *, now: float | None = None, force: bool = False) -> dict | None:
     from graph_scale_dynamics.operations import dex_check, focus
     state = focus.load(repo)

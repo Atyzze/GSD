@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.files import staged_file
+
 import base64
 import gzip
 import itertools
 import json
-import os
 import re
 import sys
 import time
@@ -120,16 +121,13 @@ def save_resume_state(path: Path, state: dict, *, execution_spec_hash: str) -> N
     path.parent.mkdir(parents=True, exist_ok=True)
     body = dict(packed(state), execution_spec_hash=str(execution_spec_hash), saved_utc=time.strftime(
         "%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
-    temporary = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    with gzip.open(temporary, "wt", encoding="utf-8", compresslevel=1) as handle:
-        json.dump(body, handle, separators=(",", ":"), allow_nan=False)
-    os.replace(temporary, path)
     note = {"seconds_spent": float(state.get("seconds_spent") or 0.0),
             "chunks": len(state.get("history") or []), "in_chunk": bool(state.get("in_chunk")),
             "saved_utc": body["saved_utc"]}
-    note_temporary = path.with_name(f"{path.name}.{os.getpid()}.note.tmp")
-    note_temporary.write_text(json.dumps(note), encoding="utf-8")
-    os.replace(note_temporary, resume_note_path(path))
+    with staged_file(resume_note_path(path), durable=True) as note_temporary, staged_file(path, durable=True) as temporary:
+        with gzip.open(temporary, "wt", encoding="utf-8", compresslevel=1) as handle:
+            json.dump(body, handle, separators=(",", ":"), allow_nan=False)
+        note_temporary.write_text(json.dumps(note), encoding="utf-8")
 
 
 def resume_note_path(state_path: Path) -> Path:

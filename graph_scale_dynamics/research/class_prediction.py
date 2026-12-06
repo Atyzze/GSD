@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.records import gzip_json_rows as _rows
+
 import collections
-import gzip
 import json
 import math
 from pathlib import Path
@@ -13,13 +14,6 @@ FOLDS = 5
 PAPER_CLASSES = ("dense", "set", "shaped", "empty", "pairs", "rings", "sparse")
 VERDICTS = ("forced", "shaped", "open")
 LATTICE_DEGREES = {"square": 4, "triangular": 6, "cubic": 6, "bcc": 8, "fcc": 12, "tesseract": 8}
-
-
-def _rows(path: Path):
-    with gzip.open(path, "rt", encoding="utf-8") as handle:
-        for line in handle:
-            if line.strip():
-                yield json.loads(line)
 
 
 def caps_of(root: Path) -> dict[tuple, list[int]]:

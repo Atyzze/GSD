@@ -19,6 +19,7 @@ MODE_WORDS = {AS_RECORDED: "read in as recorded: the same science on this host m
                           "the record",
               EVERY_LAW: "every law run again and compared, chain by chain"}
 TO_THE_BIT, WITHIN_TOLERANCE, OTHERWISE = "to the bit", "within the probes' tolerances", "otherwise"
+INSUFFICIENT = "insufficient evidence"
 HELD_STATE = "DONE"
 CENTRE, CENTRAL, MEMBER = "centre", "central", "member"
 GROUPED, CARRIED_ZONE, REGION, ALONE = "this folder's grouping", "the register read in", "its mapped region", "alone"
@@ -194,27 +195,27 @@ def verify_again(repo, state: dict, *, why: str = "asked for on the Dex page") -
     return {"released": len(bought), "zones": len(wanted), "laws": bought}
 
 
+def comparison_of(recorded, ours):
+    from graph_scale_dynamics.observability import fingerprint as F
+    from graph_scale_dynamics.observability.reading_comparison import compare
+    return compare(recorded, ours, F.PROBES, F.tolerance)
+
+
 def reads_as(recorded: dict | None, ours: dict | None) -> list[dict]:
     from graph_scale_dynamics.observability import fingerprint as F
-    out = []
-    theirs, mine = (recorded or {}).get("starts") or {}, (ours or {}).get("starts") or {}
-    for name in sorted(set(theirs) & set(mine)):
-        x, y = theirs[name], mine[name]
-        if x.get("state") != y.get("state"):
-            out.append({"start": name, "what": "state", "recorded": x.get("state"), "read": y.get("state")})
-        for probe in F.PROBES:
-            a = ((x.get("probes") or {}).get(probe) or {}).get("at")
-            b = ((y.get("probes") or {}).get(probe) or {}).get("at")
-            if (a is None) != (b is None):
-                out.append({"start": name, "what": probe, "recorded": a, "read": b})
-            elif a is not None and abs(float(a) - float(b)) > F.tolerance(probe) * max(abs(float(a)), abs(float(b))):
-                out.append({"start": name, "what": probe, "recorded": a, "read": b,
-                            "tolerance": F.tolerance(probe)})
-    return out
+    from graph_scale_dynamics.observability.reading_comparison import apart, compare
+    return apart(compare(recorded, ours, F.PROBES, F.tolerance, any_size=True))
+
+
+def counter_agreement(check: dict | None) -> bool:
+    return bool(check and int(check.get("agree") or 0) and not int(check.get("differ") or 0)
+                and not check.get("conflicts"))
 
 
 def verdict_of(check: dict | None, apart: list[dict] | None) -> str | None:
-    if check and int(check.get("agree") or 0) and not int(check.get("differ") or 0):
+    if check and check.get('conflicts'):
+        return OTHERWISE
+    if counter_agreement(check):
         return TO_THE_BIT
     if apart is None:
         return None
@@ -227,17 +228,24 @@ NOTHING_BESIDE = "no reading to set beside the record"
 def note(state: dict, law: str, *, check: dict | None, recorded: dict | None, ours: dict | None,
          campaign: str | None, n: int | None, whole: bool = False) -> dict | None:
     kept = state.setdefault(KEY, {"contract": CONTRACT, "verified": {}, "verifying": {}})
-    apart = reads_as(recorded, ours) if recorded and ours else None
+    comparison = comparison_of(recorded, ours)
+    apart = list(comparison.differences) if comparison.comparable else None
+    if not comparison.complete and not apart:
+        apart = None
     how = verdict_of(check, apart)
     if how is None and whole:
-        how = OTHERWISE
+        how = INSUFFICIENT
         apart = [{"start": "every start", "what": NOTHING_BESIDE, "recorded": "a reading" if recorded else None,
                   "read": "a reading" if ours else None}]
     if how is None:
         return None
-    found = {"how": how, "here": how != OTHERWISE, "at": utc_now(), "campaign": campaign, "n": n,
+    found = {"how": how, "here": how in (TO_THE_BIT, WITHIN_TOLERANCE), "at": utc_now(), "campaign": campaign, "n": n,
              "agree": int((check or {}).get("agree") or 0), "differ": int((check or {}).get("differ") or 0),
-             "where": (apart or [])[:12]}
+             "where": (apart or [])[:12], "comparison": {"starts": list(comparison.names),
+                 "missing_left": list(comparison.missing_left), "missing_right": list(comparison.missing_right),
+                 "probes": comparison.compared_probes, "complete": comparison.complete},
+             "counter_coverage": (check or {}).get("complete"), "conflicts": int((check or {}).get("conflicts") or 0),
+             "basis": "recorded execution counters, not a graph digest" if how == TO_THE_BIT else "probe comparison"}
     kept.setdefault("verified", {})[str(law)] = found
     kept.setdefault("verifying", {}).pop(str(law), None)
     return found
@@ -351,7 +359,7 @@ def verified_of(plan: dict, laws: dict[str, dict], state: dict | None, own: str 
         if mine and mine.get("here") and (best is None or mine["how"] == TO_THE_BIT):
             best = dict(mine, law=law)
         for check in laws[law].get("verified") or []:
-            if here_by(check, own, own_id) and int(check.get("agree") or 0) and not int(check.get("differ") or 0):
+            if here_by(check, own, own_id) and counter_agreement(check):
                 if best is None or best.get("how") != TO_THE_BIT:
                     best = {"how": TO_THE_BIT, "here": True, "at": check.get("at"), "law": law,
                             "agree": int(check["agree"]), "differ": 0, "sizes": list(check.get("sizes") or [])}
@@ -778,9 +786,9 @@ def reading(state: dict | None) -> dict | None:
             "asked_utc": kept.get("asked_utc"),
             "verifying": len(kept.get("verifying") or {}),
             "verified": {how: sum(1 for entry in verified.values() if entry.get("how") == how)
-                         for how in (TO_THE_BIT, WITHIN_TOLERANCE, OTHERWISE)},
+                         for how in (TO_THE_BIT, WITHIN_TOLERANCE, OTHERWISE, INSUFFICIENT)},
             "otherwise": [{"law": law, "where": entry.get("where") or []}
-                          for law, entry in sorted(verified.items()) if entry.get("how") == OTHERWISE][:20]}
+                          for law, entry in sorted(verified.items()) if entry.get("how") in (OTHERWISE, INSUFFICIENT)][:20]}
 
 
 __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GROUPED", "HELD_STATE", "KEY", "MAPPED",

@@ -5,7 +5,7 @@
   const UNDER_WAY='under way',WAITING='waiting',SETTLED='settled';
   function ladder(facts,keep){
     const by=new Map();
-    const at=n=>{n=+n;if(!by.has(n))by.set(n,{n,laws:0,under_way:0,settled:{},waiting:0,scoring:0});return by.get(n)};
+    const at=n=>{n=+n;if(!by.has(n))by.set(n,{n,laws:0,under_way:0,settled:Object.create(null),waiting:0,scoring:0});return by.get(n)};
     for(const row of facts||[]){
       if(keep&&!keep.has(row[0]+'|'+row[1]))continue;
       const [,,rungs,word,rule,atN,nextN,score,scoreN]=row;

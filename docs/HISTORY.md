@@ -2387,11 +2387,72 @@ made; a time without a Z is the operator's local time.
   eleven laws: "whats with this redundance ... for build 971 I reaaaaally feel like doing a deep pass to check for
   general redundancy like this and spot other inconsistencies where we've bolted together parts that can instead be
   unified as a whole, better"): the plan's 971, the inventory first.
+* **971 to 982 were another context's; checked, then repaired as 983** (2026-12-06, with the archive of 982, made on
+  970 from a review's roadmap and never gated: "this was made by another agent that I dont trust that much, it started
+  with the same 970 build ... I want you to verify this work and see how it aligns with your vision, I want 2 paths
+  explored, 1 is where we take the good from this build and then build ourselves on 971 OR we stick with 982 and
+  continue from there"). Told what the reading found (nothing hidden, 15 tests failing that pass on 970, three
+  behaviours moved that the roadmap had not asked for) and that going on from 982 was the shorter path; then, on what
+  was theirs to decide ("I'm not sure what decisions are needed? Can you give me multiple options + a recommendation
+  for each please") and the four put to them, each with its options: "agree with all recommendations, now please make
+  the next build". The four: a confirmation stored before 982 reads as it did; a new one counts what agreed, with
+  972's refusal of two records of one chain that disagree, its coverage said and not required; a dex is written in
+  contract 3 unless 4 is asked for; the controller waits for the study's state and an action is told to ask again, the
+  hold logged. 983. Which comes next, the three faults the review of 970 put first or the deep pass of 23:29, is
+  theirs to say.
 * **959 to 970 on GitHub** (2026-12-06 13:01: "we forgot to push to the GSD github, can you merge build 970 there
   too please?"). None of the twelve had been pushed: they were made from 958's archive, which lacked what 958's pull
   request corrected on GitHub (the entry on 954 to 958 above, and its lesson). They went up together as `build-970`
   on `main` at 958, one commit a build, each the tree of its archive with GitHub's corrections kept and the pages'
   claims about GitHub mended on top, and were merged at the operator's word.
+* **187's bundle after its zoning, and a day of points** (2026-12-06 13:44, with its bundle of 12:31Z, its dex of
+  12:36Z and two pictures). Of a standing control's page: "despite having an admin token, this law, when I try to
+  extend it, it says refused"; "why are only random and empty being tested here?"; "it doesnt have a study code
+  attached to it either in the naming .... which fine, perhaps we can ditch that and think of a better system that
+  works better with the dex, the idea is that the dex = root source of truth, and that the base rungs can easily be
+  recomputed to verify its claims, and that all of them should always tried to be grouped up and bundled together and
+  define as 1 with its central law of that zone". Of the fleet ladder: "the budget colum is taking T for every row
+  .... thats not supposed to happen" (970's mend, which the running folder, on 969, does not hold). Of the login: "too
+  often I lose it because of clicking through links that dont contain that #admin string"; "I want my custom snek
+  login to work from appending the URL as well". Of a law's name: "perhaps just the unique hex string that doesnt
+  change on when/how it was made but is just a direct consequence of the exact hamiltonian makeup? including the
+  locality and temperature etc, the hash of the entire config? and then we show the first 8 and last 8 characters of
+  that as the identity? and then the only other 'part' in its name is which class it is in? or perhaps this is too
+  much redesign without a clear benefit"; "eventually, in the dex ... we dont want to keep track of study numbers, its
+  clutter and shouldnt matter". Of 187: "'done' with the zoning/classing and all thats left is random draws and
+  pushes, I will leave it running as is until we have 'study' 188 ready to go". And: "new roadmap please + with 8
+  planned builds and a 9th handover build". Told what each point's cause is and sent the plan:
+  `docs/agent/PLAN_985_993.md`.
+* **The handover first; the login kept simple; 188 perhaps nothing; a zone's table** (2026-12-06 14:25, with 186's
+  last bundle, the dex of 186 of 00:16Z and a picture of S187-Z13-G0's page). Of the login: "can we keep it simple tho
+  ... I dont want complex logic ...or, make the browser keep the admin token so it cant be lost and doesnt need to be
+  copy pasted so often ... so that even if we open a new tab and visit our website its admin functionality is already
+  on ... though, I still find myself wanting the secondary lighter snek login meant to temporarily give myself/someone
+  else the option to get admin rights without needing to give them the literal admin url". Of the engines' faults: "I
+  have never seen the rust engine crash? so what faults are they exactly?" (answered: no request of ours reaches
+  them). Asked whether the plan's first build should be made: "no, make the handover build instead that prepares the
+  build archive for the next agent context": 984. Of what 188 should ask: "perhaps nothing, perhaps we just want to
+  solidify the existing logic as much as possible". Of the zone table: "its edge term was 'no part of the core' if
+  indeed confirmed to after removal still read the same result, then dont list it as 'no part of the core' then start
+  a new law with that term removed and now repeat/jiggle the remaining terms, now im in doubt ... does the edge term
+  have an effect or not?"; the degree anchor's centre and end the same, "we expected to see a range, why isnt there?";
+  "how can 'the zone holds from' and the 'at its center' be the same for the square term? ... that leads me to believe
+  the zoning has some refinement left to be done". Of the composition: "perhaps we need to upgrade the visual grammar
+  to draw a balance between its terms, since some terms are + and some are - and that ultimately all action happens as
+  a result of both sides balancing each other, pehraps we should literally draw a line between the + and - terms to
+  show the 2 sides?". The plan's 985, 988, 989 and 992.
+* **Starts by choice** (2026-12-06 14:28): "the control panel on the candidate page should have checkboxes per start,
+  to not only filter the plots below but also to allow new seeds to be pushed that do NOT compute ALL starts ... the
+  blind search remains ineffected, it only becomes relevant when the operator starts pushing really high N and they
+  typically only care about 1 or 2 starts, currently, I am waiting 8x as much on that 1 candidate where frankly I am
+  only interested in seeing the next data point for 1 start, in this case, the random start, due to its largest
+  component suddenly seeing a spike at 256k". The plan's 986.
+* **983 and 984 on GitHub** (2026-12-06 15:09: "can you update the github too please?"). Neither had been pushed:
+  their session reached the repository only then, and both were made from 970's archive (983 through 982's) without
+  what 970's pull request was corrected with on GitHub at 13:15. They went up together as `build-984` on `main` at
+  970, one commit a build, each the tree of its archive with `main`'s corrections kept (`import/README.md`, two
+  lessons, two history entries) and the pages' claims about GitHub mended on top; 971 to 982, never gated, were not
+  pushed.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue
