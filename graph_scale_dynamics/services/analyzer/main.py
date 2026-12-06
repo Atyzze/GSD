@@ -7,7 +7,6 @@ import subprocess
 import sys
 import time
 
-import psutil
 
 from graph_scale_dynamics.operations.process_ownership import owned_env
 from graph_scale_dynamics import PROJECT_ROOT
@@ -27,7 +26,9 @@ from graph_scale_dynamics.scaleflow.equilibration import rung_certified
 from graph_scale_dynamics.measurements.analysis import select_best_runs
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability.log import Log
-from graph_scale_dynamics.operations.subprocesses import kill_process_group, process_tree
+from graph_scale_dynamics.operations.subprocesses import terminate_child
+from graph_scale_dynamics.operations import process_resources
+from graph_scale_dynamics.db.fenced_operations import RETRY, LeaseOutage, retry_fenced_write, unless_the_database_is_away
 from graph_scale_dynamics.operations.campaign_control import analysis_stop_reason
 from graph_scale_dynamics.operations.memory_giveback import analysis_stop_bytes
 from graph_scale_dynamics.domain.cadence import TICK_SECONDS
@@ -58,13 +59,7 @@ DATABASE_RETRY_SECONDS = 5.0
 WRITE_WAIT_SECONDS = float(os.environ.get("GSD_RESULT_COMMIT_WAIT_SECONDS", "600"))
 
 
-def unless_the_database_is_away(call: Callable[[], object], default=None):
-    try:
-        return call()
-    except DatabaseOperationalError as exc:
-        if not exc.transient:
-            raise
-        return default
+
 
 
 def through_the_outage(log: Log, what: str, write: Callable[[], object], *,
@@ -72,56 +67,41 @@ def through_the_outage(log: Log, what: str, write: Callable[[], object], *,
                        limit: float | None = None, retry_seconds: float | None = None):
     limit = WRITE_WAIT_SECONDS if limit is None else float(limit)
     pause = DATABASE_RETRY_SECONDS if retry_seconds is None else float(retry_seconds)
-    started, unknown, said = time.monotonic(), False, False
-    while True:
-        try:
-            if unknown and landed is not None:
-                answer = landed()
-                if answer is not NOT_LANDED:
-                    log.write("analysis_write_read_again", what=what, landed=str(answer)[:120])
-                    return answer
-                unknown = False
-            result = write()
-            if said:
-                log.write("database_back", what=what, away_seconds=round(time.monotonic() - started, 1))
-            return result
-        except DatabaseOperationalError as exc:
-            if not exc.transient:
-                raise
-            unknown = unknown or bool(getattr(exc, "outcome_unknown", False))
-            if time.monotonic() - started >= limit:
-                raise
-            if not said:
-                said = True
-                log.write("database_away", what=what, outcome_unknown=unknown, error=str(exc)[:200])
-            if keep is not None and not unknown:
-                unless_the_database_is_away(keep)
-            time.sleep(pause)
+
+    def reconcile():
+        answer = landed()
+        return RETRY if answer is NOT_LANDED else answer
+
+    def read_again(answer, waited):
+        log.write("analysis_write_read_again", what=what, landed=str(answer)[:120])
+
+    def retry(exc, unknown, waited, index):
+        if index == 0:
+            log.write("database_away", what=what, outcome_unknown=unknown, error=str(exc)[:200])
+        if keep is not None and not unknown:
+            unless_the_database_is_away(keep)
+        return RETRY
+
+    def written(waited, retries):
+        if retries:
+            log.write("database_back", what=what, away_seconds=round(waited, 1))
+
+    answer, _ = retry_fenced_write(lambda waited: write(), reconcile=reconcile if landed is not None else None,
+        on_retry=retry, on_reconciled=read_again, on_written=written, delay=lambda index: pause, limit=limit)
+    return answer
 
 
 NOT_LANDED = object()
 
 
-class ClaimThroughAnOutage:
+class ClaimThroughAnOutage(LeaseOutage):
     def __init__(self) -> None:
-        self.away_since: float | None = None
+        super().__init__(lease_seconds=ANALYSIS_LEASE_SECONDS)
 
     def renew(self, repo: Repo, log: Log, job: dict, owner: str, now: float) -> bool | None:
-        try:
-            held = bool(repo.renew_analysis_claim(job["campaign_id"], job["result_artifact"], ANALYSIS_VERSION, owner,
-                                                  job["analysis_claim_token"], lease_seconds=ANALYSIS_LEASE_SECONDS))
-        except DatabaseOperationalError as exc:
-            if not exc.transient:
-                raise
-            if self.away_since is None:
-                self.away_since = now
-                log.write("database_away", artifact=job["result_artifact"][:16], error=str(exc)[:200])
-            return None
-        if self.away_since is not None:
-            log.write("database_back", artifact=job["result_artifact"][:16],
-                      away_seconds=round(now - self.away_since, 1))
-            self.away_since = None
-        return held
+        return self.renew_with(lambda: repo.renew_analysis_claim(job["campaign_id"], job["result_artifact"],
+                               ANALYSIS_VERSION, owner, job["analysis_claim_token"], lease_seconds=ANALYSIS_LEASE_SECONDS),
+                               log, now, {"artifact": job["result_artifact"][:16]})
 
 
 class ClaimWrites:
@@ -188,25 +168,7 @@ class ClaimWrites:
 
 
 def _sample_child_memory_bytes(pid: int) -> dict[str, int]:
-    try:
-        members = process_tree(pid)
-    except (psutil.NoSuchProcess, psutil.AccessDenied):
-        return {"rss_bytes": 0, "uss_bytes": 0, "pss_bytes": 0, "vms_bytes": 0}
-    totals = {"rss_bytes": 0, "uss_bytes": 0, "pss_bytes": 0, "vms_bytes": 0}
-    for process in members:
-        try:
-            info = process.memory_info()
-            totals["rss_bytes"] += int(info.rss)
-            totals["vms_bytes"] += int(info.vms)
-            try:
-                full = process.memory_full_info()
-                totals["uss_bytes"] += int(getattr(full, "uss", 0) or 0)
-                totals["pss_bytes"] += int(getattr(full, "pss", 0) or 0)
-            except (psutil.NoSuchProcess, psutil.AccessDenied, AttributeError):
-                pass
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
-            continue
-    return totals
+    return process_resources.sample_process_tree(pid)
 
 
 def _child_rss_bytes(pid: int) -> int:
@@ -223,15 +185,13 @@ def _child_memory_bytes(pid: int) -> dict[str, int]:
     return sample
 
 
-def _reservation_observation(peaks: dict[str, int]) -> int:
-    return int(peaks.get("pss_bytes") or peaks.get("uss_bytes") or peaks.get("rss_bytes") or 0)
+def _reservation_observation(peaks: dict) -> int:
+    return process_resources.reservation_observation(peaks)
 
 
 def terminate_current_child() -> None:
     global CURRENT_CHILD
-    if CURRENT_CHILD is not None:
-        kill_process_group(CURRENT_CHILD)
-        CURRENT_CHILD = None
+    CURRENT_CHILD = terminate_child(CURRENT_CHILD)
 
 
 def _rebuild_candidate(repo: Repo, campaign_id: str, candidate_id: str,
@@ -432,8 +392,7 @@ def run_analysis_job(repo: Repo, blobs: BlobStore, log: Log, owner: str,
                 break
             now = time.monotonic()
             sample = _child_memory_bytes(child.pid)
-            for key in peaks:
-                peaks[key] = max(int(peaks[key]), int(sample.get(key) or 0))
+            process_resources.update_peaks(peaks, sample)
             peak_rss_bytes = int(peaks["rss_bytes"])
             observed_reservation_bytes = _reservation_observation(peaks)
             if (not early_reservation_checked

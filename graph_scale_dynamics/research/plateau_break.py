@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import finite_number as _number
+
 import math
 from collections import Counter
 from graph_scale_dynamics.research.refused_rungs import ladder_buckets, masked
@@ -10,13 +12,6 @@ FROM_N = 1024
 MIN_SETTLED_STEPS = 2
 SETTLE_SIGMAS = 2.0
 BREAK_SIGMAS = 3.0
-
-
-def _number(value):
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return None
-    value = float(value)
-    return value if math.isfinite(value) else None
 
 
 def breaks(sizes, values, errors, mean_degrees=None) -> list[dict]:

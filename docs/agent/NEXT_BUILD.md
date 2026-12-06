@@ -1,24 +1,26 @@
-# The next build is 971
+# The next build is 984
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 971, the pass for what is said or made twice
+## Where to begin: 984, which the operator names
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00; again 2026-12-05 21:37
 and 23:26: "the handover build for this convo/context, so a new agent knows where we're at and whats running"):
 bring it up by `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In
 five minutes"), this page whole, `docs/agent/STUDY_187_READING.md` whole, and `CLAUDE.md`'s rules for a shared
 repository. 871 to 970 are made and on `main` (959 to 970 merged together on 2026-12-06, one commit a build); a
-session from an archive compares its pages with `main` before it writes what GitHub holds.
+session from an archive compares its pages with `main` before it writes what GitHub holds. **971 to 982 were another
+context's candidates**, never gated; **983 repairs them and passed the gate**, so `GSD983` holds all thirteen
+(`docs/build_notes/BUILD983_NOTES.md`).
 
-**What is running** (2026-12-05 23:30 local). **Study 187 runs on build 969** on the operator's host, in
+**What is running** (last known 2026-12-05 23:30 local; nothing newer came with 971 to 983). **Study 187 runs on build 969** on the operator's host, in
 `/data/projects/GSD/187/main`, since 22:07:17Z, with `dex_186_2026-12-05T09-49-33Z` read in. It is its second start:
 the first, on 968, stood still (969's notes). Its bundle of 22:15Z, eight minutes in, reads as it should: the verify
 campaign (10) running on every worker, the step never failed, nothing judged yet; at 22:27Z the Dex page showed the
 first zone verified to the bit and the last size of the verify 38% done. Its criterion is
-`study_187_criterion_4.json`. 970 changes nothing 187 computes; whether it goes into the running folder is the
-operator's (the page's fixes would show; the start's fix matters only to the next study).
+`study_187_criterion_4.json`. Neither 970 nor 983 is in the running folder; 983 goes into a folder only with every
+service of it at once (its notes).
 
 **The first message of a new session**: ask how 187 stands (which phase the Dex page shows, whether anything stands
 still) and for four files by name (the tree holds none): 187's newest bundle, the dex its folder writes,
@@ -26,14 +28,20 @@ still) and for four files by name (the tree holds none): 187's newest bundle, th
 (`docs/agent/STUDY_187_READING.md`): 187 takes paths no study took before (its second size on seed 3, its zone
 search on seeds 3 to 5), and none of those was rehearsed.
 
-## The plan for 971 to 974
+## The plan from 984
 
 The numbers go in the order the builds are made; the order is what each waits on. The operator's files do not carry
 over between sessions: ask for them again by name (asking for a bundle is fine; never ask them to run a command).
 Each build also takes the operator's points of its day first, and 187's bundles are read as they come, whatever the
-build in hand: a progress reading needs no build.
+build in hand: a progress reading needs no build. The plan was written at 970 as 971 to 974; 971 to 983 went
+elsewhere, so each part below takes the next number when it is made.
 
-**971: the pass for what is said or made twice** (the operator, 2026-12-05 23:29, on the Dex page listing the same
+**984 is the operator's to name, between two**: (a) the three faults the review of 970 put first and no build has
+touched (a malformed string that makes the C engine free a pointer it never set, `engine_c/value.c`; the Rust door
+`gsd_engine_call`, which catches no panic, a frozen source; the admin's passphrase, four characters and never
+throttled, `services/api/admin_link.py`); (b) the pass below. The review advised (a) first; ask before either.
+
+**The pass for what is said or made twice** (planned as 971; the operator, 2026-12-05 23:29, on the Dex page listing the same
 eleven laws twice: "I reaaaaally feel like doing a deep pass to check for general redundancy like this and spot other
 inconsistencies where we've bolted together parts that can instead be unified as a whole, better"). In this order:
 
@@ -64,22 +72,23 @@ inconsistencies where we've bolted together parts that can instead be unified as
 3. **Then unify, a small build at a time**, the pages first (cheap, seen at once), then the table of parts. Each
    says which outputs move (none should), and any that touches what the fleet may run is started once in the
    sandbox (`docs/agent/ENVIRONMENT.md`, section 9) before it is delivered.
-**Acceptance (971)**: the inventory sent and answered; what is unified has one home and a test that fails when a
-second appears; no output of a law moves; the full lane.
+**Acceptance**: the inventory sent and answered; what is unified has one home and a test that fails when a
+second appears; no output of a law moves; the full lane. None of the list above is among what 971 to 983 merged
+(`tests/contract/test_what_was_merged_has_one_home.py`).
 
-**972: 187 judged whole.** Waits on the first bundle and dex after its zoning says done, or 16 hours after its
+**187 judged whole** (planned as 972). Waits on the first bundle and dex after its zoning says done, or 16 hours after its
 second size began; if they come first, this comes first. Everything it needs is in
 `docs/agent/STUDY_187_READING.md`. `--judged` writes `graph_scale_dynamics/resources/readings/study_187_judged.json`,
-pinned and held by a test as 186's is. **Acceptance (972)**: the judged reading committed, by the fourth criterion
+pinned and held by a test as 186's is. **Acceptance**: the judged reading committed, by the fourth criterion
 and no other; S1 to S3 said first; every law S3 does not judge named with its cause; a failure read before it is
 believed; the full lane.
 
-**973: what a dex records of a zone, on the operator's word.** A dex keeps a zone's first mapping (958 saw it for
+**What a dex records of a zone, on the operator's word** (planned as 973). A dex keeps a zone's first mapping (958 saw it for
 186's P5, 968 for 187's P11): 45 of the 50 zones dex 186 records edges for carry the edges of studies 178 to 184,
 and on the same seeds 185 and 186 each found about 45% of those elsewhere while 186 found all 73 of 185's own.
 Whether the dex records the latest search, both, or stays as it is, is theirs to say, with 187's P11 in hand.
 
-**974: the run without a dex, designed.** A fresh folder, no dex read in, the blind draw and the zoning from
+**The run without a dex, designed** (planned as 974). A fresh folder, no dex read in, the blind draw and the zoning from
 nothing: does a study that starts from nothing reach the classes and zones the dex holds, and at what cost? Its
 criterion committed before it runs, its numbers from 186 and 187, its reader run dry on the study before it (968)
 and the study itself started once in the sandbox (969). Then the replications (`docs/RESEARCH_METHOD.md`, "The

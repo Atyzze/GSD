@@ -136,3 +136,73 @@ def test_a_study_bundle_carries_the_rows_as_tables(isolated_postgres_schema):
     assert read["zones.ndjson.gz"] == json.loads(json.dumps(zones, default=str))
     assert read["law_class.ndjson.gz"] == [{"law": LAW, "class": "kept: square"}]
     assert read["classes.ndjson.gz"][0]["projection_916"] == {"keeps square": 1}
+
+
+def test_guarded_study_mutations_preserve_both_changes(isolated_postgres_schema):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.db.control_documents import mutation_lock
+    from graph_scale_dynamics.operations import focus
+
+    dsn = isolated_postgres_schema.dsn
+    init_db(dsn)
+    with Repo(dsn) as repo:
+        focus.save(repo, _state())
+    start = Barrier(2)
+    def edit(key, value):
+        with Repo(dsn) as repo:
+            start.wait(timeout=10)
+            with mutation_lock(repo, focus.FLAG):
+                state = focus.load(repo)
+                state[key] = value
+                focus.save(repo, state)
+    with ThreadPoolExecutor(2) as pool:
+        a = pool.submit(edit, 'lean', .75)
+        b = pool.submit(edit, 'queue', [])
+        a.result(timeout=30)
+        b.result(timeout=30)
+    with Repo(dsn) as repo:
+        state = focus.load(repo)
+        assert state['lean'] == .75 and state['queue'] == []
+
+
+def test_an_action_gives_up_and_a_controller_pass_waits_while_the_state_is_held(isolated_postgres_schema, monkeypatch):
+    import threading
+    import time
+    from graph_scale_dynamics.db.control_documents import StudyBusy, mutation_lock, patient_pass
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.operations import focus
+
+    monkeypatch.setenv("GSD_DATABASE_LOCK_TIMEOUT_MS", "300")
+    dsn = isolated_postgres_schema.dsn
+    init_db(dsn)
+    held, let_go = threading.Event(), threading.Event()
+
+    def holder():
+        with Repo(dsn) as repo:
+            with mutation_lock(repo, focus.FLAG):
+                held.set()
+                let_go.wait(timeout=60)
+
+    thread = threading.Thread(target=holder)
+    thread.start()
+    try:
+        assert held.wait(timeout=60)
+        with Repo(dsn) as repo:
+            started = time.monotonic()
+            with pytest.raises(StudyBusy, match="ask again"):
+                with mutation_lock(repo, focus.FLAG):
+                    raise AssertionError("the body runs only under the lock")
+            assert time.monotonic() - started < 10.0
+            assert repo.get_flag("paused", "0") == "0", "the connection serves on after the refusal"
+        beats = []
+        threading.Timer(1.0, let_go.set).start()
+        with Repo(dsn) as repo:
+            with patient_pass(lambda: beats.append(1)) as spans:
+                with mutation_lock(repo, focus.FLAG, what="focus.step"):
+                    state = focus.load(repo)
+        assert state is None and beats and spans[0]["what"] == "focus.step" and spans[0]["waited"] >= 0.5
+    finally:
+        let_go.set()
+        thread.join(timeout=60)

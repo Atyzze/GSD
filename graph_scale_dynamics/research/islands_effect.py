@@ -1,19 +1,13 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.records import gzip_json_rows as _rows
+
 import collections
-import gzip
 import json
 from pathlib import Path
 
 CONTRACT = "gsd-islands-effect-1"
 DIGEST = ("termination", "final_edges", "peak_edges", "max_degree", "moves", "accepted_moves", "work_units")
-
-
-def _rows(path: Path):
-    with gzip.open(path, "rt", encoding="utf-8") as handle:
-        for line in handle:
-            if line.strip():
-                yield json.loads(line)
 
 
 def coupled(root: Path, *, at_most_n: int) -> list[dict]:

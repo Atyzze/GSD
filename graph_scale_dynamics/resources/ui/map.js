@@ -1,11 +1,11 @@
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc;
-  let data=null, busy=false, note='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, pendingTicks={}, offsetMs=0, ticking=false;
+  let data=null, note='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, pendingTicks={}, offsetMs=0, ticking=false;
   const num=v=>Number(v).toLocaleString('en-US');
   const size=v=>v==null?'not yet':num(v);
   const radiusText=r=>{const x=Number(r);return x<1e-3?x.toExponential(0):String(x)};
   const short=id=>String(id||'').slice(0,10);
-  function lawHref(law,camp){const raw=SYS.route('/candidate'),parts=raw.split('#');let u=parts[0]+'?candidate='+encodeURIComponent(law||'');if(camp!=null&&camp!=='')u+='&campaign='+encodeURIComponent(camp);return u+(parts[1]?'#'+parts[1]:'')}
+  function lawHref(law,camp){return SYS.lawHref(law,camp)}
   function originText(o){return o?`<span class="muted map-origin" title="seeded from ${esc(o.bundle||'its bundle')}: its code and score in study ${esc(o.study||'?')}">from ${esc(o.code||'?')}, ${esc(o.score)} there</span>`:''}
   function lawLink(law,camp,label,origin){return `<a class="candidate-link map-law" href="${esc(lawHref(law,camp))}" title="the law page of ${esc(law||'')}">${esc(label||short(law))}</a>${origin?' '+originText(origin):''}`}
   function scoreText(e){return e&&e.standing==='bundle'&&e.origin?`${esc(e.score)} <span class=muted title="it stands on its bundle's score until this folder reads it at 16,384">in study ${esc(e.origin.study||'?')}'s bundle</span>`:esc(e&&e.score)}
@@ -20,13 +20,13 @@
   function bar(row){
     const all=Math.max(1,row.laws),part=(k,cls)=>row[k]?`<span class="map-bar-${cls}" style="width:${(100*row[k]/all).toFixed(1)}%"></span>`:'';
     return `<span class=map-bar title="${esc(row.alike)} alike, ${esc(row.other)} other, ${esc(row.waiting)} waiting">${part('alike','alike')}${part('other','other')}${part('waiting','waiting')}</span>`}
-  const pad=v=>String(v).padStart(2,'0');
-  function forText(s){if(s==null||!isFinite(+s))return '';s=Math.max(0,Math.round(+s));if(s<60)return `${s} s`;if(s<3600)return `${Math.floor(s/60)}:${pad(s%60)}`;return `${Math.floor(s/3600)} h ${pad(Math.floor((s%3600)/60))} min`}
-  function longText(s){s=Math.max(0,+s||0);if(s<90)return `${Math.round(s)} s`;const m=Math.round(s/60);return m<90?`${m} min`:`${Math.floor(m/60)} h ${pad(m%60)} min`}
+  function forText(s){return SYS.duration(s,'clock')}
+  function longText(s){return SYS.duration(s,'long')}
   function clockText(utc){return SYS.clockLocal(utc)}
   function since(utc,seconds){return `<span class=map-since data-map-since="${esc(utc||'')}">${esc(forText(seconds))}</span>`}
   function secondsOf(utc){const at=Date.parse(String(utc||''));return isFinite(at)?Math.max(0,(Date.now()-offsetMs-at)/1000):null}
-  function runBar(r){const share=r.typical?Math.min(1,(+r.seconds||0)/+r.typical):0;return r.typical?`<span class="map-run-bar${(+r.seconds||0)>+r.typical?' over':''}" title="running for its typical time at this size: past the end it runs longer than the median" data-map-since="${esc(r.started_utc||'')}" data-map-typical="${esc(r.typical)}"><span style="width:${(100*share).toFixed(1)}%"></span></span>`:''}
+  function runBar(r){if(!r.typical)return '';const state=SYS.progressState(+r.seconds||0,+r.typical);
+    return SYS.progressBar({classes:`map-run-bar${state.cls==='overdue'?' over':''}`,fraction:state.fraction,decimals:1,attributes:` title="running for its typical time at this size: past the end it runs longer than the median" data-map-since="${esc(r.started_utc||'')}" data-map-typical="${esc(r.typical)}"`})}
   function tick(){
     const root=document.getElementById('gsdMap');if(!root||root.hidden)return;
     root.querySelectorAll('[data-map-since]').forEach(el=>{const s=secondsOf(el.getAttribute('data-map-since'));if(s==null)return;const typical=+el.getAttribute('data-map-typical');
@@ -206,7 +206,7 @@
     const each=`<table class=map-working><thead><tr><th>who</th><th>law</th><th>what it is</th><th>N</th><th>seed</th><th>running for</th><th title="the median time of one seed at this size over the last ${esc(num((z.typical||{}).hours||6))} hours: the zone's own runs where it has them, else the fleet's">typical</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr class="map-role map-role-${esc(String(r.role).replace(/\s+/g,'-').toLowerCase())}"><td>${esc(r.role)}</td><td>${lawLink(r.law,r.home||r.campaign,r.label)}</td><td>${partHtml(r.part,r.terms)}</td><td>${esc(num(r.n))}</td><td>${esc(r.seed)}</td><td>${since(r.started_utc,r.seconds)}</td><td>${r.typical!=null?esc(forText(r.typical)):'<span class=muted>not timed yet</span>'}</td><td>${runBar(r)}</td></tr>`).join('')}</tbody></table>`;
     return byLaw?`${byLaw}<details class=map-working-each><summary>each run under way (${esc(num(rows.length))})</summary>${each}</details>`:each}
   const VERDICT_CLASS={confirmed:'good',denied:'bad',unmatched:'muted',carried:'muted'};
-  const VERDICT_WORD={carried:'trusted as recorded, not run here',confirmed:'run here, confirmed to the bit'};
+  const VERDICT_WORD={carried:'trusted as recorded, not run here',confirmed:'run here, confirmed by recorded counters'};
   function termChip(term){const g=window.GSD_TERMS;if(!g||!term||!term.op)return '';const ps=Object.entries(term.params||{}).map(([k,v])=>`${k}=${v}`).join(', ');return g.chip(term,{compact:true})+(ps?`<span class="muted dex-term-param">${esc(ps)}</span>`:'')}
   function termOfName(name){const m=/^([a-z_]+)((?: [a-z]+=[^ ,]+)*)$/.exec(String(name||'').trim());if(!m)return null;const params={};m[2].trim().split(' ').filter(Boolean).forEach(kv=>{const [k,v]=kv.split('=');params[k]=isFinite(+v)?+v:v});return {op:m[1],params}}
   function partHtml(part,terms){let out=esc(part||'');
@@ -214,16 +214,16 @@
     return out.replace(/^([a-z_]+(?: [a-z]+=[^ ,]+)*) off,/,(m,name)=>{const t=termOfName(name);return t?`${termChip(t)} off,`:m})}
   function termSetHtml(set){const terms=String(set||'').split(', ').map(termOfName).filter(Boolean);return terms.length?`<span class=dex-term-set>${terms.map(termChip).join('')}</span>`:esc(set)}
   function termSetsCell(c){const sets=c.term_sets||[],shown=sets.slice(0,2),more=sets.slice(2);return `<td class=dex-term-sets><b>${esc(num(c.families))}</b>${shown.map(s=>`<div>${termSetHtml(s)}</div>`).join('')}${more.length?`<details class=dex-class-folded id="dexTerms${esc(c.number)}"><summary>and ${esc(num(more.length))} more</summary>${more.map(s=>`<div>${termSetHtml(s)}</div>`).join('')}</details>`:''}</td>`}
-  function hoursText(s){s=+s||0;if(s<=0)return '0';const h=s/3600;return h<0.1?`${Math.max(1,Math.round(s/60))} min`:h<10?`${h.toFixed(1)} h`:`${Math.round(h)} h`}
+  function hoursText(s){return SYS.duration(s,'dex-hours')}
   function chips(counts,order){return order.filter(k=>+counts[k]).map(k=>`<span class="dex-chip ${VERDICT_CLASS[k]||''}">${esc(num(counts[k]))} ${esc(VERDICT_WORD[k]||k)}</span>`).join('')}
   function phaseLeft(ph){return (ph.by_n||[]).reduce((a,r)=>a+(+r.left_seconds||0),0)}
   function phaseShare(ph){return ph.of?Math.min(1,(+ph.done||0)/+ph.of):(ph.finished?1:0)}
-  const PHASE_TITLE={read:'every law and zone of the dex taken into this folder, and how: as recorded (trusted, not run here), one reading a zone, or every law run again',verify:'the laws run here again and compared with the dex chain by chain: confirmed to the bit, denied, or unmatched; a law trusted as recorded is not run',class:'each law classed by the condition of its eight starts at N=4,096, then read again at N=16,384 on one seed: a class is the words that hold at both sizes; a class that keeps a lattice is parked',zone:'each candidate zone searched: the zones the dex recorded first, from their recorded edges, then the rest in the order of their classes',push:'the central law of each mapped zone pushed to its size: one law at a time, beside the zone search'};
+  const PHASE_TITLE={read:'every law and zone of the dex taken into this folder, and how: as recorded (trusted, not run here), one reading a zone, or every law run again',verify:'the laws run here again and compared with the dex chain by chain: confirmed by recorded counters, denied, or unmatched; a law trusted as recorded is not run',class:'each law classed by the condition of its eight starts at N=4,096, then read again at N=16,384 on one seed: a class is the words that hold at both sizes; a class that keeps a lattice is parked',zone:'each candidate zone searched: the zones the dex recorded first, from their recorded edges, then the rest in the order of their classes',push:'the central law of each mapped zone pushed to its size: one law at a time, beside the zone search'};
   function pct(share){return Math.floor(100*Math.max(0,Math.min(1,+share||0)))}
   function phaseEnds(p){return p.state!=='under way'||p.left_seconds==null?'':clockText(new Date(Date.now()-offsetMs+1000*(+p.left_seconds)))}
   function phaseNote(p){
     if(p.key==='read')return p.state==='not begun'?'':`${p.mode?`${esc(p.mode)}: `:''}${esc(num(p.carried||0))} trusted as recorded, ${esc(num(p.run_here||0))} to run here${+p.cannot?`, <b class=warn>${esc(num(p.cannot))} cannot run here</b>`:''}`;
-    if(p.key==='verify')return `${esc(num(p.confirmed||0))} confirmed to the bit${+p.denied?`, <b class=bad>${esc(num(p.denied))} denied</b>`:''}${+p.unmatched?`, ${esc(num(p.unmatched))} unmatched`:''} · ${esc(num(p.trusted||0))} trusted, not run here${+p.running?` · <b class=live>${esc(num(p.running))}</b> running`:''}${+p.by_record?` · ${esc(num(p.by_record))} seeds priced from the dex's own timings`:''}${+p.again?` · ${esc(num(p.again))} zones being read again`:''}`;
+    if(p.key==='verify')return `${esc(num(p.confirmed||0))} confirmed by recorded counters${+p.denied?`, <b class=bad>${esc(num(p.denied))} denied</b>`:''}${+p.unmatched?`, ${esc(num(p.unmatched))} unmatched`:''} · ${esc(num(p.trusted||0))} trusted, not run here${+p.running?` · <b class=live>${esc(num(p.running))}</b> running`:''}${+p.by_record?` · ${esc(num(p.by_record))} seeds priced from the dex's own timings`:''}${+p.again?` · ${esc(num(p.again))} zones being read again`:''}`;
     if(p.key==='class')return (p.steps||[]).map((x,i)=>`N=${esc(num(x.n))}${x.seeds?` on ${esc(num(x.seeds))} seed${+x.seeds===1?'':'s'}`:''}: ${i&&!x.chosen&&!+x.of?(p.state==='not begun'?'its laws chosen once the verify ends':'its laws being chosen'):`${esc(num(x.done||0))} of ${esc(num(x.of||0))}${!i&&p.state==='not begun'&&+x.of?' already classed from the readings in':''}`}`).join(' · ');
     if(p.key==='zone')return `dealt with: ${esc(num(p.searched||0))} searched (${esc(num(p.mapped||0))} mapped), ${esc(num(p.passed_over||0))} passed over \u00b7 ${esc(num(p.zones_left||0))} left${p.zones_an_hour?` · ${esc(p.zones_an_hour)} an hour`:''}${(p.searching||[]).length?` · searching now: ${p.searching.map(z=>`zone ${esc(z.zone)} (${esc(num(z.place))}${['th','st','nd','rd'][(+z.place%100>10&&+z.place%100<14)?0:Math.min(+z.place%10,4)%4]||'th'} of ${esc(num(z.of))} in the order)`).join(', ')}`:''}`;
     if(p.key==='push')return `${esc(num(p.done||0))} of ${esc(num(p.of||0))} central laws pushed${(p.to||[]).length?` to N=${p.to.map(n=>esc(num(n))).join(', ')}`:''}${+p.on_the_list?` · ${esc(num(p.on_the_list))} on the push list`:''}${p.state!=='done'?' · more as zones are mapped':''}`;
@@ -234,9 +234,9 @@
   function shownPhases(timeline){return (timeline||[]).filter(p=>!(p.key==='read'&&p.state==='done'&&!(+p.elapsed_seconds>=1)))}
   function registerLine(r){
     if(!r||!r.mode)return '';
-    const v=r.verified||{},bit=+v['to the bit']||0,within=+v["within the probes' tolerances"]||0,other=+v.otherwise||0,read=bit+within+other;
-    const found=read?` · ${esc(num(read))} zone${read===1?'':'s'} read again here: <span class=good>${esc(num(bit))} to the bit</span>, ${esc(num(within))} within the probes’ tolerances${other?`, <b class=warn title="a reading that does not match is one more reading of the zone's range, never an error; nothing recorded is rewritten">${esc(num(other))} read otherwise</b>`:''}`:'';
-    return `<div class="toolbar dex-register" id=dexRegister><span><b>how the dex was read in: ${esc(r.mode)}</b> <span class=muted title="${esc(r.words||'')}">${esc(r.why||'')}</span>${found}${+r.verifying?` · <b class=live>${esc(num(r.verifying))}</b> being read again now`:''}</span><button type=button class=gsd-control data-admin-write data-map-do=verify_again title="run one reading of every zone again here, to the size the dex is read to, and compare it with the dex: its chains to the bit, its dimension within the probes' tolerances; a zone with a law already run here is left alone">verify again: one reading a zone</button></div>`}
+    const v=r.verified||{},bit=+v['to the bit']||0,within=+v["within the probes' tolerances"]||0,other=+v.otherwise||0,insufficient=+v["insufficient evidence"]||0,read=bit+within+other+insufficient;
+    const found=read?` · ${esc(num(read))} zone${read===1?'':'s'} read again here: <span class=good>${esc(num(bit))} with matching counters</span>, ${esc(num(within))} within the probes’ tolerances${other?`, <b class=warn title="a reading that does not match is one more reading of the zone's range, never an error; nothing recorded is rewritten">${esc(num(other))} read otherwise</b>`:''}${insufficient?`, ${esc(num(insufficient))} insufficient evidence`:''}`:'';
+    return `<div class="toolbar dex-register" id=dexRegister><span><b>how the dex was read in: ${esc(r.mode)}</b> <span class=muted title="${esc(r.words||'')}">${esc(r.why||'')}</span>${found}${+r.verifying?` · <b class=live>${esc(num(r.verifying))}</b> being read again now`:''}</span><button type=button class=gsd-control data-admin-write data-map-do=verify_again title="run one reading of every zone again here, to the size the dex is read to, and compare it with the dex: its recorded execution counters, its dimension within the probes' tolerances; a zone with a law already run here is left alone">verify again: one reading a zone</button></div>`}
   function sizeRows(ph){
     const rows=(ph&&ph.by_n)||[], most=Math.max(1,...rows.map(r=>+r.left_seconds||0));
     if(!rows.length||phaseShare(ph)>=1||!+ph.run_here)return '';
@@ -385,7 +385,7 @@
       :`<b>verifying the dex first</b>: ${esc(num(rows.length))} of ${esc(num(n.held||0))} laws read again${c.verify_to?`, each to N=${esc(num(c.verify_to))}`:''} ${lawBar({done:rows.length,planned:n.held||0,progress:n.held?rows.length/n.held:0},'laws of the dex read again and judged')}; no law is taken into focus before every law has read`;
     const tally=`${esc(num(n.confirmed||0))} confirmed, ${n.denied?`<b class=warn>${esc(num(n.denied))} denied</b>`:'0 denied'}, ${esc(num(n.unmatched||0))} unmatched${n.controls?`, ${esc(num(n.controls))} standing control${+n.controls===1?'':'s'} never chosen`:''}`;
     const groups=z&&z.groups&&z.groups.length?`<table class=map-zone-groups><thead><tr><th title="the law of its term set with the most others within the radius, then the smallest mean distance">centre</th><th title="verified laws within the radius of the centre, the centre counted">near it</th><th>of its term set</th><th>its terms</th><th title="mean distance from the centre to every verified law of its term set">mean</th></tr></thead><tbody>${z.groups.map(g=>`<tr><td>${lawLink(g.centre,z.campaign,g.code)}</td><td>${esc(num(g.near))} within ${esc(z.radius)}</td><td>${esc(num(g.laws))}</td><td class=muted>${esc((g.terms||[]).join(', '))}, ${esc(g.dynamics||'')}</td><td>${esc(Number(g.mean).toFixed(3))}</td></tr>`).join('')}</tbody></table>`:'';
-    const table=rows.length?`<details class=map-dex-laws><summary>the dex’s laws as they read again (${esc(num(rows.length))})</summary><table class=map-dex-check><thead><tr><th>law</th><th title="its score in the dex">score there</th><th title="every chain run here against the chain of the same law, size, seed, start and length in the dex">read again</th><th title="chains that agree to the bit, that differ, and run to another length">chains</th><th>sizes compared</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${lawLink(r.law,c.campaign,r.code)}</td><td>${r.score!=null?esc(r.score):'<span class=muted>-</span>'}</td><td>${verdictText(r.verdict)}</td><td>${esc(num(r.agree||0))} agree${r.differ?`, <b class=warn>${esc(num(r.differ))} differ</b>`:''}${r.other_length?`, <span class=muted>${esc(num(r.other_length))} of another length</span>`:''}</td><td class=muted>${esc((r.sizes||[]).map(num).join(', ')||'-')}</td></tr>`).join('')}</tbody></table></details>`:'';
+    const table=rows.length?`<details class=map-dex-laws><summary>the dex’s laws as they read again (${esc(num(rows.length))})</summary><table class=map-dex-check><thead><tr><th>law</th><th title="its score in the dex">score there</th><th title="every chain run here against the chain of the same law, size, seed, start and length in the dex">read again</th><th title="recorded execution counters that agree, differ, or run to another length (not graph digests)">chains</th><th>sizes compared</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${lawLink(r.law,c.campaign,r.code)}</td><td>${r.score!=null?esc(r.score):'<span class=muted>-</span>'}</td><td>${verdictText(r.verdict)}</td><td>${esc(num(r.agree||0))} agree${r.differ?`, <b class=warn>${esc(num(r.differ))} differ</b>`:''}${r.other_length?`, <span class=muted>${esc(num(r.other_length))} of another length</span>`:''}</td><td class=muted>${esc((r.sizes||[]).map(num).join(', ')||'-')}</td></tr>`).join('')}</tbody></table></details>`:'';
     const done=past.length?`<table class=map-zones-done><thead><tr><th>zone</th><th>its centre</th><th>how it ended</th><th title="its laws read alike to the centre">alike</th><th title="the edges found by stepping and halving; held: read again at the larger size">edges</th><th>its central law</th></tr></thead><tbody>${past.map(x=>`<tr><td>${esc(x.region||'-')}</td><td>${lawLink(x.centre,x.of,x.label)}</td><td>${x.stage==='mapped'?'mapped':`<span class=warn>${esc(stageText(x.stage))}</span>`}${x.kind?` <span class=muted>(${esc(x.kind)})</span>`:''}</td><td>${esc(num(x.members))}</td><td>${esc(num(x.edges))}${x.held_to?` <span class=good>held to N=${esc(num(x.held_to))}</span>`:''}</td><td>${x.central?lawLink(x.central.law,x.central.of,x.central.label):'<span class=muted>-</span>'}</td></tr>`).join('')}</tbody></table>`:'';
     return `<div class=map-dex-check-line>${line}<div class=muted>${tally}${c.campaign?` · the dex campaign C${esc(c.campaign)}`:''}${z&&z.passed_over?` · ${esc(num(z.passed_over))} laws passed over, inside or at the centre of a zone already searched`:''}</div></div>${done}${groups}${table}`}
   function seeds(d){
@@ -452,32 +452,29 @@
     (d.refused||[]).forEach(r=>parts.push(`refused ${r.name}: ${r.why}`));
     return parts.length?parts.join(' · '):'synchronized: nothing changed'}
   async function act(body){
-    note='';
+    note='';resource.suspend();
     try{data=await SYS.postJson('/api/focus',body);note=doneNote(body,data);if(body.do==='synchronize')pendingTicks={}}
     catch(e){note=String((e&&e.message)||e)}
+    finally{resource.resume()}
     render(data)}
   function wire(){
     if(wired)return;const root=document.getElementById('gsdMap');if(!root)return;wired=true;
     root.addEventListener('click',e=>{
-      const copy=e.target.closest&&e.target.closest('[data-map-copy]');if(copy){const text=copy.getAttribute('data-map-copy');Promise.resolve(navigator.clipboard&&navigator.clipboard.writeText(text)).then(()=>{copy.textContent='copied'}).catch(()=>{});return}
+      const copy=e.target.closest&&e.target.closest('[data-map-copy]');if(copy){const text=copy.getAttribute('data-map-copy');SYS.copyText(text).then(ok=>{if(ok)copy.textContent='copied'}).catch(()=>{});return}
       const button=e.target.closest&&e.target.closest('[data-map-do]');if(!button)return;
       let body;try{body=bodyFor(button)}catch(err){note=String(err.message||err);render(data);return}
       act(body)});
     root.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('map-import-tick'))pendingTicks[e.target.getAttribute('data-import-name')]=!!e.target.checked;})}
-  async function refresh(force){
-    if(busy&&!force)return;busy=true;let changed=true;
-    try{const got=await SYS.getFresh('/api/focus');changed=got.changed||data==null;data=got.data}
-    catch(e){note=String((e&&e.message)||e)}
-    finally{busy=false;if(changed||force||note)render(data)}}
+  const resource=SYS.liveResource({endpoint:'/api/focus',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
+  const refresh=resource.refresh;
   window.GSD_MAP={refresh,render,act,bodyFor,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
 })();
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP;
-  let data=null, busy=false, note='', wired=false;
+  let data=null, note='', wired=false;
   const num=v=>Number(v).toLocaleString('en-US');
-  const tabHref=(law,camp,tail)=>{const [path,frag]=MAP.lawHref(law,camp).split('#');return `${path}${tail}${frag!=null?'#'+frag:''}`};
-  const link=(law,camp,label)=>`<a class="candidate-link map-law" href="${esc(tabHref(law,camp,'&tab=dex'))}" title="the law page of ${esc(law||'')}: every start over N, to the deepest size the dex records">${esc(label||String(law||'').slice(0,10))}</a>`;
-  const reachHref=(law,camp,n)=>tabHref(law,camp,`&dex=${encodeURIComponent(n)}`);
+  const link=(law,camp,label)=>`<a class="candidate-link map-law" href="${esc(SYS.lawHref(law,camp,{tab:'dex'}))}" title="the law page of ${esc(law||'')}: every start over N, to the deepest size the dex records">${esc(label||String(law||'').slice(0,10))}</a>`;
+  const reachHref=(law,camp,n)=>SYS.lawHref(law,camp,{dex:n});
   const reachLink=(law,camp,n,where,text)=>`<a class="candidate-link top-reach" href="${esc(reachHref(law,camp,n))}" title="the reading at N=${esc(num(n))} in ${esc(where)}: ${esc(String(law||'').slice(0,16))}, opened on its law page under \u2018in the dex\u2019">${esc(text)}</a>`;
   const sig=v=>v==null?'?':String(Number(Number(v).toPrecision(6)));
   const pct=v=>v==null?'?':`${(100*Number(v)).toFixed(1)}%`;
@@ -487,9 +484,9 @@
     if(!r||!(classes.length||unclassed.length||(r.zones||[]).length))return '<div class=empty>no register yet: it is read from the dex this folder writes, the first within a minute of a dex being read in</div>';
     const rows=boardRows(r);
     const shown=boardShown(rows);
-    const cols=BOARD.map(c=>`<th class="top-col top-col-${c.key}${c.key===board.sort?' top-sorted':''}" title="${esc(c.title||'')}">${c.sort===false?esc(c.label):`<button type=button class=top-sort data-top-sort="${c.key}" title="sort by ${esc(c.label||c.key)}: ${c.num?'largest first':'A to Z'}, again for the other way">${esc(c.label)}<span class=top-sort-arrow>${c.key===board.sort?(board.dir<0?'▼':'▲'):''}</span></button>`}</th>`).join('');
+    const cols=BOARD.map(c=>`<th class="top-col top-col-${c.key}${c.key===board.sort?' top-sorted':''}" title="${esc(c.title||'')}">${c.sort===false?esc(c.label):`<button type=button class=top-sort data-top-sort="${c.key}" title="sort by ${esc(c.label||c.key)}: ${c.num?'largest first':'A to Z'}, again for the other way">${esc(c.label)}<span class=top-sort-arrow>${SYS.tableArrow(c.key===board.sort,board.dir)}</span></button>`}</th>`).join('');
     const filters=BOARD.map(c=>`<th class="top-filter-cell top-col-${c.key}">${c.filter===false?'':`<input type=search class=top-filter data-top-filter="${c.key}" placeholder="filter" value="${esc(board.filter[c.key]||'')}" aria-label="filter ${esc(c.label||c.key)}" title="type to keep only the rows whose ${esc(c.label||c.key)} holds it">`}</th>`).join('');
-    return `<table class="top-register top-board" id=topRegisterTable><thead><tr>${cols}</tr><tr class=top-filters>${filters}</tr></thead><tbody id=topBoardBody>${boardBody(shown,r)}</tbody></table>`}
+    return SYS.tableHtml({attributes:' class="top-register top-board" id=topRegisterTable',head:cols,extraHead:`<tr class=top-filters>${filters}</tr>`,body:boardBody(shown,r),bodyAttributes:' id=topBoardBody'})}
   const BOARD=[
     {key:'rank',label:'#',num:true,filter:false,sort:false,title:'its place on the board as it is sorted and filtered now'},
     {key:'zone',label:'zone',num:true,title:'the zone’s number, kept from dex to dex'},
@@ -514,17 +511,9 @@
     dex:z=>z.recorded_to==null?'none':`${num(z.recorded_to)} ${z.recorded_to}`,
     here:z=>`${z.here_to==null?'not run here':`${num(z.here_to)} ${z.here_to}${z.verified&&z.verified.here?` verified ${z.verified.how||''}`:''}`}${(z.otherwise||[]).length?' read otherwise':''}`,box:boxText};
   function boardShown(rows){
-    const wanted=Object.entries(board.filter).map(([k,v])=>[k,String(v||'').trim().toLowerCase()]).filter(([k,v])=>v&&TEXT[k]);
-    const kept=rows.filter(z=>wanted.every(([k,v])=>TEXT[k](z).toLowerCase().includes(v)));
-    const col=BOARD.find(c=>c.key===board.sort)||BOARD[5];
-    const byNum=(f,z)=>{const v=f(z);return v==null?null:v};
-    const cmp=(a,b)=>{
-      if(col.num&&VALUE[col.key]){const x=byNum(VALUE[col.key],a),y=byNum(VALUE[col.key],b);if(x!==y){if(x==null)return 1;if(y==null)return -1;return board.dir<0?y-x:x-y}}
-      else if(TEXT[col.key]){const x=TEXT[col.key](a),y=TEXT[col.key](b);if(x!==y)return board.dir<0?y.localeCompare(x):x.localeCompare(y)}
-      const d=(VALUE.dex(b)||0)-(VALUE.dex(a)||0);if(d)return d;
-      const h=(VALUE.here(b)||0)-(VALUE.here(a)||0);if(h)return h;
-      return (+a.zone||0)-(+b.zone||0)};
-    return kept.slice().sort(cmp)}
+    const kept=SYS.tableFilter(rows,TEXT,board.filter),col=BOARD.find(c=>c.key===board.sort)||BOARD[5];
+    const tie=(a,b)=>(VALUE.dex(b)||0)-(VALUE.dex(a)||0)||(VALUE.here(b)||0)-(VALUE.here(a)||0)||(+a.zone||0)-(+b.zone||0);
+    return SYS.tableSort(kept,{value:(col.num&&VALUE[col.key])||TEXT[col.key]||(()=>''),numeric:!!(col.num&&VALUE[col.key]),direction:board.dir,missing:v=>v==null,tie,tieMissing:true,tieEquivalentText:false})}
   function boardBody(shown,r){
     const grammar=window.GSD_TERMS;
     const verified=z=>{const o=z.otherwise||[];
@@ -544,17 +533,14 @@
     put('topRegister',registerZones(x));wire()}
   function sortBy(key){
     const col=BOARD.find(c=>c.key===key);if(!col||col.sort===false)return;
-    if(board.sort===key)board.dir=-board.dir;else{board.sort=key;board.dir=col.num?-1:1}
+    const next=SYS.tableNextSort({key:board.sort,dir:board.dir},key,col.num?-1:1);board.sort=next.key;board.dir=next.dir
     if(data)put('topRegister',registerZones(data))}
   function filterBy(key,value){board.filter[key]=String(value||'');boardAgain()}
   function wire(){
     if(wired)return;const root=document.getElementById('gsdTop');if(!root)return;wired=true;
     root.addEventListener('input',e=>{const f=e.target&&e.target.getAttribute&&e.target.getAttribute('data-top-filter');if(f)filterBy(f,e.target.value)});
     root.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('[data-top-sort]');if(s)sortBy(s.getAttribute('data-top-sort'))})}
-  async function refresh(force){
-    if(busy&&!force)return;busy=true;let changed=true;
-    try{const got=await SYS.getFresh('/api/focus/top');changed=got.changed||data==null;data=got.data}
-    catch(e){note=String((e&&e.message)||e)}
-    finally{busy=false;if(changed||force||note)render(data)}}
+  const resource=SYS.liveResource({endpoint:'/api/focus/top',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
+  const refresh=resource.refresh;
   window.GSD_TOP={refresh,render,sortBy,filterBy,board,boardRows,boardShown,get data(){return data},set data(v){data=v}};
 })();

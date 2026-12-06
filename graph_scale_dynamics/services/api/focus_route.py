@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.db.control_documents import StudyBusy, mutation_lock
+
 import json
 
 from graph_scale_dynamics.db.repo import Repo
@@ -84,12 +86,13 @@ def act(repo, body: dict) -> dict:
         return {"ok": True, "did": do, **imports.synchronize(repo, import_folder(), body.get("ticked") or [])}
     if do == "verify_again":
         from graph_scale_dynamics.operations import register
-        state = focus.load(repo)
-        if state is None:
-            raise ValueError("this folder has no study in focus: there is no register to read again")
-        found = register.verify_again(repo, state)
-        focus.save(repo, state)
-        return {"ok": True, "did": do, "verify_again": found}
+        with mutation_lock(repo, focus.FLAG):
+            state = focus.load(repo)
+            if state is None:
+                raise ValueError("this folder has no study in focus: there is no register to read again")
+            found = register.verify_again(repo, state)
+            focus.save(repo, state)
+            return {"ok": True, "did": do, "verify_again": found}
     if do == "dex":
         from graph_scale_dynamics.operations import dex
         root = folder_root()
@@ -186,6 +189,8 @@ def post(handler, db_path: str, parts: list[str], max_bytes: int) -> None:
         with Repo(db_path) as repo:
             done = act(repo, body)
             handler._json(dict(done, **answer(repo)))
+    except StudyBusy as exc:
+        handler._json({"error": str(exc), "retryable": True}, 503)
     except ValueError as exc:
         handler._json({"error": str(exc)}, 400)
     except Exception as exc:  # noqa: BLE001

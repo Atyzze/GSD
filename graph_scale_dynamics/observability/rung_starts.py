@@ -1,18 +1,13 @@
 from __future__ import annotations
 
-import math
+from graph_scale_dynamics.domain.numeric import finite_number as _number
+
 
 from graph_scale_dynamics.observability import two_chains
 
 CONTRACT = "rung-starts-1"
 KEPT_CELL = ("mean", "se", "seeds")
 PER_START = ("d_s", "d_V", "d_B", "d_w", "mean_degree", "giant_fraction", "reach")
-
-
-def _number(value) -> float | None:
-    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)):
-        return float(value)
-    return None
 
 
 def _short(value: float | None, digits: int = 6) -> float | None:

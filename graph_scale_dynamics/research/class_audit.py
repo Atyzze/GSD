@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.classes.metrics import law_sets, pairs_moved, perturbed
+
 import collections
 import json
 import random
@@ -190,32 +192,6 @@ def grid(readings: list[dict]) -> dict[tuple, str]:
 def grouping(name: str, refs: dict):
     return {LEADER: leader, LINKAGE: complete_linkage, GRID: grid,
             ANCHORED: lambda readings: anchored(readings, refs)}[name]
-
-
-def law_sets(labels: dict[tuple, str]) -> dict[str, tuple]:
-    by_law = collections.defaultdict(set)
-    for (law, _start), label in labels.items():
-        by_law[law].add(label)
-    return {law: tuple(sorted(found)) for law, found in by_law.items()}
-
-
-def pairs_moved(a: dict, b: dict) -> float:
-    laws = sorted(set(a) & set(b))
-    differ = total = 0
-    for i in range(len(laws)):
-        for j in range(i + 1, len(laws)):
-            total += 1
-            differ += (a[laws[i]] == a[laws[j]]) != (b[laws[i]] == b[laws[j]])
-    return differ / total if total else 0.0
-
-
-def perturbed(readings: list[dict], rng: random.Random) -> list[dict]:
-    out = []
-    for reading in readings:
-        moved = {probe: None if value is None else [float(value[0]) + rng.gauss(0.0, float(value[1] or 0.0)), value[1]]
-                 for probe, value in reading["exponents"].items()}
-        out.append(dict(reading, exponents=moved))
-    return out
 
 
 def wide_pairs(readings: list[dict], labels: dict[tuple, str]) -> list[int]:

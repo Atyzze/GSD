@@ -40,7 +40,7 @@ def test_a_tick_that_fails_is_noted_with_where_and_cleared_when_it_passes():
     assert ticks.run(repo, log, ticks.PUSH, _broken, event="push_ladder_failed", errors=(ValueError,)) is None
     now = ticks.failing(repo)
     assert list(now) == [ticks.PUSH] and now[ticks.PUSH]["times"] == 2 and "ValueError" in now[ticks.PUSH]["error"]
-    assert now[ticks.PUSH]["where"].startswith("operations/register.py, verdict_of, line "), (
+    assert now[ticks.PUSH]["where"].startswith("operations/register.py, counter_agreement, line "), (
         "the place named is the last line of the tree the error went through, not the tick's own")
     assert [event for event, _ in log.said] == ["push_ladder_failed", "push_ladder_failed"]
     assert log.said[-1][1]["times"] == 2

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import is_finite_number as _finite
+
 import math
 
 STRUCTURE_CONTRACT = "calibration-structure-2"
@@ -86,10 +88,6 @@ def measure(n: int, edges) -> dict:
         return summary(n, edges)
     except Exception as exc:  # noqa: BLE001
         return {"contract": STRUCTURE_CONTRACT, "error": f"{type(exc).__name__}: {exc}"}
-
-
-def _finite(value) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 def rung_structure(cells: list[dict]) -> dict | None:

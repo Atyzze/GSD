@@ -45,9 +45,11 @@ Written here in plain words the turn a question is asked; it leaves when answere
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 
 * **187 runs on 969** (since 2026-12-05 22:07Z, the dex of 09:49Z read in; its fourth criterion committed, the 19
-  laws 961 moves named in it and not judged by S3): read as its bundles come, judged at 972.
-* **The pass for what is said or made twice** (the operator, 2026-12-05 23:29): 971, the inventory first
-  (`docs/agent/NEXT_BUILD.md`).
+  laws 961 moves named in it and not judged by S3): last known at 970; read as its bundles come, judged on the
+  first after its zoning ends.
+* **The pass for what is said or made twice** (the operator, 2026-12-05 23:29): still to be made, the inventory
+  first (`docs/agent/NEXT_BUILD.md`). 971 to 983 unified what a review's roadmap named, which is not its list.
+* **984** is the operator's to name: that pass, or the three faults the review of 970 put first.
 * **What a dex records of a zone** (958 saw it for 186's P5, 968 for 187's P11; the operator's to decide after 187,
   973): a dex keeps a zone's first
   mapping; 45 of the 50 zones dex 186 records edges for carry the edges of studies 178 to 184, and on the same
@@ -249,6 +251,19 @@ Open, none waiting:
   growth class, below). Not asked for; theirs to say.
 
 ## Planned builds, in order
+
+**Made, 983: 971 to 982 repaired on the operator's four choices, and gated.** A confirmation counts what agreed, as
+970 counted it, and two records that disagree deny in either order; a dex is written in contract 3; the controller
+waits for the study's state and an action is told to ask again; a split reads as its plain fractions; the 15 tests
+982 left failing pass; what was merged has one home and a test that says so. **Next**
+(`docs/agent/NEXT_BUILD.md`): 984, the operator's to name.
+
+**Candidates, 971 to 982: a review's roadmap, twelve builds by another context, none gated; held by 983.** 971 one
+validator for a run's envelope; 972 the verify comparing every record, and a dex's rows checked; 973 one reading
+of a study's campaigns; 974 one lock on the study's state, one way to publish a file; 975 and 980 handovers; 976
+one record of a failure; 977 the retry and the resource sampler shared, the pinning checked; 978 and 979 the pages'
+client, durations and tables; 981 the class metrics counted; 982 the reporting fit in one place. Each has its
+notes; what they left is `docs/agent/CONSOLIDATION_FINAL_982.md`.
 
 **Made, 970: the verify starts with the study; a size's own limit on the ladder; an ended row folds green; the
 handover** (the operator, 2026-12-05 23:26 and 23:29): 187 runs on 969; its verify had waited 4 min 43 s behind

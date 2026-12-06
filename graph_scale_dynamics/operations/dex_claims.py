@@ -48,7 +48,7 @@ def probes_from(chains: dict) -> dict[str, dict]:
 
 
 def probes_of_law(repo, campaign_id: str, law: str) -> dict[str, dict]:
-    from graph_scale_dynamics.observability import two_chains
+    from graph_scale_dynamics.operations.law_reading import LawReading
     from graph_scale_dynamics.operations import dex_groups
     basis = dex_groups.bases(repo, str(campaign_id), [str(law)])
     if basis is None:
@@ -61,14 +61,12 @@ def probes_of_law(repo, campaign_id: str, law: str) -> dict[str, dict]:
     kept = _PROBES_FROM.get(key)
     if kept is not None and kept[0] == held:
         return kept[1]
-    spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
-    starts = (spec.get("sampling_contract") or {}).get("given_starts")
-    rows = dex_groups.rows_of(repo, str(campaign_id), str(law)) if held else []
-    chains = two_chains.chains_per_rung(rows, starts) if rows else {}
+    reading = LawReading.load(repo, campaign_id, law) if held else LawReading((), None)
+    chains = reading.chains() if reading.rows else {}
     found = probes_from(chains)
-    own = [row for row in rows if str(row.get("campaign_id", campaign_id)) == str(campaign_id)]
-    if not filled_starts(repo, campaign_id, law, chains if len(own) == len(rows) else
-                         (two_chains.chains_per_rung(own, starts) if own else {})):
+    own = tuple(row for row in reading.rows if str(row.get("campaign_id", campaign_id)) == str(campaign_id))
+    own_chains = chains if len(own) == len(reading.rows) else (LawReading(own, reading.starts).chains() if own else {})
+    if not filled_starts(repo, campaign_id, law, own_chains):
         return found
     _PROBES_FROM[key] = (held, found)
     return found

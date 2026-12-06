@@ -24,6 +24,7 @@ from graph_scale_dynamics.services.api.answer_cache import ANSWERS
 from graph_scale_dynamics.services.api import revisions
 from graph_scale_dynamics.domain.cadence import ticks
 from graph_scale_dynamics.domain.model import POLICY_RULE_VERSION as RULE_VERSION, candidate_number_for
+from graph_scale_dynamics.infrastructure import request_policy
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, environment_fingerprint, runtime_fingerprint
 from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.engine.engine import ENGINE_VERSION
@@ -60,7 +61,6 @@ ROOT = PROJECT_ROOT
 
 CLIENT_DISCONNECTS = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
 
-LOOPBACK_HOSTNAMES = frozenset({"127.0.0.1", "localhost", "::1", ""})
 MAX_REQUEST_BYTES = 1_000_000
 SOCKET_TIMEOUT_SECONDS = 60.0
 ANSWER_CHUNK_BYTES = 1 << 20
@@ -459,22 +459,10 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
 
         @staticmethod
         def _allowed_hostname(hostname: str) -> bool:
-            hostname = (hostname or "").strip().lower()
-            if hostname in LOOPBACK_HOSTNAMES or hostname in set(allowed_hosts):
-                return True
-            if bind_host not in ("0.0.0.0", "::", "") and hostname == bind_host.lower():
-                return True
-            try:
-                address = ipaddress.ip_address(hostname)
-            except ValueError:
-                return False
-            return bool(address.is_loopback or address.is_private or address.is_link_local)
+            return request_policy.allowed_hostname(hostname, allowed_hosts, bind_host)
 
         def _request_hostname(self) -> str:
-            host = (self.headers.get("Host") or "").strip().lower()
-            if host.startswith("[") and "]" in host:
-                return host[1:host.index("]")]
-            return host.rsplit(":", 1)[0] if host.count(":") == 1 else host
+            return request_policy.request_hostname(self.headers)
 
         def _client_is_loopback(self) -> bool:
             try:
@@ -532,10 +520,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             return link.access(self._supplied_admin_token(), loopback=self._client_is_loopback())
 
         def _route_path(self) -> str:
-            path = urlparse(self.path).path
-            if base_path and (path == base_path or path.startswith(base_path + "/")):
-                path = path[len(base_path):] or "/"
-            return path
+            return request_policy.route_path(self.path, base_path)
 
         def _host_authorized(self) -> bool:
             hostname = self._request_hostname()

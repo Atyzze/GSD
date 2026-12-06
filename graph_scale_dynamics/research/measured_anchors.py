@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import math
+from graph_scale_dynamics.domain.numeric import parse_finite_number as _finite
+
 import statistics
 
 
@@ -11,14 +12,6 @@ PROBES = ("d_s", "d_V", "d_B", "d_w")
 MIN_SEEDS_FOR_ANCHOR = 3
 
 SPREAD_FLOOR = 0.02
-
-
-def _finite(value):
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return number if math.isfinite(number) else None
 
 
 def measured_anchors(table: dict | None) -> dict:

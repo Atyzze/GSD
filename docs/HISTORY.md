@@ -2387,6 +2387,19 @@ made; a time without a Z is the operator's local time.
   eleven laws: "whats with this redundance ... for build 971 I reaaaaally feel like doing a deep pass to check for
   general redundancy like this and spot other inconsistencies where we've bolted together parts that can instead be
   unified as a whole, better"): the plan's 971, the inventory first.
+* **971 to 982 were another context's; checked, then repaired as 983** (2026-12-06, with the archive of 982, made on
+  970 from a review's roadmap and never gated: "this was made by another agent that I dont trust that much, it started
+  with the same 970 build ... I want you to verify this work and see how it aligns with your vision, I want 2 paths
+  explored, 1 is where we take the good from this build and then build ourselves on 971 OR we stick with 982 and
+  continue from there"). Told what the reading found (nothing hidden, 15 tests failing that pass on 970, three
+  behaviours moved that the roadmap had not asked for) and that going on from 982 was the shorter path; then, on what
+  was theirs to decide ("I'm not sure what decisions are needed? Can you give me multiple options + a recommendation
+  for each please") and the four put to them, each with its options: "agree with all recommendations, now please make
+  the next build". The four: a confirmation stored before 982 reads as it did; a new one counts what agreed, with
+  972's refusal of two records of one chain that disagree, its coverage said and not required; a dex is written in
+  contract 3 unless 4 is asked for; the controller waits for the study's state and an action is told to ask again, the
+  hold logged. 983. Which comes next, the three faults the review of 970 put first or the deep pass of 23:29, is
+  theirs to say.
 * **959 to 970 on GitHub** (2026-12-06 13:01: "we forgot to push to the GSD github, can you merge build 970 there
   too please?"). None of the twelve had been pushed: they were made from 958's archive, which lacked what 958's pull
   request corrected on GitHub (the entry on 954 to 958 above, and its lesson). They went up together as `build-970`

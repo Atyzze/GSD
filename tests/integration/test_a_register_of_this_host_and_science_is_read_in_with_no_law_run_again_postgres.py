@@ -408,7 +408,8 @@ def test_a_register_taken_as_recorded_is_verified_one_reading_a_zone_before_its_
         assert state["dex_check"]["counts"]["denied"] == 0
         assert sorted(state["dex_groups"]["second"]["bought"]) == sorted([c1, c2]), "then the zoning goes on"
         shown = register.reading(state)
-        assert shown["verified"] == {register.TO_THE_BIT: 1, register.WITHIN_TOLERANCE: 0, register.OTHERWISE: 1}
+        assert shown["verified"] == {register.TO_THE_BIT: 1, register.WITHIN_TOLERANCE: 0, register.OTHERWISE: 1,
+                                     register.INSUFFICIENT: 0}
         assert [entry["law"] for entry in shown["otherwise"]] == [c1], "the zone read otherwise is named by its law"
         sync = dex_groups.sync(repo, focus.load(repo))
         verify = next(phase for phase in sync["timeline"] if phase["key"] == "verify")

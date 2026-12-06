@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.db.control_documents import study_mutation
+
 import gzip
 import hashlib
 import io
@@ -244,6 +246,7 @@ def refusal(state: dict | None, bundle: dict) -> str | None:
     return None
 
 
+@study_mutation
 def seed(repo, path, *, science: dict | None = None) -> dict:
     from graph_scale_dynamics.operations import focus
     from graph_scale_dynamics.reporting import science_contract
@@ -392,6 +395,7 @@ def _take_back(state: dict, record: dict) -> list[str]:
     return back
 
 
+@study_mutation
 def release(repo, name: str) -> dict:
     from graph_scale_dynamics.operations import focus
     state = focus.load(repo)
@@ -421,6 +425,7 @@ def release(repo, name: str) -> dict:
     return {"bundle": record["bundle"], "regions_off": off, "laws_let_go": len(gone), "depth_dropped": len(dropped)}
 
 
+@study_mutation
 def choose(repo, name: str) -> dict:
     from graph_scale_dynamics.operations import focus
     state = focus.load(repo)

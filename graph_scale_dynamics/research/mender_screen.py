@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import median_or_none as _median
+
 import copy
 import json
 import random
@@ -151,14 +153,6 @@ def run_pair(spec: dict, start: str, n: int, seed: int, sweeps: int, one_in: int
         record["probes"] = {"plain": probed(n, edges, seed), WHOLE: probed(n, whole_end, seed),
                             DAMAGED: probed(n, damaged_end, seed)}
     return record
-
-
-def _median(values: list[float]) -> float | None:
-    ordered = sorted(values)
-    if not ordered:
-        return None
-    middle = len(ordered) // 2
-    return float(ordered[middle]) if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2.0
 
 
 def _rounded(value: float | None) -> float | None:

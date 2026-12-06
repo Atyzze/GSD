@@ -1,27 +1,22 @@
 from __future__ import annotations
 
-import math
+from graph_scale_dynamics.infrastructure.json_values import normalize_json as _finite
+
+from array import array
 from collections import Counter
 
 from graph_scale_dynamics.domain import chain_list as CL
-
-
-def _finite(value):
-    if isinstance(value, float) and not math.isfinite(value):
-        return None
-    if isinstance(value, dict):
-        return {str(k): _finite(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_finite(v) for v in value]
-    return value
 
 
 COMPACT_SCHEMA = "compact-simulation-evidence-v2"
 COMPACT_SCHEMAS = ("compact-simulation-evidence-v1", COMPACT_SCHEMA)
 
 
-def degree_histogram(n: int, edges) -> dict[str, int]:
-    degrees = [0] * n
+def degree_histogram(n: int, edges, *, compact: bool = False) -> dict[str, int]:
+    if compact:
+        degrees = array("I" if n <= 0xFFFFFFFF else "Q", [0]) * n
+    else:
+        degrees = [0] * n
     for u, v in edges or []:
         degrees[int(u)] += 1
         degrees[int(v)] += 1

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import math
+from graph_scale_dynamics.domain.numeric import parse_finite_number as _finite
+
 
 from graph_scale_dynamics.measurements.calibration import (
     CALIBRATION_FAMILIES, ladder_tolerance)
@@ -15,14 +16,6 @@ MATCH_DISTANCE = 1.0
 CONSISTENT_DISTANCE = 2.0
 
 DEFAULT_TOLERANCE = 0.45
-
-
-def _finite(value):
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return number if math.isfinite(number) else None
 
 
 def _families() -> tuple[dict, ...]:

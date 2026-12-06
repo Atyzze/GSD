@@ -1,25 +1,15 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.records import parse_iso_time as _parse_utc
+
+from graph_scale_dynamics.domain.numeric import finite_number as _num
+
 import bisect
 from collections import defaultdict
 from datetime import datetime
-import math
 
 from graph_scale_dynamics.decisions.engine import SETTLING_RULES
 from graph_scale_dynamics.domain.model import utc_now
-
-
-def _num(value):
-    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)) else None
-
-
-def _parse_utc(value: str | None):
-    if not value:
-        return None
-    try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
-        return None
 
 
 def _replication_timing_summary(repo, campaign_id: str, campaign: dict, phenotypes: list[dict],

@@ -12,6 +12,7 @@ from graph_scale_dynamics.domain.model import (
 )
 from graph_scale_dynamics.observability.faults import hit as fault_hit
 from graph_scale_dynamics.db.repo_shared import (
+    release_deadline,
     ATTEMPT_CLASS_MEMORY_HARD_STOP, FENCE_OUTRANKS, TERMINAL_STATES, _validated_persisted_seed,
     candidate_may_run_job, retryable_db_error, runnable_candidate_sql,
 )
@@ -394,11 +395,7 @@ class JobStore:
     def release_job(self, job_id: str, owner: str, lease_generation: int,
                     defer_seconds: int | None = None) -> bool:
         now = utc_now()
-        next_attempt = None
-        if defer_seconds is not None and int(defer_seconds) > 0:
-            next_attempt = time.strftime(
-                "%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + int(defer_seconds))
-            )
+        next_attempt = release_deadline(defer_seconds)
         return self._write(
             "UPDATE jobs SET status=CASE WHEN EXISTS (SELECT 1 FROM campaigns c "
             "JOIN campaign_candidates cc ON cc.campaign_id=jobs.campaign_id "

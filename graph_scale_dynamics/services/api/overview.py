@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.json_values import normalize_json as json_safe
+
 import json
-import math
 import time
 from datetime import datetime, timezone
 
@@ -187,16 +188,6 @@ def normalize_base_path(value: str | None) -> str:
     if not raw or raw == "/":
         return ""
     return "/" + raw.strip("/")
-
-
-def json_safe(value):
-    if isinstance(value, float):
-        return value if math.isfinite(value) else None
-    if isinstance(value, dict):
-        return {str(key): json_safe(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [json_safe(item) for item in value]
-    return value
 
 
 def json_bytes(payload) -> bytes:

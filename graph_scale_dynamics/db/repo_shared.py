@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 
 from graph_scale_dynamics.db.connection import DatabaseOperationalError
 from graph_scale_dynamics.domain.cadence import ticks
@@ -21,6 +22,12 @@ def runnable_candidate_sql(state_col: str) -> str:
 
 def analysis_runnable_candidate_sql(state_col: str) -> str:
     return runnable_candidate_sql(state_col)
+
+
+def release_deadline(defer_seconds: int | None) -> str | None:
+    if defer_seconds is None or int(defer_seconds) <= 0:
+        return None
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + int(defer_seconds)))
 
 
 def candidate_may_run_job(state: str) -> bool:

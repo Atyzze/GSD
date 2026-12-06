@@ -1,4 +1,4 @@
-# Where we are, at build 970
+# Where we are, at build 983
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -69,14 +69,15 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **The cleaning round is made** (961 to 967): one reading, one price, one push list, the per-seed view, no depth campaign, and 1,160 lines of code out (790 net of what was added). **968** wrote 187's criterion; **969** mended what stopped its first start; **970** is the handover of that session, so a new one can go on from the archive alone. **Next, on your word of 23:29: a deep pass for what is said or made twice** (971; the Dex page's two lists of the same laws first, and the six places a campaign's part is known, which is what stopped 187), the list sent to you before anything is changed. 187's bundles are read as they come, and it is judged on the first one after its zoning ends (972).
-   Then what a dex records of a zone (973, on your word), the run without a dex designed (974), the replications and the paper (`docs/agent/NEXT_BUILD.md`).
+1. **The cleaning round is made** (961 to 967): one reading, one price, one push list, the per-seed view, no depth campaign, and 1,160 lines of code out (790 net of what was added). **968** wrote 187's criterion; **969** mended what stopped its first start; **970** is the handover of that session, so a new one can go on from the archive alone. **971 to 982** were another context's candidates from a review's roadmap, never gated; **983** is their repair on your four choices of 2026-12-06 and the first of them through the full gate (its notes). **Next, yours to name (984)**: the three faults the review of 970 put first (two in the engines' doors, one in the admin's passphrase), or, on your word of 23:29, the deep pass for what is said or made twice ( the Dex page's two lists of the same laws first, and the six places a campaign's part is known, which is what stopped 187), the list sent to you before anything is changed. 187's bundles are read as they come, and it is judged on the first one after its zoning ends.
+   Then what a dex records of a zone (on your word), the run without a dex designed, the replications and the paper (`docs/agent/NEXT_BUILD.md`).
 
 ## The decision in front of you
 
-1. **187 runs; nothing is needed from you now.** Send a bundle and the dex its folder writes once the zoning says it is done (sooner if anything stands still); a new session also needs the dex you read in (09:49Z) and 186's last bundle (11:57Z) sent again. 970 may go into the running folder or wait: it changes pages and the order of a start, nothing 187 computes.
+1. **187 last ran on 969 at the 970 handover; its current progress is not known here.** Send a bundle and the dex its folder writes once the zoning says it is done (sooner if anything stands still); a new session also needs the dex you read in (09:49Z) and 186's last bundle (11:57Z) sent again. 983 may go into the running folder or wait, every service of the folder at once: beside pages and the order of a start it changes how the study's state is written and two verdicts of a verify (its notes).
 2. **Three things in 187's criterion changed before it runs**: at 968 the edge prediction reads against the edges 186 found itself, not the dex's (above), and the zones-offered band is 26 to 43 around 186's 33 (it was 18 to 30, which 186 itself failed); at 969 the seed-set prediction (P10) counts the two campaigns that verify the record and names the standing controls apart. Say so before you start if you want any as it was.
-3. **After 187**: should a dex record a zone's latest search instead of its first? Yours to say (973).
+3. **After 187**: should a dex record a zone's latest search instead of its first? Yours to say; and which is 984, the three faults or the deep pass.
+4. **Merge 983**, which holds 971 to 982.
 
 ## Words you will see
 

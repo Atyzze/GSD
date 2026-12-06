@@ -1,6 +1,7 @@
-# Handoff: the state of GSD at build 967
+# Handoff: the state of GSD at build 983
 
-What is true now, for a context that has just opened this archive. Each fact has one home; the last section says
+What is true now, for a context that has just opened this archive (the host's state the last known at 970).
+Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
@@ -36,7 +37,8 @@ of the zone mode, so no worker could take its runs; 969 mends it (`zone_search.O
 start; how it is read and judged is one page, `docs/agent/STUDY_187_READING.md`. **970** makes the verify begin
 with the study (`dex_check.sample_first`; the verify campaign in the dex's tier, the dex's own campaign offered
 first), shows a size's own limit on the fleet ladder, folds an ended row green, and is the handover of the session
-of 959 to 970; next, `docs/agent/NEXT_BUILD.md`, 971 to 974: first the pass for what is said or made twice.
+of 959 to 970; 971 to 982 are another context's candidates and 983 their repair, gated (its notes); next,
+`docs/agent/NEXT_BUILD.md`: 984 is the operator's to name, then the pass for what is said or made twice.
 **A dex keeps a zone's first mapping** (958 saw it for 186's P5, 968 for 187's P11): 45 of the 50 zones dex 186 records edges for carry edges of
 studies 178 to 184, about 45% of which 185 and 186 each found elsewhere on the same seeds; what a dex should record
 is the operator's to say after 187 (973). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from
@@ -116,7 +118,8 @@ per-seed view reading the chain from empty; 966 the housekeeping (two dead table
 and left with its reason); 967 no depth campaign, the push's step named for what it is, campaign where the pages said
 batch. What 929 to 970 made: `docs/WHERE_WE_ARE.md`, "What 800 to 970 changed"; in full, each build's notes. 968
 wrote 187's third criterion and ran its reader dry on 186; 969 mended what stopped 187's first start; 187 runs on
-969; 970 is the handover; 971 is the pass for what is said or made twice, and 972 judges 187.
+969; 970 is the handover; 971 to 983 judge nothing and move no criterion: the pass for what is said or made twice
+and 187's judging stand as 970 planned them.
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that

@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.db.control_documents import study_mutation
+
+from graph_scale_dynamics.db.control_documents import ControlDocument
+
 import json
 import time
 from pathlib import Path
@@ -154,9 +158,11 @@ def read_behind(repo, state: dict, root: Path | None, blobs: Path | None, scienc
             continue
         check = judged(rows, own, [law], by=by_of(str(state["study"])), science=science)[law]
         entry["chains_read"] = utc_now()
+        entry["counter_coverage"], entry["conflicts"] = check.get("complete"), check.get("conflicts", 0)
         entry["agree"], entry["differ"] = int(check.get("agree") or 0), int(check.get("differ") or 0)
-        if entry["agree"] and not entry["differ"]:
+        if register.counter_agreement(check):
             entry["how"], entry["here"] = register.TO_THE_BIT, True
+            entry["basis"] = check.get("basis")
         elif entry["differ"]:
             entry["how"], entry["here"] = register.OTHERWISE, False
             entry["where"] = list(entry.get("where") or []) + [
@@ -347,9 +353,10 @@ def buy_longer(repo, campaign_id: str, law: str, n: int, sweeps: int, seeds: lis
 
 
 def verdict_of(check: dict | None) -> str:
+    from graph_scale_dynamics.operations import register
     if check and int(check.get("differ") or 0):
         return Z.DENIED
-    if check and int(check.get("agree") or 0):
+    if register.counter_agreement(check):
         return Z.CONFIRMED
     return Z.UNMATCHED
 
@@ -373,7 +380,8 @@ def judged(recorded_rows: list[dict], own: list[dict], laws: list[str], *, by: s
         out[law] = {"verdict": verdict_of(check), "agree": int(check.get("agree") or 0),
                     "differ": int(check.get("differ") or 0), "other_length": other.get(law, 0),
                     "sizes": list(check.get("sizes") or []), "against": list(check.get("against") or []),
-                    "chains": ran.get(law, 0), "at": utc_now(),
+                    "chains": ran.get(law, 0), "at": utc_now(), "complete": bool(check.get("complete")),
+                    "conflicts": int(check.get("conflicts") or 0), "basis": check.get("basis"),
                     **({"first_differ": check["first_differ"]} if check.get("first_differ") else {})}
     return out
 
@@ -421,12 +429,7 @@ def note_scores(repo, state: dict | None) -> bool:
 
 
 def scores_recorded(repo) -> dict[str, dict]:
-    import json
-    try:
-        found = json.loads(repo.get_flag(SCORES_FLAG, "") or "{}")
-    except (TypeError, ValueError):
-        return {}
-    return found if isinstance(found, dict) else {}
+    return ControlDocument(repo, SCORES_FLAG, default={}).read()
 
 
 def choose(repo, state: dict, without: set[str] | None = None) -> dict:
@@ -576,6 +579,7 @@ def next_zone(repo, state: dict) -> dict | None:
     return chosen
 
 
+@study_mutation
 def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = None, force: bool = False
          ) -> dict | None:
     from graph_scale_dynamics.operations import dex_groups, focus, imports, register, study_seed

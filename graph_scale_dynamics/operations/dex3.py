@@ -6,6 +6,8 @@ import io
 import json
 
 CONTRACT = "gsd-dex-3"
+ROOTED = "gsd-dex-4"
+CONTRACTS = (CONTRACT, ROOTED)
 MANIFEST = "manifest.json"
 LAWS, ZONES = "laws.ndjson.gz", "zones.ndjson.gz"
 READINGS, READING_ROWS = "readings.ndjson.gz", "reading_rows.ndjson.gz"
@@ -22,7 +24,7 @@ NOT_SCIENCE = ("computed_utc", "host", "elapsed_seconds", "peak_rss_bytes", "mea
 
 def is_manifest(raw: bytes | None) -> bool:
     try:
-        return bool(raw) and json.loads(raw).get("contract") == CONTRACT
+        return bool(raw) and json.loads(raw).get("contract") in CONTRACTS
     except (ValueError, AttributeError):
         return False
 
@@ -33,7 +35,7 @@ def is_folder(path) -> bool:
     if not found.is_file():
         return False
     try:
-        return json.loads(found.read_text(encoding="utf-8")).get("contract") == CONTRACT
+        return json.loads(found.read_text(encoding="utf-8")).get("contract") in CONTRACTS
     except (OSError, ValueError, AttributeError):
         return False
 
@@ -65,13 +67,53 @@ def packed(rows, *, by_column: bool = False) -> tuple[bytes, dict]:
                           "sha256": hashlib.sha256(raw).hexdigest()}
 
 
-def rows_of(raw: bytes | None, *, count: int | None = None, by_column: bool = False) -> list[dict]:
+def _count(value):
+    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+        raise ValueError("invalid dex row count or index")
+    return value
+
+
+def _decoded(raw: bytes, entry: dict) -> list[dict]:
+    count = _count(entry.get("rows"))
+    columns = entry.get("columns")
+    if not isinstance(columns, list) or not all(isinstance(c, str) for c in columns) or columns != sorted(set(columns)):
+        raise ValueError("invalid dex column names")
+    rows = [json.loads(text) for text in raw.decode("utf-8").splitlines() if text.strip()]
+    if not all(isinstance(row, dict) for row in rows):
+        raise ValueError("invalid dex table record")
+    if entry["layout"] == "rows":
+        if count != len(rows) or columns != sorted({key for row in rows for key in row}):
+            raise ValueError("dex row count or columns differ from the manifest")
+    elif entry["layout"] == "columns":
+        if [row.get("column") for row in rows] != columns or (count and not columns):
+            raise ValueError("dex column layout differs from the manifest")
+        for row in rows:
+            absent, values = row.get("absent"), row.get("values")
+            if not isinstance(absent, list) or not isinstance(values, list):
+                raise ValueError("invalid dex column record")
+            if any(_count(i) >= count for i in absent) or len(set(absent)) != len(absent):
+                raise ValueError("invalid dex absent index")
+            if not values or len(absent) + len(values) != count:
+                raise ValueError("dex column count differs from the manifest")
+    else:
+        raise ValueError("invalid dex table layout")
+    return rows
+
+
+def rows_of(raw: bytes | None, *, count: int | None = None, by_column: bool = False,
+            columns: list[str] | None = None) -> list[dict]:
     if not raw:
-        return []
-    lines = [json.loads(text) for text in gzip.decompress(raw).decode("utf-8").splitlines() if text.strip()]
+        raise ValueError("missing dex table")
+    decoded = gzip.decompress(raw)
+    if columns is None:
+        parsed = [json.loads(text) for text in decoded.decode("utf-8").splitlines() if text.strip()]
+        columns = sorted(row['column'] for row in parsed) if by_column else sorted({k for row in parsed for k in row})
+        if count is None and not by_column:
+            count = len(parsed)
+    lines = _decoded(decoded, {"rows": count, "columns": columns, "layout": "columns" if by_column else "rows"})
     if not by_column:
         return lines
-    rows: list[dict] = [{} for _ in range(int(count or 0))]
+    rows: list[dict] = [{} for _ in range(count)]
     for entry in lines:
         absent = set(entry["absent"])
         values = iter(entry["values"])
@@ -84,6 +126,30 @@ def rows_of(raw: bytes | None, *, count: int | None = None, by_column: bool = Fa
 def root_hash(tables: dict[str, dict]) -> str:
     joined = "".join(f"{name}:{tables[name]['sha256']}\n" for name in sorted(tables))
     return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+
+def manifest_hash(manifest: dict) -> str:
+    kept = {key: value for key, value in manifest.items() if key != "root_sha256"}
+    return hashlib.sha256(line(kept)).hexdigest()
+
+
+def checked_manifest(manifest: dict) -> dict:
+    contract = manifest.get("contract")
+    if contract not in CONTRACTS:
+        raise ValueError(f"not a supported dex contract: {contract}")
+    tables = manifest.get("tables")
+    if not isinstance(tables, dict) or set(tables) != set(TABLES):
+        raise ValueError("dex manifest must name every required table")
+    for member, entry in tables.items():
+        if not isinstance(entry, dict) or entry.get("layout") != ("columns" if member in BY_COLUMN else "rows"):
+            raise ValueError(f"invalid dex table layout: {member}")
+        if not isinstance(entry.get("sha256"), str):
+            raise ValueError(f"invalid dex table hash: {member}")
+        _count(entry.get("rows"))
+    expected = manifest_hash(manifest) if contract == ROOTED else root_hash(tables)
+    if expected != manifest.get("root_sha256"):
+        raise ValueError("the dex's manifest does not hash to its own root")
+    return manifest
 
 
 def science_cells_sha256(raw: bytes | None) -> str | None:
@@ -109,8 +175,13 @@ def split_readings(rows: list[dict]) -> tuple[list[dict], list[dict]]:
 
 
 def joined_readings(distinct: list[dict], where: list[dict]) -> list[dict]:
-    return [{**distinct[int(entry[ROW])], **{key: value for key, value in entry.items() if key != ROW}}
-            for entry in where]
+    out = []
+    for entry in where:
+        index = _count(entry.get(ROW))
+        if index >= len(distinct) or set(entry) - {ROW, *WHERE}:
+            raise ValueError("invalid dex reading reference")
+        out.append({**distinct[index], **{key: value for key, value in entry.items() if key != ROW}})
+    return out
 
 
 def split_document(document: dict) -> tuple[dict, list[dict], list[dict]]:
@@ -126,17 +197,29 @@ def split_document(document: dict) -> tuple[dict, list[dict], list[dict]]:
 
 def joined_document(rest: dict, zones: list[dict], laws: list[dict]) -> dict:
     entries: dict[int, dict[str, dict]] = {}
+    places = [_count(zone.get("place")) for zone in zones]
+    if sorted(places) != list(range(len(zones))):
+        raise ValueError("invalid dex zone order")
     for row in laws:
-        entries.setdefault(int(row["zone_place"]), {})[str(row["law"])] = row["entry"]
+        place = _count(row.get("zone_place"))
+        if place >= len(zones) or not isinstance(row.get("law"), str) or "entry" not in row:
+            raise ValueError("invalid dex law reference")
+        held = entries.setdefault(place, {})
+        if row["law"] in held:
+            raise ValueError("duplicate dex law reference")
+        held[row["law"]] = row["entry"]
     rebuilt = []
-    for zone in sorted(zones, key=lambda z: int(z["place"])):
-        held = entries.get(int(zone["place"]), {})
+    for zone in sorted(zones, key=lambda z: z["place"]):
+        held = entries.get(zone["place"], {})
+        order = zone.get("law_order") or []
+        if not isinstance(order, list) or len(order) != len(held) or set(order) != set(held):
+            raise ValueError("dex law order differs from its rows")
         rebuilt.append({**{key: value for key, value in zone.items() if key not in ("place", "law_order")},
-                        "laws": {law: held[law] for law in zone.get("law_order") or []}})
+                        "laws": {law: held[law] for law in order}})
     return {**rest, "zones": rebuilt}
 
 
-def pack(found: dict[str, bytes], table: bytes | None, *, name_of_table: str | None = None) -> dict[str, bytes]:
+def pack(found: dict[str, bytes], table: bytes | None, *, name_of_table: str | None = None, contract: str = CONTRACT) -> dict[str, bytes]:
     from graph_scale_dynamics.operations import dex as D
     from graph_scale_dynamics.reporting import science_contract
     document = json.loads(found[D.NAME])
@@ -157,42 +240,48 @@ def pack(found: dict[str, bytes], table: bytes | None, *, name_of_table: str | N
                        "science_cells_sha256": science_cells_sha256(table),
                        "matches_the_science": science_contract.cells_sha256(table) == science.get(
                            "calibration_cells_sha256")}
-    manifest = {"contract": CONTRACT, "document_contract": document.get("contract"),
+    if contract not in CONTRACTS:
+        raise ValueError(f"not a supported dex contract: {contract}")
+    manifest = {"contract": contract, "document_contract": document.get("contract"),
                 "made_utc": document.get("made_utc"), "made_by": document.get("made_by"), "science": science,
                 "calibration": calibration, "tables": tables, "root_sha256": root_hash(tables),
                 "readme": found.get(D.README) and json.loads(found[D.README]), "document": rest}
+    if contract == ROOTED:
+        manifest["root_sha256"] = manifest_hash(manifest)
     out[MANIFEST] = json.dumps(manifest, sort_keys=True, indent=1, default=str).encode("utf-8")
     return out
 
 
 def checked(files3: dict[str, bytes]) -> dict:
-    manifest = json.loads(files3[MANIFEST])
-    if manifest.get("contract") != CONTRACT:
-        raise ValueError(f"not a dex of contract {CONTRACT}: {manifest.get('contract')}")
-    for member, entry in (manifest.get("tables") or {}).items():
-        raw = gzip.decompress(files3.get(member) or gzipped(b""))
+    manifest = checked_manifest(json.loads(files3[MANIFEST]))
+    for member, entry in manifest["tables"].items():
+        if member not in files3:
+            raise ValueError(f"missing dex table: {member}")
+        raw = gzip.decompress(files3[member])
         if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
             raise ValueError(f"the dex's {member} is not the table its manifest names (sha256 differs)")
-    if root_hash(manifest.get("tables") or {}) != manifest.get("root_sha256"):
-        raise ValueError("the dex's manifest does not hash to its own root")
+        _decoded(raw, entry)
+    table_of(files3)
     return manifest
 
 
 def table_of(files3: dict[str, bytes]) -> bytes | None:
-    manifest = json.loads(files3[MANIFEST])
+    manifest = checked_manifest(json.loads(files3[MANIFEST]))
     entry = manifest.get("calibration") or {}
     raw = files3.get(TABLE)
-    if not entry or raw is None:
+    if not entry and raw is None:
         return None
+    if not entry or raw is None or entry.get("member") != TABLE:
+        raise ValueError("dex calibration member does not match manifest")
     table = gzip.decompress(raw)
-    if hashlib.sha256(table).hexdigest() != entry.get("sha256"):
+    if len(table) != entry.get("bytes") or hashlib.sha256(table).hexdigest() != entry.get("sha256"):
         raise ValueError("the dex's calibration table is not the one its manifest names (sha256 differs)")
     return table
 
 
 def table_rows(files3: dict[str, bytes], manifest: dict, member: str) -> list[dict]:
     entry = (manifest.get("tables") or {}).get(member) or {}
-    return rows_of(files3.get(member), count=entry.get("rows"), by_column=entry.get("layout") == "columns")
+    return rows_of(files3.get(member), count=entry.get("rows"), by_column=entry.get("layout") == "columns", columns=entry.get("columns"))
 
 
 def unpack(files3: dict[str, bytes], wanted=None) -> dict[str, bytes]:
@@ -217,12 +306,12 @@ def unpack(files3: dict[str, bytes], wanted=None) -> dict[str, bytes]:
     return out
 
 
-def readme() -> dict:
-    return {"contract": CONTRACT, "files": {
+def readme(contract: str = CONTRACT) -> dict:
+    return {"contract": contract, "files": {
         MANIFEST: ("the contract, who made the dex and when, the science every reading was made under, the "
                    "calibration table it carries (its sha256, its cells hash as the science names it, and a second "
                    "hash over the cells' science fields alone), each table's rows, columns and sha256 of its "
-                   "uncompressed rows, one root hash over them, and `document`: the register's own fields beside its "
+                   "uncompressed rows, one root hash (contract 4 covers the full manifest except its root), and `document`: the register's own fields beside its "
                    "zones (`docs/agent/OVERHAUL.md`)"),
         ZONES: "one row a zone, in the register's order, without its laws; `law_order` names them",
         LAWS: "one row a law in a zone: `zone_place`, `law` and its entry as the register holds it",

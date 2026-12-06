@@ -7,7 +7,6 @@ import subprocess
 import sys
 import time
 
-import psutil
 from pathlib import Path
 from graph_scale_dynamics.operations.process_ownership import owned_env
 from graph_scale_dynamics import PROJECT_ROOT
@@ -31,7 +30,9 @@ from graph_scale_dynamics.observability.log import Log
 from graph_scale_dynamics.operations.campaign_control import (
     pause_attempt_class, paused_reason,
 )
-from graph_scale_dynamics.operations.subprocesses import kill_process_group, process_tree
+from graph_scale_dynamics.operations.subprocesses import terminate_child
+from graph_scale_dynamics.operations import process_resources
+from graph_scale_dynamics.db.fenced_operations import RETRY, LeaseOutage, retry_fenced_write, unless_the_database_is_away
 from graph_scale_dynamics.observability.child_diagnostics import (
     NO_SPACE_CLASS, NO_SPACE_COST_FROM, NO_SPACE_STOP, NO_SPACE_STOP_SECONDS, NO_SPACE_STOP_TEXT, concise_failure,
     is_no_space, process_diagnostics)
@@ -62,38 +63,11 @@ ROOT = PROJECT_ROOT
 
 
 def _process_resources(pid: int) -> dict[str, float | int]:
-    totals: dict[str, float | int] = {
-        "rss_bytes": 0, "uss_bytes": 0, "pss_bytes": 0, "vms_bytes": 0,
-        "user_cpu_seconds": 0.0, "system_cpu_seconds": 0.0,
-    }
-    try:
-        members = process_tree(pid)
-    except (psutil.NoSuchProcess, psutil.AccessDenied):
-        return totals
-    for process in members:
-        try:
-            info = process.memory_info()
-            totals["rss_bytes"] += int(info.rss)
-            totals["vms_bytes"] += int(info.vms)
-            try:
-                full = process.memory_full_info()
-                totals["uss_bytes"] += int(getattr(full, "uss", 0) or 0)
-                totals["pss_bytes"] += int(getattr(full, "pss", 0) or 0)
-            except (psutil.NoSuchProcess, psutil.AccessDenied, NotImplementedError):
-                pass
-            cpu = process.cpu_times()
-            totals["user_cpu_seconds"] += float(cpu.user)
-            totals["system_cpu_seconds"] += float(cpu.system)
-        except (psutil.NoSuchProcess, psutil.AccessDenied):
-            continue
-    return totals
+    return process_resources.sample_process_tree(pid, include_cpu=True)
 
 
 def _update_peaks(peaks: dict[str, float | int], sample: dict[str, float | int]) -> None:
-    for key in ("rss_bytes", "uss_bytes", "pss_bytes", "vms_bytes"):
-        peaks[key] = max(int(peaks.get(key, 0)), int(sample.get(key, 0)))
-    for key in ("user_cpu_seconds", "system_cpu_seconds"):
-        peaks[key] = max(float(peaks.get(key, 0.0)), float(sample.get(key, 0.0)))
+    process_resources.update_peaks(peaks, sample, include_cpu=True)
 
 
 COMMITTING = "committing"
@@ -152,8 +126,8 @@ def load_context(host_start: tuple[int, int] | None, wall_seconds: float,
     return context
 
 
-def _reservation_observation(peaks: dict[str, float | int]) -> int:
-    return int(peaks.get("pss_bytes") or peaks.get("uss_bytes") or peaks.get("rss_bytes") or 0)
+def _reservation_observation(peaks: dict) -> int:
+    return process_resources.reservation_observation(peaks)
 
 
 def commit_completed_result(repo: Repo, log: Log, *, job: dict, owner: str,
@@ -162,61 +136,52 @@ def commit_completed_result(repo: Repo, log: Log, *, job: dict, owner: str,
                             max_wait_seconds: float | None = None,
                             chains: dict | None = None) -> tuple[bool, float]:
     limit = float(max_wait_seconds or os.environ.get("GSD_RESULT_COMMIT_WAIT_SECONDS", "600"))
-    started = time.monotonic()
     notice_at = 0.0
-    retry_index = 0
-    unknown = False
-    while True:
-        waited = time.monotonic() - started
+
+    def write(waited):
         payload = dict(meta) | {"result_commit_wait_seconds": round(waited, 3)}
+        attempt_payload = None
+        if attempt is not None:
+            attempt_payload = dict(attempt)
+            attempt_payload["wall_seconds"] = float(attempt.get("wall_seconds", 0.0)) + waited
+        return repo.commit_job_result(job_id=job["job_id"], owner=owner, lease_generation=generation,
+            digest=digest, size=size, media_type="application/json", meta=payload,
+            analysis_version=ANALYSIS_VERSION, attempt=attempt_payload, retention=retention, chains=chains)
+
+    def reconcile():
+        landed = job_commit_landed(repo, job["job_id"], owner, generation, digest)
+        return RETRY if landed is None else landed
+
+    def read_again(landed, waited):
+        log.write("result_commit_read_again", job=job["job_id"][:16], generation=generation,
+                  landed=landed, waited=round(waited, 1))
+
+    def retry(exc, unknown, waited, index):
+        nonlocal notice_at
+        held = None
         try:
-            if unknown:
-                landed = job_commit_landed(repo, job["job_id"], owner, generation, digest)
-                if landed is not None:
-                    log.write("result_commit_read_again", job=job["job_id"][:16], generation=generation,
-                              landed=landed, waited=round(waited, 1))
-                    return landed, waited
-                unknown = False
-            attempt_payload = None
-            if attempt is not None:
-                attempt_payload = dict(attempt)
-                attempt_payload["wall_seconds"] = float(attempt.get("wall_seconds", 0.0)) + waited
-            return repo.commit_job_result(
-                job_id=job["job_id"], owner=owner, lease_generation=generation,
-                digest=digest, size=size, media_type="application/json", meta=payload,
-                analysis_version=ANALYSIS_VERSION, attempt=attempt_payload, retention=retention,
-                chains=chains,
-            ), waited
-        except DatabaseOperationalError as exc:
-            if not retryable_db_error(exc):
+            if not unknown:
+                held = repo.renew_lease(job["job_id"], owner, generation, lease_seconds=300)
+        except DatabaseOperationalError as renew_exc:
+            if not retryable_db_error(renew_exc):
                 raise
-            unknown = unknown or bool(getattr(exc, "outcome_unknown", False))
-            now = time.monotonic()
-            if now - started >= limit:
-                raise DatabaseOperationalError(
-                    f"completed result could not be published within {limit:.0f}s: {exc}",
-                    outcome_unknown=unknown,
-                ) from exc
-            held = None
-            try:
-                if not unknown:
-                    held = repo.renew_lease(job["job_id"], owner, generation, lease_seconds=300)
-            except DatabaseOperationalError as renew_exc:
-                if not retryable_db_error(renew_exc):
-                    raise
-                held = None
-                log.write("result_lease_renew_wait", job=job["job_id"][:16],
-                          generation=generation, error=str(renew_exc)[:200])
-            if held is False:
-                return False, now - started
-            if now >= notice_at:
-                log.write("result_commit_wait", job=job["job_id"][:16],
-                          generation=generation, waited=round(now - started, 1),
-                          backend=repo.backend, error=str(exc)[:200])
-                notice_at = now + 10.0
-            delay = min(5.0, 0.1 * (2 ** min(retry_index, 6)))
-            time.sleep(delay * (0.75 + 0.5 * random.random()))
-            retry_index += 1
+            log.write("result_lease_renew_wait", job=job["job_id"][:16],
+                      generation=generation, error=str(renew_exc)[:200])
+        if held is False:
+            return False
+        if index == 0 or waited >= notice_at:
+            log.write("result_commit_wait", job=job["job_id"][:16], generation=generation,
+                      waited=round(waited, 1), backend=repo.backend, error=str(exc)[:200])
+            notice_at = waited + 10.0
+        return RETRY
+
+    def timed_out(exc, unknown):
+        raise DatabaseOperationalError(f"completed result could not be published within {limit:.0f}s: {exc}",
+                                       outcome_unknown=unknown) from exc
+
+    return retry_fenced_write(write, reconcile=reconcile, on_retry=retry, on_reconciled=read_again,
+        on_timeout=timed_out, delay=lambda index: min(5.0, 0.1 * (2 ** min(index, 6))) * (0.75 + 0.5 * random.random()),
+        limit=limit)
 
 
 def done_and_state_let_go(repo: Repo, blobs: BlobStore, job: dict, digest: str, generation: int,
@@ -753,9 +718,7 @@ def stop_current_child(staging: Path, grace: float = STOP_GRACE_SECONDS) -> bool
 
 def terminate_current_child() -> None:
     global CURRENT_CHILD
-    if CURRENT_CHILD is not None:
-        kill_process_group(CURRENT_CHILD)
-        CURRENT_CHILD = None
+    CURRENT_CHILD = terminate_child(CURRENT_CHILD)
 
 
 SMALL_RUNG_MAX_N = int(os.environ.get("GSD_SMALL_RUNG_MAX_N", "1024"))
@@ -812,13 +775,7 @@ def no_space_deferral(log: Log, job: dict, prior_classes: list[str], reason_clas
     return defer, f"{error} [no space {in_a_row} time(s) in a row; claimed again in {defer:.0f} s]"
 
 
-def unless_the_database_is_away(call: Callable[[], object], default=None):
-    try:
-        return call()
-    except DatabaseOperationalError as exc:
-        if not exc.transient:
-            raise
-        return default
+
 
 
 def restate_reservation(repo: Repo, log: Log, job: dict, owner: str, generation: int, peaks: dict, peak_rss: int,
@@ -846,32 +803,20 @@ def restate_reservation(repo: Repo, log: Log, job: dict, owner: str, generation:
     return now_bytes
 
 
-class LeaseThroughAnOutage:
+class LeaseThroughAnOutage(LeaseOutage):
     def __init__(self) -> None:
-        self.until = time.monotonic() + SIM_LEASE_SECONDS
-        self.away_since: float | None = None
+        super().__init__(lease_seconds=SIM_LEASE_SECONDS)
 
     def renew(self, repo: Repo, log: Log, job: dict, owner: str, generation: int, now: float,
               staging: Path) -> bool | None:
-        try:
-            held = bool(repo.renew_lease(job["job_id"], owner, generation, lease_seconds=SIM_LEASE_SECONDS))
-        except DatabaseOperationalError as exc:
-            if not exc.transient:
-                raise
-            if self.away_since is None:
-                self.away_since = now
-                log.write("database_away", job=job["job_id"][:16], error=str(exc)[:200])
-            if now >= self.until - LEASE_SAVE_MARGIN_SECONDS:
-                stop_current_child(staging)
-                raise DatabaseOperationalError(
-                    "the lease could not be renewed while the database was away; the child saved its state and the "
-                    "lease is left to lapse", transient=True) from exc
-            return None
-        if self.away_since is not None:
-            log.write("database_back", job=job["job_id"][:16], away_seconds=round(now - self.away_since, 1))
-            self.away_since = None
-        self.until = now + SIM_LEASE_SECONDS
-        return held
+        def save_before_expiry(exc):
+            stop_current_child(staging)
+            raise DatabaseOperationalError(
+                "the lease could not be renewed while the database was away; the child saved its state and the "
+                "lease is left to lapse", transient=True) from exc
+        return self.renew_with(lambda: repo.renew_lease(job["job_id"], owner, generation, lease_seconds=SIM_LEASE_SECONDS),
+                               log, now, {"job": job["job_id"][:16]}, before_expiry=save_before_expiry,
+                               margin=LEASE_SAVE_MARGIN_SECONDS)
 
 
 DATABASE_RETRY_SECONDS = 5.0

@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 import argparse
-import json
-import os
+from graph_scale_dynamics.infrastructure.files import atomic_json
 from pathlib import Path
 
 from graph_scale_dynamics.db.repo import Repo
@@ -35,10 +34,7 @@ def main(argv=None) -> int:
         payload["past"] = full.get("past") or []
         payload["past_research"] = full.get("past_research") or {"included": False, "available_count": 0}
     target = Path(args.output)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False), encoding="utf-8")
-    os.replace(tmp, target)
+    atomic_json(target, payload, separators=(",", ":"), allow_nan=False)
     return 0
 
 

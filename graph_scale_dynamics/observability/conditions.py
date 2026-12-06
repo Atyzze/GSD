@@ -4,6 +4,7 @@ import statistics
 from functools import lru_cache
 
 from graph_scale_dynamics.observability import catalogue as K
+from graph_scale_dynamics.observability.reading_comparison import sides_of
 
 CONTRACT = "gsd-conditions-1"
 AT_N = 4096
@@ -59,13 +60,6 @@ def _mean(block) -> float | None:
 
 def lattice(name: str, given: dict | None = None) -> bool:
     return str(name) in rule(given)["lattice_degrees"]
-
-
-def sides_of(rung: dict | None) -> dict[str, dict]:
-    rung = rung or {}
-    out = {key: value for key, value in rung.items() if isinstance(value, dict) and key in TWINS}
-    out.update({str(name): value for name, value in (rung.get("more_given") or {}).items() if isinstance(value, dict)})
-    return out
 
 
 def read_of(side: dict | None) -> dict[str, float]:

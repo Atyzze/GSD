@@ -1,3 +1,4 @@
+from graph_scale_dynamics.calibration.fitting import finite_size_fit, ladder_trend
 from graph_scale_dynamics.calibration.contract import (
     AUTHORITATIVE_SEEDS, CHANNEL_VALUE_KEYS, CONTRACT, SUITE_FAMILIES, SUITE_VERSION,
     durable_artifact_path, non_authoritative_artifact_path,
@@ -14,7 +15,7 @@ __all__ = ["AUTHORITATIVE_SEEDS", "cell_is_current", "CONTRACT", "SUITE_FAMILIES
            "load_table", "write_table", "current_suite_fingerprint", "science_fingerprint", "structure_limits",
            "gate_cells", "extension_cells", "d_s_margin_bands", "committed_d_s_margin_bands", "place_d_s_margin",
            "CHANNEL_VALUE_KEYS", "graph_of_a_cell", "readings_judged_as_the_gate_judges", "table_in_force",
-           "cells_of_the_lattice_starts", "counted_on_a_start"]
+           "cells_of_the_lattice_starts", "counted_on_a_start", "finite_size_fit", "ladder_trend"]
 
 
 def current_suite_fingerprint(seeds: int | None = None, families=None) -> str:

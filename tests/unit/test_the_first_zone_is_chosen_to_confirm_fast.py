@@ -87,7 +87,8 @@ def test_a_run_again_is_confirmed_denied_or_unmatched_chain_by_chain():
     assert found["longer"]["other_length"] == 1 and found["never"]["chains"] == 0
 
 
-@pytest.mark.parametrize("check, said", [({"agree": 3}, "confirmed"), ({"agree": 3, "differ": 1}, "denied"),
+@pytest.mark.parametrize("check, said", [({"agree": 3}, "confirmed"), ({"agree": 3, "complete": False}, "confirmed"),
+                                         ({"agree": 3, "differ": 1}, "denied"),
                                          ({}, "unmatched"), (None, "unmatched")])
 def test_a_verdict_reads_its_counts(check, said):
     from graph_scale_dynamics.operations import dex_check

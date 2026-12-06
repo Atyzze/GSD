@@ -130,29 +130,121 @@
     el.textContent = clockLocal(HEARD.server, {date: true, seconds: true});
     if (el.classList) { if (quiet > STALE_AFTER_MS) el.classList.add('stale-reading'); else el.classList.remove('stale-reading'); }
   }
-  async function getJson(path) {
-    const target=api(path), r = await fetch(target, {cache:'no-store', headers:headers()});
-    heardServer(r);
-    if (!r.ok) {
-      let detail = '';
-      try { const j = await r.json(); detail = [j.error, j.detail, j.hint].filter(Boolean).join(' · '); } catch (_) {}
-      throw new Error(`GET ${path} → HTTP ${r.status}${detail ? ': ' + detail : ''}`);
-    }
-    return r.json();
-  }
-  async function postJson(path, body) {
-    const h = {'Content-Type':'application/json', ...headers()}, target=api(path);
-    const r = await fetch(target, {method:'POST', cache:'no-store', headers:h, body:JSON.stringify(body)});
-    if (!r.ok) {
-      let detail = '';
-      try { const j = await r.json(); detail = [j.error, j.hint].filter(Boolean).join(' · '); } catch (_) {}
-      throw new Error(`POST ${path} → HTTP ${r.status}${detail ? ': ' + detail : ''}`);
-    }
-    return r.json();
-  }
   const TICK_MS = 4000, SEEN_MOST = 240;
-  const BOXES = new Map(), SEEN = new Map();
+  const BOXES = new Map();
   const LIVE = {ticks: 0, asked: 0, unchanged: 0, changed: 0, patched: 0, replaced: 0, kept: 0};
+  function createHttpClient({resolve=api, requestHeaders=headers, capacity=SEEN_MOST, copy=false, stats=LIVE}={}) {
+    const seen=new Map(), pending=new Map();
+    const clone=value=>copy?(typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value))):value;
+    function remember(path,entry){ seen.delete(path); if(entry) seen.set(path,entry); while(seen.size>capacity) seen.delete(seen.keys().next().value); }
+    async function request(path,method='GET',body,extra={}){
+      const h={...requestHeaders(),...extra};
+      if(method==='POST') h['Content-Type']='application/json';
+      const r=await fetch(resolve(path),{method,cache:'no-store',headers:h,...(method==='POST'?{body:JSON.stringify(body)}:{})});
+      heardServer(r);
+      return r;
+    }
+    async function requireOk(r,path,method){
+      if(r.ok)return;
+      let detail=''; try{const j=await r.json(); detail=[j.error,j.detail,j.hint].filter(Boolean).join(' · ')}catch(_){}
+      const e=new Error(`${method} ${path} → HTTP ${r.status}${detail?': '+detail:''}`);
+      e.status=r.status; e.retryable=r.status===503; throw e;
+    }
+    async function json(path,method='GET',body){const r=await request(path,method,body); await requireOk(r,path,method); return r.json()}
+    async function read(path){
+      const known=seen.get(path), r=await request(path,'GET',undefined,known?{'If-None-Match':known.tag}:{}); stats.asked++;
+      if(r.status===304&&known){stats.unchanged++;remember(path,known);return {data:known.data,changed:false,tag:known.tag}}
+      await requireOk(r,path,'GET');
+      const data=await r.json(), tag=r.headers&&typeof r.headers.get==='function'?r.headers.get('ETag'):null;
+      stats.changed++; remember(path,tag?{tag,data}:null);
+      return {data,tag,changed:!known||!tag||known.tag!==tag};
+    }
+    async function getFresh(path){
+      if(!pending.has(path)){
+        const work=read(path).finally(()=>pending.delete(path)); pending.set(path,work);
+      }
+      const result=await pending.get(path); return {...result,data:clone(result.data)};
+    }
+    return {getFresh,getJson:path=>json(path),postJson:(path,body)=>json(path,'POST',body)};
+  }
+  const HTTP=createHttpClient();
+  const getFresh=HTTP.getFresh, getJson=HTTP.getJson, postJson=HTTP.postJson;
+  function liveResource({endpoint,current,accept,onError,hasNote,render}){
+    let pending=null, generation=0, forceDraw=false, suspended=0;
+    function refresh(force=false){
+      if(suspended)return Promise.resolve();
+      forceDraw=forceDraw||force;
+      if(pending)return pending;
+      const started=generation;
+      pending=(async()=>{
+        let changed=true;
+        try{const got=await getFresh(endpoint); if(started!==generation)return; changed=got.changed||current()==null;accept(got.data)}
+        catch(e){if(started===generation)onError(String((e&&e.message)||e))}
+        finally{pending=null;const draw=forceDraw;forceDraw=false;if(started===generation&&(changed||draw||hasNote()))render()}
+      })();
+      return pending;
+    }
+    return {refresh,suspend(){suspended++;generation++},resume(){suspended=Math.max(0,suspended-1)}};
+  }
+  function lawHref(law,campaign,query={}){
+    const [path,fragment]=route('/candidate').split('#');
+    let result=path+'?candidate='+encodeURIComponent(law??'');
+    if(campaign!=null&&campaign!==''&&String(campaign)!=='study')result+='&campaign='+encodeURIComponent(campaign);
+    for(const [key,value] of Object.entries(query))if(value!=null)result+='&'+encodeURIComponent(key)+'='+encodeURIComponent(value);
+    return result+(fragment?'#'+fragment:'');
+  }
+  async function copyText(text){
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}
+    const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';area.style.left='-10000px';document.body.appendChild(area);area.select();
+    try{return document.execCommand('copy')}finally{area.remove()}
+  }
+  const twoDigits=v=>String(v).padStart(2,'0');
+  const durationParts=s=>({h:Math.floor(s/3600),m:Math.floor(s%3600/60),r:s%60});
+  function duration(seconds,style='live'){
+    const valid=seconds!=null&&isFinite(+seconds), s=Math.max(0,Number(seconds)||0), h=s/3600;
+    const {h:hours,m,r}=durationParts(s);
+    const roundPair=(total,scale,left,right)=>{const a=Math.floor(total/scale), b=Math.round(total-a*scale);return b===scale?`${a+1}${left}00${right}`:`${a}${left}${twoDigits(b)}${right}`};
+    const roundedMinutes=()=>roundPair(s,60,'m','s');
+    const roundedHours=()=>roundPair(s/60,60,'h','m');
+    if(style==='budget'){const {h,m,r}=durationParts(Math.round(s));return [h?`${h}h`:'',m?`${m}m`:'',r||(!h&&!m)?`${r}s`:''].join('')}
+    if(style==='ladder')return s<60?`${s.toFixed(1)}s`:s<3600?roundedMinutes():roundedHours();
+    if(style==='probe'&&s<1)return s>=0.001?`${Math.round(1000*s)}ms`:`${Math.round(1e6*s)}µs`;
+    if(style==='band'||style==='probe')return s<10?`${s.toFixed(1)}s`:s<60?`${Math.round(s)}s`:s<600?roundedMinutes():s<3600?`${Math.round(s/60)}m`:s<36000?roundedHours():`${Math.round(h)}h`;
+    if(style==='clock'){
+      if(!valid)return '';const whole=Math.round(s), parts=durationParts(whole);
+      return whole<60?`${whole} s`:whole<3600?`${parts.m}:${twoDigits(parts.r)}`:`${parts.h} h ${twoDigits(parts.m)} min`;
+    }
+    if(style==='long'){const minutes=Math.round(s/60);return s<90?`${Math.round(s)} s`:minutes<90?`${minutes} min`:`${Math.floor(minutes/60)} h ${twoDigits(minutes%60)} min`}
+    if(style==='dex-hours')return s<=0?'0':h<0.1?`${Math.max(1,Math.round(s/60))} min`:h<10?`${h.toFixed(1)} h`:`${Math.round(h)} h`;
+    if(style==='age-hours'){const v=+seconds;return seconds==null?'unknown':v<1?`${Math.round(v*60)} min`:v<48?`${v.toFixed(1)} h`:`${(v/24).toFixed(1)} days`}
+    if(style==='place'){const v=+seconds;return !valid?'?':v<90?`${Math.round(v)} s`:v<5400?`${Math.round(v/60)} min`:`${(v/3600).toFixed(1)} h`}
+    return s<60?`${s.toFixed(1)}s`:s<3600?`${m}m${r.toFixed(1).padStart(4,'0')}s`:`${hours}h${twoDigits(m)}m${twoDigits(Math.floor(r))}s`;
+  }
+  function tableSort(rows,{value,direction=1,numeric=false,compareText=(a,b)=>a.localeCompare(b),missing=v=>v==null||v==='',tie=()=>0,tieMissing=false,tieEquivalentText=true}){
+    return rows.map((row,i)=>({row,i,v:value(row)})).sort((a,b)=>{
+      const x=missing(a.v),y=missing(b.v);if(x!==y)return x?1:-1;
+      if(x&&y&&!tieMissing)return a.i-b.i;
+      const cmp=x?0:numeric?Number(a.v)-Number(b.v):compareText(String(a.v),String(b.v));
+      return (cmp?direction*cmp:(!numeric&&!x&&!tieEquivalentText&&String(a.v)!==String(b.v)?0:tie(a.row,b.row)))||(a.i-b.i);
+    }).map(x=>x.row);
+  }
+  function tableFilter(rows,fields,filters){
+    const wanted=Object.entries(filters).map(([k,v])=>[k,String(v||'').trim().toLowerCase()]).filter(([k,v])=>v&&fields[k]);
+    return rows.filter(row=>wanted.every(([k,v])=>String(fields[k](row)).toLowerCase().includes(v)));
+  }
+  function tableNextSort(state,key,direction=1){return {key,dir:state.key===key?-state.dir:direction}}
+  function tableArrow(active,direction){return active?(direction<0?'▼':'▲'):''}
+  function tableRows(rows,columns,cell,attributes=()=>''){return rows.map((row,i)=>`<tr${attributes(row,i)}>${columns.map(col=>cell(row,col,i)).join('')}</tr>`).join('')}
+  function tableHtml({attributes,head,extraHead='',body,bodyAttributes=''}){return `<table${attributes}><thead><tr>${head}</tr>${extraHead}</thead><tbody${bodyAttributes}>${body}</tbody></table>`}
+  function progressState(elapsed,span,{typical=span,ended=null}={}){
+    let fraction=span>0?Math.max(0,Math.min(1,(elapsed||0)/span)):0;
+    let cls=typical==null?'unknown':elapsed>typical?'overdue':'live';
+    if(ended){cls=ended.cls==='failed'?'failed':'done';if(ended.cls==='done')fraction=1}
+    return {fraction,cls};
+  }
+  function progressBar({classes,fraction,fillClass='',extra='',attributes='',decimals=0}){
+    return `<span class="${classes}"${attributes}><span${fillClass?' class='+fillClass:''} style="width:${(100*fraction).toFixed(decimals)}%"></span>${extra}</span>`;
+  }
   function phaseOf(key) {
     let h = 2166136261;
     for (const ch of String(key)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
@@ -187,30 +279,6 @@
     return () => stopEvery(key);
   }
   function boxes() { return [...BOXES.values()].map(b => ({key: b.key, phase: b.phase, runs: b.runs, busy: b.busy})); }
-  async function getFresh(path) {
-    const known = SEEN.get(path);
-    const asked = Object.assign({}, headers(), known ? {'If-None-Match': known.tag} : {});
-    const r = await fetch(api(path), {cache: 'no-store', headers: asked});
-    heardServer(r);
-    LIVE.asked += 1;
-    if (r.status === 304 && known) {
-      LIVE.unchanged += 1;
-      SEEN.delete(path); SEEN.set(path, known);
-      return {data: known.data, changed: false, tag: known.tag};
-    }
-    if (!r.ok) {
-      let detail = '';
-      try { const j = await r.json(); detail = [j.error, j.detail, j.hint].filter(Boolean).join(' · '); } catch (_) {}
-      throw new Error(`GET ${path} → HTTP ${r.status}${detail ? ': ' + detail : ''}`);
-    }
-    const data = await r.json(), tag = r.headers && typeof r.headers.get === 'function' ? r.headers.get('ETag') : null;
-    LIVE.changed += 1;
-    if (tag) {
-      SEEN.delete(path); SEEN.set(path, {tag, data});
-      while (SEEN.size > SEEN_MOST) SEEN.delete(SEEN.keys().next().value);
-    }
-    return {data, changed: !known || known.tag !== tag, tag};
-  }
   const HANDLERS = ['onclick', 'onchange', 'oninput', 'onsubmit', 'onkeydown', 'onkeyup', 'ontoggle', 'onpointerdown'];
   const USER_HELD = {DETAILS: ['open'], DIALOG: ['open']};
   function keyOf(node) {
@@ -775,5 +843,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();

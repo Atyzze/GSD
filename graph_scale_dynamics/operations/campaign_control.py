@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.db.control_documents import ControlDocument
+
 import math
 
 from copy import deepcopy
@@ -503,14 +505,7 @@ def record_survey_complete(repo, campaign_id: str, *, held: int, wanted: int,
 
 
 def survey_state(repo, campaign_id: str) -> dict | None:
-    raw = repo.get_flag(f"{SURVEYED_PREFIX}{campaign_id}", "")
-    if not raw:
-        return None
-    try:
-        record = json.loads(raw)
-    except (TypeError, ValueError):
-        return None
-    return record if isinstance(record, dict) else None
+    return ControlDocument(repo, f"{SURVEYED_PREFIX}{campaign_id}", default=None).read()
 
 
 def clear_survey(repo, campaign_id: str) -> None:

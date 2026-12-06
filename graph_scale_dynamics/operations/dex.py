@@ -399,40 +399,43 @@ def like(row: dict) -> tuple:
 
 
 def verify(recorded_rows: list[dict], own_chains: list[dict], *, by: str, science: str | None) -> dict[str, dict]:
-    recorded: dict[tuple, dict] = {}
+    recorded: dict[tuple, list[dict]] = {}
     starts: set[tuple] = set()
     for row in recorded_rows:
         if row.get("science") == science and row.get("source") != by and row.get("ran"):
-            recorded.setdefault(like(row), row)
+            recorded.setdefault(like(row), []).append(row)
             starts.add(like(row)[:6])
     found: dict[str, dict] = {}
-    for row in own_chains:
+    for row in sorted(own_chains, key=lambda row: json.dumps(row, sort_keys=True, default=str)):
         if not row.get("ran"):
             continue
-        earlier = recorded.get(like(row))
-        if earlier is None:
+        check = found.setdefault(str(row["law"]), _check(by))
+        check["chains"] += 1
+        earlier = recorded.get(like(row)) or []
+        if not earlier:
             if like(row)[:6] in starts:
-                check = found.setdefault(str(row["law"]), _check(by))
                 check["other_length"] += 1
             continue
-        check = found.setdefault(str(row["law"]), _check(by))
-        same = all(row.get(k) == earlier.get(k) for k in RUN_AGAIN)
+        outcomes = {json.dumps([r.get(k) for k in RUN_AGAIN], sort_keys=True, default=str): r for r in earlier}
+        differing = [outcomes[key] for key in sorted(outcomes) if any(row.get(k) != outcomes[key].get(k) for k in RUN_AGAIN)]
+        same = not differing
         check["agree" if same else "differ"] += 1
-        if int(row["n"]) not in check["sizes"]:
-            check["sizes"].append(int(row["n"]))
-        if str(earlier.get("source")) not in check["against"]:
-            check["against"].append(str(earlier.get("source")))
-        if not same and "first_differ" not in check:
+        if len(outcomes) > 1:
+            check["conflicts"] += 1
+        check["sizes"] = sorted(set(check["sizes"]) | {int(row["n"])})
+        check["against"] = sorted(set(check["against"]) | {str(r.get("source")) for r in earlier})
+        if differing and "first_differ" not in check:
+            other = differing[0]
             check["first_differ"] = {"n": row.get("n"), "seed": row.get("seed"), "chain": row.get("chain"),
-                                     **{k: [earlier.get(k), row.get(k)] for k in RUN_AGAIN
-                                        if row.get(k) != earlier.get(k)}}
+                                     **{k: [other.get(k), row.get(k)] for k in RUN_AGAIN if row.get(k) != other.get(k)}}
     for check in found.values():
-        check["sizes"].sort()
+        check["complete"] = bool(check["chains"] and check["agree"] + check["differ"] == check["chains"])
+        check["basis"] = "recorded execution counters, not a graph digest"
     return {law: check for law, check in found.items() if check["agree"] or check["differ"]}
 
 
 def _check(by: str) -> dict:
-    return {"by": by, "at": utc_now(), "agree": 0, "differ": 0, "other_length": 0, "sizes": [], "against": []}
+    return {"by": by, "at": utc_now(), "agree": 0, "differ": 0, "other_length": 0, "sizes": [], "against": [], "chains": 0, "conflicts": 0}
 
 
 def _gz(rows) -> bytes:
@@ -536,10 +539,10 @@ def members_of_contract(dex: dict, top: str, table: bytes | None, contract: str)
     if contract == CONTRACT:
         return second
     found = {name.split("/", 1)[1]: payload for name, payload in second}
-    third = dex3.pack(found, table, name_of_table="the folder's calibration table" if table is not None else None)
+    third = dex3.pack(found, table, name_of_table="the folder's calibration table" if table is not None else None, contract=contract)
     order = [dex3.MANIFEST] + [name for name in third if name != dex3.MANIFEST]
     return [(f"{top}/{name}", third[name]) for name in order] + [
-        (f"{top}/{README}", json.dumps(dex3.readme(), indent=1, sort_keys=True).encode("utf-8"))]
+        (f"{top}/{README}", json.dumps(dex3.readme(contract), indent=1, sort_keys=True).encode("utf-8"))]
 
 
 def folder_table() -> bytes | None:
@@ -551,7 +554,7 @@ def folder_table() -> bytes | None:
 def write(dex: dict, folder: Path, label: str, *, contract: str | None = None, table: bytes | None = None) -> Path:
     from graph_scale_dynamics.operations import dex3
     contract = contract or dex3.CONTRACT
-    if contract == dex3.CONTRACT and table is None:
+    if contract in dex3.CONTRACTS and table is None:
         table = folder_table()
     stamp = time.strftime("%Y-%m-%dT%H-%M-%SZ", time.gmtime())
     top = f"{PREFIX}{label}_{stamp}"
@@ -641,10 +644,10 @@ def converted(path, folder: Path, *, contract: str, table: bytes | None = None) 
         own = folder_table()
         if own is not None and science_contract.cells_sha256(own) == science.get("calibration_cells_sha256"):
             table = own
-    third = dex3.pack(found, table, name_of_table=None if table is None else "the cells the dex's science names")
+    third = dex3.pack(found, table, name_of_table=None if table is None else "the cells the dex's science names", contract=contract)
     order = [dex3.MANIFEST] + [name for name in third if name != dex3.MANIFEST]
     members = [(f"{top}/{name}", third[name]) for name in order] + [
-        (f"{top}/{README}", json.dumps(dex3.readme(), indent=1, sort_keys=True).encode("utf-8"))]
+        (f"{top}/{README}", json.dumps(dex3.readme(contract), indent=1, sort_keys=True).encode("utf-8"))]
     return archived(target, members)
 
 
@@ -679,12 +682,8 @@ def seeding(part: dict) -> dict:
 
 
 def study_campaigns(repo, study: str) -> list[str]:
-    out = []
-    for campaign in repo.all_campaigns():
-        design = (campaign.get("spec") or {}).get("study_design") or {}
-        if str(design.get("study")) == str(study):
-            out.append(str(campaign["campaign_id"]))
-    return sorted(out, key=lambda c: (not c.isdigit(), int(c) if c.isdigit() else 0, c))
+    from graph_scale_dynamics.operations.study_membership import all_of
+    return all_of(repo).for_study(study, ordered=True)
 
 
 def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict | None = None) -> dict:

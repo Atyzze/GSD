@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.db.control_documents import study_mutation
+
 import math
 import time
 from copy import deepcopy
@@ -648,6 +650,7 @@ def _headroom(repo) -> int | None:
     return int(memory.admission_headroom(repo.conn, no_floor=memory.floor_given(repo.conn)).get("headroom_bytes") or 0)
 
 
+@study_mutation
 def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
     from graph_scale_dynamics.operations import focus, modes
     state = focus.load(repo)

@@ -1,18 +1,11 @@
 from __future__ import annotations
 
-import math
+from graph_scale_dynamics.domain.numeric import parse_finite_number as _finite
+
 
 from graph_scale_dynamics.research.family_classification import classify_law
 
 PROBES = ("d_s", "d_V", "d_B", "d_w")
-
-
-def _finite(value) -> float | None:
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return number if math.isfinite(number) else None
 
 
 def place(rungs, *, anchors: dict | None) -> dict | None:

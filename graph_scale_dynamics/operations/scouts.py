@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.db.control_documents import study_mutation
+
+from graph_scale_dynamics.db.control_documents import ControlDocument
+
 import json
 import time
 
@@ -31,11 +35,7 @@ def plan_of(state: dict | None) -> dict | None:
 
 
 def seen(repo) -> dict[str, list[str]]:
-    try:
-        found = json.loads(repo.get_flag(SEEN_FLAG, "") or "{}")
-    except (TypeError, ValueError):
-        return {}
-    return found if isinstance(found, dict) else {}
+    return ControlDocument(repo, SEEN_FLAG, default={}).read()
 
 
 def hit_of(found: dict | None) -> list[dict]:
@@ -246,6 +246,7 @@ def keep(repo, state: dict, *, budget: int = BUDGET) -> dict | None:
     return found if any(found.values()) else None
 
 
+@study_mutation
 def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
     from graph_scale_dynamics.operations import focus
     state = focus.load(repo)

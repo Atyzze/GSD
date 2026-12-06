@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure.json_values import normalize_json as _finite
+
 import json
 import math
 from collections import defaultdict
@@ -20,16 +22,6 @@ ARCHIVE_VERSION = "campaign-archive-v1"
 
 def _json(value) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
-
-
-def _finite(value):
-    if isinstance(value, float) and not math.isfinite(value):
-        return None
-    if isinstance(value, dict):
-        return {str(k): _finite(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_finite(v) for v in value]
-    return value
 
 
 def compact_curve_tree(value, *, max_points: int = 32):

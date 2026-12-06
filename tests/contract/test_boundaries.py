@@ -24,6 +24,12 @@ def test_domain_depends_on_nothing_local():
             assert not module.startswith(("graph_scale_dynamics.services", "graph_scale_dynamics.")), f"{path.name} imports {module}"
 
 
+def test_infrastructure_depends_on_nothing_local():
+    for path in (ROOT / "graph_scale_dynamics/infrastructure").rglob("*.py"):
+        for module in imports_of(path):
+            assert not module.startswith("graph_scale_dynamics"), f"{path.name} imports {module}"
+
+
 def test_engine_and_dsl_are_blind():
     forbidden_imports = ("graph_scale_dynamics.measurements", "graph_scale_dynamics.scaleflow", "graph_scale_dynamics.db",
                          "graph_scale_dynamics.services", "graph_scale_dynamics.scheduling", "graph_scale_dynamics.artifact_store")

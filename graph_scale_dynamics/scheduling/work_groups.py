@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import json
 import os
+import math
+
+from graph_scale_dynamics.domain.numeric import finite_number
 
 CONTRACT = "gsd-work-groups-1"
 SHARES_FLAG = "work_groups"
@@ -37,10 +40,20 @@ def parse_shares(text) -> dict[str, float]:
         return {}
     out = {}
     for group, share in raw.items():
-        if isinstance(share, (int, float)) and not isinstance(share, bool) and share > 0:
-            out[str(group)] = float(share)
+        number = finite_number(share)
+        if number is not None and number > 0:
+            out[str(group)] = number
+        elif isinstance(share, (int, float)) and not isinstance(share, bool) and number is None:
+            return {}
+    if not out:
+        return {}
     total = sum(out.values())
-    return {group: share / total for group, share in out.items()} if total > 0 else {}
+    if math.isfinite(total):
+        return {group: share / total for group, share in out.items()}
+    largest = max(out.values())
+    scaled = {group: share / largest for group, share in out.items()}
+    total = math.fsum(scaled.values())
+    return {group: share / total for group, share in scaled.items()}
 
 
 def shares(repo) -> dict[str, float]:
@@ -101,8 +114,11 @@ def set_system(repo, text: str, allowed: set[int] | None = None) -> set[int]:
     return found
 
 
+_INITIAL_AFFINITY: set[int] | None = None
+
+
 def os_cpus() -> set[int]:
-    return set(range(os.cpu_count() or 1))
+    return set(_INITIAL_AFFINITY) if _INITIAL_AFFINITY is not None else allowed_cpus()
 
 
 def pin_to_work(repo, *, allowed: set[int] | None = None, setter=None) -> set[int] | None:
@@ -110,11 +126,17 @@ def pin_to_work(repo, *, allowed: set[int] | None = None, setter=None) -> set[in
         system = system_cpus(repo)
     except Exception:  # noqa: BLE001
         return None
+    global _INITIAL_AFFINITY
     every = set(allowed if allowed is not None else os_cpus())
     wanted = work_cpus(system, every)
+    if allowed is None and setter is None and _INITIAL_AFFINITY is None:
+        _INITIAL_AFFINITY = every
+    actual = setter is None
     setter = setter or os.sched_setaffinity
     try:
         setter(0, wanted)
+        if actual and allowed_cpus() != wanted:
+            return None
     except (AttributeError, OSError):
         return None
     return wanted
@@ -123,13 +145,17 @@ def pin_to_work(repo, *, allowed: set[int] | None = None, setter=None) -> set[in
 KEEP_PINNED_SECONDS = 5.0
 
 
+def process_tasks(pid: int) -> list[int]:
+    try:
+        return [int(name) for name in os.listdir(f"/proc/{int(pid)}/task")]
+    except OSError:
+        return [int(pid)]
+
+
 def pin_process(pid: int, cpus: set[int], *, tasks=None, setter=None) -> int:
     setter = setter or os.sched_setaffinity
     if tasks is None:
-        try:
-            tasks = [int(name) for name in os.listdir(f"/proc/{int(pid)}/task")]
-        except OSError:
-            tasks = [int(pid)]
+        tasks = process_tasks(pid)
     done = 0
     for tid in tasks:
         try:
@@ -145,11 +171,22 @@ class Pinned:
         import time
         self.repo, self.pid, self.setter, self.allowed = repo, int(pid), setter, allowed
         self.clock = clock or time.monotonic
+        self.getter = getattr(os, "sched_getaffinity", None) if setter is None else None
         self.at, self.cpus = self.clock(), None
         try:
-            self.cpus = work_cpus(system_cpus(repo), set(allowed if allowed is not None else os_cpus()))
-        except Exception:  # noqa: BLE001
+            wanted = work_cpus(system_cpus(repo), set(allowed if allowed is not None else os_cpus()))
+            if self.matches(wanted):
+                self.cpus = wanted
+        except Exception:
             self.cpus = None
+
+    def matches(self, wanted: set[int]) -> bool:
+        if self.getter is None:
+            return True
+        try:
+            return all(set(self.getter(tid)) == wanted for tid in process_tasks(self.pid))
+        except (OSError, ValueError):
+            return False
 
     def keep(self) -> bool:
         now = self.clock()
@@ -160,11 +197,15 @@ class Pinned:
             wanted = work_cpus(system_cpus(self.repo), set(self.allowed if self.allowed is not None else os_cpus()))
         except Exception:  # noqa: BLE001
             return False
-        if wanted == self.cpus:
+        if wanted == self.cpus and self.matches(wanted):
             return False
-        self.cpus = wanted
-        pin_process(self.pid, wanted, setter=self.setter)
-        return True
+        tasks = process_tasks(self.pid)
+        done = pin_process(self.pid, wanted, tasks=tasks, setter=self.setter)
+        if done == len(tasks) and done and self.matches(wanted):
+            self.cpus = wanted
+            return True
+        self.cpus = None
+        return False
 
 
 def split_of(text: str) -> dict[str, float]:

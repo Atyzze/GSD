@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.numeric import median_or_none as median
+
 from graph_scale_dynamics.research import damaged_torus as D
 
 CONTRACT = "gsd-reach-geometry-1"
@@ -51,14 +53,6 @@ def jobs(criterion: dict) -> list[tuple]:
 
 def key_of(record: dict) -> tuple:
     return int(record["n"]), int(record["seed"]), record["arm"]
-
-
-def median(values: list[float]) -> float | None:
-    ordered = sorted(values)
-    if not ordered:
-        return None
-    middle = len(ordered) // 2
-    return float(ordered[middle]) if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2.0
 
 
 def summary(records: list[dict], criterion: dict) -> list[dict]:

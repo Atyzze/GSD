@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.db.control_documents import study_mutation
+
 import json
 import time
 
@@ -110,6 +112,7 @@ def keep(repo, state: dict, *, budget: float = BUDGET_SECONDS) -> dict | None:
     return found
 
 
+@study_mutation
 def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
     from graph_scale_dynamics.operations import focus
     state = focus.load(repo)

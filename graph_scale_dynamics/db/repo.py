@@ -366,9 +366,11 @@ class Repo(CampaignStore, CandidateStore, JobStore, AnalysisStore, RecordStore):
         if hold is not None:
             hold(self._advisory_key(name), name)
 
-    def wait_for_advisory_lock(self, name: str, *, poll_seconds: float = 0.5) -> None:
+    def wait_for_advisory_lock(self, name: str, *, poll_seconds: float = 0.5, waiting=None) -> None:
         while not self.conn.execute("SELECT pg_try_advisory_lock(?) AS acquired",
                                     (self._advisory_key(name),)).fetchone()["acquired"]:
+            if waiting is not None:
+                waiting()
             time.sleep(poll_seconds)
         hold = getattr(self.conn, "hold_lock", None)
         if hold is not None:

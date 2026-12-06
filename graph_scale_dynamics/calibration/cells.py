@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import math
+from graph_scale_dynamics.domain.numeric import is_finite_number as _finite
+
 import os
 import platform
 import time
@@ -14,10 +15,6 @@ STATUS_FAILED = "failed"
 
 def cell_key(family: str, parameter, seed: int) -> str:
     return f"{family}:{parameter}:{int(seed)}"
-
-
-def _finite(value) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 def _utc() -> str:

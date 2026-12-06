@@ -4538,7 +4538,7 @@ check('929: the Dex page lists every phase from the read in to the push, each a 
   map.render(page(timeline));
   let html = getElementById('mapSync').innerHTML;
   for (const want of ['<b>29%</b>', 'about 8 h 18 min</td>', 'timed on AMD Ryzen 9 9950X3D, 16 cores, a benchmark of the machine',
-                      '<b>1 \u00b7 verify</b>', '<b>2 \u00b7 class</b>', '<b>3 \u00b7 zone</b>', '<b>4 \u00b7 push</b>', '12 confirmed to the bit \u00b7 298 trusted, not run here',
+                      '<b>1 \u00b7 verify</b>', '<b>2 \u00b7 class</b>', '<b>3 \u00b7 zone</b>', '<b>4 \u00b7 push</b>', '12 confirmed by recorded counters \u00b7 298 trusted, not run here',
                       'N=4,096: 260 of 260 \u00b7 N=16,384 on 1 seed: 118 of 118', 'dealt with: 4 searched (4 mapped), 3 passed over \u00b7 17 left \u00b7 2.04 an hour',
                       'searching now: zone 4 (4th of 24 in the order), zone 10 (10th of 24 in the order)', '4 of 4 central laws pushed to N=65,536', 'more as zones are mapped',
                       'class="dex-phase dex-phase-zone now current"', '1 cannot run here</span>', '12 of 311 laws run here, 298 trusted as recorded',
@@ -4651,7 +4651,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
                    phase('class', 'class', 'not begun'), phase('zone', 'zone', 'not begun'), phase('push', 'push', 'not begun')];
   map.render(Object.assign({}, FOCUS_PAGE, { sync }));
   let html = getElementById('mapSync').innerHTML;
-  for (const want of ['<b>1 \u00b7 verify</b>', '<b>61%</b>', '141 of 231</td>', '141 run here, confirmed to the bit', '60 candidate zones',
+  for (const want of ['<b>1 \u00b7 verify</b>', '<b>61%</b>', '141 of 231</td>', '141 confirmed by recorded counters', '60 candidate zones',
                       '44 classes', '49 laws alone', '<b class=live>6</b> running', 'AMD Ryzen 9 9950X3D', '<td>4,096</td>', '440 of 693', '4.2 h',
                       'no run needed: read from what the check measured', 'dex-phase-bar live']) {
     if (!html.includes(want)) throw new Error(`the sync lacks "${want}": ${html.slice(0, 1600)}`);
@@ -4678,7 +4678,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
   map.render(Object.assign({}, FOCUS_PAGE, { sync: recorded }));
   html = getElementById('mapSync').innerHTML;
   for (const want of ['227 trusted as recorded, not run here', '4 of 231 laws run here, 227 trusted as recorded',
-                      'id=dexRegister', 'how the dex was read in: as recorded', '5 zones read again here', '3 to the bit', '1 within the probes', '1 read otherwise', '>2</b> being read again now',
+                      'id=dexRegister', 'how the dex was read in: as recorded', '5 zones read again here', '3 with matching counters', '1 within the probes', '1 read otherwise', '>2</b> being read again now',
                       'data-map-do=verify_again', 'verify again: one reading a zone', '227 as the dex recorded them', '2 wait for their probes',
                       '5 read otherwise than the dex recorded, 1 beyond the probes']) {
     if (!html.includes(want)) throw new Error(`918: a dex read in as recorded lacks "${want}": ${html.slice(0, 2400)}`);
@@ -5349,6 +5349,39 @@ check('688: a law link in the study scope carries its batch, never campaign=stud
   if (/campaign=study/.test(study)) throw new Error(`the study scope's id went on a law's link: ${study}`);
   const batch = sandbox.GSD_APP.candidateHref('abc', '3');
   if (!/campaign=3/.test(batch)) throw new Error(`a row's batch did not go on its link: ${batch}`);
+});
+
+checkAsync('shared conditional HTTP, retry status and refresh coalescing', async()=>{
+  const old=sandbox.fetch, SYS=sandbox.GSD_SYSTEM; let calls=0;
+  try{
+    const client=SYS.createHttpClient({copy:true,stats:{asked:0,changed:0,unchanged:0}});
+    sandbox.fetch=async (url,opts)=>{calls++; if(calls===1)return {ok:true,status:200,headers:{get:k=>k==='ETag'?'one':null},json:async()=>({a:1})};
+      if(calls===2){if(opts.headers['If-None-Match']!=='one')throw Error('missing conditional header');return {status:304,headers:{get:()=>null}}}
+      return {ok:false,status:503,json:async()=>({error:'warming'})};};
+    const [a,b]=await Promise.all([client.getFresh('/shared-test'),client.getFresh('/shared-test')]);
+    if(calls!==1)throw Error('duplicate simultaneous requests');a.data.a=99;if(b.data.a!==1)throw Error('mutated copy');
+    const c=await client.getFresh('/shared-test');if(c.changed||c.data.a!==1)throw Error('bad 304');
+    try{await client.getFresh('/shared-test');throw Error('accepted 503')}catch(e){if(e.status!==503||!e.retryable)throw e}
+    let value=null,draws=0,release;
+    sandbox.fetch=()=>new Promise(resolve=>{release=resolve});
+    const resource=SYS.liveResource({endpoint:'/resource-test',current:()=>value,accept:v=>value=v,onError:()=>{},hasNote:()=>false,render:()=>draws++});
+    const p=resource.refresh(false),q=resource.refresh(true);if(p!==q)throw Error('force overlapped refresh');
+    resource.suspend();release({ok:true,status:200,json:async()=>({old:true})});await p;resource.resume();
+    if(value!==null||draws!==0)throw Error('superseded response was applied');
+    if(/campaign=study/.test(SYS.lawHref('a b','study',{dex:4096}))||!SYS.lawHref('a b',3,{tab:'dex'}).includes('candidate=a%20b&campaign=3&tab=dex'))throw Error('law link contract');
+  }finally{sandbox.fetch=old}
+});
+
+check('shared table and formatting policies preserve their distinct boundaries',()=>{
+  const S=sandbox.GSD_SYSTEM;
+  const expected=[['budget',3661,'1h1m1s'],['ladder',119.8,'2m00s'],['band',599.8,'10m00s'],['band',600,'10m'],['probe',0.001,'1ms'],['probe',0.000002,'2µs'],['clock',null,''],['clock',3599.8,'1 h 00 min'],['long',5370,'1 h 30 min'],['place',null,'?'],['place',5400,'1.5 h'],['dex-hours',0,'0'],['age-hours',48,'2.0 days'],['live',3661.9,'1h01m01s']];
+  for(const [style,value,want] of expected)if(S.duration(value,style)!==want)throw Error(`${style} ${value}: ${S.duration(value,style)} != ${want}`);
+  const rows=[{v:null,k:'z'},{v:1,k:'c'},{v:1,k:'a'},{v:3,k:'b'},{v:null,k:'d'}];
+  const sorted=S.tableSort(rows,{value:r=>r.v,numeric:true,direction:-1,tie:(a,b)=>a.k.localeCompare(b.k)});
+  if(sorted.map(r=>r.k).join('')!=='baczd')throw Error('missing values or tie policy changed');
+  const kept=S.tableFilter(rows,{k:r=>r.k},{k:' C '});if(kept.length!==1||kept[0].k!=='c')throw Error('filter');
+  const live=S.progressState(8,10,{typical:5}),done=S.progressState(1,10,{ended:{cls:'done'}}),failed=S.progressState(2,10,{ended:{cls:'failed'}});
+  if(live.cls!=='overdue'||live.fraction!==0.8||done.fraction!==1||failed.fraction!==0.2)throw Error('progress policy');
 });
 
 (async () => {
