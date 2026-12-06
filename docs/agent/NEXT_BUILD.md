@@ -9,9 +9,8 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 and 23:26: "the handover build for this convo/context, so a new agent knows where we're at and whats running"):
 bring it up by `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In
 five minutes"), this page whole, `docs/agent/STUDY_187_READING.md` whole, and `CLAUDE.md`'s rules for a shared
-repository. 871 to 970 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938
-to 970 were delivered as their archives alone (a session that can push takes each tree onto `build-937` in turn as
-`build-938` to `build-970` and opens their pull requests).
+repository. 871 to 970 are made and on `main` (959 to 970 merged together on 2026-12-06, one commit a build); a
+session from an archive compares its pages with `main` before it writes what GitHub holds.
 
 **What is running** (2026-12-05 23:30 local). **Study 187 runs on build 969** on the operator's host, in
 `/data/projects/GSD/187/main`, since 22:07:17Z, with `dex_186_2026-12-05T09-49-33Z` read in. It is its second start:
@@ -86,9 +85,11 @@ criterion committed before it runs, its numbers from 186 and 187, its reader run
 and the study itself started once in the sandbox (969). Then the replications (`docs/RESEARCH_METHOD.md`, "The
 papers read", by `tools/replication.py`) and the short paper's draft (`docs/paper/GSD_PAPER.md`).
 
-**Standing, any build**: a session that can push opens the pull requests (above); the operator's points of a day
-come before the plan; a study is never read on another criterion than the one committed before its run. The gate's
-time is not cut yet (966's notes: run each lane by itself with pytest's `--durations` first).
+**Standing, any build**: each build goes up as its branch `build-<N>` and a pull request against `main` once its
+gate passes ("How to make a build"; the operator, 2026-11-29 12:56: "push them to github too when finished a build,
+so that I can merge it"); the operator's points of a day come before the plan; a study is never read on another
+criterion than the one committed before its run. The gate's time is not cut yet (966's notes: run each lane by
+itself with pytest's `--durations` first).
 
 ## Reading a study's bundle
 

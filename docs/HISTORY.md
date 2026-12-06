@@ -2337,6 +2337,10 @@ made; a time without a Z is the operator's local time.
   can do all the remaining work when given just the archive you've yet to make 958"). 958: the plan in
   `docs/agent/NEXT_BUILD.md` (186 judged, the new starts and the recompute read, 187 started and judged, the
   cleaning round in two, the replications, the short paper and the next handover).
+* **954 to 958 on GitHub** (2026-12-05 01:54: "did you push it to the github yet?"). Not until then: 954 to 958
+  had gone as archives alone, and 958's pages said 938 on had never been pushed, while `main` held 953 (#90). The
+  five went up as `build-954` to `build-958`, each a pull request on the one before, and the pages were corrected on
+  `build-958`.
 * **A seed's time and memory written one way, and a law's graph counted as far as the calibration counts**
   (2026-12-05 09:33, with 186's bundle of 08:26Z: "please use the same min-max style for both time a seed and memory
   a seed"; "why should we not also count squares and triangles ??"): 960, both lowest to highest on every push row,
@@ -2383,6 +2387,11 @@ made; a time without a Z is the operator's local time.
   eleven laws: "whats with this redundance ... for build 971 I reaaaaally feel like doing a deep pass to check for
   general redundancy like this and spot other inconsistencies where we've bolted together parts that can instead be
   unified as a whole, better"): the plan's 971, the inventory first.
+* **959 to 970 on GitHub** (2026-12-06 13:01: "we forgot to push to the GSD github, can you merge build 970 there
+  too please?"). None of the twelve had been pushed: they were made from 958's archive, which lacked what 958's pull
+  request corrected on GitHub (the entry on 954 to 958 above, and its lesson). They went up together as `build-970`
+  on `main` at 958, one commit a build, each the tree of its archive with GitHub's corrections kept and the pages'
+  claims about GitHub mended on top, and were merged at the operator's word.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

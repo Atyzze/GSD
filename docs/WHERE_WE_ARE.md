@@ -77,7 +77,6 @@ zones; a dex of your host and science read in with no law run again; a law read 
 1. **187 runs; nothing is needed from you now.** Send a bundle and the dex its folder writes once the zoning says it is done (sooner if anything stands still); a new session also needs the dex you read in (09:49Z) and 186's last bundle (11:57Z) sent again. 970 may go into the running folder or wait: it changes pages and the order of a start, nothing 187 computes.
 2. **Three things in 187's criterion changed before it runs**: at 968 the edge prediction reads against the edges 186 found itself, not the dex's (above), and the zones-offered band is 26 to 43 around 186's 33 (it was 18 to 30, which 186 itself failed); at 969 the seed-set prediction (P10) counts the two campaigns that verify the record and names the standing controls apart. Say so before you start if you want any as it was.
 3. **After 187**: should a dex record a zone's latest search instead of its first? Yours to say (973).
-4. **Merge 928 to 970**, in that order. 947 and 950 start only in a new folder (the ledger refuses an older database).
 
 ## Words you will see
 

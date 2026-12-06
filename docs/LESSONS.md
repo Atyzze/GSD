@@ -81,6 +81,11 @@ And:
   1,160; "the gate's slowest tests are listed" was not so (the log keeps a lane's output only when it fails).
 * **After a release the tree holds the wheel's `build/` folder.** Remove it before running tests by hand:
   `tests/contract/test_the_operator_is_they.py` reads every tracked-looking text under the tree.
+* **An archive does not carry what its pull request was corrected with.** 959 to 970 were made from 958's archive,
+  without the page corrections and the lesson ("Look at the repository before writing what it holds") that 958's
+  pull request gained on GitHub; so 970's pages again said builds waited that `main` already held, and none of the
+  twelve was pushed until the operator asked. A session from an archive diffs its pages against `main` first, and
+  each build goes up when its gate passes.
 
 ## From the session of 958
 
