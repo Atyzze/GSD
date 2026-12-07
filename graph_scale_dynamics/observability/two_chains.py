@@ -418,9 +418,11 @@ def two_chains(measurements: list[dict], *, given_start: str | None = None, poli
             checks = chunk_checks(metrics)
             zero_temperature = zero_temperature or any(c.get("rest") for c in checks)
             course = metrics.get("chains_course")
+            from graph_scale_dynamics.observability.along import along_of
             seed = {"seed": row.get("seed"), "meeting": _seed_meeting(metrics, value),
                     "stop": seed_stop(metrics), "checks": checks, "met_from": met_from(checks, z_limit),
-                    "course": course if isinstance(course, dict) and not course.get("error") else None}
+                    "course": course if isinstance(course, dict) and not course.get("error") else None,
+                    "along": along_of(metrics)}
             if names:
                 seed["more_meetings"] = {name: _seed_meeting(metrics, value, name) for name in names}
                 seed["ended_at_cap"] = chains_ended_at_cap(metrics)

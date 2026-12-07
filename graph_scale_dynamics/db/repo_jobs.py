@@ -250,7 +250,7 @@ class JobStore:
                 companion_hashes: dict[str, str | None] = {"compact": None, "checkpoint": None,
                                                            "record": None}
                 for key, storage_class, schema in (
-                    ("compact", "compact_simulation", "compact-simulation-evidence-v2"),
+                    ("compact", "compact_simulation", "compact-simulation-evidence-v3"),
                     ("checkpoint", "resume_checkpoint", "simulation-resume-checkpoint-v1"),
                     ("record", "chain_record", RECORD_CONTRACT),
                 ):

@@ -47,17 +47,22 @@ def _two_chunks():
                           resume_checkpoint=first["sampling_checkpoint"])
 
 
-def test_the_certificate_reads_the_chunk_that_ended_the_rung():
+def test_the_certificate_counts_over_the_late_run_and_over_the_last_chunk_only_when_asked():
     envelope = _two_chunks()
     start = int(envelope["continued_from_sweeps"]) * int(envelope["n"])
     assert start > 0
     own = certificate._last_chunk(envelope, CL.trajectory(envelope))
     assert own and all(float(row["move"]) >= start for row in own) and len(own) < len(CL.trajectory(envelope))
     assert certificate._last_chunk({**envelope, "continued_from_sweeps": 0}, CL.trajectory(envelope)) == CL.trajectory(envelope)
-    last = certificate.equilibration_certificate(envelope)
+    last = certificate.equilibration_certificate(envelope, window=certificate.LAST_CHUNK)
     shortened = copy.deepcopy(envelope)
     CL.block(shortened, CL.FROM_EMPTY)["trajectory"] = own
-    alone = certificate.equilibration_certificate({**shortened, "continued_from_sweeps": 0})
+    alone = certificate.equilibration_certificate({**shortened, "continued_from_sweeps": 0},
+                                                  window=certificate.LAST_CHUNK)
+    whole = certificate.equilibration_certificate(envelope)
+    assert whole["window"] == certificate.LATE_RUN and whole == certificate.equilibration_certificate(
+        {**envelope, "continued_from_sweeps": 0}), "the late run's count reads every chunk alike"
+    assert whole["chains"]["empty"]["effective_samples"] != last["chains"]["empty"]["effective_samples"]
     assert last is not None
     assert last["chains"]["empty"]["effective_samples"] == alone["chains"]["empty"]["effective_samples"]
     assert last["chains"]["empty"]["tau_int_sweeps"] == alone["chains"]["empty"]["tau_int_sweeps"]

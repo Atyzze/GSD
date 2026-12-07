@@ -23,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.against:
         record = json.loads(Path(args.against).read_text(encoding="utf-8"))
-        found = R.differences(record, json.loads(Path(args.dex).read_text(encoding="utf-8")))
+        found = R.differences(record, json.loads(R.raw_dex(Path(args.dex))[0]))
         print(json.dumps({key: (len(value) if isinstance(value, list) else value) for key, value in found.items()}))
         return 0 if not any(found.values()) else 1
     record = R.written(Path(args.dex), study=args.study)

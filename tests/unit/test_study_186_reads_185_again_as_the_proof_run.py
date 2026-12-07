@@ -37,7 +37,8 @@ def test_its_criterion_was_committed_with_its_design_and_names_what_may_differ()
     assert "tools/study_compare.py" in criterion["read_on"] and "study_185_record.json" in criterion["read_on"]
     assert "the order the zones are taken in" in criterion["may_differ"]
     studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
-    assert [s["id"] for s in studies[-3:]] == ["185", "186", "187"]
+    ids = [s["id"] for s in studies]
+    assert ids[ids.index("185"):ids.index("187") + 1] == ["185", "186", "187"]
 
 
 def test_the_criterion_it_is_read_by_is_the_third_each_committed_before_it_starts():

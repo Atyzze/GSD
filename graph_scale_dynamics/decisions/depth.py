@@ -169,7 +169,8 @@ def budget_scale(decision: E.Decision, policy: E.Policy) -> float:
     if decision.rule == "complete_rung":
         return float((decision.facts or {}).get("budget_scale") or 1.0)
     if decision.rule == "longer_chain":
-        return float(policy.longer_chain_budget_scale)
+        priced = ((decision.facts or {}).get("longer") or {}).get("budget_scale")
+        return float(priced) if isinstance(priced, (int, float)) and priced >= 1.0 else float(policy.longer_chain_budget_scale)
     if (decision.rule in MERIT_RULES and decision.priority == 1
             and int(decision.next_n) > int(policy.base_sizes[-1])):
         return float(policy.merit_budget_scale)

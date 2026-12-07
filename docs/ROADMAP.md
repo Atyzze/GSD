@@ -42,11 +42,14 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
-Open, from 990:
+Open, from 991 (each stands at its default until the operator says otherwise; they agreed with the plan at 23:04):
 
-* **How long a dex reading stays current without being verified again** (the operator, 2026-12-06 19:39: records
-  "expire by itself unless recently verified"): advised 30 days since its last verification, then kept as the folder's
-  history and not exported as current (`docs/agent/PLAN_990.md`, 993).
+* **Answered 2026-12-07 04:24: a dex reading does not expire** ("once verified, ... it remains verified"): it keeps
+  when it was verified, by which build and rule, and how often; a new rule, not time, asks for it again (994).
+* **The probes' share along a run** (22:44): a quarter to begin, then priced from the law's lower rungs. Made at 995
+  as a quarter of the work the run has done, not of the seed's budget, a ceiling a quarter of which could cost
+  several times the run (`docs/build_notes/BUILD995_NOTES.md`); `probe_share_along` in the one-shot policy.
+* **Study 188's law budget**: 2,500 laws in four batches on new search seeds, as 187 drew (996: so designed).
 
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 
@@ -291,7 +294,38 @@ definition of certified; refused at the rung; the class unread; the score on cer
 
 **Made, 990: the handover** (the operator, 2026-12-06 19:48). The plan from 991 for a context with the archive alone
 (`docs/agent/PLAN_990.md`); the handoff's five minutes rewritten for the P0, its story moved to
-`docs/agent/HANDOFF_STORY.md`. **Next** (`docs/agent/NEXT_BUILD.md`): 991, run length and the branch in time.
+`docs/agent/HANDOFF_STORY.md`.
+
+**Made, 996: study 188 designed, and the handover.** 187's design on four new search seeds, blind from an empty
+register, under every rule of 989 to 995; its criterion committed before any start (P1 to P6, against 187's census);
+`tools/study_188_reading.py` run dry on 187's last bundle; started once in the sandbox. **Next**: the operator starts
+188; the next context follows `docs/agent/PLAN_997.md` (dex 187 read in as unverified prior, its verify and heal,
+the merge with 188).
+
+**Made, 995: the probes along the run.** Each chain's four probes read at the checks of its run within a quarter of
+the work it has done (gsd-probes-along-1), kept with the run, in the study's tables and in the dex, drawn on the law
+page's run tab with the stretches where a chain held (gsd-along-1); C8, a refused size a gap with its reason and
+failure under every plot (T5); T6, every chain read at zero temperature ends below its rest line. **Next**: 996
+study 188 and the handover.
+
+**Made, 994: a dex with verdicts.** Each run's end, verdict and time in the dex; each verification's build and rule;
+the tree of when each law, size, start and class first became known (`tools/dex_history.py`); what each write grew, on
+the Map page. Nothing expires. **Next**: 995 probes along the run, 996 study 188 and the handover.
+
+**Made, 993: the twin starts told apart beyond their own spread** (gsd-certified-3, 47 of 54 of the known answer,
+none refused for structure); each run's course carries the + and - sides of its energy. **Next** (the operator,
+2026-12-07 03:50): 994 a dex with verdicts, 995 probes along the run, 996 study 188 and the handover.
+
+**Made, 992: the checks settled** (C10, R5, T7 on known answers, `docs/readings/certificate_audit_1_judged.md`). The
+certificate was too strict: a law with an exact answer was certified in 8 runs of 54, its samples counted over the
+last chunk alone. Counted over the late run (gsd-certified-2): 37 of 54, and each early certification of 187's laws
+held to four times the length. R5 not borne out; T7 held.
+
+**Made, 991: run length** (the P0's C5 and C7, the branch in time). Zero temperature doubles its run; the confirming
+chunk fits the budget; a refused rung holds the ladder and runs on from each seed's own saved state; dex 187's record
+and census pinned. **Next** (`docs/agent/PLAN_991.md`, the order the operator agreed at 2026-12-06 23:04): 992 the
+checks settled, 993 the run over time, 994 a dex with verdicts, 995 one zone rule, 996 study 188 designed, then the
+heal of dex 187, the merge and a handover.
 
 **Candidates, 971 to 982: a review's roadmap, twelve builds by another context, none gated; held by 983.** 971 one
 validator for a run's envelope; 972 the verify comparing every record, and a dex's rows checked; 973 one reading
@@ -439,7 +473,11 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    definitions, none built until then.
 6. **The benchmark across machines** (the operator, 17:00): a seed priced from the timings of the same CPU model
    where a dex holds them; the ground of the network's estimates on the far road.
-7. **The project's own map** (the operator, 15:35), once the zone map runs from blind draws alone.
+7. **The project's own map** (the operator, 15:35), once the zone map runs from blind draws alone. Widened on
+   2026-12-06 23:14: a graph of the code base from `main.py`, its regions by function and the long links between
+   them, its "dimensionality" as a static graph, so that builds in regions no other open change touches can be made
+   side by side by more workers. The first form needs no zone: a tool that reads the import graph into regions and
+   counts the links across them, its output a committed reading checked like any other.
 8. **The sampler's trap from empty** (below, item 1 there): the operator's to order.
 9. **Older items, kept**: a draw aimed on paper (903); zone 1's lessons not yet made; the Rust engine's bytes an edge
    (`docs/build_notes/BUILD901_NOTES.md`); each probe's own peak memory (908).
@@ -532,6 +570,10 @@ a Steam game").
 * **The machine's own budget**: the player sets the frame rate they are content with; below it the workers drop, so
   the node learns how many threads the device spares; research management taught by doing. The dex's hosts (908) are
   the first stone: each machine's timings beside its CPU, never science.
+* **The probes as tiny sneks** (2026-12-06 22:44: "technically all these probes are tiny sneks their behavior in this
+  environment being analyzed, it tests its environment on certain properties, but lets not muddle the science, though
+  in the scope of game design, a note to take"): each probe drawn as a small walker that tests its patch of graph for
+  one property; a game's picture, never a change to what a probe measures.
 * **The game**: on Steam, natively on the Steam machine, at "the price of a good bread times 10"; aimed at children
   with basic language, no maths needed, the visuals of a law and how it changes the map; a puzzle from scratch (the
   operator's own journey) or from the full dex; "a chat room for scientists, and the program itself does the

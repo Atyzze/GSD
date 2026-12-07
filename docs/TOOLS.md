@@ -536,9 +536,61 @@ A study's record from its dex (`research/study_record.py`, contract `gsd-study-r
 science, every law's eight words at its size and at the size above as letters, its scheme 916 class and its zone,
 and every zone's status, centre and edges. `--write` writes `study_<study>_record.json` into
 `graph_scale_dynamics/resources/readings/` (185's, from dex 185, is the reference 186 is read against);
-`--against` compares a dex with a committed record word by word and exits 1 on any difference.
+`--against` compares a dex with a committed record word by word and exits 1 on any difference. The dex is a
+`dex.json`, a dex folder or its `.tar.zst`, of any contract `operations/dex.py` reads (991: 187's record, from
+dex 187, is the base a study started on 991 or later is read against).
 
-    python3 tools/study_record.py <dex.json> --study <id> [--write] [--against <record.json>]
+    python3 tools/study_record.py <dex.json | dex folder | dex .tar.zst> --study <id> [--write] [--against <record.json>]
+
+## tools/certificate_audit.py
+
+The certificate audited on known answers (`research/certificate_audit.py`, `research/certificate_judged.py`,
+criterion `certificate_audit_criterion_1.json`, committed before its runs). `sample` draws 187's laws of parts B and
+C from a bundle (`certificate_audit_1_laws.json`); `run` makes the runs not yet in its file, two at a time, under a
+counting window (`late_run`, the rule since 992, or `last_chunk`, 991's), the twin starts' cycle-rank split (`spread`,
+the rule since 993, or `absolute`, 992's) and the drift's widening (`lag_one`, the rule, or `tau`); `judge` reads them
+against the criterion,
+writes the judged reading and, with `--compact`, the runs with each one's last two checks
+(`certificate_audit_1_runs.json`). About 25 minutes of two cores for both windows.
+
+    python3 tools/certificate_audit.py sample <bundle> [--n 256] [--count 12] [--write]
+    python3 tools/certificate_audit.py run --out <runs.json> [--jobs 2] [--parts KBC] [--window late_run|last_chunk]
+        [--structure absolute|spread] [--drift lag_one|tau]
+    python3 tools/certificate_audit.py judge <runs.json> [--md <judged.md>] [--json <judged.json>] [--compact <out>]
+
+## tools/study_188_reading.py
+
+Study 188 read against its criterion (`graph_scale_dynamics/resources/readings/study_188_criterion.json`, P1 to P6)
+and set beside 187's census: the blind draw's share at zero temperature (P1); the certified share of sizes by regime and
+N, by `research/certified_census.py`, against 187's (P2 at zero temperature, P3 in equilibrium); every chain row's
+verdict and time (P4, 994); the runs read along their course at 1,024, 4,096 and 16,384 (P5, 995); the most common
+class under 916 and the classed laws that read another dimension from empty or random (P6). Beside them, reported and
+not judged: the census whole, the classes and zones, the runs read along their course at every size. A bundle that is
+not 188's is read and set beside 187's with nothing judged: run dry on 187's last bundle at 996 (35 s).
+
+    python3 tools/study_188_reading.py <bundle | bundle folder | bundle .tar.zst> [--json <reading.json>]
+
+## tools/dex_history.py
+
+A dex's tree of times (`operations/dex_history.py`, contract `gsd-dex-history-1`), read from its own chain runs and
+laws: for each law, size and start, the first and last time a run of it was recorded, its runs, seeds, certified and
+refused seeds; for each law how many times it was verified, first and last, by which builds and rules; the classes in
+the order they became known. A run from before 994 carries no time of its own and is dated by the bundle or dex it came
+in (`dated_by_source`).
+
+    python3 tools/dex_history.py <dex.json | dex folder | dex .tar.zst> [--json <tree.json>] [--classes 20]
+
+## tools/certified_census.py
+
+How much of a study the rule of 989 would have let through (`research/certified_census.py`, contract
+`gsd-certified-census-1`): each law's latest decision record of each size, read from the bundle's decisions table,
+counted by regime and N twice: certified (every seed ended completed or frozen) and completed only (how the P0
+handover counted). Beside them, the classed laws whose two class sizes are in those records and how many are
+certified at both. The campaigns the decision engine does not decide (the zone search, the dex's verify, the push)
+write no decision, so their seeds are not in it. `--write` writes the census into
+`graph_scale_dynamics/resources/readings/` (991: `study_187_certified_census.json`).
+
+    python3 tools/certified_census.py <bundle | bundle folder | bundle .tar.zst> [--write <file name>]
 
 ## tools/starts_bundle.py
 

@@ -220,6 +220,35 @@ check('922: a trend is derived from the numbers the chains\u2019 plots already d
   if (!text.includes('N=4,096') || text.indexOf('N=4,096') > text.indexOf('N=1,024')) throw new Error(`the table has the largest size first: ${text.slice(0, 200)}`);
 });
 
+check('995: a size whose seeds did not all certify is a gap in every plot across the sizes, its reason said and its failure on hover', () => {
+  const cell = (mean, se, seeds, of) => ({ mean, se, seeds, of, values: [] });
+  const block = { refused: 'NOT_AT_REST', certified: 1, of: 3, seeds: '1 of 3', words: 'refused: not at rest (1 of 3 seeds certified)',
+    why: [{ code: 'NOT_AT_REST', detail: 'the late descent is 4.1% of the whole, over 1%' }] };
+  const withheld = () => ({ mean: null, se: null, seeds: 0, of: 3, values: [], rung_refused: 'NOT_AT_REST' });
+  const refusedSide = { d_s: withheld(), d_V: withheld(), d_B: withheld(), d_w: withheld(), mean_degree: withheld(), reach: withheld(), refused_rung: block };
+  const rungs = [{ n: 1024, empty: { d_s: cell(1.9, 0.1, 3, 3), d_V: cell(2.0, 0.1, 3, 3), d_B: cell(2.0, 0.2, 3, 3), d_w: cell(2.0, 0.1, 3, 3),
+                                     mean_degree: cell(4.0, 0, 3, 3), reach: cell(10, 0, 3, 3) } },
+                 { n: 16384, empty: refusedSide }];
+  const series = {}, hollow = {};
+  sandbox.tcChainKeys().forEach((k) => { series[k] = k === 'empty' ? [{ n: 1024 }] : []; hollow[k] = []; });
+  const said = 'N=16,384: refused: not at rest (1 of 3 seeds certified)';
+  [['d_s', true], ['d_V', true], ['d_B', true], ['d_w', true], ['mean_degree', false]].forEach(([key, probe]) => {
+    const box = sandbox.tcMissing(rungs, Object.assign({ key, label: key, about: 'x' }, probe ? { probe: true } : {}), series, hollow);
+    if (!box || String(box.textContent) !== said) throw new Error(`${key}: a refused size is said as its refusal, not as unread: ${box && box.textContent}`);
+    const span = box.children.find((c) => c && c.attributes && c.attributes.title);
+    if (!span || !String(span.attributes.title).includes('4.1% of the whole, over 1%')) throw new Error(`${key}: the tooltip names the failure`);
+  });
+  sandbox.tcDeriveTrends(rungs);
+  if (rungs[1].empty.read_d_s !== undefined) throw new Error('a refused size draws no share read: nothing was read there, so the share is not zero but absent');
+  if (rungs[0].empty.read_d_s === undefined || rungs[0].empty.read_d_s.mean !== 1) throw new Error('a size read draws its share read');
+  const note = sandbox.tcRefusedNote(rungs, { empty: 'empty' });
+  if (!note || !String(note.textContent).includes('N=16,384: refused: not at rest (1 of 3 seeds certified), on empty: a gap in every plot')) {
+    throw new Error(`the run's row lists each refused size: ${note && note.textContent}`);
+  }
+  const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
+  if (!page.includes('seeds read; ${p.s.of} of ${p.s.of} certified')) throw new Error('a point drawn across the sizes says its seeds are certified, never only "3 of 3 seeds"');
+});
+
 check('the flow chart is read before the screening table', () => {
   const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
   const assemble = page.indexOf('root.append(tabs.bar, tabs.pane.chains, tabs.pane.flow, tabs.pane.curves, tabs.pane.run, tabs.pane.sizes, tabs.pane.record, tabs.pane.dex)');
@@ -307,7 +336,7 @@ function chainRung(n, { course = true, reading = 'agreeing', reason = 'completed
     failures: z <= 3 ? [] : [{ code: 'STARTS_DISAGREED', detail: 'the chain from empty and the given chain disagree' }],
     z: { energy_per_node: z, mean_degree: z / 2 }, structural: {}, effective_samples: 9 + i, drift: 0.1,
     rest: null, rest_limit: null, mean_degree: 4, wall_seconds: 30 * (i + 1), ended: 'completed', given_ended: null }));
-  const seedCourse = (seed) => (course ? { contract: 'chains-course-1', n,
+  const seedCourse = (seed) => (course ? { contract: 'chains-course-2', n,
     empty: { points: 480, course: [[0, 0.46, 0], [2.6, 0.27, 1.15], [400, -0.14, 4.0], [1600, -0.15, 4.0]],
                structure: [[0, 0, 0.001], [1600, 0.01, 1]] },
     given: { points: 160, course: [[0, -0.02, 3.98], [7.8, -0.03, 4.3], [400, -0.15 - givenShift / 10, 4 + givenShift], [1600, -0.15 - givenShift / 10, 4 + givenShift]],

@@ -83,13 +83,26 @@ still read every seed, because what the ladder does with a refused rung is C7's.
 (`law_starts_reading`, which the depth bar, the steady gate and the known-result gate read) is gated. A start whose
 seeds ran past the mean-degree cap still reads `full`: the cap is what was measured, and no probe value is taken.
 
-## Left, in order (the plan: `docs/agent/PLAN_990.md`)
+## Made in 991 and 992
+
+- **991**: C5 (zero temperature doubles; the confirming chunk fits; T2) and C7 (a refused rung holds the ladder and
+  runs a longer chain from each seed's saved state), `docs/build_notes/BUILD991_NOTES.md`.
+- **992**: C10, R5 and T7 audited on known answers (`docs/readings/certificate_audit_1_judged.md`). **C10: too strict.**
+  A law whose stationary graph is known exactly (edge_count alone, G(n, p)) reached its answer in all 54 runs and was
+  certified in 8: each chain's effective samples were counted over the last chunk alone, often a few dozen sweeps.
+  Since 992 they are counted over the late run (gsd-certified-2): 37 of 54, and every early certification of 187's
+  laws held its structure to four times the length. What is left: the twin starts' structural split is read on two
+  single snapshots against fixed limits, which at N=64 refuses the known answer 12 times in 54 (993 records the
+  structure along the run, so its noise can be measured). **R5: not borne out** on 187's sample: the rest refusals
+  coarsen slowly (62), none barely drops. **T7**: no seed certified only at x256 had moved from its x64 structure.
+
+## Left, in order (the plan: `docs/agent/PLAN_991.md`)
 
 | # | change | done when |
 |---|---|---|
 | C5 | zero-temperature sizing doubles (30, 60, 120 sweeps), ignores effective samples or drops chains with no accepted move from the minimum; the confirming chunk sized after a first pass to fit | T2: a rung with one frozen chain doubles, no ×21 jump |
 | C7 | a refusal orders a longer run and the ladder does not advance on a refused rung; `longer_chain` extended to `NOT_AT_REST` and `AT_CEILING` | refused rungs queued for a longer chain automatically |
-| C8 | the pages show refusals as the probes do: a gap and "refused on every seed: not at rest" | T5: A2 and A5 to A8 show a gap and a note, the tooltip names the failure |
+| C8 | the pages show refusals as the probes do: a gap and "refused on every seed: not at rest" (made at 995) | T5: A2 and A5 to A8 show a gap and a note, the tooltip names the failure |
 | dex | gsd-dex-3 imports as `unverified_prior`; the verify-and-heal dry run over `dex_187_2026-12-06T18-23-58Z` (T9); the v4 export | T8 before any heal is applied |
 | C9 | the structural trend on the main grid: the largest component's late drift against its 0.025 floor | one panel per start (lower priority) |
 | C10 | the equilibrium certificate audited before its refusals are relied on | a written finding: too strict, or truly not converging |
@@ -103,8 +116,8 @@ seeds ran past the mean-degree cap still reads `full`: the cap is what was measu
 | T2 | a zero-temperature rung with one chain that never moves | the multiplier doubles, no ×21 jump | 991 |
 | T3 | a budget stop after one passing check | not certified, not counted by the score, the classing or the dex | **989** |
 | T4 | a law with one refused start at 4k or 16k | its class is "unread" | **989** |
-| T5 | a refused rung on A2 and A5 to A8 | a gap and a refusal note; the tooltip names the failure | 992 |
-| T6 | the A15 invariant | every rung reported as read ends below the 1% line in A15 | 992 |
+| T5 | a refused rung on A2 and A5 to A8 | a gap and a refusal note; the tooltip names the failure | **995** |
+| T6 | the A15 invariant | every rung reported as read ends below the 1% line in A15 | **995** |
 | T7 | laws that end at the ceiling, run at double length | within the probe's tolerance, or still refused | later |
 | T8 | the same seed and sizing path on the old and the new build | chains bit-identical, as the dex check already reads | 993 |
 | T9 | the verify-and-heal dry run over `dex_187_2026-12-06T18-23-58Z` | a report: counts per heal state, every class that changes | 993 |
@@ -144,9 +157,11 @@ Every reading carries its verdict, so no consumer can use a number without seein
 - **Raw values**, if kept at all, in a diagnostics table that no reader treats as readings.
 - **Manifest**: contract `gsd-dex-4`, stating "a reading exists only where its seeds are certified".
 - Added by the operator (19:39): the UTC time of every recording, inside the hashes, so the dex carries its own time
-  history; each certificate's time of last verification, reset by every verification; a reading not verified again
-  within a window expires (kept as history, not exported as current). The window is the operator's to set; advised:
-  30 days since its last verification.
+  history; each certificate's time of last verification, reset by every verification. The expiry they first asked for
+  with it ("expire by itself unless recently verified") is withdrawn (2026-12-07 04:24: "once verified, ... it remains
+  verified"): a reading keeps when it was verified, by which build and rule, and how many times since; a change of rule,
+  not the calendar, is what can ask for it to be verified again, and until then it stays verified under the rule that
+  verified it.
 
 ## The six decisions (the operator asked for guidance at 19:20; the defaults stand unless they say otherwise)
 

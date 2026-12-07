@@ -191,6 +191,22 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `graph_scale_dynamics/resources/readings/table_known_answers_judged.json` (`tools/table_known_answers.py`) and as a
   page here, `table_known_answers_judged.md`. The table's holds are made from it, by its rule
   (`graph_scale_dynamics/resources/calibration/table_rule_2.json`).
+* The certificate audited on known answers (992, `tools/certificate_audit.py`): its criterion,
+  `graph_scale_dynamics/resources/readings/certificate_audit_criterion_1.json`, committed at 2026-12-07 00:05Z before
+  any of its runs; 187's laws it drew, `graph_scale_dynamics/resources/readings/certificate_audit_1_laws.json`; its runs,
+  `graph_scale_dynamics/resources/readings/certificate_audit_1_runs.json`; judged as a page here,
+  `certificate_audit_1_judged.md` (C10 too strict: a law with an exact answer certified in 8 runs of 54 with each
+  chain's samples counted over the last chunk, 37 of 54 over the late run, the rule since 992; R5 not borne out).
+  Judged again under 993's split from the chains' own spread: its runs,
+  `graph_scale_dynamics/resources/readings/certificate_audit_2_runs.json`, and as a page here,
+  `certificate_audit_2_judged.md` (47 of 54, none refused for structure; the drift widened by its own correlation time
+  certified no more, and is not the rule).
+* Study 188, blind from an empty register (996): its design,
+  `graph_scale_dynamics/resources/readings/study_188_design.json` (187's on four new search seeds drawn at
+  2026-12-07T05:02:34Z, no dex read in at its start), and its criterion,
+  `graph_scale_dynamics/resources/readings/study_188_criterion.json`, committed at 05:05:45Z before any start of 188,
+  the sandbox's included: P1 to P6 read by `tools/study_188_reading.py` against 187's census
+  (`graph_scale_dynamics/resources/readings/study_187_certified_census.json`), run dry on 187's last bundle first.
 
 ## The code's other inputs
 

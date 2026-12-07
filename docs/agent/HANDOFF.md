@@ -1,11 +1,12 @@
-# Handoff: the state of GSD at build 990
+# Handoff: the state of GSD at build 996
 
-What is true now, for a context that has just opened this archive (the host's state as of 2026-12-06 20:39).
+What is true now, for a context that has just opened this archive (the host's state as of 2026-12-06 23:14; 188
+designed at 996, 2026-12-07).
 Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 990 for a context that opens this archive cold)
+## In five minutes (written at 996 for a context that opens this archive cold)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map: a zone is one class
@@ -18,13 +19,30 @@ rest had fed probes, classes, zones, scores and the dex since at least 969: S187
 with N" was a stopwatch, runs cut by their budget at 630 sweeps while still breaking up. **Refuse, never flag**: since
 989 a reading exists only where every seed of it is certified (`scaleflow/certified.py`), and every reading made
 before 989, in every dex, bundle and study folder, is unverified prior data, kept as a test corpus and a heal
-baseline. The whole account, what 989 made and what is left: `docs/agent/CERTIFIED_READINGS.md`. The plan:
-`docs/agent/PLAN_990.md` (991 run length and the branch in time, 992 what you see, 993 the dex v4 with its heal,
-994 starts made extensible, then the zone, the names and pages, study 188 designed, a handover).
+baseline. The whole account, what 989 made and what is left: `docs/agent/CERTIFIED_READINGS.md`. Since 991 a
+zero-temperature run doubles its length, and a refused rung holds the ladder and runs on from each seed's own saved
+state (`docs/build_notes/BUILD991_NOTES.md`). Since 992 an equilibrium chain's samples are counted over the late
+part of its whole run, not its last chunk (gsd-certified-2): the audit on a law with an exact answer found the old
+count refused 46 runs of 54 that had reached it (`docs/build_notes/BUILD992_NOTES.md`); since 993 the twin starts are
+told apart only beyond their own spread (gsd-certified-3, 47 of 54). Since 994 every run in the dex carries its end,
+its verdict and its UTC time, and `operations/dex_history.py` reads from them when each law, size, start and class
+first became known and how often it was verified since; nothing expires (the operator, 2026-12-07 04:24). Since 995
+each chain's probes are read at the checks of its run where a quarter of the run's work pays for them, kept with the
+run and in the dex, and a stretch where they hold is named (`observability/along.py`); a refused size is a gap with
+its reason under every plot of the law page. Since 996 study 188 is designed blind, from an empty register, on four
+new search seeds (`study_188_design.json`), its criterion committed before any start (`study_188_criterion.json`, P1
+to P6) and its reader run dry on 187's last bundle (`tools/study_188_reading.py`). The plan that made every rule final
+before 188: `docs/agent/PLAN_991.md` (991 to 996, made). **The plan from here: `docs/agent/PLAN_997.md`**: dex 187
+read in as unverified prior (997), the verify and heal as a dry run (998), the heal applied and the dex of contract 4
+(999), 188 and healed 187 merged (1000), one zone rule (1001), the draw mix (1002). Until 997 is made, dex 187 stays
+out of 188's import folder: a dex read in today is taken as recorded.
 
-**What runs.** Study 187 on 969 on the operator's host (`/data/projects/GSD/187/main`), its zoning done since
-2026-12-06 07:02Z, pushing and drawing blind; its newest dex `dex_187_2026-12-06T18-23-58Z` (gsd-dex-3). The tree holds
-no study data: ask for a dex or bundle by name. Study 188 waits for 991 to 997.
+**What runs.** At 996's delivery, nothing. Study 187 stopped at 2026-12-06 21:47:08Z on the operator's host
+(`/data/projects/GSD/187/main`), its folder and scratch kept until its dex is healed (999). Its last dex is
+`dex_187_2026-12-06T21-41-32Z` and its last bundle `study_187_2026-12-06T21-35-43Z`; the tree holds their record and
+census (`graph_scale_dynamics/resources/readings/study_187_record.json`, `study_187_certified_census.json`), not the
+files: ask for them by name. Study 188 starts on 996, on the operator's word, in a new folder with nothing in its
+import folder; whether it has, and since when, is theirs to say.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat; two gates at once (`docs/agent/ENVIRONMENT.md`, section 9); points come
@@ -236,12 +254,12 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 984 were merged as #44 to #97 (959 to 970 together on 2026-12-06 from `build-970`, 983
-  and 984 together from `build-984` as #97, one commit a build). 985 to 990 went up together on 2026-12-07 from
-  `build-990`, one commit a build, each the tree of its archive with what `main` gained kept (`import/README.md`, the
-  lessons and history entries of 983 and 984, its account of GitHub), theirs to merge; 971 to 982, another context's
-  candidates, were never pushed (983 holds them). From 991 each build goes up as its own branch and pull request once
-  its gate passes, theirs to merge (`docs/agent/NEXT_BUILD.md`, "How to make a build").
+* **The pull requests**: 902 to 996 are merged, as #44 to #99 (959 to 970 together from `build-970` as #96, 983 and
+  984 from `build-984` as #97, 985 to 990 from `build-990` as #98, 991 to 996 from `build-996` as #99, one commit a
+  build, each the tree of its archive with what `main` gained after it kept); 971 to 982, another context's candidates,
+  were never pushed (983 holds them). On 2026-12-07 the 98 branches before #99 were deleted at the operator's word,
+  each holding nothing `main` lacks, and `main` is the only branch. From 997 each build goes up as its own branch and
+  pull request once its gate passes, theirs to merge, and the branch is deleted once merged.
 * **Studies 185 and 186**: 185 ran on 942 to 944 and is the overhaul's reference (its record committed at 945);
   186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running
   since 2026-12-04, read so far at 955, 957 and 958, judged whole at 959 on its bundle and dex taken before the

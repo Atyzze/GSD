@@ -43,7 +43,9 @@ def test_study_187_is_185_s_design_on_seeds_from_3_with_its_dex_verified_on_the_
     assert all(criterion["predictions"][name] == kept[name] for name in R185.PREDICTED)
     assert "at least 50%" in criterion["predictions"]["P11"] and f"{R.LAW_SHARE:.0%}" == "50%"
     studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
-    assert studies[-1]["id"] == "187" and studies[-1]["criterion"].endswith("study_187_criterion.json")
+    ids = [entry["id"] for entry in studies]
+    entry = studies[ids.index("187")]
+    assert ids[-2:] == ["187", "188"] and entry["criterion"].endswith("study_187_criterion.json")
 
 
 def test_a_first_seed_is_a_whole_number_from_0():

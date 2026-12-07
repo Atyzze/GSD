@@ -665,7 +665,7 @@ function tcDeriveTrends(rungs){
       TREND_PROBES.forEach(p=>{ const s=c[p]||{}, now=mean(c,p), was=below?mean(below.c,p):null;
         if(now!==null&&was!==null) put(c,'step_'+p,now-was,+s.seeds,+s.of);
         if(now!==null&&s.se!==null&&s.se!==undefined&&isFinite(+s.se)&&(+s.seeds||0)>1) put(c,'spread_'+p,+s.se,+s.seeds,+s.of);
-        if(+s.of>0) put(c,'read_'+p,(+s.seeds||0)/(+s.of),+s.seeds||0,+s.of); });
+        if(+s.of>0&&!c.refused_rung&&!s.rung_refused) put(c,'read_'+p,(+s.seeds||0)/(+s.of),+s.seeds||0,+s.of); });
       const degree=mean(c,'mean_degree'), degreeWas=below?mean(below.c,'mean_degree'):null;
       if(degree!==null&&degreeWas!==null) put(c,'step_degree',degree-degreeWas);
       const ds=mean(c,'d_s'), dv=mean(c,'d_V'), dw=mean(c,'d_w');
@@ -896,8 +896,8 @@ function tcAcross(rungs,q,names){
       if(p.se>0) s+=`<line x1="${x.toFixed(1)}" y1="${Y(logY?Math.max(lo,p.y-p.se):p.y-p.se).toFixed(1)}" x2="${x.toFixed(1)}" y2="${Y(p.y+p.se).toFixed(1)}" style="stroke:${ch.color};stroke-width:1.2"/>`;
       const seeds=(p.s.values||[]).length>1?`seeds ${p.s.values.map(v=>tcFmt(v,4)).join(', ')}`:'';
       s+=`<g>${tcMarker(ch.mark,x,Y(p.y),ch.color,false)}<title>${tcEsc(names[ch.key])}, N=${tcNFull(p.n)}: ${tcEsc(tcText(p.s,q))}`
-        +` (${p.s.seeds} of ${p.s.of} seeds${seeds?'; '+tcEsc(seeds):''})</title></g>`;
-      tips.push({x,y:Y(p.y),color:ch.color,chain:ch.key,n:p.n,value:tcText(p.s,q),head:names[ch.key]||ch.key,lines:[`N=${tcNFull(p.n)}: ${tcText(p.s,q)}`,`${p.s.seeds} of ${p.s.of} seeds`,seeds].filter(Boolean)}); });
+        +` (${p.s.seeds} of ${p.s.of} seeds read; ${p.s.of} of ${p.s.of} certified${seeds?'; '+tcEsc(seeds):''})</title></g>`;
+      tips.push({x,y:Y(p.y),color:ch.color,chain:ch.key,n:p.n,value:tcText(p.s,q),head:names[ch.key]||ch.key,lines:[`N=${tcNFull(p.n)}: ${tcText(p.s,q)}`,`${p.s.seeds} of ${p.s.of} seeds read; ${p.s.of} of ${p.s.of} certified`,seeds].filter(Boolean)}); });
     s+='</g>';
     hollow[ch.key].forEach(p=>{ const why=Object.entries(p.s.withheld.reasons||{}).map(([k,v])=>`${k} on ${v}`).join(', '), x=X(p.n)+dx;
       s+=`<g class="tc-withheld">${tcMarker(ch.mark,x,Y(p.y),ch.color,true,4.2)}<title>${tcEsc(names[ch.key])}, N=${tcNFull(p.n)}: `
@@ -913,14 +913,22 @@ function tcMissing(rungs,q,series,hollow){
   const lacking=[...new Set((rungs||[]).map(r=>+r.n))].filter(n=>n>0&&!drawn.has(n)).sort((a,b)=>a-b);
   if(!lacking.length) return null;
   const limit=q.counted?CENSUS_LIMITS.counts_to:q.maxN;
+  const titles={};
   const why=n=>{ if(limit&&n>limit) return `not computed above N=${tcNFull(limit)}`;
     const r=(rungs||[]).find(x=>+x.n===n)||{}, cells=TC_CHAINS.map(ch=>((r[ch.key]||{})[q.key])||null).filter(Boolean);
+    const block=tcRefusedOf(r);
+    if(block){ const words=block.words||'refused'; titles[words]=tcRefusedWhy(block)||words; return words; }
     if(q.counted&&TC_CHAINS.some(ch=>(r[ch.key]||{}).mean_degree)) return 'not counted on this reading: read under an earlier ceiling, or past the census’s work budget';
     if(q.probe&&cells.some(s=>+s.of>0&&!(+s.seeds>0))) return 'refused on every seed';
     if(q.derived) return 'a number it is made from is missing';
     return 'not read yet'; };
   const said={}; lacking.forEach(n=>{ const w=why(n); (said[w]=said[w]||[]).push(n); });
-  return el('div',{class:'tc-missing muted'},Object.entries(said).map(([w,ns])=>`N=${ns.map(tcNFull).join(', ')}: ${w}`).join('; ')); }
+  const box=el('div',{class:'tc-missing muted'});
+  Object.entries(said).forEach(([w,ns],i)=>{ if(i) box.append('; ');
+    box.append(el('span',titles[w]?{class:'tc-refused-size',title:titles[w]}:{},`N=${ns.map(tcNFull).join(', ')}: ${w}`)); });
+  return box; }
+function tcRefusedOf(r){ const found=TC_CHAINS.map(ch=>(r||{})[ch.key]).find(s=>s&&s.refused_rung); return found?found.refused_rung:null; }
+function tcRefusedWhy(block){ return (block.why||[]).map(w=>w&&(w.detail||w.code)||'').filter(Boolean).join('; '); }
 function tcMeetMarks(rungs,chains){
   const zeroT=!!chains.zero_temperature, rule=chains.rule||{}, limit=zeroT?(rule.rest_share??0.01):(rule.split_z??3), marks=[];
   rungs.forEach(r=>TC_CHAINS.forEach(ch=>{ const seeds=(r.per_seed||[]).map(sd=>({seed:sd.seed,ended:TC_ENDS[(sd.stop||{}).reason]||(sd.stop||{}).reason||'ended',
@@ -1605,6 +1613,7 @@ function renderTwoChains(app,payload){
   rows.append(el('h3',{class:'tc-row-title'},'the run'),
     el('div',{class:'tc-grid','data-row':'the run'},tcMeetAcross(rungs,chains,names),tcGapFamily(rungs,chains),
       tcCheckFamily(rungs,chains),tcAcross(rungs,TC_QUANTITIES.find(q=>q.key==='kept'),names)));
+  const refusedNote=tcRefusedNote(rungs,names); if(refusedNote) rows.append(refusedNote);
   if(!chains.given_probes_read) app.append(el('p',{class:'muted tc-note'},'the probes read a chain from a given start only where that start is a '
     +'declared shape; this law’s given chain is compared with the one from empty, not read, so the four probes show one chain'));
   app.append(el('h3',{class:'tc-row-title tc-all-title'},'every value the plots above draw, the largest size first'),tcTable(rungs,chains,names,every,payload));
@@ -1673,6 +1682,42 @@ function tcRunCell(cell,seeds,chains,names){
   if(!found) return tcRunEmpty(cell,why);
   found.setAttribute('data-quantity',cell.key); found.setAttribute('data-about',cell.about);
   return found; }
+function tcAlongTable(seeds,names){
+  const rows=[];
+  const cell=v=>Array.isArray(v)&&v[0]!==null&&v[0]!==undefined&&v[2]?`${tcFmt(v[0],3)}${v[1]!==null&&v[1]!==undefined?' \u00b1 '+tcFmt(v[1],2):''}`:'-';
+  seeds.forEach(sd=>{ const a=sd.along; if(!a||!a.chains) return;
+    Object.entries(a.chains).forEach(([key,c])=>(c.points||[]).forEach(p=>{
+      const held=(c.plateaus||[]).some(pl=>p.sweeps!==null&&p.sweeps>=pl.from_sweeps&&p.sweeps<=pl.to_sweeps);
+      rows.push(el('tr',{class:held?'tc-plateau':''},el('td',{},String(sd.seed)),el('td',{},names[key]||key),
+        el('td',{},`${tcNFull(p.sweeps)} sweeps (\u00d7${tcEsc(p.multiplier)})${p.final?', its end':''}`),
+        ...['d_s','d_V','d_B','d_w'].map(k=>el('td',{},cell(p[k]))),el('td',{},held?'held':''))); })); });
+  if(!rows.length) return null;
+  const table=el('table',{class:'tc-checks tc-along'});
+  table.append(el('tr',{},...['seed','start','read at','d_s','d_V','d_B','d_w','plateau'].map(h=>el('th',{},h))),...rows);
+  return el('details',{class:'tc-along-wrap'},el('summary',{},`the probes along the run: ${rows.length} readings, held where a chain\u2019s readings agree within twice their error from one check to the next`),table); }
+function tcRefusedNote(rungs,names){
+  const lines=[];
+  rungs.forEach(r=>{ const refused=TC_CHAINS.map(ch=>[ch,r[ch.key]]).filter(([,s])=>s&&s.refused_rung);
+    if(!refused.length) return;
+    const b=refused[0][1].refused_rung||{};
+    const why=tcRefusedWhy(b);
+    lines.push(el('li',{title:why||b.words||''},`N=${tcNFull(r.n)}: ${b.words||'refused'}, on ${refused.map(([ch])=>names[ch.key]||ch.key).join(', ')}: a gap in every plot`)); });
+  if(!lines.length) return null;
+  const list=el('ul',{class:'tc-refused'}); lines.forEach(li=>list.append(li));
+  return el('div',{class:'tc-refused-note'},el('p',{class:'muted'},'sizes whose seeds did not all certify: no point is drawn for them and nothing is read from them; the reason on hover'),list); }
+function tcSidesTable(seeds,names){
+  const rows=[];
+  seeds.forEach(sd=>TC_CHAINS.forEach(ch=>{ const c=((sd.course||{})[ch.key])||null;
+    if(!c||!Array.isArray(c.course)||!c.course.length) return;
+    const last=c.course[c.course.length-1];
+    if(last.length<5||last[3]===null||last[4]===null||last[3]===undefined||last[4]===undefined) return;
+    const terms=(c.terms||[]).map(t=>`${tcEsc(t.op)}${t.params&&t.params.k!==undefined?' k='+tcEsc(t.params.k):''}: ${tcFmt(t.first,3)} \u2192 ${tcFmt(t.last,3)}`).join('; ');
+    rows.push(el('tr',{},el('td',{},String(sd.seed)),el('td',{},names[ch.key]||ch.key),el('td',{},tcFmt(last[3],4)),
+      el('td',{},tcFmt(last[4],4)),el('td',{html:terms}))); }));
+  if(!rows.length) return null;
+  const table=el('table',{class:'tc-checks tc-sides'});
+  table.append(el('tr',{},...['seed','start','+ side / node','\u2212 side / node','each term, first \u2192 last, a node'].map(h=>el('th',{},h))),...rows);
+  return table; }
 function renderRunTab(app,payload,key){
   const chains=(payload&&payload.chains)||{}, rungs=chains.rungs||[];
   const every=tcEveryChain(chains), names=tcNamesOf(chains,every);
@@ -1701,6 +1746,8 @@ function renderRunTab(app,payload,key){
     RUN_ROWS.forEach(row=>{ const grid=el('div',{class:'tc-grid tc-run-grid','data-row':row.title});
       row.cells.forEach(cell=>grid.append(tcRunCell(cell,seeds,chains,names)));
       run.append(el('h3',{class:'tc-row-title'},row.title),grid); });
+    const sides=tcSidesTable(seeds,names); if(sides) run.append(el('h3',{class:'tc-row-title'},'the two sides of the energy'),sides);
+    const along=tcAlongTable(seeds,names); if(along) run.append(along);
     seeds.forEach(sd=>run.append(el('p',{class:'tc-stop'},tcStopText(sd,chains.rule||{}))));
     const short=Object.fromEntries(TC_CHAINS.map(c=>[c.key,c.key==='empty'?'the chain from empty':`the ${TC_SHORT[c.key]||c.key} chain`]));
     tcMeetTitle(r,short).split('\n').filter(Boolean).forEach(line=>run.append(el('p',{class:'muted tc-meet-seed'},line)));

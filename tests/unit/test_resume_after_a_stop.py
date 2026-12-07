@@ -393,7 +393,8 @@ def test_a_state_saved_under_other_engine_sources_starts_the_rung_again_and_says
     monkeypatch.setattr(child, "run_one_shot", saves_then_stops)
     run_child()
     monkeypatch.setattr(child, "run_one_shot", completes)
-    monkeypatch.setattr(child, "engine_sources_digest", lambda: "another-engine")
+    from graph_scale_dynamics.services.worker import engine_registry
+    monkeypatch.setattr(engine_registry, "engine_sources_digest", lambda: "another-engine")
     run_child()
     assert seen[-1]["resume"] is None, "a chain saved under other dynamics is not continued under these"
     assert published[-1]["resume_refused"], "the rung's record says why it started again"

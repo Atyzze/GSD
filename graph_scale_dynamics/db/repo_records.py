@@ -458,6 +458,11 @@ class RecordStore:
             f"AND candidate_id IN ({','.join('?' for _ in laws)})",
             (analysis_version, *campaigns, *laws)).fetchall()]
 
+    def metrics_of_run(self, input_artifact: str) -> dict | None:
+        row = self.conn.execute("SELECT metrics_json FROM measurements WHERE input_artifact=? "
+                                "ORDER BY created_utc DESC LIMIT 1", (str(input_artifact),)).fetchone()
+        return json.loads(row["metrics_json"]) if row is not None else None
+
     def measurements(self, candidate_id: str, analysis_version: str,
                      campaign_id: str | None = None) -> list[dict]:
         resolved = self._resolve_campaign_for_candidate(candidate_id, campaign_id)

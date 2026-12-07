@@ -48,11 +48,22 @@ def test_the_criterion_came_before_the_code():
 
 
 def test_a_zero_temperature_chain_at_rest_at_the_cap_is_at_rest():
-    envelope = _run(RESTS_AT_THE_CAP, 256, 1)
+    spec = _spec()
+    policy = dict(one_shot_policy(spec, 256, dsl.fingerprint(RESTS_AT_THE_CAP), RESTS_AT_THE_CAP), work_budget=10 ** 15,
+                  max_sweeps_multiplier=8)
+    envelope = run_one_shot(RESTS_AT_THE_CAP, 256, 1, one_shot=policy, initial_multiplier=4)
     terminal = envelope["rung_terminal"]
     assert (terminal["reason"], terminal["classification"], terminal["passes_in_a_row"]) == \
         ("completed", eq.AT_REST, 1), "806 ran a chunk of no moves here, read no rest and classed it OPERATIONAL_UNRESOLVED"
-    assert [row["multiplier"] for row in envelope["sampling_checkpoints"]] == [4, 64]
+    assert [row["multiplier"] for row in envelope["sampling_checkpoints"]] == [4, 8]
+
+
+def test_at_zero_temperature_the_run_doubles_and_this_law_rests_long_before_the_cap():
+    envelope = _run(RESTS_AT_THE_CAP, 256, 1)
+    terminal = envelope["rung_terminal"]
+    assert (terminal["reason"], terminal["classification"], terminal["passes_in_a_row"]) == ("completed", eq.AT_REST, 2)
+    assert [row["multiplier"] for row in envelope["sampling_checkpoints"]] == [4, 8, 16], (
+        "before 991 its length jumped from x4 to the cap at x64")
 
 
 def test_a_finite_temperature_pass_at_the_cap_keeps_the_class_its_re_read_gave():

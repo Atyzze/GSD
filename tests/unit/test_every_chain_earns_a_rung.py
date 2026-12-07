@@ -148,7 +148,8 @@ def _metrics(n, *, given_d_s=None, edges=96, giant=64):
     census = {"n": n, "edges": edges, "largest_component": {"size": giant}}
     probe = {"valid": given_d_s is not None, "value": given_d_s, "se": 0.05,
              **({} if given_d_s is not None else {"refusal": "TOO_FEW_USABLE_POINTS"})}
-    return {"health": {"n": n}, "census": {"empty": census, "given": census, "honeycomb": census},
+    return {"health": {"n": n, "rung_terminal": {"reason": "completed"}},
+            "census": {"empty": census, "given": census, "honeycomb": census},
             "chain_probes": {"given": {"d_s": probe, "d_V": {"valid": False, "value": None, "se": None,
                                                              "refusal": None}},
                              "honeycomb": {"d_s": probe}}}
@@ -173,6 +174,16 @@ def test_a_given_chain_not_read_keeps_the_rung_s_seeds_and_reads_nothing():
     metrics = _metrics(64, given_d_s=None)
     cell = EC.chain_cells(spec, {64: [metrics, metrics, metrics]}, {64: state})["random"][64]
     assert cell["measurement_seed_count"] == 3 and cell["d_s"] is None and cell["d_s_bucket"]
+
+
+def test_a_start_s_cell_is_built_only_from_certified_seeds():
+    spec = {"sampling_contract": {"given_starts": [{"name": "random"}]}}
+    state = {"terminal": True, "classification": "AT_REST", "history": [], "failures": []}
+    certified = _metrics(64, given_d_s=1.9)
+    stopped = dict(certified, health={"n": 64, "rung_terminal": {"reason": "budget"}})
+    assert 64 in EC.chain_cells(spec, {64: [certified] * 3}, {64: state})["random"]
+    assert EC.chain_cells(spec, {64: [certified, certified, stopped]}, {64: state})["random"] == {}, (
+        "a seed stopped by its budget gives the start no cell at that size")
 
 
 def test_each_chain_s_structure_is_read_as_a_pair_of_itself():

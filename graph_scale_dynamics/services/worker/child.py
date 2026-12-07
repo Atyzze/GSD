@@ -17,13 +17,12 @@ from graph_scale_dynamics.observability.evidence_sources import runtime_import_s
 from graph_scale_dynamics.artifact_store.blobstore import BlobStore
 from graph_scale_dynamics.artifact_store.streaming_envelope import publish_envelope_artifacts
 
-from graph_scale_dynamics.domain.model import content_hash
 from graph_scale_dynamics.domain.version import (
     DeploymentProvenanceFence, verify_environment_fingerprint, verify_runtime_fingerprint,
 )
 from graph_scale_dynamics.dsl.dsl import fingerprint
 from graph_scale_dynamics.services.worker.cpu_speed import chain_moves, cpu_speed
-from graph_scale_dynamics.services.worker.engine_registry import engine_sources_digest, resolve_engine
+from graph_scale_dynamics.services.worker.engine_registry import resolve_engine
 
 RUN_ENGINE: dict = {}
 from graph_scale_dynamics.engine.engine import COMPATIBLE_ENGINE_VERSIONS, ENGINE_VERSION
@@ -94,16 +93,8 @@ def _run(argv: list[str]) -> int:
     if str(one_shot.get("contract")) not in ONE_SHOT_CONTRACTS:
         raise ValueError(f"unsupported one-shot contract {one_shot.get('contract')!r}")
     one_shot = {**one_shot, "contract": ONE_SHOT_CONTRACT}
-    execution_spec_hash = content_hash({
-        "kind": "simulation-execution-one-shot",
-        "candidate_id": candidate_fingerprint,
-        "initial_multiplier": multiplier,
-        "one_shot": one_shot,
-        "proposal_locality": proposal_locality,
-        "n": n, "seed": seed, "record_points": record_points,
-        "engine_version": ENGINE_VERSION,
-        "engine_sources": engine_sources_digest(),
-    })
+    from graph_scale_dynamics.services.worker.branch import execution_spec_hash_of
+    execution_spec_hash = execution_spec_hash_of(job)
     engine_name, run, engine_fingerprint = resolve_engine(execution)
     state_path = resume_path(job.get("resume_root"), str(job.get("job_id") or ""))
     resume, resume_note = (load_resume_state(state_path, execution_spec_hash=execution_spec_hash)

@@ -27,7 +27,7 @@ LAW = {"dsl_version": 1, "init": "empty",
 def test_a_real_run_keeps_a_thinned_course_of_both_chains():
     envelope = engine_door.run_simulation(LAW, N, 11, record_points=80)
     course = seed_chains_course(envelope)
-    assert course["contract"] == "chains-course-1" and course["n"] == N
+    assert course["contract"] == "chains-course-2" and course["n"] == N
     for chain, trajectory in (("empty", CL.trajectory(envelope)),
                               ("given", CL.block(envelope, CL.GIVEN)["trajectory"])):
         kept = course[chain]
@@ -66,7 +66,7 @@ def test_a_skipped_given_chain_has_no_course():
 
 def test_a_course_that_cannot_be_read_is_recorded_and_never_raised():
     course = seed_chains_course({"n": N, "trajectory": [{"move": 0, "energy": "not a number"}], "sampling_checkpoint": 7})
-    assert course["contract"] == "chains-course-1" and course["error"].startswith("AttributeError")
+    assert course["contract"] == "chains-course-2" and course["error"].startswith("AttributeError")
     row = _seed(256, 0)
     row["metrics"]["chains_course"] = course
     out = two_chains([row], policy={})
@@ -131,7 +131,7 @@ def _seed(n, seed, *, given_d_s=None, energies=(-1.0, -0.8), reason="completed",
                                                                                "refusal": "WALK_SATURATED"}}
     if course:
         metrics["chains_course"] = {
-            "contract": "chains-course-1", "n": n,
+            "contract": "chains-course-2", "n": n,
             "empty": {"points": 400, "course": [[0.0, 1.0, 0.0], [10.0, -0.5, 3.5], [600.0, energies[0], 4.0]],
                         "structure": [[0.0, 0.0, 0.01], [600.0, 0.12, 1.0]]},
             "given": {"points": 140, "course": [[0.0, 0.2, 4.0], [10.0, -0.6, 5.0], [600.0, energies[1], 6.0]],

@@ -1,0 +1,182 @@
+{
+ "contract": "gsd-certified-census-1",
+ "bundle": "study_187_2026-12-06T21-35-43Z",
+ "study": "187",
+ "build_number": 969,
+ "built_utc": "2026-12-06T21:35:43Z",
+ "rule": "a reading exists only where its seeds are certified",
+ "certified_under": "gsd-certified-1",
+ "counting": "each law's latest decision record of each size, read from the bundle's decisions table: a size counts as certified when every seed of it ended completed or frozen, as the rule of 989 says; beside it the share where every seed ended completed, which is how the handover that asked for the rule counted",
+ "not_here": "the campaigns the decision engine does not decide (the zone search, the dex's verify, the push) write no decision, so their seeds' ends are not in these records",
+ "laws": 4070,
+ "sizes": 14017,
+ "by_regime_and_n": [
+  {
+   "regime": "equilibrium",
+   "n": 64,
+   "sizes": 1998,
+   "certified": 0.4439,
+   "completed_only": 0.2427,
+   "ends": {
+    "budget": 2,
+    "ceiling": 2421,
+    "completed": 1830,
+    "frozen": 1253,
+    "mean_degree_cap": 488
+   }
+  },
+  {
+   "regime": "equilibrium",
+   "n": 256,
+   "sizes": 1998,
+   "certified": 0.4144,
+   "completed_only": 0.2392,
+   "ends": {
+    "budget": 54,
+    "ceiling": 2348,
+    "completed": 1789,
+    "frozen": 1072,
+    "mean_degree_cap": 731
+   }
+  },
+  {
+   "regime": "equilibrium",
+   "n": 1024,
+   "sizes": 1962,
+   "certified": 0.4388,
+   "completed_only": 0.2676,
+   "ends": {
+    "budget": 249,
+    "ceiling": 1987,
+    "completed": 1890,
+    "frozen": 1021,
+    "mean_degree_cap": 739
+   }
+  },
+  {
+   "regime": "equilibrium",
+   "n": 4096,
+   "sizes": 899,
+   "certified": 0.3248,
+   "completed_only": 0.2981,
+   "ends": {
+    "budget": 236,
+    "ceiling": 1102,
+    "completed": 952,
+    "frozen": 72,
+    "mean_degree_cap": 335
+   }
+  },
+  {
+   "regime": "equilibrium",
+   "n": 16384,
+   "sizes": 94,
+   "certified": 0.1277,
+   "completed_only": 0.117,
+   "ends": {
+    "budget": 22,
+    "ceiling": 173,
+    "completed": 40,
+    "frozen": 3,
+    "mean_degree_cap": 44
+   }
+  },
+  {
+   "regime": "equilibrium",
+   "n": 65536,
+   "sizes": 19,
+   "certified": 0.1579,
+   "completed_only": 0.1053,
+   "ends": {
+    "budget": 6,
+    "ceiling": 36,
+    "completed": 6,
+    "frozen": 3,
+    "mean_degree_cap": 6
+   }
+  },
+  {
+   "regime": "zero_temperature",
+   "n": 64,
+   "sizes": 2072,
+   "certified": 0.8726,
+   "completed_only": 0.8726,
+   "ends": {
+    "ceiling": 307,
+    "completed": 5530,
+    "mean_degree_cap": 379
+   }
+  },
+  {
+   "regime": "zero_temperature",
+   "n": 256,
+   "sizes": 2071,
+   "certified": 0.8484,
+   "completed_only": 0.8484,
+   "ends": {
+    "budget": 9,
+    "ceiling": 379,
+    "completed": 5397,
+    "mean_degree_cap": 428
+   }
+  },
+  {
+   "regime": "zero_temperature",
+   "n": 1024,
+   "sizes": 2059,
+   "certified": 0.8164,
+   "completed_only": 0.8164,
+   "ends": {
+    "budget": 134,
+    "ceiling": 414,
+    "completed": 5197,
+    "mean_degree_cap": 432
+   }
+  },
+  {
+   "regime": "zero_temperature",
+   "n": 4096,
+   "sizes": 708,
+   "certified": 0.7373,
+   "completed_only": 0.7373,
+   "ends": {
+    "budget": 110,
+    "ceiling": 289,
+    "completed": 1623,
+    "mean_degree_cap": 102
+   }
+  },
+  {
+   "regime": "zero_temperature",
+   "n": 16384,
+   "sizes": 117,
+   "certified": 0.5385,
+   "completed_only": 0.5385,
+   "ends": {
+    "budget": 18,
+    "ceiling": 125,
+    "completed": 198,
+    "mean_degree_cap": 10
+   }
+  },
+  {
+   "regime": "zero_temperature",
+   "n": 65536,
+   "sizes": 20,
+   "certified": 0.55,
+   "completed_only": 0.55,
+   "ends": {
+    "budget": 3,
+    "ceiling": 22,
+    "completed": 35
+   }
+  }
+ ],
+ "classed": {
+  "laws": 352,
+  "both_class_sizes_in_these_records": 23,
+  "both_certified": 6,
+  "equilibrium_with_both_sizes_here": 5,
+  "equilibrium_with_a_certified_class_size": 0
+ }
+}

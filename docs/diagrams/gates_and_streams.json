@@ -62,6 +62,13 @@
    "why_not": "a size that cannot fit is not let through: the host's memory is the limit"
   },
   {
+   "name": "refused",
+   "stage": "operational",
+   "reads": "a rung none of whose seeds may be read stays refused: a longer chain of the same seeds did not come to rest either, or some seeds reached the mean-degree cap and the others did not (991)",
+   "salted": false,
+   "why_not": "a reading exists only where its seeds are certified: there is nothing to let through"
+  },
+  {
    "name": "cut",
    "stage": "operational",
    "reads": "a seed of the law ran out of its budget in work before it settled, at the size the law is at: parked there, on a design's cut_gate (841)",
@@ -271,7 +278,7 @@
   {
    "action": "run_next",
    "rule": "longer_chain",
-   "means": "no d_s at the top two rungs, refused for the sampling: the rung once more with a longer chain",
+   "means": "no d_s at the top two rungs, refused for the sampling, or a rung whose seeds did not come to rest (991): the rung once more with a longer chain",
    "audit": false,
    "gate": false
   },
@@ -349,6 +356,13 @@
    "action": "stop",
    "rule": "memory_ceiling",
    "means": "a depth law's next size, priced from its own peak memory at the sizes below, would not fit the host's reach with its free memory kept: settled at its memory ceiling, everything it measured kept (873)",
+   "audit": false,
+   "gate": true
+  },
+  {
+   "action": "stop",
+   "rule": "refused",
+   "means": "a rung none of whose seeds may be read stays refused: a longer chain of the same seeds did not come to rest either, or some seeds reached the mean-degree cap and the others did not (991)",
    "audit": false,
    "gate": true
   },

@@ -41,11 +41,13 @@ STAMP = re.compile(r"_(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z$")
 LOOK_SECONDS = 60.0
 KEPT_ID = 16
 FLAG = "dex_written"
+HISTORY_FLAG = "dex_writes"
 DEX, BUNDLE, OWN = "dex", "study bundle", "folder"
 RUN_AGAIN = ("moves", "accepted_moves", "final_edges", "peak_edges", "max_degree", "work_units", "termination")
 CHAIN_KEPT = ("n", "seed", "replicate", "chain", "init", "ran", "ended_at_cap", "termination", "final_edges",
               "final_mean_degree", "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves",
-              "work_units", "work_parts", "seconds", "seed_peak_memory_bytes", "sweeps_multiplier", "campaign_id")
+              "work_units", "work_parts", "seconds", "seed_peak_memory_bytes", "sweeps_multiplier", "campaign_id",
+              "recorded_utc", "seed_ended", "certified", "refused", "certified_under", "along")
 RUNG_DROPPED = ("candidate_id",)
 ZSTD_LEVEL = 9
 AGAIN_KEPT = 8
@@ -441,7 +443,10 @@ def verify(recorded_rows: list[dict], own_chains: list[dict], *, by: str, scienc
 
 
 def _check(by: str) -> dict:
-    return {"by": by, "at": utc_now(), "agree": 0, "differ": 0, "other_length": 0, "sizes": [], "against": [], "chains": 0, "conflicts": 0}
+    from graph_scale_dynamics.domain.version import BUILD_NUMBER
+    from graph_scale_dynamics.scaleflow import certified
+    return {"by": by, "at": utc_now(), "build": BUILD_NUMBER, "rule": certified.CONTRACT, "agree": 0, "differ": 0,
+            "other_length": 0, "sizes": [], "against": [], "chains": 0, "conflicts": 0}
 
 
 def _gz(rows) -> bytes:
@@ -1028,6 +1033,15 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
         from graph_scale_dynamics.classes import reader
         keep(reader.ROW, json.dumps(full["classes"]["read"], sort_keys=True, separators=(",", ":")))
     counts = document(dex)["counts"]
+    from graph_scale_dynamics.operations import dex_history as DH
+    getter = getattr(repo, "get_flag", None)
+    try:
+        before = json.loads(getter(HISTORY_FLAG, "") or "[]") if callable(getter) else []
+    except ValueError:
+        before = []
+    written = DH.growth(before if isinstance(before, list) else [], counts, utc=utc_now(), path=path.name)
+    repo.set_flag(HISTORY_FLAG, json.dumps(written, sort_keys=True))
+    found_history = DH.tree(dex)
     from graph_scale_dynamics.operations import register, study_seed
     register.note_top(repo, document(full), state, study_seed.campaign_of(state) if state else None)
     gone = prune(root / FOLDER, str(dex["made_by"]["study"]), keep=path)
@@ -1037,7 +1051,8 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
                                     "check": dex["register"]["check"], "pruned": len(gone),
                                     "laws": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"]),
                                     "seeds": seeds_read(repo), "steps": dict(done),
-                                    "held_back": dex.get("held_back") or {}}, sort_keys=True))
+                                    "held_back": dex.get("held_back") or {}, "since": DH.since(written),
+                                    "classes_in_order": DH.classes_in_order(found_history)}, sort_keys=True))
     step(None, "kept")
     return path
 
