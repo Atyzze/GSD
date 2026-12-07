@@ -55,7 +55,12 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
   own PostgreSQL under its own `instance/` (`python3 tools/postgres_instance.py ensure` as the user), its calibration
   table copied in, and the lane started as item 11 starts one, writing its own log. When N is released, N+1 is
   rebased onto "Build N as released" and released with `--fast`, which a full release before it allows: releases go
-  full, fast, full. A build that waits on the operator is no gate: make the next that waits on nothing. The two
+  full, fast, full. The fast lane is one process, not sharded: when the rebase touches most of the tree it selects
+  most files and runs longer than the full release, so release full then (986 and 987 did). The second tree needs N
+  released in its files to be gated as N+1: write the files a release writes (`BUILD_NUMBER`, the pyproject and
+  `uv.lock` versions, the science freeze's `baseline_build`, `build_files.json`, the notes' stamp) by hand in the
+  clone, and rebase onto the real release after. A build that waits on the operator is no gate: make the next that
+  waits on nothing. The two
   trees share only the user: each lane's scratch is named by its folder (`operations/volatile_storage.py`) and each
   PostgreSQL listens on its own socket. On two cores each gate takes about twice as long: the gain is building
   without a stop, not gates sooner.

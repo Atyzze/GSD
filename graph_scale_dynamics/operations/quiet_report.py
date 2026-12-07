@@ -226,11 +226,16 @@ def step(repo) -> dict | None:
 
         from graph_scale_dynamics.reporting import study_bundle
         try:
+            def on_step(step: dict) -> None:
+                record["bundle_step"] = dict(step, utc=utc_now())
+                _save(repo, record)
+
             entry = study_bundle.build(Path(record["report_base"]), repo, record.get("campaigns") or _bundled(record),
                                        request_id=record.get("request_id"), reporting_seconds=_reporting_seconds(record),
-                                       finished=_bundled(record), resumed_utc=_resumed_utc(record))
+                                       finished=_bundled(record), resumed_utc=_resumed_utc(record), on_step=on_step)
+            record.pop("bundle_step", None)
             record["study_bundle"] = {key: entry.get(key) for key in (
-                "filename", "svg", "bytes", "built_utc", "study_id", "campaigns", "missing")}
+                "filename", "svg", "bytes", "built_utc", "study_id", "campaigns", "missing", "steps")}
             note = f"study bundle {entry['filename']}"
         except Exception as exc:
             record["error"] = _join(record.get("error"), f"the study bundle failed: {type(exc).__name__}: {exc}")

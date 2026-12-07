@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 987
+# Handoff: the state of GSD at build 988
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-06 13:44).
 Each fact has one home; the last section says
@@ -44,8 +44,11 @@ says why (`docs/OPERATIONS.md`, "Who may control the fleet"); **986 starts by ch
 a press of the ticked starts alone, read apart as partial (`docs/OPERATIONS.md`, "Seeds of chosen starts"). **On
 2026-12-06 17:10 the operator made the dex the root** and left 186 behind, and at 17:22 approved the plan
 (`docs/HISTORY.md`); **987 the law's controls by start**: the boxes in the chains' key, a press that asks first
-when a start is hidden, each start's own time, growth and reach alone (`operations/start_costs.py`); next,
-`docs/agent/NEXT_BUILD.md`: 988, the dex as the root. What a review watches for: `docs/agent/REVIEW.md`.
+when a start is hidden, each start's own time, growth and reach alone (`operations/start_costs.py`); **988 the dex
+as the root**: what was read in crosses into the written dex only once verified here, the rest held back and named
+(`operations/dex_export.py`), the dex every hour a seed was read, "write the dex now" apart from the page with its
+steps drawn, and the bundling stage's ten steps drawn and timed; next, `docs/agent/NEXT_BUILD.md`: 989, the zone made
+solid. What a review watches for: `docs/agent/REVIEW.md`.
 **A dex keeps a zone's first mapping** (958 saw it for 186's P5, 968 for 187's P11): 45 of the 50 zones dex 186 records edges for carry edges of
 studies 178 to 184, about 45% of which 185 and 186 each found elsewhere on the same seeds; what a dex should record
 is the operator's to say after 187 (973). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from

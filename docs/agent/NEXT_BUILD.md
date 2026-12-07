@@ -1,20 +1,20 @@
-# The next build is 988
+# The next build is 989
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 988, the dex as the root
+## Where to begin: 989, the zone made solid
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00; 2026-12-05 21:37 and
 23:26; again 2026-12-06 14:25: "make the handover build instead that prepares the build archive for the next agent
 context"): bring it up by `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`,
 `docs/agent/HANDOFF.md` ("In five minutes"), this page whole, `docs/agent/PLAN_985_993.md` whole (the plan in full,
 and what was found behind each of the operator's points of 2026-12-06), `docs/agent/STUDY_187_READING.md` whole, and
-`CLAUDE.md`'s rules for a shared repository. 871 to 987 are made; 871 to 970 are on `main` (959 to 970 merged together
+`CLAUDE.md`'s rules for a shared repository. 871 to 988 are made; 871 to 970 are on `main` (959 to 970 merged together
 on 2026-12-06, one commit a build); 983 and 984 wait together on `build-984`, one commit a build, theirs to merge; 971
 to 982, another context's candidates, were never pushed and are held by 983, which repaired and gated them. A session
 from an archive compares its pages with `main` before it writes what GitHub holds. 984 is the handover, documents
-only; 985 the door; 986 starts by choice; 987 the law's controls by start.
+only; 985 the door; 986 starts by choice; 987 the law's controls by start; 988 the dex as the root.
 
 **What is running** (2026-12-06 13:44 local, from the operator and its bundle of 12:31Z). **Study 187 runs on build
 969** on the operator's host, in `/data/projects/GSD/187/main`, since 2026-12-05 22:07:17Z, with
@@ -32,13 +32,13 @@ against 186 (the operator, 2026-12-06 17:10: the dex is the root, `docs/HISTORY.
 ## The plan from 988
 
 Four builds, then a handover: the plan as the operator approved it on 2026-12-06 17:22 (987 put before it at 17:39), "what gets the most solid
-work done", not what is urgent (`docs/HISTORY.md`); 985 to 987 are made, 987 the operator's of 17:39. Each build in full, with what was found in the code and in
+work done", not what is urgent (`docs/HISTORY.md`); 985 to 988 are made, 987 the operator's of 17:39. Each build in full, with what was found in the code and in
 187's bundle behind it and what is the operator's to decide: `docs/agent/PLAN_985_993.md`. The numbers go in the order
 the builds are made; the operator's points of a day come first; a file is asked for by name, a command never.
 
 | build | what | waits on |
 |---|---|---|
-| 988 | **The dex as the root**: any number of dexes in `import/` pools of suggestions; each reading checked by more seeds of its law and start, adopted into the folder's dex within the probe's tolerance, a mismatch said otherwise; nothing unchecked exported; a new seed of a law the dex holds is one more seed of it; the dex written every hour on a fixed clock; "write the dex now" with a progress bar | nothing |
+| 988 | **The dex as the root**: any number of dexes in `import/` pools of suggestions; each reading checked by more seeds of its law and start, adopted into the folder's dex within the probe's tolerance, a mismatch said otherwise; nothing unchecked exported; a new seed of a law the dex holds is one more seed of it; the dex written every hour on a fixed clock; "write the dex now" with a progress bar | made |
 | 989 | **The zone made solid**: an edge inside the first step halved as any other; a term that is no part of the core gives the law without it, stepped on the rest; the central law read on both sides; the zone's table says it | nothing |
 | 990 | **Names and pages**: `C1 a7fe~b23ac64b~d0fb` (the class numbered by the dex; the hash's first 4, middle 8 and last 4, no widening); the composition as a balance; the page items of `docs/agent/REVIEW.md`'s redundancy list | nothing |
 | 991 | **Study 188 designed**: dex 187 read in, checked and exported clean, beside the same design blind with no dex, to compare how the zoning unfolds; its criterion committed, rehearsed here | 988 to 990 |

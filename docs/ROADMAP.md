@@ -273,8 +273,12 @@ empty and the ticked starts alone, in a campaign of its own, read apart as parti
 operator's words of 17:10 (the dex the root) and approved at 17:22.
 
 **Made, 987: the law's controls by start.** The boxes in the chains' key; a press that asks first when a start is
-hidden; each start's own time, growth, next size and reach alone. **Next** (`docs/agent/NEXT_BUILD.md`): 988, the dex
-as the root.
+hidden; each start's own time, growth, next size and reach alone.
+
+**Made, 988: the dex as the root.** What was read in is written out only once verified here, the rest held back and
+named; a new seed of a law the dex holds is one more seed of it, and the dex is written every hour a seed was read;
+"write the dex now" runs apart from the page with its steps drawn; the bundling stage names and times its ten steps.
+**Next** (`docs/agent/NEXT_BUILD.md`): 989, the zone made solid.
 
 **Candidates, 971 to 982: a review's roadmap, twelve builds by another context, none gated; held by 983.** 971 one
 validator for a run's envelope; 972 the verify comparing every record, and a dex's rows checked; 973 one reading

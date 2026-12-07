@@ -47,7 +47,7 @@ class _Repo:
 def dashboard(monkeypatch, tmp_path: Path):
     acted: list[dict] = []
 
-    def act(_repo, body: dict) -> dict:
+    def act(_repo, body: dict, **_given) -> dict:
         acted.append(dict(body))
         if body.get("do") == "more_seeds" and int(body.get("n") or 0) == 4096:
             raise ValueError(ENDED)

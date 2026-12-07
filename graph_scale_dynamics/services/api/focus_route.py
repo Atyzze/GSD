@@ -34,7 +34,8 @@ def dex_reading(repo) -> dict:
     root = folder_root()
     return dict({k: v for k, v in dex.written(repo).items() if k != "laws"},
                 folder=None if root is None else str(root / dex.FOLDER),
-                kept={"hourly": dex.KEPT_HOURLY, "daily": dex.KEPT_DAILY, "monthly": dex.KEPT_MONTHLY})
+                kept={"hourly": dex.KEPT_HOURLY, "daily": dex.KEPT_DAILY, "monthly": dex.KEPT_MONTHLY},
+                writing=dex.writing_now(repo), failed=dex.write_failed(repo), every_seconds=dex.EVERY_SECONDS)
 
 
 def answer(repo) -> dict:
@@ -75,7 +76,32 @@ def groups_of(state) -> dict | None:
         return {"error": f"{type(exc).__name__}: {exc}"[:300]}
 
 
-def act(repo, body: dict) -> dict:
+def write_dex(repo, root, *, open_repo=None) -> dict:
+    from graph_scale_dynamics.domain.version import BUILD_NUMBER
+    from graph_scale_dynamics.operations import dex
+    under_way = dex.writing_now(repo)
+    if under_way is not None:
+        return {"ok": True, "did": "dex", "writing": under_way, "already": True}
+    if open_repo is None:
+        path = dex.write_folder(repo, root, blobs=blobs_of(root), build=BUILD_NUMBER)
+        return {"ok": True, "did": "dex", "dex": str(path), **dex.written(repo)}
+    import threading
+    import time
+
+    def run() -> None:
+        try:
+            with open_repo() as own:
+                dex.write_folder(own, root, blobs=blobs_of(root), build=BUILD_NUMBER, why="written on the Map page")
+        except Exception as exc:  # noqa: BLE001
+            with open_repo() as own:
+                own.set_flag(dex.WRITE_FAILED, json.dumps({"at": time.time(), "why": f"{type(exc).__name__}: {exc}"}))
+
+    dex.claim_writing(repo)
+    threading.Thread(target=run, name="gsd-dex-write", daemon=True).start()
+    return {"ok": True, "did": "dex", "writing": dex.writing(repo)}
+
+
+def act(repo, body: dict, *, open_repo=None) -> dict:
     from graph_scale_dynamics.operations import imports
     do = str(body.get("do") or "")
     if do == "open_import":
@@ -94,13 +120,10 @@ def act(repo, body: dict) -> dict:
             focus.save(repo, state)
             return {"ok": True, "did": do, "verify_again": found}
     if do == "dex":
-        from graph_scale_dynamics.operations import dex
         root = folder_root()
         if root is None:
             raise ValueError("this runtime has no folder of its own to write a dex into")
-        from graph_scale_dynamics.domain.version import BUILD_NUMBER
-        path = dex.write_folder(repo, root, blobs=blobs_of(root), build=BUILD_NUMBER)
-        return {"ok": True, "did": do, "dex": str(path), **dex.written(repo)}
+        return write_dex(repo, root, open_repo=open_repo)
     return focus.act(repo, body)
 
 
@@ -187,7 +210,7 @@ def post(handler, db_path: str, parts: list[str], max_bytes: int) -> None:
         return None
     try:
         with Repo(db_path) as repo:
-            done = act(repo, body)
+            done = act(repo, body, open_repo=lambda: Repo(db_path))
             handler._json(dict(done, **answer(repo)))
     except StudyBusy as exc:
         handler._json({"error": str(exc), "retryable": True}, 503)

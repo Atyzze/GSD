@@ -79,15 +79,20 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
         written = D.write_folder(repo, root, blobs=None, build=882)
         assert written.parent == root / D.FOLDER and written.name.startswith("dex_177_")
         again = D.read_part(written)
-        assert set(again["laws"]) == {best, next_one}, "the study's own dex carries every law it was seeded with"
-        assert D.standing(again["laws"][best], _science()["sha256"]) == 38
-        assert D.name_of(dropped) in {s["name"] for s in again["sources"]}
+        assert set(again["laws"]) == set(), (
+            "a law it was seeded with and has not verified is a suggestion: held here, not written out")
+        held = json.loads(D.files(written, (D.NAME,))[D.NAME])["held_back"]
+        assert held["laws"] == 2 and set(held["law_ids"]) == {best[:12], next_one[:12]}
+        assert D.name_of(dropped) in {s["name"] for s in again["sources"]}, "what was read in is still named"
+        assert any("held back" in words for words in D.written(repo)["changes"])
+        assert {e["law"] for e in D.of_folder(repo, blobs=None, import_folder=root / "import")["laws"]} == {
+            best, next_one}, "the folder itself still reads both"
         assert D.keep(repo, root, blobs=None) is None, "written once an hour"
-        assert D.written(repo)["counts"]["laws"] == 2
+        assert D.written(repo)["counts"]["laws"] == 0 and D.written(repo)["held_back"]["laws"] == 2
         from graph_scale_dynamics.services.api import focus_route
         monkeypatch.setattr(focus_route, "import_folder", lambda: root / "import")
         monkeypatch.setattr(focus_route, "blobs_of", lambda found: None)
-        pressed = focus_route.act(repo, {"do": "dex"})
+        pressed = focus_route.act(repo, {"do": "dex"}, open_repo=None)
         assert pressed["ok"] and Path(pressed["dex"]).parent == root / D.FOLDER
         assert focus_route.answer(repo)["dex"]["folder"] == str(root / D.FOLDER)
 

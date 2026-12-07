@@ -29,6 +29,44 @@ def _compact(value) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
 
 
+STEPS = (("parts", "each campaign's reports read and checked as one cycle"),
+         ("readings", "every law's readings read for the explorer"),
+         ("explorer", "the explorer page drawn"),
+         ("gate_trees", "the gate trees drawn"),
+         ("anchors", "the anchors and the advice"),
+         ("costs", "what a law costs, and how laws are classed"),
+         ("finds", "the finds and the gates ledger"),
+         ("tables", "the tables: every law, chain, reading and decision as rows"),
+         ("map", "the map, the work groups and the focus"),
+         ("archive", "every file put into the archive and compressed"))
+STEP_WORDS = dict(STEPS)
+
+
+class StepClock:
+    def __init__(self, on_step=None, clock=None):
+        import time
+        self._clock = clock or time.monotonic
+        self._on_step = on_step
+        self.seconds: dict[str, float] = {}
+        self._name: str | None = None
+        self._since = self._clock()
+
+    def step(self, name: str | None) -> None:
+        now = self._clock()
+        if self._name is not None:
+            self.seconds[self._name] = round(self.seconds.get(self._name, 0.0) + now - self._since, 2)
+        self._name, self._since = name, now
+        if self._on_step is None:
+            return
+        names = [key for key, _ in STEPS]
+        try:
+            self._on_step({"step": name, "index": names.index(name) + 1 if name in names else len(names),
+                           "of": len(names), "words": STEP_WORDS.get(name, name or "done"),
+                           "done": [{"step": key, "seconds": self.seconds[key]} for key in names if key in self.seconds]})
+        except Exception:  # noqa: BLE001
+            pass
+
+
 def _tables(repo, campaign_ids: list[str], blobs: Path | None = None) -> dict:
     from graph_scale_dynamics.reporting.study_tables import tables
     try:
@@ -434,12 +472,14 @@ def _map_and_groups(repo) -> tuple[dict | None, dict | None]:
 
 def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None = None,
           reporting_seconds: float | None = None, finished: list[str] | None = None,
-          resumed_utc: str | None = None) -> dict:
+          resumed_utc: str | None = None, on_step=None) -> dict:
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
     from graph_scale_dynamics.operations import study
     from graph_scale_dynamics.reporting import study_front as F
 
     base = Path(base)
+    clock = StepClock(on_step)
+    clock.step("parts")
     sid, built = study_id(base, repo), _utc()
     stem = f"study_{sid}_{built.replace(':', '-')}"
     late = set(str(c) for c in campaign_ids) - set(str(c) for c in finished) if finished is not None else set()
@@ -458,25 +498,33 @@ def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None =
     counts_read = _read_utc()
     records = {str(cid): _campaign_record(repo, str(cid)) for cid in campaign_ids}
     calibration = _calibration(ready)
+    clock.step("readings")
     read, unread = _read_parts(repo, ready, records, calibration)
+    clock.step("explorer")
     explorer = _explorer(repo, ready, records, read, unread, sid=sid, built=built, calibration=calibration)
+    clock.step("gate_trees")
     gate_trees = _gate_trees(repo, ready, records, read, sid=sid, built=built)
+    clock.step("anchors")
     anchors_read = _read_utc()
     anchors = anchors_document(repo)
     advice = _advice(repo, ready, records, read, unread, anchors=anchors)
+    clock.step("costs")
     cost, classify = _front_parts(repo, ready, records, read)
     del read
     missing = [{"campaign_id": p["campaign_id"], "why": p["why"], **({"errors": p["errors"]} if p.get("errors") else {})}
                for p in parts if "why" in p] + absent
     stems = {part["campaign_id"]: _part_stem(part) for part in ready}
+    clock.step("finds")
     finds = _finds(ready, records, sid=sid, built=built)
     gates = gates_ledger_document(repo, campaign_ids) if learns_alone(repo, campaign_ids) else None
     labels = {part["campaign_id"]: _label(repo, part, records) for part in ready}
+    clock.step("tables")
     tables_read = _read_utc()
     study_tables = _tables(repo, [p["campaign_id"] for p in ready], blobs=base.parent / "blobs")
     read_utc = {"counts": counts_read, "anchors": anchors_read, "tables": tables_read,
                 **({"fleet_resumed_utc": resumed_utc} if resumed_utc else {})}
 
+    clock.step("map")
     the_map, groups = _map_and_groups(repo)
     the_focus = _focus(repo)
     science, table = _science()
@@ -582,7 +630,9 @@ def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None =
 
     folder = bundles_dir(base)
     target = folder / f"{stem}.tar.zst"
+    clock.step("archive")
     _write_tar_zstd(target, members())
+    clock.step(None)
     explorer_name, gates_name = f"{stem}.explorer.html", f"{stem}.gate_trees.html"
     front_name, advice_name = f"{stem}.index.html", f"{stem}.advice.json"
     _atomic_write(folder / explorer_name, explorer)
@@ -605,7 +655,8 @@ def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None =
                             "graphs": records[c["campaign_id"]].get("graphs"),
                             "seconds": c["manifest"].get("cycle_seconds")}
                            for c in ready],
-             "missing": missing, "reporting_seconds": reporting_seconds}
+             "missing": missing, "reporting_seconds": reporting_seconds,
+             "steps": [{"step": key, "words": words, "seconds": clock.seconds.get(key)} for key, words in STEPS]}
     index = read_index(base)
     index["bundles"] = [entry] + [b for b in index.get("bundles") or [] if b.get("filename") != entry["filename"]]
     index.update(contract=STUDY_BUNDLE_CONTRACT, study_id=sid, updated_utc=built)

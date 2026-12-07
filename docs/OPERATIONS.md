@@ -323,7 +323,12 @@ every running campaign, makes every campaign's cycle once no lease is live (logs
 restart resumes from its stage; a failed cycle still resumes the fleet; **cancel the study bundle** stops one that
 holds the fleet, resumes what it paused and makes no bundle. Since 835 the button is disabled from the first click
 until the fleet shows the bundle under way (or two minutes, or the server's refusal), and a second ask while one is
-being made joins it rather than failing (the operator, 2026-11-21 02:32). To read one, or two side by side:
+being made joins it rather than failing (the operator, 2026-11-21 02:32). While it bundles (988, the operator,
+2026-12-06 18:44: the stage ran minutes with no bar moving) the page names the step under way of ten (the parts,
+the readings, the explorer, the gate trees, the anchors, the costs, the finds, the tables, the map, the archive),
+how long it has run and the slowest so far; the finished bundle's row keeps "+ bundle" and each step's time on
+hover, and its index entry keeps `steps`. The compression is seconds: the time is in the members built before it.
+To read one, or two side by side:
 
     uv run python tools/read_bundle.py study_<study>_<utc>.tar.zst                   # the study, its reading, each part
     uv run python tools/read_bundle.py <later bundle> --against <earlier bundle or reading .json>
@@ -765,8 +770,14 @@ start and prints it; `--search-seed <n>` gives the first batch's, the rest count
 make`) into the new folder's `import/`, before or after its start: within a minute the controller reads it in, its
 scoring laws go into the seeded campaign and the focus takes the best of them at its next step on its score in the
 dex. An old study bundle in `import/` is ticked and synchronized on the Map page as before; one of another science
-brings its laws alone. Every folder writes its own dex into `export/` when it changes, else once a day (918), every
-part it was seeded with merged in, so the newest dex there is the one to carry to the next study.
+brings its laws alone. Every folder writes its own dex into `export/` when it changes, at most every 10 minutes, and
+every hour a seed was read since the last (988: a new seed of a law the dex holds is one more seed of it). What it
+was seeded with crosses into that dex only once verified here (a zone's reading run here within the probes'
+tolerances, a law run again to the bit, or the dex's check confirming it): the rest is a suggestion, held in the
+folder and named under `held_back`, and a law read here apart from the record is written as read here. Several
+dexes in `import/` are several pools of suggestions; none of them reaches the export unverified. The newest dex in
+`export/` is the one to carry to the next study. "write the dex now" on the Dex page writes it apart from the page:
+the page draws its steps (this folder read, the archive, the register and the old copies) and keeps what each took.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at

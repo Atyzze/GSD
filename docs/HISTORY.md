@@ -2514,6 +2514,13 @@ made; a time without a Z is the operator's local time.
   putting prioritity on a specific law with a specific start [...] will also show different N-push possible per
   start which is exactly what we want, to see the limits of what is feasible & possible". Made 987; the plan moves
   down one.
+* **The bundling stage made visible** (2026-12-06 18:44, a screenshot of the Reports page at "bundling · 3m02.2s"):
+  "this stage, always takes so long ... without any progress bar visibly changing .... that needs to be
+  fixed/shorted/explained and made visible as to what it is really doing and why its taking so long (weave it in
+  where most gentle and continue as you are)". Found: the time is not the compression (level 10 on 129 MB takes
+  seconds) but the members built before it, the tables above all. Made 988: the bundle names its ten steps as it
+  takes each, the Reports page draws the step under way with the slowest so far, and a finished bundle keeps what
+  each step took; the dex write shows its steps the same way.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue
