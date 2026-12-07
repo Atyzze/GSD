@@ -22,6 +22,12 @@ law moves.
 - **`docs/agent/WORKING_WITH_THE_OPERATOR.md`**: what this session learned of how the operator works; `docs/LESSONS.md`:
   a number read from a run that did not come to rest; `docs/ROADMAP.md`: the expiry window, theirs to set.
 
+## On GitHub
+
+985 to 990 were made from 984's archive, where the repository could not be reached; they went up together as
+`build-990` on `main` at 984 on 2026-12-07, one commit a build, each the tree of its archive with what `main` gained
+after that archive kept (`import/README.md`, two lessons, two history entries, its account of GitHub).
+
 ## Verification
 
 282 passed in 106.03s (fast lane, 48 test files)

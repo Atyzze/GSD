@@ -236,11 +236,12 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **The pull requests**: 902 to 970 were merged as #44 to #96 (959 to 970 together on 2026-12-06 from `build-970`, one
-  commit a build). 983 and 984 went up together on 2026-12-06 from `build-984`, one commit a build, each the tree of
-  its archive with `main`'s corrections kept, theirs to merge; 971 to 982, another context's candidates, were never
-  pushed (983 holds them). 985 goes up as its own branch and pull request once its gate passes, theirs to merge
-  (`docs/agent/NEXT_BUILD.md`, "How to make a build").
+* **The pull requests**: 902 to 984 were merged as #44 to #97 (959 to 970 together on 2026-12-06 from `build-970`, 983
+  and 984 together from `build-984` as #97, one commit a build). 985 to 990 went up together on 2026-12-07 from
+  `build-990`, one commit a build, each the tree of its archive with what `main` gained kept (`import/README.md`, the
+  lessons and history entries of 983 and 984, its account of GitHub), theirs to merge; 971 to 982, another context's
+  candidates, were never pushed (983 holds them). From 991 each build goes up as its own branch and pull request once
+  its gate passes, theirs to merge (`docs/agent/NEXT_BUILD.md`, "How to make a build").
 * **Studies 185 and 186**: 185 ran on 942 to 944 and is the overhaul's reference (its record committed at 945);
   186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running
   since 2026-12-04, read so far at 955, 957 and 958, judged whole at 959 on its bundle and dex taken before the

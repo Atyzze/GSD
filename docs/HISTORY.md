@@ -2565,6 +2565,12 @@ made; a time without a Z is the operator's local time.
   themselves so far"; "more memory = higher N, it has to fit in RAM ... whos capped at 92GB, seems to have been enough
   for now". A change to the engines is a science change like any other: explained, re-anchored in the freeze manifest,
   read against the reference the dexes hold.
+* **985 to 990 on GitHub** (2026-12-07 04:24: "can you check with github and make sure the latest builds are merged
+  there too?"). `main` held 984 (#97); 985 to 990 had gone to the operator as their archives alone, made from 984's
+  archive without what `main` gained after it. They went up together as `build-990` on `main` at 984, one commit a
+  build, each the tree of its archive with `main`'s additions kept (`import/README.md`, two lessons, two history
+  entries) and the pages' account of GitHub mended on top. 991, the handover amended (22:07), is not released and did
+  not go up.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue
