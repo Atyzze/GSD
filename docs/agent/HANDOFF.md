@@ -257,9 +257,11 @@ again after the paper's three studies, on the final probes, with a criterion wri
 * **The pull requests**: 902 to 996 are merged, as #44 to #99 (959 to 970 together from `build-970` as #96, 983 and
   984 from `build-984` as #97, 985 to 990 from `build-990` as #98, 991 to 996 from `build-996` as #99, one commit a
   build, each the tree of its archive with what `main` gained after it kept); 971 to 982, another context's candidates,
-  were never pushed (983 holds them). On 2026-12-07 the 98 branches before #99 were deleted at the operator's word,
-  each holding nothing `main` lacks, and `main` is the only branch. From 997 each build goes up as its own branch and
-  pull request once its gate passes, theirs to merge, and the branch is deleted once merged.
+  were never pushed (983 holds them). On 2026-12-07 the operator asked for `main` alone: all 99 other branches hold
+  nothing `main` lacks (98 are behind it with nothing ahead; `build-855`'s one commit is on `main` as 856), but this
+  session's proxy refused to delete a branch, by the API and by git, so they wait for the operator on GitHub. From 997
+  each build goes up as its own branch and pull request once its gate passes, theirs to merge, and the branch is
+  deleted once merged, by the repository's setting once it is on.
 * **Studies 185 and 186**: 185 ran on 942 to 944 and is the overhaul's reference (its record committed at 945);
   186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running
   since 2026-12-04, read so far at 955, 957 and 958, judged whole at 959 on its bundle and dex taken before the

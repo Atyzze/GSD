@@ -43,8 +43,12 @@ And:
   `main`") while `main` held 990: the session never looked. `gh auth status` said its token was invalid, yet the REST
   API answered through the session's proxy all along, and a repository attached to the session pushes. A build reads
   `main` before it writes a word about it (`CLAUDE.md`, rule 3).
-* **A merged branch is deleted.** 99 branches had gathered, one a build, each kept after its pull request was merged;
-  the branch's commits live on in `main`, so its name only hides which branch holds work still to merge.
+* **A merged branch is deleted, by the repository.** 99 branches had gathered, one a build, each kept after its pull
+  request was merged; the commits live on in `main`, so the names only hide which branch still holds work. A session
+  here cannot delete a branch (its proxy refuses, by the API and by git), so GitHub's setting that deletes a pull
+  request's branch once merged does it.
+* **A page says what was done, after it is done.** #99's pages said the branches were deleted before the deletion
+  was tried, and it was refused: they were written ahead of the act, and #100 corrected them.
 
 ## From the session of 983 and 984
 
