@@ -2453,6 +2453,48 @@ made; a time without a Z is the operator's local time.
   970, one commit a build, each the tree of its archive with `main`'s corrections kept (`import/README.md`, two
   lessons, two history entries) and the pages' claims about GitHub mended on top; 971 to 982, never gated, were not
   pushed.
+* **Never wait on one gate; two at once, four later** (2026-12-06 16:51, while 985's release gate ran: "can you now
+  and in the future, never wait on just 1 gate though? keep going until you have 2 gates you're waiting on, then,
+  wait for now, though in the future we might increase the concurrent gates to 4, can you add this choice to our
+  build docs as well please"). The build after the one in its gate is made meanwhile and its own gate started; only
+  then does the session wait. `docs/agent/NEXT_BUILD.md`, "How to make a build", step 6.
+* **The plan approved in one go** (2026-12-06 16:53: "please give me the roadmap of the builds you have planned so I
+  can approve all of them in 1 go in advance"): the plan of 986 to 993 sent with seven decisions, each with its
+  advice; their answer is recorded here when it comes.
+* **The dex is the root; study 186 left behind** (2026-12-06 17:10, with `dex_186_2026-12-05T00-57-10Z`,
+  `dex_187_2026-12-06T14-07-42Z` and the bundles of 186 (11:57Z) and 187 (12:31Z)): "we really want to move on from
+  study 186, I dont think we need to bother with establishing a 'baseline' anymore, because ... thats exactly what
+  the dex is for, our GSD can start without and if so, it will start making a new dex from scratch, if instead a dex
+  is found in the import folder, then it first verifies all its data points with fresh seeds, it should be as simple
+  as ... adding more seeds to that law/start, and only when there is a discrepancy greater than the probe tolerance
+  do we report a missmatch/error, in other cases we adopt the dex data into our own dex export"; "whenever any
+  seed/law that ran for longer than an hour is done, straight away save a new dex" (they were waiting hours on a
+  reading at a million nodes); "always be able to import multiple dexes and just use them as data collection pools,
+  all of it are suggestions until verified/reran with your own seeds [...] so that whatever garbage data goes in
+  through the import, does not make it to the export"; of 188: "I mainly want to test and verify that the dex
+  import/export mechanism is rock solid, because then, I can park the dex for a while, and run study 189 back from
+  pure blind with no dex supplied [...] and then later we should be able to import it and it should be able to just
+  continue flawlessly"; "I dont care that much at this point if study 186 aligns with 187 to the bit [...] only the
+  dex data itself will matter". So 187 is not judged against 186 (the reading at 984 stands as read).
+* **A law's name: its hash in two blocks with a ~, and its class numbered** (2026-12-06 17:10): "put a ~ in between
+  the 2 blocks", "hashing the exact hamiltonian makeup down to every single detail that matters, IS the effective
+  cross-study/platform finger print", "now our 'name' has 2 parts, 1 static and 1 dynamic that can update over time
+  as the dex grows, I think its time we start id-ing/numbering our zones/classes as well ... perhaps 'class' is the
+  better name here, 'zone' is too ambigious [...] 'C1 45FH~447A' is actually not that bad, what are the odds of a
+  hash clash here? [...] maybe 2x4 isnt long enough?". Answered with the odds (4~4: 69% that two of 100,000 laws
+  meet; 6~6: 1 in 565 at a million; 8~8: 1 in 37 million there); advised `C12 45fa09~447ab2`, classes numbered by
+  the dex in the order first found, a zone named by its central law.
+* **Solid work, not urgency; the name `C1 a7fe~b23ac64b~d0fb`; the plan approved** (2026-12-06 17:22): of a build for
+  the dex's save alone, "an entire build for this? hell no [...] just leave it to a fixed hourly export, the option
+  to write a new dex now is there anyway (though its missing a progress bar for that action I believe)"; "lets not
+  plan things based on urgency right now, but just what gets the most solid work done"; the name "C1
+  a7fe~b23ac64b~d0fb [...] taking the first 4 and last 4 as well, but now we've added the central/middle 8 as well
+  [...] worst case ... it just looks the same in the interface, ok, no harm, the full hash will still be unique",
+  no widening logic; "everything else though agree as recommended"; of 188, "that's where we'll perfect and test the
+  dex import with vs blind search to compare how the zoning behaves if it doesnt already contain a dex, it should
+  still be able to assemble the same dex over time given enough data". The plan from 987: the dex as the root (with
+  the hourly export and the press's progress bar), the zone made solid, names and pages, study 188 designed with a
+  dex and blind, the handover.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

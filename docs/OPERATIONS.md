@@ -224,6 +224,17 @@ is never held up. No address is kept and nobody is locked out. A second a guess 
 within reach of a patient guesser (four lowercase letters fall in under six days), so a long line is what keeps it.
 
 
+### Seeds of chosen starts (986)
+
+On a law's page, the row **starts** under the controls has a box a start. Untick a start to hide it in the plots
+and in "each start over N"; the page remembers it. With a start unticked, **+3 seeds** at a size it ran, or **push
+to** the size one past the deepest it ran whole, runs the chain from empty and the ticked starts alone: fewer chains,
+so less time and memory (at 65,536, empty and random took 143 s and 594 MiB where all eight took 626 s and 1.41 GiB).
+Those seeds run first, in a campaign of their own ("seeds of chosen starts"), and are shown as **partial**: in amber
+in the seeds column and as rows marked partial in "each start over N", with the largest component beside each. No
+count, class, score, price or zone of the law takes them in: a whole seed is one of every start. The blind draw and
+the push list are untouched. Tick every start again for whole seeds.
+
 ### Starting a campaign
 
 **new campaign** starts from *the shipped defaults*, which draw every axis uniformly over its whole range, or from a

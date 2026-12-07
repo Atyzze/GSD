@@ -39,7 +39,13 @@ function dexLaw(id) {
     const dump = JSON.parse(fs.readFileSync(dumpPath, 'utf8'));
     const id = dump.id;
     const law = `${base}/candidate?candidate=${id}&campaign=1`;
-    const place = Object.assign({}, dump.place, { control: CONTROL, presses: { 256: ended, 1024: ended } });
+    const STARTS = { contract: 'gsd-chosen-starts-1', said: 'seeds of chosen starts run apart',
+      choosable: [{ name: 'empty', key: 'empty', always: true }, { name: 'random', key: 'given' }, { name: 'square', key: 'square' }],
+      partial: [{ campaign: '11', starts: ['empty', 'random'], sizes: [{ n: 16384, seeds: [{ seed: 3, state: 'running' }], counts: { running: 1 } }] }],
+      curves: [{ campaign: '11', starts: ['empty', 'random'], curves: { given: [{ n: 1048576, d_s: [1.42, 0.05], d_V: [1.5, 0.05],
+        d_B: [null, null], d_w: [2.1, 0.1], mean_degree: 4.02, giant_fraction: 0.831, control: null }] } }] };
+    const place = Object.assign({}, dump.place, { control: CONTROL, presses: { 256: ended, 1024: ended }, starts: STARTS,
+      runs: Object.assign({}, dump.place.runs, { sizes: dump.place.runs.sizes.filter((s) => s.n < 262144) }) });
     const sent = [];
     const errors = [];
     const serve = async (context) => {
@@ -122,6 +128,35 @@ function dexLaw(id) {
     const still = await control(tab, 4096);
     expect(still.why === `refused: ${ended}`, 'and the reason stays through the next redraw');
     expect((await control(tab, 16384)).why === '', 'a row that was not refused says nothing');
+
+    const ticks = await tab.evaluate(() => ({
+      boxes: [...document.querySelectorAll('#lawStarts input[data-start-tick]')].map((b) => `${b.getAttribute('data-start-tick')}:${b.checked}`),
+      partial: (document.querySelector('.push-partial[data-partial="empty+random"]') || {}).textContent || '',
+      curve: [...document.querySelectorAll('.start-curves[data-start="given"] .start-curve-partial td')].map((td) => td.textContent).join('|'),
+      shown: [...document.querySelectorAll('.two-chains [data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length }));
+    expect(ticks.boxes.join(',') === 'empty:true,given:true,square:true', `986: a box a start on the law page: ${ticks.boxes}`);
+    expect(ticks.partial.includes('+1 partial (random'), `986: the seeds column shows a seed of chosen starts as partial: ${ticks.partial}`);
+    expect(ticks.curve.startsWith('partial|1,048,576|1.42') && ticks.curve.endsWith('0.831'), `986: each start over N shows the partial reading, its largest component beside it: ${ticks.curve}`);
+    expect(ticks.shown > 0, `the random start's lines are drawn while it is ticked: ${ticks.shown}`);
+    await tab.click('#lawStarts input[data-start-tick="given"]');
+    const off = await tab.evaluate(() => ({
+      shown: [...document.querySelectorAll('.two-chains [data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length,
+      rows: [...document.querySelectorAll('.start-curves[data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length,
+      kept: localStorage.getItem('gsd-law-starts-off'),
+      pushTo: [...document.querySelectorAll('button.push-to')].map((b) => `${b.textContent}:${b.disabled}`).join(','),
+      said: (document.querySelector('.law-starts-said') || {}).textContent || '' }));
+    expect(off.shown === 0 && off.rows === 0, `986: unticked, the random start leaves the plots and the table: ${JSON.stringify(off)}`);
+    expect(off.kept === '["given"]', `the choice is kept for the next visit: ${off.kept}`);
+    expect(off.pushTo === 'run the ticked starts at 262,144:false',
+      `986: a push names the ticked starts and is not held back by the whole seed's price: ${off.pushTo}`);
+    await tab.waitForFunction(() => (document.querySelector('.law-starts-said') || {}).textContent, null, { timeout: 15000 }).catch(() => null);
+    const [chosen] = await Promise.all([
+      tab.waitForResponse((r) => r.url().endsWith('/api/focus') && r.request().method() === 'POST'),
+      tab.click('button[data-more="16384"]')]);
+    const sentBody = JSON.parse(chosen.request().postData() || '{}');
+    expect(JSON.stringify(sentBody.starts) === '["square"]', `986: a press with random unticked runs the square start beside empty alone: ${JSON.stringify(sentBody)}`);
+    await tab.click('#lawStarts input[data-start-tick="given"]');
+    expect(await tab.evaluate(() => localStorage.getItem('gsd-law-starts-off')) === '[]', 'ticked again, every start is drawn and run');
 
     const ahead = await control(tab, 1024);
     expect(ahead.disabled && ahead.title === ended, `a press the rule will refuse is greyed, its reason on it: ${JSON.stringify(ahead)}`);

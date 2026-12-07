@@ -73,6 +73,11 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
 ## The pace of builds, and what is remembered
 
 * **Keep building while nothing waits on them**: stop only for what they must decide, send or run, and say which.
+* **Never wait on one gate** (2026-12-06 16:51): two gates at once, the next build made while the last is gated, the
+  session waiting only when two run (four, when they say so). How: `docs/agent/NEXT_BUILD.md`, "How to make a build",
+  step 6.
+* **They approve a plan in one go** (2026-12-06 16:53): send the builds planned, each with what it waits on, and
+  every decision with its advice, numbered, so "all as recommended" answers them all.
 * **Decided work** is a line under the build that carries it, in `docs/ROADMAP.md`, "Planned builds, in order", by
   priority.
 * **What is open lives in the roadmap and the handoff, not only in replies**: a context is summarized when it fills.

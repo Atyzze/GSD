@@ -93,7 +93,8 @@ def test_the_admin_link_opened_once_a_press_in_a_new_tab_a_passphrase_for_its_ta
     if result.stdout.startswith("SKIP"):
         pytest.skip(result.stdout.strip())
     assert result.returncode == 0 and result.stdout.startswith("OK the door"), result.stdout[-6000:] + result.stderr[-2000:]
-    presses = [(each.get("do"), each.get("n"), each.get("count")) for each in acted]
-    assert presses == [("more_seeds", 16384, 3), ("more_seeds", 4096, 3)], (
-        "the server acted on the two presses that carried the browser's token, and on nothing a viewer sent", acted)
+    presses = [(each.get("do"), each.get("n"), each.get("count"), each.get("starts")) for each in acted]
+    assert presses == [("more_seeds", 16384, 3, None), ("more_seeds", 4096, 3, None),
+                       ("more_seeds", 16384, 3, ["square"])], (
+        "the server acted on the presses that carried the browser's token, and on nothing a viewer sent", acted)
     assert all(each.get("campaign") == "1" and each.get("law") for each in acted)

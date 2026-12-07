@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 985
+# Handoff: the state of GSD at build 986
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-06 13:44).
 Each fact has one home; the last section says
@@ -40,7 +40,10 @@ first), shows a size's own limit on the fleet ladder, folds an ended row green, 
 of 959 to 970; 971 to 982 are another context's candidates and 983 their repair, gated; 984 is the handover of
 that session, which read 187 (13 of 14 hold); **985 is the door**: the browser keeps the admin token, `?snek=` is a
 tab's login, one `.admin-passphrase` above the studies serves each, a wrong token is held a second, a refused press
-says why (`docs/OPERATIONS.md`, "Who may control the fleet"); next, `docs/agent/NEXT_BUILD.md`: 986, starts by choice.
+says why (`docs/OPERATIONS.md`, "Who may control the fleet"); **986 starts by choice**: a box a start on a law's page,
+a press of the ticked starts alone, read apart as partial (`docs/OPERATIONS.md`, "Seeds of chosen starts"). **On
+2026-12-06 17:10 the operator made the dex the root** and left 186 behind, and at 17:22 approved the plan
+(`docs/HISTORY.md`); next, `docs/agent/NEXT_BUILD.md`: 987, the dex as the root.
 **A dex keeps a zone's first mapping** (958 saw it for 186's P5, 968 for 187's P11): 45 of the 50 zones dex 186 records edges for carry edges of
 studies 178 to 184, about 45% of which 185 and 186 each found elsewhere on the same seeds; what a dex should record
 is the operator's to say after 187 (973). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from

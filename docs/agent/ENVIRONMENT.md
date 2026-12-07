@@ -49,6 +49,16 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
   digits the host measured; the bring-up script writes it where `/proc/cpuinfo` names `avx512_fp16`. Run the full
   lane once on the untouched tree before the first change, with nothing else running, so such a thing is found
   before it is taken for the build's.
+* **Two gates at once** (986; the operator, 2026-12-06 16:51: never wait on one gate; two now, four later). Gate one
+  is the release of build N in the tree. Gate two is the full lane of N+1 in a second tree: a clone of N's last
+  commit before its release with N+1's changes on it, its own prefix file (`GSD_PREFIX`, whose `cd` enters it), its
+  own PostgreSQL under its own `instance/` (`python3 tools/postgres_instance.py ensure` as the user), its calibration
+  table copied in, and the lane started as item 11 starts one, writing its own log. When N is released, N+1 is
+  rebased onto "Build N as released" and released with `--fast`, which a full release before it allows: releases go
+  full, fast, full. A build that waits on the operator is no gate: make the next that waits on nothing. The two
+  trees share only the user: each lane's scratch is named by its folder (`operations/volatile_storage.py`) and each
+  PostgreSQL listens on its own socket. On two cores each gate takes about twice as long: the gain is building
+  without a stop, not gates sooner.
 * **Wait for a detached run inside a call** (`sleep 540`): the sandbox is paused between calls, a call is cut off at
   ten minutes, and a waiting background call is stopped at two hours.
 * **Kill by process id**, or bracket a letter (`pkill -f "[p]ackage_release"`): `pkill -f <pattern>` matches its own

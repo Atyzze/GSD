@@ -1,20 +1,20 @@
-# The next build is 986
+# The next build is 987
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 986, starts by choice
+## Where to begin: 987, the dex as the root
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00; 2026-12-05 21:37 and
 23:26; again 2026-12-06 14:25: "make the handover build instead that prepares the build archive for the next agent
 context"): bring it up by `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`,
 `docs/agent/HANDOFF.md` ("In five minutes"), this page whole, `docs/agent/PLAN_985_993.md` whole (the plan in full,
 and what was found behind each of the operator's points of 2026-12-06), `docs/agent/STUDY_187_READING.md` whole, and
-`CLAUDE.md`'s rules for a shared repository. 871 to 985 are made; 871 to 970 are on `main` (959 to 970 merged together
+`CLAUDE.md`'s rules for a shared repository. 871 to 986 are made; 871 to 970 are on `main` (959 to 970 merged together
 on 2026-12-06, one commit a build); 983 and 984 wait together on `build-984`, one commit a build, theirs to merge; 971
 to 982, another context's candidates, were never pushed and are held by 983, which repaired and gated them. A session
 from an archive compares its pages with `main` before it writes what GitHub holds. 984 is the handover, documents
-only; 985 the door (its notes).
+only; 985 the door; 986 starts by choice.
 
 **What is running** (2026-12-06 13:44 local, from the operator and its bundle of 12:31Z). **Study 187 runs on build
 969** on the operator's host, in `/data/projects/GSD/187/main`, since 2026-12-05 22:07:17Z, with
@@ -24,29 +24,25 @@ only; 985 the door (its notes).
 (`docs/agent/STUDY_187_READING.md`, "Read at 984"); the judged reading is not committed. Neither 970 nor 983 is in the
 running folder: a build goes into a folder only with every service of it at once.
 
-**The first message of a new session**: ask how 187 stands and for its files by name (the tree holds none, and a file
-does not carry over): `dex_186_2026-12-05T09-49-33Z`, the record 187 read in (at 984 the operator sent the dex of
-00:16Z, which a judged reading cannot name); 187's bundle of 12:31Z and its dex of 12:36Z again, and
-`study_186_2026-12-05T11-57-10Z`. A newer bundle of 187 is read too, as a progress reading. Asked again at 985's
-start; nothing had come when it was released.
+**The first message of a new session**: ask how 187 stands and for its newest bundle and dex by name (the tree holds
+none, and a file does not carry over). Held in the session of 985 and 986, outside the tree: `dex_186_2026-12-05T00-57-10Z`,
+`dex_187_2026-12-06T14-07-42Z`, `study_186_2026-12-05T11-57-10Z`, `study_187_2026-12-06T12-31-49Z`. 187 is not judged
+against 186 (the operator, 2026-12-06 17:10: the dex is the root, `docs/HISTORY.md`).
 
-## The plan from 986
+## The plan from 987
 
-Eight builds, then a handover (the operator, 2026-12-06 13:44: "new roadmap please + with 8 planned builds and a 9th
-handover build"; at 14:25 the handover first, as 984); the first, 985, is made. Each build in full, with what was found in the code and in
+Four builds, then a handover: the plan as the operator approved it on 2026-12-06 17:22, "what gets the most solid
+work done", not what is urgent (`docs/HISTORY.md`); 985 and 986 are made. Each build in full, with what was found in the code and in
 187's bundle behind it and what is the operator's to decide: `docs/agent/PLAN_985_993.md`. The numbers go in the order
 the builds are made; the operator's points of a day come first; a file is asked for by name, a command never.
 
 | build | what | waits on |
 |---|---|---|
-| 986 | **Starts by choice**: on a law's page a box a start; they filter the plots, and a press for seeds or a push runs the ticked starts only. The blind draw is untouched | nothing |
-| 987 | **187 judged whole**, by its fourth criterion; and the list of what is said or made twice, sent before any change | `dex_186_2026-12-05T09-49-33Z` |
-| 988 | **The zone made solid**: an edge inside the first step halved as any other; a term that is no part of the core gives the law without it, stepped on the rest; the central law read on both sides | nothing |
-| 989 | **The pages**: the composition drawn as a balance, its plus terms against its minus; the zone's table says whose values it shows and the bracket an edge lies in; the page items of 987's list | the list answered |
-| 990 | **One name a law**: its hash, the first 8 and the last 8, with its class; a code is its history | the operator's word |
-| 991 | **The dex as the root**: a zone one entry around its central law; what a dex records of a zone; one claim a law and size; the base rungs run again from the dex alone | the operator's word |
-| 992 | **Study 188 designed**: perhaps no new question (the operator: "solidify the existing logic"); its criterion committed, its reader run dry on 187, the study started once here | 988 to 991 |
-| 993 | **The handover** | |
+| 987 | **The dex as the root**: any number of dexes in `import/` pools of suggestions; each reading checked by more seeds of its law and start, adopted into the folder's dex within the probe's tolerance, a mismatch said otherwise; nothing unchecked exported; the dex written every hour on a fixed clock; "write the dex now" with a progress bar | nothing |
+| 988 | **The zone made solid**: an edge inside the first step halved as any other; a term that is no part of the core gives the law without it, stepped on the rest; the central law read on both sides; the zone's table says it | nothing |
+| 989 | **Names and pages**: `C1 a7fe~b23ac64b~d0fb` (the class numbered by the dex; the hash's first 4, middle 8 and last 4, no widening); the composition as a balance; the page items of what is said twice | nothing |
+| 990 | **Study 188 designed**: dex 187 read in, checked and exported clean, beside the same design blind with no dex, to compare how the zoning unfolds; its criterion committed, rehearsed here | 987 to 989 |
+| 991 | **The handover** | |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; no output of a law moves unless
 its notes name it; a build that touches what the fleet may run is started once in the sandbox before it is delivered;
@@ -184,6 +180,11 @@ setsid nohup python3 tools/package_release.py --output <dir> > release.log 2>&1 
 
    An interrupted release is recovered on the next run (the journal puts the tree back and spends no number), but it
    costs a full run, so detach it.
+
+   **Never wait on one gate: two at once** (the operator, 2026-12-06 16:51, who may raise it to four). While build
+   N's release runs, N+1 is made and its full lane started in a second tree; only then does the session wait. N+1 is
+   then rebased onto "Build N as released" and released with `--fast`. How: `docs/agent/ENVIRONMENT.md`, section 9,
+   "Two gates at once".
 7. The gate refuses the release if any test fails and reverts `BUILD_NUMBER`. That is the system working; read the
    failure, fix the cause rather than the test, and run it again. Build every replacement in memory, assert every
    anchor, then write all files; anchor on structure (a heading, a numbered item's prefix), not on last build's prose.
