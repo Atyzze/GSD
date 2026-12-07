@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-CONTRACT = "gsd-certified-1"
+CONTRACT = "gsd-certified-2"
 RULE = "a reading exists only where its seeds are certified"
 COMPLETED, FROZEN = "completed", "frozen"
 PASSES_REQUIRED = 2

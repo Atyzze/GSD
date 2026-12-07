@@ -22,9 +22,9 @@ COOLED = dict(LAW, dynamics=dict(LAW["dynamics"], cooling={"from_beta": 0.5, "ov
 LATTICES = (("square", "periodic_square_lattice"), ("cubic", "periodic_cubic_quotient"))
 
 
-def _policy(cap: int, budget: int = 10 ** 15) -> dict:
+def _policy(cap: int, budget: int = 10 ** 15, samples: int = 10 ** 6) -> dict:
     return dict(one_shot_policy(CAMPAIGN), work_budget=int(budget), max_sweeps_multiplier=int(cap), mean_degree_cap=16.0,
-                required_consecutive_passes=99,
+                required_consecutive_passes=99, min_effective_samples=samples,
                 given_start={"name": "random", "family": "random_mean_degree_4.0"},
                 more_given=[{"name": name, "family": family} for name, family in LATTICES])
 
@@ -59,10 +59,11 @@ def test_a_refused_seed_continued_from_its_saved_state_ends_where_one_straight_r
 
 def test_a_seed_stopped_by_its_budget_continues_on_the_same_branch():
     simulate = engine_door.simulate_of("rust")
-    wide = run_one_shot(LAW, 64, 5, one_shot=_policy(64), initial_multiplier=4, record_points=24, simulate=simulate)
+    wide = run_one_shot(LAW, 64, 5, one_shot=_policy(64, samples=8), initial_multiplier=4, record_points=24,
+                        simulate=simulate)
     units = [int(row["work_units"]) for row in wide["sampling_checkpoints"]]
-    first = run_one_shot(LAW, 64, 5, one_shot=_policy(64, budget=units[1] + 1), initial_multiplier=4, record_points=24,
-                         simulate=simulate)
+    first = run_one_shot(LAW, 64, 5, one_shot=_policy(64, budget=units[1] + 1, samples=8), initial_multiplier=4,
+                         record_points=24, simulate=simulate)
     assert first["rung_terminal"]["reason"] == "budget" and first["rung_terminal"]["final_multiplier"] == 8
     continued = run_one_shot(LAW, 64, 5, one_shot=_policy(16), initial_multiplier=16, record_points=24,
                              simulate=simulate, resume=_branch_of(first, 16))

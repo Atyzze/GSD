@@ -296,6 +296,11 @@ definition of certified; refused at the rung; the class unread; the score on cer
 (`docs/agent/PLAN_990.md`); the handoff's five minutes rewritten for the P0, its story moved to
 `docs/agent/HANDOFF_STORY.md`.
 
+**Made, 992: the checks settled** (C10, R5, T7 on known answers, `docs/readings/certificate_audit_1_judged.md`). The
+certificate was too strict: a law with an exact answer was certified in 8 runs of 54, its samples counted over the
+last chunk alone. Counted over the late run (gsd-certified-2): 37 of 54, and each early certification of 187's laws
+held to four times the length. R5 not borne out; T7 held.
+
 **Made, 991: run length** (the P0's C5 and C7, the branch in time). Zero temperature doubles its run; the confirming
 chunk fits the budget; a refused rung holds the ladder and runs on from each seed's own saved state; dex 187's record
 and census pinned. **Next** (`docs/agent/PLAN_991.md`, the order the operator agreed at 2026-12-06 23:04): 992 the

@@ -55,12 +55,20 @@ FROZEN_EDGES_KEPT = 0.999
 SPLIT_MIN_VALUES = 8
 
 
-def own_count(envelope: dict, name: str) -> dict | None:
+LAST_CHUNK = "last_chunk"
+LATE_RUN = "late_run"
+WINDOWS = (LAST_CHUNK, LATE_RUN)
+
+
+def own_count(envelope: dict, name: str, window: str = LATE_RUN) -> dict | None:
     trajectory = CL.trajectory(envelope, name)
     if len(trajectory) < 10:
         return None
     n = envelope["n"]
-    trajectory = _last_chunk(envelope, trajectory)
+    if window not in WINDOWS:
+        raise ValueError(f"a certificate counts over {' or '.join(WINDOWS)}, not {window!r}")
+    if window == LAST_CHUNK:
+        trajectory = _last_chunk(envelope, trajectory)
     late = trajectory[int(len(trajectory) * 0.4):]
     tau_observable = "energy"
     tau_points = integrated_autocorrelation_time([row["energy"] for row in late])
@@ -154,9 +162,9 @@ def own_activity(envelope: dict, name: str) -> dict:
             "late_edge_jaccard": overlap, "frozen": frozen}
 
 
-def own_certificate(envelope: dict, name: str) -> dict:
-    return {**(own_count(envelope, name) or {"tau_int_sweeps": None, "effective_samples": None,
-                                             "autocorrelation_observable": None}),
+def own_certificate(envelope: dict, name: str, window: str = LATE_RUN) -> dict:
+    return {**(own_count(envelope, name, window) or {"tau_int_sweeps": None, "effective_samples": None,
+                                                     "autocorrelation_observable": None}),
             "stationarity": own_drift(envelope, name), "activity": own_activity(envelope, name)}
 
 
@@ -222,12 +230,12 @@ def _worst(rows, key: str, pick) -> dict | None:
 
 
 def equilibration_certificate(envelope: dict, decide: list[str] | None = None,
-                              meet: list[str] | None = None) -> dict | None:
+                              meet: list[str] | None = None, window: str = LATE_RUN) -> dict | None:
     decide = list(decide) if decide is not None else CL.ran_names(envelope)
     meet = [name for name in (meet if meet is not None else decide) if name in decide]
     if len(CL.trajectory(envelope, decide[0] if decide else CL.FROM_EMPTY)) < 10:
         return None
-    chains = {name: own_certificate(envelope, name) for name in decide}
+    chains = {name: own_certificate(envelope, name, window) for name in decide}
     pairs = {pair_name(a, b): pair_certificate(envelope, a, b)
              for index, a in enumerate(meet) for b in meet[index + 1:]}
     counted = [(chains[name]["effective_samples"], name) for name in decide
@@ -249,10 +257,11 @@ def equilibration_certificate(envelope: dict, decide: list[str] | None = None,
             "structural_noise": _worst(list(pairs.values()), "structural_noise", min),
             "sweeps": envelope.get("sweeps"),
             "sweeps_multiplier": envelope.get("sweeps_multiplier", 1),
+            "window": window,
             "screen_name": "thermalization_screen_v3"}
 
 
-EVERY_CHAIN_CERTIFICATE = "every-chain-certificate-2"
+EVERY_CHAIN_CERTIFICATE = "every-chain-certificate-3"
 
 
 STRUCTURAL_NOISE_MIN_DOF = 2

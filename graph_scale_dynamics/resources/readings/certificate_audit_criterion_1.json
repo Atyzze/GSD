@@ -1,0 +1,32 @@
+{
+ "contract": "gsd-certificate-audit-criterion-1",
+ "committed_utc": "2026-12-07T00:05:00Z",
+ "question": "C10 and R5 of the P0 of 2026-12-06 19:14, with T7: is the equilibrium certificate too strict, or do the runs truly not converge; is the rest test badly conditioned for small drops; and do readings refused at the ceiling move when the run is longer.",
+ "seen_before": "One pilot run only: the known-answer law below at N=64, mean degree 3 (not one of the grid's), seed 0, under study 187's blind policy. The certificate refused it at x64 (the effective samples of two chains 14 and 13.9 under 16; the chain from empty and the given chain apart in the largest component's cycle rank density, 0.21 over 0.15), while its chain from empty ended at mean degree 3.06 against 3.0 known.",
+ "policy": "study 187's first blind campaign (study_187_design.json), its one-shot policy at each size: the eight starts, two passes in a row, 16 effective samples a chain, its structural limits; the budget lifted (1e15 units), so that only the checks stop a run; the cap x64 as 187 ran, and x256 (the longer chain's cap since 991) where named.",
+ "parts": {
+  "K": {
+   "what": "the known answer: one term, edge_count, in equilibrium at beta 1 (sweeps 12, add 0.4, delete 0.4, swap 0.2). The engine's moves are Metropolis-Hastings with the add and delete proposals balanced, so the graph it samples is G(n, p) with p = 1/(1 + e^c0), every edge apart; c0 is set from the mean degree asked, c0 = ln((n-1)/k - 1).",
+   "grid": {"n": [64, 256, 1024], "mean_degree": [2, 4, 8], "seeds": [0, 1, 2, 3, 4, 5], "cap": 64},
+   "K1": "The known answer is reached: at the end of every run, whatever its verdict, every chain's mean degree lies within 4 standard deviations of (n-1)p, the standard deviation that of G(n, p).",
+   "K2": "A sound certificate certifies at least 5 of the 6 seeds of every cell of the grid."
+  },
+  "B": {
+   "what": "187's equilibrium laws whose latest record at N=256 has every seed at the ceiling: the first 12 in the order of the sha256 of their id (certificate_audit_1_laws.json), seeds 0, 1 and 2, at the cap x64 and at x256.",
+   "B1": "Run again as 187 ran them (x64), they end at the ceiling again: at least 30 of the 36 runs.",
+   "B2": "Reported, not predicted: how many of the 36 runs at x256 are certified, and by which checks the rest fail.",
+   "B3": "T7, on the structure the checks read: for each seed certified at x256 but not at x64, each chain's end at x64 is set beside its end at x256. It held where every chain's mean degree moved by at most a tenth of itself (or 0.1 below 1) and its connected, two-core and largest component's cycle-rank fractions by at most the certificate's own structural limits (0.25, 0.25, 0.15)."
+  },
+  "C": {
+   "what": "187's zero-temperature laws whose latest record at N=256 has every seed at the ceiling: the first 12 in the same order, seeds 0, 1 and 2, at x64 and at x256, under 991's doubling.",
+   "C1": "Reported: how many of the 36 runs at x64 now certify (991's doubling), and at x256.",
+   "C2": "R5, on every chain that fails the rest test at a run's last check: it barely drops where its whole descent is at most 1% of its end energy's magnitude (or under 0.01 a node where the end energy is 0); it coarsens slowly where its late share is between 1% and 50% at each of its last two checks. R5 is borne out where both kinds are found among the refusals."
+  }
+ },
+ "judgement": {
+  "too_strict": "K1 holds and K2 fails: the certificate refuses runs that reached the known answer; each failing check is counted by its code and set beside its own noise in these runs.",
+  "not_converging": "K1 fails: the runs did not reach the known answer in their length.",
+  "sound": "K1 and K2 hold.",
+  "then": "A change to the certificate is made only where these known answers show the fault, it is named gsd-certified-2, and it is judged again on part K before it is adopted; B and C say what the change would let through of 187."
+ }
+}

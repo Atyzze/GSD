@@ -1,18 +1,18 @@
-# The next build is 992
+# The next build is 993
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 992, the checks settled
+## Where to begin: 993, the run over time
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-12-06 19:48: "planned for the next
 clean agent context to start from, not needing any further instructions beyond the archive itself"): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order: `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`
 ("In five minutes"), this page, **`docs/agent/PLAN_991.md` whole** (the order from 991 to 999 and why it is the
 safest), `docs/agent/CERTIFIED_READINGS.md` (the P0 of 2026-12-06 19:14: what happened, the root causes, C1 to C10,
-T1 to T9), `docs/build_notes/BUILD991_NOTES.md`, `docs/agent/PLAN_990.md` (each build's code, and what is recorded for
-later), and `CLAUDE.md`'s rules for a shared repository. 871 to 991 are made; 871 to 927 are on `main`; 928 (#65) to
-937 stand open, each on the one before; 938 to 991 were delivered as their archives alone.
+T1 to T9), `docs/build_notes/BUILD991_NOTES.md` and `BUILD992_NOTES.md`, `docs/agent/PLAN_990.md` (each build's code, and what is recorded for
+later), and `CLAUDE.md`'s rules for a shared repository. 871 to 992 are made; 871 to 927 are on `main`; 928 (#65) to
+937 stand open, each on the one before; 938 to 992 were delivered as their archives alone.
 
 **What is running** (2026-12-06 23:14 local). Nothing: study 187 stopped at 21:47:08Z on the operator's host
 (`/data/projects/GSD/187/main`, the fleet drained, PostgreSQL stopped cleanly, its scratch kept: 15,913 files, 17.21
@@ -21,14 +21,17 @@ bundle `study_187_2026-12-06T21-35-43Z`; the tree holds their record and census
 (`graph_scale_dynamics/resources/readings/study_187_record.json`, `study_187_certified_census.json`), not the files:
 ask for them again by name when a build needs them (997 does). Study 188 starts after 996, on the operator's word.
 
-**992, the checks settled.** C10: the equilibrium certificate audited on known answers (laws whose rest is known:
-the lattice keepers at beta far above their melting, the planted control, P1 from a torus) before any new data, so a
-seed certified in equilibrium is at rest and one refused is not. R5: the rest test's conditioning (the checks a
-seed's two passes read are not the same samples twice). T7: laws that end at the ceiling, run at double length, read
-within probe tolerance or stay refused. Where any of them changes the rule, it becomes `gsd-certified-2`, named in the
-notes with what moved. Where to look: `scaleflow/certified.py`, `scaleflow/equilibration.py`,
-`observability/two_chains.py`, `tests/unit/test_the_certificate_count_has_known_answers.py`,
-`tests/unit/test_the_certificate_s_fixes_have_known_answers.py`.
+**993, the run over time.** Every probe and the structure read at each check, on one deterministic grid (the chunk
+ends, which double where the run doubles), kept per seed and chain: the curve of change a reading came from, and its
+plateaus named where the readings hold between changes. With it, the twin starts' structural split measured against
+the chains' own spread along the run, not two snapshots against fixed limits (992's audit: 12 of 54 refusals of a
+known answer, mostly at N=64; `docs/readings/certificate_audit_1_judged.md`), judged again on part K of
+`certificate_audit_criterion_1.json` before it is adopted. C8 (a refused rung a gap with its note, "k of n
+certified"), C9 (the trend panel) and each term's share of the energy by its sign over the run (the + and - sides).
+Where to look: `scaleflow/one_shot.py` (the checks' rows), `measurements/certificate.py` (`structural_noise`,
+`pair_structure`), `scaleflow/equilibration.py` (`structural_thresholds`), `engine/summaries.py`,
+`resources/ui/candidate.html`. The probes' share of a seed's budget stands at a quarter until the operator says
+otherwise.
 
 **The first message of a new session**: say what 991 made in one sentence and that 992 is under way; ask for nothing
 until 997, which needs dex 187 and its bundle by name.
@@ -41,7 +44,7 @@ come first; a file is asked for by name, a command never.
 | build | what | done when |
 |---|---|---|
 | 991 | **Run length**: zero temperature doubles; the confirming chunk fits; a refused rung holds the ladder and runs on from its saved state; 187's record and census | made |
-| 992 | **The checks settled**: C10, R5, T7; a change is gsd-certified-2 | each against known answers |
+| 992 | **The checks settled**: C10 too strict, the count over the late run (gsd-certified-2); R5 not borne out; T7 held | made |
 | 993 | **The run over time**: probes on the chunk-end grid, plateaus, C8, C9, each term's share of the energy by sign | T5, T6 |
 | 994 | **A dex with verdicts**: v4, each seed's certificate and time grid, UTC times, 30-day expiry, the press's feedback and the register's history | T8 |
 | 995 | **One zone rule**, with or without a dex; the zone made solid | Z32's bracket |

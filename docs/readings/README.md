@@ -191,6 +191,12 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `graph_scale_dynamics/resources/readings/table_known_answers_judged.json` (`tools/table_known_answers.py`) and as a
   page here, `table_known_answers_judged.md`. The table's holds are made from it, by its rule
   (`graph_scale_dynamics/resources/calibration/table_rule_2.json`).
+* The certificate audited on known answers (992, `tools/certificate_audit.py`): its criterion,
+  `graph_scale_dynamics/resources/readings/certificate_audit_criterion_1.json`, committed at 2026-12-07 00:05Z before
+  any of its runs; 187's laws it drew, `graph_scale_dynamics/resources/readings/certificate_audit_1_laws.json`; its runs,
+  `graph_scale_dynamics/resources/readings/certificate_audit_1_runs.json`; judged as a page here,
+  `certificate_audit_1_judged.md` (C10 too strict: a law with an exact answer certified in 8 runs of 54 with each
+  chain's samples counted over the last chunk, 37 of 54 over the late run, the rule since 992; R5 not borne out).
 
 ## The code's other inputs
 

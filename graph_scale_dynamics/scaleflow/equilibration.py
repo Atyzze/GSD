@@ -496,9 +496,10 @@ def _rung_stationarity(cert: dict | None) -> dict | None:
 
 
 def chains_health(envelope: dict, policy: dict | None = None, numerics_ok: bool = True) -> dict:
-    from graph_scale_dynamics.measurements.certificate import equilibration_certificate
+    from graph_scale_dynamics.measurements.certificate import LATE_RUN, equilibration_certificate
     chosen = deciding_chains(envelope, policy)
-    cert = (equilibration_certificate(envelope, chosen["decide"], chosen["meet"])
+    window = str((policy or {}).get("certificate_window") or LATE_RUN)
+    cert = (equilibration_certificate(envelope, chosen["decide"], chosen["meet"], window)
             if numerics_ok and chosen["decide"] else None)
     if cert is not None:
         cert["twin_chains"] = list(chosen["twin_chains"])

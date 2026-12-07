@@ -83,7 +83,20 @@ still read every seed, because what the ladder does with a refused rung is C7's.
 (`law_starts_reading`, which the depth bar, the steady gate and the known-result gate read) is gated. A start whose
 seeds ran past the mean-degree cap still reads `full`: the cap is what was measured, and no probe value is taken.
 
-## Left, in order (the plan: `docs/agent/PLAN_990.md`)
+## Made in 991 and 992
+
+- **991**: C5 (zero temperature doubles; the confirming chunk fits; T2) and C7 (a refused rung holds the ladder and
+  runs a longer chain from each seed's saved state), `docs/build_notes/BUILD991_NOTES.md`.
+- **992**: C10, R5 and T7 audited on known answers (`docs/readings/certificate_audit_1_judged.md`). **C10: too strict.**
+  A law whose stationary graph is known exactly (edge_count alone, G(n, p)) reached its answer in all 54 runs and was
+  certified in 8: each chain's effective samples were counted over the last chunk alone, often a few dozen sweeps.
+  Since 992 they are counted over the late run (gsd-certified-2): 37 of 54, and every early certification of 187's
+  laws held its structure to four times the length. What is left: the twin starts' structural split is read on two
+  single snapshots against fixed limits, which at N=64 refuses the known answer 12 times in 54 (993 records the
+  structure along the run, so its noise can be measured). **R5: not borne out** on 187's sample: the rest refusals
+  coarsen slowly (62), none barely drops. **T7**: no seed certified only at x256 had moved from its x64 structure.
+
+## Left, in order (the plan: `docs/agent/PLAN_991.md`)
 
 | # | change | done when |
 |---|---|---|

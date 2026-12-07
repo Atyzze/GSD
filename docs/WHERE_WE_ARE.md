@@ -1,4 +1,4 @@
-# Where we are, at build 991
+# Where we are, at build 992
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -38,6 +38,7 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 **Nothing.** Study 187 ran on 969 on your host from 2026-12-05 22:07Z and stopped at 21:47:08Z on the 6th: the fleet drained, PostgreSQL stopped cleanly, its scratch kept (15,913 files, 17.21 GiB). Keep its folder and scratch until 997 heals its dex.
 **Its record is pinned (991)**, the base a new study is read against: dex 187 of 21:41Z holds 376 laws, 352 read, 170 zones, 39 classes under scheme 916 (`study_187_record.json`). How much of it the rule of 989 lets through, from each law's latest record in the bundle of 21:35Z (4,070 laws): at zero temperature 87% of sizes are certified at N=64, 74% at 4,096, 55% at 65,536; in equilibrium 44%, 32% and 16% (`study_187_certified_census.json`). The P0 read "near a quarter" in equilibrium because it counted completed seeds only; a frozen seed also certifies. Of 352 classed laws, 23 ran both class sizes in these records and 6 are certified at both.
 Every reading of 187, and of every study before it, is unverified prior data since 989: kept as a test corpus and the baseline a heal is read against, never as truth.
+**The checks audited (992)**: a law whose answer is known exactly was certified in 8 runs of 54 though every run reached it, its samples counted over the run's last chunk alone. Counted over the late run (gsd-certified-2), 37 of 54; each early certification of 187's laws held its structure to four times the length. The rest test's refusals were real (slow coarsening), and the longer chain of 991 certifies most of them (`docs/readings/certificate_audit_1_judged.md`).
 
 ## What they show
 
@@ -67,12 +68,12 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **Every rule study 188 runs under is made final first** (`docs/agent/PLAN_991.md`, as you agreed at 23:04): 992 the checks settled (C10, R5, T7 on known answers); 993 the run over time (probes at each check, plateaus, refusals drawn as gaps, the + and - sides of the energy over the run); 994 a dex with verdicts (each seed's certificate and time grid, UTC times, the 30-day expiry, and a "write the dex now" that answers at once and shows what grew); 995 one zone rule with or without a dex; 996 study 188 designed, blind, its criterion first. **Then you start 188 on your host.** 997 heals dex 187 and sets it beside its record and 188 (T1 pressed there); 998 merges the best of both and opens the draw mix; 999 hands over 1000 to 1007.
+1. **Every rule study 188 runs under is made final first** (`docs/agent/PLAN_991.md`, as you agreed at 23:04): 992 the checks settled (made: the certificate was too strict and counts over the late run now); 993 the run over time (probes at each check, plateaus, refusals drawn as gaps, the + and - sides of the energy over the run); 994 a dex with verdicts (each seed's certificate and time grid, UTC times, the 30-day expiry, and a "write the dex now" that answers at once and shows what grew); 995 one zone rule with or without a dex; 996 study 188 designed, blind, its criterion first. **Then you start 188 on your host.** 997 heals dex 187 and sets it beside its record and 188 (T1 pressed there); 998 merges the best of both and opens the draw mix; 999 hands over 1000 to 1007.
    Starting 188 after 996 rather than now means its data never needs a heal: a rule changed after a study starts makes its readings prior data again, as 989 did to 187's.
 
 ## The decision in front of you
 
-1. **Nothing waits on you until 996.** 991 is the first of the order you agreed at 23:04; it changes how long runs are and what a refused rung does on your host (`docs/build_notes/BUILD991_NOTES.md`).
+1. **Nothing waits on you until 996.** 991 and 992 are the first of the order you agreed at 23:04: how long runs are and what a refused rung does (991), and an equilibrium seed at its answer certified where it was refused (992).
 2. **Standing at their defaults until you say otherwise**: the probes' share of a seed's budget along its run (a quarter to begin, then priced from the law's lower rungs); 188's law budget (2,500 laws in four batches on new search seeds, as 187 drew); a dex reading current for 30 days after its last verification, then kept as history.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
 4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown; 995 asks again); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.

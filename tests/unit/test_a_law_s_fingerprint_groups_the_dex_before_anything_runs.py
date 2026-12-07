@@ -140,9 +140,13 @@ def test_a_fingerprint_is_read_from_a_law_s_eight_chains_as_the_fleet_reads_them
                                 simulate=engine_door.simulate_of("rust"))
         metrics, _ = analyze_one_shot_envelope(envelope, seed=seed)
         rows.append({"n": 64, "seed": seed, "metrics": metrics})
-    assert [row["metrics"]["health"]["rung_terminal"]["reason"] for row in rows] == ["ceiling", "completed", "completed"]
+    assert [row["metrics"]["health"]["rung_terminal"]["reason"] for row in rows] == ["completed"] * 3, (
+        "since 992 the certificate counts over the late run, and seed 0, at the ceiling before, is certified")
     given = (spec.get("sampling_contract") or {}).get("given_starts")
-    refused = F.of_chains(two_chains.chains_per_rung(rows, given), 64)
+    health = dict(rows[0]["metrics"]["health"], rung_terminal=dict(rows[0]["metrics"]["health"]["rung_terminal"],
+                                                                    reason="ceiling"))
+    stopped = [dict(rows[0], metrics=dict(rows[0]["metrics"], health=health)), *rows[1:]]
+    refused = F.of_chains(two_chains.chains_per_rung(stopped, given), 64)
     assert {cell["state"] for cell in refused["starts"].values()} == {F.UNREAD}, (
         "a seed at the ceiling refuses its rung: no start is read from it")
     chains = two_chains.chains_per_rung(rows[1:], given)
