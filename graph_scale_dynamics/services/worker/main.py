@@ -293,6 +293,10 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
         return oom_evidence.attempt_class(fallback, verdict)
 
     try:
+        from graph_scale_dynamics.services.worker.branch import seed_the_branch
+        branch_note = seed_the_branch(repo, blobs, child_payload)
+        if branch_note:
+            log.write("branch_in_time", job=str(job["job_id"])[:16], said=branch_note)
         job_file.write_text(json.dumps(child_payload), encoding="utf-8")
         stdout_handle, error_handle = stdout_file.open("wb"), error_file.open("wb")
         work_groups.pin_to_work(repo)

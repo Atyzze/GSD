@@ -457,7 +457,9 @@ def frozen_twice(history: list[dict]) -> bool:
     return len(history) >= 2 and chunk_frozen(history[-1]) and chunk_frozen(history[-2])
 
 
-def next_multiplier(policy: dict, current: int, cert: dict, cap: int) -> int:
+def next_multiplier(policy: dict, current: int, cert: dict, cap: int, regime: str | None = None) -> int:
+    if regime == "zero_temperature":
+        return min(int(cap), max(int(current) + 1, 2 * int(current)))
     target_eff = float(policy.get("min_effective_samples", 8))
     eff = cert.get("effective_samples")
     sized = 2 * current

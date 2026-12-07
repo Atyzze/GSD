@@ -5,6 +5,10 @@ from graph_scale_dynamics.decisions.engine import PROBES, Rung
 
 def rung_from_entry(n: int, entry: dict, seeds=(), structure: dict | None = None, *,
                     longer_chain: bool = False) -> Rung | None:
+    if isinstance(entry.get("refused_rung"), dict) and entry["refused_rung"].get("refused"):
+        return Rung(n=int(n), mean_degree=None, seeds_measured=int(entry.get("measurement_seed_count") or 0),
+                    seeds=tuple(seeds), structure=dict(structure or {}), longer_chain=bool(longer_chain),
+                    refused=dict(entry["refused_rung"]))
     if entry.get("mean_degree") is None:
         return None
     probes = {}

@@ -536,9 +536,23 @@ A study's record from its dex (`research/study_record.py`, contract `gsd-study-r
 science, every law's eight words at its size and at the size above as letters, its scheme 916 class and its zone,
 and every zone's status, centre and edges. `--write` writes `study_<study>_record.json` into
 `graph_scale_dynamics/resources/readings/` (185's, from dex 185, is the reference 186 is read against);
-`--against` compares a dex with a committed record word by word and exits 1 on any difference.
+`--against` compares a dex with a committed record word by word and exits 1 on any difference. The dex is a
+`dex.json`, a dex folder or its `.tar.zst`, of any contract `operations/dex.py` reads (991: 187's record, from
+dex 187, is the base a study started on 991 or later is read against).
 
-    python3 tools/study_record.py <dex.json> --study <id> [--write] [--against <record.json>]
+    python3 tools/study_record.py <dex.json | dex folder | dex .tar.zst> --study <id> [--write] [--against <record.json>]
+
+## tools/certified_census.py
+
+How much of a study the rule of 989 would have let through (`research/certified_census.py`, contract
+`gsd-certified-census-1`): each law's latest decision record of each size, read from the bundle's decisions table,
+counted by regime and N twice: certified (every seed ended completed or frozen) and completed only (how the P0
+handover counted). Beside them, the classed laws whose two class sizes are in those records and how many are
+certified at both. The campaigns the decision engine does not decide (the zone search, the dex's verify, the push)
+write no decision, so their seeds are not in it. `--write` writes the census into
+`graph_scale_dynamics/resources/readings/` (991: `study_187_certified_census.json`).
+
+    python3 tools/certified_census.py <bundle | bundle folder | bundle .tar.zst> [--write <file name>]
 
 ## tools/starts_bundle.py
 

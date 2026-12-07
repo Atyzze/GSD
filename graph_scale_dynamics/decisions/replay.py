@@ -29,7 +29,8 @@ def rungs_from_inputs(rows: list) -> list:
                           measured_se=dict(row.get("measured_se") or {}),
                           small_world_fraction=row.get("small_world_fraction"),
                           valid_fractions=dict(row.get("valid_fractions") or {}),
-                          giant_mean_degree=row.get("giant_mean_degree")))
+                          giant_mean_degree=row.get("giant_mean_degree"),
+                          refused=(dict(row["refused"]) if isinstance(row.get("refused"), dict) else None)))
     return rungs
 
 

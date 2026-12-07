@@ -179,6 +179,7 @@ def _rung_cell(campaign_spec: dict, n: int, summary: dict, state: dict) -> dict:
         "log_diameter_unknown": summary.get("log_diameter_unknown"),
         "equilibration_structural_split": summary.get("equilibration_structural_split"),
         "couplings": summary.get("couplings"),
+        **({"refused_rung": summary["refused_rung"]} if isinstance(summary.get("refused_rung"), dict) else {}),
     }
     _with_small_world(cell, summary)
     for probe in PROBES:

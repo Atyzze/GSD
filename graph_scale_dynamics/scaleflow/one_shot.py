@@ -214,8 +214,12 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             terminal_reason = "completed" if passed else "ceiling"
             break
         cert = health.get("equilibration") or {}
-        following = eq.next_multiplier(one_shot, multiplier, cert, cap)
+        following = eq.next_multiplier(one_shot, multiplier, cert, cap, health.get("regime"))
         predicted = predicted_chunk_units(history, envelope, declared_sweeps * following, int(n))
+        if int(history[-1]["work_units"]) + predicted > budget and consecutive >= 1:
+            fitting = confirming_chunk(history, envelope, declared_sweeps, int(n), multiplier, following, budget)
+            if fitting is not None:
+                following, predicted = fitting
         if int(history[-1]["work_units"]) + predicted > budget:
             terminal_reason = "budget"
             break
@@ -268,6 +272,8 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         envelope["rung_terminal"]["resumed"] = {"attempts_before": attempts_before,
                                                 "seconds_before": spent_seconds,
                                                 "chunks_before": len(resume.get("history") or [])}
+        if isinstance(resume.get("branch"), dict):
+            envelope["rung_terminal"]["branch"] = dict(resume["branch"])
     return envelope
 
 
@@ -306,6 +312,16 @@ def predicted_chunk_units(history: list[dict], envelope: dict, target_sweeps: in
     if moves <= 0 or coming <= 0:
         return 0
     return -(-units * coming // moves)
+
+
+def confirming_chunk(history: list[dict], envelope: dict, declared_sweeps: int, n: int, current: int,
+                     wanted: int, budget: int) -> tuple[int, int] | None:
+    room = int(budget) - int(history[-1]["work_units"])
+    for multiplier in range(int(wanted) - 1, int(current), -1):
+        predicted = predicted_chunk_units(history, envelope, int(declared_sweeps) * multiplier, int(n))
+        if predicted <= room:
+            return multiplier, predicted
+    return None
 
 
 def work_record(history: list[dict], budget: int, one_shot: dict, refused: int | None,

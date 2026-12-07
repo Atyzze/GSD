@@ -3,7 +3,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import math
-from dataclasses import asdict, dataclass, field, fields
+from dataclasses import asdict, dataclass, field, fields, replace
 
 from graph_scale_dynamics.decisions import gates as G
 from graph_scale_dynamics.decisions import structure_gate as SG
@@ -99,18 +99,19 @@ class Policy:
     ledger_counts_priced: bool = False
     learn_in_batches_of: int = 100
     first_multipliers: tuple = ()
+    one_shot_cap: int = 64
     spec_decides: str = ""
 
     @classmethod
     def from_spec(cls, spec: dict) -> "Policy":
         block = in_today_s_fields((((spec or {}).get("engine") or {}).get("policy")) or {})
-        known = {f.name for f in fields(cls)} - {"spec_decides", "first_multipliers"}
+        known = {f.name for f in fields(cls)} - {"spec_decides", "first_multipliers", "one_shot_cap"}
         unknown = sorted(set(block) - known)
         if unknown:
             raise ValueError(f"engine.policy declares fields the engine does not have: {unknown}")
         freeze = lambda v: tuple(freeze(x) for x in v) if isinstance(v, (list, tuple)) else v
         return cls(**{key: freeze(value) for key, value in block.items()}, spec_decides=spec_decides(spec),
-                   first_multipliers=first_multipliers_of(spec))
+                   first_multipliers=first_multipliers_of(spec), one_shot_cap=one_shot_cap_of(spec))
 
     def first_multiplier(self, n: int) -> int:
         return int(dict(self.first_multipliers).get(int(n), 1))
@@ -223,6 +224,7 @@ class Rung:
     small_world_fraction: float | None = None
     valid_fractions: dict = field(default_factory=dict)
     giant_mean_degree: float | None = None
+    refused: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -256,6 +258,12 @@ def first_multipliers_of(spec: dict | None) -> tuple:
     return tuple(sorted(out))
 
 
+def one_shot_cap_of(spec: dict | None) -> int:
+    sampling = (spec or {}).get("sampling_contract") or {}
+    declared = sampling.get("max_sweeps_multiplier", ((spec or {}).get("policy") or {}).get("max_sweeps_multiplier", 64))
+    return max(1, int(declared)) if isinstance(declared, int) and not isinstance(declared, bool) else 64
+
+
 def is_engine_campaign(spec: dict) -> bool:
     return (((spec or {}).get("engine") or {}).get("contract")) == ENGINE_VERSION
 
@@ -269,7 +277,8 @@ FIELDS_BEFORE = {today: former for former, today in FORMER_FIELDS.items()}
 def in_today_s_fields(block: dict) -> dict:
     return {FORMER_FIELDS.get(key, key): value for key, value in dict(block or {}).items()}
 SET_FIELDS = (("fact_sizes_in_a_row", 0), ("one_die", False), ("nothing_read_piece_share", 0.0),
-              ("cut_gate", False), ("longer_chain_budget_scale", 1.0), ("ledger_counts_priced", False))
+              ("cut_gate", False), ("longer_chain_budget_scale", 1.0), ("ledger_counts_priced", False),
+              ("one_shot_cap", 64))
 SPEC_DECIDES_WHEN = ("hold_structure", "lattice_chains_meet")
 SPEC_DECIDES_SAMPLING = ("required_consecutive_passes", "max_sweeps_multiplier", "given_starts", "given_start",
                          "given_start_by_law", "given_start_rule", "one_shot", "hold_structure",
@@ -451,6 +460,75 @@ def _growth(sizes: list[tuple[int, float]]) -> float:
     return 0.0 if spread <= 0 else sum((x - mx) * (y - my) for x, y in points) / spread
 
 
+REFUSED = "refused"
+LONGER_CHAIN = "longer_chain"
+LONGER_CHAIN_CAP_FACTOR = 4
+DEGREE_CAP = "DEGREE_CAP"
+
+
+def every_seed_at_the_cap(rung: Rung) -> bool:
+    block = rung.refused or {}
+    ends = block.get("ends") or {}
+    return bool(ends) and set(ends) == {DEGREE_CAP} and int(block.get("certified") or 0) == 0
+
+
+def refused_rung(rungs) -> Rung | None:
+    return next((rung for rung in sorted(rungs or (), key=lambda r: r.n)
+                 if rung.refused and not every_seed_at_the_cap(rung)), None)
+
+
+def read_rungs(rungs, policy: Policy) -> list:
+    out = []
+    for rung in sorted(rungs or (), key=lambda r: r.n):
+        if not rung.refused:
+            out.append(rung)
+        elif every_seed_at_the_cap(rung):
+            out.append(replace(rung, mean_degree=float(policy.dense_cap), refused=None))
+    return out
+
+
+def held_at_a_refused_rung(decision: "Decision") -> bool:
+    return bool((decision.facts or {}).get("refused_rung")) and decision.rule in (REFUSED, LONGER_CHAIN)
+
+
+def longer_chain_needs(rung: Rung, policy: Policy) -> dict:
+    cap = LONGER_CHAIN_CAP_FACTOR * int(policy.one_shot_cap)
+    rates = [seed.work_units / seed.final_multiplier for seed in rung.seeds
+             if isinstance(seed.work_units, int) and isinstance(seed.final_multiplier, int) and seed.final_multiplier > 0]
+    budget = int(policy.work_budget(int(rung.n)))
+    needs = int(math.ceil(max(rates) * cap)) if rates else budget
+    return {"multiplier": longer_chain_multiplier(rung, policy), "to_multiplier": cap, "needs": needs,
+            "budget": budget, "budget_scale": max(1.0, needs / budget) if budget > 0 else 1.0,
+            "rate_a_multiplier": int(math.ceil(max(rates))) if rates else None}
+
+
+def at_a_refused_rung(law: str, rungs, policy: Policy, notes=()) -> "Decision | None":
+    rung = refused_rung(rungs)
+    if rung is None:
+        return None
+    block = dict(rung.refused or {})
+    n = int(rung.n)
+    words = str(block.get("words") or f"refused ({block.get('seeds')} seeds certified)")
+    facts = {"refused_rung": block}
+    ends = block.get("ends") or {}
+
+    def stop(reason: str) -> Decision:
+        return Decision(law=law, action=STOP, rule=REFUSED, reason=reason, at_n=n, next_n=None,
+                        facts=facts, observations=notes)
+    if ends.get(DEGREE_CAP):
+        return stop(f"N={n:,} {words}: {int(ends[DEGREE_CAP])} of its seeds reached the mean-degree cap and the "
+                    f"others did not, so the size reads as no one graph; parked with everything it measured kept")
+    if rung.longer_chain:
+        return stop(f"N={n:,} {words}, and its longer chain did not come to rest either: parked with everything it "
+                    f"measured kept, each seed's last state kept for a longer branch of the same run")
+    needs = longer_chain_needs(rung, policy)
+    return Decision(law=law, action=RUN_NEXT, rule=LONGER_CHAIN,
+                    reason=(f"N={n:,} {words}: the same seeds once more as a longer chain, each from its last saved "
+                            f"state where it is kept, to x{needs['to_multiplier']} at most, which its own seeds' rate "
+                            f"prices at {needs['needs']:,} units of work; no size above it is bought until it reads"),
+                    at_n=n, next_n=n, priority=2, facts=dict(facts, longer=needs), observations=notes)
+
+
 def longer_chain_multiplier(rung: Rung, policy: Policy) -> int:
     ran = [int(seed.final_multiplier) for seed in rung.seeds if isinstance(seed.final_multiplier, int)]
     return 2 * max(1, max(ran + [policy.first_multiplier(int(rung.n))]))
@@ -502,6 +580,9 @@ def decide(law: str, rungs, policy: Policy = Policy(), *, failed_seeds: dict | N
     decision = _decide(law, rungs, policy, failed_seeds=failed_seeds, standing=standing,
                        deep_lane_in_flight=deep_lane_in_flight, failed_analyses=failed_analyses,
                        evidence_failed=evidence_failed, graphs_to_n=graphs_to_n, past_budget_seeds=past_budget_seeds)
+    if held_at_a_refused_rung(decision):
+        return _with_lane(decision, policy, standing)
+    rungs = read_rungs(rungs, policy)
     decision = _salt(law, policy, decision, deep_lane_in_flight, rungs=rungs)
     decision = _gate(law, sorted(rungs, key=lambda r: r.n), policy, decision, gate or {})
     if whole_law:
@@ -913,6 +994,10 @@ def _decide(law: str, rungs, policy: Policy = Policy(), *, failed_seeds: dict | 
                                 "decided"),
                         at_n=top_n, next_n=None, facts={"evidence_failed": str(evidence_failed)[:500]},
                         observations=notes)
+    held = at_a_refused_rung(law, rungs, policy, notes)
+    if held is not None:
+        return held
+    rungs = read_rungs(rungs, policy)
     if not rungs:
         return make(RUN_NEXT, "start", "no rung measured yet", next_n=ladder[0])
     top = rungs[-1]

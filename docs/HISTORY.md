@@ -2565,6 +2565,44 @@ made; a time without a Z is the operator's local time.
   themselves so far"; "more memory = higher N, it has to fit in RAM ... whos capped at 92GB, seems to have been enough
   for now". A change to the engines is a science change like any other: explained, re-anchored in the freeze manifest,
   read against the reference the dexes hold.
+* **One roadmap, a blind study read against the seeded dex, and the + and - sides** (22:17, with the build archive
+  of 990 and the two handovers, the P0 and "GSD handover - local packing probe and recording along the chain"):
+  "which of these two hand overs have been adressed so far"; "merge all proposed build plans please into 1 road map
+  ... 8 builds to make, and then another hand over build for the next 8"; "what to rework first when the goal is to
+  first be able to start collecting new data in a new study from blind/scratch-empty and then compared against the
+  already seeded dex weve been carrying, how do their numbers differ?"; "a heal/merge of best data of both ... it
+  finds the middle way and establishes the common ground between all the mapped domains tested so far which becomes
+  and active on going exploration of adding new terms to add into the draw mix, or even increasing the number of
+  amount of terms combined"; and "did we forget/note about that option to want to see the term visaulized in its two
+  energetic +- groups? to see which terms are being pitched against each other in terms of energetic balance that
+  will self eqalize over time according to the hamiltionian?" Answered at 991: the P0's gate made at 989, the rest
+  and the packing handover in the order of `docs/agent/PLAN_991.md`; the + and - sides at 993 and 1006.
+* **Clean data, the run over time, the record for the record** (22:44, with study 187's last bundle and dex): "in
+  2-4 builds I want to be able to start a new study with the new clean data set without the thermalization
+  inaccuracy flaw in it, and better tracking all the data of the probes/values over a certain time grid so we can say
+  something about evolution over time on top of its end final state, where there perhaps areas of stability in
+  between?"; "we dont need to rush it"; "technically all these probes are tiny sneks their behavior in this
+  environment being analyzed ... but lets not muddle the science, though in the scope of game design, a note to
+  take"; "I want to establish the previous record, for the record, so we have that base to compare against"; and of
+  the dex press, "cant believe how many times I had clicked ths button, but still didnt see a new dex created ...
+  some basic stats would be nice to get as feedback in these syncs, to see the numbers grow over time ... which class
+  become known when and in what order". The record and its census are pinned at 991; the time grid is 993's; the
+  press's feedback and the register's history 994's.
+* **Build on** (22:51, with 187's supervisor log: the study stopped at 21:47:08Z, its scratch kept): "we have
+  everything needed to make for all these builds, I'll let you keep going until you're finished ... build build,
+  agreed with all the latest recommendations so far".
+* **The most stable base first** (23:04): "you may drop the rush for a new build, rather, build for what creates the
+  most stable reliable base, whatever order that may be, but thus very forward looking and I dont want to press on a
+  short term goal, if we can start our new study later, but from a more solid base, then also good". Answered: yes,
+  the safest order makes every rule 188 runs under final before it starts (996), so its data never needs a heal.
+* **The values of the code and the documents** (23:14): "correctness and reliability & transparency are/should~be
+  core values of the code base/docs", "educational/scientific value as an almost automatic side result of the above
+  conditions"; and "perhaps we may benefit from using more/additional worker threads for making builds that can be
+  done concurrently because theyre in different regions of the code base that are idenitified as isolated from the
+  other on going changes being applied, a map/graph of our entire code base starting from main.py as the entry
+  point/root-tree of connections to then regions in a big tree in terms of functionality and how many cross
+  long-links there are between all the leaves/zones ... its 'dimensionality' xd but a static frozen state one".
+  Recorded in `docs/agent/PLAN_991.md` and `docs/ROADMAP.md` ("The project's own map").
 * **985 to 990 on GitHub** (2026-12-07 04:24: "can you check with github and make sure the latest builds are merged
   there too?"). `main` held 984 (#97); 985 to 990 had gone to the operator as their archives alone, made from 984's
   archive without what `main` gained after it. They went up together as `build-990` on `main` at 984, one commit a

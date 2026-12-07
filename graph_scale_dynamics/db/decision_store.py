@@ -37,7 +37,7 @@ LAW_IDLE_SQL = ("NOT EXISTS(SELECT 1 FROM jobs j WHERE j.campaign_id=c.campaign_
                 "AND NOT EXISTS(SELECT 1 FROM candidate_evidence_rebuilds r WHERE r.campaign_id=c.campaign_id "
                 "AND r.candidate_id=c.candidate_id AND r.status IN ('queued','leased'))")
 LONGER_CHAIN_STAGE = "longer"
-LONGER_CHAIN_CAP_FACTOR = 4
+from graph_scale_dynamics.decisions.engine import LONGER_CHAIN_CAP_FACTOR
 UNDECIDABLE_PASSES = 5
 UNDECIDABLE_SECONDS = 3600.0
 FIXED_ERROR_SECONDS = 60.0
@@ -334,6 +334,12 @@ class DecisionStore:
         return self._contracts[campaign_id]
 
     def law_evidence(self, campaign_id: str, law: str) -> dict:
+        found = self._law_evidence(campaign_id, law)
+        if found.get("entries") and "longer_chains" not in found:
+            found["longer_chains"] = self.longer_chains(campaign_id, law)
+        return found
+
+    def _law_evidence(self, campaign_id: str, law: str) -> dict:
         from graph_scale_dynamics.decisions.evidence import (
             _b143_rung_sampling_state, _build_four_rung_phenotype, _rung_cell)
         from graph_scale_dynamics.scheduling.base_block import base_sizes
@@ -716,18 +722,35 @@ class DecisionStore:
 
     def _longer_chain(self, campaign_id: str, law: str, n: int, *, to: int | None = None) -> dict:
         from graph_scale_dynamics.scheduling.job_creation import initial_sweeps_multiplier, one_shot_policy
+        from graph_scale_dynamics.services.worker.branch import RESUME_FROM
         one_shot = one_shot_policy(self.spec, int(n), law, (self.repo.candidate(law, campaign_id) or {}).get("spec"))
+        runs = [m for m in best_runs(self._law_measurements(campaign_id, law)) if int(m.get("n") or 0) == int(n)]
+        cap = LONGER_CHAIN_CAP_FACTOR * int(one_shot["max_sweeps_multiplier"])
         if to is not None:
             initial = int(to)
         else:
             ran = max([int((((m.get("metrics") or {}).get("health") or {}).get("rung_terminal") or {})
-                           .get("final_multiplier") or 1)
-                       for m in best_runs(self._law_measurements(campaign_id, law)) if int(m.get("n") or 0) == int(n)]
+                           .get("final_multiplier") or 1) for m in runs]
                       + [initial_sweeps_multiplier(self.spec, int(n))])
-            initial = 2 * max(1, ran)
-        one_shot["max_sweeps_multiplier"] = max(initial, LONGER_CHAIN_CAP_FACTOR * int(one_shot["max_sweeps_multiplier"]))
+            initial = min(2 * max(1, ran), cap)
+        one_shot["max_sweeps_multiplier"] = max(initial, cap)
+        saved = self.saved_states(runs) if to is None else {}
         return {"sweeps_multiplier": initial, "stage_prefix": LONGER_CHAIN_STAGE,
-                "execution_overrides": {"one_shot": one_shot}}
+                "execution_overrides": {"one_shot": one_shot, **({RESUME_FROM: saved} if saved else {})}}
+
+    def saved_states(self, runs: list) -> dict:
+        out = {}
+        for run in runs:
+            source = run.get("input_artifact")
+            if not source or run.get("seed") is None:
+                continue
+            row = self.repo.conn.execute(
+                "SELECT cp.artifact_hash AS digest FROM artifact_retention raw JOIN artifact_retention cp "
+                "ON cp.artifact_hash=raw.checkpoint_artifact WHERE raw.artifact_hash=? "
+                "AND cp.body_state IN ('present','transient')", (str(source),)).fetchone()
+            if row is not None:
+                out[str(int(run["seed"]))] = {"artifact": str(row["digest"]), "input": str(source)}
+        return out
 
     def _law_state(self, campaign_id: str, law: str, *, lock: bool = False) -> str | None:
         row = self.repo.conn.execute(

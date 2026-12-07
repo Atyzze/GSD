@@ -1,47 +1,54 @@
-# The next build is 991
+# The next build is 992
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 991, run length and the branch in time
+## Where to begin: 992, the checks settled
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-12-06 19:48: "planned for the next
 clean agent context to start from, not needing any further instructions beyond the archive itself"): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order: `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`
-("In five minutes"), this page, **`docs/agent/CERTIFIED_READINGS.md` whole** (the operator's P0 of 2026-12-06 19:14:
-what happened, the root causes, what 989 made and what is left, the tests, the six decisions), **`docs/agent/PLAN_990.md`
-whole** (the builds from 991, each with where to look in the code, and what is recorded for later), and `CLAUDE.md`'s
-rules for a shared repository. 871 to 990 are made; 871 to 984 are on `main` (983 and 984 merged as #97 on
-2026-12-06); 985 to 990 went up together on `build-990`, one commit a build, theirs to merge; 971 to 982, another
-context's candidates, were never pushed and are held by 983, which repaired and gated them. A session from an archive
-compares its pages with `main` before it writes what GitHub holds. 984 and 990 are handovers, documents only; 985 the
-door; 986 starts by choice; 987 the law's controls by start; 988 the dex as the root; 989 a reading only where its
-seeds are certified.
+("In five minutes"), this page, **`docs/agent/PLAN_991.md` whole** (the order from 991 to 999 and why it is the
+safest), `docs/agent/CERTIFIED_READINGS.md` (the P0 of 2026-12-06 19:14: what happened, the root causes, C1 to C10,
+T1 to T9), `docs/build_notes/BUILD991_NOTES.md`, `docs/agent/PLAN_990.md` (each build's code, and what is recorded for
+later), and `CLAUDE.md`'s rules for a shared repository. 871 to 991 are made; 871 to 927 are on `main`; 928 (#65) to
+937 stand open, each on the one before; 938 to 991 were delivered as their archives alone.
 
-**What is running** (2026-12-06 20:39 local). Study 187 on 969 on the operator's host (`/data/projects/GSD/187/main`,
-since 2026-12-05 22:07:17Z), its zoning done, pushing and drawing blind; every reading in it is prior data since 989.
-Its newest dex is `dex_187_2026-12-06T18-23-58Z`. A build goes into a folder only with every service of it at once,
-and only on the operator's word.
+**What is running** (2026-12-06 23:14 local). Nothing: study 187 stopped at 21:47:08Z on the operator's host
+(`/data/projects/GSD/187/main`, the fleet drained, PostgreSQL stopped cleanly, its scratch kept: 15,913 files, 17.21
+GiB). Keep its folder and scratch until 997 heals its dex. Its last dex is `dex_187_2026-12-06T21-41-32Z` and its last
+bundle `study_187_2026-12-06T21-35-43Z`; the tree holds their record and census
+(`graph_scale_dynamics/resources/readings/study_187_record.json`, `study_187_certified_census.json`), not the files:
+ask for them again by name when a build needs them (997 does). Study 188 starts after 996, on the operator's word.
 
-**The first message of a new session**: ask how 187 stands, and for its newest dex and bundle by name (the tree holds
-none, and a file does not carry over); for 993's dry run, `dex_187_2026-12-06T18-23-58Z` or a newer one, and the
-bundle of 17:41Z (`study_187_2026-12-06T17-41-20Z`) for its comparison with the P0's figures.
+**992, the checks settled.** C10: the equilibrium certificate audited on known answers (laws whose rest is known:
+the lattice keepers at beta far above their melting, the planted control, P1 from a torus) before any new data, so a
+seed certified in equilibrium is at rest and one refused is not. R5: the rest test's conditioning (the checks a
+seed's two passes read are not the same samples twice). T7: laws that end at the ceiling, run at double length, read
+within probe tolerance or stay refused. Where any of them changes the rule, it becomes `gsd-certified-2`, named in the
+notes with what moved. Where to look: `scaleflow/certified.py`, `scaleflow/equilibration.py`,
+`observability/two_chains.py`, `tests/unit/test_the_certificate_count_has_known_answers.py`,
+`tests/unit/test_the_certificate_s_fixes_have_known_answers.py`.
 
-## The plan from 990
+**The first message of a new session**: say what 991 made in one sentence and that 992 is under way; ask for nothing
+until 997, which needs dex 187 and its bundle by name.
 
-`docs/agent/PLAN_990.md` in full; the numbers go in the order the builds are made; the operator's points of a day
+## The plan from 991
+
+`docs/agent/PLAN_991.md` in full; the numbers go in the order the builds are made; the operator's points of a day
 come first; a file is asked for by name, a command never.
 
 | build | what | done when |
 |---|---|---|
-| 991 | **Run length and the branch in time** (C5, C7): zero-temperature sizing doubles; a refused rung orders a longer run that continues its own saved state; the budget is the start's room, no scalar; the engine's rung cells gated | T2; T1 written as the host's press |
-| 992 | **What you see** (C8): a refused rung a gap with its note; "k of n certified"; each start's curve of change | T5, T6 |
-| 993 | **The dex v4**: dex 3 read as `unverified_prior`; verify and heal, offered then applied and logged; the dry run over dex 187; the v4 export with the UTC times and the expiry | T8, then T9's report |
-| 994 | **Starts made extensible**: one `Start` type, the eight fixed as references, a Starts page, a graph of one's own uploaded and asked for when a dex brings it | a ninth start run here |
-| 995 | **The zone made solid** | Z32's bracket |
-| 996 | **Names and pages**: `C1 a7fe~b23ac64b~d0fb`, the balance, the review's items | no code shown as a name |
-| 997 | **Study 188 designed**: a dex arm and a blind arm | its criterion rehearsed here |
-| 998 | **The handover** | |
+| 991 | **Run length**: zero temperature doubles; the confirming chunk fits; a refused rung holds the ladder and runs on from its saved state; 187's record and census | made |
+| 992 | **The checks settled**: C10, R5, T7; a change is gsd-certified-2 | each against known answers |
+| 993 | **The run over time**: probes on the chunk-end grid, plateaus, C8, C9, each term's share of the energy by sign | T5, T6 |
+| 994 | **A dex with verdicts**: v4, each seed's certificate and time grid, UTC times, 30-day expiry, the press's feedback and the register's history | T8 |
+| 995 | **One zone rule**, with or without a dex; the zone made solid | Z32's bracket |
+| 996 | **Study 188 designed**: blind, new search seeds, its criterion first | rehearsed here |
+| 997 | **Dex 187 healed** and set beside its record and 188; T1 pressed | T9 delivered |
+| 998 | **Both merged**, the draw mix opened | the merged dex verified |
+| 999 | **The handover** for 1000 to 1007 | |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
@@ -53,10 +60,8 @@ own unit.
 
 **Standing, any build**: refuse, never flag (`docs/agent/CERTIFIED_READINGS.md`); no scalar guessed where a run's own
 record can say it (the operator, 19:20); every part made extensible and portable where it is meaningful (19:14); one
-table of a campaign's parts; each build goes up as its branch `build-<N>` and a pull request against `main` once its
-gate passes ("How to make a build"; the operator, 2026-11-29 12:56: "push them to github too when finished a build, so
-that I can merge it"); a study is never read on another criterion than the one committed before its run; the gate's
-time is not cut yet (966's notes).
+table of a campaign's parts; a session that can push opens the pull requests (above); a study is never read on another
+criterion than the one committed before its run; the gate's time is not cut yet (966's notes).
 
 ## Reading a study's bundle
 

@@ -40,6 +40,10 @@ GATES = (
                                           "below, would not fit the host's reach with its free memory kept: settled "
                                           "at its memory ceiling, everything it measured kept (873)", False,
          "a size that cannot fit is not let through: the host's memory is the limit"),
+    Gate("refused", "operational", "a rung none of whose seeds may be read stays refused: a longer chain of the same "
+                                   "seeds did not come to rest either, or some seeds reached the mean-degree cap and "
+                                   "the others did not (991)", False,
+         "a reading exists only where its seeds are certified: there is nothing to let through"),
     Gate("cut", "operational", "a seed of the law ran out of its budget in work before it settled, at the size "
                                "the law is at: parked there, on a design's cut_gate (841)", True),
     Gate("empty", "final verdict", "mean degree at most the empty line at every rung, from 256; on a design's "
@@ -93,7 +97,7 @@ KINDS = (("fact", ("empty", "too_dense", "disconnected")),
          ("settling", ("reading_lost", "no_reading", "unsettled_twice", "no_second_rung", "unsettled")),
          ("depth", ("not_promising", "no_plateau", "deep_lane_full")),
          ("structure", ("no_finite_dimension", "no_giant_component", "early_stage")),
-         ("operational", ("failed", "over_budget", "cut", "memory_ceiling")))
+         ("operational", ("failed", "over_budget", "refused", "cut", "memory_ceiling")))
 KIND_OF = {name: kind for kind, names in KINDS for name in names}
 
 
@@ -109,8 +113,8 @@ STREAMS = (
     Stream("run_next", "base_block", "the next rung of the base block, which every law is measured through"),
     Stream("run_next", "d_s_settled", "d_s settled at the rung: the next rung, to see whether it holds"),
     Stream("run_next", "second_rung", "unsettled below the plateau rungs: the next rung once, the look before a park"),
-    Stream("run_next", "longer_chain", "no d_s at the top two rungs, refused for the sampling: the rung once more "
-                                       "with a longer chain"),
+    Stream("run_next", "longer_chain", "no d_s at the top two rungs, refused for the sampling, or a rung whose seeds "
+                                       "did not come to rest (991): the rung once more with a longer chain"),
     Stream("run_next", "starts_shape", "a lattice start holds its shape, or a start without one reaches a held "
                                        "lattice's state: the next size (602, a campaign decided chain by chain)"),
     Stream("run_next", "starts_apart", "the starts end apart, no shape held: the next size once, the look before a "

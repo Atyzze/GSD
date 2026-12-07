@@ -57,10 +57,20 @@ def record_of(dex: dict, *, study: str, name: str, sha256: str) -> dict:
             "classes_916": dict(classes.most_common()), "laws": dict(sorted(laws.items())), "zones": zones}
 
 
-def written(path: Path, *, study: str) -> dict:
+def raw_dex(path) -> tuple[bytes, str]:
     path = Path(path)
-    raw = path.read_bytes()
-    name = f"{path.parent.name}/{path.name}" if path.parent.name else path.name
+    if path.is_file() and path.suffix == ".json":
+        return path.read_bytes(), f"{path.parent.name}/{path.name}" if path.parent.name else path.name
+    from graph_scale_dynamics.operations import dex as D
+    found = D.files(path, (D.NAME,))
+    if D.NAME not in found:
+        raise ValueError(f"{path} holds no dex")
+    return found[D.NAME], next((path.name[:-len(end)] for end in D.ARCHIVE_ENDINGS if path.name.endswith(end)),
+                               path.name)
+
+
+def written(path: Path, *, study: str) -> dict:
+    raw, name = raw_dex(path)
     return record_of(json.loads(raw), study=study, name=name, sha256=hashlib.sha256(raw).hexdigest())
 
 

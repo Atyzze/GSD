@@ -45,12 +45,17 @@ def chain_metrics(metrics: dict, index: int, name: str) -> dict:
 
 def chain_cells(spec: dict, rows_by_n: dict, states: dict) -> dict:
     from graph_scale_dynamics.decisions.evidence import _rung_cell
+    from graph_scale_dynamics.domain import chain_list as CL
+    from graph_scale_dynamics.scaleflow import certified
     from graph_scale_dynamics.scaleflow.flow import rung_summary
     out: dict = {}
     for index, name in enumerate(chain_names(spec)[1:]):
         cells = {}
+        stored = CL.GIVEN if index == 0 else name
         for n in sorted(rows_by_n):
             if n not in states:
+                continue
+            if not rows_by_n[n] or not all(certified.chain(m, stored) for m in rows_by_n[n]):
                 continue
             metrics = [chain_metrics(m, index, name) for m in rows_by_n[n]]
             if not any("mean_degree" in (m.get("health") or {}) for m in metrics):
@@ -106,6 +111,9 @@ def decide_every_chain(law: str, chains: dict, policy, *, starts_reading: dict |
     from graph_scale_dynamics.decisions import steady_chain
     decided = _decide_every_chain(law, chains, policy, starts_reading=starts_reading, stronger_first=stronger_first,
                                   last_rung_completes=last_rung_completes, **context)
+    from graph_scale_dynamics.decisions.engine import held_at_a_refused_rung
+    if held_at_a_refused_rung(decided):
+        return decided
     from graph_scale_dynamics.decisions import depth
     from graph_scale_dynamics.decisions.engine import budget_gate
     read = steady_chain.gate(law, nothing_read.gate(law, decided, chains, policy), starts_reading, policy)
@@ -126,6 +134,14 @@ def _decide_every_chain(law: str, chains: dict, policy, *, starts_reading: dict 
         if name != names[0] and (not rungs or _top(rungs) != _top(from_empty) or _no_rung_below(rungs, policy)):
             continue
         own[name] = decide(law, rungs, policy, **context, whole_law=False)
+    from graph_scale_dynamics.decisions.engine import held_at_a_refused_rung
+    if names[0] in own and held_at_a_refused_rung(own[names[0]]):
+        held = own[names[0]]
+        return Decision(law=law, action=held.action, rule=held.rule, reason=held.reason, at_n=held.at_n,
+                        next_n=held.next_n, priority=held.priority,
+                        facts=dict(held.facts or {}, chains={names[0]: {"action": held.action, "rule": held.rule,
+                                                                        "next_n": held.next_n}}),
+                        observations=held.observations)
     order = {name: index for index, name in enumerate(names)}
     alike = bool(getattr(policy, "let_through_rule", ""))
     chosen_name = min(own, key=lambda name: _rank(own[name], order[name], stronger_first, alike))

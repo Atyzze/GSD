@@ -165,6 +165,12 @@ def test_a_seed_s_chains_are_grown_by_one_call_with_no_deadline():
         "and no clock reaches the engine: the chains run one after another to the chunk's end")
 
 
+def _read_as_certified(metrics: dict) -> dict:
+    health = dict(metrics.get("health") or {})
+    health["rung_terminal"] = dict(health.get("rung_terminal") or {}, reason="completed")
+    return dict(metrics, health=health)
+
+
 def test_a_law_s_eight_chains_run_and_are_read_and_decided_chain_by_chain():
     from tests.support.engines import require_rust_engine
     require_rust_engine()
@@ -188,7 +194,7 @@ def test_a_law_s_eight_chains_run_and_are_read_and_decided_chain_by_chain():
         assert set(metrics["census"]) == {"empty", "given", *EIGHT[2:]}
         records[seed] = build_record(envelope)
         assert [chain["start"] for chain in records[seed]["chains"]] == ["empty", "given", *EIGHT[2:]]
-        rows.append({"n": 64, "seed": seed, "metrics": metrics})
+        rows.append({"n": 64, "seed": seed, "metrics": _read_as_certified(metrics)})
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
     from outputs_of_a_law import plain

@@ -63,6 +63,12 @@ def test_every_law_has_its_starts_at_every_rung_and_one_drawn_degree():
     assert 0.0 < random_starts.parse(families.pop()) <= 16.0
 
 
+def _read_as_certified(metrics: dict) -> dict:
+    health = dict(metrics.get("health") or {})
+    health["rung_terminal"] = dict(health.get("rung_terminal") or {}, reason="completed")
+    return dict(metrics, health=health)
+
+
 def test_a_law_s_five_chains_run_and_are_read_and_decided_chain_by_chain():
     from graph_scale_dynamics.artifact_store.chain_record import build_record
     from graph_scale_dynamics.db.decision_store import DecisionStore
@@ -85,7 +91,7 @@ def test_a_law_s_five_chains_run_and_are_read_and_decided_chain_by_chain():
         assert given_chains <= set(seed_chains_course(envelope))
         assert given_chains <= set(envelope["descent"]["chains"]), "each chain by its name"
         assert set(chain["start"] for chain in build_record(envelope)["chains"][2:]) == given_chains
-        rows.append({"n": 64, "seed": seed, "metrics": metrics})
+        rows.append({"n": 64, "seed": seed, "metrics": _read_as_certified(metrics)})
 
     class Repo:
         def measurements(self, law, version, campaign_id):
