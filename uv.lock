@@ -13,7 +13,7 @@ wheels = [
 
 [[package]]
 name = "gsd"
-version = "993"
+version = "994"
 source = { editable = "." }
 dependencies = [
     { name = "gsd-engine-rs" },

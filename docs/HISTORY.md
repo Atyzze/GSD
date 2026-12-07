@@ -2614,6 +2614,12 @@ made; a time without a Z is the operator's local time.
   verified-until date (30 days)"): "I dont like this, why would it eventually lose verification after 30 days? once
   verified, ... it remains verified". The expiry of 19:39 is withdrawn: a reading keeps when it was verified, by which
   build and rule, and how many times since; a change of rule, not time, asks for it again.
+* **A tree of times instead** (04:28): "higher N data can always invalidate lower classification based data points,
+  though it still cant actually erase the data point at that specific rung/N, so yes, how many times it has been
+  verified since and how long it has been since the most recent verification is of more interest than some arbitrary
+  random reset at 30 days, instead we keep a tree of utc time stamps for when what data/class/law/rung/start was first
+  confirmed and then it evolves over time, some will get verified often, and then its just more seeds to the data
+  pool". Made at 994 (`operations/dex_history.py`).
 * **985 to 990 on GitHub** (2026-12-07 04:24: "can you check with github and make sure the latest builds are merged
   there too?"). `main` held 984 (#97); 985 to 990 had gone to the operator as their archives alone, made from 984's
   archive without what `main` gained after it. They went up together as `build-990` on `main` at 984, one commit a

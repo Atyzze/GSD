@@ -1,18 +1,18 @@
-# The next build is 994
+# The next build is 995
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 994, a dex with verdicts
+## Where to begin: 995, probes along the run
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-12-06 19:48: "planned for the next
 clean agent context to start from, not needing any further instructions beyond the archive itself"): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order: `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`
 ("In five minutes"), this page, **`docs/agent/PLAN_991.md` whole** (the order from 991 to 999 and why it is the
 safest), `docs/agent/CERTIFIED_READINGS.md` (the P0 of 2026-12-06 19:14: what happened, the root causes, C1 to C10,
-T1 to T9), `docs/build_notes/BUILD991_NOTES.md` to `BUILD993_NOTES.md`, `docs/agent/PLAN_990.md` (each build's code, and what is recorded for
-later), and `CLAUDE.md`'s rules for a shared repository. 871 to 993 are made; 871 to 927 are on `main`; 928 (#65) to
-937 stand open, each on the one before; 938 to 993 were delivered as their archives alone.
+T1 to T9), `docs/build_notes/BUILD991_NOTES.md` to `BUILD994_NOTES.md`, `docs/agent/PLAN_990.md` (each build's code, and what is recorded for
+later), and `CLAUDE.md`'s rules for a shared repository. 871 to 994 are made; 871 to 927 are on `main`; 928 (#65) to
+937 stand open, each on the one before; 938 to 994 were delivered as their archives alone.
 
 **What is running** (2026-12-06 23:14 local). Nothing: study 187 stopped at 21:47:08Z on the operator's host
 (`/data/projects/GSD/187/main`, the fleet drained, PostgreSQL stopped cleanly, its scratch kept: 15,913 files, 17.21
@@ -21,18 +21,15 @@ bundle `study_187_2026-12-06T21-35-43Z`; the tree holds their record and census
 (`graph_scale_dynamics/resources/readings/study_187_record.json`, `study_187_certified_census.json`), not the files:
 ask for them again by name when a build needs them (997 does). Study 188 starts after 996, on the operator's word.
 
-**994, a dex with verdicts.** The dex a folder writes carries, for every seed of every reading: its certificate
-(`scaleflow/certified.py`'s verdict and why, under `gsd-certified-3`), how its run ended, its course over the run
-(`chains-course-2`, with the + and - sides), and the UTC time it was recorded; every reading carries when it was
-verified, by which build and rule (`gsd-certified-3`), and how many times since. Nothing expires (the operator,
-2026-12-07 04:24: "once verified, ... it remains verified"): a reading verified under an earlier rule says so and
-stays verified under it until a newer build verifies it again. `gsd-dex-3` and the rooted
-`gsd-dex-4` of 972 still read, their readings as `unverified_prior`. "Write the dex now" answers at once that the
-write is queued and then what grew (laws, readings, zones, classes, each against the last dex), and the register keeps
-its history: which class became known when, in what order. Where to look: `operations/dex.py`,
-`operations/dex_export.py`, `operations/dex3.py`, `research/study_record.py`, the Dex page
-(`resources/ui/dex.html`), the press (`services/api`). T8 asks that the same seed and sizing path on 969 and on this
-build give the same chains, which the dex's verification already checks.
+**995, probes along the run.** Each chain's probes (`d_s`, `d_V`, `d_B`, `d_w` and the structure census) read at
+each check of its run, not only at its end, within a quarter of the seed's budget (the operator's default until they
+say otherwise): the checks fall on the chunk ends, which double, so a run of x64 is read at x4, x8, x16, x32 and x64.
+Kept per seed, chain and check, carried by the bundle and the dex beside each run's verdict and time (994), and drawn on
+the law page's run tab as a reading over the run. A plateau is named where a chain's readings hold within their own
+error between checks; a lattice start that holds its lattice should show one from its first check. C8 with it: a
+refused rung drawn as a gap with "k of n certified" on the A-grid (`resources/ui/candidate.html`). Where to look:
+`scaleflow/one_shot.py` (each check's envelope and its edge lists), `scaleflow/one_shot.analyze_one_shot_envelope`,
+`measurements/probes*`, `observability/chains_course.py`, `reporting/study_tables.py`, `operations/dex.py`.
 
 **The first message of a new session**: say what 991 made in one sentence and that 992 is under way; ask for nothing
 until 997, which needs dex 187 and its bundle by name.
@@ -47,7 +44,7 @@ come first; a file is asked for by name, a command never.
 | 991 | **Run length**: zero temperature doubles; the confirming chunk fits; a refused rung holds the ladder and runs on from its saved state; 187's record and census | made |
 | 992 | **The checks settled**: C10 too strict, the count over the late run (gsd-certified-2); R5 not borne out; T7 held | made |
 | 993 | **The twin starts told apart beyond their own spread** (gsd-certified-3); each run's + and - sides | made |
-| 994 | **A dex with verdicts**: each seed's certificate, end and course, UTC times, verified by which build and rule (no expiry), the press's feedback, the register's history | T8 |
+| 994 | **A dex with verdicts**: each run's end, verdict and time; each verification's build and rule; the tree of times; what each write grew | made |
 | 995 | **Probes along the run**: each chain's probes at each check within a quarter of the budget; plateaus; C8 | T5, T6 |
 | 996 | **Study 188 designed, and the handover**: blind, new search seeds, its criterion first, started in the sandbox | the operator can start 188 |
 

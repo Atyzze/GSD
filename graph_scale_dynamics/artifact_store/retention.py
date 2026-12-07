@@ -8,8 +8,17 @@ from collections import Counter
 from graph_scale_dynamics.domain import chain_list as CL
 
 
-COMPACT_SCHEMA = "compact-simulation-evidence-v2"
-COMPACT_SCHEMAS = ("compact-simulation-evidence-v1", COMPACT_SCHEMA)
+COMPACT_SCHEMA = "compact-simulation-evidence-v3"
+COMPACT_SCHEMAS = ("compact-simulation-evidence-v1", "compact-simulation-evidence-v2", COMPACT_SCHEMA)
+TERMINAL_KEPT = ("reason", "classification", "passes_in_a_row", "passes_required", "final_multiplier", "branch")
+
+
+def kept_terminal(terminal) -> dict | None:
+    if not isinstance(terminal, dict) or not terminal:
+        return None
+    kept = {key: terminal[key] for key in TERMINAL_KEPT if key in terminal}
+    codes = [{"code": str(f.get("code"))} for f in terminal.get("failures") or [] if isinstance(f, dict) and f.get("code")]
+    return dict(kept, **({"failures": codes} if codes else {}))
 
 
 def degree_histogram(n: int, edges, *, compact: bool = False) -> dict[str, int]:
@@ -48,6 +57,7 @@ def compact_payload(envelope: dict, histograms: dict[str, dict]) -> dict:
         "provenance": envelope.get("provenance"),
         "execution_provenance": envelope.get("execution_provenance"),
         "wall_seconds": envelope.get("wall_seconds"),
+        "rung_terminal": kept_terminal(envelope.get("rung_terminal")),
         "discarded_raw_fields": ["sampling_checkpoint"],
     })
 

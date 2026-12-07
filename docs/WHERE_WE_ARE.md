@@ -1,4 +1,4 @@
-# Where we are, at build 993
+# Where we are, at build 994
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -68,12 +68,12 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **Four builds here, as you asked at 03:50, then study 188** (`docs/agent/PLAN_991.md`): 993 the twin starts told apart beyond their own spread, and each run's two sides (made); 994 a dex with verdicts (each seed's certificate, end and course; UTC times; when and under which rule each reading was verified, nothing expiring; "write the dex now" answers at once and shows what grew; which class became known when); 995 probes along the run (each chain read at each check within a quarter of its budget, plateaus named, a refused size drawn as a gap); 996 study 188 designed blind and the handover. **Then you start 188 on your host.** The next context brings dex 187 in, heals and verifies it against its record, and merges it with 188.
+1. **Four builds here, as you asked at 03:50, then study 188** (`docs/agent/PLAN_991.md`): 993 the twin starts told apart beyond their own spread, and each run's two sides (made); 994 a dex with verdicts (made) (each seed's certificate, end and course; UTC times; when and under which rule each reading was verified, nothing expiring; "write the dex now" answers at once and shows what grew; which class became known when); 995 probes along the run (each chain read at each check within a quarter of its budget, plateaus named, a refused size drawn as a gap); 996 study 188 designed blind and the handover. **Then you start 188 on your host.** The next context brings dex 187 in, heals and verifies it against its record, and merges it with 188.
    Starting 188 after 996 means its data never needs a heal: a rule changed after a study starts makes its readings prior data again, as 989 did to 187's.
 
 ## The decision in front of you
 
-1. **Nothing waits on you until 996.** 991 to 993: how long runs are and what a refused rung does (991); an equilibrium seed at its answer certified where it was refused (992, 993).
+1. **Nothing waits on you until 996.** 994 keeps each run's end, verdict and time in the dex, and a tree of when each law, size, start and class first became known, how often it was verified since and when last; the Map page shows what each write of the dex grew. 991 to 993: how long runs are and what a refused rung does (991); an equilibrium seed at its answer certified where it was refused (992, 993).
 2. **Standing at their defaults until you say otherwise**: the probes' share of a seed's budget along its run (a quarter to begin, then priced from the law's lower rungs); 188's law budget (2,500 laws in four batches on new search seeds, as 187 drew). Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
 4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown; 995 asks again); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.

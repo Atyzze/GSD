@@ -295,6 +295,10 @@ definition of certified; refused at the rung; the class unread; the score on cer
 (`docs/agent/PLAN_990.md`); the handoff's five minutes rewritten for the P0, its story moved to
 `docs/agent/HANDOFF_STORY.md`.
 
+**Made, 994: a dex with verdicts.** Each run's end, verdict and time in the dex; each verification's build and rule;
+the tree of when each law, size, start and class first became known (`tools/dex_history.py`); what each write grew, on
+the Map page. Nothing expires. **Next**: 995 probes along the run, 996 study 188 and the handover.
+
 **Made, 993: the twin starts told apart beyond their own spread** (gsd-certified-3, 47 of 54 of the known answer,
 none refused for structure); each run's course carries the + and - sides of its energy. **Next** (the operator,
 2026-12-07 03:50): 994 a dex with verdicts, 995 probes along the run, 996 study 188 and the handover.

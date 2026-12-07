@@ -204,7 +204,18 @@ def decision_rows(repo, campaign_ids):
 CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate", "sweeps_multiplier", "audit",
                 "chain", "init", "ran", "ended_at_cap", "termination", "final_edges", "final_mean_degree",
                 "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves", "work_units",
-                "work_parts", "seconds", "seed_peak_memory_bytes", "evidence")
+                "work_parts", "seconds", "seed_peak_memory_bytes", "evidence", "recorded_utc", "seed_ended",
+                "certified", "refused", "certified_under")
+
+
+def seed_verdict(compact: dict) -> dict:
+    from graph_scale_dynamics.scaleflow import certified
+    terminal = compact.get("rung_terminal")
+    if not isinstance(terminal, dict):
+        return {"seed_ended": None, "certified": None, "refused": None, "certified_under": None}
+    found = certified.seed({"health": {"rung_terminal": terminal}})
+    return {"seed_ended": terminal.get("reason"), "certified": bool(found["certified"]),
+            "refused": found.get("refused"), "certified_under": certified.CONTRACT}
 
 
 def _degree(edges, n):
@@ -249,6 +260,7 @@ def chain_rows(repo, campaign_ids, store, laws=None):
         while True:
             rows = repo.conn.execute(
                 "SELECT j.job_id,j.candidate_id,j.n,j.seed,j.replicate,j.exec_sweeps_multiplier AS multiplier,"
+                "j.updated_utc AS done_utc,"
                 "j.exec_sampler_audit AS audit,ar.compact_artifact,"
                 "(SELECT COALESCE(a.peak_pss_bytes,a.peak_uss_bytes,a.peak_rss_bytes) FROM attempts a "
                 f"WHERE a.job_id=j.job_id AND a.wall_seconds IS NOT NULL AND (a.error_class IS NULL OR a.error_class "
@@ -263,7 +275,7 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                 job = {"campaign_id": cid, "candidate_id": str(row["candidate_id"]), "job_id": str(row["job_id"]),
                        "n": n, "seed": row["seed"], "replicate": row["replicate"],
                        "sweeps_multiplier": row["multiplier"], "audit": bool(row["audit"]),
-                       "seed_peak_memory_bytes": row["memory"]}
+                       "seed_peak_memory_bytes": row["memory"], "recorded_utc": row["done_utc"]}
                 compact, why = None, None
                 if not row["compact_artifact"]:
                     why = "no compact evidence is recorded for this run"
@@ -278,9 +290,10 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                 if compact is None:
                     yield {**{key: None for key in CHAIN_FIELDS}, **job, "evidence": why}
                     continue
+                verdict = seed_verdict(compact)
                 for chain in compact.get("chains") or []:
                     final = chain.get("final") if isinstance(chain.get("final"), dict) else {}
-                    yield {**job, "chain": chain.get("start"), "init": chain.get("init"),
+                    yield {**job, **verdict, "chain": chain.get("start"), "init": chain.get("init"),
                            "ran": not chain.get("skipped"), "ended_at_cap": bool(chain.get("ended")),
                            "termination": _termination(chain.get("termination")),
                            "final_edges": final.get("edge_count"),

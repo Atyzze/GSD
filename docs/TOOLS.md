@@ -558,6 +558,16 @@ writes the judged reading and, with `--compact`, the runs with each one's last t
         [--structure absolute|spread] [--drift lag_one|tau]
     python3 tools/certificate_audit.py judge <runs.json> [--md <judged.md>] [--json <judged.json>] [--compact <out>]
 
+## tools/dex_history.py
+
+A dex's tree of times (`operations/dex_history.py`, contract `gsd-dex-history-1`), read from its own chain runs and
+laws: for each law, size and start, the first and last time a run of it was recorded, its runs, seeds, certified and
+refused seeds; for each law how many times it was verified, first and last, by which builds and rules; the classes in
+the order they became known. A run from before 994 carries no time of its own and is dated by the bundle or dex it came
+in (`dated_by_source`).
+
+    python3 tools/dex_history.py <dex.json | dex folder | dex .tar.zst> [--json <tree.json>] [--classes 20]
+
 ## tools/certified_census.py
 
 How much of a study the rule of 989 would have let through (`research/certified_census.py`, contract
