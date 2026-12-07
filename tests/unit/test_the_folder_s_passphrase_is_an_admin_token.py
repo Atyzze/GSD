@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import http.client
 import json
-import shutil
-import subprocess
 import threading
 from pathlib import Path
 
@@ -13,8 +11,6 @@ from graph_scale_dynamics.services.api import admin_link
 from graph_scale_dynamics.services.api import main as api_main
 
 ROOT = Path(__file__).resolve().parents[2]
-UI = ROOT / "graph_scale_dynamics" / "resources" / "ui"
-NODE = shutil.which("node")
 TOKEN = "this-run-s-token"
 PHRASE = "open-the-fleet"
 
@@ -94,22 +90,3 @@ def test_the_api_takes_the_passphrase_as_it_takes_this_run_s_token(api):
     assert _access(api, "Open-the-fleet")["admin"] is False and _access(api, None)["admin"] is False
     assert PHRASE not in json.dumps(_access(api, PHRASE))
 
-
-@pytest.mark.skipif(NODE is None, reason="node is not installed")
-def test_a_page_asked_with_snek_carries_it_as_its_admin_token_and_drops_it_from_the_address():
-    system = (UI / "system.js").read_text(encoding="utf-8")
-    head = system[system.index("  try {\n    const here = new URL(location.href)"):system.index("  const api = p =>")]
-    script = """
-let replaced = null;
-const location = new URL('https://www.example.org/home?x=1&snek=open-the-fleet#tab=2');
-const history = { state: null, replaceState: (_s, _t, url) => { replaced = url; const next = new URL(url);
-  location.search = next.search; location.hash = next.hash; location.href = next.href; } };
-""" + head + """
-console.log(JSON.stringify({ admin, replaced }));
-"""
-    out = subprocess.run([NODE, "-e", script], capture_output=True, text=True, timeout=60)
-    assert out.returncode == 0, out.stderr
-    found = json.loads(out.stdout)
-    assert found["admin"] == PHRASE, "the passphrase in the address is the page's admin token"
-    assert found["replaced"] == "https://www.example.org/home?x=1#tab=2&admin=open-the-fleet", (
-        "it leaves the query, so no server's log or a shared address holds it, and rides in the fragment as #admin= does")

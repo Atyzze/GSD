@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const SYS=window.GSD_SYSTEM, cfg=window.GSD_UI_CONFIG||{}, BASE=String(cfg.basePath||''), ADMIN=new URLSearchParams(location.hash.slice(1)).get('admin')||'';
+const SYS=window.GSD_SYSTEM, cfg=window.GSD_UI_CONFIG||{}, BASE=String(cfg.basePath||'');
 const {localTime,localTimeHtml,relativeTime,LOCAL_ZONE,registerLiveRegion,deferrableRedraw,setPinned,getPinned}=window.GSD_SYSTEM;
 const LIVE_HOSTS=['landMeta','best','rungLadder','gatesBox','live','liveGroups','mapSync','mapWorking','mapGroups','mapControls','mapCurrent','mapRegions','mapPush','mapSeed','mapFocusList','mapPushEnded','mapQueue','mapDone','mapRunOn','topRegister','campaignsBody','campaignPanel','gateBody','workAccounting','memoryLedger','bottleneck','services','studyNow'];
 SYS.liveHosts?.(LIVE_HOSTS);

@@ -2,6 +2,8 @@ import ipaddress
 from urllib.parse import urlparse
 
 LOOPBACK_HOSTNAMES = frozenset({"127.0.0.1", "localhost", "::1", ""})
+ADMIN_TOKEN_HEADER = "X-GSD-Admin-Token"
+WRONG_TOKEN_WAIT_SECONDS = 1.0
 
 
 def request_hostname(headers):

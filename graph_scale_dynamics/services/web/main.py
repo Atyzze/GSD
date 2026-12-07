@@ -21,7 +21,7 @@ from graph_scale_dynamics.services.web import streaming
 from graph_scale_dynamics.services.web.bundle_keeper import AccessCounter, BundleKeeper
 
 CLIENT_DISCONNECTS = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
-ADMIN_TOKEN_HEADER = "X-GSD-Admin-Token"
+ADMIN_TOKEN_HEADER = request_policy.ADMIN_TOKEN_HEADER
 GENERIC_FAULT = "internal server error"
 
 SPA_SHELL_PATHS = frozenset({
@@ -153,11 +153,12 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
     large = streaming.LargeBodies()
     api_timeout_seconds = max(0.25, float(os.environ.get("GSD_WEB_API_TIMEOUT_SECONDS", "1.5")))
 
-    def timeout_for(path: str, method: str = "GET") -> float:
+    def timeout_for(path: str, method: str = "GET", *, with_token: bool = False) -> float:
         if str(method).upper() not in READ_METHODS:
             return max(api_timeout_seconds, WRITE_TIMEOUT_SECONDS)
         route = urlparse(path).path
-        return max(api_timeout_seconds, next((t for prefix, t in SLOW_ROUTES if route.startswith(prefix)), 0.0))
+        held = request_policy.WRONG_TOKEN_WAIT_SECONDS if with_token else 0.0
+        return held + max(api_timeout_seconds, next((t for prefix, t in SLOW_ROUTES if route.startswith(prefix)), 0.0))
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -261,7 +262,8 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                     parsed = urlparse(self.path)
                     route = self._path()
                     upstream_path = route + (("?" + parsed.query) if parsed.query else "")
-            conn = http.client.HTTPConnection(api_host, api_port, timeout=timeout_for(upstream_path, self.command))
+            conn = http.client.HTTPConnection(api_host, api_port, timeout=timeout_for(
+                upstream_path, self.command, with_token=bool(self.headers.get(ADMIN_TOKEN_HEADER))))
             sent = False
             try:
                 conn.request(self.command, upstream_path, body=body, headers=headers)

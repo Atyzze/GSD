@@ -1,20 +1,20 @@
-# The next build is 985
+# The next build is 986
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 985, the dashboard's door
+## Where to begin: 986, starts by choice
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00; 2026-12-05 21:37 and
 23:26; again 2026-12-06 14:25: "make the handover build instead that prepares the build archive for the next agent
 context"): bring it up by `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`,
 `docs/agent/HANDOFF.md` ("In five minutes"), this page whole, `docs/agent/PLAN_985_993.md` whole (the plan in full,
 and what was found behind each of the operator's points of 2026-12-06), `docs/agent/STUDY_187_READING.md` whole, and
-`CLAUDE.md`'s rules for a shared repository. 871 to 984 are made; 871 to 970 are on `main` (959 to 970 merged together
+`CLAUDE.md`'s rules for a shared repository. 871 to 985 are made; 871 to 970 are on `main` (959 to 970 merged together
 on 2026-12-06, one commit a build); 983 and 984 wait together on `build-984`, one commit a build, theirs to merge; 971
 to 982, another context's candidates, were never pushed and are held by 983, which repaired and gated them. A session
-from an archive compares its pages with `main` before it writes what GitHub holds. 984 is the handover: documents
-only.
+from an archive compares its pages with `main` before it writes what GitHub holds. 984 is the handover, documents
+only; 985 the door (its notes).
 
 **What is running** (2026-12-06 13:44 local, from the operator and its bundle of 12:31Z). **Study 187 runs on build
 969** on the operator's host, in `/data/projects/GSD/187/main`, since 2026-12-05 22:07:17Z, with
@@ -27,18 +27,18 @@ running folder: a build goes into a folder only with every service of it at once
 **The first message of a new session**: ask how 187 stands and for its files by name (the tree holds none, and a file
 does not carry over): `dex_186_2026-12-05T09-49-33Z`, the record 187 read in (at 984 the operator sent the dex of
 00:16Z, which a judged reading cannot name); 187's bundle of 12:31Z and its dex of 12:36Z again, and
-`study_186_2026-12-05T11-57-10Z`. A newer bundle of 187 is read too, as a progress reading.
+`study_186_2026-12-05T11-57-10Z`. A newer bundle of 187 is read too, as a progress reading. Asked again at 985's
+start; nothing had come when it was released.
 
-## The plan from 985
+## The plan from 986
 
 Eight builds, then a handover (the operator, 2026-12-06 13:44: "new roadmap please + with 8 planned builds and a 9th
-handover build"; at 14:25 the handover first, as 984). Each build in full, with what was found in the code and in
+handover build"; at 14:25 the handover first, as 984); the first, 985, is made. Each build in full, with what was found in the code and in
 187's bundle behind it and what is the operator's to decide: `docs/agent/PLAN_985_993.md`. The numbers go in the order
 the builds are made; the operator's points of a day come first; a file is asked for by name, a command never.
 
 | build | what | waits on |
 |---|---|---|
-| 985 | **The door, kept simple**: the browser keeps the admin token, so a new tab is admin already; `?snek=` the lighter login, for a while; one passphrase file for every study's folder; a wrong guess slowed. A refused press says why in its row; a standing control's page says what it is | nothing |
 | 986 | **Starts by choice**: on a law's page a box a start; they filter the plots, and a press for seeds or a push runs the ticked starts only. The blind draw is untouched | nothing |
 | 987 | **187 judged whole**, by its fourth criterion; and the list of what is said or made twice, sent before any change | `dex_186_2026-12-05T09-49-33Z` |
 | 988 | **The zone made solid**: an edge inside the first step halved as any other; a term that is no part of the core gives the law without it, stepped on the rest; the central law read on both sides | nothing |
@@ -50,7 +50,9 @@ the builds are made; the operator's points of a day come first; a file is asked 
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; no output of a law moves unless
 its notes name it; a build that touches what the fleet may run is started once in the sandbox before it is delivered;
-the full lane. Each build's own is in the plan's page, under "The eight builds".
+the full lane. Each build's own is in the plan's page, under "The eight builds". **Left by 985, the operator's to
+say** (`docs/ROADMAP.md`, "Questions for the operator"): a time after which a passphrase login ends; each number of
+the ladder's work cell in its own unit.
 
 **Standing, any build**: the engines' two faults, which no request of ours can reach (`docs/agent/PLAN_985_993.md`,
 "The engines' doors"; the Rust half is frozen, on the operator's word); one table of a campaign's parts, the code side

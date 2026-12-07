@@ -47,11 +47,15 @@ Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 * **187 runs on 969** (since 2026-12-05 22:07Z, the dex of 09:49Z read in; its fourth criterion committed, the 19
   laws 961 moves named in it and not judged by S3): its zoning done 2026-12-06 07:02Z; its bundle of 12:31Z read
   at 984, 13 of 14 holding (`docs/agent/STUDY_187_READING.md`); its judged reading still to commit (987).
+* **Asked at 985** (the door): whether a passphrase login should also end after a time (it ends with its tab;
+  the operator said "for a while"); whether the fleet ladder's work cell should give each number its own unit
+  (984's finding). **Said at 985, the operator's to overturn**: one wrong token waits at a time, so while someone
+  keeps guessing a passphrase login is told to try again; the admin link never is (985's notes).
 * **The pass for what is said or made twice** (the operator, 2026-12-05 23:29): still to be made, the inventory
   first (`docs/agent/NEXT_BUILD.md`). 971 to 983 unified what a review's roadmap named, which is not its list.
-* **985 to 993**: the eight builds and the handover the operator asked for on 2026-12-06
-  (`docs/agent/PLAN_985_993.md`); the three faults the review of 970 put first are the door (985) and, standing,
-  the engines' two, which no request of ours can reach.
+* **986 to 993**: seven of the eight builds the operator asked for on 2026-12-06, and the handover
+  (`docs/agent/PLAN_985_993.md`); of the three faults the review of 970 put first the door is made (985), and the
+  engines' two, which no request of ours can reach, are standing.
 * **What a dex records of a zone** (958 saw it for 186's P5, 968 for 187's P11; the operator's to decide after 187,
   973): a dex keeps a zone's first
   mapping; 45 of the 50 zones dex 186 records edges for carry the edges of studies 178 to 184, and on the same
@@ -260,7 +264,11 @@ waits for the study's state and an action is told to ask again; a split reads as
 982 left failing pass; what was merged has one home and a test that says so.
 
 **Made, 984: the handover, documents only.** 187 read on the bundle its criterion judges; the operator's points of
-2026-12-06 each with its cause; the plan of eight builds. **Next** (`docs/agent/NEXT_BUILD.md`): 985, the door.
+2026-12-06 each with its cause; the plan of eight builds.
+
+**Made, 985: the door, kept simple.** The browser keeps the admin token and a tab the passphrase; one passphrase
+file above the studies; a wrong token held a second, one at a time; a refused press says why in its row; a standing
+control's page says it is one. **Next** (`docs/agent/NEXT_BUILD.md`): 986, starts by choice.
 
 **Candidates, 971 to 982: a review's roadmap, twelve builds by another context, none gated; held by 983.** 971 one
 validator for a run's envelope; 972 the verify comparing every record, and a dex's rows checked; 973 one reading

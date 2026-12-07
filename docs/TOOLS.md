@@ -1567,6 +1567,10 @@ own helpers (`tests/conftest.py`, `tests/support/`, `tests/integration/slice_dri
 a change to one selects the tests that import it and those that use a fixture it defines, and a change to
 `tests/conftest.py` or to a plugin it loads (`tests/support/postgres.py`) selects the whole integration lane.
 
+Every lane is started with the interrupt and quit signals as a terminal gives them (`start_lane`, 985): a lane
+started detached from a script inherits both ignored, and a fleet a test starts would then never hear the signal 2
+the test stops it with.
+
 ## tools/trial_campaign_manager.py
 
 Whether the Campaigns page does what it says, against a real database.

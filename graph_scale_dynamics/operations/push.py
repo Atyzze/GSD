@@ -461,23 +461,56 @@ def side_by_side(reach: dict, n: int) -> int | None:
     return int((row.get("at_once") or {}).get(push_reach.BOTH) or 0)
 
 
-def press_campaign(repo, state: dict, law: str, home: str, n: int) -> str:
+def same_chains(repo, camp: str, home: str, law: str, n: int) -> bool:
+    from graph_scale_dynamics.operations import focus, kept_runs
+    spec = focus._spec_of(repo, str(home), str(law))
+    return (kept_runs.wanted_key((repo.campaign(str(camp)) or {}).get("spec") or {}, law, spec, int(n))
+            == kept_runs.wanted_key((repo.campaign(str(home)) or {}).get("spec") or {}, law, spec, int(n)))
+
+
+def ended_elsewhere(repo, home: str, law: str) -> str | None:
     from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES
-    from graph_scale_dynamics.operations import focus, kept_runs, push_ladder
+    row = repo.conn.execute("SELECT state FROM campaign_candidates WHERE campaign_id=? AND candidate_id=?",
+                            (str(home), str(law))).fetchone()
+    if row is None or str(row["state"]) not in TERMINAL_CANDIDATE_STATES:
+        return None
+    return (f"this law has ended in campaign {home} ({str(row['state']).lower()}) and its chains there are "
+            f"not the push's: push it, and its seeds run in the push's campaign")
+
+
+def press_refusal(repo, state: dict | None, law: str, home: str, n: int) -> str | None:
+    from graph_scale_dynamics.operations import push_ladder
+    camp = ((state or {}).get("campaigns") or {}).get(push_ladder.PUSH)
+    if not camp or str(camp) == str(home) or same_chains(repo, str(camp), str(home), str(law), int(n)):
+        return None
+    return ended_elsewhere(repo, str(home), str(law))
+
+
+def presses_refused(repo, state: dict | None, law: str, home: str | None, sizes) -> dict[str, str]:
+    if state is None or not home or not hasattr(repo, "conn"):
+        return {}
+    found = {}
+    for n in sorted({int(n) for n in sizes}):
+        try:
+            said = press_refusal(repo, state, str(law), str(home), n)
+        except (ArithmeticError, KeyError, OSError, TypeError, ValueError):
+            continue
+        if said:
+            found[str(n)] = said
+    return found
+
+
+def press_campaign(repo, state: dict, law: str, home: str, n: int) -> str:
+    from graph_scale_dynamics.operations import focus, push_ladder
     camp = str(push_ladder.campaign(repo, state))
     if camp == str(home):
         return camp
-    spec = focus._spec_of(repo, str(home), str(law))
-    same = (kept_runs.wanted_key((repo.campaign(camp) or {}).get("spec") or {}, law, spec, int(n))
-            == kept_runs.wanted_key((repo.campaign(str(home)) or {}).get("spec") or {}, law, spec, int(n)))
-    if same:
-        push_ladder._held(repo, camp, str(law), spec)
+    if same_chains(repo, camp, str(home), str(law), int(n)):
+        push_ladder._held(repo, camp, str(law), focus._spec_of(repo, str(home), str(law)))
         return camp
-    row = repo.conn.execute("SELECT state FROM campaign_candidates WHERE campaign_id=? AND candidate_id=?",
-                            (str(home), str(law))).fetchone()
-    if row is not None and str(row["state"]) in TERMINAL_CANDIDATE_STATES:
-        raise ValueError(f"this law has ended in campaign {home} ({str(row['state']).lower()}) and its chains there are "
-                         f"not the push's: push it, and its seeds run in the push's campaign")
+    refused = ended_elsewhere(repo, str(home), str(law))
+    if refused:
+        raise ValueError(refused)
     return str(home)
 
 

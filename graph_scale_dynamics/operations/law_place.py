@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from functools import lru_cache
 
-CONTRACT = "gsd-law-place-3"
+CONTRACT = "gsd-law-place-4"
 
 
 def conditions_of(repo, state: dict | None, law: str, campaign: str | None) -> tuple[dict | None, str | None]:
@@ -168,7 +168,7 @@ def census_limits() -> dict:
 
 
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
-    from graph_scale_dynamics.operations import dex_groups, focus, kept_runs, push, push_reach
+    from graph_scale_dynamics.operations import dex_groups, focus, kept_runs, push, push_reach, standing_controls
     law = str(law)
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
     found, source = conditions_of(repo, state, law, campaign)
@@ -193,6 +193,8 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
                                      if not row.get("run") and row.get("seconds")},
                               prefer=camp, kept=kept, probes=probes, windows=windows),
             "census": census_limits(),
+            "presses": push.presses_refused(repo, state, law, campaign, [row["n"] for row in rows]),
+            "control": standing_controls.said_of(repo, campaign, law),
             "focus": state is not None}
 
 

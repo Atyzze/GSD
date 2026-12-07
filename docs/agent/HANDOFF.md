@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 984
+# Handoff: the state of GSD at build 985
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-06 13:44).
 Each fact has one home; the last section says
@@ -38,7 +38,9 @@ start; how it is read and judged is one page, `docs/agent/STUDY_187_READING.md`.
 with the study (`dex_check.sample_first`; the verify campaign in the dex's tier, the dex's own campaign offered
 first), shows a size's own limit on the fleet ladder, folds an ended row green, and is the handover of the session
 of 959 to 970; 971 to 982 are another context's candidates and 983 their repair, gated; 984 is the handover of
-that session, which read 187 (13 of 14 hold); next, `docs/agent/NEXT_BUILD.md`: eight builds from 985, the door first.
+that session, which read 187 (13 of 14 hold); **985 is the door**: the browser keeps the admin token, `?snek=` is a
+tab's login, one `.admin-passphrase` above the studies serves each, a wrong token is held a second, a refused press
+says why (`docs/OPERATIONS.md`, "Who may control the fleet"); next, `docs/agent/NEXT_BUILD.md`: 986, starts by choice.
 **A dex keeps a zone's first mapping** (958 saw it for 186's P5, 968 for 187's P11): 45 of the 50 zones dex 186 records edges for carry edges of
 studies 178 to 184, about 45% of which 185 and 186 each found elsewhere on the same seeds; what a dex should record
 is the operator's to say after 187 (973). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from
@@ -119,7 +121,7 @@ and left with its reason); 967 no depth campaign, the push's step named for what
 batch. What 929 to 970 made: `docs/WHERE_WE_ARE.md`, "What 800 to 970 changed"; in full, each build's notes. 968
 wrote 187's third criterion and ran its reader dry on 186; 969 mended what stopped 187's first start; 187 runs on
 969; 970 is the handover; 971 to 984 judge nothing and move no criterion: 187 was read at 984, and its judging
-and the pass for what is said or made twice stand in the plan from 985.
+and the pass for what is said or made twice stand in the plan (987).
 
 **What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop
 that stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that

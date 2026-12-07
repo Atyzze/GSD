@@ -182,24 +182,46 @@ its own start and at each admin `POST /api/reports/trigger` while a quiet report
 summary (where, when, how often, its first line) but no traceback and no worker's stderr; the admin link shows them
 whole (742). Reports and bundles download two at a time over 4 MiB, a third told to come back in four seconds.
 
+**The browser keeps the admin token** (985). Open the admin link once: the page asks the run whether the token is
+its own (`GET /api/access`), and once it is accepted the browser keeps it (its local storage, under `gsd-admin`) and
+the page takes it out of the address. Every page and every new tab of that browser is admin from then on, with no
+token in any address or link; **sign out**, beside the badge on the top bar, forgets it, and the browser's other tabs
+follow at once. A page offers a token on one request and sends it with the others only after the run has accepted
+it. A browser that keeps nothing (storage switched off) carries the token in its links' fragment as before 985.
+
 **Every start makes a new link** (853). A stopped fleet's link stops working the moment the next start writes its own,
 however the fleet was stopped (one Ctrl-C, two, or a kill: `tests/integration/test_a_restart_makes_a_new_admin_link.py`
-runs all three on a real fleet). A tab left open from an earlier run keeps its old `#admin=` and is refused; the top
-bar says which link a page holds: **admin** when it is this run's, **admin link from an earlier run** when it is not,
-nothing for a viewer without one (`GET /api/access`, which also counts the refused writes). Without this run's link the
-page greys its write controls (the worker count, pause, a campaign's actions, shares and budgets, the early gate, a
-study's delete, a new campaign's start), and a refused write's note says the link is not this run's. The services'
-console (System) says each accepted admin write and, at most once a minute, how many were refused and with which kind
-of link, never a token (`services/api/admin_link.py`).
+runs all three on a real fleet). A browser that kept an earlier run's token offers it once, is refused, forgets it and
+says so; the top bar says who a page is: **admin** with this run's link, **admin, this tab** by the passphrase,
+**admin link from an earlier run** or **passphrase not taken** when what it offered was refused, nothing for a viewer
+(`GET /api/access`, which also counts the refused writes). Without this run's link the page greys its write controls
+(the worker count, pause, a campaign's actions, shares and budgets, the early gate, a study's delete, a new campaign's
+start and, since 985, the law page's push and seeds), and a refused write's note says the link is not this run's. The
+services' console (System) says each accepted admin write and, at most once a minute, how many were refused and with
+which kind of link, never a token (`services/api/admin_link.py`).
 
-**A passphrase that outlives a start** (942, the operator's 2026-12-03 11:27). The first line of the folder's own file
-`.admin-passphrase`, four characters or more, is taken as this run's token too: by every start, and read again when the
-file changes, with no restart. It is ignored by git and never put in an archive, as `.env.postgres` is, so a build
-neither ships nor deletes it, and no doc or test names it; take the file away to stop it. Add `?snek=<passphrase>` to
-any page's address, on the host or at the public address: the page moves it into the fragment as `#admin=`
-(`system.js`, the law page, the reports page) and carries it from page to page as it carries the link's token. That
-first request carries it in its address to the web process and to any proxy before it, whose logs may keep it; anyone
-who can reach the public address can try passphrases, so a longer line is the harder to guess.
+**A passphrase that outlives a start** (942, the operator's 2026-12-03 11:27; one file for every study since 985). The
+first line of the file `.admin-passphrase`, four characters or more, is taken as this run's token too: by every
+start, and read again when the file changes, with no restart. The run looks in its own folder, then in each folder
+above it, and the nearest file decides: one file above the studies' folders serves every study, a folder's own file
+comes first, and an empty one turns the passphrase off for that folder alone. A file above is taken only when the
+user the fleet runs as owns it, so a shared folder cannot hand the fleet to whoever can write there; a folder's own
+file is taken as before. `GSD_DASHBOARD_ADMIN_PASSPHRASE_FILE` names one file instead, and then no other is read. It
+is ignored by git and never put in an archive, as `.env.postgres` is, so a build neither ships nor deletes it, and no
+doc or test names it; take the file away to stop it. **System, "Who may change the fleet"**, tells an admin whether a
+passphrase is in force and from which file, never its text, and how many wrong tokens this run has answered. Add
+`?snek=<passphrase>` to any page's address, on the host or at the public address: the page takes it out of the address
+at once and, once the run has accepted it, keeps it for that tab only (its session storage), until the tab is closed
+or signed out; a new tab is a viewer. That first request carries it in its address to the web process and to any
+proxy before it, whose logs may keep it.
+
+**A wrong token waits** (985). A token that is neither this run's link nor the passphrase is answered after one
+second, and only one waits at a time: while it does, nothing but this run's admin link is judged, and any other token
+is told to try again, which a page does by itself after a second and a half. So guesses come one a second from
+everywhere together, however many connections make them, and at most one of the API's threads ever sleeps on one.
+The cost, said plainly: while someone keeps guessing, a passphrase login is mostly told to try again; the admin link
+is never held up. No address is kept and nobody is locked out. A second a guess still leaves a short passphrase
+within reach of a patient guesser (four lowercase letters fall in under six days), so a long line is what keeps it.
 
 
 ### Starting a campaign

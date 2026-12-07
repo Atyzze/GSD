@@ -136,7 +136,8 @@ Step 2 finds the history and keeps it; step 6 seeds the table from `calibration/
 every step done, the quick check 216 passed in 171 s, the gate run on that clone. At 928, on a clone of
 `build-927` beside a working tree (`GSD_VENV`, `GSD_PREFIX`, `GSD_SCRATCH`, `GSD_BIN` and `GSD_CA` its own):
 every step done, the quick check 329 passed in 259 s; its full lane 4,509 passed and 1 failed, twice
-(`test_a_restart_makes_a_new_admin_link`, a fleet not down within 300 s; alone it passes in 62 s; not explained).
+(`test_a_restart_makes_a_new_admin_link`, a fleet not down within 300 s; alone it passes in 62 s: a lane started
+detached handed the fleet it starts an ignored signal 2; since 985 every lane starts with a terminal's signals).
 **While pull requests stand open `main` is an older build**: clone the newest branch, `git clone --branch
 build-<N>`. The clone is both the tree the lanes
 and the release run in and the checkout the pull request is pushed from (step 14), so nothing is copied between two

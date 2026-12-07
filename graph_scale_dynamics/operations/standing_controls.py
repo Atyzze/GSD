@@ -207,6 +207,29 @@ def judged_in_the_study(var, name: str) -> str | None:
     return str(design["controls_criterion"]) if criterion and for_campaign(criterion, name) else None
 
 
+ANSWERS = {"periodic_square_lattice": "the square lattice", "periodic_cubic_quotient": "the cubic lattice"}
+CONTROL_WORDS = ("a law of known answer, run in every study's folder to check that the instrument on this build and "
+                 "host reads right. It runs two chains a seed here, not the eight starts of a study's law: one from "
+                 "empty and one started at its answer")
+
+
+def said_of(repo, campaign_id: str | None, law: str) -> dict | None:
+    campaign_of = getattr(repo, "campaign", None)
+    if not campaign_id or not callable(campaign_of):
+        return None
+    spec = (campaign_of(str(campaign_id)) or {}).get("spec") or {}
+    if not spec.get("controls_criterion"):
+        return None
+    given = ((spec.get("sampling_contract") or {}).get("given_start_by_law") or {}).get(str(law)) or {}
+    family = str(given.get("family") or "")
+    answer = ANSWERS.get(family) or family.replace("_", " ") or "its declared answer"
+    known = next((each for each in laws(load_criterion() or {"laws": []}) if each["candidate_id"] == str(law)), {})
+    return {"contract": STANDING_CONTROLS_CONTRACT, "campaign": str(campaign_id), "label": known.get("label"),
+            "role": known.get("role"), "what": known.get("what"), "criterion": spec.get("controls_criterion"),
+            "starts": ["empty", answer], "answer": answer, "answer_family": family or None,
+            "said": f"{CONTROL_WORDS}, {answer}"}
+
+
 def repair(repo, var=None) -> dict:
     return ensure(repo, say=lambda *_: None, var=var)
 

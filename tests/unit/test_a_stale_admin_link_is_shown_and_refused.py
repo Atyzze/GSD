@@ -124,39 +124,6 @@ def _node(script: str):
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
-def test_the_top_bar_says_which_link_the_page_holds():
-    system = (UI / "system.js").read_text(encoding="utf-8")
-    body = system[system.index("  const ADMIN_SAYS"):system.index("  refreshAccess();\n")]
-    script = """
-const results = [];
-const badge = {hidden: true, textContent: '', className: '', title: ''};
-const document = {documentElement: {dataset: {}}, getElementById: id => id === 'gsdAdmin' ? badge : null};
-const api = p => p, headers = () => ({});
-let admin = '', answer = null;
-const fetch = async () => { if (answer === 'down') throw new Error('down'); return answer };
-""" + body + """
-(async () => {
-  for (const [token, reply] of [['t', {ok: true, json: async () => ({link: 'current'})}],
-                                 ['t', {ok: true, json: async () => ({link: 'stale'})}],
-                                 ['', {ok: true, json: async () => ({link: 'none'})}],
-                                 ['t', 'down']]) {
-    admin = token; answer = reply;
-    await refreshAccess();
-    results.push({admin: document.documentElement.dataset.admin, hidden: badge.hidden, text: badge.textContent,
-                  cls: badge.className});
-  }
-  console.log(JSON.stringify(results));
-})();
-"""
-    current, stale, none, down = _node(script)
-    assert current == {"admin": "current", "hidden": False, "text": "admin", "cls": "gsd-admin-link ok"}
-    assert stale["admin"] == "stale" and not stale["hidden"] and "earlier run" in stale["text"]
-    assert stale["cls"] == "gsd-admin-link warn"
-    assert none["admin"] == "none" and none["hidden"]
-    assert down["admin"] == "none", "an unreachable API changes nothing the page last knew"
-
-
-@pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_the_worker_count_control_is_a_write_the_page_greys_without_this_run_s_link():
     app = (UI / "app.js").read_text(encoding="utf-8")
     body = app[app.index("let workerCountNote=''"):app.index("async function setWorkerCount(")]

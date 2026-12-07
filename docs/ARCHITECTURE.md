@@ -2343,7 +2343,15 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
   (`GSD_DASHBOARD_DB_CONCURRENCY`, 4) or answers 503 after 2 s, as the Campaigns routes do
   (`services/api/dashboard_limit.py`). The admin token is the run's (`services/api/admin_link.py`, 853): `GET
   /api/access` tells a page whether its link is this run's, an earlier run's or none, and refusals are counted and
-  said on the services' console at most once a minute. A request without the admin token (or the study runner's
+  said on the services' console at most once a minute. **The door** (985): a request's token is judged once
+  (`AdminLink.judge`, held on the handler for that request) and the answer says how it was taken, `by` the link or
+  the passphrase; a token that is neither waits `request_policy.WRONG_TOKEN_WAIT_SECONDS`, one at a time, and while
+  it waits nothing but this run's link is judged (the others answer `busy`, which a write turns into a 403 that says
+  to try again); the web process gives a request that carries a token that much longer before it calls the API
+  unavailable. The passphrase's file is looked for in the folder and then above it (`admin_link.files_above`). In
+  the pages the door is one block of `resources/ui/system.js` (`DOOR`): it reads a token from the address or from
+  what the browser or the tab keeps, offers it on the one request that asks, and only then lets `headers()` carry
+  it; the law page and the report pages take theirs from it. A request without the admin token (or the study runner's
   internal one) sees a fault's where, when and first line, never its traceback or a worker's stderr, and not the
   services' console (`services/api/admin_view.py`); since 748 its 500 says only "internal server error" and its
   request id, whatever address it comes from (a proxy on the same host names no client), and a read writes nothing. A

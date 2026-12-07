@@ -1,4 +1,4 @@
-# Where we are, at build 984
+# Where we are, at build 985
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -69,14 +69,14 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **The cleaning round is made** (961 to 967): one reading, one price, one push list, the per-seed view, no depth campaign, and 1,160 lines of code out (790 net of what was added). **968** wrote 187's criterion; **969** mended what stopped its first start; **970** is the handover of that session, so a new one can go on from the archive alone. **971 to 982** were another context's candidates from a review's roadmap, never gated; **983** is their repair on your four choices of 2026-12-06 and the first of them through the full gate (its notes). **984** is the handover of that session, documents only. **Next, the eight builds you asked for** (`docs/agent/NEXT_BUILD.md`): 985 the login kept simple (the browser keeps your admin token, `snek` the lighter one) and a refused press that says why; 986 starts by choice on a law's page, so a push runs only the starts you tick; 987 study 187 judged and the list of what is said or made twice; 988 the zone made solid; 989 the pages, the composition as a balance; 990 one name a law; 991 the dex as the root; 992 study 188 designed; 993 a handover.
+1. **The cleaning round is made** (961 to 967): one reading, one price, one push list, the per-seed view, no depth campaign, and 1,160 lines of code out (790 net of what was added). **968** wrote 187's criterion; **969** mended what stopped its first start; **970** is the handover of that session, so a new one can go on from the archive alone. **971 to 982** were another context's candidates from a review's roadmap, never gated; **983** is their repair on your four choices of 2026-12-06 and the first of them through the full gate (its notes). **984** is the handover of that session, documents only. **985 is the first of the eight builds you asked for**: open the admin link once and the browser keeps it, so every new tab is admin until you sign out; `?snek=` signs in one tab until it closes; one `.admin-passphrase` above your studies serves every folder; a wrong guess waits a second; a refused press says why in its row; a control's page says it is one. **Next** (`docs/agent/NEXT_BUILD.md`): 986 starts by choice on a law's page, so a push runs only the starts you tick; 987 study 187 judged and the list of what is said or made twice; 988 the zone made solid; 989 the pages, the composition as a balance; 990 one name a law; 991 the dex as the root; 992 study 188 designed; 993 a handover.
    After them the run without a dex, the replications and the paper.
 
 ## The decision in front of you
 
 1. **187 was read on its bundle of 12:31Z: 13 of 14 predictions hold.** Every chain it ran again is 186's to the bit, and 85 of the 94 edges 186 found are found again on the new seeds. One prediction fails on its wording (120 of 122 zones had a law run again: the grouping moved after the laws were chosen). To commit its judged reading a new session needs the dex you read in (09:49Z; the one sent was 00:16Z), with the bundle, its dex and 186's last bundle sent again. A build goes into the running folder only with every service of it at once.
 2. **Yours to say, each with what is advised** (`docs/agent/PLAN_985_993.md`): whether a law is named by its hash, the first 8 and last 8, with its class (advised: yes, it changes names and no data); whether study 188 asks anything new (you said perhaps nothing); whether the Rust engine's frozen sources may be edited for a fault no study can meet (no hurry).
-3. **After 187**: should a dex record a zone's latest search instead of its first? With 90% of 186's edges found again, the advice is both, the latest shown. And choose a new, longer passphrase: the old one was typed where logs keep it.
+3. **After 187**: should a dex record a zone's latest search instead of its first? With 90% of 186's edges found again, the advice is both, the latest shown. And choose a new, longer passphrase, in one file above your studies: the old one was typed where logs keep it. Should a passphrase login also end after a time? Today it ends with its tab.
 4. **Merge 983 and 984**: they wait together on GitHub as `build-984`, one commit a build; 983 holds 971 to 982.
 
 ## Words you will see

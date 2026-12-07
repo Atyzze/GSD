@@ -8,20 +8,70 @@
   const selfScript=[...document.scripts].find(x=>/\/assets\/system\.js(?:[?#]|$)/.test(x.src));
   const scriptPrefix=(()=>{try{const u=new URL(selfScript?.src||'',location.href);return u.pathname.replace(/\/assets\/system\.js$/, '').replace(/\/$/,'')}catch(_){return ''}})();
   const externalBase = basePath || scriptPrefix || '';
-  try {
-    const here = new URL(location.href), snek = here.searchParams.get('snek');
-    if (snek) {
+  const DOOR = (() => {
+    const KEY = 'gsd-admin', TAB = 'tab', BROWSER = 'browser', LINK = 'link', PASSPHRASE = 'passphrase';
+    const box = kind => { try { return kind === TAB ? sessionStorage : localStorage; } catch (_e) { return null; } };
+    const kept = kind => { try { return box(kind).getItem(KEY) || ''; } catch (_e) { return ''; } };
+    const keep = (kind, value) => {
+      try { if (value) box(kind).setItem(KEY, value); else box(kind).removeItem(KEY); return true; } catch (_e) { return false; }
+    };
+    const address = change => {
+      try {
+        const here = new URL(location.href), hash = new URLSearchParams(here.hash.slice(1));
+        const found = change(here, hash);
+        here.hash = hash.toString();
+        if (here.toString() !== location.href) history.replaceState(history.state, '', here.toString());
+        return found;
+      } catch (_e) { return null; }
+    };
+    const held = {token: '', how: '', sure: false, kept: false, refused: ''};
+    const fromStore = () => {
+      const tab = kept(TAB), browser = tab ? '' : kept(BROWSER);
+      Object.assign(held, {token: tab || browser, how: tab ? PASSPHRASE : browser ? LINK : '', sure: false, kept: !!(tab || browser)});
+      return !!held.token;
+    };
+    const typed = address((here, hash) => {
+      const snek = here.searchParams.get('snek'), linked = hash.get('admin');
       here.searchParams.delete('snek');
-      const hash = new URLSearchParams(here.hash.slice(1));
-      if (!hash.get('admin')) hash.set('admin', snek);
-      here.hash = hash.toString();
-      history.replaceState(history.state, '', here.toString());
+      return linked ? [LINK, linked] : snek ? [PASSPHRASE, snek] : null;
+    });
+    if (typed) Object.assign(held, {how: typed[0], token: typed[1]});
+    else fromStore();
+    function heard(offered, link, by) {
+      if (!offered || offered !== held.token) return false;
+      if (link === 'current') {
+        const how = by === PASSPHRASE ? PASSPHRASE : LINK;
+        Object.assign(held, {sure: true, refused: '', how, kept: keep(how === PASSPHRASE ? TAB : BROWSER, offered)});
+        address((_here, hash) => { if (held.kept) hash.delete('admin'); else hash.set('admin', offered); });
+        return false;
+      }
+      if (link !== 'stale') return false;
+      const was = held.how;
+      for (const kind of [TAB, BROWSER]) if (kept(kind) === offered) keep(kind, '');
+      address((_here, hash) => { hash.delete('admin'); });
+      if (fromStore()) return true;
+      Object.assign(held, {token: '', how: '', sure: false, kept: false, refused: was || LINK});
+      return false;
     }
-  } catch (_e) {}
-  const admin = new URLSearchParams(location.hash.slice(1)).get('admin') || '';
+    function signOut() {
+      keep(TAB, ''); keep(BROWSER, '');
+      address((_here, hash) => { hash.delete('admin'); });
+      Object.assign(held, {token: '', how: '', sure: false, kept: false, refused: ''});
+    }
+    function elsewhere(value) {
+      if ((held.how === PASSPHRASE && held.token) || (value || '') === held.token) return false;
+      Object.assign(held, {token: value || '', how: value ? LINK : '', sure: false, kept: !!value, refused: ''});
+      return true;
+    }
+    return {KEY, LINK, PASSPHRASE, held, heard, signOut, elsewhere,
+            offered: () => held.token,
+            headers: () => (held.sure && held.token ? {'X-GSD-Admin-Token': held.token} : {}),
+            carried: () => (held.sure && !held.kept ? held.token : '')};
+  })();
+  let doorOpened = Promise.resolve();
   const api = p => cfg.relativeApi ? cfg.relativeApi.replace(/\/$/, '') + p : externalBase + p;
   const pageName = () => (window.GSD_ACTIVE_PAGE || (location.pathname.replace(/^\/+/, '').split('/')[0] || 'home'));
-  const headers = () => Object.assign({'X-GSD-Page': pageName()}, admin ? {'X-GSD-Admin-Token': admin} : {});
+  const headers = () => Object.assign({'X-GSD-Page': pageName()}, DOOR.headers());
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = n => Number(n || 0).toLocaleString();
   const num = n => (n === null || n === undefined || n === '' || !Number.isFinite(+n)) ? null : +n;
@@ -36,7 +86,8 @@
   function route(path) {
     const clean = path.startsWith('/') ? path : '/' + path;
     const url = externalBase + (clean === '/' ? '/' : clean);
-    return admin ? url.split('#')[0] + '#admin=' + encodeURIComponent(admin) : url;
+    const carried = DOOR.carried();
+    return carried ? url.split('#')[0] + '#admin=' + encodeURIComponent(carried) : url;
   }
   function spark(values) {
     const vals = (values || []).map(num).filter(v => v !== null);
@@ -62,6 +113,7 @@
         <div class="gsd-header-actions">
           <span id="gsdClock" class="gsd-clock" title="the server's time on its last answer, in your time zone (${esc(zoneName())}): it moves every four seconds while the page hears the server, and turns amber when it has not for twelve">—</span>
           <span id="gsdAdmin" class="gsd-admin-link" hidden></span>
+          <button id="gsdSignOut" class="gsd-control gsd-sign-out" type="button" hidden title="Forget the admin token this browser keeps and the passphrase this tab keeps. This page stops being admin now, and the browser's other tabs with it.">sign out</button>
           <button id="gsdTheme" class="gsd-control" title="Toggle light/dark theme">☼</button>
         </div>
       </div>
@@ -138,6 +190,7 @@
     const clone=value=>copy?(typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value))):value;
     function remember(path,entry){ seen.delete(path); if(entry) seen.set(path,entry); while(seen.size>capacity) seen.delete(seen.keys().next().value); }
     async function request(path,method='GET',body,extra={}){
+      if(DOOR.held.token&&!DOOR.held.sure) await doorOpened;
       const h={...requestHeaders(),...extra};
       if(method==='POST') h['Content-Type']='application/json';
       const r=await fetch(resolve(path),{method,cache:'no-store',headers:h,...(method==='POST'?{body:JSON.stringify(body)}:{})});
@@ -148,7 +201,7 @@
       if(r.ok)return;
       let detail=''; try{const j=await r.json(); detail=[j.error,j.detail,j.hint].filter(Boolean).join(' · ')}catch(_){}
       const e=new Error(`${method} ${path} → HTTP ${r.status}${detail?': '+detail:''}`);
-      e.status=r.status; e.retryable=r.status===503; throw e;
+      e.status=r.status; e.retryable=r.status===503; e.said=detail; throw e;
     }
     async function json(path,method='GET',body){const r=await request(path,method,body); await requireOk(r,path,method); return r.json()}
     async function read(path){
@@ -747,30 +800,73 @@
 
   const headerHost = makeHeader();
   const ADMIN_SAYS = {
-    current: ['admin', 'ok', "This page's admin link is this run's: its changes are accepted."],
-    stale: ['admin link from an earlier run', 'warn', "This page's admin link is not this run's. Every start makes a new one and the old one stops working, so the server refuses this page's changes. Open the link the run made (var/run/dashboard-admin)."],
+    link: ['admin', 'ok', "This browser keeps this run's admin link: every page and every new tab is admin, until you sign out or the fleet starts again."],
+    passphrase: ['admin, this tab', 'ok', 'This tab is admin by the passphrase, until it is closed or signed out. A new tab is not.'],
+    stale: ['admin link from an earlier run', 'warn', "This page's admin link is not this run's. Every start makes a new one and the old one stops working, so the page has let it go. Open the link the run made (var/run/dashboard-admin)."],
+    refused: ['passphrase not taken', 'warn', "The passphrase in this page's address was not taken, and the page has let it go. A wrong one is answered after a second, one at a time; the System page tells an admin whether a passphrase is in force."],
   };
-  async function refreshAccess() {
-    let link = admin ? 'stale' : 'none';
-    try {
-      const r = await fetch(api('/api/access'), {cache: 'no-store', headers: headers()});
-      if (r.ok) link = (await r.json()).link || link;
-      else if (!admin) link = 'none';
-      else return;
-    } catch (_) { return; }
-    document.documentElement.dataset.admin = link;
-    const badge = document.getElementById('gsdAdmin');
-    if (!badge) return;
-    const said = ADMIN_SAYS[link];
-    badge.hidden = !said;
-    if (said) { badge.textContent = said[0]; badge.className = 'gsd-admin-link ' + said[1]; badge.title = said[2]; }
+  const ACCESS_AGAIN_MS = 1500, ACCESS_EVERY_MS = 30000, ACCESS_TRIES = 8;
+  let lastAccess = null, accessTries = 0;
+  function doorLines() {
+    const held = DOOR.held, a = lastAccess || {}, g = a.guesses || {}, r = a.refused || {};
+    const who = held.sure ? (held.how === DOOR.PASSPHRASE ? 'this tab is admin by the passphrase, until it is closed or signed out' : "this browser keeps this run's admin link: every page and new tab is admin until sign out or the next start")
+      : held.refused ? (held.refused === DOOR.PASSPHRASE ? "the passphrase this page was given was not taken" : "the admin link this page was given is not this run's")
+      : 'a viewer: this page changes nothing';
+    const lines = [['this page', who]];
+    if (a.passphrase) lines.push(['passphrase', a.passphrase.said]);
+    if (lastAccess) {
+      lines.push(['wrong tokens', `${fmt(g.wrong)} since this run began, each answered after ${g.wait_seconds ?? 1} s; ${fmt(g.not_judged)} not judged while one waited`]);
+      lines.push(['refused changes', `${fmt(r.stale)} with an admin link not this run's, ${fmt(r.none)} with none`]);
+      if (a.admin_rule) lines.push(['who is admin', a.admin_rule]);
+    }
+    return lines;
   }
-  refreshAccess();
-  setInterval(refreshAccess, 30000);
+  function paintAccess() {
+    const held = DOOR.held;
+    document.documentElement.dataset.admin = held.sure ? 'current' : held.refused ? 'stale' : 'none';
+    const said = held.sure ? ADMIN_SAYS[held.how] : held.refused ? ADMIN_SAYS[held.refused === DOOR.PASSPHRASE ? 'refused' : 'stale'] : null;
+    const badge = document.getElementById('gsdAdmin'), out = document.getElementById('gsdSignOut'), door = document.getElementById('gsdDoor');
+    if (badge) {
+      badge.hidden = !said;
+      if (said) { badge.textContent = said[0]; badge.className = 'gsd-admin-link ' + said[1]; badge.title = said[2]; }
+    }
+    if (out) out.hidden = !held.sure;
+    if (door) door.innerHTML = `<table class="gsd-door"><tbody>${doorLines().map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+  }
+  async function refreshAccess() {
+    const offered = DOOR.offered();
+    let said = null;
+    try {
+      const r = await fetch(api('/api/access'), {cache: 'no-store', headers: Object.assign({'X-GSD-Page': pageName()}, offered ? {'X-GSD-Admin-Token': offered} : {})});
+      if (r.ok) said = await r.json();
+    } catch (_) { said = null; }
+    if (!said || !said.link || said.link === 'busy') {
+      if (offered && !DOOR.held.sure && accessTries++ < ACCESS_TRIES) await new Promise(done => setTimeout(done, ACCESS_AGAIN_MS)).then(refreshAccess);
+      return;
+    }
+    accessTries = 0;
+    lastAccess = said;
+    const again = DOOR.heard(offered, said.link, said.by);
+    paintAccess();
+    if (again) await refreshAccess();
+  }
+  function signOut() { DOOR.signOut(); paintAccess(); return refreshAccess(); }
+  try { paintAccess(); } catch (_) {}
+  doorOpened = refreshAccess().catch(() => {});
+  setInterval(() => { refreshAccess().catch(() => {}); }, ACCESS_EVERY_MS);
+  try {
+    addEventListener('storage', e => {
+      try {
+        if (!e || e.key !== DOOR.KEY || e.storageArea !== localStorage || !DOOR.elsewhere(e.newValue)) return;
+        paintAccess(); refreshAccess().catch(() => {});
+      } catch (_) {}
+    });
+  } catch (_) {}
   if (headerHost) {
     let theme='dark'; try { theme=localStorage.getItem('gsd-theme')||'dark'; } catch(_) {}
     applyTheme(theme);
     document.getElementById('gsdTheme').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+    document.getElementById('gsdSignOut').onclick=()=>{ signOut().catch(() => {}); };
     installRouter(); watchHeaderHeight(headerHost); every('header', poll, {phase: 0});
   }
 
@@ -843,5 +939,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();
