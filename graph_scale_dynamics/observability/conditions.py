@@ -19,7 +19,8 @@ NOTHING, A_GRAPH, AT_WANTED = "nothing", "a graph", "a graph at the wanted degre
 MADE = (NOTHING, A_GRAPH, AT_WANTED, UNTOUCHED, IN_PIECES, FULL, UNREAD)
 OWN, LINE, ANOTHER, DARK = "its own", "a line", "another", "nothing"
 IS_FULL, IS_EMPTY, IS_KEPT, IS_LINE, IS_ANOTHER, IS_DARK = "full", "empty", "kept", "a line", "another", "dark"
-STATES = (IS_FULL, IS_EMPTY, IS_KEPT, IS_LINE, IS_ANOTHER, IS_DARK)
+IS_REFUSED = "refused"
+STATES = (IS_FULL, IS_EMPTY, IS_KEPT, IS_LINE, IS_ANOTHER, IS_DARK, IS_REFUSED)
 APART, RISING, EARLY = "apart", "rising", "early"
 QUARTER = 0.25
 APART_BEYOND = 0.5
@@ -27,13 +28,16 @@ BREAKING_BELOW = 0.9
 WANTED_WITHIN = 0.5
 DIGITS = 3
 GROWS, CHANGES, TO_LINE, MAKES_LINE, KEEPS, NO_START_READS = "grows", "changes", "to_line", "line", "keeps", "dark"
-ROLES = (GROWS, CHANGES, TO_LINE, MAKES_LINE, KEEPS, NO_START_READS)
+UNREAD_CLASS = "unread"
+ROLES = (GROWS, CHANGES, TO_LINE, MAKES_LINE, KEEPS, NO_START_READS, UNREAD_CLASS)
 ROLE_WORDS = {GROWS: "reads above a line from empty or random",
               CHANGES: "changes a lattice, which then reads another dimension",
               TO_LINE: "turns a lattice into a line", MAKES_LINE: "makes a line from empty or random",
-              KEEPS: "keeps a lattice it was given", NO_START_READS: "no start reads"}
+              KEEPS: "keeps a lattice it was given", NO_START_READS: "no start reads",
+              UNREAD_CLASS: "unread: a start's seeds were not certified at rest where the class is read"}
 PARKED_WHOLE = {KEEPS: "a lattice kept: no zone drawn, no search, no central law, no push",
-                NO_START_READS: "no start reads: nothing to map"}
+                NO_START_READS: "no start reads: nothing to map",
+                UNREAD_CLASS: "unread: no class, no zone, no search until its seeds are certified"}
 ONE_ZONE_A_CLASS = (TO_LINE, MAKES_LINE)
 EVERY_START = "every start"
 SOUND, WORN_APART, WORN_BREAKING = 0, 1, 2
@@ -197,8 +201,17 @@ def state_of(did: str, reads: str) -> str:
     return IS_LINE if reads == LINE else IS_ANOTHER if reads == ANOTHER else IS_DARK
 
 
+def refused_start(side: dict | None, given: dict | None = None) -> dict | None:
+    block = (side or {}).get("refused_rung")
+    return block if isinstance(block, dict) and block.get("refused") and not full(side, given) else None
+
+
 def of_start(name: str, side: dict | None, n: int, *, below: dict | None = None, early: dict | None = None,
              wanted: float | None = None, refs: dict | None = None, given: dict | None = None) -> dict:
+    refused = refused_start(side, given)
+    if refused is not None:
+        return {"state": IS_REFUSED, "did": UNREAD, "reads": DARK, "flags": [], "d": None, "degree": None,
+                "moved": None, "giant": None, "refused": refused["refused"], "seeds": refused["seeds"]}
     held = rule(given)
     is_lattice = lattice(name, given)
     did = wear_of(name, side, given) if is_lattice else made_of(side, wanted, given)
@@ -260,7 +273,16 @@ def kept(cell: dict | None) -> bool:
     return bool(cell) and cell.get("state") == IS_KEPT
 
 
+def refused_names(found: dict | None) -> list[str]:
+    starts = (found or {}).get("starts") or {}
+    above = ((found or {}).get("above") or {}).get("states") or {}
+    return sorted({name for name, cell in starts.items() if cell.get("state") == IS_REFUSED}
+                  | {str(name) for name, state in above.items() if state == IS_REFUSED})
+
+
 def role(found: dict | None) -> str:
+    if refused_names(found):
+        return UNREAD_CLASS
     starts = (found or {}).get("starts") or {}
     twins = [starts[name] for name in TWINS if name in starts]
     lattices = [cell for name, cell in starts.items() if name not in TWINS]
@@ -281,6 +303,8 @@ def class_of(found: dict | None) -> list:
     lattices = [name for name in order if name not in TWINS]
     held = [name for name in lattices if kept(starts[name])]
     which = role(found)
+    if which == UNREAD_CLASS:
+        return [UNREAD_CLASS]
     if which == KEEPS:
         return [KEEPS, held]
     if which == MAKES_LINE:
@@ -313,6 +337,8 @@ def class_name(key: list) -> str:
         return f"changes {_listed(key[1])}{held}"
     if which == GROWS:
         return f"reads above a line from {_listed(key[1])}{held}"
+    if which == UNREAD_CLASS:
+        return ROLE_WORDS[UNREAD_CLASS]
     return ROLE_WORDS[NO_START_READS]
 
 
@@ -440,11 +466,11 @@ def consolidated(found: dict[str, dict], families: dict[str, str], best: dict[st
 
 __all__ = ["A_GRAPH", "ANOTHER", "APART", "AT_N", "AT_WANTED", "BREAKING", "CHANGES", "CONTRACT", "DARK", "EARLY",
            "EARLY_N", "EMPTIED", "EVERY_START", "FULL", "GROWS", "IN_PIECES", "IS_ANOTHER", "IS_DARK",
-           "IS_EMPTY", "IS_FULL", "IS_KEPT", "IS_LINE", "KEEPS", "LINE", "MADE", "STATES", "state_of",
+           "IS_EMPTY", "IS_FULL", "IS_KEPT", "IS_LINE", "IS_REFUSED", "KEEPS", "LINE", "MADE", "STATES", "state_of",
            "MAKES_LINE", "NOTHING", "NO_START_READS", "ONE_ZONE_A_CLASS", "ORDER", "OWN", "PARKED_WHOLE", "QUARTER",
            "REWIRED", "RISING", "ROLES", "ROLE_WORDS", "SOUND", "SPACE_PROBES", "THICKENED", "THINNED",
-           "TO_LINE", "TWINS", "UNREAD", "UNTOUCHED", "WORN_APART", "WORN_BREAKING", "alike", "class_name",
+           "TO_LINE", "TWINS", "UNREAD", "UNREAD_CLASS", "UNTOUCHED", "WORN_APART", "WORN_BREAKING", "alike", "class_name",
            "class_of", "compared", "consolidated", "differing", "full", "kept", "lattice", "made_of", "middle",
            "moves", "moves_a_kept_lattice", "names", "of_chains", "of_start", "own", "read_of", "reads_of",
-           "references", "references_of", "role", "rule", "said", "sides_of", "strip", "table_references", "untouched", "wanted_degree", "wear_of",
+           "references", "references_of", "refused_names", "refused_start", "role", "rule", "said", "sides_of", "strip", "table_references", "untouched", "wanted_degree", "wear_of",
            "whole_dimension", "words", "worn"]

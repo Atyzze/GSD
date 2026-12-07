@@ -273,6 +273,8 @@ def unsettled(found: dict | None) -> list[str]:
                             "are kept, what the rest end as; a start whose word differs one size up names nothing")
 def class_settled(found: dict | None) -> list:
     view = settled(found) or {}
+    if C.refused_names(found):
+        return [C.UNREAD_CLASS, [], [], []]
     starts = view.get("starts") or {}
     made = sorted({cell["state"] for name, cell in starts.items()
                    if name in C.TWINS and cell["state"] in (C.IS_LINE, C.IS_ANOTHER)})
@@ -283,7 +285,9 @@ def class_settled(found: dict | None) -> list:
 
 
 def settled_name(key: list) -> str:
-    _role, made, held, ends = key
+    role, made, held, ends = key
+    if role == C.UNREAD_CLASS:
+        return C.ROLE_WORDS[C.UNREAD_CLASS]
     parts = []
     if C.IS_ANOTHER in made:
         parts.append("makes more than a line from empty or random")

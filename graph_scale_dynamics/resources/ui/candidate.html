@@ -46,7 +46,7 @@ function saveJsonPortable(payload,filename){
   document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 const PLACE_START_COLOR={empty:'#CBD2D9',given:'#DC5D5F',square:'#F2D935',triangular:'#51C947',cubic:'#3979B2',bcc:'#7746E0',fcc:'#D36BF1',tesseract:'#41B2B2'};
-const PLACE_LETTER={full:'F',empty:'e',kept:'K','a line':'L',another:'A',dark:'\u00b7'}, PLACE_LIT={kept:1,'a line':1,another:1};
+const PLACE_LETTER={full:'F',empty:'e',kept:'K','a line':'L',another:'A',dark:'\u00b7',refused:'R'}, PLACE_LIT={kept:1,'a line':1,another:1};
 function placeStrip(starts,shapes){
   const box=el('span',{class:'dex-conds'});
   (starts||[]).forEach(([name,state,did,reads,dAt,flags])=>{

@@ -29,6 +29,7 @@ ARCHIVE_ENDINGS = (".tar.zst", "_tar.zst")
 TOP = 100
 FOLDER = "export"
 EVERY_SECONDS = 3600.0
+LONG_SEED_SECONDS = 3600.0
 WRITING = "dex_writing"
 WRITE_FAILED = "dex_write_failed"
 WRITING_STALE_SECONDS = 4 * 3600.0
@@ -1101,6 +1102,34 @@ def seeds_read(repo) -> int:
     return int((row["c"] if row is not None else 0) or 0)
 
 
+def long_seeds_read(repo, since_utc: str | None) -> list[dict]:
+    from graph_scale_dynamics.operations.start_costs import _chains
+    from graph_scale_dynamics.scaleflow import certified
+    conn = getattr(repo, "conn", None)
+    if conn is None or not since_utc:
+        return []
+    try:
+        rows = conn.execute(
+            "SELECT m.candidate_id AS law, m.n AS n, m.seed AS seed, m.metrics_json AS metrics, "
+            "s.chains_json AS chains FROM measurements m JOIN seed_chains s ON s.campaign_id=m.campaign_id "
+            "AND s.candidate_id=m.candidate_id AND s.n=m.n AND s.seed=m.seed WHERE m.created_utc > ?",
+            (str(since_utc),)).fetchall()
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for row in rows:
+        seconds = sum(float(chain.get("seconds") or 0.0) for chain in _chains(row["chains"]))
+        if seconds < LONG_SEED_SECONDS:
+            continue
+        try:
+            metrics = json.loads(row["metrics"]) if isinstance(row["metrics"], str) else row["metrics"]
+        except ValueError:
+            continue
+        if certified.seed(metrics)["certified"]:
+            out.append({"law": str(row["law"]), "n": int(row["n"]), "seed": int(row["seed"]), "seconds": seconds})
+    return out
+
+
 def news(repo, state: dict, last: dict) -> str | None:
     known = set(last.get("laws") or [])
     new = {law[:KEPT_ID] for law in scoring_here(repo, str(state.get("study") or ""))} - known
@@ -1145,6 +1174,13 @@ def keep(repo, root: Path, *, blobs: Path | None, now: float | None = None, buil
         return None
     _LOOKED[str(root)] = clock
     why = news(repo, state, last)
+    if why is None:
+        long = long_seeds_read(repo, last.get("utc"))
+        if long:
+            first = max(long, key=lambda seed: seed["seconds"])
+            why = (f"{len(long)} seed{'' if len(long) == 1 else 's'} of an hour or more certified at rest and probed "
+                   f"since the last (the longest {first['law'][:8]} at N={first['n']:,}, "
+                   f"{first['seconds'] / 3600:.1f} h)")
     if why is None and since >= EVERY_SECONDS:
         more = seeds_read(repo) - int(last.get("seeds") or 0)
         why = f"an hour since the last, {more} seed{'' if more == 1 else 's'} read since" if more > 0 else None

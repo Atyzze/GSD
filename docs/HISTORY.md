@@ -2521,6 +2521,50 @@ made; a time without a Z is the operator's local time.
   seconds) but the members built before it, the tables above all. Made 988: the bundle names its ten steps as it
   takes each, the Reports page draws the step under way with the slowest so far, and a finished bundle keeps what
   each step took; the dex write shows its steps the same way.
+* **Refuse uncertified readings, before all other work** (2026-12-06 19:14, a document of 13 pages, "Handover: refuse
+  uncertified readings (P0 before all other work)"): "Pause the current work plan and make this the first item: the
+  next build must refuse every reading that does not come from a certified run"; "Principle: refuse, never flag." Its
+  content, what 989 made of it and what is left: `docs/agent/CERTIFIED_READINGS.md`. With it, a reversal: "a decision
+  long ago in the process of this project has been reversed, I remembered wanting to bundle the starts together
+  tightly as the belonged together, now ... its just one of the many selectables, we default include 8 but it can
+  dynamically change on demand/preference, and can be extended with whatever custom graph of your own you want to
+  start from ... a 'start' is generalized so its extensible, a design approach we want to keep everywhere
+  feasible/meaningful, which is part of the core simplification/condensation, is to make it fully extensible &
+  portable". Made 989 (the gate); the starts are a build of their own in the plan from 990.
+* **Guidance on the document's six choices** (19:20): on `frozen` ("huh? explain the difference"), on standard errors
+  ("is that that sigma thing?"), and on the budget scale: "isnt the exact point of our fix in never needing to guess
+  that scalar again?" Answered: frozen is a measured state, so it counts, under its own label; the heal uses the
+  calibrated tolerance the register already uses; no scalar, a longer run's budget is what the refused run's own record
+  says it needs, within the start's room. The defaults stand (`docs/agent/CERTIFIED_READINGS.md`, "The six decisions").
+* **The dex written by itself, and its time** (19:39, with `dex_187_2026-12-06T18-23-58Z`): "I had to manually click
+  it to have it generated, it should be automatic on the background happening on a fixed hourly interval by default
+  and/or also triggered when a seed evolving for over an hour has thermalized and probing has finished"; records
+  "expire by itself unless recently verified which then resets the certificates to its most recent revalidated time";
+  "lets also store the UTC times of all data recordings in our dex, so we have their time history included in the
+  hashes"; the blind run "bifurcation basically, two processes informing each other"; later, directed edges ("mixed,
+  combined, singular, all 4 variants compared"), "the ssytem shouldnt need to be aware of total system size". 988
+  writes hourly; 989 at once for a seed of an hour certified and probed; the rest is in the plan from 990.
+* **Finish the builds, then a handover** (19:48): "finish the builds you're working on, no rush, start folding all of
+  it into a hand over build planned for the next clean agent context to start from, not needing any further
+  instructions beyond the archive itself"; and "it's frankly, not a recovery, just a different branch of the same
+  origin and it's main difference is literally just in time, and ... we want to see its actual curve of change go
+  down, and not just get cut off by our budget engine". 990 is the handover.
+* **Disputes, transitions, a proof** (19:55): "show me your thermalization process, because if I run the
+  verified/described one I get this/answer instead"; "within the same class of behavior, which should really become
+  the second primitive, in which space of phase dimensions are these transitions happening? we dont have a name for
+  them, but we can start ordering them in the order we find them"; "could we make a lean proof for this eventually?"
+  Recorded in the plan from 990, not planned.
+* **The random stream as a parameter** (20:17): "started blind with your own preferred randomness mechanic (RNG) to put
+  in place and compare numbers, you shouldn't see a difference in the distribution, and if there is, that would be
+  extremely interesting data to me"; "use the pi decimals ... cut up the string in however many bits youll need per
+  base pair, im quessing 4 per will be enough". Recorded in the plan from 990.
+* **Everything unfrozen, the Rust engine too** (20:39): "we can touch the rust too, we can frankly unfreeze everything,
+  we already have our reference data set from the previouses dexes and can anchor our readings around those ground
+  truths already established, any fault later on found, should be completely-explain-able and prevent/filtered on in
+  advance where desirable"; "everyone can maintain their own established tree of values theyve cared to verify
+  themselves so far"; "more memory = higher N, it has to fit in RAM ... whos capped at 92GB, seems to have been enough
+  for now". A change to the engines is a science change like any other: explained, re-anchored in the freeze manifest,
+  read against the reference the dexes hold.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

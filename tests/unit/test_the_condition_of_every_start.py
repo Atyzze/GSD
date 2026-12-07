@@ -98,7 +98,20 @@ def test_the_condition_judged_is_one_of_six_and_the_flags_judge_nothing():
     assert C.of_start("cubic", side(4.2, moved=moved, giant=0.7, d_s=1.3, d_V=1.4), 4096)["state"] == C.IS_LINE
     assert C.of_start("given", side(6.0), 4096)["state"] == C.IS_DARK, "a random graph left alone is not a lattice kept"
     assert C.of_start("empty", side(0.0, moved=()), 4096)["state"] == C.IS_EMPTY
-    assert set(C.STATES) == {C.IS_FULL, C.IS_EMPTY, C.IS_KEPT, C.IS_LINE, C.IS_ANOTHER, C.IS_DARK}
+    assert set(C.STATES) == {C.IS_FULL, C.IS_EMPTY, C.IS_KEPT, C.IS_LINE, C.IS_ANOTHER, C.IS_DARK, C.IS_REFUSED}
+    refused = dict(side(7.0, moved=moved), refused_rung={"refused": "BUDGET", "seeds": "2 of 3"})
+    cell = C.of_start("cubic", refused, 4096)
+    assert (cell["state"], cell["refused"], cell["seeds"], cell["d"]) == (C.IS_REFUSED, "BUDGET", "2 of 3", None)
+    capped = dict(side(31.0, moved=moved, capped=3, d_s=3.0), refused_rung={"refused": "DEGREE_CAP", "seeds": "0 of 3"})
+    assert C.of_start("cubic", capped, 4096)["state"] == C.IS_FULL, (
+        "a start whose seeds ran past the cap reads full: the cap is what was measured, no probe value is taken")
+    found = {"starts": {"empty": {"state": C.IS_ANOTHER}, "cubic": {"state": C.IS_KEPT}}}
+    assert C.class_of(found)[0] == C.GROWS
+    assert C.class_of(dict(found, above={"states": {"cubic": C.IS_REFUSED}})) == [C.UNREAD_CLASS], (
+        "a start refused at the class size above leaves the law unread")
+    found["starts"]["cubic"] = {"state": C.IS_REFUSED}
+    assert C.class_of(found) == [C.UNREAD_CLASS] and C.class_name([C.UNREAD_CLASS]).startswith("unread")
+    assert C.UNREAD_CLASS in C.PARKED_WHOLE, "an unread law gets no zone and no search"
 
 
 def chains_of(**starts) -> dict:

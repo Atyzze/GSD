@@ -1,4 +1,4 @@
-# Where we are, at build 988
+# Where we are, at build 989
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -74,7 +74,7 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## The decision in front of you
 
-1. **Nothing waits on you for 989 to 991**: 988 made the dex the root (what was read in is written out only once verified here, the dex every hour a seed was read, its writing and the bundling drawn step by step). You approved the plan and every choice at 17:22. 187 was read at 984 (13 of 14 predictions held) and is not judged against 186: the dex is the root.
+1. **Your P0 of 19:14 is made first** (989): a reading exists only where its seeds are certified; every reading before 989 is unverified prior data (`docs/agent/CERTIFIED_READINGS.md`). 990 is the handover you asked for at 19:48. 988 made the dex the root (what was read in is written out only once verified here, the dex every hour a seed was read, its writing and the bundling drawn step by step). You approved the plan and every choice at 17:22. 187 was read at 984 (13 of 14 predictions held) and is not judged against 186: the dex is the root.
 2. **Yours to say, each with what is advised** (`docs/agent/PLAN_985_993.md`): whether a law is named by its hash, the first 8 and last 8, with its class (advised: yes, it changes names and no data); whether study 188 asks anything new (you said perhaps nothing); whether the Rust engine's frozen sources may be edited for a fault no study can meet (no hurry).
 3. **After 187**: should a dex record a zone's latest search instead of its first? With 90% of 186's edges found again, the advice is both, the latest shown. And choose a new, longer passphrase, in one file above your studies: the old one was typed where logs keep it. Should a passphrase login also end after a time? Today it ends with its tab.
 4. **Merge 983 and 984**: they wait together on GitHub as `build-984`, one commit a build; 983 holds 971 to 982.

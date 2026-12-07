@@ -30,9 +30,9 @@ def five_chains():
     design = designs.of_four_starts()
     design.pop("starts_reading")
     spec = SD.campaign_spec(design, control.shipped_spec(), design["campaigns"][0], 0)
-    policy = dict(one_shot_policy(spec, 64, fingerprint(LAW), LAW), max_sweeps_multiplier=2)
+    policy = dict(one_shot_policy(spec, 64, fingerprint(LAW), LAW), max_sweeps_multiplier=16)
     rows = []
-    for seed in range(3):
+    for seed in (0, 1, 11):
         envelope = run_one_shot(LAW, 64, seed, one_shot=policy, record_points=40)
         metrics, _ = analyze_one_shot_envelope(envelope, seed=seed)
         metrics["chain_mixing"] = seed_chain_moments(envelope)
@@ -40,6 +40,8 @@ def five_chains():
         metrics["more_meeting_readings"] = seed_more_meeting_readings(envelope, metrics.get("census"))
         metrics["chains_course"] = seed_chains_course(envelope)
         rows.append({"n": 64, "seed": seed, "metrics": json.loads(json.dumps(metrics, default=str))})
+    assert [row["metrics"]["health"]["rung_terminal"]["reason"] for row in rows] == ["completed"] * 3, (
+        "seeds whose runs complete: a page draws only what its seeds certify")
     return spec, rows
 
 

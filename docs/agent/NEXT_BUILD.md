@@ -1,9 +1,9 @@
-# The next build is 989
+# The next build is 990
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 989, the zone made solid
+## Where to begin: 990, the handover
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00; 2026-12-05 21:37 and
 23:26; again 2026-12-06 14:25: "make the handover build instead that prepares the build archive for the next agent
@@ -32,17 +32,15 @@ against 186 (the operator, 2026-12-06 17:10: the dex is the root, `docs/HISTORY.
 ## The plan from 988
 
 Four builds, then a handover: the plan as the operator approved it on 2026-12-06 17:22 (987 put before it at 17:39), "what gets the most solid
-work done", not what is urgent (`docs/HISTORY.md`); 985 to 988 are made, 987 the operator's of 17:39. Each build in full, with what was found in the code and in
+work done", not what is urgent (`docs/HISTORY.md`); 985 to 989 are made, 987 the operator's of 17:39, 989 their P0 of 19:14. Each build in full, with what was found in the code and in
 187's bundle behind it and what is the operator's to decide: `docs/agent/PLAN_985_993.md`. The numbers go in the order
 the builds are made; the operator's points of a day come first; a file is asked for by name, a command never.
 
 | build | what | waits on |
 |---|---|---|
-| 988 | **The dex as the root**: any number of dexes in `import/` pools of suggestions; each reading checked by more seeds of its law and start, adopted into the folder's dex within the probe's tolerance, a mismatch said otherwise; nothing unchecked exported; a new seed of a law the dex holds is one more seed of it; the dex written every hour on a fixed clock; "write the dex now" with a progress bar | made |
-| 989 | **The zone made solid**: an edge inside the first step halved as any other; a term that is no part of the core gives the law without it, stepped on the rest; the central law read on both sides; the zone's table says it | nothing |
-| 990 | **Names and pages**: `C1 a7fe~b23ac64b~d0fb` (the class numbered by the dex; the hash's first 4, middle 8 and last 4, no widening); the composition as a balance; the page items of `docs/agent/REVIEW.md`'s redundancy list | nothing |
-| 991 | **Study 188 designed**: dex 187 read in, checked and exported clean, beside the same design blind with no dex, to compare how the zoning unfolds; its criterion committed, rehearsed here | 988 to 990 |
-| 992 | **The handover** | |
+| 988 | **The dex as the root**: what is read in crosses into the written dex only once verified here; the dex every hour a seed was read; "write the dex now" with its steps | made |
+| 989 | **A reading exists only where its seeds are certified** (the operator's P0, 2026-12-06 19:14, before all other work): one definition of certified, refused at the rung, the class unread, the score on certified seeds; `docs/agent/CERTIFIED_READINGS.md` | made |
+| 990 | **The handover** (the operator, 19:48: "start folding all of it into a hand over build planned for the next clean agent context to start from, not needing any further instructions beyond the archive itself"): the plan rewritten from the P0 (`docs/agent/CERTIFIED_READINGS.md`, "Left, in order": run length and the branch in time, what you see, the dex v4 with its heal), then the starts made extensible, then the plan approved at 17:22 (the zone made solid, names and pages, study 188 designed; `docs/agent/PLAN_985_993.md`) | nothing |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; no output of a law moves unless
 its notes name it; a build that touches what the fleet may run is started once in the sandbox before it is delivered;

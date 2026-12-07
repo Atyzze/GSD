@@ -11,11 +11,17 @@ from graph_scale_dynamics.scaleflow import equilibration as EQ
 SIZES = (4096, 16384, 65536)
 
 
+def _checks(frozen: list[bool]) -> list[dict]:
+    return [{"certificate": {"chains": {"empty": {"activity": {"frozen": each}}}}} for each in frozen]
+
+
 def _seed(n: int, seed: int, *, classification: str = EQ.EQUILIBRATED_ACTIVE, frozen: bool = False, d: float = 2.0,
-          reach: float | None = None, giant: float = 1.0) -> dict:
+          reach: float | None = None, giant: float = 1.0, reason: str = "completed",
+          checks: tuple[bool, ...] = ()) -> dict:
     return {"n": n, "seed": seed, "metrics": {
         "health": {"equilibration": {"sweeps_multiplier": 1, "chains": {"empty": {"activity": {"frozen": frozen}}}},
-                   "rung_terminal": {"reason": "completed", "classification": classification}},
+                   "sampling_checkpoints": _checks(list(checks)),
+                   "rung_terminal": {"reason": reason, "classification": classification}},
         "census": {"empty": {"edges": 2 * n, "largest_component": {"size": int(giant * n)}}},
         "half_volume_radius": 0.5 * n ** (1.0 / d) if reach is None else reach,
         "d_s": {"valid": True, "d_s": d}, "d_V": {"valid": True, "d_V_window": d},
@@ -36,30 +42,33 @@ def test_a_plane_whose_seeds_certified_scores_what_it_scored_before():
     assert L.CONTRACT == "gsd-law-score-9"
 
 
-@pytest.mark.parametrize("classification", [EQ.RELAXING_AT_CEILING, EQ.METASTABLE_OR_NONMIXING,
-                                            EQ.INSUFFICIENT_EFFECTIVE_SAMPLES, EQ.OPERATIONAL_UNRESOLVED])
-def test_a_seed_whose_chain_never_stopped_changing_is_not_read(classification):
-    assert _score(_law(classification=classification))["score"] == 0
+@pytest.mark.parametrize("reason", ["budget", "ceiling", "mean_degree_cap", None])
+def test_a_seed_whose_run_did_not_end_at_rest_is_not_read(reason):
+    assert _score(_law(reason=reason))["score"] == 0
+    assert _score(_law(reason=reason, classification=EQ.AT_REST))["score"] == 0, (
+        "a budget stop whose last check passed was labelled AT_REST: the label never certifies")
 
 
-@pytest.mark.parametrize("classification", [EQ.EQUILIBRATED_LOW_ACTIVITY, EQ.AT_REST, EQ.FROZEN_OR_ABSORBING])
-def test_a_seed_that_settled_or_rests_is_read(classification):
-    assert _score(_law(classification=classification))["score"] == 57
+@pytest.mark.parametrize("reason", ["completed", "frozen"])
+def test_a_seed_that_completed_or_froze_is_read(reason):
+    assert _score(_law(reason=reason, classification=EQ.RELAXING_AT_CEILING))["score"] == 57
 
 
-def test_a_chain_frozen_by_its_own_last_chunk_is_read_though_its_rung_did_not_certify():
-    assert _score(_law(classification=EQ.RELAXING_AT_CEILING, frozen=True))["score"] == 57
+def test_a_chain_frozen_at_its_last_two_checks_is_read_though_its_rung_did_not_certify():
+    assert _score(_law(reason="budget", checks=(False, True, True)))["score"] == 57
+    assert _score(_law(reason="budget", checks=(True, False, True)))["score"] == 0, "frozen at one check is not frozen"
+    assert _score(_law(reason="budget", frozen=True))["score"] == 0, "nor is one chunk's own activity"
 
 
-def test_more_than_half_the_seeds_must_read_and_have_settled():
-    one_of_three = [_seed(n, s, classification=EQ.AT_REST if s == 1 else EQ.RELAXING_AT_CEILING)
-                    for n in SIZES for s in (1, 2, 3)]
-    two_of_three = [_seed(n, s, classification=EQ.AT_REST if s < 3 else EQ.RELAXING_AT_CEILING)
-                    for n in SIZES for s in (1, 2, 3)]
-    assert _score(one_of_three)["score"] == 0 and _score(two_of_three)["score"] == 57
-    rung = T.chains_per_rung(one_of_three)["rungs"][0]
-    assert rung["empty"]["counted"]["seeds"] == 1 and rung["empty"]["counted"]["of"] == 3
-    assert rung["empty"]["d_V"]["seeds"] == 3, "the readings every other reader uses are left as they were"
+def test_every_seed_of_a_rung_must_be_certified_and_a_refused_rung_has_no_value_anywhere():
+    two_of_three = [_seed(n, s, reason="completed" if s < 3 else "budget") for n in SIZES for s in (1, 2, 3)]
+    assert _score(two_of_three)["score"] == 0
+    rung = T.chains_per_rung(two_of_three)["rungs"][0]
+    assert rung["certified"] == {"seeds": 2, "of": 3, "rule": "a reading exists only where its seeds are certified"}
+    assert rung["empty"]["refused_rung"]["refused"] == "BUDGET" and rung["empty"]["refused_rung"]["seeds"] == "2 of 3"
+    assert rung["empty"]["counted"]["seeds"] == 0
+    assert rung["empty"]["d_V"]["mean"] is None and rung["empty"]["d_V"]["rung_refused"] == "BUDGET", (
+        "no reader computes from an uncertified seed: the summaries every other reader uses refuse too")
 
 
 def test_a_largest_piece_under_half_the_graph_is_not_read_even_when_it_holds_4096_nodes():

@@ -308,17 +308,42 @@ def _every_chain(starts: list | None, names: list[str], given_start: str | None)
 COUNTED_QUANTITIES = ("mean_degree", "giant_fraction", "reach", *PROBES)
 
 
-def settled_classes() -> frozenset[str]:
-    from graph_scale_dynamics.scaleflow import equilibration as EQ
-    return frozenset({EQ.EQUILIBRATED_ACTIVE, EQ.EQUILIBRATED_LOW_ACTIVITY, EQ.AT_REST, EQ.FROZEN_OR_ABSORBING})
-
-
 def chain_stopped(metrics: dict, stored: str) -> bool:
-    health = (metrics or {}).get("health") or {}
-    if ((health.get("rung_terminal") or {}).get("classification")) in settled_classes():
-        return True
-    own = (((health.get("equilibration") or {}).get("chains") or {}).get(str(stored))) or {}
-    return ((own.get("activity") or {}).get("frozen")) is True
+    from graph_scale_dynamics.scaleflow import certified
+    return certified.chain(metrics, stored)
+
+
+def _withheld(total: int, block: dict) -> dict:
+    return {"mean": None, "se": None, "seeds": 0, "of": total, "values": [], "rung_refused": block["refused"]}
+
+
+def side_of(seeds: list[dict], values: list[dict], chain: str, name: str | None, total: int
+) -> dict:
+    from graph_scale_dynamics.scaleflow import certified
+    stored = STORED_AS[chain] if name is None else name
+    ok = [certified.chain(r["metrics"], stored) for r in seeds]
+    cap = ended_at_cap([r["metrics"] for r in seeds], "empty" if chain == "empty" else "given", name)
+    if seeds and all(ok):
+        summary = {key: (_probe_summary([v[chain][key] for v in values], total) if key in PROBES
+                         else _summary([v[chain][key] for v in values], total)) for key in QUANTITIES}
+        summary["ended_at_cap"] = cap
+        summary["moved"] = moved_summary([v[chain]["moved"] for v in values], total)
+        summary["counted"] = _counted(values, ok, chain, total)
+        return summary
+    said = [certified.seed(r["metrics"]) for r, good in zip(seeds, ok, strict=True) if not good]
+    block = certified.refused_block(said, sum(1 for good in ok if good), total)
+    summary = {key: _withheld(total, block) for key in QUANTITIES}
+    summary["ended_at_cap"] = cap
+    summary["moved"] = dict(_withheld(total, block), median=None)
+    summary["counted"] = {"seeds": 0, "of": total, **{key: _withheld(total, block) for key in COUNTED_QUANTITIES}}
+    summary["refused_rung"] = block
+    return summary
+
+
+def certified_seeds(seeds: list[dict]) -> dict:
+    from graph_scale_dynamics.scaleflow import certified
+    said = [certified.seed(r["metrics"]) for r in seeds]
+    return {"seeds": sum(1 for s in said if s["certified"]), "of": len(said), "rule": certified.RULE}
 
 
 def _counted(values: list[dict], stopped: list[bool], chain: str, total: int) -> dict:
@@ -343,16 +368,9 @@ def chains_per_rung(measurements: list[dict], starts: list | None = None) -> dic
         seeds = by_n[n]
         values = [{**{chain: seed_values(r["metrics"], n, chain) for chain in CHAINS},
                    **{name: seed_values(r["metrics"], n, "given", name) for name in names}} for r in seeds]
-        rung = {"n": n, "seeds": len(seeds)}
+        rung = {"n": n, "seeds": len(seeds), "certified": certified_seeds(seeds)}
         for chain in (*CHAINS, *names):
-            summary = {key: (_probe_summary([v[chain][key] for v in values], len(seeds)) if key in PROBES
-                             else _summary([v[chain][key] for v in values], len(seeds))) for key in QUANTITIES}
-            summary["ended_at_cap"] = ended_at_cap([r["metrics"] for r in seeds], "empty" if chain == "empty"
-                                                   else "given", None if chain in CHAINS else chain)
-            summary["moved"] = moved_summary([v[chain]["moved"] for v in values], len(seeds))
-            stored = STORED_AS[chain] if chain in CHAINS else chain
-            summary["counted"] = _counted(values, [chain_stopped(r["metrics"], stored) for r in seeds], chain,
-                                          len(seeds))
+            summary = side_of(seeds, values, chain, None if chain in CHAINS else chain, len(seeds))
             if chain in CHAINS:
                 rung[chain] = summary
             else:
@@ -391,11 +409,7 @@ def two_chains(measurements: list[dict], *, given_start: str | None = None, poli
                    **{name: seed_values(r["metrics"], n, "given", name) for name in names}} for r in seeds]
         chains = {}
         for chain in (*CHAINS, *names):
-            chains[chain] = {key: (_probe_summary([v[chain][key] for v in values], total) if key in PROBES
-                                   else _summary([v[chain][key] for v in values], total))
-                             for key in QUANTITIES}
-            chains[chain]["ended_at_cap"] = ended_at_cap([r["metrics"] for r in seeds], "empty" if chain == "empty"
-                                                         else "given", None if chain in CHAINS else chain)
+            chains[chain] = side_of(seeds, values, chain, None if chain in CHAINS else chain, total)
             chains[chain]["log_diameter"] = log_diameter_of([r["metrics"] for r in seeds], "empty" if chain == "empty"
                                                             else "given", None if chain in CHAINS else chain)
         per_seed = []
@@ -420,7 +434,7 @@ def two_chains(measurements: list[dict], *, given_start: str | None = None, poli
         for seed in per_seed:
             key = str(seed["stop"]["reason"] or "not recorded")
             ends[key] = ends.get(key, 0) + 1
-        rung = {"n": n, "seeds": total, **{chain: chains[chain] for chain in CHAINS},
+        rung = {"n": n, "seeds": total, "certified": certified_seeds(seeds), **{chain: chains[chain] for chain in CHAINS},
                 "reading": rung_meeting_reading([r["metrics"] for r in seeds]),
                 "lower_energy": lower, "ends": ends, "per_seed": per_seed,
                 "courses": sum(1 for s in per_seed if s["course"])}

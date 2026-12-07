@@ -27,6 +27,7 @@ SAMPLING_CURRENT = "one-shot-sampling-2"
 EQUILIBRATED_ACTIVE = "EQUILIBRATED_ACTIVE"
 EQUILIBRATED_LOW_ACTIVITY = "EQUILIBRATED_LOW_ACTIVITY"
 AT_REST = "AT_REST"
+AT_REST_UNCONFIRMED = "AT_REST_UNCONFIRMED"
 FROZEN_OR_ABSORBING = "FROZEN_OR_ABSORBING"
 METASTABLE_OR_NONMIXING = "METASTABLE_OR_NONMIXING"
 RELAXING_AT_CEILING = "RELAXING_AT_CEILING"
@@ -78,9 +79,12 @@ def rung_certified(per_seed_metrics: list[dict]) -> dict:
     terminals = [t for t in (((m or {}).get("health") or {}).get("rung_terminal") for m in per_seed_metrics) if t]
     if not terminals:
         return {"certified": None, "failures": []}
+    from graph_scale_dynamics.scaleflow import certified
     failures = sorted({f"{t.get('classification') or t.get('reason')}: "
                        + "; ".join(str(f.get("detail") or f.get("code")) for f in (t.get("failures") or []))
-                       for t in terminals if t.get("reason") != "completed"})
+                       for t in terminals if certified.refusal_of(t) is not None})
+    if len(terminals) < len(per_seed_metrics):
+        failures.append(f"{certified.NOT_RECORDED}: {len(per_seed_metrics) - len(terminals)} seeds")
     return {"certified": not failures, "failures": failures}
 
 
@@ -416,14 +420,16 @@ def activity_label(health: dict) -> str:
     return EQUILIBRATED_ACTIVE
 
 
-def terminal_at_ceiling(health: dict, failures: list[dict]) -> str:
+def terminal_at_ceiling(health: dict, failures: list[dict], reason: str | None = None) -> str:
     if health.get("numerics_ok") is False:
         return NUMERICAL_FAILURE
     codes = failure_codes(failures)
     if health.get("regime") == "zero_temperature":
         if CERT_NOT_AT_REST in codes or CERT_STRUCTURAL_TREND in codes:
             return RELAXING_AT_CEILING
-        return OPERATIONAL_UNRESOLVED if codes else AT_REST
+        if codes:
+            return OPERATIONAL_UNRESOLVED
+        return AT_REST if reason == "frozen" else AT_REST_UNCONFIRMED
     activity = health.get("activity") or {}
     late = activity.get("accepted_topology_changes_per_node_late")
     retention = activity.get("late_edge_jaccard")

@@ -951,6 +951,13 @@ Only laws with a summary for every base rung (four). It recomputes extension run
 
 ## Reading the dashboard
 
+**A refused reading** (989, `docs/agent/CERTIFIED_READINGS.md`): a start's reading at a size exists only where every
+seed of it is certified, its run ended completed or frozen. Where a seed stopped at its budget, at the ceiling or at
+the mean-degree cap, that start at that size has no point on the plots, no score and no class: its state is `refused`
+(R on the Map and law pages), and a law with one at 4,096 or 16,384 is `unread`, parked until its seeds certify.
+Every reading made before 989 is unverified prior data, in every dex and bundle. Until 991 a refused rung is not run
+longer by itself: a press of more seeds or a longer chain on the law page is the way.
+
 Classify, Bundle and Anchors are in the study bundle. A campaign is picked on Home's **The study now** cards; with two
 or more batches (every campaign with a law budget), Home opens on **All batches**, every batch read together, and the
 Reports page reads the first batch. A click on a box's title folds it, and the browser remembers (792). The fleet

@@ -827,9 +827,10 @@ from empty and holds at 4 million N; 2026-11-11 05:07: every probe that settles 
 under 4,096 is pilot data, and converging earns extra points): 100 times who times depth times points over fifteen, the
 best of every chain and size. **Readings**: from 4,096 only, and only where the chain's largest component holds 4,096
 nodes or more and half the graph (`piece_holds`, `CONNECTED_AT_LEAST`, the decision engine's own floor, 848); a reading
-is the fleet's, more than half of all its seeds read **and count**: a seed counts when its rung settled
-(`EQUILIBRATED_ACTIVE`, `EQUILIBRATED_LOW_ACTIVITY`, `AT_REST`, `FROZEN_OR_ABSORBING`) or that chain's own last chunk
-changed no edge (`two_chains.chain_stopped`, the `counted` summary beside each chain's; 848). A bundle's report 28
+is the fleet's, more than half of all its seeds read, and since 989 it exists only where every seed of it is
+certified (`scaleflow/certified.py`: the run ended `completed` or `frozen`, or that chain was frozen at the seed's
+last two checks); otherwise the start is refused at that size and nothing of it is read or counted
+(`two_chains.side_of`, `refused_rung`; `docs/agent/CERTIFIED_READINGS.md`). A bundle's report 28
 carries no seed's class, so a tool that scores a bundle again counts every seed. **Scale** (848, `scale_at`,
 `scale_kept`): a step from a to b settles only where the graph's reach grows as the dimension the probes read at b,
 |ln(r_b / r_a) - ln(b / a) / d_b| within q ln(b / a) / d_b, half a hop at each end and two standard errors (q = 0.2,

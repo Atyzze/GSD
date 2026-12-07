@@ -133,14 +133,19 @@ def test_a_fingerprint_is_read_from_a_law_s_eight_chains_as_the_fleet_reads_them
     eight = importlib.util.module_from_spec(module_spec)
     module_spec.loader.exec_module(eight)
     spec = eight._spec()
-    policy = dict(eight.one_shot_policy(spec, 64, "5" * 64, eight.LAW), max_sweeps_multiplier=2)
+    policy = dict(eight.one_shot_policy(spec, 64, "5" * 64, eight.LAW), max_sweeps_multiplier=64)
     rows = []
-    for seed in range(2):
+    for seed in (0, 1, 2):
         envelope = run_one_shot(eight.LAW, 64, seed, one_shot=policy, record_points=40,
                                 simulate=engine_door.simulate_of("rust"))
         metrics, _ = analyze_one_shot_envelope(envelope, seed=seed)
         rows.append({"n": 64, "seed": seed, "metrics": metrics})
-    chains = two_chains.chains_per_rung(rows, (spec.get("sampling_contract") or {}).get("given_starts"))
+    assert [row["metrics"]["health"]["rung_terminal"]["reason"] for row in rows] == ["ceiling", "completed", "completed"]
+    given = (spec.get("sampling_contract") or {}).get("given_starts")
+    refused = F.of_chains(two_chains.chains_per_rung(rows, given), 64)
+    assert {cell["state"] for cell in refused["starts"].values()} == {F.UNREAD}, (
+        "a seed at the ceiling refuses its rung: no start is read from it")
+    chains = two_chains.chains_per_rung(rows[1:], given)
     found = F.of_chains(chains, 64)
     assert set(found["starts"]) == {"empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract"}
     for cell in found["starts"].values():

@@ -59,7 +59,14 @@ DATABASE_RETRY_SECONDS = 5.0
 WRITE_WAIT_SECONDS = float(os.environ.get("GSD_RESULT_COMMIT_WAIT_SECONDS", "600"))
 
 
-
+def certified_summary(per_seed_metrics: list[dict]) -> dict:
+    from graph_scale_dynamics.scaleflow import certified
+    said = [certified.seed(metrics) for metrics in per_seed_metrics]
+    if said and all(one["certified"] for one in said):
+        return rung_summary(per_seed_metrics)
+    block = certified.refused_block([one for one in said if not one["certified"]],
+                                    sum(1 for one in said if one["certified"]), len(said))
+    return {"refused_rung": block, "seeds": len(said)}
 
 
 def through_the_outage(log: Log, what: str, write: Callable[[], object], *,
@@ -226,7 +233,7 @@ def _rebuild_candidate(repo: Repo, campaign_id: str, candidate_id: str,
         by_n: dict[int, list[dict]] = {}
         for measurement in measurements:
             by_n.setdefault(measurement["n"], []).append(measurement["metrics"])
-        summaries = {n: rung_summary(metric_list) for n, metric_list in by_n.items()}
+        summaries = {n: certified_summary(metric_list) for n, metric_list in by_n.items()}
         diagnostics = {n: rung_mixing(metric_list) for n, metric_list in by_n.items()}
         transitions: list[tuple[int, int, dict]] = []
         prior = None

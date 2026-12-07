@@ -278,7 +278,11 @@ hidden; each start's own time, growth, next size and reach alone.
 **Made, 988: the dex as the root.** What was read in is written out only once verified here, the rest held back and
 named; a new seed of a law the dex holds is one more seed of it, and the dex is written every hour a seed was read;
 "write the dex now" runs apart from the page with its steps drawn; the bundling stage names and times its ten steps.
-**Next** (`docs/agent/NEXT_BUILD.md`): 989, the zone made solid.
+
+**Made, 989: a reading exists only where its seeds are certified** (the operator's P0, 2026-12-06 19:14). One
+definition of certified; refused at the rung; the class unread; the score on certified seeds alone
+(`docs/agent/CERTIFIED_READINGS.md`, with what is left in order). **Next** (`docs/agent/NEXT_BUILD.md`): 990, the
+handover.
 
 **Candidates, 971 to 982: a review's roadmap, twelve builds by another context, none gated; held by 983.** 971 one
 validator for a run's envelope; 972 the verify comparing every record, and a dex's rows checked; 973 one reading
