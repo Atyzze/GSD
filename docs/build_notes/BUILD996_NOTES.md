@@ -85,6 +85,17 @@ its reader and committed before any start; each prediction holds, fails or waits
 on the design's own search seeds and chains from seed 3, no dex's campaign, the focus on 188 with nothing chosen and
 nothing recorded to verify.
 
+## On GitHub
+
+991 to 996 were made from 990's archive in a session that did not read the repository until the operator asked
+(2026-12-07 09:28: "check our github and push/merge the builds into our main branch"), and their pages kept the
+archive's account of GitHub after `main` held 990 (#98). They went up together as `build-996` on `main` at 990, one
+commit a build, each the tree of its archive with what `main` gained after 990's archive kept (`import/README.md`, two
+lessons, the history of 985 to 990 on GitHub, its account in the notes of 984 and 990), the pages' account of GitHub
+mended on top, and were merged as #99 at the operator's word. The 98 branches before it were deleted the same day: 97
+held no commit `main` lacks, and `build-855`'s one is on `main` as 856, renumbered when a concurrent 855 took the
+number (its pull request, #2, was closed).
+
 ## Verification
 
 4998 passed, 41 skipped in 1958.64s (3 lanes at once)

@@ -37,6 +37,15 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 991 to 996
+
+* **Read the remote before writing about it.** 991 to 996 kept 990's archive's account of GitHub ("871 to 927 on
+  `main`") while `main` held 990: the session never looked. `gh auth status` said its token was invalid, yet the REST
+  API answered through the session's proxy all along, and a repository attached to the session pushes. A build reads
+  `main` before it writes a word about it (`CLAUDE.md`, rule 3).
+* **A merged branch is deleted.** 99 branches had gathered, one a build, each kept after its pull request was merged;
+  the branch's commits live on in `main`, so its name only hides which branch holds work still to merge.
+
 ## From the session of 983 and 984
 
 * **A session that cannot reach GitHub does not repeat its archive's words about it.** 983 and 984 were made where the

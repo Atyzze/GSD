@@ -2626,6 +2626,13 @@ made; a time without a Z is the operator's local time.
   build, each the tree of its archive with `main`'s additions kept (`import/README.md`, two lessons, two history
   entries) and the pages' account of GitHub mended on top. 991, the handover amended (22:07), is not released and did
   not go up.
+* **991 to 996 on GitHub, and one branch** (2026-12-07 09:28: "alright only 1 task/thing left to do, check our github
+  and push/merge the builds into our main branch, also I see 99 branches currently?? shouldnt we just have 1
+  instead?"). `main` held 990 (#98); 991 to 996 had gone as their archives alone. They went up together as
+  `build-996` on `main` at 990, one commit a build, each the tree of its archive with `main`'s additions kept, the
+  pages' account of GitHub mended on top, and were merged as #99. Then the 98 branches before it were deleted, each
+  holding nothing `main` lacks, and `build-996` once merged: `main` is the only branch, and a build's branch lives
+  until its pull request is merged.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue
