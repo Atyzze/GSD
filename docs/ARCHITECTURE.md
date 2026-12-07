@@ -827,9 +827,10 @@ from empty and holds at 4 million N; 2026-11-11 05:07: every probe that settles 
 under 4,096 is pilot data, and converging earns extra points): 100 times who times depth times points over fifteen, the
 best of every chain and size. **Readings**: from 4,096 only, and only where the chain's largest component holds 4,096
 nodes or more and half the graph (`piece_holds`, `CONNECTED_AT_LEAST`, the decision engine's own floor, 848); a reading
-is the fleet's, more than half of all its seeds read **and count**: a seed counts when its rung settled
-(`EQUILIBRATED_ACTIVE`, `EQUILIBRATED_LOW_ACTIVITY`, `AT_REST`, `FROZEN_OR_ABSORBING`) or that chain's own last chunk
-changed no edge (`two_chains.chain_stopped`, the `counted` summary beside each chain's; 848). A bundle's report 28
+is the fleet's, more than half of all its seeds read, and since 989 it exists only where every seed of it is
+certified (`scaleflow/certified.py`: the run ended `completed` or `frozen`, or that chain was frozen at the seed's
+last two checks); otherwise the start is refused at that size and nothing of it is read or counted
+(`two_chains.side_of`, `refused_rung`; `docs/agent/CERTIFIED_READINGS.md`). A bundle's report 28
 carries no seed's class, so a tool that scores a bundle again counts every seed. **Scale** (848, `scale_at`,
 `scale_kept`): a step from a to b settles only where the graph's reach grows as the dimension the probes read at b,
 |ln(r_b / r_a) - ln(b / a) / d_b| within q ln(b / a) / d_b, half a hop at each end and two standard errors (q = 0.2,
@@ -1738,6 +1739,20 @@ note, the first machine) and the dex its `hosts`, carried through every merge. N
 key (`dex.like`) or science hash reads it; it is a benchmark of the machine, the ground for pricing a seed from the
 timings of the same CPU model.
 
+**Seeds of chosen starts** (986, `operations/chosen_starts.py`). A law's page has a box for each start; the boxes
+hide a start's lines in the plots and its table (a class `starts-off-<key>` on the page, the charts' groups carrying
+`data-start`), and a press for seeds or a push sent with some start unticked names the starts ticked. Such a press
+runs the chain from empty and those starts, and no other, at a size one past the deepest the law ran whole or at a
+size it ran: in a campaign of its own for each set of starts (the focus state's `chosen_starts`, a copy of the push
+campaign's spec whose `given_starts` lists only them, marked `chosen_starts`; part P, so the decision engine never
+acts on it and a pressed seed runs first). It is kept apart by what already keeps seed sets apart: the one reading
+takes another campaign's seed only from a campaign of the same starts (`dex_groups.alike`), its chains are keyed
+apart (`kept_runs.chains_key` holds the execution), and the push's rows, sizes and probe prices leave its campaigns
+out (`push.run_rows`, `chosen_starts.CAMPAIGNS_SQL`). The law page shows it as partial, in the seeds column and as
+rows of each start over N (`law_place`'s `starts`). Measured at 986 on the sparse anchor law, a seed of empty and
+random beside a seed of all eight: 9 s and 102 MiB against 40 s and 181 MiB at 4,096; 26 s and 214 MiB against
+201 s and 477 MiB at 16,384; 143 s and 594 MiB against 626 s and 1.41 GiB at 65,536 (run and probes together).
+
 **A law pushed to the N limit** (889, `operations/push.py`; its own ladder, 893, `operations/push_ladder.py`). The
 focus state's `pushed` is the operator's queue: a law pushed from its page or the Top page joins the end, as does a
 zone's central law when its zone is mapped (`zone_search._central`, `push.add`); the law the depth worker held when
@@ -2343,7 +2358,15 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
   (`GSD_DASHBOARD_DB_CONCURRENCY`, 4) or answers 503 after 2 s, as the Campaigns routes do
   (`services/api/dashboard_limit.py`). The admin token is the run's (`services/api/admin_link.py`, 853): `GET
   /api/access` tells a page whether its link is this run's, an earlier run's or none, and refusals are counted and
-  said on the services' console at most once a minute. A request without the admin token (or the study runner's
+  said on the services' console at most once a minute. **The door** (985): a request's token is judged once
+  (`AdminLink.judge`, held on the handler for that request) and the answer says how it was taken, `by` the link or
+  the passphrase; a token that is neither waits `request_policy.WRONG_TOKEN_WAIT_SECONDS`, one at a time, and while
+  it waits nothing but this run's link is judged (the others answer `busy`, which a write turns into a 403 that says
+  to try again); the web process gives a request that carries a token that much longer before it calls the API
+  unavailable. The passphrase's file is looked for in the folder and then above it (`admin_link.files_above`). In
+  the pages the door is one block of `resources/ui/system.js` (`DOOR`): it reads a token from the address or from
+  what the browser or the tab keeps, offers it on the one request that asks, and only then lets `headers()` carry
+  it; the law page and the report pages take theirs from it. A request without the admin token (or the study runner's
   internal one) sees a fault's where, when and first line, never its traceback or a worker's stderr, and not the
   services' console (`services/api/admin_view.py`); since 748 its 500 says only "internal server error" and its
   request id, whatever address it comes from (a proxy on the same host names no client), and a read writes nothing. A

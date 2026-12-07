@@ -2453,6 +2453,124 @@ made; a time without a Z is the operator's local time.
   970, one commit a build, each the tree of its archive with `main`'s corrections kept (`import/README.md`, two
   lessons, two history entries) and the pages' claims about GitHub mended on top; 971 to 982, never gated, were not
   pushed.
+* **Never wait on one gate; two at once, four later** (2026-12-06 16:51, while 985's release gate ran: "can you now
+  and in the future, never wait on just 1 gate though? keep going until you have 2 gates you're waiting on, then,
+  wait for now, though in the future we might increase the concurrent gates to 4, can you add this choice to our
+  build docs as well please"). The build after the one in its gate is made meanwhile and its own gate started; only
+  then does the session wait. `docs/agent/NEXT_BUILD.md`, "How to make a build", step 6.
+* **The plan approved in one go** (2026-12-06 16:53: "please give me the roadmap of the builds you have planned so I
+  can approve all of them in 1 go in advance"): the plan of 986 to 993 sent with seven decisions, each with its
+  advice; their answer is recorded here when it comes.
+* **The dex is the root; study 186 left behind** (2026-12-06 17:10, with `dex_186_2026-12-05T00-57-10Z`,
+  `dex_187_2026-12-06T14-07-42Z` and the bundles of 186 (11:57Z) and 187 (12:31Z)): "we really want to move on from
+  study 186, I dont think we need to bother with establishing a 'baseline' anymore, because ... thats exactly what
+  the dex is for, our GSD can start without and if so, it will start making a new dex from scratch, if instead a dex
+  is found in the import folder, then it first verifies all its data points with fresh seeds, it should be as simple
+  as ... adding more seeds to that law/start, and only when there is a discrepancy greater than the probe tolerance
+  do we report a missmatch/error, in other cases we adopt the dex data into our own dex export"; "whenever any
+  seed/law that ran for longer than an hour is done, straight away save a new dex" (they were waiting hours on a
+  reading at a million nodes); "always be able to import multiple dexes and just use them as data collection pools,
+  all of it are suggestions until verified/reran with your own seeds [...] so that whatever garbage data goes in
+  through the import, does not make it to the export"; of 188: "I mainly want to test and verify that the dex
+  import/export mechanism is rock solid, because then, I can park the dex for a while, and run study 189 back from
+  pure blind with no dex supplied [...] and then later we should be able to import it and it should be able to just
+  continue flawlessly"; "I dont care that much at this point if study 186 aligns with 187 to the bit [...] only the
+  dex data itself will matter". So 187 is not judged against 186 (the reading at 984 stands as read).
+* **A law's name: its hash in two blocks with a ~, and its class numbered** (2026-12-06 17:10): "put a ~ in between
+  the 2 blocks", "hashing the exact hamiltonian makeup down to every single detail that matters, IS the effective
+  cross-study/platform finger print", "now our 'name' has 2 parts, 1 static and 1 dynamic that can update over time
+  as the dex grows, I think its time we start id-ing/numbering our zones/classes as well ... perhaps 'class' is the
+  better name here, 'zone' is too ambigious [...] 'C1 45FH~447A' is actually not that bad, what are the odds of a
+  hash clash here? [...] maybe 2x4 isnt long enough?". Answered with the odds (4~4: 69% that two of 100,000 laws
+  meet; 6~6: 1 in 565 at a million; 8~8: 1 in 37 million there); advised `C12 45fa09~447ab2`, classes numbered by
+  the dex in the order first found, a zone named by its central law.
+* **Solid work, not urgency; the name `C1 a7fe~b23ac64b~d0fb`; the plan approved** (2026-12-06 17:22): of a build for
+  the dex's save alone, "an entire build for this? hell no [...] just leave it to a fixed hourly export, the option
+  to write a new dex now is there anyway (though its missing a progress bar for that action I believe)"; "lets not
+  plan things based on urgency right now, but just what gets the most solid work done"; the name "C1
+  a7fe~b23ac64b~d0fb [...] taking the first 4 and last 4 as well, but now we've added the central/middle 8 as well
+  [...] worst case ... it just looks the same in the interface, ok, no harm, the full hash will still be unique",
+  no widening logic; "everything else though agree as recommended"; of 188, "that's where we'll perfect and test the
+  dex import with vs blind search to compare how the zoning behaves if it doesnt already contain a dex, it should
+  still be able to assemble the same dex over time given enough data". The plan from 987: the dex as the root (with
+  the hourly export and the press's progress bar), the zone made solid, names and pages, study 188 designed with a
+  dex and blind, the handover.
+* **A new seed is more of the same law in the dex** (2026-12-06 17:25): "its recorded probes/result/end-state (but
+  not the full actual graph of course [...]) should be added to the dex and it should simply contain an additional
+  seed with now more data, meaning nothing 'new' needs to get added other than 'same law' and new seed for a specific
+  start and all its probe/measurements saved and recorded together with the existing seed data". For 988, the dex as
+  the root.
+* **What a review watches for** (2026-12-06 17:29): "look specifically for code/logic/gui-elements that do (almost)
+  the same but somehow have two or more different implementations [...] we dont want to LOOK for it currently, but,
+  we do want to be made aware of it [...] when in review mode, what do we watch for? [...] at other times we instead
+  want to harden security". Advised: one page of review lenses (`docs/agent/REVIEW.md`), a review naming its lens, a build
+  noting what it meets by the way.
+* **The law page's controls by start** (2026-12-06 17:39, on 986): "add the checkbox as to whether or not to show
+  that data in the plots below, and then when clicking push/+seeds, we do a check, if all checkboxes below are
+  checked then nothing changes, if one of them is off, create a simple confirmation"; "we need/want to start
+  tracking eta data per start, my guess is that we'll also see the variance shrink a lot more there and perhaps there
+  we'll see cleaner scaling ladders, thus the control section on the law specific page really needs to be expanded,
+  its in effect the main/only interaction page the user has in terms of affecting how the fleet behaves, by manually
+  putting prioritity on a specific law with a specific start [...] will also show different N-push possible per
+  start which is exactly what we want, to see the limits of what is feasible & possible". Made 987; the plan moves
+  down one.
+* **The bundling stage made visible** (2026-12-06 18:44, a screenshot of the Reports page at "bundling · 3m02.2s"):
+  "this stage, always takes so long ... without any progress bar visibly changing .... that needs to be
+  fixed/shorted/explained and made visible as to what it is really doing and why its taking so long (weave it in
+  where most gentle and continue as you are)". Found: the time is not the compression (level 10 on 129 MB takes
+  seconds) but the members built before it, the tables above all. Made 988: the bundle names its ten steps as it
+  takes each, the Reports page draws the step under way with the slowest so far, and a finished bundle keeps what
+  each step took; the dex write shows its steps the same way.
+* **Refuse uncertified readings, before all other work** (2026-12-06 19:14, a document of 13 pages, "Handover: refuse
+  uncertified readings (P0 before all other work)"): "Pause the current work plan and make this the first item: the
+  next build must refuse every reading that does not come from a certified run"; "Principle: refuse, never flag." Its
+  content, what 989 made of it and what is left: `docs/agent/CERTIFIED_READINGS.md`. With it, a reversal: "a decision
+  long ago in the process of this project has been reversed, I remembered wanting to bundle the starts together
+  tightly as the belonged together, now ... its just one of the many selectables, we default include 8 but it can
+  dynamically change on demand/preference, and can be extended with whatever custom graph of your own you want to
+  start from ... a 'start' is generalized so its extensible, a design approach we want to keep everywhere
+  feasible/meaningful, which is part of the core simplification/condensation, is to make it fully extensible &
+  portable". Made 989 (the gate); the starts are a build of their own in the plan from 990.
+* **Guidance on the document's six choices** (19:20): on `frozen` ("huh? explain the difference"), on standard errors
+  ("is that that sigma thing?"), and on the budget scale: "isnt the exact point of our fix in never needing to guess
+  that scalar again?" Answered: frozen is a measured state, so it counts, under its own label; the heal uses the
+  calibrated tolerance the register already uses; no scalar, a longer run's budget is what the refused run's own record
+  says it needs, within the start's room. The defaults stand (`docs/agent/CERTIFIED_READINGS.md`, "The six decisions").
+* **The dex written by itself, and its time** (19:39, with `dex_187_2026-12-06T18-23-58Z`): "I had to manually click
+  it to have it generated, it should be automatic on the background happening on a fixed hourly interval by default
+  and/or also triggered when a seed evolving for over an hour has thermalized and probing has finished"; records
+  "expire by itself unless recently verified which then resets the certificates to its most recent revalidated time";
+  "lets also store the UTC times of all data recordings in our dex, so we have their time history included in the
+  hashes"; the blind run "bifurcation basically, two processes informing each other"; later, directed edges ("mixed,
+  combined, singular, all 4 variants compared"), "the ssytem shouldnt need to be aware of total system size". 988
+  writes hourly; 989 at once for a seed of an hour certified and probed; the rest is in the plan from 990.
+* **Finish the builds, then a handover** (19:48): "finish the builds you're working on, no rush, start folding all of
+  it into a hand over build planned for the next clean agent context to start from, not needing any further
+  instructions beyond the archive itself"; and "it's frankly, not a recovery, just a different branch of the same
+  origin and it's main difference is literally just in time, and ... we want to see its actual curve of change go
+  down, and not just get cut off by our budget engine". 990 is the handover.
+* **Disputes, transitions, a proof** (19:55): "show me your thermalization process, because if I run the
+  verified/described one I get this/answer instead"; "within the same class of behavior, which should really become
+  the second primitive, in which space of phase dimensions are these transitions happening? we dont have a name for
+  them, but we can start ordering them in the order we find them"; "could we make a lean proof for this eventually?"
+  Recorded in the plan from 990, not planned.
+* **The random stream as a parameter** (20:17): "started blind with your own preferred randomness mechanic (RNG) to put
+  in place and compare numbers, you shouldn't see a difference in the distribution, and if there is, that would be
+  extremely interesting data to me"; "use the pi decimals ... cut up the string in however many bits youll need per
+  base pair, im quessing 4 per will be enough". Recorded in the plan from 990.
+* **Everything unfrozen, the Rust engine too** (20:39): "we can touch the rust too, we can frankly unfreeze everything,
+  we already have our reference data set from the previouses dexes and can anchor our readings around those ground
+  truths already established, any fault later on found, should be completely-explain-able and prevent/filtered on in
+  advance where desirable"; "everyone can maintain their own established tree of values theyve cared to verify
+  themselves so far"; "more memory = higher N, it has to fit in RAM ... whos capped at 92GB, seems to have been enough
+  for now". A change to the engines is a science change like any other: explained, re-anchored in the freeze manifest,
+  read against the reference the dexes hold.
+* **985 to 990 on GitHub** (2026-12-07 04:24: "can you check with github and make sure the latest builds are merged
+  there too?"). `main` held 984 (#97); 985 to 990 had gone to the operator as their archives alone, made from 984's
+  archive without what `main` gained after it. They went up together as `build-990` on `main` at 984, one commit a
+  build, each the tree of its archive with `main`'s additions kept (`import/README.md`, two lessons, two history
+  entries) and the pages' account of GitHub mended on top. 991, the handover amended (22:07), is not released and did
+  not go up.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

@@ -49,6 +49,21 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
   digits the host measured; the bring-up script writes it where `/proc/cpuinfo` names `avx512_fp16`. Run the full
   lane once on the untouched tree before the first change, with nothing else running, so such a thing is found
   before it is taken for the build's.
+* **Two gates at once** (986; the operator, 2026-12-06 16:51: never wait on one gate; two now, four later). Gate one
+  is the release of build N in the tree. Gate two is the full lane of N+1 in a second tree: a clone of N's last
+  commit before its release with N+1's changes on it, its own prefix file (`GSD_PREFIX`, whose `cd` enters it), its
+  own PostgreSQL under its own `instance/` (`python3 tools/postgres_instance.py ensure` as the user), its calibration
+  table copied in, and the lane started as item 11 starts one, writing its own log. When N is released, N+1 is
+  rebased onto "Build N as released" and released with `--fast`, which a full release before it allows: releases go
+  full, fast, full. The fast lane is one process, not sharded: when the rebase touches most of the tree it selects
+  most files and runs longer than the full release, so release full then (986 and 987 did). The second tree needs N
+  released in its files to be gated as N+1: write the files a release writes (`BUILD_NUMBER`, the pyproject and
+  `uv.lock` versions, the science freeze's `baseline_build`, `build_files.json`, the notes' stamp) by hand in the
+  clone, and rebase onto the real release after. A build that waits on the operator is no gate: make the next that
+  waits on nothing. The two
+  trees share only the user: each lane's scratch is named by its folder (`operations/volatile_storage.py`) and each
+  PostgreSQL listens on its own socket. On two cores each gate takes about twice as long: the gain is building
+  without a stop, not gates sooner.
 * **Wait for a detached run inside a call** (`sleep 540`): the sandbox is paused between calls, a call is cut off at
   ten minutes, and a waiting background call is stopped at two hours.
 * **Kill by process id**, or bracket a letter (`pkill -f "[p]ackage_release"`): `pkill -f <pattern>` matches its own
@@ -136,7 +151,8 @@ Step 2 finds the history and keeps it; step 6 seeds the table from `calibration/
 every step done, the quick check 216 passed in 171 s, the gate run on that clone. At 928, on a clone of
 `build-927` beside a working tree (`GSD_VENV`, `GSD_PREFIX`, `GSD_SCRATCH`, `GSD_BIN` and `GSD_CA` its own):
 every step done, the quick check 329 passed in 259 s; its full lane 4,509 passed and 1 failed, twice
-(`test_a_restart_makes_a_new_admin_link`, a fleet not down within 300 s; alone it passes in 62 s; not explained).
+(`test_a_restart_makes_a_new_admin_link`, a fleet not down within 300 s; alone it passes in 62 s: a lane started
+detached handed the fleet it starts an ignored signal 2; since 985 every lane starts with a terminal's signals).
 **While pull requests stand open `main` is an older build**: clone the newest branch, `git clone --branch
 build-<N>`. The clone is both the tree the lanes
 and the release run in and the checkout the pull request is pushed from (step 14), so nothing is copied between two

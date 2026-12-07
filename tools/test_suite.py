@@ -432,8 +432,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.marker:
                 command.extend(["-m", args.marker])
             log = (Path(scratch) / f"lane{index}.log").open("w") if len(groups) > 1 else None
-            lanes.append((subprocess.Popen(command, cwd=ROOT, env=owned_env(env), start_new_session=True,
-                                           stdout=log, stderr=subprocess.STDOUT if log else None), junit))
+            lanes.append((start_lane(command, env, log), junit))
             logs.append(log)
         if len(groups) > 1:
             _say(f"{len(groups)} lanes at once: the PostgreSQL lane and {len(groups) - 1} of the rest"
@@ -486,6 +485,17 @@ def main(argv: list[str] | None = None) -> int:
         skips = [s for _proc, junit in lanes
                  for s in undeclared_skips(junit, postgres_may_skip=not args.require_postgres)]
         return _judge_skips(status, skips, allow=args.allow_skips)
+
+
+def signals_as_a_terminal_gives_them() -> None:
+    for each in (signal.SIGINT, signal.SIGQUIT):
+        signal.signal(each, signal.SIG_DFL)
+
+
+def start_lane(command: list[str], env: dict, log=None, *, cwd=ROOT) -> subprocess.Popen:
+    return subprocess.Popen(command, cwd=cwd, env=owned_env(env), start_new_session=True,
+                            preexec_fn=signals_as_a_terminal_gives_them,
+                            stdout=log, stderr=subprocess.STDOUT if log else None)
 
 
 def _judge_skips(status: int, skips: list[tuple[str, str]], *, allow: bool) -> int:

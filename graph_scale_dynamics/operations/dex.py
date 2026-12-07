@@ -28,7 +28,13 @@ PREFIX = "dex_"
 ARCHIVE_ENDINGS = (".tar.zst", "_tar.zst")
 TOP = 100
 FOLDER = "export"
-EVERY_SECONDS = 86400.0
+EVERY_SECONDS = 3600.0
+LONG_SEED_SECONDS = 3600.0
+WRITING = "dex_writing"
+WRITE_FAILED = "dex_write_failed"
+WRITING_STALE_SECONDS = 4 * 3600.0
+WRITE_STEPS = (("own", "this folder's laws, readings and chains read, and what is read in merged"),
+               ("archive", "the archive written and compressed"), ("kept", "the register noted and the old ones pruned"))
 NEW_GAP_SECONDS = 600.0
 KEPT_HOURLY, KEPT_DAILY, KEPT_MONTHLY = 24, 7, 1
 STAMP = re.compile(r"_(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z$")
@@ -501,7 +507,10 @@ def readme() -> dict:
                "score, the catalogue, the engine and the calibration table's cells every reading here was made "
                "under; `schemes`: every named part of reading; `hosts`: the machines that ran its chains, a "
                "benchmark and never science; `sources`: every dex, bundle and folder merged into it; `changes`: "
-               "what this register adds to the one read in"),
+               "what this register adds to the one read in; `held_back`: what was read in and is not written "
+               "here, because no run in this folder verified it (a law read here apart from the record is written "
+               "as read here, and named under `differ`): what a dex carries on was run or verified where it was "
+               "written"),
         READINGS: ("every reading by its size: one row per zone, law, size, source and campaign, with `here` "
                    "(run in the folder that wrote this register) or not, and then `source` the folder or bundle "
                    "that ran it and `via` the file it was read in from; its seeds (`seed_list`), its starts, how "
@@ -847,7 +856,11 @@ def imported_parts(state: dict | None, import_folder: Path | None) -> list[dict]
 
 
 def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=None) -> dict:
-    from graph_scale_dynamics.operations import dex_groups, focus, register
+    return of_folder_and_export(repo, blobs=blobs, import_folder=import_folder, build=build)[0]
+
+
+def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None, build=None) -> tuple[dict, dict]:
+    from graph_scale_dynamics.operations import dex_export, focus, register
     from graph_scale_dynamics.reporting import science_contract
     state = focus.load(repo)
     study = str((state or {}).get("study") or "")
@@ -859,11 +872,31 @@ def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=Non
     science = science_contract.science()[0]
     own = own_part(repo, study=study, blobs=blobs, science=science, state=state)
     parts = imported_parts(state, import_folder)
-    dex = merge(parts + [own], science=science,
-                made_by={"study": study, "build": build, "folder": own["name"], "folder_id": own.get("folder"),
-                         "host": register.host_here()})
+    made_by = {"study": study, "build": build, "folder": own["name"], "folder_id": own.get("folder"),
+               "host": register.host_here()}
     checks = verify([row for part in parts for row in part.get("chains") or []], own["chains"], by=own["name"],
                      science=science.get("sha256"))
+    full = _assembled(repo, parts, own, state, science, made_by, checks)
+    differ = dex_export.differing(state, checks)
+    keep = dex_export.verified_laws(full, state, checks) - set(differ)
+    kept = [dex_export.kept_part(part, keep) for part in parts]
+    own_kept = dex_export.kept_own(own, keep)
+    gone = dex_export.held_back(parts + [own], kept + [own_kept], differ)
+    if not gone["laws"] and not gone["chains"] and not gone["rungs"] and not gone["zones"]:
+        exported = dict(full)
+    else:
+        exported = _assembled(repo, kept, own_kept, state, science, made_by, checks, before=parts)
+    exported["held_back"] = gone
+    exported["changes"] = dict(exported.get("changes") or {},
+                               words=list((exported.get("changes") or {}).get("words") or [])
+                               + dex_export.words(gone))
+    return full, exported
+
+
+def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: dict, made_by: dict,
+               checks: dict[str, dict], *, before: list[dict] | None = None) -> dict:
+    from graph_scale_dynamics.operations import dex_groups, register
+    dex = merge(parts + [own], science=science, made_by=dict(made_by))
     for entry in dex["laws"]:
         check = checks.get(entry["law"])
         if check is not None:
@@ -871,7 +904,8 @@ def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=Non
             entry["verified"] = [v for v in entry["verified"]
                                  if not register.here_by(v, own["name"], own.get("folder"))] + [check]
     from graph_scale_dynamics.operations import dex_changes
-    dex["changes"] = dex_changes.between(dex_changes.view_of_parts(parts), dex_changes.view(dex))
+    dex["changes"] = dex_changes.between(dex_changes.view_of_parts(parts if before is None else before),
+                                         dex_changes.view(dex))
     central = (state or {}).get("universality") or {}
     dex["classes"] = {"found": ((state or {}).get(dex_groups.STATE) or {}).get("found"),
                       "central": {key: central.get(key) for key in ("contract", "said", "classes", "laws", "at")
@@ -916,27 +950,95 @@ def held_now(state: dict | None) -> dict:
             "hits": len(state.get("hits") or [])}
 
 
+def _writing(repo, step: str | None, started: float, done: dict[str, float]) -> None:
+    setter = getattr(repo, "set_flag", None)
+    if not callable(setter):
+        return
+    names = [key for key, _ in WRITE_STEPS]
+    try:
+        setter(WRITING, "" if step is None else json.dumps(
+            {"step": step, "index": names.index(step) + 1, "of": len(names), "words": dict(WRITE_STEPS)[step],
+             "started": started, "utc": utc_now(), "done": done}, sort_keys=True))
+    except Exception:  # noqa: BLE001
+        return
+
+
+def writing(repo) -> dict | None:
+    getter = getattr(repo, "get_flag", None)
+    raw = getter(WRITING, "") if callable(getter) else ""
+    try:
+        return json.loads(raw) if raw else None
+    except ValueError:
+        return None
+
+
+def writing_now(repo, *, now: float | None = None) -> dict | None:
+    found = writing(repo)
+    if not found:
+        return None
+    clock = time.time() if now is None else float(now)
+    return found if clock - float(found.get("started") or 0.0) < WRITING_STALE_SECONDS else None
+
+
+def claim_writing(repo) -> None:
+    _writing(repo, "own", time.time(), {})
+    setter = getattr(repo, "set_flag", None)
+    if callable(setter):
+        setter(WRITE_FAILED, "")
+
+
+def write_failed(repo) -> dict | None:
+    getter = getattr(repo, "get_flag", None)
+    raw = getter(WRITE_FAILED, "") if callable(getter) else ""
+    try:
+        return json.loads(raw) if raw else None
+    except ValueError:
+        return None
+
+
 def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str | None = None) -> Path:
-    from graph_scale_dynamics.operations import focus, imports
     root = Path(root)
+    started, done, mark = time.time(), {}, [time.monotonic()]
+
+    def step(name: str | None, finished: str | None = None) -> None:
+        now = time.monotonic()
+        if finished is not None:
+            done[finished] = round(now - mark[0], 2)
+        mark[0] = now
+        _writing(repo, name, started, dict(done))
+
+    step("own")
+    try:
+        return _write_folder(repo, root, blobs=blobs, build=build, why=why, step=step, done=done)
+    finally:
+        _writing(repo, None, started, done)
+
+
+def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
+    from graph_scale_dynamics.operations import focus, imports
     state = focus.load(repo)
-    dex = of_folder(repo, blobs=blobs, import_folder=root / imports.FOLDER, build=build)
+    full, dex = of_folder_and_export(repo, blobs=blobs, import_folder=root / imports.FOLDER, build=build)
+    step("archive", "own")
     path = write(dex, root / FOLDER, str(dex["made_by"]["study"]))
+    step("kept", "archive")
     from graph_scale_dynamics.operations import names
     names.save(repo, dex[names.KEY])
     keep = getattr(repo, "put_study_state", None)
-    if callable(keep) and isinstance((dex.get("classes") or {}).get("read"), dict):
+    if callable(keep) and isinstance((full.get("classes") or {}).get("read"), dict):
         from graph_scale_dynamics.classes import reader
-        keep(reader.ROW, json.dumps(dex["classes"]["read"], sort_keys=True, separators=(",", ":")))
+        keep(reader.ROW, json.dumps(full["classes"]["read"], sort_keys=True, separators=(",", ":")))
     counts = document(dex)["counts"]
     from graph_scale_dynamics.operations import register, study_seed
-    register.note_top(repo, document(dex), state, study_seed.campaign_of(state) if state else None)
+    register.note_top(repo, document(full), state, study_seed.campaign_of(state) if state else None)
     gone = prune(root / FOLDER, str(dex["made_by"]["study"]), keep=path)
     repo.set_flag(FLAG, json.dumps({"at": time.time(), "utc": utc_now(), "path": str(path), "counts": counts,
                                     "why": why or "written on the Map page", **held_now(state),
                                     "changes": (dex.get("changes") or {}).get("words") or [],
                                     "check": dex["register"]["check"], "pruned": len(gone),
-                                    "laws": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"])}, sort_keys=True))
+                                    "laws": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"]),
+                                    "seeds": seeds_read(repo), "steps": dict(done),
+                                    "held_back": dex.get("held_back") or {}}, sort_keys=True))
+    step(None, "kept")
     return path
 
 
@@ -989,6 +1091,45 @@ def scoring_here(repo, study: str) -> set[str]:
     return out
 
 
+def seeds_read(repo) -> int:
+    conn = getattr(repo, "conn", None)
+    if conn is None:
+        return 0
+    try:
+        row = conn.execute("SELECT COUNT(*) AS c FROM analysis_queue WHERE status='done'").fetchone()
+    except Exception:  # noqa: BLE001
+        return 0
+    return int((row["c"] if row is not None else 0) or 0)
+
+
+def long_seeds_read(repo, since_utc: str | None) -> list[dict]:
+    from graph_scale_dynamics.operations.start_costs import _chains
+    from graph_scale_dynamics.scaleflow import certified
+    conn = getattr(repo, "conn", None)
+    if conn is None or not since_utc:
+        return []
+    try:
+        rows = conn.execute(
+            "SELECT m.candidate_id AS law, m.n AS n, m.seed AS seed, m.metrics_json AS metrics, "
+            "s.chains_json AS chains FROM measurements m JOIN seed_chains s ON s.campaign_id=m.campaign_id "
+            "AND s.candidate_id=m.candidate_id AND s.n=m.n AND s.seed=m.seed WHERE m.created_utc > ?",
+            (str(since_utc),)).fetchall()
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for row in rows:
+        seconds = sum(float(chain.get("seconds") or 0.0) for chain in _chains(row["chains"]))
+        if seconds < LONG_SEED_SECONDS:
+            continue
+        try:
+            metrics = json.loads(row["metrics"]) if isinstance(row["metrics"], str) else row["metrics"]
+        except ValueError:
+            continue
+        if certified.seed(metrics)["certified"]:
+            out.append({"law": str(row["law"]), "n": int(row["n"]), "seed": int(row["seed"]), "seconds": seconds})
+    return out
+
+
 def news(repo, state: dict, last: dict) -> str | None:
     known = set(last.get("laws") or [])
     new = {law[:KEPT_ID] for law in scoring_here(repo, str(state.get("study") or ""))} - known
@@ -1029,10 +1170,20 @@ def keep(repo, root: Path, *, blobs: Path | None, now: float | None = None, buil
     since = clock - float(last.get("at") or 0.0)
     if since < NEW_GAP_SECONDS or clock - _LOOKED.get(str(root), -1e18) < LOOK_SECONDS:
         return None
+    if writing_now(repo, now=clock) is not None:
+        return None
     _LOOKED[str(root)] = clock
     why = news(repo, state, last)
+    if why is None:
+        long = long_seeds_read(repo, last.get("utc"))
+        if long:
+            first = max(long, key=lambda seed: seed["seconds"])
+            why = (f"{len(long)} seed{'' if len(long) == 1 else 's'} of an hour or more certified at rest and probed "
+                   f"since the last (the longest {first['law'][:8]} at N={first['n']:,}, "
+                   f"{first['seconds'] / 3600:.1f} h)")
     if why is None and since >= EVERY_SECONDS:
-        why = "a day since the last"
+        more = seeds_read(repo) - int(last.get("seeds") or 0)
+        why = f"an hour since the last, {more} seed{'' if more == 1 else 's'} read since" if more > 0 else None
     return None if why is None else write_folder(repo, root, blobs=blobs, build=build, why=why)
 
 
@@ -1072,5 +1223,5 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
 
 __all__ = ["CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb", "document", "files",
            "folder_id", "held_now", "is_dex_path", "keep", "kept_of", "level_of", "like", "merge", "news", "of_folder",
-           "own_part", "part_of_bundle", "part_of_dex", "prune", "read_part", "registered", "scoring_here", "seeding",
-           "stamp_of", "standing", "verify", "write", "write_folder", "written"]
+           "of_folder_and_export", "own_part", "part_of_bundle", "part_of_dex", "prune", "read_part", "registered", "scoring_here", "seeding",
+           "stamp_of", "standing", "verify", "write", "write_folder", "writing", "writing_now", "written"]

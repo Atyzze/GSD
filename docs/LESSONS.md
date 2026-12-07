@@ -17,6 +17,10 @@ The three that cost most often:
 
 And:
 
+* **Do not read a number from a run that did not come to rest** (989; the operator, 2026-12-06 19:14): the run-level
+  checks had found the fault, and every reader downstream ignored their verdict. A reading exists only where its seeds
+  are certified; refuse, never flag (`docs/agent/CERTIFIED_READINGS.md`). A cut that stops a run is a stopwatch, not a
+  measurement.
 * Do not weaken a test to make a change fit: every guard that refused a change here was right. Reversing a standing call
   is a design change, not a test deleted.
 * Do not compare a frozen spec with a raw one: freeze both sides first.
@@ -846,6 +850,12 @@ The recipes are `docs/agent/ENVIRONMENT.md`.
 * State the mechanism you measured: its folklore version points at the same fix and survives nothing else.
 * A reading with no age is not a reading: a cached value is withdrawn on its own age.
 * A fix that removes a retry can uncover what the retry was hiding.
+* A test that fails only in the detached lane is asked how the lane was started (985): a shell without job control
+  starts `&` with signal 2 ignored, every child inherits it, and a fleet a test stops with that signal never hears
+  it. Alone and in the foreground it passed, which is why 928 left it unexplained; `SigIgn` in `/proc/self/status`,
+  read on both sides, showed it in a minute.
+* A wait meant to slow a guesser is counted against the threads it sleeps on (985): a second a wrong token, on a
+  server that answers on 16 threads, stops the server before it slows anyone. One waits, and the rest are not judged.
 
 ## The search space and its grid
 

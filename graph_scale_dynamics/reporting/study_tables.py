@@ -43,6 +43,8 @@ def rung_row(campaign_id: str, candidate_id: str, n: int, version: str, summary:
     row["log_diameter_flags"] = summary.get("log_diameter_flags")
     row["exponential_growth_flags"] = summary.get("exponential_growth_flags")
     row["probe_refusals"] = summary.get("probe_refusals")
+    if isinstance(summary.get("refused_rung"), dict):
+        row["refused"] = summary["refused_rung"]
     from graph_scale_dynamics.observability import rung_starts
     per_start = rung_starts.per_start_of(summary)
     if per_start:

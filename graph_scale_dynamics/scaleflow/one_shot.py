@@ -234,7 +234,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     elif terminal_reason == "mean_degree_cap":
         classification = eq.MEAN_DEGREE_CAP_TERMINAL
     else:
-        classification = eq.terminal_at_ceiling(health, last["failures"])
+        classification = eq.terminal_at_ceiling(health, last["failures"], terminal_reason)
     envelope["sampling_checkpoints"] = history
     envelope["certificate_chains"] = eq.deciding_chains(envelope, one_shot)
     from graph_scale_dynamics.scaleflow.descent import descent_record
@@ -248,6 +248,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         "final_multiplier": last["multiplier"],
         "chunks": len(history),
         "passes_in_a_row": consecutive,
+        "passes_required": required,
         "wall_seconds": clock() - t0 + spent_seconds,
         "work": work_record(history, budget, one_shot, predicted if terminal_reason == "budget" else None,
                             cut_inside),

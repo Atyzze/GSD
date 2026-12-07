@@ -134,7 +134,8 @@ def keep(repo, state: dict) -> dict | None:
 FOUND_CONTRACT = "gsd-classes-found-1"
 NO_EXPONENT = "-"
 OUTCOME_WORDS = {C.IS_KEPT: "a lattice kept", C.IS_ANOTHER: "another dimension", C.IS_LINE: "a line",
-                 C.IS_DARK: "a graph no probe reads", C.IS_EMPTY: "nothing left", C.IS_FULL: "full, at the cap"}
+                 C.IS_DARK: "a graph no probe reads", C.IS_EMPTY: "nothing left", C.IS_FULL: "full, at the cap",
+                 C.IS_REFUSED: "refused: its seeds not certified at rest"}
 RULE = {"observed": ["what a start ends as", *EXPONENTS],
         "same": ("two readings are one outcome when the start ends as the same word and, where it reads a "
                  "dimension, each of d_s, d_V and d_w is read on both or on neither and is no further apart than "

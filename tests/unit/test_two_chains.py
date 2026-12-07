@@ -100,7 +100,7 @@ def _checks(zs, rest=None, *, passes=None):
     return rows
 
 
-def _seed(n, seed, *, given_d_s=None, energies=(-1.0, -0.8), reason="ceiling", zs=(5.0, 4.0), reading="frozen",
+def _seed(n, seed, *, given_d_s=None, energies=(-1.0, -0.8), reason="completed", zs=(5.0, 4.0), reading="frozen",
           course=True, multiplier=64):
     metrics = {
         "census": {"empty": {"edges": 2 * n, "cliques": {"triangles": n // 8}, "squares": n,
@@ -166,7 +166,8 @@ def test_both_chains_are_read_alike_per_rung():
     assert out["given_probes_read"] is True
     assert rung["reading"]["reading"] == "frozen" and rung["reading"]["counts"]["frozen"] == 3
     assert rung["lower_energy"] == {"empty": 3} and out["rungs"][1]["lower_energy"] == {"level": 3}
-    assert rung["ends"] == {"ceiling": 3} and out["rungs"][1]["ends"] == {"completed": 3}
+    assert rung["ends"] == {"completed": 3} and out["rungs"][1]["ends"] == {"completed": 3}
+    assert rung["certified"]["seeds"] == 3 and "refused_rung" not in rung["empty"]
     seed = rung["per_seed"][0]
     assert seed["course"]["given"]["start"] == "family_random_geometric_2d_degree_4"
     assert [c["sweeps"] for c in seed["checks"]] == [200.0, 600.0]
@@ -175,6 +176,21 @@ def test_both_chains_are_read_alike_per_rung():
     assert seed["met_from"] == {"gap": None, "rest": None}
     assert out["rungs"][1]["per_seed"][0]["met_from"]["gap"] == 600.0, "met at the second check and stayed met"
     assert out["zero_temperature"] is False and out["rule"]["split_z"] == 3.0
+
+
+def test_a_rung_whose_seeds_stopped_at_the_ceiling_is_refused_and_says_why():
+    rows = [_seed(256, s, reason="ceiling") for s in range(3)] + [_seed(256, 3)]
+    out = two_chains(rows, given_start="a shape", policy={})
+    rung = out["rungs"][0]
+    assert rung["certified"]["seeds"] == 1 and rung["certified"]["of"] == 4
+    for side in (rung["empty"], rung["given"]):
+        block = side["refused_rung"]
+        assert block["refused"] == "AT_CEILING" and block["seeds"] == "1 of 4"
+        assert block["words"] == "refused: at the ceiling (1 of 4 seeds certified)"
+        assert block["why"] == [{"code": "STARTS_DISAGREED", "detail": "apart"}]
+        assert all(side[key]["mean"] is None for key in ("mean_degree", "energy_per_node", "d_s", "reach"))
+    assert rung["ends"] == {"ceiling": 3, "completed": 1}, "how each seed ended is still said"
+    assert len(rung["per_seed"]) == 4 and rung["per_seed"][0]["checks"], "the run's own record stays to be read"
 
 
 def test_a_random_start_given_chain_is_compared_not_read():

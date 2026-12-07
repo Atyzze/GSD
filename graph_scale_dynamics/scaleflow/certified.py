@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+CONTRACT = "gsd-certified-1"
+RULE = "a reading exists only where its seeds are certified"
+COMPLETED, FROZEN = "completed", "frozen"
+PASSES_REQUIRED = 2
+NOT_AT_REST, AT_CEILING, BUDGET, DEGREE_CAP, NOT_RECORDED = (
+    "NOT_AT_REST", "AT_CEILING", "BUDGET", "DEGREE_CAP", "NOT_RECORDED")
+REFUSALS = (NOT_AT_REST, AT_CEILING, BUDGET, DEGREE_CAP, NOT_RECORDED)
+WORDS = {NOT_AT_REST: "not at rest", AT_CEILING: "at the ceiling", BUDGET: "stopped by its budget",
+         DEGREE_CAP: "at the mean-degree cap", NOT_RECORDED: "no record of how its run ended"}
+STILL_MOVING = frozenset({"NOT_AT_REST", "STRUCTURAL_TREND"})
+FROZEN_CHECKS = 2
+
+
+def terminal_of(metrics: dict | None) -> dict:
+    found = ((metrics or {}).get("health") or {}).get("rung_terminal")
+    return found if isinstance(found, dict) else {}
+
+
+def failures_of(terminal: dict) -> list[dict]:
+    return [{"code": str(f.get("code")), "detail": f.get("detail")}
+            for f in terminal.get("failures") or [] if isinstance(f, dict) and f.get("code")]
+
+
+def _required(terminal: dict) -> int:
+    given = terminal.get("passes_required")
+    return max(1, int(given)) if isinstance(given, int) and not isinstance(given, bool) else PASSES_REQUIRED
+
+
+def refusal_of(terminal: dict) -> str | None:
+    reason = terminal.get("reason")
+    if reason == FROZEN:
+        return None
+    if reason == COMPLETED:
+        return None
+    if reason == "mean_degree_cap":
+        return DEGREE_CAP
+    if not reason:
+        return NOT_RECORDED
+    if {f["code"] for f in failures_of(terminal)} & STILL_MOVING:
+        return NOT_AT_REST
+    if reason == "ceiling":
+        return AT_CEILING
+    return BUDGET if reason == "budget" else NOT_AT_REST
+
+
+def seed(metrics: dict | None) -> dict:
+    terminal = terminal_of(metrics)
+    refused = refusal_of(terminal)
+    out = {"certified": refused is None, "reason": terminal.get("reason"),
+           "passes_in_a_row": terminal.get("passes_in_a_row"), "passes_required": _required(terminal)}
+    if refused is not None:
+        out["refused"] = refused
+        out["why"] = failures_of(terminal)[:4]
+    return out
+
+
+def chain_frozen(metrics: dict | None, stored: str) -> bool:
+    rows = [row for row in ((metrics or {}).get("health") or {}).get("sampling_checkpoints") or []
+            if isinstance(row, dict)]
+    if len(rows) < FROZEN_CHECKS:
+        return False
+    for row in rows[-FROZEN_CHECKS:]:
+        own = (((row.get("certificate") or {}).get("chains") or {}).get(str(stored))) or {}
+        if ((own.get("activity") or {}).get("frozen")) is not True:
+            return False
+    return True
+
+
+def chain(metrics: dict | None, stored: str) -> bool:
+    if seed(metrics)["certified"]:
+        return True
+    return refusal_of(terminal_of(metrics)) != DEGREE_CAP and chain_frozen(metrics, stored)
+
+
+def refused_block(found: list[dict], certified: int, total: int) -> dict:
+    counts: dict[str, int] = {}
+    for one in found:
+        if one.get("refused"):
+            counts[one["refused"]] = counts.get(one["refused"], 0) + 1
+    first = max(counts, key=lambda code: (counts[code], -REFUSALS.index(code))) if counts else NOT_RECORDED
+    why = []
+    for one in found:
+        for failure in one.get("why") or []:
+            if failure not in why and len(why) < 4:
+                why.append(failure)
+    return {"refused": first, "seeds": f"{certified} of {total}", "certified": certified, "of": total,
+            "words": f"refused: {WORDS[first]} ({certified} of {total} seeds certified)",
+            "ends": dict(sorted(counts.items())), "why": why}
+
+
+def refused(block) -> bool:
+    return isinstance(block, dict) and bool(block.get("refused"))
+
+
+__all__ = ["AT_CEILING", "BUDGET", "COMPLETED", "CONTRACT", "DEGREE_CAP", "FROZEN", "NOT_AT_REST", "NOT_RECORDED",
+           "PASSES_REQUIRED", "REFUSALS", "RULE", "WORDS", "chain", "chain_frozen", "failures_of", "refusal_of",
+           "refused", "refused_block", "seed", "terminal_of"]

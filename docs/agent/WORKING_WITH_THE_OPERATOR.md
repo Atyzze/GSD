@@ -73,6 +73,11 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
 ## The pace of builds, and what is remembered
 
 * **Keep building while nothing waits on them**: stop only for what they must decide, send or run, and say which.
+* **Never wait on one gate** (2026-12-06 16:51): two gates at once, the next build made while the last is gated, the
+  session waiting only when two run (four, when they say so). How: `docs/agent/NEXT_BUILD.md`, "How to make a build",
+  step 6.
+* **They approve a plan in one go** (2026-12-06 16:53): send the builds planned, each with what it waits on, and
+  every decision with its advice, numbered, so "all as recommended" answers them all.
 * **Decided work** is a line under the build that carries it, in `docs/ROADMAP.md`, "Planned builds, in order", by
   priority.
 * **What is open lives in the roadmap and the handoff, not only in replies**: a context is summarized when it fills.
@@ -132,6 +137,20 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
   acceptance.
 * **What is live is theirs.** A stalled study on their host is told what would free it and what would not; the
   build that mends it runs the next study, never the stalled folder.
+
+## What the session of 985 to 990 added
+
+* **They hand over priorities as documents.** A P0 arrived as a 13-page document from another reader of the code
+  (2026-12-06 19:14), with its own defaults: say at once what in it is still so in today's code, take its order, and
+  explain any choice they ask about in plain words before building on it (19:20: "huh? explain the difference").
+* **No scalar where a run can say it.** "isnt the exact point of our fix in never needing to guess that scalar
+  again?": a number the system can read from its own record is never a constant chosen by us.
+* **Extensible and portable, everywhere it means something** ("a design approach we want to keep everywhere
+  feasible/meaningful"): one type of a thing, its defaults fixed as references, anyone's own added beside them.
+* **Ideas come with the work, for later.** Disputes, transitions, a random stream of π, directed edges, a proof in
+  Lean: record each in their words where the next context finds it (`docs/agent/PLAN_990.md`), answer honestly where
+  a claim needs care, and keep building what is planned.
+* **Never wait on one gate** (16:51): two at once, four later (`docs/agent/ENVIRONMENT.md`, section 9).
 
 ## How to answer them
 

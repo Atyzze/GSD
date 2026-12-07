@@ -15,6 +15,9 @@ def _short(value: float | None, digits: int = 6) -> float | None:
 
 
 def _kept(side: dict) -> dict:
+    refused = side.get("refused_rung")
+    if isinstance(refused, dict) and refused.get("refused"):
+        return {"refused": {key: refused.get(key) for key in ("refused", "seeds", "why")}}
     out = {}
     for key in two_chains.QUANTITIES:
         cell = side.get(key) if isinstance(side.get(key), dict) else {}

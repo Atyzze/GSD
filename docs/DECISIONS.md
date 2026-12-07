@@ -594,6 +594,12 @@ empty and the random start's, are compared (781, `docs/ARCHITECTURE.md`, "The ce
   No chain's late descent ends a zero-temperature seed before the cap: measured at 807, no such end keeps every class
   (`resources/readings/descent_early_end_criterion.json`).
 
+**Certified** (989, the operator, 2026-12-06 19:14: "refuse, never flag"; `scaleflow/certified.py`): a seed whose run
+ended `completed` (including one pass at the cap, as 807 decided) or `frozen`. A budget, ceiling or mean-degree-cap
+stop never counts, even after a passing check: a budget stop after a pass is `AT_REST_UNCONFIRMED`. A start's reading at
+a size exists only where every seed of it is certified; a refused start is the state `refused`, and a law with one at
+4,096 or 16,384 is the class `unread`, parked whole (`docs/agent/CERTIFIED_READINGS.md`).
+
 **Frozen**, at the ceiling, or at once on two chunks in a row (804, reason `frozen`): every chain that decides made at
 most 0.05 accepted changes a node over its last 30% and
 kept at least 99.9% of its edges from 85% of the chunk's moves to its end, read from its own late change, at every size

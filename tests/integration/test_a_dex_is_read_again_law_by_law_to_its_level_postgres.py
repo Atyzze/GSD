@@ -188,7 +188,7 @@ def test_a_new_copy_of_the_dex_is_written_when_something_new_turns_up(isolated_p
 
     def write(repo, root, *, blobs, build=None, why=None):
         state = focus.load(repo)
-        repo.set_flag(D.FLAG, json.dumps({"at": clock[0], "why": why, **D.held_now(state),
+        repo.set_flag(D.FLAG, json.dumps({"at": clock[0], "why": why, **D.held_now(state), "seeds": D.seeds_read(repo),
                                           "laws": sorted(law[:D.KEPT_ID] for law in scoring)}))
         written.append(why)
         return Path(root) / D.FOLDER / "dex.tar.zst"
@@ -225,8 +225,12 @@ def test_a_new_copy_of_the_dex_is_written_when_something_new_turns_up(isolated_p
         state["dex_groups"] = {"classes": [{"number": 1}, {"number": 2}], "zones": []}
         focus.save(repo, state)
         assert keep(1_003_600.0) is not None and written[-1] == "2 classes added since the last dex"
-        assert keep(1_007_300.0) is None, "an hour on and nothing changed: no copy, where one was written every hour"
-        assert keep(1_003_600.0 + D.EVERY_SECONDS) is not None and written[-1] == "a day since the last"
+        assert D.seeds_read(repo) == 0
+        assert keep(1_003_600.0 + D.EVERY_SECONDS + 100) is None, "an hour on and no seed read: no copy"
+        monkeypatch.setattr(D, "seeds_read", lambda _repo: 2)
+        assert keep(1_003_600.0 + D.EVERY_SECONDS + 200) is not None, "an hour on and a seed read: a copy"
+        assert written[-1] == "an hour since the last, 2 seeds read since", (
+            "a seed of a law the dex holds is one more seed of it, so it is reason enough to write")
 
 
 def test_the_copies_kept_are_24_of_the_last_day_7_daily_and_1_monthly(tmp_path):

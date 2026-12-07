@@ -477,11 +477,15 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             return secrets.compare_digest(supplied.encode("utf-8", "surrogatepass"),
                                           expected.encode("utf-8", "surrogatepass"))
 
-        def _supplied_admin_token(self) -> str:
-            return self.headers.get("X-GSD-Admin-Token") or ""
+        def _judged(self) -> admin_link.Judged:
+            held = getattr(self, "_token_judged", None)
+            if held is None or held[0] is not self.headers:
+                supplied = self.headers.get(request_policy.ADMIN_TOKEN_HEADER) or ""
+                held = self._token_judged = (self.headers, link.judge(supplied))
+            return held[1]
 
         def _admin_token_valid(self) -> bool:
-            return link.matches(self._supplied_admin_token())
+            return self._judged().state == admin_link.CURRENT
 
         def _local_admin(self) -> bool:
             return self._client_is_loopback() and self._admin_token_valid()
@@ -517,7 +521,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 return False
 
         def _access_payload(self) -> dict:
-            return link.access(self._supplied_admin_token(), loopback=self._client_is_loopback())
+            return link.access(self._judged(), loopback=self._client_is_loopback())
 
         def _route_path(self) -> str:
             return request_policy.route_path(self.path, base_path)
@@ -531,12 +535,12 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
 
         def _admin_authorized(self) -> bool:
             if not self._client_is_loopback():
-                link.refused(self._supplied_admin_token(), self._route_path())
+                link.refused(self._judged(), self._route_path())
                 self._json({"error": "local admin access required"}, 403)
                 return False
             if not self._admin_token_valid():
-                link.refused(self._supplied_admin_token(), self._route_path())
-                self._json(link.refusal(self._supplied_admin_token(), "admin token required"), 403)
+                link.refused(self._judged(), self._route_path())
+                self._json(link.refusal(self._judged(), "admin token required"), 403)
                 return False
             return True
 
@@ -559,8 +563,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
         def _pause_authorized(self) -> bool:
             if self._local_admin():
                 return True
-            link.refused(self._supplied_admin_token(), self._route_path())
-            self._json(link.refusal(self._supplied_admin_token(),
+            link.refused(self._judged(), self._route_path())
+            self._json(link.refusal(self._judged(),
                                     "pause/resume needs the admin token (the admin link, through the dashboard)"), 403)
             return False
 

@@ -42,16 +42,24 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 990:
+
+* **How long a dex reading stays current without being verified again** (the operator, 2026-12-06 19:39: records
+  "expire by itself unless recently verified"): advised 30 days since its last verification, then kept as the folder's
+  history and not exported as current (`docs/agent/PLAN_990.md`, 993).
+
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 
 * **187 runs on 969** (since 2026-12-05 22:07Z, the dex of 09:49Z read in; its fourth criterion committed, the 19
   laws 961 moves named in it and not judged by S3): its zoning done 2026-12-06 07:02Z; its bundle of 12:31Z read
   at 984, 13 of 14 holding (`docs/agent/STUDY_187_READING.md`); its judged reading still to commit (987).
+* **Answered 2026-12-06 17:22, as recommended**: a passphrase login ends with its tab; the work cell keeps one unit;
+  one wrong token waits at a time (985's notes).
 * **The pass for what is said or made twice** (the operator, 2026-12-05 23:29): still to be made, the inventory
   first (`docs/agent/NEXT_BUILD.md`). 971 to 983 unified what a review's roadmap named, which is not its list.
-* **985 to 993**: the eight builds and the handover the operator asked for on 2026-12-06
-  (`docs/agent/PLAN_985_993.md`); the three faults the review of 970 put first are the door (985) and, standing,
-  the engines' two, which no request of ours can reach.
+* **988 to 992**: the plan the operator approved on 2026-12-06 17:22, 987 put before it at 17:39
+  (`docs/agent/NEXT_BUILD.md`), every choice as recommended and the name `C1 a7fe~b23ac64b~d0fb`. The engines' two faults, which no request of ours can reach, are
+  standing; the C parser's mend goes into a build it fits.
 * **What a dex records of a zone** (958 saw it for 186's P5, 968 for 187's P11; the operator's to decide after 187,
   973): a dex keeps a zone's first
   mapping; 45 of the 50 zones dex 186 records edges for carry the edges of studies 178 to 184, and on the same
@@ -260,7 +268,30 @@ waits for the study's state and an action is told to ask again; a split reads as
 982 left failing pass; what was merged has one home and a test that says so.
 
 **Made, 984: the handover, documents only.** 187 read on the bundle its criterion judges; the operator's points of
-2026-12-06 each with its cause; the plan of eight builds. **Next** (`docs/agent/NEXT_BUILD.md`): 985, the door.
+2026-12-06 each with its cause; the plan of eight builds.
+
+**Made, 985: the door, kept simple.** The browser keeps the admin token and a tab the passphrase; one passphrase
+file above the studies; a wrong token held a second, one at a time; a refused press says why in its row; a standing
+control's page says it is one.
+
+**Made, 986: starts by choice.** A box a start on a law's page filters the plots; a press with a start unticked runs
+empty and the ticked starts alone, in a campaign of its own, read apart as partial. The plan rewritten on the
+operator's words of 17:10 (the dex the root) and approved at 17:22.
+
+**Made, 987: the law's controls by start.** The boxes in the chains' key; a press that asks first when a start is
+hidden; each start's own time, growth, next size and reach alone.
+
+**Made, 988: the dex as the root.** What was read in is written out only once verified here, the rest held back and
+named; a new seed of a law the dex holds is one more seed of it, and the dex is written every hour a seed was read;
+"write the dex now" runs apart from the page with its steps drawn; the bundling stage names and times its ten steps.
+
+**Made, 989: a reading exists only where its seeds are certified** (the operator's P0, 2026-12-06 19:14). One
+definition of certified; refused at the rung; the class unread; the score on certified seeds alone
+(`docs/agent/CERTIFIED_READINGS.md`, with what is left in order).
+
+**Made, 990: the handover** (the operator, 2026-12-06 19:48). The plan from 991 for a context with the archive alone
+(`docs/agent/PLAN_990.md`); the handoff's five minutes rewritten for the P0, its story moved to
+`docs/agent/HANDOFF_STORY.md`. **Next** (`docs/agent/NEXT_BUILD.md`): 991, run length and the branch in time.
 
 **Candidates, 971 to 982: a review's roadmap, twelve builds by another context, none gated; held by 983.** 971 one
 validator for a run's envelope; 972 the verify comparing every record, and a dex's rows checked; 973 one reading

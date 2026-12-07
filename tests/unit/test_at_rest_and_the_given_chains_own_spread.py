@@ -63,7 +63,9 @@ def test_a_chain_still_falling_is_continued_and_at_the_ceiling_is_relaxing():
     assert not passed and [f["code"] for f in failures] == [eq.CERT_NOT_AT_REST], failures
     assert "the chain from empty still improving" in failures[0]["detail"]
     assert eq.terminal_at_ceiling(health, failures) == eq.RELAXING_AT_CEILING
-    assert eq.terminal_at_ceiling(health, []) == eq.AT_REST, "at rest on the last chunk only is at rest"
+    assert eq.terminal_at_ceiling(health, []) == eq.AT_REST_UNCONFIRMED, (
+        "at rest on the last chunk only, stopped before a second check: not at rest, and not certified")
+    assert eq.terminal_at_ceiling(health, [], "frozen") == eq.AT_REST
     health["at_rest"]["chains"]["empty"] = {"at_rest": True, "late_descent_share": 0.001}
     assert eq.certificate_pass({}, health) == (True, [])
     assert eq.activity_label(health) == eq.AT_REST

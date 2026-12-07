@@ -182,25 +182,61 @@ its own start and at each admin `POST /api/reports/trigger` while a quiet report
 summary (where, when, how often, its first line) but no traceback and no worker's stderr; the admin link shows them
 whole (742). Reports and bundles download two at a time over 4 MiB, a third told to come back in four seconds.
 
+**The browser keeps the admin token** (985). Open the admin link once: the page asks the run whether the token is
+its own (`GET /api/access`), and once it is accepted the browser keeps it (its local storage, under `gsd-admin`) and
+the page takes it out of the address. Every page and every new tab of that browser is admin from then on, with no
+token in any address or link; **sign out**, beside the badge on the top bar, forgets it, and the browser's other tabs
+follow at once. A page offers a token on one request and sends it with the others only after the run has accepted
+it. A browser that keeps nothing (storage switched off) carries the token in its links' fragment as before 985.
+
 **Every start makes a new link** (853). A stopped fleet's link stops working the moment the next start writes its own,
 however the fleet was stopped (one Ctrl-C, two, or a kill: `tests/integration/test_a_restart_makes_a_new_admin_link.py`
-runs all three on a real fleet). A tab left open from an earlier run keeps its old `#admin=` and is refused; the top
-bar says which link a page holds: **admin** when it is this run's, **admin link from an earlier run** when it is not,
-nothing for a viewer without one (`GET /api/access`, which also counts the refused writes). Without this run's link the
-page greys its write controls (the worker count, pause, a campaign's actions, shares and budgets, the early gate, a
-study's delete, a new campaign's start), and a refused write's note says the link is not this run's. The services'
-console (System) says each accepted admin write and, at most once a minute, how many were refused and with which kind
-of link, never a token (`services/api/admin_link.py`).
+runs all three on a real fleet). A browser that kept an earlier run's token offers it once, is refused, forgets it and
+says so; the top bar says who a page is: **admin** with this run's link, **admin, this tab** by the passphrase,
+**admin link from an earlier run** or **passphrase not taken** when what it offered was refused, nothing for a viewer
+(`GET /api/access`, which also counts the refused writes). Without this run's link the page greys its write controls
+(the worker count, pause, a campaign's actions, shares and budgets, the early gate, a study's delete, a new campaign's
+start and, since 985, the law page's push and seeds), and a refused write's note says the link is not this run's. The
+services' console (System) says each accepted admin write and, at most once a minute, how many were refused and with
+which kind of link, never a token (`services/api/admin_link.py`).
 
-**A passphrase that outlives a start** (942, the operator's 2026-12-03 11:27). The first line of the folder's own file
-`.admin-passphrase`, four characters or more, is taken as this run's token too: by every start, and read again when the
-file changes, with no restart. It is ignored by git and never put in an archive, as `.env.postgres` is, so a build
-neither ships nor deletes it, and no doc or test names it; take the file away to stop it. Add `?snek=<passphrase>` to
-any page's address, on the host or at the public address: the page moves it into the fragment as `#admin=`
-(`system.js`, the law page, the reports page) and carries it from page to page as it carries the link's token. That
-first request carries it in its address to the web process and to any proxy before it, whose logs may keep it; anyone
-who can reach the public address can try passphrases, so a longer line is the harder to guess.
+**A passphrase that outlives a start** (942, the operator's 2026-12-03 11:27; one file for every study since 985). The
+first line of the file `.admin-passphrase`, four characters or more, is taken as this run's token too: by every
+start, and read again when the file changes, with no restart. The run looks in its own folder, then in each folder
+above it, and the nearest file decides: one file above the studies' folders serves every study, a folder's own file
+comes first, and an empty one turns the passphrase off for that folder alone. A file above is taken only when the
+user the fleet runs as owns it, so a shared folder cannot hand the fleet to whoever can write there; a folder's own
+file is taken as before. `GSD_DASHBOARD_ADMIN_PASSPHRASE_FILE` names one file instead, and then no other is read. It
+is ignored by git and never put in an archive, as `.env.postgres` is, so a build neither ships nor deletes it, and no
+doc or test names it; take the file away to stop it. **System, "Who may change the fleet"**, tells an admin whether a
+passphrase is in force and from which file, never its text, and how many wrong tokens this run has answered. Add
+`?snek=<passphrase>` to any page's address, on the host or at the public address: the page takes it out of the address
+at once and, once the run has accepted it, keeps it for that tab only (its session storage), until the tab is closed
+or signed out; a new tab is a viewer. That first request carries it in its address to the web process and to any
+proxy before it, whose logs may keep it.
 
+**A wrong token waits** (985). A token that is neither this run's link nor the passphrase is answered after one
+second, and only one waits at a time: while it does, nothing but this run's admin link is judged, and any other token
+is told to try again, which a page does by itself after a second and a half. So guesses come one a second from
+everywhere together, however many connections make them, and at most one of the API's threads ever sleeps on one.
+The cost, said plainly: while someone keeps guessing, a passphrase login is mostly told to try again; the admin link
+is never held up. No address is kept and nobody is locked out. A second a guess still leaves a short passphrase
+within reach of a patient guesser (four lowercase letters fall in under six days), so a long line is what keeps it.
+
+
+### Seeds of chosen starts (986)
+
+On a law's page, each start's entry in the chains' key has a box (987; a row in the controls at 986). Untick a start
+to hide it in the plots and in "each start over N"; the page remembers it, and the controls say what is hidden. With a
+start unticked, **+3 seeds** at a size it ran, or **push to** the size one past the deepest it ran whole, asks first,
+then runs the chain from empty and the ticked starts alone: fewer chains,
+so less time and memory (at 65,536, empty and random took 143 s and 594 MiB where all eight took 626 s and 1.41 GiB).
+Those seeds run first, in a campaign of their own ("seeds of chosen starts"), and are shown as **partial**: in amber
+in the seeds column and as rows marked partial in "each start over N", with the largest component beside each. No
+count, class, score, price or zone of the law takes them in: a whole seed is one of every start. The blind draw and
+the push list are untouched. Tick every start again for whole seeds. **Each start** (987), under the push table, says
+its own time a seed at the largest size it ran, its growth, the next size priced alone and the largest size a seed of
+it and the chain from empty alone fits the push's room.
 
 ### Starting a campaign
 
@@ -287,7 +323,12 @@ every running campaign, makes every campaign's cycle once no lease is live (logs
 restart resumes from its stage; a failed cycle still resumes the fleet; **cancel the study bundle** stops one that
 holds the fleet, resumes what it paused and makes no bundle. Since 835 the button is disabled from the first click
 until the fleet shows the bundle under way (or two minutes, or the server's refusal), and a second ask while one is
-being made joins it rather than failing (the operator, 2026-11-21 02:32). To read one, or two side by side:
+being made joins it rather than failing (the operator, 2026-11-21 02:32). While it bundles (988, the operator,
+2026-12-06 18:44: the stage ran minutes with no bar moving) the page names the step under way of ten (the parts,
+the readings, the explorer, the gate trees, the anchors, the costs, the finds, the tables, the map, the archive),
+how long it has run and the slowest so far; the finished bundle's row keeps "+ bundle" and each step's time on
+hover, and its index entry keeps `steps`. The compression is seconds: the time is in the members built before it.
+To read one, or two side by side:
 
     uv run python tools/read_bundle.py study_<study>_<utc>.tar.zst                   # the study, its reading, each part
     uv run python tools/read_bundle.py <later bundle> --against <earlier bundle or reading .json>
@@ -729,8 +770,14 @@ start and prints it; `--search-seed <n>` gives the first batch's, the rest count
 make`) into the new folder's `import/`, before or after its start: within a minute the controller reads it in, its
 scoring laws go into the seeded campaign and the focus takes the best of them at its next step on its score in the
 dex. An old study bundle in `import/` is ticked and synchronized on the Map page as before; one of another science
-brings its laws alone. Every folder writes its own dex into `export/` when it changes, else once a day (918), every
-part it was seeded with merged in, so the newest dex there is the one to carry to the next study.
+brings its laws alone. Every folder writes its own dex into `export/` when it changes, at most every 10 minutes, and
+every hour a seed was read since the last (988: a new seed of a law the dex holds is one more seed of it). What it
+was seeded with crosses into that dex only once verified here (a zone's reading run here within the probes'
+tolerances, a law run again to the bit, or the dex's check confirming it): the rest is a suggestion, held in the
+folder and named under `held_back`, and a law read here apart from the record is written as read here. Several
+dexes in `import/` are several pools of suggestions; none of them reaches the export unverified. The newest dex in
+`export/` is the one to carry to the next study. "write the dex now" on the Dex page writes it apart from the page:
+the page draws its steps (this folder read, the archive, the register and the old copies) and keeps what each took.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at
@@ -903,6 +950,13 @@ Only laws with a summary for every base rung (four). It recomputes extension run
 (`research/phenotype_rebuild.py`): fix that before a report reads rebuilt phenotypes.
 
 ## Reading the dashboard
+
+**A refused reading** (989, `docs/agent/CERTIFIED_READINGS.md`): a start's reading at a size exists only where every
+seed of it is certified, its run ended completed or frozen. Where a seed stopped at its budget, at the ceiling or at
+the mean-degree cap, that start at that size has no point on the plots, no score and no class: its state is `refused`
+(R on the Map and law pages), and a law with one at 4,096 or 16,384 is `unread`, parked until its seeds certify.
+Every reading made before 989 is unverified prior data, in every dex and bundle. Until 991 a refused rung is not run
+longer by itself: a press of more seeds or a longer chain on the law page is the way.
 
 Classify, Bundle and Anchors are in the study bundle. A campaign is picked on Home's **The study now** cards; with two
 or more batches (every campaign with a law budget), Home opens on **All batches**, every batch read together, and the

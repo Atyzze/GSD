@@ -4470,7 +4470,7 @@ check('the Map page shows the work law by law, each with its progress, and why a
   const seed = getElementById('mapSeed').innerHTML;
   for (const want of ['0 of 193 laws read again, each to N=4,096', 'title="laws of the dex read again and judged"', '(3 laws of the dex verified here since the last dex)', 'at most every 10 minutes',
                       'a register of zones', '3 zones (1 mapped, 0 not mapped, 1 parked, 1 of one reading) holding 5 laws', '40 readings', '12 run here</span>, 28 imported', '2 zones verified here',
-                      '4 outcomes, 2 classes found', 'a new one when it changes (a zone mapped, a push ended, a class added', 'else once a day', 'kept: 24 of the last day, 7 daily, 1 monthly, 3 older removed']) {
+                      '4 outcomes, 2 classes found', 'a new one when it changes (a zone mapped, a push ended, a class added', 'every hour when a seed was read since the last', 'kept: 24 of the last day, 7 daily, 1 monthly, 3 older removed']) {
     if (!seed.includes(want)) throw new Error(`the Seeds panel lacks "${want}": ${seed.slice(0, 700)}`);
   }
 });

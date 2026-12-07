@@ -378,10 +378,12 @@ def deepest(repo, campaigns: list[str]) -> list[dict]:
 
 
 def sizes(repo, law: str) -> list[dict]:
+    from graph_scale_dynamics.operations.chosen_starts import CAMPAIGNS_SQL
     rows = repo.conn.execute(
         "SELECT j.n AS n, COUNT(*) AS runs, MAX(a.peak_rss_bytes) AS peak, AVG(a.wall_seconds) AS seconds, "
         "MAX(a.peak_edge_count) AS edges FROM jobs j JOIN attempts a ON a.job_id=j.job_id WHERE j.candidate_id=? "
-        "AND j.kind='simulate' AND a.exit_code=0 GROUP BY j.n ORDER BY j.n", (str(law),)).fetchall()
+        f"AND j.kind='simulate' AND a.exit_code=0 AND j.campaign_id NOT IN ({CAMPAIGNS_SQL}) GROUP BY j.n ORDER BY j.n",
+        (str(law),)).fetchall()
     return [{"n": int(r["n"]), "runs": int(r["runs"]), "peak_bytes": int(r["peak"]) if r["peak"] else None,
              "seconds": round(float(r["seconds"]), 1) if r["seconds"] is not None else None,
              "edges": int(r["edges"]) if r["edges"] else None} for r in rows]
@@ -411,7 +413,12 @@ def state_of(status: str, tried: int, since_start: float | None) -> str:
     return STORED if tried else WAITING
 
 
-def run_rows(repo, law: str) -> list[dict]:
+def run_rows(repo, law: str, *, campaigns: list[str] | None = None) -> list[dict]:
+    from graph_scale_dynamics.operations.chosen_starts import CAMPAIGNS_SQL
+    if campaigns is not None and not campaigns:
+        return []
+    where = (f"AND j.campaign_id IN ({','.join('?' for _ in campaigns)}) " if campaigns is not None
+             else f"AND j.campaign_id NOT IN ({CAMPAIGNS_SQL}) ")
     return [dict(row) for row in repo.conn.execute(
         "SELECT j.job_id AS job_id, j.campaign_id AS campaign_id, j.n AS n, j.seed AS seed, j.status AS status, "
         "j.error AS error, "
@@ -427,20 +434,21 @@ def run_rows(repo, law: str) -> list[dict]:
         "ORDER BY q.updated_utc DESC LIMIT 1) AS probe_wall, "
         "(SELECT MAX(q.updated_utc) FROM analysis_queue q WHERE q.producer_job=j.job_id AND q.status='leased') "
         "AS probe_since "
-        "FROM jobs j WHERE j.candidate_id=? AND j.kind='simulate' AND j.status<>'cancelled' "
-        "ORDER BY j.n, j.seed, j.campaign_id", (str(law),)).fetchall()]
+        "FROM jobs j WHERE j.candidate_id=? AND j.kind='simulate' AND j.status<>'cancelled' " + where +
+        "ORDER BY j.n, j.seed, j.campaign_id", (str(law), *[str(c) for c in campaigns or []])).fetchall()]
 
 
 def probe_prices(repo, law: str) -> dict[int, float]:
+    from graph_scale_dynamics.operations.chosen_starts import CAMPAIGNS_SQL
     own: dict[int, list[float]] = {}
     for row in repo.conn.execute(
             "SELECT n, wall_seconds FROM analysis_queue WHERE candidate_id=? AND status='done' "
-            "AND wall_seconds IS NOT NULL", (str(law),)).fetchall():
+            f"AND wall_seconds IS NOT NULL AND campaign_id NOT IN ({CAMPAIGNS_SQL})", (str(law),)).fetchall():
         own.setdefault(int(row["n"]), []).append(float(row["wall_seconds"]))
     found = {n: sorted(v)[len(v) // 2] for n, v in own.items() if v}
     for row in repo.conn.execute(
             "SELECT n, AVG(wall_seconds) AS s FROM analysis_queue WHERE status='done' AND wall_seconds IS NOT NULL "
-            "GROUP BY n", ()).fetchall():
+            f"AND campaign_id NOT IN ({CAMPAIGNS_SQL}) GROUP BY n", ()).fetchall():
         if int(row["n"]) not in found and row["s"] is not None:
             found[int(row["n"])] = float(row["s"])
     known = [{"n": n, "seconds": seconds} for n, seconds in sorted(found.items())]
@@ -461,23 +469,56 @@ def side_by_side(reach: dict, n: int) -> int | None:
     return int((row.get("at_once") or {}).get(push_reach.BOTH) or 0)
 
 
-def press_campaign(repo, state: dict, law: str, home: str, n: int) -> str:
+def same_chains(repo, camp: str, home: str, law: str, n: int) -> bool:
+    from graph_scale_dynamics.operations import focus, kept_runs
+    spec = focus._spec_of(repo, str(home), str(law))
+    return (kept_runs.wanted_key((repo.campaign(str(camp)) or {}).get("spec") or {}, law, spec, int(n))
+            == kept_runs.wanted_key((repo.campaign(str(home)) or {}).get("spec") or {}, law, spec, int(n)))
+
+
+def ended_elsewhere(repo, home: str, law: str) -> str | None:
     from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES
-    from graph_scale_dynamics.operations import focus, kept_runs, push_ladder
+    row = repo.conn.execute("SELECT state FROM campaign_candidates WHERE campaign_id=? AND candidate_id=?",
+                            (str(home), str(law))).fetchone()
+    if row is None or str(row["state"]) not in TERMINAL_CANDIDATE_STATES:
+        return None
+    return (f"this law has ended in campaign {home} ({str(row['state']).lower()}) and its chains there are "
+            f"not the push's: push it, and its seeds run in the push's campaign")
+
+
+def press_refusal(repo, state: dict | None, law: str, home: str, n: int) -> str | None:
+    from graph_scale_dynamics.operations import push_ladder
+    camp = ((state or {}).get("campaigns") or {}).get(push_ladder.PUSH)
+    if not camp or str(camp) == str(home) or same_chains(repo, str(camp), str(home), str(law), int(n)):
+        return None
+    return ended_elsewhere(repo, str(home), str(law))
+
+
+def presses_refused(repo, state: dict | None, law: str, home: str | None, sizes) -> dict[str, str]:
+    if state is None or not home or not hasattr(repo, "conn"):
+        return {}
+    found = {}
+    for n in sorted({int(n) for n in sizes}):
+        try:
+            said = press_refusal(repo, state, str(law), str(home), n)
+        except (ArithmeticError, KeyError, OSError, TypeError, ValueError):
+            continue
+        if said:
+            found[str(n)] = said
+    return found
+
+
+def press_campaign(repo, state: dict, law: str, home: str, n: int) -> str:
+    from graph_scale_dynamics.operations import focus, push_ladder
     camp = str(push_ladder.campaign(repo, state))
     if camp == str(home):
         return camp
-    spec = focus._spec_of(repo, str(home), str(law))
-    same = (kept_runs.wanted_key((repo.campaign(camp) or {}).get("spec") or {}, law, spec, int(n))
-            == kept_runs.wanted_key((repo.campaign(str(home)) or {}).get("spec") or {}, law, spec, int(n)))
-    if same:
-        push_ladder._held(repo, camp, str(law), spec)
+    if same_chains(repo, camp, str(home), str(law), int(n)):
+        push_ladder._held(repo, camp, str(law), focus._spec_of(repo, str(home), str(law)))
         return camp
-    row = repo.conn.execute("SELECT state FROM campaign_candidates WHERE campaign_id=? AND candidate_id=?",
-                            (str(home), str(law))).fetchone()
-    if row is not None and str(row["state"]) in TERMINAL_CANDIDATE_STATES:
-        raise ValueError(f"this law has ended in campaign {home} ({str(row['state']).lower()}) and its chains there are "
-                         f"not the push's: push it, and its seeds run in the push's campaign")
+    refused = ended_elsewhere(repo, str(home), str(law))
+    if refused:
+        raise ValueError(refused)
     return str(home)
 
 
@@ -490,12 +531,16 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     state = focus._loaded(repo)
     if not str(law or "").strip():
         raise ValueError("name the law to give more seeds")
+    from graph_scale_dynamics.operations.chosen_starts import CAMPAIGNS_SQL
     law, home = _found(repo, state, str(law).strip(), campaign)
     ran = sorted(int(row["seed"]) for row in repo.conn.execute(
         "SELECT DISTINCT seed FROM jobs WHERE candidate_id=? AND kind='simulate' AND n=? AND seed IS NOT NULL "
         "AND status<>'cancelled'", (str(law), int(n))).fetchall())
-    if not ran:
-        raise ValueError(f"N={int(n):,} has not run for this law: push it there, which runs every rung below it first")
+    if not any(True for _ in repo.conn.execute(
+            "SELECT 1 FROM jobs WHERE candidate_id=? AND kind='simulate' AND n=? AND status<>'cancelled' "
+            f"AND campaign_id NOT IN ({CAMPAIGNS_SQL}) LIMIT 1", (str(law), int(n))).fetchall()):
+        raise ValueError(f"N={int(n):,} has not run for this law, not whole: push it there, which runs every rung below "
+                         f"it first")
     campaign = press_campaign(repo, state, str(law), str(home), int(n))
     reach = push_reach.reading(repo, law, seed_sizes(repo, law, state), [int(n)])
     refused = push_reach.judge(reach, int(n), push_reach.BOTH)

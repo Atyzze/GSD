@@ -63,10 +63,10 @@ details{{border-left:2px solid #25313d;padding-left:10px;margin:7px 0}} summary{
 <script>window.GSD_UI_CONFIG={{relativeApi:"..",navPrefix:"../",homeHref:"../",buildNumber:"{BUILD_NUMBER}",runtimeFingerprint:"{runtime_fingerprint()}",runtimeShort:"{runtime_fingerprint()[:8]}",devMode:{"true" if dev_mode_provenance()["development_mode"] else "false"},activePage:"reports"}};</script><script src="../assets/system.js"></script>
 <script>
 const CODE={json.dumps(code)}; const NUMBER={int(number)}; const POLL_MS=4000; const REQUEST_TIMEOUT_MS=1800; let displayedRevision=null; let inFlight=false; let currentPayload=null; let currentCampaign=null;
-const HASH=new URLSearchParams(location.hash.slice(1)); const ADMIN_TOKEN=HASH.get('admin')||new URLSearchParams(location.search).get('snek')||'';
+const carriedToken=()=>new URLSearchParams(location.hash.slice(1)).get('admin')||''; const adminToken=()=>{{const door=window.GSD_SYSTEM&&window.GSD_SYSTEM.headers?window.GSD_SYSTEM.headers():null; return door?(door['X-GSD-Admin-Token']||''):carriedToken();}};
 document.querySelectorAll('.navcode').forEach(a=>{{if(Number(a.textContent)===NUMBER)a.classList.add('active'); if(location.hash)a.href+=location.hash;}});
 function esc(v){{return String(v).replace(/[&<>"']/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]))}}
-function candidateLink(k,v){{if(v===null||v===undefined)return null; const key=String(k||'').toLowerCase(); if(!['candidate','candidate_id','candidateid'].includes(key))return null; const id=String(v); let href='../candidate?candidate='+encodeURIComponent(id)+(currentCampaign?'&campaign='+encodeURIComponent(currentCampaign):''); if(ADMIN_TOKEN)href+='#admin='+encodeURIComponent(ADMIN_TOKEN); return `<a class=\"candidate-link\" href=\"${{href}}\">${{esc(id)}}</a>`;}}
+function candidateLink(k,v){{if(v===null||v===undefined)return null; const key=String(k||'').toLowerCase(); if(!['candidate','candidate_id','candidateid'].includes(key))return null; const id=String(v); let href='../candidate?candidate='+encodeURIComponent(id)+(currentCampaign?'&campaign='+encodeURIComponent(currentCampaign):''); if(carriedToken())href+='#admin='+encodeURIComponent(carriedToken()); return `<a class=\"candidate-link\" href=\"${{href}}\">${{esc(id)}}</a>`;}}
 function scalar(k,v){{const link=candidateLink(k,v);return `<div class="scalar"><div class="key">${{esc(k)}}</div><div>${{v===null?'<span class=empty>null</span>':(link||esc(v))}}</div></div>`}}
 function qHistogram(hist,title,klass='qbarfill'){{
  const bins=(hist||{{}}).bins||[]; if(!bins.length)return `<div class=qnote>${{esc(title)}}: no valid coordinates</div>`;
@@ -156,9 +156,9 @@ async function ensureCampaign(){{
  return currentCampaign;
 }}
 async function triggerReport(){{
- if(!ADMIN_TOKEN)return;
+ if(!adminToken())return;
  await ensureCampaign();
- const headers={{'Content-Type':'application/json','X-GSD-Admin-Token':ADMIN_TOKEN}};
+ const headers={{'Content-Type':'application/json','X-GSD-Admin-Token':adminToken()}};
  const r=await fetch('../api/reports/trigger',{{method:'POST',headers,body:JSON.stringify({{campaign_id:currentCampaign,action:'start'}})}});
  if(!r.ok){{let detail='';try{{const j=await r.json();detail=[j.error,j.hint].filter(Boolean).join(' · ')}}catch(_){{}}throw new Error(`report trigger HTTP ${{r.status}}${{detail?': '+detail:''}}`);}}
  return await r.json();
@@ -169,9 +169,9 @@ function quietBusy(statusPayload){{return QUIET_ACTIVE.includes((statusPayload.q
 function renderPhase(statusPayload){{
  const quiet=statusPayload.quiet_report||{{}}; const busy=quietBusy(statusPayload);
  const button=document.getElementById('reportNow');
- button.disabled=!ADMIN_TOKEN || !currentCampaign || busy;
+ button.disabled=!adminToken() || !currentCampaign || busy;
  button.textContent=busy?`updating reports · ${{quiet.stage}}`:'update reports now';
- button.title=ADMIN_TOKEN?'One report cycle for this campaign by the study runner, one report at a time; scientific compute goes on meanwhile, and the request is refused while work is in flight.':'Local admin capability required.';
+ button.title=adminToken()?'One report cycle for this campaign by the study runner, one report at a time; scientific compute goes on meanwhile, and the request is refused while work is in flight.':'Local admin capability required.';
  let text=busy?`reports: ${{quiet.stage}} · ${{((quiet.history||[]).slice(-1)[0]||{{}}).note||''}}`:'reports: idle';
  const flight=statusPayload.in_flight||{{}};
  if(flight.total)text+=` · ${{flight.total}} unit(s) of work in flight; a cycle waits for a quiet fleet`;

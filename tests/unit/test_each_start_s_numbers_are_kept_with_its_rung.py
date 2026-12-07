@@ -106,6 +106,13 @@ def test_the_analyzer_writes_each_start_s_numbers_into_every_rung_summary_it_reb
     from graph_scale_dynamics.services.analyzer import main as analyzer
     root = Path(__file__).resolve().parents[2]
     documents = json.loads((root / "tests/fixtures/metrics_documents.json").read_text())["documents"]
+    refused = two_chains.chains_per_rung([{"n": 256, "seed": 0, "metrics": documents[0]}])["rungs"][0]
+    kept = rung_starts.block(refused)["empty"]
+    assert set(kept) == {"refused"} and kept["refused"]["refused"] == "AT_CEILING" and kept["refused"]["seeds"] == "0 of 1", (
+        "a run stopped at the ceiling keeps its refusal with the rung, never a value")
+    assert "STARTS_DISAGREED" in {f["code"] for f in kept["refused"]["why"]}
+    for doc in documents:
+        doc["health"]["rung_terminal"] = dict(doc["health"]["rung_terminal"], reason="completed")
     rows = [{"n": n, "seed": 0, "metrics": doc} for n, doc in zip((256, 1024, 64), documents, strict=True)]
     repo = _Analyzed(rows)
     assert analyzer._rebuild_candidate(repo, "8", "a" * 64, "owner", "token", None)
