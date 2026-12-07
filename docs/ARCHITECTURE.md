@@ -13,6 +13,11 @@ composes the worker and the analyzer (`tests/contract/test_boundaries.py`).
 2. **Jobs**, one (law, rung, seed) each, bought a rung at a time, leased by executor slots. A worker child runs
    `scaleflow/one_shot.run_one_shot` until the equilibration certificate passes twice (at zero temperature: every
    chain that decides at rest), the multiplier ceiling, the seed budget or the mean-degree cap, and writes a raw envelope (blob).
+   Since 995 it also reads each running chain's four probes at the checks before its last, the chain from empty first,
+   while their price (10,000,000 work units a node a chain) stays within `probe_share_along` (a quarter) of the work the
+   run has done (`one_shot.probes_along`, gsd-probes-along-1); the price is kept apart from the run's work, so where a
+   run stops does not move. The readings ride with their check, the compact evidence's `along` and the dex's chain
+   rows; `observability/along.py` names the stretches where a chain's readings agree within twice their error.
 3. **Analyzer child**: `scaleflow/one_shot.analyze_one_shot_envelope`, the four probes on the last chunk's recorded
    configurations, a probe valid where most read it; a cap-terminated envelope refuses all four. Since 906 a seed and
    its probes are one unit of work: the executor that grew the seed claims that seed's own probes at once

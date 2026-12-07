@@ -102,7 +102,7 @@ seeds ran past the mean-degree cap still reads `full`: the cap is what was measu
 |---|---|---|
 | C5 | zero-temperature sizing doubles (30, 60, 120 sweeps), ignores effective samples or drops chains with no accepted move from the minimum; the confirming chunk sized after a first pass to fit | T2: a rung with one frozen chain doubles, no ×21 jump |
 | C7 | a refusal orders a longer run and the ladder does not advance on a refused rung; `longer_chain` extended to `NOT_AT_REST` and `AT_CEILING` | refused rungs queued for a longer chain automatically |
-| C8 | the pages show refusals as the probes do: a gap and "refused on every seed: not at rest" | T5: A2 and A5 to A8 show a gap and a note, the tooltip names the failure |
+| C8 | the pages show refusals as the probes do: a gap and "refused on every seed: not at rest" (made at 995) | T5: A2 and A5 to A8 show a gap and a note, the tooltip names the failure |
 | dex | gsd-dex-3 imports as `unverified_prior`; the verify-and-heal dry run over `dex_187_2026-12-06T18-23-58Z` (T9); the v4 export | T8 before any heal is applied |
 | C9 | the structural trend on the main grid: the largest component's late drift against its 0.025 floor | one panel per start (lower priority) |
 | C10 | the equilibrium certificate audited before its refusals are relied on | a written finding: too strict, or truly not converging |
@@ -116,8 +116,8 @@ seeds ran past the mean-degree cap still reads `full`: the cap is what was measu
 | T2 | a zero-temperature rung with one chain that never moves | the multiplier doubles, no ×21 jump | 991 |
 | T3 | a budget stop after one passing check | not certified, not counted by the score, the classing or the dex | **989** |
 | T4 | a law with one refused start at 4k or 16k | its class is "unread" | **989** |
-| T5 | a refused rung on A2 and A5 to A8 | a gap and a refusal note; the tooltip names the failure | 992 |
-| T6 | the A15 invariant | every rung reported as read ends below the 1% line in A15 | 992 |
+| T5 | a refused rung on A2 and A5 to A8 | a gap and a refusal note; the tooltip names the failure | **995** |
+| T6 | the A15 invariant | every rung reported as read ends below the 1% line in A15 | **995** |
 | T7 | laws that end at the ceiling, run at double length | within the probe's tolerance, or still refused | later |
 | T8 | the same seed and sizing path on the old and the new build | chains bit-identical, as the dex check already reads | 993 |
 | T9 | the verify-and-heal dry run over `dex_187_2026-12-06T18-23-58Z` | a report: counts per heal state, every class that changes | 993 |

@@ -46,8 +46,9 @@ Open, from 991 (each stands at its default until the operator says otherwise; th
 
 * **Answered 2026-12-07 04:24: a dex reading does not expire** ("once verified, ... it remains verified"): it keeps
   when it was verified, by which build and rule, and how often; a new rule, not time, asks for it again (994).
-* **The probes' share of a seed's budget along its run** (22:44): a quarter to begin, then priced from the law's
-  lower rungs (993).
+* **The probes' share along a run** (22:44): a quarter to begin, then priced from the law's lower rungs. Made at 995
+  as a quarter of the work the run has done, not of the seed's budget, a ceiling a quarter of which could cost
+  several times the run (`docs/build_notes/BUILD995_NOTES.md`); `probe_share_along` in the one-shot policy.
 * **Study 188's law budget**: 2,500 laws in four batches on new search seeds, as 187 drew (996).
 
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
@@ -294,6 +295,12 @@ definition of certified; refused at the rung; the class unread; the score on cer
 **Made, 990: the handover** (the operator, 2026-12-06 19:48). The plan from 991 for a context with the archive alone
 (`docs/agent/PLAN_990.md`); the handoff's five minutes rewritten for the P0, its story moved to
 `docs/agent/HANDOFF_STORY.md`.
+
+**Made, 995: the probes along the run.** Each chain's four probes read at the checks of its run within a quarter of
+the work it has done (gsd-probes-along-1), kept with the run, in the study's tables and in the dex, drawn on the law
+page's run tab with the stretches where a chain held (gsd-along-1); C8, a refused size a gap with its reason and
+failure under every plot (T5); T6, every chain read at zero temperature ends below its rest line. **Next**: 996
+study 188 and the handover.
 
 **Made, 994: a dex with verdicts.** Each run's end, verdict and time in the dex; each verification's build and rule;
 the tree of when each law, size, start and class first became known (`tools/dex_history.py`); what each write grew, on

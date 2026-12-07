@@ -47,7 +47,7 @@ RUN_AGAIN = ("moves", "accepted_moves", "final_edges", "peak_edges", "max_degree
 CHAIN_KEPT = ("n", "seed", "replicate", "chain", "init", "ran", "ended_at_cap", "termination", "final_edges",
               "final_mean_degree", "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves",
               "work_units", "work_parts", "seconds", "seed_peak_memory_bytes", "sweeps_multiplier", "campaign_id",
-              "recorded_utc", "seed_ended", "certified", "refused", "certified_under")
+              "recorded_utc", "seed_ended", "certified", "refused", "certified_under", "along")
 RUNG_DROPPED = ("candidate_id",)
 ZSTD_LEVEL = 9
 AGAIN_KEPT = 8

@@ -224,6 +224,9 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             terminal_reason = "budget"
             break
         checkpoint = envelope.get("sampling_checkpoint")
+        along = probes_along(one_shot, envelope, history, int(n), int(seed))
+        if along is not None:
+            history[-1]["probes"], history[-1]["probe_units"] = along["probes"], along["units"]
         multiplier = following
         units_at_the_last_save = int(history[-1]["work_units"])
         if on_chunk is not None:
@@ -516,6 +519,35 @@ def curvature_reading(n: int, envelope: dict, metrics: dict, read: dict, ended: 
 
 
 PROBE_VALUE = {"d_s": "d_s", "d_V": "d_V_window", "d_B": "d_B", "d_w": "d_w"}
+PROBE_SHARE_ALONG = 0.25
+PROBE_UNITS_A_NODE = 10_000_000
+PROBE_ALONG_TO_N = 65_536
+ALONG_CONTRACT = "gsd-probes-along-1"
+
+
+def probes_along(policy: dict, envelope: dict, history: list[dict], n: int, seed: int) -> dict | None:
+    share = float(policy.get("probe_share_along", PROBE_SHARE_ALONG))
+    if share <= 0.0 or n > int(policy.get("probe_along_to_n", PROBE_ALONG_TO_N)) or not history:
+        return None
+    spent = sum(int(row.get("probe_units") or 0) for row in history)
+    room = share * int(history[-1].get("work_units") or 0) - spent
+    each = PROBE_UNITS_A_NODE * int(n)
+    probes, units = {}, 0
+    for name in CL.ran_names(envelope):
+        if CL.block(envelope, name).get("ended"):
+            continue
+        if units + each > room:
+            break
+        edges = (CL.sorted_edges(envelope, name) if name == CL.FROM_EMPTY
+                 else CL.block(envelope, name).get("edge_list") or [])
+        found = chain_probes(n, edges, seed=seed, name=str(name))
+        probes[str(name)] = {"contract": ALONG_CONTRACT, "component": found.get("component"),
+                             **{probe: [found[probe]["value"], found[probe]["se"], found[probe]["valid"]]
+                                for probe in PROBE_VALUE}}
+        units += each
+    return {"probes": probes, "units": units} if probes else None
+
+
 CHAIN_PROBES_CONTRACT = "gsd-chain-probes-1"
 DIAMETER_KEYS = ("log_diameter_flag", "diameter_lower_bound", "diameter_upper_bound")
 

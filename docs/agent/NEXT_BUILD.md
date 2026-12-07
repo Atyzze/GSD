@@ -1,37 +1,49 @@
-# The next build is 995
+# The next build is 996
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 995, probes along the run
+## Where to begin: 996, study 188 designed, and the handover
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-12-06 19:48: "planned for the next
 clean agent context to start from, not needing any further instructions beyond the archive itself"): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order: `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`
-("In five minutes"), this page, **`docs/agent/PLAN_991.md` whole** (the order from 991 to 999 and why it is the
+("In five minutes"), this page, **`docs/agent/PLAN_991.md` whole** (the order from 991 to 996 and why it is the
 safest), `docs/agent/CERTIFIED_READINGS.md` (the P0 of 2026-12-06 19:14: what happened, the root causes, C1 to C10,
-T1 to T9), `docs/build_notes/BUILD991_NOTES.md` to `BUILD994_NOTES.md`, `docs/agent/PLAN_990.md` (each build's code, and what is recorded for
-later), and `CLAUDE.md`'s rules for a shared repository. 871 to 994 are made; 871 to 927 are on `main`; 928 (#65) to
-937 stand open, each on the one before; 938 to 994 were delivered as their archives alone.
+T1 to T9), `docs/build_notes/BUILD991_NOTES.md` to `BUILD995_NOTES.md`, `docs/agent/PLAN_990.md` (each build's code, and what is recorded for
+later), and `CLAUDE.md`'s rules for a shared repository. 871 to 995 are made; 871 to 927 are on `main`; 928 (#65) to
+937 stand open, each on the one before; 938 to 995 were delivered as their archives alone.
 
 **What is running** (2026-12-06 23:14 local). Nothing: study 187 stopped at 21:47:08Z on the operator's host
 (`/data/projects/GSD/187/main`, the fleet drained, PostgreSQL stopped cleanly, its scratch kept: 15,913 files, 17.21
-GiB). Keep its folder and scratch until 997 heals its dex. Its last dex is `dex_187_2026-12-06T21-41-32Z` and its last
-bundle `study_187_2026-12-06T21-35-43Z`; the tree holds their record and census
+GiB). Keep its folder and scratch until the next context heals its dex. Its last dex is `dex_187_2026-12-06T21-41-32Z`
+and its last bundle `study_187_2026-12-06T21-35-43Z`; the tree holds their record and census
 (`graph_scale_dynamics/resources/readings/study_187_record.json`, `study_187_certified_census.json`), not the files:
-ask for them again by name when a build needs them (997 does). Study 188 starts after 996, on the operator's word.
+ask for them again by name when a build needs them. Study 188 starts after 996, on the operator's word.
 
-**995, probes along the run.** Each chain's probes (`d_s`, `d_V`, `d_B`, `d_w` and the structure census) read at
-each check of its run, not only at its end, within a quarter of the seed's budget (the operator's default until they
-say otherwise): the checks fall on the chunk ends, which double, so a run of x64 is read at x4, x8, x16, x32 and x64.
-Kept per seed, chain and check, carried by the bundle and the dex beside each run's verdict and time (994), and drawn on
-the law page's run tab as a reading over the run. A plateau is named where a chain's readings hold within their own
-error between checks; a lattice start that holds its lattice should show one from its first check. C8 with it: a
-refused rung drawn as a gap with "k of n certified" on the A-grid (`resources/ui/candidate.html`). Where to look:
-`scaleflow/one_shot.py` (each check's envelope and its edge lists), `scaleflow/one_shot.analyze_one_shot_envelope`,
-`measurements/probes*`, `observability/chains_course.py`, `reporting/study_tables.py`, `operations/dex.py`.
+**996, study 188 designed, and the handover** (the operator, 2026-12-07 03:50: "the 4th one being the hand over for
+the new clean agent context, ideally, its also the build that lets us start study 188 from scratch/blind (and then
+later on we import the dex to test/verify its healing/mergin/verify capabilities)"). In this order:
 
-**The first message of a new session**: say what 991 made in one sentence and that 992 is under way; ask for nothing
+1. **The design**, `graph_scale_dynamics/resources/readings/study_188_design.json`: 187's (`study_187_design.json`)
+   with four new search seeds drawn with `secrets.randbits(63)` and named with their time, the same grid, starts,
+   ladder, budgets and gates, every rule of 989 to 995 in force, and **no dex read in**: it starts blind, from an empty
+   register. Its dex campaign stays in the design, waiting for the import the next context makes.
+2. **The criterion, committed before anything of 188 runs**, `study_188_criterion.json`: P1 to P8, each a number
+   188's bundle answers and 187's record (`study_187_record.json`, `study_187_certified_census.json`) is the base of:
+   the certified share by size and regime, the classes and zones it writes, what no reading of 187 could show (the
+   probes along the run, each run's verdict and time). The question: how do 188's numbers differ from 187's, and why.
+3. **The reader**, a tool of its own (`study_188_reading.py`) that takes a bundle and judges P1 to P8; run dry on 187's last bundle (sent at
+   22:45, `/mnt/user-data/uploads/study_187_2026-12-06T21-35-43Z_tar.zst`, copied out first): it must run whole and
+   say "not 188's" rather than judge it.
+4. **Started once in the sandbox** with the design (`python3 main.py run --study 188` or the folder's own door;
+   `docs/OPERATIONS.md`), a dex written there and read back with every field of 994 and 995.
+5. **The handover for the next context**: this page for 997 (dex 187 imported into a folder of 188's build, its
+   readings verified and healed against their record, T9 and T1 pressed there; the healed dex and 188 set side by side
+   and merged on their common ground; one zone rule with a dex or without; the draw mix opened), `docs/agent/HANDOFF.md`
+   and `docs/WHERE_WE_ARE.md` for a context that opens the archive cold.
+
+**The first message of a new session**: say what 995 made in one sentence and that 996 is under way; ask for nothing
 until 997, which needs dex 187 and its bundle by name.
 
 ## The plan from 991
@@ -45,7 +57,7 @@ come first; a file is asked for by name, a command never.
 | 992 | **The checks settled**: C10 too strict, the count over the late run (gsd-certified-2); R5 not borne out; T7 held | made |
 | 993 | **The twin starts told apart beyond their own spread** (gsd-certified-3); each run's + and - sides | made |
 | 994 | **A dex with verdicts**: each run's end, verdict and time; each verification's build and rule; the tree of times; what each write grew | made |
-| 995 | **Probes along the run**: each chain's probes at each check within a quarter of the budget; plateaus; C8 | T5, T6 |
+| 995 | **Probes along the run**: each chain's probes at each check within a quarter of the work done; plateaus; C8, T5, T6 | made |
 | 996 | **Study 188 designed, and the handover**: blind, new search seeds, its criterion first, started in the sandbox | the operator can start 188 |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only

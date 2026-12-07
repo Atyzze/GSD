@@ -205,7 +205,12 @@ CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate
                 "chain", "init", "ran", "ended_at_cap", "termination", "final_edges", "final_mean_degree",
                 "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves", "work_units",
                 "work_parts", "seconds", "seed_peak_memory_bytes", "evidence", "recorded_utc", "seed_ended",
-                "certified", "refused", "certified_under")
+                "certified", "refused", "certified_under", "along")
+
+
+def along_of_chain(compact: dict, chain: str | None) -> list | None:
+    points = ((compact.get("along") or {}).get(str(chain)) or []) if chain is not None else []
+    return [dict(point) for point in points if isinstance(point, dict)] or None
 
 
 def seed_verdict(compact: dict) -> dict:
@@ -293,7 +298,8 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                 verdict = seed_verdict(compact)
                 for chain in compact.get("chains") or []:
                     final = chain.get("final") if isinstance(chain.get("final"), dict) else {}
-                    yield {**job, **verdict, "chain": chain.get("start"), "init": chain.get("init"),
+                    yield {**job, **verdict, "along": along_of_chain(compact, chain.get("start")),
+                           "chain": chain.get("start"), "init": chain.get("init"),
                            "ran": not chain.get("skipped"), "ended_at_cap": bool(chain.get("ended")),
                            "termination": _termination(chain.get("termination")),
                            "final_edges": final.get("edge_count"),

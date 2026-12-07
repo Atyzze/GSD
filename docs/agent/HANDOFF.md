@@ -1,11 +1,11 @@
-# Handoff: the state of GSD at build 994
+# Handoff: the state of GSD at build 995
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-06 23:14).
 Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 994 for a context that opens this archive cold)
+## In five minutes (written at 995 for a context that opens this archive cold)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map: a zone is one class
@@ -25,10 +25,14 @@ part of its whole run, not its last chunk (gsd-certified-2): the audit on a law 
 count refused 46 runs of 54 that had reached it (`docs/build_notes/BUILD992_NOTES.md`); since 993 the twin starts are
 told apart only beyond their own spread (gsd-certified-3, 47 of 54). Since 994 every run in the dex carries its end,
 its verdict and its UTC time, and `operations/dex_history.py` reads from them when each law, size, start and class
-first became known and how often it was verified since; nothing expires (the operator, 2026-12-07 04:24). The plan:
+first became known and how often it was verified since; nothing expires (the operator, 2026-12-07 04:24). Since 995
+each chain's probes are read at the checks of its run where a quarter of the run's work pays for them, kept with the
+run and in the dex, and a stretch where they hold is named (`observability/along.py`); a refused size is a gap with
+its reason under every plot of the law page. The plan:
 `docs/agent/PLAN_991.md`, every rule study 188 runs under
-made final before it starts (992 the checks settled, 993 the run over time, 994 a dex with verdicts, 995 one zone
-rule, 996 study 188 designed), then the heal of dex 187, the merge and a handover.
+made final before it starts (992 the checks settled, 993 the twin starts and the run's two sides, 994 a dex with
+verdicts, 995 the probes along the run, 996 study 188 designed and the handover), then, in the next context, the
+heal of dex 187, the merge with 188 and one zone rule.
 
 **What runs.** Nothing. Study 187 stopped at 2026-12-06 21:47:08Z on the operator's host
 (`/data/projects/GSD/187/main`), its folder and scratch kept for 997's heal. Its last dex is

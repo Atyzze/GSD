@@ -13,6 +13,12 @@ COMPACT_SCHEMAS = ("compact-simulation-evidence-v1", "compact-simulation-evidenc
 TERMINAL_KEPT = ("reason", "classification", "passes_in_a_row", "passes_required", "final_multiplier", "branch")
 
 
+def along_points(checks) -> dict | None:
+    from graph_scale_dynamics.observability.along import points_of
+    found = points_of(checks)
+    return found or None
+
+
 def kept_terminal(terminal) -> dict | None:
     if not isinstance(terminal, dict) or not terminal:
         return None
@@ -58,6 +64,7 @@ def compact_payload(envelope: dict, histograms: dict[str, dict]) -> dict:
         "execution_provenance": envelope.get("execution_provenance"),
         "wall_seconds": envelope.get("wall_seconds"),
         "rung_terminal": kept_terminal(envelope.get("rung_terminal")),
+        "along": along_points(envelope.get("sampling_checkpoints")),
         "discarded_raw_fields": ["sampling_checkpoint"],
     })
 
