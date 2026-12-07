@@ -1,18 +1,18 @@
-# The next build is 993
+# The next build is 994
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 993, the run over time
+## Where to begin: 994, a dex with verdicts
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-12-06 19:48: "planned for the next
 clean agent context to start from, not needing any further instructions beyond the archive itself"): bring it up by
 `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order: `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`
 ("In five minutes"), this page, **`docs/agent/PLAN_991.md` whole** (the order from 991 to 999 and why it is the
 safest), `docs/agent/CERTIFIED_READINGS.md` (the P0 of 2026-12-06 19:14: what happened, the root causes, C1 to C10,
-T1 to T9), `docs/build_notes/BUILD991_NOTES.md` and `BUILD992_NOTES.md`, `docs/agent/PLAN_990.md` (each build's code, and what is recorded for
-later), and `CLAUDE.md`'s rules for a shared repository. 871 to 992 are made; 871 to 927 are on `main`; 928 (#65) to
-937 stand open, each on the one before; 938 to 992 were delivered as their archives alone.
+T1 to T9), `docs/build_notes/BUILD991_NOTES.md` to `BUILD993_NOTES.md`, `docs/agent/PLAN_990.md` (each build's code, and what is recorded for
+later), and `CLAUDE.md`'s rules for a shared repository. 871 to 993 are made; 871 to 927 are on `main`; 928 (#65) to
+937 stand open, each on the one before; 938 to 993 were delivered as their archives alone.
 
 **What is running** (2026-12-06 23:14 local). Nothing: study 187 stopped at 21:47:08Z on the operator's host
 (`/data/projects/GSD/187/main`, the fleet drained, PostgreSQL stopped cleanly, its scratch kept: 15,913 files, 17.21
@@ -21,17 +21,18 @@ bundle `study_187_2026-12-06T21-35-43Z`; the tree holds their record and census
 (`graph_scale_dynamics/resources/readings/study_187_record.json`, `study_187_certified_census.json`), not the files:
 ask for them again by name when a build needs them (997 does). Study 188 starts after 996, on the operator's word.
 
-**993, the run over time.** Every probe and the structure read at each check, on one deterministic grid (the chunk
-ends, which double where the run doubles), kept per seed and chain: the curve of change a reading came from, and its
-plateaus named where the readings hold between changes. With it, the twin starts' structural split measured against
-the chains' own spread along the run, not two snapshots against fixed limits (992's audit: 12 of 54 refusals of a
-known answer, mostly at N=64; `docs/readings/certificate_audit_1_judged.md`), judged again on part K of
-`certificate_audit_criterion_1.json` before it is adopted. C8 (a refused rung a gap with its note, "k of n
-certified"), C9 (the trend panel) and each term's share of the energy by its sign over the run (the + and - sides).
-Where to look: `scaleflow/one_shot.py` (the checks' rows), `measurements/certificate.py` (`structural_noise`,
-`pair_structure`), `scaleflow/equilibration.py` (`structural_thresholds`), `engine/summaries.py`,
-`resources/ui/candidate.html`. The probes' share of a seed's budget stands at a quarter until the operator says
-otherwise.
+**994, a dex with verdicts.** The dex a folder writes carries, for every seed of every reading: its certificate
+(`scaleflow/certified.py`'s verdict and why, under `gsd-certified-3`), how its run ended, its course over the run
+(`chains-course-2`, with the + and - sides), and the UTC time it was recorded; every reading carries when it was
+verified, by which build and rule (`gsd-certified-3`), and how many times since. Nothing expires (the operator,
+2026-12-07 04:24: "once verified, ... it remains verified"): a reading verified under an earlier rule says so and
+stays verified under it until a newer build verifies it again. `gsd-dex-3` and the rooted
+`gsd-dex-4` of 972 still read, their readings as `unverified_prior`. "Write the dex now" answers at once that the
+write is queued and then what grew (laws, readings, zones, classes, each against the last dex), and the register keeps
+its history: which class became known when, in what order. Where to look: `operations/dex.py`,
+`operations/dex_export.py`, `operations/dex3.py`, `research/study_record.py`, the Dex page
+(`resources/ui/dex.html`), the press (`services/api`). T8 asks that the same seed and sizing path on 969 and on this
+build give the same chains, which the dex's verification already checks.
 
 **The first message of a new session**: say what 991 made in one sentence and that 992 is under way; ask for nothing
 until 997, which needs dex 187 and its bundle by name.
@@ -45,20 +46,16 @@ come first; a file is asked for by name, a command never.
 |---|---|---|
 | 991 | **Run length**: zero temperature doubles; the confirming chunk fits; a refused rung holds the ladder and runs on from its saved state; 187's record and census | made |
 | 992 | **The checks settled**: C10 too strict, the count over the late run (gsd-certified-2); R5 not borne out; T7 held | made |
-| 993 | **The run over time**: probes on the chunk-end grid, plateaus, C8, C9, each term's share of the energy by sign | T5, T6 |
-| 994 | **A dex with verdicts**: v4, each seed's certificate and time grid, UTC times, 30-day expiry, the press's feedback and the register's history | T8 |
-| 995 | **One zone rule**, with or without a dex; the zone made solid | Z32's bracket |
-| 996 | **Study 188 designed**: blind, new search seeds, its criterion first | rehearsed here |
-| 997 | **Dex 187 healed** and set beside its record and 188; T1 pressed | T9 delivered |
-| 998 | **Both merged**, the draw mix opened | the merged dex verified |
-| 999 | **The handover** for 1000 to 1007 | |
+| 993 | **The twin starts told apart beyond their own spread** (gsd-certified-3); each run's + and - sides | made |
+| 994 | **A dex with verdicts**: each seed's certificate, end and course, UTC times, verified by which build and rule (no expiry), the press's feedback, the register's history | T8 |
+| 995 | **Probes along the run**: each chain's probes at each check within a quarter of the budget; plateaus; C8 | T5, T6 |
+| 996 | **Study 188 designed, and the handover**: blind, new search seeds, its criterion first, started in the sandbox | the operator can start 188 |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
 freeze on 2026-12-06 20:39) is explained in its notes and re-anchored (`tools/science_freeze.py --write`); a build
 that touches what the fleet may run is started once in the sandbox before it is delivered; the full lane. **Theirs
-to say** (`docs/ROADMAP.md`, "Questions for the operator"): the expiry window of a dex's readings (advised 30 days
-since the last verification); a time after which a passphrase login ends; each number of the ladder's work cell in its
+to say** (`docs/ROADMAP.md`, "Questions for the operator"): a time after which a passphrase login ends; each number of the ladder's work cell in its
 own unit.
 
 **Standing, any build**: refuse, never flag (`docs/agent/CERTIFIED_READINGS.md`); no scalar guessed where a run's own

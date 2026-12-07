@@ -157,9 +157,11 @@ Every reading carries its verdict, so no consumer can use a number without seein
 - **Raw values**, if kept at all, in a diagnostics table that no reader treats as readings.
 - **Manifest**: contract `gsd-dex-4`, stating "a reading exists only where its seeds are certified".
 - Added by the operator (19:39): the UTC time of every recording, inside the hashes, so the dex carries its own time
-  history; each certificate's time of last verification, reset by every verification; a reading not verified again
-  within a window expires (kept as history, not exported as current). The window is the operator's to set; advised:
-  30 days since its last verification.
+  history; each certificate's time of last verification, reset by every verification. The expiry they first asked for
+  with it ("expire by itself unless recently verified") is withdrawn (2026-12-07 04:24: "once verified, ... it remains
+  verified"): a reading keeps when it was verified, by which build and rule, and how many times since; a change of rule,
+  not the calendar, is what can ask for it to be verified again, and until then it stays verified under the rule that
+  verified it.
 
 ## The six decisions (the operator asked for guidance at 19:20; the defaults stand unless they say otherwise)
 

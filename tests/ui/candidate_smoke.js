@@ -307,7 +307,7 @@ function chainRung(n, { course = true, reading = 'agreeing', reason = 'completed
     failures: z <= 3 ? [] : [{ code: 'STARTS_DISAGREED', detail: 'the chain from empty and the given chain disagree' }],
     z: { energy_per_node: z, mean_degree: z / 2 }, structural: {}, effective_samples: 9 + i, drift: 0.1,
     rest: null, rest_limit: null, mean_degree: 4, wall_seconds: 30 * (i + 1), ended: 'completed', given_ended: null }));
-  const seedCourse = (seed) => (course ? { contract: 'chains-course-1', n,
+  const seedCourse = (seed) => (course ? { contract: 'chains-course-2', n,
     empty: { points: 480, course: [[0, 0.46, 0], [2.6, 0.27, 1.15], [400, -0.14, 4.0], [1600, -0.15, 4.0]],
                structure: [[0, 0, 0.001], [1600, 0.01, 1]] },
     given: { points: 160, course: [[0, -0.02, 3.98], [7.8, -0.03, 4.3], [400, -0.15 - givenShift / 10, 4 + givenShift], [1600, -0.15 - givenShift / 10, 4 + givenShift]],

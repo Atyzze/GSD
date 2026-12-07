@@ -2,6 +2,7 @@
  "contract": "gsd-committed-readings-1",
  "files": {
   "docs/readings/certificate_audit_1_judged.md": "a0d7bbf4fe11681e7655e20a3d64e92c8347796ba2bff88d5b35934b05ae4526",
+  "docs/readings/certificate_audit_2_judged.md": "e76a8b2c244dfa7042720ec4ed4ff0d1851113876dc674252b0d97316cf07882",
   "docs/readings/class_reading_1_judged.md": "b1cf50ea15ce6508aba8655d4a47e4935ab8aa6481ff5d8fcfe0581e31e5ff19",
   "docs/readings/damaged_torus_1_judged.md": "d7c107195c651eab2fb9096f02a28825dfe240d512ee0c94b3f3bbeb5a41630d",
   "docs/readings/healing_longer_1_judged.md": "00b40916e1c472f48bcb4f98e9e6d3e9fe33b2cfb4e207521d7890afe1537b48",
@@ -19,6 +20,7 @@
   "graph_scale_dynamics/resources/readings/cap_pass_judged.json": "71ff567dd9aa52a40f743b381af39655e3a29a7ca70daa527d07a967179a5188",
   "graph_scale_dynamics/resources/readings/certificate_audit_1_laws.json": "7d0e04955f8a8f91345ac40da038d6490d147c011d87c050e0ffe6d3fc2e152a",
   "graph_scale_dynamics/resources/readings/certificate_audit_1_runs.json": "2b0762e2e7cb22bc874fd2099f90afe408587f83e25ba73cd656c39077d4555f",
+  "graph_scale_dynamics/resources/readings/certificate_audit_2_runs.json": "f2a62f973dff8df71a97d8f2b278e7fc514095358ba863ac78f175a7d6335420",
   "graph_scale_dynamics/resources/readings/certificate_audit_criterion_1.json": "4a59192153926310959894f6ef22b8452e6d2c6eaceb8868564586eeea967968",
   "graph_scale_dynamics/resources/readings/certificate_fixes_criterion.json": "3fb06edae7644494d71399c7235203906ebf81010bd219baceb4a469baaa7e84",
   "graph_scale_dynamics/resources/readings/certificate_fixes_judged.json": "28a43854abe85912c7fe8f58a18188dd53bcc20ab08eada0974972d12591c769",

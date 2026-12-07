@@ -197,6 +197,10 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `graph_scale_dynamics/resources/readings/certificate_audit_1_runs.json`; judged as a page here,
   `certificate_audit_1_judged.md` (C10 too strict: a law with an exact answer certified in 8 runs of 54 with each
   chain's samples counted over the last chunk, 37 of 54 over the late run, the rule since 992; R5 not borne out).
+  Judged again under 993's split from the chains' own spread: its runs,
+  `graph_scale_dynamics/resources/readings/certificate_audit_2_runs.json`, and as a page here,
+  `certificate_audit_2_judged.md` (47 of 54, none refused for structure; the drift widened by its own correlation time
+  certified no more, and is not the rule).
 
 ## The code's other inputs
 

@@ -1,11 +1,11 @@
-# Handoff: the state of GSD at build 992
+# Handoff: the state of GSD at build 993
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-06 23:14).
 Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 992 for a context that opens this archive cold)
+## In five minutes (written at 993 for a context that opens this archive cold)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map: a zone is one class
@@ -22,7 +22,8 @@ baseline. The whole account, what 989 made and what is left: `docs/agent/CERTIFI
 zero-temperature run doubles its length, and a refused rung holds the ladder and runs on from each seed's own saved
 state (`docs/build_notes/BUILD991_NOTES.md`). Since 992 an equilibrium chain's samples are counted over the late
 part of its whole run, not its last chunk (gsd-certified-2): the audit on a law with an exact answer found the old
-count refused 46 runs of 54 that had reached it (`docs/build_notes/BUILD992_NOTES.md`). The plan:
+count refused 46 runs of 54 that had reached it (`docs/build_notes/BUILD992_NOTES.md`); since 993 the twin starts are
+told apart only beyond their own spread (gsd-certified-3, 47 of 54). The plan:
 `docs/agent/PLAN_991.md`, every rule study 188 runs under
 made final before it starts (992 the checks settled, 993 the run over time, 994 a dex with verdicts, 995 one zone
 rule, 996 study 188 designed), then the heal of dex 187, the merge and a handover.

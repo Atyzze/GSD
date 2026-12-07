@@ -1673,6 +1673,19 @@ function tcRunCell(cell,seeds,chains,names){
   if(!found) return tcRunEmpty(cell,why);
   found.setAttribute('data-quantity',cell.key); found.setAttribute('data-about',cell.about);
   return found; }
+function tcSidesTable(seeds,names){
+  const rows=[];
+  seeds.forEach(sd=>TC_CHAINS.forEach(ch=>{ const c=((sd.course||{})[ch.key])||null;
+    if(!c||!Array.isArray(c.course)||!c.course.length) return;
+    const last=c.course[c.course.length-1];
+    if(last.length<5||last[3]===null||last[4]===null||last[3]===undefined||last[4]===undefined) return;
+    const terms=(c.terms||[]).map(t=>`${tcEsc(t.op)}${t.params&&t.params.k!==undefined?' k='+tcEsc(t.params.k):''}: ${tcFmt(t.first,3)} \u2192 ${tcFmt(t.last,3)}`).join('; ');
+    rows.push(el('tr',{},el('td',{},String(sd.seed)),el('td',{},names[ch.key]||ch.key),el('td',{},tcFmt(last[3],4)),
+      el('td',{},tcFmt(last[4],4)),el('td',{html:terms}))); }));
+  if(!rows.length) return null;
+  const table=el('table',{class:'tc-checks tc-sides'});
+  table.append(el('tr',{},...['seed','start','+ side / node','\u2212 side / node','each term, first \u2192 last, a node'].map(h=>el('th',{},h))),...rows);
+  return table; }
 function renderRunTab(app,payload,key){
   const chains=(payload&&payload.chains)||{}, rungs=chains.rungs||[];
   const every=tcEveryChain(chains), names=tcNamesOf(chains,every);
@@ -1701,6 +1714,7 @@ function renderRunTab(app,payload,key){
     RUN_ROWS.forEach(row=>{ const grid=el('div',{class:'tc-grid tc-run-grid','data-row':row.title});
       row.cells.forEach(cell=>grid.append(tcRunCell(cell,seeds,chains,names)));
       run.append(el('h3',{class:'tc-row-title'},row.title),grid); });
+    const sides=tcSidesTable(seeds,names); if(sides) run.append(el('h3',{class:'tc-row-title'},'the two sides of the energy'),sides);
     seeds.forEach(sd=>run.append(el('p',{class:'tc-stop'},tcStopText(sd,chains.rule||{}))));
     const short=Object.fromEntries(TC_CHAINS.map(c=>[c.key,c.key==='empty'?'the chain from empty':`the ${TC_SHORT[c.key]||c.key} chain`]));
     tcMeetTitle(r,short).split('\n').filter(Boolean).forEach(line=>run.append(el('p',{class:'muted tc-meet-seed'},line)));

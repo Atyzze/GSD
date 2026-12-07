@@ -16,6 +16,12 @@ CAPS = (64, 256)
 LAST_CHUNK = "last_chunk"
 LATE_RUN = "late_run"
 WINDOWS = (LAST_CHUNK, LATE_RUN)
+ABSOLUTE = "absolute"
+SPREAD = "spread"
+STRUCTURES = (ABSOLUTE, SPREAD)
+LAG_ONE = "lag_one"
+BY_TAU = "tau"
+DRIFTS = (LAG_ONE, BY_TAU)
 STRUCTURE = ("mean_degree", "connected_fraction", "two_core_fraction", "largest_component_cycle_rank_density")
 
 
@@ -46,11 +52,13 @@ def er_known(n: int, c0: float) -> dict:
     return {"p": p, "mean_degree": (n - 1) * p, "sd": 2.0 * math.sqrt(pairs * p * (1.0 - p)) / n}
 
 
-def policy(spec: dict, n: int, law: dict, cap: int, window: str = LAST_CHUNK) -> dict:
+def policy(spec: dict, n: int, law: dict, cap: int, window: str = LAST_CHUNK, structure: str = ABSOLUTE,
+           drift: str = LAG_ONE) -> dict:
     from graph_scale_dynamics.dsl import dsl
     from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
     return dict(one_shot_policy(spec, int(n), dsl.fingerprint(law), law), work_budget=10 ** 15,
-                max_sweeps_multiplier=int(cap), certificate_window=window)
+                max_sweeps_multiplier=int(cap), certificate_window=window,
+                cycle_density_from_spread=structure == SPREAD, drift_widening=drift)
 
 
 def _chain_end(envelope: dict, name: str) -> dict:
@@ -81,14 +89,16 @@ def _check(row: dict) -> dict:
                      for name, value in rest.items()}}
 
 
-def run_once(law: dict, n: int, seed: int, cap: int, spec: dict, simulate, *, window: str = LAST_CHUNK) -> dict:
+def run_once(law: dict, n: int, seed: int, cap: int, spec: dict, simulate, *, window: str = LAST_CHUNK,
+             structure: str = ABSOLUTE, drift: str = LAG_ONE) -> dict:
     from graph_scale_dynamics.domain import chain_list as CL
     from graph_scale_dynamics.scaleflow.one_shot import run_one_shot
-    envelope = run_one_shot(law, int(n), int(seed), one_shot=policy(spec, n, law, cap, window), initial_multiplier=4,
-                            simulate=simulate)
+    envelope = run_one_shot(law, int(n), int(seed), one_shot=policy(spec, n, law, cap, window, structure, drift),
+                            initial_multiplier=4, simulate=simulate)
     terminal = envelope.get("rung_terminal") or {}
     names = [CL.FROM_EMPTY, CL.GIVEN, *CL.more_names(envelope)]
-    return {"n": int(n), "seed": int(seed), "cap": int(cap), "window": window, "reason": terminal.get("reason"),
+    return {"n": int(n), "seed": int(seed), "cap": int(cap), "window": window, "structure": structure, "drift": drift,
+            "reason": terminal.get("reason"),
             "classification": terminal.get("classification"), "passes": terminal.get("passes_in_a_row"),
             "final_multiplier": terminal.get("final_multiplier"),
             "checks": [_check(row) for row in envelope.get("sampling_checkpoints") or []],
@@ -119,5 +129,5 @@ def sample_from_bundle(bundle: Path, *, n: int, count: int) -> dict:
                      "order of the sha256 of its id, the first of each regime", "laws": out}
 
 
-__all__ = ["CAPS", "CONTRACT", "LAST_CHUNK", "LATE_RUN", "WINDOWS", "CRITERION", "LAWS", "RUNS", "STRUCTURE", "er_c0", "er_known", "er_law", "policy",
+__all__ = ["ABSOLUTE", "BY_TAU", "CAPS", "DRIFTS", "LAG_ONE", "CONTRACT", "LAST_CHUNK", "LATE_RUN", "SPREAD", "STRUCTURES", "WINDOWS", "CRITERION", "LAWS", "RUNS", "STRUCTURE", "er_c0", "er_known", "er_law", "policy",
            "run_once", "sample_from_bundle", "spec_187"]

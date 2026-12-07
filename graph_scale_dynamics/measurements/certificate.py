@@ -107,7 +107,12 @@ def within_rounding(a: float, b: float) -> bool:
     return abs(float(a) - float(b)) <= ROUNDING * max(1.0, abs(float(a)), abs(float(b)))
 
 
-def widened_line(moves, values, max_lag_one: float = DRIFT_MAX_LAG_ONE) -> dict | None:
+LAG_ONE = "lag_one"
+BY_TAU = "tau"
+DRIFT_WIDENINGS = (LAG_ONE, BY_TAU)
+
+
+def widened_line(moves, values, max_lag_one: float = DRIFT_MAX_LAG_ONE, widening: str = LAG_ONE) -> dict | None:
     t, y = np.asarray(moves, dtype=float), np.asarray(values, dtype=float)
     if len(t) < 3:
         return None
@@ -121,20 +126,25 @@ def widened_line(moves, values, max_lag_one: float = DRIFT_MAX_LAG_ONE) -> dict 
     residuals = y - y.mean() - slope * centred
     squares = float(residuals @ residuals)
     lag_one = min(max_lag_one, max(0.0, float(residuals[:-1] @ residuals[1:]) / squares)) if squares > 0 else 0.0
-    se = window * math.sqrt(squares / (len(y) - 2) / sxx) * math.sqrt((1.0 + lag_one) / (1.0 - lag_one))
+    widen = math.sqrt((1.0 + lag_one) / (1.0 - lag_one))
+    tau = integrated_autocorrelation_time(residuals) if widening == BY_TAU else None
+    if tau is not None:
+        widen = max(widen, math.sqrt(tau))
+    se = window * math.sqrt(squares / (len(y) - 2) / sxx) * widen
     scale = max(1.0, float(np.max(np.abs(y))))
     if abs(drift) <= ROUNDING * scale:
         drift = 0.0
     se = max(se, ROUNDING * scale)
-    return {"slope": slope, "drift": drift, "drift_se": se, "lag_one": lag_one, "z": abs(drift) / se}
+    return {"slope": slope, "drift": drift, "drift_se": se, "lag_one": lag_one, "z": abs(drift) / se,
+            **({"tau_points": tau} if tau is not None else {})}
 
 
-def own_drift(envelope: dict, name: str) -> dict | None:
+def own_drift(envelope: dict, name: str, widening: str = LAG_ONE) -> dict | None:
     trajectory = CL.trajectory(envelope, name)
     if len(trajectory) < 10:
         return None
     tail = trajectory[int(len(trajectory) * LATE_SHARE):]
-    line = widened_line([row["move"] for row in tail], [row["energy"] for row in tail])
+    line = widened_line([row["move"] for row in tail], [row["energy"] for row in tail], widening=widening)
     if line is None:
         return None
     return {"late_energy_slope_per_move": line["slope"], "late_energy_drift": line["drift"],
@@ -162,10 +172,10 @@ def own_activity(envelope: dict, name: str) -> dict:
             "late_edge_jaccard": overlap, "frozen": frozen}
 
 
-def own_certificate(envelope: dict, name: str, window: str = LATE_RUN) -> dict:
+def own_certificate(envelope: dict, name: str, window: str = LATE_RUN, widening: str = LAG_ONE) -> dict:
     return {**(own_count(envelope, name, window) or {"tau_int_sweeps": None, "effective_samples": None,
                                                      "autocorrelation_observable": None}),
-            "stationarity": own_drift(envelope, name), "activity": own_activity(envelope, name)}
+            "stationarity": own_drift(envelope, name, widening), "activity": own_activity(envelope, name)}
 
 
 def pair_name(a: str, b: str) -> str:
@@ -230,12 +240,13 @@ def _worst(rows, key: str, pick) -> dict | None:
 
 
 def equilibration_certificate(envelope: dict, decide: list[str] | None = None,
-                              meet: list[str] | None = None, window: str = LATE_RUN) -> dict | None:
+                              meet: list[str] | None = None, window: str = LATE_RUN,
+                              widening: str = LAG_ONE) -> dict | None:
     decide = list(decide) if decide is not None else CL.ran_names(envelope)
     meet = [name for name in (meet if meet is not None else decide) if name in decide]
     if len(CL.trajectory(envelope, decide[0] if decide else CL.FROM_EMPTY)) < 10:
         return None
-    chains = {name: own_certificate(envelope, name, window) for name in decide}
+    chains = {name: own_certificate(envelope, name, window, widening) for name in decide}
     pairs = {pair_name(a, b): pair_certificate(envelope, a, b)
              for index, a in enumerate(meet) for b in meet[index + 1:]}
     counted = [(chains[name]["effective_samples"], name) for name in decide
@@ -257,7 +268,7 @@ def equilibration_certificate(envelope: dict, decide: list[str] | None = None,
             "structural_noise": _worst(list(pairs.values()), "structural_noise", min),
             "sweeps": envelope.get("sweeps"),
             "sweeps_multiplier": envelope.get("sweeps_multiplier", 1),
-            "window": window,
+            "window": window, **({"drift_widening": widening} if widening != LAG_ONE else {}),
             "screen_name": "thermalization_screen_v3"}
 
 

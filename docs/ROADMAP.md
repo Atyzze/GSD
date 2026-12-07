@@ -44,9 +44,8 @@ Written here in plain words the turn a question is asked; it leaves when answere
 
 Open, from 991 (each stands at its default until the operator says otherwise; they agreed with the plan at 23:04):
 
-* **How long a dex reading stays current without being verified again** (the operator, 2026-12-06 19:39: records
-  "expire by itself unless recently verified"): 30 days since its last verification, then kept as the folder's
-  history and not exported as current (`docs/agent/PLAN_991.md`, 994).
+* **Answered 2026-12-07 04:24: a dex reading does not expire** ("once verified, ... it remains verified"): it keeps
+  when it was verified, by which build and rule, and how often; a new rule, not time, asks for it again (994).
 * **The probes' share of a seed's budget along its run** (22:44): a quarter to begin, then priced from the law's
   lower rungs (993).
 * **Study 188's law budget**: 2,500 laws in four batches on new search seeds, as 187 drew (996).
@@ -295,6 +294,10 @@ definition of certified; refused at the rung; the class unread; the score on cer
 **Made, 990: the handover** (the operator, 2026-12-06 19:48). The plan from 991 for a context with the archive alone
 (`docs/agent/PLAN_990.md`); the handoff's five minutes rewritten for the P0, its story moved to
 `docs/agent/HANDOFF_STORY.md`.
+
+**Made, 993: the twin starts told apart beyond their own spread** (gsd-certified-3, 47 of 54 of the known answer,
+none refused for structure); each run's course carries the + and - sides of its energy. **Next** (the operator,
+2026-12-07 03:50): 994 a dex with verdicts, 995 probes along the run, 996 study 188 and the handover.
 
 **Made, 992: the checks settled** (C10, R5, T7 on known answers, `docs/readings/certificate_audit_1_judged.md`). The
 certificate was too strict: a law with an exact answer was certified in 8 runs of 54, its samples counted over the

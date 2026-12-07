@@ -52,10 +52,13 @@ def structural_limits(policy: dict) -> dict:
 
 
 def structural_floors(policy: dict) -> dict:
-    return {
+    floors = {
         "connected_fraction": float(policy.get("equilibration_connected_delta_floor", 0.025)),
         "component_count_per_node": float(policy.get("equilibration_component_count_delta_floor", 0.01)),
     }
+    if policy.get("cycle_density_from_spread", True):
+        floors["largest_component_cycle_rank_density"] = float(policy.get("equilibration_cycle_density_delta_floor", 0.025))
+    return floors
 
 
 def structural_thresholds(policy: dict, cert: dict) -> dict:
@@ -212,18 +215,25 @@ _TREND_STRUCTURE = {
     "connected_fraction": lambda row, n: float(row["largest_component"]) / n,
     "component_count_per_node": lambda row, n: float(row["components"]) / n,
 }
+_NEEDS_EDGES = frozenset({"largest_component_cycle_rank_density"})
+_NOISE_STRUCTURE = {
+    **_TREND_STRUCTURE,
+    "largest_component_cycle_rank_density": lambda row, n: (max(0.0, float(row["edges"]) - n + float(row["components"]))
+                                                            / max(1.0, float(row["largest_component"]))),
+}
 
 
-def _late_structure_line(rows: list, key: str, n: int, from_move=None) -> dict | None:
+def _late_structure_line(rows: list, key: str, n: int, from_move=None, table: dict | None = None) -> dict | None:
+    extract = (table or _TREND_STRUCTURE)[key]
     late = ([row for row in rows if isinstance(row.get("move"), (int, float)) and row["move"] >= from_move]
             if from_move is not None else rows[int(len(rows) * 0.4):])
-    points = [row for row in late if isinstance(row.get("largest_component"), (int, float))
-              and isinstance(row.get("components"), (int, float))]
+    needs = ("largest_component", "components", *(("edges",) if key in _NEEDS_EDGES else ()))
+    points = [row for row in late if all(isinstance(row.get(field), (int, float)) for field in needs)]
     if len(points) < TREND_MIN_POINTS:
         return None
     by_move = all(isinstance(row.get("move"), (int, float)) for row in points)
     t = np.asarray([float(row["move"]) if by_move else float(i) for i, row in enumerate(points)], dtype=float)
-    y = np.asarray([_TREND_STRUCTURE[key](row, n) for row in points], dtype=float)
+    y = np.asarray([extract(row, n) for row in points], dtype=float)
     centred = t - t.mean()
     sxx = float(centred @ centred)
     if not sxx > 0.0:
@@ -243,8 +253,9 @@ def detrended_structural_noise(envelope: dict, a: str, b: str) -> dict:
     n = max(1, int(envelope.get("n") or 1))
     chains = [CL.trajectory(envelope, a), CL.trajectory(envelope, b)]
     out: dict = {}
-    for key in _TREND_STRUCTURE:
-        lines = [line for line in (_late_structure_line(rows, key, n) for rows in chains) if line is not None]
+    for key in _NOISE_STRUCTURE:
+        lines = [line for line in (_late_structure_line(rows, key, n, table=_NOISE_STRUCTURE) for rows in chains)
+                 if line is not None]
         variance, _ = _pooled_about_lines(lines)
         out[key] = math.sqrt(2.0 * variance) if variance is not None else None
     return out
@@ -496,10 +507,11 @@ def _rung_stationarity(cert: dict | None) -> dict | None:
 
 
 def chains_health(envelope: dict, policy: dict | None = None, numerics_ok: bool = True) -> dict:
-    from graph_scale_dynamics.measurements.certificate import LATE_RUN, equilibration_certificate
+    from graph_scale_dynamics.measurements.certificate import LAG_ONE, LATE_RUN, equilibration_certificate
     chosen = deciding_chains(envelope, policy)
     window = str((policy or {}).get("certificate_window") or LATE_RUN)
-    cert = (equilibration_certificate(envelope, chosen["decide"], chosen["meet"], window)
+    widening = str((policy or {}).get("drift_widening") or LAG_ONE)
+    cert = (equilibration_certificate(envelope, chosen["decide"], chosen["meet"], window, widening)
             if numerics_ok and chosen["decide"] else None)
     if cert is not None:
         cert["twin_chains"] = list(chosen["twin_chains"])

@@ -547,12 +547,15 @@ dex 187, is the base a study started on 991 or later is read against).
 The certificate audited on known answers (`research/certificate_audit.py`, `research/certificate_judged.py`,
 criterion `certificate_audit_criterion_1.json`, committed before its runs). `sample` draws 187's laws of parts B and
 C from a bundle (`certificate_audit_1_laws.json`); `run` makes the runs not yet in its file, two at a time, under a
-counting window (`late_run`, the rule since 992, or `last_chunk`, 991's); `judge` reads them against the criterion,
+counting window (`late_run`, the rule since 992, or `last_chunk`, 991's), the twin starts' cycle-rank split (`spread`,
+the rule since 993, or `absolute`, 992's) and the drift's widening (`lag_one`, the rule, or `tau`); `judge` reads them
+against the criterion,
 writes the judged reading and, with `--compact`, the runs with each one's last two checks
 (`certificate_audit_1_runs.json`). About 25 minutes of two cores for both windows.
 
     python3 tools/certificate_audit.py sample <bundle> [--n 256] [--count 12] [--write]
     python3 tools/certificate_audit.py run --out <runs.json> [--jobs 2] [--parts KBC] [--window late_run|last_chunk]
+        [--structure absolute|spread] [--drift lag_one|tau]
     python3 tools/certificate_audit.py judge <runs.json> [--md <judged.md>] [--json <judged.json>] [--compact <out>]
 
 ## tools/certified_census.py

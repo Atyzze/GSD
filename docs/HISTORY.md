@@ -2603,6 +2603,17 @@ made; a time without a Z is the operator's local time.
   point/root-tree of connections to then regions in a big tree in terms of functionality and how many cross
   long-links there are between all the leaves/zones ... its 'dimensionality' xd but a static frozen state one".
   Recorded in `docs/agent/PLAN_991.md` and `docs/ROADMAP.md` ("The project's own map").
+* **Do not stop while there is work** (2026-12-07 03:45, after 992 was delivered and the session paused): "why did you
+  stop building? isnt there plenty of work left to be done?" Answered: there was; the pause was a mistake, and the
+  work went on with 993 at once.
+* **Four builds here, the fourth the handover that starts 188 blind** (03:50): "plan and make 4 more builds here, the
+  4th one being the hand over for the new clean agent context, ideally, its also the build that lets us start study
+  188 from scratch/blind (and then later on we import the dex to test/verify its healing/mergin/verify capabilities)".
+  993 to 996 (`docs/agent/PLAN_991.md`); the dex's import, heal and merge are the next context's.
+* **A verification does not expire** (2026-12-07 04:24, of 994's plan, "Each reading carries its UTC time and a
+  verified-until date (30 days)"): "I dont like this, why would it eventually lose verification after 30 days? once
+  verified, ... it remains verified". The expiry of 19:39 is withdrawn: a reading keeps when it was verified, by which
+  build and rule, and how many times since; a change of rule, not time, asks for it again.
 * **985 to 990 on GitHub** (2026-12-07 04:24: "can you check with github and make sure the latest builds are merged
   there too?"). `main` held 984 (#97); 985 to 990 had gone to the operator as their archives alone, made from 984's
   archive without what `main` gained after it. They went up together as `build-990` on `main` at 984, one commit a

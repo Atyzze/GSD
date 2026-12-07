@@ -172,7 +172,10 @@ def judged_window(runs: list[dict]) -> dict:
 def judged(found: dict) -> dict:
     windows = collections.defaultdict(list)
     for row in found.get("runs") or []:
-        windows[row.get("window") or A.LAST_CHUNK].append(row)
+        window, structure = row.get("window") or A.LAST_CHUNK, row.get("structure") or A.ABSOLUTE
+        drift = row.get("drift") or A.LAG_ONE
+        windows[", ".join([window] + ([structure] if structure != A.ABSOLUTE else [])
+                          + ([drift] if drift != A.LAG_ONE else []))].append(row)
     out = {window: judged_window(rows) for window, rows in sorted(windows.items())}
     return {"contract": "gsd-certificate-audit-judged-1", "criterion": _criterion()["committed_utc"],
             "windows": out, "verdicts": {window: block["verdicts"] for window, block in out.items()}}
@@ -180,7 +183,10 @@ def judged(found: dict) -> dict:
 
 def _markdown_window(window: str, block: dict) -> list[str]:
     k, b, c = block["K"], block["B"], block["C"]
-    lines = [f"## Counted over the {window.replace('_', ' ')}", "",
+    counted, *rest = window.split(", ")
+    lines = [f"## Counted over the {counted.replace('_', ' ')}"
+             + (", the cycle-rank split set from the chains' own spread" if A.SPREAD in rest else "")
+             + (", the drift widened by its own correlation time" if A.BY_TAU in rest else ""), "",
              f"**C10: {k['verdict'].replace('_', ' ')}.** The known-answer law reached its answer in every run "
              f"(worst {k['worst_z']} standard deviations; K1 {'holds' if k['K1'] else 'fails'}); the certificate "
              f"certified {k['certified']} of {k['runs']} runs (K2 {'holds' if k['K2'] else 'fails'}).", "",
