@@ -92,9 +92,10 @@ nothing recorded to verify.
 archive's account of GitHub after `main` held 990 (#98). They went up together as `build-996` on `main` at 990, one
 commit a build, each the tree of its archive with what `main` gained after 990's archive kept (`import/README.md`, two
 lessons, the history of 985 to 990 on GitHub, its account in the notes of 984 and 990), the pages' account of GitHub
-mended on top, and were merged as #99 at the operator's word. The 98 branches before it were deleted the same day: 97
-held no commit `main` lacks, and `build-855`'s one is on `main` as 856, renumbered when a concurrent 855 took the
-number (its pull request, #2, was closed).
+mended on top, and were merged as #99 at the operator's word. Every other branch was then found merged: 98 held no
+commit `main` lacks, and `build-855`'s one is on `main` as 856, renumbered when a concurrent 855 took the number (its
+pull request, #2, was closed). This session's proxy refused to delete them, by the API and by git: they wait for the
+operator on GitHub (#100 corrected these pages, which had said they were gone).
 
 ## Verification
 

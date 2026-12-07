@@ -14,7 +14,8 @@ C10, T1 to T9), `docs/build_notes/BUILD991_NOTES.md` to `BUILD996_NOTES.md`, `do
 before 188 and why in that order), and `CLAUDE.md`'s rules for a shared repository. 871 to 996 are made and on
 `main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from `build-996` as #99, both on 2026-12-07, one commit a
 build; 971 to 982, another context's candidates, were never pushed and are held by 983, which repaired and gated them.
-`main` is the only branch: a build goes up as its own branch and pull request, and the branch is deleted once merged.
+A build goes up as its own branch and pull request, and the branch is deleted once merged; a session's proxy refuses
+the deletion, so the repository's own setting does it, or the operator.
 
 **What is running** (2026-12-07, at 996's delivery). Nothing of the sandbox's. Study 187 stopped at 2026-12-06
 21:47:08Z on the operator's host (`/data/projects/GSD/187/main`, its scratch kept: 15,913 files, 17.21 GiB); keep its
