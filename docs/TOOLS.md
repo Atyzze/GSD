@@ -558,6 +558,18 @@ writes the judged reading and, with `--compact`, the runs with each one's last t
         [--structure absolute|spread] [--drift lag_one|tau]
     python3 tools/certificate_audit.py judge <runs.json> [--md <judged.md>] [--json <judged.json>] [--compact <out>]
 
+## tools/study_188_reading.py
+
+Study 188 read against its criterion (`graph_scale_dynamics/resources/readings/study_188_criterion.json`, P1 to P6)
+and set beside 187's census: the blind draw's share at zero temperature (P1); the certified share of sizes by regime and
+N, by `research/certified_census.py`, against 187's (P2 at zero temperature, P3 in equilibrium); every chain row's
+verdict and time (P4, 994); the runs read along their course at 1,024, 4,096 and 16,384 (P5, 995); the most common
+class under 916 and the classed laws that read another dimension from empty or random (P6). Beside them, reported and
+not judged: the census whole, the classes and zones, the runs read along their course at every size. A bundle that is
+not 188's is read and set beside 187's with nothing judged: run dry on 187's last bundle at 996 (35 s).
+
+    python3 tools/study_188_reading.py <bundle | bundle folder | bundle .tar.zst> [--json <reading.json>]
+
 ## tools/dex_history.py
 
 A dex's tree of times (`operations/dex_history.py`, contract `gsd-dex-history-1`), read from its own chain runs and

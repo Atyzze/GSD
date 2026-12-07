@@ -49,7 +49,7 @@ Open, from 991 (each stands at its default until the operator says otherwise; th
 * **The probes' share along a run** (22:44): a quarter to begin, then priced from the law's lower rungs. Made at 995
   as a quarter of the work the run has done, not of the seed's budget, a ceiling a quarter of which could cost
   several times the run (`docs/build_notes/BUILD995_NOTES.md`); `probe_share_along` in the one-shot policy.
-* **Study 188's law budget**: 2,500 laws in four batches on new search seeds, as 187 drew (996).
+* **Study 188's law budget**: 2,500 laws in four batches on new search seeds, as 187 drew (996: so designed).
 
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 
@@ -295,6 +295,12 @@ definition of certified; refused at the rung; the class unread; the score on cer
 **Made, 990: the handover** (the operator, 2026-12-06 19:48). The plan from 991 for a context with the archive alone
 (`docs/agent/PLAN_990.md`); the handoff's five minutes rewritten for the P0, its story moved to
 `docs/agent/HANDOFF_STORY.md`.
+
+**Made, 996: study 188 designed, and the handover.** 187's design on four new search seeds, blind from an empty
+register, under every rule of 989 to 995; its criterion committed before any start (P1 to P6, against 187's census);
+`tools/study_188_reading.py` run dry on 187's last bundle; started once in the sandbox. **Next**: the operator starts
+188; the next context follows `docs/agent/PLAN_997.md` (dex 187 read in as unverified prior, its verify and heal,
+the merge with 188).
 
 **Made, 995: the probes along the run.** Each chain's four probes read at the checks of its run within a quarter of
 the work it has done (gsd-probes-along-1), kept with the run, in the study's tables and in the dex, drawn on the law

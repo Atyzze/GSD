@@ -201,6 +201,12 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `graph_scale_dynamics/resources/readings/certificate_audit_2_runs.json`, and as a page here,
   `certificate_audit_2_judged.md` (47 of 54, none refused for structure; the drift widened by its own correlation time
   certified no more, and is not the rule).
+* Study 188, blind from an empty register (996): its design,
+  `graph_scale_dynamics/resources/readings/study_188_design.json` (187's on four new search seeds drawn at
+  2026-12-07T05:02:34Z, no dex read in at its start), and its criterion,
+  `graph_scale_dynamics/resources/readings/study_188_criterion.json`, committed at 05:05:45Z before any start of 188,
+  the sandbox's included: P1 to P6 read by `tools/study_188_reading.py` against 187's census
+  (`graph_scale_dynamics/resources/readings/study_187_certified_census.json`), run dry on 187's last bundle first.
 
 ## The code's other inputs
 

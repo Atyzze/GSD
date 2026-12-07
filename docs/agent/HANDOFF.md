@@ -1,11 +1,12 @@
-# Handoff: the state of GSD at build 995
+# Handoff: the state of GSD at build 996
 
-What is true now, for a context that has just opened this archive (the host's state as of 2026-12-06 23:14).
+What is true now, for a context that has just opened this archive (the host's state as of 2026-12-06 23:14; 188
+designed at 996, 2026-12-07).
 Each fact has one home; the last section says
 where. **Think from the data, not from this page**: where the data and a document disagree, the data wins and the
 document is fixed in the same build.
 
-## In five minutes (written at 995 for a context that opens this archive cold)
+## In five minutes (written at 996 for a context that opens this archive cold)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map: a zone is one class
@@ -28,17 +29,20 @@ its verdict and its UTC time, and `operations/dex_history.py` reads from them wh
 first became known and how often it was verified since; nothing expires (the operator, 2026-12-07 04:24). Since 995
 each chain's probes are read at the checks of its run where a quarter of the run's work pays for them, kept with the
 run and in the dex, and a stretch where they hold is named (`observability/along.py`); a refused size is a gap with
-its reason under every plot of the law page. The plan:
-`docs/agent/PLAN_991.md`, every rule study 188 runs under
-made final before it starts (992 the checks settled, 993 the twin starts and the run's two sides, 994 a dex with
-verdicts, 995 the probes along the run, 996 study 188 designed and the handover), then, in the next context, the
-heal of dex 187, the merge with 188 and one zone rule.
+its reason under every plot of the law page. Since 996 study 188 is designed blind, from an empty register, on four
+new search seeds (`study_188_design.json`), its criterion committed before any start (`study_188_criterion.json`, P1
+to P6) and its reader run dry on 187's last bundle (`tools/study_188_reading.py`). The plan that made every rule final
+before 188: `docs/agent/PLAN_991.md` (991 to 996, made). **The plan from here: `docs/agent/PLAN_997.md`**: dex 187
+read in as unverified prior (997), the verify and heal as a dry run (998), the heal applied and the dex of contract 4
+(999), 188 and healed 187 merged (1000), one zone rule (1001), the draw mix (1002). Until 997 is made, dex 187 stays
+out of 188's import folder: a dex read in today is taken as recorded.
 
-**What runs.** Nothing. Study 187 stopped at 2026-12-06 21:47:08Z on the operator's host
-(`/data/projects/GSD/187/main`), its folder and scratch kept for 997's heal. Its last dex is
+**What runs.** At 996's delivery, nothing. Study 187 stopped at 2026-12-06 21:47:08Z on the operator's host
+(`/data/projects/GSD/187/main`), its folder and scratch kept until its dex is healed (999). Its last dex is
 `dex_187_2026-12-06T21-41-32Z` and its last bundle `study_187_2026-12-06T21-35-43Z`; the tree holds their record and
 census (`graph_scale_dynamics/resources/readings/study_187_record.json`, `study_187_certified_census.json`), not the
-files: ask for them by name. Study 188 starts after 996, on the operator's word.
+files: ask for them by name. Study 188 starts on 996, on the operator's word, in a new folder with nothing in its
+import folder; whether it has, and since when, is theirs to say.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat; two gates at once (`docs/agent/ENVIRONMENT.md`, section 9); points come
