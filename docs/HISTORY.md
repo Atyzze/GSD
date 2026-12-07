@@ -2495,6 +2495,25 @@ made; a time without a Z is the operator's local time.
   still be able to assemble the same dex over time given enough data". The plan from 987: the dex as the root (with
   the hourly export and the press's progress bar), the zone made solid, names and pages, study 188 designed with a
   dex and blind, the handover.
+* **A new seed is more of the same law in the dex** (2026-12-06 17:25): "its recorded probes/result/end-state (but
+  not the full actual graph of course [...]) should be added to the dex and it should simply contain an additional
+  seed with now more data, meaning nothing 'new' needs to get added other than 'same law' and new seed for a specific
+  start and all its probe/measurements saved and recorded together with the existing seed data". For 988, the dex as
+  the root.
+* **What a review watches for** (2026-12-06 17:29): "look specifically for code/logic/gui-elements that do (almost)
+  the same but somehow have two or more different implementations [...] we dont want to LOOK for it currently, but,
+  we do want to be made aware of it [...] when in review mode, what do we watch for? [...] at other times we instead
+  want to harden security". Advised: one page of review lenses (`docs/agent/REVIEW.md`), a review naming its lens, a build
+  noting what it meets by the way.
+* **The law page's controls by start** (2026-12-06 17:39, on 986): "add the checkbox as to whether or not to show
+  that data in the plots below, and then when clicking push/+seeds, we do a check, if all checkboxes below are
+  checked then nothing changes, if one of them is off, create a simple confirmation"; "we need/want to start
+  tracking eta data per start, my guess is that we'll also see the variance shrink a lot more there and perhaps there
+  we'll see cleaner scaling ladders, thus the control section on the law specific page really needs to be expanded,
+  its in effect the main/only interaction page the user has in terms of affecting how the fleet behaves, by manually
+  putting prioritity on a specific law with a specific start [...] will also show different N-push possible per
+  start which is exactly what we want, to see the limits of what is feasible & possible". Made 987; the plan moves
+  down one.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from functools import lru_cache
 
-CONTRACT = "gsd-law-place-5"
+CONTRACT = "gsd-law-place-6"
 
 
 def conditions_of(repo, state: dict | None, law: str, campaign: str | None) -> tuple[dict | None, str | None]:
@@ -169,7 +169,7 @@ def census_limits() -> dict:
 
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
     from graph_scale_dynamics.operations import (chosen_starts, dex_groups, focus, kept_runs, push, push_reach,
-                                                 standing_controls)
+                                                 standing_controls, start_costs)
     law = str(law)
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
     found, source = conditions_of(repo, state, law, campaign)
@@ -178,6 +178,9 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
     kept = kept_runs.elsewhere(repo, camp, law) if camp else {}
     rows, probes = push.run_rows(repo, law), push.probe_prices(repo, law)
     windows = push.seed_windows(push.counted(rows, prefer=camp, kept=kept), probes)
+    reach = push_reach.reading(
+        repo, law, [{"n": n, "peaks": sorted(found), "peak_bytes": max(found)} for n, found in sorted(
+            push.seed_peaks(repo, law, camp, kept=kept, rows=rows).items())], push.LADDER, state)
     return {"contract": CONTRACT, "law": law, "campaign": campaign, "name": ((state or {}).get("names") or {}).get(law),
             "terms": terms_of(spec),
             "settled": settled_of(found), "class": class_of(found), "conditions_from": source,
@@ -187,9 +190,9 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "push": pushed_of(state, law),
             "cost": (cost := push.cost(repo, law, climbed=climbed_of(repo, state, law), windows=windows)),
             "ladder": list(push.LADDER), "base": list(push.BASE),
-            "reach": push_reach.reading(
-                repo, law, [{"n": n, "peaks": sorted(found), "peak_bytes": max(found)} for n, found in sorted(
-                    push.seed_peaks(repo, law, camp, kept=kept, rows=rows).items())], push.LADDER, state),
+            "reach": reach,
+            "start_costs": start_costs.reading(repo, law, room_bytes=(reach.get("rooms") or {}).get(push_reach.BOTH),
+                                               ladder=push.RUNGS) if hasattr(repo, "conn") else None,
             "runs": push.runs(rows, {int(row["n"]): float(row["seconds"]) for row in cost["sizes"]
                                      if not row.get("run") and row.get("seconds")},
                               prefer=camp, kept=kept, probes=probes, windows=windows),

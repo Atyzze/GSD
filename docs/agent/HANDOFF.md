@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 986
+# Handoff: the state of GSD at build 987
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-06 13:44).
 Each fact has one home; the last section says
@@ -43,7 +43,9 @@ tab's login, one `.admin-passphrase` above the studies serves each, a wrong toke
 says why (`docs/OPERATIONS.md`, "Who may control the fleet"); **986 starts by choice**: a box a start on a law's page,
 a press of the ticked starts alone, read apart as partial (`docs/OPERATIONS.md`, "Seeds of chosen starts"). **On
 2026-12-06 17:10 the operator made the dex the root** and left 186 behind, and at 17:22 approved the plan
-(`docs/HISTORY.md`); next, `docs/agent/NEXT_BUILD.md`: 987, the dex as the root.
+(`docs/HISTORY.md`); **987 the law's controls by start**: the boxes in the chains' key, a press that asks first
+when a start is hidden, each start's own time, growth and reach alone (`operations/start_costs.py`); next,
+`docs/agent/NEXT_BUILD.md`: 988, the dex as the root. What a review watches for: `docs/agent/REVIEW.md`.
 **A dex keeps a zone's first mapping** (958 saw it for 186's P5, 968 for 187's P11): 45 of the 50 zones dex 186 records edges for carry edges of
 studies 178 to 184, about 45% of which 185 and 186 each found elsewhere on the same seeds; what a dex should record
 is the operator's to say after 187 (973). **Since 961 a law is read one way at a size** (`dex_groups.ONE_READING`): each seed a campaign reads, from
@@ -414,6 +416,7 @@ Builds go on without them while nothing waits on them.
 | the cold start, and the sandbox's traps | `docs/agent/ENVIRONMENT.md`, section 10 |
 | the questions for the operator, the planned builds, the constraints, the cadence | `docs/ROADMAP.md` |
 | the operator's standing decisions, with their dates and words; the eras | `docs/HISTORY.md` |
+| what a review watches for, lens by lens, and what waits for each | `docs/agent/REVIEW.md` |
 | what is known, each number with its source | `docs/RESEARCH_METHOD.md`; `docs/readings/findings.json` |
 | every reading in the tree and what it is | `docs/readings/README.md` |
 | how to read what the operator sends; the recipes | `docs/OPERATIONS.md` |

@@ -51,8 +51,8 @@ Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
   one wrong token waits at a time (985's notes).
 * **The pass for what is said or made twice** (the operator, 2026-12-05 23:29): still to be made, the inventory
   first (`docs/agent/NEXT_BUILD.md`). 971 to 983 unified what a review's roadmap named, which is not its list.
-* **987 to 991**: the plan the operator approved on 2026-12-06 17:22 (`docs/agent/NEXT_BUILD.md`), every choice as
-  recommended and the name `C1 a7fe~b23ac64b~d0fb`. The engines' two faults, which no request of ours can reach, are
+* **988 to 992**: the plan the operator approved on 2026-12-06 17:22, 987 put before it at 17:39
+  (`docs/agent/NEXT_BUILD.md`), every choice as recommended and the name `C1 a7fe~b23ac64b~d0fb`. The engines' two faults, which no request of ours can reach, are
   standing; the C parser's mend goes into a build it fits.
 * **What a dex records of a zone** (958 saw it for 186's P5, 968 for 187's P11; the operator's to decide after 187,
   973): a dex keeps a zone's first
@@ -270,8 +270,11 @@ control's page says it is one.
 
 **Made, 986: starts by choice.** A box a start on a law's page filters the plots; a press with a start unticked runs
 empty and the ticked starts alone, in a campaign of its own, read apart as partial. The plan rewritten on the
-operator's words of 17:10 (the dex the root) and approved at 17:22. **Next** (`docs/agent/NEXT_BUILD.md`): 987, the
-dex as the root.
+operator's words of 17:10 (the dex the root) and approved at 17:22.
+
+**Made, 987: the law's controls by start.** The boxes in the chains' key; a press that asks first when a start is
+hidden; each start's own time, growth, next size and reach alone. **Next** (`docs/agent/NEXT_BUILD.md`): 988, the dex
+as the root.
 
 **Candidates, 971 to 982: a review's roadmap, twelve builds by another context, none gated; held by 983.** 971 one
 validator for a run's envelope; 972 the verify comparing every record, and a dex's rows checked; 973 one reading

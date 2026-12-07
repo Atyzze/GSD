@@ -130,4 +130,4 @@ def test_a_standing_control_s_page_is_told_it_is_one_and_which_two_starts_it_run
     assert standing_controls.said_of(repo, CONTROLS, cubic["candidate_id"])["starts"] == ["empty", "the cubic lattice"]
     assert standing_controls.said_of(repo, BLIND, law) is None, "a study's own campaign is no control"
     assert standing_controls.said_of(repo, None, law) is None
-    assert law_place.CONTRACT == "gsd-law-place-5"
+    assert law_place.CONTRACT == "gsd-law-place-6"

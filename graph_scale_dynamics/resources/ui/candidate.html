@@ -98,14 +98,36 @@ function startsAsked(p){ const all=((p.starts||{}).choosable||[]).filter(s=>!s.a
   if(!all.length||ticked.length===all.length) return {};
   if(!ticked.length) throw new Error('tick one start beside empty: a run from empty alone has no certificate');
   return {starts:ticked}; }
-function startsLine(p){ const all=(p.starts||{}).choosable||[]; if(!all.length) return null;
-  const line=el('div',{class:'candidate-place-line law-starts',id:'lawStarts'},el('b',{title:(p.starts||{}).said||''},'starts '));
-  all.forEach(s=>{ const box=el('input',{type:'checkbox','data-start-tick':s.key}); box.checked=!STARTS_OFF.has(s.key);
-    box.onchange=()=>startTicked(s.key,box.checked);
-    line.append(el('label',{class:'law-start-tick',title:s.always?'the chain from empty: shown or hidden in the plots; every seed runs it, as a run with no other chain has no certificate':`the ${s.name} start: shown or hidden in the plots, and run or not by a press for seeds or a push`},box,' '+s.name)); });
-  const off=all.filter(s=>!s.always&&STARTS_OFF.has(s.key)).length;
-  if(off) line.append(el('span',{class:'muted law-starts-said'},` \u00b7 a press now runs empty and ${all.filter(s=>!s.always&&!STARTS_OFF.has(s.key)).map(s=>s.name).join(', ')||'nothing else'} alone: its seeds are read apart, as partial, never as whole seeds`));
-  return line; }
+function startTick(key){ const box=el('input',{type:'checkbox','data-start-tick':key,title:'ticked, this start is drawn below and a press for seeds runs it; unticked, it is hidden and a press asks first'}); box.checked=!STARTS_OFF.has(key);
+  box.onchange=()=>startTicked(key,box.checked); return box; }
+function startsLine(p){ const all=(p.starts||{}).choosable||[], hidden=all.filter(s=>STARTS_OFF.has(s.key));
+  if(!all.length||!hidden.length) return null;
+  const run=all.filter(s=>!s.always&&!STARTS_OFF.has(s.key)).map(s=>s.name);
+  return el('div',{class:'candidate-place-line law-starts',id:'lawStarts',title:(p.starts||{}).said||''},el('b',{},'starts '),
+    el('span',{class:'muted law-starts-said'},`hidden in the plots: ${hidden.map(s=>s.name).join(', ')} (tick them again in the chains' key below). A press now asks first, and runs empty${run.length?' and '+run.join(', '):''} alone, read apart as partial`)); }
+async function startsConfirmed(p){ if(!startsChosen(p)) return true;
+  let asked; try{ asked=startsAsked(p); }catch(e){ await askBox(String(e.message||e),[]); return false; }
+  return (await askBox(`Not every start is shown below. These seeds will run the chain from empty and ${asked.starts.join(', ')} alone, and are read apart as partial: no whole seed, class or price takes them in.`,[[`run ${asked.starts.join(', ')} alone`,'go']]))==='go'; }
+function startCostsBlock(sc){ if(!sc||!(sc.starts||[]).length) return null;
+  const name=s=>s==='given'?'random':s==='tesseract'?'4D':s;
+  const t=el('table',{class:'candidate-place-ranges start-costs',id:'startCosts'},el('thead',{},el('tr',{},
+    el('th',{title:sc.said||''},'start'),el('th',{title:'its chain\u2019s seconds a seed at the largest size it ran, the median, from the fastest seed to the slowest'},'time a seed'),
+    el('th',{title:'how its time grew between the last two sizes it ran, as N to this power'},'growth'),
+    el('th',{title:'the next size: its time priced from its own growth, and the memory a seed of it and the chain from empty alone would ask'},'next size alone'),
+    el('th',{title:'the largest size at which a seed of this start and the chain from empty alone fits the push\u2019s room, both reserves kept'},'reach alone'))));
+  const body=el('tbody',{});
+  sc.starts.forEach(r=>{ const ran=(r.sizes||[]).filter(x=>x.ran), last=ran[ran.length-1], next=(r.sizes||[]).find(x=>!x.ran);
+    const time=last&&last.seconds?`${placeTime(last.seconds[1])} at N=${placeNumber(last.n)} (${placeTime(last.seconds[0])} to ${placeTime(last.seconds[2])}, ${last.seeds} seed${last.seeds===1?'':'s'})`:'\u2014';
+    const ahead=next?`N=${placeNumber(next.n)}: ${next.priced_seconds==null?'\u2014':placeTime(next.priced_seconds)}, ${next.alone_bytes==null?'memory not priced':placeBytes(next.alone_bytes)}${next.fits===false?' (does not fit)':''}`:'\u2014';
+    const reach=r.reach_alone==null?'not priced':`N=${placeNumber(r.reach_alone)}${r.reach_alone>=Math.max(...(r.sizes||[]).map(x=>x.n))?', the largest size priced':''}`;
+    body.append(el('tr',{'data-start':r.start},el('td',{},el('span',{class:'tc-swatch',style:`border-top:2px solid ${PLACE_START_COLOR[r.start]||'#8b949e'}`}),' '+name(r.start)),
+      el('td',{},time),el('td',{},r.growth==null?'\u2014':`N^${(+r.growth).toFixed(2)}`),el('td',{},ahead),el('td',{},r.start==='empty'?'runs with every seed':reach))); });
+  t.append(body);
+  const fit=sc.fit, checked=(sc.starts||[]).flatMap(r=>r.checked||[]);
+  const said=fit?`a seed's memory, fitted on ${fit.seeds} whole seeds from N=${placeNumber(fit.from_n)}: ${placeBytes(fit.base_bytes)} and ${(+fit.bytes_an_edge).toFixed(0)} bytes an edge its chains held, the worst seed ${(+fit.worst_ratio).toFixed(2)} times that, kept in the price`:'a seed\u2019s memory is not priced yet: it needs two whole seeds from N=1,024 of different sizes';
+  const seen=[...new Map(checked.map(c=>[`${c.n}:${c.seed}`,c])).values()].map(c=>`N=${placeNumber(c.n)} seed ${c.seed} priced ${placeBytes(c.priced)}, held ${placeBytes(c.peak)}`);
+  return el('div',{class:'candidate-place-line law-controls-body start-costs-line'},el('b',{},'each start '),t,
+    el('div',{class:'muted push-reach'},said+(seen.length?`; seeds of chosen starts: ${seen.join('; ')}`:'')+'. A press of the ticked starts runs first, whatever the fleet is doing.')); }
 function partialAt(p,n){ return ((p.starts||{}).partial||[]).flatMap(g=>(g.sizes||[]).filter(s=>+s.n===+n).map(s=>Object.assign({starts:g.starts,campaign:g.campaign},s))); }
 function pressSaid(e){ return String((e&&(e.said||e.message))||e); }
 function pressWhy(key){ const why=PRESS_REFUSED.get(String(key));
@@ -322,7 +344,7 @@ function placeBlock(law,campaign,again=false){
     const reach=p.reach||null, fitBy=new Map(((reach||{}).sizes||[]).map(x=>[+x.n,x]));
     pushLine.append(el('span',{class:'muted'},pushed?(pushed.listed?`on the push list to N=${placeNumber(pushed.to)}${pushed.room&&PUSH_KEEPS[pushed.room]?`, with ${PUSH_KEEPS[pushed.room]}`:''}${pushed.by?`, by ${pushed.by}`:''}${pushed.since?`, since ${clockOf(pushed.since)}`:''}`:`its push ended at N=${placeNumber(pushed.ended_at)} (${pushed.rule||'ended'})`):`not pushed${cost.read_to?`; read to N=${placeNumber(cost.read_to)} here`:''}`));
     const pushAct=(cls,text,title,asked)=>{ const b=el('button',{class:cls,title,'data-admin-write':''},text); b.disabled=!p.focus;
-      b.onclick=async()=>{ b.disabled=true; try{ await post(Object.assign({law,campaign:campaign||undefined},asked,asked.do==='push_to'?startsAsked(p):{})); PRESS_REFUSED.delete('line'); flashButton(b,'done'); load(); } catch(e){ PRESS_REFUSED.set('line',pressSaid(e)); b.disabled=false; if(last) draw(last); } };
+      b.onclick=async()=>{ if(asked.do==='push_to'&&!(await startsConfirmed(p))) return; b.disabled=true; try{ await post(Object.assign({law,campaign:campaign||undefined},asked,asked.do==='push_to'?startsAsked(p):{})); PRESS_REFUSED.delete('line'); flashButton(b,'done'); load(); } catch(e){ PRESS_REFUSED.set('line',pressSaid(e)); b.disabled=false; if(last) draw(last); } };
       return b; };
     const ceiling=pushed&&(pushed.listed?pushed.to:pushed.rule==='ceiling'?pushed.ended_at:null);
     if(ceiling) pushLine.append(pushAct('push-past',`past N=${placeNumber(ceiling)}`,`let it go one size past N=${placeNumber(ceiling)}, where the N-push stops a law unless it is pushed past`,{do:'push_past'}));
@@ -334,7 +356,7 @@ function placeBlock(law,campaign,again=false){
       const more=(n,many)=>{ const k=Math.max(1,many), ahead=(p.presses||{})[String(n)]||'';
         const m=el('button',{class:'push-more','data-more':String(n),'data-admin-write':'',title:ahead?ahead:many===0?`not even one seed of N=${placeNumber(n)} fits beside the host’s reserves`:`${k} new seed${k===1?'':'s'} of this law at N=${placeNumber(n)}, numbered after the last it ran, in this campaign: ${k===1?'one at a time, as only one fits in memory beside the host’s reserves at this size; press again for another':'three, as three fit side by side in memory at this size'}. The seeds count shows them queued at once; each draws its graphs as every seed does, and the plots gain it once its probes have read it`},`+${k} seed${k===1?'':'s'}`);
         m.disabled=!p.focus||many===0||!!ahead;
-        m.onclick=async()=>{ const size=runsBy.get(+n), seen=((size&&size.seeds)||[]).length;
+        m.onclick=async()=>{ if(!(await startsConfirmed(p))) return; const size=runsBy.get(+n), seen=((size&&size.seeds)||[]).length;
           PUSH_PENDING.set(+n,{count:pushPending(n,seen)+k,base:seen,at:Date.now()}); if(last) draw(last);
           try{ const out=await post(Object.assign({do:'more_seeds',law,campaign:campaign||undefined,n,count:k},startsAsked(p))); PRESS_REFUSED.delete(String(n)); const now=holder.querySelector?holder.querySelector(`button[data-more="${n}"]`):null; if(now){ now.title=out.said||now.title; flashButton(now,'queued'); } load();
             if(out.blocked){ const b=out.blocked, pick=await askBox(`${out.said}.`,[['see that work','see'],['pause one of its seeds and run mine','pause']]);
@@ -355,7 +377,7 @@ function placeBlock(law,campaign,again=false){
           if(choosing){ b.textContent=`run the ticked starts at ${placeNumber(r.n)}`; b.title='the chain from empty and the starts ticked above, alone: 3 seeds at this size, one past the deepest the law ran whole, read apart as partial. '+b.title; }
           b.disabled=!p.focus||(keep===null&&!choosing);
           let armed=false;
-          b.onclick=async()=>{ if(keep==='none'&&!armed&&!choosing){ armed=true; b.classList.add('push-to-armed'); b.textContent=`confirm: ${(reach||{}).warning||'no reserve is kept'}`; return; }
+          b.onclick=async()=>{ if(choosing&&!(await startsConfirmed(p))) return; if(keep==='none'&&!armed&&!choosing){ armed=true; b.classList.add('push-to-armed'); b.textContent=`confirm: ${(reach||{}).warning||'no reserve is kept'}`; return; }
             b.disabled=true; try{ const asked=Object.assign({do:'push_to',law,campaign:campaign||undefined,n:r.n},keep&&keep!=='both'?{room:keep}:{},keep==='none'?{warned:true}:{});
               Object.assign(asked,startsAsked(p)); let out=await post(asked);
               if(out.asks){ const a=out.asks, pick=await askBox(`${a.label} is first on the push list, with ${a.running} seed${a.running===1?'':'s'} running up to N=${placeNumber(a.n)}: pushing this law first pauses ${a.running===1?'it':'them'}, each saved, to go on when ${a.label} is first again.`,[['see that work','see'],['pause it and push this','go']]);
@@ -379,6 +401,7 @@ function placeBlock(law,campaign,again=false){
         if(reach.breaks) said.push(`it breaks at N=${placeNumber(reach.breaks.n)}, where a seed asks ${placeBytes(reach.breaks.needs_bytes)} (the highest of its memory a seed there, and a tenth more kept in hand; priced from its runs at ${reach.breaks.from||'the sizes it ran'}), which fits ${reach.breaks.fits?`with ${PUSH_KEEPS[reach.breaks.fits]}`:'nowhere on this host'}`);
         pushLine.append(el('div',{class:'muted push-reach'},said.join('; ')+'.')); } }
     else pushLine.append(el('span',{class:'muted'},' \u00b7 no run of this law here to price a push from'));
+    const costs=startCostsBlock(p.start_costs); if(costs) controls.append(costs);
     outer.append(controls);
   };
   const follow=p=>{ if(placeTimer){ clearTimeout(placeTimer); placeTimer=null; }
@@ -1557,8 +1580,8 @@ function renderTwoChains(app,payload){
   const names=tcNamesOf(chains,every);
   const count=every?(TC_COUNT[every.length]||String(every.length)):'two';
   app.append(el('h2',{'data-tone':'cyan',id:'twoChainsHeading'},`the ${count} chains`));
-  const key=el('div',{class:'tc-key'},...TC_CHAINS.map(ch=>el('span',{class:'tc-key-item',title:names[ch.key]},
-    el('span',{class:'tc-swatch',style:`border-top:2px ${ch.dash?'dashed':'solid'} ${ch.color}`}),TC_SHORT[ch.key]||ch.key,startGeometry(ch.key,(Array.isArray(chains.every_chain)?chains.every_chain:[]).filter(c=>c&&c.key===ch.key).map(c=>c.start).join(' ')||(payload||{}).given_start))));
+  const key=el('div',{class:'tc-key'},...TC_CHAINS.map(ch=>el('label',{class:'tc-key-item',title:names[ch.key]},
+    el('span',{class:'tc-swatch',style:`border-top:2px ${ch.dash?'dashed':'solid'} ${ch.color}`}),TC_SHORT[ch.key]||ch.key,startGeometry(ch.key,(Array.isArray(chains.every_chain)?chains.every_chain:[]).filter(c=>c&&c.key===ch.key).map(c=>c.start).join(' ')||(payload||{}).given_start),startTick(ch.key))));
   app.append(key);
   const elsewhere=(payload&&payload.read_elsewhere)||[];
   if(elsewhere.length) app.append(el('p',{class:'muted tc-elsewhere'},'sizes drawn with seeds from other campaigns: '+elsewhere.map(e=>e.joined?`N=${Number(e.n).toLocaleString('en-US')} with campaign ${(e.campaigns||[]).join(', ')}, the same chains (${e.rows} seeds)`:`N=${Number(e.n).toLocaleString('en-US')} from campaign ${e.campaign} (${e.rows} seeds${e.here?`, against ${e.here} here`:''})`).join(', ')+'. The score on this page reads this campaign\u2019s own seeds, as every list of the study ranks it.'));
