@@ -3,7 +3,7 @@
 The operator's first priority since 2026-12-06 19:14. They sent a document, "Handover: refuse uncertified readings (P0
 before all other work)", written from GSD969's source, from `dex_187_2026-12-06T16-12-21Z` and from study 187's
 bundle of 17:41Z. This page keeps what it says, so that the archive needs no other file. It also records what 989
-made of it and what is left, in order. The plan of the builds is `docs/agent/NEXT_BUILD.md`.
+made of it and what is left, in order. The plan of the builds is `docs/agent/PLAN_990.md`.
 
 ## The ask
 
@@ -83,7 +83,7 @@ still read every seed, because what the ladder does with a refused rung is C7's.
 (`law_starts_reading`, which the depth bar, the steady gate and the known-result gate read) is gated. A start whose
 seeds ran past the mean-degree cap still reads `full`: the cap is what was measured, and no probe value is taken.
 
-## Left, in order (the plan: `docs/agent/NEXT_BUILD.md`)
+## Left, in order (the plan: `docs/agent/PLAN_990.md`)
 
 | # | change | done when |
 |---|---|---|

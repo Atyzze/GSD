@@ -17,6 +17,10 @@ The three that cost most often:
 
 And:
 
+* **Do not read a number from a run that did not come to rest** (989; the operator, 2026-12-06 19:14): the run-level
+  checks had found the fault, and every reader downstream ignored their verdict. A reading exists only where its seeds
+  are certified; refuse, never flag (`docs/agent/CERTIFIED_READINGS.md`). A cut that stops a run is a stopwatch, not a
+  measurement.
 * Do not weaken a test to make a change fit: every guard that refused a change here was right. Reversing a standing call
   is a design change, not a test deleted.
 * Do not compare a frozen spec with a raw one: freeze both sides first.

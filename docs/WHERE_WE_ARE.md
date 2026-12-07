@@ -1,4 +1,4 @@
-# Where we are, at build 989
+# Where we are, at build 990
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -74,8 +74,8 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## The decision in front of you
 
-1. **Your P0 of 19:14 is made first** (989): a reading exists only where its seeds are certified; every reading before 989 is unverified prior data (`docs/agent/CERTIFIED_READINGS.md`). 990 is the handover you asked for at 19:48. 988 made the dex the root (what was read in is written out only once verified here, the dex every hour a seed was read, its writing and the bundling drawn step by step). You approved the plan and every choice at 17:22. 187 was read at 984 (13 of 14 predictions held) and is not judged against 186: the dex is the root.
-2. **Yours to say, each with what is advised** (`docs/agent/PLAN_985_993.md`): whether a law is named by its hash, the first 8 and last 8, with its class (advised: yes, it changes names and no data); whether study 188 asks anything new (you said perhaps nothing); whether the Rust engine's frozen sources may be edited for a fault no study can meet (no hurry).
+1. **Your P0 of 19:14 is made first** (989): a reading exists only where its seeds are certified; every reading before 989 is unverified prior data (`docs/agent/CERTIFIED_READINGS.md`). 990 is the handover you asked for at 19:48: the plan from it is `docs/agent/PLAN_990.md` (991 run length and the branch in time, 992 what you see, 993 the dex v4 and its heal, 994 starts made extensible, then the zone, names and pages, study 188). The six choices of your document stand at their defaults, with no scalar for a longer run's budget (19:20). You approved the plan and every choice at 17:22. 187 was read at 984 (13 of 14 predictions held) and is not judged against 186: the dex is the root.
+2. **Yours to say**: how long a dex reading stays current without being verified again (advised: 30 days since its last verification, then kept as history); whether study 188 asks anything new (you said perhaps nothing); T1, S187-Z13-G0 at 262,144 run again, is a press on your host once 991 is in. Answered: the names `C1 a7fe~b23ac64b~d0fb` (17:22); the engines may be edited (20:39).
 3. **After 187**: should a dex record a zone's latest search instead of its first? With 90% of 186's edges found again, the advice is both, the latest shown. And choose a new, longer passphrase, in one file above your studies: the old one was typed where logs keep it. Should a passphrase login also end after a time? Today it ends with its tab.
 4. **Merge 983 and 984**: they wait together on GitHub as `build-984`, one commit a build; 983 holds 971 to 982.
 

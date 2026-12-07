@@ -42,6 +42,12 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 990:
+
+* **How long a dex reading stays current without being verified again** (the operator, 2026-12-06 19:39: records
+  "expire by itself unless recently verified"): advised 30 days since its last verification, then kept as the folder's
+  history and not exported as current (`docs/agent/PLAN_990.md`, 993).
+
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
 
 * **187 runs on 969** (since 2026-12-05 22:07Z, the dex of 09:49Z read in; its fourth criterion committed, the 19
@@ -281,8 +287,11 @@ named; a new seed of a law the dex holds is one more seed of it, and the dex is 
 
 **Made, 989: a reading exists only where its seeds are certified** (the operator's P0, 2026-12-06 19:14). One
 definition of certified; refused at the rung; the class unread; the score on certified seeds alone
-(`docs/agent/CERTIFIED_READINGS.md`, with what is left in order). **Next** (`docs/agent/NEXT_BUILD.md`): 990, the
-handover.
+(`docs/agent/CERTIFIED_READINGS.md`, with what is left in order).
+
+**Made, 990: the handover** (the operator, 2026-12-06 19:48). The plan from 991 for a context with the archive alone
+(`docs/agent/PLAN_990.md`); the handoff's five minutes rewritten for the P0, its story moved to
+`docs/agent/HANDOFF_STORY.md`. **Next** (`docs/agent/NEXT_BUILD.md`): 991, run length and the branch in time.
 
 **Candidates, 971 to 982: a review's roadmap, twelve builds by another context, none gated; held by 983.** 971 one
 validator for a run's envelope; 972 the verify comparing every record, and a dex's rows checked; 973 one reading

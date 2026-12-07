@@ -1,59 +1,62 @@
-# The next build is 990
+# The next build is 991
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 990, the handover
+## Where to begin: 991, run length and the branch in time
 
-**Starting from nothing but the repository or the archive** (the operator, 2026-11-24 23:00; 2026-12-05 21:37 and
-23:26; again 2026-12-06 14:25: "make the handover build instead that prepares the build archive for the next agent
-context"): bring it up by `docs/agent/ENVIRONMENT.md`, section 10. Then `docs/WHERE_WE_ARE.md`,
-`docs/agent/HANDOFF.md` ("In five minutes"), this page whole, `docs/agent/PLAN_985_993.md` whole (the plan in full,
-and what was found behind each of the operator's points of 2026-12-06), `docs/agent/STUDY_187_READING.md` whole, and
-`CLAUDE.md`'s rules for a shared repository. 871 to 988 are made; 871 to 970 are on `main` (959 to 970 merged together
-on 2026-12-06, one commit a build); 983 and 984 wait together on `build-984`, one commit a build, theirs to merge; 971
-to 982, another context's candidates, were never pushed and are held by 983, which repaired and gated them. A session
-from an archive compares its pages with `main` before it writes what GitHub holds. 984 is the handover, documents
-only; 985 the door; 986 starts by choice; 987 the law's controls by start; 988 the dex as the root.
+**Starting from nothing but the repository or the archive** (the operator, 2026-12-06 19:48: "planned for the next
+clean agent context to start from, not needing any further instructions beyond the archive itself"): bring it up by
+`docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order: `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`
+("In five minutes"), this page, **`docs/agent/CERTIFIED_READINGS.md` whole** (the operator's P0 of 2026-12-06 19:14:
+what happened, the root causes, what 989 made and what is left, the tests, the six decisions), **`docs/agent/PLAN_990.md`
+whole** (the builds from 991, each with where to look in the code, and what is recorded for later), and `CLAUDE.md`'s
+rules for a shared repository. 871 to 990 are made; 871 to 984 are on `main` (983 and 984 merged as #97 on
+2026-12-06); 985 to 990 went up together on `build-990`, one commit a build, theirs to merge; 971 to 982, another
+context's candidates, were never pushed and are held by 983, which repaired and gated them. A session from an archive
+compares its pages with `main` before it writes what GitHub holds. 984 and 990 are handovers, documents only; 985 the
+door; 986 starts by choice; 987 the law's controls by start; 988 the dex as the root; 989 a reading only where its
+seeds are certified.
 
-**What is running** (2026-12-06 13:44 local, from the operator and its bundle of 12:31Z). **Study 187 runs on build
-969** on the operator's host, in `/data/projects/GSD/187/main`, since 2026-12-05 22:07:17Z, with
-`dex_186_2026-12-05T09-49-33Z` read in. **Its zoning says it is done** (07:02Z): it draws blind and pushes one law
-(S187-Z13-G0 at N=1,048,576), and the operator leaves it so "until we have 'study' 188 ready to go". Its bundle of
-12:31Z is the one its criterion judges; read at 984, 13 of 14 hold and P1 fails on its wording
-(`docs/agent/STUDY_187_READING.md`, "Read at 984"); the judged reading is not committed. Neither 970 nor 983 is in the
-running folder: a build goes into a folder only with every service of it at once.
+**What is running** (2026-12-06 20:39 local). Study 187 on 969 on the operator's host (`/data/projects/GSD/187/main`,
+since 2026-12-05 22:07:17Z), its zoning done, pushing and drawing blind; every reading in it is prior data since 989.
+Its newest dex is `dex_187_2026-12-06T18-23-58Z`. A build goes into a folder only with every service of it at once,
+and only on the operator's word.
 
-**The first message of a new session**: ask how 187 stands and for its newest bundle and dex by name (the tree holds
-none, and a file does not carry over). Held in the session of 985 and 986, outside the tree: `dex_186_2026-12-05T00-57-10Z`,
-`dex_187_2026-12-06T14-07-42Z`, `study_186_2026-12-05T11-57-10Z`, `study_187_2026-12-06T12-31-49Z`. 187 is not judged
-against 186 (the operator, 2026-12-06 17:10: the dex is the root, `docs/HISTORY.md`).
+**The first message of a new session**: ask how 187 stands, and for its newest dex and bundle by name (the tree holds
+none, and a file does not carry over); for 993's dry run, `dex_187_2026-12-06T18-23-58Z` or a newer one, and the
+bundle of 17:41Z (`study_187_2026-12-06T17-41-20Z`) for its comparison with the P0's figures.
 
-## The plan from 988
+## The plan from 990
 
-Four builds, then a handover: the plan as the operator approved it on 2026-12-06 17:22 (987 put before it at 17:39), "what gets the most solid
-work done", not what is urgent (`docs/HISTORY.md`); 985 to 989 are made, 987 the operator's of 17:39, 989 their P0 of 19:14. Each build in full, with what was found in the code and in
-187's bundle behind it and what is the operator's to decide: `docs/agent/PLAN_985_993.md`. The numbers go in the order
-the builds are made; the operator's points of a day come first; a file is asked for by name, a command never.
+`docs/agent/PLAN_990.md` in full; the numbers go in the order the builds are made; the operator's points of a day
+come first; a file is asked for by name, a command never.
 
-| build | what | waits on |
+| build | what | done when |
 |---|---|---|
-| 988 | **The dex as the root**: what is read in crosses into the written dex only once verified here; the dex every hour a seed was read; "write the dex now" with its steps | made |
-| 989 | **A reading exists only where its seeds are certified** (the operator's P0, 2026-12-06 19:14, before all other work): one definition of certified, refused at the rung, the class unread, the score on certified seeds; `docs/agent/CERTIFIED_READINGS.md` | made |
-| 990 | **The handover** (the operator, 19:48: "start folding all of it into a hand over build planned for the next clean agent context to start from, not needing any further instructions beyond the archive itself"): the plan rewritten from the P0 (`docs/agent/CERTIFIED_READINGS.md`, "Left, in order": run length and the branch in time, what you see, the dex v4 with its heal), then the starts made extensible, then the plan approved at 17:22 (the zone made solid, names and pages, study 188 designed; `docs/agent/PLAN_985_993.md`) | nothing |
+| 991 | **Run length and the branch in time** (C5, C7): zero-temperature sizing doubles; a refused rung orders a longer run that continues its own saved state; the budget is the start's room, no scalar; the engine's rung cells gated | T2; T1 written as the host's press |
+| 992 | **What you see** (C8): a refused rung a gap with its note; "k of n certified"; each start's curve of change | T5, T6 |
+| 993 | **The dex v4**: dex 3 read as `unverified_prior`; verify and heal, offered then applied and logged; the dry run over dex 187; the v4 export with the UTC times and the expiry | T8, then T9's report |
+| 994 | **Starts made extensible**: one `Start` type, the eight fixed as references, a Starts page, a graph of one's own uploaded and asked for when a dex brings it | a ninth start run here |
+| 995 | **The zone made solid** | Z32's bracket |
+| 996 | **Names and pages**: `C1 a7fe~b23ac64b~d0fb`, the balance, the review's items | no code shown as a name |
+| 997 | **Study 188 designed**: a dex arm and a blind arm | its criterion rehearsed here |
+| 998 | **The handover** | |
 
-**Acceptance, every build**: what it says is done is shown by a test or by a run here; no output of a law moves unless
-its notes name it; a build that touches what the fleet may run is started once in the sandbox before it is delivered;
-the full lane. Each build's own is in the plan's page, under "The eight builds". **Left by 985, the operator's to
-say** (`docs/ROADMAP.md`, "Questions for the operator"): a time after which a passphrase login ends; each number of
-the ladder's work cell in its own unit.
+**Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
+where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
+freeze on 2026-12-06 20:39) is explained in its notes and re-anchored (`tools/science_freeze.py --write`); a build
+that touches what the fleet may run is started once in the sandbox before it is delivered; the full lane. **Theirs
+to say** (`docs/ROADMAP.md`, "Questions for the operator"): the expiry window of a dex's readings (advised 30 days
+since the last verification); a time after which a passphrase login ends; each number of the ladder's work cell in its
+own unit.
 
-**Standing, any build**: the engines' two faults, which no request of ours can reach (`docs/agent/PLAN_985_993.md`,
-"The engines' doors"; the Rust half is frozen, on the operator's word); one table of a campaign's parts, the code side
-of the pass; each build goes up as its branch `build-<N>` and a pull request against `main` once its gate passes ("How
-to make a build"; the operator, 2026-11-29 12:56: "push them to github too when finished a build, so that I can merge
-it"); a study is never read on another criterion than the one committed before its run; the gate's time is not cut yet
-(966's notes).
+**Standing, any build**: refuse, never flag (`docs/agent/CERTIFIED_READINGS.md`); no scalar guessed where a run's own
+record can say it (the operator, 19:20); every part made extensible and portable where it is meaningful (19:14); one
+table of a campaign's parts; each build goes up as its branch `build-<N>` and a pull request against `main` once its
+gate passes ("How to make a build"; the operator, 2026-11-29 12:56: "push them to github too when finished a build, so
+that I can merge it"); a study is never read on another criterion than the one committed before its run; the gate's
+time is not cut yet (966's notes).
 
 ## Reading a study's bundle
 
