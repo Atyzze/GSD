@@ -57,17 +57,17 @@ def chain_cells(spec: dict, rows_by_n: dict, states: dict) -> dict:
         for n in sorted(rows_by_n):
             if n not in states:
                 continue
-            if alone and rows_by_n[n] and not all(certified.chain_alone(m, stored)["certified"]
-                                                  for m in rows_by_n[n]):
+            rows = [m for m in rows_by_n[n] if CL.of_chain((m or {}).get("census"), stored) is not None]
+            if alone and rows and not all(certified.chain_alone(m, stored)["certified"] for m in rows):
                 break
-            if not rows_by_n[n] or not all(certified.chain(m, stored) or (
-                    alone and certified.chain_alone(m, stored)["certified"]) for m in rows_by_n[n]):
+            if not rows or not all(certified.chain(m, stored) or (
+                    alone and certified.chain_alone(m, stored)["certified"]) for m in rows):
                 continue
-            metrics = [chain_metrics(m, index, name) for m in rows_by_n[n]]
+            metrics = [chain_metrics(m, index, name) for m in rows]
             if not any("mean_degree" in (m.get("health") or {}) for m in metrics):
                 continue
             cells[int(n)] = _rung_cell(spec, int(n), rung_summary(metrics),
-                                       own_state(spec, int(n), rows_by_n[n], stored) if alone else states[n])
+                                       own_state(spec, int(n), rows, stored) if alone else states[n])
         out[name] = cells
     return out
 
@@ -134,7 +134,31 @@ def decide_every_chain(law: str, chains: dict, policy, *, starts_reading: dict |
     from_empty = list(chains[next(iter(chains))] or [])
     from graph_scale_dynamics.decisions import cut
     seen = cut.gate(law, seen, from_empty, policy)
-    return budget_gate(law, seen, from_empty, policy, depth.budget_scale(seen, policy))
+    return with_the_starts_climbing(budget_gate(law, seen, from_empty, policy, depth.budget_scale(seen, policy)),
+                                    chains, policy)
+
+
+def climbing(chains: dict, policy, next_n: int | None = None) -> list[str] | None:
+    names = list(chains)
+    from_empty = [rung for rung in chains[names[0]] or [] if not getattr(rung, "refused", None)] if names else []
+    if not getattr(policy, "blind_draw", False) or not from_empty:
+        return None
+    top = _top(from_empty)
+    if next_n is not None and int(next_n) <= int(top):
+        return None
+    going = [name for name in names[1:] if chains[name] and _top(chains[name]) == top]
+    return None if going == names[1:] else going
+
+
+def with_the_starts_climbing(decision: Decision, chains: dict, policy) -> Decision:
+    if decision.action != RUN_NEXT or decision.rule == "longer_chain" or decision.next_n is None:
+        return decision
+    going = climbing(chains, policy, int(decision.next_n))
+    if going is None:
+        return decision
+    return Decision(law=decision.law, action=decision.action, rule=decision.rule, reason=decision.reason,
+                    at_n=decision.at_n, next_n=decision.next_n, priority=decision.priority,
+                    facts=dict(decision.facts or {}, starts=going), observations=decision.observations)
 
 
 def _decide_every_chain(law: str, chains: dict, policy, *, starts_reading: dict | None = None,

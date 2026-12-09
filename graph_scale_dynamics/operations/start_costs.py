@@ -36,17 +36,19 @@ def _edges(chain: dict) -> int | None:
 
 
 def seeds_of(repo, law: str) -> list[dict]:
-    from graph_scale_dynamics.operations.chosen_starts import CAMPAIGNS_SQL
+    from graph_scale_dynamics.operations.chosen_starts import CAMPAIGNS_SQL, lists_of
     chosen = {str(row["campaign_id"]) for row in repo.conn.execute(CAMPAIGNS_SQL).fetchall()}
+    partial_jobs = {job for jobs in lists_of(repo, law).values() for job in jobs}
     out = []
     for row in repo.conn.execute(
-            "SELECT s.n AS n, s.seed AS seed, s.campaign_id AS campaign_id, s.chains_json AS chains_json, "
+            "SELECT s.n AS n, s.seed AS seed, s.campaign_id AS campaign_id, s.job_id AS job_id, "
+            "s.chains_json AS chains_json, "
             "(SELECT MAX(a.peak_rss_bytes) FROM attempts a WHERE a.job_id=s.job_id AND a.exit_code=0) AS peak "
             "FROM seed_chains s WHERE s.candidate_id=? ORDER BY s.n, s.seed", (str(law),)).fetchall():
         chains = _chains(row["chains_json"])
         if not chains:
             continue
-        out.append({"n": int(row["n"]), "seed": int(row["seed"]), "partial": str(row["campaign_id"]) in chosen,
+        out.append({"n": int(row["n"]), "seed": int(row["seed"]), "partial": str(row["campaign_id"]) in chosen or str(row["job_id"]) in partial_jobs,
                     "peak": int(row["peak"]) if row["peak"] else None,
                     "chains": {str(c["start"]): {"seconds": float(c.get("seconds") or 0.0), "edges": _edges(c)}
                                for c in chains}})

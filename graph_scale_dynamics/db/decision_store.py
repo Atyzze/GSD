@@ -707,9 +707,18 @@ class DecisionStore:
                                      **seed_work_of(terminal.get("work"), terminal.get("final_multiplier"))}
         return {n: [seeds[s] for s in sorted(seeds)] for n, seeds in found.items()}
 
+    def starts_ran(self, campaign_id: str, law: str, n: int) -> list[str] | None:
+        from graph_scale_dynamics.scheduling.job_creation import OF_STARTS
+        found = {tuple(((json.loads(row["spec_json"] or "{}").get("execution") or {}).get(OF_STARTS)) or ())
+                 for row in self.repo.conn.execute(
+                     "SELECT spec_json FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' "
+                     "AND status='done'", (str(campaign_id), str(law), int(n))).fetchall()}
+        return list(next(iter(found))) if len(found) == 1 and next(iter(found)) else None
+
     def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int,
                       queue_order: int, longer: bool = False, budget_scale: float = 1.0,
-                      named: list[int] | None = None, by: str = "decider", longer_to: int | None = None) -> int:
+                      named: list[int] | None = None, by: str = "decider", longer_to: int | None = None,
+                      starts: list[str] | None = None) -> int:
         from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, seeds_of
         scale = float(budget_scale or 1.0)
         stretched = {"budget_scale": scale} if scale != 1.0 else {}
@@ -722,12 +731,14 @@ class DecisionStore:
                     if int(j.get("n") or 0) == int(n) and j.get("status") == "done"}
             wanted = [s for s in seeds_of(self.spec, int(seeds)) if str(s) not in done]
         how = self._longer_chain(campaign_id, law, int(n), to=longer_to) if longer else {}
+        if longer and starts is None:
+            starts = self.starts_ran(campaign_id, law, int(n))
         candidate = self.repo.candidate(law, campaign_id)
         state = self._law_state(campaign_id, law)
         revive = state in RUNNING_CANDIDATE_STATES or state == CandidateState.PARKED.value
         return int(enqueue_simulation_rung(self.repo, self.log, self.campaign, candidate, int(n), wanted, by,
                                            queue_priority=queue_priority(queue_order, n), revive_cancelled=revive,
-                                           **how, **stretched) or 0)
+                                           starts=starts, **how, **stretched) or 0)
 
     def _longer_chain(self, campaign_id: str, law: str, n: int, *, to: int | None = None) -> dict:
         from graph_scale_dynamics.scheduling.job_creation import initial_sweeps_multiplier, one_shot_policy

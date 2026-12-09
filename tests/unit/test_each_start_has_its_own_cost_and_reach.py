@@ -26,25 +26,28 @@ class _Rows:
 
 
 class _Conn:
-    def __init__(self, seeds, chosen=()):
-        self.seeds, self.chosen = seeds, set(chosen)
+    def __init__(self, seeds, chosen=(), listed=()):
+        self.seeds, self.chosen, self.listed = seeds, set(chosen), list(listed)
 
     def execute(self, sql, given=()):
         if "FROM campaigns" in sql:
             return _Rows([{"campaign_id": c} for c in self.chosen])
+        if "FROM jobs" in sql:
+            return _Rows(self.listed)
         assert "FROM seed_chains" in sql and given
         return _Rows(self.seeds)
 
 
 class _Repo:
-    def __init__(self, seeds, chosen=()):
-        self.conn = _Conn(seeds, chosen)
+    def __init__(self, seeds, chosen=(), listed=()):
+        self.conn = _Conn(seeds, chosen, listed)
 
 
 def _seed(n, seed, *, starts=STARTS, campaign="1", peak=None):
     chains = _chains(n, seed, starts)
     edges = sum(c["final"]["peak_edge_count"] for c in chains)
-    return {"n": n, "seed": seed, "campaign_id": campaign, "chains_json": json.dumps(chains),
+    return {"n": n, "seed": seed, "campaign_id": campaign, "job_id": f"j-{campaign}-{n}-{seed}",
+            "chains_json": json.dumps(chains),
             "peak": peak if peak is not None else int(BASE + AN_EDGE * edges * (1.0 + 0.02 * seed))}
 
 
@@ -93,6 +96,17 @@ def test_a_seed_of_chosen_starts_is_priced_and_set_beside_what_it_held_never_fit
     assert checked == [{"n": 65536, "seed": 3, "peak": 3 * GIB, "priced": S.asks(read["fit"], 5.0 * 65536)}]
     assert by["square"]["checked"] == [], "a start the seed did not run is not checked by it"
     assert next(size for size in by["given"]["sizes"] if size["n"] == 65536)["ran"], "its time is the start's own"
+
+
+def test_a_seed_whose_job_carries_a_start_list_is_partial_in_its_law_s_own_campaign():
+    partial = _seed(65536, 3, starts={k: STARTS[k] for k in ("empty", "given")}, campaign="1", peak=3 * GIB)
+    listed = [{"job_id": partial["job_id"], "campaign_id": "1",
+               "spec_json": json.dumps({"execution": {"of_starts": ["random"]}})}]
+    read = S.reading(_Repo(_folder([partial]), listed=listed), "law", room_bytes=68 * GIB,
+                     ladder=(65536, 262144, 1048576, 4194304))
+    by = {row["start"]: row for row in read["starts"]}
+    assert read["fit"]["seeds"] == 9, "the fit reads whole seeds only"
+    assert [row["seed"] for row in by["given"]["checked"]] == [3]
 
 
 def test_a_law_with_too_little_to_fit_says_so_and_a_law_never_run_reads_nothing():

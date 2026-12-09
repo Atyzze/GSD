@@ -1872,19 +1872,25 @@ note, the first machine) and the dex its `hosts`, carried through every merge. N
 key (`dex.like`) or science hash reads it; it is a benchmark of the machine, the ground for pricing a seed from the
 timings of the same CPU model.
 
-**Seeds of chosen starts** (986, `operations/chosen_starts.py`). A law's page has a box for each start; the boxes
-hide a start's lines in the plots and its table (a class `starts-off-<key>` on the page, the charts' groups carrying
-`data-start`), and a press for seeds or a push sent with some start unticked names the starts ticked. Such a press
-runs the chain from empty and those starts, and no other, at a size one past the deepest the law ran whole or at a
-size it ran: in a campaign of its own for each set of starts (the focus state's `chosen_starts`, a copy of the push
-campaign's spec whose `given_starts` lists only them, marked `chosen_starts`; part P, so the decision engine never
-acts on it and a pressed seed runs first). It is kept apart by what already keeps seed sets apart: the one reading
-takes another campaign's seed only from a campaign of the same starts (`dex_groups.alike`), its chains are keyed
-apart (`kept_runs.chains_key` holds the execution), and the push's rows, sizes and probe prices leave its campaigns
-out (`push.run_rows`, `chosen_starts.CAMPAIGNS_SQL`). The law page shows it as partial, in the seeds column and as
-rows of each start over N (`law_place`'s `starts`). Measured at 986 on the sparse anchor law, a seed of empty and
-random beside a seed of all eight: 9 s and 102 MiB against 40 s and 181 MiB at 4,096; 26 s and 214 MiB against
-201 s and 477 MiB at 16,384; 143 s and 594 MiB against 626 s and 1.41 GiB at 65,536 (run and probes together).
+**Seeds of chosen starts** (986, `operations/chosen_starts.py`; since 1019 a start list on the job). A law's page has
+a box for each start; the boxes hide a start's lines in the plots and its table (a class `starts-off-<key>` on the
+page, the charts' groups carrying `data-start`), and a press for seeds or a push sent with some start unticked names
+the starts ticked. Such a press runs the chain from empty, the random start (the twin it is compared with, which runs
+in every seed) and the starts ticked, at a size one past the deepest the law ran whole or at a size it ran, **in the
+push's own campaign, where the law's whole seeds run**: the job carries its start list (`execution.of_starts`,
+`job_creation.start_list` and `with_starts`, which keep the campaign's order and its first start), so no campaign of
+chosen starts is made and a law's runs of every start set stay in one campaign. Each start is read from the seeds
+that ran it (`every_chain.chain_cells`, `two_chains.ran_it`); its chains are keyed apart (`kept_runs.chains_key`
+holds the execution); the push's rows, sizes and probe prices read whole seeds only (`chosen_starts.whole_job` and
+`whole_produced`, which also leave out the campaigns of chosen starts a folder made before 1019, still read as
+before). The law page shows such seeds as partial, in the seeds column and as rows of each start over N
+(`law_place`'s `starts`, `chosen_starts.partial` by `lists_of`). **The decider uses the same list** (1019): in the
+blind draw a law's next size is bought for the starts still climbing (`every_chain.climbing`,
+`with_the_starts_climbing`, `facts.starts`: those read at its chain from empty's top size), the whole seed being the
+case of one unit holding every start; a longer chain runs the starts its seeds ran (`DecisionStore.starts_ran`).
+Measured at 986 on the sparse anchor law, a seed of empty and random beside a seed of all eight: 9 s and 102 MiB
+against 40 s and 181 MiB at 4,096; 26 s and 214 MiB against 201 s and 477 MiB at 16,384; 143 s and 594 MiB against
+626 s and 1.41 GiB at 65,536 (run and probes together).
 
 **A law pushed to the N limit** (889, `operations/push.py`; its own ladder, 893, `operations/push_ladder.py`). The
 focus state's `pushed` is the operator's queue: a law pushed from its page or the Top page joins the end, as does a

@@ -1,4 +1,4 @@
-# Where we are, at build 1018
+# Where we are, at build 1019
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -70,7 +70,7 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **1017 gives each start its own room in a seed's budget**: a chain that spends its room ends alone, refused on its own, and the rest run on; a budget that never binds runs as before, to the bit. The twin split refused 3 of 86 refused seeds alone in a rehearsal at N=64, none at both of its last two checks; your next bundle (of 1017 or later) says it at 1,024 to 16,384. **1018 reads each start on its own in the blind draw**: a seed held back by one start no longer withholds the others, a start refused at N stops there and the law climbs on its chain from empty (in a 20-minute rehearsal 6 laws took their other starts from 64 to 256 that 1017 would have held). Next, 1019: the start list on the job (`docs/agent/PLAN_1016.md`).
+1. **1017 gives each start its own room in a seed's budget**: a chain that spends its room ends alone, refused on its own, and the rest run on; a budget that never binds runs as before, to the bit. The twin split refused 3 of 86 refused seeds alone in a rehearsal at N=64, none at both of its last two checks; your next bundle (of 1017 or later) says it at 1,024 to 16,384. **1018 reads each start on its own in the blind draw**: a seed held back by one start no longer withholds the others, a start refused at N stops there and the law climbs on its chain from empty (in a 20-minute rehearsal 6 laws took their other starts from 64 to 256 that 1017 would have held). **1019 puts the start list on the job**: a start refused at N is not run at 2N (in the rehearsal the six laws' 18 jobs at 256 left out exactly the starts refused at 64), and a press of chosen starts runs in its law's own campaign; the random start, a twin, runs in every seed. Next, 1020: refusals in every export and the dex formats cleaned (`docs/agent/PLAN_1016.md`).
 2. **After it**: refusals said in every export and the dex formats cleaned, the certificate audited per start and dex v4, a class's whole exploration in its campaigns, replay and recording, then healed 187 merged with 189. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you

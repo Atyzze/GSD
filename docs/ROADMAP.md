@@ -331,6 +331,11 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1019: one ladder keyed by its unit.** A job carries its start list (`execution.of_starts`); the decider
+buys the next size for the starts still climbing; a press of chosen starts runs in its law's own campaign, none of
+its own made; each start read from the seeds that ran it. **Next**: 1020, refusals in every export and the dex
+formats cleaned.
+
 **Made, 1018: each start its own verdict and ladder in the blind draw.** A seed is read as each start alone
 (`certified.read_alone`); a rung's chain from empty and each start read on their own verdicts; a start refused at N
 stops there and the law climbs on its chain from empty; classing as before. **Next**: 1019, the start list on the

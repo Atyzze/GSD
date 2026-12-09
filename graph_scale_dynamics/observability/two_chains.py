@@ -317,6 +317,14 @@ def _withheld(total: int, block: dict) -> dict:
     return {"mean": None, "se": None, "seeds": 0, "of": total, "values": [], "rung_refused": block["refused"]}
 
 
+def ran_it(seeds: list[dict], values: list[dict], name: str | None) -> tuple[list[dict], list[dict]]:
+    if name is None:
+        return seeds, values
+    kept = [(seed, value) for seed, value in zip(seeds, values, strict=True)
+            if CL.of_chain((seed.get("metrics") or {}).get("census"), name) is not None]
+    return [seed for seed, _ in kept], [value for _, value in kept]
+
+
 def side_of(seeds: list[dict], values: list[dict], chain: str, name: str | None, total: int, alone: bool = False
 ) -> dict:
     from graph_scale_dynamics.scaleflow import certified
@@ -371,7 +379,8 @@ def chains_per_rung(measurements: list[dict], starts: list | None = None, alone:
                    **{name: seed_values(r["metrics"], n, "given", name) for name in names}} for r in seeds]
         rung = {"n": n, "seeds": len(seeds), "certified": certified_seeds(seeds)}
         for chain in (*CHAINS, *names):
-            summary = side_of(seeds, values, chain, None if chain in CHAINS else chain, len(seeds), alone)
+            ran, their = ran_it(seeds, values, None if chain in CHAINS else chain)
+            summary = side_of(ran, their, chain, None if chain in CHAINS else chain, len(ran), alone)
             if chain in CHAINS:
                 rung[chain] = summary
             else:
@@ -410,7 +419,9 @@ def two_chains(measurements: list[dict], *, given_start: str | None = None, poli
                    **{name: seed_values(r["metrics"], n, "given", name) for name in names}} for r in seeds]
         chains = {}
         for chain in (*CHAINS, *names):
-            chains[chain] = side_of(seeds, values, chain, None if chain in CHAINS else chain, total)
+            ran, their = ran_it(seeds, values, None if chain in CHAINS else chain)
+            chains[chain] = side_of(ran, their, chain, None if chain in CHAINS else chain,
+                                    total if chain in CHAINS else len(ran))
             chains[chain]["log_diameter"] = log_diameter_of([r["metrics"] for r in seeds], "empty" if chain == "empty"
                                                             else "given", None if chain in CHAINS else chain)
         per_seed = []

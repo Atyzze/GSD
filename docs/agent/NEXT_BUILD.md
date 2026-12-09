@@ -1,16 +1,16 @@
-# The next build is 1019
+# The next build is 1020
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1019, one ladder keyed by its unit
+## Where to begin: 1020, refusals in every export and the dex formats cleaned
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1016.md` whole**,
-`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1018_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1018 are made; 871 to 1016 are on `main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from
+`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1019_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
+871 to 1019 are made; 871 to 1016 are on `main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from
 `build-996` as #99, 997 to 1016 from `build-1016` as #102 on 2026-12-09 (one commit for 997 to 1007, the tree of
-1007's archive, then one commit a build); 1017 to 1018 go up on `build-1025`, one commit a build. **Start from
+1007's archive, then one commit a build); 1017 to 1019 go up on `build-1025`, one commit a build. **Start from
 `main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and
 history of 983 to 1016 on GitHub, the GitHub accounts in the notes of 984, 990, 996 and 1016). A build goes up as
 its own branch and pull request once its gate passes.
@@ -19,19 +19,19 @@ its own branch and pull request once its gate passes.
 08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's
 word. No bundle is in the tree.
 
-**1017 and 1018 made**: each start its own room in the seed's budget (a chain that spends it ends alone); in the blind
-draw each start read on its own verdict (`certified.read_alone`), a start refused at N stopping there and the law
-climbing on its chain from empty (6 laws of a 20-minute rehearsal took their other starts from 64 to 256).
+**1017 to 1019 made**: each start its own room in a seed's budget; in the blind draw each start read on its own
+verdict, a refused start stopping where it was refused; the start list on the job (`execution.of_starts`), so a
+refused start is not run at the next size and a press of chosen starts runs in its law's own campaign.
 
-**1019** (`docs/agent/PLAN_1016.md`, its third row). The start list on the job (`execution.of_starts`), so a law of
-fewer starts stays in its one campaign: the decider buys the next size for the starts still climbing (in the blind
-draw, those read at the chain from empty's top size); `operations/chosen_starts.py` folds into it (a press runs in
-the push's own campaign, no campaign of chosen starts made); each start read from the seeds that ran it; the
-whole-seed ladder the case of one unit holding every start. The random start, a twin, runs in every seed: the engine's
-chain list always holds it. *Done when* no campaign of chosen starts is made and a law's runs of every start set are
-in one campaign.
+**1020** (`docs/agent/PLAN_1016.md`, its fourth row). Every export says per start what was refused: the bundle's
+chains and rungs tables and the dex's rows give each start's own verdict (`certified.chain_alone`, `read_alone`)
+beside the seed's. The dex formats cleaned: one module names every dex contract (`gsd-dex-1` to `gsd-dex-3` and the
+rooted variant `operations/dex3.ROOTED` now writes, which takes the name `gsd-dex-4` today) with one reader and one
+writer, and `gsd-dex-4` freed for 1021's dex of each start. The heal's three vocabularies (a seed's, a law's, a
+comparison's) made one where they meet: a law's verdict read from its seeds'. *Done when* every export says per
+start what was refused and one module names every dex contract.
 
-**The first message of a new session**: say in one sentence where the plan stands (1018 made; 1019 in hand), and ask
+**The first message of a new session**: say in one sentence where the plan stands (1019 made; 1020 in hand), and ask
 by name for what waits on the operator (`docs/agent/PLAN_1016.md`, its last section): study 191 run whole on the host
 (about 157 core-hours); T1; 189's blind mapping confirmed; whether a find must grow from empty or random; a bundle of
 1017 or later, for the twin split's share at 1,024 to 16,384.
@@ -47,7 +47,7 @@ and names them in its notes (the operator, 2026-12-08 10:15). 1002 to 1016: `doc
 | 1009 to 1016 | the budget by phase, each start's verdict, Home and Top, the register, a class's campaigns, dex 187 read again, the handover | made |
 | 1017 | **Each start its own room** | made: one start's cut leaves the others certified |
 | 1018 | **Each start its own verdict and ladder** | made: a law's other starts climb past its one refused start |
-| 1019 | **One ladder, keyed by its unit** | no campaign of chosen starts is made |
+| 1019 | **One ladder, keyed by its unit** | made: no campaign of chosen starts is made |
 | 1020 | **Refusals in every export, the dex formats cleaned** | one module names every dex contract |
 | 1021 | **The certificate audited per start; dex v4 per start** | a dex of contract 4 written and read back |
 | 1022 | **The class's whole exploration in its campaigns** | a class's every run in its own campaigns |
