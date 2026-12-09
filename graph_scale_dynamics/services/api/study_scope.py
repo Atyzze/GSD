@@ -194,6 +194,10 @@ def _of_batch(row, payload: dict):
     return dict(row, campaign_id=payload.get("campaign_id"))
 
 
+def blind_or_every(payloads: list[dict]) -> list[dict]:
+    return [p for p in payloads if p.get("blind_draw")] or list(payloads)
+
+
 def merge_overviews(payloads: list[dict]) -> dict:
     first = dict(payloads[0])
     batches = [str(p.get("campaign_id")) for p in payloads]
@@ -202,11 +206,13 @@ def merge_overviews(payloads: list[dict]) -> dict:
         "status": "active" if any(p.get("status") == "active" for p in payloads) else first.get("status"),
         "active": [_of_batch(row, p) for p in payloads for row in p.get("active") or []],
         "proposed": [_of_batch(row, p) for p in payloads for row in p.get("proposed") or []],
-        "rung_distribution": merge_ladder([p.get("rung_distribution") or [] for p in payloads]),
+        "rung_distribution": merge_ladder([p.get("rung_distribution") or [] for p in blind_or_every(payloads)]),
         "analysis_backlog": sum(int(p.get("analysis_backlog") or 0) for p in payloads),
         "study_scope": {"contract": CONTRACT, "batches": batches,
-                        "reading": ("the study's batches together: the live work, the proposed laws and the rung "
-                                    "ladder of every batch; the fleet's own parts are the same in each")}})
+                        "ladder_batches": [str(p.get("campaign_id")) for p in blind_or_every(payloads)],
+                        "reading": ("the study's batches together: the live work and the proposed laws of every "
+                                    "batch, the rung ladder of the blind draw's batches alone (of every batch where "
+                                    "none is the blind draw's); the fleet's own parts are the same in each")}})
     for key in ("runtime_counts", "analysis_queue"):
         total: dict = {}
         for p in payloads:

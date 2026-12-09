@@ -14,6 +14,7 @@ from graph_scale_dynamics.domain.model import (
 )
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, environment_fingerprint, runtime_fingerprint
 from graph_scale_dynamics.dsl import dsl
+from graph_scale_dynamics.decisions.engine import blind_draw
 from graph_scale_dynamics.engine.engine import ENGINE_VERSION
 from graph_scale_dynamics.measurements.analysis import select_best_runs
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
@@ -895,7 +896,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
 
     elapsed_ms = round((time.monotonic() - started) * 1000.0, 1)
     return {
-        "rung_distribution": rung_distribution,
+        "rung_distribution": rung_distribution, "blind_draw": blind_draw(spec),
         "campaign_id": str(campaign_id), "status": campaign.get("status", "active"),
         "mode": spec.get("mode", "bounded"), "name": spec.get("name"), "objective": objective,
         "versions": {"build": BUILD_NUMBER, "build_id": runtime_fingerprint()[:12], "engine": ENGINE_VERSION,

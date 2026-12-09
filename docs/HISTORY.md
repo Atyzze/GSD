@@ -2735,6 +2735,11 @@ made; a time without a Z is the operator's local time.
   answered from the code (`docs/agent/PLAN_1009.md`, "The certificate as it stands"). Made: 1009 (the budget by
   phase, one budget computed once, the push held to C7); planned: each start its own (1010), per-start budgets from
   predicted work (1011), the dex formats cleaned (1012), the duplicates met listed in the plan.
+* **Home is the blind draw's but for Now researching** (2026-12-08 12:57): "the 'researching now' box is the only
+  exception to that rule, that data doesnt show up in the rest of the tables, it just gives you a clear over view of
+  EVERYthing running while the other box titles make it clear it is only showing the blind draw data"; "the top100
+  instead can have a single toggleable filter to exclude already classified laws y/n"; "the general fleet table and
+  both these lists should not gather/show data from other campaigns". Made: 1011.
 * **One campaign per class; Top the classes, the Explorer per law** (2026-12-08 12:29, after finding a law by its
   hash in the Explorer in several campaigns): "that should not be possible, only 1, and that campaign should belong
   to a class, 1 campaign per class and a law can thus only be in 1 campaign at a time, though we later may want to

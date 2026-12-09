@@ -2124,7 +2124,9 @@ wanted, get rid of that entire table"): `GET /api/starts` and the folder's group
 `tools/start_table.py` prints. `GET /api/fleet-order` (`fleet_order_now`) is 1005's `fleet_order.reading` over the hour
 to now, from `rows.runs(since=...)`: the jobs still queued, created in the hour, or with an attempt ended in it or
 running, each with all its attempts, so its queue and run intervals are whole. Home draws it across the page under
-Now researching (1008), the parts of the order side by side.
+Now researching (1008), the parts of the order side by side. Since 1011 the study's fleet ladder adds up the blind
+batches alone (`study_scope.blind_or_every`, each overview's `blind_draw`), Now researching every batch, and the
+Top 100 leaves the classed laws out until its one checkbox is unticked (`chooseTopClassed`).
 
 **A region the page redraws is patched in place** (930, made the rule at 1008): `app.js`'s `LIVE_HOSTS` names every
 region whose `innerHTML` a redraw writes on the page's tick or after a server's answer, and `GSD_SYSTEM.liveHost`

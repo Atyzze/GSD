@@ -4068,6 +4068,17 @@ check('1006: a law the dex has classed leaves the Top 100, and the blind map lea
     if (!app.blindScope(fact('1')) || app.blindScope(fact('6'))) throw new Error('the blind map keeps the fleet ladder\u2019s blind laws alone');
     app.studyNowData = null;
     if ('chooseFilter' in app || 'homeFilter' in app) throw new Error('1008: Which laws left Home, and with it the ticks that brought these laws back');
+    if (!app.topClassedOut) throw new Error('1011: the Top 100 leaves classed laws out until its box is unticked');
+    app.chooseTopClassed(false);
+    if (top() !== 'ba') throw new Error(`1011: unticked, the Top 100 keeps the blind draw's classed laws too: ${top()}`);
+    if (!/the blind draw/.test(getElementById('ladderScope').textContent || '')) {
+      throw new Error('1011: the fleet ladder does not say it reads the blind draw');
+    }
+    if (/classed laws aside/.test(getElementById('topScope').textContent || '')) throw new Error('1011: the Top 100 still says classed laws aside');
+    app.chooseTopClassed(true);
+    if (top() !== 'a' || !/classed laws aside/.test(getElementById('topScope').textContent || '')) {
+      throw new Error('1011: ticked again, the classed laws leave the Top 100 and its title says so');
+    }
   } finally {
     sys.classOf = before;
     app.landscape = held;

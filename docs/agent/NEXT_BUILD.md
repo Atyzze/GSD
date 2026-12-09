@@ -1,31 +1,32 @@
-# The next build is 1011
+# The next build is 1012
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1011, Top lists the classes; the Explorer stays, per law
+## Where to begin: 1012, Top lists the classes; the Explorer stays, per law
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1009.md` whole**
-(revised at 1010), `docs/build_notes/BUILD1009_NOTES.md` and `BUILD1010_NOTES.md`, `docs/agent/PLAN_1008.md`, and
-`CLAUDE.md`'s rules for a shared repository. 871 to 1010 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand
-open; 938 to 1010 were delivered as their archives alone.
+(revised at 1010), `docs/build_notes/BUILD1009_NOTES.md` to `BUILD1011_NOTES.md`, `docs/agent/PLAN_1008.md`, and
+`CLAUDE.md`'s rules for a shared repository. 871 to 1011 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand
+open; 938 to 1011 were delivered as their archives alone.
 
 **What is running** (the host as of 2026-12-08 10:42): study 190 on 1006 in a folder of its own, read at its bundle of
 08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's
 word. The operator sent dex 187 (2026-12-06 21:43:56Z, 376 laws) as the reference register beside 190's bundle; it is
 not in the tree, like every bundle.
 
-**1011** (the operator, 2026-12-08 12:29): "make the top page stick to listing the actual classes themselves ranked
+**1012** (the operator, 2026-12-08 12:29): "make the top page stick to listing the actual classes themselves ranked
 by highest N pushed so far at its central law then its a list of classess ranked by their highest N top to bottom,
 whereas explorer remains per law and doesnt care about classess"; "dont just get rid of the explorer just yet".
 The Top page draws the classes of the folder's class reading (`operations/dex_groups`, the register's numbers,
 `tools/dex.py classes` reads the same), each with its words, laws, and the highest N its central law reached; where
 no centre is read yet (190's one class has none), its furthest law stands in and says so. The Explorer stays as it
-is, a law by its hash in every campaign. *Done when* the Top page draws classes, not laws, in that order, its
-smoke case beside it, and the Explorer still finds a law by its hash.
+is, a law by its hash in every campaign. *Done when* the Top page draws classes, not zones, in that order, and the Explorer still finds a
+law by its hash. The Top board's smoke cases (919, 938, 956 in `tests/ui/dashboard_smoke.js`) read one row a
+zone today (`map.js`, `boardRows`, `boardBody`, the `BOARD` columns): they are rewritten with it.
 
-**The first message of a new session**: say in one sentence where the plan stands (1010 made, the build in hand), and
+**The first message of a new session**: say in one sentence where the plan stands (1011 made, the build in hand), and
 ask by name for what waits on the operator (`docs/agent/PLAN_1009.md`, its last section): study 191 on 1015 or now;
 T1; 189's blind mapping confirmed; whether a find must grow from empty or random.
 
@@ -40,11 +41,11 @@ and names them in its notes (the operator, 10:15).
 | 1002 to 1008 | the plan from 1002, its handover, and the operator's Home points of 2026-12-08 | made |
 | 1009 | **The budget by phase; one budget computed once; the push holds at a refused size and runs no seed twice** | made |
 | 1010 | **Each start's own verdict, recorded and read** | made |
-| 1011 | **Top lists the classes by their central law's highest N; the Explorer stays, per law** | Top draws classes in that order |
-| 1012 | **Each start its own ladder and budget** | a law's other starts climb past its one refused start |
-| 1013 | **A class keeps its number; the Dex page the register** | two bundles of one folder agree on every class's number |
-| 1014 | **One campaign per class; a law in one campaign at a time** | no law in two campaigns, no seed run twice |
-| 1015 | **Refused, said in every export, per start; the dex formats cleaned** | no uncertified number without its reason |
+| 1011 | **Home reads the blind draw, Now researching the whole fleet; the Top 100's one checkbox** | made |
+| 1012 | **Top lists the classes by their central law's highest N; the Explorer stays, per law** | Top draws classes in that order |
+| 1013 | **Each start its own ladder and budget** | a law's other starts climb past its one refused start |
+| 1014 | **A class keeps its number; the Dex page the register** | two bundles of one folder agree on every class's number |
+| 1015 | **One campaign per class; a law in one campaign at a time** | no law in two campaigns, no seed run twice |
 | 1016 | **The handover** | a cold context starts at 1017 |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
