@@ -1003,6 +1003,7 @@ regions; its score stands only where a part of the dex's science read it (this t
 names a part). `show` prints a dex's or a bundle's laws best first, with their checks.
 
     python3 tools/dex.py make <dex or bundle>... --out <folder> [--label 174_176]   # writes dex_<label>_<utc>.tar.zst
+    python3 tools/dex.py make <dex 189> --heal <dex 187> <the dex of 191's folder> --out <folder> --label 189_191
     python3 tools/dex.py classes <dex or bundle> [--top 25] [--json <file>]
     python3 tools/dex.py heal <record dex> <the dex of the folder that read it again> [--workers 16] [--json <file>]
     python3 tools/dex.py show <dex or bundle> [--top 25] [--json <file>]
@@ -1014,6 +1015,13 @@ names a part). `show` prints a dex's or a bundle's laws best first, with their c
 with their words and the regions their laws' zones mapped, and how many laws are not classed; `--json` writes the
 class table. `make` writes the table and each law's trail into the dex it makes. On the dexes the operator sent on
 2026-12-07: 189's 141 laws in 7 classes, 188's 56 in 2, 187's 376 in 142 (one not classed).
+
+`make --heal <record> <dex>` (1024, `heal.applied`, `gsd-heal-applied-1`) merges the record healed by the dex of
+the folder that read it again after the parts named: each row with its seed's verdict, the readings made there taken
+for a law every seed of which is verified or healed, none for a law with a seed that differs, the record's rows kept
+beside as unverified prior, and the log in the dex's `heals`; the parts named keep their class numbers and the
+healed record's classes are matched to them by their words. It prints the verdicts, the law verdicts and how many
+classes matched; every class in the table it writes holds its centre and bounds (`dex.class_groups`).
 
 `heal` (1003, `operations/heal.py`, `gsd-heal-reading-1`) reads a record against the dex of a folder that read it
 again (a study of a design that draws no law, as study 191, with the record in its import folder): each seed of the record,

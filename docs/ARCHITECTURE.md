@@ -1624,6 +1624,22 @@ change, and the rest priced. A design that draws no law (`law_budget` 0, no camp
 focus from the dex's entry (`focus.draws_none`), and `study_design.start` names the focus's campaign at N as the
 study's own.
 
+**The heal applied, and a merge's classes with their centres** (1024, `heal.applied`, `gsd-heal-applied-1`;
+`dex.with_centres`). `tools/dex.py make <parts> --heal <record> <the dex of the folder that read it again>` merges the
+record healed by that folder after the parts named: the folder's own rows and readings (`part_here`), each row with its
+seed's verdict (`heal`) and whether its reading is taken (`taken`); the record's rows beside them, each with its
+verdict and never taken (unverified prior); a law every seed of which is verified or healed takes its readings here, a
+law with a seed that differs takes none until it is read again (its rungs dropped, its entry stripped as prior), a law
+with a seed refused or unread takes what the folder read where its own seeds are certified (`APPLIED_RULE`); the log
+(by size, by law, the law verdicts of `heal.law_verdict`, the laws denied) is the dex's `heals`. A dex's class register
+(`kept_names`) comes back with its part (`part_of_dex`), so the parts named keep their class numbers in the order
+named and the healed record's classes are matched to them by their words (`names.merged`); the tool says how many
+matched and how many are new. Every class row of a dex's table now holds its `centre` and its `groups`
+(`dex.class_groups`, `CENTRE_RULE`): its laws by signature, in each the zone choice's centre over the focus plan's
+confirm radius, the laws near it, the mean and widest distance, and each parameter's least and greatest; the class's
+centre is its largest group's. Merging 189 with 187 healed by study 191 is this command on the host, once 191 has
+run and 189's blind mapping is confirmed.
+
 **The dex's contracts, one home** (1020, `operations/dex_contracts.py`): `gsd-dex-1` (its laws first) and
 `gsd-dex-2` (one document of laws, zones and chain runs, `operations/dex.py`), `gsd-dex-3` (a folder of tables) and
 the rooted 3, `gsd-dex-3-rooted` (972, `dex3.ROOTED`: the same archive with its root hash over the whole manifest,

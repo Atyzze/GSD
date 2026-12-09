@@ -263,8 +263,11 @@ def part_of_dex(found: dict, name: str) -> dict:
              if zoned else list(_rows(found.get(RUNGS))))
     zones = [dict(zone, laws={law: entry for law, entry in (zone.get("laws") or {}).items() if str(law) in laws})
              for zone in dex.get("zones") or []] if zoned else []
-    from graph_scale_dynamics.operations import hand_fed
+    from graph_scale_dynamics.operations import hand_fed, names
     fed = {"hand_fed": True} if hand_fed.is_hand_fed(dex) else {}
+    kept = _dict(dex.get(names.KEY))
+    if kept.get("contract") == names.CONTRACT:
+        fed[names.KEY] = names.merged(names.empty(), kept)
     return {"name": name, "kind": DEX, "contract": contract, "study": (dex.get("made_by") or {}).get("study"), **fed,
             "build": (dex.get("made_by") or {}).get("build"), "made_utc": dex.get("made_utc"),
             "science": _dict(dex.get("science")), "laws": laws, "regions": held["regions"],
@@ -335,6 +338,7 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
     carried: dict[str, list[dict]] = {}
     claims: dict[str, list[dict]] = {}
     executions: dict[str, dict] = {}
+    heals = [dict(part["heals"]) for part in parts if isinstance(part.get("heals"), dict)]
     for part in parts:
         for key, host in (part.get("hosts") or {}).items():
             hosts.setdefault(str(key), dict(host))
@@ -417,7 +421,7 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
             "lucky": [hit for _law, hit in sorted(lucky.items())], "hosts": hosts,
             "zones_read_in": list(carried.get("zones") or []),
             "chains": list(chains.values()), "rungs": list(rungs.values()), "executions": executions,
-            **registers_of(parts)}
+            **({"heals": heals} if heals else {}), **registers_of(parts)}
 
 
 def registers_of(parts: list[dict]) -> dict:
@@ -1057,7 +1061,8 @@ def with_classes(dex: dict, *, scheme: str | None = None) -> dict:
     dex[names.KEY] = registry
     conditions = conditions_of(dex, scheme=scheme, held=held)
     now = classes_now(held, registry, conditions)
-    table = class_table(held, now["found"], now["numbers"], conditions)
+    table = with_centres(class_table(held, now["found"], now["numbers"], conditions),
+                         {str(entry["law"]): entry.get("spec") for entry in dex.get("laws") or []})
     dex["classes"] = dict(dex.get("classes") or {}, **now, table=table)
     joined = {str(row["number"]): row for row in table["classes"]}
     by = str((dex.get("made_by") or {}).get("folder") or (dex.get("made_by") or {}).get("study") or "")
@@ -1112,6 +1117,48 @@ def class_table(held: dict, found: dict, numbers: dict[str, int], conditions: di
     return {"contract": CLASS_TABLE_CONTRACT, "rule": CLASS_RULE,
             "classes": [dict(row, laws=len(row["members"])) for _number, row in sorted(rows.items())],
             "not_classed": {"name": NOT_CLASSED, "laws": len(rest), "members": rest}}
+
+
+CENTRE_RULE = ("a class's laws taken by their signature (terms, dynamics, parameters): in each, the centre is the law "
+               "with the most others within the focus plan's confirm radius, then the nearest to the rest on average "
+               "(the zone choice's rule), and its bounds each parameter's least and greatest over the class's laws; "
+               "the class's centre is the centre of its largest signature")
+
+
+def class_radius() -> float:
+    from graph_scale_dynamics.operations import focus
+    return float(focus.plan()["neighbourhood"]["confirm_radius"])
+
+
+def class_groups(members, specs: dict[str, dict], radius: float) -> list[dict]:
+    from graph_scale_dynamics.operations import zone_choice as Z
+    from graph_scale_dynamics.research import neighbourhood as N
+    from graph_scale_dynamics.research import perturb as P
+    by_signature: dict[tuple, list[str]] = {}
+    for law in sorted(str(member) for member in members):
+        if isinstance(specs.get(law), dict):
+            by_signature.setdefault(N.signature(specs[law]), []).append(law)
+    out = []
+    for laws in by_signature.values():
+        centre = Z._centre(laws, {law: {"spec": specs[law]} for law in laws}, radius)
+        spec = specs[centre["law"]]
+        out.append({"centre": centre["law"], "laws": len(laws), "terms": Z.term_set(spec),
+                    "dynamics": Z.dynamics_of(spec), "near": len(centre["near"]) + 1,
+                    "mean": round(centre["mean"], 6), "widest": round(centre["widest"], 6),
+                    "bounds": {P.label(path): [min(P.value_of(specs[law], path) for law in laws),
+                                               max(P.value_of(specs[law], path) for law in laws)]
+                               for path in P.parameters(spec)}})
+    out.sort(key=lambda group: (-group["laws"], group["centre"]))
+    return out
+
+
+def with_centres(table: dict, specs: dict[str, dict], radius: float | None = None) -> dict:
+    radius = class_radius() if radius is None else float(radius)
+    for row in table.get("classes") or []:
+        groups = class_groups(row.get("members") or [], specs, radius)
+        row["centre"] = groups[0]["centre"] if groups else None
+        row["groups"] = groups
+    return dict(table, centre_rule=CENTRE_RULE, radius=radius)
 
 
 def classes_now(held: dict, registry: dict | None, conditions: dict[str, dict] | None = None) -> dict:
@@ -1433,7 +1480,9 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
     return done
 
 
-__all__ = ["CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb", "document", "files",
-           "folder_id", "held_now", "is_dex_path", "keep", "kept_of", "level_of", "like", "merge", "news", "of_folder",
-           "of_folder_and_export", "own_part", "part_of_bundle", "part_of_dex", "prune", "read_in", "read_part", "registered", "scoring_here", "seeding",
-           "stamp_of", "standing", "verify", "write", "write_folder", "writing", "writing_now", "written"]
+__all__ = ["CENTRE_RULE", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
+           "class_groups", "class_radius", "document", "files", "folder_id", "held_now", "is_dex_path", "keep",
+           "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",
+           "part_of_bundle", "part_of_dex", "prune", "read_in", "read_part", "registered", "scoring_here", "seeding",
+           "stamp_of", "standing", "verify", "with_centres", "write", "write_folder", "writing", "writing_now",
+           "written"]

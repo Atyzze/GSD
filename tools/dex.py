@@ -19,17 +19,50 @@ def _science(args, parts: list[dict]) -> dict:
     return science_contract.science()[0]
 
 
+def matched(parts: list[dict], healed: dict) -> tuple[int, int]:
+    from graph_scale_dynamics.operations import names
+    first = D.registers_of(parts).get(names.KEY) or {}
+    theirs = set((healed.get(names.KEY) or {}).get(names.NUMBERED) or {})
+    held = set(first.get(names.NUMBERED) or {})
+    return len(theirs & held), len(theirs - held)
+
+
 def make(args) -> int:
     parts = [D.read_part(path) for path in args.parts]
-    science = _science(args, parts)
-    label = args.label or "_".join(sorted({str(p.get("study") or "x") for p in parts}))
-    dex = D.merge(parts, science=science, made_by={"study": label, "build": None, "folder": "tools/dex.py"},
+    healed = None
+    if args.heal:
+        from graph_scale_dynamics.operations import heal as H
+        record, folder = (D.read_part(path) for path in args.heal)
+        healed = H.applied(record, folder)
+    if not parts and healed is None:
+        raise SystemExit("name a dex or study bundle, or --heal a record and the dex of the folder that read it again")
+    science = _science(args, parts + ([healed] if healed else []))
+    every = parts + ([healed] if healed else [])
+    label = args.label or "_".join(sorted({str(p.get("study") or "x") for p in every}))
+    dex = D.merge(every, science=science, made_by={"study": label, "build": None, "folder": "tools/dex.py"},
                   verify_to=args.verify_to)
     D.with_classes(D.with_trails(dex))
     path = D.write(dex, Path(args.out), label)
     print(f"{path}: {len(dex['laws'])} laws, {len(dex['top'])} in the top, {len(dex['regions'])} regions, "
           f"{len(dex['chains'])} chains, from {len(dex['sources'])} sources"
           + (f", read again to N={dex['verify_to']:,}" if dex.get("verify_to") else ""))
+    if healed is not None:
+        log = healed["heals"]
+        tally = {}
+        for row in log["by_size"].values():
+            for name, count in row.items():
+                tally[name] = tally.get(name, 0) + count
+        print(f"  {log['record']} healed by {log['folder']}: {log['seeds']:,} seeds, "
+              + ", ".join(f"{tally.get(name, 0):,} {name}" for name in H.VERDICTS) + "; laws "
+              + ", ".join(f"{count:,} {name}" for name, count in log["law_verdicts"].items())
+              + (f"; {len(log['denied']):,} taking no reading until read again" if log["denied"] else ""))
+        if parts:
+            both, new = matched(parts, healed)
+            print(f"  classes of the healed record matched by their words: {both:,} to a class of the parts named, "
+                  f"{new:,} new")
+    table = (dex.get("classes") or {}).get("table") or {}
+    print(f"  {len(table.get('classes') or [])} classes, each with its centre and bounds "
+          f"(radius {table.get('radius')}), {int((table.get('not_classed') or {}).get('laws') or 0):,} laws not classed")
     return 0
 
 
@@ -249,7 +282,10 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="tools/dex.py")
     sub = parser.add_subparsers(dest="command", required=True)
     made = sub.add_parser("make", help="merge dexes and study bundles into one new dex")
-    made.add_argument("parts", nargs="+")
+    made.add_argument("parts", nargs="*")
+    made.add_argument("--heal", nargs=2, metavar=("RECORD", "FOLDER_DEX"),
+                      help="a record and the dex of the folder that read it again: the record healed by it (each "
+                           "seed's verdict applied) merged after the parts named, whose class numbers come first")
     made.add_argument("--out", required=True)
     made.add_argument("--label")
     made.add_argument("--science-of", help="a part whose science the dex is read under (default: this tree's)")

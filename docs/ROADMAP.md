@@ -42,6 +42,10 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 1024: **whose class numbers come first in the merge of 189 and healed 187** (advised: 189's, the
+blind mapping the merge confirms; the healed record's classes matched to them by their words, the rest new) and
+**whether a heal is applied at each write of 191's folder's dex** (advised: no; the press, `tools/dex.py make --heal`,
+read once 191 has run, so the healed dex is written once and said whole).
 Open, from 1022: **whether the push follows a law's class** (advised: no; the push is the operator's queue
 across classes and a pushed law runs where its push began; a class's own exploration is in its own campaigns).
 Open, from 1021: **which contract a folder writes its dex in** (advised: contract 4, the dex of each start, once a
@@ -337,6 +341,13 @@ by its id, its study code its history. Study 189 designed: 188's on new seeds, i
 run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998): 999 the folder's own sentences
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
+
+**Made, 1024: the heal applied and merged; each class's centre and bounds.** A record healed by the dex of the
+folder that read it again (`heal.applied`, `gsd-heal-applied-1`) merged after the parts named
+(`tools/dex.py make <parts> --heal <record> <dex>`); a dex's class register read back with its part, so the parts keep
+their numbers and the healed record's classes are matched by their words; every class row with its centre and bounds
+(`dex.class_groups`). The merge of 189 and 187 healed by 191 is this press on the host, once 191 has run and 189's
+blind mapping is confirmed. **Next**: 1025, the handover.
 
 **Made, 1023: past chains replayed onto a time grid.** A run the dex records run again from its seed and stopped
 at the quarters of its declared sweeps and each doubling to its own length (`research/replay_grid.py`,

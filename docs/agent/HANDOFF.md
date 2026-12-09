@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1023
+# Handoff: the state of GSD at build 1024
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-08 10:42: study 190
 on 1006, read at its bundle of 08:04:07Z; study 189 read at its bundle of 06:00:18Z). Each fact has one home; the last section says where.
@@ -48,7 +48,9 @@ is not run at the next size and a press of chosen starts runs in its law's own c
 start what was refused, the dex's contracts have one home and `gsd-dex-4` is freed for a dex of each start (1020).
 The certificate is audited per start and the dex of each start is contract 4 (1021). A class's zone search runs in
 its own campaigns and a class is held by its words (1022). A run the dex records replays onto a time grid, every probe
-group measured at each stop with its price (1023, `tools/record_by_replay.py`). A study is a number: the heal of dex
+group measured at each stop with its price (1023, `tools/record_by_replay.py`). A record healed by the folder that read
+it again merges with other dexes, its classes matched by their words, every class with its centre and bounds (1024,
+`tools/dex.py make --heal`); the merge of 189 and healed 187 is a host step once 191 has run. A study is a number: the heal of dex
 187 is study 191 (1007). How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
