@@ -15,6 +15,7 @@ from pathlib import Path
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.operations import focus_regions as R
 from graph_scale_dynamics.operations import law_code as LC
+from graph_scale_dynamics.scheduling.work_groups import BEHIND
 
 CONTRACT = "gsd-focus-1"
 FLAG = "study_focus"
@@ -47,7 +48,6 @@ FAILED_FLAG = "study_focus_failed"
 PARTS_FLAG = "study_focus_parts_failing"
 FAILED_BEFORE_FLAG = "study_focus_failed_before"
 TYPICAL_EVERY_SECONDS = 300.0
-BEHIND = 10_000_000_000
 BY_SCORE, BY_BUNDLE, BY_OUTLIER, BY_OPERATOR, BY_ZONE = "score", "bundle", "outlier", "operator", "zone"
 OWN_CAMPAIGN, SEEDS_CAMPAIGN = "its own campaign", "its seeds' campaign"
 SET_ASIDE_WHY = "an outlier set aside: a scoring law waits, and outliers come only once every scoring law is mapped"

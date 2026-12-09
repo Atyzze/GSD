@@ -1,4 +1,4 @@
-# Where we are, at build 1015
+# Where we are, at build 1016
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -70,8 +70,8 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **1015 read dex 187 again on the latest build and numbers classes as they were first found**: 45 minutes of study 191 here kept H1 and H2 (no seed differs at the record's length, none ran longer), 14 laws classed beside the record, 13 with the same words; a class now takes its number by its laws' first sighting (S176 before S177), a record's certified classes before its laws are read again. (1014 gave each class campaigns of its own.)
-2. **Then the handover (1016)**, as you said at 14:27, with each start judged on its own first in the plan after it, in the shape we agreed at 16:59 and 17:11. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+1. **1016 is the handover you asked for at 14:27**: the plan from 1017 (`docs/agent/PLAN_1016.md`) opens on each start judged on its own history, in the shape we agreed at 16:59 and 17:11: each start its own room in the budget, its own verdict and ladder, one ladder for all of it; a class read where every start it needs is certified, a start's three seeds its replicates, no twin added. First it measures how often the empty and random starts' disagreement is what refuses a seed. (1015 read dex 187 again here and numbers classes as first found; 1014 gave each class its own campaigns.)
+2. **After it**: refusals said in every export and the dex formats cleaned, the certificate audited per start and dex v4, a class's whole exploration in its campaigns, replay and recording, then healed 187 merged with 189. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 

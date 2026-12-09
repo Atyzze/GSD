@@ -26,7 +26,7 @@ ONE_READING = ("a law's reading at a size is, for each seed a campaign reads the
                "study: its own campaign's or another's of the same study and the same starts, the longer kept, its "
                "own on a tie; a campaign reads its own seeds only, so seed sets kept apart stay apart")
 SECOND_N, SECOND_SEEDS, SECOND_WAIT_HOURS, SECOND_AT_ONCE = 16384, 1, 6.0, 16
-ORDER = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
+ORDER = C.ORDER
 SEARCHED, SEARCHING, WAITING, PARKED = "searched", "searching", "waiting", "parked"
 _LAST: dict[str, float] = {}
 _RECORDED: dict[str, tuple[list, dict]] = {}

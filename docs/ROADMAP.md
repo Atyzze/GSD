@@ -331,6 +331,9 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1016: the handover** (the operator, 2026-12-08 14:27). The plan from 1017 is `docs/agent/PLAN_1016.md`:
+each start judged on its own history first; two constants folded into their one home.
+
 **Made, 1015: dex 187 read again on the latest build; classes numbered as first found** (the operator, 14:11).
 A class takes its number in the order its laws were first found (`names.first_known`); a record's certified classes
 are numbered before its laws are read again. Study 191's dry run on 1014 kept H1 and H2; 191 whole waits on the

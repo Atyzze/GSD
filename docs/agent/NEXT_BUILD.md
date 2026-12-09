@@ -1,61 +1,53 @@
-# The next build is 1016
+# The next build is 1017
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1016, the handover
+## Where to begin: 1017, each start its own room
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1009.md` whole**,
-`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1015_NOTES.md`, `docs/agent/PLAN_1008.md`, and `CLAUDE.md`'s rules
-for a shared repository. 871 to 1015 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open; 938 to 1015
-were delivered as their archives alone. **The operator's instructions of 2026-12-08 14:11 and 14:27 stand: build on,
-without stopping, through the handover (1016).**
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1016.md` whole**,
+`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1016_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
+871 to 1016 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open; 938 to 1016 were delivered as their
+archives alone.
 
 **What is running** (the host as of 2026-12-08 10:42): study 190 on 1006 in a folder of its own, read at its bundle of
 08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's
 word. The operator sent dex 187 (2026-12-06 21:43:56Z, 376 laws) as the reference register beside 190's bundle; it is
 not in the tree, like every bundle.
 
-**1016, the handover**: a plan from 1017 (PLAN_1016, which the handover writes) that opens on each start judged on its own,
-in the shape the operator and the session agreed at 16:59 and 17:11 (packaging apart from judging; no twin added,
-the three seeds of a start its replicates; the joint gate moved to the reading; one ladder keyed by its unit; the
-twin split's share of refusals measured first); the duplicates met, folded where no behaviour moves and listed
-where it would; `docs/agent/HANDOFF.md` and `docs/WHERE_WE_ARE.md` rewritten for a cold context.
+**1017** (`docs/agent/PLAN_1016.md`, its first row; the operator, 2026-12-08 10:42, 16:59 and 17:11). First measure,
+on 190's bundle of 08:04:07Z and 191's dry-run dex, how often the twin split (`scaleflow/equilibration.py`, `meet`
+and `pairs`) is what refuses a seed. Then give each chain its own room: `engine/chains.run_chains` gives the chains
+one room today (`work_budget` less what every chain spent), and whichever chain runs when it is spent stops the
+seed (`STOPPED_INSIDE_A_SEGMENT`, `chain_stopped`), the chains after it unrun. Each chain's room is its share of the
+seed's budget, priced from its own predicted work; a chain that spends it ends alone (`block["ended"]`, as at the
+mean-degree cap) and the rest run on. *Done when* a rehearsal shows one start's cut leaving the others certified,
+and the outputs that move are only those of seeds that met their budget, named. Frozen sources change: re-anchor.
 
-**After the handover, first** (moved there at 15:45; `docs/agent/PLAN_1009.md`; the operator, 10:42: "all starts should be considered its own unique pattern";
-"just because a law went out of budget at say the tessaeract start doesnt mean we should block the law from going
-to the next rung"). 1010 made each start's verdict readable (`certified.chain_alone`, the bundle's `held_back`).
-Now: a chain certified on its own at two checks in a row is carried while the rest run on (`engine/chains.run_chains`
-carries a chain whose block `ended`; `islands` lets the others go on, 948: the old mechanism made general); a start
-refused at N stops there while the law's other starts climb (the per-chain rungs of `Policy.every_chain`,
-`decisions/every_chain.py`, `decider._given_rungs`); each start's budget sized per phase from its own predicted
-work (`first_chunk_prediction` per chain). The class still reads only where every start it needs is certified.
-*Done when* in a rehearsal a law whose one start is refused takes its other starts to the next size, and a chain
-certified on its own stops costing work. Frozen sources change: re-anchor, name what moves.
+**The first message of a new session**: say in one sentence where the plan stands (1016 made, the handover; 1017
+in hand), and ask by name for what waits on the operator (`docs/agent/PLAN_1016.md`, its last section): study 191
+run whole on the host (about 157 core-hours); T1; 189's blind mapping confirmed; whether a find must grow from
+empty or random.
 
-**The first message of a new session**: say in one sentence where the plan stands (1015 made, the build in hand), and
-ask by name for what waits on the operator (`docs/agent/PLAN_1009.md`, its last section): study 191 on 1015 or now;
-T1; 189's blind mapping confirmed; whether a find must grow from empty or random.
+## The plan from 1017
 
-## The plan from 1010
-
-`docs/agent/PLAN_1009.md` in full; the numbers go in the order the builds are made; the operator's points of a day come
+`docs/agent/PLAN_1016.md` in full; the numbers go in the order the builds are made; the operator's points of a day come
 first; a file is asked for by name, a command never; each build folds the duplicates it meets in the parts it touches
-and names them in its notes (the operator, 10:15).
+and names them in its notes (the operator, 2026-12-08 10:15). 1002 to 1016: `docs/agent/PLAN_1009.md` and the notes.
 
 | build | what | done when |
 |---|---|---|
-| 1002 to 1008 | the plan from 1002, its handover, and the operator's Home points of 2026-12-08 | made |
-| 1009 | **The budget by phase; one budget computed once; the push holds at a refused size and runs no seed twice** | made |
-| 1010 | **Each start's own verdict, recorded and read** | made |
-| 1011 | **Home reads the blind draw, Now researching the whole fleet; the Top 100's one checkbox** | made |
-| 1012 | **Top lists the classes by their central law's highest N; the Explorer stays, per law** | made |
-| 1013 | **A class keeps its number** | made |
-| 1014 | **A dedicated campaign per class, its law's origin kept (the blind draw, campaign 0)** | made |
-| 1015 | **Dex 187 healed and integrated into the latest build** (made) | dex 187 read in, healed, its classes in the register |
-| 1016 | **The handover** | a cold context starts at 1017 |
-| from 1017 | **Each start judged on its own** (the handover's plan) | a law's other starts climb past its one refused start |
+| 1009 to 1016 | the budget by phase, each start's verdict, Home and Top, the register, a class's campaigns, dex 187 read again, the handover | made |
+| 1017 | **Each start its own room** | one start's cut leaves the others certified |
+| 1018 | **Each start its own verdict and ladder** | a law's other starts climb past its one refused start |
+| 1019 | **One ladder, keyed by its unit** | no campaign of chosen starts is made |
+| 1020 | **Refusals in every export, the dex formats cleaned** | one module names every dex contract |
+| 1021 | **The certificate audited per start; dex v4 per start** | a dex of contract 4 written and read back |
+| 1022 | **The class's whole exploration in its campaigns** | a class's every run in its own campaigns |
+| 1023 | **Replay onto a time grid; the recording made general** | |
+| 1024 | **Dex 187 healed and 189 merged** | the merged dex written |
+| 1025 | **The handover** | a cold context starts at 1026 |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
