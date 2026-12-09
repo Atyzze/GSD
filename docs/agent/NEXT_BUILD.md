@@ -8,8 +8,11 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1016.md` whole**,
 `docs/build_notes/BUILD1009_NOTES.md` to `BUILD1016_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1016 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open; 938 to 1016 were delivered as their
-archives alone.
+871 to 1016 are made and on `main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from `build-996` as #99,
+997 to 1016 from `build-1016` as #102 on 2026-12-09 (one commit for 997 to 1007, the tree of 1007's archive, then one
+commit a build). **Start from `main`**, not from the archive GSD1016: the archive lacks what `main` holds beside it
+(`import/README.md`, the lessons and history of 983 to 1016 on GitHub, the GitHub accounts in the notes of 984, 990,
+996 and 1016). A build goes up as its own branch and pull request once its gate passes.
 
 **What is running** (the host as of 2026-12-08 10:42): study 190 on 1006 in a folder of its own, read at its bundle of
 08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's

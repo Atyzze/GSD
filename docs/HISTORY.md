@@ -2735,6 +2735,10 @@ made; a time without a Z is the operator's local time.
   answered from the code (`docs/agent/PLAN_1009.md`, "The certificate as it stands"). Made: 1009 (the budget by
   phase, one budget computed once, the push held to C7); planned: each start its own (1010), per-start budgets from
   predicted work (1011), the dex formats cleaned (1012), the duplicates met listed in the plan.
+* **997 to 1016 on GitHub** (2026-12-09 07:34: "Can you update the github too, make the needed pull requests and
+  merge it"). None had been pushed: both sessions worked from 996's archive and their pages kept its account of
+  GitHub. They went up together as `build-1016` on `main` at 996, one commit for 997 to 1007 and one a build from
+  1008, with what `main` gained after 996's archive kept, as #102, merged at the operator's word.
 * **Each start judged on its own history** (2026-12-08 16:59 and 17:11), after the per-start ladder was moved past
   the handover (the session's message of 15:45): "its indeed a ton of work to suddenly consider each start as being
   worthy of being its own full chain that can pass the gates on its own history instead of being grouped together,

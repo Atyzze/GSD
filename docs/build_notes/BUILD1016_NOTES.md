@@ -42,6 +42,17 @@ focus's state after its first law.
 No test changed: the folded names are still read where they were (`focus.BEHIND`, `dex_groups.ORDER`); the documents'
 tests hold the plan's links, the read-first set's size and the next build's name.
 
+## On GitHub
+
+997 to 1016 were made from 996's archive, 997 to 1007 in the session before this one, where the repository was not
+read until the operator asked (2026-12-09 07:34: "Can you update the github too, make the needed pull requests and
+merge it"); their pages kept 996's archive's account of GitHub (871 to 927 on `main`, 928 to 937 open) while `main`
+held 996 (#99, #100). They went up together as `build-1016` on `main` at 996: one commit for 997 to 1007 (the tree of
+1007's archive; those builds' own commits were not kept), then one commit a build from 1008 to 1016, each with what
+`main` gained after 996's archive kept (`import/README.md`, the lessons and history of 983 to 996 on GitHub, the
+GitHub accounts in the notes of 984, 990 and 996), the pages' account of GitHub mended on top, as #102, merged at
+the operator's word.
+
 ## Verification
 
 5093 passed, 41 skipped in 1602.50s (3 lanes at once)

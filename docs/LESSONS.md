@@ -37,6 +37,18 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 1008 to 1016
+
+* **An archive's lessons about GitHub are on `main`, not in the archive.** 997 to 1016 repeated 996's archive's
+  account of GitHub (871 to 927 on `main`) while `main` held 996, for the third time: the lessons that say "read the
+  remote before writing about it" and "an archive does not carry what its pull request was corrected with" were on
+  `main` alone, so no session from an archive could read them. The pages now say to start from `main`; a session
+  that has only an archive reads `main`'s `docs/LESSONS.md` and pages first.
+* **A test that waits on the clock fails under load.** 1014's first full lane failed in
+  `test_calibration_charges_what_cells_may_still_take.py` (an order kept by a patience of zero, three lanes on two
+  cores); alone it passed three times and the second lane passed whole. A failure that the code did not cause is run
+  again alone before it is believed, and named in the notes.
+
 ## From the session of 996 to 1007
 
 * **A file sent in the chat is checked before it is read.** The dex of 189 sent on 2026-12-08 through a mention arrived

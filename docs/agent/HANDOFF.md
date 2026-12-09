@@ -277,15 +277,21 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **Study 191**, the heal of dex 187: on 1015, so the healed dex is the first of contract 4, or now; in a folder of
-  its own. **T1**, S187-Z13-G0 to 262,144, pressed in 191's folder once its law reads again.
-* **189**: whether its blind mapping is confirmed, for the merge (1015), and whether it runs on.
+* **Study 191**, the heal of dex 187: on 1015 or later, in a folder of its own; about 157 core-hours, 9.8 hours on
+  16 workers, by its dry run at 1015. **T1**, S187-Z13-G0 to 262,144, pressed in 191's folder once its law reads again.
+* **189**: whether its blind mapping is confirmed, for the merge (1024), and whether it runs on.
 * **The score**: it credits a start kept (855 of 866 of 189's finds); whether a find should need growth from empty or
   random is theirs to decide, and a score changes on their word alone.
 * The questions asked before 1007, most answered or overtaken: `docs/agent/HANDOFF_STORY.md`, "What waited at 1006";
   the ones still open are in `docs/ROADMAP.md`, "Questions for the operator".
 
 Builds go on without them while nothing waits on them.
+
+* **The pull requests**: 902 to 1016 are merged, as #44 to #99 and #102 (985 to 990 from `build-990` as #98, 991 to
+  996 from `build-996` as #99, 997 to 1016 from `build-1016` as #102 on 2026-12-09 at the operator's word: one
+  commit for 997 to 1007, the tree of 1007's archive, and one a build from 1008, each with what `main` gained after
+  996's archive kept). The archives of 997 to 1016 carried 996's archive's account of GitHub until then; `main` holds
+  the corrected pages, so a context starts from `main`.
 
 ## Where everything else lives
 
