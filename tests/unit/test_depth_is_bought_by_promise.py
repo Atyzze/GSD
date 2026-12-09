@@ -243,7 +243,7 @@ def test_a_shape_buy_runs_with_twice_its_budget():
     apply(store, "1", chosen(FS.SHAPE, at_n=4096, next_n=16384), EVERY)
     apply(store, "1", chosen(FS.APART, at_n=4096, next_n=16384, priority=2), EVERY)
     (_, shape), (_, apart) = store.calls
-    assert shape["budget_scale"] == 2.0 and shape["work_budget"] == 2 * EVERY.work_budget(16384)
+    assert shape["budget_scale"] == 2.0 and "work_budget" not in shape
     assert "budget_scale" not in apart
 
 

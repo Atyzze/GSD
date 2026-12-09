@@ -236,6 +236,12 @@ function rungLadderRow(){
     const k=+r.work_past_own||0;
     return k?`<small class=ladder-share>\u2191${esc(k)} past</small>`:'';
   };
+  const pricedCell=r=>{
+    const cap=Number(r.work_budget);
+    if(!isFinite(cap)||cap<=0) return '';
+    const k=Object.entries(r.work_by_budget||{}).reduce((a,[b,c])=>a+(Number(b)>cap?(+c||0):0),0);
+    return k?`<small class=ladder-share>${esc(k)} priced</small>`:'';
+  };
   const lawsCell=(r,laws,strong)=>strong?count(r[laws]):plain(r[laws]);
   const timeBand=r=>{
     const cells=[r.min_seconds, r.median_seconds, r.p95_seconds, r.max_seconds].map(bandSecs);
@@ -289,8 +295,8 @@ function rungLadderRow(){
      cell:r=>plain(kindAt(r,kind)), foot:()=>`<b>${esc(kindAll(kind))}</b>`})):[]),
     ...(sel?[{g:'stop', head:'total', title:'Laws of the selection stopped at this N by any rule: broke, no d, known and cost; cut is not in it.',
      cell:r=>plain(stoppedAt(r)), foot:()=>`<b>${esc([...ruleCount.values()].reduce((a,v)=>a+v,0))}</b>`}]:[]),
-    {g:'stop', head:'cut', title:'Laws with a seed cut by its work budget at this N; under it \u2191 the seeds past their own budget in a first chunk, priced before the size is bought.',
-     cell:r=>{const n=+r.budget_ended_laws||0;return (n?lawsCell(r,'budget_ended_laws',false):((+r.graphs||0)?'<span class=muted>0</span>':em))+pastCell(r);},
+    {g:'stop', head:'cut', title:'Laws with a seed cut by its work budget at this N; \u2191 the seeds past their own budget in a first chunk; priced, class work run on a budget its seeds priced.',
+     cell:r=>{const n=+r.budget_ended_laws||0;return (n?lawsCell(r,'budget_ended_laws',false):((+r.graphs||0)?'<span class=muted>0</span>':em))+pastCell(r)+pricedCell(r);},
      foot:()=>`<b>${esc(sum('budget_ended_laws'))}</b>`},
     {g:'evolve', head:'running', w:56, title:'Laws with a seed being evolved or probed at this N right now: the worker that grows a seed probes it at once.',
      cell:r=>`${(+r.running_laws||0)+(+r.analysing_laws||0)?`<b>${esc((+r.running_laws||0)+(+r.analysing_laws||0))}</b>`:'<span class=muted>0</span>'}`+bar((+r.running||0)+(+r.analysing||0),maxEvolve,'live'),

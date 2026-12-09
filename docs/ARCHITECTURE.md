@@ -177,7 +177,9 @@ the ETAs only (`limits.estimated_seconds`); the pages show each size's budget in
 worker and the analyzer have no watchdog: a lost or hung process is the fleet's heartbeat and lease to catch. A
 design's ladder gives `budgets` (`[[n, units], ...]`), which `scheduling/ladder_spec.engine_ladder` writes; a law
 bought depth on merit gets `merit_budget_scale` (2) times the size's budget (`depth.budget_scale`), carried on its
-jobs and its decision's facts.
+jobs and its decision's facts, outside the blind draw (1009: in a blind campaign every scale is 1). A job's budget is
+computed in one place, `enqueue_simulation_rung`, from the size's budget and the scale its caller passes; the decider,
+the push, the dex check and a press pass the scale alone (five places computed it before 1009).
 
 ## Memory admission (`scheduling/memory.py`)
 
@@ -1173,7 +1175,8 @@ too. **Since 955 a law runs the record's longer chain before it is judged** (`de
 (`sweeps_multiplier`) than the dex campaign ran, on seeds the campaign ran, the law (decided `ladder_complete`, or still
 running) is taken up again through the store (`set_law_state(done_ok=True)`, `EXTENDING`, rule `longer_chain`) and
 that rung bought once more at the record's length on those seeds, through the store's own longer chain
-(`DecisionStore.enqueue_seeds(longer_to=)`, stage `longer`, the engine's `longer_chain_budget_scale`); the state's `dex_check.longer` keeps what was bought, and the law is judged once those
+(`DecisionStore.enqueue_seeds(longer_to=)`, stage `longer`, at the engine's price for the law's rung,
+`engine.longer_chain_scale` on `DecisionStore.rung_of`, since 1009); the state's `dex_check.longer` keeps what was bought, and the law is judged once those
 seeds have run, on both lengths, its reading taking each seed's longest run (`select_best_runs`). Before 955 the dex
 campaign's last rung closed a law before the engine's longer-chain rule was reached, and 186 read 107 of 185's laws on
 shorter chains than 185 had. In a study that verifies its dex first its laws are read in term set by term set, the largest first
@@ -1429,6 +1432,12 @@ its slowest by the most, each step held between N and N cubed (`TIME_LEAST`, `TI
 last step, its run's share of the typical kept from that size. The page's *time a seed* and its growth read it, the
 progress column counts down from it (`push.runs(windows=)`: each live seed's `window_left`, the size's `left_window`
 and `ends_window_utc`), and the Top page's rung table shows the same numbers.
+**Since 1009 the push climbs only on a size read** (C7; `push_ladder.read_at`): a size's seeds are read where they
+ran, its own rung and each campaign's whose seeds it keeps; at its own refused size it orders the engine's longer
+chain through the decider (`_held_at`, recorded in its campaign's trail), and at a size refused where it kept its
+seeds, or after its longer chain, it ends there with the refusal's words, its law's state ended with it (`_end`).
+A seed queued or running elsewhere under the same chains is taken (`kept_runs.elsewhere(in_flight=True)`): the push
+lets its own queued copy go and waits for it.
 **Since 960 every column of a row reads the same seeds** (`push.counted`, `push.COUNTED_WORDS`): where the push
 climbs, its own campaign's seeds and those another campaign ran under the same execution, which it keeps
 (`kept_runs.elsewhere`, matched by `job_id`); elsewhere every seed of the law, one run a seed, the furthest on.

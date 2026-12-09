@@ -154,7 +154,7 @@ def _store(state="EXTENDING", law=LAW):
 
 def _rung_with_one_seed_cancelled(store, repo):
     policy = store.policy
-    assert store.enqueue_seeds(CAMPAIGN, LAW, N, seeds=policy.seeds, work_budget=policy.work_budget(N),
+    assert store.enqueue_seeds(CAMPAIGN, LAW, N, seeds=policy.seeds,
                                queue_order=D.QUEUE_ORDER["base"]) == policy.seeds
     repo.conn.execute("UPDATE jobs SET status='done' WHERE seed IN (0,1)")
     repo.conn.execute("UPDATE jobs SET status='cancelled' WHERE seed=2")

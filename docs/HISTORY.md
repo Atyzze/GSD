@@ -2721,6 +2721,20 @@ made; a time without a Z is the operator's local time.
   know". 09:52, of the three rows: "the explorer overview was to be retired anyway". Answered: the three rows are
   one law in three campaigns, with two faults under them (seeds run twice, a state left running); the budget held
   whole from 1009 unless they say otherwise. Made: 1008 (Home), the plan from 1009 (`docs/agent/PLAN_1008.md`).
+* **The budget by phase; each start its own; the duplicates** (2026-12-08 10:15 to 10:42, with dex 187 of
+  2026-12-06 21:43:59Z sent at 10:42 as the reference register). 10:15, of `gsd-dex-4` taken by another format: "that
+  requires a deeper cleanup ... I feel like theres loads of redundant multiple implementations of the same underlying
+  principles ... definitely also something to watch out for as you go through the codebase". 10:16: "in the blind
+  draws phase this is acceptable, it is only during the classifying that we have a zero tolerance for chains not
+  being absolutely fully thermalized". 10:42: "it makes no sense to apply a fixed budget accross all starts, the budget
+  should be sized per phase (initial blind vs classifying work) and start and adjust as needed to waste the least time
+  possible by relying on eta predictions"; "all starts should be considered its own unique pattern and its other
+  starts are merely neighbors to help inform"; of the blind draw, "we can always do a specific selection on those that
+  were aborted before they finalized (underthermalized/uncertified) and run those specifically deeper"; and "how are
+  we currently determining when a chain has properly thermalized? and what specficially makes it certificate pass?",
+  answered from the code (`docs/agent/PLAN_1009.md`, "The certificate as it stands"). Made: 1009 (the budget by
+  phase, one budget computed once, the push held to C7); planned: each start its own (1010), per-start budgets from
+  predicted work (1011), the dex formats cleaned (1012), the duplicates met listed in the plan.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

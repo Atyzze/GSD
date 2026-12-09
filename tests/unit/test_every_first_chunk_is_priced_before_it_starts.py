@@ -30,6 +30,9 @@ class Repo:
     def set_flag(self, key, value):
         self.flags[key] = value
 
+    def candidate(self, law, campaign_id):
+        return None
+
 
 def _rows(units_a_move: float, moves: int = 100) -> dict:
     seed = {"first_chunk_units": int(units_a_move * moves), "first_chunk_moves": moves, "first_multiplier": 1}
@@ -70,6 +73,7 @@ def test_the_push_s_ladder_ends_a_law_at_the_size_below_a_first_chunk_priced_ove
     monkeypatch.setattr(push_ladder, "_held", lambda *_a: None)
     monkeypatch.setattr(push_ladder, "trim", lambda *_a, **_k: 0)
     monkeypatch.setattr(push_ladder, "rungs", lambda *_a, **_k: {4096: dict(done), 16384: dict(done)})
+    monkeypatch.setattr(push_ladder, "read_at", lambda *_a, **_k: {"state": push_ladder.READ})
     monkeypatch.setattr(push_ladder, "_ladder", lambda *_a: [64, 256, 1024, 4096, 16384, 65536])
     monkeypatch.setattr(push, "ceiling_of", lambda *_a: 1_048_576)
     monkeypatch.setattr(push_ladder, "room_of", lambda *_a: 64 * 1024 ** 3)

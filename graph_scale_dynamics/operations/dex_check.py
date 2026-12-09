@@ -336,20 +336,18 @@ def longer_owed(recorded_rows: list[dict], own: list[dict], laws: list[str], lev
 
 def buy_longer(repo, campaign_id: str, law: str, n: int, sweeps: int, seeds: list[int], *,
                by: str = "the dex check") -> int | None:
-    from graph_scale_dynamics.decisions.engine import Policy
+    from graph_scale_dynamics.decisions.engine import Policy, longer_chain_scale
     from graph_scale_dynamics.domain.model import RUNNING_CANDIDATE_STATES, CandidateState
     from graph_scale_dynamics.operations import push_ladder
-    from graph_scale_dynamics.scheduling.limits import work_budget
     store = push_ladder._store(repo, str(campaign_id))
     state = store._law_state(str(campaign_id), str(law))
     if state != CandidateState.DONE.value and state not in RUNNING_CANDIDATE_STATES:
         return None
-    scale = float(Policy.from_spec(store.spec).longer_chain_budget_scale)
+    scale = longer_chain_scale(store.rung_of(str(campaign_id), str(law), int(n)), Policy.from_spec(store.spec))
     with store.one_transaction():
         store.set_law_state(str(campaign_id), str(law), CandidateState.EXTENDING.value, rule=LONGER_RULE,
                             next_n=int(n), done_ok=True)
-        return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=len(seeds),
-                                       work_budget=int(work_budget(store.spec, int(n)) * scale), queue_order=0,
+        return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=len(seeds), queue_order=0,
                                        longer=True, longer_to=int(sweeps), budget_scale=scale,
                                        named=[int(seed) for seed in seeds], by=by) or 0)
 

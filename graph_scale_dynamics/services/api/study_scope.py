@@ -16,7 +16,7 @@ CONTRACT = "gsd-study-scope-1"
 TOP = 100
 _LADDER_ADDS = ("abandoned", "analysing", "attempts", "chains", "completed", "done_without_artifact", "graphs",
                 "interrupted", "budget_ended_seeds", "budget_ended_laws", "running_laws", "queued_laws", "running_graphs",
-                "work_past_own", "work_first_past_own",
+                "work_past_own", "work_first_past_own", "work_by_budget",
                 "running_memory_bytes",
                 "analysing_laws", "queued_analyses_laws",
                 "interrupted_seconds", "kappa_timed_measurements", "laws", "measured", "memory_timed_attempts",

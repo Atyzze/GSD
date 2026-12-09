@@ -86,7 +86,8 @@ seeds ran past the mean-degree cap still reads `full`: the cap is what was measu
 ## Made in 991 and 992
 
 - **991**: C5 (zero temperature doubles; the confirming chunk fits; T2) and C7 (a refused rung holds the ladder and
-  runs a longer chain from each seed's saved state), `docs/build_notes/BUILD991_NOTES.md`.
+  runs a longer chain from each seed's saved state), `docs/build_notes/BUILD991_NOTES.md`. The push held to C7 at
+  1009: it climbs only on a size read, and at its refused size orders the engine's longer chain.
 - **992**: C10, R5 and T7 audited on known answers (`docs/readings/certificate_audit_1_judged.md`). **C10: too strict.**
   A law whose stationary graph is known exactly (edge_count alone, G(n, p)) reached its answer in all 54 runs and was
   certified in 8: each chain's effective samples were counted over the last chunk alone, often a few dozen sweeps.

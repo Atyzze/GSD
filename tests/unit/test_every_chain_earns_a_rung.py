@@ -42,7 +42,7 @@ class FakeStore:
     def seed_rows(self, campaign_id, law):
         return {}
 
-    def enqueue_seeds(self, campaign_id, law, n, *, seeds, work_budget, queue_order, **_scale):
+    def enqueue_seeds(self, campaign_id, law, n, *, seeds, queue_order, **_scale):
         self.jobs.append((law, n, queue_order))
         return seeds
 

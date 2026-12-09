@@ -149,6 +149,12 @@ own in its ladder's `budgets`. No clock ends a seed: the run is cut at its budge
 and the next chunk's, predicted from the last chunk's work a move, would pass it, and since 840 inside a chunk that
 passes it all the same (reason `budget` both ways); its chains are read where its last whole chunk ended and the rung
 decided as any other; a seed that ended there is the same on any machine, only slower or faster to compute. A rung bought on the law's own reading runs at twice its budget (`merit_budget_scale`).
+**The budget by phase** (1009; the operator, 2026-12-08 10:16: an uncertified chain is acceptable in the blind draw,
+none in classifying). A campaign is the blind draw by its design alone (`engine.blind_draw`: kind `blind` or group A,
+`Policy.blind_draw`): there the size's budget is a maximum, every buy runs on it (`depth.budget_scale` 1), and a
+longer chain at a refused size is bought only where its price from its own seeds fits it (`budget_gate` at scale 1),
+else the law parks `over_budget` with the units the longer chain needs. Class work, the push and the dex check run
+it at the price its own seeds give (`engine.longer_chain_scale`), counted apart on the ladder (`priced`).
 A seed resumed from its last saved chunk counts the work before that save once, as its accounting is cumulative.
 Every decision records how much of its budget each seed used (`facts.budget_use`; `facts.budget_ended`, which seeds
 ended at it), and report 28 bands the seeds (under 1%, 1-10%, 10-50%, 50-100%, reached) by where the engine lands each

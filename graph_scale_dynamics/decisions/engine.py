@@ -100,18 +100,20 @@ class Policy:
     learn_in_batches_of: int = 100
     first_multipliers: tuple = ()
     one_shot_cap: int = 64
+    blind_draw: bool = False
     spec_decides: str = ""
 
     @classmethod
     def from_spec(cls, spec: dict) -> "Policy":
         block = in_today_s_fields((((spec or {}).get("engine") or {}).get("policy")) or {})
-        known = {f.name for f in fields(cls)} - {"spec_decides", "first_multipliers", "one_shot_cap"}
+        known = {f.name for f in fields(cls)} - {"spec_decides", "first_multipliers", "one_shot_cap", "blind_draw"}
         unknown = sorted(set(block) - known)
         if unknown:
             raise ValueError(f"engine.policy declares fields the engine does not have: {unknown}")
         freeze = lambda v: tuple(freeze(x) for x in v) if isinstance(v, (list, tuple)) else v
         return cls(**{key: freeze(value) for key, value in block.items()}, spec_decides=spec_decides(spec),
-                   first_multipliers=first_multipliers_of(spec), one_shot_cap=one_shot_cap_of(spec))
+                   first_multipliers=first_multipliers_of(spec), one_shot_cap=one_shot_cap_of(spec),
+                   blind_draw=blind_draw(spec))
 
     def first_multiplier(self, n: int) -> int:
         return int(dict(self.first_multipliers).get(int(n), 1))
@@ -246,6 +248,11 @@ class Decision:
         return out
 
 
+def blind_draw(spec: dict | None) -> bool:
+    design = (spec or {}).get("study_design") or {}
+    return design.get("kind") == "blind" or design.get("group") == "A"
+
+
 def first_multipliers_of(spec: dict | None) -> tuple:
     declared = ((spec or {}).get("policy") or {}).get("initial_sweeps_multiplier")
     if not isinstance(declared, dict):
@@ -278,7 +285,7 @@ def in_today_s_fields(block: dict) -> dict:
     return {FORMER_FIELDS.get(key, key): value for key, value in dict(block or {}).items()}
 SET_FIELDS = (("fact_sizes_in_a_row", 0), ("one_die", False), ("nothing_read_piece_share", 0.0),
               ("cut_gate", False), ("longer_chain_budget_scale", 1.0), ("ledger_counts_priced", False),
-              ("one_shot_cap", 64))
+              ("one_shot_cap", 64), ("blind_draw", False))
 SPEC_DECIDES_WHEN = ("hold_structure", "lattice_chains_meet")
 SPEC_DECIDES_SAMPLING = ("required_consecutive_passes", "max_sweeps_multiplier", "given_starts", "given_start",
                          "given_start_by_law", "given_start_rule", "one_shot", "hold_structure",
@@ -502,6 +509,14 @@ def longer_chain_needs(rung: Rung, policy: Policy) -> dict:
             "rate_a_multiplier": int(math.ceil(max(rates))) if rates else None}
 
 
+def longer_chain_scale(rung: Rung | None, policy: Policy) -> float:
+    if policy.blind_draw:
+        return 1.0
+    if rung is None:
+        return float(policy.longer_chain_budget_scale)
+    return float(longer_chain_needs(rung, policy)["budget_scale"])
+
+
 def at_a_refused_rung(law: str, rungs, policy: Policy, notes=()) -> "Decision | None":
     rung = refused_rung(rungs)
     if rung is None:
@@ -581,6 +596,10 @@ def decide(law: str, rungs, policy: Policy = Policy(), *, failed_seeds: dict | N
                        deep_lane_in_flight=deep_lane_in_flight, failed_analyses=failed_analyses,
                        evidence_failed=evidence_failed, graphs_to_n=graphs_to_n, past_budget_seeds=past_budget_seeds)
     if held_at_a_refused_rung(decision):
+        if policy.blind_draw and decision.rule == LONGER_CHAIN:
+            below = sorted((rung for rung in rungs or () if int(rung.n) <= int(decision.next_n)),
+                           key=lambda r: r.n)
+            decision = budget_gate(law, decision, below, policy, 1.0)
         return _with_lane(decision, policy, standing)
     rungs = read_rungs(rungs, policy)
     decision = _salt(law, policy, decision, deep_lane_in_flight, rungs=rungs)

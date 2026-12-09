@@ -63,8 +63,9 @@ def test_the_rung_carries_its_refusal_only_when_d_s_did_not_read():
 
 def test_the_decider_asks_the_store_for_the_longer_chain():
     class Store(FakeStore):
-        def enqueue_seeds(self, campaign_id, law, n, *, seeds, work_budget, queue_order, longer=False, **_scale):
-            self.jobs.append((law, n, seeds, work_budget, queue_order, longer))
+        def enqueue_seeds(self, campaign_id, law, n, *, seeds, queue_order, longer=False, **scale):
+            self.jobs.append((law, n, seeds, int(Policy().work_budget(n) * scale.get("budget_scale", 1.0)),
+                              queue_order, longer))
             return seeds
 
     cells = {n: dict(entry(2.5), d_s_bucket=(NEVER if n >= 1024 else None)) for n in (64, 256, 1024, 4096)}

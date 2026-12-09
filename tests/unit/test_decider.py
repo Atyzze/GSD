@@ -33,8 +33,8 @@ class FakeStore:
     def seed_rows(self, campaign_id, law):
         return self.seeds.get(law, {})
 
-    def enqueue_seeds(self, campaign_id, law, n, *, seeds, work_budget, queue_order, **_scale):
-        self.jobs.append((law, n, seeds, work_budget, queue_order))
+    def enqueue_seeds(self, campaign_id, law, n, *, seeds, queue_order, **scale):
+        self.jobs.append((law, n, seeds, int(POLICY.work_budget(n) * scale.get("budget_scale", 1.0)), queue_order))
         return seeds
 
     def set_law_state(self, campaign_id, law, state, *, rule, next_n):

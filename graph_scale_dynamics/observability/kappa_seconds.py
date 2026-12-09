@@ -94,6 +94,8 @@ def note_work(state: dict, n: int, work, *, budget=None, first=None) -> None:
     if own:
         rung["work_most_share"] = round(max(float(rung.get("work_most_share") or 0.0), units / own), 4)
         rung["work_budgets"] = sorted(set(rung.get("work_budgets") or []) | {own})
+        counts = rung.setdefault("work_by_budget", {})
+        counts[str(own)] = int(counts.get(str(own)) or 0) + 1
         if units > own:
             rung["work_past_own"] = int(rung.get("work_past_own") or 0) + 1
         if first_units is not None and first_units > own:
@@ -132,6 +134,7 @@ def ladder_cells(repo, campaign_id: str) -> dict[int, dict]:
                        "work_units_most": rung.get("work_most"), "work_seeds_read": int(rung.get("work_seeds") or 0),
                        "work_most_share": rung.get("work_most_share"),
                        "work_budgets": list(rung.get("work_budgets") or []),
+                       "work_by_budget": dict(rung.get("work_by_budget") or {}),
                        "work_past_own": int(rung.get("work_past_own") or 0),
                        "work_first_past_own": int(rung.get("work_first_past_own") or 0),
                        **work_band(rung)}

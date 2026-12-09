@@ -2323,7 +2323,8 @@ check('919: the ladder\u2019s work is one column of five numbers, 5% / median / 
       work_units_most: 1580000000000, work_seeds_read: 27 },
     { n: 16384, laws: 3, graphs: 72, completed: 72, chains_per_seed: 8, seeds_per_law: 3, median_seconds: 110.0, max_seconds: 660.0,
       work_budget: 8000000000000, work_units_p05: 700000000000, work_units_median: 2500000000000, work_units_p95: 8000000000000,
-      work_units_most: 8000000000000, work_seeds_read: 9, budget_ended_seeds: 2 },
+      work_units_most: 8000000000000, work_seeds_read: 9, budget_ended_seeds: 2,
+      work_by_budget: { 8000000000000: 7, 20000000000000: 2 } },
     { n: 65536, laws: 1, graphs: 24, completed: 24, chains_per_seed: 8, seeds_per_law: 3, median_seconds: 900.0, max_seconds: 1200.0,
       work_budget: 24000000000000, work_units_p05: 3000000000000, work_units_median: 6000000000000, work_units_p95: 9000000000000,
       work_units_most: 30000000000000, work_seeds_read: 3, work_past_own: 1, work_first_past_own: 1 },
@@ -2335,6 +2336,9 @@ check('919: the ladder\u2019s work is one column of five numbers, 5% / median / 
   if (/class=warn>[^<]*T|\u25b2/.test(html)) throw new Error('942: the work column is still lit, or marks a cut the cut column says');
   if (!/\u21911 past<\/small>/.test(html) || !html.includes('the seeds past their own budget in a first chunk')) throw new Error('942: a seed past its own budget is not counted under cut');
   if (/>budget<|>most used</.test(html)) throw new Error('the two older columns are still drawn');
+  if (!/>2 priced<\/small>/.test(html) || !html.includes('class work run on a budget its seeds priced')) {
+    throw new Error('1009: the runs of class work under a priced budget are not counted apart from the size\'s budget');
+  }
   const widths = [...html.matchAll(/<col style="width:(\d+)px">/g)].map((m) => +m[1]);
   if (widths.reduce((a, b) => a + b, 0) > 1650) throw new Error(`the ladder is wider than a laptop screen: ${widths.reduce((a, b) => a + b, 0)} px`);
 });
