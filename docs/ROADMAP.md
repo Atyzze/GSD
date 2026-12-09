@@ -42,6 +42,8 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 1022: **whether the push follows a law's class** (advised: no; the push is the operator's queue
+across classes and a pushed law runs where its push began; a class's own exploration is in its own campaigns).
 Open, from 1021: **which contract a folder writes its dex in** (advised: contract 4, the dex of each start, once a
 host bundle of 1021 or later has been read with it; until then contract 3, as today). From 1017: **whether the twin
 split keeps gating** (advised: it gates until a bundle of 1017 or later reads its share at 1,024 to 16,384 by
@@ -335,6 +337,10 @@ by its id, its study code its history. Study 189 designed: 188's on new seeds, i
 run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998): 999 the folder's own sentences
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
+
+**Made, 1022: a class's whole exploration in its own campaigns.** The zone's edges and verification made for the
+class in focus; a class held by its words; the Explorer naming a law's class campaigns. **Next**: 1023, past chains
+replayed onto a time grid.
 
 **Made, 1021: the certificate audited per start, the dex of each start.** Part K run again per start: 416 of 432
 starts certify on their own, 47 of 54 seeds; `gsd-dex-4` is the rooted 3 with each start's verdict at each size.

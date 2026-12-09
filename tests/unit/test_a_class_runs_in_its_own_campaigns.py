@@ -59,3 +59,67 @@ def test_a_class_s_first_law_makes_its_own_campaigns_and_keeps_where_it_was_foun
 def test_a_repo_that_makes_no_campaigns_leaves_the_focus_as_it_is():
     state = {"study": "9", "campaigns": {"N": "11", "S": "12"}, "events": []}
     assert focus.class_campaigns(object(), state, "aaaa1", "0") == {} and state["campaigns"] == {"N": "11", "S": "12"}
+
+
+class _Named(_Repo):
+    def __init__(self, numbers, register):
+        super().__init__(numbers)
+        self.register = register
+
+    def get_flag(self, name, default=""):
+        if name == names.FLAG:
+            return json.dumps(self.register)
+        return super().get_flag(name, default)
+
+
+WORDS = "kept|kept|melts|melts|kept|kept|another|another"
+
+
+def test_a_class_is_keyed_by_its_words_and_named_by_its_number(monkeypatch):
+    repo = _Named({"aaaa1": 4}, {"contract": names.CONTRACT, names.NUMBERED: {WORDS: 4}})
+    made = _made(monkeypatch, repo)
+    state = {"study": "9", "campaigns": {"N": "11", "S": "12"}, "events": []}
+    held = focus.class_campaigns(repo, state, "aaaa1", "0")
+    assert set(held) == {focus.SHARED, WORDS} and state[focus.IN_FOCUS] == WORDS
+    assert repo.specs[made[0][0]]["name"].startswith("study 9: C4, its first law")
+    before = {"study": "9", "campaigns": {"N": "11", "S": "12"}, "events": [],
+              "class_campaigns": {focus.SHARED: {"campaigns": {"N": "11", "S": "12"}},
+                                  "C4": {"campaigns": {"N": "30", "S": "31"}, "law": "aaaa1", "origin": "0"}}}
+    again = focus.class_campaigns(repo, before, "aaaa1", "0")
+    assert "C4" not in again and again[WORDS]["campaigns"] == {"N": "30", "S": "31"}, (
+        "a class held under its number before 1022 is held under its words, its campaigns kept")
+    assert len(made) == 2
+
+
+def test_the_zone_search_s_campaigns_are_the_class_s_own(monkeypatch):
+    repo = _Repo({"aaaa1": 4, "cccc3": 5})
+    _made(monkeypatch, repo)
+    state = {"study": "9", "campaigns": {"N": "11", "S": "12", "E": "17", "V": "18", "P": "19"}, "events": []}
+    held = focus.class_campaigns(repo, state, "aaaa1", "0")
+    assert held[focus.SHARED]["campaigns"] == {"N": "11", "S": "12", "E": "17", "V": "18"}
+    assert "E" not in state["campaigns"] and "V" not in state["campaigns"], "made again for the class when first needed"
+    assert state["campaigns"]["P"] == "19", "the push stays the operator's queue across classes"
+    state["campaigns"]["E"] = "21"
+    focus.owned_by_the_class(state, "E", "21")
+    assert held["C4"]["campaigns"]["E"] == "21"
+    focus.class_campaigns(repo, state, "cccc3", "7")
+    assert "E" not in state["campaigns"] and held[focus.SHARED]["campaigns"]["E"] == "17", (
+        "another class's search starts in a campaign of its own")
+    focus.class_campaigns(repo, state, "aaaa1", "0")
+    assert state["campaigns"]["E"] == "21", "the class's search goes on where it ran"
+    assert "21" in focus.every_campaign(state)
+
+
+def test_the_explorer_names_a_law_s_class_campaigns_beside_where_it_was_found():
+    from graph_scale_dynamics.reporting import study_explorer as E
+    state = {"class_campaigns": {focus.SHARED: {"campaigns": {"N": "11", "S": "12"}},
+                                 WORDS: {"campaigns": {"N": "13", "S": "14", "E": "21"}},
+                                 "C5": {"campaigns": {"N": "15", "S": "16"}}}}
+    register = {names.NUMBERED: {WORDS: 4}}
+    found = E.class_campaigns_of(state, {"aaaa1" * 4: 4, "cccc3" * 4: 5, "dddd4" * 4: 6}, register)
+    assert found == {"aaaa1" * 4: "E 21, N 13, S 14", "cccc3" * 4: "N 15, S 16"}
+    parts = [{"campaign": {"campaign_id": "0"}, "part": {"laws": [{"id": ("aaaa1" * 4)[:16]}, {"id": "ffff"}]}}]
+    E.with_class_campaigns(parts, found)
+    data = E.document(parts, title="t", study={"study_id": "9"})
+    assert data["laws"]["class_campaigns"] == ["E 21, N 13, S 14", None] and data["laws"]["campaign"] == [0, 0]
+    assert "class_campaigns" in [field["key"] for field in data["law_fields"]]

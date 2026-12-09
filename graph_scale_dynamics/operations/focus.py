@@ -737,13 +737,36 @@ def _chosen(repo, state: dict, law: str | None, ranked: list | None = None) -> d
 
 
 CLASS_PARTS = (NEIGHBOURS, SEEDS)
+SEARCH_PARTS = ("E", "V")
 SHARED = "shared"
+IN_FOCUS = "class_in_focus"
 
 
 def class_key(repo, law: str, origin: str) -> str:
     from graph_scale_dynamics.operations import names
     number = names.law_numbers(repo).get(str(law))
-    return f"C{int(number)}" if number is not None else f"the class of {label(repo, origin, law)}"
+    if number is None:
+        return f"the class of {label(repo, origin, law)}"
+    words = [key for key, held in (names.load(repo).get(names.NUMBERED) or {}).items() if int(held) == int(number)]
+    return words[0] if words else f"C{int(number)}"
+
+
+def class_label(repo, key: str) -> str:
+    from graph_scale_dynamics.operations import names
+    number = (names.load(repo).get(names.NUMBERED) or {}).get(str(key))
+    return f"C{int(number)}" if number is not None else str(key)
+
+
+def _held_under_its_words(held: dict, key: str, label_now: str) -> None:
+    if key not in held and label_now != key and label_now in held:
+        held[key] = held.pop(label_now)
+
+
+def owned_by_the_class(state: dict, part: str, campaign_id: str) -> None:
+    key = state.get(IN_FOCUS)
+    held = (state.get("class_campaigns") or {}).get(key) if key else None
+    if held is not None:
+        held.setdefault("campaigns", {})[part] = str(campaign_id)
 
 
 def class_campaigns(repo, state: dict, law: str, origin: str) -> dict:
@@ -754,13 +777,14 @@ def class_campaigns(repo, state: dict, law: str, origin: str) -> dict:
     if SHARED not in held:
         held[SHARED] = {"campaigns": {part: str(state["campaigns"][part]) for part in CLASS_PARTS}}
     key = class_key(repo, law, origin)
+    _held_under_its_words(held, key, class_label(repo, key))
     if key not in held:
         first = label(repo, origin, law)
         made = {}
         for part in CLASS_PARTS:
             spec = deepcopy((repo.campaign(held[SHARED]["campaigns"][part]) or {}).get("spec") or {})
             group = spec.get("name", "").rsplit("(group ", 1)[-1].rstrip(")") if "(group " in spec.get("name", "") else part
-            spec["name"] = f"study {state['study']}: {key}, its first law {first} (group {group})"
+            spec["name"] = f"study {state['study']}: {class_label(repo, key)}, its first law {first} (group {group})"
             spec["description"] = (f"{spec['name']}; the class's own campaign, its first law found in campaign "
                                    f"{origin}, where it stays")
             camp = control.create_campaign(repo, spec, search_seed=_seed(state["study"], part, key),
@@ -768,8 +792,15 @@ def class_campaigns(repo, state: dict, law: str, origin: str) -> dict:
             made[part] = str(camp["campaign_id"])
         held[key] = {"campaigns": made, "law": str(law), "origin": str(origin), "began_utc": utc_now()}
         state["events"].append({"at": utc_now(), "class_campaigns": key, "law": str(law), "origin": str(origin)})
+    owned = {str(c) for name, kept in held.items() if name != SHARED for c in (kept.get("campaigns") or {}).values()}
+    for part in SEARCH_PARTS:
+        now = state["campaigns"].get(part)
+        if now is not None and str(now) not in owned and part not in held[SHARED]["campaigns"]:
+            held[SHARED]["campaigns"][part] = str(now)
+        state["campaigns"].pop(part, None)
     for part, campaign_id in held[key]["campaigns"].items():
         state["campaigns"][part] = campaign_id
+    state[IN_FOCUS] = key
     return held
 
 

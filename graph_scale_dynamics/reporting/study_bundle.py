@@ -220,11 +220,21 @@ def _explorer(repo, ready: list[dict], records: dict, read: dict, why: str | Non
     try:
         parts = [{"campaign": dict(records.get(part["campaign_id"]) or {}, label=_label(repo, part, records)),
                   "part": read[part["campaign_id"]]} for part in ready if part["campaign_id"] in read]
+        parts = E.with_class_campaigns(parts, _class_campaigns(repo))
         data = E.document(parts, title=title, calibration=calibration,
                           study={"study_id": sid, "built_utc": built, "build_number": BUILD_NUMBER})
         return E.render(data).encode("utf-8")
     except Exception as exc:
         return E.unavailable(title, f"{type(exc).__name__}: {str(exc)[:200]}").encode("utf-8")
+
+
+def _class_campaigns(repo) -> dict[str, str]:
+    from graph_scale_dynamics.operations import focus, names
+    from graph_scale_dynamics.reporting import study_explorer as E
+    try:
+        return E.class_campaigns_of(focus.load(repo), names.law_numbers(repo), names.load(repo))
+    except Exception:  # noqa: BLE001
+        return {}
 
 
 def _gate_trees(repo, ready: list[dict], records: dict, read: dict, *, sid: str, built: str):

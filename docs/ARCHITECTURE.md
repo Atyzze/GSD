@@ -2201,6 +2201,19 @@ S176C11G79, s176-c11-g79 and C11-G79 alike.
 the decider takes it in `docs/DECISIONS.md`, "A law run on by word"); once named, it lists each law as waiting, running
 on or settled again with its latest decision, and "name no more" clears the flag, a law already run on going on.
 
+**A class's own campaigns** (1014, 1022; `focus.class_campaigns`). When the focus first takes a law of a class, the
+class gets its own neighbourhoods (N) and seeds (S) campaigns, copies of the focus's own, named by the class's number
+and its first law, the law kept in the campaign it was found in. Since 1022 the zone's search is the class's too: the
+edges (E) and their verification (V, `zone_search.EDGES`, `VERIFY`) are made for the class in focus when first needed
+(`focus.SEARCH_PARTS`, `owned_by_the_class`, their search seeds salted by the class), the campaigns from before kept
+as the shared ones, so a class's every run of its exploration is in its own campaigns and a search taken up again
+goes on where it ran. A class is held by its words (`focus.class_key`: its eight settled words as the register keys
+them, `names.class_key`; its number, `class_label`, only names it), so a class numbered after its campaigns began keeps
+one key, and one held under its number before 1022 is moved under its words with its campaigns. The push stays one
+campaign: it is the operator's queue across classes, its runs where each push began. The Explorer names each law's
+class campaigns beside the campaign it was found in (`study_explorer.class_campaigns_of`, the field
+`class_campaigns`).
+
 ## A law's status in words (`observability/law_status.py`, 864)
 
 No law is done: the ladder a study declares is where it stops for now, and any law can be taken higher. Every page
