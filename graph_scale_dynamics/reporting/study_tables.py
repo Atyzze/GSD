@@ -5,6 +5,8 @@ import io
 import json
 import math
 
+from graph_scale_dynamics.domain import chain_list as CL
+
 TABLES_CONTRACT = "gsd-study-tables-1"
 PROBES = ("d_s", "d_V", "d_B", "d_w")
 RUNG_MEANS = ("mean_degree", "connected_fraction", "two_core_fraction", "clustering", "half_volume_radius",
@@ -321,7 +323,7 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                     yield {**job, **verdict, **chain_verdict(compact, chain.get("start")),
                            "along": along_of_chain(compact, chain.get("start")),
                            "chain": chain.get("start"), "init": chain.get("init"),
-                           "ran": not chain.get("skipped"), "ended_at_cap": bool(chain.get("ended")),
+                           "ran": not chain.get("skipped"), "ended_at_cap": CL.ended_at_cap(chain),
                            "termination": _termination(chain.get("termination")),
                            "final_edges": final.get("edge_count"),
                            "final_mean_degree": _degree(final.get("edge_count"), n),

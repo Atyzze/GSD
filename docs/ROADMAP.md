@@ -331,6 +331,11 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1017: each start its own room in the seed's budget.** A chain that spends its room ends alone and the rest
+run on; a budget that never binds runs as before, to the bit; the compact record keeps each failure's chains; the
+twin split's share of refusals read in a rehearsal (3 of 86 at N=64) and a reader for the host's next bundle.
+**Next**: 1018, each start its own verdict and ladder.
+
 **Made, 1016: the handover** (the operator, 2026-12-08 14:27). The plan from 1017 is `docs/agent/PLAN_1016.md`:
 each start judged on its own history first; two constants folded into their one home.
 

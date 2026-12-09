@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1016
+# Handoff: the state of GSD at build 1017
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-08 10:42: study 190
 on 1006, read at its bundle of 08:04:07Z; study 189 read at its bundle of 06:00:18Z). Each fact has one home; the last section says where.
@@ -40,7 +40,9 @@ folder's class register and a reading takes its numbers (1013). A class runs in 
 when the focus first takes one of its laws, the law kept in the campaign it was found in (1014). A class takes its
 number in the order its laws were first found, a record's certified classes numbered before its laws are read
 again; dex 187 read again on 1014 for 45 minutes keeps H1 and H2, about 157 core-hours left (1015). The
-handover: the plan from 1017, two constants folded (1016). A study is a number: the heal of dex
+handover: the plan from 1017, two constants folded (1016). Each start has its own room in a seed's budget: a chain
+that spends it ends alone, refused on its own, and the rest run on; the compact record keeps each failure's chains
+(1017). A study is a number: the heal of dex
 187 is study 191 (1007). How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
@@ -249,7 +251,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
   start's, meeting at a finite temperature, a rung frozen only when every chain is, every chain at the cap ending alone
   and the rung refused when both twins have crossed it (`docs/ARCHITECTURE.md`, "The certificate"). A seed ends
   certified, frozen two chunks running (804), at a pass at the cap (807), at the degree cap or at its budget in work,
-  never by a clock; a seed's chains share one budget (`scaleflow/one_shot.run_one_shot`).
+  never by a clock; a seed's budget is shared among its chains, each start its own room in it (1017,
+  `scaleflow/one_shot.rooms_of_the_chunk`), a chain that spends it ending alone.
 * **The engines** (engine-3.3.0, the Rust crate 0.840.0; Python and Rust in parity through the engine contract,
   `services/worker/engine_registry.ENGINES`, the plain-data boundary `engine/boundary.py`, `docs/ARCHITECTURE.md`, "The
   engines"): one list of chains in one code path (`engine/chains.py`), the toggle the one local move
@@ -280,6 +283,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
 * **Study 191**, the heal of dex 187: on 1015 or later, in a folder of its own; about 157 core-hours, 9.8 hours on
   16 workers, by its dry run at 1015. **T1**, S187-Z13-G0 to 262,144, pressed in 191's folder once its law reads again.
 * **189**: whether its blind mapping is confirmed, for the merge (1024), and whether it runs on.
+* **A bundle of 1017 or later**: the twin split's share of refusals at 1,024 to 16,384 (`tools/twin_split_reading.py`;
+  3 of 86 refused seeds at N=64 in the sandbox).
 * **The score**: it credits a start kept (855 of 866 of 189's finds); whether a find should need growth from empty or
   random is theirs to decide, and a score changes on their word alone.
 * The questions asked before 1007, most answered or overtaken: `docs/agent/HANDOFF_STORY.md`, "What waited at 1006";

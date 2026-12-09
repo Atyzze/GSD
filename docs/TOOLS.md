@@ -1690,6 +1690,19 @@ Whether the Campaigns page does what it says, against a real database.
     python3 tools/trial_campaign_manager.py --json
     python3 tools/trial_campaign_manager.py --keep    # leave the trial campaigns behind
 
+## tools/twin_split_reading.py
+
+How often the twin split is what refuses a seed (1017): every seed of a bundle's `tables/chains.ndjson.gz` read by
+the failures its chains are held back by at its last check (`held_by`, 1010): certified; refused by the twin split
+alone (the chain from empty and the random start's apart in energy or structure, `STARTS_DISAGREED` or
+`STARTS_STRUCTURAL_DISAGREED`, and no other failure); the twin split among other failures; refused without it;
+refused with no chain named (the mean-degree cap, or a record from before 1010); unread. Each size on a line, each
+ending (ceiling, budget) beside, and every seed the split alone refused by its law. It reads the last check only, as
+the table keeps it; whether a seed would have certified without the split asks its last two checks, which the
+seed's record holds and the table does not.
+
+    python3 tools/twin_split_reading.py <bundle | bundle folder | bundle .tar.zst> [--json <reading.json>]
+
 ## tools/two_runs.py
 
 Two runs of one design compared, the second against the first (842, contract `gsd-two-runs-1`: 173 run again on

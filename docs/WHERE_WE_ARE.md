@@ -1,4 +1,4 @@
-# Where we are, at build 1016
+# Where we are, at build 1017
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -70,8 +70,8 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **1016 is the handover you asked for at 14:27**: the plan from 1017 (`docs/agent/PLAN_1016.md`) opens on each start judged on its own history, in the shape we agreed at 16:59 and 17:11: each start its own room in the budget, its own verdict and ladder, one ladder for all of it; a class read where every start it needs is certified, a start's three seeds its replicates, no twin added. First it measures how often the empty and random starts' disagreement is what refuses a seed. (1015 read dex 187 again here and numbers classes as first found; 1014 gave each class its own campaigns.)
-2. **After it**: refusals said in every export and the dex formats cleaned, the certificate audited per start and dex v4, a class's whole exploration in its campaigns, replay and recording, then healed 187 merged with 189. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+1. **1017 gives each start its own room in a seed's budget**: a chain that spends its room ends alone, refused on its own, and the rest run on; a budget that never binds runs as before, to the bit. The twin split refused 3 of 86 refused seeds alone in a rehearsal at N=64, none at both of its last two checks; your next bundle (of 1017 or later) says it at 1,024 to 16,384. Next, 1018: each start its own verdict and ladder (`docs/agent/PLAN_1016.md`).
+2. **After it**: one ladder keyed by its unit, refusals said in every export and the dex formats cleaned, the certificate audited per start and dex v4, a class's whole exploration in its campaigns, replay and recording, then healed 187 merged with 189. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 

@@ -1,37 +1,44 @@
-# The next build is 1017
+# The next build is 1018
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1017, each start its own room
+## Where to begin: 1018, each start its own verdict and ladder
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1016.md` whole**,
-`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1016_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1016 are made and on `main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from `build-996` as #99,
-997 to 1016 from `build-1016` as #102 on 2026-12-09 (one commit for 997 to 1007, the tree of 1007's archive, then one
-commit a build). **Start from `main`**, not from the archive GSD1016: the archive lacks what `main` holds beside it
-(`import/README.md`, the lessons and history of 983 to 1016 on GitHub, the GitHub accounts in the notes of 984, 990,
-996 and 1016). A build goes up as its own branch and pull request once its gate passes.
+`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1017_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
+871 to 1017 are made; 871 to 1016 are on `main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from
+`build-996` as #99, 997 to 1016 from `build-1016` as #102 on 2026-12-09 (one commit for 997 to 1007, the tree of
+1007's archive, then one commit a build); 1017 to 1017 go up on `build-1025`, one commit a build. **Start from
+`main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and
+history of 983 to 1016 on GitHub, the GitHub accounts in the notes of 984, 990, 996 and 1016). A build goes up as
+its own branch and pull request once its gate passes.
 
 **What is running** (the host as of 2026-12-08 10:42): study 190 on 1006 in a folder of its own, read at its bundle of
 08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's
-word. The operator sent dex 187 (2026-12-06 21:43:56Z, 376 laws) as the reference register beside 190's bundle; it is
-not in the tree, like every bundle.
+word. No bundle is in the tree.
 
-**1017** (`docs/agent/PLAN_1016.md`, its first row; the operator, 2026-12-08 10:42, 16:59 and 17:11). First measure,
-on 190's bundle of 08:04:07Z and 191's dry-run dex, how often the twin split (`scaleflow/equilibration.py`, `meet`
-and `pairs`) is what refuses a seed. Then give each chain its own room: `engine/chains.run_chains` gives the chains
-one room today (`work_budget` less what every chain spent), and whichever chain runs when it is spent stops the
-seed (`STOPPED_INSIDE_A_SEGMENT`, `chain_stopped`), the chains after it unrun. Each chain's room is its share of the
-seed's budget, priced from its own predicted work; a chain that spends it ends alone (`block["ended"]`, as at the
-mean-degree cap) and the rest run on. *Done when* a rehearsal shows one start's cut leaving the others certified,
-and the outputs that move are only those of seeds that met their budget, named. Frozen sources change: re-anchor.
+**1017 made** each start its own room in the seed's budget: a chain that spends its room ends alone and the rest run
+on (`one_shot.rooms_of_the_chunk`, `engine/chains.run_chains`, `certified.at_its_room`); the compact record keeps each
+failure's chains, so a bundle of 1017 or later says which start held a seed back; the twin split refused 3 of 86
+refused seeds alone in a rehearsal at N=64 (`docs/build_notes/BUILD1017_NOTES.md`).
 
-**The first message of a new session**: say in one sentence where the plan stands (1016 made, the handover; 1017
-in hand), and ask by name for what waits on the operator (`docs/agent/PLAN_1016.md`, its last section): study 191
-run whole on the host (about 157 core-hours); T1; 189's blind mapping confirmed; whether a find must grow from
-empty or random.
+**1018** (`docs/agent/PLAN_1016.md`, its second row). In the blind draw (`Policy.blind_draw`, 1009) a rung is read per
+start: a start's rung is read where every seed's chain of that start is certified on its own
+(`certified.chain_alone`), the chain from empty's among them, so a seed held back by one start no longer withholds
+the others' readings (the seed's gate today: `services/analyzer/main.certified_summary` for the rung, and
+`certified.chain` in `decisions/every_chain.chain_cells` and `observability/two_chains.side_of` for each start). A start
+refused at N stops there, none of its cells above N read; the law climbs on its chain from empty. In classing (class
+work, the push, the dex check) nothing changes: a class reads where every start it needs is certified, each start's
+three seeds agreeing within their spread. *Done when* a rehearsal of the blind draw shows a law whose one start is
+refused at N taking its other starts to 2N, and nothing changes in classing. A start refused at N still runs at 2N
+inside its law's job until 1019 puts the start list on the job.
+
+**The first message of a new session**: say in one sentence where the plan stands (1017 made; 1018 in hand), and ask
+by name for what waits on the operator (`docs/agent/PLAN_1016.md`, its last section): study 191 run whole on the host
+(about 157 core-hours); T1; 189's blind mapping confirmed; whether a find must grow from empty or random; a bundle of
+1017 or later, for the twin split's share at 1,024 to 16,384.
 
 ## The plan from 1017
 
@@ -42,7 +49,7 @@ and names them in its notes (the operator, 2026-12-08 10:15). 1002 to 1016: `doc
 | build | what | done when |
 |---|---|---|
 | 1009 to 1016 | the budget by phase, each start's verdict, Home and Top, the register, a class's campaigns, dex 187 read again, the handover | made |
-| 1017 | **Each start its own room** | one start's cut leaves the others certified |
+| 1017 | **Each start its own room** | made: one start's cut leaves the others certified |
 | 1018 | **Each start its own verdict and ladder** | a law's other starts climb past its one refused start |
 | 1019 | **One ladder, keyed by its unit** | no campaign of chosen starts is made |
 | 1020 | **Refusals in every export, the dex formats cleaned** | one module names every dex contract |
@@ -77,6 +84,7 @@ and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). 171's 
 in 839's, 173's predictions in `study_173_criterion.json`; no bundle is in the tree.
 
     python3 tools/study_190_reading.py <bundle>                             # 190's criterion, P1 to P10, the fleet's hour
+    python3 tools/twin_split_reading.py <bundle>                            # how often the twin split alone refuses a seed (1017)
     python3 tools/study_189_reading.py <bundle>                             # 189's criterion, P1 to P7, the seeds' ends (30 s)
     python3 tools/start_table.py <bundle> --measure all                     # each start of the blind draw, size by size
     python3 tools/dex.py classes <bundle> --top 30 --json <dir>/classes.json   # every law classed (13 s at 835 laws)

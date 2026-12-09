@@ -23,8 +23,11 @@ def kept_terminal(terminal) -> dict | None:
     if not isinstance(terminal, dict) or not terminal:
         return None
     kept = {key: terminal[key] for key in TERMINAL_KEPT if key in terminal}
-    codes = [{"code": str(f.get("code"))} for f in terminal.get("failures") or [] if isinstance(f, dict) and f.get("code")]
-    return dict(kept, **({"failures": codes} if codes else {}))
+    codes = [{"code": str(f.get("code")), **({"chains": [str(c) for c in f["chains"]]}
+                                             if isinstance(f.get("chains"), list) else {})}
+             for f in terminal.get("failures") or [] if isinstance(f, dict) and f.get("code")]
+    cut = sorted(str(name) for name in ((terminal.get("work") or {}).get("cut_alone") or {}))
+    return dict(kept, **({"failures": codes} if codes else {}), **({"cut_alone": cut} if cut else {}))
 
 
 def degree_histogram(n: int, edges, *, compact: bool = False) -> dict[str, int]:

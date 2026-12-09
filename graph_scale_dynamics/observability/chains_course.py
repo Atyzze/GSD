@@ -111,6 +111,6 @@ def _seed_chains_course(envelope: dict) -> dict:
         if course is not None:
             course.update({"start": (summary or {}).get("init") or block.get("init"),
                            "kernel": (summary or {}).get("kernel") or block.get("kernel"),
-                           "ended_at_cap": bool(block.get("ended"))})
+                           "ended_at_cap": CL.ended_at_cap(block)})
         out[str(name)] = course
     return out

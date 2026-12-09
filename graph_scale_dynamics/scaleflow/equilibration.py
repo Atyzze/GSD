@@ -153,6 +153,7 @@ def own_drift_failures(policy: dict, cert: dict, name: str) -> list[dict]:
 
 
 ENDED_AT_CAP = "ended_at_the_mean_degree_cap"
+ENDED_AT_ITS_ROOM = "ended_at_its_room_in_the_budget"
 NOT_RUN = "not_run"
 
 
@@ -162,7 +163,7 @@ def left_out_chains(envelope: dict) -> dict:
         name = str(row.get("start"))
         block = CL.block(envelope, name)
         if block.get("ended"):
-            out[name] = ENDED_AT_CAP
+            out[name] = ENDED_AT_ITS_ROOM if CL.ended_at(block) == CL.AT_ITS_ROOM else ENDED_AT_CAP
         elif row.get("skipped") or not block:
             out[name] = NOT_RUN
     return out

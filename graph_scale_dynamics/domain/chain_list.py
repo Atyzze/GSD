@@ -5,6 +5,21 @@ GIVEN = "given"
 RANDOM_START_LABELS = ("family_random_mean_degree_", "erdos_renyi_mean_degree_")
 
 
+AT_THE_CAP = "mean_degree_cap"
+AT_ITS_ROOM = "work_budget"
+
+
+def ended_at(row: dict | None) -> str | None:
+    ended = (row or {}).get("ended")
+    if not ended:
+        return None
+    return str((ended if isinstance(ended, dict) else {}).get("reason") or AT_THE_CAP)
+
+
+def ended_at_cap(row: dict | None) -> bool:
+    return ended_at(row) == AT_THE_CAP
+
+
 def is_a_random_start(label) -> bool:
     return isinstance(label, str) and label.startswith(RANDOM_START_LABELS)
 

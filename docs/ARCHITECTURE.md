@@ -155,7 +155,9 @@ times the moves the next multiplier asks of the chains still running (`predicted
 the same is stopped inside** (in 172, 127 seeds ran past their budget, since work a move can climb): both engines
 weigh the chain's work every `WORK_CHECK_MOVES` (64) moves against the room the seed has left (`work_room`,
 `engine.units_spent`), stop at the same move, and the seed ends with reason `budget` on its last whole chunk, the cut
-chunk's work spent and its state dropped, so a seed cut inside reads what a seed refused that chunk reads. **Since 943
+chunk's work spent and its state dropped, so a seed cut inside reads what a seed refused that chunk reads. **Since 1017
+a chunk after the first is cut chain by chain**, each in its own room (below, "A seed's budget in work is shared
+among its chains"); only a chunk that cuts every chain it ran ends the seed so. **Since 943
 the first chunk is cut at the budget too**: a seed's budget is a ceiling in every chunk. A seed cut before a whole
 chunk it could be read from (`one_shot.PastBudgetBeforeAWholeChunk`, the class `past_budget_first_chunk` in its
 child's terminal receipt) ends with nothing read and is never tried again (the worker's failure path, which gives it
@@ -327,10 +329,26 @@ start. The module imports the lattices' builders and nothing of the calibration 
 it measures nothing again. `observability/starts_reading.LATTICES` and `NAMED`, `research/dimension_rule.LATTICES` and
 `GROWN`, and the readers `tools/law_rows.py` and `tools/history_reading.py` are made from it; a design lists the
 starts its campaigns run, and `tests/unit/test_the_eight_starts_run.py` holds the shakedown's to the definition.
-**A seed's chains share one budget in work**: `scaleflow/one_shot.run_one_shot` counts every chain's work against
-it, the chains running one after another within each chunk (`engine/engine.py` and the module beside it for the
-further chains, `services/worker/engine_rs.py`), and a seed is read only where a chunk ended whole, so every chain
-of a seed has run the same sweeps and a design on eight starts spends 8/5 of what five chains did. A size's chains are grouped (`starts_reading.groups`) by the fewest
+**A seed's budget in work is shared among its chains, each start its own room** (1017):
+`scaleflow/one_shot.run_one_shot` counts every chain's work against the seed's budget, the chains running one after
+another within each chunk (`engine/engine.py` and the module beside it for the further chains,
+`services/worker/engine_rs.py`). Whether a chunk runs at all is decided for the seed as before (its work and the
+chunk's prediction within the budget); from the second chunk on, each running chain is then given its own room for
+the chunk (`one_shot.rooms_of_the_chunk`, `gsd-room-of-each-start-1`): what the budget has left, shared among the
+running chains in proportion to each one's own work in the last whole chunk, the remainder to the last, so the rooms
+add up to the budget to the unit. `engine/chains.run_chains` stops a chain whose own work reaches its room
+(`work_rooms`, beside the seed's `work_budget`, which now stops a seed only at a save point or in its first chunk):
+that chain ends alone (`block["ended"]` with reason `work_budget`, its move, its units and its room, as a chain at the
+mean-degree cap ends alone) and the chains after it run their chunk in their own rooms. A chain ended at its room is
+left out of the certificate (`equilibration.ENDED_AT_ITS_ROOM`), carried and never run again; the twins meet only
+where both decide. When a chunk cuts every chain that ran it, the seed ends `budget` on its last whole chunk, as a
+chunk cut inside did before. Each cut is kept in `rung_terminal.work.cut_alone` and the chunk's row (`cut_alone`),
+the analysis names the chains (`ended_at_its_room`), and `certified.chain`, `chain_alone` and `at_its_room` refuse
+such a chain on its own (`BUDGET`) whatever the seed's verdict. Where the chain from empty is cut, the seed's own
+reading, the chain from empty's, is refused (`budget`) and the other chains run on to their own verdicts. The rooms
+of a chunk ride its saved state (`rooms` in the resume record), so a seed taken up again runs the room it was given.
+A budget that never binds runs every chain as one room did, to the bit; a seed is read only where a chunk ended
+whole for the chains it reads. A size's chains are grouped (`starts_reading.groups`) by the fewest
 groups in which every two meet, searched without walking every partition: 4,140 for eight chains.
 
 **The starts, as the code names them** (`sampling_contract.given_starts`, resolved by
