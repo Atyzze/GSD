@@ -44,10 +44,12 @@ def chain_metrics(metrics: dict, index: int, name: str) -> dict:
 
 
 def chain_cells(spec: dict, rows_by_n: dict, states: dict) -> dict:
+    from graph_scale_dynamics.decisions.engine import blind_draw
     from graph_scale_dynamics.decisions.evidence import _rung_cell
     from graph_scale_dynamics.domain import chain_list as CL
     from graph_scale_dynamics.scaleflow import certified
     from graph_scale_dynamics.scaleflow.flow import rung_summary
+    alone = blind_draw(spec)
     out: dict = {}
     for index, name in enumerate(chain_names(spec)[1:]):
         cells = {}
@@ -55,14 +57,25 @@ def chain_cells(spec: dict, rows_by_n: dict, states: dict) -> dict:
         for n in sorted(rows_by_n):
             if n not in states:
                 continue
-            if not rows_by_n[n] or not all(certified.chain(m, stored) for m in rows_by_n[n]):
+            if alone and rows_by_n[n] and not all(certified.chain_alone(m, stored)["certified"]
+                                                  for m in rows_by_n[n]):
+                break
+            if not rows_by_n[n] or not all(certified.chain(m, stored) or (
+                    alone and certified.chain_alone(m, stored)["certified"]) for m in rows_by_n[n]):
                 continue
             metrics = [chain_metrics(m, index, name) for m in rows_by_n[n]]
             if not any("mean_degree" in (m.get("health") or {}) for m in metrics):
                 continue
-            cells[int(n)] = _rung_cell(spec, int(n), rung_summary(metrics), states[n])
+            cells[int(n)] = _rung_cell(spec, int(n), rung_summary(metrics),
+                                       own_state(spec, int(n), rows_by_n[n], stored) if alone else states[n])
         out[name] = cells
     return out
+
+
+def own_state(spec: dict, n: int, rows: list, stored: str) -> dict:
+    from graph_scale_dynamics.decisions.evidence import _b143_rung_sampling_state
+    from graph_scale_dynamics.scaleflow import certified
+    return _b143_rung_sampling_state(spec, n, {}, [certified.read_alone(m, stored) for m in rows])
 
 
 def chain_structure(structure: dict | None, index: int, name: str) -> dict:

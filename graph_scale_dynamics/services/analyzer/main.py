@@ -23,6 +23,7 @@ from graph_scale_dynamics.domain.model import (
 from graph_scale_dynamics.domain.version import DeploymentProvenanceFence
 from graph_scale_dynamics.scaleflow.flow import rung_summary, transition_record
 from graph_scale_dynamics.scaleflow.equilibration import rung_certified
+from graph_scale_dynamics.decisions.engine import blind_draw
 from graph_scale_dynamics.measurements.analysis import select_best_runs
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability.log import Log
@@ -59,8 +60,15 @@ DATABASE_RETRY_SECONDS = 5.0
 WRITE_WAIT_SECONDS = float(os.environ.get("GSD_RESULT_COMMIT_WAIT_SECONDS", "600"))
 
 
-def certified_summary(per_seed_metrics: list[dict]) -> dict:
+def read_as_the_draw_reads(per_seed_metrics: list[dict], blind: bool) -> list[dict]:
+    from graph_scale_dynamics.domain import chain_list as CL
     from graph_scale_dynamics.scaleflow import certified
+    return [certified.read_alone(metrics, CL.FROM_EMPTY) for metrics in per_seed_metrics] if blind else per_seed_metrics
+
+
+def certified_summary(per_seed_metrics: list[dict], blind: bool = False) -> dict:
+    from graph_scale_dynamics.scaleflow import certified
+    per_seed_metrics = read_as_the_draw_reads(per_seed_metrics, blind)
     said = [certified.seed(metrics) for metrics in per_seed_metrics]
     if said and all(one["certified"] for one in said):
         return rung_summary(per_seed_metrics)
@@ -202,7 +210,7 @@ def terminate_current_child() -> None:
 
 
 def _rebuild_candidate(repo: Repo, campaign_id: str, candidate_id: str,
-                       owner: str, claim_token: str, starts: list | None = None) -> bool:
+                       owner: str, claim_token: str, starts: list | None = None, blind: bool = False) -> bool:
     last: DatabaseOperationalError | None = None
     unknown = False
     for attempt in range(12):
@@ -233,7 +241,7 @@ def _rebuild_candidate(repo: Repo, campaign_id: str, candidate_id: str,
         by_n: dict[int, list[dict]] = {}
         for measurement in measurements:
             by_n.setdefault(measurement["n"], []).append(measurement["metrics"])
-        summaries = {n: certified_summary(metric_list) for n, metric_list in by_n.items()}
+        summaries = {n: certified_summary(metric_list, blind) for n, metric_list in by_n.items()}
         diagnostics = {n: rung_mixing(metric_list) for n, metric_list in by_n.items()}
         transitions: list[tuple[int, int, dict]] = []
         prior = None
@@ -242,9 +250,9 @@ def _rebuild_candidate(repo: Repo, campaign_id: str, candidate_id: str,
             record = transition_record(lo, summaries[lo], hi, summaries[hi], prior)
             transitions.append((lo, hi, record))
             prior = record
-        certified_rungs = {int(n): rung_certified(metric_list)["certified"] is True
+        certified_rungs = {int(n): rung_certified(read_as_the_draw_reads(metric_list, blind))["certified"] is True
                            for n, metric_list in by_n.items()}
-        for n, (_seeds, block) in rung_starts.of_measurements(canonical_measurements, starts).items():
+        for n, (_seeds, block) in rung_starts.of_measurements(canonical_measurements, starts, blind).items():
             if n in summaries:
                 summaries[n] = {**summaries[n], **block}
         try:
@@ -855,6 +863,7 @@ def process_new(repo: Repo, blobs: BlobStore, log: Log, owner: str,
             if _rebuild_candidate(
                 repo, campaign_id, candidate_id, owner, token,
                 (((campaign.get("spec") or {}).get("sampling_contract") or {}).get("given_starts")),
+                blind_draw(campaign.get("spec")),
             ):
                 fresh += 1
         except Exception as exc:

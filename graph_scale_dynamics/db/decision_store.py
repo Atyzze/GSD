@@ -382,6 +382,9 @@ class DecisionStore:
         if not summaries:
             return {"entries": {}, "phenotype": None}
         history = [m.get("metrics") or {} for m in best_runs(self._law_measurements(campaign_id, law))]
+        if self.policy.blind_draw:
+            from graph_scale_dynamics.scaleflow import certified
+            history = [certified.read_alone(metrics, "empty") for metrics in history]
         declared = [int(n) for n in base_sizes(self.spec)]
         states = {n: _b143_rung_sampling_state(self.spec, n, summaries[n], history) for n in summaries}
         if not set(declared) <= set(summaries):

@@ -317,11 +317,12 @@ def _withheld(total: int, block: dict) -> dict:
     return {"mean": None, "se": None, "seeds": 0, "of": total, "values": [], "rung_refused": block["refused"]}
 
 
-def side_of(seeds: list[dict], values: list[dict], chain: str, name: str | None, total: int
+def side_of(seeds: list[dict], values: list[dict], chain: str, name: str | None, total: int, alone: bool = False
 ) -> dict:
     from graph_scale_dynamics.scaleflow import certified
     stored = STORED_AS[chain] if name is None else name
-    ok = [certified.chain(r["metrics"], stored) for r in seeds]
+    ok = [certified.chain(r["metrics"], stored) or (alone and certified.chain_alone(r["metrics"], stored)["certified"])
+          for r in seeds]
     cap = ended_at_cap([r["metrics"] for r in seeds], "empty" if chain == "empty" else "given", name)
     if seeds and all(ok):
         summary = {key: (_probe_summary([v[chain][key] for v in values], total) if key in PROBES
@@ -355,7 +356,7 @@ def _counted(values: list[dict], stopped: list[bool], chain: str, total: int) ->
     return out
 
 
-def chains_per_rung(measurements: list[dict], starts: list | None = None) -> dict:
+def chains_per_rung(measurements: list[dict], starts: list | None = None, alone: bool = False) -> dict:
     from graph_scale_dynamics.measurements.analysis import select_best_runs
     rows = [m for m in measurements or [] if isinstance(m.get("metrics"), dict)
             and not ((((m.get("metrics") or {}).get("health") or {}).get("sampler") or {}).get("sampler_audit"))]
@@ -370,7 +371,7 @@ def chains_per_rung(measurements: list[dict], starts: list | None = None) -> dic
                    **{name: seed_values(r["metrics"], n, "given", name) for name in names}} for r in seeds]
         rung = {"n": n, "seeds": len(seeds), "certified": certified_seeds(seeds)}
         for chain in (*CHAINS, *names):
-            summary = side_of(seeds, values, chain, None if chain in CHAINS else chain, len(seeds))
+            summary = side_of(seeds, values, chain, None if chain in CHAINS else chain, len(seeds), alone)
             if chain in CHAINS:
                 rung[chain] = summary
             else:

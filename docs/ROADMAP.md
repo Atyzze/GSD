@@ -331,6 +331,11 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1018: each start its own verdict and ladder in the blind draw.** A seed is read as each start alone
+(`certified.read_alone`); a rung's chain from empty and each start read on their own verdicts; a start refused at N
+stops there and the law climbs on its chain from empty; classing as before. **Next**: 1019, the start list on the
+job.
+
 **Made, 1017: each start its own room in the seed's budget.** A chain that spends its room ends alone and the rest
 run on; a budget that never binds runs as before, to the bit; the compact record keeps each failure's chains; the
 twin split's share of refusals read in a rehearsal (3 of 86 at N=64) and a reader for the host's next bundle.

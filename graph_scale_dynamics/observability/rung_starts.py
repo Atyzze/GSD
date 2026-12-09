@@ -42,8 +42,9 @@ def blocks(chains: dict | None) -> dict[int, tuple[int, dict]]:
     return {int(rung["n"]): (int(rung["seeds"]), block(rung)) for rung in (chains or {}).get("rungs") or []}
 
 
-def of_measurements(measurements: list[dict], starts: list | None = None) -> dict[int, tuple[int, dict]]:
-    return blocks(two_chains.chains_per_rung(measurements, starts))
+def of_measurements(measurements: list[dict], starts: list | None = None,
+                    alone: bool = False) -> dict[int, tuple[int, dict]]:
+    return blocks(two_chains.chains_per_rung(measurements, starts, alone))
 
 
 def per_start_of(summary: dict | None) -> dict | None:

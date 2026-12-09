@@ -862,8 +862,16 @@ certified (`scaleflow/certified.py`: the run ended `completed` or `frozen`, or t
 last two checks); otherwise the start is refused at that size and nothing of it is read or counted. Since 1010
 every failure of the certificate names its chain (`chains`), a start's own verdict is read from the seed's last two
 checks (`certified.chain_alone`), and a bundle's chain row says which start held its seed back (`held_back`,
-`held_by`)
-(`two_chains.side_of`, `refused_rung`; `docs/agent/CERTIFIED_READINGS.md`). A bundle's report 28
+`held_by`, from 1017's records on, whose compact terminal keeps each failure's chains)
+(`two_chains.side_of`, `refused_rung`; `docs/agent/CERTIFIED_READINGS.md`). **Since 1018, in the blind draw, each
+start is read on its own verdict** (`Policy.blind_draw`): a seed is read as each start alone (`certified.read_alone`:
+the seed's terminal and checks as that start sees them, `completed` or `frozen` where it is certified on its own),
+the analyzer reads the rung's chain from empty so (`analyzer.read_as_the_draw_reads`) and every start's block beside
+it (`rung_starts.of_measurements(..., alone=True)`), the decision store reads the chain from empty's state so, and
+each other start's cell is built from its own seeds read alone with its own state (`every_chain.chain_cells`,
+`own_state`). A start refused at N has no cell at N or above, takes no part in its law's decision there, and the law
+climbs on its chain from empty. The twin split names both twins, so it still refuses both. Class work, the push and
+the dex check read as before: a rung only where every seed is certified. A bundle's report 28
 carries no seed's class, so a tool that scores a bundle again counts every seed. **Scale** (848, `scale_at`,
 `scale_kept`): a step from a to b settles only where the graph's reach grows as the dimension the probes read at b,
 |ln(r_b / r_a) - ln(b / a) / d_b| within q ln(b / a) / d_b, half a hop at each end and two standard errors (q = 0.2,

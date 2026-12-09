@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1017
+# Handoff: the state of GSD at build 1018
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-08 10:42: study 190
 on 1006, read at its bundle of 08:04:07Z; study 189 read at its bundle of 06:00:18Z). Each fact has one home; the last section says where.
@@ -42,7 +42,8 @@ number in the order its laws were first found, a record's certified classes numb
 again; dex 187 read again on 1014 for 45 minutes keeps H1 and H2, about 157 core-hours left (1015). The
 handover: the plan from 1017, two constants folded (1016). Each start has its own room in a seed's budget: a chain
 that spends it ends alone, refused on its own, and the rest run on; the compact record keeps each failure's chains
-(1017). A study is a number: the heal of dex
+(1017). In the blind draw each start is read on its own verdict, a start refused at N stopping there and the law
+climbing on its chain from empty; classing reads as before (1018). A study is a number: the heal of dex
 187 is study 191 (1007). How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 

@@ -63,6 +63,29 @@ def chain_alone(metrics: dict | None, name: str) -> dict:
     return {"certified": False, "why": failing(rows[-1]["failures"], name)[:4]}
 
 
+def read_alone(metrics: dict | None, name: str) -> dict:
+    if not isinstance(metrics, dict) or (seed(metrics)["certified"] and at_its_room(metrics, name) is None):
+        return metrics if isinstance(metrics, dict) else {}
+    from graph_scale_dynamics.scaleflow.equilibration import activity_label
+    health = dict(metrics.get("health") or {})
+    terminal = dict(terminal_of(metrics))
+    verdict = chain_alone(metrics, name)
+    if verdict["certified"]:
+        frozen = chain_frozen(metrics, name)
+        terminal.update(reason=FROZEN if frozen else COMPLETED, failures=[],
+                        classification=activity_label(health), read_alone=str(name))
+    else:
+        terminal.update(failures=list(verdict.get("why") or failing(terminal.get("failures"), name)),
+                        read_alone=str(name))
+        if verdict.get("refused"):
+            terminal["reason"] = "budget"
+    health["rung_terminal"] = terminal
+    health["sampling_checkpoints"] = [dict(row, failures=failing(row.get("failures"), name))
+                                      if isinstance(row, dict) and isinstance(row.get("failures"), list) else row
+                                      for row in health.get("sampling_checkpoints") or []]
+    return dict(metrics, health=health)
+
+
 def _required(terminal: dict) -> int:
     given = terminal.get("passes_required")
     return max(1, int(given)) if isinstance(given, int) and not isinstance(given, bool) else PASSES_REQUIRED
@@ -138,4 +161,4 @@ def refused(block) -> bool:
 
 __all__ = ["AT_CEILING", "BUDGET", "COMPLETED", "CONTRACT", "DEGREE_CAP", "FROZEN", "NOT_AT_REST", "NOT_RECORDED",
            "PASSES_REQUIRED", "REFUSALS", "RULE", "WORDS", "at_its_room", "chain", "chain_alone", "chain_frozen",
-           "cut_alone", "failures_of", "refusal_of", "refused", "refused_block", "seed", "terminal_of"]
+           "cut_alone", "failures_of", "read_alone", "refusal_of", "refused", "refused_block", "seed", "terminal_of"]
