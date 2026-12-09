@@ -1817,7 +1817,10 @@ one; `dex_groups.group` numbers its zones from it (`numbered`), keeps the search
 (`order_of` reads the rank), seeds it once from the dex read in (`registry_of`), and saves it merged with what another
 writer saved (`names.save`: a key kept, a number taken twice moved). `register.of` numbers the register's zones from
 it (`numbers_of`; a grouped zone by its group's number), `dex.of_folder` hands it to the dex and `write_folder` saves
-what the dex added, and the dex carries it (`kept_names`), so a study that reads the dex in keeps its names. The
+what the dex added, and the dex carries it (`kept_names`), so a study that reads the dex in keeps its names. Since
+1015 a class new to the register takes its number in the order its laws were first found (`names.first_known`: the
+earliest study, campaign and graph number of the codes a dex records a law under), and `dex_groups.numbers_of`
+numbers a record's certified classes before the laws read here; a record of unverified prior numbers nothing. The
 Top page reads the register by class (`register.by_class`, `gsd-register-top-2`) and, since 938, lists every zone in
 one table, a leaderboard (`boardRows` in `map.js`): a row a zone, its class's code and words in a column of their
 own, sorted by *dex* (the largest size in the dex, the global record), then *verified up to* (the largest this

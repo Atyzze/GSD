@@ -1,11 +1,11 @@
-# Handoff: the state of GSD at build 1014
+# Handoff: the state of GSD at build 1015
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-08 10:42: study 190
 on 1006, read at its bundle of 08:04:07Z; study 189 read at its bundle of 06:00:18Z). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1014)
+## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1015)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). A law is a few weighted terms of a graph's local structure
@@ -37,7 +37,9 @@ which start held each seed back (1010). Home reads the blind draw alone but for 
 researching, the whole fleet's, and the Top 100 has one checkbox for classed laws (1011). The Top page is one row a
 class, ranked by the size its central law reached; the Explorer stays a law by its hash (1012). A bundle carries the
 folder's class register and a reading takes its numbers (1013). A class runs in two campaigns of its own, made
-when the focus first takes one of its laws, the law kept in the campaign it was found in (1014). A study is a number: the heal of dex
+when the focus first takes one of its laws, the law kept in the campaign it was found in (1014). A class takes its
+number in the order its laws were first found, a record's certified classes numbered before its laws are read
+again; dex 187 read again on 1014 for 45 minutes keeps H1 and H2, about 157 core-hours left (1015). A study is a number: the heal of dex
 187 is study 191 (1007). How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
@@ -49,8 +51,8 @@ Study 191, the heal of dex 187, waits on their word, in a folder of its own and 
 10:15:27Z on 2026-12-07; 187 at 21:47:08Z on 2026-12-06, its folder and scratch kept until its dex is healed.
 
 **The plan from here: `docs/agent/PLAN_1009.md`** (revised to 1012; the operator, 14:11: build on without stopping
-to the build that heals dex 187 and integrates it, and through the handover): each start its own ladder and budget
-(1015), dex 187 healed and integrated (1016), the
+to the build that heals dex 187 and integrates it, and through the handover): dex 187 healed and integrated (1015,
+made), the handover (1016), then each start judged on its own (from 1017, moved there at 15:45), dex 187 healed and integrated (1016), the
 handover (1017); refusals in every export with the dex formats cleaned, the audit, dex v4, replay,
 recording and the merge after it. No dex goes into 189's import folder until the operator says its blind mapping is confirmed.
 
@@ -65,7 +67,7 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1014 made, 190 running on 1006,
+**The first message of a new session**: one sentence on where the plan stands (1015 made, 190 running on 1006,
 the build in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1009.md`, the last section).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge

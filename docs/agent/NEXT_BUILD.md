@@ -1,23 +1,29 @@
-# The next build is 1015
+# The next build is 1016
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1015, each start its own ladder and budget
+## Where to begin: 1016, the handover
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1009.md` whole**,
-`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1014_NOTES.md`, `docs/agent/PLAN_1008.md`, and `CLAUDE.md`'s rules
-for a shared repository. 871 to 1014 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open; 938 to 1014
+`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1015_NOTES.md`, `docs/agent/PLAN_1008.md`, and `CLAUDE.md`'s rules
+for a shared repository. 871 to 1015 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open; 938 to 1015
 were delivered as their archives alone. **The operator's instructions of 2026-12-08 14:11 and 14:27 stand: build on,
-without stopping, through the heal of dex 187 (1016) and the handover (1017).**
+without stopping, through the handover (1016).**
 
 **What is running** (the host as of 2026-12-08 10:42): study 190 on 1006 in a folder of its own, read at its bundle of
 08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's
 word. The operator sent dex 187 (2026-12-06 21:43:56Z, 376 laws) as the reference register beside 190's bundle; it is
 not in the tree, like every bundle.
 
-**1015** (`docs/agent/PLAN_1009.md`; the operator, 10:42: "all starts should be considered its own unique pattern";
+**1016, the handover**: a plan from 1017 (PLAN_1016, which the handover writes) that opens on each start judged on its own,
+in the shape the operator and the session agreed at 16:59 and 17:11 (packaging apart from judging; no twin added,
+the three seeds of a start its replicates; the joint gate moved to the reading; one ladder keyed by its unit; the
+twin split's share of refusals measured first); the duplicates met, folded where no behaviour moves and listed
+where it would; `docs/agent/HANDOFF.md` and `docs/WHERE_WE_ARE.md` rewritten for a cold context.
+
+**After the handover, first** (moved there at 15:45; `docs/agent/PLAN_1009.md`; the operator, 10:42: "all starts should be considered its own unique pattern";
 "just because a law went out of budget at say the tessaeract start doesnt mean we should block the law from going
 to the next rung"). 1010 made each start's verdict readable (`certified.chain_alone`, the bundle's `held_back`).
 Now: a chain certified on its own at two checks in a row is carried while the rest run on (`engine/chains.run_chains`
@@ -28,7 +34,7 @@ work (`first_chunk_prediction` per chain). The class still reads only where ever
 *Done when* in a rehearsal a law whose one start is refused takes its other starts to the next size, and a chain
 certified on its own stops costing work. Frozen sources change: re-anchor, name what moves.
 
-**The first message of a new session**: say in one sentence where the plan stands (1014 made, the build in hand), and
+**The first message of a new session**: say in one sentence where the plan stands (1015 made, the build in hand), and
 ask by name for what waits on the operator (`docs/agent/PLAN_1009.md`, its last section): study 191 on 1015 or now;
 T1; 189's blind mapping confirmed; whether a find must grow from empty or random.
 
@@ -47,9 +53,9 @@ and names them in its notes (the operator, 10:15).
 | 1012 | **Top lists the classes by their central law's highest N; the Explorer stays, per law** | made |
 | 1013 | **A class keeps its number** | made |
 | 1014 | **A dedicated campaign per class, its law's origin kept (the blind draw, campaign 0)** | made |
-| 1015 | **Each start its own ladder and budget** | a law's other starts climb past its one refused start |
-| 1016 | **Dex 187 healed and integrated into the latest build** | dex 187 read in, healed, its classes in the register |
-| 1017 | **The handover** | a cold context starts at 1018 |
+| 1015 | **Dex 187 healed and integrated into the latest build** (made) | dex 187 read in, healed, its classes in the register |
+| 1016 | **The handover** | a cold context starts at 1017 |
+| from 1017 | **Each start judged on its own** (the handover's plan) | a law's other starts climb past its one refused start |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the

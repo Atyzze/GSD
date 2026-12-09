@@ -1,4 +1,4 @@
-# Where we are, at build 1014
+# Where we are, at build 1015
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -70,12 +70,12 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **1014 gave each class campaigns of its own**: when the focus first takes a law of a class, the class gets its own neighbourhood and seeds campaigns, named by its number, and the law stays in the campaign it was found in, the record of its origin. (1013 made a class keep its number wherever it is read; 1012 made the Top page a list of classes.)
-2. **Then, without stopping, through the handover** (your words of 14:11 and 14:27; `docs/agent/PLAN_1009.md`): each start its own ladder and budget (1015); dex 187 healed and integrated into the latest build (1016); the handover (1017). Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+1. **1015 read dex 187 again on the latest build and numbers classes as they were first found**: 45 minutes of study 191 here kept H1 and H2 (no seed differs at the record's length, none ran longer), 14 laws classed beside the record, 13 with the same words; a class now takes its number by its laws' first sighting (S176 before S177), a record's certified classes before its laws are read again. (1014 gave each class campaigns of its own.)
+2. **Then the handover (1016)**, as you said at 14:27, with each start judged on its own first in the plan after it, in the shape we agreed at 16:59 and 17:11. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 
-1. **Yours to say**: when study 191, the heal of dex 187, runs on your host (on 1015 recommended, so its dex is the first of contract 4); whether 189's blind mapping is confirmed, for the merge, and whether it runs on; and whether a find should need growth from empty or random, since the score credits a start kept (855 of 866 of 189's finds). **Answered at 16:57**: the blind draw is what the fleet goes back to when no other work is to be done, a press of yours above all (1005); P1 leads the zones no more and a hand-fed law is class work (1004); zones become a class's regions. 190 started on the budgets designed at 1005.
+1. **Yours to say**: when study 191, the heal of dex 187, runs on your host (on 1015 or later: about 157 core-hours, 9.8 hours on 16 workers, by its dry run here); whether 189's blind mapping is confirmed, for the merge, and whether it runs on; and whether a find should need growth from empty or random, since the score credits a start kept (855 of 866 of 189's finds). **Answered at 16:57**: the blind draw is what the fleet goes back to when no other work is to be done, a press of yours above all (1005); P1 leads the zones no more and a hand-fed law is class work (1004); zones become a class's regions. 190 started on the budgets designed at 1005.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
 4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.

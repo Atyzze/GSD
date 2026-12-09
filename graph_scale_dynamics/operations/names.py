@@ -148,10 +148,26 @@ def class_name(registry: dict, reaches: list[str]) -> str:
 LAWS_FLAG = "law_class_numbers"
 
 
-def numbered_laws(registry: dict, conditions: dict[str, dict]) -> dict[str, int]:
+FAR = (10 ** 12,)
+
+
+def first_known(entry: dict | None) -> tuple | None:
+    import re
+    found = []
+    for seen in (entry or {}).get("seen") or []:
+        if not isinstance(seen, dict):
+            continue
+        code = re.fullmatch(r"S(\d+)-C(\d+)-G(\d+)", str(seen.get("code") or ""))
+        if code:
+            found.append(tuple(int(part) for part in code.groups()))
+    return min(found) if found else None
+
+
+def numbered_laws(registry: dict, conditions: dict[str, dict], first: dict | None = None) -> dict[str, int]:
     from graph_scale_dynamics.classes import reader as R
     from graph_scale_dynamics.observability import conditions as C
-    return {str(law): class_number(registry, R.settled_words(found)) for law, found in sorted(conditions.items())
+    order = sorted(conditions.items(), key=lambda item: ((first or {}).get(str(item[0])) or FAR, str(item[0])))
+    return {str(law): class_number(registry, R.settled_words(found)) for law, found in order
             if len((found or {}).get("starts") or {}) == len(C.ORDER)}
 
 
@@ -191,6 +207,6 @@ def seeded(registry: dict, document: dict | None) -> dict:
 
 
 __all__ = ["CLASS", "CONTRACT", "FLAG", "KEY", "LAWS_FLAG", "NUMBERED", "OUTCOME", "ROUNDED", "SAID", "ZONE",
-           "class_key", "class_name", "class_number", "empty", "kept", "law_numbers", "note_law_numbers", "number_of",
+           "class_key", "class_name", "class_number", "empty", "first_known", "kept", "law_numbers", "note_law_numbers", "number_of",
            "numbered_beside", "numbered_laws",
            "load", "merged", "outcome_name", "save", "seeded", "signature", "zone_key", "zone_number"]

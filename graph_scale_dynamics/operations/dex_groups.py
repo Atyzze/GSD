@@ -185,9 +185,10 @@ def read_from_readings(rows, specs: dict[str, dict], scheme: str | None = None) 
     return out
 
 
-def recorded_conditions(folder: Path | None, records: list[dict]) -> dict[str, dict]:
+def _recorded_parts(folder: Path | None, records: list[dict]) -> list[tuple]:
     from graph_scale_dynamics.operations import dex, dex_check
-    out: dict[str, dict] = {}
+    from graph_scale_dynamics.operations import names as N
+    out = []
     for record in records:
         path = dex_check.path_of(folder, str(record.get("bundle")))
         if path is None:
@@ -199,11 +200,34 @@ def recorded_conditions(folder: Path | None, records: list[dict]) -> dict[str, d
                 part = dex.read_in(path)
             except (OSError, ValueError, KeyError):
                 continue
-            kept = (stamp, {law: entry["conditions"] for law, entry in (part.get("laws") or {}).items()
-                            if isinstance(entry.get("conditions"), dict) and entry["conditions"].get("numbers")})
+            laws = part.get("laws") or {}
+            kept = (stamp, {law: entry["conditions"] for law, entry in laws.items()
+                            if isinstance(entry.get("conditions"), dict) and entry["conditions"].get("numbers")},
+                    {law: found for law, entry in laws.items() if (found := N.first_known(entry)) is not None})
             _RECORDED_CONDITIONS[str(path)] = kept
+        out.append(kept)
+    return out
+
+
+def recorded_conditions(folder: Path | None, records: list[dict]) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for kept in _recorded_parts(folder, records):
         for law, found in kept[1].items():
             out.setdefault(law, found)
+    return out
+
+
+def numbers_of(registry: dict, recorded: dict[str, dict], read_here: dict[str, dict], first: dict) -> dict[str, int]:
+    from graph_scale_dynamics.operations import names as N
+    N.numbered_laws(registry, recorded, first)
+    return N.numbered_laws(registry, read_here, first)
+
+
+def recorded_first_known(folder: Path | None, records: list[dict]) -> dict[str, tuple]:
+    out: dict[str, tuple] = {}
+    for kept in _recorded_parts(folder, records):
+        for law, found in kept[2].items():
+            out[law] = min(out.get(law, found), found)
     return out
 
 
@@ -607,7 +631,9 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
                                            "parked": found["parked"]["laws"]})
     repo.set_flag(FLAG, json.dumps(kept, sort_keys=True, separators=(",", ":")))
     repo.set_flag(CONDITIONS_FLAG, json.dumps(conds, sort_keys=True, separators=(",", ":")))
-    N.note_law_numbers(repo, N.numbered_laws(registry, conds))
+    records = dex_check.records(state)
+    first = recorded_first_known(folder, records) if folder is not None else {}
+    N.note_law_numbers(repo, numbers_of(registry, recorded_conditions(folder, records) if first else {}, conds, first))
     N.save(repo, registry)
     return {"laws": len(kept), "zones": len(zones), "classes": len(classes), "alone": found["alone"],
             "offered": found["offered"], "parked": found["parked"]["laws"], "differs": len(apart),

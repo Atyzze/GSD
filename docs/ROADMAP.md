@@ -331,6 +331,11 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1015: dex 187 read again on the latest build; classes numbered as first found** (the operator, 14:11).
+A class takes its number in the order its laws were first found (`names.first_known`); a record's certified classes
+are numbered before its laws are read again. Study 191's dry run on 1014 kept H1 and H2; 191 whole waits on the
+operator. Each start judged on its own moved after the handover.
+
 **Made, 1014: a class runs in campaigns of its own** (the operator, 2026-12-08 14:11). The focus gives a class its
 own neighbourhood and seeds campaigns when it first takes one of its laws; the law stays where it was found; the
 classes not in focus wait behind the blind draw. E, D and P stay the focus's own.

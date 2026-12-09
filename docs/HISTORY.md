@@ -2735,6 +2735,13 @@ made; a time without a Z is the operator's local time.
   answered from the code (`docs/agent/PLAN_1009.md`, "The certificate as it stands"). Made: 1009 (the budget by
   phase, one budget computed once, the push held to C7); planned: each start its own (1010), per-start budgets from
   predicted work (1011), the dex formats cleaned (1012), the duplicates met listed in the plan.
+* **Each start judged on its own history** (2026-12-08 16:59 and 17:11), after the per-start ladder was moved past
+  the handover (the session's message of 15:45): "its indeed a ton of work to suddenly consider each start as being
+  worthy of being its own full chain that can pass the gates on its own history instead of being grouped together,
+  because, why should it? it made sense originally, but now ... I feel like its a better design choice"; and, of a
+  twin for each lattice start, "whats the point of the twin starts when each them already should have an 8 start by
+  default anyway? and we still always have 3 seeds by default as well to compare to": no twin is added, a start's
+  three seeds are its replicates.
 * **Through the handover** (2026-12-08 14:27): "include the handover build as well, keep going until the hand over
   build is also finished".
 * **A law stays where it was found; build on to the heal of dex 187** (2026-12-08 14:11): "the fleet now/last-hour is
