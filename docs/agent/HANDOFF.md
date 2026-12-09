@@ -1,11 +1,11 @@
-# Handoff: the state of GSD at build 1009
+# Handoff: the state of GSD at build 1010
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-08 10:42: study 190
 on 1006, read at its bundle of 08:04:07Z; study 189 read at its bundle of 06:00:18Z). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1009)
+## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1010)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). A law is a few weighted terms of a graph's local structure
@@ -32,7 +32,8 @@ said once and read from its runs: a press of the operator's, the push, class wor
 (1005). Home is the blind map (1006), with no control of its own and the fleet's last hour under Now researching; a
 region the page redraws is patched in place, so no tick closes an open dropdown (1008). In the blind draw the budget
 is a maximum and an uncertified chain acceptable, in classifying none is; the push climbs only on a size read and
-runs no seed twice (1009). A study is a number: the heal of dex
+runs no seed twice (1009). Every certificate failure names its chain, and a bundle says
+which start held each seed back (1010). A study is a number: the heal of dex
 187 is study 191 (1007). How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
@@ -43,10 +44,10 @@ in `/data/projects/GSD/189/main` (its bundle resumed its fleet at 06:00:14Z; whe
 Study 191, the heal of dex 187, waits on their word, in a folder of its own and never in 189's. 188 stopped at
 10:15:27Z on 2026-12-07; 187 at 21:47:08Z on 2026-12-06, its folder and scratch kept until its dex is healed.
 
-**The plan from here: `docs/agent/PLAN_1009.md`**: each start its own certificate and ladder (1010), per-start
-budgets from predicted work and the blind draw's deeper look (1011), refusals in every export and the dex formats
-cleaned (1012), the certificate audited (1013), a class that keeps its number (1014), dex v4 (1015), the handover
-(1016); replay, recording and the merge after it. No dex goes into 189's import folder until the operator says its blind mapping is confirmed.
+**The plan from here: `docs/agent/PLAN_1009.md`** (revised at 1010): Top lists the classes, the Explorer stays
+(1011), each start its own ladder and budget (1012), a class that keeps its number (1013), one campaign per class
+(1014), refusals in every export and the dex formats cleaned (1015), the handover (1016); the audit, dex v4, replay,
+recording and the merge after it. No dex goes into 189's import folder until the operator says its blind mapping is confirmed.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat; two gates at once (`docs/agent/ENVIRONMENT.md`, section 9); points come
@@ -59,7 +60,7 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1009 made, 190 running on 1006,
+**The first message of a new session**: one sentence on where the plan stands (1010 made, 190 running on 1006,
 the build in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1009.md`, the last section).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge

@@ -838,7 +838,10 @@ best of every chain and size. **Readings**: from 4,096 only, and only where the 
 nodes or more and half the graph (`piece_holds`, `CONNECTED_AT_LEAST`, the decision engine's own floor, 848); a reading
 is the fleet's, more than half of all its seeds read, and since 989 it exists only where every seed of it is
 certified (`scaleflow/certified.py`: the run ended `completed` or `frozen`, or that chain was frozen at the seed's
-last two checks); otherwise the start is refused at that size and nothing of it is read or counted
+last two checks); otherwise the start is refused at that size and nothing of it is read or counted. Since 1010
+every failure of the certificate names its chain (`chains`), a start's own verdict is read from the seed's last two
+checks (`certified.chain_alone`), and a bundle's chain row says which start held its seed back (`held_back`,
+`held_by`)
 (`two_chains.side_of`, `refused_rung`; `docs/agent/CERTIFIED_READINGS.md`). A bundle's report 28
 carries no seed's class, so a tool that scores a bundle again counts every seed. **Scale** (848, `scale_at`,
 `scale_kept`): a step from a to b settles only where the graph's reach grows as the dimension the probes read at b,

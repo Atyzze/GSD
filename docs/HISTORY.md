@@ -2735,6 +2735,12 @@ made; a time without a Z is the operator's local time.
   answered from the code (`docs/agent/PLAN_1009.md`, "The certificate as it stands"). Made: 1009 (the budget by
   phase, one budget computed once, the push held to C7); planned: each start its own (1010), per-start budgets from
   predicted work (1011), the dex formats cleaned (1012), the duplicates met listed in the plan.
+* **One campaign per class; Top the classes, the Explorer per law** (2026-12-08 12:29, after finding a law by its
+  hash in the Explorer in several campaigns): "that should not be possible, only 1, and that campaign should belong
+  to a class, 1 campaign per class and a law can thus only be in 1 campaign at a time, though we later may want to
+  support being in multiple classes"; "dont just get rid of the explorer just yet, and instead make the top page stick
+  to listing the actual classes themselves ranked by highest N pushed so far at its central law ... whereas explorer
+  remains per law and doesnt care about classess". Planned: 1011 (Top), 1014 (one campaign per class).
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

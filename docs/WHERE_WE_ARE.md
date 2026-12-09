@@ -1,4 +1,4 @@
-# Where we are, at build 1009
+# Where we are, at build 1010
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -70,8 +70,8 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **1009 made your points of 09:49 and 10:16**: in the blind draw the size's budget is a maximum and an uncertified chain acceptable; in classifying (class work, the push, the dex check) a refused size runs its longer chain at the price its own seeds give, counted apart on the ladder, and no class reads an uncertified chain. A job's budget is computed in one place. The push climbs only on a size read, runs no seed queued elsewhere, and ends its law's state. (1008 took Which laws and the start table off Home.)
-2. **Then** (`docs/agent/PLAN_1009.md`, your point of 10:42): each start its own certificate and ladder (1010); per-start budgets from predicted work and the blind draw's deeper look (1011); refused said in every export and the dex formats cleaned (1012); the certificate audited (1013); a class keeps its number (1014); dex v4 (1015); the handover (1016). Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+1. **1010 made each start's own verdict readable**: every failure of the certificate names its start, and a bundle says which start held each seed back. On a rehearsal of 190's design at N=64, one start alone held back 6 of 52 refused seeds and all eight held back 16: mostly runs too short for several starts at once. Your host's first bundle on 1010 says how it goes at 1,024 to 16,384. (1009 split the budget by phase and held the push to C7.)
+2. **Then** (`docs/agent/PLAN_1009.md`, revised on your words of 12:29): Top lists the classes by their central law's highest N and the Explorer stays, per law (1011); each start its own ladder and budget (1012); a class keeps its number (1013); one campaign per class, a law in one campaign at a time (1014); refused said in every export, the dex formats cleaned (1015); the handover (1016). Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 

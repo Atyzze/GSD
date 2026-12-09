@@ -104,9 +104,6 @@ def certificate_asks(policy: dict) -> dict:
 def certificate_pass(policy: dict, health: dict) -> tuple[bool, list[dict]]:
     reasons: list[dict] = []
 
-    def fail(code: str, detail: str) -> None:
-        reasons.append({"code": code, "detail": detail})
-
     if health.get("numerics_ok") is False:
         return False, [{"code": CERT_NUMERICS, "detail": "non-finite numerical state"}]
     if health.get("regime") == "zero_temperature":
@@ -122,7 +119,8 @@ def certificate_pass(policy: dict, health: dict) -> tuple[bool, list[dict]]:
     for name in cert.get("decide") or []:
         reasons.extend(own_count_failures(policy, cert, name))
     for ended, going_on in twins_apart_at_the_cap(cert):
-        fail(CERT_SPLIT_DISAGREED, f"{chain_words(ended)} ended at the mean-degree cap and {chain_words(going_on)} did not")
+        reasons.append({"code": CERT_SPLIT_DISAGREED, "chains": [str(ended), str(going_on)],
+                        "detail": f"{chain_words(ended)} ended at the mean-degree cap and {chain_words(going_on)} did not"})
     _pairs_pass(policy, cert.get("pairs") or {}, reasons)
     _trend_pass(health.get("structural_trend"), reasons)
     for name in cert.get("decide") or []:
@@ -134,20 +132,23 @@ def own_count_failures(policy: dict, cert: dict, name: str) -> list[dict]:
     target = float(policy.get("min_effective_samples", 8))
     effective = ((cert.get("chains") or {}).get(name) or {}).get("effective_samples")
     if effective is None:
-        return [{"code": CERT_ESS_MISSING, "detail": f"{chain_words(name)}'s effective-sample estimate missing"}]
+        return [{"code": CERT_ESS_MISSING, "detail": f"{chain_words(name)}'s effective-sample estimate missing",
+                 "chains": [str(name)]}]
     if float(effective) < target:
         return [{"code": CERT_ESS_LOW,
-                 "detail": f"{chain_words(name)}'s effective samples {float(effective):.3g} < {target:.3g}"}]
+                 "detail": f"{chain_words(name)}'s effective samples {float(effective):.3g} < {target:.3g}",
+                 "chains": [str(name)]}]
     return []
 
 
 def own_drift_failures(policy: dict, cert: dict, name: str) -> list[dict]:
     drift = (((cert.get("chains") or {}).get(name) or {}).get("stationarity") or {}).get("normalized_drift")
     if drift is None:
-        return [{"code": CERT_DRIFT_MISSING, "detail": f"{chain_words(name)}'s late stationarity drift unavailable"}]
+        return [{"code": CERT_DRIFT_MISSING, "detail": f"{chain_words(name)}'s late stationarity drift unavailable",
+                 "chains": [str(name)]}]
     if abs(float(drift)) > float(policy.get("stationarity_drift_max", DRIFT_ERRORS)):
         return [{"code": CERT_DRIFT, "detail": f"persistent late energy drift in {chain_words(name)}: "
-                                               f"{abs(float(drift)):.3g} of its own errors"}]
+                                               f"{abs(float(drift)):.3g} of its own errors", "chains": [str(name)]}]
     return []
 
 
@@ -194,15 +195,16 @@ def _pairs_pass(policy: dict, pairs: dict, reasons: list[dict]) -> None:
         a, b = (cert or {}).get("chains") or pair.split("|")
         split = (cert or {}).get("split") or {}
         if not split:
-            reasons.append({"code": CERT_SPLIT_MISSING,
+            reasons.append({"code": CERT_SPLIT_MISSING, "chains": [str(a), str(b)],
                             "detail": f"split evidence missing between {chain_words(a)} and {chain_words(b)}"})
         elif max(float(v) for v in split.values()) > sigmas:
-            reasons.append({"code": CERT_SPLIT_DISAGREED, "detail": f"{chain_words(a)} and {chain_words(b)} disagree"})
+            reasons.append({"code": CERT_SPLIT_DISAGREED, "chains": [str(a), str(b)],
+                            "detail": f"{chain_words(a)} and {chain_words(b)} disagree"})
         thresholds = structural_thresholds(policy, cert or {})
         for key, value in ((cert or {}).get("structural_split") or {}).items():
             judged = thresholds.get(key)
             if judged is not None and float(value) > judged["threshold"]:
-                reasons.append({"code": CERT_STRUCTURAL_DISAGREED,
+                reasons.append({"code": CERT_STRUCTURAL_DISAGREED, "chains": [str(a), str(b)],
                                 "detail": f"{chain_words(a)} and {chain_words(b)} disagree in structure, in {key}: {float(value):.4g} "
                                           f"over {judged['threshold']:.4g} ({judged['basis']})"})
 
@@ -321,7 +323,7 @@ def _trend_pass(trend: dict | None, reasons: list[dict]) -> None:
     for chain, observables in sorted((trend.get("chains") or {}).items()):
         for key, row in sorted((observables or {}).items()):
             if (row or {}).get("drifting"):
-                reasons.append({"code": CERT_STRUCTURAL_TREND,
+                reasons.append({"code": CERT_STRUCTURAL_TREND, "chains": [str(chain)],
                                 "detail": (f"{chain_words(chain)}'s {key} still drifting: {float(row['drift']):+.4g} over its "
                                            f"late window, "
                                            + (f"{float(row['z']):.3g} standard errors" if row.get("z") is not None
@@ -354,9 +356,10 @@ def rest_pass(health: dict) -> tuple[bool, list[dict]]:
     reasons = []
     for chain, row in chains.items():
         if row.get("at_rest") is None:
-            reasons.append({"code": CERT_REST_MISSING, "detail": f"no late-window accounting for {chain_words(chain)}"})
+            reasons.append({"code": CERT_REST_MISSING, "detail": f"no late-window accounting for {chain_words(chain)}",
+                            "chains": [str(chain)]})
         elif not row["at_rest"]:
-            reasons.append({"code": CERT_NOT_AT_REST,
+            reasons.append({"code": CERT_NOT_AT_REST, "chains": [str(chain)],
                             "detail": (f"{chain_words(chain)} still improving: its late window fell "
                                        f"{row['late_descent_share']:.3g} of its whole descent, over "
                                        f"{rest.get('limit_late_descent_share'):.3g}")})

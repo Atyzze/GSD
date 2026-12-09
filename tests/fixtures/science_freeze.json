@@ -1,5 +1,5 @@
 {
- "baseline_build": 1009,
+ "baseline_build": 1010,
  "contract": "gsd-science-freeze-1",
  "files": {
   "engine_rs/src/accounting.rs": "7d634e295021c1338b4b3077877218eb6df9484621bde53ea3c89aa08e88d78a",
@@ -71,11 +71,11 @@
   "graph_scale_dynamics/resources/configs/campaign_engine_survey.json": "8c4d1f54b8b9fff54ffafb5e26e4233b410ddd374289c343ab75b37de2ac13af",
   "graph_scale_dynamics/resources/configs/candidate_sparse_anchor.json": "87eafeb5c035da2e19b9ee3a4fdf954e3a06ddc765b05f3cc89bd9db5dc97c57",
   "graph_scale_dynamics/scaleflow/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "graph_scale_dynamics/scaleflow/certified.py": "348702a351c811964855371ac45e41c18b49667fea63fd4168ca406c0e16822f",
+  "graph_scale_dynamics/scaleflow/certified.py": "0728cec6e464c109f827fe2f671299095fd258b3363ad1aa8063eba0e03dbb9e",
   "graph_scale_dynamics/scaleflow/couplings.py": "48d5a2d80204de88f3aa5b7712e02497748b644ffa182b712ade6ec8eff5d834",
   "graph_scale_dynamics/scaleflow/descent.py": "d82cd45676fd41bedbff31d262fae947682f41e2545717b3541a25166b92f24b",
   "graph_scale_dynamics/scaleflow/engine_door.py": "e61aaf31a9b66edbd719aca2eb1cc6fd3599acbf2976a2106daa41383515beca",
-  "graph_scale_dynamics/scaleflow/equilibration.py": "3666ad894542b8324f5bec1eec5ac1ab7801fc2077adf85f846c565974836aae",
+  "graph_scale_dynamics/scaleflow/equilibration.py": "37e7408be1f4472af7c862c33bd177a21d0cb7dc92ea7aa21fffc0eef0fbf437",
   "graph_scale_dynamics/scaleflow/flow.py": "a3f8375526ff5635db3a6927484889d6bfe7168cdc32ba294fc4aac6b7a07862",
   "graph_scale_dynamics/scaleflow/ladder.py": "c54f069f8c5cdd2b3312fcfb2634c68da70a3bb23fcdd9df795bd0ffd84e97b7",
   "graph_scale_dynamics/scaleflow/observables.py": "701fd1680e350b6bd4c60881e2398432d63c7576e1d05fdd9ecafa6dd676de8e",

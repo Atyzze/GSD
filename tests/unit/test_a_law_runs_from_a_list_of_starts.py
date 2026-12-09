@@ -232,7 +232,7 @@ def test_only_the_twin_starts_meet_and_every_chain_that_ran_decides_by_its_own_c
     health = _health(excluded={}, more={"cubic": {}})
     health["equilibration"]["pairs"]["empty|given"]["split"] = {"energy_per_node_z": 9.0}
     passed, failures = eq.certificate_pass(POLICY, health)
-    assert not passed and failures == [{"code": eq.CERT_SPLIT_DISAGREED,
+    assert not passed and failures == [{"code": eq.CERT_SPLIT_DISAGREED, "chains": ["empty", "given"],
                                         "detail": "the chain from empty and the given chain disagree"}]
 
 

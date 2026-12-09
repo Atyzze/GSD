@@ -1,36 +1,31 @@
-# The next build is 1010
+# The next build is 1011
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1010, each start its own certificate and ladder
+## Where to begin: 1011, Top lists the classes; the Explorer stays, per law
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1009.md` whole**,
-`docs/build_notes/BUILD1009_NOTES.md`, `docs/agent/PLAN_1008.md` (the two handovers of 2026-12-06 read against the
-tree), `docs/agent/CERTIFIED_READINGS.md` (the P0), and `CLAUDE.md`'s rules for a shared repository. 871 to 1009 are
-made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 1009 were delivered as their
-archives alone.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1009.md` whole**
+(revised at 1010), `docs/build_notes/BUILD1009_NOTES.md` and `BUILD1010_NOTES.md`, `docs/agent/PLAN_1008.md`, and
+`CLAUDE.md`'s rules for a shared repository. 871 to 1010 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand
+open; 938 to 1010 were delivered as their archives alone.
 
 **What is running** (the host as of 2026-12-08 10:42): study 190 on 1006 in a folder of its own, read at its bundle of
 08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's
 word. The operator sent dex 187 (2026-12-06 21:43:56Z, 376 laws) as the reference register beside 190's bundle; it is
 not in the tree, like every bundle.
 
-**1010** (`docs/agent/PLAN_1009.md`, "Why each start comes first"). Every start of a law is its own pattern (the
-operator, 2026-12-08 10:42: "all starts should be considered its own unique pattern and its other starts are merely
-neighbors to help inform"). Today a seed's chains run in one job under one budget and the seed certifies only when
-every chain passes (`scaleflow/equilibration.py`, `deciding_chains`, `certificate_pass`; `scaleflow/one_shot.py`), so
-one slow start doubles the run for all and its refusal refuses the seed, the rung (`engine.refused_rung`) and the
-law's next size. First a reading, committed before the change: on 190's bundle (`tables/chains.ndjson.gz`, each chain's
-`certified`, `seed_ended`, `work_units`, `seconds`) and dex 187 (`chain_runs`), how often one start holds a law back
-and what each start's work and end are by size. Then a chain certifies on its own (its effective samples, drift,
-trend; the twins still meet where both run), a start refused at N stops there while the others go on, and the class
-reads only where every start it needs is certified (the operator, 10:16: zero tolerance in classifying). *Done when*
-in a rehearsal a law whose one start is refused at a size takes its other starts to the next, and no class is read on
-an uncertified start. The engine's run loop and the decision engine are frozen sources: re-anchor and say why.
+**1011** (the operator, 2026-12-08 12:29): "make the top page stick to listing the actual classes themselves ranked
+by highest N pushed so far at its central law then its a list of classess ranked by their highest N top to bottom,
+whereas explorer remains per law and doesnt care about classess"; "dont just get rid of the explorer just yet".
+The Top page draws the classes of the folder's class reading (`operations/dex_groups`, the register's numbers,
+`tools/dex.py classes` reads the same), each with its words, laws, and the highest N its central law reached; where
+no centre is read yet (190's one class has none), its furthest law stands in and says so. The Explorer stays as it
+is, a law by its hash in every campaign. *Done when* the Top page draws classes, not laws, in that order, its
+smoke case beside it, and the Explorer still finds a law by its hash.
 
-**The first message of a new session**: say in one sentence where the plan stands (1009 made, the build in hand), and
+**The first message of a new session**: say in one sentence where the plan stands (1010 made, the build in hand), and
 ask by name for what waits on the operator (`docs/agent/PLAN_1009.md`, its last section): study 191 on 1015 or now;
 T1; 189's blind mapping confirmed; whether a find must grow from empty or random.
 
@@ -44,12 +39,12 @@ and names them in its notes (the operator, 10:15).
 |---|---|---|
 | 1002 to 1008 | the plan from 1002, its handover, and the operator's Home points of 2026-12-08 | made |
 | 1009 | **The budget by phase; one budget computed once; the push holds at a refused size and runs no seed twice** | made |
-| 1010 | **Each start its own certificate and ladder** | a law's other starts climb past its one refused start; no class on an uncertified start |
-| 1011 | **Per-start budgets from predicted work; the blind draw's deeper look** | each start's budget said with its ETA; uncertified blind seeds run on, read apart |
-| 1012 | **Refused, said in every export, per start; the dex formats cleaned** | no uncertified number in a readings table without its reason |
-| 1013 | **The certificate audited, per start** | a judged reading |
-| 1014 | **A class keeps its number; the Dex page the register** | two bundles of one folder agree on every class's number |
-| 1015 | **Dex v4**, per start | a v4 dex written and read back field for field |
+| 1010 | **Each start's own verdict, recorded and read** | made |
+| 1011 | **Top lists the classes by their central law's highest N; the Explorer stays, per law** | Top draws classes in that order |
+| 1012 | **Each start its own ladder and budget** | a law's other starts climb past its one refused start |
+| 1013 | **A class keeps its number; the Dex page the register** | two bundles of one folder agree on every class's number |
+| 1014 | **One campaign per class; a law in one campaign at a time** | no law in two campaigns, no seed run twice |
+| 1015 | **Refused, said in every export, per start; the dex formats cleaned** | no uncertified number without its reason |
 | 1016 | **The handover** | a cold context starts at 1017 |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
