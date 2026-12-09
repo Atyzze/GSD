@@ -496,30 +496,43 @@
     return SYS.tableHtml({attributes:' class="top-register top-board" id=topRegisterTable',head:cols,extraHead:`<tr class=top-filters>${filters}</tr>`,body:boardBody(shown,r),bodyAttributes:' id=topBoardBody'})}
   const BOARD=[
     {key:'rank',label:'#',num:true,filter:false,sort:false,title:'its place on the board as it is sorted and filtered now'},
-    {key:'zone',label:'zone',num:true,title:'the zone’s number, kept from dex to dex'},
-    {key:'law',label:'the law shown',title:'the zone’s central law where it has one, else its centre: its name, then how the zone stands'},
+    {key:'name',label:'class',title:'the class, by its name in the register, and how many zones it holds; not classed, the zones no class holds'},
+    {key:'law',label:'the law shown',title:'the class’s central law, else its law that reached the largest size: its name, then how its zone stands'},
     {key:'class',label:'class',title:'the class found for the zone, the outcomes its eight starts reach, in words'},
     {key:'what',label:'what it is',title:'its class by the scheme in force, the law’s terms with their couplings, and its dynamics: its coordinates'},
     {key:'dex',label:'dex',num:true,title:'the global record: the largest size any law of the zone was read at in the dex read in, wherever it ran; not run here'},
     {key:'here',label:'verified up to',num:true,title:'the largest size this folder has run a law of the zone at itself, evolving and reading it again to check what the dex said: a tick where it read as the dex has it, a warning where it read otherwise'},
     {key:'box',label:'its box',title:'each coupling at the zone’s centre and how far the zone holds below and above it'}];
-  const board={sort:'dex',dir:-1,filter:{}};
+  const board={sort:'here',dir:-1,filter:{}};
+  const reach=z=>Math.max(+z.here_to||0,+z.recorded_to||0);
+  function classRow(name,k,zones){
+    const central=k&&k.central&&zones.find(z=>+z.zone===+k.central.zone);
+    const shown=central||zones.slice().sort((a,b)=>reach(b)-reach(a)||(+a.zone||0)-(+b.zone||0))[0];
+    const at=k&&k.central&&central?k.central:{};
+    return Object.assign({},shown,{name,classSaid:k?k.said||'':'',classParked:!!(k&&k.parked),classZones:zones.length,
+      classLaws:k&&k.laws!=null?+k.laws:zones.reduce((s,z)=>s+(+z.laws||0),0),classCentral:!!central,
+      here_to:at.here_to!==undefined?at.here_to:shown.here_to,recorded_to:at.recorded_to!==undefined?at.recorded_to:shown.recorded_to,
+      verified:at.verified||shown.verified})}
   function boardRows(r){
-    const out=[],seen=new Set();
-    const add=(z,k)=>{const key=`${z.zone}|${z.law}`;if(seen.has(key))return;seen.add(key);out.push(Object.assign({},z,{classSaid:k?k.said:'',classParked:!!(k&&k.parked)}))};
-    (r.classes||[]).forEach(k=>(k.zones||[]).forEach(z=>add(z,k)));
-    (r.classes?(r.unclassed||[]):(r.zones||[])).forEach(z=>add(z,null));
+    const out=[];
+    if(r.classes){
+      (r.classes||[]).forEach(k=>{if((k.zones||[]).length)out.push(classRow(k.name,k,k.zones))});
+      if((r.unclassed||[]).length)out.push(classRow('not classed',null,r.unclassed));
+      return out}
+    const by=new Map();
+    (r.zones||[]).forEach(z=>{const key=z.found||'';if(!by.has(key))by.set(key,[]);by.get(key).push(z)});
+    by.forEach((zones,key)=>out.push(classRow(key||'not classed',null,zones)));
     return out}
   const termsText=z=>(z.terms||[]).map(t=>`${window.GSD_TERMS?window.GSD_TERMS.label(t.op):t.op} ${t.coeff?t.coeff.c0:''}`).join(' ');
   const boxText=z=>Object.entries(z.box||{}).map(([p,b])=>`${p} ${b.from}`).join(' ')+(z.edges&&z.edges.read!=null?` ${z.edges.held} of ${z.edges.read} edges held at N=${num(z.edges.n)}`:z.box&&Object.keys(z.box).length?'':' not searched');
-  const VALUE={zone:z=>+z.zone||0,dex:z=>z.recorded_to==null?null:+z.recorded_to,here:z=>z.here_to==null?null:+z.here_to};
-  const TEXT={zone:z=>String(z.zone??''),law:z=>`${z.law?window.GSD_SYSTEM.lawName(z.law):''} ${z.label||''} ${z.law||''} ${z.status||''}${z.central?' its central law':''} ${z.laws||0} laws`,
+  const VALUE={dex:z=>z.recorded_to==null?null:+z.recorded_to,here:z=>z.here_to==null?null:+z.here_to};
+  const TEXT={name:z=>`${z.name||''} ${z.classZones||0} zones`,law:z=>`${z.law?window.GSD_SYSTEM.lawName(z.law):''} ${z.label||''} ${z.law||''} ${z.status||''}${z.central?' its central law':''} ${z.classLaws||0} laws`,
     class:z=>`${z.found||''} ${z.classSaid||''}${z.classParked?' parked':''}${z.found?'':' not classed'}`,what:z=>`${z.class||'not classed'} ${termsText(z)} ${z.dynamics||''}`,
     dex:z=>z.recorded_to==null?'none':`${num(z.recorded_to)} ${z.recorded_to}`,
     here:z=>`${z.here_to==null?'not run here':`${num(z.here_to)} ${z.here_to}${z.verified&&z.verified.here?` verified ${z.verified.how||''}`:''}`}${(z.otherwise||[]).length?' read otherwise':''}`,box:boxText};
   function boardShown(rows){
     const kept=SYS.tableFilter(rows,TEXT,board.filter),col=BOARD.find(c=>c.key===board.sort)||BOARD[5];
-    const tie=(a,b)=>(VALUE.dex(b)||0)-(VALUE.dex(a)||0)||(VALUE.here(b)||0)-(VALUE.here(a)||0)||(+a.zone||0)-(+b.zone||0);
+    const tie=(a,b)=>(VALUE.here(b)||0)-(VALUE.here(a)||0)||(VALUE.dex(b)||0)-(VALUE.dex(a)||0)||String(a.name).localeCompare(String(b.name));
     return SYS.tableSort(kept,{value:(col.num&&VALUE[col.key])||TEXT[col.key]||(()=>''),numeric:!!(col.num&&VALUE[col.key]),direction:board.dir,missing:v=>v==null,tie,tieMissing:true,tieEquivalentText:false})}
   function boardBody(shown,r){
     const grammar=window.GSD_TERMS;
@@ -527,8 +540,8 @@
       const other=o.length?`<div class=warn title="a reading that does not match is one more reading of the zone's range, never an error; nothing recorded is rewritten">read otherwise: ${o.map(x=>`${esc(SYS.lawName(x.law))}${(x.where||[]).length?` (${x.where.map(w=>`${esc(w.start)} ${esc(w.what)}: recorded ${esc(w.recorded==null?'nothing':w.recorded)}, read ${esc(w.read==null?'nothing':w.read)}`).join('; ')})`:''}`).join('; ')}</div>`:'';
       return (z.here_to&&z.verified&&z.verified.here?` <span class="good top-verified" title="read here as the dex has it, ${esc(z.verified.how||'')}">✓</span>`:'')+other};
     const box=z=>{const sides=Object.entries(z.box||{});return sides.length?sides.map(([param,side])=>`<div>${MAP.partHtml(param,z.terms)} ${esc(sig(side.from))} <span class=muted>−${esc(pct(side.down))} +${esc(pct(side.up))}</span></div>`).join('')+(z.edges&&z.edges.read!=null?`<div class=muted>${esc(num(z.edges.held||0))} of ${esc(num(z.edges.read))} edges held at N=${esc(num(z.edges.n))}</div>`:''):'<span class=muted>not searched</span>'};
-    if(!shown.length)return `<tr><td colspan=${BOARD.length} class=muted>no zone holds what the filters ask</td></tr>`;
-    return shown.map((z,i)=>`<tr class="top-zone top-zone-${esc(String(z.status||'').replace(/\s+/g,'-'))}${z.classParked?' top-zone-parked':''}" data-key="zone-${esc(z.zone)}-${esc(String(z.law||'').slice(0,12))}"><td class="muted top-rank">${esc(i+1)}</td><td class=muted>${esc(z.zone)}</td><td>${link(z.law,r.home,z.label)}<div class=muted>${esc(z.status||'')}${z.central?', its central law':''} · ${esc(num(z.laws||0))} law${+z.laws===1?'':'s'}</div></td><td class=top-zone-class>${z.found?`<b>${esc(z.found)}</b>`:'<span class=muted>not classed</span>'}${z.classSaid?`<div class=muted>${esc(z.classSaid)}</div>`:''}${z.classParked?'<span class="dex-chip warn">parked</span>':''}</td><td><b>${esc(z.class||'not classed')}</b><div class=top-zone-terms>${grammar?grammar.html(z.terms||[]):''}</div><div class=muted>${esc(z.dynamics||'')}</div></td><td class=top-n>${z.recorded_to?reachLink(z.recorded_by||z.law,r.home,z.recorded_to,'the dex',num(z.recorded_to)):'<span class=muted>none</span>'}</td><td class=top-n>${z.here_to?`<b>${reachLink(z.here_by||z.law,r.home,z.here_to,'this folder',num(z.here_to))}</b>`:'<span class=muted>not run here</span>'}${verified(z)}</td><td class=top-zone-box>${box(z)}</td></tr>`).join('')}
+    if(!shown.length)return `<tr><td colspan=${BOARD.length} class=muted>no class holds what the filters ask</td></tr>`;
+    return shown.map((z,i)=>`<tr class="top-class top-zone-${esc(String(z.status||'').replace(/\s+/g,'-'))}${z.classParked?' top-zone-parked':''}" data-key="class-${esc(z.name)}"><td class="muted top-rank">${esc(i+1)}</td><td class=top-class-name><b>${esc(z.name)}</b><div class=muted>${esc(num(z.classZones||0))} zone${+z.classZones===1?'':'s'}</div></td><td>${link(z.law,r.home,z.label)}<div class=muted>${esc(z.status||'')}${z.classCentral||z.central?', its central law':', its law that reached the largest size'} · ${esc(num(z.classLaws||0))} law${+z.classLaws===1?'':'s'}</div></td><td class=top-zone-class>${z.found?`<b>${esc(z.found)}</b>`:'<span class=muted>not classed</span>'}${z.classSaid?`<div class=muted>${esc(z.classSaid)}</div>`:''}${z.classParked?'<span class="dex-chip warn">parked</span>':''}</td><td><b>${esc(z.class||'not classed')}</b><div class=top-zone-terms>${grammar?grammar.html(z.terms||[]):''}</div><div class=muted>${esc(z.dynamics||'')}</div></td><td class=top-n>${z.recorded_to?reachLink(z.recorded_by||z.law,r.home,z.recorded_to,'the dex',num(z.recorded_to)):'<span class=muted>none</span>'}</td><td class=top-n>${z.here_to?`<b>${reachLink(z.here_by||z.law,r.home,z.here_to,'this folder',num(z.here_to))}</b>`:'<span class=muted>not run here</span>'}${verified(z)}</td><td class=top-zone-box>${box(z)}</td></tr>`).join('')}
   function boardAgain(){
     const r=(data||{}).register;if(!r)return;
     const body=document.getElementById('topBoardBody');

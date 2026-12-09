@@ -4455,8 +4455,8 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
                       nm('77'.repeat(32)), 'mapped, its central law · 14 laws', '>1,048,576</a></td><td class=top-n><b><a class="candidate-link top-reach"', '>16,384</a></b>',
                       'title="read here as the dex has it, within the probes&#39; tolerances">✓</span>', '<b>|degree anchor|</b>', '+15.2211', 'k=19',
                       'term 1 <span class="gsd-term-chip', '15.9175 <span class=muted>−10.0% +1.3%</span>', '1 of 6 edges held at N=16,384',
-                      `read otherwise: ${nm('02'.repeat(32))} (bcc d_s: recorded 2.91, read 2.48)`, '<span class=muted>not run here</span>', '<span class=muted>not searched</span>',
-                      '<b>not classed</b>']) {
+                      `read otherwise: ${nm('02'.repeat(32))} (bcc d_s: recorded 2.91, read 2.48)`, '<b>K4</b><div class=muted>1 zone</div>',
+                      '<b>not classed</b><div class=muted>2 zones</div>']) {
     if (!html.includes(want)) throw new Error(`the register on the Top page lacks "${want}": ${html.slice(0, 3200)}`);
   }
   if (html.includes('data-top-do') || html.includes('on the push list')) throw new Error('956: the register offers no push: that is on the law page');
@@ -4473,7 +4473,7 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
   if (!getElementById('topRegister').innerHTML.includes('no register yet')) throw new Error('a folder that has written no dex says so');
 });
 
-check('938: the Top page lists every zone in one table, a leaderboard by the deepest N in the dex then here, each column sorted on a press and filtered as typed', () => {
+check('1012: the Top page lists the classes in one table, a leaderboard by the largest size its central law reached here then in the dex, each column sorted on a press and filtered as typed', () => {
   const top = sandbox.GSD_TOP;
   const zone = (more) => Object.assign({ zone: 9, status: 'mapped', class: 'keeps bcc; the rest another dimension', found: 'K3f9a1c', dynamics: 'zero temperature',
     terms: [], law: '02'.repeat(32), label: 'S182-Z9-G0', central: true, laws: 5, deepest: 1048576, recorded_to: 1048576, here_to: 16384,
@@ -4489,38 +4489,39 @@ check('938: the Top page lists every zone in one table, a leaderboard by the dee
   top.render({ contract: 'gsd-push-1', focus: true, laws_read: 0, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'zone', why: '' }, register });
   let html = getElementById('topRegister').innerHTML;
   for (const want of ['id=topRegisterTable', '<b>K3f9a1c</b>',
-                      'a lattice kept at (2.92, 2.98, -); nothing left', 'S182-Z9-G0', 'S182-Z10-G1', 'S177-C12-G712',
+                      'a lattice kept at (2.92, 2.98, -); nothing left', 'S182-Z9-G0', 'S177-C12-G712', '<b>K3f9a1c</b><div class=muted>2 zones</div>',
                       'data-top-sort="dex"', 'data-top-filter="class"', 'data-top-filter="law"', '>dex<span class=top-sort-arrow>', '>verified up to<span class=top-sort-arrow>']) {
     if (!html.includes(want)) throw new Error(`938: the Top page's one table lacks "${want}": ${html.slice(0, 2400)}`);
   }
   if (html.includes('<details') || html.includes('id=topUnclassed')) throw new Error('938: the register still folds its zones under their classes');
-  if ((html.match(/<tr class="top-zone/g) || []).length !== 3) throw new Error('938: the register is not one row a zone');
-  const order = (h) => ['S182-Z9-G0', 'S182-Z10-G1', 'S177-C12-G712'].map((n) => h.indexOf(n));
+  if ((html.match(/<tr class="top-class/g) || []).length !== 2 || html.includes('S182-Z10-G1')) throw new Error('1012: the board is not one row a class');
+  if (!html.includes('mapped, its central law · 7 laws')) throw new Error('1012: a class row shows its central law and its laws');
+  const order = (h) => ['S182-Z9-G0', 'S177-C12-G712'].map((n) => h.indexOf(n));
   const at = order(html);
-  if (!(at[0] < at[1] && at[1] < at[2])) throw new Error(`938: the board is not sorted by the dex's N, then here, then the zone: ${at}`);
-  top.sortBy('zone');
+  if (!(at[0] < at[1])) throw new Error(`1012: the classes are not ranked by the size their central law reached: ${at}`);
+  top.sortBy('name');
   html = getElementById('topRegister').innerHTML;
-  const byZone = order(html);
-  if (!(byZone[2] < byZone[1] && byZone[1] < byZone[0])) throw new Error(`938: a press on zone does not sort it largest first: ${byZone}`);
-  top.sortBy('zone');
+  const byName = order(html);
+  if (!(byName[0] < byName[1])) throw new Error(`1012: a press on class does not sort the names: ${byName}`);
+  top.sortBy('name');
   const back = order(getElementById('topRegister').innerHTML);
-  if (!(back[0] < back[1] && back[1] < back[2])) throw new Error('938: a second press does not turn the sort round');
+  if (!(back[1] < back[0])) throw new Error('1012: a second press does not turn the sort round');
   top.sortBy('dex');
   const body = getElementById('topBoardBody');
   top.filterBy('class', 'k3f9');
-  if ((body.innerHTML.match(/<tr class="top-zone/g) || []).length !== 2 || body.innerHTML.includes('S177-C12-G712')) throw new Error(`938: a filter on the class does not keep its zones alone: ${body.innerHTML.slice(0, 600)}`);
+  if ((body.innerHTML.match(/<tr class="top-class/g) || []).length !== 1 || body.innerHTML.includes('S177-C12-G712')) throw new Error(`1012: a filter on the class does not keep it alone: ${body.innerHTML.slice(0, 600)}`);
   top.filterBy('class', '');
   top.filterBy('here', 'verified');
-  if ((body.innerHTML.match(/<tr class="top-zone/g) || []).length !== 1) throw new Error('956: verified up to filters on its tick too');
+  if ((body.innerHTML.match(/<tr class="top-class/g) || []).length !== 1) throw new Error('956: verified up to filters on its tick too');
   top.filterBy('here', '');
   top.filterBy('class', 'k3f9');
   top.filterBy('here', '16,384');
-  if ((body.innerHTML.match(/<tr class="top-zone/g) || []).length !== 1) throw new Error('938: two filters do not both hold');
+  if ((body.innerHTML.match(/<tr class="top-class/g) || []).length !== 1) throw new Error('938: two filters do not both hold');
   top.filterBy('class', ''); top.filterBy('here', '');
   top.filterBy('class', 'not classed');
-  if (!body.innerHTML.includes('S177-C12-G712') || (body.innerHTML.match(/<tr class="top-zone/g) || []).length !== 1) throw new Error('938: a zone no class holds is not found by its words');
+  if (!body.innerHTML.includes('S177-C12-G712') || (body.innerHTML.match(/<tr class="top-class/g) || []).length !== 1) throw new Error('1012: the zones no class holds are one row, not classed');
   top.filterBy('class', 'nothing like this');
-  if (!body.innerHTML.includes('no zone holds what the filters ask')) throw new Error('938: an empty board does not say why');
+  if (!body.innerHTML.includes('no class holds what the filters ask')) throw new Error('1012: an empty board does not say why');
   top.filterBy('class', '');
 });
 

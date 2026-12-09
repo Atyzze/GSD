@@ -1,4 +1,4 @@
-# Where we are, at build 1011
+# Where we are, at build 1012
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -70,8 +70,8 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **1011 made your point of 12:57**: Home reads the blind draw alone, its fleet ladder too (it added up every campaign's sizes before), with Now researching the one box that shows the whole fleet; every other box says it is the blind draw's, and the Top 100 has one checkbox, "leave out classed laws", ticked by default. (1010 made each start's own verdict readable; 1009 split the budget by phase.)
-2. **Then** (`docs/agent/PLAN_1009.md`): Top lists the classes by their central law's highest N, the Explorer stays per law (1012); each start its own ladder and budget (1013); a class keeps its number (1014); one campaign per class, a law in one campaign at a time (1015); the handover (1016). Refused said in every export, the dex formats cleaned, the audit and dex v4 after it. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+1. **1012 made the Top page a list of classes**, ranked by the largest size each class's central law reached (its furthest law where no centre is read yet, which the row says), the zones no class holds in one row; the Explorer stays a law by its hash. (1011 made Home the blind draw's but for Now researching; 1010 made each start's verdict readable.)
+2. **Then, without stopping, to the heal of dex 187** (your word of 14:11; `docs/agent/PLAN_1009.md`): each start its own ladder and budget (1013); a class keeps its number (1014); a dedicated campaign per class, a law kept where it was found (1015); dex 187 healed and integrated into the latest build (1016); the handover (1017). Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 

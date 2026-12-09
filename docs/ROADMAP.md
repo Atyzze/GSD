@@ -331,6 +331,10 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1012: the Top page lists the classes** (the operator, 2026-12-08 12:29). One row a class, ranked by the
+size its central law reached; the Explorer stays a law by its hash. The plan to the heal of dex 187 (14:11):
+`docs/agent/PLAN_1009.md`.
+
 **Made, 1011: Home reads the blind draw; the Top 100's one checkbox** (the operator, 2026-12-08 12:57). The study's
 fleet ladder adds up the blind batches alone, Now researching every batch; every other box says it is the blind
 draw's; the Top 100 leaves the classed laws out until unticked.

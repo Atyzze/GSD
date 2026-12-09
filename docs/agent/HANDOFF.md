@@ -1,11 +1,11 @@
-# Handoff: the state of GSD at build 1011
+# Handoff: the state of GSD at build 1012
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-08 10:42: study 190
 on 1006, read at its bundle of 08:04:07Z; study 189 read at its bundle of 06:00:18Z). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1011)
+## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1012)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). A law is a few weighted terms of a graph's local structure
@@ -34,7 +34,8 @@ region the page redraws is patched in place, so no tick closes an open dropdown 
 is a maximum and an uncertified chain acceptable, in classifying none is; the push climbs only on a size read and
 runs no seed twice (1009). Every certificate failure names its chain, and a bundle says
 which start held each seed back (1010). Home reads the blind draw alone but for Now
-researching, the whole fleet's, and the Top 100 has one checkbox for classed laws (1011). A study is a number: the heal of dex
+researching, the whole fleet's, and the Top 100 has one checkbox for classed laws (1011). The Top page is one row a
+class, ranked by the size its central law reached; the Explorer stays a law by its hash (1012). A study is a number: the heal of dex
 187 is study 191 (1007). How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
@@ -45,10 +46,11 @@ in `/data/projects/GSD/189/main` (its bundle resumed its fleet at 06:00:14Z; whe
 Study 191, the heal of dex 187, waits on their word, in a folder of its own and never in 189's. 188 stopped at
 10:15:27Z on 2026-12-07; 187 at 21:47:08Z on 2026-12-06, its folder and scratch kept until its dex is healed.
 
-**The plan from here: `docs/agent/PLAN_1009.md`** (revised at 1010 and 1011): Top lists the classes, the Explorer
-stays (1012), each start its own ladder and budget (1013), a class that keeps its number (1014), one campaign per
-class (1015), the handover (1016); refusals in every export with the dex formats cleaned, the audit, dex v4,
-replay, recording and the merge after it. No dex goes into 189's import folder until the operator says its blind mapping is confirmed.
+**The plan from here: `docs/agent/PLAN_1009.md`** (revised to 1012; the operator, 14:11: build on without stopping
+to the build that heals dex 187 and integrates it): each start its own ladder and budget (1013), a class that keeps
+its number (1014), a dedicated campaign per class, its law's origin kept (1015), dex 187 healed and integrated
+(1016), the handover (1017); refusals in every export with the dex formats cleaned, the audit, dex v4, replay,
+recording and the merge after it. No dex goes into 189's import folder until the operator says its blind mapping is confirmed.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat; two gates at once (`docs/agent/ENVIRONMENT.md`, section 9); points come
@@ -61,7 +63,7 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1011 made, 190 running on 1006,
+**The first message of a new session**: one sentence on where the plan stands (1012 made, 190 running on 1006,
 the build in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1009.md`, the last section).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge

@@ -719,7 +719,10 @@ each N, beside its own lattice untouched at the nearest size of the calibration 
 (`observability/starts_reading.table_references`), the control; the page draws them folded under the class
 (`startCurves`). **The Top page reads the classes** (`focus_route.classes_of`, the `classes` and `outcomes` rows of
 the newest dex the folder wrote): each class by its words, its laws and zones, 916's classes it projects to, its
-outcomes. **A study bundle carries the rows** (`reporting/study_tables.row_tables`): `readings`, `rung_readings`,
+outcomes. Since 1012 its board is one row a class (`map.js`, `boardRows`): the class's central law, else its law that
+reached the largest size, ranked by that size here, then in the dex; the zones no class holds are one row, not
+classed; the Explorer stays a law by its hash in every campaign. **A study bundle carries the rows**
+(`reporting/study_tables.row_tables`): `readings`, `rung_readings`,
 `zones`, `zone_edges`, `classes`, `law_class` and `outcomes` as gzip NDJSON beside the tables it carried, each named
 in `tables/README.json`, read as rows by pandas or duckdb with no nested JSON to undo.
 
