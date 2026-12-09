@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1019
+# Handoff: the state of GSD at build 1020
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-08 10:42: study 190
 on 1006, read at its bundle of 08:04:07Z; study 189 read at its bundle of 06:00:18Z). Each fact has one home; the last section says where.
@@ -44,7 +44,8 @@ handover: the plan from 1017, two constants folded (1016). Each start has its ow
 that spends it ends alone, refused on its own, and the rest run on; the compact record keeps each failure's chains
 (1017). In the blind draw each start is read on its own verdict, a start refused at N stopping there and the law
 climbing on its chain from empty; classing reads as before (1018). A job carries its start list, so a refused start
-is not run at the next size and a press of chosen starts runs in its law's own campaign (1019). A study is a number: the heal of dex
+is not run at the next size and a press of chosen starts runs in its law's own campaign (1019). The bundle says per
+start what was refused, the dex's contracts have one home and `gsd-dex-4` is freed for a dex of each start (1020). A study is a number: the heal of dex
 187 is study 191 (1007). How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 

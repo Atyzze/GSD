@@ -11,7 +11,7 @@ from tests.unit.test_a_dex_carries_its_calibration_table_and_reads_as_before imp
 from tests.unit.test_the_register_holds_zones_only_each_with_every_reading_by_its_size import _print
 
 
-@pytest.mark.parametrize('contract', X.CONTRACTS)
+@pytest.mark.parametrize('contract', X.WRITTEN)
 def test_legacy_and_new_round_trip_and_reject_truncated_counts(contract):
     found = _second()
     packed = X.pack(found, None, contract=contract)
@@ -77,7 +77,21 @@ def test_conflicting_history_is_order_independent_and_a_law_run_further_here_sta
     assert dex_check.verdict_of(partial) == 'confirmed' and R.verdict_of(partial, None) == R.TO_THE_BIT
 
 
-def test_a_dex_is_written_in_contract_3_unless_4_is_asked_for():
+def test_a_dex_is_written_in_contract_3_unless_the_rooted_3_is_asked_for():
     assert json.loads(X.pack(_second(), None)[X.MANIFEST])['contract'] == X.CONTRACT == 'gsd-dex-3'
     rooted = X.pack(_second(), None, contract=X.ROOTED)
-    assert json.loads(rooted[X.MANIFEST])['contract'] == 'gsd-dex-4' and X.unpack(rooted)
+    assert json.loads(rooted[X.MANIFEST])['contract'] == 'gsd-dex-3-rooted' and X.unpack(rooted)
+
+
+def test_a_rooted_dex_written_as_gsd_dex_4_before_1020_is_read_as_it_was():
+    from graph_scale_dynamics.operations import dex_contracts as DC
+    rooted = X.pack(_second(), None, contract=X.ROOTED)
+    manifest = json.loads(rooted[X.MANIFEST])
+    manifest['contract'] = DC.ROOTED_UNTIL_1020
+    manifest['root_sha256'] = X.manifest_hash(manifest)
+    before = dict(rooted, **{X.MANIFEST: json.dumps(manifest).encode()})
+    assert X.unpack(before) == X.unpack(rooted)
+    with pytest.raises(ValueError, match="written from 1021"):
+        DC.written_as("4")
+    assert DC.written_as("3r") == X.ROOTED and set(DC.every()) == {"gsd-dex-1", "gsd-dex-2", "gsd-dex-3",
+                                                                   "gsd-dex-3-rooted"}

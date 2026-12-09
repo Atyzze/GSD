@@ -62,6 +62,16 @@ def per_start_of(summary: dict | None) -> dict | None:
     return out
 
 
+def refused_of(summary: dict | None) -> dict | None:
+    if not isinstance(summary, dict) or summary.get("starts_contract") != CONTRACT:
+        return None
+    sides = {chain: summary[chain] for chain in two_chains.CHAINS if isinstance(summary.get(chain), dict)}
+    sides.update({name: side for name, side in sorted((summary.get("more_given") or {}).items())
+                  if isinstance(side, dict)})
+    return {start: dict(side["refused"]) for start, side in sides.items()
+            if isinstance(side.get("refused"), dict)} or None
+
+
 def sides_of_per_start(per_start: dict | None) -> dict:
     out: dict = {}
     more: dict = {}

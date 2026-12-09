@@ -1608,10 +1608,17 @@ change, and the rest priced. A design that draws no law (`law_budget` 0, no camp
 focus from the dex's entry (`focus.draws_none`), and `study_design.start` names the focus's campaign at N as the
 study's own.
 
-**The dex of contract 3** (946, `operations/dex3.py`, `gsd-dex-3`). A folder writes its dex in contract 3 (contract
-4, 972, `dex3.ROOTED`, is the same archive with its root hash over the whole manifest, written only by
-`tools/dex.py convert --to 4` and read from 972 on; in both a table whose rows, columns or absent places are not
-the manifest's is refused); every
+**The dex's contracts, one home** (1020, `operations/dex_contracts.py`): `gsd-dex-1` (its laws first) and
+`gsd-dex-2` (one document of laws, zones and chain runs, `operations/dex.py`), `gsd-dex-3` (a folder of tables) and
+the rooted 3, `gsd-dex-3-rooted` (972, `dex3.ROOTED`: the same archive with its root hash over the whole manifest,
+written only by `tools/dex.py convert --to 3r`); a rooted dex written as `gsd-dex-4` before 1020 is read as it was
+(`dex_contracts.ROOTED_UNTIL_1020`, `is_rooted`), and the name `gsd-dex-4` is freed for a dex of each start (1021).
+One reader takes every contract (`dex.files`), and a folder is written in `gsd-dex-3` or its rooted form alone
+(`dex3.WRITTEN`).
+
+**The dex of contract 3** (946, `operations/dex3.py`, `gsd-dex-3`). A folder writes its dex in
+contract 3 (in it and the rooted 3 a table whose rows, columns or absent places are not the manifest's is refused);
+every
 reader still goes through `dex.files`, which reads a contract-3 dex, folder or archive, back into the files of
 `gsd-dex-2` (`dex3.unpack`, checked first against every table's sha256 and the manifest's root hash), so nothing
 past it knows which it read. The archive holds `manifest.json` (the contract, who made it, the science, the

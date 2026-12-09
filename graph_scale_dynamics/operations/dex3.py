@@ -5,9 +5,12 @@ import hashlib
 import io
 import json
 
-CONTRACT = "gsd-dex-3"
-ROOTED = "gsd-dex-4"
-CONTRACTS = (CONTRACT, ROOTED)
+from graph_scale_dynamics.operations import dex_contracts as DC
+
+CONTRACT = DC.COLUMNS
+ROOTED = DC.ROOTED
+CONTRACTS = DC.FOLDERS
+WRITTEN = (CONTRACT, ROOTED)
 MANIFEST = "manifest.json"
 LAWS, ZONES = "laws.ndjson.gz", "zones.ndjson.gz"
 READINGS, READING_ROWS = "readings.ndjson.gz", "reading_rows.ndjson.gz"
@@ -146,7 +149,7 @@ def checked_manifest(manifest: dict) -> dict:
         if not isinstance(entry.get("sha256"), str):
             raise ValueError(f"invalid dex table hash: {member}")
         _count(entry.get("rows"))
-    expected = manifest_hash(manifest) if contract == ROOTED else root_hash(tables)
+    expected = manifest_hash(manifest) if DC.is_rooted(contract) else root_hash(tables)
     if expected != manifest.get("root_sha256"):
         raise ValueError("the dex's manifest does not hash to its own root")
     return manifest
@@ -240,7 +243,7 @@ def pack(found: dict[str, bytes], table: bytes | None, *, name_of_table: str | N
                        "science_cells_sha256": science_cells_sha256(table),
                        "matches_the_science": science_contract.cells_sha256(table) == science.get(
                            "calibration_cells_sha256")}
-    if contract not in CONTRACTS:
+    if contract not in WRITTEN:
         raise ValueError(f"not a supported dex contract: {contract}")
     manifest = {"contract": contract, "document_contract": document.get("contract"),
                 "made_utc": document.get("made_utc"), "made_by": document.get("made_by"), "science": science,

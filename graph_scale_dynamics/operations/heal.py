@@ -13,6 +13,15 @@ WORDS = {
     UNREAD: "not run here yet, or not from any start the record ran"}
 
 
+def law_verdict(seeds: dict[str, int]) -> str:
+    from graph_scale_dynamics.operations import zone_choice as Z
+    counted = {name: int((seeds or {}).get(name) or 0) for name in VERDICTS}
+    if counted[DIFFERS]:
+        return Z.DENIED
+    read = counted[VERIFIED] + counted[HEALED]
+    return Z.CONFIRMED if read and read == sum(counted.values()) else Z.UNMATCHED
+
+
 def seed_key(row: dict) -> tuple:
     return (str(row.get("law")), int(row.get("n") or 0), row.get("seed"), row.get("replicate"))
 
@@ -146,7 +155,8 @@ def reading(record_part: dict, healed_part: dict) -> dict:
             longer_zero += 1
     return {"contract": CONTRACT, "words": WORDS, "seeds": sum(sum(row.values()) for row in sizes.values()),
             "by_size": {str(n): row for n, row in sorted(sizes.items())},
-            "laws": {law: row for law, row in sorted(laws.items())}, "differs": differs[:50],
+            "laws": {law: row for law, row in sorted(laws.items())},
+            "law_verdicts": {law: law_verdict(row) for law, row in sorted(laws.items())}, "differs": differs[:50],
             "differs_count": sum(row[DIFFERS] for row in sizes.values()), "apart_refused": apart_refused,
             "zero_temperature_longer_here": longer_zero,
             "seconds": {str(n): {k: (round(v, 1) if isinstance(v, float) else v) for k, v in row.items()}

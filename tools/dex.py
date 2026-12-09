@@ -233,7 +233,8 @@ def law(args) -> int:
 def convert(args) -> int:
     from graph_scale_dynamics.operations import dex3
     table = Path(args.table).read_bytes() if args.table else None
-    contract = {"4": dex3.ROOTED, "3": dex3.CONTRACT, "2": D.CONTRACT}[args.to]
+    from graph_scale_dynamics.operations import dex_contracts
+    contract = dex_contracts.written_as(args.to)
     path = D.converted(args.dex, Path(args.out), contract=contract, table=table)
     part = D.read_part(path)
     carried = D.table_in(path) if contract in dex3.CONTRACTS else None
@@ -290,11 +291,11 @@ def main(argv=None) -> int:
     one.add_argument("dex")
     one.add_argument("law", help="its id, or its first eight characters or more")
     one.add_argument("--json")
-    turned = sub.add_parser("convert", help="write a dex in contract 3 or 4 (its calibration table inside) or 2, "
+    turned = sub.add_parser("convert", help="write a dex in contract 3 or 3r (its calibration table inside) or 2, "
                                             "from a dex of either; nothing in it changes")
     turned.add_argument("dex")
     turned.add_argument("--out", required=True, help="the folder the converted dex is written into, under its own name")
-    turned.add_argument("--to", choices=("3", "4", "2"), default="3")
+    turned.add_argument("--to", choices=("3", "3r", "2"), default="3")
     turned.add_argument("--table", help="the calibration table to carry (default: the dex's own, else this folder's "
                                         "when its cells are the ones the dex's science names)")
     args = parser.parse_args(argv)

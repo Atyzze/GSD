@@ -13,9 +13,11 @@ from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-dex-2"
-LAWS_FIRST = "gsd-dex-1"
-CONTRACTS = (LAWS_FIRST, CONTRACT)
+from graph_scale_dynamics.operations import dex_contracts as DC
+
+CONTRACT = DC.ZONED
+LAWS_FIRST = DC.LAWS_FIRST
+CONTRACTS = DC.DOCUMENTS
 NAME, CHAINS, RUNGS, README = "dex.json", "chains.ndjson.gz", "rungs.ndjson.gz", "README.json"
 READINGS = "readings.ndjson.gz"
 EXECUTIONS = "executions.ndjson.gz"

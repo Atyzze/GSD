@@ -331,6 +331,11 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1020: refusals said per start, the dex's contracts in one home.** The bundle's chains table says each
+start's own refusal (`refused_alone`) and its rungs table each start refused at a size (`refused_starts`); one module
+names every dex contract, the rooted 3 written as `gsd-dex-3-rooted` and `gsd-dex-4` freed; a law's heal verdict read
+from its seeds'. **Next**: 1021, the certificate audited per start and dex v4.
+
 **Made, 1019: one ladder keyed by its unit.** A job carries its start list (`execution.of_starts`); the decider
 buys the next size for the starts still climbing; a press of chosen starts runs in its law's own campaign, none of
 its own made; each start read from the seeds that ran it. **Next**: 1020, refusals in every export and the dex
