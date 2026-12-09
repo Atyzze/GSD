@@ -1290,6 +1290,23 @@ folder; this replays the whole from what the operator sends.
     python3 tools/replay_bundle.py <study bundle, or its folder>
     python3 tools/replay_bundle.py <study bundle> --json <where to save every count and mismatch>
 
+## tools/record_by_replay.py
+
+Past chains replayed onto a time grid (1023, `research/replay_grid.py`, contract `gsd-replay-grid-1`): each run of a
+zone benchmark's spec (`tools/zone_benchmark.py spec`: a zone's, a class's, a law's or a sample's runs as the dex
+records them, each with how it was run) run again from its seed on each engine named and stopped at a quarter, a half
+and three quarters of the law's declared sweeps, at the declared sweeps and at each doubling of them to the record's
+own length; at each stop every chain still running is measured by every registered probe group (the geometry and each
+group of `probes/`), filed under the group's fingerprint with the processor seconds it took, and the replay's end is
+compared with the record by the zone benchmark's digest. It prints, per engine, how many runs were replayed and how
+many ended where their record ended, the stops, and per group its fingerprint, the chains it measured and their
+seconds; `--out` holds every stop's readings. `--no-record` replays alone and measures nothing. A run whose record
+ended inside a chunk has no whole length and is counted apart, not replayed. Exits 0 when every run replayed on every
+engine ends where its record ended.
+
+    python3 tools/zone_benchmark.py spec <dex> --sample 4 --to 256 --out <spec.json>
+    python3 tools/record_by_replay.py <spec.json> --engine python --engine rust [--n 64] [--jobs 8] [--no-record] --out <record.json>
+
 ## tools/replication.py
 
 The replication harness, paper 1 (Kelly, Trugenberger and Biancalana), whose shared parts serve every paper: a

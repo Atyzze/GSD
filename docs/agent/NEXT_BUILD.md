@@ -1,16 +1,16 @@
-# The next build is 1023
+# The next build is 1024
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1023, past chains replayed onto a time grid
+## Where to begin: 1024, dex 187 healed and 189 merged
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1016.md` whole**,
-`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1022_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1022 are made; 871 to 1016 are on `main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from
+`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1023_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
+871 to 1023 are made; 871 to 1016 are on `main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from
 `build-996` as #99, 997 to 1016 from `build-1016` as #102 on 2026-12-09 (one commit for 997 to 1007, the tree of
-1007's archive, then one commit a build); 1017 to 1022 go up on `build-1025`, one commit a build. **Start from
+1007's archive, then one commit a build); 1017 to 1023 go up on `build-1025`, one commit a build. **Start from
 `main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and
 history of 983 to 1016 on GitHub, the GitHub accounts in the notes of 984, 990, 996 and 1016). A build goes up as
 its own branch and pull request once its gate passes.
@@ -19,17 +19,18 @@ its own branch and pull request once its gate passes.
 08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's
 word. No bundle is in the tree.
 
-**1017 to 1022 made**: each start its own room, verdict and ladder; the start list on the job; refusals said per start;
+**1017 to 1023 made**: each start its own room, verdict and ladder; the start list on the job; refusals said per start;
 the dex of each start; the certificate audited per start; a class's zone search in its own campaigns, a class held
-by its words.
+by its words; past chains replayed onto a time grid, every probe group recorded at each stop with its price.
 
-**1023** (`docs/agent/PLAN_1016.md`, its seventh row; its shape at `docs/agent/PLAN_1008.md`'s 1014). Past chains
-replayed onto a time grid: a law's seed run again from its seed, stopping at the quarters of its declared sweeps and
-then at each doubling to the run's end, every registered probe group (`calibration/probe_groups.py`: the geometry and
-each appended group) recorded on every chain at each stop, filed by the group's hash with its own price; the
-recording along the run made general there. *Done when* a replay ends bit-identical to the stored run on both engines.
+**1024** (`docs/agent/PLAN_1016.md`, its eighth row; `docs/agent/PLAN_1007.md`'s 1010). Dex 187 healed and 189
+merged: the record healed by the dex of study 191's folder, seed by seed (`operations/heal.py`: verified and healed
+take the readings made there, a seed that differs denies its law a reading until it is read again, refused and unread
+keep the record's rows as unverified prior), merged with 189's dex, the classes matched by their words; each class's
+centre and boundaries from the merged known-good readings. *Done when* the merged dex is written: on the host, once 191
+has run and 189's blind mapping is confirmed; here, the machinery on fixtures and every dex's classes with their centre.
 
-**The first message of a new session**: say in one sentence where the plan stands (1022 made; 1023 in hand), and ask
+**The first message of a new session**: say in one sentence where the plan stands (1023 made; 1024 in hand), and ask
 by name for what waits on the operator (`docs/agent/PLAN_1016.md`, its last section): study 191 run whole on the host
 (about 157 core-hours); T1; 189's blind mapping confirmed; whether a find must grow from empty or random; a bundle of
 1017 or later, for the twin split's share at 1,024 to 16,384.
@@ -49,7 +50,7 @@ and names them in its notes (the operator, 2026-12-08 10:15). 1002 to 1016: `doc
 | 1020 | **Refusals in every export, the dex formats cleaned** | made: one module names every dex contract |
 | 1021 | **The certificate audited per start; dex v4 per start** | made: a dex of contract 4 written and read back |
 | 1022 | **The class's whole exploration in its campaigns** | made: a class's every run in its own campaigns |
-| 1023 | **Replay onto a time grid; the recording made general** | |
+| 1023 | **Replay onto a time grid; the recording made general** | made: a replay ends where its record ended, both engines |
 | 1024 | **Dex 187 healed and 189 merged** | the merged dex written |
 | 1025 | **The handover** | a cold context starts at 1026 |
 

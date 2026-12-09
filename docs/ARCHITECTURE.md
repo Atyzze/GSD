@@ -1133,6 +1133,22 @@ For a dex written before 934, `rebuilt` makes a run's execution again from its s
 (`campaign_spec_of`: the design's campaign by its number, the dex campaign laddered to its verify level), and the
 reading checks the rebuild. Nothing here is read by the score, a gate or a decision.
 
+**Past chains replayed onto a time grid** (1023, `research/replay_grid.py`, `gsd-replay-grid-1`). A run the dex
+records is run again from its seed as the record ran it (`replay_job`, on a zone benchmark's spec: its one-shot
+policy's given starts, mean-degree cap and seed policy, its record points, proposal locality and engine version) and
+stopped on a grid of its own length (`grid`): a quarter, a half and three quarters of the law's declared sweeps, the
+declared sweeps, then each doubling of them to the record's own length (the longest chain's moves over N,
+`zone_bench.recorded_length`), each stop resumed from the last one's checkpoint, which every engine resumes to the
+bit. At each stop every chain still running is measured by every registered probe group
+(`probe_groups.current_fingerprints`: the geometry and each appended group of `probes/`), each reading filed under its
+group's fingerprint with the processor seconds the group took on that chain (`stop_record`), and the seconds summed
+per group over the runs (`priced`). The replay's end is compared with the record by the zone benchmark's digest
+(`zone_bench.apart_of`, the one comparison `run_job` and `branch_job` read too): a replay that ends where the record
+ended ran the record's own chains, so what was measured on the way is what the record passed through. A record that
+ended inside a chunk has no whole length and is counted apart (`cut`), not replayed; a chain cut at its own room
+(1017) is replayed without its room and reads apart. Nothing here is read by the score, a gate or a decision: it is
+the recording along the run made general, for any group a criterion may later name, at the price the replay says.
+
 **A first seed** (935). A design may name the first seed its chains run from (`ladder.first_seed`, 0 when absent).
 `study_design.campaign_spec` writes it into every campaign the design makes but the dex's (`first_seed_of`: the
 dex's campaign verifies the record on the record's own seeds), as `study_design.first_seed`, and

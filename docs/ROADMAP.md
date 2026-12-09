@@ -338,6 +338,12 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1023: past chains replayed onto a time grid.** A run the dex records run again from its seed and stopped
+at the quarters of its declared sweeps and each doubling to its own length (`research/replay_grid.py`,
+`gsd-replay-grid-1`), every registered probe group measured on every chain at each stop and filed by its fingerprint
+with its price, the replay's end compared with the record by the zone benchmark's digest (`tools/record_by_replay.py`).
+**Next**: 1024, dex 187 healed and 189 merged.
+
 **Made, 1022: a class's whole exploration in its own campaigns.** The zone's edges and verification made for the
 class in focus; a class held by its words; the Explorer naming a law's class campaigns. **Next**: 1023, past chains
 replayed onto a time grid.

@@ -70,6 +70,18 @@ def digests_of(envelope: dict, n: int, weights: dict | None) -> dict[str, dict]:
     return out
 
 
+def apart_of(recorded: dict, read: dict, names) -> list[dict]:
+    apart = []
+    for start, held in sorted(recorded.items()):
+        mine = read.get(start)
+        if mine is None:
+            apart.append({"start": start, "what": "no chain", "recorded": held, "read": None})
+            continue
+        apart.extend({"start": start, "what": name, "recorded": held.get(name), "read": mine.get(name)}
+                     for name in names if held.get(name) is not None and held.get(name) != mine.get(name))
+    return apart
+
+
 def sampled(part: dict, count: int) -> list[str]:
     laws = part.get("laws") or {}
     ran = sorted({str(row["law"]) for row in part.get("chains") or [] if str(row.get("law")) in laws
@@ -247,15 +259,7 @@ def run_job(spec: dict, job: dict, engine: str) -> dict:
                 "seconds": None}
     seconds = time.monotonic() - began
     read = digests_of(envelope, int(job["n"]), weights)
-    apart = []
-    for start, recorded in sorted(job["recorded"].items()):
-        mine = read.get(start)
-        if mine is None:
-            apart.append({"start": start, "what": "no chain", "recorded": recorded, "read": None})
-            continue
-        for name in DIGEST:
-            if recorded.get(name) is not None and recorded.get(name) != mine.get(name):
-                apart.append({"start": start, "what": name, "recorded": recorded.get(name), "read": mine.get(name)})
+    apart = apart_of(job["recorded"], read, DIGEST)
     return {"engine": engine, "law": job["law"], "n": job["n"], "seed": job["seed"], "chains": len(job["recorded"]),
             "to_the_bit": not apart, "apart": apart[:12], "read": read, "seconds": round(seconds, 3),
             "recorded_seconds": job.get("recorded_seconds"), "host": job.get("host")}
@@ -303,15 +307,7 @@ def branch_job(spec: dict, job: dict, engine: str) -> dict:
         return dict(said, outside=str(exc)[:300], seconds=None)
     seconds = time.monotonic() - began
     read = digests_of(envelope, n, (policy.get("work_unit") or {}).get("weights"))
-    apart = []
-    for start, recorded in sorted(job["recorded"].items()):
-        mine = read.get(start)
-        if mine is None:
-            apart.append({"start": start, "what": "no chain", "recorded": recorded, "read": None})
-            continue
-        for name in BRANCH + (("termination",) if recorded.get("termination") else ()):
-            if recorded.get(name) is not None and recorded.get(name) != mine.get(name):
-                apart.append({"start": start, "what": name, "recorded": recorded.get(name), "read": mine.get(name)})
+    apart = apart_of(job["recorded"], read, BRANCH + ("termination",))
     return dict(said, sweeps=int(sweeps), to_the_bit=not apart, apart=apart[:12], read=read, seconds=round(seconds, 3),
                 recorded_seconds=job.get("recorded_seconds"), host=job.get("host"))
 
@@ -360,6 +356,6 @@ def words(found: dict) -> str:
     return what + ": " + "; ".join(said)
 
 
-__all__ = ["BRANCH", "CONTRACT", "DIGEST", "ON_ITS_BRANCH", "SPEC_CONTRACT", "TODAY", "branch_job", "campaign_spec_of",
-           "digest", "digests_of", "execution_of", "executions_of", "key_of", "laws_of", "longer_chain_of",
-           "rebuilt", "recorded_length", "run", "run_job", "sampled", "spec_of", "words"]
+__all__ = ["BRANCH", "CONTRACT", "DIGEST", "ON_ITS_BRANCH", "SPEC_CONTRACT", "TODAY", "apart_of", "branch_job",
+           "campaign_spec_of", "digest", "digests_of", "execution_of", "executions_of", "key_of", "laws_of",
+           "longer_chain_of", "rebuilt", "recorded_length", "run", "run_job", "sampled", "spec_of", "words"]
