@@ -114,6 +114,19 @@ def test_the_worker_seeds_the_longer_chain_with_the_last_saved_state_or_says_why
                                     execution_spec_hash=branch.execution_spec_hash_of(job))
     assert state is not None and note and state["multiplier"] == 16
     assert len(state["history"]) == len(first["sampling_checkpoints"]) and state["branch"]["from_multiplier"] == ended
+    from graph_scale_dynamics.artifact_store.resume_state import read_resume_note
+    from graph_scale_dynamics.observability import live_panel
+    assert read_resume_note(blobs.volatile_root, job["job_id"])["branch"] is True, (
+        "a longer chain's note says it goes on from its own run, so Now researching does not mark it resumed")
+    from graph_scale_dynamics.artifact_store.resume_state import save_resume_state
+    save_resume_state(resume_path(blobs.volatile_root, job["job_id"]), dict(state, seconds_spent=30.0),
+                      execution_spec_hash=branch.execution_spec_hash_of(job))
+    live_panel.RESUME_ROOT, kept = blobs.volatile_root, live_panel.RESUME_ROOT
+    try:
+        row = live_panel.lane_and_budget(dict(job, n=64, started_utc="2099-01-01T00:00:00Z"), {64})
+    finally:
+        live_panel.RESUME_ROOT = kept
+    assert row["branched"] is True and row["resumed_seconds"] == 30.0
     assert branch.seed_the_branch(repo, blobs, job) == "it resumes its own saved state"
     other = _job(tmp_path, dict(execution), seed)
     other["job_id"] = "k" * 24

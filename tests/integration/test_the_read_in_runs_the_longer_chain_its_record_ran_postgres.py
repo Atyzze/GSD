@@ -30,6 +30,7 @@ def _chain(law: str, n: int, seed: int, init: str, source: str, sweeps: int) -> 
     return {"law": law, "n": n, "seed": seed, "replicate": 0, "chain": 0, "init": init, "moves": 1000 * n * sweeps,
             "ran": True, "accepted_moves": 400 * n, "final_edges": 2 * n + sweeps, "peak_edges": 2 * n + 3,
             "max_degree": 6, "work_units": 5000 * n * sweeps, "termination": "certified",
+            "seed_ended": "completed", "certified": True, "certified_under": "gsd-certified-3",
             "science": _science()["sha256"], "source": source, "study": "177", "sweeps_multiplier": sweeps}
 
 

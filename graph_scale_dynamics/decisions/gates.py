@@ -44,6 +44,10 @@ GATES = (
                                    "seeds did not come to rest either, or some seeds reached the mean-degree cap and "
                                    "the others did not (991)", False,
          "a reading exists only where its seeds are certified: there is nothing to let through"),
+    Gate("made_no_work", "operational", "a buy that made no work twice for a law with nothing in flight, its seeds "
+                                        "at that size all ended: parked with everything it measured kept, never left "
+                                        "live with nothing to run (998)", False,
+         "the size it bought has run: there is nothing to let through", action="hold"),
     Gate("cut", "operational", "a seed of the law ran out of its budget in work before it settled, at the size "
                                "the law is at: parked there, on a design's cut_gate (841)", True),
     Gate("empty", "final verdict", "mean degree at most the empty line at every rung, from 256; on a design's "
@@ -97,7 +101,7 @@ KINDS = (("fact", ("empty", "too_dense", "disconnected")),
          ("settling", ("reading_lost", "no_reading", "unsettled_twice", "no_second_rung", "unsettled")),
          ("depth", ("not_promising", "no_plateau", "deep_lane_full")),
          ("structure", ("no_finite_dimension", "no_giant_component", "early_stage")),
-         ("operational", ("failed", "over_budget", "refused", "cut", "memory_ceiling")))
+         ("operational", ("failed", "over_budget", "refused", "made_no_work", "cut", "memory_ceiling")))
 KIND_OF = {name: kind for kind, names in KINDS for name in names}
 
 

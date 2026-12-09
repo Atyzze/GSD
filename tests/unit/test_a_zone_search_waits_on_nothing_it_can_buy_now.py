@@ -171,6 +171,17 @@ def test_the_fleet_s_wait_is_said_in_words_for_the_page():
     assert focus.waits_words({}, [], None) == "no zone has work: the blind draw has every worker"
     assert "begins at the focus's next step" in focus.waits_words(
         {"dex_first": True, "zone_chosen": {"chosen": {"centre": "L"}}}, [], None)
+    ring = {"laws": 8, "alike": 8, "other": 0, "waiting": 0, "read": 8}
+    held = {"plan": {"neighbourhood": {"read_n": 16384, "confirm_radius": 0.1, "confirm_share": 0.67,
+                                       "lines_from_radius": 0.2}},
+            "current": {"law": "f5d7dd9e", "label": "S188-C4-G1090", "stage": focus.NEIGHBOURHOOD, "kind": "frozen",
+                        "tally": {"0.1": ring, "0.8": dict(ring, alike=7, waiting=1, read=7)},
+                        "depth": {"holds_to": 16384}, "seeds": {"reproduced": True, "other": [], "of": 3},
+                        "terms": {}, "points": {}}}
+    assert modes.zone_work(held) == "S188-C4-G1090 is in focus"
+    assert focus.waits_words(held, [], None) == (
+        "S188-C4-G1090 is in focus, waiting on every ring (15 of 16 neighbours judged); the blind draw runs on every "
+        "worker the zone leaves free"), "188 said \"no zone has work\" while the mode held every worker for this zone"
     state = {"current": None, "aside": [{"law": "A", "label": "S182-C8-G55", "stage": focus.NEIGHBOURHOOD, "search": {}}]}
     assert modes.zone_work(state) == "S182-C8-G55 has its edges read", "a search aside keeps the fleet on the zones"
     assert focus.place_of(state, "A") == {"region": None, "how": "its edges being read, beside the zone in focus"}

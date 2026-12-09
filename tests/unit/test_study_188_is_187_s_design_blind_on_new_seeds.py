@@ -31,7 +31,9 @@ def test_study_188_s_criterion_was_committed_on_its_design_and_names_its_reader(
     assert tuple(criterion["predictions"]) == R.PREDICTED and "tools/study_188_reading.py" in criterion["read_on"]
     assert criterion["committed_utc"] < "2026-12-07T05:10:00Z", "before any start of 188, the sandbox's included"
     studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
-    assert studies[-1]["id"] == "188" and studies[-1]["criterion"].endswith("study_188_criterion.json")
+    ids = [entry["id"] for entry in studies]
+    assert ids[ids.index("188"):ids.index("188") + 3] == ["188", "189", "190"] and studies[ids.index("188")]["criterion"].endswith(
+        "study_188_criterion.json")
     base = json.loads((ROOT / R.BASE).read_text(encoding="utf-8"))
     assert base["study"] == "187" and base["bundle"] == "study_187_2026-12-06T21-35-43Z"
 

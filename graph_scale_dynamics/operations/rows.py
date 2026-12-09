@@ -52,6 +52,23 @@ def seeds(repo, *, law: str | None = None) -> list[dict]:
         values).fetchall()]
 
 
+RUN_COLUMNS = ("job_id", "campaign_id", "candidate_id", "n", "seed", "status", "requested_by", "created_utc", "number",
+               "started_utc", "finished_utc", "wall_seconds", "user_cpu_seconds", "error_class")
+
+
+def runs(repo, *, since: str | None = None) -> list[dict]:
+    near, values = "", ()
+    if since is not None:
+        near = (" AND (j.status='queued' OR j.created_utc>=? OR EXISTS (SELECT 1 FROM attempts b WHERE "
+                "b.job_id=j.job_id AND (b.finished_utc IS NULL OR b.finished_utc>=?)))")
+        values = (since, since)
+    return [dict(row) for row in repo.conn.execute(
+        "SELECT j.job_id, j.campaign_id, j.candidate_id, j.n, j.seed, j.status, j.requested_by, j.created_utc, "
+        "a.number, a.started_utc, a.finished_utc, a.wall_seconds, a.user_cpu_seconds, a.error_class "
+        f"FROM jobs j LEFT JOIN attempts a ON a.job_id=j.job_id WHERE j.kind='simulate'{near} "
+        "ORDER BY j.created_utc, j.job_id, a.number", values).fetchall()]
+
+
 ZONE_COLUMNS = ("zone", "label", "batch", "kind", "stage", "class", "role", "central_law", "centre", "held_to",
                 "ended_utc")
 EDGE_COLUMNS = ("zone", "label", "edge", "param", "sign", "lo", "hi", "lo_law", "hi_law", "held", "changed")

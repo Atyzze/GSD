@@ -132,7 +132,7 @@ def test_a_study_bundle_carries_the_rows_as_tables(isolated_postgres_schema):
             for name in study_tables.row_tables()}
     assert {name: readme[name]["rows"] for name in study_tables.row_tables()} == {
         "readings.ndjson.gz": 0, "rung_readings.ndjson.gz": 0, "zones.ndjson.gz": 2, "zone_edges.ndjson.gz": 2,
-        "classes.ndjson.gz": 1, "law_class.ndjson.gz": 1, "outcomes.ndjson.gz": 1}
+        "classes.ndjson.gz": 1, "law_class.ndjson.gz": 1, "outcomes.ndjson.gz": 1, "runs.ndjson.gz": 0}
     assert read["zones.ndjson.gz"] == json.loads(json.dumps(zones, default=str))
     assert read["law_class.ndjson.gz"] == [{"law": LAW, "class": "kept: square"}]
     assert read["classes.ndjson.gz"][0]["projection_916"] == {"keeps square": 1}

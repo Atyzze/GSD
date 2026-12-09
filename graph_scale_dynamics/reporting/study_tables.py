@@ -201,11 +201,17 @@ def decision_rows(repo, campaign_ids):
             after = str(rows[-1]["decision_id"])
 
 
+REGISTER = "class_register.json"
+REGISTER_SOURCE = ("the folder's class register (`operations/names.py`, the flag `kept_names`): each class's eight "
+                   "words and the number it was first given, so a reading of this bundle numbers its classes as "
+                   "the folder did")
+
+
 CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate", "sweeps_multiplier", "audit",
                 "chain", "init", "ran", "ended_at_cap", "termination", "final_edges", "final_mean_degree",
                 "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves", "work_units",
                 "work_parts", "seconds", "seed_peak_memory_bytes", "evidence", "recorded_utc", "seed_ended",
-                "certified", "refused", "certified_under", "along")
+                "certified", "refused", "certified_under", "along", "held_back", "held_by")
 
 
 def along_of_chain(compact: dict, chain: str | None) -> list | None:
@@ -221,6 +227,20 @@ def seed_verdict(compact: dict) -> dict:
     found = certified.seed({"health": {"rung_terminal": terminal}})
     return {"seed_ended": terminal.get("reason"), "certified": bool(found["certified"]),
             "refused": found.get("refused"), "certified_under": certified.CONTRACT}
+
+
+def chain_verdict(compact: dict, chain: str | None) -> dict:
+    from graph_scale_dynamics.scaleflow import certified
+    terminal = compact.get("rung_terminal")
+    if not isinstance(terminal, dict) or chain is None:
+        return {"held_back": None, "held_by": None}
+    if certified.seed({"health": {"rung_terminal": terminal}})["certified"]:
+        return {"held_back": False, "held_by": None}
+    failures = certified.failures_of(terminal)
+    if not failures or not all("chains" in f for f in failures):
+        return {"held_back": None, "held_by": None}
+    named = sorted({f["code"] for f in failures if str(chain) in f["chains"]})
+    return {"held_back": bool(named), "held_by": named or None}
 
 
 def _degree(edges, n):
@@ -298,7 +318,8 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                 verdict = seed_verdict(compact)
                 for chain in compact.get("chains") or []:
                     final = chain.get("final") if isinstance(chain.get("final"), dict) else {}
-                    yield {**job, **verdict, "along": along_of_chain(compact, chain.get("start")),
+                    yield {**job, **verdict, **chain_verdict(compact, chain.get("start")),
+                           "along": along_of_chain(compact, chain.get("start")),
                            "chain": chain.get("start"), "init": chain.get("init"),
                            "ran": not chain.get("skipped"), "ended_at_cap": bool(chain.get("ended")),
                            "termination": _termination(chain.get("termination")),
@@ -368,7 +389,9 @@ def tables(repo, campaign_ids, blobs=None) -> dict:
                     "(`work_parts`), all counted from the chain's first move across its chunks, and its seconds in "
                     "the engine; the seed's peak memory as report 28 reads it (the last finished attempt "
                     "that was not interrupted: PSS, else USS, else RSS); a run whose evidence cannot be read is one "
-                    "row with `evidence` saying why")
+                    "row with `evidence` saying why; `held_back` whether the seed's last check failed this chain's "
+                    "own tests, by code in `held_by` (false on a certified seed, empty where the record names no "
+                    "chain in its failures, as an older record does)")
     if blobs is not None:
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         try:
@@ -390,6 +413,16 @@ def tables(repo, campaign_ids, blobs=None) -> dict:
         else:
             found[name] = data
             readme["tables"][name] = {"rows": count, "one_row_per": one_row_per, "source": source}
+    from graph_scale_dynamics.operations import names
+    try:
+        register = names.load(repo)
+    except Exception as exc:  # noqa: BLE001
+        readme["tables"][REGISTER] = {"rows": 0, "one_row_per": "class", "source": REGISTER_SOURCE,
+                                      "unavailable": f"{type(exc).__name__}: {str(exc)[:300]}"}
+    else:
+        found[REGISTER] = json.dumps(register, indent=1, sort_keys=True).encode("utf-8")
+        readme["tables"][REGISTER] = {"rows": len(register.get(names.NUMBERED) or {}), "one_row_per": "class",
+                                      "source": REGISTER_SOURCE}
     return dict(found, **{"README.json": json.dumps(readme, indent=1, sort_keys=True).encode("utf-8")})
 
 
@@ -431,6 +464,11 @@ def row_tables() -> dict:
                               "wrote (949): the eight settled words, laws, zones, scheme 916 as its projection, the "
                               "outcomes"),
         "law_class.ndjson.gz": (_once(_law_class), "law", "the view law_class (950): each law's class"),
+        "runs.ndjson.gz": (_once(rows.runs), "attempt of a simulation, and a simulation not begun",
+                           "jobs and attempts (1005): each simulation's campaign, law, size, seed, who asked for it and "
+                           "when, and each attempt's start, end, wall and processor seconds and the class of what "
+                           "stopped it (a press, the fleet's mode, a pause); the fleet's order, the work it lost to "
+                           "preemption and its idle minutes are read from them (observability/fleet_order.py)"),
         "outcomes.ndjson.gz": (_once(rows.outcomes), "outcome",
                                "the view outcomes (950): each outcome, its readings, laws and starts"),
     }

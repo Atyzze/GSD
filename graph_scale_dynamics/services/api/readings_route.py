@@ -12,7 +12,8 @@ from graph_scale_dynamics.services.api import focus_route, gate_route, selection
 from graph_scale_dynamics.services.api.answer_cache import ANSWERS
 
 PREFIXES = (["api", "structure"], ["api", "gate"], ["api", "study-bundles"], ["api", "runtime-imports"],
-            ["api", "curves"], ["api", "focus"], ["api", "selection-ladder"], ["api", "study-hours"])
+            ["api", "curves"], ["api", "focus"], ["api", "selection-ladder"], ["api", "study-hours"], ["api", "names"],
+            ["api", "fleet-order"])
 BLOBS_ROOT = None
 CURVES_MAX_BYTES = 64 * 1024 * 1024
 
@@ -70,7 +71,9 @@ def _named(repo, state: dict | None, campaign_id: str, candidate_id: str) -> dic
     from graph_scale_dynamics.operations import law_code, study_seed
     if getattr(repo, "conn", None) is None:
         return {}
-    out = {"code": law_code.of(repo, campaign_id, candidate_id)}
+    from graph_scale_dynamics.operations import names as N
+    out = {"code": law_code.of(repo, campaign_id, candidate_id),
+           "name": law_code.name(candidate_id, N.law_numbers(repo).get(str(candidate_id)))}
     if state and str(study_seed.campaign_of(state)) == str(campaign_id):
         origin = study_seed.origin_of(state, str(candidate_id))
         if origin:
@@ -161,7 +164,40 @@ def runtime_imports(handler, db_path: str, *, publish: bool) -> None:
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
 
+def names(repo) -> dict:
+    from graph_scale_dynamics.operations import focus, law_code
+    from graph_scale_dynamics.operations import names as N
+    return {"contract": law_code.CONTRACT, "unclassed": law_code.UNCLASSED, "laws": N.law_numbers(repo),
+            "codes": dict(law_code.codes_of(repo), **law_code.codes_in(focus.load(repo) or {})),
+            "said": ("a law's name is the number of the class the dex reads it in now and its id's first 4, middle 8 "
+                     "and last 4 characters; C? where the dex has not classed it; a study code in a sentence the "
+                     "folder wrote is drawn as the name of the law it stands for")}
+
+
+def fleet_order_now(repo, hours: float = 1.0, *, now: str | None = None) -> dict:
+    from datetime import datetime, timedelta, timezone
+    from graph_scale_dynamics.observability import fleet_order as F
+    from graph_scale_dynamics.operations import rows
+    from graph_scale_dynamics.domain.model import utc_now
+    until = now or utc_now()
+    since = (datetime.strptime(until[:19] + "Z", F.UTC).replace(tzinfo=timezone.utc)
+             - timedelta(hours=float(hours))).strftime(F.UTC)
+    parts = F.parts_of([{"campaign_id": c["campaign_id"], "study_design": (c.get("spec") or {}).get("study_design")}
+                        for c in repo.all_campaigns()])
+    return F.reading(rows.runs(repo, since=since), parts, until=until, hours=hours)
+
+
 def get(handler, db_path: str, parts: list[str]) -> None:
+    if parts[1] == "names":
+        def compute() -> dict:
+            with Repo(db_path) as repo:
+                return names(repo)
+        return handler._json(ANSWERS.answer(("names", db_path), compute))
+    if parts[1] == "fleet-order":
+        def order() -> dict:
+            with Repo(db_path) as repo:
+                return fleet_order_now(repo)
+        return handler._json(ANSWERS.answer(("fleet-order", db_path), order))
     if parts[1] == "study-bundles":
         return handler._json({"error": "use POST /api/study-bundles/delete"}, 405)
     if parts[1] == "gate":

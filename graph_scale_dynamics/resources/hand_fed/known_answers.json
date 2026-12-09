@@ -1,0 +1,225 @@
+{
+ "contract": "gsd-hand-fed-1",
+ "said": "the five laws of known answer the standing controls ran before 1001 (resources/readings/controls_criterion_2.json), hand fed: put this file in a study's import folder and the study reads them in as laws of a dex, runs each here and checks it against its own readings once it has some. C1 needs ollivier_curvature, a term 189's design leaves out of its blind draw: hand fed, a law is held to the language's limits and not to the draw's (1004), so it runs here as the other four do",
+ "laws": [
+  {
+   "label": "P1",
+   "role": "positive",
+   "what": "the lattice law at beta 2, where its torus holds (537, G2, to 65,536)",
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "sweeps": 250,
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     }
+    },
+    "terms": [
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      },
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "induced_square_count",
+      "params": {},
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "P2",
+   "role": "positive",
+   "what": "the lattice law at beta 4, colder",
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 4.0,
+     "sweeps": 250,
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     }
+    },
+    "terms": [
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      },
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "induced_square_count",
+      "params": {},
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "N1",
+   "role": "negative",
+   "what": "the degree anchor alone at beta 2: the same degrees, no energy for squares, so the torus is not its equilibrium",
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "sweeps": 250,
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     }
+    },
+    "terms": [
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      },
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "N2",
+   "role": "negative",
+   "what": "the lattice law at beta 1, above the torus's melting point",
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 1.0,
+     "sweeps": 250,
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     }
+    },
+    "terms": [
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      },
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "induced_square_count",
+      "params": {},
+      "coeff": {
+       "c0": -6.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "C1",
+   "role": "positive",
+   "what": "the Ollivier-curvature action of Kelly, Trugenberger and Biancalana (Class. Quantum Grav. 36 (2019) 125012, arXiv:1901.09870, eq. 20) at degree 6, beta 4: minus the summed Ollivier curvature of the edges, each edge's from its triangles, squares and pentagons (the paper's exact expression; the ledger `ollivier_curvature` holds the sum of d_a d_b kappa, scaled here by -1/48 so an edge of a graph with no short cycle costs 1 and the cubic lattice's edges cost 0), the degree held at 6 by the anchor, and triangles penalised, standing in for the paper's configuration space without the defects its minimisers are free of (the curvature alone rewards cliques). Its answer: the cubic lattice, the paper's action minimiser up to defects; the twin starts there, folded to exactly each rung's N (measurements/known_answers.periodic_cubic_quotient)",
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 4.0,
+     "sweeps": 250,
+     "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+     }
+    },
+    "terms": [
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 6
+      },
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "ollivier_curvature",
+      "params": {},
+      "coeff": {
+       "c0": -0.0208333333333,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "triangle_count",
+      "params": {},
+      "coeff": {
+       "c0": 1.0,
+       "scale": "one"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

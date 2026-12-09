@@ -58,8 +58,13 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
     init_db(isolated_postgres_schema.dsn)
     best, best_spec = _law(0.188203)
     next_one, next_spec = _law(0.3)
-    made = D.merge([D.read_part(_bundle(tmp_path, [(best, best_spec, 38), (next_one, next_spec, 19)]))],
-                   science=_science(), made_by={"study": "176"})
+    part = D.read_part(_bundle(tmp_path, [(best, best_spec, 38), (next_one, next_spec, 19)]))
+    part["chains"] = [{"law": law, "n": 64, "seed": 0, "replicate": 0, "chain": "empty", "init": "empty",
+                       "moves": 64 * 30, "ran": True, "accepted_moves": 9, "final_edges": 9, "peak_edges": 9,
+                       "max_degree": 3, "work_units": 9, "termination": None, "science": _science()["sha256"],
+                       "source": part["name"], "study": "176", "seed_ended": "completed", "certified": True,
+                       "certified_under": "gsd-certified-3"} for law in (best, next_one)]
+    made = D.merge([part], science=_science(), made_by={"study": "176"})
     root = tmp_path / "177" / "main"
     dropped = D.write(made, root / "import", "176")
     with Repo(isolated_postgres_schema.dsn) as repo:
@@ -85,8 +90,13 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
         assert held["laws"] == 2 and set(held["law_ids"]) == {best[:12], next_one[:12]}
         assert D.name_of(dropped) in {s["name"] for s in again["sources"]}, "what was read in is still named"
         assert any("held back" in words for words in D.written(repo)["changes"])
-        assert {e["law"] for e in D.of_folder(repo, blobs=None, import_folder=root / "import")["laws"]} == {
-            best, next_one}, "the folder itself still reads both"
+        full = D.of_folder(repo, blobs=None, import_folder=root / "import")
+        assert {e["law"] for e in full["laws"]} == {best, next_one}, "the folder itself still reads both"
+        table = full["classes"]["table"]
+        assert table["contract"] == D.CLASS_TABLE_CONTRACT and set(table["not_classed"]["members"]) | {
+            law for row in table["classes"] for law in row["members"]} == {best, next_one}, (
+            "1002: every law of the folder's dex in its class table, classed or not")
+        assert all(entry["trail"]["contract"] == D.TRAIL_CONTRACT for entry in full["laws"])
         assert D.keep(repo, root, blobs=None) is None, "written once an hour"
         assert D.written(repo)["counts"]["laws"] == 0 and D.written(repo)["held_back"]["laws"] == 2
         from graph_scale_dynamics.services.api import focus_route

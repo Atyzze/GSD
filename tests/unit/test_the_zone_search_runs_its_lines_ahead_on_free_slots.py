@@ -52,7 +52,7 @@ def test_the_zone_search_fills_only_the_slots_its_mode_leaves_free(monkeypatch):
             return self.flags.get(key, default)
 
         def execute(self, sql, params=()):
-            busy = self.busy
+            busy, self.counted = self.busy, tuple(params)
 
             class Row:
                 def fetchone(self):
@@ -64,6 +64,9 @@ def test_the_zone_search_fills_only_the_slots_its_mode_leaves_free(monkeypatch):
     assert Z.free_runs(Repo(zone, 4)) == 12
     assert Z.free_runs(Repo(zone, 20)) == 0
     assert Z.free_runs(Repo(dict(zone, mode=modes.PUSH), 0)) == 0, "only the zone search runs ahead"
+    leading = Repo(dict(zone, campaigns=["12", "13", "16", "1", "2"], first=["12", "13", "16"], beside=modes.BLIND), 4)
+    assert Z.free_runs(leading) == 12 and leading.counted == ("12", "13", "16"), (
+        "the blind runs the zone leads are no work ahead of its lines: they give their slots back to it")
     put = []
     monkeypatch.setattr(Z, "free_runs", lambda repo: 7)
     monkeypatch.setattr(Z, "_put", lambda repo, state, current, line, at, campaign, **extra: put.append(

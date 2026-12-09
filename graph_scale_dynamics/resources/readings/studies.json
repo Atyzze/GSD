@@ -168,6 +168,30 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_188_criterion.json",
    "laws": 10000,
    "status": "designed on 996 from study 187's last bundle (2026-12-06T21:35:43Z) and its record and census (991); starts on 996 in a new folder with nothing in its import folder, on the operator's word"
+  },
+  {
+   "id": "189",
+   "notes": "Study 189, blind from an empty register on 998: 188's design on four new search seeds and chains from seed 3, run again because 188's fleet stopped with work queued at 10:15:27Z (a refused rung above 4,096 never reached the engine, six laws were left live with no work, one the last neighbour of the law in focus, and the zone held every worker); no dex read in at its start: the blind mapping is confirmed first and the old dex imported to test after; read by tools/study_189_reading.py",
+   "design": "graph_scale_dynamics/resources/readings/study_189_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_189_criterion.json",
+   "laws": 10000,
+   "status": "designed on 998 from 188's last bundle (10:26:05Z); starts on 998 in a folder of its own, 188 stopped"
+  },
+  {
+   "id": "190",
+   "notes": "189's design on four new search seeds on 1005, each law classed before anything is run around it (1004): a keeper parked, every term switched off first, a class that rests on no term or a frozen law parked; no law of known answer leading the zones; its budgets four times the work 188's certified runs needed at each size; read by tools/study_190_reading.py, P1 to P10",
+   "design": "graph_scale_dynamics/resources/readings/study_190_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_190_criterion.json",
+   "laws": 10000,
+   "status": "designed on 1005 from 189's last bundle (15:53:20Z); starts when the operator says, in a folder of its own"
+  },
+  {
+   "id": "191",
+   "notes": "the heal of dex 187: no law drawn; dex 187 read in as unverified prior, every law run again on its own seeds under today's rules and read beside the record by tools/dex.py heal; a dry run at 1003, on the host when the operator says, in a folder of its own and never in 189's",
+   "design": "graph_scale_dynamics/resources/readings/study_191_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_191_criterion.json",
+   "laws": 376,
+   "status": "designed at 1002 (the plan's T9); a dry run in the sandbox at 1003: 29 laws read to 4,096, H1 and H2 hold; numbered 191 at 1007, after study 190: a study is a number (it was 187h from 1002 to 1006)"
   }
  ]
 }

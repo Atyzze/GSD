@@ -37,6 +37,34 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 1008 to 1016
+
+* **An archive's lessons about GitHub are on `main`, not in the archive.** 997 to 1016 repeated 996's archive's
+  account of GitHub (871 to 927 on `main`) while `main` held 996, for the third time: the lessons that say "read the
+  remote before writing about it" and "an archive does not carry what its pull request was corrected with" were on
+  `main` alone, so no session from an archive could read them. The pages now say to start from `main`; a session
+  that has only an archive reads `main`'s `docs/LESSONS.md` and pages first.
+* **A test that waits on the clock fails under load.** 1014's first full lane failed in
+  `test_calibration_charges_what_cells_may_still_take.py` (an order kept by a patience of zero, three lanes on two
+  cores); alone it passed three times and the second lane passed whole. A failure that the code did not cause is run
+  again alone before it is believed, and named in the notes.
+
+## From the session of 996 to 1007
+
+* **A file sent in the chat is checked before it is read.** The dex of 189 sent on 2026-12-08 through a mention arrived
+  as text: every byte that is not text replaced by `ef bf bd`, 2,824,008 times in 12 MB, the archive lost; the bundle
+  attached beside it arrived whole. Its first bytes say it at once (`28 b5 2f fd` for zstd); ask for the file again,
+  and read what came whole meanwhile. Sent again inside an archive of its own, it came whole.
+* **A number a reading gives must mean the same in the next reading.** Two readings of two bundles of one folder, and
+  of its two dexes, gave every one of 189's classes another number (the 68 laws of C1 at 15:53 were C4 at 06:00), the
+  words of every law the same: a register's names are carried with its data, or they are not a register.
+* **A measure taken at the bundle's instant measures the bundle.** 189's P7 read 422 runs queued and none running at
+  05:59:32Z: the bundle had paused the fleet for its reports. Over the 17 hours before, no seed went more than two
+  minutes without another ending. Read a fleet over the time before its bundle, from its runs or its seeds' ends.
+* **An instant sampled once a minute is not a minute.** 1005 called a minute idle when one instant in it had a run
+  queued and none running; with runs of a second or two and a second to lease the next, the instants landed in the
+  gaps (1006 reads whole minutes and adds the gaps up).
+
 ## From the session of 991 to 996
 
 * **Read the remote before writing about it.** 991 to 996 kept 990's archive's account of GitHub ("871 to 927 on
@@ -199,7 +227,10 @@ And:
   the dex's sample too, and every zone would have read "no chain to compare". The verification keeps the record's
   seeds in a campaign of its own; what is new runs beside it.
 * **The read-first pages are a budget, spent by every build.** 934's first gate failed 1,170 bytes over it: a build
-  that adds a paragraph there moves an older one to its one home.
+  that adds a paragraph there moves an older one to its one home. 1006's first gate failed 3,435 bytes over it: the
+  newest notes are in the set, and they grew by their sandbox after the documents' tests had passed. The notes say
+  what changed and what was found; the readings' detail goes where it is read, and the documents' tests run again
+  after the last word of the notes.
 
 ## From the session of 934
 

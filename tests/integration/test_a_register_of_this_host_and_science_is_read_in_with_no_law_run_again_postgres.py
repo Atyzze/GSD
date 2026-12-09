@@ -35,7 +35,9 @@ def _register(work: Path, folder: Path, laws, classed: dict, *, hosts: list[str]
     part = D.read_part(bundle)
     part["chains"] = [{"law": law, "n": 64, "seed": 0, "replicate": 0, "chain": 0, "init": "empty", "moves": 64000,
                        "ran": True, "accepted_moves": 9, "final_edges": 9, "peak_edges": 9, "max_degree": 3,
-                       "work_units": 9, "termination": "certified", "science": T._science()["sha256"],
+                       "work_units": 9, "termination": "certified",
+                       "seed_ended": "completed", "certified": True, "certified_under": "gsd-certified-3",
+                       "science": T._science()["sha256"],
                        "source": part["name"], "study": "182", "host": hosts[0]} for _c, law, _s, _score in laws]
     for _code, law, _spec, _score in laws:
         part["laws"][law]["fingerprint"] = T._print()

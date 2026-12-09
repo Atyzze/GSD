@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 
 CONTRACT = "gsd-kept-runs-1"
+TAKEN = ("done", "queued", "leased")
+KEPT_HERE = ("done", "leased")
 SAID = ("a seed a law already ran at a size in another campaign, the same chains as the push would run there (the "
         "same law, engine, seed, start multiplier, run policy and budget in work), is counted toward the push's three "
         "and never run again")
@@ -31,7 +33,7 @@ def wanted_key(campaign_spec: dict, law: str, candidate_spec: dict, n: int) -> s
     return chains_key(wanted_spec(campaign_spec, law, candidate_spec, n))
 
 
-def elsewhere(repo, campaign_id: str, law: str) -> dict[int, list[dict]]:
+def elsewhere(repo, campaign_id: str, law: str, *, in_flight: bool = False) -> dict[int, list[dict]]:
     campaign_of, candidate_of = getattr(repo, "campaign", None), getattr(repo, "candidate", None)
     if not callable(campaign_of) or not callable(candidate_of):
         return {}
@@ -39,15 +41,20 @@ def elsewhere(repo, campaign_id: str, law: str) -> dict[int, list[dict]]:
     candidate = candidate_of(str(law), str(campaign_id)) or {}
     if not campaign.get("spec") or not isinstance(candidate.get("spec"), dict):
         return {}
+    statuses = TAKEN if in_flight else TAKEN[:1]
+    marks = ",".join("?" for _ in statuses)
+    mine = KEPT_HERE if in_flight else TAKEN[:1]
     own = {(int(row["n"]), int(row["seed"])) for row in repo.conn.execute(
-        "SELECT n, seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND status='done' "
-        "AND seed IS NOT NULL", (str(campaign_id), str(law))).fetchall()}
+        "SELECT n, seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' "
+        f"AND status IN ({','.join('?' for _ in mine)}) AND seed IS NOT NULL",
+        (str(campaign_id), str(law), *mine)).fetchall()}
     wanted: dict[int, str | None] = {}
     found: dict[int, dict[int, dict]] = {}
     for row in repo.conn.execute(
-            "SELECT job_id, campaign_id, n, seed, spec_json FROM jobs WHERE candidate_id=? AND campaign_id<>? "
-            "AND kind='simulate' AND status='done' AND seed IS NOT NULL ORDER BY n, seed, campaign_id",
-            (str(law), str(campaign_id))).fetchall():
+            "SELECT job_id, campaign_id, n, seed, status, spec_json FROM jobs WHERE candidate_id=? AND campaign_id<>? "
+            f"AND kind='simulate' AND status IN ({marks}) AND seed IS NOT NULL "
+            "ORDER BY n, seed, CASE status WHEN 'done' THEN 0 ELSE 1 END, campaign_id",
+            (str(law), str(campaign_id), *statuses)).fetchall():
         n, seed = int(row["n"]), int(row["seed"])
         if (n, seed) in own or seed in found.get(n, {}):
             continue
@@ -56,8 +63,8 @@ def elsewhere(repo, campaign_id: str, law: str) -> dict[int, list[dict]]:
         if wanted[n] is None or chains_key(row["spec_json"]) != wanted[n]:
             continue
         found.setdefault(n, {})[seed] = {"job_id": str(row["job_id"]), "campaign": str(row["campaign_id"]),
-                                         "seed": seed}
+                                         "seed": seed, "status": str(row["status"])}
     return {n: [found[n][seed] for seed in sorted(found[n])] for n in sorted(found)}
 
 
-__all__ = ["CONTRACT", "SAID", "chains_key", "elsewhere", "wanted_key", "wanted_spec"]
+__all__ = ["CONTRACT", "KEPT_HERE", "SAID", "TAKEN", "chains_key", "elsewhere", "wanted_key", "wanted_spec"]

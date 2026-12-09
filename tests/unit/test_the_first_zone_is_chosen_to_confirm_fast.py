@@ -43,7 +43,7 @@ def test_the_most_verified_laws_of_one_term_set_nearest_one_centre_are_the_first
     assert zone["terms"] == ["degree_cube_sum", "degree_neighbor_gradient", "square_edge_overlap"]
     assert [g["code"] for g in found["groups"]][:2] == ["A2", "B1"], "B's best score does not outrank A's count"
     assert "3 verified laws within 0.1 of A2" in found["why"] and "the next, 2 verified laws within 0.1 of B1" in found["why"]
-    assert "1 standing control never chosen" in found["why"]
+    assert "1 law of known answer never chosen here" in found["why"]
     assert found["counts"] == {"confirmed": 8, "denied": 1, "unmatched": 1, "controls": 1, "laws": 10}
     assert all(g["code"] != "C1" for g in found["groups"]), "a control is never a centre or a member"
 
@@ -71,7 +71,9 @@ def test_a_run_again_is_confirmed_denied_or_unmatched_chain_by_chain():
     def chain(law, n, seed, init, **changed):
         row = {"law": law, "n": n, "seed": seed, "replicate": 0, "chain": 0, "init": init, "moves": 1000, "ran": True,
                "accepted_moves": 400, "final_edges": 90, "peak_edges": 95, "max_degree": 6, "work_units": 5000,
-               "termination": "certified", "science": "s", "source": "dex_177"}
+               "termination": "certified",
+               "seed_ended": "completed", "certified": True, "certified_under": "gsd-certified-3",
+               "science": "s", "source": "dex_177"}
         return dict(row, **changed)
 
     recorded = [chain(law, n, 0, init) for law in ("same", "other", "longer") for n in (64, 256)

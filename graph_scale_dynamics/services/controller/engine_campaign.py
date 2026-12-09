@@ -6,6 +6,7 @@ from graph_scale_dynamics.observability import kappa_seconds, score_board
 from graph_scale_dynamics.decisions.engine import STOP, Decision
 from graph_scale_dynamics.domain.model import CandidateState
 from graph_scale_dynamics.dsl import dsl
+from graph_scale_dynamics.scheduling.campaign import law_limits
 from graph_scale_dynamics.scheduling.admission import (
     laws_in_their_base_block, note_waiting_to_learn, waiting_to_learn, without_the_waiting,
 )
@@ -22,6 +23,11 @@ def _stop(store: DecisionStore, campaign_id: str, law: str, rule: str, reason: s
                                                                  "queue_order": None, "released_hold": False})
 
 
+def hand_fed_laws(repo) -> set[str]:
+    from graph_scale_dynamics.operations import focus, study_seed
+    return study_seed.hand_fed(focus.load(repo))
+
+
 def admit_proposed(repo, log, campaign: dict, store: DecisionStore) -> int:
     spec = campaign.get("spec") or {}
     campaign_id = str(campaign["campaign_id"])
@@ -32,12 +38,18 @@ def admit_proposed(repo, log, campaign: dict, store: DecisionStore) -> int:
     if capacity == 0:
         return 0
     admitted = 0
+    fed: set[str] | None = None
     for candidate in repo.candidates_in_states(campaign_id, PENDING, limit=max(capacity * 2, capacity + 4)):
         if active >= max_active:
             break
         law = str(candidate["candidate_id"])
-        problems = dsl.validate(candidate["spec"], complexity_budget=spec.get("complexity_budget", 6),
-                                operator_whitelist=spec.get("operator_whitelist"))
+        budget, whitelist = law_limits(spec, candidate["spec"])
+        problems = dsl.validate(candidate["spec"], complexity_budget=budget, operator_whitelist=whitelist)
+        if problems and (spec.get("study_design") or {}).get("dex"):
+            fed = hand_fed_laws(repo) if fed is None else fed
+            if law in fed:
+                budget, whitelist = law_limits(spec, candidate["spec"], hand_fed=True)
+                problems = dsl.validate(candidate["spec"], complexity_budget=budget, operator_whitelist=whitelist)
         if problems:
             _stop(store, campaign_id, law, "invalid_spec", "; ".join(problems)[:500], {"problems": problems})
             log.write("law_invalid", candidate=law[:12], problems=problems[:5])

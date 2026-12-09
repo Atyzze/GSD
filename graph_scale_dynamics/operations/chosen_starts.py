@@ -110,7 +110,6 @@ def press(repo, law: str, n: int, starts: list[str], *, campaign: str | None = N
           count: int | None = None) -> dict:
     from graph_scale_dynamics.operations import focus, push, push_ladder
     from graph_scale_dynamics.scheduling import pressed
-    from graph_scale_dynamics.scheduling.limits import work_budget
     state = focus._loaded(repo)
     if not str(law or "").strip():
         raise ValueError("name the law to give seeds of chosen starts")
@@ -137,8 +136,7 @@ def press(repo, law: str, n: int, starts: list[str], *, campaign: str | None = N
     first = max(ran) + 1 if ran else 0
     seeds = list(range(first, first + int(count)))
     store = push_ladder._store(repo, str(camp))
-    made = int(store.enqueue_seeds(str(camp), str(law), int(n), seeds=len(seeds),
-                                   work_budget=int(work_budget(store.spec, int(n))), queue_order=0, named=seeds,
+    made = int(store.enqueue_seeds(str(camp), str(law), int(n), seeds=len(seeds), queue_order=0, named=seeds,
                                    by=f"{pressed.BY}; {MARK}: {', '.join(chosen)}") or 0)
     state.setdefault("events", []).append({"at": utc_now(), "chosen_starts": focus.label(repo, home, law),
                                            "n": int(n), "seeds": seeds, "starts": chosen, "in": str(camp)})

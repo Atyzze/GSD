@@ -14,8 +14,9 @@ const WAIT_MS = Number(process.env.GSD_WRONG_TOKEN_WAIT_MS || 1000);
 const GUESS = 'not-the-passphrase';
 const CONTROL = { contract: 'gsd-standing-controls-1', campaign: '8', label: 'P1', role: 'positive', what: 'the lattice law at beta 2',
   starts: ['empty', 'the square lattice'], answer: 'the square lattice', answer_family: 'periodic_square_lattice',
-  said: 'a law of known answer, run in every study’s folder to check that the instrument on this build and host reads right. '
-    + 'It runs two chains a seed here, not the eight starts of a study’s law: one from empty and one started at its answer, the square lattice' };
+  said: 'a law of known answer this folder was given before 1001 in a campaign of its own, the check that the instrument on '
+    + 'this build and host reads right; it runs two chains a seed there, not the eight starts of a study’s law: one from empty '
+    + 'and one started at its answer, the square lattice' };
 
 function dexLaw(id) {
   return { contract: 'gsd-dex-law-2', law: id, dex: { name: 'dex_186_2026-12-05T09-49-33Z', made_utc: '2026-12-05T09:49:33Z' },
@@ -194,7 +195,7 @@ function dexLaw(id) {
       control: (document.getElementById('lawControlSaid') || {}).textContent || '',
       heads: [...document.querySelectorAll('.start-curves')].map((t) => `${t.getAttribute('data-start')}:${(t.querySelector('th') || {}).textContent}`),
       summary: (document.querySelector('.law-start-curves summary') || {}).textContent || '' }));
-    expect(says.control.startsWith('standing control P1 of campaign 8:') && says.control.includes('one from empty and one started at its answer, the square lattice'),
+    expect(says.control.startsWith('hand fed P1 of campaign 8:') && says.control.includes('one from empty and one started at its answer, the square lattice'),
       `a control's page says it is one and names its two starts: ${says.control}`);
     expect(!says.heads.some((h) => h.endsWith(':random')), `no start of a control is called random: ${says.heads.join(', ')} | ${says.summary}`);
     expect(!says.heads.some((h) => h.startsWith('given:')) || says.heads.includes('given:the square lattice'), `the chain at its answer is named by it: ${says.heads.join(', ')}`);

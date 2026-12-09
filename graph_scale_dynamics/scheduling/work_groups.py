@@ -356,13 +356,15 @@ def reading(repo) -> dict:
             "split": ",".join(f"{group}={share:g}" for group, share in sorted(given.items())),
             "shares_a_core": {str(cpu): mates for cpu, mates in shared.items()},
             "order": list(TIER_NAMES),
-            "words": ("in a folder with a focus the fleet is in one of three modes, never mixed: the N-push while the "
-                      "Top page's push list holds a law (every slot on its ladder, every other run stopped with its "
-                      "seed saved), else the zone search while a zone has work, else the blind ladder. Within a mode it "
-                      "takes its work in one order, runs and probes alike: the zone of the law in focus, the Dex laws "
-                      "read again (only to the level they are verified at), the blind draw, earlier laws' leftovers; "
-                      "each takes a worker only when the ones before it have nothing queued, and a run under way is "
-                      "never stopped for one before it. Elsewhere each group with work is given slots "
+            "words": ("in a folder with a focus the fleet is led by one of three modes: the N-push while the Top "
+                      "page's push list holds a law (every slot on its ladder, the zone or the blind ladder beside it on "
+                      "what it leaves free), else the zone search while a zone is in hand, else the blind ladder; no "
+                      "queued run waits on an idle worker (998). It takes its work in one order, runs and probes alike: "
+                      "the zone of the law in focus, the Dex laws read again (only to the level they are verified at), "
+                      "the blind draw, earlier laws' leftovers; each takes a worker only when the ones before it have "
+                      "nothing queued, and a run under way is never stopped for one before it but one of the blind "
+                      "draw, which gives its slot, its seed saved, to a run of the zone that waits with no worker "
+                      "free. Elsewhere each group with work is given slots "
                       "toward its share. Every simulation and analysis runs only on the work CPUs, never on the "
                       "system's, a running one moved off them within five seconds of a change")}
 

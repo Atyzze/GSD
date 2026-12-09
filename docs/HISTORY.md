@@ -2634,6 +2634,136 @@ made; a time without a Z is the operator's local time.
   behind it with nothing ahead, `build-855`'s one commit on `main` as 856), so `main` alone can stand; the session's
   proxy refused to delete a branch, by the API and by git, and the 99 wait for the operator on GitHub. #99's pages had
   said they were gone; #100 corrected them.
+
+* **Eight builds, the ninth a handover** (2026-12-07 09:27, with the archive of 996): "next builds please and before
+  you start building, give me a roadmap of the coming 8 builds, aim for the 9th build to be a handover to the next
+  clean agent context". The roadmap went first; 997 to 1004, 1005 the handover (`docs/agent/PLAN_997.md`).
+* **Points on 188's first minutes, and how the builds are made** (09:55, with dex 187 of 21:43:59Z and 187's bundle
+  of 21:35:43Z, and four screenshots of Home): "still seeing old S-C-G law names [...] where is my new Cx
+  ffff~ffffffff~ffff hex/hash string/name instead? the url/link can then be hash bashed and doesnt even encode the
+  C-class which is just a visual identifier to say how the system/dex has currently classified this exact law"; of
+  the control C7-G10, "I thought we decided to ditch controls in favor of learning to rely on the dex itself as our
+  control? [...] perhaps we just need a rebrand from 'control' to 'hand fed' [...] want to hand feed it a 'control'?
+  then just add it to the dex and it'll automatically pick it up and verify/rerun/load into your entire data pool";
+  "the resume icon being used in the now researching despite never having paused this study"; "the budgets of the
+  higher rungs missing a clear ladder still, very relevant considering our main discovery was a flaw in our
+  thermalization where budget is ofc of key relevance"; "running up to 4 release gates in parralel [...] so that were
+  never just stuck waiting for a release gate"; "I am particulary interested in seeing the naming fixed/addressed since
+  that one goes pretty deep through all the pages, and consistency really is key here"; and "be very mindful of
+  introducing yet another mechanism/function/class when similar enough existing functionality/code already exists
+  [...] refactor old code to be more generalizeable vs adding yet more code". Answered at once: the names at 998, the
+  run-on said apart from a resume and a budget ladder by one rule at 1001, the controls folded into the dex as
+  hand-fed laws at 1002; two gates at once here, since two cores carry no more; 997's quarantine made from the
+  export's own filter.
+* **188's fleet stopped, and 189 from scratch on the build that fixes it** (2026-12-07 11:29, with 188's bundle of
+  10:26:05Z and its dex of 10:03:56Z): "it ran for like an hour or two and even started classifying some of it, but
+  then suddenly, ... it dropped to 0 works and remained there, thats when I made the export bundle [...] this changes
+  our priorities as this is a critical bug, why isnt it allocating work? what stalled the fleet? starting a new study
+  189 from scratch with a new build that specificially addresses this issue first". Answered with the cause and its
+  numbers first, then 998 (`docs/build_notes/BUILD998_NOTES.md`, "What stalled 188"). 11:30, of the names kept for the
+  build after: "It can/should probably be addressed in the same build :)": both in 998.
+* **The blind mapping confirmed before the old dex** (11:49, of 189 reading dex 188 in by default): "we will be testing
+  the blind mapping again first to see whether or not this really is confirmed and only oce that is confirmed to be
+  solidly building a new dex from scratch, will we after importing testing our old dex again". 189 is designed blind
+  (`study_189_design.json`); the heal and the merge wait for 189 (`docs/agent/PLAN_997.md`, revised at 998).
+* **189 running, the rest of the work meanwhile** (2026-12-07 13:39): "998 is up and running, no major issues reported
+  so far, how soon would we be able to tell definitely whether or not the issue has resolved? how long did it take
+  last time? and also, we can thus meanwhile continue with the rest of the work as we continue to monitor the process
+  here, ill report back on the first hiccup". Answered from 188's bundle (its first stuck law 38 minutes in, its first
+  zone at 1 hour 37 minutes, the fleet idle at 1 hour 50 minutes): a bundle about an hour after 189's first law in
+  focus is the first firm reading, about six hours with P5 and P7 holding settles it; 999 made meanwhile.
+* **A name clipped in Now researching** (2026-12-07 14:09, a screenshot of 998): "a clipping issue here, can you see &
+  describe it? ... im surprised this wasnt caught during the test/dev of the gui/element, though at the same time, we
+  only indeed did make it noteworthy longer, but now also guaranteed fixed in length for a looooooooooooong time xD".
+  Described back (the name ran under the law column, its chips painting over its end) and fixed at 1000, with the
+  layout check made to see text run under the next column.
+* **The dex the control, a class's centre and its boundaries** (14:13): "we want to ditch the control campaigns, our
+  dex becomes the control on the first successfull completion, we will retain its classification order as its
+  discovered them as the blind draws kept going until theres a region/candidate spotted, because it was deemed to have
+  interesting enough properties to push beyond the base rung 4, onto 16k and 64, to find and classify a new zone its
+  behavior and shape, we can define the center for each class as the candidate that best averages all known good
+  results, we will also touch/map the boundaries, and thus show over which range the classified/observed behavior is
+  retained vs a probe its reading is starting to get outside of its already known tolerance range". Planned: the
+  controls folded and the dex the control at 1001; the centre and the ranges with the merge at 1004.
+* **The foundations first, classes in place of zones** (2026-12-07 16:57, with study 189's bundle of 15:53:20Z and
+  its dex of 15:58:19Z, and notes of their own): "updated roadmap please for the coming next 8 builds, 9 being the
+  handover/consolidation build"; "these zones again/still?? yeah I think we do better by unifying these different
+  names under a class ... observed & recorded finite size scaling behavior over a fixed interval (x4) ladder"; "more
+  critical stuff that has to do with verifying the data structures and pipelines themselves instead of just
+  more/better visualisation of the existing mess which deserves priority"; "main goals remains stabilizing around a
+  specific dex format that can properly import/review/heal/append/share p2p eventually". On the questions of 1001: "if
+  there is dex/class work to be done, then the blind search simply pauses as its the least efficient method ... the
+  blind search is what we resort back to when there is no other work to be done ... whenever a manual push is done,
+  it gets the highest priority and the current job is simply paused, stored and remains resumable", read as P1
+  leading no more and a hand-fed law not held to the draw's term limits. The notes: classing begins by switching each
+  term off ("rerun x (defaults to 3 ...) seeds for each selected start (Default to 8)"), nulls are findings; "home is
+  for blind map"; "dex is for classification & consolidation, import & export, checkpointing, backups"; "it needs self
+  healing capabilities in case of a dispute"; a paused-seeds column on Top, the Explorer folded in or dropped, 100 to
+  10,000 rows a page; "not classed is a valid class, the default starting class"; the table per start on Home as the
+  controls. Planned: `docs/agent/PLAN_1002.md`, 1002 to 1010.
+* **The handover at 1007, and a study is a number** (2026-12-08 07:10, with study 189's bundle of 06:00:18Z and a
+  dex that arrived as text): "I have just started 190 on build 1006"; "perhaps this context has grown big enough and
+  with the new build having started from scratch, a hand over built now is in order, it comes with an analysis and
+  guidance from our latest study data". 07:17, on the heal written as 187h: "a study is supposed to be just a number
+  yes, suddenly having a letter in there is not desired". Made: the handover at 1007 (`docs/agent/PLAN_1007.md`,
+  `docs/agent/STUDY_189_READING.md`), the heal of dex 187 study 191, a study id with a letter refused.
+* **The two handovers read against the tree; Home's controls out; a budget is a maximum** (2026-12-08 09:16 to
+  09:52, with study 190's bundle of 08:04:07Z, its dex, and the two handovers of 2026-12-06 as PDFs): 09:16, "can
+  you check whether or not the two attached pdfs their raised issues/items have been properly addressed already yes
+  or no or to what degree in our roadmap? ... propose an updated map for the coming 8 builds with the 9th one being a
+  handover for the next cold agent context". 09:46: "why are there 3 instances of the same law/hash id?"; the start
+  table's dropdown "disappears within 0-4s after opening ... noticed this on mobile being an issue too"; "the
+  'which laws' control panel can now be removed the 'each start size by size' box also isnt what I wanted, get rid
+  of that entire table". 09:49: "why are the seeds still going over the set budget? whats the point of having a max
+  if its not being respected as is clearly show in the fleet table?"; the fleet's last hour "is useful but we want
+  it displayed horizontally under the researching now box instead"; "i assume you can fold in the items I mentioned
+  in that map yourself, thus you may start with building straight away, if i want to steer/adjust ill let you
+  know". 09:52, of the three rows: "the explorer overview was to be retired anyway". Answered: the three rows are
+  one law in three campaigns, with two faults under them (seeds run twice, a state left running); the budget held
+  whole from 1009 unless they say otherwise. Made: 1008 (Home), the plan from 1009 (`docs/agent/PLAN_1008.md`).
+* **The budget by phase; each start its own; the duplicates** (2026-12-08 10:15 to 10:42, with dex 187 of
+  2026-12-06 21:43:59Z sent at 10:42 as the reference register). 10:15, of `gsd-dex-4` taken by another format: "that
+  requires a deeper cleanup ... I feel like theres loads of redundant multiple implementations of the same underlying
+  principles ... definitely also something to watch out for as you go through the codebase". 10:16: "in the blind
+  draws phase this is acceptable, it is only during the classifying that we have a zero tolerance for chains not
+  being absolutely fully thermalized". 10:42: "it makes no sense to apply a fixed budget accross all starts, the budget
+  should be sized per phase (initial blind vs classifying work) and start and adjust as needed to waste the least time
+  possible by relying on eta predictions"; "all starts should be considered its own unique pattern and its other
+  starts are merely neighbors to help inform"; of the blind draw, "we can always do a specific selection on those that
+  were aborted before they finalized (underthermalized/uncertified) and run those specifically deeper"; and "how are
+  we currently determining when a chain has properly thermalized? and what specficially makes it certificate pass?",
+  answered from the code (`docs/agent/PLAN_1009.md`, "The certificate as it stands"). Made: 1009 (the budget by
+  phase, one budget computed once, the push held to C7); planned: each start its own (1010), per-start budgets from
+  predicted work (1011), the dex formats cleaned (1012), the duplicates met listed in the plan.
+* **997 to 1016 on GitHub** (2026-12-09 07:34: "Can you update the github too, make the needed pull requests and
+  merge it"). None had been pushed: both sessions worked from 996's archive and their pages kept its account of
+  GitHub. They went up together as `build-1016` on `main` at 996, one commit for 997 to 1007 and one a build from
+  1008, with what `main` gained after 996's archive kept, as #102, merged at the operator's word.
+* **Each start judged on its own history** (2026-12-08 16:59 and 17:11), after the per-start ladder was moved past
+  the handover (the session's message of 15:45): "its indeed a ton of work to suddenly consider each start as being
+  worthy of being its own full chain that can pass the gates on its own history instead of being grouped together,
+  because, why should it? it made sense originally, but now ... I feel like its a better design choice"; and, of a
+  twin for each lattice start, "whats the point of the twin starts when each them already should have an 8 start by
+  default anyway? and we still always have 3 seeds by default as well to compare to": no twin is added, a start's
+  three seeds are its replicates.
+* **Through the handover** (2026-12-08 14:27): "include the handover build as well, keep going until the hand over
+  build is also finished".
+* **A law stays where it was found; build on to the heal of dex 187** (2026-12-08 14:11): "the fleet now/last-hour is
+  global"; "I think we should keep the law where it was originally found, the class's campaign would indeed create
+  its own dedicated campaign to explore its first/original law, but we keep the record that it came from the blind
+  draw campaign 0"; "keep building, dont stop until you reached the build that can heal/integrate the dex from 187
+  into our latest build". Planned: 1015 (a campaign per class), 1016 (dex 187 healed and integrated).
+* **Home is the blind draw's but for Now researching** (2026-12-08 12:57): "the 'researching now' box is the only
+  exception to that rule, that data doesnt show up in the rest of the tables, it just gives you a clear over view of
+  EVERYthing running while the other box titles make it clear it is only showing the blind draw data"; "the top100
+  instead can have a single toggleable filter to exclude already classified laws y/n"; "the general fleet table and
+  both these lists should not gather/show data from other campaigns". Made: 1011.
+* **One campaign per class; Top the classes, the Explorer per law** (2026-12-08 12:29, after finding a law by its
+  hash in the Explorer in several campaigns): "that should not be possible, only 1, and that campaign should belong
+  to a class, 1 campaign per class and a law can thus only be in 1 campaign at a time, though we later may want to
+  support being in multiple classes"; "dont just get rid of the explorer just yet, and instead make the top page stick
+  to listing the actual classes themselves ranked by highest N pushed so far at its central law ... whereas explorer
+  remains per law and doesnt care about classess". Planned: 1011 (Top), 1014 (one campaign per class).
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

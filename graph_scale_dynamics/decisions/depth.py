@@ -164,7 +164,7 @@ def complete_budget(law: str, decision: E.Decision, rungs: list, policy: E.Polic
 
 
 def budget_scale(decision: E.Decision, policy: E.Policy) -> float:
-    if decision.action != E.RUN_NEXT or decision.next_n is None:
+    if decision.action != E.RUN_NEXT or decision.next_n is None or policy.blind_draw:
         return 1.0
     if decision.rule == "complete_rung":
         return float((decision.facts or {}).get("budget_scale") or 1.0)

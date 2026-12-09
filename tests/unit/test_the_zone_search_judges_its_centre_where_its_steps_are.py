@@ -53,7 +53,9 @@ def test_the_runs_of_the_search_are_named_by_their_part_not_as_an_earlier_law_s_
 
 def test_the_focus_line_names_the_zone_and_keeps_its_reason_for_the_map_page():
     current = {"chosen_by": focus.BY_ZONE, "zone": {"code": "P1", "why": "P1, the lattice control, before any law"}}
-    assert focus.chosen_words(current) == " (the centre of zone P1, the lattice control)"
+    assert focus.chosen_words(current) == " (the centre of zone P1, the lattice law of known answer)", "a zone of 903"
+    current["zone"]["why"] = "P1, the lattice law of known answer, before any other law read in"
+    assert focus.chosen_words(current) == " (the centre of zone P1, the lattice law of known answer)"
     current["zone"] = {"code": "S176-C11-G133", "why": "shaped on paper (...)"}
     assert focus.chosen_words(current) == " (the centre of zone S176-C11-G133)"
 
@@ -197,12 +199,80 @@ def test_each_term_is_switched_off_before_any_line_and_a_term_that_changes_nothi
     assert set(search["off"]) == {"degree_anchor k=4", "edge_count", "locality", "swap"}, (
         "every term and, at zero temperature, the move mix and locality switched off first")
     assert search["off"]["edge_count"]["verdict"] == "alike" and search["off"]["degree_anchor k=4"]["verdict"] == "other"
+    assert search["stage"] == zone_search.MEMBERS and not any(line["steps"] for line in search["lines"].values()), (
+        "1004: the terms switched off before the zone's rings and its lines")
+    assert search["knockouts"]["load_bearing"] == ["degree_anchor k=4", "locality", "swap"]
+    assert search["knockouts"]["null"] == ["edge_count"] and not zone_search.trivial(search["knockouts"])
+    zone_search.advance(None, state, current)
     lines = search["lines"]
     assert lines["term 2 c0 +"]["inessential"] and lines["term 2 c0 -"]["done"] and not lines["term 2 c0 +"]["steps"], (
         "edge_count switched off reads alike: no part of the core, never stepped")
     assert "0.1" in lines["term 1 c0 +"]["steps"], "the anchor, which the law cannot do without, is stepped"
     assert zone_search.box(search)["term 2 c0"]["inessential"] is True
 
+
+
+def test_a_law_whose_every_term_switched_off_reads_alike_is_parked_before_its_rings(monkeypatch):
+    spec = _two_terms(zero_temperature=False)
+    state = {"study": "179", "campaigns": {"N": "11", "S": "12", "E": "16"}, "events": [], "complexity_budget": 12,
+             "whitelist": None, "zone_chosen": {"chosen": {"members": ["a" * 64], "near_laws": ["a" * 64]}},
+             "plan": {"neighbourhood": {"read_n": 16384, "confirm_radius": 0.1, "confirm_share": 0.667}}}
+    current = {"law": CENTRE, "of": "12", "label": "S179-C12-G1"}
+    state["current"] = current
+    monkeypatch.setattr(focus, "_spec_of", lambda repo, campaign, law: spec)
+    zone_search.begin(None, state, current, spec)
+    assert current["search"]["stage"] == zone_search.KNOCKOUTS
+    bought = iter(f"{i:064d}" for i in range(1, 99))
+    monkeypatch.setattr(zone_search, "reading", lambda repo, campaign, law, n: {"kind": "frozen", "curves": {}})
+    monkeypatch.setattr(zone_search, "edges_campaign", lambda repo, state: "16")
+    monkeypatch.setattr(zone_search, "free_runs", lambda repo: 0)
+    monkeypatch.setattr(zone_search, "bought", lambda repo, campaign, child, n: next(bought))
+    zone_search.advance(None, state, current)
+    search = current["search"]
+    assert search["knockouts"] == {"terms": 2, "read": 2, "at_n": 4096, "load_bearing": [],
+                                   "null": ["degree_anchor k=4", "edge_count"], "refused": [], "unread": []}
+    assert current["stage"] == focus.PARKED and search["trivial"] and "not mapped ring by ring" in current["why"], (
+        "189's Z1 read alike to 0.8 ring after ring with no boundary: a class that rests on no term is not mapped")
+    assert all(member["verdict"] is None for member in search["members"].values()), "no ring was read"
+    zone = {"centre": CENTRE, "label": "Z1", "stage": "parked", "trivial": True, "near": ["a" * 64]}
+    assert zone_search.passed_over([zone], {})["a" * 64] == "near Z1, whose class does not rest on its terms"
+    assert not zone_search.trivial(dict(search["knockouts"], refused=["edge_count"], read=1)), (
+        "a term that could not be switched off says nothing: the zone is mapped")
+
+
+def test_a_frozen_centre_is_parked_after_its_terms_name_what_holds_it(monkeypatch):
+    spec = _two_terms(zero_temperature=True)
+    state = {"study": "179", "campaigns": {"N": "11", "S": "12", "E": "16"}, "events": [], "complexity_budget": 12,
+             "whitelist": None, "zone_chosen": {"chosen": {"members": []}},
+             "plan": {"neighbourhood": {"read_n": 16384, "confirm_radius": 0.1, "confirm_share": 0.667}}}
+    current = {"law": CENTRE, "of": "12", "label": "S189-C3-G118"}
+    state["current"] = current
+    monkeypatch.setattr(focus, "_spec_of", lambda repo, campaign, law: spec)
+    zone_search.begin(None, state, current, spec)
+    bought = {}
+
+    def buy(repo, campaign, child, n):
+        bought[f"{len(bought) + 1:064d}"] = child
+        return f"{len(bought):064d}"
+
+    def reading(repo, campaign, law, n):
+        return {"kind": "frozen" if law == CENTRE else "moved", "curves": {}}
+
+    monkeypatch.setattr(zone_search, "reading", reading)
+    monkeypatch.setattr(zone_search, "edges_campaign", lambda repo, state: "16")
+    monkeypatch.setattr(zone_search, "free_runs", lambda repo: 0)
+    monkeypatch.setattr(zone_search, "bought", buy)
+    zone_search.advance(None, state, current)
+    search = current["search"]
+    assert current["stage"] == focus.PARKED and search["trivial"], "189's Z1, frozen, stops after its knockouts"
+    assert search["knockouts"]["load_bearing"] == ["degree_anchor k=4", "edge_count", "locality", "swap"]
+    assert current["why"].startswith("frozen at N=4,096: nothing moves") and "edge_count" in current["why"]
+    state["plan"]["search"] = {"trivial_kinds": []}
+    current = {"law": CENTRE, "of": "12", "label": "S189-C3-G118"}
+    state["current"] = current
+    zone_search.begin(None, state, current, spec)
+    zone_search.advance(None, state, current)
+    assert current["search"]["stage"] == zone_search.MEMBERS, "a design may map a frozen class ring by ring"
 
 def test_a_law_waits_for_its_terms_switched_off_before_it_steps_a_line(monkeypatch):
     spec = _two_terms(zero_temperature=False)

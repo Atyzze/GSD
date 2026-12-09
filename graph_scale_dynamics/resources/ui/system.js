@@ -635,6 +635,51 @@
     const study = row && row.study;
     return study == null || study === '' ? null : String(study);
   }
+  const NAMES = {laws: {}, codes: {}, at: 0, asked: null};
+  const NAMES_EVERY_MS = 60000;
+  function shortName(law) {
+    const text = String(law || '');
+    if (text.length < 16) return text;
+    const middle = Math.floor((text.length - 8) / 2);
+    return `${text.slice(0, 4)}~${text.slice(middle, middle + 8)}~${text.slice(-4)}`;
+  }
+  function classOf(law) {
+    const number = NAMES.laws[String(law || '')];
+    return number == null ? null : +number;
+  }
+  function lawName(law, number) {
+    const n = number !== undefined ? number : classOf(law);
+    return `${n == null ? 'C?' : 'C' + n} ${shortName(law)}`;
+  }
+  function lawNameTitle(law, history) {
+    const n = classOf(law);
+    return `${n == null ? 'not classed by the dex yet' : `class C${n}: how the dex classes this law now`}; law ${String(law || '')}`
+      + (history ? `\nits code in its study: ${history}` : '');
+  }
+  function renameText(text) {
+    const codes = NAMES.codes || {};
+    return String(text == null ? '' : text).replace(/\b(?:S[A-Za-z0-9._]+?-?)?C\d+-?(?:G\d+|[0-9a-f]{6,64})\b/g,
+      code => codes[code] ? lawName(codes[code]) : code);
+  }
+  function nameQuery(q) {
+    const text = String(q || '').trim().toLowerCase().replace(/^c(\d+|\?)\s+/, '');
+    return /^[0-9a-f]{1,4}~[0-9a-f]{0,8}(~[0-9a-f]{0,4})?$/.test(text) || /^~[0-9a-f]{1,8}/.test(text) ? text : null;
+  }
+  function refreshNames(force) {
+    if (NAMES.asked) return NAMES.asked;
+    if (!force && Date.now() - NAMES.at < NAMES_EVERY_MS) return Promise.resolve(NAMES.laws);
+    NAMES.asked = getJson('/api/names').then(found => {
+      if (found && found.laws && typeof found.laws === 'object') {
+        NAMES.laws = found.laws;
+        NAMES.codes = found.codes && typeof found.codes === 'object' ? found.codes : {};
+        NAMES.at = Date.now();
+        try { document.querySelectorAll('[data-gsd-law]').forEach(node => { node.textContent = lawName(node.getAttribute('data-gsd-law')); }); } catch (_) {}
+        try { window.dispatchEvent(new CustomEvent('gsd:names')); } catch (_) {}
+      }
+      return NAMES.laws;
+    }).catch(() => NAMES.laws).finally(() => { NAMES.asked = null; });
+    return NAMES.asked;
+  }
   function lawCode(camp, ordinal, law, study) {
     const s = study !== undefined ? study : studyOf(camp);
     if (ordinal != null && ordinal !== '') return s ? `S${s}-C${camp}-G${ordinal}` : `C${camp}-G${ordinal}`;
@@ -719,6 +764,7 @@
     try {
       if (!campaign) await selectCampaign();
       const asked=campaign;
+      refreshNames();
       const t0=performance.now(), d=await getJson('/api/overview/'+encodeURIComponent(asked));
       const roundtrip=performance.now()-t0;
       if (String(asked) !== String(campaign)) return;
@@ -939,5 +985,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();

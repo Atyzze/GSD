@@ -35,14 +35,14 @@ def _terminal_state(decision: Decision) -> str:
 
 DECIDE_AGAIN = "decide again"
 MADE_NO_WORK = "made no work"
+NO_WORK = "made_no_work"
 
 class Store(Protocol):
     def laws_awaiting_decision(self, campaign_id: str) -> list: ...
     def law_evidence(self, campaign_id: str, law: str) -> dict: ...
     def record_phenotype(self, campaign_id: str, law: str, phenotype) -> None: ...
     def seed_rows(self, campaign_id: str, law: str) -> dict: ...
-    def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int,
-                      work_budget: int, queue_order: int) -> int: ...
+    def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int, queue_order: int) -> int: ...
     def set_law_state(self, campaign_id: str, law: str, state: str, *, rule: str, next_n) -> int: ...
     def record_decision(self, campaign_id: str, row: dict) -> None: ...
     def queue_depth(self, campaign_id: str) -> int: ...
@@ -136,7 +136,6 @@ def apply(store: Store, campaign_id: str, decision: Decision, policy: Policy, *,
         scale = 1.0 if released else budget_scale(decision, policy)
         longer.update({"budget_scale": scale} if scale != 1.0 else {})
         created = store.enqueue_seeds(campaign_id, decision.law, int(decision.next_n), seeds=policy.seeds,
-                                      work_budget=int(policy.work_budget(int(decision.next_n)) * scale),
                                       queue_order=order, **longer)
         changed = store.set_law_state(campaign_id, decision.law, target, rule=decision.rule, next_n=decision.next_n,
                                       **parked)
@@ -176,7 +175,21 @@ def _apply_and_record(store: Store, campaign_id: str, decision: Decision, policy
             if decision.action == RUN_NEXT and not int(effect.get("jobs_created") or 0):
                 effect.update(_no_work(store, campaign_id, decision))
             store.record_decision(campaign_id, decision.as_dict() | effect | row)
+            if effect.get("made_no_work") == MADE_NO_WORK:
+                held = parked_for_no_work(decision)
+                store.record_decision(campaign_id, held.as_dict() | apply(store, campaign_id, held, policy) | row)
     return effect
+
+
+def parked_for_no_work(decision: Decision) -> Decision:
+    n = int(decision.next_n)
+    return Decision(law=decision.law, action=HOLD, rule=NO_WORK,
+                    reason=(f"N={n:,} was bought ({decision.rule}) and made no work: its seeds there have all run, "
+                            "nothing of the law is in flight and deciding again buys the same, so it is parked with "
+                            "everything it measured kept rather than left live with nothing to run"),
+                    at_n=n, next_n=None, facts={"bought": {"rule": decision.rule, "at_n": decision.at_n,
+                                                           "next_n": n}},
+                    observations=decision.observations)
 
 
 def _carry(facts: dict) -> dict:

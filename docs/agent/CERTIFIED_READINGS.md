@@ -86,7 +86,8 @@ seeds ran past the mean-degree cap still reads `full`: the cap is what was measu
 ## Made in 991 and 992
 
 - **991**: C5 (zero temperature doubles; the confirming chunk fits; T2) and C7 (a refused rung holds the ladder and
-  runs a longer chain from each seed's saved state), `docs/build_notes/BUILD991_NOTES.md`.
+  runs a longer chain from each seed's saved state), `docs/build_notes/BUILD991_NOTES.md`. The push held to C7 at
+  1009: it climbs only on a size read, and at its refused size orders the engine's longer chain.
 - **992**: C10, R5 and T7 audited on known answers (`docs/readings/certificate_audit_1_judged.md`). **C10: too strict.**
   A law whose stationary graph is known exactly (edge_count alone, G(n, p)) reached its answer in all 54 runs and was
   certified in 8: each chain's effective samples were counted over the last chunk alone, often a few dozen sweeps.
@@ -101,9 +102,9 @@ seeds ran past the mean-degree cap still reads `full`: the cap is what was measu
 | # | change | done when |
 |---|---|---|
 | C5 | zero-temperature sizing doubles (30, 60, 120 sweeps), ignores effective samples or drops chains with no accepted move from the minimum; the confirming chunk sized after a first pass to fit | T2: a rung with one frozen chain doubles, no ×21 jump |
-| C7 | a refusal orders a longer run and the ladder does not advance on a refused rung; `longer_chain` extended to `NOT_AT_REST` and `AT_CEILING` | refused rungs queued for a longer chain automatically |
+| C7 | a refusal orders a longer run and the ladder does not advance on a refused rung; `longer_chain` extended to `NOT_AT_REST` and `AT_CEILING` (**at every size since 998**: until then a refused size above 4,096 lost its refusal in the engine's cells, the engine bought it again with no work, and 188's fleet stopped on it) | refused rungs queued for a longer chain automatically |
 | C8 | the pages show refusals as the probes do: a gap and "refused on every seed: not at rest" (made at 995) | T5: A2 and A5 to A8 show a gap and a note, the tooltip names the failure |
-| dex | gsd-dex-3 imports as `unverified_prior`; the verify-and-heal dry run over `dex_187_2026-12-06T18-23-58Z` (T9); the v4 export | T8 before any heal is applied |
+| dex | gsd-dex-3 imports as `unverified_prior` (**made at 997**: `operations/prior.py`, the register's mode `unverified prior`); the verify-and-heal dry run over dex 187 (T9, 1001 since 998's revision); the v4 export (1002) | T8 before any heal is applied (read at 997) |
 | C9 | the structural trend on the main grid: the largest component's late drift against its 0.025 floor | one panel per start (lower priority) |
 | C10 | the equilibrium certificate audited before its refusals are relied on | a written finding: too strict, or truly not converging |
 | R5, T7 | the rest test's conditioning; laws at the ceiling run at double length | readings within the probe's tolerance, or the rung stays refused |
@@ -119,7 +120,7 @@ seeds ran past the mean-degree cap still reads `full`: the cap is what was measu
 | T5 | a refused rung on A2 and A5 to A8 | a gap and a refusal note; the tooltip names the failure | **995** |
 | T6 | the A15 invariant | every rung reported as read ends below the 1% line in A15 | **995** |
 | T7 | laws that end at the ceiling, run at double length | within the probe's tolerance, or still refused | later |
-| T8 | the same seed and sizing path on the old and the new build | chains bit-identical, as the dex check already reads | 993 |
+| T8 | the same seed and sizing path on the old and the new build | chains bit-identical, as the dex check already reads | **997**: 162 of 162 runs of 16 laws of dex 187, to 1,024, to the bit on their own branch; under today's rules 107 end where the record ended and 55 sooner (54 at zero temperature, 991's doubling) |
 | T9 | the verify-and-heal dry run over `dex_187_2026-12-06T18-23-58Z` | a report: counts per heal state, every class that changes | 993 |
 
 Expect T9 to refuse much before any run again: about 17% of zero-temperature sizes and most equilibrium sizes.

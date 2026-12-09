@@ -300,7 +300,7 @@ function placeBlock(law,campaign,again=false){
   const paint=(outer,p)=>{
     const box=el('div',{class:'law-class-card'}); outer.append(box);
     if(p.control){ const c=p.control;
-      box.append(el('div',{class:'candidate-place-line law-control-said',id:'lawControlSaid',title:c.what||''},el('b',{},`standing control${c.label?' '+c.label:''} `),
+      box.append(el('div',{class:'candidate-place-line law-control-said',id:'lawControlSaid',title:c.what||''},el('b',{},`hand fed${c.label?' '+c.label:''} `),
         `of campaign ${c.campaign}: ${c.said}.${p.conditions_from?` Its class below is ${p.conditions_from}.`:''}`)); }
     if(p.name) zoneNamed(p.name,document,law);
     const k=p.class, dex=p.dex||{};
@@ -322,7 +322,7 @@ function placeBlock(law,campaign,again=false){
     if(sc){ const made=sc.makes||{}, frozen=sc.frozen||{}, parts=Object.entries(made.parts||{}).map(([name,v])=>`${name==='given'?'random':name} ${v}`).join(', ');
       box.append(el('div',{class:'candidate-place-line'},el('b',{},'scores '),el('span',{title:frozen.said||''},`recorded ${frozen.score==null?'none':frozen.score} of ${frozen.of}`),' \u00b7 ',el('span',{title:made.said||''},`makes ${made.score==null?'not read':made.score} of ${made.of}${parts?` (${parts})`:''}`))); }
     (p.zones||[]).forEach(z=>{
-      const line=el('div',{class:'candidate-place-line'},el('b',{},'zone '),`${z.how} of the zone around ${z.label||String(z.centre||'').slice(0,12)}${z.region?`, zone ${z.region}`:''}: ${z.stage}${z.edges?`, ${z.held} of ${z.edges} edges held${z.held_to?` at N=${placeNumber(z.held_to)}`:''}`:''}`);
+      const line=el('div',{class:'candidate-place-line'},el('b',{},'zone '),`${z.how} of the zone around ${z.centre?window.GSD_SYSTEM.lawName(z.centre):(z.label||'')}${z.region?`, zone ${z.region}`:''}: ${z.stage}${z.edges?`, ${z.held} of ${z.edges} edges held${z.held_to?` at N=${placeNumber(z.held_to)}`:''}`:''}`);
       const ranges=(z.ranges||[]).filter(r=>r.from!=null);
       if(ranges.length){ const t=el('table',{class:'candidate-place-ranges'},el('thead',{},el('tr',{},el('th',{},'parameter'),el('th',{},'at its centre'),el('th',{},'the zone holds from'),el('th',{},'to'),el('th',{},'edges'))));
         const body=el('tbody',{});
@@ -380,7 +380,7 @@ function placeBlock(law,campaign,again=false){
           b.onclick=async()=>{ if(choosing&&!(await startsConfirmed(p))) return; if(keep==='none'&&!armed&&!choosing){ armed=true; b.classList.add('push-to-armed'); b.textContent=`confirm: ${(reach||{}).warning||'no reserve is kept'}`; return; }
             b.disabled=true; try{ const asked=Object.assign({do:'push_to',law,campaign:campaign||undefined,n:r.n},keep&&keep!=='both'?{room:keep}:{},keep==='none'?{warned:true}:{});
               Object.assign(asked,startsAsked(p)); let out=await post(asked);
-              if(out.asks){ const a=out.asks, pick=await askBox(`${a.label} is first on the push list, with ${a.running} seed${a.running===1?'':'s'} running up to N=${placeNumber(a.n)}: pushing this law first pauses ${a.running===1?'it':'them'}, each saved, to go on when ${a.label} is first again.`,[['see that work','see'],['pause it and push this','go']]);
+              if(out.asks){ const a=out.asks, first=a.law?window.GSD_SYSTEM.lawName(a.law):a.label, pick=await askBox(`${first} is first on the push list, with ${a.running} seed${a.running===1?'':'s'} running up to N=${placeNumber(a.n)}: pushing this law first pauses ${a.running===1?'it':'them'}, each saved, to go on when ${first} is first again.`,[['see that work','see'],['pause it and push this','go']]);
                 if(pick==='see'){ location.href=lawHref(a.law,a.campaign); return; }
                 if(pick!=='go'){ b.disabled=false; return; }
                 out=await post(Object.assign(asked,{confirmed:true})); }
@@ -1953,8 +1953,8 @@ function fillOrigin(host,payload){
   const o=payload&&payload.origin;
   if(!host||!o||!o.code) return;
   host.textContent='';
-  host.append(' ',el('span',{class:'muted law-origin',title:`seeded from ${o.bundle||'a bundle'}: its code and its score in study ${o.study||'?'}${o.standing==='bundle'?'; it stands on that score in this study\u2019s focus until this folder reads it at 16,384':''}`},
-    `from ${o.code}, ${o.score} there`));
+  host.append(' ',el('span',{class:'muted law-origin',title:`seeded from ${o.bundle||'a bundle'}: its score in study ${o.study||'?'}, where its code was ${o.code}${o.standing==='bundle'?'; it stands on that score in this study\u2019s focus until this folder reads it at 16,384':''}`},
+    `from study ${o.study||'?'}, ${o.score} there`));
 }
 function beingReadLine(rows){
   rows=(rows||[]).filter(r=>(+r.probing||0)+(+r.waiting||0)>0);
@@ -1969,15 +1969,14 @@ function lawIdentityLine(c,idn,as){
   if(!idn) return null;
   const line=el('div',{class:'law-identity muted'});
   const link=(cid,camp,label)=>el('a',{href:'?candidate='+encodeURIComponent(cid)+'&campaign='+encodeURIComponent(camp),class:'law'},label);
-  if(as&&as.campaign) line.append(el('span',{title:'the N-push runs a pushed law again in a campaign of its own; the law keeps the code it was pushed with'},'run again by the N-push in campaign '+String(c.campaign_id||'')+'; its home ',link(c.candidate_id,as.campaign,as.label)),' \u00b7 ');
+  if(as&&as.campaign) line.append(el('span',{title:`the N-push runs a pushed law again in a campaign of its own; its code where it was pushed from: ${as.label||'none'}`},'run again by the N-push in campaign '+String(c.campaign_id||'')+'; its home ',link(c.candidate_id,as.campaign,'campaign '+as.campaign)),' \u00b7 ');
   line.append(el('span',{title:'law hash: the fingerprint of the normalised law, the same in every campaign that holds it'},'law ',el('code',{},String(idn.law_hash||''))));
   if(idn.function_hash) line.append(' \u00b7 ',el('span',{title:'function hash: the energy with exact redundancies folded, with the dynamics that shape a finite run; a law with another law hash and this function hash is this function written another way'},'function ',el('code',{},String(idn.function_hash))));
   const same=idn.same_law_in||[];
   if(same.length){ line.append(' \u00b7 the same law in '); same.forEach((camp,i)=>line.append(i?', ':'',link(c.candidate_id,camp,'campaign '+camp))); }
   const sameAs=idn.same_function||[];
   if(sameAs.length){ line.append(' \u00b7 the same function as ');
-    sameAs.forEach((t,i)=>{ const m=/^G-?(\d+)$/.exec(String(t.ensemble_code||''));
-      line.append(i?', ':'',link(t.candidate_id,t.campaign_id,t.code||(m?`C${t.campaign_id}-G${m[1]}`:`C${t.campaign_id} law ${String(t.candidate_id).slice(0,10)}`))); });
+    sameAs.forEach((t,i)=>line.append(i?', ':'',link(t.candidate_id,t.campaign_id,window.GSD_SYSTEM.lawName(t.candidate_id))));
     if((idn.same_function_count||0)>sameAs.length) line.append(` and ${idn.same_function_count-sameAs.length} more`); }
   else if(idn.function_hash) line.append(' \u00b7 no other law, in any campaign, is this function');
   return line;
@@ -2124,7 +2123,8 @@ async function candidateView(id,into=null){
   const waits=[];
   try {
     const endpoint=candidateEndpoint(id);
-    d=await jRetry(endpoint,{onWait:n=>{ if(!into) document.getElementById('app').textContent=`the dashboard is busy; asking again (${n})…`; }});
+    [d]=await Promise.all([jRetry(endpoint,{onWait:n=>{ if(!into) document.getElementById('app').textContent=`the dashboard is busy; asking again (${n})…`; }}),
+      Promise.resolve(window.GSD_SYSTEM.refreshNames()).catch(()=>null)]);
   } catch(e) {
     if(!(e && e.status===404)) throw e;
     if(!currentCampaign){ const root=into||document.getElementById('app'); if(!into){ root.innerHTML=''; LAW_LIVE.rootBuilt++; } return dexOnlyView(id,root); }
@@ -2149,21 +2149,19 @@ async function candidateView(id,into=null){
     measurements:d.measurements, provenance:d.provenance,
     compute:d.compute, active_work:d.active_work
   };
-  const code=candidateCode(c,d);
-  if(code&&!into) document.title=`${code} · GSD law`;
+  const code=candidateCode(c,d), name=window.GSD_SYSTEM.lawName(c.candidate_id);
+  if(!into) document.title=`${name} · GSD law`;
   const lawNumber=(c.candidate_number==null?null:c.candidate_number);
   const scoreChip=el('span',{class:'hdr-score zero',title:'the score, read from every start: reading\u2026'},'\u2026');
   const typeChip=el('span',{class:'state '+c.state,title:((c.status||{}).text||c.state)+' \u00b7 '+c.state},(c.status||{}).word||c.state);
   const originHost=el('span',{class:'law-origin-host'});
   const heading=el('div',{class:'hdr'},
-    el('h1',{title:'content hash '+c.candidate_id},
-      code?el('span',{class:'ensemble-code'},code)
-          :el('code',{},c.candidate_id.slice(0,16)),
+    el('h1',{title:window.GSD_SYSTEM.lawNameTitle(c.candidate_id,code)},
+      el('span',{class:'ensemble-code','data-gsd-law':c.candidate_id},name),
       ' ',scoreChip,
       ' ',typeChip,originHost));
   if(!code) heading.append(el('span',{class:'muted hdr-hash identity-pending',
-    title:'A G-code is the position of a law\u2019s first graph in this campaign\u2019s simulation '
-         +'sequence. No graph has been built for this law, so it has none.'},
+    title:'no graph has been built for this law in this campaign yet'},
     lawNumber!=null?`not run yet \u00b7 law ${lawNumber} by proposal order`:'not run yet'));
   const lawIdentity=lawIdentityLine(c,d.identity,d.pushed_as);
   const copyCapsule=el('button',{title:'copy the complete reproducibility/specimen capsule as JSON'},'copy repro JSON');
@@ -2557,7 +2555,7 @@ async function candidateView(id,into=null){
   if(lin&&(lin.rungs||[]).length){
     app.append(el('h2',{'data-tone':'teal'},'base block, from campaign '+String(lin.source_campaign_id)));
     app.append(el('p',{class:'muted'},
-      `the same law (${lin.source_ensemble_code||'\u2014'}) measured up to the anchor `
+      `the same law, ${window.GSD_SYSTEM.lawName(c.candidate_id)}, measured up to the anchor `
       +`N=${lin.anchor_n} in its source campaign \u00b7 ${lin.score_scope}`));
     const lt=el('table',{},el('tr',{},...['N','seeds','d_s','d_V','d_B','d_w','mean degree','connected']
       .map(h=>el('th',{},h))));

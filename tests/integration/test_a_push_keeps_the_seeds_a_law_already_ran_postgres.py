@@ -57,6 +57,7 @@ def pushed(isolated_postgres_schema, monkeypatch):
     repo.set_flag(worker_count.FLAG, "16")
     monkeypatch.setattr(push_ladder, "reach", lambda repo, kept=None: 10 * G)
     monkeypatch.setattr(push_ladder, "asked", lambda repo, campaign_id, law, n: None)
+    monkeypatch.setattr(push_ladder, "read_at", lambda *_a, **_k: {"state": push_ladder.READ})
     monkeypatch.setattr(M, "memory_pressure_snapshot", lambda: {"available": False})
     monkeypatch.setattr(M, "system_memory", lambda: M.MemorySnapshot(total=98746621952, available=60 * G))
     focus.step(repo, force=True)
@@ -111,3 +112,59 @@ def test_a_seed_pressed_by_the_operator_is_never_trimmed_from_a_push(pushed):
                       (f"more seeds, {push_ladder.PRESSED}", pressed))
     assert push_ladder.trim(repo, camp, law) == 0
     assert repo.conn.execute("SELECT status FROM jobs WHERE job_id=?", (pressed,)).fetchone()["status"] == "queued"
+
+
+def test_a_seed_queued_or_running_in_another_campaign_is_waited_for_and_never_run_twice(pushed):
+    from graph_scale_dynamics.operations import kept_runs, push_ladder
+    repo, home, camp, law = pushed
+    spec = repo.campaign(camp)["spec"]
+    candidate = repo.candidate(law, camp)["spec"]
+    for n in (64, 256, 1024, 4096):
+        for seed in (0, 1, 2):
+            _ran(repo, home, law, n, seed, kept_runs.wanted_spec(spec, law, candidate, n))
+    wanted = kept_runs.wanted_spec(spec, law, candidate, 16384)
+    for seed in (0, 1):
+        _ran(repo, home, law, 16384, seed, wanted, status="queued")
+    repo.conn.execute("UPDATE jobs SET status='leased' WHERE campaign_id=? AND n=16384 AND seed=1", (home,))
+    mine = _ran(repo, camp, law, 16384, 0, wanted, status="queued")
+
+    taken = kept_runs.elsewhere(repo, camp, law, in_flight=True)
+    assert [(s["seed"], s["status"]) for s in taken[16384]] == [(0, "queued"), (1, "leased")]
+    assert 16384 not in kept_runs.elsewhere(repo, camp, law), "a reading counts only what has run"
+
+    push_ladder.tick(repo, force=True)
+    assert repo.conn.execute("SELECT status FROM jobs WHERE job_id=?", (mine,)).fetchone()["status"] == "cancelled", (
+        "the push lets its own queued copy go when the same seed is queued elsewhere")
+    assert _queued(repo, camp, law) == {16384: [2]}, "only the seed no campaign holds"
+    found = push_ladder.rungs(repo, camp, law, kept=taken)
+    assert (found[16384]["queued"], found[16384]["leased"], found[16384]["kept"]) == (2, 1, 2)
+
+
+def test_the_push_buys_no_size_above_one_its_seeds_did_not_certify_and_ends_its_law_s_state(pushed, monkeypatch):
+    from graph_scale_dynamics.domain.model import CandidateState
+    from graph_scale_dynamics.operations import focus, kept_runs, push_ladder
+    repo, home, camp, law = pushed
+    spec = repo.campaign(camp)["spec"]
+    candidate = repo.candidate(law, camp)["spec"]
+    for n in (64, 256, 1024, 4096):
+        for seed in (0, 1, 2):
+            _ran(repo, home, law, n, seed, kept_runs.wanted_spec(spec, law, candidate, n))
+    asked = []
+
+    def unread(_repo, _camp, _law, n, _kept=None):
+        asked.append(int(n))
+        return {"state": push_ladder.UNREAD, "campaign": home}
+
+    monkeypatch.setattr(push_ladder, "read_at", unread)
+    push_ladder.tick(repo, force=True)
+    assert asked == [4096] and _queued(repo, camp, law) == {}, "a size not yet read buys nothing above it"
+
+    refused = {"state": push_ladder.REFUSED, "campaign": home, "own": False, "words": "refused (1 of 3 seeds certified)"}
+    monkeypatch.setattr(push_ladder, "read_at", lambda *_a, **_k: dict(refused))
+    push_ladder.tick(repo, force=True)
+    assert _queued(repo, camp, law) == {}, "no size above a refused one is bought"
+    ended = focus.load(repo)["pushed_done"][-1]
+    row = repo.conn.execute("SELECT state FROM campaign_candidates WHERE campaign_id=? AND candidate_id=?",
+                            (camp, law)).fetchone()
+    assert row["state"] == CandidateState.STOPPED.value, "the push's law does not stay running once its push ends"
+    assert ended["law"] == law and ended["rule"] == push_ladder.REFUSED

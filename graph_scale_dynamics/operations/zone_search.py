@@ -7,7 +7,7 @@ from pathlib import Path
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.observability import likeness as L
 
-CONTRACT = "gsd-zone-search-8"
+CONTRACT = "gsd-zone-search-9"
 ZONE_CONTRACT = "gsd-zone-1"
 EDGES = "E"
 VERIFY = "V"
@@ -27,7 +27,7 @@ KINETIC_STEP = 0.5
 KINETIC = ("locality", "swap")
 KINETIC_PARAMETERS = ("beta", "locality", "swap")
 SPREAD_PEAK = 2.0
-MEMBERS, STEPPING, CONFIRMING, DONE = "members", "edges", "confirming", "done"
+KNOCKOUTS, MEMBERS, STEPPING, CONFIRMING, DONE = "knockouts", "members", "edges", "confirming", "done"
 ALIKE, OTHER = "alike", "other"
 
 
@@ -300,7 +300,7 @@ def edges_campaign(repo, state: dict, *, tree=None) -> str:
         return str(state["campaigns"][EDGES])
     tree = Path(tree) if tree is not None else Path(PROJECT_ROOT)
     study = str(state["study"])
-    anchor = next(iter(focus.own_campaigns(repo, study)))
+    anchor = next(iter(focus.own_campaigns(repo, study)), None)
     design, _index = focus._design_for(repo, study, anchor, tree)
     spec = focus.campaign_specs(repo, study, anchor, state["plan"], tree)[focus.NEIGHBOURS]
     confirm_n = int(state["plan"]["neighbourhood"]["read_n"])
@@ -353,7 +353,7 @@ def begin(repo, state: dict, current: dict, spec: dict) -> dict:
     search = {"contract": CONTRACT, "scheme": S.keep(repo, state), "judge_n": JUDGE_N,
               "confirm_n": int(state["plan"]["neighbourhood"]["read_n"]),
               "radius": float(state["plan"]["neighbourhood"]["confirm_radius"]),
-              "share": float(state["plan"]["neighbourhood"]["confirm_share"]), "stage": MEMBERS,
+              "share": float(state["plan"]["neighbourhood"]["confirm_share"]), "stage": KNOCKOUTS,
               "members": members, "lines": lines, "off": {}, "edges": {}, "central": None, "centre": None,
               "began_utc": utc_now()}
     if zone.get("imported"):
@@ -514,10 +514,8 @@ def _put(repo, state: dict, current: dict, line: dict, at: float, campaign: str,
 def step_problem(state: dict, centre: dict, child: dict) -> str | None:
     from graph_scale_dynamics.dsl import dsl
     from graph_scale_dynamics.services.proposer.blind import SAMPLER_631, validity_problem
-    budget = max(int(state["complexity_budget"]), int(dsl.complexity(centre)))
-    allowed = state.get("whitelist")
-    if allowed:
-        allowed = sorted(set(allowed) | {str(term["op"]) for term in centre.get("terms") or []})
+    from graph_scale_dynamics.operations import focus
+    budget, allowed = focus.limits_of(state, centre)
     problems = dsl.validate(child, complexity_budget=budget, operator_whitelist=allowed)
     if problems:
         return str(problems[0])
@@ -566,7 +564,8 @@ def free_runs(repo) -> int:
     mode = modes.here(repo) or {}
     if not modes.zone_beside(mode):
         return 0
-    camps = [str(c) for c in mode.get("campaigns") or []]
+    ahead = ([modes.push_campaign(mode)] if modes.push_campaign(mode) else []) + list(modes.first_campaigns(mode))
+    camps = [str(c) for c in ahead or mode.get("campaigns") or []]
     if not camps:
         return 0
     busy = repo.conn.execute(
@@ -961,10 +960,16 @@ def give_up(repo, state: dict, current: dict) -> int:
     search = current["search"]
     said = f"not read within {found['hours']:g} h of its last run's end: {found['why']}"
     given = 0
-    if search.get("centre") is None or search.get("stage") == MEMBERS:
+    if search.get("centre") is None or search.get("stage") == MEMBERS or (
+            search.get("stage") == KNOCKOUTS and (search.get("centre") or {}).get("read_in") is None):
         focus._end(state, current, focus.UNCONFIRMED, f"its search is given up: {said}")
         search["gave_up"] = {"at": utc_now(), "why": said, "of": len(found["awaited"])}
         return len(found["awaited"])
+    if search.get("stage") == KNOCKOUTS:
+        for entry in search["off"].values():
+            if entry.get("law") and entry.get("verdict") is None:
+                entry.update(verdict=OTHER, why=said, unread=True)
+                given += 1
     if search.get("stage") == STEPPING:
         if (search.get("centre") or {}).get("read_in") is None:
             focus._end(state, current, focus.UNCONFIRMED, f"its centre beside its steps: {said}")
@@ -1004,6 +1009,36 @@ def give_up(repo, state: dict, current: dict) -> int:
     return given
 
 
+def knocked(search: dict) -> dict:
+    off = search.get("off") or {}
+    read = {term: entry for term, entry in off.items() if entry.get("verdict") in (ALIKE, OTHER)}
+    return {"terms": len(off), "read": len(read), "at_n": int(search.get("judge_n") or JUDGE_N),
+            "load_bearing": sorted(term for term, entry in read.items() if entry["verdict"] == OTHER),
+            "null": sorted(term for term, entry in read.items() if entry["verdict"] == ALIKE),
+            "refused": sorted(term for term, entry in off.items() if entry.get("verdict") == "refused"),
+            "unread": sorted(term for term, entry in read.items() if entry.get("unread"))}
+
+
+TRIVIAL_KINDS = ("frozen",)
+
+
+def trivial_kinds(state: dict | None) -> tuple[str, ...]:
+    return tuple(str(kind) for kind in planned(state, "trivial_kinds", list(TRIVIAL_KINDS)) or ())
+
+
+def trivial(found: dict) -> bool:
+    return bool(found["read"]) and found["read"] == found["terms"] and not found["load_bearing"]
+
+
+def trivial_words(found: dict, kind: str | None = None) -> str:
+    if trivial(found):
+        return (f"every term switched off reads alike at N={int(found['at_n']):,} ({', '.join(found['null'])}): its "
+                "class does not rest on its terms, so it is not mapped ring by ring")
+    core = ", ".join(found["load_bearing"]) or "none read"
+    return (f"{kind} at N={int(found['at_n']):,}: nothing moves from the lattices it is given, a start remembered; its "
+            f"terms switched off name what holds it ({core}), and it is not mapped ring by ring")
+
+
 def advance(repo, state: dict, current: dict) -> int:
     from graph_scale_dynamics.operations import focus
     search = current["search"]
@@ -1028,11 +1063,12 @@ def advance(repo, state: dict, current: dict) -> int:
         settled = dex_groups.class_of(state, str(current["law"]))
         if search["class"] and settled and S.scheme(S.in_force(state))["classer"] == "settled":
             search["class"].update(name=settled["name"], role=settled["role"], parked=settled["parked"])
-    if (search.get("class") or {}).get("parked") and search["stage"] == MEMBERS:
+    if (search.get("class") or {}).get("parked") and search["stage"] in (KNOCKOUTS, MEMBERS):
         focus._end(state, current, focus.PARKED,
                    f"{search['class']['name']} at N={JUDGE_N:,}: {search['class']['parked']}")
         return 0
-    _members(repo, search, own)
+    if search["stage"] != KNOCKOUTS:
+        _members(repo, search, own)
     near = [m for m in search["members"].values() if m["near"]]
     added = 0
     if search["stage"] == MEMBERS:
@@ -1050,8 +1086,9 @@ def advance(repo, state: dict, current: dict) -> int:
                                 "alike": alike, "of": len(near)})
     campaign = edges_campaign(repo, state)
     added += _centre_with_steps(repo, current, search, campaign)
-    if search["stage"] == STEPPING:
+    if search["stage"] in (KNOCKOUTS, STEPPING):
         added += _off_put(repo, state, current, search, campaign)
+    if search["stage"] == STEPPING:
         early = _first_ahead(repo, state, current, search, campaign)
         if early:
             search["ahead"] = int(search.get("ahead") or 0) + early
@@ -1069,6 +1106,22 @@ def advance(repo, state: dict, current: dict) -> int:
                                                ours=centre["print"], campaign=str(campaign), n=JUDGE_N)
             state["events"].append({"at": utc_now(), "law": current.get("label"), "zone_verified":
                                     (search["verified"] or {}).get("how")})
+    if search["stage"] == KNOCKOUTS:
+        added += _off(repo, state, current, search, centre, campaign)
+        if any(e.get("law") and e.get("verdict") is None for e in search["off"].values()):
+            return added
+        found = knocked(search)
+        search["knockouts"] = found
+        state["events"].append({"at": utc_now(), "law": current.get("label"), "search": "its terms switched off",
+                                "load_bearing": found["load_bearing"], "null": found["null"],
+                                "refused": found["refused"]})
+        kind = (search.get("centre") or {}).get("kind")
+        if trivial(found) or kind in trivial_kinds(state):
+            search["trivial"] = True
+            focus._end(state, current, focus.PARKED, trivial_words(found, kind))
+            return added
+        search["stage"] = MEMBERS
+        return added
     if search["stage"] == STEPPING:
         added += _off(repo, state, current, search, centre, campaign)
         if any(e.get("law") and e.get("verdict") is None for e in search["off"].values()):
@@ -1332,6 +1385,8 @@ def zone_of(repo, current: dict) -> dict:
                if kinetic else {}),
             "core": sorted(term for term, e in (search.get("off") or {}).items() if e.get("verdict") == OTHER),
             "inessential": sorted(term for term, e in (search.get("off") or {}).items() if e.get("verdict") == ALIKE),
+            **({"knockouts": search["knockouts"]} if search.get("knockouts") else {}),
+            **({"trivial": True} if search.get("trivial") else {}),
             "members": sorted(law for law, m in members.items() if m.get("verdict") == ALIKE),
             "near": sorted(law for law, m in members.items() if m.get("near")), "box": box(search),
             "edges": {key: {k: e.get(k) for k in ("param", "sign", "lo", "hi", "held", "changed", "curves", "lo_law",
@@ -1390,6 +1445,9 @@ def passed_over(found: list[dict], specs: dict[str, dict]) -> dict[str, str]:
     for zone in found:
         out[str(zone["centre"])] = f"the centre of {zone.get('region') or zone.get('label')}"
         if zone.get("stage") == "parked":
+            if zone.get("trivial"):
+                out.update({str(law): f"near {zone.get('label')}, whose class does not rest on its terms"
+                            for law in zone.get("near") or [] if str(law) not in out})
             continue
         if zone.get("stage") != "mapped":
             out.update({str(law): f"near {zone.get('label')}, not a zone at its radius" for law in zone.get("near") or []
@@ -1413,6 +1471,12 @@ def awaited(state: dict, current: dict) -> list[tuple[str, str, int, str]]:
     stage, out = search.get("stage"), []
     if search.get("centre") is None:
         out.append((str(current["of"]), str(current["law"]), JUDGE_N, "its own reading"))
+    if stage == KNOCKOUTS:
+        if (search.get("centre") or {}).get("read_in") is None:
+            out.append((campaign, str(current["law"]), JUDGE_N, "its centre beside its terms switched off"))
+        out += [(campaign, str(e["law"]), JUDGE_N, "a term switched off") for e in search["off"].values()
+                if e.get("law") and e.get("verdict") is None]
+        return out
     out += [(str(m["campaign"]), str(law), JUDGE_N, "a law of its zone") for law, m in search["members"].items()
             if m.get("verdict") is None and m.get("near")]
     if stage == STEPPING:
@@ -1510,7 +1574,7 @@ def summary(current: dict) -> dict | None:
         return None
     kept = ("contract", "scheme", "stage", "judge_n", "confirm_n", "radius", "stands", "central", "centre",
             "centre_at_confirm",
-            "edges", "benchmark", "off", "ahead", "imported", "class", "verified")
+            "edges", "benchmark", "off", "ahead", "imported", "class", "verified", "knockouts", "trivial")
     held = {key: search.get(key) for key in kept}
     held["edges"] = {key: {k: v for k, v in edge.items() if k != "forecast"} for key, edge in (search.get("edges") or {}).items()}
     return {**held, "forecast": forecasts(search), "pace": pace(search),
@@ -1537,4 +1601,4 @@ __all__ = ["VERIFY", "on_the_record_s_seeds", "verify_campaign", "AHEAD_DEPTH", 
            "ahead", "begin", "beside", "by_conditions", "by_curves", "class_of_centre", "judges", "kinetic_lines",
            "benchmark", "box", "central_spec", "edges_campaign", "ended", "equilibrium", "essential", "free_runs", "imported", "judged", "lines_for", "prior_of", "members_specs", "needs",
            "next_at", "off_key", "pace", "passed_over", "reading", "signature_of", "stage_words", "step_problem", "stepped", "summary", "within", "zone_of",
-           "zones"]
+           "zones", "KNOCKOUTS", "TRIVIAL_KINDS", "knocked", "trivial", "trivial_kinds", "trivial_words"]

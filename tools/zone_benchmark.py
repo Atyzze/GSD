@@ -21,10 +21,11 @@ def spec(args) -> int:
         from tools.dex import register_of
         zones = zone_bench.zones_of_class(register_of(args.dex), args.of_class)
     found = zone_bench.spec_of(part, zone=args.zone, law=args.law, to_n=args.to, source=args.source,
-                               central=args.central, zones=zones, of_class=args.of_class)
+                               central=args.central, zones=zones, of_class=args.of_class, sample=args.sample)
     Path(args.out).write_text(json.dumps(found, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8")
     laws = f"{len(found['laws'])} law" + ("s" if len(found["laws"]) != 1 else "")
-    what = (f"class {found['class']}, {len(found['zones'])} zones, {laws}" if found.get("class")
+    what = (f"a sample of {laws}" if found.get("sample")
+            else f"class {found['class']}, {len(found['zones'])} zones, {laws}" if found.get("class")
             else f"zone {found['zone']}, {laws}" if found.get("zone") else f"law {found['law'][:12]}")
     print(f"{what}: {len(found['jobs'])} runs, {len(found['executions'])} ways of running, "
           f"{found['without_execution']} chains the dex records no execution of; written to {args.out}")
@@ -34,7 +35,8 @@ def spec(args) -> int:
 def run(args) -> int:
     from graph_scale_dynamics.operations import zone_bench
     held = json.loads(Path(args.spec).read_text(encoding="utf-8"))
-    found = zone_bench.run(held, args.engine or ["python"], sizes=args.n or None)
+    found = zone_bench.run(held, args.engine or ["python"], sizes=args.n or None,
+                           how=zone_bench.ON_ITS_BRANCH if args.branch else zone_bench.TODAY)
     if args.json:
         Path(args.json).write_text(json.dumps(found, indent=1, default=str) + "\n", encoding="utf-8")
     print(zone_bench.words(found))
@@ -58,6 +60,7 @@ def main(argv=None) -> int:
     made.add_argument("--to", type=int, help="the largest size to take")
     made.add_argument("--source", help="only the runs of this source (a folder or bundle the dex names)")
     made.add_argument("--central", action="store_true", help="only the zone's central law")
+    made.add_argument("--sample", type=int, help="this many laws, spread evenly over every law the dex records runs of")
     made.add_argument("--rebuild", action="store_true",
                       help="for a dex written before 934: rebuild how each run was made from its study's design in "
                            "this tree, where the campaign is one the design makes; the run's reading checks the rebuild")
@@ -67,10 +70,12 @@ def main(argv=None) -> int:
     ran.add_argument("spec")
     ran.add_argument("--engine", action="append", help="python, rust, c or asm; repeat for more than one")
     ran.add_argument("--n", type=int, action="append", help="only this size; repeat for more than one")
+    ran.add_argument("--branch", action="store_true",
+                     help="run each run to the record's own length on its own branch, no rule deciding where it ends")
     ran.add_argument("--json")
     args = parser.parse_args(argv)
-    if args.command == "spec" and args.zone is None and not args.law and not args.of_class:
-        parser.error("name a --zone, a --class or a --law")
+    if args.command == "spec" and args.zone is None and not args.law and not args.of_class and not args.sample:
+        parser.error("name a --zone, a --class, a --law or a --sample")
     try:
         return {"spec": spec, "run": run}[args.command](args)
     except ValueError as exc:

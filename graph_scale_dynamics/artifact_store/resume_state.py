@@ -123,7 +123,8 @@ def save_resume_state(path: Path, state: dict, *, execution_spec_hash: str) -> N
         "%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
     note = {"seconds_spent": float(state.get("seconds_spent") or 0.0),
             "chunks": len(state.get("history") or []), "in_chunk": bool(state.get("in_chunk")),
-            "saved_utc": body["saved_utc"]}
+            "saved_utc": body["saved_utc"],
+            **({"branch": True} if isinstance(state.get("branch"), dict) else {})}
     with staged_file(resume_note_path(path), durable=True) as note_temporary, staged_file(path, durable=True) as temporary:
         with gzip.open(temporary, "wt", encoding="utf-8", compresslevel=1) as handle:
             json.dump(body, handle, separators=(",", ":"), allow_nan=False)

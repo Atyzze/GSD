@@ -339,6 +339,15 @@ class DecisionStore:
             found["longer_chains"] = self.longer_chains(campaign_id, law)
         return found
 
+    def rungs_of(self, campaign_id: str, law: str) -> list:
+        from graph_scale_dynamics.decisions.decider import _rungs
+        evidence = self.law_evidence(str(campaign_id), str(law)) or {}
+        return _rungs(self, str(campaign_id), str(law), evidence.get("entries") or {}, evidence.get("structure"),
+                      evidence.get("longer_chains"))
+
+    def rung_of(self, campaign_id: str, law: str, n: int):
+        return next((rung for rung in self.rungs_of(campaign_id, law) if int(rung.n) == int(n)), None)
+
     def _law_evidence(self, campaign_id: str, law: str) -> dict:
         from graph_scale_dynamics.decisions.evidence import (
             _b143_rung_sampling_state, _build_four_rung_phenotype, _rung_cell)
@@ -695,14 +704,11 @@ class DecisionStore:
                                      **seed_work_of(terminal.get("work"), terminal.get("final_multiplier"))}
         return {n: [seeds[s] for s in sorted(seeds)] for n, seeds in found.items()}
 
-    def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int, work_budget: int,
+    def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int,
                       queue_order: int, longer: bool = False, budget_scale: float = 1.0,
                       named: list[int] | None = None, by: str = "decider", longer_to: int | None = None) -> int:
         from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, seeds_of
-        from graph_scale_dynamics.scheduling.limits import work_budget as budget_of
         scale = float(budget_scale or 1.0)
-        if int(budget_of(self.spec, int(n)) * scale) != int(work_budget):
-            raise RuntimeError(f"N={n}: the job's budget in work and the engine's disagree")
         stretched = {"budget_scale": scale} if scale != 1.0 else {}
         if named:
             wanted = [int(seed) for seed in named]

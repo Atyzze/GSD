@@ -527,7 +527,6 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
                may_pause: bool = False) -> dict:
     from graph_scale_dynamics.operations import focus, push_ladder, push_reach
     from graph_scale_dynamics.scheduling import pressed
-    from graph_scale_dynamics.scheduling.limits import work_budget
     state = focus._loaded(repo)
     if not str(law or "").strip():
         raise ValueError("name the law to give more seeds")
@@ -557,8 +556,7 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     if repo.candidate(str(law), str(campaign)) is None:
         raise ValueError(f"campaign {campaign} does not hold this law")
     seeds = list(range(max(ran) + 1, max(ran) + 1 + int(count)))
-    made = int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(seeds),
-                                   work_budget=int(work_budget(store.spec, int(n))), queue_order=0, named=seeds,
+    made = int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(seeds), queue_order=0, named=seeds,
                                    by=pressed.BY + (f"; {pressed.MAY_PAUSE}" if may_pause else "")) or 0)
     blocked = None if may_pause else pressed.blocked_by_the_push(repo)
     if blocked is not None:

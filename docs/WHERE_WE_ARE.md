@@ -1,4 +1,4 @@
-# Where we are, at build 996
+# Where we are, at build 1016
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,7 +35,7 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-**Nothing yet: study 188 is yours to start** (`python3 main.py run --study 188` in a new folder, nothing in its import folder). Study 187 ran on 969 on your host from 2026-12-05 22:07Z and stopped at 21:47:08Z on the 6th: the fleet drained, PostgreSQL stopped cleanly, its scratch kept (15,913 files, 17.21 GiB). Keep its folder and scratch until its dex is healed (999).
+**Study 190, on 1006**, started by you on the morning of the 8th in a folder of its own: 189's design classed first, its criterion (P1 to P10) committed before any start, read at its bundle of 08:04:07Z (1008's notes): no first run went past its size's budget, and 124 longer chains of refused sizes did, up to 7.5 times, which 1009 stops; a law batch 4 drew ran again in the push and the scouts, some of its seeds twice. **Study 189, on 998**, read at its bundle of 06:00:18Z on the 8th (17.4 hours, 4,742 blind laws, `docs/agent/STUDY_189_READING.md`): the fleet never stalled (the longest stretch with no seed ending was the bundle's own two-minute pause, where P7 reads 422 queued and none running); half its 89.7 engine-hours went to mapping the neighbourhoods of frozen laws (14 of the 16 the focus mapped), which 1004 parks and 190 should not repeat; 835 laws fall in 27 classes, each class's words held as the data grew, but their numbers changed between two readings of its bundles (1012). The old dex is imported to test only after its blind mapping is confirmed (your word, the 7th at 11:49). **Study 191**, the heal of dex 187 (187h until 1007: a study is a number), waits on your word. **Study 188 stopped working at 10:15:27Z on the 7th** (998 fixed why), and study 187 at 21:47:08Z on the 6th: keep its folder and scratch until its dex is healed.
 **Its record is pinned (991)**, the base a new study is read against: dex 187 of 21:41Z holds 376 laws, 352 read, 170 zones, 39 classes under scheme 916 (`study_187_record.json`). How much of it the rule of 989 lets through, from each law's latest record in the bundle of 21:35Z (4,070 laws): at zero temperature 87% of sizes are certified at N=64, 74% at 4,096, 55% at 65,536; in equilibrium 44%, 32% and 16% (`study_187_certified_census.json`). The P0 read "near a quarter" in equilibrium because it counted completed seeds only; a frozen seed also certifies. Of 352 classed laws, 23 ran both class sizes in these records and 6 are certified at both.
 Every reading of 187, and of every study before it, is unverified prior data since 989: kept as a test corpus and the baseline a heal is read against, never as truth.
 **The checks audited (992)**: a law whose answer is known exactly was certified in 8 runs of 54 though every run reached it, its samples counted over the run's last chunk alone. Counted over the late run (gsd-certified-2), 37 of 54; each early certification of 187's laws held its structure to four times the length. The rest test's refusals were real (slow coarsening), and the longer chain of 991 certifies most of them (`docs/readings/certificate_audit_1_judged.md`). Since 993 the twin starts are told apart only beyond their own spread along the run (gsd-certified-3): 47 of 54, none refused for structure, and each run's course carries the + and - sides of its energy.
@@ -46,7 +46,9 @@ Most blind laws empty the graph (3,202), fill it to the cap (996) or melt the la
 54 now score 1, their best chain a lattice the law barely changed: what settles is mostly a start remembered. Ten laws
 settle a probe from empty or random, all one dimensional: five open strings, four loops with a few shortcuts, one
 chain of small cliques. Two laws whose starts agree, H31 and fdc563a72c98, are small worlds: their reach stays within
-twice a random graph's of their degree and their d rises with N, so not a space of d 4. **Read again at 860**: those
+twice a random graph's of their degree and their d rises with N, so not a space of d 4. **189 (read at 1007)** says the
+same at 4,742 blind laws: 855 of its 866 finds score on a start they kept (a frozen chain or a lattice), seven grow
+anything from empty or random, all lines (d 1.0 to 1.3), and two hold fcc while every other lattice melts. **Read again at 860**: those
 counts count every seed; the folder's score counts only seeds that stopped changing: 46 laws on 174's bundle of 23:19Z,
 59 on 06:26Z's (four rings at 19, a lattice at 18), and five of 176's first ten score 0.
 
@@ -68,15 +70,15 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **You start study 188** (996): blind, from an empty register, on four new search seeds, 187's design under every rule of 989 to 995; its criterion was committed before any start (P1 to P6: the draw as 187's; no zero-temperature size lost; at least five points more equilibrium sizes certified at 64 to 1,024; every run's verdict and time recorded; at least 30% of runs at 1,024 to 16,384 read along their course; the classes of 187's kind). `tools/study_188_reading.py` reads each bundle you send against it and beside 187.
-2. **Then the next context** (`docs/agent/PLAN_997.md`): dex 187 read in as unverified prior (997), its verify and heal as a dry run (998), the heal applied (999), merged with 188 (1000), one zone rule (1001), the draw mix (1002). Until 997 is made, dex 187 stays out of 188's import folder: a dex read in today is taken as recorded, and none of 187's readings is certified.
+1. **1016 is the handover you asked for at 14:27**: the plan from 1017 (`docs/agent/PLAN_1016.md`) opens on each start judged on its own history, in the shape we agreed at 16:59 and 17:11: each start its own room in the budget, its own verdict and ladder, one ladder for all of it; a class read where every start it needs is certified, a start's three seeds its replicates, no twin added. First it measures how often the empty and random starts' disagreement is what refuses a seed. (1015 read dex 187 again here and numbers classes as first found; 1014 gave each class its own campaigns.)
+2. **After it**: refusals said in every export and the dex formats cleaned, the certificate audited per start and dex v4, a class's whole exploration in its campaigns, replay and recording, then healed 187 merged with 189. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 
-1. **Whether to start 188 now.** Every rule it runs under is final; 991 to 996 are the archives sent tonight, each through the full gate. 996 started it once in the sandbox: its first 72 seeds each carried their verdict and time, and none failed.
+1. **Yours to say**: when study 191, the heal of dex 187, runs on your host (on 1015 or later: about 157 core-hours, 9.8 hours on 16 workers, by its dry run here); whether 189's blind mapping is confirmed, for the merge, and whether it runs on; and whether a find should need growth from empty or random, since the score credits a start kept (855 of 866 of 189's finds). **Answered at 16:57**: the blind draw is what the fleet goes back to when no other work is to be done, a press of yours above all (1005); P1 leads the zones no more and a hand-fed law is class work (1004); zones become a class's regions. 190 started on the budgets designed at 1005.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
-4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time. Every build to 996 is merged on GitHub (#99 and #100); the 99 other branches hold nothing `main` lacks and are yours to delete there, which this session could not do.
+4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.
 
 ## Words you will see
 

@@ -307,7 +307,7 @@ def breakdown(repo, store) -> dict:
 def at_fleet_start(repo, store, *, say=print, var=None) -> dict:
     from graph_scale_dynamics.operations import (
         failure_repair, queue_ranks, scratch_repair, standing_controls, stranded_laws, study)
-    controls = ("study", "controls")
+    with_var, again = ("study",), ("study", "controls", "ranks")
     repaired = True
     out: dict = {"study": None, "repair": None, "failures": None, "stranded": None, "ranks": None, "controls": None,
                  "relief": None}
@@ -316,15 +316,17 @@ def at_fleet_start(repo, store, *, say=print, var=None) -> dict:
                              ("failures", failure_repair, "repair: the fleet's failures were not given back"),
                              ("stranded", stranded_laws, "repair: the laws running with no work were not looked at"),
                              ("ranks", queue_ranks, "queue: the base block's rank was not restored"),
-                             ("controls", standing_controls, "controls: the standing controls were not created")):
+                             ("controls", standing_controls,
+                              "hand fed: the campaign of the laws of known answer a folder was given before 1001 was "
+                              "not looked at")):
         try:
-            out[key] = step.repair(repo, var=var) if key in controls else step.repair(repo)
+            out[key] = step.repair(repo, var=var) if key in with_var else step.repair(repo)
             for line in step.render(out[key]):
                 say(line)
         except Exception as exc:  # noqa: BLE001
             repaired = False
             say(f"{words} ({type(exc).__name__}: {str(exc)[:200]}); "
-                + ("nothing was changed" if key != "ranks" and key not in controls else "the next start tries again"))
+                + ("the next start tries again" if key in again else "nothing was changed"))
     try:
         from graph_scale_dynamics.artifact_store.resume_state import prune_resume_states
         keep = {"keep": ("queued", "leased")} if repaired else {}

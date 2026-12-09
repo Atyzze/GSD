@@ -230,7 +230,7 @@ class Store:
     def seed_rows(self, campaign_id, law):
         return {}
 
-    def enqueue_seeds(self, campaign_id, law, n, *, seeds, work_budget, queue_order, **_scale):
+    def enqueue_seeds(self, campaign_id, law, n, *, seeds, queue_order, **_scale):
         self.jobs.append((law, n))
         return seeds
 
@@ -297,7 +297,7 @@ def test_when_the_rules_change_every_law_a_rule_parked_is_decided_once_more():
                   parked=[LAW], fingerprint="before")
     decide_pass(store, "1", EVERY)
     assert [(d["law"], d["rule"]) for d in store.decisions] == [(LAW, FS.APART)]
-    assert store.fingerprint == policy_fingerprint(EVERY) and rules_revision(EVERY) == RULES_REVISION == 782
+    assert store.fingerprint == policy_fingerprint(EVERY) and rules_revision(EVERY) == RULES_REVISION == 998
     again = Store(EMPTY, {"random": EMPTY}, reading({4096: "remembers"}), parked=[LAW],
                   fingerprint=policy_fingerprint(EVERY))
     decide_pass(again, "1", EVERY)

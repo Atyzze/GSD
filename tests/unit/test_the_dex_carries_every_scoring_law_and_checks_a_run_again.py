@@ -35,7 +35,8 @@ def _chain(law: str, n: int, seed: int, moves: int, campaign="3") -> dict:
     return {"campaign_id": campaign, "candidate_id": law, "n": n, "seed": seed, "replicate": 0, "chain": "empty",
             "ran": True, "moves": moves, "accepted_moves": moves // 3, "final_edges": n, "peak_edges": n,
             "max_degree": 6, "work_units": moves * 7, "termination": None, "seconds": 1.5,
-            "seed_peak_memory_bytes": 60 * 2 ** 20}
+            "seed_peak_memory_bytes": 60 * 2 ** 20, "seed_ended": "completed", "certified": True,
+            "certified_under": "gsd-certified-3"}
 
 
 def _bundle(root: Path, name: str, study: str, laws, *, science=SCIENCE, seeded=None, chains=()) -> Path:
@@ -124,8 +125,9 @@ def test_a_run_of_another_length_or_from_another_start_is_not_judged():
 def test_a_dex_in_the_import_folder_is_listed_as_a_dex(tmp_path):
     from graph_scale_dynamics.operations import imports
     a, a_spec = _law(0.188203)
-    dex = D.merge([D.read_part(_bundle(tmp_path, "study_176_x", "176", [(a, a_spec, 19, "4")]))], science=SCIENCE,
-                  made_by={"study": "176"})
+    dex = D.merge([D.read_part(_bundle(tmp_path, "study_176_x", "176", [(a, a_spec, 19, "4")],
+                                       chains=[_chain(a, 1024, 0, 900, campaign="4")]))],
+                  science=SCIENCE, made_by={"study": "176"})
     folder = tmp_path / "main" / "import"
     D.write(dex, folder, "176")
     listed = imports.listing(folder, seeded=[], ours=SCIENCE)["bundles"]

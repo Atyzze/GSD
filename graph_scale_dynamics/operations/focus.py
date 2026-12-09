@@ -15,6 +15,7 @@ from pathlib import Path
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.operations import focus_regions as R
 from graph_scale_dynamics.operations import law_code as LC
+from graph_scale_dynamics.scheduling.work_groups import BEHIND
 
 CONTRACT = "gsd-focus-1"
 FLAG = "study_focus"
@@ -47,7 +48,6 @@ FAILED_FLAG = "study_focus_failed"
 PARTS_FLAG = "study_focus_parts_failing"
 FAILED_BEFORE_FLAG = "study_focus_failed_before"
 TYPICAL_EVERY_SECONDS = 300.0
-BEHIND = 10_000_000_000
 BY_SCORE, BY_BUNDLE, BY_OUTLIER, BY_OPERATOR, BY_ZONE = "score", "bundle", "outlier", "operator", "zone"
 OWN_CAMPAIGN, SEEDS_CAMPAIGN = "its own campaign", "its seeds' campaign"
 SET_ASIDE_WHY = "an outlier set aside: a scoring law waits, and outliers come only once every scoring law is mapped"
@@ -310,9 +310,16 @@ def stopped_words(row: dict | None) -> str:
     return f"stopped: {row['rule']}" if row.get("at_n") is None else f"stopped: {row['rule']} at {int(row['at_n']):,}"
 
 
-def _design_for(repo, study: str, holder_campaign: str, tree: Path) -> tuple[dict, int]:
+def draws_none(tree, study: str) -> bool:
     from graph_scale_dynamics.operations import study_design as SD
-    designed = ((repo.campaign(str(holder_campaign)) or {}).get("spec") or {}).get("study_design") or {}
+    design = SD.design_for(tree, str(study))
+    return design is not None and not design.get("campaigns") and SD.dex_entry(design) is not None
+
+
+def _design_for(repo, study: str, holder_campaign: str | None, tree: Path) -> tuple[dict, int]:
+    from graph_scale_dynamics.operations import study_design as SD
+    designed = (((repo.campaign(str(holder_campaign)) or {}).get("spec") or {}).get("study_design") or {}
+                if holder_campaign is not None else {})
     design = SD.design_for(tree, str(study))
     if design is None:
         raise ValueError(f"this tree holds no design for study {study}")
@@ -333,7 +340,7 @@ def _laddered(spec: dict, design: dict, deep: list[int], seeds: int) -> dict:
                          audit_fraction=float(policy.audit_fraction))
 
 
-def campaign_specs(repo, study: str, holder_campaign: str, found_plan: dict, tree: Path) -> dict[str, dict]:
+def campaign_specs(repo, study: str, holder_campaign: str | None, found_plan: dict, tree: Path) -> dict[str, dict]:
     from graph_scale_dynamics.operations import study_design as SD
     design, index = _design_for(repo, study, holder_campaign, tree)
     base = json.loads((Path(tree) / "graph_scale_dynamics" / "resources" / "configs" / "campaign_engine_survey.json")
@@ -380,14 +387,19 @@ def _spec_of(repo, campaign_id: str, law: str) -> dict:
     return (repo.candidate(str(law), str(campaign_id)) or {}).get("spec") or {}
 
 
+def limits_of(state: dict, centre: dict | None) -> tuple[int, list[str] | None]:
+    from graph_scale_dynamics.scheduling.campaign import around
+    return around(int(state["complexity_budget"]), state.get("whitelist"), centre)
+
+
 def neighbours(state: dict, law: str, spec: dict, radii: list) -> tuple[list[dict], list[dict]]:
     from graph_scale_dynamics.research import perturb as P
     out, refused = [], []
+    budget, whitelist = limits_of(state, spec)
     for radius, count in radii:
         try:
             found = P.variants(spec, law, salt=f"focus {state['study']}", radii=(float(radius),),
-                               per_radius=int(count), complexity_budget=int(state["complexity_budget"]),
-                               whitelist=state["whitelist"])
+                               per_radius=int(count), complexity_budget=budget, whitelist=whitelist)
         except ValueError as exc:
             refused.append({"radius": float(radius), "why": str(exc)})
             continue
@@ -399,11 +411,12 @@ def knockouts(state: dict, spec: dict) -> tuple[list[dict], list[dict]]:
     from graph_scale_dynamics.dsl import dsl
     terms = list((spec or {}).get("terms") or [])
     out, refused = [], []
+    budget, whitelist = limits_of(state, spec) if terms else (0, None)
     for place, term in enumerate(terms):
         name = R.term_name(term)
         child = dict(spec, terms=[t for i, t in enumerate(terms) if i != place])
-        problems = dsl.validate(child, complexity_budget=int(state["complexity_budget"]),
-                                operator_whitelist=state["whitelist"]) if child["terms"] else ["no term left"]
+        problems = dsl.validate(child, complexity_budget=budget,
+                                operator_whitelist=whitelist) if child["terms"] else ["no term left"]
         if problems:
             refused.append({"term": name, "why": "; ".join(str(p) for p in problems)[:200]})
             continue
@@ -645,13 +658,13 @@ def _lean(repo, state: dict, share) -> None:
     state["lean"] = {"focus": focus_share, "at": utc_now()}
     state["events"].append({"at": utc_now(), "lean": focus_share})
     if focus_share <= 0.0:
-        for campaign_id in state["campaigns"].values():
+        for campaign_id in every_campaign(state):
             control.pause(repo, campaign_id, reason="the focus slid to the blind draw")
         state["stopped"] = True
         work_groups.set_shares(repo, {work_groups.BLIND: 1.0})
         return
     if state.get("stopped"):
-        for campaign_id in state["campaigns"].values():
+        for campaign_id in every_campaign(state):
             control.resume(repo, campaign_id, reason="the focus given a share again")
         state["stopped"] = False
     workers = worker_count.wanted(repo.get_flag(worker_count.FLAG, ""), DEFAULT_WORKERS) or DEFAULT_WORKERS
@@ -723,6 +736,55 @@ def _chosen(repo, state: dict, law: str | None, ranked: list | None = None) -> d
     raise ValueError(f"study {state['study']} has no law {law!r}")
 
 
+CLASS_PARTS = (NEIGHBOURS, SEEDS)
+SHARED = "shared"
+
+
+def class_key(repo, law: str, origin: str) -> str:
+    from graph_scale_dynamics.operations import names
+    number = names.law_numbers(repo).get(str(law))
+    return f"C{int(number)}" if number is not None else f"the class of {label(repo, origin, law)}"
+
+
+def class_campaigns(repo, state: dict, law: str, origin: str) -> dict:
+    if not callable(getattr(repo, "campaign", None)) or not callable(getattr(repo, "get_flag", None)):
+        return dict(state.get("class_campaigns") or {})
+    from graph_scale_dynamics.operations import campaign_control as control
+    held = state.setdefault("class_campaigns", {})
+    if SHARED not in held:
+        held[SHARED] = {"campaigns": {part: str(state["campaigns"][part]) for part in CLASS_PARTS}}
+    key = class_key(repo, law, origin)
+    if key not in held:
+        first = label(repo, origin, law)
+        made = {}
+        for part in CLASS_PARTS:
+            spec = deepcopy((repo.campaign(held[SHARED]["campaigns"][part]) or {}).get("spec") or {})
+            group = spec.get("name", "").rsplit("(group ", 1)[-1].rstrip(")") if "(group " in spec.get("name", "") else part
+            spec["name"] = f"study {state['study']}: {key}, its first law {first} (group {group})"
+            spec["description"] = (f"{spec['name']}; the class's own campaign, its first law found in campaign "
+                                   f"{origin}, where it stays")
+            camp = control.create_campaign(repo, spec, search_seed=_seed(state["study"], part, key),
+                                           reason=f"study {state['study']}'s focus: {part} of {key}")
+            made[part] = str(camp["campaign_id"])
+        held[key] = {"campaigns": made, "law": str(law), "origin": str(origin), "began_utc": utc_now()}
+        state["events"].append({"at": utc_now(), "class_campaigns": key, "law": str(law), "origin": str(origin)})
+    for part, campaign_id in held[key]["campaigns"].items():
+        state["campaigns"][part] = campaign_id
+    return held
+
+
+def every_campaign(state: dict) -> list[str]:
+    out = [str(c) for c in (state.get("campaigns") or {}).values()]
+    for held in (state.get("class_campaigns") or {}).values():
+        out += [str(c) for c in (held.get("campaigns") or {}).values() if str(c) not in out]
+    return out
+
+
+def earlier_classes(state: dict) -> list[str]:
+    now = {str(c) for c in (state.get("campaigns") or {}).values()}
+    return [c for c in every_campaign(state) if c not in now]
+
+
 def start_next(repo, state: dict, law: str | None = None, chosen: dict | None = None,
                ranked: list | None = None) -> dict | None:
     chosen = chosen or _chosen(repo, state, law, ranked)
@@ -749,7 +811,9 @@ def start_next(repo, state: dict, law: str | None = None, chosen: dict | None = 
     state["current"] = current
     type_of(repo, state, campaign_id, holder)
     current["identified_from"] = (state.get("identified") or {}).get(holder)
-    if chosen.get("chosen_by") != BY_ZONE or str(campaign_id) == str(state["campaigns"][SEEDS]):
+    was = str(state["campaigns"][SEEDS])
+    class_campaigns(repo, state, holder, campaign_id)
+    if chosen.get("chosen_by") != BY_ZONE or str(campaign_id) in (was, str(state["campaigns"][SEEDS])):
         _insert(repo, state["campaigns"][SEEDS], spec)
     if state.get("lean") is None and not state.get("stopped") and callable(getattr(repo, "set_flag", None)):
         _lean(repo, state, FIRST_LEAN)
@@ -759,15 +823,60 @@ def start_next(repo, state: dict, law: str | None = None, chosen: dict | None = 
         contenders(repo, state, ranked)
         state["events"].append({"at": utc_now(), "began": current["label"], "search": True})
         return current
-    found, refused = neighbours(state, holder, spec, radii)
-    current["refused"] = refused
-    _add(repo, state, current, found)
+    parked = class_parked(repo, campaign_id, holder) if chosen.get("chosen_by") != BY_OPERATOR else None
+    if parked is not None:
+        current["class"] = parked
+        _end(state, current, PARKED, f"{parked['name']}: {parked['parked']} (its class read from its own runs at "
+                                     f"N={parked['at_n']:,} before any law around it was run)")
+        contenders(repo, state, ranked)
+        state["events"].append({"at": utc_now(), "began": current["label"], "parked": parked["name"]})
+        return current
     off, kept = knockouts(state, spec)
     current["terms_kept"] = kept
     _add(repo, state, current, off)
+    if off:
+        current["rings_owed"] = True
+    else:
+        found, refused = neighbours(state, holder, spec, radii)
+        current["refused"] = refused
+        _add(repo, state, current, found)
     contenders(repo, state, ranked)
     state["events"].append({"at": utc_now(), "began": current["label"], "points": len(current["points"])})
     return current
+
+
+def class_parked(repo, campaign_id: str, law: str) -> dict | None:
+    from graph_scale_dynamics.observability import conditions as C
+    from graph_scale_dynamics.operations import dex_groups, zone_search
+    if getattr(repo, "conn", None) is None:
+        return None
+    found = dex_groups.conditions_of(repo, str(campaign_id), str(law), zone_search.JUDGE_N)
+    if not found or len(found.get("starts") or {}) != len(C.ORDER):
+        return None
+    held = zone_search.class_of_centre({"conditions": found})
+    return dict(held, at_n=zone_search.JUDGE_N) if held and held.get("parked") else None
+
+
+def rings_after_knockouts(repo, state: dict, current: dict) -> int:
+    from graph_scale_dynamics.operations import zone_search
+    terms = current.get("terms") or {}
+    if not terms or any(row.get("load_bearing") is None for row in terms.values()):
+        return 0
+    found = {"terms": len(terms) + len(current.get("terms_kept") or []), "read": len(terms),
+             "at_n": int(state["plan"]["neighbourhood"]["read_n"]),
+             "load_bearing": sorted(term for term, row in terms.items() if row["load_bearing"]),
+             "null": sorted(term for term, row in terms.items() if row["load_bearing"] is False),
+             "refused": sorted(str(row.get("term")) for row in current.get("terms_kept") or []), "unread": []}
+    current["knockouts"] = found
+    current.pop("rings_owed", None)
+    state["events"].append({"at": utc_now(), "law": current["label"], "terms switched off": found["load_bearing"],
+                            "null": found["null"]})
+    if zone_search.trivial(found) or current.get("kind") in zone_search.trivial_kinds(state):
+        _end(state, current, PARKED, zone_search.trivial_words(found, current.get("kind")))
+        return 0
+    rings, refused = neighbours(state, current["law"], _spec_of(repo, current["of"], current["law"]), current["radii"])
+    current["refused"] = refused
+    return _add(repo, state, current, rings)
 
 
 @study_mutation
@@ -784,7 +893,7 @@ def begin(repo, study: str, *, law: str | None = None, tree=None) -> dict:
     if state is None:
         found_plan = plan_for(tree, study)
         anchor = next(iter(own_campaigns(repo, study)), None)
-        if anchor is None:
+        if anchor is None and not draws_none(tree, study):
             raise ValueError(f"this folder holds no campaign of study {study}")
         specs = campaign_specs(repo, study, anchor, found_plan, tree)
         from graph_scale_dynamics.operations import study_design as SD
@@ -803,7 +912,7 @@ def begin(repo, study: str, *, law: str | None = None, tree=None) -> dict:
             work_groups.set_shares(repo, found_plan["groups"])
         save(repo, state)
     if state.get("stopped"):
-        for campaign_id in state["campaigns"].values():
+        for campaign_id in every_campaign(state):
             control.resume(repo, campaign_id, reason="the focus started again")
         state["stopped"] = False
         state["events"].append({"at": utc_now(), "stopped": False})
@@ -938,8 +1047,9 @@ def _advance_lines(repo, state: dict, current: dict, verdicts: dict) -> int:
             law = line["points"].get(f"{at:g}")
             if law is None:
                 child = N.between(holder_spec, _spec_of(repo, state["campaigns"][NEIGHBOURS], partner), at)
+                budget, whitelist = limits_of(state, holder_spec)
                 problem = "no point between them" if child is None else N.valid(
-                    child, complexity_budget=state["complexity_budget"], whitelist=state["whitelist"])
+                    child, complexity_budget=budget, whitelist=whitelist)
                 if problem is not None:
                     line.update(done=True, why=problem)
                     break
@@ -971,6 +1081,8 @@ def _summary(current: dict) -> dict:
             "identified_from": current.get("identified_from"), "early_call": current.get("early_call"),
             "origin": current.get("origin"), "standing": current.get("standing"),
             **({"zone": current["zone"]} if current.get("zone") else {}),
+            **({"class": current["class"]} if current.get("class") else {}),
+            **({"knockouts": current["knockouts"]} if current.get("knockouts") else {}),
             **({"search": current.get("search_summary") or current["search"],
                 "search_words": _search_words(current["search"])} if current.get("search") else {})}
 
@@ -1102,6 +1214,8 @@ def advance(repo, state: dict) -> int:
              f"{current['depth']['kinds'][str(at)]!r} where its own campaign reads "
              f"{expected({int(n): k for n, k in current['depth']['own'].items()}, at)!r}")
         return 0
+    if current.get("rings_owed"):
+        return rings_after_knockouts(repo, state, current)
     if current["stage"] == NEIGHBOURHOOD:
         first = current["tally"].get(f"{float(p['confirm_radius']):g}") or {}
         if not first or first["waiting"]:
@@ -1270,7 +1384,7 @@ def back(repo, given: str) -> dict:
 def stop(repo) -> dict:
     from graph_scale_dynamics.operations import campaign_control as control
     state = _loaded(repo)
-    for campaign_id in state["campaigns"].values():
+    for campaign_id in every_campaign(state):
         control.pause(repo, campaign_id, reason="the focus stopped")
     state["stopped"] = True
     state["events"].append({"at": utc_now(), "stopped": True})
@@ -1513,7 +1627,15 @@ def waits_words(state: dict, rows: list[dict], pushed: dict | None) -> str:
         return "the dex read in is being checked: every law runs again before a zone is chosen"
     if dex_check.taken(state) is not None:
         return "a zone is chosen and begins at the focus's next step, within seconds"
-    return "no zone has work: the blind draw has every worker"
+    from graph_scale_dynamics.operations import modes
+    why = modes.zone_work(state)
+    if why is None:
+        return "no zone has work: the blind draw has every worker"
+    current = state.get("current") or {}
+    open_needs = ([f"{need['what']} ({need['said']})" for need in needs(state, current) if not need["done"]]
+                  if current and current.get("stage") not in ENDED and state.get("plan") else [])
+    return (why + (f", waiting on {'; '.join(open_needs)}" if open_needs else "")
+            + "; the blind draw runs on every worker the zone leaves free")
 
 
 def taken_as_outlier(current: dict | None) -> bool:
@@ -1574,6 +1696,8 @@ def zone_first(repo, state: dict) -> dict:
                        (SEEDS, [current["law"]] if live else None)):
         if campaigns.get(name):
             out[name] = _released(repo, campaigns[name]) if keep is None else _behind(repo, campaigns[name], keep)
+    for campaign_id in earlier_classes(state):
+        out[campaign_id] = _behind(repo, campaign_id, []) if live else _released(repo, campaign_id)
     return out
 
 
@@ -1583,7 +1707,7 @@ def typical_of(repo, state: dict) -> dict:
     age = zone_live.seconds_since(found.get("at"), zone_live.when(utc_now()))
     if found.get("at") and age is not None and age < TYPICAL_EVERY_SECONDS:
         return found
-    return zone_live.typical(repo, list((state.get("campaigns") or {}).values()))
+    return zone_live.typical(repo, every_campaign(state))
 
 
 def failing(repo) -> dict | None:
@@ -1708,8 +1832,9 @@ def chosen_words(current: dict) -> str:
         return f" (the best free scoring law, score {current.get('score')})"
     if by == BY_ZONE:
         zone = current.get("zone") or {}
-        control = ", the lattice control" if str(zone.get("why") or "").startswith(f"{zone.get('code')}, the lattice") else ""
-        return f" (the centre of zone {zone.get('code') or '?'}{control})"
+        known = (", the lattice law of known answer" if str(zone.get("why") or "").startswith(f"{zone.get('code')}, the lattice")
+                 else "")
+        return f" (the centre of zone {zone.get('code') or '?'}{known})"
     return ""
 
 

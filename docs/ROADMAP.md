@@ -42,6 +42,18 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 999 (at its default until the operator says otherwise; answered 2026-12-07 at 11:29, 188 stopped and
+replaced by 189; at 14:13, the controls given up; at 16:57, the lattice law leads the zones no more and a hand-fed law
+is not held to the blind draw's term limits, both at 1004; `docs/HISTORY.md`):
+
+* **The rule of the next design's budgets** (asked at 999; 189 keeps its design's): 188's certified runs needed at
+  most 25 G, 45 G, 225 G, 458 G and 3.3 T (95th percentile) at 64, 256, 1,024, 4,096 and 16,384, under budgets of
+  400 G, 400 G, 400 G, 1.6 T and 8 T, with 29, 18, 20, 3 and 0 runs cut (`docs/build_notes/BUILD999_NOTES.md`). Two
+  rules, each stepping with N: four times what a certified run of the size needed (100 G, 180 G, 900 G, 1.8 T, 13 T:
+  more room at 1,024, less at 64 and 256, where some slow runs that did certify would be cut), or the same never
+  below today's (400 G, 400 G, 900 G, 1.8 T, 13 T). Recommended: the second, read again on 189's bundles before the
+  next design is committed.
+
 Open, from 991 (each stands at its default until the operator says otherwise; they agreed with the plan at 23:04):
 
 * **Answered 2026-12-07 04:24: a dex reading does not expire** ("once verified, ... it remains verified"): it keeps
@@ -301,6 +313,122 @@ register, under every rule of 989 to 995; its criterion committed before any sta
 `tools/study_188_reading.py` run dry on 187's last bundle; started once in the sandbox. **Next**: the operator starts
 188; the next context follows `docs/agent/PLAN_997.md` (dex 187 read in as unverified prior, its verify and heal,
 the merge with 188).
+
+**Made, 997: dex 187 read in as unverified prior.** A dex whose runs carry no verdict is read in by its own mode,
+`unverified prior`: every law run here again, none of its readings, zones or scores taken, a law of it read here
+`read` and never denied, nothing of it written out (`operations/prior.py`, the export's filter made general). T8 on
+dex 187: 162 of 162 runs of 16 sampled laws to the bit on their own branch, to 1,024 (`tools/zone_benchmark.py
+--sample`, `--branch`). **Next** (`docs/agent/PLAN_997.md`, revised on the operator's points of 2026-12-07 09:55):
+998 one name a law, 999 the verify and heal dry run, 1000 the heal applied, 1001 Now researching mended and a budget
+ladder, 1002 the controls folded into the dex, 1003 the merge with 188, 1004 the draw mix, 1005 the handover.
+
+**Made, 998: 188's stall fixed, one name a law, study 189.** A refused rung reaches the engine at every size; a buy
+that made no work twice parks its law (`made_no_work`); a mode leads and never bars, the blind ladder on every worker
+the zone leaves free and giving a slot back to a waiting zone's run (`pressed.makes_room` made general); the focus's
+words take the mode's judge. A law is `C<n> ffff~ffffffff~ffff` on every page, its class number the dex's, every link
+by its id, its study code its history. Study 189 designed: 188's on new seeds, its criterion (P1 to P7) and reader
+run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998): 999 the folder's own sentences
+named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
+dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
+
+**Made, 1016: the handover** (the operator, 2026-12-08 14:27). The plan from 1017 is `docs/agent/PLAN_1016.md`:
+each start judged on its own history first; two constants folded into their one home.
+
+**Made, 1015: dex 187 read again on the latest build; classes numbered as first found** (the operator, 14:11).
+A class takes its number in the order its laws were first found (`names.first_known`); a record's certified classes
+are numbered before its laws are read again. Study 191's dry run on 1014 kept H1 and H2; 191 whole waits on the
+operator. Each start judged on its own moved after the handover.
+
+**Made, 1014: a class runs in campaigns of its own** (the operator, 2026-12-08 14:11). The focus gives a class its
+own neighbourhood and seeds campaigns when it first takes one of its laws; the law stays where it was found; the
+classes not in focus wait behind the blind draw. E, D and P stay the focus's own.
+
+**Made, 1013: a class keeps its number** (the plan of 2026-12-08 14:11). A bundle carries the folder's class
+register (`tables/class_register.json`), a reading takes its numbers and merges its parts' registers.
+
+**Made, 1012: the Top page lists the classes** (the operator, 2026-12-08 12:29). One row a class, ranked by the
+size its central law reached; the Explorer stays a law by its hash. The plan to the heal of dex 187 (14:11):
+`docs/agent/PLAN_1009.md`.
+
+**Made, 1011: Home reads the blind draw; the Top 100's one checkbox** (the operator, 2026-12-08 12:57). The study's
+fleet ladder adds up the blind batches alone, Now researching every batch; every other box says it is the blind
+draw's; the Top 100 leaves the classed laws out until unticked.
+
+**Made, 1010: each start's own verdict, recorded and read** (the operator, 2026-12-08 10:42). Every certificate
+failure names its chain, a start's own verdict is read from the seed's last two checks, and a bundle says which
+start held each seed back. The plan revised on the operator's words of 12:29 (`docs/agent/PLAN_1009.md`): Top lists
+the classes, the Explorer stays, one campaign per class.
+
+**Made, 1009: the budget by phase; the push held to C7** (the operator, 2026-12-08 09:49 to 10:42). In the blind
+draw the size's budget is a maximum and an uncertified chain acceptable; in classifying a refused size runs its
+longer chain at its seeds' price, counted apart on the ladder. A job's budget computed in one place. The push climbs
+only on a size read, orders the engine's longer chain at its own refused size, runs no seed queued elsewhere and
+ends its law's state. The plan from 1010: `docs/agent/PLAN_1009.md` (each start its own, then the P0's exports).
+
+**Made, 1008: the operator's points of 2026-12-08** (09:46 to 09:52). Home's Which laws panel and its table of each
+start gone, with `GET /api/starts`; the fleet's last hour across the page under Now researching, its parts side by
+side; every region a redraw writes a dropdown into patched in place (930's `patchHtml` made the rule), so the tick
+closes none. The two handovers of 2026-12-06 read against the tree and the plan rewritten for 1009 to 1016
+(`docs/agent/PLAN_1008.md`): the budget holds and the push runs no seed twice (1009), refusals in every export
+(1010), the certificate audited (1011), a class keeps its number (1012), dex v4 (1013), replay and the packing
+pre-check (1014), the merge or Top takes the Explorer (1015), the handover (1016).
+
+**Made, 1007: the handover, with 189's overnight reading** (the operator, 2026-12-08 07:10). 189's bundle of
+06:00:18Z read for the next context (`docs/agent/STUDY_189_READING.md`): the fleet never stalled on 998, half its
+engine time went to mapping frozen laws, no law grows 2, 3 or 4 dimensions from nothing, 835 laws in 27 classes whose
+words held as the data grew and whose numbers did not. A study is a number: the heal of dex 187 is study 191. The
+plan from 1008: `docs/agent/PLAN_1007.md`.
+
+**Made, 1006: Home is the blind map.** In the study's view the landscape, its counts, the Top 100 and the fleet
+ladder's candidates read the blind batches alone (group A; every group on a tick); a law the dex has classed leaves the
+Top 100; a table of each start of the blind draw size by size (a chain's seconds, moves, mean degree at its end, the
+share ended empty, a seed's memory; `observability/start_table.py`, `tools/start_table.py` for a bundle) chooses the
+laws of the plots below it by a start or a cell; the fleet's last hour beside it. On 189's record the starts part at the
+90th percentile, not the median. Asking for seeds from a cell, and a draw without a maximum, wait on 1009.
+**Next** (`docs/agent/PLAN_1002.md`): 1007 the Dex page the register, Top takes the Explorer.
+
+**Made, 1005: the fleet's order said once and read from its runs; study 190 designed.** A press first, the push,
+class work, the blind draw on what is left (998's rules, `fleet_order.SAID`); every bundle carries every run's
+attempts, and the hour before it is read from them (the parts' core-seconds, the runs given up, the minutes idle with
+work queued). In the sandbox a press preempted two runs of class work within 5 s, and they ran again as soon as it
+ended, each losing its 14 s. Study 190: 189's design on new seeds, the class first, no law of known answer leading,
+budgets four times 188's 95th percentile; its criterion P1 to P10 committed. **Next** (`docs/agent/PLAN_1002.md`):
+1006 Home the blind map.
+
+**Made, 1004: classing first.** The focus classes a blind law from its own runs before anything runs around it and
+parks a keeper (189's zone hours went on keepers); a zone's search and the focus's path switch each term off first, a
+null kept as a finding, a class that rests on no term or a frozen centre parked and not mapped ring by ring; the
+design's plan names which laws of known answer lead; a hand-fed law is held to the language's limits and may centre a zone. In the sandbox a zone of three laws of dex 187 was parked at its knockouts six minutes after it was chosen.
+**Next** (`docs/agent/PLAN_1002.md`): 1005 the fleet's order said and measured, study 190 designed.
+
+**Made, 1003: the dispute protocol, and the heal of dex 187 run dry.** Each law read in carries the decision its run
+here came to in its trail (kept, healed, invalidated, run again, owed; `dex.with_decisions`); `tools/dex.py heal` reads
+a record against the dex of a folder that ran it again, seed by seed, and prices the rest by the record's own work; a
+design that draws no law (187h, study 191 since 1007) starts from its dex's entry. The dry run on dex 187 (an hour, two workers): 29 laws and 258 seeds to 4,096, H1 and H2 hold, 94 verified, 137 healed, 27 refused, one law of 15 with another word at 4,096; the whole heal about 96 to 157 core-hours on the host. **Next** (`docs/agent/PLAN_1002.md`): 1004
+classing by knockout first.
+
+**Made, 1002: every law of a dex classed from its own readings.** A blind study never classed its own laws (the class
+reading acted only on laws read in from a dex); read from their own readings at 4,096 and 16,384, dex 189's 141 laws
+are 7 classes, 188's 56 are 2, 187's 376 are 142. Every dex carries its class table and each law its trail and its
+classes over time; `tools/dex.py classes`. **Next** (`docs/agent/PLAN_1002.md`): 1003 the dispute protocol and the heal
+of dex 187.
+
+**Made, 1001: the controls hand fed, the dex the control.** No new folder is given a campaign of the standing controls;
+189's keeps its own, its laws called hand fed on the pages. A list of laws, or a dex, put as a `.json` file in a
+study's import folder is read in by the dex's own door and run as any law of a dex; the five laws of known answer ship
+as `graph_scale_dynamics/resources/hand_fed/known_answers.json`, read only when put there. **Next**: 1002 the verify
+and heal of dex 187, a dry run.
+
+**Made, 1000: a name fits its column.** Now researching's candidate column is 156 px for the 20 characters of a name
+(998 left it at 96, and the name ran under the law column); the layout check now sees a cell's text run under the
+next column, and found the Campaigns page's outcome column at 0 px below about 1,700 px of page. **Next**: 1001 the
+controls folded into the dex, the dex the control.
+
+**Made, 999: Now researching mended, the study's budget ladder, every code on the pages a name.** A longer chain of
+the same seed is drawn apart from a resume after a pause (its saved state's note says it is a branch); the committing
+row is one line; the study ladder's budget is the design's, the controls' kept apart; every law's study code is
+served with the names, so every sentence a page shows draws the name. **Next**: 1000 the controls folded into the dex
+as hand-fed laws.
 
 **Made, 995: the probes along the run.** Each chain's four probes read at the checks of its run within a quarter of
 the work it has done (gsd-probes-along-1), kept with the run, in the study's tables and in the dex, drawn on the law

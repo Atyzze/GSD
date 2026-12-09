@@ -19,8 +19,29 @@ def terminal_of(metrics: dict | None) -> dict:
 
 
 def failures_of(terminal: dict) -> list[dict]:
-    return [{"code": str(f.get("code")), "detail": f.get("detail")}
+    return [{"code": str(f.get("code")), "detail": f.get("detail"),
+             **({"chains": [str(c) for c in f["chains"]]} if isinstance(f.get("chains"), list) else {})}
             for f in terminal.get("failures") or [] if isinstance(f, dict) and f.get("code")]
+
+
+def failing(failures, name: str) -> list[dict]:
+    return [f for f in failures or [] if isinstance(f, dict) and f.get("code")
+            and (not isinstance(f.get("chains"), list) or str(name) in {str(c) for c in f["chains"]})]
+
+
+def chain_alone(metrics: dict | None, name: str) -> dict:
+    rows = [row for row in ((metrics or {}).get("health") or {}).get("sampling_checkpoints") or []
+            if isinstance(row, dict)]
+    terminal = terminal_of(metrics)
+    required = _required(terminal)
+    if seed(metrics)["certified"] or chain_frozen(metrics, name):
+        return {"certified": True}
+    if refusal_of(terminal) == DEGREE_CAP or not rows or not all(isinstance(row.get("failures"), list) for row in rows):
+        return {"certified": False, "why": failing(failures_of(terminal), name)[:4]}
+    last = rows[-required:]
+    if len(last) >= required and not any(failing(row["failures"], name) for row in last):
+        return {"certified": True}
+    return {"certified": False, "why": failing(rows[-1]["failures"], name)[:4]}
 
 
 def _required(terminal: dict) -> int:

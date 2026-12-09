@@ -26,7 +26,7 @@ ONE_READING = ("a law's reading at a size is, for each seed a campaign reads the
                "study: its own campaign's or another's of the same study and the same starts, the longer kept, its "
                "own on a tie; a campaign reads its own seeds only, so seed sets kept apart stay apart")
 SECOND_N, SECOND_SEEDS, SECOND_WAIT_HOURS, SECOND_AT_ONCE = 16384, 1, 6.0, 16
-ORDER = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
+ORDER = C.ORDER
 SEARCHED, SEARCHING, WAITING, PARKED = "searched", "searching", "waiting", "parked"
 _LAST: dict[str, float] = {}
 _RECORDED: dict[str, tuple[list, dict]] = {}
@@ -134,9 +134,61 @@ def conditions_of(repo, campaign_id: str, law: str, at_n: int = C.AT_N, chains: 
     return S.enriched(S.here(repo), chains, int(at_n), wanted=wanted_of(repo, campaign_id, law)) if chains else None
 
 
-def recorded_conditions(folder: Path | None, records: list[dict]) -> dict[str, dict]:
+FROM_READINGS = "its recorded readings"
+
+
+def _seeds_of(row: dict) -> int:
+    seeds = row.get("seeds")
+    if isinstance(seeds, list):
+        return len(seeds)
+    return int(seeds) if isinstance(seeds, int) and not isinstance(seeds, bool) else 0
+
+
+def readings_by_law(rows) -> dict[str, dict[int, dict]]:
+    out: dict[str, dict[int, dict]] = {}
+    ranked = sorted((row for row in rows or [] if isinstance(row.get("per_start"), dict) and row.get("per_start")),
+                    key=lambda row: (not row.get("here"), -_seeds_of(row), str(row.get("source") or ""),
+                                     str(row.get("campaign_id") or "")))
+    for row in ranked:
+        out.setdefault(str(row["law"]), {}).setdefault(int(row["n"]), row)
+    return out
+
+
+def conditions_of_readings(by_n: dict[int, dict], spec: dict | None, scheme: str | None = None, *,
+                           at_n: int = C.AT_N, above_n: int = SECOND_N) -> dict | None:
+    from graph_scale_dynamics.observability import rung_starts
+    from graph_scale_dynamics.observability import schemes as S
+    if at_n not in by_n or above_n not in by_n:
+        return None
+    chains = {"rungs": [dict(rung_starts.sides_of_per_start(by_n[n]["per_start"]), n=int(n)) for n in sorted(by_n)]}
+    wanted = C.wanted_degree(spec)
+    found = S.enriched(scheme, chains, at_n, wanted=wanted)
+    top = S.conditions(scheme, chains, above_n, wanted=wanted)
+    if not found or not top:
+        return None
+    starts = top.get("starts") or {}
+    found["above"] = {"n": int(above_n), "read": True, "from": FROM_READINGS,
+                      "states": {name: cell["state"] for name, cell in starts.items()},
+                      "d": {name: cell.get("d") for name, cell in starts.items() if cell.get("d") is not None},
+                      "degree": {name: cell.get("degree") for name, cell in starts.items()
+                                 if cell.get("degree") is not None}}
+    found["from"] = FROM_READINGS
+    return found
+
+
+def read_from_readings(rows, specs: dict[str, dict], scheme: str | None = None) -> dict[str, dict]:
+    out = {}
+    for law, by_n in sorted(readings_by_law(rows).items()):
+        found = conditions_of_readings(by_n, specs.get(law), scheme)
+        if found:
+            out[law] = found
+    return out
+
+
+def _recorded_parts(folder: Path | None, records: list[dict]) -> list[tuple]:
     from graph_scale_dynamics.operations import dex, dex_check
-    out: dict[str, dict] = {}
+    from graph_scale_dynamics.operations import names as N
+    out = []
     for record in records:
         path = dex_check.path_of(folder, str(record.get("bundle")))
         if path is None:
@@ -145,14 +197,37 @@ def recorded_conditions(folder: Path | None, records: list[dict]) -> dict[str, d
         kept = _RECORDED_CONDITIONS.get(str(path))
         if kept is None or kept[0] != stamp:
             try:
-                part = dex.read_part(path)
+                part = dex.read_in(path)
             except (OSError, ValueError, KeyError):
                 continue
-            kept = (stamp, {law: entry["conditions"] for law, entry in (part.get("laws") or {}).items()
-                            if isinstance(entry.get("conditions"), dict) and entry["conditions"].get("numbers")})
+            laws = part.get("laws") or {}
+            kept = (stamp, {law: entry["conditions"] for law, entry in laws.items()
+                            if isinstance(entry.get("conditions"), dict) and entry["conditions"].get("numbers")},
+                    {law: found for law, entry in laws.items() if (found := N.first_known(entry)) is not None})
             _RECORDED_CONDITIONS[str(path)] = kept
+        out.append(kept)
+    return out
+
+
+def recorded_conditions(folder: Path | None, records: list[dict]) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for kept in _recorded_parts(folder, records):
         for law, found in kept[1].items():
             out.setdefault(law, found)
+    return out
+
+
+def numbers_of(registry: dict, recorded: dict[str, dict], read_here: dict[str, dict], first: dict) -> dict[str, int]:
+    from graph_scale_dynamics.operations import names as N
+    N.numbered_laws(registry, recorded, first)
+    return N.numbered_laws(registry, read_here, first)
+
+
+def recorded_first_known(folder: Path | None, records: list[dict]) -> dict[str, tuple]:
+    out: dict[str, tuple] = {}
+    for kept in _recorded_parts(folder, records):
+        for law, found in kept[2].items():
+            out[law] = min(out.get(law, found), found)
     return out
 
 
@@ -268,7 +343,7 @@ def recorded(folder: Path | None, records: list[dict]) -> dict[str, dict]:
         kept = _RECORDED.get(str(path))
         if kept is None or kept[0] != stamp:
             try:
-                part = dex.read_part(path)
+                part = dex.read_in(path)
             except (OSError, ValueError, KeyError):
                 continue
             kept = (stamp, {law: entry["fingerprint"] for law, entry in (part.get("laws") or {}).items()
@@ -338,13 +413,13 @@ def above_of(repo, campaign_id: str, law: str, plan: dict) -> dict | None:
 
 
 def recorded_chains(state: dict, root: Path | None, law: str) -> list[dict]:
-    from graph_scale_dynamics.operations import dex_check, imports
+    from graph_scale_dynamics.operations import dex_check, imports, prior
     folder = None if root is None else Path(root) / imports.FOLDER
     rows: list[dict] = []
     for record in dex_check.records(state):
         path = dex_check.path_of(folder, str(record["bundle"]))
         if path is not None:
-            rows += dex_check.recorded(path).get(str(law)) or []
+            rows += [row for row in dex_check.recorded(path).get(str(law)) or [] if not prior.prior_chain(row)]
     return rows
 
 
@@ -448,7 +523,7 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
     gone = study_seed.let_go(state)
     central = register.central_laws(state)
     wanted = sorted(law for law, entry in judged.items() if law not in gone and law not in central
-                    and entry.get("verdict") in (Z.CONFIRMED, Z.UNMATCHED, Z.CARRIED))
+                    and entry.get("verdict") in (Z.CONFIRMED, Z.UNMATCHED, Z.CARRIED, Z.READ))
     from graph_scale_dynamics.observability import schemes as S
     name = S.keep(repo, state)
     kept, conds = prints(repo), conditions(repo)
@@ -556,6 +631,9 @@ def group(repo, state: dict, root: Path | None = None) -> dict | None:
                                            "parked": found["parked"]["laws"]})
     repo.set_flag(FLAG, json.dumps(kept, sort_keys=True, separators=(",", ":")))
     repo.set_flag(CONDITIONS_FLAG, json.dumps(conds, sort_keys=True, separators=(",", ":")))
+    records = dex_check.records(state)
+    first = recorded_first_known(folder, records) if folder is not None else {}
+    N.note_law_numbers(repo, numbers_of(registry, recorded_conditions(folder, records) if first else {}, conds, first))
     N.save(repo, registry)
     return {"laws": len(kept), "zones": len(zones), "classes": len(classes), "alone": found["alone"],
             "offered": found["offered"], "parked": found["parked"]["laws"], "differs": len(apart),
@@ -813,7 +891,7 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
     running = sum(int(row.get("running") or 0) for row in rows)
     owed = sum(float(row.get("left_seconds") or 0.0) for row in rows)
     tally = {word: sum(1 for law in verified if (judged.get(law) or {}).get("verdict") == word)
-             for word in (Z.CONFIRMED, Z.DENIED, Z.UNMATCHED)}
+             for word in (Z.CONFIRMED, Z.DENIED, Z.UNMATCHED, Z.READ)}
     out.append(_timed("verify", names["verify"], len(verified), len(here), began if began else None, verify_ended,
                       owed / max(1, running), now, workers_seconds_left=round(owed, 1), running=running,
                       rough=any(row.get("rough") for row in rows),
@@ -868,6 +946,9 @@ def check_title(mode: str | None, level: int, again: int) -> str:
                 + (f"; {again:,} zone{'' if again == 1 else 's'} being read" if again else ""))
     if mode == register.ONE_A_ZONE:
         return f"read in as recorded, one reading a zone run here to N={int(level):,} and compared with the dex"
+    if mode == register.PRIOR:
+        return (f"read in as unverified prior: every law run again to N={int(level):,} and read on its own certified "
+                f"seeds, its record kept beside and compared, never taken")
     return f"every law run again to N={int(level):,} and compared, chain by chain"
 
 
@@ -905,7 +986,8 @@ def sync(repo, state: dict | None) -> dict | None:
                                  for law in held if law in cannot],
                  "classed": int(groups.get("laws") or 0) + len(groups.get("unread") or []),
                  "to_class": max(0, len(held) - denied - int(groups.get("central") or 0)),
-                 "counts": {k: int(tally.get(k) or 0) for k in ("confirmed", "denied", "unmatched", "carried")},
+                 "counts": {k: int(tally.get(k) or 0) for k in ("confirmed", "denied", "unmatched", "carried",
+                                                                 "read")},
                  "spent_seconds": sum(spent.get(n, 0.0) for n in sizes), "began": check.get("began_utc"),
                  "finished": check.get("done_utc"), "by_n": by_n, "rough": any(row["rough"] for row in by_n)},
                 {"key": "grouped", "title": (f"every law classed by the condition of its eight starts at "
@@ -927,7 +1009,8 @@ def sync(repo, state: dict | None) -> dict | None:
     return found
 
 
-__all__ = ["ALIKE_SECONDS", "BASIS", "ONE_READING", "alike", "at_own_pairs", "bases", "rows_of", "stale", "starts_of", "CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
+__all__ = ["ALIKE_SECONDS", "BASIS", "FROM_READINGS", "ONE_READING", "conditions_of_readings", "read_from_readings",
+           "readings_by_law", "alike", "at_own_pairs", "bases", "rows_of", "stale", "starts_of", "CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
            "TAKEN", "WAITING", "WHOLE", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
            "phase_now", "sync", "timeline", "wall_ratio", "wanted_of", "zone_of", "zone_pushes"]

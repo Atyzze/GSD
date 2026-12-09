@@ -11,21 +11,26 @@ WAIT_SECONDS = 3.0
 SAID = ("a seed the operator presses for runs before any other: the first free worker takes it whatever mode the fleet "
         "is in, it never gives its slot back to the mode, and when no worker is free the newest run of the scouts or "
         "the zone search gives its slot up within seconds, its seed saved; a run of the law first on the push list "
-        "gives its slot up only when the operator said it may")
+        "gives its slot up only when the operator said it may. A run of the zone in hand comes next the same way: "
+        "the blind ladder runs on every worker the zone leaves free, and gives its newest runs back, seeds saved, when "
+        "a zone's run waits and no worker is free")
 PRESSED_SQL = f"requested_by LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
+NOT_PRESSED_SQL = f"COALESCE(requested_by,'') NOT LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 
 
 def is_pressed(job: dict | None) -> bool:
     return MARK in str((job or {}).get("requested_by") or "")
 
 
-def waiting(repo, *, older_than: float = 0.0) -> list[dict]:
+def waiting(repo, *, older_than: float = 0.0, campaigns: tuple[str, ...] | None = None) -> list[dict]:
     from datetime import datetime, timedelta, timezone
     since = (datetime.now(timezone.utc) - timedelta(seconds=float(older_than))).strftime("%Y-%m-%dT%H:%M:%SZ")
+    which = PRESSED_SQL if campaigns is None else (
+        f"{NOT_PRESSED_SQL} AND campaign_id IN ({','.join('?' for _ in campaigns) or 'NULL'})")
     found = repo.conn.execute(
         "SELECT job_id, campaign_id, candidate_id, n, seed, requested_by, created_utc FROM jobs WHERE kind='simulate' "
-        f"AND status='queued' AND {PRESSED_SQL} AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) "
-        "AND created_utc<=? ORDER BY created_utc DESC, n, seed, job_id", (utc_now(), since))
+        f"AND status='queued' AND {which} AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) "
+        "AND created_utc<=? ORDER BY created_utc DESC, n, seed, job_id", (*(campaigns or ()), utc_now(), since))
     fetch = getattr(found, "fetchall", None)
     return [dict(row) for row in fetch()] if callable(fetch) else []
 
@@ -59,13 +64,16 @@ def free_workers(repo, busy: int) -> int:
 
 
 def makes_room(repo, *, may_pause_the_push: bool = False) -> list[dict]:
+    from graph_scale_dynamics.domain.model import MODE_YIELD_REASON
+    from graph_scale_dynamics.operations import modes
+    mode = modes.here(repo)
+    first = modes.first_campaigns(mode)
     asked = waiting(repo, older_than=WAIT_SECONDS)
-    if not asked:
+    owed = waiting(repo, older_than=WAIT_SECONDS, campaigns=first) if first else []
+    if not asked and not owed:
         return []
     now = running(repo)
-    need = len(asked) - free_workers(repo, len(now))
-    if need <= 0:
-        return []
+    free = free_workers(repo, len(now))
     campaign, law = first_pushed(repo)
     pause_push = may_pause_the_push or any(MAY_PAUSE in str(row.get("requested_by") or "") for row in asked)
 
@@ -74,14 +82,19 @@ def makes_room(repo, *, may_pause_the_push: bool = False) -> list[dict]:
 
     youngest = sorted((row for row in now if not is_pressed(row) and (pause_push or not pushed(row))),
                       key=lambda row: str(row.get("started") or ""), reverse=True)
-    return sorted(youngest, key=pushed)[:need]
+    gives = [dict(row, reason=YIELD_REASON) for row in sorted(youngest, key=pushed)[:max(0, len(asked) - free)]]
+    given = {str(row["job_id"]) for row in gives}
+    ahead = set(first) | {str(campaign)}
+    after = [row for row in youngest if str(row["job_id"]) not in given and str(row["campaign_id"]) not in ahead]
+    need = len(owed) - max(0, free - len(asked))
+    return gives + [dict(row, reason=MODE_YIELD_REASON) for row in after[:max(0, need)]]
 
 
 def room_reason(repo, job: dict) -> str | None:
     if (str(job.get("kind") or "simulate") != "simulate" or is_pressed(job) or not job.get("job_id")
             or getattr(repo, "conn", None) is None):
         return None
-    return YIELD_REASON if any(str(row["job_id"]) == str(job["job_id"]) for row in makes_room(repo)) else None
+    return next((row["reason"] for row in makes_room(repo) if str(row["job_id"]) == str(job["job_id"])), None)
 
 
 def blocked_by_the_push(repo) -> dict | None:

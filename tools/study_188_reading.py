@@ -156,12 +156,17 @@ def p6(found: dict) -> dict:
                   f"({_pct(share)}, the bar {_pct(ANOTHER_AT_MOST)})")
 
 
-def read(path: Path, base: dict) -> dict:
+def fetch(path: Path, more=()) -> dict[str, bytes]:
     from graph_scale_dynamics.operations import dex as D
-    found = D.files(Path(path), MEMBERS)
+    found = D.files(Path(path), MEMBERS + tuple(more))
     missing = [name for name in C.MEMBERS if name not in found]
     if missing:
         raise ValueError(f"{path} is no study bundle with tables: {', '.join(missing)} missing")
+    return found
+
+
+def read(path: Path, base: dict, found: dict | None = None) -> dict:
+    found = fetch(path) if found is None else found
     study = json.loads(found["study.json"])
     census = C.census(found, name=Path(path).name)
     drawn = draw(_rows(found["tables/laws.ndjson.gz"]), blind_campaigns(study))

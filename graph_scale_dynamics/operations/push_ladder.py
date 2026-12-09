@@ -27,7 +27,7 @@ def campaign(repo, state: dict, *, tree=None) -> str:
         return str(state["campaigns"][PUSH])
     tree = Path(tree) if tree is not None else Path(PROJECT_ROOT)
     study = str(state["study"])
-    anchor = next(iter(focus.own_campaigns(repo, study)))
+    anchor = next(iter(focus.own_campaigns(repo, study)), None)
     spec = deepcopy(focus.campaign_specs(repo, study, anchor, state["plan"], tree)[focus.DEPTH])
     spec["study_design"] = dict(spec["study_design"], focus=dict(spec["study_design"]["focus"], part=PUSH))
     spec["name"] = f"study {study}: the laws pushed to the N limit, each its ladder again from 64 on every worker"
@@ -100,7 +100,9 @@ def rungs(repo, campaign_id: str, law: str, *, kept: dict[int, list[dict]] | Non
         if not seeds:
             continue
         held = out.setdefault(int(n), {"queued": 0, "leased": 0, "done": 0, "failed": 0, "seeds": 0})
-        held["done"] += len(seeds)
+        for seed in seeds:
+            status = str(seed.get("status") or "done")
+            held[status if status in ("queued", "leased") else "done"] += 1
         held["seeds"] += len(seeds)
         held["kept"] = len(seeds)
         held["kept_seeds"] = [int(seed["seed"]) for seed in seeds]
@@ -317,12 +319,10 @@ def _store(repo, campaign_id: str):
 
 def _queue(repo, campaign_id: str, law: str, n: int, seeds: int, *, besides=()) -> int:
     from graph_scale_dynamics.scheduling.job_creation import seeds_of
-    from graph_scale_dynamics.scheduling.limits import work_budget
     store = _store(repo, campaign_id)
     taken = {int(seed) for seed in besides}
     named = [seed for seed in seeds_of(store.spec, int(seeds) + len(taken)) if seed not in taken][:int(seeds)]
-    return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=int(seeds),
-                                   work_budget=int(work_budget(store.spec, int(n))), queue_order=0,
+    return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=int(seeds), queue_order=0,
                                    **({"named": named} if taken else {})) or 0)
 
 
@@ -393,7 +393,7 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     if lead and now.get("law") != first:
         state[NOW] = now = {"law": first, "label": entry.get("label"), "campaign": camp, "since": utc_now()}
     from graph_scale_dynamics.operations import kept_runs
-    kept = kept_runs.elsewhere(repo, camp, first)
+    kept = kept_runs.elsewhere(repo, camp, first, in_flight=True)
     trimmed = trim(repo, camp, first, kept)
     if trimmed:
         state.setdefault("events", []).append({"at": utc_now(), "law": entry.get("label"), "trimmed": trimmed,
@@ -424,12 +424,19 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
         n = min(past)
         return _end(state, first, entry, first_chunks.RULE,
                     max((size for size, r in found.items() if r["done"] and size < n), default=None),
-                    first_chunks.past_words(n, past[n]))
+                    first_chunks.past_words(n, past[n]), repo=repo, campaign_id=camp)
     if found[top]["done"] < 1:
         if found[top]["queued"] or found[top]["leased"]:
             return None
         return _end(state, first, entry, "failed", max((n for n, r in found.items() if r["done"]), default=None),
-                    f"every seed of N={top:,} failed")
+                    f"every seed of N={top:,} failed", repo=repo, campaign_id=camp)
+    if found[top]["queued"] or found[top]["leased"]:
+        return None
+    reading = read_at(repo, camp, first, top, kept)
+    if reading["state"] == UNREAD:
+        return None
+    if reading["state"] == REFUSED:
+        return _held_at(repo, state, camp, first, entry, found, top, reading)
     following = next((n for n in ladder if n > top), None)
     if not lead and following is not None and following > side_to(state):
         return None
@@ -442,7 +449,8 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
             if any(r["queued"] or r["leased"] for r in found.values()):
                 return None
             deepest = max((n for n, r in found.items() if r["done"]), default=top)
-            return _end(state, first, entry, first_chunks.RULE, deepest, first_chunks.words(refused))
+            return _end(state, first, entry, first_chunks.RULE, deepest, first_chunks.words(refused), repo=repo,
+                        campaign_id=camp)
         _queue(repo, camp, first, following, chosen["seeds"])
         return {"law": first, "queued": following, "needs_bytes": (priced or {}).get("needs_bytes"),
                 "asked_bytes": (priced or {}).get("asked_bytes"), **chosen}
@@ -457,7 +465,7 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
            f"{held / 1024 ** 3:.1f} GiB with {_kept_words(state, first, lead)}")
     rule = "memory" if following is not None else CEILING_RULE if capped else "ladder"
     listed = next((dict(e) for e in push.entries(state) if str(e["law"]) == str(first)), {})
-    ended = _end(state, first, entry, rule, deepest, why)
+    ended = _end(state, first, entry, rule, deepest, why, repo=repo, campaign_id=camp)
     if rule == CEILING_RULE and listed.get("until") and not listed.get("to"):
         ended["surprise"] = deeper_where_surprised(repo, state, camp, first, listed, deepest, whole)
     return ended
@@ -500,8 +508,56 @@ def deeper_where_surprised(repo, state: dict, campaign_id: str, law: str, listed
     return dict(found, pushed_to=int(following))
 
 
-def _end(state: dict, law: str, entry: dict, rule: str, deepest: int | None, why: str) -> dict:
+UNREAD, REFUSED, READ = "unread", "refused", "read"
+ENDS_STOPPED = ("failed", REFUSED)
+
+
+def read_at(repo, campaign_id: str, law: str, n: int, kept: dict | None = None) -> dict:
+    from graph_scale_dynamics.decisions.engine import every_seed_at_the_cap
+    mine = repo.conn.execute("SELECT COUNT(*) AS c FROM jobs WHERE campaign_id=? AND candidate_id=? "
+                             "AND kind='simulate' AND n=? AND status='done'",
+                             (str(campaign_id), str(law), int(n))).fetchone()["c"]
+    others = sorted({str(seed["campaign"]) for seed in (kept or {}).get(int(n)) or []})
+    for where in ([str(campaign_id)] if int(mine or 0) else []) + [c for c in others if c != str(campaign_id)]:
+        rung = _store(repo, where).rung_of(where, str(law), int(n))
+        if rung is None:
+            return {"state": UNREAD, "campaign": where}
+        if rung.refused and not every_seed_at_the_cap(rung):
+            return {"state": REFUSED, "campaign": where, "own": where == str(campaign_id),
+                    "words": str(rung.refused.get("words") or "refused")}
+    return {"state": READ}
+
+
+def _held_at(repo, state: dict, campaign_id: str, law: str, entry: dict, found: dict, n: int, reading: dict) -> dict:
+    from graph_scale_dynamics.decisions.decider import _apply_and_record
+    from graph_scale_dynamics.decisions.engine import RUN_NEXT, Policy, at_a_refused_rung
+    deepest = max((size for size, r in found.items() if r["done"] and size < int(n)), default=None)
+    if not reading.get("own"):
+        return _end(state, law, entry, REFUSED, deepest,
+                    f"N={int(n):,} {reading['words']} where its seeds ran, in campaign {reading['campaign']}: no size "
+                    "above it is bought, and its longer chain belongs to that campaign", repo=repo,
+                    campaign_id=campaign_id)
+    store = _store(repo, campaign_id)
+    policy = Policy.from_spec(store.spec)
+    decision = at_a_refused_rung(str(law), store.rungs_of(str(campaign_id), str(law)), policy)
+    if decision is None or decision.action != RUN_NEXT:
+        why = decision.reason if decision is not None else f"N={int(n):,} {reading['words']}"
+        return _end(state, law, entry, REFUSED, deepest, why, repo=repo, campaign_id=campaign_id)
+    effect = _apply_and_record(store, str(campaign_id), decision, policy,
+                               {"released_hold": False, "inputs": None, "context": {"by": "the push"}})
+    state.setdefault("events", []).append({"at": utc_now(), "law": entry.get("label"), "longer_chain": int(n),
+                                           "why": decision.reason})
+    return {"law": law, "longer": int(n), "seeds": int(effect.get("jobs_created") or 0)}
+
+
+def _end(state: dict, law: str, entry: dict, rule: str, deepest: int | None = None, why: str = "", *, repo=None,
+         campaign_id: str | None = None) -> dict:
+    from graph_scale_dynamics.domain.model import CandidateState
     from graph_scale_dynamics.operations import push
+    if repo is not None and campaign_id is not None and repo.candidate(str(law), str(campaign_id)) is not None:
+        after = CandidateState.STOPPED.value if rule in ENDS_STOPPED else CandidateState.DONE.value
+        _store(repo, campaign_id).set_law_state(str(campaign_id), str(law), after, rule=f"the push: {rule}",
+                                                 next_n=None)
     push.ended(state, law, {"action": "settled", "rule": rule, "at_n": deepest, "ended_utc": utc_now()})
     state.setdefault("events", []).append({"at": utc_now(), "push_ended": entry.get("label"), "at_n": deepest,
                                            "why": why})

@@ -12,19 +12,23 @@ STATUS_WORDS = {MAPPED: "searched: its centre, its edges at each size and its ce
                 PARKED: "its class keeps a lattice or reads nothing: no search, no central law, no push",
                 ONE_READING: "one law with no zone drawn around it yet: a lucky hit or a law alone"}
 AS_RECORDED, ONE_A_ZONE, EVERY_LAW = "as recorded", "one reading a zone", "every law"
-MODES = (AS_RECORDED, ONE_A_ZONE, EVERY_LAW)
+PRIOR = "unverified prior"
+MODES = (AS_RECORDED, ONE_A_ZONE, EVERY_LAW, PRIOR)
 MODE_WORDS = {AS_RECORDED: "read in as recorded: the same science on this host model; one reading a zone is run "
                            "here again and compared chain by chain before the zoning begins",
               ONE_A_ZONE: "the same science from another host: one reading a zone is run here and compared with "
                           "the record",
-              EVERY_LAW: "every law run again and compared, chain by chain"}
+              EVERY_LAW: "every law run again and compared, chain by chain",
+              PRIOR: "read in as unverified prior: none of its readings is taken; every law is run again here and "
+                     "read on its own certified seeds, the record kept beside as the baseline a heal is read against"}
+RUNS_EVERY_LAW = (EVERY_LAW, PRIOR)
 TO_THE_BIT, WITHIN_TOLERANCE, OTHERWISE = "to the bit", "within the probes' tolerances", "otherwise"
 INSUFFICIENT = "insufficient evidence"
 HELD_STATE = "DONE"
 CENTRE, CENTRAL, MEMBER = "centre", "central", "member"
 GROUPED, CARRIED_ZONE, REGION, ALONE = "this folder's grouping", "the register read in", "its mapped region", "alone"
 LAW_KEPT = ("spec", "codes", "seen", "verified", "claim", "fingerprint", "conditions", "scores", "score", "rank",
-            "sizes")
+            "sizes", "trail", "classes")
 READING_ADDED = ("zone", "here", "hosts", "seed_list", "starts", "chains", "summary")
 
 
@@ -47,11 +51,25 @@ def one_seed(entry: dict | None) -> bool:
     return bool(errors) and all(error is None for error in errors)
 
 
+def runs_every_law(mode: str | None) -> bool:
+    return mode in RUNS_EVERY_LAW
+
+
 def mode_for(*, same_science: bool, hosts: list[str] | None, recorded: int, here: str | None = None,
-             asked: str | None = None) -> dict:
+             asked: str | None = None, prior: int = 0, hand_fed: bool = False) -> dict:
     here = host_here() if here is None else str(here)
     named = sorted(str(host) for host in hosts or [])
-    if asked in MODES and (asked == EVERY_LAW or (same_science and recorded)):
+    if hand_fed and not recorded:
+        return {"mode": EVERY_LAW, "host": here, "hosts": named,
+                "why": "hand fed: laws with no reading of their own, each run here as a law of a dex is"}
+    if prior:
+        plural = "" if int(prior) == 1 else "s"
+        return {"mode": PRIOR, "host": here, "hosts": named, "prior": int(prior),
+                "why": (f"made before every run carried its verdict: its {int(prior):,} law{plural} with readings "
+                        f"{'is' if int(prior) == 1 else 'are'} unverified prior data, none of it taken; every law is "
+                        f"run again here and read on its own certified seeds, the record kept beside as the baseline "
+                        f"a heal is read against")}
+    if asked in MODES and asked != PRIOR and (asked == EVERY_LAW or (same_science and recorded)):
         return {"mode": asked, "why": f"the study's plan asks for it: {MODE_WORDS[asked]}", "host": here,
                 "hosts": named}
     if not same_science:
@@ -792,7 +810,7 @@ def reading(state: dict | None) -> dict | None:
 
 
 __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GROUPED", "HELD_STATE", "KEY", "MAPPED",
-           "MODES", "MODE_WORDS", "DRAWN_WHY", "SAMPLED", "by_class", "central_of", "key_of", "numbers_of", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
+           "MODES", "MODE_WORDS", "DRAWN_WHY", "PRIOR", "RUNS_EVERY_LAW", "SAMPLED", "runs_every_law", "by_class", "central_of", "key_of", "numbers_of", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
            "REGION", "STATUSES", "STATUS_WORDS", "TO_THE_BIT", "WITHIN_TOLERANCE", "begin", "carried_verdict",
            "central_laws", "with_their_central_laws",
            "bought_again", "edges_by_size", "has_reading", "held", "here_by", "hold", "host_here", "is_held", "mode_for",

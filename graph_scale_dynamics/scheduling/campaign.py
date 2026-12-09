@@ -449,5 +449,22 @@ def _validate(spec: dict, *, stored: bool) -> list[str]:
     return problems
 
 
+def law_limits(spec: dict | None, law: dict | None, *, hand_fed: bool = False) -> tuple[int, list[str] | None]:
+    from graph_scale_dynamics.dsl.dsl import complexity
+    held = spec or {}
+    budget, whitelist = int(held.get("complexity_budget", 6)), held.get("operator_whitelist")
+    if hand_fed and isinstance(law, dict) and isinstance(law.get("terms"), list):
+        return max(budget, int(complexity(law))), None
+    return budget, whitelist
+
+
+def around(budget: int, whitelist: list[str] | None, centre: dict | None) -> tuple[int, list[str] | None]:
+    from graph_scale_dynamics.dsl.dsl import complexity
+    if not isinstance(centre, dict) or not isinstance(centre.get("terms"), list):
+        return int(budget), whitelist
+    own = {str(term.get("op")) for term in centre["terms"] if isinstance(term, dict)}
+    return max(int(budget), int(complexity(centre))), (sorted(set(whitelist) | own) if whitelist else whitelist)
+
+
 def validate_campaign(spec: dict, *, stored: bool = False) -> list[str]:
     return _validate(spec, stored=stored)

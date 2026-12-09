@@ -78,8 +78,8 @@ def test_the_check_sees_now_researching_split_a_word(tmp_path):
     css = scratch / "system.css"
     source = css.read_text(encoding="utf-8")
     fixed = "border-radius: 3px; white-space: nowrap;\n  display: inline-block; }"
-    assert fixed in source and "96px 220px 64px 76px" in source, "the badge's rule changed; update this test"
-    css.write_text(source.replace(fixed, "border-radius: 3px; }").replace("96px 220px 64px 76px", "96px 220px 52px 76px"),
+    assert fixed in source and "156px 220px 64px 76px" in source, "the badge's rule changed; update this test"
+    css.write_text(source.replace(fixed, "border-radius: 3px; }").replace("156px 220px 64px 76px", "156px 220px 52px 76px"),
                    encoding="utf-8")
     result = subprocess.run([node, str(LAYOUT), str(scratch), str(old)], capture_output=True, text=True, timeout=600)
     if result.stdout.startswith("SKIP"):
@@ -88,3 +88,26 @@ def test_the_check_sees_now_researching_split_a_word(tmp_path):
     fixed_result = subprocess.run([node, str(LAYOUT), str(UI_DIR), str(old)], capture_output=True, text=True,
                                   timeout=600)
     assert fixed_result.returncode == 0 and fixed_result.stdout.startswith("OK"), fixed_result.stdout[-3000:]
+
+
+@requires_node
+def test_the_check_sees_a_name_run_under_the_next_column_as_998_drew_it(tmp_path):
+    dump = tmp_path / "tables.json"
+    smoke = subprocess.run([node, str(SMOKE), str(UI_DIR)], capture_output=True, text=True, timeout=300,
+                           env=dict(os.environ, GSD_LAYOUT_DUMP=str(dump)))
+    assert smoke.returncode == 0 and dump.is_file(), smoke.stdout[-2000:] + smoke.stderr[-2000:]
+    panels = json.loads(dump.read_text(encoding="utf-8"))
+    live = tmp_path / "live.json"
+    live.write_text(json.dumps({"live": panels["live"]}), encoding="utf-8")
+    scratch = tmp_path / "ui"
+    shutil.copytree(UI_DIR, scratch)
+    css = scratch / "system.css"
+    source = css.read_text(encoding="utf-8")
+    now = ".live-law { grid-template-columns: 156px 220px"
+    assert now in source, "the candidate column changed; update this test"
+    css.write_text(source.replace(now, now.replace("156px", "96px")), encoding="utf-8")
+    result = subprocess.run([node, str(LAYOUT), str(scratch), str(live)], capture_output=True, text=True, timeout=600)
+    if result.stdout.startswith("SKIP"):
+        pytest.skip(result.stdout.strip())
+    assert result.returncode != 0 and "a cell's text running under the next" in result.stdout and "C? " in result.stdout, (
+        result.stdout[-3000:])

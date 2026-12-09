@@ -16,7 +16,7 @@ CONTRACT = "gsd-study-scope-1"
 TOP = 100
 _LADDER_ADDS = ("abandoned", "analysing", "attempts", "chains", "completed", "done_without_artifact", "graphs",
                 "interrupted", "budget_ended_seeds", "budget_ended_laws", "running_laws", "queued_laws", "running_graphs",
-                "work_past_own", "work_first_past_own",
+                "work_past_own", "work_first_past_own", "work_by_budget",
                 "running_memory_bytes",
                 "analysing_laws", "queued_analyses_laws",
                 "interrupted_seconds", "kappa_timed_measurements", "laws", "measured", "memory_timed_attempts",
@@ -43,6 +43,7 @@ def _add(a, b):
 
 
 LATTICE_KINDS = LATTICE_WHO
+BLIND_GROUP = "A"
 
 
 def _scored_at(point: dict, name: str) -> bool:
@@ -68,12 +69,14 @@ def merge_landscapes(bodies: list[dict]) -> dict:
     if not bodies:
         return {"campaign_id": STUDY, "contract": CONTRACT, "batches": [], "dimension_points": [], "counts": {},
                 "top_candidates": []}
-    points, top, counts = [], [], {}
+    points, top, counts, blind = [], [], {}, {}
     for body in bodies:
         cid = str(body.get("campaign_id"))
         points.extend(dict(point, campaign_id=point.get("campaign_id") or cid) for point in body.get("dimension_points") or [])
         top.extend(dict(row, campaign_id=row.get("campaign_id") or cid) for row in body.get("top_candidates") or [])
         counts = _add(counts, body.get("counts") or {}) if counts else dict(body.get("counts") or {})
+        if body.get("group") == BLIND_GROUP:
+            blind = _add(blind, body.get("counts") or {}) if blind else dict(body.get("counts") or {})
     first = bodies[0]
     batches = [str(b.get("campaign_id")) for b in bodies]
     selection = dict(first.get("selection") or {})
@@ -83,7 +86,9 @@ def merge_landscapes(bodies: list[dict]) -> dict:
             "campaign_id": STUDY, "contract": CONTRACT, "batches": batches,
             "revision": revision_of([b.get("revision") for b in bodies]),
             "generated_utc": max(str(b.get("generated_utc") or "") for b in bodies),
-            "counts": counts, "dimension_points": points, "refused_candidates": [],
+            "counts": counts, "blind_counts": blind,
+            "blind_batches": [str(b.get("campaign_id")) for b in bodies if b.get("group") == BLIND_GROUP],
+            "dimension_points": points, "refused_candidates": [],
             "selection": selection, "top_candidates": sorted(top, key=law_rank)[:TOP],
             "lattice_who": list(LATTICE_WHO), "gates_ledger": merge_ledgers(ledgers),
             "every_chain": merge_every_chain(bodies)}
@@ -135,7 +140,7 @@ def merge_ladder(ladders: list[list[dict]]) -> list[dict]:
         rows = by_n[n]
         merged = {"n": n}
         weights = [max(0, int(r.get("completed") or 0)) for r in rows]
-        for key in {k for r in rows for k in r} - {"n"}:
+        for key in {k for r in rows for k in r} - {"n", "budget_apart"}:
             values = [r.get(key) for r in rows]
             numbers = [(v, w) for v, w in zip(values, weights, strict=True)
                        if isinstance(v, (int, float)) and not isinstance(v, bool)]
@@ -147,7 +152,9 @@ def merge_ladder(ladders: list[list[dict]]) -> list[dict]:
             elif key in _LADDER_MAX:
                 merged[key] = max((v for v, _w in numbers), default=None)
             elif key in _LADDER_MOST_RAN_UNDER:
-                merged[key] = _most_ran_under(numbers)
+                own = [(v, w) for v, w, row in zip(values, weights, rows, strict=True)
+                       if isinstance(v, (int, float)) and not isinstance(v, bool) and not row.get("budget_apart")]
+                merged[key] = _most_ran_under(own or numbers)
             elif key in _LADDER_MIN:
                 merged[key] = min((v for v, _w in numbers), default=None)
             elif key == "max_unfinished":
@@ -187,6 +194,10 @@ def _of_batch(row, payload: dict):
     return dict(row, campaign_id=payload.get("campaign_id"))
 
 
+def blind_or_every(payloads: list[dict]) -> list[dict]:
+    return [p for p in payloads if p.get("blind_draw")] or list(payloads)
+
+
 def merge_overviews(payloads: list[dict]) -> dict:
     first = dict(payloads[0])
     batches = [str(p.get("campaign_id")) for p in payloads]
@@ -195,11 +206,13 @@ def merge_overviews(payloads: list[dict]) -> dict:
         "status": "active" if any(p.get("status") == "active" for p in payloads) else first.get("status"),
         "active": [_of_batch(row, p) for p in payloads for row in p.get("active") or []],
         "proposed": [_of_batch(row, p) for p in payloads for row in p.get("proposed") or []],
-        "rung_distribution": merge_ladder([p.get("rung_distribution") or [] for p in payloads]),
+        "rung_distribution": merge_ladder([p.get("rung_distribution") or [] for p in blind_or_every(payloads)]),
         "analysis_backlog": sum(int(p.get("analysis_backlog") or 0) for p in payloads),
         "study_scope": {"contract": CONTRACT, "batches": batches,
-                        "reading": ("the study's batches together: the live work, the proposed laws and the rung "
-                                    "ladder of every batch; the fleet's own parts are the same in each")}})
+                        "ladder_batches": [str(p.get("campaign_id")) for p in blind_or_every(payloads)],
+                        "reading": ("the study's batches together: the live work and the proposed laws of every "
+                                    "batch, the rung ladder of the blind draw's batches alone (of every batch where "
+                                    "none is the blind draw's); the fleet's own parts are the same in each")}})
     for key in ("runtime_counts", "analysis_queue"):
         total: dict = {}
         for p in payloads:

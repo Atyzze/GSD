@@ -149,6 +149,12 @@ own in its ladder's `budgets`. No clock ends a seed: the run is cut at its budge
 and the next chunk's, predicted from the last chunk's work a move, would pass it, and since 840 inside a chunk that
 passes it all the same (reason `budget` both ways); its chains are read where its last whole chunk ended and the rung
 decided as any other; a seed that ended there is the same on any machine, only slower or faster to compute. A rung bought on the law's own reading runs at twice its budget (`merit_budget_scale`).
+**The budget by phase** (1009; the operator, 2026-12-08 10:16: an uncertified chain is acceptable in the blind draw,
+none in classifying). A campaign is the blind draw by its design alone (`engine.blind_draw`: kind `blind` or group A,
+`Policy.blind_draw`): there the size's budget is a maximum, every buy runs on it (`depth.budget_scale` 1), and a
+longer chain at a refused size is bought only where its price from its own seeds fits it (`budget_gate` at scale 1),
+else the law parks `over_budget` with the units the longer chain needs. Class work, the push and the dex check run
+it at the price its own seeds give (`engine.longer_chain_scale`), counted apart on the ladder (`priced`).
 A seed resumed from its last saved chunk counts the work before that save once, as its accounting is cumulative.
 Every decision records how much of its budget each seed used (`facts.budget_use`; `facts.budget_ended`, which seeds
 ended at it), and report 28 bands the seeds (under 1%, 1-10%, 10-50%, 50-100%, reached) by where the engine lands each
@@ -344,6 +350,7 @@ tested. The code and records keep the older word salt (`salted`, `salt_spent`, `
 | 11a | `cut` | 841, a design's `cut_gate`: after every rule but the price, a decision that would buy a larger size or a longer chain for a law with a seed ended at its budget at the size it is at (`decisions/cut.py`, `facts.cut`); at a share of 1 (study 173) recorded and the law goes on, below 1 stopped there, its share let through | STOP |
 | 12 | `over_budget` | 806, after every other rule: a decision that would run the next size, or a longer chain, whose first chunk, predicted from the law's own seeds a size below (the same size's for a longer chain), would not fit that size's budget in work (`budget_gate`, `facts.first_chunk`); no let-through: a price, not a verdict | STOP |
 | 12a | `memory_ceiling` | 873, by the focus's word on a depth law (the flag `memory_ceiling`, as `run_on` by the operator's): a decision that would buy a size at or past the one the focus priced from the law's own peak memory at the sizes below as not fitting the host's reach with its free memory kept (`decisions/memory_ceiling.py`, `facts.memory_ceiling`, the entry in `inputs` for replay); no let-through: the host's limit, not a verdict | STOP |
+| 12b | `made_no_work` | 998, after the decision is applied, not a rule of the engine's: a buy that made no work for a law with nothing in flight (its seeds at that size all ended) is decided again at once; the same buy again with no work parks the law with everything it measured kept (`decider.parked_for_no_work`), so no law is left live with nothing to run (188: six laws, each "run 16,384" with 0 jobs, one of them the last neighbour the focus waited on). A refused rung reaches the engine at every size since 998 (`evidence._refusal`), so the guard should part none | PARKED |
 | | `ladder_complete` | no rung left | DONE |
 | 5 | `d_s_settled` | the last d_s step within 2 combined standard errors, or across one refused rung; where both readings carry `measured_se`, within twice their combined measured error plus the drift a known geometry still makes between the two sizes (`calibration/finite_size.py`, fits frozen into the campaign; `facts.d_s_settled_by`) | next rung, priority 1 |
 | 6 | `no_plateau`, `deep_lane_full` | into 262,144 or deeper (`plateau_from_n`): the step before settled too; a lane rung needs room (1,048,576: 4 laws, `deep_lane_widths`) | HOLD, with what was missing |
@@ -598,7 +605,11 @@ empty and the random start's, are compared (781, `docs/ARCHITECTURE.md`, "The ce
 ended `completed` (including one pass at the cap, as 807 decided) or `frozen`. A budget, ceiling or mean-degree-cap
 stop never counts, even after a passing check: a budget stop after a pass is `AT_REST_UNCONFIRMED`. A start's reading at
 a size exists only where every seed of it is certified; a refused start is the state `refused`, and a law with one at
-4,096 or 16,384 is the class `unread`, parked whole (`docs/agent/CERTIFIED_READINGS.md`).
+4,096 or 16,384 is the class `unread`, parked whole (`docs/agent/CERTIFIED_READINGS.md`). A refused size reaches the
+engine as refused at every size since 998 (`evidence._refusal`, one line for the base block's cells and the sizes above
+it): until then a size above 4,096 lost its refusal on its way into the engine's cells, and with its readings
+withheld it was no rung at all, so the engine saw 4,096 as the top and bought the size again, whose seeds had all
+ended; in 188 six laws were left so, `run_next` with no work, until the fleet stopped (`made_no_work` above).
 
 **Frozen**, at the ceiling, or at once on two chunks in a row (804, reason `frozen`): every chain that decides made at
 most 0.05 accepted changes a node over its last 30% and

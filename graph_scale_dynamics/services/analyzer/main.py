@@ -703,8 +703,12 @@ def claim_analysis_for_owner(repo: Repo, owner: str, *, producer_job: str | None
                                        producer_job=str(producer_job))
     mode = modes.here(repo)
     if mode is not None:
-        return repo.claim_analysis_job(owner, ANALYSIS_VERSION, lease_seconds=ANALYSIS_LEASE_SECONDS,
-                                       campaigns=tuple(str(c) for c in mode["campaigns"]), order="oldest")
+        for campaigns in (modes.first_campaigns(mode), tuple(str(c) for c in mode["campaigns"])):
+            job = campaigns and repo.claim_analysis_job(owner, ANALYSIS_VERSION, lease_seconds=ANALYSIS_LEASE_SECONDS,
+                                                        campaigns=campaigns, order="oldest")
+            if job:
+                return job
+        return None
     job = repo.claim_analysis_job(owner, ANALYSIS_VERSION, lease_seconds=ANALYSIS_LEASE_SECONDS,
                                   tier_at_most=work_groups.DEPTH_TIER, order="oldest")
     if job is not None:

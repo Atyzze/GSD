@@ -31,11 +31,11 @@ def test_the_longer_chain_is_every_seed_again_under_its_own_stage_and_a_raised_c
         repo.insert_candidate(law, campaign_id, CANDIDATE, "equilibrium", 1, "BASE_BLOCK_RUNNING")
         store = DecisionStore(repo, Log(), {"campaign_id": campaign_id, "spec": SPEC})
         policy = Policy.from_spec(SPEC)
-        store.enqueue_seeds(campaign_id, law, 4096, seeds=3, work_budget=policy.work_budget(4096),
+        store.enqueue_seeds(campaign_id, law, 4096, seeds=3,
                             queue_order=QUEUE_ORDER["base"])
         repo.conn.execute("UPDATE jobs SET status='done' WHERE campaign_id=?", (campaign_id,))
         assert store.longer_chains(campaign_id, law) == []
-        created = store.enqueue_seeds(campaign_id, law, 4096, seeds=3, work_budget=policy.work_budget(4096),
+        created = store.enqueue_seeds(campaign_id, law, 4096, seeds=3,
                                       queue_order=QUEUE_ORDER[2], longer=True)
         assert created == 3, "every seed again, though all three ran"
         rows = repo.conn.execute("SELECT stage, seed, status, priority, spec_json FROM jobs WHERE campaign_id=? "
@@ -48,7 +48,7 @@ def test_the_longer_chain_is_every_seed_again_under_its_own_stage_and_a_raised_c
         assert execution["one_shot"]["max_sweeps_multiplier"] == LONGER_CHAIN_CAP_FACTOR * cap
         assert execution["one_shot"]["work_budget"] == policy.work_budget(4096), "the rung's own budget"
         assert store.longer_chains(campaign_id, law) == [4096]
-        again = store.enqueue_seeds(campaign_id, law, 4096, seeds=3, work_budget=policy.work_budget(4096),
+        again = store.enqueue_seeds(campaign_id, law, 4096, seeds=3,
                                     queue_order=QUEUE_ORDER[2], longer=True)
         assert again == 0, "the same longer chain is not written twice"
 
@@ -62,7 +62,6 @@ def test_the_longer_chain_names_each_seed_s_saved_state_while_it_is_kept(isolate
     from graph_scale_dynamics.db.decision_store import DecisionStore
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.decisions.decider import QUEUE_ORDER
-    from graph_scale_dynamics.decisions.engine import Policy
     from graph_scale_dynamics.dsl import dsl
     from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
     from graph_scale_dynamics.services.worker.branch import RESUME_FROM
@@ -89,8 +88,7 @@ def test_the_longer_chain_names_each_seed_s_saved_state_while_it_is_kept(isolate
                 "metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
                 (campaign_id, f"a{seed}", law, 4096, seed, ANALYSIS_VERSION, raw, json.dumps(metrics), "t"))
         store = DecisionStore(repo, Log(), {"campaign_id": campaign_id, "spec": SPEC})
-        policy = Policy.from_spec(SPEC)
-        created = store.enqueue_seeds(campaign_id, law, 4096, seeds=3, work_budget=policy.work_budget(4096),
+        created = store.enqueue_seeds(campaign_id, law, 4096, seeds=3,
                                       queue_order=QUEUE_ORDER[2], longer=True)
         assert created == 3
         rows = repo.conn.execute("SELECT seed, spec_json FROM jobs WHERE campaign_id=? AND stage LIKE 'longer%' "
