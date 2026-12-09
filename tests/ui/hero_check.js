@@ -14,11 +14,8 @@ const WIDTHS = (widthsArg || '1100,1280,1440,1749,1920').split(',').map(Number);
 const META = '970 measured candidates 8,900 refused 1,092 at a limit 1 at 1 probe 3 at 2 0 at 3 0 at 4 2 by Einstein '
   + 'include lattice starts';
 
-function measure({ filters, meta }) {
-  document.getElementById('homeFilters').innerHTML = filters;
+function measure({ meta }) {
   document.getElementById('landMeta').textContent = meta;
-  const panel = document.getElementById('filterPanel');
-  document.documentElement.style.setProperty('--gsd-filter-h', `${Math.ceil(panel.getBoundingClientRect().height)}px`);
   const land = document.querySelector('.land-panel');
   const wrap = document.querySelector('.canvaswrap');
   const top = document.querySelector('.top100-panel');
@@ -31,8 +28,7 @@ function measure({ filters, meta }) {
     floor: parseFloat(getComputedStyle(wrap).minHeight),
     topHeight: box(top).height,
     heroHeight: box(hero).height,
-    filterTop: box(panel).top,
-    heroBottom: box(hero).bottom,
+    filterPanel: !!document.getElementById('filterPanel'),
   };
 }
 
@@ -46,12 +42,7 @@ function measure({ filters, meta }) {
     console.log(`SKIP no browser could be launched: ${String(error.message).split('\n')[0]}`);
     return;
   }
-  const dumps = JSON.parse(fs.readFileSync(dumpPath, 'utf8'));
-  const filters = (dumps.homeFilters || [])[0];
-  if (!filters) { console.log('FAIL the smoke drew no filter panel to measure'); process.exitCode = 1; await browser.close(); return; }
-  const wide = filters.replace(/<\/div>\s*<div class=filter-row>/, Array.from({ length: 9 }, (_, i) =>
-    `<label class="kind-pill"><input type=checkbox checked>a kind of law ${i} ${100 * i}</label>`).join('')
-    + '</div><div class=filter-row>');
+  if (dumpPath && !fs.existsSync(dumpPath)) { console.log('FAIL the smoke wrote no layout dump'); process.exitCode = 1; await browser.close(); return; }
   const shell = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8')
     .replace(/__GSD_BUILD_NUMBER__/g, '0').replace(/<script[\s\S]*?<\/script>/g, '');
   const page = await browser.newPage();
@@ -67,15 +58,15 @@ function measure({ filters, meta }) {
   const problems = [];
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const [name, html] of [['the smoke\'s filters', filters], ['a filter panel of many kinds', wide]]) {
-      const m = await page.evaluate(measure, { filters: html, meta: META });
-      const where = `${name} at ${width}px`;
+    {
+      const m = await page.evaluate(measure, { meta: META });
+      const where = `the hero at ${width}px`;
+      if (m.filterPanel) problems.push(`${where}: Which laws is drawn under the hero (1008 took it out)`);
       if (m.landClipped > 1) problems.push(`${where}: the landscape's panel cuts off ${m.landClipped}px of its plot`);
       if (m.wrapBelowPanel > 1) problems.push(`${where}: the plot ends ${m.wrapBelowPanel}px below its panel`);
       if (m.wrapHeight + 1 < m.floor) problems.push(`${where}: the plot is ${m.wrapHeight}px, under its ${m.floor}px floor`);
       if (width <= 1250) continue;
       if (Math.abs(m.topHeight - m.heroHeight) > 1) problems.push(`${where}: the Top 100 is ${m.topHeight}px in a ${m.heroHeight}px row`);
-      if (m.filterTop + 1 < m.heroBottom) problems.push(`${where}: the filters start ${m.heroBottom - m.filterTop}px inside the row, not below it (893)`);
     }
   }
   await browser.close();

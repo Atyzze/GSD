@@ -40,28 +40,16 @@ def test_each_start_is_a_row_and_each_size_a_column_in_the_order_the_starts_are_
         "the given start is the random graph at the drawn degree, said as the dex pages say it")
 
 
-def test_the_table_reads_the_blind_campaigns_alone_and_says_so_when_there_are_none():
-    repo = _Campaigns([{"campaign_id": "10", "spec": {"study_design": {"kind": "blind"}}},
-                       {"campaign_id": "2", "spec": {"study_design": {"kind": "blind"}}},
-                       {"campaign_id": "6", "spec": {"study_design": {"kind": "focus", "focus": {"part": "N"}}}},
-                       {"campaign_id": "7", "spec": {}}])
-    assert T.blind_campaigns(repo) == ["2", "10"]
-    empty = T.reading(_Campaigns([]))
-    assert empty["starts"] == [] and empty["cells"] == {} and empty["campaigns"] == []
-
-
-def test_the_cells_and_a_seed_s_memory_are_read_in_one_grouped_query_each():
-    assert "GROUP BY start, n" in T.CELLS and "percentile_disc(0.9)" in T.CELLS and "WHERE ran" in T.CELLS
-    assert "COALESCE(a.peak_pss_bytes, a.peak_uss_bytes, a.peak_rss_bytes)" in T.MEMORY, (
-        "a seed's memory is taken as the bundle's chains table takes it: its last whole attempt's peak")
-
-
-def test_home_asks_for_the_starts_and_the_fleet_s_hour_and_both_are_given_their_time():
+def test_home_draws_no_start_table_and_asks_for_the_fleet_s_hour_alone():
     from graph_scale_dynamics.services.api import readings_route as R
     from graph_scale_dynamics.services.web import main as W
-    assert ["api", "starts"] in R.PREFIXES and ["api", "fleet-order"] in R.PREFIXES
-    assert R.STARTS.seconds >= 300.0, "the starts table changes slowly and reads every blind chain: asked once in five minutes"
-    assert dict(W.SLOW_ROUTES)["/api/starts"] >= 20.0 and dict(W.SLOW_ROUTES)["/api/fleet-order"] >= 10.0
+    assert ["api", "starts"] not in R.PREFIXES and ["api", "fleet-order"] in R.PREFIXES, (
+        "1008: the start table left Home at the operator's word; the fleet's hour stays")
+    assert not R.handles(["api", "starts"]) and R.handles(["api", "fleet-order"])
+    routes = dict(W.SLOW_ROUTES)
+    assert "/api/starts" not in routes and routes["/api/fleet-order"] >= 10.0
+    assert not hasattr(T, "reading") and not hasattr(T, "CELLS"), (
+        "the folder's grouped reading served Home alone; a bundle is read by of_bundle")
 
 
 def test_the_fleet_s_hour_reads_the_runs_of_that_hour_alone(monkeypatch):

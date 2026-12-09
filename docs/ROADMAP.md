@@ -42,6 +42,16 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 1008 (at its default until the operator says otherwise):
+
+* **Whether a seed's budget holds whole** (asked at 1008, from their "whats the point of having a max if its not
+  being respected", 2026-12-08 09:49). On 190's bundle of 08:04:07Z no first run went past its size's budget, and
+  124 longer chains of refused sizes did, up to 7.5 times: 991 prices a longer chain from its seeds' rate and
+  stretches the budget to that price. Recommended, and what 1009 makes: a seed's whole work at a size, its longer
+  chain included, within that size's budget, and a seed that needs more refused with the amount it needs (43 runs
+  of 190 certified only past their budget, and would be refused). The other way keeps the longer chains past the
+  budget and shows them apart on the ladder and in the rung's words.
+
 Open, from 999 (at its default until the operator says otherwise; answered 2026-12-07 at 11:29, 188 stopped and
 replaced by 189; at 14:13, the controls given up; at 16:57, the lattice law leads the zones no more and a hand-fed law
 is not held to the blind draw's term limits, both at 1004; `docs/HISTORY.md`):
@@ -330,6 +340,14 @@ by its id, its study code its history. Study 189 designed: 188's on new seeds, i
 run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998): 999 the folder's own sentences
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
+
+**Made, 1008: the operator's points of 2026-12-08** (09:46 to 09:52). Home's Which laws panel and its table of each
+start gone, with `GET /api/starts`; the fleet's last hour across the page under Now researching, its parts side by
+side; every region a redraw writes a dropdown into patched in place (930's `patchHtml` made the rule), so the tick
+closes none. The two handovers of 2026-12-06 read against the tree and the plan rewritten for 1009 to 1016
+(`docs/agent/PLAN_1008.md`): the budget holds and the push runs no seed twice (1009), refusals in every export
+(1010), the certificate audited (1011), a class keeps its number (1012), dex v4 (1013), replay and the packing
+pre-check (1014), the merge or Top takes the Explorer (1015), the handover (1016).
 
 **Made, 1007: the handover, with 189's overnight reading** (the operator, 2026-12-08 07:10). 189's bundle of
 06:00:18Z read for the next context (`docs/agent/STUDY_189_READING.md`): the fleet never stalled on 998, half its

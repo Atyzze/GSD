@@ -598,13 +598,13 @@ frozen, mapped ring by ring with no knockout first, and P7 and P10 wait on a bun
 
 ## tools/start_table.py
 
-Each start of a bundle's blind draw, size by size, as Home draws it (1006, `observability/start_table.py`,
+Each start of a bundle's blind draw, size by size, as Home drew it from 1006 to 1007 (`observability/start_table.py`,
 `gsd-start-table-1`): from `tables/chains.ndjson.gz`, the chains of the campaigns `study.json` names blind, the number
 that ran, the share that ended with no edge, a chain's seconds at the median, at the 90th percentile and in all, the
 median moves, the median chain's mean degree at its end (twice its edges over N), and each size's median seed memory
-(the last whole attempt's peak). The cells are the ones the folder's grouped query gives Home (`start_table.reading`,
-`GET /api/starts`; a test reads both on one folder). Read on 189's last bundle at 1006 (1 s, the blind batches 1 to
-4; the focus's campaign 5 is not the blind draw's).
+(the last whole attempt's peak). Home no longer draws it (1008); a test reads a folder's chain rows through the same
+`cells_of` a bundle's take. Read on 189's last bundle at 1006 (1 s, the blind batches 1 to 4; the focus's campaign 5 is
+not the blind draw's) and on 190's of 08:04:07Z at 1008.
 
     python3 tools/start_table.py <bundle | bundle folder | bundle .tar.zst> [--measure <a measure or all>] [--json <table.json>]
 

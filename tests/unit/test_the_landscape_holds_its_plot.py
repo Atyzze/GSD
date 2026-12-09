@@ -32,7 +32,7 @@ def _check(ui_dir: Path, dump: Path) -> subprocess.CompletedProcess:
 
 
 @requires_node
-def test_the_landscape_holds_its_whole_plot_above_the_filters_beside_the_top_100(tmp_path):
+def test_the_landscape_holds_its_whole_plot_beside_the_top_100(tmp_path):
     result = _check(UI_DIR, _dump(UI_DIR, tmp_path))
     assert result.returncode == 0 and result.stdout.startswith("OK"), result.stdout[-4000:] + result.stderr[-2000:]
 

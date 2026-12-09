@@ -88,7 +88,7 @@
 .rung.future{opacity:.45}
 
 :root{--gsd-header-h:123px;--gsd-hero-headers:4.05;
-      --gsd-plot-min-h:475px;--gsd-hero-chrome:78px;--gsd-filter-h:128px;--gsd-hero-gap:9px;
+      --gsd-plot-min-h:475px;--gsd-hero-chrome:78px;--gsd-hero-gap:9px;
       --gsd-land-h:clamp(260px,
         max(calc(var(--gsd-header-h) * var(--gsd-hero-headers)),
             calc(var(--gsd-plot-min-h) + var(--gsd-hero-chrome))),860px);
@@ -99,12 +99,6 @@
 .herocol{display:flex;flex-direction:column;gap:var(--gsd-hero-gap);min-height:0}
 .herocol>.panel{margin:0}
 .herocol>.land-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.herocol>.filter-panel{flex:0 0 auto}
-.filter-panel .filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:11px;margin:3px 0}
-.filter-panel select{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:4px;padding:3px 6px}
-.filter-panel label.kind-pill{border:1px solid var(--line2);border-radius:10px;padding:1px 7px;cursor:pointer}
-.filter-panel label.kind-pill.off{opacity:.45;text-decoration:line-through}
-.filter-panel label.kind-pill input{display:none}
 .heroaside{display:flex;flex-direction:column;min-height:0;grid-template-rows:none}
 .heroaside>.panel{flex:1 1 auto;min-height:0}
 
@@ -568,4 +562,4 @@ tr.map-role.dex-side-scouting td:first-child { box-shadow: inset 3px 0 0 rgba(86
 .dex-law-table{width:auto}.dex-law-table td,.dex-law-table th{font-variant-numeric:tabular-nums;padding-right:14px;white-space:nowrap}.dex-law-table tr.dex-asked td{background:color-mix(in srgb,var(--amber) 16%,transparent)}.dex-law-source{margin-top:14px}.top-reach{font-variant-numeric:tabular-nums}
 .top-board th{vertical-align:bottom;text-align:left}.top-board thead tr:first-child th{padding:4px 8px 2px 0}.top-sort{background:none;border:0;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;padding:0;cursor:pointer;text-align:left;white-space:nowrap}.top-sort:hover,.top-sorted .top-sort{color:var(--green2)}.top-sort-arrow{font-size:8px;margin-left:3px;display:inline-block;min-width:7px}.top-filters th{padding:0 8px 6px 0}.top-filter{width:100%;min-width:42px;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:3px;padding:2px 5px;font:inherit;font-size:11px}.top-board td.top-rank{width:2.2em;font-variant-numeric:tabular-nums}.top-board .top-n{white-space:nowrap;font-variant-numeric:tabular-nums}.top-board .top-zone-class{max-width:260px}.top-zone-parked{opacity:.78}.top-board-said{margin:6px 0 4px}
 .dex-phase-what{color:var(--muted);font-size:10px;line-height:1.35;margin-top:2px;white-space:normal}
-.starts-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:9px;align-items:start}.starts-row>.panel{margin:10px 0 0}@media (max-width:1100px){.starts-row{grid-template-columns:1fr}}.start-pick{padding:2px 7px}.starts-said{margin-top:4px}.starts-scroll{overflow-x:auto}.starts-table,.fleet-order-table{width:auto;table-layout:auto;border-collapse:collapse}.starts-table td,.starts-table th,.fleet-order-table td,.fleet-order-table th{white-space:nowrap;padding:4px 12px 4px 0;font-variant-numeric:tabular-nums;overflow:visible}.start-pick.on{background:color-mix(in srgb,var(--green) 18%,var(--panel));border-color:var(--green);color:var(--text)}.start-cell{background:none;border:1px solid transparent;border-radius:3px;color:inherit;font:inherit;padding:1px 4px;cursor:pointer}.start-cell:hover{border-color:var(--line2)}.start-cell.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--panel))}.starts-metric{display:inline-block;margin:0 0 6px}
+.fleet-order-row{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:flex-start}.fleet-order-when{white-space:nowrap;padding-top:4px}.fleet-order-scroll{overflow-x:auto;max-width:100%;min-width:0}.fleet-order-table{width:auto;table-layout:auto;border-collapse:collapse}.fleet-order-table td,.fleet-order-table th{white-space:nowrap;padding:4px 18px 4px 0;font-variant-numeric:tabular-nums;overflow:visible}.fleet-order-said{flex:1 1 320px;min-width:0;padding-top:4px}

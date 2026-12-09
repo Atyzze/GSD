@@ -1001,17 +1001,13 @@ to buy, from the share of laws that went on at each size. When something looks w
 - **Underfilled**: the System page's capacity verdict names the limit; the Campaigns page shows slots and queue.
 - `failed` on Now Researching carries its reason on hover; `gap` is no result and no job.
 
-Home's **Filters** panel (857), under the landscape and beside the Top 100, keeps the laws of a kind, a map region, a
-group, a batch or settled or not in the landscape, the Top 100 and the fleet ladder alike; the Now researching box
-shows every law. **clear** shows everything again. The row of the landscape, the filters and the Top 100 is the
-landscape's own height plus the filters' measured height (`--gsd-filter-h`, 859), so the plot is never cut off below
-and the Top 100 grows by the same amount. Since 1006 Home is the blind map: in the study's view the landscape, its
-counts, the Top 100 and the fleet ladder's candidates are the blind campaigns' alone (**every group** shows the rest),
-and a law the dex has classed is out of the Top 100 unless **laws already classed** is ticked. **Each start, size by
-size** reads the blind draw's chains, one measure at a time (the chooser above it); a start's name keeps the plots to
-the laws scored at that start, a cell to that start read at that size or deeper, a second click lets them back.
-**The fleet's last hour** beside it says who held the fleet, what gave its slot up, and any minute with a run queued
-and none running. The same table for a bundle: `python3 tools/start_table.py <bundle> --measure all`.
+Home is the blind map (1006): in the study's view the landscape, its counts, the Top 100 and the fleet ladder's
+candidates are the blind campaigns' alone, and a law the dex has classed is out of the Top 100. A campaign chosen on
+the Campaigns page shows that campaign alone. Home has no filter panel and no table per start since 1008 (the
+operator's word of 2026-12-08); the landscape and the Top 100 share their row whole. **The fleet's last hour**, across
+the page under Now researching, says who held the fleet, part by part side by side, what gave its slot up, and any
+minute with a run queued and none running. Each start of a bundle's blind draw, size by size, is read by
+`python3 tools/start_table.py <bundle> --measure all`.
 
 ## Sending evidence for a diagnosis
 

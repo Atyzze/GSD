@@ -1,53 +1,70 @@
-# The next build is 1008
+# The next build is 1009
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1008, a class that keeps its number; the Dex page the register
+## Where to begin: 1009, the budget holds; the push and the scouts run no seed twice
 
-**Starting from nothing but the repository or the archive** (the operator, 2026-12-06 19:48: "planned for the next
-clean agent context to start from, not needing any further instructions beyond the archive itself"): 1007 is the
-handover for exactly that. Bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1007.md` whole**,
-**`docs/agent/STUDY_189_READING.md`** (what 189's last bundle says, and the guidance from it),
-`docs/agent/CERTIFIED_READINGS.md` (the P0 of 2026-12-06 19:14), the notes of `docs/build_notes/BUILD1002_NOTES.md` to
-`BUILD1007_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1007 are made; 871 to 927 are on `main`;
-928 (#65) to 937 stand open, each on the one before; 938 to 1007 were delivered as their archives alone.
+**Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1008.md` whole**,
+`docs/build_notes/BUILD1008_NOTES.md` ("The operator's questions"), `docs/agent/CERTIFIED_READINGS.md` (the P0 of
+2026-12-06 19:14), `docs/agent/STUDY_189_READING.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1008 are
+made; 871 to 927 are on `main`; 928 (#65) to 937 stand open, each on the one before; 938 to 1008 were delivered as their
+archives alone.
 
-**What is running** (the host as of 2026-12-08 07:10): study 190 on 1006 in a folder of its own, its criterion
-committed at 1005 before any start; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187
-(187h until 1007), designed and waiting on the operator's word.
+**What is running** (the host as of 2026-12-08 09:16): study 190 on 1006 in a folder of its own, read at its bundle of
+08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, designed and waiting on
+the operator's word (`docs/agent/PLAN_1008.md` puts it on 1013).
 
-**1008** (`docs/agent/PLAN_1007.md`; `docs/agent/STUDY_189_READING.md`, "What it says to do", 1). A class keeps its
-number wherever it is read: two readings of two bundles of one folder numbered 189's classes apart (the 68 laws of C1
-at 15:53 were C4 at 06:00, and so in its two dexes), because 998 classed nothing (its dex's class register is
-empty) and a bundle carries none, so `tools/dex.py classes` numbers the classes in the order it meets the laws. A
-reading of a bundle takes its numbers from the bundle's class tables or the register it carries
-(`operations/names.py`), and a reading with no register numbers its classes by when each was first known.
-The Dex page says what the register is doing (classing, a class explored, import, export, a backup) and holds the
-classes (the operator's notes of 2026-12-07: "dex is for classification & consolidation, import & export,
-checkpointing, backups basically, the register, a growing database of all findings reported so far"; "class not
-classed is a valid class, the default starting class"). *Done when* two bundles of one folder, read apart, give every
-class the same number, and the Dex page shows the register's state.
+**1009** (`docs/agent/PLAN_1008.md`; `docs/build_notes/BUILD1008_NOTES.md`, "Seeds over their budget" and "Three rows").
+Three faults that 190's bundle and the operator's screenshots of 2026-12-08 show, each fixed where its rule lives:
 
-**The first message of a new session**: say in one sentence where the plan stands (1007 the handover, 190 running on
-1006; the build in hand), and ask by name for what waits on the operator (`docs/agent/PLAN_1007.md`, its last section):
-study 191's run on the host, 189's blind mapping confirmed, and whether a find should need growth from empty or
-random.
+1. **The budget holds.** A refused size's longer chain (991) is priced from its own seeds' rate
+   (`decisions/engine.py`, `longer_chain_needs`), and its `budget_scale`, `needs / budget`, stretches the size's
+   budget to that price; `decide` returns a decision held at a refused rung (`held_at_a_refused_rung`) before
+   `budget_gate` reads it, so nothing bounds it. 124 runs of 190 went past their size's budget, up to 7.5 times. The
+   other stretches: `merit_budget_scale` (2.0, a law bought on its own reading above the base sizes,
+   `decisions/depth.py`), and `engine.longer_chain_budget_scale` (2.0 in every study design from 173 to 191; a longer
+   chain with no price of its own, the dex check's `buy_longer` and the zone bench take it). The rule (the operator, 2026-12-08 09:49: "whats the point of having
+   a max if its not being respected"): a seed's whole work at a size, its longer chain included, within that size's
+   budget; a seed that needs more stays refused, its rung saying the units of work it needs. The fleet ladder's work
+   column then holds.
+2. **The push runs no seed twice and holds at a refused rung** (C7 of the P0). `operations/push_ladder.py`, `step`,
+   buys the next size once one seed below it has finished, certified or not, and counts only the seeds finished
+   elsewhere (`operations/kept_runs.py`, `elsewhere`): 190's push ran 16,384 on seeds 6 to 8 of
+   `fa75~c06c1966~0efe` that batch 4 had queued 4 s before, and the scouts ran seed 6 again from 64 to 16,384. A seed
+   queued, leased or running elsewhere counts as taken; the push buys a size only above a certified one and orders a
+   refused size's longer chain first; the scouts take the same count.
+3. **A candidate's state ends with its push or scout**: both rows of that law said running (`EXTENDING`) at 07:37:10Z
+   with nothing queued or leased, the push having ended at 07:10:44Z.
 
-## The plan from 1008
+*Done when* in a rehearsal no run goes past its size's budget and each refusal says what it needs, the push buys no size
+above a refused one, no seed is run twice, and no row says running with nothing queued or leased. If the operator
+chooses to keep the longer chains past the budget instead, 1009 shows them apart: the ladder's work column and the
+rung's words say which runs were priced past the budget and by how much.
 
-`docs/agent/PLAN_1007.md` in full; the numbers go in the order the builds are made; the operator's points of a day come
+**The first message of a new session**: say in one sentence where the plan stands (1008 made, the build in hand), and
+ask by name for what waits on the operator (`docs/agent/PLAN_1008.md`, its last section): the budget held or the
+longer chains shown apart; study 191 on 1013 or now; T1; heals applied at each dex write or by a press; 189's blind
+mapping confirmed; whether a find must grow from empty or random.
+
+## The plan from 1009
+
+`docs/agent/PLAN_1008.md` in full; the numbers go in the order the builds are made; the operator's points of a day come
 first; a file is asked for by name, a command never.
 
 | build | what | done when |
 |---|---|---|
-| 1002 to 1006 | the plan from 1002 (`docs/agent/PLAN_1002.md`): one dex shape, the dispute protocol, classing by knockout first, the fleet's order, Home the blind map | made |
-| 1007 | **The handover**, with 189's overnight reading; a study is a number | made: `docs/agent/STUDY_189_READING.md`, `docs/agent/PLAN_1007.md`, study 191 |
-| 1008 | **A class keeps its number; the Dex page the register** | two bundles of one folder read apart agree on every class's number |
-| 1009 | **Top takes the Explorer**: paused seeds, 100 to 10,000 rows a page, one dex column, stale flags by UTC | the Explorer's page gone |
-| 1010 | **189 and healed 187 merged**, each class's centre and boundaries | the merged dex written, on the operator's word |
-| 1011 | **Predicting before running**: a let-through that learns, every action's time said before it runs | |
+| 1002 to 1007 | the plan from 1002 (`docs/agent/PLAN_1002.md`) and its handover (`docs/agent/PLAN_1007.md`) | made |
+| 1008 | **The operator's points of 2026-12-08**: Which laws and the start table gone, the fleet's hour under Now researching, no dropdown closed by the tick | made |
+| 1009 | **The budget holds; the push and the scouts run no seed twice** | no run past its budget, no seed run twice, no stale running |
+| 1010 | **Refused, said in every export**; `gsd-dex-4` freed | no table named readings holds an uncertified number without saying why |
+| 1011 | **The certificate audited** on a random sample of 190's certified seeds | a judged reading |
+| 1012 | **A class keeps its number; the Dex page the register** | two bundles of one folder agree on every class's number |
+| 1013 | **Dex v4** | a v4 dex written and read back field for field; 187 and 190 converted |
+| 1014 | **Past chains replayed onto a time grid; the packing pre-check** | replays bit-identical; the pre-check's reading committed |
+| 1015 | **189 and healed 187 merged in v4**, or **Top takes the Explorer** | the merged dex written, or the Explorer's page gone |
+| 1016 | **The handover** | a cold context starts at 1017 |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
@@ -59,7 +76,8 @@ operator, 2026-12-07 09:55) no new mechanism beside one that exists: the old one
 record can say it (the operator, 19:20); every part made extensible and portable where it is meaningful (19:14); one
 table of a campaign's parts; a session that can push opens the pull requests (above); a study is never read on another
 criterion than the one committed before its run; a study is a number (1007); the gate's time is not cut yet (966's
-notes); no queued run waits on an idle fleet (998: a mode leads, it never bars).
+notes); no queued run waits on an idle fleet (998: a mode leads, it never bars); a region the page redraws is patched
+in place (1008).
 
 ## Reading a study's bundle
 

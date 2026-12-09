@@ -1342,23 +1342,10 @@ check('the landscape is never shorter than the plot floor plus its chrome, the f
   }
 });
 
-check('the filters lead above the row, so the landscape and the Top 100 beside it keep their height (872)', () => {
-  const variables = rootVariables(1720);
-  const row = winning('.hero', 'height', 1720);
-  const short = resolveLength(row, { ...variables, '--gsd-filter-h': '100px' });
-  const tall = resolveLength(row, { ...variables, '--gsd-filter-h': '160px' });
-  if (tall !== short) throw new Error(`the row moved ${tall - short}px for 60px more of filters above it`);
+check('1008: no filter panel under the hero: the Top 100 fills the row beside the landscape', () => {
   if (winning('.heroaside>.panel', 'height', 1720) !== '100%') throw new Error('the Top 100 does not fill the row');
-  const panel = getElementById('filterPanel');
-  panel.getBoundingClientRect = () => ({ width: 1300, height: 141, left: 0, top: 0 });
-  sandbox.GSD_APP.measureFilterHeight(panel);
-  const published = documentStub.documentElement.style.getPropertyValue('--gsd-filter-h');
-  if (published !== '141px') throw new Error(`--gsd-filter-h is "${published || 'unset'}" after measuring 141px`);
-  panel.getBoundingClientRect = () => ({ width: 1300, height: 0, left: 0, top: 0 });
-  sandbox.GSD_APP.measureFilterHeight(panel);
-  if (documentStub.documentElement.style.getPropertyValue('--gsd-filter-h') !== '141px') {
-    throw new Error('a zero measurement clobbered the filters\' height');
-  }
+  if ('--gsd-filter-h' in rootVariables(1720)) throw new Error('Which laws left Home at 1008, its height with it');
+  if ('measureFilterHeight' in sandbox.GSD_APP || 'renderFilters' in sandbox.GSD_APP) throw new Error('Which laws is still drawn');
 });
 
 check('the hero row still follows the header when the header is the binding term', () => {
@@ -4019,14 +4006,8 @@ check('672: the MEM BW tile says what it reads, and what a run of zeros usually 
 const asyncChecks = [];
 function checkAsync(label, fn) { if (bootPath === '/') asyncChecks.push([label, fn]); }
 
-checkAsync('1006: Home reads each start of the blind draw size by size and the fleet’s last hour, and a start’s name keeps the map to the laws scored at it', async () => {
-  const app = sandbox.GSD_APP, sys = sandbox.GSD_SYSTEM, originalGet = sys.getJson, was = app.campaign;
-  const cell = (chains, empty, median, p90, moves, degree) => ({ chains, empty_share: empty, seconds_median: median, seconds_p90: p90,
-    seconds_total: chains * median, moves_median: moves, mean_degree_median: degree });
-  const starts = { contract: 'gsd-start-table-1', said: 'each start of the blind draw', starts: ['empty', 'square'], sizes: [64, 256],
-    cells: { empty: { 64: cell(10, 0.3, 0.42, 1.5, 6400, 2.5) },
-             square: { 64: cell(10, 0, 1.2, 2.5, 6400, 4.0), 256: cell(4, 0, 12, 20, 25600, 4.01) } },
-    memory: { 64: { seeds: 10, median_bytes: 52000000, most_bytes: 60000000 } }, campaigns: ['1'] };
+checkAsync('1008: Home draws no start table, and the fleet’s last hour reads across the page, its parts side by side', async () => {
+  const app = sandbox.GSD_APP, sys = sandbox.GSD_SYSTEM, originalGet = sys.getJson;
   const parts = ["a press of the operator's", 'the push', 'class work', 'the blind draw'];
   const order = { order: parts, from: '2026-12-08T09:00:00Z', to: '2026-12-08T10:00:00Z',
     core_seconds: { [parts[0]]: 144, [parts[1]]: 0, [parts[2]]: 862, [parts[3]]: 503 },
@@ -4034,46 +4015,32 @@ checkAsync('1006: Home reads each start of the blind draw size by size and the f
     gave: { preempted_fleet_mode: { runs: 2, seconds: 28, said: 'gave its slot to a press or to the work ahead of it' } },
     lost_at_most_seconds: 28, idle_minutes: [], idle_seconds: 39.0 };
   try {
-    sys.getJson = (path) => Promise.resolve(/\/api\/starts$/.test(path) ? starts : /\/api\/fleet-order$/.test(path) ? order : {});
-    await app.refreshStarts(true);
+    if ('refreshStarts' in app || 'renderStarts' in app) throw new Error('the start table is still drawn');
+    sys.getJson = (path) => Promise.resolve(/\/api\/fleet-order$/.test(path) ? order : {});
     await app.refreshFleetOrder(true);
-    const table = getElementById('startTable').innerHTML;
-    for (const want of ['N=64', 'N=256', '0.42 s', '49.6 MiB', 'data-start-pick="square"', 'id=startsMetric']) {
-      if (!table.includes(want)) throw new Error(`the starts table lacks ${want}: ${table}`);
-    }
-    getElementById('startTable').dispatch('change', { target: { id: 'startsMetric', value: 'empty_share' } });
-    if (!getElementById('startTable').innerHTML.includes('30%')) throw new Error(`the measure chosen is not shown: ${getElementById('startTable').innerHTML}`);
-    getElementById('startTable').dispatch('change', { target: { id: 'startsMetric', value: 'seconds_median' } });
     const fleet = getElementById('fleetOrder').innerHTML;
-    for (const want of ['the blind draw', '57%', 'gave their slots up: 2 gave its slot to a press', 'no whole minute with a run queued and none running; 39 s in all']) {
+    for (const want of ['the blind draw', '57%', 'gave their slots up: 2 gave its slot to a press',
+                        'no whole minute with a run queued and none running; 39 s in all', 'class=fleet-order-row']) {
       if (!fleet.includes(want)) throw new Error(`the fleet's hour lacks ${want}: ${fleet}`);
     }
-    app.campaign = 'study';
-    app.clearFilters();
-    const law = (id, chain) => ({ candidate_id: id.padEnd(64, '0'), group: 'A', law_score: { score: 1, chain } });
-    const shown = () => [law('a', 'square'), law('b', 'empty')].filter((p) => app.homeFilterPasses(p)).map((p) => p.candidate_id[0]).join('');
-    getElementById('startTable').dispatch('click', { target: { closest: () => ({ dataset: { startPick: 'square' } }) } });
-    if (app.homeFilter.start !== 'square' || shown() !== 'a') throw new Error(`the square start kept ${shown()}`);
-    getElementById('startTable').dispatch('click', { target: { closest: () => ({ dataset: { startPick: 'square' } }) } });
-    if (app.homeFilter.start !== '' || shown() !== 'ab') throw new Error(`a second click left ${app.homeFilter.start} on`);
-    if (!getElementById('startTable').innerHTML.includes('data-size-pick="256"')) throw new Error('a cell is not a control');
-    getElementById('startTable').dispatch('click', { target: { closest: () => ({ dataset: { startPick: 'square', sizePick: '256' } }) } });
-    if (app.homeFilter.start !== 'square' || app.homeFilter.deepest !== '256') throw new Error(`a cell chose ${app.homeFilter.start} ${app.homeFilter.deepest}`);
-    getElementById('startTable').dispatch('click', { target: { closest: () => ({ dataset: { startPick: 'square', sizePick: '256' } }) } });
-    if (app.homeFilter.start !== '' || app.homeFilter.deepest !== '') throw new Error('a second click on the cell left it chosen');
+    const head = (fleet.match(/<thead>([\s\S]*?)<\/thead>/) || ['', ''])[1];
+    const heads = (head.match(/<th>(.*?)<\/th>/g) || []).map((h) => h.replace(/<\/?th>/g, ''));
+    if (heads.join('|') !== ['the order, first to last', 'a press of the operator&#39;s', 'the push', 'class work', 'the blind draw'].join('|')) {
+      throw new Error(`the parts are not side by side in one row, in the order: ${heads.join('|')}`);
+    }
+    const rows = (fleet.match(/<tbody>([\s\S]*?)<\/tbody>/) || ['', ''])[1].split('</tr>').filter((r) => r.includes('<td'));
+    if (rows.length !== 2 || !rows[0].includes('<th>core-seconds</th>') || !rows[1].includes('<th>share</th>')
+        || !rows[0].includes('862 s') || !rows[1].includes('33%')) throw new Error(`two rows, the seconds and the shares: ${rows.join(' / ')}`);
+    if (!app.LIVE_HOSTS.includes('fleetOrder')) throw new Error('the fleet’s hour is redrawn whole on every tick, not patched in place');
     sys.getJson = () => Promise.resolve({});
-    await app.refreshStarts(true);
     await app.refreshFleetOrder(true);
-    if (!/no chain of the blind draw has ended yet/.test(getElementById('startTable').innerHTML)) throw new Error('an empty table is not said');
     if (!/no run in the hour/.test(getElementById('fleetOrder').innerHTML)) throw new Error('an empty hour is not said');
   } finally {
     sys.getJson = originalGet;
-    app.clearFilters();
-    app.campaign = was;
   }
 });
 
-check('1006: a law the dex has classed leaves the Top 100 unless it is asked back, and the blind map leaves the other groups aside', () => {
+check('1006: a law the dex has classed leaves the Top 100, and the blind map leaves the other groups aside', () => {
   const app = sandbox.GSD_APP, sys = sandbox.GSD_SYSTEM, was = app.campaign, held = app.landscape, before = sys.classOf;
   const law = (id, group, score) => ({ candidate_id: id.padEnd(64, '0'), campaign_id: '1', group, law_score: { score } });
   try {
@@ -4081,13 +4048,12 @@ check('1006: a law the dex has classed leaves the Top 100 unless it is asked bac
     app.campaign = 'study';
     app.landscape = { campaign_id: 'study', top_candidates: [law('a', 'A', 3), law('b', 'A', 9), law('c', 'N', 5)],
                       counts: { measured_candidates: 3 }, blind_counts: { measured_candidates: 2 } };
-    app.clearFilters();
     const top = () => app.wholeTop().map((p) => p.candidate_id[0]).join('');
     if (top() !== 'a') throw new Error(`the blind map with classed laws aside kept ${top()}`);
     if (app.landChainCounts().measured_candidates !== 2) throw new Error('the map\u2019s counts are not the blind batches\u2019');
     app.landscape.blind_batches = ['1'];
     const unmarked = (c) => ({ candidate_id: 'z'.padEnd(64, '0'), campaign_id: c, group: '' });
-    if (!app.homeFilterPasses(unmarked('1')) || app.homeFilterPasses(unmarked('6'))) {
+    if (!app.blindScope(unmarked('1')) || app.blindScope(unmarked('6'))) {
       throw new Error('a law with no group is placed by its campaign among the blind batches or not');
     }
     app.studyNowData = { campaigns: [{ campaign_id: '1', design_kind: 'blind', study_batch: true }, { campaign_id: '6', group: 'N' }] };
@@ -4095,15 +4061,9 @@ check('1006: a law the dex has classed leaves the Top 100 unless it is asked bac
     if (fact('1').group !== 'A' || fact('6').group !== 'N' || fact('9').group !== '') {
       throw new Error(`a law not on the map yet carries its campaign's group letter: ${JSON.stringify([fact('1').group, fact('6').group, fact('9').group])}`);
     }
-    if (!app.homeFilterPasses(fact('1')) || app.homeFilterPasses(fact('6'))) throw new Error('the blind map keeps the fleet ladder\u2019s blind laws alone');
+    if (!app.blindScope(fact('1')) || app.blindScope(fact('6'))) throw new Error('the blind map keeps the fleet ladder\u2019s blind laws alone');
     app.studyNowData = null;
-    app.chooseFilter({ target: { id: 'filterClassed', checked: true, dataset: {} } });
-    if (top() !== 'ba') throw new Error(`classed laws asked back kept ${top()}`);
-    app.chooseFilter({ target: { id: 'filterEveryGroup', checked: true, dataset: {} } });
-    if (top() !== 'bca') throw new Error(`every group kept ${top()}`);
-    if (app.landChainCounts().measured_candidates !== 3) throw new Error('every group counts every batch');
-    app.chooseFilter({ target: { id: 'filterClassed', checked: false, dataset: {} } });
-    app.chooseFilter({ target: { id: 'filterEveryGroup', checked: false, dataset: {} } });
+    if ('chooseFilter' in app || 'homeFilter' in app) throw new Error('1008: Which laws left Home, and with it the ticks that brought these laws back');
   } finally {
     sys.classOf = before;
     app.landscape = held;
@@ -5170,56 +5130,8 @@ check('a reading one seed of three gave is drawn faint and says what the larger 
   sandbox.GSD_APP.drawLandscape([point]);
 });
 
-check('one set of filters picks the laws of the landscape and the Top 100 by kind, map region, group, batch and settling', () => {
-  const app = sandbox.GSD_APP;
-  const point = (id, kind, group, batch, score, region, settled) => ({
-    candidate_id: id.padEnd(64, '0'), campaign_id: batch, kind, group, batch, region,
-    settled_probes: settled ? ['d_s'] : [], law_score: { score, to_n: 16384, top_n: 16384 } });
-  const points = [
-    point('a', 'still', 'A', '1', 1, null, true), point('b', 'made', 'A', '1', 19, null, true),
-    point('c', 'small_world', 'B', '11', 21, { of: 'c'.padEnd(64, '0'), state: 'mapping', kind: null }, true),
-    point('d', 'ring', 'B', '11', 9, { of: 'x'.padEnd(64, '0'), state: 'known', kind: 'ring' }, false),
-    point('e', null, 'A', '2', 0, null, false)];
-  const was = app.campaign;
-  app.campaign = 'study';
-  app.clearFilters();
-  const keep = () => points.filter((p) => app.homeFilterPasses(p)).map((p) => p.candidate_id[0]).join('');
-  app.renderFilters(points);
-  if (keep() !== 'abe' || !getElementById('homeFilters').innerHTML.includes('<b>3</b> of 5 laws: the blind draw')) {
-    throw new Error(`1006: Home is the blind map, the study's other groups aside: kept ${keep()}`);
-  }
-  app.chooseFilter({ target: { id: 'filterGroup', value: 'B', dataset: {} } });
-  if (keep() !== 'cd') throw new Error(`a group chosen shows that group whatever the blind map says: kept ${keep()}`);
-  app.clearFilters();
-  app.chooseFilter({ target: { id: 'filterEveryGroup', checked: true, dataset: {} } });
-  app.renderFilters(points);
-  const drawn = getElementById('homeFilters').innerHTML;
-  if (layoutDump) layoutDump.set('homeFilters', [drawn]);
-  for (const want of ['still lattice 1', 'small world 1', 'not read yet 1', 'B, map', 'C11', '<b>5</b> of 5 laws: every law of the study']) {
-    if (!drawn.includes(want)) throw new Error(`the panel does not show "${want}": ${drawn}`);
-  }
-  app.chooseFilter({ target: { dataset: { filterKind: 'still' }, checked: false } });
-  if (keep() !== 'bcde') throw new Error(`hiding still kept ${keep()}`);
-  app.chooseFilter({ target: { id: 'filterGroup', value: 'B', dataset: {} } });
-  if (keep() !== 'cd') throw new Error(`group B kept ${keep()}`);
-  app.chooseFilter({ target: { id: 'filterRegion', value: 'known', dataset: {} } });
-  if (keep() !== 'd') throw new Error(`a known region kept ${keep()}`);
-  app.clearFilters();
-  app.chooseFilter({ target: { id: 'filterKind', value: 'small_world', dataset: {} } });
-  if (keep() !== 'c') throw new Error(`one kind kept ${keep()}`);
-  app.clearFilters();
-  app.chooseFilter({ target: { id: 'filterSettled', value: 'unsettled', dataset: {} } });
-  app.chooseFilter({ target: { id: 'filterBatch', value: '2', dataset: {} } });
-  if (keep() !== 'e') throw new Error(`batch 2, not settled, kept ${keep()}`);
-  app.renderFilters(points);
-  if (!getElementById('homeFilters').innerHTML.includes('<b>1</b> of 5 laws: campaign C2, not settled')) throw new Error('the line does not say what is chosen');
-  app.clearFilters();
-  if (app.homeFilter.off.size || app.homeFilter.kind) throw new Error('clear left a filter on');
-  app.chooseFilter({ target: { id: 'filterEveryGroup', checked: false, dataset: {} } });
-  app.campaign = was;
-});
 
-check('with a filter on, the selection\u2019s ladder counts the laws the filters keep and the fleet\u2019s work stays whole (872)', () => {
+check('the selection\u2019s ladder counts the laws read at each size and the fleet\u2019s work stays whole (872)', () => {
   const app = sandbox.GSD_APP;
   const id = (c) => c.padEnd(64, '0');
   const row = (c, kind, top) => ({ candidate_id: id(c), campaign_id: '1', kind, law_score: { score: 3, to_n: top, top_n: top }, settled_probes: [] });
@@ -5232,7 +5144,6 @@ check('with a filter on, the selection\u2019s ladder counts the laws the filters
     ['1', id('b'), [64, 4096, 16384, 65536], 'waiting', null, 65536, null, 3, 65536],
     ['1', id('c'), [64, 4096, 16384], 'under way', null, 4096, 65536, 3, 16384],
     ['1', id('d'), [64], 'settled', 'empty', 64, null, 0, null]] };
-  app.clearFilters();
   app.renderSelection();
   let html = getElementById('rungLadder').innerHTML;
   for (const want of ['>broke<', '>no d<', '>known<', '>cost<', '>total<', '>cut<', '>stopped by rule<', '>candidates<', 'N=65536', 'N=4096']) {
@@ -5250,18 +5161,6 @@ check('with a filter on, the selection\u2019s ladder counts the laws the filters
   const reached = (h, n) => (h.match(new RegExp(`N=${n}</code></td><td class="num g-cand">(?:<b>)?(\\d+)`)) || [])[1];
   if (reached(html, '64') !== '4' || reached(html, '16384') !== '3') throw new Error(`every law reached 64 and three 16,384: ${html}`);
   if (!/N=4096<\/code>[\s\S]*?>939</.test(html)) throw new Error(`the fleet\u2019s graphs at 4,096 are not in the box: ${html.slice(0, 900)}`);
-  app.chooseFilter({ target: { id: 'filterKind', value: 'made', dataset: {} } });
-  app.renderSelection();
-  html = getElementById('rungLadder').innerHTML;
-  const stops = (h, n) => [...((h.split(`N=${n}</code>`)[1] || '').split('</tr>')[0]).matchAll(/<td class="num g-stop">(.*?)<\/td>/g)].map((m) => m[1]).slice(0, 5);
-  if (reached(html, '64') !== '2' || stops(html, 16384).some((c) => c !== '<span class=muted>0</span>')) throw new Error(`the made laws alone: ${html}`);
-  if (!/ladder-table/.test(html) || !/N=4096/.test(html)) throw new Error('the fleet\u2019s work left the box');
-  app.chooseFilter({ target: { id: 'filterScoring', checked: true, dataset: {} } });
-  app.chooseFilter({ target: { id: 'filterDeepest', value: '65536', dataset: {} } });
-  app.renderSelection();
-  html = getElementById('rungLadder').innerHTML;
-  if (reached(html, '64') !== '1') throw new Error(`scoring, made and read to 65,536: one law: ${html}`);
-  app.clearFilters();
   app.landscape = null;
   app.selectionData = null;
 });
@@ -5277,21 +5176,6 @@ check('the study bar counts core-hours and memory held in four parts, whole numb
   if (/\d\.\d/.test(html.replace(/style="[^"]*"/g, '').replace(/title="[^"]*"/g, ''))) throw new Error('a decimal on the bars');
 });
 
-check('with a filter on, the Top 100 is the best laws the filters keep, from every point of the landscape', () => {
-  const app = sandbox.GSD_APP;
-  const row = (id, kind, score) => ({ candidate_id: id.padEnd(64, '0'), campaign_id: '1', kind,
-    law_score: { score, to_n: 16384 }, settled_probes: [] });
-  app.campaign = '1';
-  app.landscape = { campaign_id: '1', top_candidates: [row('t', 'still', 30)],
-                    dimension_points: [row('t', 'still', 30), row('u', 'ring', 7), row('v', 'made', 12)] };
-  app.clearFilters();
-  if (app.filteredTop().map((r) => r.candidate_id[0]).join('') !== 't') throw new Error('no filter changed the Top 100');
-  app.chooseFilter({ target: { dataset: { filterKind: 'still' }, checked: false } });
-  const kept = app.filteredTop().map((r) => r.candidate_id[0]).join('');
-  if (kept !== 'vu') throw new Error(`with still hidden the Top 100 reads ${kept}`);
-  app.clearFilters();
-  app.landscape = null;
-});
 
 check('with lattice starts ticked, a frozen or still lattice that scores is drawn at its start, as a changed or kept one', () => {
   const app = sandbox.GSD_APP;
@@ -5313,7 +5197,7 @@ check('with lattice starts ticked, a frozen or still lattice that scores is draw
   app.landscape = null;
 });
 
-check('equal scores in the Top 100 keep one order, campaign then graph number, with or without a filter', () => {
+check('equal scores in the Top 100 keep one order, campaign then graph number', () => {
   const app = sandbox.GSD_APP;
   const row = (cid, g, hash, score) => ({ candidate_id: hash.padEnd(64, '0'), campaign_id: cid, ensemble_code: `G-${g}`,
     kind: 'ring', law_score: { score, to_n: 65536, top_n: 65536 }, settled_probes: [] });
@@ -5321,15 +5205,11 @@ check('equal scores in the Top 100 keep one order, campaign then graph number, w
                 row('3', 7363, '00', 7)];
   app.campaign = 'study';
   app.landscape = { campaign_id: 'study', top_candidates: rows.slice(), dimension_points: rows.slice(), lattice_who: LATTICE_WHO };
-  app.clearFilters();
   const name = (r) => `C${r.campaign_id}-${r.ensemble_code}`;
-  const plain = app.filteredTop().map(name).join(' ');
-  app.chooseFilter({ target: { dataset: { filterKind: 'still' }, checked: false } });
-  const filtered = app.filteredTop().map(name).join(' ');
-  app.clearFilters();
+  const plain = app.wholeTop().map(name).join(' ');
   app.landscape = null;
   const want = 'C1-G-6940 C2-G-64 C6-G-1015 C10-G-5 C3-G-7363';
-  if (plain !== want || filtered !== want) throw new Error(`plain: ${plain}; filtered: ${filtered}`);
+  if (plain !== want) throw new Error(`the Top 100 reads ${plain}`);
 });
 
 checkAsync('the System page shows the groups and the system CPUs and sets them behind the admin link', async () => {
@@ -5509,6 +5389,14 @@ check('shared table and formatting policies preserve their distinct boundaries',
   const kept=S.tableFilter(rows,{k:r=>r.k},{k:' C '});if(kept.length!==1||kept[0].k!=='c')throw Error('filter');
   const live=S.progressState(8,10,{typical:5}),done=S.progressState(1,10,{ended:{cls:'done'}}),failed=S.progressState(2,10,{ended:{cls:'failed'}});
   if(live.cls!=='overdue'||live.fraction!==0.8||done.fraction!==1||failed.fraction!==0.2)throw Error('progress policy');
+});
+
+checkAsync('1008: every region a redraw writes a dropdown into is patched in place, so the tick never closes an open one', async () => {
+  const live = new Set(sandbox.GSD_APP.LIVE_HOSTS);
+  const loose = [...elements.values()].filter((el) => el.id && /<select\b/i.test(String(el.innerHTML || '')) && !live.has(el.id))
+    .map((el) => el.id);
+  if (loose.length) throw new Error(`redrawn whole, so an open dropdown closes at the next tick: ${loose.join(', ')}`);
+  if (!live.has('fleetOrder') || live.has('startTable') || live.has('homeFilters')) throw new Error(`the live regions: ${[...live].join(', ')}`);
 });
 
 (async () => {

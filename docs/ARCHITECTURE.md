@@ -629,7 +629,7 @@ have none and seconds from the size where most of the laws still running have on
 full cost growing smoothly: in study 174 (06:26Z, campaign 1) 0 ms, 30 ms, 0.2 s, 1.1 s, 6.4 s and 29 s from 64 to
 65,536, about five times for four times the nodes. The ladder's headers keep to one short line (787), so this lives
 here; splitting the time into "read" and "refused" needs the probe's verdict stored beside its time, a schema change,
-planned with the fleet ladder under the filters.
+not yet planned.
 
 A stop does not wait for a boundary: a pause, a shutdown or a lane yield writes `<staging>/stop`; both engines look at
 most every `STOP_CHECK_SECONDS` (4), stop after the current move and return a checkpoint inside the segment
@@ -882,7 +882,8 @@ a campaign of fewer than a hundred laws lists every one (the standing controls' 
 blind (design kind `blind`, or a study batch with no kind) and zoned (seeded, the focus's neighbours, seeds and depth,
 a map), each side its share, laws, graphs (bought and done), scoring laws (`high_score.scoring`, from the campaign's
 cached landscape), what runs, is queued and is left; the standing controls (`campaign-standing-controls`) a tick with
-their verdict. A click reads every blind batch in the panels below; one batch is chosen in the filter panel.
+their verdict. A click reads every blind batch in the panels below; one batch alone is read by choosing it on the
+Campaigns page (1008 took Home's filter panel out).
 
 **How old Home's numbers may be** (`services/api/freshness.py`, 860). The overview is rebuilt in the API every refresh
 period (one tick) when a poll finds it due; the study's view answers with the oldest of its batches' snapshots, each
@@ -2099,22 +2100,28 @@ campaign's attempts (wall seconds, and peak bytes times wall seconds) into the p
 `study_design.group` (blind A, seeded N), and the system's part as the host's from `resource_telemetry` (CPU share times
 seconds times cores; memory in use times seconds) less the workers'.
 
-**Home is the blind map** (1006, `observability/start_table.py`, `gsd-start-table-1`). In the study's view Home
-reads the campaigns of group A alone (`app.js` `blindScope`, `blindScopeOn`): the landscape's points, the counts above
-it (`study_scope.merge_landscapes` adds `blind_counts` and `blind_batches` from each batch's landscape, which carries
-its `group`), the Top 100 (`wholeTop`), the chosen-laws line and the fleet ladder's candidates and stopped laws
-(`selectionKeep`). **every group** under Which laws, a group or a campaign chosen there, or a campaign chosen in the
-header lifts it. A law the dex has classed (`GSD_SYSTEM.classOf`, from `/api/names`) leaves the Top 100 unless **laws
-already classed** is ticked. `GET /api/starts` (`readings_route`, kept five minutes by its own `AnswerCache`,
-`STARTS`) is `start_table.reading`: two grouped queries, `CELLS` over `chain_runs` (a run that ran, by start and size:
-chains, ended empty, a chain's seconds at the median and 90th percentile by `percentile_disc` and in all, the median
-moves and final edges) and `MEMORY` (each done seed's last whole attempt's peak, as the bundle's chains table takes
-it), shaped by `table_of` in `conditions.ORDER` with the given start said random. `of_bundle` reads the same table
-from a bundle's chains rows (`cells_of`, `memory_of`, `disc` taking the lower middle value as `percentile_disc`
-does). Home draws one measure at a time; a start's name sets the filter `start` (the laws whose `law_score.chain` is
-that start), a cell sets it with `deepest`. `GET /api/fleet-order` (`fleet_order_now`) is 1005's
-`fleet_order.reading` over the hour to now, from `rows.runs(since=...)`: the jobs still queued, created in the hour,
-or with an attempt ended in it or running, each with all its attempts, so its queue and run intervals are whole.
+**Home is the blind map** (1006; its controls taken out at 1008). In the study's view Home reads the campaigns of
+group A alone (`app.js` `blindScope`, `blindScopeOn`): the landscape's points, the counts above it
+(`study_scope.merge_landscapes` adds `blind_counts` and `blind_batches` from each batch's landscape, which carries its
+`group`), the Top 100 (`wholeTop`) and the fleet ladder's candidates and stopped laws (`selectionKeep`). A campaign
+chosen on the Campaigns page reads that campaign alone. A law the dex has classed (`GSD_SYSTEM.classOf`, from
+`/api/names`) is left out of the Top 100; its class holds it on the Dex page. Since 1008 Home has no Which laws panel
+and no table per start (the operator, 2026-12-08 09:46: the panel "can now be removed"; the table "isn't what I
+wanted, get rid of that entire table"): `GET /api/starts` and the folder's grouped reading behind it are gone, and
+`observability/start_table.py` keeps the bundle's reading alone (`of_bundle`, `cells_of`, `memory_of`, `disc`), which
+`tools/start_table.py` prints. `GET /api/fleet-order` (`fleet_order_now`) is 1005's `fleet_order.reading` over the hour
+to now, from `rows.runs(since=...)`: the jobs still queued, created in the hour, or with an attempt ended in it or
+running, each with all its attempts, so its queue and run intervals are whole. Home draws it across the page under
+Now researching (1008), the parts of the order side by side.
+
+**A region the page redraws is patched in place** (930, made the rule at 1008): `app.js`'s `LIVE_HOSTS` names every
+region whose `innerHTML` a redraw writes on the page's tick or after a server's answer, and `GSD_SYSTEM.liveHost`
+turns its `innerHTML` setter into `patchHtml`, which keeps each node whose markup did not change, a dropdown, a box or a
+field with its focus and its value among them. A region written whole replaces its nodes, and a dropdown open in it
+closes at the next tick: the start table's measure chooser did, within four seconds, on a desktop and on a phone
+(the operator, 09:46). `tests/ui/dashboard_smoke.js` holds that no region the smoke draws a dropdown into is written
+whole, and `tests/ui/live_select_check.js` that in a browser a focused dropdown keeps its node and its focus through a
+redraw of a patched region, and loses them in one written whole.
 
 **A law's code** (871, `operations/law_code.py`): `S<study>C<campaign>G<graph>`, the study of the campaign's design,
 the campaign and the number of the law's first graph in it (`MIN(graph_ordinal)`, as the ensemble code); where no

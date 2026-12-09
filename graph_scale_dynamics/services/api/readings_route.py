@@ -9,13 +9,12 @@ from graph_scale_dynamics.observability.two_chains import stopping_numbers, two_
 from graph_scale_dynamics.operations import focus
 from graph_scale_dynamics.research.what_happened import law_story
 from graph_scale_dynamics.services.api import focus_route, gate_route, selection_route, study_route
-from graph_scale_dynamics.services.api.answer_cache import ANSWERS, AnswerCache
+from graph_scale_dynamics.services.api.answer_cache import ANSWERS
 
 PREFIXES = (["api", "structure"], ["api", "gate"], ["api", "study-bundles"], ["api", "runtime-imports"],
             ["api", "curves"], ["api", "focus"], ["api", "selection-ladder"], ["api", "study-hours"], ["api", "names"],
-            ["api", "starts"], ["api", "fleet-order"])
+            ["api", "fleet-order"])
 BLOBS_ROOT = None
-STARTS = AnswerCache(seconds=300.0, entries=8)
 CURVES_MAX_BYTES = 64 * 1024 * 1024
 
 
@@ -194,12 +193,6 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             with Repo(db_path) as repo:
                 return names(repo)
         return handler._json(ANSWERS.answer(("names", db_path), compute))
-    if parts[1] == "starts":
-        def table() -> dict:
-            from graph_scale_dynamics.observability import start_table
-            with Repo(db_path) as repo:
-                return start_table.reading(repo)
-        return handler._json(STARTS.answer(("starts", db_path), table))
     if parts[1] == "fleet-order":
         def order() -> dict:
             with Repo(db_path) as repo:

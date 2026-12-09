@@ -1,23 +1,24 @@
-# Handoff: the state of GSD at build 1007
+# Handoff: the state of GSD at build 1008
 
-What is true now, for a context that has just opened this archive (the host's state as of 2026-12-08 07:10: study 190
-started on 1006; study 189 read at its bundle of 06:00:18Z). Each fact has one home; the last section says where.
+What is true now, for a context that has just opened this archive (the host's state as of 2026-12-08 09:16: study 190
+on 1006, read at its bundle of 08:04:07Z; study 189 read at its bundle of 06:00:18Z). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## In five minutes (written at 1007, the handover, for a context that opens this archive cold)
+## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1008)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). A law is a few weighted terms of a graph's local structure
 under Metropolis moves, run from eight starts (empty, random and six lattices) at sizes 64 to 65,536 and read by its
 probes. Since 2026-12-07 16:57 the foundations come first: a dex that can import, review, heal, append and share its
-readings, and classes in place of zones (`docs/agent/PLAN_1007.md`).
+readings, and classes in place of zones; since 2026-12-08 the P0's gaps close first (`docs/agent/PLAN_1008.md`).
 
 **What the data says now** (`docs/agent/STUDY_189_READING.md`, 189's bundle of 2026-12-08T06:00:18Z, 17.4 hours on
 998): the fleet never stalled; half its engine time went to mapping the neighbourhoods of frozen laws, which 1004
 parks; no law grows 2, 3 or 4 dimensions from nothing (855 of 866 finds score on a start they kept, seven make lines);
 835 laws in 27 classes, every class's words held as the data grew, its number not from one reading of a bundle to the
-next (first in 1008).
+next (1012). 190's bundle of 08:04:07Z (1008's notes): no first run went past its size's budget and 124 longer chains
+did, up to 7.5 times, which 1009 stops; one law ran in three campaigns, some of its seeds twice.
 
 **The rules that hold, newest last** (each build's notes say how). Refuse, never flag: a reading exists only where
 every seed of it is certified, and every reading made before 989 is unverified prior (`docs/agent/CERTIFIED_READINGS.md`).
@@ -26,19 +27,22 @@ law is named `C<n> ffff~ffffffff~ffff` (998). Every law of a dex is classed from
 protocol writes each law's decision into its trail, and `tools/dex.py heal` reads a record against a folder that ran
 it again (1003). A law is classed before anything runs around it, a frozen one parked (1004). The fleet's order is
 said once and read from its runs: a press of the operator's, the push, class work, the blind draw on what is left
-(1005). Home is the blind map, a table per start and size its controls (1006). A study is a number: the heal of dex
+(1005). Home is the blind map (1006), with no control of its own and the fleet's last hour under Now researching; a
+region the page redraws is patched in place, so no tick closes an open dropdown (1008). A study is a number: the heal of dex
 187 is study 191 (1007). How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
-**What runs** (the host as of 2026-12-08 07:10). Study 190 on 1006, in a folder of its own: 189's design classed first
-(`study_190_design.json`, P1 to P10 committed before any start, read by `tools/study_190_reading.py`). Study 189 on 998
+**What runs** (the host as of 2026-12-08 09:16). Study 190 on 1006, in a folder of its own: 189's design classed first
+(`study_190_design.json`, P1 to P10 committed before any start, read by `tools/study_190_reading.py`), its last
+bundle of 08:04:07Z. Study 189 on 998
 in `/data/projects/GSD/189/main` (its bundle resumed its fleet at 06:00:14Z; whether it runs on is the operator's).
 Study 191, the heal of dex 187, waits on their word, in a folder of its own and never in 189's. 188 stopped at
 10:15:27Z on 2026-12-07; 187 at 21:47:08Z on 2026-12-06, its folder and scratch kept until its dex is healed.
 
-**The plan from here: `docs/agent/PLAN_1007.md`**: a class that keeps its number and the Dex page as the register
-(1008), Top with the Explorer (1009), 189 and healed 187 merged on the operator's word (1010), predicting before running
-(1011). No dex goes into 189's import folder until the operator says its blind mapping is confirmed.
+**The plan from here: `docs/agent/PLAN_1008.md`**: the budget holds and the push runs no seed twice (1009), refusals
+said in every export (1010), the certificate audited (1011), a class that keeps its number (1012), dex v4 (1013), past
+chains replayed and the packing pre-check (1014), 189 and healed 187 merged or Top with the Explorer (1015), the
+handover (1016). No dex goes into 189's import folder until the operator says its blind mapping is confirmed.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat; two gates at once (`docs/agent/ENVIRONMENT.md`, section 9); points come
@@ -51,8 +55,8 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1007 the handover, 190 running on 1006,
-the build in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1007.md`, the last section).
+**The first message of a new session**: one sentence on where the plan stands (1008 made, 190 running on 1006,
+the build in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1008.md`, the last section).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -258,8 +262,11 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **Study 191**, the heal of dex 187: when it runs on the host, in a folder of its own.
-* **189**: whether its blind mapping is confirmed, for the merge (1010), and whether it runs on.
+* **The budget** (1009): a seed's whole work held within its size's budget, as recommended, or the longer chains kept
+  past it and shown apart.
+* **Study 191**, the heal of dex 187: on 1013, so the healed dex is the first of contract 4, or now; in a folder of
+  its own. **T1**, S187-Z13-G0 to 262,144, pressed in 191's folder once its law reads again.
+* **189**: whether its blind mapping is confirmed, for the merge (1015), and whether it runs on.
 * **The score**: it credits a start kept (855 of 866 of 189's finds); whether a find should need growth from empty or
   random is theirs to decide, and a score changes on their word alone.
 * The questions asked before 1007, most answered or overtaken: `docs/agent/HANDOFF_STORY.md`, "What waited at 1006";
@@ -274,7 +281,8 @@ Builds go on without them while nothing waits on them.
 | the project on one page, in the operator's words | `docs/WHERE_WE_ARE.md` |
 | where the project is heading: zones, their behaviour, how one is mapped | `docs/agent/ZONE_MAP.md` |
 | the next build, how to make and release one | `docs/agent/NEXT_BUILD.md` |
-| the plan from 1008, and what waits on the operator | `docs/agent/PLAN_1007.md` |
+| the plan from 1009, and what waits on the operator | `docs/agent/PLAN_1008.md` |
+| the plan from 1008 as it stood at the handover of 1007 | `docs/agent/PLAN_1007.md` |
 | study 189 read at 1007: where its fleet's time went, its classes, what it says to do | `docs/agent/STUDY_189_READING.md` |
 | study 187 read and judged: the files, the command, what is not a fault, what 984 read | `docs/agent/STUDY_187_READING.md` |
 | the plan from 990: certified readings first, then the plan approved on 2026-12-06 | `docs/agent/PLAN_990.md` |

@@ -46,20 +46,5 @@
     return bar(h.core_hours,'core-h',h.names,`core-hours, counted from every attempt’s wall time (one worker one core): blind (A), the focus’s neighbours, seeds and seeded laws (N), the push (D), and the system’s own use, the host’s total less the workers’ (the laws of known answer a folder was given before 1001 among it); ${read}`)
       +bar(h.memory_gib_hours,'GiB-h',h.names,`memory held over time: each attempt’s peak memory times its wall time, in GiB-hours, the same four parts; the system’s is the host’s memory in use less the workers’; ${read}`);
   }
-  function chosen(filter,kept,total,names){
-    const f=filter||{},said=[];
-    if(f.blind)said.push('the blind draw');
-    if(f.kind)said.push(`kind ${(names||{})[f.kind]||f.kind}`);
-    else if(f.off&&f.off.size)said.push(`every kind but ${[...f.off].map(k=>(names||{})[k]||k).join(', ')}`);
-    if(f.group)said.push(`group ${f.group}`);
-    if(f.batch)said.push(`campaign C${f.batch}`);
-    if(f.region)said.push({new:'not in a region yet',mapping:'in a region being mapped',known:'in a known region'}[f.region]||f.region);
-    if(f.settled)said.push(f.settled==='settled'?'settled':'not settled');
-    if(f.scoring)said.push('scoring only');
-    if(f.deepest)said.push(`deepest size at least N=${num(f.deepest)}`);
-    if(f.known)said.push(`known type ${f.known}`);
-    if(f.start)said.push(`scored at the ${f.start} start`);
-    return `<b>${esc(num(kept))}</b> of ${esc(num(total))} laws: ${said.length?esc(said.join(', ')):'every law of the study'}`;
-  }
-  window.GSD_SELECTION={ladder,render,hours,bar,chosen,deepest};
+  window.GSD_SELECTION={ladder,render,hours,bar,deepest};
 })();

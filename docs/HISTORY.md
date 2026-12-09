@@ -2707,6 +2707,20 @@ made; a time without a Z is the operator's local time.
   guidance from our latest study data". 07:17, on the heal written as 187h: "a study is supposed to be just a number
   yes, suddenly having a letter in there is not desired". Made: the handover at 1007 (`docs/agent/PLAN_1007.md`,
   `docs/agent/STUDY_189_READING.md`), the heal of dex 187 study 191, a study id with a letter refused.
+* **The two handovers read against the tree; Home's controls out; a budget is a maximum** (2026-12-08 09:16 to
+  09:52, with study 190's bundle of 08:04:07Z, its dex, and the two handovers of 2026-12-06 as PDFs): 09:16, "can
+  you check whether or not the two attached pdfs their raised issues/items have been properly addressed already yes
+  or no or to what degree in our roadmap? ... propose an updated map for the coming 8 builds with the 9th one being a
+  handover for the next cold agent context". 09:46: "why are there 3 instances of the same law/hash id?"; the start
+  table's dropdown "disappears within 0-4s after opening ... noticed this on mobile being an issue too"; "the
+  'which laws' control panel can now be removed the 'each start size by size' box also isnt what I wanted, get rid
+  of that entire table". 09:49: "why are the seeds still going over the set budget? whats the point of having a max
+  if its not being respected as is clearly show in the fleet table?"; the fleet's last hour "is useful but we want
+  it displayed horizontally under the researching now box instead"; "i assume you can fold in the items I mentioned
+  in that map yourself, thus you may start with building straight away, if i want to steer/adjust ill let you
+  know". 09:52, of the three rows: "the explorer overview was to be retired anyway". Answered: the three rows are
+  one law in three campaigns, with two faults under them (seeds run twice, a state left running); the budget held
+  whole from 1009 unless they say otherwise. Made: 1008 (Home), the plan from 1009 (`docs/agent/PLAN_1008.md`).
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

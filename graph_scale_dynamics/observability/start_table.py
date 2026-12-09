@@ -11,19 +11,7 @@ SAID = ("each start of the blind draw, size by size, read from its chains counte
         "twice, as it cost twice): how many ran, the share that ended with no edge, a chain's seconds (median and 90th "
         "percentile, the lower value where two share the middle) and moves (median), the median chain's mean degree at "
         "its end (twice its edges over N), and a seed's peak memory (its last whole attempt's, one process for all its "
-        "starts, so a size's median over its seeds); the blind campaigns alone, as Home is the blind map")
-CELLS = ("SELECT start, n, COUNT(*) AS chains, SUM(CASE WHEN COALESCE(final_edges, 0) = 0 THEN 1 ELSE 0 END) AS empty, "
-         "percentile_disc(0.5) WITHIN GROUP (ORDER BY seconds) AS seconds_median, "
-         "percentile_disc(0.9) WITHIN GROUP (ORDER BY seconds) AS seconds_p90, SUM(seconds) AS seconds_total, "
-         "percentile_disc(0.5) WITHIN GROUP (ORDER BY moves) AS moves_median, "
-         "percentile_disc(0.5) WITHIN GROUP (ORDER BY final_edges) AS edges_median "
-         "FROM chain_runs WHERE ran AND start IS NOT NULL AND campaign_id IN ({marks}) GROUP BY start, n")
-MEMORY = ("SELECT n, COUNT(*) AS seeds, percentile_disc(0.5) WITHIN GROUP (ORDER BY memory) AS median_bytes, "
-          "MAX(memory) AS most_bytes FROM (SELECT j.n, (SELECT COALESCE(a.peak_pss_bytes, a.peak_uss_bytes, "
-          "a.peak_rss_bytes) FROM attempts a WHERE a.job_id = j.job_id AND a.wall_seconds IS NOT NULL AND "
-          "(a.error_class IS NULL OR a.error_class NOT IN ({interrupted})) ORDER BY a.finished_utc DESC LIMIT 1) "
-          "AS memory FROM jobs j WHERE j.kind = 'simulate' AND j.status = 'done' AND j.campaign_id IN ({marks})) m "
-          "WHERE memory IS NOT NULL GROUP BY n")
+        "starts, so a size's median over its seeds); the blind campaigns alone, read from a study's bundle")
 
 
 def _number(value, digits: int):
@@ -94,24 +82,4 @@ def of_bundle(chains, campaigns) -> dict:
     return dict(table_of(cells_of(rows), memory_of(rows)), campaigns=blind)
 
 
-def blind_campaigns(repo) -> list[str]:
-    found = [str(c["campaign_id"]) for c in repo.all_campaigns()
-             if (((c.get("spec") or {}).get("study_design")) or {}).get("kind") == BLIND]
-    return sorted(found, key=lambda c: (not c.isdigit(), int(c) if c.isdigit() else 0, c))
-
-
-def reading(repo, campaigns: list[str] | None = None) -> dict:
-    from graph_scale_dynamics.domain.model import INTERRUPTED_ATTEMPT_CLASSES
-    wanted = blind_campaigns(repo) if campaigns is None else [str(c) for c in campaigns]
-    if not wanted:
-        return dict(table_of([], []), campaigns=[])
-    marks = ",".join("?" for _ in wanted)
-    interrupted = ",".join(f"'{name}'" for name in INTERRUPTED_ATTEMPT_CLASSES)
-    cells = [dict(row) for row in repo.conn.execute(CELLS.format(marks=marks), tuple(wanted)).fetchall()]
-    memory = [dict(row) for row in repo.conn.execute(MEMORY.format(marks=marks, interrupted=interrupted),
-                                                     tuple(wanted)).fetchall()]
-    return dict(table_of(cells, memory), campaigns=wanted)
-
-
-__all__ = ["BLIND", "CELLS", "CONTRACT", "MEMORY", "ORDER", "SAID", "blind_campaigns", "cells_of", "disc", "memory_of",
-           "of_bundle", "reading", "table_of"]
+__all__ = ["BLIND", "CONTRACT", "ORDER", "SAID", "cells_of", "disc", "memory_of", "of_bundle", "table_of"]
