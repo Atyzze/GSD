@@ -1,23 +1,30 @@
-# The next build is 1013
+# The next build is 1014
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1013, each start its own ladder and budget
+## Where to begin: 1014, a dedicated campaign per class, its law's origin kept
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1009.md` whole**,
-`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1012_NOTES.md`, `docs/agent/PLAN_1008.md`, and `CLAUDE.md`'s rules
-for a shared repository. 871 to 1012 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open; 938 to 1012
-were delivered as their archives alone. **The operator's instruction of 2026-12-08 14:11 stands: build on, without
-stopping, to the build that heals dex 187 and integrates it into the latest build (1016).**
+`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1013_NOTES.md`, `docs/agent/PLAN_1008.md`, and `CLAUDE.md`'s rules
+for a shared repository. 871 to 1013 are made; 871 to 927 are on `main`; 928 (#65) to 937 stand open; 938 to 1013
+were delivered as their archives alone. **The operator's instructions of 2026-12-08 14:11 and 14:27 stand: build on,
+without stopping, through the heal of dex 187 (1016) and the handover (1017).**
 
 **What is running** (the host as of 2026-12-08 10:42): study 190 on 1006 in a folder of its own, read at its bundle of
 08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's
 word. The operator sent dex 187 (2026-12-06 21:43:56Z, 376 laws) as the reference register beside 190's bundle; it is
 not in the tree, like every bundle.
 
-**1013** (`docs/agent/PLAN_1009.md`; the operator, 10:42: "all starts should be considered its own unique pattern";
+**1014** (the operator, 2026-12-08 14:11): "keep the law where it was originally found, the class's campaign would
+indeed create its own dedicated campaign to explore its first/original law, but we keep the record that it came
+from the blind draw campaign 0". Today the focus's work on a law runs in campaigns by kind of work (its
+neighbourhoods, more seeds, the zones' edges, the push: 190's campaigns 5 to 8), so one law runs in several. A class
+gets one campaign of its own (named by its number in the register, 1013) where its first law and its exploration
+run; the law's origin stays with the blind batch that drew it (campaign 0 of its record).
+
+**1015, after it** (`docs/agent/PLAN_1009.md`; the operator, 10:42: "all starts should be considered its own unique pattern";
 "just because a law went out of budget at say the tessaeract start doesnt mean we should block the law from going
 to the next rung"). 1010 made each start's verdict readable (`certified.chain_alone`, the bundle's `held_back`).
 Now: a chain certified on its own at two checks in a row is carried while the rest run on (`engine/chains.run_chains`
@@ -28,7 +35,7 @@ work (`first_chunk_prediction` per chain). The class still reads only where ever
 *Done when* in a rehearsal a law whose one start is refused takes its other starts to the next size, and a chain
 certified on its own stops costing work. Frozen sources change: re-anchor, name what moves.
 
-**The first message of a new session**: say in one sentence where the plan stands (1012 made, the build in hand), and
+**The first message of a new session**: say in one sentence where the plan stands (1013 made, the build in hand), and
 ask by name for what waits on the operator (`docs/agent/PLAN_1009.md`, its last section): study 191 on 1015 or now;
 T1; 189's blind mapping confirmed; whether a find must grow from empty or random.
 
@@ -45,9 +52,9 @@ and names them in its notes (the operator, 10:15).
 | 1010 | **Each start's own verdict, recorded and read** | made |
 | 1011 | **Home reads the blind draw, Now researching the whole fleet; the Top 100's one checkbox** | made |
 | 1012 | **Top lists the classes by their central law's highest N; the Explorer stays, per law** | made |
-| 1013 | **Each start its own ladder and budget** | a law's other starts climb past its one refused start |
-| 1014 | **A class keeps its number; the Dex page the register** | two bundles of one folder agree on every class's number |
-| 1015 | **A dedicated campaign per class, its law's origin kept (the blind draw, campaign 0)** | each class's work in its own campaign |
+| 1013 | **A class keeps its number** | made |
+| 1014 | **A dedicated campaign per class, its law's origin kept (the blind draw, campaign 0)** | each class's work in its own campaign |
+| 1015 | **Each start its own ladder and budget** | a law's other starts climb past its one refused start |
 | 1016 | **Dex 187 healed and integrated into the latest build** | dex 187 read in, healed, its classes in the register |
 | 1017 | **The handover** | a cold context starts at 1018 |
 

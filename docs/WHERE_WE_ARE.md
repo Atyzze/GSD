@@ -1,4 +1,4 @@
-# Where we are, at build 1012
+# Where we are, at build 1013
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -70,8 +70,8 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **1012 made the Top page a list of classes**, ranked by the largest size each class's central law reached (its furthest law where no centre is read yet, which the row says), the zones no class holds in one row; the Explorer stays a law by its hash. (1011 made Home the blind draw's but for Now researching; 1010 made each start's verdict readable.)
-2. **Then, without stopping, to the heal of dex 187** (your word of 14:11; `docs/agent/PLAN_1009.md`): each start its own ladder and budget (1013); a class keeps its number (1014); a dedicated campaign per class, a law kept where it was found (1015); dex 187 healed and integrated into the latest build (1016); the handover (1017). Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+1. **1013 made a class keep its number wherever it is read**: a bundle carries your folder's class register and a reading takes its numbers, so two bundles of one folder no longer number the same class apart. (1012 made the Top page a list of classes; 1011 made Home the blind draw's but for Now researching.)
+2. **Then, without stopping, through the handover** (your words of 14:11 and 14:27; `docs/agent/PLAN_1009.md`): a dedicated campaign per class, a law kept where it was found (1014); each start its own ladder and budget (1015); dex 187 healed and integrated into the latest build (1016); the handover (1017). Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 

@@ -598,7 +598,8 @@ frozen, mapped ring by ring with no knockout first, and P7 and P10 wait on a bun
 
 ## tools/start_table.py
 
-Each start of a bundle's blind draw, size by size, as Home drew it from 1006 to 1007 (`observability/start_table.py`,
+A bundle's classes take the numbers of the folder's class register it carries since 1013 (`dex.py classes`;
+`tables/class_register.json`). Each start of a bundle's blind draw, size by size, as Home drew it from 1006 to 1007 (`observability/start_table.py`,
 `gsd-start-table-1`): from `tables/chains.ndjson.gz`, the chains of the campaigns `study.json` names blind, the number
 that ran, the share that ended with no edge, a chain's seconds at the median, at the 90th percentile and in all, the
 median moves, the median chain's mean degree at its end (twice its edges over N), and each size's median seed memory

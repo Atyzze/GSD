@@ -2735,6 +2735,8 @@ made; a time without a Z is the operator's local time.
   answered from the code (`docs/agent/PLAN_1009.md`, "The certificate as it stands"). Made: 1009 (the budget by
   phase, one budget computed once, the push held to C7); planned: each start its own (1010), per-start budgets from
   predicted work (1011), the dex formats cleaned (1012), the duplicates met listed in the plan.
+* **Through the handover** (2026-12-08 14:27): "include the handover build as well, keep going until the hand over
+  build is also finished".
 * **A law stays where it was found; build on to the heal of dex 187** (2026-12-08 14:11): "the fleet now/last-hour is
   global"; "I think we should keep the law where it was originally found, the class's campaign would indeed create
   its own dedicated campaign to explore its first/original law, but we keep the record that it came from the blind

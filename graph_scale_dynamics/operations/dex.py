@@ -21,8 +21,9 @@ READINGS = "readings.ndjson.gz"
 EXECUTIONS = "executions.ndjson.gz"
 STUDY, LAWS, FOCUS = "study.json", "tables/laws.ndjson.gz", "focus.json"
 BUNDLE_CHAINS, BUNDLE_RUNGS = "tables/chains.ndjson.gz", "tables/rungs.ndjson.gz"
+BUNDLE_REGISTER = "tables/class_register.json"
 DEX_FILES = (NAME, CHAINS, RUNGS, READINGS, EXECUTIONS)
-BUNDLE_FILES = (STUDY, LAWS, FOCUS, BUNDLE_CHAINS, BUNDLE_RUNGS)
+BUNDLE_FILES = (STUDY, LAWS, FOCUS, BUNDLE_CHAINS, BUNDLE_RUNGS, BUNDLE_REGISTER)
 SEEDING_FILES = (NAME, STUDY, LAWS, FOCUS)
 PREFIX = "dex_"
 ARCHIVE_ENDINGS = (".tar.zst", "_tar.zst")
@@ -226,7 +227,10 @@ def part_of_bundle(found: dict, name: str) -> dict:
               for row in _rows(found.get(BUNDLE_CHAINS)) if str(row.get("candidate_id")) in laws]
     rungs = [_rung(row, str(row["candidate_id"]), name, sha, study)
              for row in _rows(found.get(BUNDLE_RUNGS)) if str(row.get("candidate_id")) in laws]
+    from graph_scale_dynamics.operations import names
+    register = _dict(found[BUNDLE_REGISTER].decode("utf-8")) if found.get(BUNDLE_REGISTER) else {}
     return {"name": name, "kind": BUNDLE, "study": study, "build": meta.get("build_number"),
+            **({names.KEY: names.merged(names.empty(), register)} if register.get("contract") == names.CONTRACT else {}),
             "made_utc": meta.get("built_utc"), "science": science, "laws": laws,
             "regions": _regions_of(focus, study, set(laws), name), "chains": chains, "rungs": rungs,
             "sources": [{"name": name, "kind": BUNDLE, "study": study, "build": meta.get("build_number"),
@@ -407,7 +411,19 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
             "top": [law for law in order if laws[law]["score"]][:TOP], "regions": list(regions.values()),
             "lucky": [hit for _law, hit in sorted(lucky.items())], "hosts": hosts,
             "zones_read_in": list(carried.get("zones") or []),
-            "chains": list(chains.values()), "rungs": list(rungs.values()), "executions": executions}
+            "chains": list(chains.values()), "rungs": list(rungs.values()), "executions": executions,
+            **registers_of(parts)}
+
+
+def registers_of(parts: list[dict]) -> dict:
+    from graph_scale_dynamics.operations import names
+    held = [part[names.KEY] for part in parts if isinstance(part.get(names.KEY), dict)]
+    if not held:
+        return {}
+    registry = names.empty()
+    for one in held:
+        registry = names.merged(registry, one)
+    return {names.KEY: registry}
 
 
 def like(row: dict) -> tuple:

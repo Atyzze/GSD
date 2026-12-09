@@ -331,6 +331,9 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1013: a class keeps its number** (the plan of 2026-12-08 14:11). A bundle carries the folder's class
+register (`tables/class_register.json`), a reading takes its numbers and merges its parts' registers.
+
 **Made, 1012: the Top page lists the classes** (the operator, 2026-12-08 12:29). One row a class, ranked by the
 size its central law reached; the Explorer stays a law by its hash. The plan to the heal of dex 187 (14:11):
 `docs/agent/PLAN_1009.md`.

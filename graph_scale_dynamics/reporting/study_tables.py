@@ -201,6 +201,12 @@ def decision_rows(repo, campaign_ids):
             after = str(rows[-1]["decision_id"])
 
 
+REGISTER = "class_register.json"
+REGISTER_SOURCE = ("the folder's class register (`operations/names.py`, the flag `kept_names`): each class's eight "
+                   "words and the number it was first given, so a reading of this bundle numbers its classes as "
+                   "the folder did")
+
+
 CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate", "sweeps_multiplier", "audit",
                 "chain", "init", "ran", "ended_at_cap", "termination", "final_edges", "final_mean_degree",
                 "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves", "work_units",
@@ -407,6 +413,16 @@ def tables(repo, campaign_ids, blobs=None) -> dict:
         else:
             found[name] = data
             readme["tables"][name] = {"rows": count, "one_row_per": one_row_per, "source": source}
+    from graph_scale_dynamics.operations import names
+    try:
+        register = names.load(repo)
+    except Exception as exc:  # noqa: BLE001
+        readme["tables"][REGISTER] = {"rows": 0, "one_row_per": "class", "source": REGISTER_SOURCE,
+                                      "unavailable": f"{type(exc).__name__}: {str(exc)[:300]}"}
+    else:
+        found[REGISTER] = json.dumps(register, indent=1, sort_keys=True).encode("utf-8")
+        readme["tables"][REGISTER] = {"rows": len(register.get(names.NUMBERED) or {}), "one_row_per": "class",
+                                      "source": REGISTER_SOURCE}
     return dict(found, **{"README.json": json.dumps(readme, indent=1, sort_keys=True).encode("utf-8")})
 
 
