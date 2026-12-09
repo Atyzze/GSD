@@ -38,7 +38,13 @@ def test_a_focus_takes_one_law_of_study_174_into_its_neighbours_its_seeds_and_it
         state = focus.begin(repo, "174", law=holder[:12], tree=ROOT)
         made = state["campaigns"]
         specs = {str(c["campaign_id"]): c["spec"] for c in repo.all_campaigns()}
-        assert set(specs) == set(batches) | set(made.values())
+        classes = state["class_campaigns"]
+        assert set(specs) == set(batches) | {c for k in classes.values() for c in k["campaigns"].values()}, (
+            "the focus's two shared campaigns, and its first law's class's own two (1014)")
+        first = next(k for key, k in classes.items() if key != focus.SHARED)
+        assert first["campaigns"] == made and first["law"] == holder and first["origin"] == batches[2], (
+            "the class's own campaigns run its first law, which stays in the campaign it was found in")
+        assert "its first law" in specs[made["S"]]["name"] and batches[2] in specs[made["S"]]["description"]
         assert {name: specs[cid]["study_design"]["group"] for name, cid in made.items()} == {"N": "N", "S": "N"}
         assert specs[made["N"]]["ladder"][-1] == specs[made["S"]]["ladder"][-1] == 16384
         pushed = focus.campaign_specs(repo, "174", next(iter(batches)), state["plan"], ROOT)[focus.DEPTH]
@@ -78,12 +84,15 @@ def test_a_focus_takes_one_law_of_study_174_into_its_neighbours_its_seeds_and_it
         assert focus.load(repo)["current"]["seeds"] is None, "nothing is read before the seeds' campaign decides"
 
         again = focus.begin(repo, "174", law=other[:12], tree=ROOT)
-        assert again["campaigns"] == made, "a folder's focus keeps its three campaigns from law to law"
+        later = next(k for key, k in again["class_campaigns"].items() if key != focus.SHARED and k["law"] == other)
+        assert again["campaigns"] == later["campaigns"] and set(again["campaigns"]) == set(made), (
+            "a law of another class runs in that class's own campaigns, one campaign of each part per class (1014)")
+        assert set(again["campaigns"].values()).isdisjoint(made.values()) and later["origin"] == batches[0]
         assert [(d["law"], d["stage"]) for d in again["done"]] == [(holder, focus.UNCONFIRMED)]
         assert again["current"]["law"] == other
         assert again.get("depth_now") is None
         code, text = focus.command(repo, "174", None, True)
-        assert code == 0 and f"campaign {made['N']}" in text and "sensitive to: not read yet" in text
+        assert code == 0 and f"campaign {again['campaigns']['N']}" in text and "sensitive to: not read yet" in text
         with pytest.raises(ValueError, match="study 174"):
             focus.begin(repo, "176", tree=ROOT)
     finally:

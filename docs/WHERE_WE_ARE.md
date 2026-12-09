@@ -1,4 +1,4 @@
-# Where we are, at build 1013
+# Where we are, at build 1014
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -70,8 +70,8 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **1013 made a class keep its number wherever it is read**: a bundle carries your folder's class register and a reading takes its numbers, so two bundles of one folder no longer number the same class apart. (1012 made the Top page a list of classes; 1011 made Home the blind draw's but for Now researching.)
-2. **Then, without stopping, through the handover** (your words of 14:11 and 14:27; `docs/agent/PLAN_1009.md`): a dedicated campaign per class, a law kept where it was found (1014); each start its own ladder and budget (1015); dex 187 healed and integrated into the latest build (1016); the handover (1017). Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+1. **1014 gave each class campaigns of its own**: when the focus first takes a law of a class, the class gets its own neighbourhood and seeds campaigns, named by its number, and the law stays in the campaign it was found in, the record of its origin. (1013 made a class keep its number wherever it is read; 1012 made the Top page a list of classes.)
+2. **Then, without stopping, through the handover** (your words of 14:11 and 14:27; `docs/agent/PLAN_1009.md`): each start its own ladder and budget (1015); dex 187 healed and integrated into the latest build (1016); the handover (1017). Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 

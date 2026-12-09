@@ -658,13 +658,13 @@ def _lean(repo, state: dict, share) -> None:
     state["lean"] = {"focus": focus_share, "at": utc_now()}
     state["events"].append({"at": utc_now(), "lean": focus_share})
     if focus_share <= 0.0:
-        for campaign_id in state["campaigns"].values():
+        for campaign_id in every_campaign(state):
             control.pause(repo, campaign_id, reason="the focus slid to the blind draw")
         state["stopped"] = True
         work_groups.set_shares(repo, {work_groups.BLIND: 1.0})
         return
     if state.get("stopped"):
-        for campaign_id in state["campaigns"].values():
+        for campaign_id in every_campaign(state):
             control.resume(repo, campaign_id, reason="the focus given a share again")
         state["stopped"] = False
     workers = worker_count.wanted(repo.get_flag(worker_count.FLAG, ""), DEFAULT_WORKERS) or DEFAULT_WORKERS
@@ -736,6 +736,55 @@ def _chosen(repo, state: dict, law: str | None, ranked: list | None = None) -> d
     raise ValueError(f"study {state['study']} has no law {law!r}")
 
 
+CLASS_PARTS = (NEIGHBOURS, SEEDS)
+SHARED = "shared"
+
+
+def class_key(repo, law: str, origin: str) -> str:
+    from graph_scale_dynamics.operations import names
+    number = names.law_numbers(repo).get(str(law))
+    return f"C{int(number)}" if number is not None else f"the class of {label(repo, origin, law)}"
+
+
+def class_campaigns(repo, state: dict, law: str, origin: str) -> dict:
+    if not callable(getattr(repo, "campaign", None)) or not callable(getattr(repo, "get_flag", None)):
+        return dict(state.get("class_campaigns") or {})
+    from graph_scale_dynamics.operations import campaign_control as control
+    held = state.setdefault("class_campaigns", {})
+    if SHARED not in held:
+        held[SHARED] = {"campaigns": {part: str(state["campaigns"][part]) for part in CLASS_PARTS}}
+    key = class_key(repo, law, origin)
+    if key not in held:
+        first = label(repo, origin, law)
+        made = {}
+        for part in CLASS_PARTS:
+            spec = deepcopy((repo.campaign(held[SHARED]["campaigns"][part]) or {}).get("spec") or {})
+            group = spec.get("name", "").rsplit("(group ", 1)[-1].rstrip(")") if "(group " in spec.get("name", "") else part
+            spec["name"] = f"study {state['study']}: {key}, its first law {first} (group {group})"
+            spec["description"] = (f"{spec['name']}; the class's own campaign, its first law found in campaign "
+                                   f"{origin}, where it stays")
+            camp = control.create_campaign(repo, spec, search_seed=_seed(state["study"], part, key),
+                                           reason=f"study {state['study']}'s focus: {part} of {key}")
+            made[part] = str(camp["campaign_id"])
+        held[key] = {"campaigns": made, "law": str(law), "origin": str(origin), "began_utc": utc_now()}
+        state["events"].append({"at": utc_now(), "class_campaigns": key, "law": str(law), "origin": str(origin)})
+    for part, campaign_id in held[key]["campaigns"].items():
+        state["campaigns"][part] = campaign_id
+    return held
+
+
+def every_campaign(state: dict) -> list[str]:
+    out = [str(c) for c in (state.get("campaigns") or {}).values()]
+    for held in (state.get("class_campaigns") or {}).values():
+        out += [str(c) for c in (held.get("campaigns") or {}).values() if str(c) not in out]
+    return out
+
+
+def earlier_classes(state: dict) -> list[str]:
+    now = {str(c) for c in (state.get("campaigns") or {}).values()}
+    return [c for c in every_campaign(state) if c not in now]
+
+
 def start_next(repo, state: dict, law: str | None = None, chosen: dict | None = None,
                ranked: list | None = None) -> dict | None:
     chosen = chosen or _chosen(repo, state, law, ranked)
@@ -762,7 +811,9 @@ def start_next(repo, state: dict, law: str | None = None, chosen: dict | None = 
     state["current"] = current
     type_of(repo, state, campaign_id, holder)
     current["identified_from"] = (state.get("identified") or {}).get(holder)
-    if chosen.get("chosen_by") != BY_ZONE or str(campaign_id) == str(state["campaigns"][SEEDS]):
+    was = str(state["campaigns"][SEEDS])
+    class_campaigns(repo, state, holder, campaign_id)
+    if chosen.get("chosen_by") != BY_ZONE or str(campaign_id) in (was, str(state["campaigns"][SEEDS])):
         _insert(repo, state["campaigns"][SEEDS], spec)
     if state.get("lean") is None and not state.get("stopped") and callable(getattr(repo, "set_flag", None)):
         _lean(repo, state, FIRST_LEAN)
@@ -861,7 +912,7 @@ def begin(repo, study: str, *, law: str | None = None, tree=None) -> dict:
             work_groups.set_shares(repo, found_plan["groups"])
         save(repo, state)
     if state.get("stopped"):
-        for campaign_id in state["campaigns"].values():
+        for campaign_id in every_campaign(state):
             control.resume(repo, campaign_id, reason="the focus started again")
         state["stopped"] = False
         state["events"].append({"at": utc_now(), "stopped": False})
@@ -1333,7 +1384,7 @@ def back(repo, given: str) -> dict:
 def stop(repo) -> dict:
     from graph_scale_dynamics.operations import campaign_control as control
     state = _loaded(repo)
-    for campaign_id in state["campaigns"].values():
+    for campaign_id in every_campaign(state):
         control.pause(repo, campaign_id, reason="the focus stopped")
     state["stopped"] = True
     state["events"].append({"at": utc_now(), "stopped": True})
@@ -1645,6 +1696,8 @@ def zone_first(repo, state: dict) -> dict:
                        (SEEDS, [current["law"]] if live else None)):
         if campaigns.get(name):
             out[name] = _released(repo, campaigns[name]) if keep is None else _behind(repo, campaigns[name], keep)
+    for campaign_id in earlier_classes(state):
+        out[campaign_id] = _behind(repo, campaign_id, []) if live else _released(repo, campaign_id)
     return out
 
 
@@ -1654,7 +1707,7 @@ def typical_of(repo, state: dict) -> dict:
     age = zone_live.seconds_since(found.get("at"), zone_live.when(utc_now()))
     if found.get("at") and age is not None and age < TYPICAL_EVERY_SECONDS:
         return found
-    return zone_live.typical(repo, list((state.get("campaigns") or {}).values()))
+    return zone_live.typical(repo, every_campaign(state))
 
 
 def failing(repo) -> dict | None:

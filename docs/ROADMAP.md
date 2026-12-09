@@ -331,6 +331,10 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1014: a class runs in campaigns of its own** (the operator, 2026-12-08 14:11). The focus gives a class its
+own neighbourhood and seeds campaigns when it first takes one of its laws; the law stays where it was found; the
+classes not in focus wait behind the blind draw. E, D and P stay the focus's own.
+
 **Made, 1013: a class keeps its number** (the plan of 2026-12-08 14:11). A bundle carries the folder's class
 register (`tables/class_register.json`), a reading takes its numbers and merges its parts' registers.
 
