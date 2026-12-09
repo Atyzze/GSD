@@ -342,6 +342,12 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1025: the handover, documents only.** The plan from 1026 (`docs/agent/PLAN_1025.md`): the host's readings
+first, then a seed run once whichever campaign asks, the blind draw said once, Top taking the Explorer, the Dex page
+as the register, the recording along live runs, the packing pre-check, predicting before running, the constants in
+one home, and the handover at 1034; the duplicates left, each with the build that folds it; what waits on the
+operator. **Next**: 1026, a seed runs once, whichever campaign asks.
+
 **Made, 1024: the heal applied and merged; each class's centre and bounds.** A record healed by the dex of the
 folder that read it again (`heal.applied`, `gsd-heal-applied-1`) merged after the parts named
 (`tools/dex.py make <parts> --heal <record> <dex>`); a dex's class register read back with its part, so the parts keep
