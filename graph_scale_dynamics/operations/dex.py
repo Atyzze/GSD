@@ -24,7 +24,8 @@ EXECUTIONS = "executions.ndjson.gz"
 STUDY, LAWS, FOCUS = "study.json", "tables/laws.ndjson.gz", "focus.json"
 BUNDLE_CHAINS, BUNDLE_RUNGS = "tables/chains.ndjson.gz", "tables/rungs.ndjson.gz"
 BUNDLE_REGISTER = "tables/class_register.json"
-DEX_FILES = (NAME, CHAINS, RUNGS, READINGS, EXECUTIONS)
+STARTS = "starts.ndjson.gz"
+DEX_FILES = (NAME, CHAINS, RUNGS, READINGS, EXECUTIONS, STARTS)
 BUNDLE_FILES = (STUDY, LAWS, FOCUS, BUNDLE_CHAINS, BUNDLE_RUNGS, BUNDLE_REGISTER)
 SEEDING_FILES = (NAME, STUDY, LAWS, FOCUS)
 PREFIX = "dex_"
@@ -51,6 +52,7 @@ CHAIN_KEPT = ("n", "seed", "replicate", "chain", "init", "ran", "ended_at_cap", 
               "final_mean_degree", "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves",
               "work_units", "work_parts", "seconds", "seed_peak_memory_bytes", "sweeps_multiplier", "campaign_id",
               "recorded_utc", "seed_ended", "certified", "refused", "certified_under", "along")
+EACH_START_KEPT = ("held_back", "held_by", "refused_alone")
 RUNG_DROPPED = ("candidate_id",)
 ZSTD_LEVEL = 9
 AGAIN_KEPT = 8
@@ -175,6 +177,7 @@ def _add_seen(entry: dict, seen: dict) -> None:
 
 def _chain(row: dict, law: str, source: str, science: str | None, study) -> dict:
     kept = {key: row.get(key) for key in CHAIN_KEPT}
+    kept.update({key: row[key] for key in EACH_START_KEPT if key in row})
     return dict(kept, law=law, source=source, science=science, study=None if study in (None, "") else str(study))
 
 

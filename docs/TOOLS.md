@@ -551,7 +551,9 @@ counting window (`late_run`, the rule since 992, or `last_chunk`, 991's), the tw
 the rule since 993, or `absolute`, 992's) and the drift's widening (`lag_one`, the rule, or `tau`); `judge` reads them
 against the criterion,
 writes the judged reading and, with `--compact`, the runs with each one's last two checks
-(`certificate_audit_1_runs.json`). About 25 minutes of two cores for both windows.
+(`certificate_audit_1_runs.json`). Since 1021 each run also says every start's own verdict (`alone`: certified on
+its own, or the codes its last two checks name it by, and how many checks it had). About 25 minutes of two cores for
+both windows.
 
     python3 tools/certificate_audit.py sample <bundle> [--n 256] [--count 12] [--write]
     python3 tools/certificate_audit.py run --out <runs.json> [--jobs 2] [--parts KBC] [--window late_run|last_chunk]
@@ -1054,7 +1056,7 @@ each was made; the chain runs by column; the calibration table byte for byte, th
 this folder's when its cells are the ones the dex's science names. Dex 185 is 5.2 MB as written and 4.0 MB in
 contract 3 with its 7 MB table inside; to contract 3 and back it reads the same in every field.
 
-    python3 tools/dex.py convert <dex> --out <folder> [--to 3 | 3r | 2] [--table <probe_calibration.json>]   # 3r: the rooted 3, gsd-dex-3-rooted (1020)
+    python3 tools/dex.py convert <dex> --out <folder> [--to 3 | 3r | 4 | 2] [--table <probe_calibration.json>]   # 3r: the rooted 3 (1020); 4: the dex of each start (1021)
 
 ## tools/outputs_of_a_law.py
 

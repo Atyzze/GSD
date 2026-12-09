@@ -42,6 +42,11 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 1021: **which contract a folder writes its dex in** (advised: contract 4, the dex of each start, once a
+host bundle of 1021 or later has been read with it; until then contract 3, as today). From 1017: **whether the twin
+split keeps gating** (advised: it gates until a bundle of 1017 or later reads its share at 1,024 to 16,384 by
+`tools/twin_split_reading.py`; 3 of 86 refused seeds at N=64 in the sandbox).
+
 Open, from 999 (at its default until the operator says otherwise; answered 2026-12-07 at 11:29, 188 stopped and
 replaced by 189; at 14:13, the controls given up; at 16:57, the lattice law leads the zones no more and a hand-fed law
 is not held to the blind draw's term limits, both at 1004; `docs/HISTORY.md`):
@@ -330,6 +335,11 @@ by its id, its study code its history. Study 189 designed: 188's on new seeds, i
 run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998): 999 the folder's own sentences
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
+
+**Made, 1021: the certificate audited per start, the dex of each start.** Part K run again per start: 416 of 432
+starts certify on their own, 47 of 54 seeds; `gsd-dex-4` is the rooted 3 with each start's verdict at each size.
+**Next**: 1022, a class's whole exploration in its own campaigns. **Question for the operator**: whether a folder
+writes its dex in contract 4 from now (advised: yes, once a host bundle of 1021 has been read with it).
 
 **Made, 1020: refusals said per start, the dex's contracts in one home.** The bundle's chains table says each
 start's own refusal (`refused_alone`) and its rungs table each start refused at a size (`refused_starts`); one module

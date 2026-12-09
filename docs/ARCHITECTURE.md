@@ -1612,7 +1612,13 @@ study's own.
 `gsd-dex-2` (one document of laws, zones and chain runs, `operations/dex.py`), `gsd-dex-3` (a folder of tables) and
 the rooted 3, `gsd-dex-3-rooted` (972, `dex3.ROOTED`: the same archive with its root hash over the whole manifest,
 written only by `tools/dex.py convert --to 3r`); a rooted dex written as `gsd-dex-4` before 1020 is read as it was
-(`dex_contracts.ROOTED_UNTIL_1020`, `is_rooted`), and the name `gsd-dex-4` is freed for a dex of each start (1021).
+(`dex_contracts.ROOTED_UNTIL_1020`, `is_rooted`). **The dex of each start**, `gsd-dex-4` (1021,
+`dex_contracts.EACH_START`, `tools/dex.py convert --to 4`): the rooted 3 with one more table, `starts.ndjson.gz`
+(`dex3.STARTS`, `starts_rows`), a row a law, size and start: its seeds, those certified on its own and the refusal most
+of the rest ended in (`refused`, with every one counted in `ends`), read from each chain run's own verdict
+(`refused_alone`, kept with `held_back` and `held_by` since 1021, `dex.EACH_START_KEPT`; a run recorded before 1020 by
+its seed's). A manifest that says `gsd-dex-4` and names that table is a dex of each start; one that names none is the
+rooted 3 of before 1020 (`dex_contracts.each_start`). The one reader gives the table back as `starts.ndjson.gz`.
 One reader takes every contract (`dex.files`), and a folder is written in `gsd-dex-3` or its rooted form alone
 (`dex3.WRITTEN`).
 

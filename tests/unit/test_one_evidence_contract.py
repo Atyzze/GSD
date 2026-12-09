@@ -91,7 +91,7 @@ def test_a_rooted_dex_written_as_gsd_dex_4_before_1020_is_read_as_it_was():
     manifest['root_sha256'] = X.manifest_hash(manifest)
     before = dict(rooted, **{X.MANIFEST: json.dumps(manifest).encode()})
     assert X.unpack(before) == X.unpack(rooted)
-    with pytest.raises(ValueError, match="written from 1021"):
-        DC.written_as("4")
+    with pytest.raises(ValueError, match="not '5'"):
+        DC.written_as("5")
     assert DC.written_as("3r") == X.ROOTED and set(DC.every()) == {"gsd-dex-1", "gsd-dex-2", "gsd-dex-3",
-                                                                   "gsd-dex-3-rooted"}
+                                                                   "gsd-dex-3-rooted", "gsd-dex-4"}

@@ -102,7 +102,25 @@ def run_once(law: dict, n: int, seed: int, cap: int, spec: dict, simulate, *, wi
             "classification": terminal.get("classification"), "passes": terminal.get("passes_in_a_row"),
             "final_multiplier": terminal.get("final_multiplier"),
             "checks": [_check(row) for row in envelope.get("sampling_checkpoints") or []],
-            "ends": {str(name): _chain_end(envelope, name) for name in names}}
+            "ends": {str(name): _chain_end(envelope, name) for name in names},
+            "alone": each_start_alone(envelope, names)}
+
+
+def each_start_alone(envelope: dict, names: list) -> dict:
+    from graph_scale_dynamics.scaleflow import certified
+    from graph_scale_dynamics.scaleflow.one_shot import cut_alone_of
+    metrics = {"health": {"rung_terminal": envelope.get("rung_terminal"),
+                          "sampling_checkpoints": envelope.get("sampling_checkpoints")},
+               **({"ended_at_its_room": sorted(cut_alone_of(envelope))} if cut_alone_of(envelope) else {})}
+    rows = [row for row in envelope.get("sampling_checkpoints") or [] if isinstance(row, dict)]
+    out = {}
+    for name in names:
+        found = certified.chain_alone(metrics, str(name))
+        codes = {str(f.get("code")) for row in rows[-certified.PASSES_REQUIRED:]
+                 for f in certified.failing(row.get("failures"), str(name))}
+        out[str(name)] = {"certified": bool(found["certified"]), "checks": len(rows),
+                          **({"why": sorted(codes)} if not found["certified"] else {})}
+    return out
 
 
 def _rows(raw: bytes):
