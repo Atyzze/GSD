@@ -155,6 +155,10 @@ none in classifying). A campaign is the blind draw by its design alone (`engine.
 longer chain at a refused size is bought only where its price from its own seeds fits it (`budget_gate` at scale 1),
 else the law parks `over_budget` with the units the longer chain needs. Class work, the push and the dex check run
 it at the price its own seeds give (`engine.longer_chain_scale`), counted apart on the ladder (`priced`).
+**Each start its own verdict in the blind draw** (1018): a rung's chain from empty is read where it is certified on
+its own in every seed (`certified.read_alone`), each other start likewise with its own state, and a start refused
+at N has no cell at N or above, so it takes no part in the decision there and the law climbs on its chain from
+empty; in classing a rung is read only where every seed is certified, as before.
 A seed resumed from its last saved chunk counts the work before that save once, as its accounting is cumulative.
 Every decision records how much of its budget each seed used (`facts.budget_use`; `facts.budget_ended`, which seeds
 ended at it), and report 28 bands the seeds (under 1%, 1-10%, 10-50%, 50-100%, reached) by where the engine lands each

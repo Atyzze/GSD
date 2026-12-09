@@ -1,18 +1,19 @@
-# Handoff: the state of GSD at build 1016
+# Handoff: the state of GSD at build 1025
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-08 10:42: study 190
 on 1006, read at its bundle of 08:04:07Z; study 189 read at its bundle of 06:00:18Z). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, the next handover)
+## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016 and 1025, the next handovers)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). A law is a few weighted terms of a graph's local structure
 under Metropolis moves, run from eight starts (empty, random and six lattices) at sizes 64 to 65,536 and read by its
 probes. Since 2026-12-07 16:57 the foundations come first: a dex that can import, review, heal, append and share its
-readings, and classes in place of zones; since 2026-12-08 each start is its own pattern, judged on its own history, then the P0's gaps
-(`docs/agent/PLAN_1016.md`).
+readings, and classes in place of zones; since 2026-12-08 each start is its own pattern, judged on its own history
+(made, 1017 to 1024, `docs/agent/PLAN_1016.md`); from 1026, the host's readings first, then one way of each thing, the
+pages and the recording (`docs/agent/PLAN_1025.md`).
 
 **What the data says now** (`docs/agent/STUDY_189_READING.md`, 189's bundle of 2026-12-08T06:00:18Z, 17.4 hours on
 998): the fleet never stalled; half its engine time went to mapping the neighbourhoods of frozen laws, which 1004
@@ -40,7 +41,18 @@ folder's class register and a reading takes its numbers (1013). A class runs in 
 when the focus first takes one of its laws, the law kept in the campaign it was found in (1014). A class takes its
 number in the order its laws were first found, a record's certified classes numbered before its laws are read
 again; dex 187 read again on 1014 for 45 minutes keeps H1 and H2, about 157 core-hours left (1015). The
-handover: the plan from 1017, two constants folded (1016). A study is a number: the heal of dex
+handover: the plan from 1017, two constants folded (1016). Each start has its own room in a seed's budget: a chain
+that spends it ends alone, refused on its own, and the rest run on; the compact record keeps each failure's chains
+(1017). In the blind draw each start is read on its own verdict, a start refused at N stopping there and the law
+climbing on its chain from empty; classing reads as before (1018). A job carries its start list, so a refused start
+is not run at the next size and a press of chosen starts runs in its law's own campaign (1019). The bundle says per
+start what was refused, the dex's contracts have one home and `gsd-dex-4` is freed for a dex of each start (1020).
+The certificate is audited per start and the dex of each start is contract 4 (1021). A class's zone search runs in
+its own campaigns and a class is held by its words (1022). A run the dex records replays onto a time grid, every probe
+group measured at each stop with its price (1023, `tools/record_by_replay.py`). A record healed by the folder that read
+it again merges with other dexes, its classes matched by their words, every class with its centre and bounds (1024,
+`tools/dex.py make --heal`); the merge of 189 and healed 187 is a host step once 191 has run. The handover: the
+plan from 1026 (1025). A study is a number: the heal of dex
 187 is study 191 (1007). How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
@@ -51,13 +63,13 @@ in `/data/projects/GSD/189/main` (its bundle resumed its fleet at 06:00:14Z; whe
 Study 191, the heal of dex 187, waits on their word, in a folder of its own and never in 189's. 188 stopped at
 10:15:27Z on 2026-12-07; 187 at 21:47:08Z on 2026-12-06, its folder and scratch kept until its dex is healed.
 
-**The plan from here: `docs/agent/PLAN_1016.md`** (written at 1016, the handover): each start judged on its own
-history first (the operator, 2026-12-08 10:42, 16:59 and 17:11: its own room, its own verdict and ladder, one ladder
-keyed by its unit; the joint gate moved from the run to the reading; a start's three seeds its replicates, no twin
-added), then refusals in every export with the dex formats cleaned, the audit and dex v4, the class's whole
-exploration in its campaigns, replay and recording, and healed 187 merged with 189 (on 191 run on the host and
-189's confirmation). No dex goes into 189's import folder until the operator says its blind mapping is confirmed.
-1009 to 1016 as planned and made: `docs/agent/PLAN_1009.md`.
+**The plan from here: `docs/agent/PLAN_1025.md`** (written at 1025, the handover): whatever the host sends read
+first (a bundle of 1017 or later for the twin split's share and the rooms; 191's folder's dex healed into 187 and,
+on the operator's word that 189's blind mapping is confirmed, merged with 189 by `tools/dex.py make --heal`), then a
+seed run once whichever campaign asks, the blind draw said once, Top taking the Explorer, the Dex page as the
+register, the recording along live runs, the packing pre-check, predicting before running, the constants in one
+home, and the handover at 1034. No dex goes into 189's import folder until the operator says its blind mapping is
+confirmed. 1017 to 1025 as planned and made: `docs/agent/PLAN_1016.md`; 1009 to 1016: `docs/agent/PLAN_1009.md`.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat; two gates at once (`docs/agent/ENVIRONMENT.md`, section 9); points come
@@ -70,8 +82,8 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1016 made, the handover; 190 running on 1006;
-1017 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1016.md`, the last section).
+**The first message of a new session**: one sentence on where the plan stands (1025 made, the handover; 190 running on 1006;
+1026 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1025.md`, the last section).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -249,7 +261,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
   start's, meeting at a finite temperature, a rung frozen only when every chain is, every chain at the cap ending alone
   and the rung refused when both twins have crossed it (`docs/ARCHITECTURE.md`, "The certificate"). A seed ends
   certified, frozen two chunks running (804), at a pass at the cap (807), at the degree cap or at its budget in work,
-  never by a clock; a seed's chains share one budget (`scaleflow/one_shot.run_one_shot`).
+  never by a clock; a seed's budget is shared among its chains, each start its own room in it (1017,
+  `scaleflow/one_shot.rooms_of_the_chunk`), a chain that spends it ending alone.
 * **The engines** (engine-3.3.0, the Rust crate 0.840.0; Python and Rust in parity through the engine contract,
   `services/worker/engine_registry.ENGINES`, the plain-data boundary `engine/boundary.py`, `docs/ARCHITECTURE.md`, "The
   engines"): one list of chains in one code path (`engine/chains.py`), the toggle the one local move
@@ -280,6 +293,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
 * **Study 191**, the heal of dex 187: on 1015 or later, in a folder of its own; about 157 core-hours, 9.8 hours on
   16 workers, by its dry run at 1015. **T1**, S187-Z13-G0 to 262,144, pressed in 191's folder once its law reads again.
 * **189**: whether its blind mapping is confirmed, for the merge (1024), and whether it runs on.
+* **A bundle of 1017 or later**: the twin split's share of refusals at 1,024 to 16,384 (`tools/twin_split_reading.py`;
+  3 of 86 refused seeds at N=64 in the sandbox).
 * **The score**: it credits a start kept (855 of 866 of 189's finds); whether a find should need growth from empty or
   random is theirs to decide, and a score changes on their word alone.
 * The questions asked before 1007, most answered or overtaken: `docs/agent/HANDOFF_STORY.md`, "What waited at 1006";
@@ -291,7 +306,8 @@ Builds go on without them while nothing waits on them.
   996 from `build-996` as #99, 997 to 1016 from `build-1016` as #102 on 2026-12-09 at the operator's word: one
   commit for 997 to 1007, the tree of 1007's archive, and one a build from 1008, each with what `main` gained after
   996's archive kept). The archives of 997 to 1016 carried 996's archive's account of GitHub until then; `main` holds
-  the corrected pages, so a context starts from `main`.
+  the corrected pages, so a context starts from `main`. 1017 to 1025 go up from `build-1025` as #103 (2026-12-09,
+  one commit a build, each with what `main` gained beside 1016's archive kept).
 
 ## Where everything else lives
 
@@ -300,7 +316,8 @@ Builds go on without them while nothing waits on them.
 | the project on one page, in the operator's words | `docs/WHERE_WE_ARE.md` |
 | where the project is heading: zones, their behaviour, how one is mapped | `docs/agent/ZONE_MAP.md` |
 | the next build, how to make and release one | `docs/agent/NEXT_BUILD.md` |
-| the plan from 1017, and what waits on the operator | `docs/agent/PLAN_1016.md` |
+| the plan from 1026, and what waits on the operator | `docs/agent/PLAN_1025.md` |
+| the plan from 1017 to 1025, as made | `docs/agent/PLAN_1016.md` |
 | the plan from 1010 to 1016, as made | `docs/agent/PLAN_1009.md` |
 | the two handovers of 2026-12-06 read against the tree, and the plan as it stood at 1008 | `docs/agent/PLAN_1008.md` |
 | the plan from 1008 as it stood at the handover of 1007 | `docs/agent/PLAN_1007.md` |

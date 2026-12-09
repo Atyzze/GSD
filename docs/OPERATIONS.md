@@ -231,9 +231,11 @@ to hide it in the plots and in "each start over N"; the page remembers it, and t
 start unticked, **+3 seeds** at a size it ran, or **push to** the size one past the deepest it ran whole, asks first,
 then runs the chain from empty and the ticked starts alone: fewer chains,
 so less time and memory (at 65,536, empty and random took 143 s and 594 MiB where all eight took 626 s and 1.41 GiB).
-Those seeds run first, in a campaign of their own ("seeds of chosen starts"), and are shown as **partial**: in amber
-in the seeds column and as rows marked partial in "each start over N", with the largest component beside each. No
-count, class, score, price or zone of the law takes them in: a whole seed is one of every start. The blind draw and
+Those seeds run first, in the push's campaign beside the law's whole seeds, each job carrying its start list (since
+1019; before it, in a campaign of their own), and are shown as **partial**: in amber in the seeds column and as rows
+marked partial in "each start over N", with the largest component beside each. The random start runs in every seed,
+ticked or not: it is the twin the chain from empty is compared with. Each start is read from the seeds that ran it;
+the push's prices, sizes and counts read whole seeds only. The blind draw and
 the push list are untouched. Tick every start again for whole seeds. **Each start** (987), under the push table, says
 its own time a seed at the largest size it ran, its growth, the next size priced alone and the largest size a seed of
 it and the chain from empty alone fits the push's room.

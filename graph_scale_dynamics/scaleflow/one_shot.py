@@ -116,6 +116,9 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     terminal_reason = "ceiling"
     predicted = None if resume is None else resume.get("predicted")
     cut_inside = None
+    rooms = rooms_of(resume)
+    units_at_the_chunk_start = chain_units((envelope or {}).get("sampling_checkpoint"), weights_in_order)
+    cut_alone: dict = cut_alone_of(envelope)
     units_at_the_last_save = units_of_a_checkpoint(checkpoint, weights_in_order)
     while True:
         stop_at = work_stop(budget, save_every_units, units_at_the_last_save)
@@ -130,6 +133,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                 **({"given_start": declared_start(checkpoint)} if given_start is not None else {}),
                 **({"more_given": more_starts(checkpoint)} if more_given else {}),
                 **({"work_budget": stop_at, "work_weights": weights_in_order} if stop_at is not None else {}),
+                **({"work_rooms": dict(rooms)} if rooms else {}),
                 **({"seed_policy": one_shot["seed_policy"]} if one_shot.get("seed_policy") else {}),
             )
         except RestoreInterrupted as interrupted:
@@ -153,6 +157,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                           "multiplier": multiplier, "consecutive": consecutive, "history": history,
                           "seconds_spent": clock() - t0 + spent_seconds, "attempts": attempts_before + 1,
                           "in_chunk": True, **({"predicted": predicted} if predicted is not None else {}),
+                          **({"rooms": dict(rooms)} if rooms else {}),
                           **({"whole": {"checkpoint": envelope["sampling_checkpoint"],
                                         "envelope": without_its_checkpoint(envelope)}}
                              if history and envelope is not None else {})})
@@ -161,6 +166,16 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             checkpoint = chunk["sampling_checkpoint"]
             units_at_the_last_save = int(chunk["work_units"])
             continue
+        cut_now = cut_in_the_chunk(chunk, rooms)
+        if rooms and set(cut_now) >= set(rooms):
+            terminal_reason = "budget"
+            last_cut = [name for name in CL.ran_names(chunk) if name in cut_now][-1]
+            cut_inside = {"multiplier": int(multiplier), "chain": last_cut,
+                          "at_move": int(cut_now[last_cut]["at_move"]),
+                          "units": units_of(seed_work_parts(CL.move_accounting(chunk)), weights),
+                          "chains": sorted(cut_now)}
+            break
+        cut_alone.update(cut_now)
         envelope = chunk
         given_termination = CL.record(envelope, CL.GIVEN).get("termination") or {}
         given_reasons = {name: (CL.record(envelope, name).get("termination") or {}).get("reason")
@@ -197,11 +212,15 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             "termination": termination.get("reason"),
             "given_termination": given_termination.get("reason"),
             **({"more_given_terminations": given_reasons} if given_reasons else {}),
+            **({"cut_alone": sorted(cut_now)} if cut_now else {}),
             "timing": CL.timing(envelope),
         })
         if termination.get("reason") == "mean_degree_cap":
             terminal_reason = "mean_degree_cap"
             cap_chain = str(termination.get("chain") or CL.FROM_EMPTY)
+            break
+        if cut_alone and not running_chains(envelope):
+            terminal_reason = "budget"
             break
         consecutive = consecutive + 1 if passed else 0
         if consecutive >= required:
@@ -223,6 +242,8 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         if int(history[-1]["work_units"]) + predicted > budget:
             terminal_reason = "budget"
             break
+        rooms = rooms_of_the_chunk(budget, envelope, units_at_the_chunk_start, weights_in_order)
+        units_at_the_chunk_start = chain_units(envelope.get("sampling_checkpoint"), weights_in_order)
         checkpoint = envelope.get("sampling_checkpoint")
         along = probes_along(one_shot, envelope, history, int(n), int(seed))
         if along is not None:
@@ -233,9 +254,12 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             on_chunk({"contract": RESUME_CONTRACT, "checkpoint": checkpoint, "multiplier": multiplier,
                       "consecutive": consecutive, "history": history, "predicted": predicted,
                       "seconds_spent": clock() - t0 + spent_seconds, "attempts": attempts_before + 1,
-                      "whole_envelope": without_its_checkpoint(envelope)})
+                      "whole_envelope": without_its_checkpoint(envelope),
+                      **({"rooms": dict(rooms)} if rooms else {})})
 
     last = history[-1]
+    if CL.FROM_EMPTY in cut_alone:
+        terminal_reason = "budget"
     if terminal_reason == "completed":
         classification = eq.activity_label(health)
     elif terminal_reason == "mean_degree_cap":
@@ -258,7 +282,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         "passes_required": required,
         "wall_seconds": clock() - t0 + spent_seconds,
         "work": work_record(history, budget, one_shot, predicted if terminal_reason == "budget" else None,
-                            cut_inside),
+                            cut_inside, cut_alone),
         "mean_degree_cap": mean_degree_cap,
         "failures": last["failures"],
         "at_rest": health.get("at_rest"),
@@ -328,14 +352,68 @@ def confirming_chunk(history: list[dict], envelope: dict, declared_sweeps: int, 
 
 
 def work_record(history: list[dict], budget: int, one_shot: dict, refused: int | None,
-                cut_inside: dict | None = None) -> dict:
+                cut_inside: dict | None = None, cut_alone: dict | None = None) -> dict:
     first = history[0]
     return {"contract": WORK_RECORD_CONTRACT, "unit": dict(one_shot.get("work_unit") or {}),
             "budget": int(budget), "units": int(history[-1]["work_units"]), "moves": int(history[-1]["moves"]),
             "first_chunk": {"units": int(first["work_units"]), "moves": int(first["moves"]),
                             "multiplier": int(first["multiplier"])},
             **({"next_chunk_predicted": int(refused)} if refused is not None else {}),
-            **({"cut_inside_a_chunk": dict(cut_inside)} if cut_inside is not None else {})}
+            **({"cut_inside_a_chunk": dict(cut_inside)} if cut_inside is not None else {}),
+            **({"cut_alone": {name: dict(row) for name, row in sorted(cut_alone.items())}} if cut_alone else {})}
+
+
+ROOM_CONTRACT = "gsd-room-of-each-start-1"
+
+
+def chain_units(checkpoint: dict | None, weights_in_order: list) -> dict:
+    from graph_scale_dynamics.engine.engine import units_of_an_accounting
+    return {str(block.get("start")): units_of_an_accounting(block.get("accounting"), weights_in_order)
+            for block in (checkpoint or {}).get("chains") or []}
+
+
+def running_chains(envelope: dict | None) -> list[str]:
+    return [name for name in CL.ran_names(envelope) if not CL.block(envelope, name).get("ended")]
+
+
+def rooms_of_the_chunk(budget: int, envelope: dict, before: dict | None, weights_in_order: list) -> dict:
+    running = running_chains(envelope)
+    if not running:
+        return {}
+    now = chain_units(envelope.get("sampling_checkpoint"), weights_in_order)
+    left = max(0, int(budget) - sum(now.values()))
+    last = {name: max(0, int(now.get(name, 0)) - int((before or {}).get(name, 0))) for name in running}
+    whole = sum(last.values())
+    rooms, given = {}, 0
+    for index, name in enumerate(running):
+        if index == len(running) - 1:
+            share = left - given
+        else:
+            share = left * last[name] // whole if whole else left // len(running)
+        given += share
+        rooms[name] = int(now.get(name, 0)) + int(share)
+    return rooms
+
+
+def rooms_of(resume: dict | None) -> dict | None:
+    found = (resume or {}).get("rooms")
+    return {str(name): int(units) for name, units in found.items()} if isinstance(found, dict) and found else None
+
+
+def cut_in_the_chunk(chunk: dict, rooms: dict | None) -> dict:
+    if not rooms:
+        return {}
+    return {name: dict(CL.block(chunk, name)["ended"]) for name in rooms
+            if CL.ended_at(CL.block(chunk, name)) == CL.AT_ITS_ROOM}
+
+
+def cut_alone_of(envelope: dict | None) -> dict:
+    found = {}
+    for name in CL.ran_names(envelope):
+        block = CL.block(envelope, name)
+        if CL.ended_at(block) == CL.AT_ITS_ROOM:
+            found[name] = dict(block["ended"])
+    return found
 
 
 def work_stop(budget: int | None, save_every_units: int | None, units_at_the_last_save: int) -> int | None:
@@ -404,17 +482,22 @@ def _every_chain_certificate(policy: dict, cert: dict) -> dict:
                       for pair, row in (cert.get("pairs") or {}).items()}}
 
 
+def _how_it_ended(envelope: dict, name: str) -> dict:
+    ended = CL.ended_at(CL.block(envelope, name))
+    return {"ended_at_cap": ended == CL.AT_THE_CAP, **({"ended_at_its_room": True} if ended == CL.AT_ITS_ROOM else {})}
+
+
 def _given_record(policy: dict, envelope: dict) -> list[dict]:
     first, given = policy.get("given_start") or {}, CL.record(envelope, CL.GIVEN)
     rows = [{"name": first.get("name"), "init": given.get("init"),
              "termination": (given.get("termination") or {}).get("reason"),
-             "ended_at_cap": bool(CL.block(envelope, CL.GIVEN).get("ended"))}]
+             **_how_it_ended(envelope, CL.GIVEN)}]
     for start in policy.get("more_given") or []:
         name = str(start["name"])
         given = CL.record(envelope, name)
         rows.append({"name": name, "init": given.get("init"),
                      "termination": (given.get("termination") or {}).get("reason"),
-                     "ended_at_cap": bool(CL.block(envelope, name).get("ended")),
+                     **_how_it_ended(envelope, name),
                      **({"skipped": True} if given.get("skipped") else {})})
     return rows
 
@@ -459,6 +542,9 @@ def analyze_one_shot_envelope(envelope: dict, *, seed: int = 0, analyzer=None):
                          for name, block in ran.items()}
     if ended:
         metrics["ended_at_cap"] = ended
+    cut = sorted(name for name, why in eq.left_out_chains(envelope).items() if why == eq.ENDED_AT_ITS_ROOM)
+    if cut:
+        metrics["ended_at_its_room"] = cut
     state = log_diameter_state(metrics, metrics["census"].get(CL.FROM_EMPTY))
     metrics["log_diameter_flag_estimator"] = metrics.get("log_diameter_flag")
     metrics["log_diameter_flag"] = state["flag"]

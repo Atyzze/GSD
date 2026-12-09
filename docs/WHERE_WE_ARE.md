@@ -1,4 +1,4 @@
-# Where we are, at build 1016
+# Where we are, at build 1025
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -70,15 +70,15 @@ zones; a dex of your host and science read in with no law run again; a law read 
 
 ## What comes next
 
-1. **1016 is the handover you asked for at 14:27**: the plan from 1017 (`docs/agent/PLAN_1016.md`) opens on each start judged on its own history, in the shape we agreed at 16:59 and 17:11: each start its own room in the budget, its own verdict and ladder, one ladder for all of it; a class read where every start it needs is certified, a start's three seeds its replicates, no twin added. First it measures how often the empty and random starts' disagreement is what refuses a seed. (1015 read dex 187 again here and numbers classes as first found; 1014 gave each class its own campaigns.)
-2. **After it**: refusals said in every export and the dex formats cleaned, the certificate audited per start and dex v4, a class's whole exploration in its campaigns, replay and recording, then healed 187 merged with 189. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+1. **1017 to 1025: each start its own pattern, then the handover.** Each start has its own room in a seed's budget, its own verdict and ladder (a start refused at N stops there and the law climbs on its other starts) and its start list on the job; every export says per start what was refused; the dex of each start is contract 4 and the certificate is audited per start (on the known answer 416 of 432 starts certify on their own where 47 of 54 seeds do); a class's whole exploration runs in its own campaigns; a past run replays onto a time grid with every probe group measured at each stop (23 of 23 to the bit on both engines in a rehearsal of 190's design); and the press that merges a healed record with other dexes is made, every class with its centre and bounds. Each was rehearsed here for ten to twenty minutes; your first bundle of 1017 or later says how they run on your host. Next, 1026: a seed runs once, whichever campaign asks (`docs/agent/PLAN_1025.md`).
+2. **After it**: whatever your host sends read first (a bundle of 1017 or later; 191's dex healed into 187 and merged with 189 on your word), then the blind draw said once, Top taking the Explorer, the Dex page as the register, the recording along live runs, the packing pre-check, predicting before running, the constants in one home, and the next handover at 1034. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 
 1. **Yours to say**: when study 191, the heal of dex 187, runs on your host (on 1015 or later: about 157 core-hours, 9.8 hours on 16 workers, by its dry run here); whether 189's blind mapping is confirmed, for the merge, and whether it runs on; and whether a find should need growth from empty or random, since the score credits a start kept (855 of 866 of 189's finds). **Answered at 16:57**: the blind draw is what the fleet goes back to when no other work is to be done, a press of yours above all (1005); P1 leads the zones no more and a hand-fed law is class work (1004); zones become a class's regions. 190 started on the budgets designed at 1005.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
-4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.
+4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time. 928 to 1016 are merged on GitHub; 1017 to 1025 go up as #103.
 
 ## Words you will see
 

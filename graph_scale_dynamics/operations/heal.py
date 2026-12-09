@@ -13,6 +13,15 @@ WORDS = {
     UNREAD: "not run here yet, or not from any start the record ran"}
 
 
+def law_verdict(seeds: dict[str, int]) -> str:
+    from graph_scale_dynamics.operations import zone_choice as Z
+    counted = {name: int((seeds or {}).get(name) or 0) for name in VERDICTS}
+    if counted[DIFFERS]:
+        return Z.DENIED
+    read = counted[VERIFIED] + counted[HEALED]
+    return Z.CONFIRMED if read and read == sum(counted.values()) else Z.UNMATCHED
+
+
 def seed_key(row: dict) -> tuple:
     return (str(row.get("law")), int(row.get("n") or 0), row.get("seed"), row.get("replicate"))
 
@@ -146,7 +155,8 @@ def reading(record_part: dict, healed_part: dict) -> dict:
             longer_zero += 1
     return {"contract": CONTRACT, "words": WORDS, "seeds": sum(sum(row.values()) for row in sizes.values()),
             "by_size": {str(n): row for n, row in sorted(sizes.items())},
-            "laws": {law: row for law, row in sorted(laws.items())}, "differs": differs[:50],
+            "laws": {law: row for law, row in sorted(laws.items())},
+            "law_verdicts": {law: law_verdict(row) for law, row in sorted(laws.items())}, "differs": differs[:50],
             "differs_count": sum(row[DIFFERS] for row in sizes.values()), "apart_refused": apart_refused,
             "zero_temperature_longer_here": longer_zero,
             "seconds": {str(n): {k: (round(v, 1) if isinstance(v, float) else v) for k, v in row.items()}
@@ -190,6 +200,47 @@ def class_changes(record: dict[str, dict], here: dict[str, dict], *, at_n: int =
                      "criterion's class); the words settled at 4,096 and 16,384 compared only where both read 16,384")}
 
 
+APPLIED = "gsd-heal-applied-1"
+APPLIED_RULE = ("the record's rows kept beside the rows made here, each with its seed's verdict, never taken as a "
+                "reading (unverified prior); a law every seed of which is verified or healed takes its readings here; "
+                "a law with a seed that differs takes none, here or in the record, until it is read again; a law with "
+                "a seed refused or unread takes what is read here, where its own seeds are certified")
+
+
+def applied(record_part: dict, healed_part: dict) -> dict:
+    from graph_scale_dynamics.operations import prior
+    from graph_scale_dynamics.operations import zone_choice as Z
+    mine = part_here(record_part, healed_part)
+    record, here = _seeds(record_part.get("chains")), _seeds(mine.get("chains"))
+    verdicts = {key: judged(chains, here.get(key))["verdict"] for key, chains in record.items()}
+    counted: dict[str, dict[str, int]] = {}
+    sizes: dict[int, dict[str, int]] = {}
+    for key, verdict in verdicts.items():
+        counted.setdefault(str(key[0]), {name: 0 for name in VERDICTS})[verdict] += 1
+        sizes.setdefault(int(key[1]), {name: 0 for name in VERDICTS})[verdict] += 1
+    said = {law: law_verdict(row) for law, row in sorted(counted.items())}
+    denied = {law for law, verdict in said.items() if verdict == Z.DENIED}
+    laws = {str(law): prior.stripped(entry) for law, entry in (record_part.get("laws") or {}).items()}
+    for law, entry in (mine.get("laws") or {}).items():
+        laws[str(law)] = prior.stripped(entry) if str(law) in denied else entry
+    chains = []
+    for row in mine.get("chains") or []:
+        verdict = verdicts.get(seed_key(row))
+        chains.append(dict(row, heal=verdict, taken=str(row.get("law")) not in denied
+                           and verdict in (VERIFIED, HEALED, None)))
+    chains += [dict(row, heal=verdicts.get(seed_key(row)), taken=False) for row in record_part.get("chains") or []]
+    log = {"contract": APPLIED, "rule": APPLIED_RULE, "words": WORDS, "record": record_part.get("name"),
+           "record_study": record_part.get("study"), "folder": healed_part.get("name"),
+           "folder_study": healed_part.get("study"), "seeds": len(verdicts),
+           "by_size": {str(n): row for n, row in sorted(sizes.items())},
+           "laws": {law: dict(counted[law], verdict=said[law]) for law in sorted(counted)},
+           "law_verdicts": {name: sum(1 for verdict in said.values() if verdict == name)
+                            for name in (Z.CONFIRMED, Z.DENIED, Z.UNMATCHED)},
+           "denied": sorted(denied)}
+    return dict(mine, laws=laws, chains=chains,
+                rungs=[row for row in mine.get("rungs") or [] if str(row.get("law")) not in denied], heals=log)
+
+
 def price(found: dict, *, workers: int) -> dict:
     out, total = {}, 0.0
     for n, row in found["seconds"].items():
@@ -210,6 +261,6 @@ def price(found: dict, *, workers: int) -> dict:
                      "recorded; the chains' seconds alone, the analysis beside them not counted")}
 
 
-__all__ = ["CONTRACT", "COUNTERS", "DIFFERS", "HEALED", "REFUSED", "UNREAD", "VERDICTS", "VERIFIED", "WORDS",
-           "certified", "class_changes", "judged", "made_here", "part_here", "price", "reading", "run_here",
-           "seed_key", "settled_at_both", "words_at"]
+__all__ = ["APPLIED", "APPLIED_RULE", "CONTRACT", "COUNTERS", "DIFFERS", "HEALED", "REFUSED", "UNREAD", "VERDICTS",
+           "VERIFIED", "WORDS", "applied", "certified", "class_changes", "judged", "made_here", "part_here", "price",
+           "reading", "run_here", "seed_key", "settled_at_both", "words_at"]

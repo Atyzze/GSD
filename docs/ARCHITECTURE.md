@@ -155,7 +155,9 @@ times the moves the next multiplier asks of the chains still running (`predicted
 the same is stopped inside** (in 172, 127 seeds ran past their budget, since work a move can climb): both engines
 weigh the chain's work every `WORK_CHECK_MOVES` (64) moves against the room the seed has left (`work_room`,
 `engine.units_spent`), stop at the same move, and the seed ends with reason `budget` on its last whole chunk, the cut
-chunk's work spent and its state dropped, so a seed cut inside reads what a seed refused that chunk reads. **Since 943
+chunk's work spent and its state dropped, so a seed cut inside reads what a seed refused that chunk reads. **Since 1017
+a chunk after the first is cut chain by chain**, each in its own room (below, "A seed's budget in work is shared
+among its chains"); only a chunk that cuts every chain it ran ends the seed so. **Since 943
 the first chunk is cut at the budget too**: a seed's budget is a ceiling in every chunk. A seed cut before a whole
 chunk it could be read from (`one_shot.PastBudgetBeforeAWholeChunk`, the class `past_budget_first_chunk` in its
 child's terminal receipt) ends with nothing read and is never tried again (the worker's failure path, which gives it
@@ -327,10 +329,26 @@ start. The module imports the lattices' builders and nothing of the calibration 
 it measures nothing again. `observability/starts_reading.LATTICES` and `NAMED`, `research/dimension_rule.LATTICES` and
 `GROWN`, and the readers `tools/law_rows.py` and `tools/history_reading.py` are made from it; a design lists the
 starts its campaigns run, and `tests/unit/test_the_eight_starts_run.py` holds the shakedown's to the definition.
-**A seed's chains share one budget in work**: `scaleflow/one_shot.run_one_shot` counts every chain's work against
-it, the chains running one after another within each chunk (`engine/engine.py` and the module beside it for the
-further chains, `services/worker/engine_rs.py`), and a seed is read only where a chunk ended whole, so every chain
-of a seed has run the same sweeps and a design on eight starts spends 8/5 of what five chains did. A size's chains are grouped (`starts_reading.groups`) by the fewest
+**A seed's budget in work is shared among its chains, each start its own room** (1017):
+`scaleflow/one_shot.run_one_shot` counts every chain's work against the seed's budget, the chains running one after
+another within each chunk (`engine/engine.py` and the module beside it for the further chains,
+`services/worker/engine_rs.py`). Whether a chunk runs at all is decided for the seed as before (its work and the
+chunk's prediction within the budget); from the second chunk on, each running chain is then given its own room for
+the chunk (`one_shot.rooms_of_the_chunk`, `gsd-room-of-each-start-1`): what the budget has left, shared among the
+running chains in proportion to each one's own work in the last whole chunk, the remainder to the last, so the rooms
+add up to the budget to the unit. `engine/chains.run_chains` stops a chain whose own work reaches its room
+(`work_rooms`, beside the seed's `work_budget`, which now stops a seed only at a save point or in its first chunk):
+that chain ends alone (`block["ended"]` with reason `work_budget`, its move, its units and its room, as a chain at the
+mean-degree cap ends alone) and the chains after it run their chunk in their own rooms. A chain ended at its room is
+left out of the certificate (`equilibration.ENDED_AT_ITS_ROOM`), carried and never run again; the twins meet only
+where both decide. When a chunk cuts every chain that ran it, the seed ends `budget` on its last whole chunk, as a
+chunk cut inside did before. Each cut is kept in `rung_terminal.work.cut_alone` and the chunk's row (`cut_alone`),
+the analysis names the chains (`ended_at_its_room`), and `certified.chain`, `chain_alone` and `at_its_room` refuse
+such a chain on its own (`BUDGET`) whatever the seed's verdict. Where the chain from empty is cut, the seed's own
+reading, the chain from empty's, is refused (`budget`) and the other chains run on to their own verdicts. The rooms
+of a chunk ride its saved state (`rooms` in the resume record), so a seed taken up again runs the room it was given.
+A budget that never binds runs every chain as one room did, to the bit; a seed is read only where a chunk ended
+whole for the chains it reads. A size's chains are grouped (`starts_reading.groups`) by the fewest
 groups in which every two meet, searched without walking every partition: 4,140 for eight chains.
 
 **The starts, as the code names them** (`sampling_contract.given_starts`, resolved by
@@ -844,8 +862,16 @@ certified (`scaleflow/certified.py`: the run ended `completed` or `frozen`, or t
 last two checks); otherwise the start is refused at that size and nothing of it is read or counted. Since 1010
 every failure of the certificate names its chain (`chains`), a start's own verdict is read from the seed's last two
 checks (`certified.chain_alone`), and a bundle's chain row says which start held its seed back (`held_back`,
-`held_by`)
-(`two_chains.side_of`, `refused_rung`; `docs/agent/CERTIFIED_READINGS.md`). A bundle's report 28
+`held_by`, from 1017's records on, whose compact terminal keeps each failure's chains)
+(`two_chains.side_of`, `refused_rung`; `docs/agent/CERTIFIED_READINGS.md`). **Since 1018, in the blind draw, each
+start is read on its own verdict** (`Policy.blind_draw`): a seed is read as each start alone (`certified.read_alone`:
+the seed's terminal and checks as that start sees them, `completed` or `frozen` where it is certified on its own),
+the analyzer reads the rung's chain from empty so (`analyzer.read_as_the_draw_reads`) and every start's block beside
+it (`rung_starts.of_measurements(..., alone=True)`), the decision store reads the chain from empty's state so, and
+each other start's cell is built from its own seeds read alone with its own state (`every_chain.chain_cells`,
+`own_state`). A start refused at N has no cell at N or above, takes no part in its law's decision there, and the law
+climbs on its chain from empty. The twin split names both twins, so it still refuses both. Class work, the push and
+the dex check read as before: a rung only where every seed is certified. A bundle's report 28
 carries no seed's class, so a tool that scores a bundle again counts every seed. **Scale** (848, `scale_at`,
 `scale_kept`): a step from a to b settles only where the graph's reach grows as the dimension the probes read at b,
 |ln(r_b / r_a) - ln(b / a) / d_b| within q ln(b / a) / d_b, half a hop at each end and two standard errors (q = 0.2,
@@ -1106,6 +1132,22 @@ compaction (`compact_raw_envelope`, `study_tables.chain_work`), so a difference 
 For a dex written before 934, `rebuilt` makes a run's execution again from its study's design in the tree
 (`campaign_spec_of`: the design's campaign by its number, the dex campaign laddered to its verify level), and the
 reading checks the rebuild. Nothing here is read by the score, a gate or a decision.
+
+**Past chains replayed onto a time grid** (1023, `research/replay_grid.py`, `gsd-replay-grid-1`). A run the dex
+records is run again from its seed as the record ran it (`replay_job`, on a zone benchmark's spec: its one-shot
+policy's given starts, mean-degree cap and seed policy, its record points, proposal locality and engine version) and
+stopped on a grid of its own length (`grid`): a quarter, a half and three quarters of the law's declared sweeps, the
+declared sweeps, then each doubling of them to the record's own length (the longest chain's moves over N,
+`zone_bench.recorded_length`), each stop resumed from the last one's checkpoint, which every engine resumes to the
+bit. At each stop every chain still running is measured by every registered probe group
+(`probe_groups.current_fingerprints`: the geometry and each appended group of `probes/`), each reading filed under its
+group's fingerprint with the processor seconds the group took on that chain (`stop_record`), and the seconds summed
+per group over the runs (`priced`). The replay's end is compared with the record by the zone benchmark's digest
+(`zone_bench.apart_of`, the one comparison `run_job` and `branch_job` read too): a replay that ends where the record
+ended ran the record's own chains, so what was measured on the way is what the record passed through. A record that
+ended inside a chunk has no whole length and is counted apart (`cut`), not replayed; a chain cut at its own room
+(1017) is replayed without its room and reads apart. Nothing here is read by the score, a gate or a decision: it is
+the recording along the run made general, for any group a criterion may later name, at the price the replay says.
 
 **A first seed** (935). A design may name the first seed its chains run from (`ladder.first_seed`, 0 when absent).
 `study_design.campaign_spec` writes it into every campaign the design makes but the dex's (`first_seed_of`: the
@@ -1582,10 +1624,39 @@ change, and the rest priced. A design that draws no law (`law_budget` 0, no camp
 focus from the dex's entry (`focus.draws_none`), and `study_design.start` names the focus's campaign at N as the
 study's own.
 
-**The dex of contract 3** (946, `operations/dex3.py`, `gsd-dex-3`). A folder writes its dex in contract 3 (contract
-4, 972, `dex3.ROOTED`, is the same archive with its root hash over the whole manifest, written only by
-`tools/dex.py convert --to 4` and read from 972 on; in both a table whose rows, columns or absent places are not
-the manifest's is refused); every
+**The heal applied, and a merge's classes with their centres** (1024, `heal.applied`, `gsd-heal-applied-1`;
+`dex.with_centres`). `tools/dex.py make <parts> --heal <record> <the dex of the folder that read it again>` merges the
+record healed by that folder after the parts named: the folder's own rows and readings (`part_here`), each row with its
+seed's verdict (`heal`) and whether its reading is taken (`taken`); the record's rows beside them, each with its
+verdict and never taken (unverified prior); a law every seed of which is verified or healed takes its readings here, a
+law with a seed that differs takes none until it is read again (its rungs dropped, its entry stripped as prior), a law
+with a seed refused or unread takes what the folder read where its own seeds are certified (`APPLIED_RULE`); the log
+(by size, by law, the law verdicts of `heal.law_verdict`, the laws denied) is the dex's `heals`. A dex's class register
+(`kept_names`) comes back with its part (`part_of_dex`), so the parts named keep their class numbers in the order
+named and the healed record's classes are matched to them by their words (`names.merged`); the tool says how many
+matched and how many are new. Every class row of a dex's table now holds its `centre` and its `groups`
+(`dex.class_groups`, `CENTRE_RULE`): its laws by signature, in each the zone choice's centre over the focus plan's
+confirm radius, the laws near it, the mean and widest distance, and each parameter's least and greatest; the class's
+centre is its largest group's. Merging 189 with 187 healed by study 191 is this command on the host, once 191 has
+run and 189's blind mapping is confirmed.
+
+**The dex's contracts, one home** (1020, `operations/dex_contracts.py`): `gsd-dex-1` (its laws first) and
+`gsd-dex-2` (one document of laws, zones and chain runs, `operations/dex.py`), `gsd-dex-3` (a folder of tables) and
+the rooted 3, `gsd-dex-3-rooted` (972, `dex3.ROOTED`: the same archive with its root hash over the whole manifest,
+written only by `tools/dex.py convert --to 3r`); a rooted dex written as `gsd-dex-4` before 1020 is read as it was
+(`dex_contracts.ROOTED_UNTIL_1020`, `is_rooted`). **The dex of each start**, `gsd-dex-4` (1021,
+`dex_contracts.EACH_START`, `tools/dex.py convert --to 4`): the rooted 3 with one more table, `starts.ndjson.gz`
+(`dex3.STARTS`, `starts_rows`), a row a law, size and start: its seeds, those certified on its own and the refusal most
+of the rest ended in (`refused`, with every one counted in `ends`), read from each chain run's own verdict
+(`refused_alone`, kept with `held_back` and `held_by` since 1021, `dex.EACH_START_KEPT`; a run recorded before 1020 by
+its seed's). A manifest that says `gsd-dex-4` and names that table is a dex of each start; one that names none is the
+rooted 3 of before 1020 (`dex_contracts.each_start`). The one reader gives the table back as `starts.ndjson.gz`.
+One reader takes every contract (`dex.files`), and a folder is written in `gsd-dex-3` or its rooted form alone
+(`dex3.WRITTEN`).
+
+**The dex of contract 3** (946, `operations/dex3.py`, `gsd-dex-3`). A folder writes its dex in
+contract 3 (in it and the rooted 3 a table whose rows, columns or absent places are not the manifest's is refused);
+every
 reader still goes through `dex.files`, which reads a contract-3 dex, folder or archive, back into the files of
 `gsd-dex-2` (`dex3.unpack`, checked first against every table's sha256 and the manifest's root hash), so nothing
 past it knows which it read. The archive holds `manifest.json` (the contract, who made it, the science, the
@@ -1846,19 +1917,25 @@ note, the first machine) and the dex its `hosts`, carried through every merge. N
 key (`dex.like`) or science hash reads it; it is a benchmark of the machine, the ground for pricing a seed from the
 timings of the same CPU model.
 
-**Seeds of chosen starts** (986, `operations/chosen_starts.py`). A law's page has a box for each start; the boxes
-hide a start's lines in the plots and its table (a class `starts-off-<key>` on the page, the charts' groups carrying
-`data-start`), and a press for seeds or a push sent with some start unticked names the starts ticked. Such a press
-runs the chain from empty and those starts, and no other, at a size one past the deepest the law ran whole or at a
-size it ran: in a campaign of its own for each set of starts (the focus state's `chosen_starts`, a copy of the push
-campaign's spec whose `given_starts` lists only them, marked `chosen_starts`; part P, so the decision engine never
-acts on it and a pressed seed runs first). It is kept apart by what already keeps seed sets apart: the one reading
-takes another campaign's seed only from a campaign of the same starts (`dex_groups.alike`), its chains are keyed
-apart (`kept_runs.chains_key` holds the execution), and the push's rows, sizes and probe prices leave its campaigns
-out (`push.run_rows`, `chosen_starts.CAMPAIGNS_SQL`). The law page shows it as partial, in the seeds column and as
-rows of each start over N (`law_place`'s `starts`). Measured at 986 on the sparse anchor law, a seed of empty and
-random beside a seed of all eight: 9 s and 102 MiB against 40 s and 181 MiB at 4,096; 26 s and 214 MiB against
-201 s and 477 MiB at 16,384; 143 s and 594 MiB against 626 s and 1.41 GiB at 65,536 (run and probes together).
+**Seeds of chosen starts** (986, `operations/chosen_starts.py`; since 1019 a start list on the job). A law's page has
+a box for each start; the boxes hide a start's lines in the plots and its table (a class `starts-off-<key>` on the
+page, the charts' groups carrying `data-start`), and a press for seeds or a push sent with some start unticked names
+the starts ticked. Such a press runs the chain from empty, the random start (the twin it is compared with, which runs
+in every seed) and the starts ticked, at a size one past the deepest the law ran whole or at a size it ran, **in the
+push's own campaign, where the law's whole seeds run**: the job carries its start list (`execution.of_starts`,
+`job_creation.start_list` and `with_starts`, which keep the campaign's order and its first start), so no campaign of
+chosen starts is made and a law's runs of every start set stay in one campaign. Each start is read from the seeds
+that ran it (`every_chain.chain_cells`, `two_chains.ran_it`); its chains are keyed apart (`kept_runs.chains_key`
+holds the execution); the push's rows, sizes and probe prices read whole seeds only (`chosen_starts.whole_job` and
+`whole_produced`, which also leave out the campaigns of chosen starts a folder made before 1019, still read as
+before). The law page shows such seeds as partial, in the seeds column and as rows of each start over N
+(`law_place`'s `starts`, `chosen_starts.partial` by `lists_of`). **The decider uses the same list** (1019): in the
+blind draw a law's next size is bought for the starts still climbing (`every_chain.climbing`,
+`with_the_starts_climbing`, `facts.starts`: those read at its chain from empty's top size), the whole seed being the
+case of one unit holding every start; a longer chain runs the starts its seeds ran (`DecisionStore.starts_ran`).
+Measured at 986 on the sparse anchor law, a seed of empty and random beside a seed of all eight: 9 s and 102 MiB
+against 40 s and 181 MiB at 4,096; 26 s and 214 MiB against 201 s and 477 MiB at 16,384; 143 s and 594 MiB against
+626 s and 1.41 GiB at 65,536 (run and probes together).
 
 **A law pushed to the N limit** (889, `operations/push.py`; its own ladder, 893, `operations/push_ladder.py`). The
 focus state's `pushed` is the operator's queue: a law pushed from its page or the Top page joins the end, as does a
@@ -2155,6 +2232,19 @@ S176C11G79, s176-c11-g79 and C11-G79 alike.
 (`study_<id>_run_on.json`, `tools/held_by_a_gate.py`) and offers "run them on" (`do: run_on`, the flag `run_on`, how
 the decider takes it in `docs/DECISIONS.md`, "A law run on by word"); once named, it lists each law as waiting, running
 on or settled again with its latest decision, and "name no more" clears the flag, a law already run on going on.
+
+**A class's own campaigns** (1014, 1022; `focus.class_campaigns`). When the focus first takes a law of a class, the
+class gets its own neighbourhoods (N) and seeds (S) campaigns, copies of the focus's own, named by the class's number
+and its first law, the law kept in the campaign it was found in. Since 1022 the zone's search is the class's too: the
+edges (E) and their verification (V, `zone_search.EDGES`, `VERIFY`) are made for the class in focus when first needed
+(`focus.SEARCH_PARTS`, `owned_by_the_class`, their search seeds salted by the class), the campaigns from before kept
+as the shared ones, so a class's every run of its exploration is in its own campaigns and a search taken up again
+goes on where it ran. A class is held by its words (`focus.class_key`: its eight settled words as the register keys
+them, `names.class_key`; its number, `class_label`, only names it), so a class numbered after its campaigns began keeps
+one key, and one held under its number before 1022 is moved under its words with its campaigns. The push stays one
+campaign: it is the operator's queue across classes, its runs where each push began. The Explorer names each law's
+class campaigns beside the campaign it was found in (`study_explorer.class_campaigns_of`, the field
+`class_campaigns`).
 
 ## A law's status in words (`observability/law_status.py`, 864)
 

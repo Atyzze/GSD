@@ -1,61 +1,68 @@
-# The next build is 1017
+# The next build is 1026
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1017, each start its own room
+## Where to begin: 1026, a seed runs once whichever campaign asks
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1016.md` whole**,
-`docs/build_notes/BUILD1009_NOTES.md` to `BUILD1016_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1016 are made and on `main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from `build-996` as #99,
-997 to 1016 from `build-1016` as #102 on 2026-12-09 (one commit for 997 to 1007, the tree of 1007's archive, then one
-commit a build). **Start from `main`**, not from the archive GSD1016: the archive lacks what `main` holds beside it
-(`import/README.md`, the lessons and history of 983 to 1016 on GitHub, the GitHub accounts in the notes of 984, 990,
-996 and 1016). A build goes up as its own branch and pull request once its gate passes.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1025.md` whole**,
+`docs/build_notes/BUILD1017_NOTES.md` to `BUILD1025_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
+871 to 1025 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
+`build-996` as #99, 997 to 1016 from `build-1016` as #102 (one commit for 997 to 1007, the tree of 1007's archive,
+then one commit a build), 1017 to 1025 from `build-1025` as #103 on 2026-12-09 (one commit a build). **Start from
+`main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and
+history of 983 to 1016 on GitHub, the GitHub accounts in the notes of 984, 990, 996 and 1016). A build goes up as
+its own branch and pull request once its gate passes.
 
 **What is running** (the host as of 2026-12-08 10:42): study 190 on 1006 in a folder of its own, read at its bundle of
 08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's
-word. The operator sent dex 187 (2026-12-06 21:43:56Z, 376 laws) as the reference register beside 190's bundle; it is
-not in the tree, like every bundle.
+word. No bundle is in the tree.
 
-**1017** (`docs/agent/PLAN_1016.md`, its first row; the operator, 2026-12-08 10:42, 16:59 and 17:11). First measure,
-on 190's bundle of 08:04:07Z and 191's dry-run dex, how often the twin split (`scaleflow/equilibration.py`, `meet`
-and `pairs`) is what refuses a seed. Then give each chain its own room: `engine/chains.run_chains` gives the chains
-one room today (`work_budget` less what every chain spent), and whichever chain runs when it is spent stops the
-seed (`STOPPED_INSIDE_A_SEGMENT`, `chain_stopped`), the chains after it unrun. Each chain's room is its share of the
-seed's budget, priced from its own predicted work; a chain that spends it ends alone (`block["ended"]`, as at the
-mean-degree cap) and the rest run on. *Done when* a rehearsal shows one start's cut leaving the others certified,
-and the outputs that move are only those of seeds that met their budget, named. Frozen sources change: re-anchor.
+**1017 to 1025 made** (`docs/agent/PLAN_1016.md`, as made): each start its own pattern (its own room, verdict and
+ladder; the start list on the job; refusals said per start; the dex of each start; the certificate audited per
+start), a class's zone search in its own campaigns, past chains replayed onto a time grid, the press that merges a
+healed record with other dexes and every class with its centre and bounds, and the handover.
 
-**The first message of a new session**: say in one sentence where the plan stands (1016 made, the handover; 1017
-in hand), and ask by name for what waits on the operator (`docs/agent/PLAN_1016.md`, its last section): study 191
-run whole on the host (about 157 core-hours); T1; 189's blind mapping confirmed; whether a find must grow from
-empty or random.
+**First, whatever the host sent** (`docs/agent/PLAN_1025.md`, "The host's readings come first"): a bundle of 1017 or
+later read for the twin split's share and the rooms; 191's folder's dex read by `tools/dex.py heal`, then merged with
+189's by `tools/dex.py make --heal` on the operator's word.
 
-## The plan from 1017
+**1026** (`docs/agent/PLAN_1025.md`, its first row). A seed runs once, whichever campaign asks: the decider's
+campaigns count each other's seeds as the push does (`kept_runs`), so a law in two campaigns never runs a seed twice
+(51 of 190's seeds ran twice, 1.5% of its engine time); with it the places that put a law into a campaign made one.
+*Done when* in a rehearsal no seed of a law runs twice across its campaigns.
 
-`docs/agent/PLAN_1016.md` in full; the numbers go in the order the builds are made; the operator's points of a day come
-first; a file is asked for by name, a command never; each build folds the duplicates it meets in the parts it touches
-and names them in its notes (the operator, 2026-12-08 10:15). 1002 to 1016: `docs/agent/PLAN_1009.md` and the notes.
+**The first message of a new session**: say in one sentence where the plan stands (1025 made, the handover; 1026 in
+hand), and ask by name for what waits on the operator (`docs/agent/PLAN_1025.md`, its last section): study 191 run
+whole on the host; 189's blind mapping confirmed, for the merge; T1; a bundle of 1017 or later; the packing
+pre-check's channels; whether a find must grow from empty or random.
+
+## The plan from 1026
+
+`docs/agent/PLAN_1025.md` in full; the host's readings first; the numbers go in the order the builds are made; the
+operator's points of a day come first; a file is asked for by name, a command never; each build folds the duplicates
+it meets in the parts it touches and names them in its notes (the operator, 2026-12-08 10:15). 1017 to 1025:
+`docs/agent/PLAN_1016.md` and the notes.
 
 | build | what | done when |
 |---|---|---|
-| 1009 to 1016 | the budget by phase, each start's verdict, Home and Top, the register, a class's campaigns, dex 187 read again, the handover | made |
-| 1017 | **Each start its own room** | one start's cut leaves the others certified |
-| 1018 | **Each start its own verdict and ladder** | a law's other starts climb past its one refused start |
-| 1019 | **One ladder, keyed by its unit** | no campaign of chosen starts is made |
-| 1020 | **Refusals in every export, the dex formats cleaned** | one module names every dex contract |
-| 1021 | **The certificate audited per start; dex v4 per start** | a dex of contract 4 written and read back |
-| 1022 | **The class's whole exploration in its campaigns** | a class's every run in its own campaigns |
-| 1023 | **Replay onto a time grid; the recording made general** | |
-| 1024 | **Dex 187 healed and 189 merged** | the merged dex written |
-| 1025 | **The handover** | a cold context starts at 1026 |
+| 1017 to 1025 | each start its own room, verdict and ladder; the start list; refusals per start; the audit and the dex of each start; a class's campaigns; replay; the heal applied and merged; the handover | made |
+| 1026 | **A seed runs once, whichever campaign asks** | in a rehearsal no seed of a law runs twice across its campaigns |
+| 1027 | **The blind draw said once** | one function says what the blind draw is |
+| 1028 | **Top takes the Explorer** | one page lists a folder's laws |
+| 1029 | **The Dex page is the register** | the Dex page holds the classes |
+| 1030 | **The recording along live runs** | a running seed's checks carry every group's reading and price |
+| 1031 | **The packing pre-check** | its reading judged against its committed criterion |
+| 1032 | **Predicting before running** | an action's predicted and real time on its page |
+| 1033 | **The constants in one home** | none set alike in two modules |
+| 1034 | **The handover** | a cold context starts at 1035 |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
 freeze on 2026-12-06 20:39) is explained in its notes and re-anchored (`tools/science_freeze.py --write`); a build
-that touches what the fleet may run is started once in the sandbox before it is delivered; the full lane; and (the
+that touches what the fleet may run is started once in the sandbox before it is delivered, and a change to where a
+campaign or a law runs is checked first with the PostgreSQL tests that drive it (1022); the full lane; and (the
 operator, 2026-12-07 09:55) no new mechanism beside one that exists: the old one made general.
 
 **Standing, any build**: refuse, never flag (`docs/agent/CERTIFIED_READINGS.md`); no scalar guessed where a run's own
@@ -77,6 +84,7 @@ and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). 171's 
 in 839's, 173's predictions in `study_173_criterion.json`; no bundle is in the tree.
 
     python3 tools/study_190_reading.py <bundle>                             # 190's criterion, P1 to P10, the fleet's hour
+    python3 tools/twin_split_reading.py <bundle>                            # how often the twin split alone refuses a seed (1017)
     python3 tools/study_189_reading.py <bundle>                             # 189's criterion, P1 to P7, the seeds' ends (30 s)
     python3 tools/start_table.py <bundle> --measure all                     # each start of the blind draw, size by size
     python3 tools/dex.py classes <bundle> --top 30 --json <dir>/classes.json   # every law classed (13 s at 835 laws)
@@ -131,7 +139,8 @@ The plan above; what each part of the tree does, `docs/ARCHITECTURE.md`; the ove
   leaves out; a wait outside a call (the sandbox runs only while a call is open). The operator is "they" in every
   tracked text (`tests/contract/test_the_operator_is_they.py`), and no code or test line carries a rule with its
   author and date. A script of your own that imports the package reads the installed tree, not your clone, unless
-  it puts the clone first on its path (958).
+  it puts the clone first on its path (958). The cloud machine can restart under a running release (twice, at 1022
+  and 1025): the release's journal puts the tree back at the build before, and the release is run again.
 * **Before an engine is touched**: `tools/outputs_of_a_law.py --write` on the untouched tree, and the Boltzmann known
   answer read again after (`docs/ARCHITECTURE.md`, "The engines"); it takes 25 minutes of two cores, and nothing else
   may install an engine into the venv while it runs. The sandbox's clock stops between calls: a detached run moves

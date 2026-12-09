@@ -202,9 +202,12 @@ def test_no_law_is_proposed_every_zone_is_read_here_before_the_zoning_and_a_zone
         done = state["done"][-1]
         assert done["stage"] == focus.MAPPED, done.get("why")
         search = done["search"]
-        assert search["centre"]["read_in"] == edges and search["centre"]["kind"] == "moved", (
-            "the centre is read where its steps run, not taken from the record")
-        assert _jobs(repo, edges, c1) > 5 and _jobs(repo, home) == 0, (
+        (owned,) = [held for key, held in state["class_campaigns"].items()
+                    if key != focus.SHARED and held.get("law") == c1]
+        steps = owned["campaigns"]["E"]
+        assert steps != edges and search["centre"]["read_in"] == steps and search["centre"]["kind"] == "moved", (
+            "the centre is read where its steps run, its class's own edges campaign (1022), not taken from the record")
+        assert _jobs(repo, steps, c1) > 5 and _jobs(repo, home) == 0, (
             "a zone's centre is run when its zone is chosen, in the campaign its steps run in; the dex's campaign "
             "has still run nothing")
         assert search.get("verified") is None and state["register"]["verified"][c1]["how"] == register.TO_THE_BIT, (

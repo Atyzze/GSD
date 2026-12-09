@@ -2739,6 +2739,11 @@ made; a time without a Z is the operator's local time.
   merge it"). None had been pushed: both sessions worked from 996's archive and their pages kept its account of
   GitHub. They went up together as `build-1016` on `main` at 996, one commit for 997 to 1007 and one a build from
   1008, with what `main` gained after 996's archive kept, as #102, merged at the operator's word.
+* **1017 to 1025 on GitHub** (2026-12-09 07:43: "Can you update github too please"). None had been pushed: the
+  session made them from 1016's archive before the repository was attached, and its pages kept that archive's
+  account of GitHub (871 to 927 on `main`) while `main` held 996, then 1016 (#102, merged at 06:42Z). They went up
+  together as `build-1025` on `main` at 1016, one commit a build, each the build's released tree with what `main`
+  gained beside 1016's archive kept and the pages' account of GitHub mended on top, as #103.
 * **Each start judged on its own history** (2026-12-08 16:59 and 17:11), after the per-start ladder was moved past
   the handover (the session's message of 15:45): "its indeed a ton of work to suddenly consider each start as being
   worthy of being its own full chain that can pass the gates on its own history instead of being grouped together,

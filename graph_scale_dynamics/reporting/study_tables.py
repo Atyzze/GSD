@@ -5,6 +5,8 @@ import io
 import json
 import math
 
+from graph_scale_dynamics.domain import chain_list as CL
+
 TABLES_CONTRACT = "gsd-study-tables-1"
 PROBES = ("d_s", "d_V", "d_B", "d_w")
 RUNG_MEANS = ("mean_degree", "connected_fraction", "two_core_fraction", "clustering", "half_volume_radius",
@@ -49,6 +51,9 @@ def rung_row(campaign_id: str, candidate_id: str, n: int, version: str, summary:
     per_start = rung_starts.per_start_of(summary)
     if per_start:
         row["per_start"] = per_start
+    refused = rung_starts.refused_of(summary)
+    if refused:
+        row["refused_starts"] = refused
     return row
 
 
@@ -211,7 +216,7 @@ CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate
                 "chain", "init", "ran", "ended_at_cap", "termination", "final_edges", "final_mean_degree",
                 "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves", "work_units",
                 "work_parts", "seconds", "seed_peak_memory_bytes", "evidence", "recorded_utc", "seed_ended",
-                "certified", "refused", "certified_under", "along", "held_back", "held_by")
+                "certified", "refused", "certified_under", "along", "held_back", "held_by", "refused_alone")
 
 
 def along_of_chain(compact: dict, chain: str | None) -> list | None:
@@ -241,6 +246,22 @@ def chain_verdict(compact: dict, chain: str | None) -> dict:
         return {"held_back": None, "held_by": None}
     named = sorted({f["code"] for f in failures if str(chain) in f["chains"]})
     return {"held_back": bool(named), "held_by": named or None}
+
+
+def start_refused(compact: dict, chain: str | None) -> str | None:
+    from graph_scale_dynamics.scaleflow import certified
+    terminal = compact.get("rung_terminal")
+    if not isinstance(terminal, dict) or chain is None:
+        return None
+    if str(chain) in (terminal.get("cut_alone") or []):
+        return certified.BUDGET
+    if certified.seed({"health": {"rung_terminal": terminal}})["certified"]:
+        return None
+    failures = certified.failures_of(terminal)
+    if not failures or not all("chains" in f for f in failures):
+        return certified.refusal_of(terminal)
+    own = certified.failing(failures, chain)
+    return certified.refusal_of(dict(terminal, failures=own)) if own else None
 
 
 def _degree(edges, n):
@@ -319,9 +340,10 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                 for chain in compact.get("chains") or []:
                     final = chain.get("final") if isinstance(chain.get("final"), dict) else {}
                     yield {**job, **verdict, **chain_verdict(compact, chain.get("start")),
+                           "refused_alone": start_refused(compact, chain.get("start")),
                            "along": along_of_chain(compact, chain.get("start")),
                            "chain": chain.get("start"), "init": chain.get("init"),
-                           "ran": not chain.get("skipped"), "ended_at_cap": bool(chain.get("ended")),
+                           "ran": not chain.get("skipped"), "ended_at_cap": CL.ended_at_cap(chain),
                            "termination": _termination(chain.get("termination")),
                            "final_edges": final.get("edge_count"),
                            "final_mean_degree": _degree(final.get("edge_count"), n),
@@ -352,7 +374,9 @@ def tables(repo, campaign_ids, blobs=None) -> dict:
     decisions, decision_count = gzip_ndjson(decision_rows(repo, campaign_ids))
     readme = {"contract": TABLES_CONTRACT, "format": "newline-delimited JSON, gzip-compressed, one object per line",
               "tables": {"rungs.ndjson.gz": {"rows": rung_count, "one_row_per": "law and rung",
-                                             "source": "rung_summaries, under each campaign's analysis contract"},
+                                             "source": "rung_summaries, under each campaign's analysis contract; "
+                                                       "`refused_starts` each start refused at the rung, with its "
+                                                       "seeds certified and why"},
                          "laws.ndjson.gz": {"rows": law_count, "one_row_per": "law",
                                             "source": "campaign_candidates, engine_decisions_latest and the rung "
                                                       "rows (the landscape's point: each probe's reading at the "
@@ -391,7 +415,9 @@ def tables(repo, campaign_ids, blobs=None) -> dict:
                     "that was not interrupted: PSS, else USS, else RSS); a run whose evidence cannot be read is one "
                     "row with `evidence` saying why; `held_back` whether the seed's last check failed this chain's "
                     "own tests, by code in `held_by` (false on a certified seed, empty where the record names no "
-                    "chain in its failures, as an older record does)")
+                    "chain in its failures, as a record before 1017 does); `refused_alone` the start's own refusal "
+                    "at that check (`BUDGET` where it ended at its room in the seed's budget, the seed's refusal "
+                    "where the record names no chain, null where the start passed it)")
     if blobs is not None:
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         try:

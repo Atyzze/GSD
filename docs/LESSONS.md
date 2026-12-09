@@ -37,6 +37,29 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 1017 to 1025
+
+* **A change to where a campaign runs is checked with the PostgreSQL tests that drive it, before the release.** 1022
+  moved a class's zone search into the class's own campaigns; the check set and the unit tests passed, and the gate's
+  PostgreSQL lane failed on a test of 918 that read the centre in the shared edges campaign (the tree back at 1021, no
+  number spent, 33 minutes gone). The test was right about where the run had been and the build about where it
+  belongs: the test was moved with the run, and the notes say so.
+* **A test's fixture names a law by its fingerprint.** A record written as a dex and read back keeps only the laws
+  whose spec hashes to their name (`dex._fingerprint_ok`): a fixture of laws named `a` to `d` with empty specs read
+  back as a dex of none, and a tool's test passed on nothing until its laws were real.
+* **The cloud machine can restart under a running release.** It did twice, in 1022's second gate and in 1025's first:
+  the release's journal put the tree back at the build before on the next start (`tools/package_release.py`,
+  `restore_from_journal`), and the release was run again whole. Nothing that runs detached outlives a restart; a wait
+  is a call that is open.
+* **The repository is read before the first build, where it can be attached.** 1017 to 1025 kept 1016's archive's
+  account of GitHub (871 to 927 on `main`) while `main` held 996, then 1016, a fourth time: the repository was
+  attached only when the operator asked (2026-12-09 07:43), so the lesson that says to start from `main` (the
+  session of 1008 to 1016, below), written on `main` that morning, could not be read. A session that can attach the repository reads `main`'s pages and lessons before it writes a
+  word about GitHub.
+* **A short rehearsal reads what a short run makes.** Ten minutes of 190's design made 96 seeds at N=64 and a dex of no
+  law, none having scored; the replay's rehearsal took its runs from the folder's own tables, which the dex is made of,
+  and said so.
+
 ## From the session of 1008 to 1016
 
 * **An archive's lessons about GitHub are on `main`, not in the archive.** 997 to 1016 repeated 996's archive's

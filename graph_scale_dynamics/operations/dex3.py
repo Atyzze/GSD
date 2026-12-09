@@ -5,17 +5,22 @@ import hashlib
 import io
 import json
 
-CONTRACT = "gsd-dex-3"
-ROOTED = "gsd-dex-4"
-CONTRACTS = (CONTRACT, ROOTED)
+from graph_scale_dynamics.operations import dex_contracts as DC
+
+CONTRACT = DC.COLUMNS
+ROOTED = DC.ROOTED
+CONTRACTS = DC.FOLDERS
+EACH_START = DC.EACH_START
+WRITTEN = (CONTRACT, ROOTED, EACH_START)
 MANIFEST = "manifest.json"
 LAWS, ZONES = "laws.ndjson.gz", "zones.ndjson.gz"
 READINGS, READING_ROWS = "readings.ndjson.gz", "reading_rows.ndjson.gz"
 CHAIN_RUNS, EXECUTIONS = "chain_runs.ndjson.gz", "executions.ndjson.gz"
 TABLE = "calibration/probe_calibration.json.gz"
 TABLES = (LAWS, ZONES, READINGS, READING_ROWS, CHAIN_RUNS, EXECUTIONS)
+STARTS = "starts.ndjson.gz"
 BY_COLUMN = (READINGS, READING_ROWS, CHAIN_RUNS)
-MEMBERS = (MANIFEST, *TABLES, TABLE)
+MEMBERS = (MANIFEST, *TABLES, STARTS, TABLE)
 WHERE = ("campaign_id", "folder", "here", "hosts", "science", "source", "study", "via", "zone")
 ROW = "row"
 NOT_SCIENCE = ("computed_utc", "host", "elapsed_seconds", "peak_rss_bytes", "mean_rss_bytes", "memory_timeline",
@@ -138,7 +143,8 @@ def checked_manifest(manifest: dict) -> dict:
     if contract not in CONTRACTS:
         raise ValueError(f"not a supported dex contract: {contract}")
     tables = manifest.get("tables")
-    if not isinstance(tables, dict) or set(tables) != set(TABLES):
+    wanted = set(TABLES) | ({STARTS} if DC.each_start(manifest, STARTS) else set())
+    if not isinstance(tables, dict) or set(tables) != wanted:
         raise ValueError("dex manifest must name every required table")
     for member, entry in tables.items():
         if not isinstance(entry, dict) or entry.get("layout") != ("columns" if member in BY_COLUMN else "rows"):
@@ -146,7 +152,7 @@ def checked_manifest(manifest: dict) -> dict:
         if not isinstance(entry.get("sha256"), str):
             raise ValueError(f"invalid dex table hash: {member}")
         _count(entry.get("rows"))
-    expected = manifest_hash(manifest) if contract == ROOTED else root_hash(tables)
+    expected = manifest_hash(manifest) if DC.is_rooted(contract) else root_hash(tables)
     if expected != manifest.get("root_sha256"):
         raise ValueError("the dex's manifest does not hash to its own root")
     return manifest
@@ -230,6 +236,8 @@ def pack(found: dict[str, bytes], table: bytes | None, *, name_of_table: str | N
                          (CHAIN_RUNS, list(D._rows(found.get(D.CHAINS)))),
                          (EXECUTIONS, list(D._rows(found.get(D.EXECUTIONS))))):
         out[member], tables[member] = packed(rows, by_column=member in BY_COLUMN)
+    if contract == EACH_START:
+        out[STARTS], tables[STARTS] = packed(starts_rows(D._rows(found.get(D.CHAINS))), by_column=False)
     science = dict(rest.get("science") or {})
     calibration = None
     if table is not None:
@@ -240,15 +248,43 @@ def pack(found: dict[str, bytes], table: bytes | None, *, name_of_table: str | N
                        "science_cells_sha256": science_cells_sha256(table),
                        "matches_the_science": science_contract.cells_sha256(table) == science.get(
                            "calibration_cells_sha256")}
-    if contract not in CONTRACTS:
+    if contract not in WRITTEN:
         raise ValueError(f"not a supported dex contract: {contract}")
     manifest = {"contract": contract, "document_contract": document.get("contract"),
                 "made_utc": document.get("made_utc"), "made_by": document.get("made_by"), "science": science,
                 "calibration": calibration, "tables": tables, "root_sha256": root_hash(tables),
                 "readme": found.get(D.README) and json.loads(found[D.README]), "document": rest}
-    if contract == ROOTED:
+    if DC.is_rooted(contract):
         manifest["root_sha256"] = manifest_hash(manifest)
     out[MANIFEST] = json.dumps(manifest, sort_keys=True, indent=1, default=str).encode("utf-8")
+    return out
+
+
+def own_verdict(row: dict) -> str | None:
+    return row.get("refused_alone") if "refused_alone" in row else row.get("refused")
+
+
+def starts_rows(chain_rows) -> list[dict]:
+    held: dict[tuple, dict] = {}
+    for row in chain_rows or []:
+        if not row.get("ran") or row.get("n") is None or row.get("chain") is None:
+            continue
+        key = (str(row.get("law")), int(row["n"]), str(row["chain"]))
+        found = held.setdefault(key, {"seeds": set(), "certified": set(), "refused": {}})
+        seed = (row.get("campaign_id"), row.get("seed"), row.get("replicate"))
+        found["seeds"].add(seed)
+        own = own_verdict(row)
+        if own:
+            found["refused"][str(own)] = found["refused"].get(str(own), 0) + 1
+        elif row.get("certified") is not None:
+            found["certified"].add(seed)
+    out = []
+    for (law, n, start), found in sorted(held.items()):
+        refused = found["refused"]
+        out.append({"law": law, "n": n, "start": start, "seeds": len(found["seeds"]),
+                    "certified": len(found["certified"]),
+                    "refused": max(sorted(refused), key=lambda code: refused[code]) if refused else None,
+                    "ends": dict(sorted(refused.items()))})
     return out
 
 
@@ -298,6 +334,8 @@ def unpack(files3: dict[str, bytes], wanted=None) -> dict[str, bytes]:
     if D.READINGS in wanted:
         out[D.READINGS] = D._gz(joined_readings(table_rows(files3, manifest, READINGS),
                                                 table_rows(files3, manifest, READING_ROWS)))
+    if D.STARTS in wanted and DC.each_start(manifest, STARTS):
+        out[D.STARTS] = D._gz(table_rows(files3, manifest, STARTS))
     executions = table_rows(files3, manifest, EXECUTIONS) if D.EXECUTIONS in wanted else []
     if executions:
         out[D.EXECUTIONS] = D._gz(executions)

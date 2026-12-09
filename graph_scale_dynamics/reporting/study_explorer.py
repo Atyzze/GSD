@@ -42,6 +42,8 @@ ROW_FIELDS = (
 )
 LAW_FIELDS = (
     ("campaign", "campaign", "the campaign it was drawn in"),
+    ("class_campaigns", "its class's campaigns", "the campaigns its class's exploration runs in, by part (the "
+     "neighbourhoods N, the seeds S, the zone's edges E and their verification V), where it stays found in its own"),
     ("id", "law", "its id, the first 16 hex digits of its fingerprint"),
     ("phenotype", "phenotype", "in report 05 (its base block complete, read by every probe), or in report 28's law "
      "ledger only (its mean degree and curvature by rung, and a growth study's chains)"),
@@ -308,6 +310,29 @@ def label_of(record: dict) -> str:
     if quadrant and "not set" not in quadrant:
         return str(quadrant).replace("_", " ")
     return str(record.get("name") or f"campaign {record.get('campaign_id')}")
+
+
+def class_campaigns_of(focus_state: dict | None, numbers: dict, register: dict) -> dict[str, str]:
+    from graph_scale_dynamics.operations import names
+    held = (focus_state or {}).get("class_campaigns") or {}
+    by_number = {int(number): key for key, number in (register.get(names.NUMBERED) or {}).items()}
+    out = {}
+    for law, number in (numbers or {}).items():
+        key = by_number.get(int(number))
+        kept = held.get(key) if key is not None else None
+        kept = kept or held.get(f"C{int(number)}")
+        if kept and kept.get("campaigns"):
+            out[str(law)] = ", ".join(f"{part} {campaign}" for part, campaign in sorted(kept["campaigns"].items()))
+    return out
+
+
+def with_class_campaigns(parts: list[dict], campaigns_of: dict[str, str]) -> list[dict]:
+    for entry in parts:
+        for law in (entry.get("part") or {}).get("laws") or []:
+            full = next((key for key in campaigns_of if str(key).startswith(str(law.get("id") or "-"))), None)
+            if full is not None:
+                law["class_campaigns"] = campaigns_of[full]
+    return parts
 
 
 def document(parts: list[dict], *, title: str, study: dict, calibration: dict | None = None,

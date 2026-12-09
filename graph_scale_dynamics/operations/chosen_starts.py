@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from copy import deepcopy
-
 from graph_scale_dynamics.db.control_documents import study_mutation
 from graph_scale_dynamics.domain.model import utc_now
 
@@ -10,11 +8,22 @@ KEY = "chosen_starts"
 SPEC_KEY = "chosen_starts"
 MARK = "chosen starts"
 EMPTY = "empty"
-SAID = ("a seed of chosen starts runs the chain from empty and the starts ticked, and no other, in a campaign of its "
-        "own whose spec lists only those starts: no reading of a whole seed takes it in (a campaign reads its own "
-        "seeds and those of campaigns of the same starts), its chains are keyed apart, and the push's prices, "
-        "windows and counts read whole seeds only; the law page shows it apart, as partial")
+SAID = ("a seed of chosen starts runs the chain from empty, the twin it is compared with and the starts ticked, and no "
+        "other, in its law's own campaign, the job carrying its start list: each start is read from the seeds that "
+        "ran it, and the push's prices, windows and counts read whole seeds only; the law page shows it apart, as "
+        "partial")
 CAMPAIGNS_SQL = "SELECT campaign_id FROM campaigns WHERE spec_json LIKE '%\"chosen_starts\":%'"
+PARTIAL_JOB = "spec_json LIKE '%\"of_starts\":%'"
+
+
+def whole_job(alias: str = "") -> str:
+    at = f"{alias}." if alias else ""
+    return f"{at}campaign_id NOT IN ({CAMPAIGNS_SQL}) AND NOT ({at}{PARTIAL_JOB})"
+
+
+def whole_produced(campaign_column: str, job_column: str) -> str:
+    return (f"{campaign_column} NOT IN ({CAMPAIGNS_SQL}) AND NOT EXISTS (SELECT 1 FROM jobs pj WHERE "
+            f"pj.job_id={job_column} AND pj.{PARTIAL_JOB})")
 
 
 def names_of(spec: dict | None) -> list[str]:
@@ -59,30 +68,8 @@ def chosen_of(full: list[str], asked) -> list[str] | None:
         raise ValueError(f"no start of this study is named {', '.join(unknown)}: its starts are {', '.join(full)}")
     if not wanted:
         raise ValueError("tick one start beside empty: a run from empty alone has no certificate")
-    chosen = [name for name in full if name in wanted]
+    chosen = [name for index, name in enumerate(full) if index == 0 or name in wanted]
     return None if chosen == list(full) else chosen
-
-
-def campaign_of(repo, state: dict, chosen: list[str]) -> str:
-    from graph_scale_dynamics.operations import campaign_control as control
-    from graph_scale_dynamics.operations import focus, push_ladder
-    key = "+".join(chosen)
-    found = held(state).get(key)
-    if found:
-        return found
-    base = push_ladder.campaign(repo, state)
-    spec = deepcopy((repo.campaign(str(base)) or {}).get("spec") or {})
-    sampling = spec.setdefault("sampling_contract", {})
-    sampling["given_starts"] = [dict(start) for start in sampling.get("given_starts") or []
-                                if isinstance(start, dict) and start.get("name") in chosen]
-    study = str(state["study"])
-    spec[SPEC_KEY] = list(chosen)
-    spec["name"] = f"study {study}: seeds of chosen starts, the chain from empty and {', '.join(chosen)}"
-    spec["description"] = f"{spec['name']}: {SAID}"
-    made = control.create_campaign(repo, spec, search_seed=focus._seed(study, push_ladder.PUSH, key),
-                                   reason=f"study {study}: seeds the operator pressed for of {', '.join(chosen)} alone")
-    state.setdefault(KEY, {})[key] = str(made["campaign_id"])
-    return str(made["campaign_id"])
 
 
 def _ran(repo, law: str) -> dict[int, set[int]]:
@@ -101,7 +88,7 @@ def _whole_below(repo, law: str, n: int) -> int | None:
         return None
     done = {int(row["n"]) for row in repo.conn.execute(
         "SELECT DISTINCT n FROM jobs WHERE candidate_id=? AND kind='simulate' AND status='done' "
-        f"AND campaign_id NOT IN ({CAMPAIGNS_SQL})", (str(law),)).fetchall()}
+        f"AND {whole_job()}", (str(law),)).fetchall()}
     return None if max(below) in done else max(below)
 
 
@@ -130,14 +117,14 @@ def press(repo, law: str, n: int, starts: list[str], *, campaign: str | None = N
         count = push.MORE_SEEDS
     if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= push.MORE_SEEDS:
         raise ValueError(f"seeds of chosen starts are asked one to {push.MORE_SEEDS} at a time, not {count}")
-    camp = campaign_of(repo, state, chosen)
+    camp = push_ladder.campaign(repo, state)
     push_ladder._held(repo, camp, str(law), focus._spec_of(repo, str(home), str(law)))
     ran = _ran(repo, law).get(int(n), set())
     first = max(ran) + 1 if ran else 0
     seeds = list(range(first, first + int(count)))
     store = push_ladder._store(repo, str(camp))
     made = int(store.enqueue_seeds(str(camp), str(law), int(n), seeds=len(seeds), queue_order=0, named=seeds,
-                                   by=f"{pressed.BY}; {MARK}: {', '.join(chosen)}") or 0)
+                                   by=f"{pressed.BY}; {MARK}: {', '.join(chosen)}", starts=list(chosen)) or 0)
     state.setdefault("events", []).append({"at": utc_now(), "chosen_starts": focus.label(repo, home, law),
                                            "n": int(n), "seeds": seeds, "starts": chosen, "in": str(camp)})
     focus.save(repo, state)
@@ -147,11 +134,26 @@ def press(repo, law: str, n: int, starts: list[str], *, campaign: str | None = N
                      f"(seeds {seeds[0]} to {seeds[-1]}), first in the queue, read apart from the law's whole seeds")}
 
 
+def lists_of(repo, law: str) -> dict[tuple, set[str]]:
+    from graph_scale_dynamics.scheduling.job_creation import OF_STARTS
+    import json
+    found: dict[tuple, set[str]] = {}
+    for row in repo.conn.execute(
+            f"SELECT job_id, campaign_id, spec_json FROM jobs WHERE candidate_id=? AND kind='simulate' AND {PARTIAL_JOB}",
+            (str(law),)).fetchall():
+        listed = ((json.loads(row["spec_json"] or "{}").get("execution") or {}).get(OF_STARTS)) or []
+        found.setdefault((str(row["campaign_id"]), "+".join(listed)), set()).add(str(row["job_id"]))
+    return found
+
+
 def partial(repo, state: dict | None, law: str) -> list[dict]:
     from graph_scale_dynamics.operations import push
     out = []
-    for key, camp in sorted(held(state).items()):
-        rows = push.run_rows(repo, str(law), campaigns=[camp])
+    groups = [(camp, key, None) for key, camp in sorted(held(state).items())]
+    groups += [(camp, key, jobs) for (camp, key), jobs in sorted(lists_of(repo, law).items())]
+    for camp, key, jobs in groups:
+        rows = [row for row in push.run_rows(repo, str(law), campaigns=[camp])
+                if jobs is None or str(row["job_id"]) in jobs]
         if not rows:
             continue
         found = push.runs(rows, prefer=None)
@@ -171,5 +173,6 @@ def curves(repo, state: dict | None, law: str) -> list[dict]:
     return out
 
 
-__all__ = ["CAMPAIGNS_SQL", "CONTRACT", "EMPTY", "KEY", "MARK", "SAID", "SPEC_KEY", "campaign_of", "campaigns",
-           "choosable", "chosen_of", "curves", "held", "is_chosen", "keys_of", "names_of", "partial", "press"]
+__all__ = ["CAMPAIGNS_SQL", "CONTRACT", "EMPTY", "KEY", "MARK", "PARTIAL_JOB", "SAID", "SPEC_KEY", "campaigns",
+           "choosable", "chosen_of", "curves", "held", "is_chosen", "keys_of", "lists_of", "names_of", "partial",
+           "press", "whole_job", "whole_produced"]

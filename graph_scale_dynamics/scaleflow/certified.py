@@ -29,11 +29,30 @@ def failing(failures, name: str) -> list[dict]:
             and (not isinstance(f.get("chains"), list) or str(name) in {str(c) for c in f["chains"]})]
 
 
+def cut_alone(metrics: dict | None) -> list[str]:
+    found = (metrics or {}).get("ended_at_its_room")
+    if isinstance(found, list):
+        return [str(name) for name in found]
+    recorded = (terminal_of(metrics).get("work") or {}).get("cut_alone")
+    return sorted(str(name) for name in recorded) if isinstance(recorded, dict) else []
+
+
+def at_its_room(metrics: dict | None, name: str) -> dict | None:
+    from graph_scale_dynamics.scaleflow.equilibration import chain_words
+    if str(name) not in cut_alone(metrics):
+        return None
+    return {"code": BUDGET, "detail": f"{chain_words(str(name))} ended at its room in the seed's budget",
+            "chains": [str(name)]}
+
+
 def chain_alone(metrics: dict | None, name: str) -> dict:
     rows = [row for row in ((metrics or {}).get("health") or {}).get("sampling_checkpoints") or []
             if isinstance(row, dict)]
     terminal = terminal_of(metrics)
     required = _required(terminal)
+    cut = at_its_room(metrics, name)
+    if cut is not None:
+        return {"certified": False, "refused": BUDGET, "why": [cut]}
     if seed(metrics)["certified"] or chain_frozen(metrics, name):
         return {"certified": True}
     if refusal_of(terminal) == DEGREE_CAP or not rows or not all(isinstance(row.get("failures"), list) for row in rows):
@@ -42,6 +61,29 @@ def chain_alone(metrics: dict | None, name: str) -> dict:
     if len(last) >= required and not any(failing(row["failures"], name) for row in last):
         return {"certified": True}
     return {"certified": False, "why": failing(rows[-1]["failures"], name)[:4]}
+
+
+def read_alone(metrics: dict | None, name: str) -> dict:
+    if not isinstance(metrics, dict) or (seed(metrics)["certified"] and at_its_room(metrics, name) is None):
+        return metrics if isinstance(metrics, dict) else {}
+    from graph_scale_dynamics.scaleflow.equilibration import activity_label
+    health = dict(metrics.get("health") or {})
+    terminal = dict(terminal_of(metrics))
+    verdict = chain_alone(metrics, name)
+    if verdict["certified"]:
+        frozen = chain_frozen(metrics, name)
+        terminal.update(reason=FROZEN if frozen else COMPLETED, failures=[],
+                        classification=activity_label(health), read_alone=str(name))
+    else:
+        terminal.update(failures=list(verdict.get("why") or failing(terminal.get("failures"), name)),
+                        read_alone=str(name))
+        if verdict.get("refused"):
+            terminal["reason"] = "budget"
+    health["rung_terminal"] = terminal
+    health["sampling_checkpoints"] = [dict(row, failures=failing(row.get("failures"), name))
+                                      if isinstance(row, dict) and isinstance(row.get("failures"), list) else row
+                                      for row in health.get("sampling_checkpoints") or []]
+    return dict(metrics, health=health)
 
 
 def _required(terminal: dict) -> int:
@@ -90,6 +132,8 @@ def chain_frozen(metrics: dict | None, stored: str) -> bool:
 
 
 def chain(metrics: dict | None, stored: str) -> bool:
+    if at_its_room(metrics, stored) is not None:
+        return False
     if seed(metrics)["certified"]:
         return True
     return refusal_of(terminal_of(metrics)) != DEGREE_CAP and chain_frozen(metrics, stored)
@@ -116,5 +160,5 @@ def refused(block) -> bool:
 
 
 __all__ = ["AT_CEILING", "BUDGET", "COMPLETED", "CONTRACT", "DEGREE_CAP", "FROZEN", "NOT_AT_REST", "NOT_RECORDED",
-           "PASSES_REQUIRED", "REFUSALS", "RULE", "WORDS", "chain", "chain_frozen", "failures_of", "refusal_of",
-           "refused", "refused_block", "seed", "terminal_of"]
+           "PASSES_REQUIRED", "REFUSALS", "RULE", "WORDS", "at_its_room", "chain", "chain_alone", "chain_frozen",
+           "cut_alone", "failures_of", "read_alone", "refusal_of", "refused", "refused_block", "seed", "terminal_of"]

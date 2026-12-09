@@ -42,6 +42,17 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
+Open, from 1024: **whose class numbers come first in the merge of 189 and healed 187** (advised: 189's, the
+blind mapping the merge confirms; the healed record's classes matched to them by their words, the rest new) and
+**whether a heal is applied at each write of 191's folder's dex** (advised: no; the press, `tools/dex.py make --heal`,
+read once 191 has run, so the healed dex is written once and said whole).
+Open, from 1022: **whether the push follows a law's class** (advised: no; the push is the operator's queue
+across classes and a pushed law runs where its push began; a class's own exploration is in its own campaigns).
+Open, from 1021: **which contract a folder writes its dex in** (advised: contract 4, the dex of each start, once a
+host bundle of 1021 or later has been read with it; until then contract 3, as today). From 1017: **whether the twin
+split keeps gating** (advised: it gates until a bundle of 1017 or later reads its share at 1,024 to 16,384 by
+`tools/twin_split_reading.py`; 3 of 86 refused seeds at N=64 in the sandbox).
+
 Open, from 999 (at its default until the operator says otherwise; answered 2026-12-07 at 11:29, 188 stopped and
 replaced by 189; at 14:13, the controls given up; at 16:57, the lattice law leads the zones no more and a hand-fed law
 is not held to the blind draw's term limits, both at 1004; `docs/HISTORY.md`):
@@ -330,6 +341,54 @@ by its id, its study code its history. Study 189 designed: 188's on new seeds, i
 run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998): 999 the folder's own sentences
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
+
+**Made, 1025: the handover, documents only.** The plan from 1026 (`docs/agent/PLAN_1025.md`): the host's readings
+first, then a seed run once whichever campaign asks, the blind draw said once, Top taking the Explorer, the Dex page
+as the register, the recording along live runs, the packing pre-check, predicting before running, the constants in
+one home, and the handover at 1034; the duplicates left, each with the build that folds it; what waits on the
+operator. **Next**: 1026, a seed runs once, whichever campaign asks.
+
+**Made, 1024: the heal applied and merged; each class's centre and bounds.** A record healed by the dex of the
+folder that read it again (`heal.applied`, `gsd-heal-applied-1`) merged after the parts named
+(`tools/dex.py make <parts> --heal <record> <dex>`); a dex's class register read back with its part, so the parts keep
+their numbers and the healed record's classes are matched by their words; every class row with its centre and bounds
+(`dex.class_groups`). The merge of 189 and 187 healed by 191 is this press on the host, once 191 has run and 189's
+blind mapping is confirmed. **Next**: 1025, the handover.
+
+**Made, 1023: past chains replayed onto a time grid.** A run the dex records run again from its seed and stopped
+at the quarters of its declared sweeps and each doubling to its own length (`research/replay_grid.py`,
+`gsd-replay-grid-1`), every registered probe group measured on every chain at each stop and filed by its fingerprint
+with its price, the replay's end compared with the record by the zone benchmark's digest (`tools/record_by_replay.py`).
+**Next**: 1024, dex 187 healed and 189 merged.
+
+**Made, 1022: a class's whole exploration in its own campaigns.** The zone's edges and verification made for the
+class in focus; a class held by its words; the Explorer naming a law's class campaigns. **Next**: 1023, past chains
+replayed onto a time grid.
+
+**Made, 1021: the certificate audited per start, the dex of each start.** Part K run again per start: 416 of 432
+starts certify on their own, 47 of 54 seeds; `gsd-dex-4` is the rooted 3 with each start's verdict at each size.
+**Next**: 1022, a class's whole exploration in its own campaigns. **Question for the operator**: whether a folder
+writes its dex in contract 4 from now (advised: yes, once a host bundle of 1021 has been read with it).
+
+**Made, 1020: refusals said per start, the dex's contracts in one home.** The bundle's chains table says each
+start's own refusal (`refused_alone`) and its rungs table each start refused at a size (`refused_starts`); one module
+names every dex contract, the rooted 3 written as `gsd-dex-3-rooted` and `gsd-dex-4` freed; a law's heal verdict read
+from its seeds'. **Next**: 1021, the certificate audited per start and dex v4.
+
+**Made, 1019: one ladder keyed by its unit.** A job carries its start list (`execution.of_starts`); the decider
+buys the next size for the starts still climbing; a press of chosen starts runs in its law's own campaign, none of
+its own made; each start read from the seeds that ran it. **Next**: 1020, refusals in every export and the dex
+formats cleaned.
+
+**Made, 1018: each start its own verdict and ladder in the blind draw.** A seed is read as each start alone
+(`certified.read_alone`); a rung's chain from empty and each start read on their own verdicts; a start refused at N
+stops there and the law climbs on its chain from empty; classing as before. **Next**: 1019, the start list on the
+job.
+
+**Made, 1017: each start its own room in the seed's budget.** A chain that spends its room ends alone and the rest
+run on; a budget that never binds runs as before, to the bit; the compact record keeps each failure's chains; the
+twin split's share of refusals read in a rehearsal (3 of 86 at N=64) and a reader for the host's next bundle.
+**Next**: 1018, each start its own verdict and ladder.
 
 **Made, 1016: the handover** (the operator, 2026-12-08 14:27). The plan from 1017 is `docs/agent/PLAN_1016.md`:
 each start judged on its own history first; two constants folded into their one home.

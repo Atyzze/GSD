@@ -42,8 +42,9 @@ def blocks(chains: dict | None) -> dict[int, tuple[int, dict]]:
     return {int(rung["n"]): (int(rung["seeds"]), block(rung)) for rung in (chains or {}).get("rungs") or []}
 
 
-def of_measurements(measurements: list[dict], starts: list | None = None) -> dict[int, tuple[int, dict]]:
-    return blocks(two_chains.chains_per_rung(measurements, starts))
+def of_measurements(measurements: list[dict], starts: list | None = None,
+                    alone: bool = False) -> dict[int, tuple[int, dict]]:
+    return blocks(two_chains.chains_per_rung(measurements, starts, alone))
 
 
 def per_start_of(summary: dict | None) -> dict | None:
@@ -59,6 +60,16 @@ def per_start_of(summary: dict | None) -> dict | None:
         if cells:
             out[start] = cells
     return out
+
+
+def refused_of(summary: dict | None) -> dict | None:
+    if not isinstance(summary, dict) or summary.get("starts_contract") != CONTRACT:
+        return None
+    sides = {chain: summary[chain] for chain in two_chains.CHAINS if isinstance(summary.get(chain), dict)}
+    sides.update({name: side for name, side in sorted((summary.get("more_given") or {}).items())
+                  if isinstance(side, dict)})
+    return {start: dict(side["refused"]) for start, side in sides.items()
+            if isinstance(side.get("refused"), dict)} or None
 
 
 def sides_of_per_start(per_start: dict | None) -> dict:

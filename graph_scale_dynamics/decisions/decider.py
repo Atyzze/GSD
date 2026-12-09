@@ -135,8 +135,10 @@ def apply(store: Store, campaign_id: str, decision: Decision, policy: Policy, *,
         from graph_scale_dynamics.decisions.depth import budget_scale
         scale = 1.0 if released else budget_scale(decision, policy)
         longer.update({"budget_scale": scale} if scale != 1.0 else {})
+        starts = (decision.facts or {}).get("starts")
         created = store.enqueue_seeds(campaign_id, decision.law, int(decision.next_n), seeds=policy.seeds,
-                                      queue_order=order, **longer)
+                                      queue_order=order, **longer,
+                                      **({"starts": list(starts)} if starts is not None else {}))
         changed = store.set_law_state(campaign_id, decision.law, target, rule=decision.rule, next_n=decision.next_n,
                                       **parked)
         return {"jobs_created": int(created), "rows_changed": int(changed), "queue_order": order}

@@ -49,9 +49,10 @@ def _jobs(repo, campaign: str, law: str) -> list[dict]:
         "AND kind='simulate' ORDER BY n, seed", (str(campaign), str(law))).fetchall()]
 
 
-def test_a_press_of_chosen_starts_runs_them_in_a_campaign_of_their_own_read_apart(folder):
-    from graph_scale_dynamics.operations import chosen_starts, dex_groups, focus, kept_runs, law_place, push, push_ladder
+def test_a_press_of_chosen_starts_runs_them_in_the_law_s_own_campaign_its_job_carrying_the_list(folder):
+    from graph_scale_dynamics.operations import chosen_starts, focus, kept_runs, law_place, push, push_ladder
     from graph_scale_dynamics.scheduling import pressed
+    from graph_scale_dynamics.scheduling.job_creation import OF_STARTS
     from graph_scale_dynamics.services.api import focus_route
     repo, home, law = folder
 
@@ -60,22 +61,20 @@ def test_a_press_of_chosen_starts_runs_them_in_a_campaign_of_their_own_read_apar
     assert done["did"] == "chosen_starts" and done["starts"] == ["empty", "random"] and done["seeds"] == [0, 1]
     camp = done["campaign"]
     state = focus.load(repo)
-    assert chosen_starts.held(state) == {"random": camp} and camp != home
-    spec = repo.campaign(camp)["spec"]
-    assert chosen_starts.names_of(spec) == ["random"] and spec["chosen_starts"] == ["random"]
-    assert push_ladder.is_push(spec), "push work: the decision engine never acts on it, a pressed seed runs first"
+    assert camp == push_ladder.campaign(repo, state), "the push's own campaign, where its whole seeds run"
+    assert chosen_starts.held(state) == {}, "no campaign of chosen starts is made"
+    assert not chosen_starts.is_chosen(repo.campaign(camp)["spec"])
     jobs = _jobs(repo, camp, law)
     assert [(j["n"], j["seed"], j["status"]) for j in jobs] == [(4096, 0, "queued"), (4096, 1, "queued")]
     assert all(pressed.is_pressed(j) and "chosen starts: random" in j["requested_by"] for j in jobs)
-    one_shot = json.loads(jobs[0]["spec_json"])["execution"]["one_shot"]
-    assert one_shot["given_start"]["family"].startswith("random") and not one_shot.get("more_given"), (
-        "the job runs the chain from empty and the random start's, and no other")
+    execution = json.loads(jobs[0]["spec_json"])["execution"]
+    assert execution[OF_STARTS] == ["random"]
+    assert execution["one_shot"]["given_start"]["family"].startswith("random")
+    assert not execution["one_shot"].get("more_given"), "the job runs the chain from empty and the random start's"
 
-    whole_key = kept_runs.wanted_key(repo.campaign(home)["spec"], law, repo.candidate(law, home)["spec"], 4096)
+    whole_key = kept_runs.wanted_key(repo.campaign(camp)["spec"], law, repo.candidate(law, camp)["spec"], 4096)
     assert kept_runs.chains_key(jobs[0]["spec_json"]) != whole_key, "its chains are keyed apart from a whole seed's"
-    assert camp not in dex_groups.alike(repo, home) and home not in dex_groups.alike(repo, camp), (
-        "no reading of a whole seed takes a partial one in")
-    assert [r["campaign_id"] for r in push.run_rows(repo, law)] == [home] * 9
+    assert [r["campaign_id"] for r in push.run_rows(repo, law)] == [home] * 9, "whole seeds only"
     assert len(push.run_rows(repo, law, campaigns=[camp])) == 2
     assert {row["n"] for row in push.sizes(repo, law)} == {64, 256, 1024}
 
@@ -92,9 +91,11 @@ def test_a_press_of_chosen_starts_runs_them_in_a_campaign_of_their_own_read_apar
                                    "starts": ["random"]})
     assert again["campaign"] == camp and again["seeds"] == [2], "the same starts, the same campaign, the next seed"
     other = focus_route.act(repo, {"do": "more_seeds", "law": law, "campaign": home, "n": 4096, "count": 1,
-                                   "starts": ["square", "random"]})
-    assert other["campaign"] not in (camp, home) and other["starts"] == ["empty", "random", "square"]
-    assert set(chosen_starts.held(focus.load(repo))) == {"random", "random+square"}
+                                   "starts": ["square"]})
+    assert other["campaign"] == camp and other["starts"] == ["empty", "random", "square"], (
+        "a law's runs of every start set in one campaign; the random start, a twin, runs in every seed")
+    assert chosen_starts.held(focus.load(repo)) == {}
+    assert sorted(key for _camp, key in chosen_starts.lists_of(repo, law)) == ["random", "random+square"]
 
 
 def test_a_press_of_every_start_is_a_whole_seed_with_the_key_it_had(folder):

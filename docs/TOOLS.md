@@ -551,7 +551,9 @@ counting window (`late_run`, the rule since 992, or `last_chunk`, 991's), the tw
 the rule since 993, or `absolute`, 992's) and the drift's widening (`lag_one`, the rule, or `tau`); `judge` reads them
 against the criterion,
 writes the judged reading and, with `--compact`, the runs with each one's last two checks
-(`certificate_audit_1_runs.json`). About 25 minutes of two cores for both windows.
+(`certificate_audit_1_runs.json`). Since 1021 each run also says every start's own verdict (`alone`: certified on
+its own, or the codes its last two checks name it by, and how many checks it had). About 25 minutes of two cores for
+both windows.
 
     python3 tools/certificate_audit.py sample <bundle> [--n 256] [--count 12] [--write]
     python3 tools/certificate_audit.py run --out <runs.json> [--jobs 2] [--parts KBC] [--window late_run|last_chunk]
@@ -1001,6 +1003,7 @@ regions; its score stands only where a part of the dex's science read it (this t
 names a part). `show` prints a dex's or a bundle's laws best first, with their checks.
 
     python3 tools/dex.py make <dex or bundle>... --out <folder> [--label 174_176]   # writes dex_<label>_<utc>.tar.zst
+    python3 tools/dex.py make <dex 189> --heal <dex 187> <the dex of 191's folder> --out <folder> --label 189_191
     python3 tools/dex.py classes <dex or bundle> [--top 25] [--json <file>]
     python3 tools/dex.py heal <record dex> <the dex of the folder that read it again> [--workers 16] [--json <file>]
     python3 tools/dex.py show <dex or bundle> [--top 25] [--json <file>]
@@ -1012,6 +1015,13 @@ names a part). `show` prints a dex's or a bundle's laws best first, with their c
 with their words and the regions their laws' zones mapped, and how many laws are not classed; `--json` writes the
 class table. `make` writes the table and each law's trail into the dex it makes. On the dexes the operator sent on
 2026-12-07: 189's 141 laws in 7 classes, 188's 56 in 2, 187's 376 in 142 (one not classed).
+
+`make --heal <record> <dex>` (1024, `heal.applied`, `gsd-heal-applied-1`) merges the record healed by the dex of
+the folder that read it again after the parts named: each row with its seed's verdict, the readings made there taken
+for a law every seed of which is verified or healed, none for a law with a seed that differs, the record's rows kept
+beside as unverified prior, and the log in the dex's `heals`; the parts named keep their class numbers and the
+healed record's classes are matched to them by their words. It prints the verdicts, the law verdicts and how many
+classes matched; every class in the table it writes holds its centre and bounds (`dex.class_groups`).
 
 `heal` (1003, `operations/heal.py`, `gsd-heal-reading-1`) reads a record against the dex of a folder that read it
 again (a study of a design that draws no law, as study 191, with the record in its import folder): each seed of the record,
@@ -1054,7 +1064,7 @@ each was made; the chain runs by column; the calibration table byte for byte, th
 this folder's when its cells are the ones the dex's science names. Dex 185 is 5.2 MB as written and 4.0 MB in
 contract 3 with its 7 MB table inside; to contract 3 and back it reads the same in every field.
 
-    python3 tools/dex.py convert <dex> --out <folder> [--to 3] [--table <probe_calibration.json>]
+    python3 tools/dex.py convert <dex> --out <folder> [--to 3 | 3r | 4 | 2] [--table <probe_calibration.json>]   # 3r: the rooted 3 (1020); 4: the dex of each start (1021)
 
 ## tools/outputs_of_a_law.py
 
@@ -1287,6 +1297,23 @@ folder; this replays the whole from what the operator sends.
 
     python3 tools/replay_bundle.py <study bundle, or its folder>
     python3 tools/replay_bundle.py <study bundle> --json <where to save every count and mismatch>
+
+## tools/record_by_replay.py
+
+Past chains replayed onto a time grid (1023, `research/replay_grid.py`, contract `gsd-replay-grid-1`): each run of a
+zone benchmark's spec (`tools/zone_benchmark.py spec`: a zone's, a class's, a law's or a sample's runs as the dex
+records them, each with how it was run) run again from its seed on each engine named and stopped at a quarter, a half
+and three quarters of the law's declared sweeps, at the declared sweeps and at each doubling of them to the record's
+own length; at each stop every chain still running is measured by every registered probe group (the geometry and each
+group of `probes/`), filed under the group's fingerprint with the processor seconds it took, and the replay's end is
+compared with the record by the zone benchmark's digest. It prints, per engine, how many runs were replayed and how
+many ended where their record ended, the stops, and per group its fingerprint, the chains it measured and their
+seconds; `--out` holds every stop's readings. `--no-record` replays alone and measures nothing. A run whose record
+ended inside a chunk has no whole length and is counted apart, not replayed. Exits 0 when every run replayed on every
+engine ends where its record ended.
+
+    python3 tools/zone_benchmark.py spec <dex> --sample 4 --to 256 --out <spec.json>
+    python3 tools/record_by_replay.py <spec.json> --engine python --engine rust [--n 64] [--jobs 8] [--no-record] --out <record.json>
 
 ## tools/replication.py
 
@@ -1689,6 +1716,19 @@ Whether the Campaigns page does what it says, against a real database.
     python3 tools/trial_campaign_manager.py           # twenty-two steps, about a minute
     python3 tools/trial_campaign_manager.py --json
     python3 tools/trial_campaign_manager.py --keep    # leave the trial campaigns behind
+
+## tools/twin_split_reading.py
+
+How often the twin split is what refuses a seed (1017): every seed of a bundle's `tables/chains.ndjson.gz` read by
+the failures its chains are held back by at its last check (`held_by`, 1010): certified; refused by the twin split
+alone (the chain from empty and the random start's apart in energy or structure, `STARTS_DISAGREED` or
+`STARTS_STRUCTURAL_DISAGREED`, and no other failure); the twin split among other failures; refused without it;
+refused with no chain named (the mean-degree cap, or a record from before 1010); unread. Each size on a line, each
+ending (ceiling, budget) beside, and every seed the split alone refused by its law. It reads the last check only, as
+the table keeps it; whether a seed would have certified without the split asks its last two checks, which the
+seed's record holds and the table does not.
+
+    python3 tools/twin_split_reading.py <bundle | bundle folder | bundle .tar.zst> [--json <reading.json>]
 
 ## tools/two_runs.py
 

@@ -286,10 +286,16 @@ def verify_campaign(repo, state: dict, *, tree=None) -> str:
     spec["name"] = (f"study {study}: the dex's zones read again on the record's own seeds and compared chain by chain, "
                     "beside the edges' campaign, which runs on other seeds (group N)")
     spec["description"] = spec["name"]
-    made = control.create_campaign(repo, spec, search_seed=focus._seed(study, VERIFY),
+    made = control.create_campaign(repo, spec, search_seed=focus._seed(study, VERIFY, *_class_salt(state)),
                                    reason=f"study {study}'s focus: the dex verified on the record's own seeds")
     state["campaigns"][VERIFY] = str(made["campaign_id"])
+    focus.owned_by_the_class(state, VERIFY, made["campaign_id"])
     return str(made["campaign_id"])
+
+
+def _class_salt(state: dict) -> tuple:
+    from graph_scale_dynamics.operations import focus
+    return (str(state[focus.IN_FOCUS]),) if state.get(focus.IN_FOCUS) else ()
 
 
 def edges_campaign(repo, state: dict, *, tree=None) -> str:
@@ -310,9 +316,10 @@ def edges_campaign(repo, state: dict, *, tree=None) -> str:
     spec["name"] = (f"study {study}: its zones' edges, each step bought whole and read at N={JUDGE_N:,}, each edge "
                     f"again at N={confirm_n:,} (group N)")
     spec["description"] = spec["name"]
-    made = control.create_campaign(repo, spec, search_seed=focus._seed(study, EDGES),
+    made = control.create_campaign(repo, spec, search_seed=focus._seed(study, EDGES, *_class_salt(state)),
                                    reason=f"study {study}'s focus: the zone's search, its steps judged at {JUDGE_N:,}")
     state["campaigns"][EDGES] = str(made["campaign_id"])
+    focus.owned_by_the_class(state, EDGES, made["campaign_id"])
     return str(made["campaign_id"])
 
 

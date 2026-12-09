@@ -164,6 +164,30 @@ def seeds_of(campaign_spec: dict | None, count: int) -> list[int]:
     return list(range(first, first + int(count)))
 
 
+OF_STARTS = "of_starts"
+
+
+def start_list(campaign_spec: dict, starts) -> list[str] | None:
+    from graph_scale_dynamics.domain.campaign import given_start_names
+    if starts is None:
+        return None
+    names = list(given_start_names(campaign_spec))
+    if not isinstance(starts, (list, tuple)) or not all(isinstance(name, str) for name in starts):
+        raise ValueError("a job's starts are a list of its campaign's starts by name")
+    unknown = sorted(set(starts) - set(names) - {"empty"})
+    if unknown:
+        raise ValueError(f"no start of this campaign is named {', '.join(unknown)}: its starts are {', '.join(names)}")
+    chosen = [name for index, name in enumerate(names) if index == 0 or name in starts]
+    return None if chosen == names else chosen
+
+
+def with_starts(one_shot: dict, chosen: list[str] | None) -> dict:
+    if chosen is None:
+        return one_shot
+    return dict(one_shot, more_given=[dict(start) for start in one_shot.get("more_given") or []
+                                      if start.get("name") in chosen])
+
+
 def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
                             seeds: range | list[int], requested_by: str | None,
                             sweeps_multiplier: int = 1, *, sealed: bool = False,
@@ -171,8 +195,9 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
                             execution_overrides: dict | None = None,
                             resource_limits: dict | None = None,
                             replicate: int = 0, budget_scale: float = 1.0,
-                            revive_cancelled: bool = False) -> int:
+                            revive_cancelled: bool = False, starts: list[str] | None = None) -> int:
     spec = campaign["spec"]
+    chosen = start_list(spec, starts)
     candidate_spec = candidate["spec"]
     if isinstance(sweeps_multiplier, bool) or not isinstance(sweeps_multiplier, int) \
             or sweeps_multiplier < 1:
@@ -186,7 +211,7 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
     seed_values = list(seeds)
     if not bool((spec.get("sampling_contract") or {}).get("one_shot", True)):
         raise ValueError("every simulation job is one-shot; this spec's sampling contract is not")
-    one_shot = one_shot_policy(spec, n, candidate["candidate_id"], candidate_spec)
+    one_shot = with_starts(one_shot_policy(spec, n, candidate["candidate_id"], candidate_spec), chosen)
     if isinstance(budget_scale, bool) or not isinstance(budget_scale, (int, float)) or budget_scale <= 0:
         raise ValueError("budget_scale must be a positive number")
     budget = int(work_budget(spec, n) * float(budget_scale))
@@ -195,7 +220,7 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
         stage = f"{stage_prefix}_n{n}" + ("" if sweeps_multiplier == 1 else f"_x{sweeps_multiplier}")
         jid = make_job_id(campaign["campaign_id"], candidate["candidate_id"], JobKind.SIMULATE.value,
                           stage, n, seed, replicate, ENGINE_VERSION)
-        execution = {"sweeps_multiplier": sweeps_multiplier}
+        execution = {"sweeps_multiplier": sweeps_multiplier, **({OF_STARTS: list(chosen)} if chosen else {})}
         if one_shot is not None:
             execution["one_shot"] = one_shot
         execution.update(dict(execution_overrides or {}))

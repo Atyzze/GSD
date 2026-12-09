@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 import time
 
-from graph_scale_dynamics.domain.chain_list import is_a_twin
+from graph_scale_dynamics.domain.chain_list import AT_ITS_ROOM, AT_THE_CAP, ended_at, is_a_twin
 from graph_scale_dynamics.domain.randomness import rng as stream_rng, stream_id
 from graph_scale_dynamics.engine import engine as E
 from graph_scale_dynamics.engine.summaries import late_stats, structural_summary, tuple_state
@@ -46,7 +46,17 @@ def chain_list(given_start, more_given) -> list[dict]:
 
 def every_twin_ended(chains: list[dict], blocks: dict, incoming: dict) -> bool:
     twins = [chain["name"] for chain in chains if chain["is_twin"]]
-    return bool(twins) and all((blocks.get(name) or incoming.get(name) or {}).get("ended") for name in twins)
+    return bool(twins) and all(ended_at(blocks.get(name) or incoming.get(name)) == AT_THE_CAP for name in twins)
+
+
+def units_spent_by(block: dict | None, work_weights) -> int:
+    return E.units_of_an_accounting((block or {}).get("accounting"), work_weights)
+
+
+def own_room_left(name: str, work_rooms: dict | None, spent: int) -> int | None:
+    if not work_rooms or name not in work_rooms:
+        return None
+    return max(0, int(work_rooms[name]) - int(spent))
 
 
 def stream_of(chain: dict, stream_context: tuple) -> tuple:
@@ -141,7 +151,7 @@ def _fresh_state(chain: dict, *, ctx, runner, chain_ctx, rng_of, n: int, empty_e
 def run_chains(*, ctx, runner, chains: list[dict], stream_context: tuple, checkpoint: dict, segment: dict,
                start_move: int, record_points: int, late_from_move: int, sweeps: int, stop_file,
                restore, empty_energy, identity: dict, work_budget: int | None = None, work_weights=None,
-               islands: bool = False) -> dict:
+               islands: bool = False, work_rooms: dict | None = None) -> dict:
     n = int(ctx.n)
     incoming = {block.get("start"): block for block in (checkpoint or {}).get("chains") or []}
     names = [chain["name"] for chain in chains]
@@ -179,11 +189,17 @@ def run_chains(*, ctx, runner, chains: list[dict], stream_context: tuple, checkp
         resuming = stopped_at is not None and index == stopped_at
         points = record_points
         tally = E.new_accounting(initial.get("accounting"))
-        weighed, spent_so_far = {}, 0
-        if work_budget is not None:
-            spent_so_far = sum(E.units_of_an_accounting((blocks.get(other) or incoming.get(other) or {}).get(
-                "accounting"), work_weights) for other in names)
-            weighed = {"work_room": max(0, int(work_budget) - spent_so_far), "work_weights": list(work_weights)}
+        weighed, spent_so_far, own_before, own_left = {}, 0, 0, None
+        if work_budget is not None or work_rooms:
+            own_before = units_spent_by(initial, work_weights)
+            spent_so_far = sum(units_spent_by(blocks.get(other) or incoming.get(other), work_weights)
+                               for other in names)
+            seed_left = None if work_budget is None else max(0, int(work_budget) - spent_so_far)
+            own_left = own_room_left(name, work_rooms, own_before)
+            found = [left for left in (seed_left, own_left) if left is not None]
+            if own_left is not None and seed_left is not None and seed_left < own_left:
+                own_left = None
+            weighed = {"work_room": min(found), "work_weights": list(work_weights)} if found else {}
         started = time.monotonic()
         (state, energy, trajectory, attempted, proposed, accepted, late_change, peak, termination) = runner(
             chain_ctx, rng, state, energy, points,
@@ -198,6 +214,14 @@ def run_chains(*, ctx, runner, chains: list[dict], stream_context: tuple, checkp
         reason = (termination or {}).get("reason")
         block = chain_block(chain, state, energy, rng, attempted, proposed, accepted, trajectory, peak, late_change,
                             tally, n)
+        if reason == AT_ITS_ROOM and own_left is not None:
+            block["ended"] = {"reason": AT_ITS_ROOM, "at_move": int(termination["at_move"]),
+                              "at_sweep": int(int(termination["at_move"]) // max(1, n)),
+                              "units": own_before + int(termination["units"]), "room": int(work_rooms[name])}
+            blocks[name] = block
+            records.append(chain_record(chain, block, n=n, sweeps=sweeps, termination=block["ended"],
+                                        seconds=seconds, stream=stream_id(*stream), skipped_reason=ended_by))
+            continue
         if reason in E.STOPPED_INSIDE_A_SEGMENT:
             later = [incoming[other] for other in names[index + 1:] if other in incoming]
             earlier = [blocks[other] for other in names[:index] if other in blocks]
