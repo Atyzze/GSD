@@ -51,6 +51,11 @@ function inspectAll(dumps) {
                         what: cell.textContent.trim().replace(/\s+/g, ' ').slice(0, 60),
                         where: `${cell.scrollWidth}px of text in ${cell.clientWidth}px` });
       }
+      if (cell.scrollWidth > cell.clientWidth + 1 && style.overflowX === 'visible' && cell.textContent.trim()
+          && !exempt(cell)) {
+        problems.push({ id, kind: 'a cell\'s text running under the next', what: cell.textContent.trim().replace(/\s+/g, ' ').slice(0, 60),
+                        where: `${cell.scrollWidth}px of text in ${cell.clientWidth}px` });
+      }
     }
     for (const table of root.querySelectorAll('table')) {
       let panel = null;

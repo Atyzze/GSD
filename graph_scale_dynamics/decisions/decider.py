@@ -35,6 +35,7 @@ def _terminal_state(decision: Decision) -> str:
 
 DECIDE_AGAIN = "decide again"
 MADE_NO_WORK = "made no work"
+NO_WORK = "made_no_work"
 
 class Store(Protocol):
     def laws_awaiting_decision(self, campaign_id: str) -> list: ...
@@ -176,7 +177,21 @@ def _apply_and_record(store: Store, campaign_id: str, decision: Decision, policy
             if decision.action == RUN_NEXT and not int(effect.get("jobs_created") or 0):
                 effect.update(_no_work(store, campaign_id, decision))
             store.record_decision(campaign_id, decision.as_dict() | effect | row)
+            if effect.get("made_no_work") == MADE_NO_WORK:
+                held = parked_for_no_work(decision)
+                store.record_decision(campaign_id, held.as_dict() | apply(store, campaign_id, held, policy) | row)
     return effect
+
+
+def parked_for_no_work(decision: Decision) -> Decision:
+    n = int(decision.next_n)
+    return Decision(law=decision.law, action=HOLD, rule=NO_WORK,
+                    reason=(f"N={n:,} was bought ({decision.rule}) and made no work: its seeds there have all run, "
+                            "nothing of the law is in flight and deciding again buys the same, so it is parked with "
+                            "everything it measured kept rather than left live with nothing to run"),
+                    at_n=n, next_n=None, facts={"bought": {"rule": decision.rule, "at_n": decision.at_n,
+                                                           "next_n": n}},
+                    observations=decision.observations)
 
 
 def _carry(facts: dict) -> dict:

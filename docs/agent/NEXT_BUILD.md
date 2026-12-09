@@ -1,76 +1,80 @@
-# The next build is 997
+# The next build is 1008
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 997, dex 187 read in as unverified prior
+## Where to begin: 1008, a class that keeps its number; the Dex page the register
 
 **Starting from nothing but the repository or the archive** (the operator, 2026-12-06 19:48: "planned for the next
-clean agent context to start from, not needing any further instructions beyond the archive itself"): bring it up by
-`docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order: `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`
-("In five minutes"), this page, **`docs/agent/PLAN_997.md` whole** (the order from 997 and the rule for dex 187 until
-997 is made), `docs/agent/CERTIFIED_READINGS.md` (the P0 of 2026-12-06 19:14: what happened, the root causes, C1 to
-C10, T1 to T9), `docs/build_notes/BUILD991_NOTES.md` to `BUILD996_NOTES.md`, `docs/agent/PLAN_991.md` (the six builds
-before 188 and why in that order), and `CLAUDE.md`'s rules for a shared repository. 871 to 996 are made and on
-`main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from `build-996` as #99, both on 2026-12-07, one commit a
-build; 971 to 982, another context's candidates, were never pushed and are held by 983, which repaired and gated them.
-A build goes up as its own branch and pull request, and the branch is deleted once merged; a session's proxy refuses
-the deletion, so the repository's own setting does it, or the operator.
+clean agent context to start from, not needing any further instructions beyond the archive itself"): 1007 is the
+handover for exactly that. Bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1007.md` whole**,
+**`docs/agent/STUDY_189_READING.md`** (what 189's last bundle says, and the guidance from it),
+`docs/agent/CERTIFIED_READINGS.md` (the P0 of 2026-12-06 19:14), the notes of `docs/build_notes/BUILD1002_NOTES.md` to
+`BUILD1007_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1007 are made; 871 to 927 are on `main`;
+928 (#65) to 937 stand open, each on the one before; 938 to 1007 were delivered as their archives alone.
 
-**What is running** (2026-12-07, at 996's delivery). Nothing of the sandbox's. Study 187 stopped at 2026-12-06
-21:47:08Z on the operator's host (`/data/projects/GSD/187/main`, its scratch kept: 15,913 files, 17.21 GiB); keep its
-folder and scratch until its dex is healed (999). Study 188 is designed and starts on the operator's host on their word,
-in a new folder, with nothing in its import folder (`python3 main.py run --study 188`); whether it has started is
-theirs to say. Its first reading is `tools/study_188_reading.py` on the first bundle they send.
+**What is running** (the host as of 2026-12-08 07:10): study 190 on 1006 in a folder of its own, its criterion
+committed at 1005 before any start; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187
+(187h until 1007), designed and waiting on the operator's word.
 
-**997, dex 187 read in as unverified prior** (`docs/agent/PLAN_997.md`). Dex 187 does not go into 188's import folder
-until this is made: a dex read in today is taken as recorded where its science is the folder's
-(`operations/register.mode_for`), and every reading of dex 187 predates 989. In a folder of its own: `gsd-dex-3`
-imported with every reading marked prior, kept out of the probes, classes, zones, scores and the dex the folder writes
-until verified; T8 on a sample (the same seed and sizing path on 969 and 996, chains bit-identical where no rule of 991
-to 995 moved them, each one that moved named by its rule). Where to look: `operations/dex.py` (the dex's import and
-export), `operations/register.py` (how a dex is read in), `operations/dex_check.py` (the verify before the zoning),
-`operations/dex_history.py` (the tree of times, where a verification is recorded), `research/study_record.py`.
+**1008** (`docs/agent/PLAN_1007.md`; `docs/agent/STUDY_189_READING.md`, "What it says to do", 1). A class keeps its
+number wherever it is read: two readings of two bundles of one folder numbered 189's classes apart (the 68 laws of C1
+at 15:53 were C4 at 06:00, and so in its two dexes), because 998 classed nothing (its dex's class register is
+empty) and a bundle carries none, so `tools/dex.py classes` numbers the classes in the order it meets the laws. A
+reading of a bundle takes its numbers from the bundle's class tables or the register it carries
+(`operations/names.py`), and a reading with no register numbers its classes by when each was first known.
+The Dex page says what the register is doing (classing, a class explored, import, export, a backup) and holds the
+classes (the operator's notes of 2026-12-07: "dex is for classification & consolidation, import & export,
+checkpointing, backups basically, the register, a growing database of all findings reported so far"; "class not
+classed is a valid class, the default starting class"). *Done when* two bundles of one folder, read apart, give every
+class the same number, and the Dex page shows the register's state.
 
-**The first message of a new session**: say in one sentence that 991 to 996 are made and 188 is designed blind, and
-that 997 imports dex 187 as unverified prior; ask for `dex_187_2026-12-06T21-41-32Z` and
-`study_187_2026-12-06T21-35-43Z` by name, and whether 188 has started.
+**The first message of a new session**: say in one sentence where the plan stands (1007 the handover, 190 running on
+1006; the build in hand), and ask by name for what waits on the operator (`docs/agent/PLAN_1007.md`, its last section):
+study 191's run on the host, 189's blind mapping confirmed, and whether a find should need growth from empty or
+random.
 
-## The plan from 997
+## The plan from 1008
 
-`docs/agent/PLAN_997.md` in full; `docs/agent/PLAN_991.md` for the six builds before it; the numbers go in the order the
-builds are made; the operator's points of a day come first; a file is asked for by name, a command never.
+`docs/agent/PLAN_1007.md` in full; the numbers go in the order the builds are made; the operator's points of a day come
+first; a file is asked for by name, a command never.
 
 | build | what | done when |
 |---|---|---|
-| 991 to 996 | **Every rule 188 runs under, then 188 designed**: run length; the checks settled; the twin starts apart beyond their own spread; a dex with verdicts; the probes along the run; 188 blind, its criterion first | made |
-| 997 | **Dex 187 read in as unverified prior**; T8 | none of its readings in what the folder writes |
-| 998 | **The verify and heal, a dry run** (T9): verified, healed, refused, unread | a report on dex 187 whole |
-| 999 | **The heal applied; the dex of contract 4** | dex 187 healed, written and read back |
-| 1000 | **188 and healed 187 side by side, and merged** | the merged dex written |
-| 1001 | **One zone rule, with a dex or without** | one rule, read on 188 and the merge |
-| 1002 | **The draw mix opened** | a design for 189 |
+| 1002 to 1006 | the plan from 1002 (`docs/agent/PLAN_1002.md`): one dex shape, the dispute protocol, classing by knockout first, the fleet's order, Home the blind map | made |
+| 1007 | **The handover**, with 189's overnight reading; a study is a number | made: `docs/agent/STUDY_189_READING.md`, `docs/agent/PLAN_1007.md`, study 191 |
+| 1008 | **A class keeps its number; the Dex page the register** | two bundles of one folder read apart agree on every class's number |
+| 1009 | **Top takes the Explorer**: paused seeds, 100 to 10,000 rows a page, one dex column, stale flags by UTC | the Explorer's page gone |
+| 1010 | **189 and healed 187 merged**, each class's centre and boundaries | the merged dex written, on the operator's word |
+| 1011 | **Predicting before running**: a let-through that learns, every action's time said before it runs | |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
 freeze on 2026-12-06 20:39) is explained in its notes and re-anchored (`tools/science_freeze.py --write`); a build
-that touches what the fleet may run is started once in the sandbox before it is delivered; the full lane. **Theirs
-to say** (`docs/ROADMAP.md`, "Questions for the operator"): a time after which a passphrase login ends; each number of the ladder's work cell in its
-own unit.
+that touches what the fleet may run is started once in the sandbox before it is delivered; the full lane; and (the
+operator, 2026-12-07 09:55) no new mechanism beside one that exists: the old one made general.
 
 **Standing, any build**: refuse, never flag (`docs/agent/CERTIFIED_READINGS.md`); no scalar guessed where a run's own
 record can say it (the operator, 19:20); every part made extensible and portable where it is meaningful (19:14); one
 table of a campaign's parts; a session that can push opens the pull requests (above); a study is never read on another
-criterion than the one committed before its run; the gate's time is not cut yet (966's notes).
+criterion than the one committed before its run; a study is a number (1007); the gate's time is not cut yet (966's
+notes); no queued run waits on an idle fleet (998: a mode leads, it never bars).
 
 ## Reading a study's bundle
 
 The readers, in this order, each taking the `.tar.zst` or its folder; copy the bundle out of the uploads first
-(`/mnt/user-data/uploads/`, its name prefixed with an id, `.tar.zst` sometimes written `_tar.zst`). A campaign that is
+(`/mnt/user-data/uploads/`, its name prefixed with an id, `.tar.zst` sometimes written `_tar.zst`), each into a new
+empty folder, and check its first bytes (`28 b5 2f fd` for zstd: a file sent through a mention can arrive as text,
+as the dex of 189 of 2026-12-08 did). A campaign that is
 not **done** or **at its law budget** is said first: the reading is then a progress reading, its predictions reported
 and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). 171's numbers are in 838's notes and 172's
 in 839's, 173's predictions in `study_173_criterion.json`; no bundle is in the tree.
 
+    python3 tools/study_190_reading.py <bundle>                             # 190's criterion, P1 to P10, the fleet's hour
+    python3 tools/study_189_reading.py <bundle>                             # 189's criterion, P1 to P7, the seeds' ends (30 s)
+    python3 tools/start_table.py <bundle> --measure all                     # each start of the blind draw, size by size
+    python3 tools/dex.py classes <bundle> --top 30 --json <dir>/classes.json   # every law classed (13 s at 835 laws)
     python3 tools/study_188_reading.py <bundle>                             # 188's criterion, P1 to P6, beside 187 (35 s)
     python3 tools/read_bundle.py <bundle>                                   # the first look: build, campaigns, laws
     python3 tools/catalogue_reading.py <bundle> --md <dir>/kinds.md        # every law's kind, the score in force

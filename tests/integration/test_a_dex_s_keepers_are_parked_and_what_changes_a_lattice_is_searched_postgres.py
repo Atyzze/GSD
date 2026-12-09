@@ -47,7 +47,9 @@ def _dex(work: Path, folder: Path, laws) -> Path:
     part = D.read_part(bundle)
     part["chains"] = [{"law": law, "n": 64, "seed": 0, "replicate": 0, "chain": 0, "init": "empty", "moves": 64000,
                        "ran": True, "accepted_moves": 9, "final_edges": 9, "peak_edges": 9, "max_degree": 3,
-                       "work_units": 9, "termination": "certified", "science": _science()["sha256"],
+                       "work_units": 9, "termination": "certified",
+                       "seed_ended": "completed", "certified": True, "certified_under": "gsd-certified-3",
+                       "science": _science()["sha256"],
                        "source": part["name"], "study": "181"} for _c, law, _s, _score in laws]
     return D.write(D.merge([part], science=_science(), made_by={"study": "181", "build": 910}), folder, "181")
 
@@ -203,7 +205,7 @@ def test_keepers_get_no_zone_and_no_push_the_changer_s_zone_is_searched_by_the_c
         assert shown["searched"] == 1 and shown["offered"] == 1
 
 
-def test_the_lattice_control_is_read_classed_a_keeper_and_parked_with_no_step_and_no_push(
+def test_the_hand_fed_lattice_law_is_read_classed_a_keeper_and_parked_with_no_step_and_no_push(
         isolated_postgres_schema, tmp_path, monkeypatch):
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.operations import dex as D
@@ -211,10 +213,13 @@ def test_the_lattice_control_is_read_classed_a_keeper_and_parked_with_no_step_an
     init_db(isolated_postgres_schema.dsn)
     var = tmp_path / "182" / "main" / "var"
     k1, k1_spec = _law(KEEPS, 0.188203)
-    dropped = _dex(tmp_path / "work", study.make_import_folder(var), [("S176-C12-G1", k1, k1_spec, 27)])
+    folder = study.make_import_folder(var)
+    dropped = _dex(tmp_path / "work", folder, [("S176-C12-G1", k1, k1_spec, 27)])
+    from graph_scale_dynamics.operations import hand_fed
+    shutil.copyfile(hand_fed.KNOWN_ANSWERS, folder / "known_answers.json")
     monkeypatch.setattr(dex_groups, "print_of", lambda _repo, _campaign, law, at_n=4096: _print())
     monkeypatch.setattr(dex_groups, "conditions_of", lambda _repo, _campaign, law, at_n=4096, chains=None: _conditions(
-        empty="empty", bcc="kept", tesseract="dark"))
+        empty="empty", bcc="kept", tesseract="dark") if law == k1 else None)
     with Repo(isolated_postgres_schema.dsn) as repo:
         study.start_study(repo, json.loads(json.dumps(SURVEY)), var=var, tree=ROOT, study="178", log=lambda *_a: None)
         recorded = D.read_part(dropped)["chains"]

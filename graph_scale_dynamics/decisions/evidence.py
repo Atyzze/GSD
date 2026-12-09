@@ -102,6 +102,10 @@ def _with_small_world(cell: dict, summary: dict) -> None:
         cell["small_world_fraction"] = float(value)
 
 
+def _refusal(summary: dict) -> dict:
+    return {"refused_rung": summary["refused_rung"]} if isinstance(summary.get("refused_rung"), dict) else {}
+
+
 def _rung_cell(campaign_spec: dict, n: int, summary: dict, state: dict) -> dict:
     from graph_scale_dynamics.scaleflow.probes import PROBES, bucket_for_rung
     from graph_scale_dynamics.scheduling.limits import connectivity_floor as _limits_floor
@@ -179,7 +183,7 @@ def _rung_cell(campaign_spec: dict, n: int, summary: dict, state: dict) -> dict:
         "log_diameter_unknown": summary.get("log_diameter_unknown"),
         "equilibration_structural_split": summary.get("equilibration_structural_split"),
         "couplings": summary.get("couplings"),
-        **({"refused_rung": summary["refused_rung"]} if isinstance(summary.get("refused_rung"), dict) else {}),
+        **_refusal(summary),
     }
     _with_small_world(cell, summary)
     for probe in PROBES:
@@ -283,7 +287,7 @@ def _build_four_rung_phenotype(campaign_spec: dict, summaries: dict[int, dict],
                 "iat_sweeps": _mean(summary, "iat_sweeps"),
                 "stationarity_drift": _mean(summary, "stationarity_drift"),
                 "measurement_seed_count": summary.get("seeds"),
-                "probes": {}}
+                "probes": {}, **_refusal(summary)}
         refusals_ext = summary.get("probe_refusals") or {}
         floor_failed_ext = bool(connected_ext is not None
                                 and float(connected_ext) < _conn_floor)

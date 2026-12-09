@@ -4,12 +4,13 @@ import hashlib
 
 CONTRACT = "gsd-names-1"
 KEY = "kept_names"
-ZONE, OUTCOME, CLASS = "zones", "outcomes", "classes"
+ZONE, OUTCOME, CLASS, NUMBERED = "zones", "outcomes", "classes", "class_numbers"
 ROUNDED = 1
 SAID = ("a zone keeps the number it was first given, found by its class's words, its terms and its dynamics, or its "
         "centre or law where it has no class; an outcome keeps its name while a new reading of it is the same outcome "
         "by the calibration's tolerance, and a new one is named from what it ends as and its (d_s, d_V, d_w) to one "
-        "decimal; a class of zones is named from the outcomes its starts reach, and keeps that name")
+        "decimal; a class of zones is named from the outcomes its starts reach, and keeps that name; a law's class, "
+        "its eight settled words, keeps the number the dex first gave it, the C of the law's name")
 
 
 FLAG = "kept_names"
@@ -26,15 +27,9 @@ def load(repo) -> dict:
 
 def merged(now: dict, mine: dict) -> dict:
     out = kept({KEY: {"contract": CONTRACT, ZONE: dict(now.get(ZONE) or {}), OUTCOME: list(now.get(OUTCOME) or []),
-                      CLASS: dict(now.get(CLASS) or {}), "said": SAID}})
-    used = {int(n): key for key, n in out[ZONE].items()}
-    for key, number in sorted((mine.get(ZONE) or {}).items(), key=lambda item: int(item[1])):
-        if key in out[ZONE]:
-            continue
-        if int(number) in used:
-            number = max(used) + 1
-        out[ZONE][key] = int(number)
-        used[int(number)] = key
+                      CLASS: dict(now.get(CLASS) or {}), NUMBERED: dict(now.get(NUMBERED) or {}), "said": SAID}})
+    for part in (ZONE, NUMBERED):
+        numbered_beside(out[part], mine.get(part) or {})
     names = {entry["name"] for entry in out[OUTCOME]}
     out[OUTCOME] += [dict(entry) for entry in mine.get(OUTCOME) or [] if entry.get("name") not in names]
     for key, name in (mine.get(CLASS) or {}).items():
@@ -49,8 +44,20 @@ def save(repo, registry: dict) -> dict:
     return held
 
 
+def numbered_beside(held: dict, other: dict) -> dict:
+    used = {int(n): key for key, n in held.items()}
+    for key, number in sorted(other.items(), key=lambda item: int(item[1])):
+        if key in held:
+            continue
+        if int(number) in used:
+            number = max(used) + 1
+        held[key] = int(number)
+        used[int(number)] = key
+    return held
+
+
 def empty() -> dict:
-    return {"contract": CONTRACT, ZONE: {}, OUTCOME: [], CLASS: {}, "said": SAID}
+    return {"contract": CONTRACT, ZONE: {}, OUTCOME: [], CLASS: {}, NUMBERED: {}, "said": SAID}
 
 
 def kept(state: dict | None) -> dict:
@@ -59,7 +66,7 @@ def kept(state: dict | None) -> dict:
         found = empty()
         if state is not None:
             state[KEY] = found
-    for part, made in ((ZONE, dict), (OUTCOME, list), (CLASS, dict)):
+    for part, made in ((ZONE, dict), (OUTCOME, list), (CLASS, dict), (NUMBERED, dict)):
         found.setdefault(part, made())
     return found
 
@@ -72,11 +79,23 @@ def zone_key(*, name=None, terms=None, dynamics=None, centre=None, law=None) -> 
     return f"law:{law}"
 
 
+def number_of(registry: dict, part: str, key: str) -> int:
+    held = registry.setdefault(part, {})
+    if key not in held:
+        held[key] = max([int(n) for n in held.values()] or [0]) + 1
+    return int(held[key])
+
+
 def zone_number(registry: dict, key: str) -> int:
-    zones = registry.setdefault(ZONE, {})
-    if key not in zones:
-        zones[key] = max([int(n) for n in zones.values()] or [0]) + 1
-    return int(zones[key])
+    return number_of(registry, ZONE, key)
+
+
+def class_key(words) -> str:
+    return "|".join(str(word) for word in words)
+
+
+def class_number(registry: dict, words) -> int:
+    return number_of(registry, NUMBERED, class_key(words))
 
 
 def _short(text: str) -> str:
@@ -126,6 +145,34 @@ def class_name(registry: dict, reaches: list[str]) -> str:
     return held[key]
 
 
+LAWS_FLAG = "law_class_numbers"
+
+
+def numbered_laws(registry: dict, conditions: dict[str, dict]) -> dict[str, int]:
+    from graph_scale_dynamics.classes import reader as R
+    from graph_scale_dynamics.observability import conditions as C
+    return {str(law): class_number(registry, R.settled_words(found)) for law, found in sorted(conditions.items())
+            if len((found or {}).get("starts") or {}) == len(C.ORDER)}
+
+
+def law_numbers(repo) -> dict[str, int]:
+    import json
+    try:
+        found = json.loads(repo.get_flag(LAWS_FLAG, "") or "null")
+    except (TypeError, ValueError, AttributeError):
+        found = None
+    return {str(law): int(n) for law, n in found.items()} if isinstance(found, dict) else {}
+
+
+def note_law_numbers(repo, numbers: dict[str, int]) -> dict[str, int]:
+    import json
+    if not numbers:
+        return law_numbers(repo)
+    held = dict(law_numbers(repo), **{str(law): int(n) for law, n in numbers.items()})
+    repo.set_flag(LAWS_FLAG, json.dumps(held, sort_keys=True, separators=(",", ":")))
+    return held
+
+
 def seeded(registry: dict, document: dict | None) -> dict:
     other = (document or {}).get(KEY) if isinstance((document or {}).get(KEY), dict) else None
     if not other or other.get("contract") != CONTRACT:
@@ -139,8 +186,11 @@ def seeded(registry: dict, document: dict | None) -> dict:
             known.add(entry.get("name"))
     for key, name in (other.get(CLASS) or {}).items():
         registry.setdefault(CLASS, {}).setdefault(str(key), str(name))
+    numbered_beside(registry.setdefault(NUMBERED, {}), {str(key): int(n) for key, n in (other.get(NUMBERED) or {}).items()})
     return registry
 
 
-__all__ = ["CLASS", "CONTRACT", "FLAG", "KEY", "OUTCOME", "ROUNDED", "SAID", "ZONE", "class_name", "empty", "kept",
+__all__ = ["CLASS", "CONTRACT", "FLAG", "KEY", "LAWS_FLAG", "NUMBERED", "OUTCOME", "ROUNDED", "SAID", "ZONE",
+           "class_key", "class_name", "class_number", "empty", "kept", "law_numbers", "note_law_numbers", "number_of",
+           "numbered_beside", "numbered_laws",
            "load", "merged", "outcome_name", "save", "seeded", "signature", "zone_key", "zone_number"]

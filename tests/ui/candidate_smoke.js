@@ -154,7 +154,12 @@ check('the heading is the readable identity, not a static label', () => {
   if (!page.includes('c.ensemble_code')) throw new Error('the heading does not use the ensemble code');
 });
 
-check('the heading names the law C<campaign>-G<n>, and the identity line its hashes and their matches', () => {
+check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as history, and the identity line its hashes and their matches', () => {
+  const law = '5e86ff156c3a4b2d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d';
+  if (sandbox.window.GSD_SYSTEM.lawName(law) !== 'C? 5e86~3e2f1a0b~7c6d') throw new Error(`no hash name: ${sandbox.window.GSD_SYSTEM.lawName(law)}`);
+  if (sandbox.window.GSD_SYSTEM.lawName(law, 4) !== 'C4 5e86~3e2f1a0b~7c6d') throw new Error('the class number is not drawn');
+  const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
+  if (!page.includes("el('span',{class:'ensemble-code','data-gsd-law':c.candidate_id},name)")) throw new Error('the heading does not draw the name');
   if (sandbox.candidateCode({ ensemble_code: 'G-917', campaign_id: '3' }, {}) !== 'C3-G917') throw new Error('no C code');
   if (sandbox.candidateCode({ ensemble_code: 'G-917' }, { campaign_id: '1' }) !== 'C1-G917') throw new Error('the payload campaign is not used');
   if (sandbox.candidateCode({ candidate_id: 'abc' }, { campaign_id: '1' }) !== null) throw new Error('a law with no graph got a code');
@@ -163,7 +168,7 @@ check('the heading names the law C<campaign>-G<n>, and the identity line its has
     same_function: [{ campaign_id: '1', candidate_id: 'aa11', ensemble_code: 'G-17' }], same_function_count: 3 });
   const text = String(line.textContent || '');
   for (const want of ['law 6f364db7b709', 'function 78be0f36215807cdbf2344d9', 'the same law in campaign 5, campaign 6',
-                      'the same function as C1-G17', 'and 2 more']) {
+                      'the same function as C? aa11', 'and 2 more']) {
     if (!text.includes(want)) throw new Error(`the identity line lacks "${want}": ${text}`);
   }
   const as = { campaign: '15', label: 'S178-C15-G73' };
@@ -172,7 +177,7 @@ check('the heading names the law C<campaign>-G<n>, and the identity line its has
   }
   const pushed = String(sandbox.lawIdentityLine({ candidate_id: '8addbb0c', campaign_id: '17' },
     { law_hash: '8addbb0c', same_law_in: ['13', '15'], same_function: [] }, as).textContent || '');
-  if (!pushed.includes('run again by the N-push in campaign 17; its home S178-C15-G73')) throw new Error(`the push campaign's page does not say its home: ${pushed}`);
+  if (!pushed.includes('run again by the N-push in campaign 17; its home campaign 15')) throw new Error(`the push campaign's page does not say its home: ${pushed}`);
   const reading = String(sandbox.beingReadLine([{ n: 262144, campaign: '17', runs: 16, done: 14, running: 2, read: 0, probing: 4, waiting: 10,
     probe_seconds: 986, first_due_utc: '2026-11-27T13:52:00Z' }, { n: 65536, campaign: '17', runs: 16, done: 16, read: 16, probing: 0, waiting: 0 }]).textContent || '');
   for (const want of ['being read: ', 'N=262,144 in campaign 17: 14 of 16 runs done, 0 read, 4 being probed and 10 waiting for a probe',
@@ -1662,7 +1667,26 @@ async function pageChecks() {
   if (!String(bare.textContent).includes('4.00e-3')) throw new Error('without the readings the census the page holds is not drawn');
 }
 
+async function namesChecks() {
+  const law = '5e86ff156c3a4b2d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d', S = sandbox.window.GSD_SYSTEM;
+  const kept = sandbox.fetch;
+  sandbox.fetch = (url) => Promise.resolve({ ok: true, status: 200, headers: { get: () => 'application/json' },
+    json: () => Promise.resolve(String(url).includes('/api/names') ? { laws: { [law]: 4 }, codes: { 'S188-C4-G1090': law } } : {}),
+    text: () => Promise.resolve(JSON.stringify(String(url).includes('/api/names') ? { laws: { [law]: 4 }, codes: { 'S188-C4-G1090': law } } : {})) });
+  try {
+    await S.refreshNames(true);
+  } finally {
+    sandbox.fetch = kept;
+  }
+  if (S.lawName(law) !== 'C4 5e86~3e2f1a0b~7c6d') throw new Error(`the class number the dex gave is not drawn: ${S.lawName(law)}`);
+  const said = S.renameText('S188-C4-G1090 is in focus, waiting on every ring; S188-C9-G1 is not known here');
+  if (said !== 'C4 5e86~3e2f1a0b~7c6d is in focus, waiting on every ring; S188-C9-G1 is not known here') {
+    throw new Error(`a sentence the folder wrote does not draw the law's name for its study code: ${said}`);
+  }
+}
+
 retryChecks().catch((error) => failures.push(`a busy answer is asked again: ${error && error.message}`))
+  .then(() => namesChecks()).catch((error) => failures.push(`the names: ${error && error.message}`))
   .then(() => pageChecks())
   .catch((error) => failures.push(`the whole page, every chain alike: ${error && error.message}`)).then(() => {
   if (failures.length) {

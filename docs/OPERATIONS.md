@@ -15,7 +15,7 @@ If Rust cannot build the engine, `uv run` fails ("The worker count and the Rust 
 are proposed, started and decided within minutes, with no `DECISIONS_BEHIND` on the System page.
 
 **The default study** (no `--study`): four campaigns of 10,000 laws, 1 and 2 at zero temperature, 3 and 4 finite, the
-odd ones capped at mean degree 16 and the even at 32, beside the standing controls; when all four read
+odd ones capped at mean degree 16 and the even at 32 (a folder made before 1001 also holds the standing controls); when all four read
 **done**, make the study bundle and send it. A first start that stopped part-way is finished by the next `run` on the
 same build; `run` adds no study to a folder that already has a campaign.
 
@@ -141,7 +141,7 @@ build's notes and its delivery's first lines; nothing of it enters `docs/reading
 
 **What each campaign is for** (954): its part under its id. A study made fresh has its blind campaigns first (*blind
 draw, k of n*), then the focus's two (*zone laws*, N; *focus law's seeds*, S; to 966 a third, the depth seeker's,
-which took no law), then *the dex read in*, *standing controls* and, once a law is pushed, *the N-push*; a zone search adds *zone steps and edges*
+which took no law), then *the dex read in* (and in a folder made before 1001 *hand-fed laws of known answer*, the standing controls) and, once a law is pushed, *the N-push*; a zone search adds *zone steps and edges*
 and *zone verify*. A campaign that holds no law and runs nothing is dimmed and says why on its *empty*: in a study
 whose focus takes zones only, S and D stay empty, and N gets a law only when a zone's search moves its central law
 off the zone's centre.
@@ -438,7 +438,23 @@ two slots. A backup: `uv run python main.py pause`, wait for the leases to drain
 `var/`); `uv run python main.py restore <dir>` puts one back (`--force` over a folder that holds state). Reset and
 restore refuse while the folder's fleet or `serve` runs.
 
-## The controls
+## The controls, and hand feeding
+
+**Hand feeding** (1001; the operator, 2026-12-07: "want to hand feed it a 'control'? then just add it to the dex and
+it'll automatically pick it up"; 14:13: "our dex becomes the control on the first successfull completion"). No new
+folder is given a campaign of the standing controls; a folder that holds one (189's) keeps it as it is, its laws called
+*hand fed* on the pages. A law is hand fed by putting it in the study's import folder, beside where a dex goes: a
+`.json` file holding a list of laws (`[spec, ...]`, or `{"laws": [spec or {"spec": spec}, ...]}`), or a dex. The
+controller's dex pass, on its next pass, reads it in by the dex's own door (`operations/hand_fed.py`, `dex.files`,
+`study_seed.seed`), into the study's campaign of what is read in, every law run here from the first size as a law of a
+dex with no reading is ("hand fed: laws with no reading of their own"), and checked against its own readings once it
+has some. `graph_scale_dynamics/resources/hand_fed/known_answers.json` holds the five laws of known answer below; it is
+read only when it is put there. A law whose term the study leaves out cannot run there and is said so (`cannot_run`):
+C1 needs `ollivier_curvature`, which 189's design leaves out. Read in, the lattice law P1 leads the zones (903). The
+dex is the control: a study reads in the dex of the last one that completed, and its laws are run again and checked
+first (the design's `verified_first`), its class numbers kept in the order they were first found.
+
+What follows is how the controls ran before 1001, and how a bundle that holds them is judged.
 
 Each control is a campaign of its own (how the fleet makes them: `docs/ARCHITECTURE.md`, "Campaigns, the search, and
 the fleet"), hand-fed, judged by a criterion in `graph_scale_dynamics/resources/readings/` committed before its run
@@ -788,9 +804,12 @@ kind so far against the law's; Working now lists every running simulation with i
 typical time of one seed at its size. A neighbour is read only at 16,384, so the "read" column jumps late: the
 "between sizes" and "alike so far" columns are the progress before it. **The fleet is in one of three modes**
 (893), named on Home beside Now researching and on the Top page: the N-push while the Top page's push list holds a
-law, else the zone search while a zone has work (a dex being checked, a law in focus, a zone chosen), else the blind
-ladder with its gates. It never mixes them: a run of another mode stops within two seconds, its seed saved, and goes
-on when its mode comes back. In the zone search the slots its work leaves free run its lines ahead: the two points
+law, else the zone search while a zone is in hand (a dex being checked, a law in focus, a zone chosen), else the
+blind ladder with its gates. Since 998 the mode leads and does not bar: the blind ladder runs on every worker the push
+and the zone leave free, and its newest run gives its slot, its seed saved, to a run of the zone that waits with no
+worker free (`scheduling/pressed.makes_room`, the press's own rule); a run the mode leaves out (a zone's run when no
+zone is in hand, a side law's run of the push above its size) still stops within two seconds. 188 lost its fleet to the rule before: a law in focus whose zone
+had nothing it could run held every worker, and 337 blind runs waited. In the zone search the slots its work leaves free run its lines ahead: the two points
 each line may need next, the one it needs read when it comes to it (marked + on the Map page). Within a mode there is no share to set (885):
 the fleet takes runs and probes in one order, in the zone search the zone of the law in focus, then the Dex laws read
 again (only to the level they are verified at, since 893 also after the check: deeper is the N-push's), then earlier
@@ -868,8 +887,8 @@ whose folder is gone, or deleted and made again, is ended; another folder's live
 `python3 tools/leftovers.py` lists them by folder, `--end <folder>` ends a folder's that will not start again);
 `repair:` (dead workers' attempts closed, what a full scratch lost requeued, and seeds, analyses and laws failed for
 the fleet or storage alone run again once per rung: **no law stays stopped for the fleet's failures**, the operator's
-rule; an analysis stopped at the memory ceiling is given back once, with the deepest rung's ceiling); `queue:` (a base-block rung run again waits at the base block's rank); `controls:` (standing controls
-made or completed). Every console line is also in `var/log/supervisor.log` as `<UTC time> [<who>] <line>` (`tail -f`
+rule; an analysis stopped at the memory ceiling is given back once, with the deepest rung's ceiling); `queue:` (a base-block rung run again waits at the base block's rank); `hand fed:` (the standing
+controls of a folder made before 1001 given a law of theirs they lacked). Every console line is also in `var/log/supervisor.log` as `<UTC time> [<who>] <line>` (`tail -f`
 it).
 
 ## The calibration table
@@ -986,7 +1005,13 @@ Home's **Filters** panel (857), under the landscape and beside the Top 100, keep
 group, a batch or settled or not in the landscape, the Top 100 and the fleet ladder alike; the Now researching box
 shows every law. **clear** shows everything again. The row of the landscape, the filters and the Top 100 is the
 landscape's own height plus the filters' measured height (`--gsd-filter-h`, 859), so the plot is never cut off below
-and the Top 100 grows by the same amount.
+and the Top 100 grows by the same amount. Since 1006 Home is the blind map: in the study's view the landscape, its
+counts, the Top 100 and the fleet ladder's candidates are the blind campaigns' alone (**every group** shows the rest),
+and a law the dex has classed is out of the Top 100 unless **laws already classed** is ticked. **Each start, size by
+size** reads the blind draw's chains, one measure at a time (the chooser above it); a start's name keeps the plots to
+the laws scored at that start, a cell to that start read at that size or deeper, a second click lets them back.
+**The fleet's last hour** beside it says who held the fleet, what gave its slot up, and any minute with a run queued
+and none running. The same table for a bundle: `python3 tools/start_table.py <bundle> --measure all`.
 
 ## Sending evidence for a diagnosis
 

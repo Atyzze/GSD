@@ -44,6 +44,11 @@ def _dex(work: Path, folder: Path, laws, prints=None) -> Path:
     part = D.read_part(bundle)
     for law, found in (prints or {}).items():
         part["laws"][law]["fingerprint"] = found
+    part["chains"] = [{"law": law, "n": 64, "seed": 0, "replicate": 0, "chain": "empty", "init": "empty",
+                       "moves": 64 * 30, "ran": True, "accepted_moves": 9, "final_edges": 9, "peak_edges": 9,
+                       "max_degree": 3, "work_units": 9, "termination": None, "science": _science()["sha256"],
+                       "source": part["name"], "study": "179", "seed_ended": "completed", "certified": True,
+                       "certified_under": "gsd-certified-3"} for _code, law, _spec, _score in laws]
     return D.write(D.merge([part], science=_science(), made_by={"study": "179", "build": 908}), folder, "179")
 
 

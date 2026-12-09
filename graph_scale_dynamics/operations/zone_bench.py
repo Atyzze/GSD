@@ -70,9 +70,24 @@ def digests_of(envelope: dict, n: int, weights: dict | None) -> dict[str, dict]:
     return out
 
 
-def laws_of(part: dict, *, zone: int | None = None, law: str | None = None, central: bool = False,
-            zones=None) -> list[str]:
+def sampled(part: dict, count: int) -> list[str]:
     laws = part.get("laws") or {}
+    ran = sorted({str(row["law"]) for row in part.get("chains") or [] if str(row.get("law")) in laws
+                  and row.get("run") in (part.get("executions") or {})})
+    if count <= 0 or not ran:
+        return []
+    step = max(1, len(ran) // int(count))
+    return ran[::step][:int(count)]
+
+
+def laws_of(part: dict, *, zone: int | None = None, law: str | None = None, central: bool = False,
+            zones=None, sample: int | None = None) -> list[str]:
+    laws = part.get("laws") or {}
+    if sample is not None:
+        found = sampled(part, int(sample))
+        if not found:
+            raise ValueError("the dex holds no law with a run it records the execution of")
+        return found
     if law is not None:
         found = next((name for name in laws if name.startswith(str(law))), str(law))
         if found not in laws:
@@ -105,9 +120,10 @@ def zones_of_class(document: dict, name: str) -> list[int]:
 
 
 def spec_of(part: dict, *, zone: int | None = None, law: str | None = None, to_n: int | None = None,
-            source: str | None = None, central: bool = False, zones=None, of_class: str | None = None) -> dict:
+            source: str | None = None, central: bool = False, zones=None, of_class: str | None = None,
+            sample: int | None = None) -> dict:
     laws = part.get("laws") or {}
-    chosen = laws_of(part, zone=zone, law=law, central=central, zones=zones)
+    chosen = laws_of(part, zone=zone, law=law, central=central, zones=zones, sample=sample)
     among = set(chosen)
     executions = part.get("executions") or {}
     jobs: dict[tuple, dict] = {}
@@ -132,7 +148,7 @@ def spec_of(part: dict, *, zone: int | None = None, law: str | None = None, to_n
         job["recorded"][str(row.get("chain"))] = digest(row)
         job["recorded_seconds"] = round(job["recorded_seconds"] + float(row.get("seconds") or 0.0), 3)
     return {"contract": SPEC_CONTRACT, "zone": zone, "zones": [int(z) for z in zones] if zones is not None else None,
-            "class": of_class, "law": chosen[0], "laws": {name: laws[name]["spec"] for name in chosen},
+            "class": of_class, "sample": sample, "law": chosen[0], "laws": {name: laws[name]["spec"] for name in chosen},
             "science": (part.get("science") or {}).get("sha256"), "dex": part.get("name"),
             "executions": {key: executions[key] for key in sorted({job["run"] for job in jobs.values()})},
             "jobs": sorted(jobs.values(), key=lambda job: (job["n"], chosen.index(job["law"]), job["seed"],
@@ -245,18 +261,76 @@ def run_job(spec: dict, job: dict, engine: str) -> dict:
             "recorded_seconds": job.get("recorded_seconds"), "host": job.get("host")}
 
 
-def run(spec: dict, engines, *, sizes=None) -> dict:
+BRANCH = ("final_edges", "peak_edges", "max_degree", "moves", "accepted_moves", "work_units")
+TODAY, ON_ITS_BRANCH = "today", "branch"
+
+
+def recorded_length(job: dict) -> int | None:
+    moves = [int(found["moves"]) for found in job["recorded"].values() if found.get("moves") is not None]
+    longest = max(moves, default=0)
+    return longest // int(job["n"]) if longest and longest % int(job["n"]) == 0 else None
+
+
+def branch_job(spec: dict, job: dict, engine: str) -> dict:
+    from graph_scale_dynamics.engine.boundary import OutsideCoverage
+    from graph_scale_dynamics.engine.engine import COMPATIBLE_ENGINE_VERSIONS, ENGINE_VERSION
+    from graph_scale_dynamics.scaleflow import one_shot as O
+    from graph_scale_dynamics.services.worker.engine_registry import simulate_of
+    held = spec["executions"][job["run"]]
+    execution = held["execution"]
+    policy = dict(execution["one_shot"])
+    n, seed = int(job["n"]), int(job["seed"])
+    said = {"engine": engine, "law": job["law"], "n": n, "seed": seed, "chains": len(job["recorded"]),
+            "how": ON_ITS_BRANCH}
+    sweeps = recorded_length(job)
+    if sweeps is None:
+        return dict(said, cut="the record's run ended inside a chunk: no whole length to run it to", seconds=None)
+    version = held.get("engine_version") or ENGINE_VERSION
+    if version not in COMPATIBLE_ENGINE_VERSIONS:
+        return dict(said, outside=f"the record's engine contract {version} is not one this build runs", seconds=None)
+    given, more = policy.get("given_start") or None, list(policy.get("more_given") or [])
+    began = time.monotonic()
+    try:
+        envelope = simulate_of(engine)(
+            spec["laws"][job["law"]], n, seed, record_points=int(held.get("record_points") or 240),
+            engine_contract_version=version, target_sweeps=int(sweeps),
+            proposal_locality=float(execution.get("proposal_locality") or 0.0),
+            mean_degree_cap=policy.get("mean_degree_cap"),
+            **({"given_start": O.given_start_of_the_chunk(given, None, n, seed)} if given is not None else {}),
+            **({"more_given": O.starts_of_the_chunk(more, None, n, seed)} if more else {}),
+            **({"seed_policy": policy["seed_policy"]} if policy.get("seed_policy") else {}))
+    except OutsideCoverage as exc:
+        return dict(said, outside=str(exc)[:300], seconds=None)
+    seconds = time.monotonic() - began
+    read = digests_of(envelope, n, (policy.get("work_unit") or {}).get("weights"))
+    apart = []
+    for start, recorded in sorted(job["recorded"].items()):
+        mine = read.get(start)
+        if mine is None:
+            apart.append({"start": start, "what": "no chain", "recorded": recorded, "read": None})
+            continue
+        for name in BRANCH + (("termination",) if recorded.get("termination") else ()):
+            if recorded.get(name) is not None and recorded.get(name) != mine.get(name):
+                apart.append({"start": start, "what": name, "recorded": recorded.get(name), "read": mine.get(name)})
+    return dict(said, sweeps=int(sweeps), to_the_bit=not apart, apart=apart[:12], read=read, seconds=round(seconds, 3),
+                recorded_seconds=job.get("recorded_seconds"), host=job.get("host"))
+
+
+def run(spec: dict, engines, *, sizes=None, how: str = TODAY) -> dict:
     if spec.get("contract") != SPEC_CONTRACT:
         raise ValueError(f"not a zone benchmark's spec: {spec.get('contract')!r}")
     out = {"contract": CONTRACT, "law": spec["law"], "laws": len(spec["laws"]), "zone": spec.get("zone"),
-           "zones": spec.get("zones"), "class": spec.get("class"), "engines": {}}
+           "zones": spec.get("zones"), "class": spec.get("class"), "sample": spec.get("sample"), "how": how,
+           "engines": {}}
+    one = branch_job if how == ON_ITS_BRANCH else run_job
     for engine in engines:
-        results = [run_job(spec, job, engine) for job in spec["jobs"]
+        results = [one(spec, job, engine) for job in spec["jobs"]
                    if sizes is None or int(job["n"]) in {int(n) for n in sizes}]
         ran = [result for result in results if result.get("seconds") is not None]
         out["engines"][engine] = {"jobs": len(results), "ran": len(ran),
                                   "to_the_bit": sum(1 for result in ran if result["to_the_bit"]),
                                   "outside": next((result["outside"] for result in results if result.get("outside")), None),
+                                  "cut": sum(1 for result in results if result.get("cut")),
                                   "seconds": round(sum(result["seconds"] for result in ran), 3),
                                   "recorded_seconds": round(sum(float(result.get("recorded_seconds") or 0.0)
                                                                 for result in ran), 3),
@@ -270,10 +344,14 @@ def words(found: dict) -> str:
         if held["outside"] and not held["ran"]:
             said.append(f"{engine}: not run, {held['outside']}")
             continue
-        said.append(f"{engine}: {held['to_the_bit']} of {held['ran']} runs to the bit with the record, "
-                    f"{held['seconds']:.1f} s here against {held['recorded_seconds']:.1f} s recorded")
+        said.append(f"{engine}: {held['to_the_bit']} of {held['ran']} runs to the bit with the record"
+                    + (" on its own branch, run to the record's length" if found.get("how") == ON_ITS_BRANCH else "")
+                    + (f" ({held['cut']} ended inside a chunk, not run)" if held.get("cut") else "")
+                    + f", {held['seconds']:.1f} s here against {held['recorded_seconds']:.1f} s recorded")
     plural = "s" if found["laws"] != 1 else ""
-    if found.get("class"):
+    if found.get("sample"):
+        what = f"a sample of {found['laws']} law{plural}"
+    elif found.get("class"):
         what = f"class {found['class']}, {len(found.get('zones') or [])} zones, {found['laws']} law{plural}"
     elif found.get("zone"):
         what = f"zone {found['zone']}, {found['laws']} law{plural}"
@@ -282,5 +360,6 @@ def words(found: dict) -> str:
     return what + ": " + "; ".join(said)
 
 
-__all__ = ["CONTRACT", "DIGEST", "SPEC_CONTRACT", "campaign_spec_of", "digest", "digests_of", "execution_of",
-           "executions_of", "key_of", "laws_of", "longer_chain_of", "rebuilt", "run", "run_job", "spec_of", "words"]
+__all__ = ["BRANCH", "CONTRACT", "DIGEST", "ON_ITS_BRANCH", "SPEC_CONTRACT", "TODAY", "branch_job", "campaign_spec_of",
+           "digest", "digests_of", "execution_of", "executions_of", "key_of", "laws_of", "longer_chain_of",
+           "rebuilt", "recorded_length", "run", "run_job", "sampled", "spec_of", "words"]

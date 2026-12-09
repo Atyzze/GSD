@@ -27,7 +27,7 @@ def campaign(repo, state: dict, *, tree=None) -> str:
         return str(state["campaigns"][PUSH])
     tree = Path(tree) if tree is not None else Path(PROJECT_ROOT)
     study = str(state["study"])
-    anchor = next(iter(focus.own_campaigns(repo, study)))
+    anchor = next(iter(focus.own_campaigns(repo, study)), None)
     spec = deepcopy(focus.campaign_specs(repo, study, anchor, state["plan"], tree)[focus.DEPTH])
     spec["study_design"] = dict(spec["study_design"], focus=dict(spec["study_design"]["focus"], part=PUSH))
     spec["name"] = f"study {study}: the laws pushed to the N limit, each its ladder again from 64 on every worker"

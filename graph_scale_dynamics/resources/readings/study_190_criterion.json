@@ -1,0 +1,26 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "190",
+ "committed_utc": "2026-12-07T23:34:24Z",
+ "committed_before": "study 190's first start, in any folder, the sandbox's included, and before any law it names was run",
+ "design": "graph_scale_dynamics/resources/readings/study_190_design.json",
+ "design_sha256": "d89b1258ceae803ac6fbb60f4142da2db5a57de47d3ed531eab5273aef547f79",
+ "question": "The operator, 2026-12-07 16:57: the foundations first, class work before the blind draw, and the blind draw what the fleet goes back to when there is no other work. 190 is 189's design on new laws on 1005, each law classed before anything is run around it (1004). Its predictions keep 189's that held, read P7 over the hour before a bundle rather than at its instant, and add three of the class first: no frozen law mapped ring by ring, no law mapped before its terms are switched off, and the work a press or the order costs the runs it preempts kept small.",
+ "read_on": "a bundle's own files, all by tools/study_190_reading.py <bundle>, which reads P1 to P4 and P6 by tools/study_188_reading.py's own code and P5 by tools/study_189_reading.py's (as 189's criterion says of each); P7 and P10 from tables/runs.ndjson.gz (1005: every simulation's attempts, read by observability/fleet_order.py); P8 and P9 from focus.json's laws ended (`done`); written and run dry on 189's last bundle (study_189_2026-12-07T15-53-20Z) before this criterion was committed",
+ "numbers_from": "189's last bundle (15:53:20Z, build 998), read dry by this reader: P1 51.5% of 1,257 blind laws at zero temperature; zero-temperature sizes certified 93.9%, 92.5%, 94.7% and 93.9% at 64, 256, 1,024 and 4,096; equilibrium 68.4%, 82.4% and 78.6% at 64, 256 and 1,024; 114,272 of 114,272 chain rows with their end, verdict, rule and time; no law live with nothing to run; no law classed (the folder classed none of its own laws before 1002); no runs table (P7 and P10 not yet); 2 frozen laws mapped ring by ring of the 2 the focus ended (Z1 S189-C3-G118 and Z2 S189-C2-G1423), neither with its terms switched off first; and 189's fleet: 22.4 of 40.7 core-hours in that mapping, 0.84 core-hours of runs preempted (2%)",
+ "predictions": {
+  "P1": "the draw is 187's: of the laws 189's four blind batches draw, 47% to 54% are at zero temperature (187: 50.7% of 4,170)",
+  "P2": "no zero-temperature size is lost: at each of N=64, 256, 1,024 and 4,096 the share of zero-temperature sizes certified is at least 187's less two points (85.3%, 82.8%, 79.6%, 71.7%)",
+  "P3": "more equilibrium sizes are certified: at each of N=64, 256 and 1,024 the share of equilibrium sizes certified is at least 187's plus five points (49.4%, 46.4%, 48.9%)",
+  "P4": "every chain row of 189's bundle carries its seed's end, its verdict, the rule it was judged under and the UTC time its run was done (994): all of them",
+  "P5": "no law is left live with nothing to run: in every bundle of 190, no law whose state is live has for its latest decision a buy that made no work, made 10 minutes or more before the bundle (188: 6)",
+  "P6": "the classes are 187's kind: the most common class under scheme 916 keeps a lattice it is given and says nothing else, and at most 1% of the classed laws read another dimension from empty or random (187: \"keeps bcc\", 101 of 352; 1 law; 189: none classed, every one of its dex's 141 laws keeping a lattice)",
+  "P7": "no queued run waits on an idle fleet: in every bundle of 190 in which a campaign is active, no minute of the hour before the bundle has a run queued and none running, by tables/runs.ndjson.gz (189: read only at the bundle's instant, its fleet stopped for the bundle)",
+  "P8": "no frozen law is mapped ring by ring: of the laws the focus has ended, none whose kind is frozen ended mapped (189: 2 of 2, Z1 and Z2)",
+  "P9": "no law is mapped before its terms are switched off: every law the focus ended mapped carries its knockouts (189: 0 of 2)",
+  "P10": "preemption costs little: the runs that gave their slot up (to a press or to the work ahead of them in the order) hold at most 5% of the wall seconds of all the study's runs, the most their preemption lost (189: 2% by report 23)"
+ },
+ "not_predicted": "how many laws 190 classes and how many classes and zones it writes, and which: set beside 189's and 187's; how many laws the focus parks by their class, after their knockouts, or as frozen; how many knockouts read alike; how many runs a press preempts; the time a class takes; the budgets' cuts at each size under the new ceilings",
+ "passes": "when P1 to P10 hold on the bundle the operator sends when they stop 190 or when its four blind batches reach their law budget, P5, P7 and P10 holding on every bundle sent before it too; a bundle before is a progress reading, each prediction said as holding, failing or not yet",
+ "what_follows": "a pass: the blind map runs on 1005's order and classes its laws first; Home becomes the blind map (1006) and the Dex page the register (1007). A failure of P8 or P9 is a law the focus mapped by a path 1004 did not class first: the law, its kind and its path are named and the next build closes it. Of P7, the minutes idle are named with what was queued; of P10, the classes of the runs given up and who took their slots; of P1 to P6, as 189's criterion says of each"
+}

@@ -142,6 +142,9 @@ def study_choice(wanted: str | None, *, spec=None, repo=None, var=None, root=Non
                     "a new folder")
         if not study_record.valid_id(wanted):
             return f"refusing --study {wanted!r}: a study id is letters, digits, '.', '_' and '-'"
+        if not str(wanted).isdigit():
+            return (f"refusing --study {wanted!r}: a study is a number; this tree holds {_available_line(root)}. "
+                    f"`--study {study_record.DEFAULT}`, or no --study, starts the default study. Nothing was created.")
         if study_design.design_for(root, wanted) is None:
             return (f"refusing --study {wanted}: this tree holds no design for it "
                     f"(graph_scale_dynamics/resources/readings/study_{wanted}_design.json); it holds "
@@ -187,6 +190,9 @@ def start_study(repo, spec: dict, *, search_seed=None, default: bool = True,
         study = str(study)
         if not study_record.valid_id(study):
             raise UnknownStudy(f"{study!r} is not a study id (letters, digits, '.', '_', '-')")
+        if not study.isdigit():
+            raise UnknownStudy(f"--study {study!r}: a study is a number; this tree holds {_available_line(tree)}. "
+                               "Nothing was created.")
         from graph_scale_dynamics.operations import study_design
         design = study_design.design_for(tree, study)
         if design is None:
@@ -258,6 +264,9 @@ def read_in_at_start(repo, var, *, log=print) -> list[dict]:
     for each in found:
         if each.get("refused"):
             log(f"the dex {each['bundle']} in {folder} was not read in: {each['refused']}")
+        elif each.get("hand_fed"):
+            log(f"the hand-fed laws of {each['bundle']} in {folder} read in at the study's start: "
+                f"{each.get('laws_added')} laws, run before anything else")
         else:
             log(f"the dex {each['bundle']} in {folder} read in at the study's start: {each.get('laws_added')} laws, "
                 "read again before anything else")

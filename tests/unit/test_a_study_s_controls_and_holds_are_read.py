@@ -7,7 +7,6 @@ from pathlib import Path
 from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.dsl.dsl import fingerprint
 from graph_scale_dynamics.operations import campaign_control as control
-from graph_scale_dynamics.operations import standing_controls
 from graph_scale_dynamics.operations import study_design as SD
 from graph_scale_dynamics.research import control_verdict as CV
 from graph_scale_dynamics.research import strata as S
@@ -72,27 +71,6 @@ def test_a_law_judged_to_a_size_is_not_judged_above_it():
     assert CV.judge_probes(p1["expect"]["given_probes"], readings_)[0] == "pass"
     two = next(law for law in _load(INPUTS / "controls_criterion_2.json")["laws"] if law["label"] == "P1")
     assert CV.judge_probes(two["expect"]["given_probes"], readings_)[0] == "fail", "criterion 2 judges the top two"
-
-
-def test_a_control_campaign_records_the_criterion_its_study_s_design_names(tmp_path, monkeypatch):
-    var = tmp_path / "var"
-    var.mkdir()
-    from graph_scale_dynamics.operations import study_record
-    from tests.support import criteria
-    readings = tmp_path / "readings"
-    readings.mkdir()
-    criteria.written(readings)
-    monkeypatch.setattr(CV, "READINGS", readings)
-    designed = {"261": {"study": "261", "controls_criterion": criteria.NAME}}
-    monkeypatch.setattr(SD, "design_for", lambda tree, study: designed.get(str(study)))
-    assert standing_controls.judged_in_the_study(var, "campaign-standing-controls") is None, "no record"
-    study_record.write(var, study="261", kind=study_record.DESIGNED, chosen_by="test", log=lambda *_: None)
-    assert standing_controls.judged_in_the_study(var, "campaign-standing-controls") == criteria.NAME
-    assert standing_controls.judged_in_the_study(var, "campaign-growth-controls") is None
-    other = tmp_path / "other"
-    other.mkdir()
-    study_record.write(other, study="262", kind=study_record.DESIGNED, chosen_by="test", log=lambda *_: None)
-    assert standing_controls.judged_in_the_study(other, "campaign-standing-controls") is None, "no design in the tree"
 
 
 def test_the_page_judges_a_stamped_campaign_by_the_criterion_it_was_stamped_with(monkeypatch, tmp_path):

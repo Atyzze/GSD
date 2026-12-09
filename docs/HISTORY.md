@@ -2634,6 +2634,79 @@ made; a time without a Z is the operator's local time.
   behind it with nothing ahead, `build-855`'s one commit on `main` as 856), so `main` alone can stand; the session's
   proxy refused to delete a branch, by the API and by git, and the 99 wait for the operator on GitHub. #99's pages had
   said they were gone; #100 corrected them.
+
+* **Eight builds, the ninth a handover** (2026-12-07 09:27, with the archive of 996): "next builds please and before
+  you start building, give me a roadmap of the coming 8 builds, aim for the 9th build to be a handover to the next
+  clean agent context". The roadmap went first; 997 to 1004, 1005 the handover (`docs/agent/PLAN_997.md`).
+* **Points on 188's first minutes, and how the builds are made** (09:55, with dex 187 of 21:43:59Z and 187's bundle
+  of 21:35:43Z, and four screenshots of Home): "still seeing old S-C-G law names [...] where is my new Cx
+  ffff~ffffffff~ffff hex/hash string/name instead? the url/link can then be hash bashed and doesnt even encode the
+  C-class which is just a visual identifier to say how the system/dex has currently classified this exact law"; of
+  the control C7-G10, "I thought we decided to ditch controls in favor of learning to rely on the dex itself as our
+  control? [...] perhaps we just need a rebrand from 'control' to 'hand fed' [...] want to hand feed it a 'control'?
+  then just add it to the dex and it'll automatically pick it up and verify/rerun/load into your entire data pool";
+  "the resume icon being used in the now researching despite never having paused this study"; "the budgets of the
+  higher rungs missing a clear ladder still, very relevant considering our main discovery was a flaw in our
+  thermalization where budget is ofc of key relevance"; "running up to 4 release gates in parralel [...] so that were
+  never just stuck waiting for a release gate"; "I am particulary interested in seeing the naming fixed/addressed since
+  that one goes pretty deep through all the pages, and consistency really is key here"; and "be very mindful of
+  introducing yet another mechanism/function/class when similar enough existing functionality/code already exists
+  [...] refactor old code to be more generalizeable vs adding yet more code". Answered at once: the names at 998, the
+  run-on said apart from a resume and a budget ladder by one rule at 1001, the controls folded into the dex as
+  hand-fed laws at 1002; two gates at once here, since two cores carry no more; 997's quarantine made from the
+  export's own filter.
+* **188's fleet stopped, and 189 from scratch on the build that fixes it** (2026-12-07 11:29, with 188's bundle of
+  10:26:05Z and its dex of 10:03:56Z): "it ran for like an hour or two and even started classifying some of it, but
+  then suddenly, ... it dropped to 0 works and remained there, thats when I made the export bundle [...] this changes
+  our priorities as this is a critical bug, why isnt it allocating work? what stalled the fleet? starting a new study
+  189 from scratch with a new build that specificially addresses this issue first". Answered with the cause and its
+  numbers first, then 998 (`docs/build_notes/BUILD998_NOTES.md`, "What stalled 188"). 11:30, of the names kept for the
+  build after: "It can/should probably be addressed in the same build :)": both in 998.
+* **The blind mapping confirmed before the old dex** (11:49, of 189 reading dex 188 in by default): "we will be testing
+  the blind mapping again first to see whether or not this really is confirmed and only oce that is confirmed to be
+  solidly building a new dex from scratch, will we after importing testing our old dex again". 189 is designed blind
+  (`study_189_design.json`); the heal and the merge wait for 189 (`docs/agent/PLAN_997.md`, revised at 998).
+* **189 running, the rest of the work meanwhile** (2026-12-07 13:39): "998 is up and running, no major issues reported
+  so far, how soon would we be able to tell definitely whether or not the issue has resolved? how long did it take
+  last time? and also, we can thus meanwhile continue with the rest of the work as we continue to monitor the process
+  here, ill report back on the first hiccup". Answered from 188's bundle (its first stuck law 38 minutes in, its first
+  zone at 1 hour 37 minutes, the fleet idle at 1 hour 50 minutes): a bundle about an hour after 189's first law in
+  focus is the first firm reading, about six hours with P5 and P7 holding settles it; 999 made meanwhile.
+* **A name clipped in Now researching** (2026-12-07 14:09, a screenshot of 998): "a clipping issue here, can you see &
+  describe it? ... im surprised this wasnt caught during the test/dev of the gui/element, though at the same time, we
+  only indeed did make it noteworthy longer, but now also guaranteed fixed in length for a looooooooooooong time xD".
+  Described back (the name ran under the law column, its chips painting over its end) and fixed at 1000, with the
+  layout check made to see text run under the next column.
+* **The dex the control, a class's centre and its boundaries** (14:13): "we want to ditch the control campaigns, our
+  dex becomes the control on the first successfull completion, we will retain its classification order as its
+  discovered them as the blind draws kept going until theres a region/candidate spotted, because it was deemed to have
+  interesting enough properties to push beyond the base rung 4, onto 16k and 64, to find and classify a new zone its
+  behavior and shape, we can define the center for each class as the candidate that best averages all known good
+  results, we will also touch/map the boundaries, and thus show over which range the classified/observed behavior is
+  retained vs a probe its reading is starting to get outside of its already known tolerance range". Planned: the
+  controls folded and the dex the control at 1001; the centre and the ranges with the merge at 1004.
+* **The foundations first, classes in place of zones** (2026-12-07 16:57, with study 189's bundle of 15:53:20Z and
+  its dex of 15:58:19Z, and notes of their own): "updated roadmap please for the coming next 8 builds, 9 being the
+  handover/consolidation build"; "these zones again/still?? yeah I think we do better by unifying these different
+  names under a class ... observed & recorded finite size scaling behavior over a fixed interval (x4) ladder"; "more
+  critical stuff that has to do with verifying the data structures and pipelines themselves instead of just
+  more/better visualisation of the existing mess which deserves priority"; "main goals remains stabilizing around a
+  specific dex format that can properly import/review/heal/append/share p2p eventually". On the questions of 1001: "if
+  there is dex/class work to be done, then the blind search simply pauses as its the least efficient method ... the
+  blind search is what we resort back to when there is no other work to be done ... whenever a manual push is done,
+  it gets the highest priority and the current job is simply paused, stored and remains resumable", read as P1
+  leading no more and a hand-fed law not held to the draw's term limits. The notes: classing begins by switching each
+  term off ("rerun x (defaults to 3 ...) seeds for each selected start (Default to 8)"), nulls are findings; "home is
+  for blind map"; "dex is for classification & consolidation, import & export, checkpointing, backups"; "it needs self
+  healing capabilities in case of a dispute"; a paused-seeds column on Top, the Explorer folded in or dropped, 100 to
+  10,000 rows a page; "not classed is a valid class, the default starting class"; the table per start on Home as the
+  controls. Planned: `docs/agent/PLAN_1002.md`, 1002 to 1010.
+* **The handover at 1007, and a study is a number** (2026-12-08 07:10, with study 189's bundle of 06:00:18Z and a
+  dex that arrived as text): "I have just started 190 on build 1006"; "perhaps this context has grown big enough and
+  with the new build having started from scratch, a hand over built now is in order, it comes with an analysis and
+  guidance from our latest study data". 07:17, on the heal written as 187h: "a study is supposed to be just a number
+  yes, suddenly having a letter in there is not desired". Made: the handover at 1007 (`docs/agent/PLAN_1007.md`,
+  `docs/agent/STUDY_189_READING.md`), the heal of dex 187 study 191, a study id with a letter refused.
 * **Both samplers, later; and the builds without a stop** (2026-12-01 19:54, on the answer about a GPU, of a chain
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue

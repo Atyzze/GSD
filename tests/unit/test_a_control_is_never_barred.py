@@ -20,8 +20,8 @@ RUNGS = [_rung(64), _rung(256), _rung(1024), _rung(4096, 2.10), _rung(16384, 2.0
 
 
 def _control_policy() -> Policy:
-    criterion = SC.load_criterion()
-    spec = SC.exempt_from_the_bar(SC.campaign_spec(criterion))
+    spec = SC.campaign_spec(SC.load_criterion())
+    spec.setdefault("engine", {}).setdefault("policy", {})["promising_bar"] = False
     return Policy.from_spec(spec)
 
 
@@ -48,7 +48,7 @@ def test_a_campaign_that_declares_nothing_keeps_the_bar_and_its_fingerprint():
     assert policy_fingerprint(exempt) != policy_fingerprint(policy), "an exempt campaign says so in its fingerprint"
 
 
-def test_every_control_campaign_made_from_637_is_exempt(monkeypatch):
+def test_no_folder_is_given_a_campaign_of_the_controls_from_1001(monkeypatch):
     from graph_scale_dynamics.operations import campaign_control as control
     made = []
 
@@ -56,13 +56,7 @@ def test_every_control_campaign_made_from_637_is_exempt(monkeypatch):
         def all_campaigns(self):
             return [{"campaign_id": "1", "spec": {"description": "base 4 quadrant"}}]
 
-        def candidates(self, _cid):
-            return []
-
-        def insert_candidate(self, *args):
-            pass
-
     monkeypatch.setattr(control, "create_campaign", lambda _repo, spec, **_: made.append(spec) or {"campaign_id": "9"})
-    monkeypatch.setattr(SC, "a_study_s_folder", lambda _repo: True)
-    result = SC.ensure(Repo(), say=lambda *_: None)
-    assert result["created"] == "9" and made[0]["engine"]["policy"]["promising_bar"] is False
+    result = SC.ensure(Repo())
+    assert result["created"] is None and result["why"] == SC.NOT_MADE and made == [], (
+        "the campaigns of 637 to 1000 keep their exemption in their own spec; none is made now")

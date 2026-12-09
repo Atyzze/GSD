@@ -36,7 +36,9 @@ def _law(beta: float, terms=None) -> tuple[str, dict]:
 def _chain(law: str, n: int, seed: int, source: str) -> dict:
     return {"law": law, "n": n, "seed": seed, "replicate": 0, "chain": 0, "init": "empty", "moves": 1000 * n,
             "ran": True, "accepted_moves": 400 * n, "final_edges": 2 * n, "peak_edges": 2 * n + 3, "max_degree": 6,
-            "work_units": 5000 * n, "termination": "certified", "science": _science()["sha256"], "source": source,
+            "work_units": 5000 * n, "termination": "certified",
+            "seed_ended": "completed", "certified": True, "certified_under": "gsd-certified-3",
+            "science": _science()["sha256"], "source": source,
             "study": "177"}
 
 

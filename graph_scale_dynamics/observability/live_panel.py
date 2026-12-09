@@ -77,6 +77,7 @@ def lane_and_budget(job: dict, base_set: set) -> dict:
             row["resumed_seconds"] = before
             row["resumed_chunks"] = int(note.get("chunks") or 0)
             row["resumed_saved_utc"] = note.get("saved_utc")
+            row["branched"] = bool(note.get("branch"))
     return row
 
 

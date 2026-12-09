@@ -121,15 +121,17 @@ the base block's rungs, then priority 1, then 2, then released holds, each by N)
 scratch ("Scratch"). At a full lane an audit law's running seeds stop with their chains saved (`preempted_lane_yield`)
 and resume later (`lane_resumed`, `db/lane_yield.py`).
 
-**The controls** are campaigns of their own (their laws and criteria: `docs/OPERATIONS.md`, "The controls"): the
-standing controls (`operations/standing_controls.py`, to `top_of`: the study's top or N=1,048,576, the lower, since 962;
-each law's given chain at its answer by
+**The controls** were campaigns of their own until 1001 (their laws and criteria: `docs/OPERATIONS.md`, "The controls,
+and hand feeding"): the standing controls (`operations/standing_controls.py`, each law's given chain at its answer by
 `given_start_by_law`, judged by `research/control_verdict.py` against `controls_criterion_2.json` or the design's
-criterion, stamped `controls_judged_by`) and the positive
-control (`tools/benchmark_campaign.py start --kind control`). Each is made only in a study's folder
-(`standing_controls.a_study_s_folder`). The
-fleet start makes those a folder lacks (`scratch_relief.at_fleet_start`) and records them (`standing_controls.MADE`,
-`var/controls/made.json`), so one the operator deleted is not made again.
+criterion, stamped `controls_judged_by`) and the positive control (`tools/benchmark_campaign.py start --kind control`).
+Since 1001 no folder is given them (`standing_controls.ensure`, `NOT_MADE`); a folder that holds them keeps them as they
+are, given only a law of theirs they lack, and the pages call their laws hand fed (`zone_live.CONTROLS`, the group
+letter C). A law is hand fed through the import folder (`operations/hand_fed.py`): a `.json` list of laws, or a dex, is
+read by the dex's own door (`dex.files`, `dex.is_dex_path`, `imports.is_bundle`) as a dex of laws alone
+(`gsd-dex-1`, `made_by.hand_fed`), seeded into the study's campaign of what is read in with every law run
+(`register.mode_for(hand_fed=True)`), its record and Now researching saying so (`study_seed.hand_fed`); the lattice law
+leads the zones only once it is read in (`dex_check.known_first`).
 
 **Reporting** follows the campaign last reported on (`campaign_control.reporting_focus`: the stored `home_campaign`
 while it is live, else the newest active continuous one). `services/api/campaign_manager.py` is the Campaigns page's
@@ -1206,6 +1208,39 @@ and the executor's split of its slots between runs and probes reads the mode's o
 mode's queue does not take the probes' slots; in the N-push the push's tier is first, so the split follows its own
 runs and probes, `allocation.first_work`). Since 903 a run under way of the zone search goes on when a law is pushed,
 and the zone's look-ahead runs beside the push too (`modes.zone_beside`).
+**Since 998 (contract `gsd-fleet-mode-3`) a mode leads and no longer bars the blind ladder.** In the zone search, and
+in the N-push with the zone beside it, the mode's campaigns are the zone's (its `first`, `modes.first_campaigns`) and
+then every blind one: the work groups' own order puts the zone's runs and probes first and the blind draw after
+(nothing new in the claim: `offers` already ranked the zone tier first, only the mode's filter had left the blind
+campaigns out), the analyzer claims the zone's probes before the rest, and where a run of the zone has waited three
+seconds with no worker free the newest running blind run gives its slot, its seed saved (`pressed.makes_room`,
+the press's rule made general: a press takes from any run but the push's first law, a zone's run from the blind draw
+alone; `room_reason` says which, `YIELD_REASON` or `MODE_YIELD_REASON`). 188 stopped on the rule before: a law in
+focus, its zone with nothing it could run (its last neighbour left live with no work, the engine blind to a refused
+rung above 4,096), held the fleet in the zone search and barred 337 queued blind runs; 180 and 183 had met the same
+bar. The focus's own words (`focus.waits_words`) now take `modes.zone_work` as their judge, so the page and the mode
+cannot disagree, and say what the law in focus waits on.
+**The fleet's order, said once and read from its runs** (1005, `observability/fleet_order.py`, `gsd-fleet-order-1`;
+the operator, 2026-12-07 16:57). `fleet_order.SAID` and `ORDER` say it first to last: a press of the operator's, the
+push's first law, class work (the dex read again, the zones searched, the law in focus and its seeds, a hand-fed law),
+the blind draw on what the rest leaves free; the rules are 998's (`pressed.makes_room`, `modes`), not new. Every bundle
+carries every simulation's attempts (`tables/runs.ndjson.gz`, `rows.runs`: the job's campaign, law, size, seed, who
+asked and when, and each attempt's start, end, wall and processor seconds and `error_class`), and the order is read
+from them: a run's part (`part_of`: a press by its `requested_by`, else its campaign's kind, the push by its focus part
+P), the core-seconds each part held over an hour (`reading`), the runs that gave their slot up by their class
+(`GAVE`: the fleet's mode or a press, a lane, the worker cap, the memory floor) and their wall seconds, the most the
+preemption lost since each saves its seed when it yields, the runs stopped by a pause (`STOPPED`), and the minutes with
+a run queued and none running (`idle_minutes`, from each job's queue and run intervals), hour by hour (`by_hour`).
+Since 1006 an idle minute is a whole minute in one stretch with a run queued and none running (`idle_spans`, a sweep
+over the queue and run intervals), and `idle_seconds` adds up every such stretch: 1005 read one instant a minute, which
+with runs of a few seconds landed in the second a worker takes to lease its next run. Where a bundle holds no runs
+table (998's and before), `quiet_stretches` reads its seeds' end times (each chain row's `recorded_utc`): the longest
+stretch with no seed ending and how many reach five minutes (1007).
+
+**A study is a number** (1007). A design's id is digits (`study_design.study_order` refuses any other,
+`designed_studies` lists only numbered designs, `design_for` finds none for another id) and a folder is refused a
+`--study` that is not one (`operations/study.py`); a folder started with no design keeps the record's own kinds
+(default, spec). The heal of dex 187, written as 187h at 1002, is study 191.
 In the zone search the slots its work leaves free (`zone_search.free_runs`: the worker count less the mode's queued and
 running runs) run its lines ahead (`zone_search._look_ahead`, `ahead`): while a line's step is read, the two points it
 may need next are made (marked `ahead`), three runs a point, and the line reads the one it comes to without a new law
@@ -1501,6 +1536,36 @@ each zone's central law at its deepest size (the push's campaign, else its own) 
 (d_s, d_V, d_w), and groups the cards greedily by `alike`. `kappa_seconds.scan` reads each measurement's
 `health.rung_terminal.work.units` beside the curvature's seconds and keeps the largest a size.
 
+**Every law classed, the class table and each law's trail** (1002, `dex.with_trails`, `dex.with_classes`). A dex
+classes every law of its register by its eight settled words (`names.numbered_laws`, the C of the law's name): from
+the folder's own class reading where it read the law (`dex_groups`, a dex read in), else from the law's recorded
+readings at N=4,096 and N=16,384 (`dex_groups.read_from_readings`: each start's numbers as the dex keeps them,
+`per_start`, made back into the class reader's shape by `rung_starts.sides_of_per_start`, the conditions at 4,096 and
+the states at 16,384 as `above`, both said `from: its recorded readings`). The document's `classes` holds, beside the
+outcome classes the instrument's tolerance finds (`found`) and the numbers, a `table` (`gsd-class-table-1`): a row a
+class, its words, its members, the regions its members' zones mapped and the outcomes they reach, and the laws `not
+classed` (not read at both sizes from every start), the class a law begins in. Each law entry holds its `trail`
+(`gsd-law-trail-1`: at each size its seeds and how many are certified, refused by name or unjudged, the first and last
+UTC a run of it was recorded, the sources) and its `classes` over time, a line when its class changes (number, words,
+the dex's time, the folder), carried from dex to dex by `merge` (`register.LAW_KEPT`). `tools/dex.py make` writes both;
+`tools/dex.py classes <dex>` reads any dex so. Before 1002 a blind study classed none of its own laws: the grouping
+acts only on laws read in from a dex.
+
+**The dispute protocol and the heal reading** (1003, `dex.with_decisions`, `operations/heal.py`). One rule for any
+reading read in from a dex (`dex.DECISION_RULE`): it is **kept** where its runs here are the record's to the bit
+(`dex_check` confirmed) or where the folder took the dex as recorded and did not run it again (carried), **healed** where it carried no verdict and a run here read it again (the reading
+here replaces it; `dex_check` read, a prior dex, 997), **invalidated** where a run here at the record's own length
+differs from it (denied), **run again** where the record holds no chain to compare (unmatched), and **owed** until its
+law has read here. The folder writes each decision into the law's trail at every write of its dex
+(`trail.read_again`: the record, the decision, the verdict, the chains agreeing and differing, the sizes, whether the
+record was prior). `tools/dex.py heal <record> <healed>` reads a record against the dex of a folder that read it again,
+seed by seed (`gsd-heal-reading-1`): verified, healed (certified here at another length), differs (at the record's
+own length, a counter apart), refused, unread; by size, the zero-temperature seeds healed longer, the classes that
+change, and the rest priced. A design that draws no law (`law_budget` 0, no campaigns, a dex entry: study 191, named
+187h until 1007) begins its
+focus from the dex's entry (`focus.draws_none`), and `study_design.start` names the focus's campaign at N as the
+study's own.
+
 **The dex of contract 3** (946, `operations/dex3.py`, `gsd-dex-3`). A folder writes its dex in contract 3 (contract
 4, 972, `dex3.ROOTED`, is the same archive with its root hash over the whole manifest, written only by
 `tools/dex.py convert --to 4` and read from 972 on; in both a table whose rows, columns or absent places are not
@@ -1569,6 +1634,24 @@ folder cannot run left out of it (`dex_check.cannot`), and no zone is chosen and
 those are judged. The Dex page's verify phase counts them from the read in (`register.to_read_again`: the laws
 being read and the owed sample's), priced from the record's timings before a seed of them runs. A sample whose
 chains differ is filed `otherwise` and its law stays `carried`, never denied: the zone is searched as the rest.
+**A dex whose runs carry no verdict, read in as unverified prior** (997, `operations/prior.py`, `gsd-prior-1`). A
+run in a dex carries its verdict since 994 (`certified`, `certified_under`); one that carries none is prior
+(`prior.verdict`), and a law with a reading (conditions, a fingerprint, scores, a sighting's score) and no run with a
+verdict is a prior law (`prior.laws_of`). The folder reads every dex through `dex.read_in`, which is
+`prior.kept_apart` of `dex.read_part`: the export's own filter (`dex_export.kept_part`) keeps the other laws whole,
+and each prior law keeps only its name (spec, codes, its sightings with the score moved to `prior_score`), none of
+its runs, readings, zones, regions or lucky hits, and every prior run of a law read since is dropped beside it; the
+part says what it kept apart (`prior`, `prior_laws`). `read_in` is the door for the seeding view
+(`study_seed.read`), the dex the folder writes (`dex.imported_parts`) and the record's conditions and prints the
+grouping takes (`dex_groups.recorded_conditions`, `recorded`); `read_part` stays the record whole, for the heal and
+the benchmark. With a prior law in it, `register.mode_for(prior=)` gives the fourth mode, **unverified prior**,
+whatever the plan asks: every law run here again (`register.runs_every_law`), none held. `dex_check.keep` files a
+law of a prior record `read` (`zone_choice.READ`, standing as a confirmed law stands) or `confirmed` where its runs
+here are the record's to the bit, never denied, its comparison kept for the heal; no longer chain is bought to match
+a prior run (`longer_owed` and `dex_groups.recorded_chains` read only runs with a verdict). A study bundle made
+before 994, whose laws table carries no run, seeds its laws alone in the order of their prior scores
+(`prior.bundle_seeding`). The dex the folder writes says in its changes how much it kept apart (`prior.total`,
+`prior.words`): nothing of a prior record crosses into it, and a law of it is written once read here.
 **Every first chunk priced** (933, `operations/first_chunks.py`, the operator's option C of 2026-12-02 10:08). Before
 the push's ladder (`push_ladder._step_law`) or the zone search (`zone_search.bought`, which `register.bought_again`
 uses too) queues a size for a law, `first_chunks.priced` builds the law's rungs in that campaign from its seeds' work
@@ -1907,7 +1990,20 @@ and at zero temperature the move mix and locality (`_dynamics_off`), is judged b
 term off reads alike is marked `inessential` and never stepped (`essential`, `off_key`), its box extent open
 (`within` passes it), and the zone keeps its `core` and its `inessential` terms. 904's and 905's re-judging of old
 searches and old zones (`again`, `ended_again`) is gone with it (the operator, 2026-11-28 15:01: no extra code for
-legacy structures, everything done again from fresh).
+legacy structures, everything done again from fresh). **Knockout first** (1004, `zone_search.KNOCKOUTS`,
+`gsd-zone-search-9`; the operator's notes of 2026-12-07 16:57): a search begins with its terms switched off, before
+its ring of laws is read; when every knockout is read the search keeps `knockouts` (load-bearing, null, refused,
+unread) and a class that rests on no term (`trivial`) or a centre whose kind is one of `TRIVIAL_KINDS` (frozen: a start
+remembered; a design's `focus_plan.search.trivial_kinds` may change them) ends `parked`, its why naming what its
+knockouts found, not mapped ring by ring; its near laws are passed over with it (`passed_over`). Any other search goes
+on to its ring and its lines as before, its knockouts already read. A knockout, a neighbour, a point of a line and a
+step are held to the draw's limits widened by the centre's own terms (`focus.limits_of`, `scheduling.campaign.around`),
+and a hand-fed law to the language's own (`law_limits`, 1004); which laws of known answer lead the zones is the
+design's plan (`dex_check.leading`, `focus_plan.search.known_first`, P1 by default). The focus's own path (a blind law
+taken by score, by bundle or as an outlier) classes the law from its own runs at 4,096 before anything is run around
+it (`focus.class_parked`): a class 913 parks ends it there; any other law has its terms switched off first and its
+rings drawn once they are read (`rings_owed`, `rings_after_knockouts`), parked where none bears or it is frozen. A law
+the operator names is searched whatever its class.
 
 **The search buys its own points** (910, `gsd-zone-search-4`; the operator, 2026-11-28 21:37: "lets make it fast as
 well now"). The search's campaign (part E, `edges_campaign`, its ladder the base sizes and the deep ones to the
@@ -2002,6 +2098,23 @@ Home's filters keep with the same function. `observability/study_hours.py` (`GET
 campaign's attempts (wall seconds, and peak bytes times wall seconds) into the parts A, N and D by
 `study_design.group` (blind A, seeded N), and the system's part as the host's from `resource_telemetry` (CPU share times
 seconds times cores; memory in use times seconds) less the workers'.
+
+**Home is the blind map** (1006, `observability/start_table.py`, `gsd-start-table-1`). In the study's view Home
+reads the campaigns of group A alone (`app.js` `blindScope`, `blindScopeOn`): the landscape's points, the counts above
+it (`study_scope.merge_landscapes` adds `blind_counts` and `blind_batches` from each batch's landscape, which carries
+its `group`), the Top 100 (`wholeTop`), the chosen-laws line and the fleet ladder's candidates and stopped laws
+(`selectionKeep`). **every group** under Which laws, a group or a campaign chosen there, or a campaign chosen in the
+header lifts it. A law the dex has classed (`GSD_SYSTEM.classOf`, from `/api/names`) leaves the Top 100 unless **laws
+already classed** is ticked. `GET /api/starts` (`readings_route`, kept five minutes by its own `AnswerCache`,
+`STARTS`) is `start_table.reading`: two grouped queries, `CELLS` over `chain_runs` (a run that ran, by start and size:
+chains, ended empty, a chain's seconds at the median and 90th percentile by `percentile_disc` and in all, the median
+moves and final edges) and `MEMORY` (each done seed's last whole attempt's peak, as the bundle's chains table takes
+it), shaped by `table_of` in `conditions.ORDER` with the given start said random. `of_bundle` reads the same table
+from a bundle's chains rows (`cells_of`, `memory_of`, `disc` taking the lower middle value as `percentile_disc`
+does). Home draws one measure at a time; a start's name sets the filter `start` (the laws whose `law_score.chain` is
+that start), a cell sets it with `deepest`. `GET /api/fleet-order` (`fleet_order_now`) is 1005's
+`fleet_order.reading` over the hour to now, from `rows.runs(since=...)`: the jobs still queued, created in the hour,
+or with an attempt ended in it or running, each with all its attempts, so its queue and run intervals are whole.
 
 **A law's code** (871, `operations/law_code.py`): `S<study>C<campaign>G<graph>`, the study of the campaign's design,
 the campaign and the number of the law's first graph in it (`MIN(graph_ordinal)`, as the ensemble code); where no

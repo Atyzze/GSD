@@ -27,7 +27,7 @@ def test_a_hand_fed_campaign_with_nothing_in_flight_is_done(isolated_postgres_sc
     with Repo(isolated_postgres_schema.dsn) as repo:
         spec = SC.campaign_spec(criterion)
         first = str(control.create_campaign(repo, spec, reason="a hand-fed campaign", search_seed=7)["campaign_id"])
-        SC._insert_laws(repo, first, spec, criterion, only_missing=False)
+        SC._insert_laws(repo, first, spec, criterion)
         assert _state(repo, first) == "active", "two laws not yet admitted are in flight"
         laws = [c["candidate_id"] for c in repo.candidates(first)]
         repo.set_candidate_state(laws[0], "STOPPED", "a test", campaign_id=first)

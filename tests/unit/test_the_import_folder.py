@@ -26,10 +26,10 @@ def _laws() -> bytes:
     return raw.getvalue()
 
 
-def _bundle_folder(where, name, science=SCIENCE):
+def _bundle_folder(where, name, science=SCIENCE, build=865):
     root = where / name
     (root / "tables").mkdir(parents=True)
-    (root / "study.json").write_text(json.dumps({"study_id": "174", "build_number": 865,
+    (root / "study.json").write_text(json.dumps({"study_id": "174", "build_number": build,
                                                   "built_utc": "2026-11-25T13:04:19Z", "science": science}))
     (root / "tables" / "laws.ndjson.gz").write_bytes(_laws())
     return root
@@ -56,16 +56,21 @@ def test_the_folder_is_made_and_its_bundles_listed_with_what_they_hold(tmp_path)
     assert inbox.is_dir() and found["exists"] and found["bundles"] == [], "the folder is made on the first look"
     _bundle_folder(inbox, "study_174_a")
     _bundle_folder(inbox, "study_170_b", science=OTHER)
+    _bundle_folder(inbox, "study_188_c", build=996)
     (inbox / "notes.txt").write_text("not a bundle")
     (inbox / "half.tar.zst").write_bytes(b"\x28\xb5\x2f\xfd")
     (inbox / ".hidden.tar.zst").write_bytes(b"")
     listed = {b["name"]: b for b in imports.listing(inbox, ours=SCIENCE,
                                                        seeded=[{"bundle": "study_174_a", "at": "2026-11-25T15:20:00Z",
                                                                 "laws_added": 1, "regions": []}])["bundles"]}
-    assert sorted(listed) == ["half.tar.zst", "study_170_b", "study_174_a"], "every bundle and nothing else"
+    assert sorted(listed) == ["half.tar.zst", "study_170_b", "study_174_a", "study_188_c"], (
+        "every bundle and nothing else")
     first = listed["study_174_a"]
-    assert (first["readable"], first["study"], first["build"], first["laws"], first["scoring"], first["kind"]) == (
-        True, "174", 865, 2, 1, "folder")
+    assert (first["readable"], first["study"], first["build"], first["laws"], first["scoring"], first["prior"],
+            first["kind"]) == (True, "174", 865, 2, 0, 1, "folder"), (
+        "a bundle made before every run carried its verdict scores nothing here: its scoring law is unverified prior")
+    later = listed["study_188_c"]
+    assert (later["build"], later["scoring"], later["prior"]) == (996, 1, 0), "a bundle of a build with verdicts scores"
     assert first["science_same"] is True and first["seeded"]["at"] == "2026-11-25T15:20:00Z"
     assert listed["study_170_b"]["science_same"] is False and "probes" in listed["study_170_b"]["science_differ"]
     assert listed["half.tar.zst"]["readable"] is False and listed["half.tar.zst"]["why"]
@@ -95,7 +100,7 @@ def test_an_archive_as_downloaded_is_listed_by_the_name_it_was_saved_under(tmp_p
     folder, report_root = _layout(tmp_path)
     inbox = imports.folder_of(report_root)
     inbox.mkdir(parents=True)
-    source = _bundle_folder(tmp_path, "study_174_2026-11-25T13-04-19Z")
+    source = _bundle_folder(tmp_path, "study_174_2026-11-25T13-04-19Z", build=996)
     tar = tmp_path / "bundle.tar"
     with tarfile.open(tar, "w") as archive:
         archive.add(source, arcname=source.name)

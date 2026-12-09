@@ -8,7 +8,7 @@ from graph_scale_dynamics.operations import law_code as LC
 CONTRACT = "gsd-zone-now-1"
 PUSHED, ZONE, ZONE_SEEDS, DEPTH, DEX, BLIND, OTHER = "the N-push", "zone", "zone seeds", "depth", "Dex laws", "blind", "other"
 CLASSING = "class"
-CONTROLS = "standing controls"
+CONTROLS = "hand fed"
 ROLES = (PUSHED, CLASSING, ZONE, ZONE_SEEDS, DEPTH, DEX, BLIND, CONTROLS, OTHER)
 ZONE_LIKE = (PUSHED, CLASSING, ZONE, ZONE_SEEDS, DEPTH)
 WINDOW_HOURS = 6
@@ -184,11 +184,12 @@ def part_of(state: dict, role: str, campaign: str, law: str) -> str:
     if role == DEPTH:
         return "a depth campaign's law, of a folder begun before 967"
     if role == DEX:
-        return "a Dex law, read again here"
+        from graph_scale_dynamics.operations import study_seed
+        return "a hand-fed law, read here" if law in study_seed.hand_fed(state) else "a Dex law, read again here"
     if role == BLIND:
         return "drawn blind"
     if role == CONTROLS:
-        return "a standing control of known answer"
+        return "a law of known answer, hand fed before 1001"
     return "outside the study's parts"
 
 
@@ -434,9 +435,11 @@ BLIND_DRAW = "the blind draw"
 def order(repo) -> dict:
     from graph_scale_dynamics.operations import modes
     from graph_scale_dynamics.scheduling import work_groups
-    found = dict(work_groups.now_on([dict(row) for row in repo.worker_allocation()]), names=list(work_groups.TIER_NAMES))
+    rows = [dict(row) for row in repo.worker_allocation()]
+    found = dict(work_groups.now_on(rows), names=list(work_groups.TIER_NAMES))
     mode = modes.here(repo) or {}
-    runs_blind = mode.get("mode") == modes.BLIND or mode.get("beside") == modes.BLIND
+    blind = {str(row["campaign_id"]) for row in rows if work_groups.tier_of(row) == work_groups.BLIND_TIER}
+    runs_blind = bool(blind & {str(c) for c in mode.get("campaigns") or []})
     if found.get("name") == BLIND_DRAW and mode.get("mode") and not runs_blind:
         found["held"] = (f"the fleet is in {modes.NAMES.get(mode['mode'], mode['mode'])} ({mode.get('why')}), and the "
                          f"blind draw runs only when no zone has work")

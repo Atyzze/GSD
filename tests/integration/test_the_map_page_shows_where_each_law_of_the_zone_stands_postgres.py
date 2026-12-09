@@ -56,6 +56,15 @@ def test_the_map_page_says_where_each_law_of_the_zone_stands_who_runs_now_and_ho
         focus.step(repo, force=True)
         focus.lean(repo, 0.9)
         state = focus.load(repo)
+        current = state["current"]
+        assert current["rings_owed"], "1004: its terms switched off first, its rings drawn once they are read"
+        drawn_rings, _refused = focus.neighbours(state, current["law"], focus._spec_of(repo, current["of"],
+                                                                                         current["law"]),
+                                                 current["radii"])
+        focus._add(repo, state, current, drawn_rings)
+        current.pop("rings_owed")
+        focus.save(repo, state)
+        state = focus.load(repo)
         made = state["campaigns"]
         zone = str(made[focus.NEIGHBOURS])
         rings = [law for law, p in state["current"]["points"].items() if p["how"] == "neighbour"]
@@ -89,7 +98,7 @@ def test_the_map_page_says_where_each_law_of_the_zone_stands_who_runs_now_and_ho
         found = zone_live.reading(repo, state, now=now)
 
         assert found["workers"] == {"the N-push": 0, "class": 0, "zone": 1, "zone seeds": 0, "depth": 0, "Dex laws": 1, "blind": 1,
-                                    "standing controls": 0, "other": 0}
+                                    "hand fed": 0, "other": 0}
         roles = [(r["role"], r["part"], r["n"]) for r in found["running"]]
         assert roles[0][0] == "zone" and roles[0][1].startswith("ring ") and roles[0][2] == 4096, roles
         assert ("Dex laws", "a Dex law, read again here", 1024) in roles and ("blind", "drawn blind", 64) in roles

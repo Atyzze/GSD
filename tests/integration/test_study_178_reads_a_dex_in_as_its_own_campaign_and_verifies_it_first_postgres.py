@@ -43,7 +43,9 @@ def _control() -> tuple[str, dict]:
 def _chain(law: str, n: int, seed: int, init: str, source: str, **changed) -> dict:
     row = {"law": law, "n": n, "seed": seed, "replicate": 0, "chain": 0, "init": init, "moves": 1000 * n, "ran": True,
            "accepted_moves": 400 * n, "final_edges": 2 * n, "peak_edges": 2 * n + 3, "max_degree": 6,
-           "work_units": 5000 * n, "termination": "certified", "science": _science()["sha256"], "source": source,
+           "work_units": 5000 * n, "termination": "certified",
+           "seed_ended": "completed", "certified": True, "certified_under": "gsd-certified-3",
+           "science": _science()["sha256"], "source": source,
            "study": "177"}
     return dict(row, **changed)
 
@@ -145,15 +147,16 @@ def test_study_178_reads_a_dex_in_as_its_own_campaign_verifies_every_law_first_a
         decided |= {a3, a4, b1, b2, control}
         checked = dex_check.keep(repo, root, blobs=None, force=True)
         assert checked == {"checked": 5, "owed": 0, "chosen": "P1", "none": False}, (
-            "the lattice control first (903), its answer known, before any law of the dex")
+            "the lattice law of known answer first (903), read in with the dex, before any other law of it")
         zone = focus.load(repo)["zone_chosen"]
         seeds = str(focus.load(repo)["campaigns"][focus.SEEDS])
         assert zone["campaign"] == seeds and zone["chosen"]["near"] == 1 and zone["chosen"]["control"] == "P1"
         assert repo.candidate(zone["centre"], seeds) is not None, "the control is run in the focus's own seeds"
         assert zone["counts"] == {"confirmed": 5, "denied": 1, "unmatched": 1, "controls": 1, "laws": 7}
-        assert zone["why"].startswith("P1, the lattice control, before any law of the dex")
-        assert "3 verified laws within 0.1 of S176-C12-G2" in zone["why"] and "1 standing control never chosen" in zone[
-            "why"], "B1 scores 38 and B2 is unmatched: the dex's zone is A's, its denied A4 left out"
+        assert zone["why"].startswith("P1, the lattice law of known answer, before any other law read in")
+        assert "3 verified laws within 0.1 of S176-C12-G2" in zone["why"] and (
+            "1 law of known answer never chosen here" in zone["why"]), (
+            "B1 scores 38 and B2 is unmatched: the dex's zone is A's, its denied A4 left out")
         rows = focus.reading(repo)["dex_check"]["laws"]
         assert [r["verdict"] for r in rows][:2] == [Z.DENIED, Z.UNMATCHED], "what differs is listed first"
         assert rows[0]["first_differ"]["accepted_moves"][1] == rows[0]["first_differ"]["accepted_moves"][0] + 1
@@ -163,7 +166,7 @@ def test_study_178_reads_a_dex_in_as_its_own_campaign_verifies_every_law_first_a
         assert state["current"]["law"] == zone["centre"] and state["current"]["of"] == seeds
         assert state["current"]["chosen_by"] == focus.BY_ZONE and state["zone_chosen"]["taken_utc"]
         assert state["depth_now"] is None, "the zone's centre is the zone search's; its central law will be pushed"
-        assert "(the centre of zone P1, the lattice control)" in focus.reading(repo)["doing"]
+        assert "(the centre of zone P1, the lattice law of known answer)" in focus.reading(repo)["doing"]
         assert dex_check.keep(repo, root, blobs=None, force=True) is None, "a zone chosen is chosen once"
 
         from graph_scale_dynamics.operations import zone_search
@@ -173,11 +176,14 @@ def test_study_178_reads_a_dex_in_as_its_own_campaign_verifies_every_law_first_a
         done = after["done"][-1]
         lines = done["search"]["lines"]
         terms = [line for key, line in lines.items() if key.startswith("term ")]
-        assert len(lines) == 6 and len(terms) == 6 and all(line.get("inessential") and not line["steps"] for line in terms), (
-            "every term switched off first: here each reads alike, so none is stepped; and the plan steps no line on "
-            "beta, locality or the swap share")
-        assert done["stage"] == focus.MAPPED and done["law"] == zone["centre"], (
-            "with no line left to step the control's zone is mapped at once")
+        assert len(lines) == 6 and len(terms) == 6 and not any(line["steps"] for line in terms), (
+            "every term switched off first, before any line; and the plan steps no line on beta, locality or the swap "
+            "share")
+        knocked = done["search"]["knockouts"]
+        assert knocked["terms"] == knocked["read"] == 3 and not knocked["load_bearing"] and len(knocked["null"]) == 3
+        assert done["stage"] == focus.PARKED and done["search"]["trivial"] and done["law"] == zone["centre"], (
+            "1004: each of the control's terms switched off reads alike, so its class rests on no term and its zone is "
+            "parked at its knockouts, not mapped ring by ring")
         assert after["zone_chosen"]["centre"] == a2 and after["zone_chosen"]["chosen"]["near"] == 3, (
             "once the control's zone is done, the dex's first: A's three laws nearest S176-C12-G2")
         assert after["zone_chosen"]["campaign"] == made

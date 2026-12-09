@@ -92,35 +92,38 @@ def test_the_fleet_is_in_one_mode_at_a_time_and_the_push_runs_with_the_zone_besi
     monkeypatch.setattr(focus, "best", lambda repo, study, state=None: [dict(e) for e in scored])
     focus.step(repo, force=True)
     mode = modes.here(repo)
-    assert mode["mode"] == modes.ZONE and "is in focus" in mode["why"] and zone in mode["campaigns"]
-    assert camps["blind"] not in mode["campaigns"]
-    assert mode_yield_reason(repo, {"campaign_id": camps["blind"], "candidate_id": laws["blind"], "n": 64}) == (
-        MODE_YIELD_REASON), "the blind run under way stops, its seed saved: the zone search has the fleet"
-    assert W.claim_simulation_for_owner(repo, "executor-2-1")["job_id"] == zone_job
-    _job(repo, camps["blind"], laws["blind"], 256)
-    assert W.claim_simulation_for_owner(repo, "executor-3-1") is None, "never a blind run beside the zone's"
+    assert mode["mode"] == modes.ZONE and "is in focus" in mode["why"] and zone in mode["first"]
+    assert mode["beside"] == modes.BLIND and camps["blind"] in mode["campaigns"] and camps["blind"] not in mode["first"]
+    assert mode_yield_reason(repo, {"campaign_id": camps["blind"], "candidate_id": laws["blind"], "n": 64}) is None, (
+        "the blind run under way goes on while a worker is free: the zone leads, it does not bar (998)")
+    blind_256 = _job(repo, camps["blind"], laws["blind"], 256)
+    taken = [W.claim_simulation_for_owner(repo, f"executor-{i}-1")["job_id"] for i in (2, 3)]
+    assert taken == [blind_256, zone_job], (
+        "the blind ladder on what the zone leaves free, and a run queued before the focus began last, as every "
+        "earlier law's leftover: 188 left 337 blind runs queued behind a zone with nothing to run, every worker idle")
 
     focus_route.act(repo, {"do": "push", "law": laws["pushed"], "campaign": camps["pushed"]})
     mode = modes.here(repo)
     state = focus.load(repo)
     pushed = str(state["campaigns"][push_ladder.PUSH])
     assert mode["mode"] == modes.PUSH and mode["campaigns"][0] == pushed and mode["laws"] == [laws["pushed"]]
-    assert mode["beside"] == modes.ZONE and zone in mode["campaigns"] and camps["blind"] not in mode["campaigns"], (
+    assert mode["beside"] == modes.ZONE and zone in mode["first"] and camps["blind"] in mode["campaigns"], (
         "the push first, the zone search beside it (903): a depth worker no longer pauses the fleet")
+    assert mode["campaigns"].index(zone) < mode["campaigns"].index(camps["blind"]), "and the blind ladder after it"
     assert "runs beside it" in mode["why"]
     assert mode_yield_reason(repo, {"campaign_id": zone, "candidate_id": neighbour, "n": 1024}) is None, (
         "the zone's run under way goes on")
-    assert mode_yield_reason(repo, {"campaign_id": camps["blind"], "candidate_id": laws["blind"], "n": 64}) == (
-        MODE_YIELD_REASON)
+    assert mode_yield_reason(repo, {"campaign_id": camps["blind"], "candidate_id": laws["blind"], "n": 64}) is None
     push_ladder.tick(repo, force=True)
     queued = repo.conn.execute("SELECT n, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND status='queued' GROUP BY n",
                                (pushed,)).fetchall()
     assert [(int(r["n"]), int(r["c"])) for r in queued] == [(64, 3)], "the ladder from 64, 3 seeds a rung (900)"
+    blind_1024 = _job(repo, camps["blind"], laws["blind"], 1024)
     beside = _job(repo, zone, neighbour, 256, seed=1)
-    taken = [W.claim_simulation_for_owner(repo, f"executor-{i}-2") for i in range(5)]
+    taken = [W.claim_simulation_for_owner(repo, f"executor-{i}-2") for i in range(6)]
     assert all(job and job["campaign_id"] == pushed for job in taken[:3]), "the pushed law's three seeds first"
-    assert taken[3]["job_id"] == beside and taken[4] is None, (
-        "then the zone's run on a free worker; never a blind run while a zone has work")
+    assert taken[3]["job_id"] == beside and taken[4]["job_id"] == blind_1024 and taken[5] is None, (
+        "then the zone's run on a free worker, then the blind ladder's: no queued run waits on an idle worker")
     probe = _job(repo, zone, neighbour, 4096, seed=9)
     repo.conn.execute("UPDATE jobs SET status='done', result_artifact='art-zone' WHERE job_id=?", (probe,))
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "

@@ -50,6 +50,18 @@ def test_the_merged_ladder_keeps_a_law_s_seeds_and_starts_as_their_range_never_t
     assert (at["chains_per_seed"], at["chains_per_seed_most"]) == (8, 8)
 
 
+def test_the_merged_ladder_steps_by_the_design_s_budgets_the_controls_kept_apart():
+    blind = [{"n": n, "completed": 3, "work_budget": units} for n, units in
+             ((1024, 400 * 10 ** 9), (4096, 1600 * 10 ** 9), (16384, 8 * 10 ** 12))]
+    controls = [{"n": n, "completed": 40, "work_budget": 96 * 10 ** 12, "budget_apart": True} for n in (1024, 4096, 16384)]
+    rows = S.merge_ladder([blind, controls])
+    assert [row["work_budget"] for row in rows] == [400 * 10 ** 9, 1600 * 10 ** 9, 8 * 10 ** 12], (
+        "188's ladder read 96 T at every size, the standing controls' one budget, where its own steps with N")
+    assert all("budget_apart" not in row for row in rows)
+    alone = S.merge_ladder([[{"n": 65536, "completed": 3, "work_budget": 96 * 10 ** 12, "budget_apart": True}]])
+    assert alone[0]["work_budget"] == 96 * 10 ** 12, "a size only the controls run shows theirs"
+
+
 def test_the_overviews_join_the_live_work_and_keep_the_fleet_s_own():
     a = {"campaign_id": "1", "status": "active", "active": [{"candidate_id": "x"}], "proposed": [],
          "rung_distribution": [], "analysis_backlog": 3, "runtime_counts": {"graph_jobs_created": 5},
@@ -258,6 +270,8 @@ def _keys_of_a_batch_s_landscape() -> set:
 MERGE_LEAVES_OUT = {
     "refused_candidates": "kept empty in a batch too",
     "every_chain": "merged by merge_every_chain",
+    "group": "a batch's own group: the study view holds several, its blind batches named in blind_batches and counted "
+             "in blind_counts",
 }
 
 

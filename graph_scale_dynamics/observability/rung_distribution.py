@@ -90,6 +90,8 @@ def rung_distribution_for(repo, campaign_id: str, duration_samples=None, spec: d
     seeds = seeds_per_law(spec)
     budget_of = rung_work_budget(spec)
     fallback_of = rung_fallback_reservation_bytes(spec)
+    from graph_scale_dynamics.operations import standing_controls
+    apart = {"budget_apart": True} if str(spec.get("name") or "") == standing_controls.NAME else {}
 
     def bucket(n: int) -> dict:
         return by_n.setdefault(int(n), {"n": int(n), "running": 0, "queued": 0, "measured": 0,
@@ -130,7 +132,7 @@ def rung_distribution_for(repo, campaign_id: str, duration_samples=None, spec: d
                                 "p90_seconds": None, "max_seconds": None,
                                 "min_seconds": None, "max_unfinished": False, "longest_unfinished_seconds": None,
                                 "running_seconds": 0.0, "laws": 0,
-                                "work_budget": budget_of(int(n))[0], "budget_seconds": budget_of(int(n))[1],
+                                "work_budget": budget_of(int(n))[0], "budget_seconds": budget_of(int(n))[1], **apart,
                                 "fallback_reservation_bytes": fallback_of(int(n))})
 
     for row in repo.conn.execute(

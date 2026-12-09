@@ -570,6 +570,44 @@ not 188's is read and set beside 187's with nothing judged: run dry on 187's las
 
     python3 tools/study_188_reading.py <bundle | bundle folder | bundle .tar.zst> [--json <reading.json>]
 
+## tools/study_189_reading.py
+
+Study 189 read against its criterion (`graph_scale_dynamics/resources/readings/study_189_criterion.json`, P1 to P7): P1 to P4 and P6 by `tools/study_188_reading.py`'s own code (its `fetch` and `read`, the bundle read once), against 187's census as 188's criterion has them; P5, no law left live whose latest decision is a buy that made no work 10 minutes or more before the bundle (the laws table's state, the decisions' latest by id); P7, no queued run waiting while none runs, by the first campaign's report 25 (its live compute by campaign, host-wide) at the bundle's time, not judged where every campaign is paused. Beside them, 188's reported numbers, the laws left live and the fleet's queue. A bundle that is not 189's is read with nothing judged: run dry on 188's last bundle at 998 (8 s), it names 188's six laws and its 337 queued runs with none running.
+
+    python3 tools/study_189_reading.py <bundle | bundle folder | bundle .tar.zst> [--json <reading.json>]
+
+From 1005, where a bundle holds `tables/runs.ndjson.gz`, it also reports the fleet over the hour before the bundle
+(`fleet_last_hour`, `observability/fleet_order.py`), beside P7, which is read as 189's criterion has it. From 1007 it
+reports the seeds' end times (`seeds_ending`, `fleet_order.quiet_stretches`): the longest stretch with no seed ending
+and how many reach five minutes. On 189's bundle of 2026-12-08T06:00:18Z: 65,726 seeds, the longest stretch 2.0
+minutes, the bundle's own pause, where P7 read 422 queued and none running (`docs/agent/STUDY_189_READING.md`).
+
+## tools/study_190_reading.py
+
+Study 190 read against its criterion (`graph_scale_dynamics/resources/readings/study_190_criterion.json`, P1 to P10):
+P1 to P4 and P6 by `tools/study_188_reading.py`'s own code and P5 by `tools/study_189_reading.py`'s, as 189's; P7, no
+whole minute of the hour before the bundle with a run queued and none running (since 1006; the seconds of every
+shorter gap said beside it), and P10, the runs that gave their slot up at
+most 5% of all runs' wall seconds, both from `tables/runs.ndjson.gz` (1005) by `observability/fleet_order.py`; P8, no
+frozen law the focus ended mapped ring by ring, and P9, every law it ended mapped carrying its knockouts, from
+`focus.json`'s laws ended. Beside them, the fleet's last hour by the order's parts and the fleet by hour. A bundle that
+is not 190's is read with nothing judged: run dry on 189's last bundle at 1005 (6 s), P8 and P9 name Z1 and Z2,
+frozen, mapped ring by ring with no knockout first, and P7 and P10 wait on a bundle with its runs.
+
+    python3 tools/study_190_reading.py <bundle | bundle folder | bundle .tar.zst> [--json <reading.json>]
+
+## tools/start_table.py
+
+Each start of a bundle's blind draw, size by size, as Home draws it (1006, `observability/start_table.py`,
+`gsd-start-table-1`): from `tables/chains.ndjson.gz`, the chains of the campaigns `study.json` names blind, the number
+that ran, the share that ended with no edge, a chain's seconds at the median, at the 90th percentile and in all, the
+median moves, the median chain's mean degree at its end (twice its edges over N), and each size's median seed memory
+(the last whole attempt's peak). The cells are the ones the folder's grouped query gives Home (`start_table.reading`,
+`GET /api/starts`; a test reads both on one folder). Read on 189's last bundle at 1006 (1 s, the blind batches 1 to
+4; the focus's campaign 5 is not the blind draw's).
+
+    python3 tools/start_table.py <bundle | bundle folder | bundle .tar.zst> [--measure <a measure or all>] [--json <table.json>]
+
 ## tools/dex_history.py
 
 A dex's tree of times (`operations/dex_history.py`, contract `gsd-dex-history-1`), read from its own chain runs and
@@ -962,9 +1000,29 @@ regions; its score stands only where a part of the dex's science read it (this t
 names a part). `show` prints a dex's or a bundle's laws best first, with their checks.
 
     python3 tools/dex.py make <dex or bundle>... --out <folder> [--label 174_176]   # writes dex_<label>_<utc>.tar.zst
+    python3 tools/dex.py classes <dex or bundle> [--top 25] [--json <file>]
+    python3 tools/dex.py heal <record dex> <the dex of the folder that read it again> [--workers 16] [--json <file>]
     python3 tools/dex.py show <dex or bundle> [--top 25] [--json <file>]
     python3 tools/dex.py zones <dex or bundle> [--radius 0.1] [--as-verified] [--top 10] [--json <file>]
     python3 tools/dex.py register <dex> [--top 25] [--json <file>]
+
+`classes` (1002) reads a dex's laws by class: each law's eight settled words, read from its own readings at 4,096 and
+16,384 where the dex does not hold the folder's class reading of it (`dex.with_classes`), the classes largest first
+with their words and the regions their laws' zones mapped, and how many laws are not classed; `--json` writes the
+class table. `make` writes the table and each law's trail into the dex it makes. On the dexes the operator sent on
+2026-12-07: 189's 141 laws in 7 classes, 188's 56 in 2, 187's 376 in 142 (one not classed).
+
+`heal` (1003, `operations/heal.py`, `gsd-heal-reading-1`) reads a record against the dex of a folder that read it
+again (a study of a design that draws no law, as study 191, with the record in its import folder): each seed of the record,
+by size, is **verified** (certified here, every chain the record holds of it run here at the record's own length with
+the record's counters), **healed** (certified here at another length: the reading here replaces the record's),
+**differs** (certified here at the record's own length with a counter apart: neither taken until read again),
+**refused** (not certified here, nor its longer chain) or **unread** (not run here yet); the zero-temperature seeds
+healed longer here; the laws whose class the reading here changes; and what reading the rest would cost, each size's
+unread seeds at the record's own seconds (the host's) scaled by the work the seeds read here took against the
+record's work of them, over `--workers` workers. Only what the healed folder ran is read as run here: its own
+study's chains and readings, never the record's rows its dex carries; a seed continued past its first length is
+judged by its last run and compared at the record's length wherever a run here has it.
 
 `make --verify-to N` (888) writes the size a study reading the dex in runs its laws again to; without it a study reads
 them to the ladder's base, N=4,096, and a level below the base is the base. `show` says the level a dex carries.
@@ -1686,7 +1744,18 @@ assembly engine's coverage) says so and is not run.
     python3 tools/zone_benchmark.py spec <dex> --zone 9 [--central] [--to 1024] [--source <name>] [--rebuild] --out <spec.json>
     python3 tools/zone_benchmark.py spec <dex> --class K12 --out <spec.json>
     python3 tools/zone_benchmark.py spec <dex> --law 02c582c1 --out <spec.json>
+    python3 tools/zone_benchmark.py spec <dex> --sample 16 --to 1024 --out <spec.json>
     python3 tools/zone_benchmark.py run <spec.json> --engine python --engine rust [--n 64 --n 256] [--json <file>]
+    python3 tools/zone_benchmark.py run <spec.json> --engine rust --branch [--json <file>]
+
+`--sample K` takes K laws spread evenly over every law whose runs the dex records the execution of (by id), for a
+reading of a whole dex on a part of it (997's T8). `run --branch` (997, `zone_bench.branch_job`) runs each job on
+its own branch to the record's own length, its cumulative sweeps the longest chain's moves over N, with no
+certificate deciding where it ends, and compares every chain's edges at the end and at their peak, largest degree,
+moves, accepted moves and work with the record (`BRANCH`): to the bit there means the engine reproduces the
+recorded chain, whatever rule decided its length then and decides it now; a run whose record ended inside a chunk
+has no whole length and is counted apart (`cut`), not run. Without `--branch`, `run` runs each job under today's
+rules (`run_job`), so where a record and today part, the branch says whether the chain moved or only its end.
 
 A dex written before 934 records no execution: `spec` counts its chains as `without_execution`. `--rebuild` makes
 each one again from its study's design in this tree (`zone_bench.rebuilt`: the design's campaign of that number, its

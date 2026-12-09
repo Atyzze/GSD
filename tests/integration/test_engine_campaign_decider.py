@@ -87,10 +87,13 @@ def test_a_law_waits_for_its_probes_then_is_reconsidered_exactly_once(engine_cam
         store = _store(repo, campaign_id)
         assert store.laws_awaiting_decision(campaign_id) == [LAW]
         decide_pass(store, campaign_id, store.policy)
-        assert count(repo) == 2
-        created = repo.conn.execute("SELECT jobs_created FROM engine_decisions WHERE campaign_id=? "
-                                    "ORDER BY decision_id DESC LIMIT 1", (campaign_id,)).fetchone()
-        assert created["jobs_created"] == 0, "done seeds are not queued again"
+        rows = repo.conn.execute("SELECT action, rule, jobs_created FROM engine_decisions WHERE campaign_id=? "
+                                 "ORDER BY decision_id", (campaign_id,)).fetchall()
+        assert [(row["action"], row["rule"]) for row in rows] == [("run_next", "start"), ("run_next", "start"),
+                                                                    ("hold", "made_no_work")], (
+            "reconsidered once; the start it bought again made no work, its probes done and nothing read: parked, "
+            "never left live with nothing to run")
+        assert [row["jobs_created"] for row in rows[1:]] == [0, 0], "done seeds are not queued again"
         assert _store(repo, campaign_id).laws_awaiting_decision(campaign_id) == []
 
 

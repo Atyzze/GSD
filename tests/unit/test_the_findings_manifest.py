@@ -66,7 +66,9 @@ def test_the_register_of_studies():
     guideline = register["guideline"]
     assert guideline["laws_at_most"] == 100_000 and "graphs_at_most" not in guideline, "study A's sizes"
     ids = [study["id"] for study in register["studies"]]
-    assert len(ids) == len(set(ids)) and ids == sorted(ids, key=int)
+    from graph_scale_dynamics.operations import study_design as SD
+    assert len(ids) == len(set(ids)) and ids == sorted(ids, key=SD.study_order), (
+        "by number: a study is a number, the heal of dex 187 study 191")
     for study in register["studies"]:
         for key in ("readings", "data"):
             for name in study.get(key) or []:

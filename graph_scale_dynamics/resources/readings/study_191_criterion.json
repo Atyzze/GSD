@@ -1,0 +1,26 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "191",
+ "committed_utc": "2026-12-07T16:20:00Z",
+ "committed_before": "the heal's first start, in any folder, the sandbox's included, and before any run of dex 187 was run again on this tree outside T8's sample",
+ "design": "graph_scale_dynamics/resources/readings/study_191_design.json",
+ "design_sha256": "c1fd446caa911a43a2c06c459b561d631982bf0fcb306f7884e77fb80081a15e",
+ "question": "The plan from 997, T9: of dex 187's readings, made before 989 judged runs, which stand under today's rules, which a run here replaces, and which no run here can read; and which of its laws' classes change. The operator, 2026-12-07 11:49: the old dex is tested only after 189's blind mapping is confirmed, so the heal runs in a folder of its own.",
+ "read_on": "dex 187 itself (dex_187_2026-12-06T21-43-59Z) and the dex the heal's folder writes, by tools/dex.py heal <dex 187> <the heal's dex>: each run of the record (a law, a size, a seed) matched with the run here of the same law, size and seed, its chains by their starts, as dex.verify matches them",
+ "words": {
+  "verified": "the seed here certified (gsd-certified-3) and every chain of it the record holds is here at the record's own length with the record's counters (dex.verify agrees): the record's reading stands, now with a verdict",
+  "healed": "the seed here certified, at another length than the record's: today's rule ended it sooner, or its longer chain ran past the record; the reading here replaces the record's",
+  "differs": "the seed here certified at the record's own length and a counter differs from the record's: neither is taken until the run is read again",
+  "refused": "the seed here not certified, nor its longer chain: the record's reading is not taken and nothing replaces it",
+  "unread": "not run here yet",
+  "class": "a law's eight settled words at N=4,096 (dex_groups' conditions), read here beside the record's; its class changes where one word differs"
+ },
+ "numbers_from": "T8 on dex 187 (997's notes): 162 of 162 runs of a 16-law sample to the bit on their own branch, to the record's own length; under today's rules 107 of them ended where the record ended and 55 sooner, none later: 54 zero-temperature runs and 1 equilibrium run",
+ "predictions": {
+  "H1": "no seed run here at the record's own length differs from it: differs is 0 at every size read",
+  "H2": "no zero-temperature seed that certifies here at its first length runs longer than the record's run of it"
+ },
+ "not_predicted": "the shares verified, healed and refused at each size, and the classes that change: read and set beside 188's shares certified (its criterion's numbers) and not judged",
+ "passes": "when H1 and H2 hold at every size the run reaches; a reading before the record is read whole is a progress reading",
+ "what_follows": "a pass: the heal is written (1003) as the record with every reading it replaces or refuses said, and the design is run whole on the host when the operator says; a failure of H1 is a run of 969 that today's engine does not repeat at its own length, named, and nothing of dex 187 is taken until it is read; of H2, today's rule for zero temperature reads longer than 969's, named with the run"
+}

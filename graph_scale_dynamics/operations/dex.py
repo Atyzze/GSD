@@ -113,10 +113,12 @@ def _from_archive(path: Path, wanted) -> dict[str, bytes]:
 
 
 def files(path, wanted=DEX_FILES + BUNDLE_FILES) -> dict[str, bytes]:
-    from graph_scale_dynamics.operations import dex3
+    from graph_scale_dynamics.operations import dex3, hand_fed
     path = Path(str(path or "").strip()).expanduser()
     if not str(path) or not path.exists():
         raise ValueError(f"nothing at {path}: give a dex or a study bundle, its .tar.zst or its folder")
+    if hand_fed.is_file(path):
+        return hand_fed.files(path, wanted)
     if path.is_dir():
         root = _root_of(path)
         if dex3.is_folder(root) and not (root / NAME).is_file():
@@ -252,7 +254,9 @@ def part_of_dex(found: dict, name: str) -> dict:
              if zoned else list(_rows(found.get(RUNGS))))
     zones = [dict(zone, laws={law: entry for law, entry in (zone.get("laws") or {}).items() if str(law) in laws})
              for zone in dex.get("zones") or []] if zoned else []
-    return {"name": name, "kind": DEX, "contract": contract, "study": (dex.get("made_by") or {}).get("study"),
+    from graph_scale_dynamics.operations import hand_fed
+    fed = {"hand_fed": True} if hand_fed.is_hand_fed(dex) else {}
+    return {"name": name, "kind": DEX, "contract": contract, "study": (dex.get("made_by") or {}).get("study"), **fed,
             "build": (dex.get("made_by") or {}).get("build"), "made_utc": dex.get("made_utc"),
             "science": _dict(dex.get("science")), "laws": laws, "regions": held["regions"],
             "lucky": held["lucky"], "verify_to": level_of(dex.get("verify_to")),
@@ -260,7 +264,7 @@ def part_of_dex(found: dict, name: str) -> dict:
             "chains": [row for row in _rows(found.get(CHAINS)) if str(row.get("law")) in laws],
             "rungs": [row for row in rungs if str(row.get("law")) in laws],
             "executions": {str(row["key"]): row for row in _rows(found.get(EXECUTIONS)) if row.get("key")},
-            "sources": list(dex.get("sources") or []) + [{"name": name, "kind": DEX, "made_utc": dex.get("made_utc"),
+            "sources": list(dex.get("sources") or []) + [{"name": name, "kind": DEX, "made_utc": dex.get("made_utc"), **fed,
                                                          "study": (dex.get("made_by") or {}).get("study"),
                                                          "science": _dict(dex.get("science")).get("sha256"),
                                                          "laws": len(laws),
@@ -301,9 +305,11 @@ def best_score(entry: dict) -> int:
 
 
 def ranked(laws: dict[str, dict], science: str | None) -> list[str]:
+    from graph_scale_dynamics.operations import prior
+
     def key(law: str):
         here = standing(laws[law], science)
-        return (here is None, -(here or 0), -best_score(laws[law]), law)
+        return (here is None, -(here or 0), -best_score(laws[law]), -prior.best_prior(laws[law]), law)
     return sorted(laws, key=key)
 
 
@@ -342,6 +348,9 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
             for check in entry.get("verified") or []:
                 if check not in held["verified"]:
                     held["verified"].append(check)
+            for one in entry.get("classes") or []:
+                if isinstance(one, dict) and one not in held.setdefault("classes", []):
+                    held["classes"].append(dict(one))
         imported = part.get("kind") in (DEX, BUNDLE)
         for key, held_run in (part.get("executions") or {}).items():
             executions.setdefault(str(key), dict(held_run))
@@ -690,8 +699,10 @@ def seeding(part: dict) -> dict:
             "scoring": scoring, "laws_only": laws_only, "regions": regions, "codes": codes,
             "verify_to": level_of(part.get("verify_to")), "contract": part.get("contract"),
             "hosts": sorted(str(host) for host in part.get("hosts") or {}),
+            **({"hand_fed": True} if part.get("hand_fed") else {}),
             "recorded": [law for law in order if register.has_reading(part["laws"][law])],
             "one_seed": [law for law in order if register.one_seed(part["laws"][law])],
+            "prior_laws": list(part.get("prior_laws") or []), "prior": part.get("prior"),
             "sha256": dex_sha256({"laws": list(part["laws"].values())})}
 
 
@@ -854,10 +865,15 @@ def imported_parts(state: dict | None, import_folder: Path | None) -> list[dict]
     for path in sorted(Path(import_folder).iterdir(), key=lambda p: p.name):
         if imports.is_bundle(path) and name_of(path) in wanted:
             try:
-                out.append(read_part(path))
+                out.append(read_in(path))
             except (OSError, ValueError, KeyError):
                 continue
     return out
+
+
+def read_in(path) -> dict:
+    from graph_scale_dynamics.operations import prior
+    return prior.kept_apart(read_part(path))
 
 
 def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=None) -> dict:
@@ -865,7 +881,7 @@ def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=Non
 
 
 def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None, build=None) -> tuple[dict, dict]:
-    from graph_scale_dynamics.operations import dex_export, focus, register
+    from graph_scale_dynamics.operations import dex_export, focus, prior, register
     from graph_scale_dynamics.reporting import science_contract
     state = focus.load(repo)
     study = str((state or {}).get("study") or "")
@@ -891,10 +907,13 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
         exported = dict(full)
     else:
         exported = _assembled(repo, kept, own_kept, state, science, made_by, checks, before=parts)
+    kept_prior = prior.total(parts)
+    if kept_prior:
+        gone["prior"] = kept_prior
     exported["held_back"] = gone
     exported["changes"] = dict(exported.get("changes") or {},
                                words=list((exported.get("changes") or {}).get("words") or [])
-                               + dex_export.words(gone))
+                               + dex_export.words(gone) + prior.words(kept_prior))
     return full, exported
 
 
@@ -915,23 +934,177 @@ def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: 
     dex["classes"] = {"found": ((state or {}).get(dex_groups.STATE) or {}).get("found"),
                       "central": {key: central.get(key) for key in ("contract", "said", "classes", "laws", "at")
                                   if central.get(key) is not None} or None}
+    from graph_scale_dynamics.observability import schemes as S
     from graph_scale_dynamics.operations import names
     dex[names.KEY] = names.load(repo)
+    with_trails(dex)
+    with_decisions(dex, state)
     dex["register"] = register.of(dex, state, dex.get("zones_read_in"))
-    dex["classes"] = dict(dex["classes"], **classes_now(dex["register"], dex[names.KEY]))
+    return with_classes(dex, scheme=S.here(repo))
+
+
+TRAIL_CONTRACT = "gsd-law-trail-1"
+CLASS_TABLE_CONTRACT = "gsd-class-table-1"
+NOT_CLASSED = "not classed"
+CLASS_RULE = ("a class is a law's eight settled words: what each start reaches at N=4,096 and still reaches at "
+              "N=16,384, read by the folder's class reading or, where it did not read the law, from the law's own "
+              "recorded readings at those sizes; its number is the one the names' registry first gave those words; a "
+              "law not read at both sizes from every start is not classed")
+
+
+def trail_of(rows) -> dict:
+    sizes: dict[int, dict] = {}
+    for row in rows or []:
+        n = int(row.get("n") or 0)
+        if not n or not row.get("ran"):
+            continue
+        held = sizes.setdefault(n, {"seeds": set(), "certified": set(), "refused": {}, "unjudged": set(),
+                                    "utc": [], "sources": set()})
+        seed = (str(row.get("source") or ""), str(row.get("folder") or ""), row.get("seed"), row.get("replicate"))
+        held["seeds"].add(seed)
+        if row.get("certified") is True:
+            held["certified"].add(seed)
+        elif row.get("certified") is False or row.get("refused"):
+            held["refused"].setdefault(str(row.get("refused") or "refused"), set()).add(seed)
+        else:
+            held["unjudged"].add(seed)
+        if row.get("recorded_utc"):
+            held["utc"].append(str(row["recorded_utc"]))
+        if row.get("source"):
+            held["sources"].add(str(row["source"]))
+    return {"contract": TRAIL_CONTRACT, "sizes": {str(n): {
+        "seeds": len(held["seeds"]), "certified": len(held["certified"]),
+        "refused": {why: len(seeds) for why, seeds in sorted(held["refused"].items())},
+        "unjudged": len(held["unjudged"] - held["certified"]),
+        "first_utc": min(held["utc"]) if held["utc"] else None, "last_utc": max(held["utc"]) if held["utc"] else None,
+        "sources": sorted(held["sources"])} for n, held in sorted(sizes.items())}}
+
+
+def with_trails(dex: dict) -> dict:
+    by_law: dict[str, list[dict]] = {}
+    for row in dex.get("chains") or []:
+        by_law.setdefault(str(row.get("law")), []).append(row)
+    for entry in dex.get("laws") or []:
+        entry["trail"] = trail_of(by_law.get(str(entry["law"])) or [])
     return dex
 
 
-def classes_now(held: dict, registry: dict | None) -> dict:
+KEPT, HEALED, INVALIDATED, RERUN, OWED, READ_HERE = "kept", "healed", "invalidated", "run again", "owed", "read here"
+DECIDED = {"confirmed": KEPT, "read": HEALED, "denied": INVALIDATED, "unmatched": RERUN, "carried": KEPT}
+DECISION_RULE = ("a reading read in is kept where its runs here are the record's to the bit, or where the folder took "
+                 "the dex as recorded and did not run it again (carried), healed where it carried no verdict and a run "
+                 "here read it again (the reading here replaces it), invalidated where a run here at the record's own "
+                 "length differs from it, run again where the record holds no chain to compare, and owed until its law "
+                 "has read here; a hand-fed law carries no reading of its own, and its runs here are its reading (read "
+                 "here)")
+
+
+def with_decisions(dex: dict, state: dict | None) -> dict:
+    from graph_scale_dynamics.operations import dex_check, register, study_seed
+    checked = ((state or {}).get(dex_check.STATE) or {}).get("laws") or {}
+    taken_prior = register.held(state or {}).get("mode") == register.PRIOR
+    records = [r for r in study_seed.records(state) if study_seed.selected(r)]
+    read_in = {str(law): str(record.get("bundle")) for record in records
+               for law in [*(record.get("laws") or {}), *(record.get("laws_only") or {})]}
+    for entry in dex.get("laws") or []:
+        law = str(entry["law"])
+        if law not in read_in:
+            continue
+        check = checked.get(law) or {}
+        verdict = check.get("verdict")
+        trail = entry.setdefault("trail", {"contract": TRAIL_CONTRACT, "sizes": {}})
+        decision = READ_HERE if check.get("hand_fed") and verdict == "read" else DECIDED.get(str(verdict), OWED)
+        trail["read_again"] = {"record": read_in[law], "decision": decision,
+                               "verdict": verdict, "agree": check.get("agree"), "differ": check.get("differ"),
+                               "sizes": check.get("sizes"), "prior": bool(check.get("prior")) or taken_prior,
+                               "rule": DECISION_RULE}
+    return dex
+
+
+def conditions_of(dex: dict, *, scheme: str | None = None, held: dict | None = None) -> dict[str, dict]:
+    from graph_scale_dynamics.operations import dex_groups
+    read = dex_groups.read_from_readings(dex.get("rungs") or [],
+                                         {str(entry["law"]): entry.get("spec") for entry in dex.get("laws") or []},
+                                         scheme)
+    return conditions_held(registered(dex) if held is None else held, read)
+
+
+def with_classes(dex: dict, *, scheme: str | None = None) -> dict:
+    from graph_scale_dynamics.operations import names
+    held = registered(dex)
+    registry = dex.get(names.KEY) if isinstance(dex.get(names.KEY), dict) else names.empty()
+    dex[names.KEY] = registry
+    conditions = conditions_of(dex, scheme=scheme, held=held)
+    now = classes_now(held, registry, conditions)
+    table = class_table(held, now["found"], now["numbers"], conditions)
+    dex["classes"] = dict(dex.get("classes") or {}, **now, table=table)
+    joined = {str(row["number"]): row for row in table["classes"]}
+    by = str((dex.get("made_by") or {}).get("folder") or (dex.get("made_by") or {}).get("study") or "")
+    laws_of = {str(entry["law"]): entry for entry in dex.get("laws") or []}
+    for zone in held.get("zones") or []:
+        for law, entry in (zone.get("laws") or {}).items():
+            number = now["numbers"].get(str(law))
+            words = None if number is None else joined[str(number)]["words"]
+            history = [dict(one) for one in (laws_of.get(str(law)) or {}).get("classes") or entry.get("classes") or []]
+            last = (history[-1].get("number"), history[-1].get("words")) if history else (None, None)
+            if (history and last != (number, words)) or (not history and number is not None):
+                history.append({"number": number, "name": NOT_CLASSED if number is None else f"C{int(number)}",
+                                "words": words, "since": dex.get("made_utc"), "by": by})
+            if history:
+                entry["classes"] = history
+                if str(law) in laws_of:
+                    laws_of[str(law)]["classes"] = history
+    return dex
+
+
+def conditions_held(held: dict, read: dict[str, dict] | None = None) -> dict[str, dict]:
+    conditions = {str(law): entry["conditions"] for zone in held.get("zones") or []
+                  for law, entry in (zone.get("laws") or {}).items() if isinstance(entry.get("conditions"), dict)}
+    for law, found in sorted((read or {}).items()):
+        conditions.setdefault(str(law), found)
+    return conditions
+
+
+def class_table(held: dict, found: dict, numbers: dict[str, int], conditions: dict[str, dict]) -> dict:
+    from graph_scale_dynamics.classes import reader as R
+    from graph_scale_dynamics.observability import conditions as C
+    zone_of = {str(law): zone for zone in held.get("zones") or [] for law in (zone.get("laws") or {})}
+    named = {str(number): name for number, name in (found.get("zone_class") or {}).items()}
+    said = {entry["name"]: entry["said"] for entry in found.get("classes") or []}
+    rows: dict[int, dict] = {}
+    for law, number in sorted(numbers.items(), key=lambda item: (int(item[1]), item[0])):
+        row = rows.setdefault(int(number), {"number": int(number), "name": f"C{int(number)}",
+                                            "words": dict(zip(C.ORDER, R.settled_words(conditions[law]), strict=True)),
+                                            "members": [], "regions": [], "outcomes": [], "centre": None,
+                                            "cores": {}})
+        row["members"].append(law)
+        zone = zone_of.get(law) or {}
+        region = (zone.get("region") or {}).get("name")
+        if region and region not in row["regions"]:
+            row["regions"].append(region)
+        for label, terms in ((zone.get("region") or {}).get("cores") or {}).items():
+            row["cores"].setdefault(str(label), sorted(str(term) for term in terms or []))
+        outcome = said.get(named.get(str(zone.get("zone"))) or "")
+        if outcome and outcome not in row["outcomes"]:
+            row["outcomes"].append(outcome)
+    rest = sorted(law for law in zone_of if law not in numbers)
+    return {"contract": CLASS_TABLE_CONTRACT, "rule": CLASS_RULE,
+            "classes": [dict(row, laws=len(row["members"])) for _number, row in sorted(rows.items())],
+            "not_classed": {"name": NOT_CLASSED, "laws": len(rest), "members": rest}}
+
+
+def classes_now(held: dict, registry: dict | None, conditions: dict[str, dict] | None = None) -> dict:
     from graph_scale_dynamics.classes import reader
     from graph_scale_dynamics.operations import universality as U
     zones = [{"number": zone.get("zone"), "laws": list((zone.get("laws") or {}).keys()), "terms": zone.get("terms")}
              for zone in held.get("zones") or []]
-    conditions = {str(law): entry["conditions"] for zone in held.get("zones") or []
-                  for law, entry in (zone.get("laws") or {}).items() if isinstance(entry.get("conditions"), dict)}
+    if conditions is None:
+        conditions = conditions_held(held)
     raw = folder_table()
     table = json.loads(raw) if raw else None
-    return {"found": U.found(zones, conditions, registry), "read": reader.read(zones, conditions, table)}
+    from graph_scale_dynamics.operations import names
+    return {"found": U.found(zones, conditions, registry), "read": reader.read(zones, conditions, table),
+            "numbers": names.numbered_laws(registry, conditions) if isinstance(registry, dict) else {}}
 
 
 WATCHED = (("mapped", "zone", "mapped"), ("pushes", "push", "ended"), ("classes", "class", "added"),
@@ -1027,7 +1200,9 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
     path = write(dex, root / FOLDER, str(dex["made_by"]["study"]))
     step("kept", "archive")
     from graph_scale_dynamics.operations import names
+    names.save(repo, full[names.KEY])
     names.save(repo, dex[names.KEY])
+    names.note_law_numbers(repo, (full.get("classes") or {}).get("numbers") or {})
     keep = getattr(repo, "put_study_state", None)
     if callable(keep) and isinstance((full.get("classes") or {}).get("read"), dict):
         from graph_scale_dynamics.classes import reader
@@ -1203,10 +1378,11 @@ def keep(repo, root: Path, *, blobs: Path | None, now: float | None = None, buil
 
 
 def is_dex_path(path: Path) -> bool:
+    from graph_scale_dynamics.operations import hand_fed
     if path.name.startswith("."):
         return False
     if path.is_file():
-        return path.name.startswith(PREFIX) and path.name.endswith(ARCHIVE_ENDINGS)
+        return (path.name.startswith(PREFIX) and path.name.endswith(ARCHIVE_ENDINGS)) or hand_fed.is_file(path)
     from graph_scale_dynamics.operations import dex3
     return path.is_dir() and ((path / NAME).is_file() or len(list(path.glob(f"*/{NAME}"))) == 1
                               or dex3.is_folder(path) or len([p for p in path.glob(f"*/{dex3.MANIFEST}")
@@ -1238,5 +1414,5 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
 
 __all__ = ["CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb", "document", "files",
            "folder_id", "held_now", "is_dex_path", "keep", "kept_of", "level_of", "like", "merge", "news", "of_folder",
-           "of_folder_and_export", "own_part", "part_of_bundle", "part_of_dex", "prune", "read_part", "registered", "scoring_here", "seeding",
+           "of_folder_and_export", "own_part", "part_of_bundle", "part_of_dex", "prune", "read_in", "read_part", "registered", "scoring_here", "seeding",
            "stamp_of", "standing", "verify", "write", "write_folder", "writing", "writing_now", "written"]

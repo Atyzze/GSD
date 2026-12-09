@@ -35,10 +35,10 @@ def name_of(path) -> str:
 
 
 def read(path) -> dict:
-    from graph_scale_dynamics.operations import dex
-    found = dex.files(path, dex.SEEDING_FILES)
+    from graph_scale_dynamics.operations import dex, prior
+    found = dex.files(path, dex.SEEDING_FILES + (dex.CHAINS,))
     if dex.is_dex(found):
-        return dex.seeding(dex.part_of_dex(found, name_of(path)))
+        return dex.seeding(prior.kept_apart(dex.part_of_dex(found, name_of(path))))
     if STUDY not in found or LAWS not in found:
         raise ValueError(f"{path} is not a study bundle with its laws table (study.json and {LAWS}) nor a dex")
     meta = json.loads(found[STUDY])
@@ -65,10 +65,11 @@ def read(path) -> dict:
                                 labels=[LC.upgraded(label, study) for label in region.get("labels") or []]))
     scoring.sort(key=lambda e: (-e["score"], int(e["campaign"]) if e["campaign"].isdigit() else 0,
                                 e["number"] or 0, e["law"]))
-    return {"name": name_of(path), "kind": "study bundle", "built_utc": meta.get("built_utc"),
-            "build": meta.get("build_number"), "study": study, "science": _dict(meta.get("science")), "specs": specs,
-            "scoring": scoring, "laws_only": [], "regions": regions, "codes": codes,
-            "sha256": hashlib.sha256(found[LAWS]).hexdigest()}
+    return prior.bundle_seeding({"name": name_of(path), "kind": "study bundle", "built_utc": meta.get("built_utc"),
+                                 "build": meta.get("build_number"), "study": study,
+                                 "science": _dict(meta.get("science")), "specs": specs, "scoring": scoring,
+                                 "laws_only": [], "regions": regions, "codes": codes,
+                                 "sha256": hashlib.sha256(found[LAWS]).hexdigest()})
 
 
 def reading_order(specs: dict[str, dict], ranked: list[str]) -> list[str]:
@@ -132,6 +133,11 @@ def standing(state: dict | None) -> dict[str, dict]:
             out[str(law)] = dict(entry, bundle=record["bundle"], study=record.get("study"),
                                  code=LC.upgraded(entry.get("code"), record.get("study")))
     return out
+
+
+def hand_fed(state: dict | None) -> set[str]:
+    return {str(law) for record in records(state) if selected(record) and record.get("hand_fed")
+            for law in [*(record.get("laws") or {}), *(record.get("laws_only") or {})]}
 
 
 def let_go(state: dict | None) -> set[str]:
@@ -256,7 +262,8 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
     bundle = read(path)
     ours = _science_of_this_folder() if science is None else science
     compared = science_contract.same(bundle["science"], ours)
-    carried = bool(compared["same"])
+    fed = bool(bundle.get("hand_fed"))
+    carried = bool(compared["same"]) or fed
     refused = refusal(state, bundle)
     if refused:
         raise ValueError(refused)
@@ -287,8 +294,9 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
         if dex_check.level_of((repo.campaign(str(campaign)) or {}).get("spec"))[2] > 1:
             thin = set(bundle.get("one_seed") or []) & set(recorded)
         taken = register.mode_for(same_science=carried, hosts=bundle.get("hosts"), recorded=len(recorded) - len(thin),
-                                  asked=zone_search.planned(state, "check", None))
-        if taken["mode"] != register.EVERY_LAW:
+                                  asked=zone_search.planned(state, "check", None),
+                                  prior=len(bundle.get("prior_laws") or []), hand_fed=fed)
+        if not register.runs_every_law(taken["mode"]):
             held = set(recorded) - thin
         else:
             thin = set()
@@ -335,6 +343,9 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
                   regions_grown=list((earlier or {}).get("regions_grown") or []) + grown,
                   mismatched=plan["mismatched"], campaign=campaign, selected=True, laws=laws,
                   laws_only=laws_only, kind=bundle.get("kind"), carried=carried,
+                  **({"hand_fed": True} if fed else {}),
+                  **({"prior": dict(bundle["prior"], laws=len(bundle.get("prior_laws") or []))}
+                     if bundle.get("prior") else {}),
                   **({} if carried else {"science_differ": compared["differ"]}))
     record.setdefault("at", utc_now())
     if earlier is not None:
@@ -351,7 +362,8 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
     state["events"].append({"at": utc_now(), "seeded": bundle["name"], "laws": len(plan["insert"]),
                             "regions": len(names), **({"read_again": True} if earlier is not None else {}),
                             **({"check": taken["mode"], "held": len(held), "one_seed": len(thin)}
-                               if taken is not None else {})})
+                               if taken is not None else {}),
+                            **({"prior": len(bundle.get("prior_laws") or [])} if bundle.get("prior_laws") else {})})
     focus.save(repo, state)
     return dict({k: v for k, v in record.items() if k not in ("laws", "laws_only")}, laws_added=len(plan["insert"]),
                 regions=names, regions_grown=grown, laws_standing=len(laws), laws_only=len(laws_only),
@@ -443,5 +455,5 @@ def choose(repo, name: str) -> dict:
     return dict({k: v for k, v in record.items() if k != "laws"}, regions_back=back, laws_standing=len(record["laws"]))
 
 
-__all__ = ["CONTRACT", "KIND", "bundles_let_go", "campaign_of", "choose", "let_go", "name_of", "origin_of",
+__all__ = ["CONTRACT", "KIND", "bundles_let_go", "campaign_of", "choose", "hand_fed", "let_go", "name_of", "origin_of",
            "read", "records", "refusal", "release", "seed", "seeded_campaign", "selected", "standing"]

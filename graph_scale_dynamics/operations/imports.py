@@ -31,10 +31,11 @@ DEX = "dex.json"
 
 
 def is_bundle(path: Path) -> bool:
+    from graph_scale_dynamics.operations import hand_fed
     if path.name.startswith("."):
         return False
     if path.is_file():
-        return path.name.endswith(ARCHIVE_ENDINGS)
+        return path.name.endswith(ARCHIVE_ENDINGS) or hand_fed.is_file(path)
     from graph_scale_dynamics.operations import dex as D
     return path.is_dir() and (any((path / name).is_file() or len(list(path.glob(f"*/{name}"))) == 1
                                   for name in (STUDY, DEX)) or D.is_dex_path(path))
@@ -64,14 +65,15 @@ def _ours() -> dict:
 
 
 def read_one(path: Path) -> dict:
-    from graph_scale_dynamics.operations import study_seed
+    from graph_scale_dynamics.operations import hand_fed, study_seed
     try:
         bundle = study_seed.read(path)
     except Exception as exc:  # noqa: BLE001
         return {"readable": False, "why": f"{type(exc).__name__}: {exc}"[:300]}
     return {"readable": True, "bundle": bundle["name"], "study": bundle["study"], "built_utc": bundle["built_utc"],
             "build": bundle.get("build"), "laws": len(bundle["specs"]), "scoring": len(bundle["scoring"]),
-            "laws_only": len(bundle.get("laws_only") or []), "part": bundle.get("kind") or "study bundle",
+            "laws_only": len(bundle.get("laws_only") or []), "prior": len(bundle.get("prior_laws") or []),
+            "part": hand_fed.WORDS if bundle.get("hand_fed") else bundle.get("kind") or "study bundle",
             "regions": len(bundle["regions"]), "science": bundle["science"], "sha256": bundle["sha256"]}
 
 

@@ -67,8 +67,14 @@ def test_the_dex_check_puts_the_lattice_control_into_the_seeds_campaign_and_name
 
     monkeypatch.setattr(focus, "_insert", insert)
     state = {"campaigns": {focus.SEEDS: "12"}, "zones": [], "zones_chosen": []}
+    assert dex_check.known_first(None, state, set()) is None and inserted == [], (
+        "1001: the lattice law of known answer leads only once it is read in")
+    from graph_scale_dynamics.operations import standing_controls as S
+    p1 = next(c for c in S.laws(S.load_criterion()) if c["label"] == "P1")["candidate_id"]
+    state["seeded"] = [{"bundle": "known_answers.json", "selected": True, "hand_fed": True, "laws": {},
+                        "laws_only": {p1: None}}]
     known = dex_check.known_first(None, state, set())
-    assert known["code"] == "P1" and known["campaign"] == "12" and inserted == ["12"]
+    assert known["code"] == "P1" and known["centre"] == p1 and known["campaign"] == "12" and inserted == ["12"]
     assert known["members"] == [known["centre"]] == known["near_laws"]
     state["zones_chosen"].append({"centre": known["centre"]})
     assert dex_check.known_first(None, state, set()) is None

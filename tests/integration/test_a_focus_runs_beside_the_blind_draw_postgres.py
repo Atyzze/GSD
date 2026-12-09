@@ -63,7 +63,8 @@ def test_a_focus_takes_one_law_of_study_174_into_its_neighbours_its_seeds_and_it
             radii[point["radius"]] = radii.get(point["radius"], 0) + 1
         assert sorted(p["term"] for p in current["points"].values() if p["how"] == focus.KNOCKOUT) == [
             "degree_cube_sum", "degree_neighbor_gradient", "square_edge_overlap"], "each term switched off once"
-        assert radii == {1e-9: 4, 1e-6: 4, 1e-3: 4, 0.01: 8, 0.1: 8, 0.2: 8, 0.4: 8}
+        assert radii == {} and current["rings_owed"], (
+            "1004: its terms switched off first; its rings, 1e-9 to 0.4, drawn once they are read")
         assert laws["N"] == set(current["points"]) and holder not in laws["N"]
         assert current["stage"] == focus.NEIGHBOURHOOD and current["of"] == batches[2]
         one = 1 / 16

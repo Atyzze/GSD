@@ -644,6 +644,7 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
     })[:20]
     return {
         "campaign_id": str(campaign_id),
+        "group": marks["group"],
         "analysis_version": version,
         "revision": revision,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

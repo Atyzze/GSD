@@ -42,17 +42,26 @@ def design_path(tree: Path, study_id: str) -> Path:
     return Path(tree) / DESIGNS / f"study_{study_id}_design.json"
 
 
+def study_order(study_id) -> int:
+    text = str(study_id)
+    if not text.isdigit():
+        raise ValueError(f"a study is a number, not {text!r}")
+    return int(text)
+
+
 def designed_studies(tree: Path | None = None) -> list[str]:
     from graph_scale_dynamics import PROJECT_ROOT
     root = Path(tree) if tree is not None else Path(PROJECT_ROOT)
     found = (p.name[len("study_"):-len("_design.json")] for p in (root / DESIGNS).glob("study_*_design.json"))
-    return sorted(found, key=lambda s: (not s.isdigit(), int(s) if s.isdigit() else 0, s))
+    return sorted((study for study in found if study.isdigit()), key=study_order)
 
 
 def design_for(tree: Path | None, study_id: str) -> dict | None:
     from graph_scale_dynamics import PROJECT_ROOT
     tree = Path(tree) if tree is not None else Path(PROJECT_ROOT)
-    study_id = str(study_id)
+    if not str(study_id).isdigit():
+        return None
+    study_id = str(study_order(study_id))
     path = design_path(tree, study_id)
     if not path.is_file():
         return None
@@ -380,5 +389,7 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
             + f"; search seed {seed}")
     if design.get("focus"):
         from graph_scale_dynamics.operations import focus
-        focus.begin(repo, str(design["study"]), tree=tree)
+        state = focus.begin(repo, str(design["study"]), tree=tree)
+        if first is None:
+            first = ((state or {}).get("campaigns") or {}).get(focus.NEIGHBOURS)
     return str(first)

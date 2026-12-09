@@ -257,6 +257,8 @@ def test_a_rung_bought_whose_seeds_all_ran_is_decided_again_at_once_not_left_wit
     repo.conn.execute("UPDATE jobs SET status='done' WHERE seed=2")
     unread = D._apply_and_record(store, CAMPAIGN, _complete_rung(), store.policy, {"released_hold": False})
     assert unread["made_no_work"] == D.MADE_NO_WORK, "nothing read at that size yet: deciding again sees nothing new"
+    assert repo.state() == "PARKED", "and so it is parked, never left live with nothing to run (188)"
+    repo.conn.execute("UPDATE campaign_candidates SET state='EXTENDING'")
     repo.conn.execute("DELETE FROM events")
     repo.conn.execute("DELETE FROM engine_decisions")
     repo.conn.execute("DELETE FROM engine_decisions_latest")
@@ -266,11 +268,17 @@ def test_a_rung_bought_whose_seeds_all_ran_is_decided_again_at_once_not_left_wit
     seen = repo.conn.execute("SELECT jobs_seen FROM engine_decisions_latest").fetchone()[0]
     assert seen.startswith(S.REDECIDE_MARK), "recorded with the buy, in its transaction: the next pass decides it"
     assert not repo.conn.execute("SELECT 1 FROM events WHERE topic='buy_made_no_work'").fetchall()
+    assert repo.state() == "BASE_BLOCK_RUNNING", "live, and decided again once, at the next pass"
     again = D._apply_and_record(store, CAMPAIGN, _complete_rung(), store.policy, {"released_hold": False})
     assert again["made_no_work"] == D.MADE_NO_WORK, "the same buy twice with no work is said, not looped on"
     assert repo.conn.execute("SELECT COUNT(*) FROM events WHERE topic='buy_made_no_work'").fetchone()[0] == 1
-    assert not repo.conn.execute("SELECT jobs_seen FROM engine_decisions_latest").fetchone()[0].startswith(
-        S.REDECIDE_MARK)
+    latest = repo.conn.execute("SELECT action, rule, next_n, jobs_seen FROM engine_decisions_latest").fetchone()
+    assert (latest["action"], latest["rule"], latest["next_n"]) == (HOLD, D.NO_WORK, None), (
+        "188 left six laws live with \"run 16,384\" and no work, the last word on each: now the last word parks it")
+    assert not str(latest["jobs_seen"]).startswith(S.REDECIDE_MARK)
+    assert repo.state() == "PARKED"
+    from graph_scale_dynamics.reporting.every_chain_report import decided_law
+    assert decided_law(dict(latest)), "a parked law is decided: a zone waiting on it reads it and goes on"
 
 
 def test_a_rung_bought_with_work_in_flight_is_recorded_as_it_was():

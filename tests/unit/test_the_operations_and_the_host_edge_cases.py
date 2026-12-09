@@ -25,8 +25,7 @@ def test_an_archived_control_campaign_is_given_no_laws():
         def candidates(self, campaign_id):
             raise AssertionError("an archived campaign was given its laws again")
 
-    out = SC.ensure_control_campaign(Repo(), {"campaign_name": SC.NAME, "laws": []}, contract="c", reason="r",
-                                     search_seed=1, say=lambda *_: None)
+    out = SC.ensure(Repo(), criterion={"campaign_name": SC.NAME, "laws": []})
     assert out["archived"] == "9" and out["created"] is None
 
 

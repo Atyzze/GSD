@@ -167,3 +167,138 @@ damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what
   (`docs/ARCHITECTURE.md`, "The fleet's three modes", "A law pushed to the N limit", "The register of zones").
 * **Studies 174 to 176** in folders of their own, stopped or the operator's; the baseline bundles are 174's of
   2026-11-24 14:22Z and 175's of 08:35Z. Every older folder (169 to 173, 156, 158) is the operator's to delete.
+
+## The account, as written at 1006
+
+Moved out of `docs/agent/HANDOFF.md` at 1007, the handover, unchanged but for its heading.
+
+**What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
+can be told before a law runs (`docs/WHERE_WE_ARE.md`). Since 2026-11-26 the work is the zone map: a zone is one class
+inside one term set, searched by stepping its couplings, and the dex is the register of zones that every folder writes
+and the next study reads in (`docs/agent/ZONE_MAP.md`; since 988 the dex is the root, "whatever garbage data goes in
+through the import, does not make it to the export").
+
+**What changed on 2026-12-06 19:14, and comes first.** The operator found that readings of runs that never came to
+rest had fed probes, classes, zones, scores and the dex since at least 969: S187-Z13-G0's "giant component growing
+with N" was a stopwatch, runs cut by their budget at 630 sweeps while still breaking up. **Refuse, never flag**: since
+989 a reading exists only where every seed of it is certified (`scaleflow/certified.py`), and every reading made
+before 989, in every dex, bundle and study folder, is unverified prior data, kept as a test corpus and a heal
+baseline. The whole account, what 989 made and what is left: `docs/agent/CERTIFIED_READINGS.md`. Since 991 a
+zero-temperature run doubles its length, and a refused rung holds the ladder and runs on from each seed's own saved
+state (`docs/build_notes/BUILD991_NOTES.md`). Since 992 an equilibrium chain's samples are counted over the late
+part of its whole run, not its last chunk (gsd-certified-2): the audit on a law with an exact answer found the old
+count refused 46 runs of 54 that had reached it (`docs/build_notes/BUILD992_NOTES.md`); since 993 the twin starts are
+told apart only beyond their own spread (gsd-certified-3, 47 of 54). Since 994 every run in the dex carries its end,
+its verdict and its UTC time, and `operations/dex_history.py` reads from them when each law, size, start and class
+first became known and how often it was verified since; nothing expires (the operator, 2026-12-07 04:24). Since 995
+each chain's probes are read at the checks of its run where a quarter of the run's work pays for them, kept with the
+run and in the dex, and a stretch where they hold is named (`observability/along.py`); a refused size is a gap with
+its reason under every plot of the law page. Since 996 study 188 is designed blind, from an empty register, on four
+new search seeds (`study_188_design.json`), its criterion committed before any start (`study_188_criterion.json`, P1
+to P6) and its reader run dry on 187's last bundle (`tools/study_188_reading.py`). The plan that made every rule final
+before 188: `docs/agent/PLAN_991.md` (991 to 996, made). **Since 997 a dex whose runs carry no verdict is read in as
+unverified prior** (`operations/prior.py`, the register's fourth mode): every law run here again, none of its
+readings, zones or scores taken, nothing of it written out; T8 on dex 187: 162 of 162 sampled runs to the bit on their
+own branch (`docs/build_notes/BUILD997_NOTES.md`). **Since 998 the fleet never idles with work queued and a law is
+named by its class and hash**: 188's fleet stopped at 10:15:27Z on 2026-12-07 (a refused size above 4,096 never
+reached the engine, six laws were left live with no work, one the last neighbour of the law in focus, and the zone
+search barred the 337 queued blind runs); a refused rung now reaches the engine at every size, a buy that made no
+work twice parks its law, and a mode leads without barring, the blind ladder on every worker the zone leaves free
+(`docs/build_notes/BUILD998_NOTES.md`). A law's name is `C<n> ffff~ffffffff~ffff` on every page, its study code its
+history. Study 189 is 188's design on new seeds on 998 (`study_189_criterion.json`, P1 to P7, read by
+`tools/study_189_reading.py`). 999 to 1005, each in its notes and in `docs/ROADMAP.md`'s "Made" entries: the pages'
+ladder and names (999, 1000); the controls given up, a law hand fed through the import folder (1001,
+`operations/hand_fed.py`); every law of a dex classed from its own readings, its trail and the class table (1002,
+`dex.with_classes`); the dispute protocol, and the heal of dex 187 run dry as study 187h (1003, `operations/heal.py`,
+`tools/dex.py heal`); a law classed before anything runs around it, each term switched off first (1004,
+`focus.class_parked`, `zone_search.KNOCKOUTS`); the fleet's order read from every bundle's runs, and study 190
+designed, its criterion P1 to P10 committed before any start (1005, `observability/fleet_order.py`).
+1006 makes Home the blind map: in the study's view the landscape, its counts, the Top 100 and the fleet ladder's
+candidates read the campaigns of group A alone (`study_scope.merge_landscapes`' `blind_counts`; **every group** under
+Which laws shows the rest), a law the dex has classed leaves the Top 100, and a table of each start of the blind draw
+size by size (`observability/start_table.py`, `GET /api/starts`, read from a bundle by `tools/start_table.py`) drives
+the plots below it, beside the fleet's last hour (`GET /api/fleet-order`; `docs/build_notes/BUILD1006_NOTES.md`).
+**The plan from here: `docs/agent/PLAN_1002.md`** (the operator, 2026-12-07 16:57: the foundations first, classes in
+place of zones): the Dex page the register, Top with the Explorer (1007); 189 and healed 187 merged (1008); predicting
+before running (1009); the handover (1010). No dex goes into 189's import folder until the operator says its blind mapping is
+confirmed.
+
+**What runs.** Study 189 on 998 on the operator's host from about 13:30 on 2026-12-07, in a new folder with nothing
+in its import folder (the operator, 11:29, 11:49 and 13:39), stopped for its bundle of 15:53:20Z (16:57: "we can stop,
+report and start a new study from scratch any time"); its dex of 15:58:19Z and that bundle are read in 1002's notes. Study 188, on 996, stopped working at 10:15:27Z that day; its last bundle
+(`study_188_2026-12-07T10-26-05Z`) and dex (`dex_188_2026-12-07T10-03-56Z`) were sent at 11:29. Study 187 stopped at
+2026-12-06 21:47:08Z (`/data/projects/GSD/187/main`), its folder and scratch kept until its dex is healed. Its last
+dex is `dex_187_2026-12-06T21-43-59Z` (two minutes after the `21-41-32Z` its record was pinned from) and its last
+bundle `study_187_2026-12-06T21-35-43Z`, both sent at 09:55; the tree holds their record and census
+(`graph_scale_dynamics/resources/readings/study_187_record.json`, `study_187_certified_census.json`), not the files:
+ask for them by name.
+
+**How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
+archive (`GSD<N>.tar.zst`) sent in the chat; two gates at once (`docs/agent/ENVIRONMENT.md`, section 9); points come
+mid-build, often a dozen: answer each, give each its build, and go on. Their words, dated: `docs/HISTORY.md`. A
+question is theirs only where the answer changes what is built; otherwise take the advised default and say so.
+
+**What went wrong before you, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short"): a loop that
+stopped read as a loop that waited; a fallback nobody had run since the method changed; a comparison that changed two
+things at once; a rule judged on the data it was chosen on; and since 989, a reading taken from a run that had not
+come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`.
+
+## What waited at 1006
+
+Moved out of `docs/agent/HANDOFF.md` at 1007, unchanged but for its heading.
+
+* **Asked at 997, each at its default** (`docs/ROADMAP.md`, "Questions for the operator"): 188 keeps running on 996
+  as designed; the five known-answer laws shipped by 1002 as a reference dex read only when dropped in.
+* **The pull requests**: 902 to 927 merged (#44 to #64); 928 (#65), 929 (#66), 930 (#67), 931 (#68), 932 (#69),
+  933 (#70), 934 (#71), 935 (#72), 936 (#73) and 937 open, each stacked on the one before, theirs to merge in that
+  order. 931 to 937 are for the next study. 938 to 944 went to the operator as their archives alone: their session
+  could not push to the repository, so their pull requests are opened by the next session that can, on `build-937`;
+  945 to 990 the same.
+* **Studies 185 and 186**: 185 ran on 942 to 944 and is the overhaul's reference (its record committed at 945);
+  186 is the overhaul's proof run, its design and criterion 952's (`docs/agent/OVERHAUL.md`, "Study 186"), running
+  since 2026-12-04, read so far at 955, 957 and 958, judged whole at 959 on its bundle and dex taken before the
+  presses and read again at 960 (the same); 187 is read against that dex, `dex_186_2026-12-05T00-16-12Z` (957), and
+  starts again on 969 in a new folder as the stabilization study (its first start, on 968, stood still), its fourth
+  criterion committed (**said at 968**: its P11 reads against the edges 186 found itself and its P3 band is 26 to
+  43; **said at 969**: P10 worded for the campaigns there are; **asked at 968**: after 187, should a dex record a
+  zone's latest search). **Answered 2026-12-05 12:17** (to six decisions of
+  12:05; **asked at 965 and answered 17:32**: the housekeeping of 966 before 187; **asked at 966 and answered 18:56**: the focus's depth names renamed to the push before 187, and campaign the pages' one word, both made at 967): the ladder and ring campaign and the recompute press dropped, the tools of finished pilots and studies
+  archived, the standing controls' ladder to 1,048,576, one price of a seed's memory for the table and the push, the
+  pages saying class and zone; the order 961, 962, 963, then 187. **Asked at 961 and answered 20:11**: the cleaning is done; 968 is the build 187 starts on. **Asked at 954**:
+  whether a seed's window above the sizes a law ran should take its class's other laws in (`docs/ROADMAP.md`,
+  "Questions for the operator"). A class is the outcomes a zone's starts reach (2026-12-01 16:27); since 945
+  read as a law's eight settled words, the outcomes beside them.
+* **Answered 2026-12-02 10:08**: the budget inside a first chunk, option C: every first chunk priced before it
+  starts, every seed past its budget noted (929 notes, 933 prices). Open: what the pages call a class (932), how
+  much a dex taken as recorded is verified before zoning (931); `docs/ROADMAP.md`, "Questions".
+* **Asked on 2026-12-01 and not yet built** (`docs/HISTORY.md`): the law page's third and fourth tabs as
+  sixteen plots, each start's degree (`docs/ROADMAP.md`); a size between rungs and the first seed read at once,
+  which wait until the zoning loop is right (2026-12-02 05:08). **Answered 2026-12-03 10:11**: the laws that
+  clear a damage run longer and larger (941). **Answered at 942 and 943**: a seed's budget a ceiling from its first
+  chunk, the price fitted over three sizes (943). **Answered at 944**: the push keeps what ran, a press runs first,
+  and the overhaul is the next context's (2026-12-03 14:21). **Answered 2026-12-03 18:30**: every recommendation
+  of the overhaul's plan, 945 to 953 (`docs/agent/OVERHAUL.md`). A GPU: answered (`docs/ROADMAP.md`).
+* **The plan to 930 and its questions** (`docs/ROADMAP.md`, "Next, in order", item 2, and "Questions for the
+  operator"): a size between rungs kept out of the frozen score; whether a manual push stops the zone search too.
+  Answered at 17:40: two reserves of 10 GB; the tabs' plots ours to choose for now.
+* **Older questions, open** (`docs/ROADMAP.md`, "Questions for the operator"): 913's (an untouched start's runs;
+  **a thinned tesseract kept or changed**: 915 carries both readers, `quarter` in force); 910's (where a zone's
+  class is read); 909's (the degree a start ends at in the fingerprint; each probe's peak memory); study 176's
+  standing controls kept as a tick.
+* **Where the older data's archive goes public** (`docs/ROADMAP.md`, "Questions for the operator", from 902): a
+  GitHub release now, recommended, and a Zenodo record with a DOI when the paper goes out.
+* **The sampler** (`docs/ROADMAP.md`, "Still open from before 886", item 1): whether a known law must grow its geometry from empty before more
+  compute goes to blind laws from empty. 945's reading C: P1 does not, a hundred times longer or cooled; replica
+  exchange and a graph grown node by node are the next ways to try, after 953.
+* **Folders**: every pilot folder once read is theirs to delete.
+
+Builds go on without them while nothing waits on them.
+
+## What was live at 1006, its first entry
+
+* **Study 188** runs on 996 on the operator's host, blind, from an empty register; its criterion is
+  `study_188_criterion.json` and its reader `tools/study_188_reading.py`. Nothing built since applies to its folder
+  unless the operator says so (998 changes no run and may). **Study 187** stopped on 2026-12-06 at 21:47:08Z; every
+  reading in it is prior data since 989 (`docs/agent/CERTIFIED_READINGS.md`), and its last dex,
+  `dex_187_2026-12-06T21-43-59Z`, is read in as unverified prior since 997 and is the input of the heal's dry run
+  (999). Earlier studies and their folders: `docs/agent/HANDOFF_STORY.md`, "What was live".

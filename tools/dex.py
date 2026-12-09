@@ -25,10 +25,65 @@ def make(args) -> int:
     label = args.label or "_".join(sorted({str(p.get("study") or "x") for p in parts}))
     dex = D.merge(parts, science=science, made_by={"study": label, "build": None, "folder": "tools/dex.py"},
                   verify_to=args.verify_to)
+    D.with_classes(D.with_trails(dex))
     path = D.write(dex, Path(args.out), label)
     print(f"{path}: {len(dex['laws'])} laws, {len(dex['top'])} in the top, {len(dex['regions'])} regions, "
           f"{len(dex['chains'])} chains, from {len(dex['sources'])} sources"
           + (f", read again to N={dex['verify_to']:,}" if dex.get("verify_to") else ""))
+    return 0
+
+
+def classes(args) -> int:
+    part = D.read_part(args.dex)
+    dex = D.merge([part], science=dict(part.get("science") or {}), made_by={"study": part.get("study"),
+                                                                           "folder": "tools/dex.py"})
+    table = ((D.with_classes(D.with_trails(dex)).get("classes") or {}).get("table") or {})
+    rows = table.get("classes") or []
+    rest = table.get("not_classed") or {}
+    print(f"{part['name']}: {len(dex['laws'])} laws, {sum(r['laws'] for r in rows)} classed into {len(rows)} classes, "
+          f"{rest.get('laws', 0)} not classed")
+    for row in sorted(rows, key=lambda r: (-r["laws"], r["number"]))[:args.top]:
+        words = ", ".join(f"{start} {word}" for start, word in row["words"].items())
+        print(f"  {row['name']:>5} {row['laws']:>4} laws · {words}"
+              + (f" · regions {', '.join(row['regions'])}" if row["regions"] else ""))
+    if args.json:
+        Path(args.json).write_text(json.dumps(table, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return 0
+
+
+def heal(args) -> int:
+    from graph_scale_dynamics.operations import heal as H
+    record, healed = D.read_part(args.record), D.read_part(args.healed)
+    found = H.reading(record, healed)
+    here = H.part_here(record, healed)
+    held = []
+    for part in (record, here):
+        dex = D.merge([part], science=dict(part.get("science") or {}),
+                      made_by={"study": part.get("study"), "folder": "tools/dex.py"})
+        held.append(D.conditions_of(dex))
+    changes = H.class_changes(held[0], held[1])
+    cost = H.price(found, workers=args.workers)
+    print(f"{record['name']} read again in {healed['name']}: {found['seeds']:,} seeds of the record")
+    for n, row in found["by_size"].items():
+        print(f"  N={int(n):>9,}: " + ", ".join(f"{row[name]:,} {name}" for name in H.VERDICTS))
+    print(f"  differs at the record's own length: {found['differs_count']:,} certified here, "
+          f"{found['apart_refused']:,} refused here (H1 holds where both are 0); zero-temperature seeds certified at "
+          f"their first length here and longer than the record: {found['zero_temperature_longer_here']:,} (H2)")
+    for n, row in cost["by_size"].items():
+        print(f"  N={int(n):>9,}: the record {row['record_hours']:,} core-hours; the work here against the record's "
+              f"{row['ratio_here'] if row['ratio_here'] is not None else '-'}, this machine's seconds against the "
+              f"host's {row['seconds_here_to_record'] if row['seconds_here_to_record'] is not None else '-'}; "
+              f"left about {row['left_core_hours']:,} core-hours")
+    print(f"  classes at N={changes['at_n']:,} (the criterion's): {changes['read_here']:,} laws read here, "
+          f"{changes['compared']:,} beside a reading of the record, {changes['changed']:,} with another word here"
+          + "".join(f"; {one['law'][:12]} {', '.join(f'{s} {one['record'][s]} to {one['here'][s]}' for s in one['starts'])}"
+                    for one in changes["laws"][:5])
+          + f"; settled at 4,096 and 16,384: {changes['settled_compared']:,} compared, {changes['settled_changed']:,} changed")
+    print(f"  the rest on {cost['workers']} workers: about {cost['left_core_hours']:,} core-hours, "
+          f"{cost['left_wall_hours']:,} hours ({cost['said']})")
+    if args.json:
+        Path(args.json).write_text(json.dumps({"reading": found, "classes": changes, "price": cost}, indent=1,
+                                              sort_keys=True) + "\n", encoding="utf-8")
     return 0
 
 
@@ -82,7 +137,7 @@ def zones(args) -> int:
     tally = found["counts"]
     print(f"{part['name']}: {tally['laws']} laws, {tally[Z.CONFIRMED]} confirmed, {tally[Z.DENIED]} denied, "
           f"{tally[Z.UNMATCHED]} unmatched" + (" (every law taken as confirmed)" if args.as_verified else "")
-          + f", {tally['controls']} standing controls")
+          + f", {tally['controls']} of known answer")
     for place, group in enumerate(Z.groups(laws, args.radius)[:args.top]):
         print(f"  {place + 1:>3} {group['near']:>3} within {args.radius:g} of {group['code']} ({group['laws']} of "
               f"{', '.join(group['terms'])}, {group['dynamics']}; mean {group['mean']:.3f}, widest "
@@ -200,6 +255,18 @@ def main(argv=None) -> int:
     made.add_argument("--verify-to", type=int,
                       help="the size a study reading the dex in runs its laws again to (default: the ladder's base, "
                            "N=4,096); a level below the base is the base")
+    classed = sub.add_parser("classes", help="a dex's laws by their class: each law's eight settled words, read from its "
+                                             "own readings where the folder did not read them")
+    classed.add_argument("dex")
+    classed.add_argument("--top", type=int, default=25)
+    classed.add_argument("--json")
+    healing = sub.add_parser("heal", help="a dex read again in a folder of its own: each seed of the record verified, "
+                                          "healed, apart, refused or unread, by size; the classes that change; the "
+                                          "rest priced")
+    healing.add_argument("record")
+    healing.add_argument("healed", help="the dex the folder that read the record again wrote")
+    healing.add_argument("--workers", type=int, default=16)
+    healing.add_argument("--json")
     shown = sub.add_parser("show", help="a dex's or a study bundle's laws, best first")
     shown.add_argument("dex")
     shown.add_argument("--top", type=int, default=25)
@@ -232,7 +299,7 @@ def main(argv=None) -> int:
                                         "when its cells are the ones the dex's science names)")
     args = parser.parse_args(argv)
     try:
-        return {"make": make, "show": show, "zones": zones, "register": register, "law": law,
+        return {"make": make, "classes": classes, "heal": heal, "show": show, "zones": zones, "register": register, "law": law,
                 "convert": convert}[args.command](args)
     except ValueError as exc:
         print(f"refused: {exc}", file=sys.stderr)

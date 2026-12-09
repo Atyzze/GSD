@@ -431,6 +431,11 @@ def row_tables() -> dict:
                               "wrote (949): the eight settled words, laws, zones, scheme 916 as its projection, the "
                               "outcomes"),
         "law_class.ndjson.gz": (_once(_law_class), "law", "the view law_class (950): each law's class"),
+        "runs.ndjson.gz": (_once(rows.runs), "attempt of a simulation, and a simulation not begun",
+                           "jobs and attempts (1005): each simulation's campaign, law, size, seed, who asked for it and "
+                           "when, and each attempt's start, end, wall and processor seconds and the class of what "
+                           "stopped it (a press, the fleet's mode, a pause); the fleet's order, the work it lost to "
+                           "preemption and its idle minutes are read from them (observability/fleet_order.py)"),
         "outcomes.ndjson.gz": (_once(rows.outcomes), "outcome",
                                "the view outcomes (950): each outcome, its readings, laws and starts"),
     }

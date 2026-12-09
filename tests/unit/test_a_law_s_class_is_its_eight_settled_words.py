@@ -87,8 +87,10 @@ def test_a_dex_is_classed_from_the_zones_it_holds_when_it_is_written():
                                                           "b": {"conditions": _law({"cubic": "kept"})},
                                                           "c": {"note": "no conditions read"}}}]}
     found = D.classes_now(held, {})
-    assert set(found) == {"found", "read"}
+    assert set(found) == {"found", "read", "numbers"}
     assert set(found["read"]["law_class"]) == {"a", "b"}
+    assert set(found["numbers"]) == {"a", "b"} and found["numbers"]["a"] != found["numbers"]["b"], (
+        "each law's class number, the C of its name, numbered as the dex is written")
     assert found["read"]["classes"][0]["zones"] == [3]
 
 

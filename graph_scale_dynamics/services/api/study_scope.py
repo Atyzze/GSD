@@ -43,6 +43,7 @@ def _add(a, b):
 
 
 LATTICE_KINDS = LATTICE_WHO
+BLIND_GROUP = "A"
 
 
 def _scored_at(point: dict, name: str) -> bool:
@@ -68,12 +69,14 @@ def merge_landscapes(bodies: list[dict]) -> dict:
     if not bodies:
         return {"campaign_id": STUDY, "contract": CONTRACT, "batches": [], "dimension_points": [], "counts": {},
                 "top_candidates": []}
-    points, top, counts = [], [], {}
+    points, top, counts, blind = [], [], {}, {}
     for body in bodies:
         cid = str(body.get("campaign_id"))
         points.extend(dict(point, campaign_id=point.get("campaign_id") or cid) for point in body.get("dimension_points") or [])
         top.extend(dict(row, campaign_id=row.get("campaign_id") or cid) for row in body.get("top_candidates") or [])
         counts = _add(counts, body.get("counts") or {}) if counts else dict(body.get("counts") or {})
+        if body.get("group") == BLIND_GROUP:
+            blind = _add(blind, body.get("counts") or {}) if blind else dict(body.get("counts") or {})
     first = bodies[0]
     batches = [str(b.get("campaign_id")) for b in bodies]
     selection = dict(first.get("selection") or {})
@@ -83,7 +86,9 @@ def merge_landscapes(bodies: list[dict]) -> dict:
             "campaign_id": STUDY, "contract": CONTRACT, "batches": batches,
             "revision": revision_of([b.get("revision") for b in bodies]),
             "generated_utc": max(str(b.get("generated_utc") or "") for b in bodies),
-            "counts": counts, "dimension_points": points, "refused_candidates": [],
+            "counts": counts, "blind_counts": blind,
+            "blind_batches": [str(b.get("campaign_id")) for b in bodies if b.get("group") == BLIND_GROUP],
+            "dimension_points": points, "refused_candidates": [],
             "selection": selection, "top_candidates": sorted(top, key=law_rank)[:TOP],
             "lattice_who": list(LATTICE_WHO), "gates_ledger": merge_ledgers(ledgers),
             "every_chain": merge_every_chain(bodies)}
@@ -135,7 +140,7 @@ def merge_ladder(ladders: list[list[dict]]) -> list[dict]:
         rows = by_n[n]
         merged = {"n": n}
         weights = [max(0, int(r.get("completed") or 0)) for r in rows]
-        for key in {k for r in rows for k in r} - {"n"}:
+        for key in {k for r in rows for k in r} - {"n", "budget_apart"}:
             values = [r.get(key) for r in rows]
             numbers = [(v, w) for v, w in zip(values, weights, strict=True)
                        if isinstance(v, (int, float)) and not isinstance(v, bool)]
@@ -147,7 +152,9 @@ def merge_ladder(ladders: list[list[dict]]) -> list[dict]:
             elif key in _LADDER_MAX:
                 merged[key] = max((v for v, _w in numbers), default=None)
             elif key in _LADDER_MOST_RAN_UNDER:
-                merged[key] = _most_ran_under(numbers)
+                own = [(v, w) for v, w, row in zip(values, weights, rows, strict=True)
+                       if isinstance(v, (int, float)) and not isinstance(v, bool) and not row.get("budget_apart")]
+                merged[key] = _most_ran_under(own or numbers)
             elif key in _LADDER_MIN:
                 merged[key] = min((v for v, _w in numbers), default=None)
             elif key == "max_unfinished":

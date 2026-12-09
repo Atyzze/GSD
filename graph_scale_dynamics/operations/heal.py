@@ -1,0 +1,215 @@
+from __future__ import annotations
+
+CONTRACT = "gsd-heal-reading-1"
+VERIFIED, HEALED, DIFFERS, REFUSED, UNREAD = "verified", "healed", "differs", "refused", "unread"
+VERDICTS = (VERIFIED, HEALED, DIFFERS, REFUSED, UNREAD)
+COUNTERS = ("accepted_moves", "final_edges", "peak_edges", "max_degree", "work_units")
+WORDS = {
+    VERIFIED: "the seed here certified, every chain the record holds of it here at the record's own length with the "
+              "record's counters: the record's reading stands, now with a verdict",
+    HEALED: "the seed here certified at another length than the record's: the reading here replaces the record's",
+    DIFFERS: "the seed here certified at the record's own length with a counter apart: neither is taken until read again",
+    REFUSED: "the seed here not certified, nor its longer chain: the record's reading is not taken, nothing replaces it",
+    UNREAD: "not run here yet, or not from any start the record ran"}
+
+
+def seed_key(row: dict) -> tuple:
+    return (str(row.get("law")), int(row.get("n") or 0), row.get("seed"), row.get("replicate"))
+
+
+def _seeds(rows) -> dict[tuple, dict[str, list[dict]]]:
+    out: dict[tuple, dict[str, list[dict]]] = {}
+    for row in rows or []:
+        if not row.get("ran") or not row.get("n"):
+            continue
+        out.setdefault(seed_key(row), {}).setdefault(str(row.get("chain")), []).append(row)
+    for chains in out.values():
+        for runs in chains.values():
+            runs.sort(key=lambda row: int(row.get("moves") or 0))
+    return out
+
+
+def _runs(value) -> list[dict]:
+    return sorted(value, key=lambda row: int(row.get("moves") or 0)) if isinstance(value, list) else [value]
+
+
+def certified(chains: dict[str, dict]) -> bool | None:
+    verdicts = {row.get("certified") for row in chains.values()}
+    if True in verdicts and not ({False} & verdicts) and not any(row.get("refused") for row in chains.values()):
+        return True
+    if False in verdicts or any(row.get("refused") for row in chains.values()):
+        return False
+    return None
+
+
+def _apart(theirs: dict, runs: list[dict], chain: str) -> list[dict]:
+    same = next((row for row in runs if row.get("moves") == theirs.get("moves")), None)
+    if same is None:
+        return []
+    return [{"chain": chain, "what": key, "record": theirs.get(key), "here": same.get(key)}
+            for key in COUNTERS if theirs.get(key) is not None and same.get(key) != theirs.get(key)]
+
+
+def judged(record: dict, here: dict | None) -> dict:
+    if not here:
+        return {"verdict": UNREAD, "why": "not run here yet"}
+    record = {chain: _runs(value) for chain, value in record.items()}
+    here = {chain: _runs(value) for chain, value in here.items()}
+    shared = sorted(set(record) & set(here))
+    if not shared:
+        return {"verdict": UNREAD, "why": f"no start the record ran is run here (the record's: {', '.join(sorted(record))})"}
+    apart = [one for chain in shared for one in _apart(record[chain][-1], here[chain], chain)]
+    final = {chain: runs[-1] for chain, runs in here.items()}
+    verdict = certified(final)
+    if verdict is not True:
+        refused = sorted({str(row.get("refused")) for row in final.values() if row.get("refused")})
+        found = {"verdict": REFUSED, "why": ", ".join(refused) or "no verdict"}
+        return dict(found, apart=apart[:8]) if apart else found
+    if apart:
+        return {"verdict": DIFFERS, "apart": apart[:8], "chains": len(shared)}
+    longer = [{"chain": chain, "record": record[chain][-1].get("moves"), "here": final[chain].get("moves")}
+              for chain in shared if final[chain].get("moves") != record[chain][-1].get("moves")]
+    if longer:
+        first = {chain: runs[0] for chain, runs in here.items()}
+        at_first = certified(first) is True
+        return {"verdict": HEALED, "lengths": longer[:8], "chains": len(shared),
+                "longer_here": sum(1 for one in longer if int(one["here"] or 0) > int(one["record"] or 0)),
+                "certified_at_first": at_first,
+                "first_longer": at_first and any(int(first[chain].get("moves") or 0)
+                                                 > int(record[chain][-1].get("moves") or 0) for chain in shared)}
+    return {"verdict": VERIFIED, "chains": len(shared)}
+
+
+def _cost(chains: dict[str, list[dict]] | None) -> tuple[float, int, int]:
+    rows = [row for runs in (chains or {}).values() for row in runs]
+    return (sum(float(row.get("seconds") or 0.0) for row in rows), sum(int(row.get("work_units") or 0) for row in rows),
+            sum(int(row.get("moves") or 0) for row in rows))
+
+
+def made_here(record_part: dict, healed_part: dict, key: str = "chains") -> list[dict]:
+    rows = list(healed_part.get(key) or [])
+    study = healed_part.get("study")
+    if study is not None and str(study) != str(record_part.get("study")):
+        return [row for row in rows if str(row.get("study")) == str(study)]
+    if key == "chains":
+        recorded = {row.get("run") for row in record_part.get(key) or [] if row.get("run")}
+        return [row for row in rows if not row.get("run") or row.get("run") not in recorded]
+    sources = {str(row.get("source")) for row in record_part.get(key) or []}
+    return [row for row in rows if str(row.get("source")) not in sources]
+
+
+def run_here(record_part: dict, healed_part: dict) -> list[dict]:
+    return made_here(record_part, healed_part, "chains")
+
+
+def part_here(record_part: dict, healed_part: dict) -> dict:
+    return dict(healed_part, chains=made_here(record_part, healed_part, "chains"),
+                rungs=made_here(record_part, healed_part, "rungs"))
+
+
+def reading(record_part: dict, healed_part: dict) -> dict:
+    from graph_scale_dynamics.operations import zone_choice as Z
+    record, here = _seeds(record_part.get("chains")), _seeds(run_here(record_part, healed_part))
+    dynamics = {str(law): Z.dynamics_of(entry.get("spec")) for law, entry in (record_part.get("laws") or {}).items()}
+    sizes: dict[int, dict] = {}
+    laws: dict[str, dict] = {}
+    spent_by: dict[int, dict] = {}
+    differs, apart_refused, longer_zero = [], 0, 0
+    for key, chains in sorted(record.items(), key=lambda item: (item[0][1], item[0][0], str(item[0][2]))):
+        law, n = key[0], key[1]
+        found = judged(chains, here.get(key))
+        verdict = found["verdict"]
+        held = sizes.setdefault(n, {name: 0 for name in VERDICTS})
+        held[verdict] += 1
+        laws.setdefault(law, {name: 0 for name in VERDICTS})[verdict] += 1
+        spent = spent_by.setdefault(n, {"record": 0.0, "here": 0.0, "read": 0, "unread_record": 0.0, "record_read": 0.0,
+                                        "record_work": 0, "here_work": 0, "record_moves": 0, "here_moves": 0})
+        seconds, work, moves = _cost(chains)
+        spent["record"] += seconds
+        if verdict == UNREAD:
+            spent["unread_record"] += seconds
+        else:
+            mine = _cost(here.get(key))
+            spent["read"] += 1
+            spent["record_read"] += seconds
+            spent["here"] += mine[0]
+            spent["record_work"] += work
+            spent["here_work"] += mine[1]
+            spent["record_moves"] += moves
+            spent["here_moves"] += mine[2]
+        if verdict == DIFFERS:
+            differs.append({"law": law, "n": n, "seed": key[2], "apart": found["apart"]})
+        if verdict == REFUSED and found.get("apart"):
+            apart_refused += 1
+            differs.append({"law": law, "n": n, "seed": key[2], "apart": found["apart"], "refused": True})
+        if verdict == HEALED and dynamics.get(law) == "zero temperature" and found.get("first_longer"):
+            longer_zero += 1
+    return {"contract": CONTRACT, "words": WORDS, "seeds": sum(sum(row.values()) for row in sizes.values()),
+            "by_size": {str(n): row for n, row in sorted(sizes.items())},
+            "laws": {law: row for law, row in sorted(laws.items())}, "differs": differs[:50],
+            "differs_count": sum(row[DIFFERS] for row in sizes.values()), "apart_refused": apart_refused,
+            "zero_temperature_longer_here": longer_zero,
+            "seconds": {str(n): {k: (round(v, 1) if isinstance(v, float) else v) for k, v in row.items()}
+                        for n, row in sorted(spent_by.items())}}
+
+
+def words_at(found: dict | None, n: int) -> tuple | None:
+    from graph_scale_dynamics.observability import conditions as C
+    starts = (found or {}).get("starts") or {}
+    if int((found or {}).get("n") or 0) != int(n) or len(starts) != len(C.ORDER):
+        return None
+    return tuple(str((starts.get(name) or {}).get("state") or "unread") for name in C.ORDER)
+
+
+def settled_at_both(found: dict | None) -> tuple | None:
+    from graph_scale_dynamics.classes import reader as R
+    return R.settled_words(found) if (found or {}).get("above") else None
+
+
+def class_changes(record: dict[str, dict], here: dict[str, dict], *, at_n: int = 4096) -> dict:
+    from graph_scale_dynamics.observability import conditions as C
+    compared, changed, settled, settled_changed = 0, [], 0, 0
+    for law in sorted(here):
+        mine, theirs = words_at(here[law], at_n), words_at(record.get(law), at_n)
+        if mine is None or theirs is None:
+            continue
+        compared += 1
+        if mine != theirs:
+            changed.append({"law": law, "starts": [name for name, a, b in zip(C.ORDER, theirs, mine, strict=True)
+                                                   if a != b],
+                            "record": dict(zip(C.ORDER, theirs, strict=True)),
+                            "here": dict(zip(C.ORDER, mine, strict=True))})
+        both = settled_at_both(here[law]), settled_at_both(record.get(law))
+        if both[0] is not None and both[1] is not None:
+            settled += 1
+            settled_changed += both[0] != both[1]
+    return {"at_n": int(at_n), "read_here": sum(1 for law in here if words_at(here[law], at_n) is not None),
+            "compared": compared, "changed": len(changed), "laws": changed[:50],
+            "settled_compared": settled, "settled_changed": settled_changed,
+            "said": (f"each law's eight words at N={int(at_n):,}, read here and in the record on the same basis (the "
+                     "criterion's class); the words settled at 4,096 and 16,384 compared only where both read 16,384")}
+
+
+def price(found: dict, *, workers: int) -> dict:
+    out, total = {}, 0.0
+    for n, row in found["seconds"].items():
+        record_work = row.get("record_work") or row.get("record_moves")
+        here_work = row.get("here_work") if row.get("record_work") else row.get("here_moves")
+        ratio = (here_work / record_work) if row["read"] and record_work else None
+        left = row["unread_record"] * (ratio if ratio else 1.0)
+        out[n] = {"record_hours": round(row["record"] / 3600, 2), "ratio_here": None if ratio is None else round(ratio, 3),
+                  "seconds_here_to_record": (round(row["here"] / row["record_read"], 3)
+                                             if row.get("record_read") else None),
+                  "left_core_hours": round(left / 3600, 2)}
+        total += left
+    return {"workers": int(workers), "by_size": out, "left_core_hours": round(total / 3600, 1),
+            "left_wall_hours": round(total / 3600 / max(1, int(workers)), 1),
+            "said": ("each size's unread seeds priced at the record's own seconds, made on the host that ran it, scaled "
+                     "by the work the seeds read here took against the record's work of them (every run of a seed "
+                     "counted, a run continued past its first length too), where any was read at that size, else as "
+                     "recorded; the chains' seconds alone, the analysis beside them not counted")}
+
+
+__all__ = ["CONTRACT", "COUNTERS", "DIFFERS", "HEALED", "REFUSED", "UNREAD", "VERDICTS", "VERIFIED", "WORDS",
+           "certified", "class_changes", "judged", "made_here", "part_here", "price", "reading", "run_here",
+           "seed_key", "settled_at_both", "words_at"]

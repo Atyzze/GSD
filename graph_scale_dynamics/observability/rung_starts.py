@@ -61,4 +61,22 @@ def per_start_of(summary: dict | None) -> dict | None:
     return out
 
 
-__all__ = ["CONTRACT", "KEPT_CELL", "PER_START", "block", "blocks", "of_measurements", "per_start_of"]
+def sides_of_per_start(per_start: dict | None) -> dict:
+    out: dict = {}
+    more: dict = {}
+    for start, cells in sorted((per_start or {}).items()):
+        if not isinstance(cells, dict):
+            continue
+        side = {key: {"mean": value[0], "se": value[1]} for key, value in sorted(cells.items())
+                if isinstance(value, list) and len(value) == 2 and _number(value[0]) is not None}
+        if start in two_chains.CHAINS:
+            out[start] = side
+        else:
+            more[start] = side
+    if more:
+        out["more_given"] = more
+    return out
+
+
+__all__ = ["CONTRACT", "KEPT_CELL", "PER_START", "block", "blocks", "of_measurements", "per_start_of",
+           "sides_of_per_start"]

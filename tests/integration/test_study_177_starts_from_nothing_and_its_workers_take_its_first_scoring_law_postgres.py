@@ -55,8 +55,10 @@ def test_study_177_starts_from_nothing_and_the_zone_and_depth_workers_take_its_f
         made = state["campaigns"]
         assert state["current"]["law"] == first and state["current"]["of"] == blind[4]
         assert _held(repo, made[focus.SEEDS]) == {first}, "the zone worker runs the law on more seeds"
-        assert len(_held(repo, made[focus.NEIGHBOURS])) == len(state["current"]["points"]) > 40, (
-            "and its neighbours and its terms switched off")
+        assert len(_held(repo, made[focus.NEIGHBOURS])) == len(state["current"]["points"]) == 3, (
+            "and its terms switched off, before its neighbours (1004)")
+        assert state["current"]["rings_owed"] and "class" not in state["current"], (
+            "no run of it yet to class it by, so nothing parks it")
         assert sorted(made) == [focus.NEIGHBOURS, focus.SEEDS] and state["depth_now"] is None, (
             "no depth campaign is made: the push makes its own when a law is pushed, the law in focus is the zone "
             "search's")

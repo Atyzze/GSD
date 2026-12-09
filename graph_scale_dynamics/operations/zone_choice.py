@@ -7,7 +7,8 @@ from graph_scale_dynamics.research import neighbourhood as N
 CONTRACT = "gsd-zone-choice-3"
 CONFIRMED, DENIED, UNMATCHED = "confirmed", "denied", "unmatched"
 CARRIED = "carried"
-STANDING = (CONFIRMED, CARRIED)
+READ = "read"
+STANDING = (CONFIRMED, CARRIED, READ)
 SHOWN = 5
 KNOWN_FIRST = ("P1",)
 JUDGE_N = 4096
@@ -74,7 +75,7 @@ def on_paper(group: dict) -> bool:
 def counts(laws: dict[str, dict]) -> dict[str, int]:
     out = {CONFIRMED: 0, DENIED: 0, UNMATCHED: 0, "controls": 0, "laws": len(laws)}
     for entry in laws.values():
-        if entry.get("verdict") in out or entry.get("verdict") == CARRIED:
+        if entry.get("verdict") in out or entry.get("verdict") in (CARRIED, READ):
             out[entry["verdict"]] = out.get(entry["verdict"], 0) + 1
         if entry.get("control"):
             out["controls"] += 1
@@ -114,13 +115,14 @@ def first(laws: dict[str, dict], *, radius: float, zone_of: dict[str, int] | Non
         why += f"; the next, {_said(rest[0], radius)}, {rest[0]['paper']['verdict']} on paper"
     why += written
     if tally["controls"]:
-        why += f"; {tally['controls']} standing control{'' if tally['controls'] == 1 else 's'} never chosen"
+        why += f"; {tally['controls']} law{'' if tally['controls'] == 1 else 's'} of known answer never chosen here"
     return {"contract": CONTRACT, "radius": float(radius), "chosen": zone, "counts": tally, "groups": found[:SHOWN],
             "paper": [_paper_entry(g) for g in paper], "why": why}
 
 
 def _carried_words(tally: dict) -> str:
-    return f", {tally[CARRIED]} as recorded" if tally.get(CARRIED) else ""
+    return ((f", {tally[CARRIED]} as recorded" if tally.get(CARRIED) else "")
+            + (f", {tally[READ]} read here beside an unverified prior record" if tally.get(READ) else ""))
 
 
 def _paper_entry(group: dict) -> dict:
@@ -128,8 +130,8 @@ def _paper_entry(group: dict) -> dict:
             "paper": group["paper"], "edges": D.edges_words(group["paper"])}
 
 
-def known_first(controls: list[dict], *, done: set[str]) -> dict | None:
-    for label in KNOWN_FIRST:
+def known_first(controls: list[dict], *, done: set[str], labels=KNOWN_FIRST) -> dict | None:
+    for label in labels or ():
         law = next((c for c in controls if c.get("label") == label and c.get("candidate_id") not in done), None)
         if law is None:
             continue
@@ -141,5 +143,5 @@ def known_first(controls: list[dict], *, done: set[str]) -> dict | None:
     return None
 
 
-__all__ = ["CARRIED", "CONFIRMED", "CONTRACT", "DENIED", "JUDGE_N", "KNOWN_FIRST", "STANDING", "UNMATCHED", "counts",
+__all__ = ["CARRIED", "CONFIRMED", "CONTRACT", "DENIED", "JUDGE_N", "KNOWN_FIRST", "READ", "STANDING", "UNMATCHED", "counts",
            "dynamics_of", "first", "groups", "known_first", "on_paper", "term_set"]

@@ -95,8 +95,8 @@ def test_the_decision_records_what_judged_its_step_and_replays():
     unsettled = decide(LAW, BASE + [rung(4096, 2.0, measured=0.01), rung(16384, 3.0, measured=0.01)], SURVEY)
     assert "measured errors" in unsettled.reason and "finite-size tolerance" in unsettled.reason
     inputs = decision_inputs(LAW, rungs, SURVEY)
-    assert inputs["rules_revision"] == E.rules_revision(SURVEY) == E.RULES_REVISION == 782
-    assert decision_inputs(LAW, rungs, Policy())["rules_revision"] == 782, "the clock's revision (782)"
+    assert inputs["rules_revision"] == E.rules_revision(SURVEY) == E.RULES_REVISION == 998
+    assert decision_inputs(LAW, rungs, Policy())["rules_revision"] == 998, "a refused rung read at every size (998)"
     row = json.loads(json.dumps(decision.as_dict() | {"inputs": inputs}, default=str))
     assert replay_matches(row)["matches"], replay_matches(row)
 
@@ -120,7 +120,7 @@ def test_the_stability_score_judges_d_s_steps_by_the_same_rule():
 def test_the_survey_climbs_to_a_million_and_a_salt_never_past_65536():
     assert SURVEY.ladder()[-1] == 1048576 and 4194304 not in SURVEY.ladder()
     assert SURVEY.lane_rungs() == (1048576,) and SURVEY.deep_lane_width(1048576) == 4
-    assert E.rules_revision(SURVEY) == E.RULES_REVISION == 782
+    assert E.rules_revision(SURVEY) == E.RULES_REVISION == 998
     assert SURVEY.salt_share("starts_alike", 4096) == 0.10, "below 16,384 the salt is as it was"
     assert SURVEY.salt_share("starts_alike", 16384) == SURVEY.deep_salt_at_most == 0.005
     assert SURVEY.salt_share("no_finite_dimension", 65536) == 0.0 == SURVEY.salt_share("empty", 262144)
@@ -402,7 +402,7 @@ def test_dec_3_for_shapes_a_shape_read_below_unread_sizes_buys_only_its_one_size
     shaped = {1024: "selects", 4096: "selects"}
     unread = reading({**shaped, 16384: "not_read"}, fates=CUBIC_HOLDS)
     at_16384 = chosen(at_n=16384, next_n=65536)
-    assert E.rules_revision(ONCE) == E.RULES_REVISION == 782
+    assert E.rules_revision(ONCE) == E.RULES_REVISION == 998
     parked = FS.decide(LAW, at_16384, unread, ONCE, BASE)
     assert (parked.action, parked.rule, parked.next_n) == (STOP, FS.SHAPE_UNREAD, None)
     assert parked.rule in PARKING_RULES and parked.rule in G.SALTED_GATES and parked.rule in FS.PARKS

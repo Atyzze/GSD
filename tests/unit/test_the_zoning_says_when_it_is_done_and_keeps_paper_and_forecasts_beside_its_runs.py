@@ -264,7 +264,7 @@ def test_a_law_named_by_its_hex_takes_its_g_number_once_it_has_run(monkeypatch):
 def test_the_plan_carries_the_numbers_of_916():
     assert push.TOP == 10, "the Top page lists the ten deepest laws, not a hundred"
     assert push.BY_THE_OPERATOR == "the operator"
-    assert Z.SURPRISE_TO == 262144 and Z.CONTRACT == "gsd-zone-search-8"
+    assert Z.SURPRISE_TO == 262144 and Z.CONTRACT == "gsd-zone-search-9"
     assert S.scheme("915")["forecaster"] == "persist" and S.scheme("916")["classer"] == "settled"
     with pytest.raises(ValueError):
         S.scheme("999")
