@@ -51,6 +51,11 @@ And:
   the release's journal put the tree back at the build before on the next start (`tools/package_release.py`,
   `restore_from_journal`), and the release was run again whole. Nothing that runs detached outlives a restart; a wait
   is a call that is open.
+* **The repository is read before the first build, where it can be attached.** 1017 to 1025 kept 1016's archive's
+  account of GitHub (871 to 927 on `main`) while `main` held 996, then 1016, a fourth time: the repository was
+  attached only when the operator asked (2026-12-09 07:43), so the lesson that says to start from `main` (the
+  session of 1008 to 1016, below), written on `main` that morning, could not be read. A session that can attach the repository reads `main`'s pages and lessons before it writes a
+  word about GitHub.
 * **A short rehearsal reads what a short run makes.** Ten minutes of 190's design made 96 seeds at N=64 and a dex of no
   law, none having scored; the replay's rehearsal took its runs from the folder's own tables, which the dex is made of,
   and said so.

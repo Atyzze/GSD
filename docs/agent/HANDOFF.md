@@ -306,7 +306,8 @@ Builds go on without them while nothing waits on them.
   996 from `build-996` as #99, 997 to 1016 from `build-1016` as #102 on 2026-12-09 at the operator's word: one
   commit for 997 to 1007, the tree of 1007's archive, and one a build from 1008, each with what `main` gained after
   996's archive kept). The archives of 997 to 1016 carried 996's archive's account of GitHub until then; `main` holds
-  the corrected pages, so a context starts from `main`.
+  the corrected pages, so a context starts from `main`. 1017 to 1025 go up from `build-1025` as #103 (2026-12-09,
+  one commit a build, each with what `main` gained beside 1016's archive kept).
 
 ## Where everything else lives
 

@@ -44,6 +44,16 @@ twenty minutes each); a class's own zone search (1022: its PostgreSQL tests, the
 replay on a record of the host's (1023: a rehearsal's records here); the merge (1024: fixtures). The first bundle of
 1017 or later says how the first three run on the host; the merge is read when 191's dex arrives.
 
+## On GitHub
+
+1017 to 1025 were made from 1016's archive before the repository was attached; their pages kept that archive's
+account of GitHub (871 to 927 on `main`, 928 to 937 open) while `main` held 996, then 1016 (#102, merged on
+2026-12-09 at 06:42Z). At the operator's ask (07:43: "Can you update github too please") they went up together as
+`build-1025` on `main` at 1016: one commit a build, each the build's released tree with what `main` gained beside
+1016's archive kept (`import/README.md`, the lessons and history of 983 to 1016 on GitHub, the GitHub accounts in
+the notes of 984, 990, 996 and 1016, and the account of GitHub in HANDOFF and NEXT_BUILD), the pages' account of
+GitHub mended on top, as #103.
+
 ## The tests
 
 No test changed: the documents' tests hold the plan's links, the read-first set's size and the next build's name.

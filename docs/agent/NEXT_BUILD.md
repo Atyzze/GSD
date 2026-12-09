@@ -8,9 +8,9 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1025.md` whole**,
 `docs/build_notes/BUILD1017_NOTES.md` to `BUILD1025_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1025 are made; 871 to 1016 are on `main`: 985 to 990 merged from `build-990` as #98, 991 to 996 from
-`build-996` as #99, 997 to 1016 from `build-1016` as #102 on 2026-12-09 (one commit for 997 to 1007, the tree of
-1007's archive, then one commit a build); 1017 to 1025 go up on `build-1025`, one commit a build. **Start from
+871 to 1025 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
+`build-996` as #99, 997 to 1016 from `build-1016` as #102 (one commit for 997 to 1007, the tree of 1007's archive,
+then one commit a build), 1017 to 1025 from `build-1025` as #103 on 2026-12-09 (one commit a build). **Start from
 `main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and
 history of 983 to 1016 on GitHub, the GitHub accounts in the notes of 984, 990, 996 and 1016). A build goes up as
 its own branch and pull request once its gate passes.
