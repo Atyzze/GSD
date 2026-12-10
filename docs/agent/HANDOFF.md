@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1032
+# Handoff: the state of GSD at build 1033
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-09 15:19: study 191, the
 merge, on 1026 since 11:44Z, dex 190 confirmed whole and dex 187 read in but not run, which 1027 mends; study 190
@@ -68,7 +68,9 @@ campaign one way (`campaign_laws.put`) (1030). Every dex is written in contract 
 page says the heal whole, each unread seed of a record with why (`heal.unread_why`); an upload is kept beside the
 focus's trimmed events (1031). How few rules tell the classes: a tree over each law's own numbers, held out on five
 folds, each start's word alone too, kept at every write and drawn on the Dex page (`research/compression.py`,
-`tools/class_rules.py`) (1032). A study is a number (1007): 191, once the heal of
+`tools/class_rules.py`) (1032). The early gate replayed on 190 and 191 and measured in every dex since, holding
+nothing: much to spare (39% of 190's hours at 4,096 and above) at a miss in 30 laws held, 9 behaviours never seen;
+what missed nothing spares 1% (`research/early_gate.py`, `tools/early_gate.py`) (1033). A study is a number (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
@@ -81,7 +83,7 @@ operator (decision 1 of 21:16). Study 190 stopped, its bundle of 07:21:32Z its f
 **The plan from here: `docs/agent/PLAN_1031.md`** (approved 2026-12-09 21:16, "Continue as recommended. The 4 builds
 as described here."): 1031 191 closed and every dex in contract 4 (made); 1032 the compression reading; 1033 the
 dynamic gate, replayed on 190 and 191 first; 1034 the handover, with study 192 starting empty and 191's dex in contract
-4 added by the operator later. 1032 made: the compression reading. What 1026 planned and what of it is left: `docs/agent/PLAN_1026.md` and the last section
+4 added by the operator later. 1032 made: the compression reading. 1033 made: the early gate, measured only. What 1026 planned and what of it is left: `docs/agent/PLAN_1026.md` and the last section
 of `PLAN_1031.md`; 1017 to 1025 as made: `docs/agent/PLAN_1016.md`.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
@@ -95,7 +97,7 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1032 made; 1033 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1031.md`).
+**The first message of a new session**: one sentence on where the plan stands (1033 made; 1034 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1031.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -318,7 +320,7 @@ Builds go on without them while nothing waits on them.
 * **The pull requests**: 902 to 1025 are merged, as #44 to #99, #102 and #103 (985 to 990 from `build-990` as
   #98, 991 to 996 from `build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from
   `build-1025` as #103, both on 2026-12-09 at the operator's word, each with what `main` gained beside the
-  archive before kept). 1026 to 1032 go up from `build-1034` as #104 (2026-12-10, one commit a build, each the
+  archive before kept). 1026 to 1033 go up from `build-1034` as #104 (2026-12-10, one commit a build, each the
   build's released tree with what `main` gained beside 1025's archive kept); a context starts from `main`.
 
 ## Where everything else lives

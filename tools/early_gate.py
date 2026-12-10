@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from graph_scale_dynamics.operations import dex as D  # noqa: E402
+from graph_scale_dynamics.research import early_gate as G  # noqa: E402
+
+
+def rows_of(path: str) -> list[dict]:
+    found = Path(path)
+    if found.is_dir() and (found / "tables" / "runs.ndjson.gz").exists():
+        return G.rows_of_bundle(found)
+    part = D.read_part(found)
+    dex = D.merge([part], science=dict(part.get("science") or {}),
+                  made_by={"study": part.get("study"), "folder": "tools/early_gate.py"})
+    return G.rows_of_dex(D.with_classes(D.with_trails(dex)))
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(prog="tools/early_gate.py")
+    parser.add_argument("read", nargs="+", help="a study bundle's folder (every law's words) or a dex")
+    parser.add_argument("--json", help="write every reading to this file")
+    args = parser.parse_args(argv)
+    found = {}
+    for path in args.read:
+        reading = G.reading(rows_of(path))
+        found[D.name_of(path)] = reading
+        print(f"{D.name_of(path)}: {reading['said']}")
+        for one in reading["settings"]:
+            print(f"  {one['key']:>12} {one['hits']:>3} laws {one['agree']:.0%} alike: held {one['held']:>5,} "
+                  f"({one['held_share']:.0%}), {one['spared']:.0%} of the hours spared, {one['misses']:>3} missed, "
+                  f"{one['hidden_words']} words hidden")
+        for miss in reading["chosen"]["missed"]:
+            print(f"  missed {miss['law'][:16]}: told {'|'.join(miss['told'])}; read {'|'.join(miss['read'])}")
+    if args.json:
+        Path(args.json).write_text(json.dumps(found, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

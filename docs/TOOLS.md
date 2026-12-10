@@ -478,6 +478,21 @@ at every write (`dex_written`'s `compression`), drawn under the classes on the D
 
     python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--most 48] [--json <file>]   # 13 s on dex 191
 
+## tools/early_gate.py
+
+The early gate replayed (1033, `graph_scale_dynamics/research/early_gate.py`, `gsd-early-gate-1`; the operator,
+2026-12-09 20:03: "after enough hits, we should try and make a dynamic gate for those kind of chains to see if there
+is to gain from pre filtering them without filtering out the potential others"). For a study bundle's folder it reads
+every law at N=256, 1,024 and 4,096 from report 28 (`class_prediction.words_of_bundle`) and the hours of its runs at
+4,096 and above (`tables/runs.ndjson.gz`); for a dex, the dex's own readings. Laws taken in the order their 4,096
+reading came, it says for each pattern (the words at 1,024; at 256 and 1,024; those in the law's term set) and each
+setting (laws to settle a pattern, the share alike) the laws the gate would have held at 1,024, the hours spared, the
+held laws that read otherwise at 4,096 (misses) and the words no law let on showed (hidden), with the misses of the
+chosen setting. Its let-through is the one rule's die (`gates.die`). The folder's dex carries the reading at every
+write (`dex_written`'s `early_gate`), drawn on the Dex page; measured only, it holds nothing.
+
+    python3 tools/early_gate.py <bundle folder or dex>... [--json <file>]   # minutes on 190's bundle (2,936 laws), 12 s on dex 191
+
 ## tools/class_reading.py
 
 Reading B of 945, what a class is (contract `gsd-class-reading-1`; criterion

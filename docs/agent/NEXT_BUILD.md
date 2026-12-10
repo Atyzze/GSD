@@ -1,16 +1,16 @@
-# The next build is 1033
+# The next build is 1034
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1033, the dynamic gate
+## Where to begin: 1034, the handover with study 192 from empty
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1031.md` whole**,
-`docs/build_notes/BUILD1026_NOTES.md` to `BUILD1032_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1032 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
+`docs/build_notes/BUILD1026_NOTES.md` to `BUILD1033_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
+871 to 1033 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
 `build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from `build-1025` as #103 (merged
-on 2026-12-09); 1026 to 1032 go up from `build-1034` as #104, one commit a build. **Start from `main`**, not
+on 2026-12-09); 1026 to 1033 go up from `build-1034` as #104, one commit a build. **Start from `main`**, not
 from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and history of
 each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its gate
 passes.
@@ -19,27 +19,32 @@ passes.
 of 21:16); its bundle of 18:56:03Z and its folder's dex of 18:49:34Z read at 1030's session (`docs/agent/PLAN_1031.md`,
 "What 191's reading said"); not in the tree. Study 190 stopped; study 189 on 998.
 
-**1032 made** (`docs/build_notes/BUILD1032_NOTES.md`): how few rules tell the classes (`research/compression.py`,
-`tools/class_rules.py`, the Dex page under the classes): in dex 190 each start's word is told for 90% of the
-laws by 3 to 7 rules over 13 terms (81 to 89% held out); the eight-word class needs a rule for each of its
-singletons; 191's 265 classed laws come from 86 zones. **1031 made**: every dex is written in contract 4, the dex of each start
-(`dex.WRITTEN_AS`); the Dex page's register says the heal whole, each record seed's verdict by size and why an unread
-seed is unread (`heal.unread_why`); an upload is kept beside the focus's last 200 events (`focus_route.UPLOADS`).
-1030: a seed runs once whichever campaign asks (`kept_runs`). 1029: the Dex page is the register, with the merge.
+**1033 made** (`docs/build_notes/BUILD1033_NOTES.md`): the early gate (`research/early_gate.py`,
+`tools/early_gate.py`, the Dex page under the compression), measured only. On 190's bundle a pattern of 50 laws 98%
+alike at 4,096 would have held 1,303 laws at 1,024, sparing 39% of the hours at 4,096 and above, and missed 43, 9 of
+their words seen in no law let on; the words at 256 and the term set hold less and miss as often per law held. The
+setting that missed nothing on 190 and 191 (`early_gate.CHOSEN`: the words at 256 and 1,024 in the term set, 50 laws
+all alike) spares 1%; chosen on them, it is tested on 192's own laws. **1032 made**: how few rules tell the classes
+(`research/compression.py`). **1031 made**: every dex in contract 4; the heal said whole.
 
-**1033** (`docs/agent/PLAN_1031.md`, its third row): the dynamic gate. Once a class has enough hits, a law whose
-early readings match it (its starts' words at the smaller sizes, and the compression's rules over its own numbers,
-`research/compression.py`) runs only to the size where its class settles; a let-through share always runs whole to
-check the prediction; the runs saved go to laws no rule predicts and to finer coupling steps inside the
-best-compressing branches. Replayed on 190's bundle and 191's first: what it would have saved, and what it would have
-missed. *Done when* the replay is in the notes; it is on in 192 only if the replay misses nothing (decision 3 of
-21:16), else measured only. The gate's machinery exists: the let-through rule (`decisions/gates.py`, frozen: read,
-not edited) and the gate trees (`research/gate_tree.py`).
+**1034** (`docs/agent/PLAN_1031.md`, its fourth row): the handover, with study 192 from empty. 192 is the default
+explore: 190's blind design (189's grid, starts, ladder, budgets and gates) on four new search seeds, no dex in the
+import folder at its start, the register empty and its classes its own; the operator uploads
+`dex_191v4_2026-12-09T18-49-34Z` on the Dex page when they choose. Its design and criterion committed before any
+start, as 191's were (`resources/readings/study_192_design.json`, `study_192_criterion.json`, `studies.json`, the
+committed-readings fixture), its predictions the read-in kept (191's M1), the merge (M5), the fleet (M6), what 192
+found by itself of dex 191 at the upload (by each class's eight words, the laws in them and since when), and the early
+gate's chosen setting missing no law of 192's own. A reader of its own, run dry on 191's bundle and
+dexes; a PostgreSQL test that 192 starts blind from an empty register and reads the dex uploaded while it runs; the
+sandbox started once. Then the handover: a plan for the next context beside `PLAN_1031.md` (what 192 is to answer, what
+is left: the blind draw said once, predicting before running, Top takes Explorer, recording along live runs, a
+packing pre-check, the constants in one home, the push's `kept_runs` fold), this page for 1035, and the five
+minutes of `HANDOFF.md`. *Done when* a cold context could start at 1035 from the tree alone.
 
-**The first message of a new session**: say in one sentence where the plan stands (1032 made; 1033 in hand), and ask
+**The first message of a new session**: say in one sentence where the plan stands (1033 made; 1034 in hand), and ask
 by name for what waits on the operator (`docs/agent/PLAN_1031.md`): 191's last bundle and dex if 191 has stopped.
 
-## The plan from 1033
+## The plan from 1034
 
 `docs/agent/PLAN_1031.md` in full: four builds to the handover, the four decisions of 21:16, what is left for the
 next context. What 1026 planned: `docs/agent/PLAN_1026.md`; 1017 to 1025: `docs/agent/PLAN_1016.md` and the notes.
@@ -49,7 +54,7 @@ next context. What 1026 planned: `docs/agent/PLAN_1026.md`; 1017 to 1025: `docs/
 | 1026 to 1030 | 191 ready and run; its first problems fixed; one merge rule; the Dex page the register; a seed run once | made |
 | 1031 | **191 closed, v4 by default**: every dex in contract 4; the heal said whole | made |
 | 1032 | **The compression reading** | made |
-| 1033 | **The dynamic gate**, replayed on 190 and 191 first | the replay in the notes; on in 192 only if it misses nothing |
+| 1033 | **The early gate**, replayed on 190 and 191, measured | made |
 | 1034 | **The handover, with study 192 from empty** | a cold context starts at 1035 |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only

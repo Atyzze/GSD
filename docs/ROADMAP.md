@@ -342,6 +342,13 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1033: the early gate, replayed and measured.** A law held at N=1,024 when the laws of its pattern before it
+read alike at 4,096 (`research/early_gate.py`, `tools/early_gate.py`, the Dex page), its let-through the one rule's
+die: on 190's bundle, a pattern of 50 laws 98% alike spares 39% of the hours at 4,096 and above and misses 43 of the
+1,303 laws it holds, 9 of their words seen nowhere else; a finer pattern (the words at 256, the term set) holds less
+and misses as often per law held. The one setting that missed nothing on both 190 and 191 spares 1%; chosen on them,
+it is measured in 192, holding nothing (decision 3 of 21:16). **Next**: 1034, the handover with 192 from empty.
+
 **Made, 1032: how few rules tell the classes.** A tree over each law's own numbers, grown best leaf first and held
 out on five folds, says how many rules tell a dex's classes and each start's word (`research/compression.py`,
 `tools/class_rules.py`, the Dex page): in dex 190 each start's word is told for 90% of the laws by 3 to 7 rules

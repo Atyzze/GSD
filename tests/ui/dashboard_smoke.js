@@ -5568,6 +5568,15 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
                       '<b>C4</b> 61 of 62 laws (95% of its class) by 2 conditions']) {
     if (!pressed.includes(want)) throw new Error(`the compression is not said: "${want}" in ${pressed.slice(pressed.indexOf('mapCompression') - 30, pressed.indexOf('mapCompression') + 1500)}`);
   }
+  map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { early_gate: { contract: 'gsd-early-gate-1', mode: 'measured', rule: 'a law\'s eight words at N=1,024',
+    said: '257 laws read at N=1,024 and at 4,096; the gate would have held 13 laws (5%) and missed none; measured only, the gate holds nothing',
+    settings: [{ key: '1024', hits: 20, agree: 0.97, held: 38, spared: 0.08, misses: 0, hidden_words: 0 }, { key: '256 and 1024', hits: 50, agree: 0.98, held: 13, spared: 0.03, misses: 2, hidden_words: 1 }],
+    chosen: { missed: [{ law: 'e983637bc1de874a4403bfee57a5721f', class: 'C9', told: ['dark', 'dark'], read: ['full', 'dark'] }] } } }) }));
+  const gated = getElementById('mapRegister').innerHTML;
+  for (const want of ['id=mapEarlyGate', '<b>The early gate, measured</b>: 257 laws read at N=1,024 and at 4,096', 'measured only, the gate holds nothing',
+                      '<td>the words at 256 and 1024</td><td>50</td><td>98%</td><td>13</td><td>3%</td><td>2</td><td>1</td>', '<code>e983637bc1de874a</code> C9: told dark | dark; read full | dark']) {
+    if (!gated.includes(want)) throw new Error(`the early gate is not said: "${want}" in ${gated.slice(gated.indexOf('mapEarlyGate') - 30, gated.indexOf('mapEarlyGate') + 1500)}`);
+  }
   const sync = getElementById('mapSync').innerHTML;
   for (const want of ['<code>dex_190_2026-12-09T07-20-07Z</code> as recorded: 482 of 482 judged, done', '<code>dex_187_2026-12-06T21-43-59Z</code> unverified prior: 112 of 376 judged, under way']) {
     if (!sync.includes(want)) throw new Error(`each dex's own check is not said under its phase: "${want}" in ${sync.slice(0, 1500)}`);

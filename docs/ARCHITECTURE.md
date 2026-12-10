@@ -1769,6 +1769,16 @@ grows a tree best leaf first (`grow`, Gini, `LEAST_LAWS` 2, up to `MOST_RULES` 4
 condition, `by_class` each class's laws per rule; the same for each start's word. `dex._write_folder` keeps it in
 `dex_written` (`dex.compression_of`, `compression.of_dex`: the laws with each start, the zones without; a reading that
 cannot be made is said, never raised), drawn by the register panel (`compressionBlock`).
+**The early gate, measured** (1033, `research/early_gate.py`). `early_gate.replay` takes laws in the order their
+4,096 reading came, each with its words at 256, 1,024 and 4,096 and its term set (`terms_of`), and reads a pattern
+(`pattern_of`, one of `KEYS`); once a pattern has `hits` laws let on, `agree` of them alike, it would hold a law of it
+unless the one die lets it through (`let_through`: `gates.die`, gate `early_word`, at `gates.TESTING_SHARE`, or
+`CONFIRMED_SHARE` after `CONFIRM_AFTER` let on read as told, `share_of`); it learns from laws let on alone, and counts
+the held laws that read otherwise (misses) and the 4,096 words only held laws show (hidden). `reading` replays
+`SETTINGS` for each key; `CHOSEN` is the setting that missed nothing on 190 and 191. `rows_of_dex` reads a dex's own
+readings (`dex_groups.readings_by_law`, `schemes.conditions` at each size), `rows_of_bundle` every law of a bundle
+(`class_prediction.words_of_bundle`, `tables/runs.ndjson.gz`). `dex._write_folder` keeps it in `dex_written`
+(`dex.early_gate_of`), drawn by the register panel (`earlyGateBlock`). Measured only: nothing the fleet runs reads it.
 **Every dex in contract 4; the heal said whole** (1031). `dex.write` writes `dex.WRITTEN_AS` (`gsd-dex-4`, the
 rooted 3 with each start's table, 1021) unless a contract is named, so a folder's dex at every write and every press
 carry each start's verdict; every reader took contract 4 since 1021. `dex.healed_at_write` reads the read-in's bounds

@@ -1,6 +1,6 @@
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc;
-  let data=null, note='', uploadNote='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, compressionOpen=false, pendingTicks={}, mergeTicks={own:true}, offsetMs=0, ticking=false;
+  let data=null, note='', uploadNote='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, compressionOpen=false, earlyGateOpen=false, pendingTicks={}, mergeTicks={own:true}, offsetMs=0, ticking=false;
   const num=v=>Number(v).toLocaleString('en-US');
   const size=v=>v==null?'not yet':num(v);
   const radiusText=r=>{const x=Number(r);return x<1e-3?x.toExponential(0):String(x)};
@@ -483,7 +483,15 @@
     const starts=Object.entries(laws.starts||{}).map(([start,r])=>`<span class=map-compression-start title="${esc(num(r.words))} words; the most common alone ${esc(pct(r.most_common))}">${esc(START_NAME[start]||start)}: ${r.needed?`${esc(num(r.needed.rules))} rules, ${esc(pct(r.needed.held_out))} held out`:'90% not reached'}</span>`).join(' \u00b7 ');
     const branches=(laws.branches||[]).map(b=>`<li><b>${esc(b.class)}</b> ${esc(num(b.right))} of ${esc(num(b.laws))} laws (${esc(pct(b.of_class))} of its class) by ${esc(num(b.conditions))} condition${+b.conditions===1?'':'s'}: <span class=muted>${esc(b.rule)}</span></li>`).join('');
     return `<details class=map-compression id=mapCompression${compressionOpen?' open':''}><summary title="${esc(c.rule||'')}"><b>How few rules tell the classes</b>: ${esc(laws.said||'')}</summary><div class=muted>one law of each zone, so a searched zone's near copies count once: ${esc(zones.said||'')}</div>${curve}${starts?`<div>each start's word, the rules for 90% of the laws: ${starts}</div>`:''}${branches?`<div>the branches that tell the most laws a condition, to probe next:</div><ol>${branches}</ol>`:''}</details>`}
-  function registerPanel(d){return doingRows(d)+registerClasses(d)+compressionBlock(d)+healBlock(d)+mergeBlock(d)}
+  function earlyGateBlock(d){
+    const g=d&&d.dex&&d.dex.early_gate;
+    if(!g)return '';
+    if(g.failed)return `<div class="warn map-early-gate" id=mapEarlyGate>the early gate could not be read: ${esc(g.failed)}</div>`;
+    const pct=v=>v==null?'-':`${Math.round(100*(+v))}%`;
+    const rows=(g.settings||[]).map(s=>`<tr><td>the words at ${esc(s.key)}</td><td>${esc(num(s.hits))}</td><td>${esc(pct(s.agree))}</td><td>${esc(num(s.held))}</td><td>${esc(pct(s.spared))}</td><td>${esc(num(s.misses))}</td><td>${esc(num(s.hidden_words))}</td></tr>`).join('');
+    const missed=((g.chosen||{}).missed||[]).map(m=>`<li><code>${esc(String(m.law||'').slice(0,16))}</code>${m.class?` ${esc(m.class)}`:''}: told ${esc((m.told||[]).join(' | '))}; read ${esc((m.read||[]).join(' | '))}</li>`).join('');
+    return `<details class=map-early-gate id=mapEarlyGate${earlyGateOpen?' open':''}><summary title="${esc(g.rule||'')}"><b>The early gate, measured</b>: ${esc(g.said||'')}</summary><table class="dex-groups map-early-gate-table"><thead><tr><th>pattern</th><th>laws to settle</th><th>alike</th><th>held</th><th>hours spared</th><th>missed</th><th>words hidden</th></tr></thead><tbody>${rows}</tbody></table>${missed?`<div>the laws the chosen gate would have missed:</div><ul>${missed}</ul>`:''}</details>`}
+  function registerPanel(d){return doingRows(d)+registerClasses(d)+compressionBlock(d)+earlyGateBlock(d)+healBlock(d)+mergeBlock(d)}
   function render(d){
     data=d||data;
     const put=(id,html)=>{const el=document.getElementById(id);if(el)SYS.patchHtml(el,html)};
@@ -499,6 +507,7 @@
     {const el=document.getElementById('dexUniversality');if(el)universalityOpen=!!el.open}
     {const el=document.getElementById('dexFound');if(el)foundOpen=!!el.open}
     {const el=document.getElementById('mapCompression');if(el)compressionOpen=!!el.open}
+    {const el=document.getElementById('mapEarlyGate');if(el)earlyGateOpen=!!el.open}
     const at=Date.parse(String((data&&data.zone_now&&data.zone_now.at)||''));if(isFinite(at))offsetMs=Date.now()-at;
     if(!typing)put('mapControls',controls(data));
     put('mapSync',syncPanel(data));put('mapRegister',registerPanel(data));put('mapGroups',groupsPanel(data));put('mapCurrent',current(data));put('mapWorking',working(data));put('mapRegions',regions(data));put('mapPush',pushList(data));put('mapQueue',queue(data));put('mapFocusList',listTable(data,'focus'));put('mapPushEnded',pushEnded(data));put('mapDone',done(data));put('mapRunOn',runOn(data));put('mapSeed',dexCheck(data)+seeds(data));
@@ -559,7 +568,7 @@
     root.addEventListener('change',e=>{if(e.target&&e.target.id==='mapUploadFile'){const file=e.target.files&&e.target.files[0];e.target.value='';upload(file);return}if(e.target&&e.target.classList&&e.target.classList.contains('map-import-tick'))pendingTicks[e.target.getAttribute('data-import-name')]=!!e.target.checked;if(e.target&&e.target.classList&&e.target.classList.contains('map-merge-tick')){if(e.target.hasAttribute('data-merge-own'))mergeTicks.own=!!e.target.checked;else mergeTicks[e.target.getAttribute('data-merge-name')]=!!e.target.checked;const el=document.getElementById('mapRegister');if(el&&data)SYS.patchHtml(el,registerPanel(data))}})}
   const resource=SYS.liveResource({endpoint:'/api/focus',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
   const refresh=resource.refresh;
-  window.GSD_MAP={refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,registerPanel,mergeBlock,doingRows,registerClasses,healBlock,compressionBlock,get mergeTicks(){return mergeTicks},parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
+  window.GSD_MAP={refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,registerPanel,mergeBlock,doingRows,registerClasses,healBlock,compressionBlock,earlyGateBlock,get mergeTicks(){return mergeTicks},parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
 })();
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP;

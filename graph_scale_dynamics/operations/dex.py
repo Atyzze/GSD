@@ -1212,6 +1212,11 @@ def compression_of(dex: dict) -> dict:
     return compression.of_dex(dex)
 
 
+def early_gate_of(dex: dict) -> dict:
+    from graph_scale_dynamics.research import early_gate
+    return early_gate.of_dex(dex)
+
+
 def heal_said(log: dict) -> dict:
     return {key: log.get(key) for key in ("record", "record_study", "folder", "seeds", "by_size", "law_verdicts",
                                           "differs_count", "zero_temperature_longer_here", "unread", "at")
@@ -1367,6 +1372,7 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
                                     "seeds": seeds_read(repo), "steps": dict(done),
                                     "held_back": dex.get("held_back") or {}, "since": DH.since(written),
                                     "class_table": class_rows(dex), "compression": compression_of(dex),
+                                    "early_gate": early_gate_of(dex),
                                     "heals": [heal_said(log) for log in full.get("heals") or []],
                                     "classes_in_order": DH.classes_in_order(found_history)}, sort_keys=True))
     step(None, "kept")
@@ -1558,7 +1564,7 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
     return done
 
 
-__all__ = ["CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
+__all__ = ["CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "early_gate_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
            "class_groups", "class_radius", "document", "files", "folder_id", "healed_at_write", "held_now",
            "is_dex_path", "keep",
            "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",

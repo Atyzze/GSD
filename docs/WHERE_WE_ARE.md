@@ -1,4 +1,4 @@
-# Where we are, at build 1032
+# Where we are, at build 1033
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -71,7 +71,7 @@ zones; a dex of your host and science read in with no law run again; a law read 
 ## What comes next
 
 1. **1026 to 1031, the merge done**: the upload and each dex's own read-in; a dex read in later keeps its workers; the heal at every write; one merge rule; the Dex page as the register with a merge button; a seed run once whichever campaign asks; every dex written in contract 4, the dex of each start, and the heal said whole on the Dex page, each unread seed with why.
-2. **1032, how few rules tell the classes**: in dex 190 each start's word is told for 90% of the laws by 3 to 7 rules over its 13 terms, and for 81 to 89% of laws held out; the eight-word class does not compress so (each class seen once needs a rule of its own), and 191's 265 classed laws come from 86 zones, 35 classes of them, 25 seen once: how many behaviours there are is not settled yet. **The plan of 21:16** (`docs/agent/PLAN_1031.md`): 1033 the dynamic gate, a law predicted early into a class with enough hits run only to where its class settles, replayed on 190 and 191 first; 1034 the handover, with study 192 starting empty and a reader saying how much of 191's dex it found on its own. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+2. **1032, how few rules tell the classes**: in dex 190 each start's word is told for 90% of the laws by 3 to 7 rules over its 13 terms, and for 81 to 89% of laws held out; the eight-word class does not compress so (each class seen once needs a rule of its own), and 191's 265 classed laws come from 86 zones, 35 classes of them, 25 seen once: how many behaviours there are is not settled yet. **1033, the early gate**: holding at N=1,024 a law whose early words 50 laws before it had shown 98% alike at 4,096 would have spared 39% of 190's hours there and missed 43 of the 1,303 laws held, 9 behaviours never seen; a finer pattern holds less and misses as often; what missed nothing on 190 and 191 spares 1%, so 192 measures it and holds nothing. **Next** (`docs/agent/PLAN_1031.md`): 1034 the handover, with study 192 starting empty and a reader saying how much of 191's dex it found on its own. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 
