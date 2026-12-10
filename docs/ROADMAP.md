@@ -342,6 +342,13 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1031: 191 closed, every dex in contract 4.** A folder's dex and every press are written as the dex of each
+start (`dex.WRITTEN_AS`, `gsd-dex-4`); the Dex page's register says each record healed at the last write seed by
+seed, by size, and why each unread seed is unread (`heal.unread_why`); an upload is kept beside the focus's last 200
+events, which had dropped 191's. 191 healed dex 187 as far as its design reaches (`docs/agent/PLAN_1031.md`).
+**Next** (the plan of 21:16): 1032 the compression reading, 1033 the dynamic gate, 1034 the handover with 192 from
+empty.
+
 **Made, 1030: a seed runs once, whichever campaign asks.** A run whose twin (the same law, size, seed and chains) is
 done and measured in another campaign is written into the campaign that asks as its own, with its chains and its
 measurement, and never run or analysed again; a run asked while its twin is in flight is kept once the twin is measured

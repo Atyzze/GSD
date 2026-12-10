@@ -824,6 +824,14 @@ folder; the panel says the last one made, its laws and classes, how many of each
 by their words, and what was kept apart as unverified prior. One merge at a time. Whether moment 2's
 best-of-two dex is the folder's own or one pressed here is 1032's to say.
 
+**The heal on the Dex page, and the dex in contract 4** (1031). Under "The register", each record read in as
+unverified prior says what the folder's last write found of it: its seeds verified, healed, differing, refused and
+unread at each size, and why each unread seed is unread (its law stopped below that size here; above the size the
+read-in reads to; beyond the seeds a read-in takes; its law never ran here; or to come). Every dex a folder writes,
+and every merge, is now the dex of each start (contract 4); a dex of an older contract is read as before, and
+`tools/dex.py convert --to 4` converts one by hand. Study 191 is stopped on the operator's word of 21:16, its
+folder kept.
+
 **Study 191, the merge** (1026, moment 1 of `docs/agent/PLAN_1026.md`). On 1026, with study 190 stopped, in a new
 folder: `uv run python main.py run --allow-host <host> --study 191`. It draws blind on 190's design and four new search
 seeds; nothing in `import/` at the start. At about 30 minutes upload `dex_190_2026-12-09T07-20-07Z.tar.zst` on the Dex

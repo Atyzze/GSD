@@ -32,8 +32,11 @@ def _utc(text) -> datetime | None:
 
 def uploads_of(focus: dict | None) -> list[dict]:
     from graph_scale_dynamics.operations import dex as D
-    return [{"name": D.name_of(event["uploaded"]), "at": event.get("at")}
-            for event in (focus or {}).get("events") or [] if isinstance(event, dict) and event.get("uploaded")]
+    found: dict[str, dict] = {}
+    for event in [*((focus or {}).get("uploads") or []), *((focus or {}).get("events") or [])]:
+        if isinstance(event, dict) and event.get("uploaded"):
+            found.setdefault(D.name_of(event["uploaded"]), {"name": D.name_of(event["uploaded"]), "at": event.get("at")})
+    return sorted(found.values(), key=lambda upload: str(upload.get("at") or ""))
 
 
 def m1(focus: dict | None) -> dict:

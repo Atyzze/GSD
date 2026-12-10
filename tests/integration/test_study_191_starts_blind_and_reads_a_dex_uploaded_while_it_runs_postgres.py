@@ -44,6 +44,12 @@ def test_191_draws_blind_from_an_empty_folder_and_reads_a_dex_uploaded_later_to_
         assert [f["bundle"] for f in found] == [D.name_of(dropped)] and found[0]["laws_added"] == 2
         state = focus.load(repo)
         assert register.latest(state)["mode"] == register.PRIOR
+        from graph_scale_dynamics.services.api import focus_route as FR
+        assert FR.note_upload(repo, {"name": D.name_of(dropped) + ".tar.zst", "bytes": 10, "kind": "dex"})
+        noted = focus.load(repo)
+        noted["events"] = [{"at": "later", "law": "x"}] * 200
+        assert [u["uploaded"] for u in noted[FR.UPLOADS]] == [D.name_of(dropped) + ".tar.zst"], (
+            "an upload is kept beside the events, which keep only their last 200")
         seeded = repo.campaign(study_seed.campaign_of(state))
         assert seeded["spec"]["study_design"]["kind"] == "seed" and seeded["spec"]["study_design"]["verify_to"] == 16384
         assert seeded["spec"]["budgets"]["max_n"] == 16384, (

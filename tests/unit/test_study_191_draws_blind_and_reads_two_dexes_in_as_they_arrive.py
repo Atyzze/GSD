@@ -58,3 +58,15 @@ def test_the_reader_reads_a_bundle_of_another_study_without_judging_it(tmp_path)
     assert found["judged"] is False and found["said"].startswith("this bundle is study 190's")
     assert found["predictions"]["M1"]["holds"] is True and "70 s after its upload" in found["predictions"]["M1"]["read"]
     assert found["predictions"]["M2"]["holds"] is None and found["predictions"]["M5"]["holds"] is None
+
+
+def test_an_upload_is_read_where_the_focus_keeps_it_after_its_last_200_events_have_moved_on():
+    from tools import study_191_reading as R
+    kept = {"uploads": [{"at": "2026-12-09T12:14:03Z", "uploaded": "dex_190_x.tar.zst"}],
+            "events": [{"at": "2026-12-09T18:49:57Z", "law": "S191-C8-G2887"}] * 200,
+            "seeded": [{"bundle": "dex_190_x", "at": "2026-12-09T12:14:04Z", "selected": True, "laws": {}}]}
+    assert R.uploads_of(kept) == [{"name": "dex_190_x", "at": "2026-12-09T12:14:03Z"}]
+    found = R.m1(kept)
+    assert found["holds"] is True and "1 s after its upload" in found["read"]
+    both = dict(kept, events=[{"at": "2026-12-09T12:14:03Z", "uploaded": "dex_190_x.tar.zst"}])
+    assert len(R.uploads_of(both)) == 1, "an upload kept in both places is one upload"

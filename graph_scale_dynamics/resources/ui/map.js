@@ -463,7 +463,18 @@
       ['export',w.writing&&w.writing.step?'live':'',w.writing&&w.writing.step?`writing the dex, step ${esc(w.writing.index)} of ${esc(w.writing.of)}: ${say(w.writing.words)}`:w.path?`the last dex written ${esc(SYS.clockLocal(w.utc,{date:true,seconds:true}))}: <code>${esc(String(w.path).split('/').pop())}</code>`:'no dex written yet'],
       ['merge',w.pressing?'live':'',w.pressing?`pressing ${esc((w.pressing.parts||[]).join(' + '))}`:mergedText(w.pressed)]];
     return `<table class=dex-doing id=mapRegisterDoing><tbody>${rows.map(([what,cls,text])=>`<tr class="dex-doing-${esc(what.replace(/\s+/g,'-'))}"><th>${esc(what)}</th><td class="${cls}">${text}</td></tr>`).join('')}</tbody></table>`}
-  function registerPanel(d){return doingRows(d)+registerClasses(d)+mergeBlock(d)}
+  const HEAL_VERDICTS=['verified','healed','differs','refused','unread'];
+  function healBlock(d){
+    const logs=(d&&d.dex&&d.dex.heals)||[];
+    if(!logs.length)return '';
+    return logs.map(h=>{
+      const sizes=Object.keys(h.by_size||{}).sort((a,b)=>+a-+b),u=h.unread||{},why=Object.keys(u.reasons||{}),words=u.words||{};
+      const total=k=>sizes.reduce((a,n)=>a+(+((h.by_size[n]||{})[k])||0),0);
+      const head=`<b>${esc(h.record||'the record')}</b> at the last write: ${esc(num(h.seeds||0))} seeds of the record, ${HEAL_VERDICTS.map(k=>`${esc(num(total(k)))} ${esc(k)}`).join(', ')}${+h.zero_temperature_longer_here?` \u00b7 ${esc(num(h.zero_temperature_longer_here))} zero-temperature seeds healed longer here than recorded`:''}${+h.denied?` \u00b7 <b class=warn>${esc(num(h.denied))} law${+h.denied===1?'':'s'} held back</b>`:''}`;
+      const reasons=why.length?`<div class=muted>why a seed is unread: ${why.filter(k=>+u.reasons[k]).map(k=>`<span title="${esc(words[k]||'')}">${esc(num(u.reasons[k]))} ${esc(k)}</span>`).join(' \u00b7 ')||'none unread'}${u.level?` (the read-in reads to N=${esc(num(u.level))} on ${esc(num(u.seeds||0))} seeds)`:''}</div>`:'';
+      const rows=sizes.map(n=>{const r=h.by_size[n]||{},w=(u.by_size||{})[n]||{};return `<tr><td>${esc(num(n))}</td>${HEAL_VERDICTS.map(k=>`<td>${+r[k]?esc(num(r[k])):'<span class=muted>0</span>'}</td>`).join('')}<td class=muted>${why.filter(k=>+w[k]).map(k=>`${esc(num(w[k]))} ${esc(k)}`).join('; ')}</td></tr>`}).join('');
+      return `<div class=map-heal data-record="${esc(h.record||'')}"><div>${head}</div>${reasons}<table class="dex-groups map-heal-table"><thead><tr><th>N</th>${HEAL_VERDICTS.map(k=>`<th>${esc(k)}</th>`).join('')}<th>why unread</th></tr></thead><tbody>${rows}</tbody></table></div>`}).join('')}
+  function registerPanel(d){return doingRows(d)+registerClasses(d)+healBlock(d)+mergeBlock(d)}
   function render(d){
     data=d||data;
     const put=(id,html)=>{const el=document.getElementById(id);if(el)SYS.patchHtml(el,html)};
@@ -538,7 +549,7 @@
     root.addEventListener('change',e=>{if(e.target&&e.target.id==='mapUploadFile'){const file=e.target.files&&e.target.files[0];e.target.value='';upload(file);return}if(e.target&&e.target.classList&&e.target.classList.contains('map-import-tick'))pendingTicks[e.target.getAttribute('data-import-name')]=!!e.target.checked;if(e.target&&e.target.classList&&e.target.classList.contains('map-merge-tick')){if(e.target.hasAttribute('data-merge-own'))mergeTicks.own=!!e.target.checked;else mergeTicks[e.target.getAttribute('data-merge-name')]=!!e.target.checked;const el=document.getElementById('mapRegister');if(el&&data)SYS.patchHtml(el,registerPanel(data))}})}
   const resource=SYS.liveResource({endpoint:'/api/focus',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
   const refresh=resource.refresh;
-  window.GSD_MAP={refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,registerPanel,mergeBlock,doingRows,registerClasses,get mergeTicks(){return mergeTicks},parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
+  window.GSD_MAP={refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,registerPanel,mergeBlock,doingRows,registerClasses,healBlock,get mergeTicks(){return mergeTicks},parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
 })();
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP;

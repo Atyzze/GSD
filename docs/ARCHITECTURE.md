@@ -1761,6 +1761,14 @@ record's own seeds** (`operations/recorded_seeds.py`, the flag `dex_recorded_see
 `DecisionStore.seeds_for` gives a law of the dex campaign or the verify (`recorded_seeds.reads_a_record`) those seeds,
 lowest first, at a size the record never ran the seeds it ran at most sizes, filled from the campaign's own
 (`job_creation.seeds_of`) where the record ran fewer.
+**Every dex in contract 4; the heal said whole** (1031). `dex.write` writes `dex.WRITTEN_AS` (`gsd-dex-4`, the
+rooted 3 with each start's table, 1021) unless a contract is named, so a folder's dex at every write and every press
+carry each start's verdict; every reader took contract 4 since 1021. `dex.healed_at_write` reads the read-in's bounds
+(`dex.read_in_bounds`: the size the dex campaign reads to, its seeds, the laws ended there) and `heal.at_write` adds
+`unread`: each unread seed of the record by why (`heal.unread_why`): above the size its law stopped at here, above
+the size the read-in reads to, beyond the seeds a read-in takes, its law not run here, or to come. `dex_written`
+carries each log in short (`dex.heal_said`), drawn by the register panel (`map.js`, `healBlock`). An upload is noted in
+the focus's `uploads` beside its events (`focus_route.UPLOADS`), which keep only their last 200.
 **A seed runs once, whichever campaign asks** (1030, the push's counting of 944 made general). Runs are made in one
 place, `job_creation.enqueue_simulation_rung`; before a run is made there, `kept_runs.keep` looks for its twin, the
 same law, size, seed and replicate run in another campaign on the same chains (`kept_runs.chains_key`: the law's spec,

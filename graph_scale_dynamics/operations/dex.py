@@ -32,6 +32,7 @@ PREFIX = "dex_"
 ARCHIVE_ENDINGS = (".tar.zst", "_tar.zst")
 TOP = 100
 FOLDER = "export"
+WRITTEN_AS = DC.EACH_START
 EVERY_SECONDS = 3600.0
 LONG_SEED_SECONDS = 3600.0
 WRITING = "dex_writing"
@@ -601,7 +602,7 @@ def folder_table() -> bytes | None:
 
 def write(dex: dict, folder: Path, label: str, *, contract: str | None = None, table: bytes | None = None) -> Path:
     from graph_scale_dynamics.operations import dex3
-    contract = contract or dex3.CONTRACT
+    contract = contract or WRITTEN_AS
     if contract in dex3.CONTRACTS and table is None:
         table = folder_table()
     stamp = time.strftime("%Y-%m-%dT%H-%M-%SZ", time.gmtime())
@@ -923,7 +924,7 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     checks = verify([row for part in parts for row in part.get("chains") or []], own["chains"], by=own["name"],
                      science=science.get("sha256"))
     full = _assembled(repo, parts, own, state, science, made_by, checks)
-    heals = healed_at_write(state, import_folder, own)
+    heals = healed_at_write(state, import_folder, own, repo)
     if heals:
         full["heals"] = heals
     differ = sorted(set(dex_export.differing(state, checks)) | {law for log in heals for law in log["denied"]})
@@ -951,10 +952,25 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     return full, exported
 
 
-def healed_at_write(state: dict | None, import_folder: Path | None, own: dict) -> list[dict]:
+def read_in_bounds(repo, state: dict | None) -> tuple[int | None, int | None, set[str] | None]:
+    from graph_scale_dynamics.operations import dex_check, study_seed
+    home = study_seed.campaign_of(state) if state else None
+    if repo is None or home is None or not callable(getattr(repo, "campaign", None)):
+        return None, None, None
+    _sizes, level, seeds = dex_check.level_of((repo.campaign(str(home)) or {}).get("spec"))
+    lister = getattr(repo, "candidates", None)
+    from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES
+    ended = ({str(row["candidate_id"]) for row in lister(str(home))
+              if str(row.get("state")) in TERMINAL_CANDIDATE_STATES}
+             if callable(lister) else None)
+    return (int(level) if level else None), (int(seeds) if seeds else None), ended
+
+
+def healed_at_write(state: dict | None, import_folder: Path | None, own: dict, repo=None) -> list[dict]:
     from graph_scale_dynamics.operations import dex_check, heal, register
     if import_folder is None or not Path(import_folder).is_dir():
         return []
+    level, seeds, ended = read_in_bounds(repo, state)
     out = []
     for bundle, mode in register.modes(state).items():
         path = dex_check.path_of(Path(import_folder), bundle) if mode == register.PRIOR else None
@@ -964,7 +980,7 @@ def healed_at_write(state: dict | None, import_folder: Path | None, own: dict) -
             record = read_part(path)
         except (OSError, ValueError, KeyError):
             continue
-        out.append(dict(heal.at_write(record, own), at=utc_now()))
+        out.append(dict(heal.at_write(record, own, level=level, seeds=seeds, ended=ended), at=utc_now()))
     return out
 
 
@@ -1191,6 +1207,12 @@ def with_centres(table: dict, specs: dict[str, dict], radius: float | None = Non
 SHOWN_GROUPS = 3
 
 
+def heal_said(log: dict) -> dict:
+    return {key: log.get(key) for key in ("record", "record_study", "folder", "seeds", "by_size", "law_verdicts",
+                                          "differs_count", "zero_temperature_longer_here", "unread", "at")
+            if log.get(key) is not None} | {"denied": len(log.get("denied") or [])}
+
+
 def class_rows(dex: dict, *, most: int = SHOWN_GROUPS) -> dict:
     table = (dex.get("classes") or {}).get("table") or {}
     codes = {str(entry.get("law")): (entry.get("codes") or [None])[0] for entry in dex.get("laws") or []}
@@ -1340,6 +1362,7 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
                                     "seeds": seeds_read(repo), "steps": dict(done),
                                     "held_back": dex.get("held_back") or {}, "since": DH.since(written),
                                     "class_table": class_rows(dex),
+                                    "heals": [heal_said(log) for log in full.get("heals") or []],
                                     "classes_in_order": DH.classes_in_order(found_history)}, sort_keys=True))
     step(None, "kept")
     return path
@@ -1530,7 +1553,7 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
     return done
 
 
-__all__ = ["CENTRE_RULE", "SHOWN_GROUPS", "class_rows", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
+__all__ = ["CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
            "class_groups", "class_radius", "document", "files", "folder_id", "healed_at_write", "held_now",
            "is_dex_path", "keep",
            "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",

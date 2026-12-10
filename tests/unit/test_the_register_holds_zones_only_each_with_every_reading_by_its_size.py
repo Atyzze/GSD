@@ -185,7 +185,8 @@ def test_written_and_read_back_the_register_gives_every_law_region_hit_chain_and
     dex["register"] = R.of(dex, state, dex.get("zones_read_in"))
     path = D.write(dex, tmp_path, "183")
     names = set(D.files(path))
-    assert names == {D.NAME, D.CHAINS, D.READINGS}, "its readings by size are a table of their own; there is no rungs table"
+    assert names == {D.NAME, D.CHAINS, D.READINGS, D.STARTS}, (
+        "its readings by size are a table of their own, each start's beside them (contract 4); there is no rungs table")
     part = D.read_part(path)
     assert part["contract"] == "gsd-dex-2" and set(part["laws"]) == set(law.values())
     for entry in dex["laws"]:

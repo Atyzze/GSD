@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1030
+# Handoff: the state of GSD at build 1031
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-09 15:19: study 191, the
 merge, on 1026 since 11:44Z, dex 190 confirmed whole and dex 187 read in but not run, which 1027 mends; study 190
@@ -13,8 +13,8 @@ can be told before a law runs (`docs/WHERE_WE_ARE.md`). A law is a few weighted 
 under Metropolis moves, run from eight starts (empty, random and six lattices) at sizes 64 to 65,536 and read by its
 probes. Since 2026-12-07 16:57 the foundations come first: a dex that can import, review, heal, append and share its
 readings, and classes in place of zones; since 2026-12-08 each start is its own pattern, judged on its own history
-(made, 1017 to 1024, `docs/agent/PLAN_1016.md`); from 1026, two dexes merged in study 191 and the best of them tested in
-study 192 (`docs/agent/PLAN_1026.md`).
+(made, 1017 to 1024, `docs/agent/PLAN_1016.md`); from 1026, two dexes merged in study 191 (made, 1026 to 1031); from 1031, the classes compressed to the fewest rules
+that predict them, a dynamic gate on them, and study 192 started empty (`docs/agent/PLAN_1031.md`).
 
 **What the data says now** (`docs/agent/STUDY_189_READING.md`, 189's bundle of 2026-12-08T06:00:18Z, 17.4 hours on
 998): the fleet never stalled; half its engine time went to mapping the neighbourhoods of frozen laws, which 1004
@@ -64,24 +64,23 @@ that presses the folder's newest dex with dexes ticked in the import folder (`de
 make`); the sync's phases said for each dex read in (1029). A seed runs once whichever campaign asks: a run whose
 twin is done and measured elsewhere is written into the campaign that asks with its chains and measurement, one
 whose twin is in flight waits for it (`kept_runs`, `JobStore.keep_job`, `wait_for_twin`); a law is put into a
-campaign one way (`campaign_laws.put`) (1030). A study is a number (1007): 191, once the heal of
+campaign one way (`campaign_laws.put`) (1030). Every dex is written in contract 4, the dex of each start; the Dex
+page says the heal whole, each unread seed of a record with why (`heal.unread_why`); an upload is kept beside the
+focus's trimmed events (1031). A study is a number (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
-**What runs** (the host as of 2026-12-09 16:31). Study 191, the merge, since 11:44:51Z: dex 190 uploaded at
-12:14 and confirmed whole by 13:15; dex 187 uploaded at 13:48, its laws queued but never run on 1026, running on 1027
-since 16:26 (6 of 376 judged at 16:29), the class push of S191-Z117-G0 to 1,048,576 stopped by the operator (`study_191_design.json`, M1 to M6, `tools/study_191_reading.py`). Study 190 stopped, its
-bundle of 07:21:32Z its final reading. Study 189 on 998 in
+**What runs** (the host as of 2026-12-09 21:16). Study 191 on 1027, healed dex 187 as far as its design reaches (its
+bundle of 18:56:03Z and dex of 18:49:34Z, `docs/agent/PLAN_1031.md`, "What 191's reading said"), to be stopped by the
+operator (decision 1 of 21:16). Study 190 stopped, its bundle of 07:21:32Z its final reading. Study 189 on 998 in
 `/data/projects/GSD/189/main` (whether it runs on is the operator's). 188 stopped at 10:15:27Z on 2026-12-07; 187 at
-21:47:08Z on 2026-12-06, its folder and scratch kept until its dex is healed.
+21:47:08Z on 2026-12-06, its folder and scratch kept.
 
-**The plan from here: `docs/agent/PLAN_1026.md`** (approved 2026-12-09 09:28, "all as recommended"): two moments
-with the host. 1026 made 191 ready; 1027 fixes what 191's first bundle shows and applies the heal at every write;
-1028 one merge rule (the press keeping prior apart); 1029 the Dex page as the register with a merge button (made); 1030 a
-seed run once (made); 1031 the blind draw said once; 1032 191 judged, the best-of-two dex made and study 192 started on it in
-a fresh folder; then 192 read, predicting before running, Top taking the Explorer, the recording along live runs, the
-packing pre-check, the constants in one home, and the handover at 1040. What 1025 planned: `docs/agent/PLAN_1025.md`;
-1017 to 1025 as made: `docs/agent/PLAN_1016.md`.
+**The plan from here: `docs/agent/PLAN_1031.md`** (approved 2026-12-09 21:16, "Continue as recommended. The 4 builds
+as described here."): 1031 191 closed and every dex in contract 4 (made); 1032 the compression reading; 1033 the
+dynamic gate, replayed on 190 and 191 first; 1034 the handover, with study 192 starting empty and 191's dex in contract
+4 added by the operator later. What 1026 planned and what of it is left: `docs/agent/PLAN_1026.md` and the last section
+of `PLAN_1031.md`; 1017 to 1025 as made: `docs/agent/PLAN_1016.md`.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat; two gates at once (`docs/agent/ENVIRONMENT.md`, section 9); points come
@@ -94,8 +93,7 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1030 made; 1031 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1026.md`, the last
-section).
+**The first message of a new session**: one sentence on where the plan stands (1031 made; 1032 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1031.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -318,7 +316,7 @@ Builds go on without them while nothing waits on them.
 * **The pull requests**: 902 to 1025 are merged, as #44 to #99, #102 and #103 (985 to 990 from `build-990` as
   #98, 991 to 996 from `build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from
   `build-1025` as #103, both on 2026-12-09 at the operator's word, each with what `main` gained beside the
-  archive before kept). 1026 to 1030 go up from `build-1034` as #104 (2026-12-10, one commit a build, each the
+  archive before kept). 1026 to 1031 go up from `build-1034` as #104 (2026-12-10, one commit a build, each the
   build's released tree with what `main` gained beside 1025's archive kept); a context starts from `main`.
 
 ## Where everything else lives
@@ -328,7 +326,8 @@ Builds go on without them while nothing waits on them.
 | the project on one page, in the operator's words | `docs/WHERE_WE_ARE.md` |
 | where the project is heading: zones, their behaviour, how one is mapped | `docs/agent/ZONE_MAP.md` |
 | the next build, how to make and release one | `docs/agent/NEXT_BUILD.md` |
-| the plan from 1026: study 191, the merge, and 192; what waits on the operator | `docs/agent/PLAN_1026.md` |
+| the plan from 1031: compression, the dynamic gate, 192 from empty, the handover | `docs/agent/PLAN_1031.md` |
+| the plan from 1026: study 191, the merge | `docs/agent/PLAN_1026.md` |
 | the plan as it stood at the handover of 1025 | `docs/agent/PLAN_1025.md` |
 | the plan from 1017 to 1025, as made | `docs/agent/PLAN_1016.md` |
 | the plan from 1010 to 1016, as made | `docs/agent/PLAN_1009.md` |

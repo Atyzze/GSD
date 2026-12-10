@@ -237,6 +237,9 @@ UPLOAD_TYPE = "application/octet-stream"
 UPLOAD_NOTE_TRIES = 20
 
 
+UPLOADS = "uploads"
+
+
 def note_upload(repo, found: dict) -> bool:
     import time
 
@@ -247,8 +250,9 @@ def note_upload(repo, found: dict) -> bool:
                 state = focus.load(repo)
                 if state is None:
                     return False
-                state.setdefault("events", []).append({"at": utc_now(), "uploaded": found["name"],
-                                                       "bytes": found["bytes"], "kind": found.get("kind")})
+                noted = {"at": utc_now(), "uploaded": found["name"], "bytes": found["bytes"], "kind": found.get("kind")}
+                state.setdefault("events", []).append(noted)
+                state.setdefault(UPLOADS, []).append(noted)
                 focus.save(repo, state)
                 return True
         except StudyBusy:

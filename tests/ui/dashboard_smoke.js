@@ -5547,6 +5547,16 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
   const busy = getElementById('mapRegister').innerHTML;
   if (!busy.includes('id=mapMergePressing') || !busy.includes('merging…') || !busy.includes('pressing dex_191_2026-12-09T16-00-00Z + dex_190_2026-12-09T07-20-07Z')) throw new Error(`a merge under way is not said: ${busy.slice(0, 2000)}`);
   map.mergeTicks['dex_190_2026-12-09T07-20-07Z.tar.zst'] = false;
+  map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { heals: [{ record: 'dex_187_2026-12-06T21-43-59Z', seeds: 7495, denied: 0, zero_temperature_longer_here: 30,
+    by_size: { 64: { verified: 320, healed: 375, differs: 0, refused: 430, unread: 185 }, 65536: { verified: 0, healed: 0, differs: 0, refused: 0, unread: 793 } },
+    unread: { level: 16384, seeds: 3, reasons: { 'above the size its law stopped at here': 0, 'above the size the read-in reads to': 793, 'beyond the seeds a read-in takes': 182, 'its law not run here': 3, 'to come': 0 },
+      by_size: { 64: { 'beyond the seeds a read-in takes': 182, 'its law not run here': 3 }, 65536: { 'above the size the read-in reads to': 793 } }, words: {} } }] }) }));
+  const healed = getElementById('mapRegister').innerHTML;
+  for (const want of ['<b>dex_187_2026-12-06T21-43-59Z</b> at the last write: 7,495 seeds of the record, 320 verified, 375 healed, 0 differs, 430 refused, 978 unread',
+                      '30 zero-temperature seeds healed longer here than recorded', '793 above the size the read-in reads to', '182 beyond the seeds a read-in takes',
+                      '(the read-in reads to N=16,384 on 3 seeds)', '<td>65,536</td>', '182 beyond the seeds a read-in takes; 3 its law not run here']) {
+    if (!healed.includes(want)) throw new Error(`the heal is not said whole: "${want}" in ${healed.slice(healed.indexOf('map-heal') - 20, healed.indexOf('map-heal') + 1600)}`);
+  }
   const sync = getElementById('mapSync').innerHTML;
   for (const want of ['<code>dex_190_2026-12-09T07-20-07Z</code> as recorded: 482 of 482 judged, done', '<code>dex_187_2026-12-06T21-43-59Z</code> unverified prior: 112 of 376 judged, under way']) {
     if (!sync.includes(want)) throw new Error(`each dex's own check is not said under its phase: "${want}" in ${sync.slice(0, 1500)}`);

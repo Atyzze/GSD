@@ -114,10 +114,16 @@ def test_a_dex_whose_runs_carry_no_verdict_is_read_in_as_unverified_prior_and_no
         assert [log["record"] for log in healed] == [D.name_of(dropped)] and full["heals"] == healed, (
             "the record read in as prior is healed at every write of the folder's dex")
         assert sum(row["unread"] for row in healed[0]["by_size"].values()) == healed[0]["seeds"] == 6
+        unread = healed[0]["unread"]
+        from graph_scale_dynamics.operations import dex_check as DCK
+        from graph_scale_dynamics.operations import study_seed as SS
+        level = DCK.level_of(repo.campaign(SS.campaign_of(state))["spec"])[1]
+        assert unread["level"] == level and unread["seeds"] == 3 and sum(unread["reasons"].values()) == 6, (
+            "each unread seed says why, against the read-in's own size and seeds")
         assert any(line.startswith(f"{D.name_of(dropped)} healed at this write: 6 seeds") for line in
                    written["changes"]["words"])
         from graph_scale_dynamics.operations import heal
-        monkeypatch.setattr(heal, "at_write", lambda record, own: {
+        monkeypatch.setattr(heal, "at_write", lambda record, own, **_bounds: {
             "record": record.get("name"), "seeds": 6, "by_size": {}, "denied": [k1]})
         full, written = D.of_folder_and_export(repo, blobs=None, import_folder=dropped.parent)
         assert k1 in {str(entry["law"]) for entry in full["laws"]}

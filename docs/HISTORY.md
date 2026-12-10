@@ -2744,6 +2744,22 @@ made; a time without a Z is the operator's local time.
   account of GitHub (871 to 927 on `main`) while `main` held 996, then 1016 (#102, merged at 06:42Z). They went up
   together as `build-1025` on `main` at 1016, one commit a build, each the build's released tree with what `main`
   gained beside 1016's archive kept and the pages' account of GitHub mended on top, as #103.
+* **191 judged, the dex in v4, compression and a study from empty** (2026-12-09 20:03, 20:08 and 21:16). 20:03,
+  with 191's bundle of 18:56:03Z and its dex of 18:49:34Z: "the two most important things are :1 verifying all the
+  data is healed/properly-recorded, export it as the new proper dex export format, v4 or w/e, :2 building the
+  handover build design also for the new build that starts empty as default base explore mechanism, and then
+  depending on how long I wait before adding my own dex, we should see the majority if not all of its finding already
+  described within the dex no?"; "after enough hits, we should try and make a dynamic gate for those kind of chains to
+  see if there is to gain from pre filtering them without filtering out the potential others, can we refine the detail
+  on the branch without making it bigger basically"; "perhaps we need 2-4 more builds to round this context up";
+  "a deep early analysis on the compression rates of our classes, ideally, the less data needed to describe/predict
+  the most laws their behavior at once is a prime candidate to keep probing for more data on its tree". 20:08: "we
+  want to see that 481 law count go down, as low as possible, to 1 even ... whats the smallest possible descriptor
+  for all the observed behavior and how can we compress all of it down to the least amount of different rules,
+  ideally, less than the amount of terms at play". 21:16, to the plan of four builds and its four decisions:
+  "Continue as recommended. The 4 builds as described here." (`docs/agent/PLAN_1031.md`): 191 stopped, 187's unread
+  seeds left as unverified prior, the dynamic gate on in 192 if its replay misses nothing, 191's dex in v4 added to
+  192. Planned: 1031 to 1034.
 * **A class's push waits for a dex's check** (2026-12-09 16:31 and 16:34). 16:31, on 1027, with S191-Z117-G0's
   page: "for some reason it started pushing this law? Ive stopped that ... I see no reason to push it to 1M at this
   time ....but at least the dex/class work now seems to have continued"; "Meanwhile you can continue with the rest of
