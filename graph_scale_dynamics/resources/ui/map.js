@@ -1,6 +1,6 @@
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc;
-  let data=null, note='', uploadNote='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, pendingTicks={}, mergeTicks={own:true}, offsetMs=0, ticking=false;
+  let data=null, note='', uploadNote='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, compressionOpen=false, pendingTicks={}, mergeTicks={own:true}, offsetMs=0, ticking=false;
   const num=v=>Number(v).toLocaleString('en-US');
   const size=v=>v==null?'not yet':num(v);
   const radiusText=r=>{const x=Number(r);return x<1e-3?x.toExponential(0):String(x)};
@@ -474,7 +474,16 @@
       const reasons=why.length?`<div class=muted>why a seed is unread: ${why.filter(k=>+u.reasons[k]).map(k=>`<span title="${esc(words[k]||'')}">${esc(num(u.reasons[k]))} ${esc(k)}</span>`).join(' \u00b7 ')||'none unread'}${u.level?` (the read-in reads to N=${esc(num(u.level))} on ${esc(num(u.seeds||0))} seeds)`:''}</div>`:'';
       const rows=sizes.map(n=>{const r=h.by_size[n]||{},w=(u.by_size||{})[n]||{};return `<tr><td>${esc(num(n))}</td>${HEAL_VERDICTS.map(k=>`<td>${+r[k]?esc(num(r[k])):'<span class=muted>0</span>'}</td>`).join('')}<td class=muted>${why.filter(k=>+w[k]).map(k=>`${esc(num(w[k]))} ${esc(k)}`).join('; ')}</td></tr>`}).join('');
       return `<div class=map-heal data-record="${esc(h.record||'')}"><div>${head}</div>${reasons}<table class="dex-groups map-heal-table"><thead><tr><th>N</th>${HEAL_VERDICTS.map(k=>`<th>${esc(k)}</th>`).join('')}<th>why unread</th></tr></thead><tbody>${rows}</tbody></table></div>`}).join('')}
-  function registerPanel(d){return doingRows(d)+registerClasses(d)+healBlock(d)+mergeBlock(d)}
+  function compressionBlock(d){
+    const c=d&&d.dex&&d.dex.compression;
+    if(!c)return '';
+    if(c.failed)return `<div class="warn map-compression" id=mapCompression>the compression could not be read: ${esc(c.failed)}</div>`;
+    const laws=c.laws||{},zones=c.zones||{},pct=v=>v==null?'-':`${Math.round(100*(+v))}%`;
+    const curve=`<table class="dex-groups map-compression-curve"><thead><tr><th>rules</th>${(laws.points||[]).map(p=>`<th>${esc(num(p.rules))}</th>`).join('')}</tr></thead><tbody><tr><td>laws told</td>${(laws.points||[]).map(p=>`<td>${esc(pct(p.share))}</td>`).join('')}</tr><tr><td>held out</td>${(laws.points||[]).map(p=>`<td>${esc(pct(p.held_out))}</td>`).join('')}</tr></tbody></table>`;
+    const starts=Object.entries(laws.starts||{}).map(([start,r])=>`<span class=map-compression-start title="${esc(num(r.words))} words; the most common alone ${esc(pct(r.most_common))}">${esc(START_NAME[start]||start)}: ${r.needed?`${esc(num(r.needed.rules))} rules, ${esc(pct(r.needed.held_out))} held out`:'90% not reached'}</span>`).join(' \u00b7 ');
+    const branches=(laws.branches||[]).map(b=>`<li><b>${esc(b.class)}</b> ${esc(num(b.right))} of ${esc(num(b.laws))} laws (${esc(pct(b.of_class))} of its class) by ${esc(num(b.conditions))} condition${+b.conditions===1?'':'s'}: <span class=muted>${esc(b.rule)}</span></li>`).join('');
+    return `<details class=map-compression id=mapCompression${compressionOpen?' open':''}><summary title="${esc(c.rule||'')}"><b>How few rules tell the classes</b>: ${esc(laws.said||'')}</summary><div class=muted>one law of each zone, so a searched zone's near copies count once: ${esc(zones.said||'')}</div>${curve}${starts?`<div>each start's word, the rules for 90% of the laws: ${starts}</div>`:''}${branches?`<div>the branches that tell the most laws a condition, to probe next:</div><ol>${branches}</ol>`:''}</details>`}
+  function registerPanel(d){return doingRows(d)+registerClasses(d)+compressionBlock(d)+healBlock(d)+mergeBlock(d)}
   function render(d){
     data=d||data;
     const put=(id,html)=>{const el=document.getElementById(id);if(el)SYS.patchHtml(el,html)};
@@ -489,6 +498,7 @@
     {const el=document.getElementById('dexScheme');if(el)schemeOpen=!!el.open}
     {const el=document.getElementById('dexUniversality');if(el)universalityOpen=!!el.open}
     {const el=document.getElementById('dexFound');if(el)foundOpen=!!el.open}
+    {const el=document.getElementById('mapCompression');if(el)compressionOpen=!!el.open}
     const at=Date.parse(String((data&&data.zone_now&&data.zone_now.at)||''));if(isFinite(at))offsetMs=Date.now()-at;
     if(!typing)put('mapControls',controls(data));
     put('mapSync',syncPanel(data));put('mapRegister',registerPanel(data));put('mapGroups',groupsPanel(data));put('mapCurrent',current(data));put('mapWorking',working(data));put('mapRegions',regions(data));put('mapPush',pushList(data));put('mapQueue',queue(data));put('mapFocusList',listTable(data,'focus'));put('mapPushEnded',pushEnded(data));put('mapDone',done(data));put('mapRunOn',runOn(data));put('mapSeed',dexCheck(data)+seeds(data));
@@ -549,7 +559,7 @@
     root.addEventListener('change',e=>{if(e.target&&e.target.id==='mapUploadFile'){const file=e.target.files&&e.target.files[0];e.target.value='';upload(file);return}if(e.target&&e.target.classList&&e.target.classList.contains('map-import-tick'))pendingTicks[e.target.getAttribute('data-import-name')]=!!e.target.checked;if(e.target&&e.target.classList&&e.target.classList.contains('map-merge-tick')){if(e.target.hasAttribute('data-merge-own'))mergeTicks.own=!!e.target.checked;else mergeTicks[e.target.getAttribute('data-merge-name')]=!!e.target.checked;const el=document.getElementById('mapRegister');if(el&&data)SYS.patchHtml(el,registerPanel(data))}})}
   const resource=SYS.liveResource({endpoint:'/api/focus',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
   const refresh=resource.refresh;
-  window.GSD_MAP={refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,registerPanel,mergeBlock,doingRows,registerClasses,healBlock,get mergeTicks(){return mergeTicks},parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
+  window.GSD_MAP={refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,registerPanel,mergeBlock,doingRows,registerClasses,healBlock,compressionBlock,get mergeTicks(){return mergeTicks},parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
 })();
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP;

@@ -1761,6 +1761,14 @@ record's own seeds** (`operations/recorded_seeds.py`, the flag `dex_recorded_see
 `DecisionStore.seeds_for` gives a law of the dex campaign or the verify (`recorded_seeds.reads_a_record`) those seeds,
 lowest first, at a size the record never ran the seeds it ran at most sizes, filled from the campaign's own
 (`job_creation.seeds_of`) where the record ran fewer.
+**How few rules tell the classes** (1032, `research/compression.py`). `compression.reading` takes a dex's classed
+laws (`rows_of`, from `dex.with_classes`'s table; `one_a_zone` keeps one law of each zone, its central law where
+classed, `zones_of` over `dex.registered`), their numbers (`class_prediction.law_numbers`, the 945 reading's), and
+grows a tree best leaf first (`grow`, Gini, `LEAST_LAWS` 2, up to `MOST_RULES` 48), checked on five folds held out
+(`curve`, `class_prediction.folds_of`); `needed` reads the rules a share needs, `branches` the leaves by laws a
+condition, `by_class` each class's laws per rule; the same for each start's word. `dex._write_folder` keeps it in
+`dex_written` (`dex.compression_of`, `compression.of_dex`: the laws with each start, the zones without; a reading that
+cannot be made is said, never raised), drawn by the register panel (`compressionBlock`).
 **Every dex in contract 4; the heal said whole** (1031). `dex.write` writes `dex.WRITTEN_AS` (`gsd-dex-4`, the
 rooted 3 with each start's table, 1021) unless a contract is named, so a folder's dex at every write and every press
 carry each start's verdict; every reader took contract 4 since 1021. `dex.healed_at_write` reads the read-in's bounds

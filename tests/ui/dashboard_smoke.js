@@ -5557,6 +5557,17 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
                       '(the read-in reads to N=16,384 on 3 seeds)', '<td>65,536</td>', '182 beyond the seeds a read-in takes; 3 its law not run here']) {
     if (!healed.includes(want)) throw new Error(`the heal is not said whole: "${want}" in ${healed.slice(healed.indexOf('map-heal') - 20, healed.indexOf('map-heal') + 1600)}`);
   }
+  map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { compression: { contract: 'gsd-class-compression-1', rule: 'a rule is one leaf',
+    laws: { said: '106 classed laws in 19 classes (7 of one), 13 terms at play', points: [{ rules: 1, share: 0.245, held_out: 0.245 }, { rules: 8, share: 0.745, held_out: 0.641 }],
+      starts: { empty: { words: 3, most_common: 0.57, needed: { rules: 3, held_out: 0.87 } }, given: { words: 4, most_common: 0.77, needed: null } },
+      branches: [{ class: 'C4', right: 61, laws: 62, of_class: 0.95, conditions: 2, rule: 'induced_square_count coupling > 0.6079 and degree_anchor > 0.5' }] },
+    zones: { said: '86 zones, one law of each, in 35 classes' } } }) }));
+  const pressed = getElementById('mapRegister').innerHTML;
+  for (const want of ['id=mapCompression', 'How few rules tell the classes</b>: 106 classed laws in 19 classes', "one law of each zone, so a searched zone's near copies count once: 86 zones",
+                      '<td>laws told</td><td>25%</td><td>75%</td>', '<td>held out</td><td>25%</td><td>64%</td>', 'empty: 3 rules, 87% held out', 'random: 90% not reached',
+                      '<b>C4</b> 61 of 62 laws (95% of its class) by 2 conditions']) {
+    if (!pressed.includes(want)) throw new Error(`the compression is not said: "${want}" in ${pressed.slice(pressed.indexOf('mapCompression') - 30, pressed.indexOf('mapCompression') + 1500)}`);
+  }
   const sync = getElementById('mapSync').innerHTML;
   for (const want of ['<code>dex_190_2026-12-09T07-20-07Z</code> as recorded: 482 of 482 judged, done', '<code>dex_187_2026-12-06T21-43-59Z</code> unverified prior: 112 of 376 judged, under way']) {
     if (!sync.includes(want)) throw new Error(`each dex's own check is not said under its phase: "${want}" in ${sync.slice(0, 1500)}`);

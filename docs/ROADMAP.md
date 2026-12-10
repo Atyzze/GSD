@@ -342,6 +342,12 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1032: how few rules tell the classes.** A tree over each law's own numbers, grown best leaf first and held
+out on five folds, says how many rules tell a dex's classes and each start's word (`research/compression.py`,
+`tools/class_rules.py`, the Dex page): in dex 190 each start's word is told for 90% of the laws by 3 to 7 rules
+over 13 terms; the class, a product of eight words, needs a rule for each class seen once. **Next**: 1033, the dynamic
+gate.
+
 **Made, 1031: 191 closed, every dex in contract 4.** A folder's dex and every press are written as the dex of each
 start (`dex.WRITTEN_AS`, `gsd-dex-4`); the Dex page's register says each record healed at the last write seed by
 seed, by size, and why each unread seed is unread (`heal.unread_why`); an upload is kept beside the focus's last 200

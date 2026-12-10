@@ -101,6 +101,8 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
         assert D.written(repo)["counts"]["laws"] == 0 and D.written(repo)["held_back"]["laws"] == 2
         assert D.written(repo)["class_table"]["contract"] == D.CLASS_TABLE_CONTRACT, (
             "the Dex page reads the classes of the last dex written, each with its centre and bounds")
+        assert D.written(repo)["compression"]["contract"] == "gsd-class-compression-1", (
+            "the Dex page reads how few rules tell the last dex's classes")
         from graph_scale_dynamics.services.api import focus_route
         monkeypatch.setattr(focus_route, "import_folder", lambda: root / "import")
         monkeypatch.setattr(focus_route, "blobs_of", lambda found: None)

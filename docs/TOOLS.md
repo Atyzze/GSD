@@ -462,6 +462,22 @@ ended at. On 185's bundle, 60 seeds to 1,024 in nine minutes: `graph_scale_dynam
 
     python3 tools/islands_effect.py <bundle> [--at-most 1024] [--per-size 4] [--engine rust] [--json <file>]
 
+## tools/class_rules.py
+
+How few rules tell a dex's classes (1032, `graph_scale_dynamics/research/compression.py`, `gsd-class-compression-1`;
+the operator, 2026-12-09 20:08: "whats the smallest possible descriptor for all the observed behavior ... ideally, less
+than the amount of terms at play"). It reads a dex's classed laws (each law's eight settled words, `dex.with_classes`)
+and grows a tree over each law's own numbers (`class_prediction.law_numbers`: its dynamics, each term's presence, the
+sign and size of its coupling, an anchor's degree), the leaf that gains most split first (Gini), a leaf of fewer than
+two laws never made; each leaf is a rule. It says, for 1 to 48 rules, the share of the laws whose class the rules
+tell, and the share told of laws held out (five folds, `class_prediction.folds_of`); the rules 90% and all the laws
+need; the branches that tell the most laws a condition (the classes that compress best, to probe next); each class's
+laws per rule; and the same for each start's word alone. `--one-a-zone` reads one law of each zone, its central law
+where classed, so a searched zone's points, near copies of one law, count once. The folder's dex carries the reading
+at every write (`dex_written`'s `compression`), drawn under the classes on the Dex page.
+
+    python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--most 48] [--json <file>]   # 13 s on dex 191
+
 ## tools/class_reading.py
 
 Reading B of 945, what a class is (contract `gsd-class-reading-1`; criterion
