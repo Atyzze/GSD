@@ -1,4 +1,4 @@
-# Where we are, at build 1027
+# Where we are, at build 1028
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -71,7 +71,7 @@ zones; a dex of your host and science read in with no law run again; a law read 
 ## What comes next
 
 1. **1027, 191's first problems mended**: a dex read in after the zones keeps its workers (on 1026 dex 187 waited unrun); one dex is taken at a time, the upload refused while another is verified or classed; the Home Top 100 reads the blind draw's own rows, its box on a line of its own, unticked; a dex priced by its record's seconds times a run here against them; the heal at every write of the folder's dex. 1026 made the upload, each dex's own read-in and a dex's laws on its record's own seeds.
-2. **After it** (`docs/agent/PLAN_1026.md`, approved by you at 09:28): one merge rule (1028), the Dex page as the register with a merge button (1029), a seed run once (1030), the blind draw said once (1031); then moment 2 (1032): 191 judged, the best-of-two dex made and study 192 started on it; 192 read (1033, 1039), predicting before running, Top taking the Explorer, the recording along live runs, the packing pre-check, the constants in one home, and the handover at 1040. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+2. **1028**: a class's push waits while a dex read in is owed its check (your word of 16:34); the press keeps a prior record apart as a folder does, so none of 187's laws is classed on unverified readings. **After it** (`docs/agent/PLAN_1026.md`, approved by you at 09:28): the Dex page as the register with a merge button (1029), a seed run once (1030), the blind draw said once (1031); then moment 2 (1032): 191 judged, the best-of-two dex made and study 192 started on it; 192 read (1033, 1039), predicting before running, Top taking the Explorer, the recording along live runs, the packing pre-check, the constants in one home, and the handover at 1040. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
 
 ## The decision in front of you
 

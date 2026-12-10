@@ -1761,6 +1761,11 @@ record's own seeds** (`operations/recorded_seeds.py`, the flag `dex_recorded_see
 `DecisionStore.seeds_for` gives a law of the dex campaign or the verify (`recorded_seeds.reads_a_record`) those seeds,
 lowest first, at a size the record never ran the seeds it ran at most sizes, filled from the campaign's own
 (`job_creation.seeds_of`) where the record ran fewer.
+**One merge rule; a class's push waits** (1028). `tools/dex.py make` reads each part with `D.read_in`
+(`prior.kept_apart`), as `imported_parts` does for the folder's writer, and writes `held_back.prior` and its words;
+`--heal` merges `heal.applied`, the rule `heal.at_write` keeps at each write. `class_pushes.waiting` holds the laws a
+class put on the push list (`class_pushes.is_class_push`) while `dex_check.unjudged` is not empty; `push.listed` and
+`push_ladder.beside` pass them over, `push.listing` marks them `waits`.
 **A dex read in later keeps its workers; one dex at a time; the heal at every write** (1027). `dex_check.unjudged`
 counts, from the focus state alone, each selected dex's laws without a verdict (laws let go and laws that cannot run
 here apart); while any is owed, `modes.zone_work` says the zone has work, so `modes.compute` keeps every zone-kind

@@ -1,46 +1,44 @@
-# The next build is 1028
+# The next build is 1029
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1028, one merge rule
+## Where to begin: 1029, the Dex page is the register, with the merge
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1026.md` whole**,
-`docs/build_notes/BUILD1017_NOTES.md` to `BUILD1027_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1027 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
+`docs/build_notes/BUILD1017_NOTES.md` to `BUILD1028_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
+871 to 1028 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
 `build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from `build-1025` as #103 (merged
-on 2026-12-09); 1026 to 1027 go up from `build-1034` as #104, one commit a build. **Start from `main`**, not
+on 2026-12-09); 1026 to 1028 go up from `build-1034` as #104, one commit a build. **Start from `main`**, not
 from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and history of
 each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its gate
 passes.
 
-**What is running** (the host as of 2026-12-09 15:19): study 191, the merge, on 1026 since 11:44:51Z in its own
-folder; dex 190 read in at 12:14 and all 106 of its laws confirmed by recorded counters; dex 187 read in at 13:48 but
-its laws never ran on 1026 (1027's notes: the fleet's mode left the dex campaign out once the zones were searched).
-1027 mends it and goes onto 191's folder on the operator's word (decision 8). Study 190 stopped, read at its last
-bundle of 07:21:32Z (1026's notes). Study 189 on 998. No bundle is in the tree.
+**What is running** (the host as of 2026-12-09 16:31): study 191, the merge, on 1027 in its own folder (by
+16:26): dex 190 confirmed whole, dex 187's laws read again (6 of 376 judged at 16:29), the class push of S191-Z117-G0
+to N=1,048,576 stopped by the operator (1028's notes). Study 190 stopped; study 189 on 998. No bundle is in the tree.
 
-**1027 made** (`docs/build_notes/BUILD1027_NOTES.md`): a dex read in later keeps its workers; one dex at a time (the
-upload refused, a dex in the folder waiting, while another is verified or classed); the Top 100 reads the blind
-draw's own rows, its box on a line of its own, unticked; a dex priced by its record's seconds times a run here against
-them; the heal at every write of the folder's dex. 191's first bundle read: M1, M5, M6 hold; M2 fails.
+**1028 made** (`docs/build_notes/BUILD1028_NOTES.md`): a class's push waits while a dex read in is owed its check;
+the press keeps a prior record apart as a folder does (none of 187's laws classed on unverified readings, 190's 19
+numbers kept). 1027: a dex read in later keeps its workers, one dex at a time, the Top 100's own rows, the price by
+ratio, the heal at every write.
 
 **First, whatever the host sent**: 191's next bundle and its folder's newest dex, read by `python3
-tools/study_191_reading.py <bundle> --dex <the folder's dex> --recorded <dex 190> --record <dex 187>`: whether 187's
-laws run on 1027, M3 and M4 as its seeds are read, the heal's log in the folder's dex (`heals`); then
-`tools/twin_split_reading.py` on it.
+tools/study_191_reading.py <bundle> --dex <the folder's dex> --recorded <dex 190> --record <dex 187>` (M3 and M4 as
+187's seeds are read, the heal's log under `heals`), then `tools/twin_split_reading.py` on it.
 
-**1028** (`docs/agent/PLAN_1026.md`, its third row): one merge rule. The folder's dex writer, the heal and the press
-merge by one rule; the press keeps prior readings apart as a folder does (`prior.kept_apart`; its own `read_part`
-classes them today); class numbers in the order found (decision 4). *Done when* a press of dex 190 and dex 187
-classes none of 187's laws on unverified readings and keeps 190's 19 numbers.
+**1029** (`docs/agent/PLAN_1026.md`, its fourth row): the Dex page is the register, with the merge: what the register
+is doing (classing, a class explored, import, export), the classes with their centres and bounds (1024), the merge said
+where there was one, and a merge button that presses the dexes ticked into one (`tools/dex.py make`'s rule); the
+sync's phases said for each dex read in (on 1027 a dex read in later shows class and zone as not begun). *Done when*
+the Dex page holds the classes and makes a merged dex.
 
-**The first message of a new session**: say in one sentence where the plan stands (1027 made, 191 mended on the
-operator's word; 1028 in hand), and ask by name for what waits on the operator (`docs/agent/PLAN_1026.md`, its last
-section): 191's next bundle and dex, the packing pre-check's channels, whether a find must grow from empty or random.
+**The first message of a new session**: say in one sentence where the plan stands (1028 made; 1029 in hand), and ask
+by name for what waits on the operator (`docs/agent/PLAN_1026.md`, its last section): 191's next bundle and dex, the
+packing pre-check's channels, whether a find must grow from empty or random.
 
-## The plan from 1028
+## The plan from 1029
 
 `docs/agent/PLAN_1026.md` in full: two moments with the host (1026: 191 starts; 1032: 191 judged, the best-of-two
 dex made, 192 started on it), the eight decisions of 09:28, the duplicates each build folds (the operator,
@@ -50,7 +48,7 @@ dex made, 192 started on it), the eight decisions of 09:28, the duplicates each 
 |---|---|---|
 | 1026 | **191 ready**: the upload, each dex its own read-in, a dex's laws on its record's seeds, 191's design, criterion and reader | made |
 | 1027 | **191's first problems fixed, and the heal at every write** | made |
-| 1028 | **One merge rule**, the press keeping prior apart | a press of 190 and 187 classes none of 187's laws on unverified readings |
+| 1028 | **One merge rule**, the press keeping prior apart | made |
 | 1029 | **The Dex page is the register, with the merge** | the Dex page holds the classes and makes a merged dex |
 | 1030 | **A seed runs once, whichever campaign asks** | in a rehearsal no seed of a law runs twice across its campaigns |
 | 1031 | **The blind draw said once** | one function says what the blind draw is |

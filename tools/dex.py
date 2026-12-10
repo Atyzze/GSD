@@ -28,7 +28,8 @@ def matched(parts: list[dict], healed: dict) -> tuple[int, int]:
 
 
 def make(args) -> int:
-    parts = [D.read_part(path) for path in args.parts]
+    from graph_scale_dynamics.operations import prior
+    parts = [D.read_in(path) for path in args.parts]
     healed = None
     if args.heal:
         from graph_scale_dynamics.operations import heal as H
@@ -41,11 +42,18 @@ def make(args) -> int:
     label = args.label or "_".join(sorted({str(p.get("study") or "x") for p in every}))
     dex = D.merge(every, science=science, made_by={"study": label, "build": None, "folder": "tools/dex.py"},
                   verify_to=args.verify_to)
+    kept_apart = prior.total(parts)
+    if kept_apart:
+        dex["held_back"] = {"prior": kept_apart}
+        dex["changes"] = dict(dex.get("changes") or {}, words=list((dex.get("changes") or {}).get("words") or [])
+                              + prior.words(kept_apart))
     D.with_classes(D.with_trails(dex))
     path = D.write(dex, Path(args.out), label)
     print(f"{path}: {len(dex['laws'])} laws, {len(dex['top'])} in the top, {len(dex['regions'])} regions, "
           f"{len(dex['chains'])} chains, from {len(dex['sources'])} sources"
           + (f", read again to N={dex['verify_to']:,}" if dex.get("verify_to") else ""))
+    for line in prior.words(kept_apart):
+        print(f"  {line}")
     if healed is not None:
         log = healed["heals"]
         tally = {}

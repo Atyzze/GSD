@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1027
+# Handoff: the state of GSD at build 1028
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-09 15:19: study 191, the
 merge, on 1026 since 11:44Z, dex 190 confirmed whole and dex 187 read in but not run, which 1027 mends; study 190
@@ -57,7 +57,8 @@ it again merges with other dexes, its classes matched by their words, every clas
 plan from 1026 (1025). A dex uploaded on the Dex page goes into the import folder; each dex read in keeps its own
 mode, progress and price, and its laws run again on the seeds its record ran them on; a dex whose laws carry no
 reading of their starts is read as every law on any host (1026). A dex read in later keeps its workers while its laws
-are owed; one dex is taken at a time; the folder's dex heals a prior record at every write (1027). A study is a number (1007): 191, once the heal of
+are owed; one dex is taken at a time; the folder's dex heals a prior record at every write (1027). A class's push waits while
+a dex read in is owed its check; the press keeps a prior record apart as a folder does (1028). A study is a number (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
@@ -87,8 +88,7 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1027 made, 191 mended on the
-operator's word; 1028 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1026.md`, the last
+**The first message of a new session**: one sentence on where the plan stands (1028 made; 1029 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1026.md`, the last
 section).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
@@ -312,7 +312,7 @@ Builds go on without them while nothing waits on them.
 * **The pull requests**: 902 to 1025 are merged, as #44 to #99, #102 and #103 (985 to 990 from `build-990` as
   #98, 991 to 996 from `build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from
   `build-1025` as #103, both on 2026-12-09 at the operator's word, each with what `main` gained beside the
-  archive before kept). 1026 to 1027 go up from `build-1034` as #104 (2026-12-10, one commit a build, each the
+  archive before kept). 1026 to 1028 go up from `build-1034` as #104 (2026-12-10, one commit a build, each the
   build's released tree with what `main` gained beside 1025's archive kept); a context starts from `main`.
 
 ## Where everything else lives

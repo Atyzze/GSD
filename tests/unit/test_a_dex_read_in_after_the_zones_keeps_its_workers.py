@@ -43,3 +43,21 @@ def test_a_law_let_go_or_that_cannot_run_here_is_owed_nothing():
     state[dex_check.CANNOT] = {"laws": {"b2": "its terms are not in this science"}}
     state["seeded"].append({"bundle": "dex_x", "selected": False, "laws": {"c0": None}})
     assert dex_check.unjudged(state) == {SECOND: 1}, "b2 cannot run here and dex_x is unticked: b3 alone is owed"
+
+
+def test_a_class_s_central_law_waits_on_the_push_list_while_a_dex_is_owed_its_check():
+    from graph_scale_dynamics.operations import class_pushes, push
+    state = _state()
+    state["contenders"] = {"z1": {"label": "S191-Z117-G0"}, "z2": {"label": "S191-Z200-G0"}}
+    state[push.KEY] = [{"law": "z1", "of": "9", "label": "S191-Z117-G0", "by": class_pushes.BY.format(name="Kf994c5")},
+                       {"law": "z2", "of": "9", "label": "S191-Z200-G0", "by": "zone S191-C8-G200", "until": 65536}]
+    assert class_pushes.waiting(state) == {"z1"} and push.ahead(state, {}) == "z2", (
+        "the class push waits behind the dex's check; a zone's own push to 65,536 does not")
+    shown = {entry["law"]: entry.get("waits") for entry in push.listing(state)["pushed"]}
+    assert shown == {"z1": class_pushes.WAITS, "z2": None}
+    state[push.KEY] = state[push.KEY][:1]
+    assert push.ahead(state, {}) is None and modes.compute(Campaigns(), state)["mode"] == modes.ZONE
+    judged = _state(judged_second=4)
+    judged["contenders"], judged[push.KEY] = state["contenders"], state[push.KEY]
+    assert class_pushes.waiting(judged) == set() and push.ahead(judged, {}) == "z1", (
+        "once every law of the dex is judged the class push starts by itself")

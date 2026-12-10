@@ -2744,6 +2744,11 @@ made; a time without a Z is the operator's local time.
   account of GitHub (871 to 927 on `main`) while `main` held 996, then 1016 (#102, merged at 06:42Z). They went up
   together as `build-1025` on `main` at 1016, one commit a build, each the build's released tree with what `main`
   gained beside 1016's archive kept and the pages' account of GitHub mended on top, as #103.
+* **A class's push waits for a dex's check** (2026-12-09 16:31 and 16:34). 16:31, on 1027, with S191-Z117-G0's
+  page: "for some reason it started pushing this law? Ive stopped that ... I see no reason to push it to 1M at this
+  time ....but at least the dex/class work now seems to have continued"; "Meanwhile you can continue with the rest of
+  the builds no?". 16:34, of the three ways offered (the class push waits while a dex read in has laws owed their
+  check; only on the operator's word; as now): "Yes, this." (the first). Made: 1028.
 * **One dex at a time, the Top 100's box, and 191 stuck** (2026-12-09 14:40 and 15:19). 14:40, with the Dex page
   after dex 190's check: "We should probably make it impossible to upload a second dex when we are already
   processing/verifying 1?"; the Home Top 100 "stops showing laws ... its just ... empty", "the tickbox moves depending

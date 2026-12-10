@@ -342,11 +342,16 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1028: one merge rule, and a class's push waits.** The press reads every part as a folder does, a record
+made before every run carried its verdict kept apart (in the press of 190 and 187 none of 187's laws is classed on
+unverified readings, 190's 19 numbers kept); a class's central law waits on the push list while a dex read in is owed
+its check (the operator, 16:34). **Next**: 1029, the Dex page is the register, with the merge.
+
 **Made, 1027: 191's first problems mended.** A dex read in after the zones were searched keeps the dex campaign in
 the fleet's mode (on 1026 dex 187's laws were queued and never run); one dex at a time, the upload refused and a dex in
 the folder waiting while another is verified or classed; the Home Top 100 reads the blind draw's own rows, its box on a
 line of its own, unticked; a dex priced by its record's seconds times a run here against them; the heal at every write
-of the folder's dex. 191's first bundle read: M1, M5, M6 hold, M2 fails. **Next**: 1028, one merge rule.
+of the folder's dex. 191's first bundle read: M1, M5, M6 hold, M2 fails.
 
 **Made, 1026: study 191 ready, the merge.** A dex uploaded on the Dex page into the import folder (admin only, same
 origin, never replacing a file, read whole before it lands); each dex read in keeping its own mode, progress and price;

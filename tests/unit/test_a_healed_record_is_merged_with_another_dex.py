@@ -168,3 +168,33 @@ def test_the_heal_read_at_a_write_holds_back_the_law_that_differs_and_says_each_
     assert H.write_words(log) == ("dex_187 healed at this write: 4 seeds of the record, 1 verified, 1 healed, "
                                   "1 differs, 0 refused, 1 unread; 1 law with a seed that differs held back until "
                                   "read again")
+
+
+@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
+def test_the_press_keeps_a_prior_record_apart_as_a_folder_does_and_classes_none_of_it(tmp_path):
+    made, laws = _classed((2.0, 2.1))
+    for row in made["chains"]:
+        row["certified_under"] = "gsd-certified-3"
+    first = D.write(made, tmp_path / "190", "190")
+    record, _folder = _record_and_folder()
+    whole = D.merge([record], science={}, made_by={"study": "187", "folder": "a folder"})
+    for row in whole["chains"]:
+        row.pop("via", None)
+    prior_dex = D.write(whole, tmp_path / "187", "187")
+    done = subprocess.run([sys.executable, str(ROOT / "tools" / "dex.py"), "make", str(prior_dex), str(first),
+                           "--out", str(tmp_path / "pressed"), "--label", "187_190"],
+                          capture_output=True, text=True, timeout=300, cwd=ROOT)
+    assert done.returncode == 0, done.stderr[-2000:]
+    assert "4 laws read in as unverified prior: 4 chains" in done.stdout and "1 classes" in done.stdout, done.stdout
+    path = next((tmp_path / "pressed").glob("dex_187_190_*"))
+    pressed = D.read_part(path)
+    assert pressed[names.KEY][names.NUMBERED] == made[names.KEY][names.NUMBERED], (
+        "the classes of the dex with verdicts keep their numbers, whichever part is named first")
+    for name in "abcd":
+        entry = pressed["laws"][L[name]]
+        assert not entry.get("conditions") and not entry.get("classes") and entry.get("score") is None, (
+            "a law of the prior record takes no reading and no class in the press")
+        assert entry["seen"][0]["prior_score"] == 5, "its record's score is kept as a prior score, never as a score"
+    assert not [row for row in pressed["chains"] if row.get("study") == "187"], "the record's runs are kept apart"
+    held = json.loads(D.files(path)[D.NAME])
+    assert held["held_back"]["prior"]["laws"] == 4 and held["held_back"]["prior"]["chains"] == 4

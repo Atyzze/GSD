@@ -822,7 +822,8 @@ confirmed, the blind draw waiting behind them. Once the Dex page says 190's chec
 the same way: 376 laws as unverified prior, each run again on its record's seeds and read beside the record, about 71
 core-hours by its record's seconds, about 158 and 10 hours on 16 workers at the host's own ratio. On 1026 its laws were
 queued and never run once 190's zones had been searched: apply 1027 to the folder (stop 191, apply, start it again);
-they start within a minute. Send a bundle and the folder's newest dex (`export/dex_191_*.tar.zst`) about an
+they start within a minute. A class's central law put on the push list once the zoning is done waits there while a
+dex's laws are read again (1028). Send a bundle and the folder's newest dex (`export/dex_191_*.tar.zst`) about an
 hour after 187's upload (a progress reading), and again once dex 187's laws have read to N=16,384 (the judged one).
 Read by `python3 tools/study_191_reading.py <bundle> --dex <the folder's dex> --recorded <dex 190> --record <dex
 187>`. Its criterion (`study_191_criterion.json`, M1 to M6) was committed before any start; M2 reads failing on its

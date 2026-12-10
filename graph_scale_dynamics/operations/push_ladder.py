@@ -364,7 +364,7 @@ def beside(repo, state: dict) -> list[str]:
     lead = push.ahead(state, {})
     if lead is None:
         return []
-    rest = [law for law in push.laws(state) if law != lead and law in (state.get("contenders") or {})]
+    rest = [law for law in push.listed(state, {}) if law != lead and law in push.laws(state)]
     return [lead] + rest[:max(0, at_once(repo, state) - 1)]
 
 
