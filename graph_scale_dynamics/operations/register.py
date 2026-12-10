@@ -866,11 +866,15 @@ def progress_of(state: dict | None, bundle: str) -> dict:
     laws = {str(law) for law in [*(record.get("laws") or {}), *(record.get("laws_only") or {})]}
     judged = (((state or {}).get(dex_check.STATE) or {}).get("laws") or {})
     verdicts: dict[str, int] = {}
+    stamps = []
     for law in laws:
         verdict = (judged.get(law) or {}).get("verdict")
         if verdict:
             verdicts[str(verdict)] = verdicts.get(str(verdict), 0) + 1
-    return {"laws": len(laws), "judged": sum(verdicts.values()), "verdicts": verdicts}
+            stamps.append(str((judged.get(law) or {}).get("at") or ""))
+    done = sum(verdicts.values())
+    ended = max(stamps) if laws and done >= len(laws) and any(stamps) else None
+    return {"laws": len(laws), "judged": done, "verdicts": verdicts, "ended_utc": ended}
 
 
 def reading(state: dict | None) -> dict | None:

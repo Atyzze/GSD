@@ -32,12 +32,13 @@ def blobs_of(root):
 
 
 def dex_reading(repo) -> dict:
-    from graph_scale_dynamics.operations import dex
+    from graph_scale_dynamics.operations import dex, dex_press
     root = folder_root()
     return dict({k: v for k, v in dex.written(repo).items() if k != "laws"},
                 folder=None if root is None else str(root / dex.FOLDER),
                 kept={"hourly": dex.KEPT_HOURLY, "daily": dex.KEPT_DAILY, "monthly": dex.KEPT_MONTHLY},
-                writing=dex.writing_now(repo), failed=dex.write_failed(repo), every_seconds=dex.EVERY_SECONDS)
+                writing=dex.writing_now(repo), failed=dex.write_failed(repo), every_seconds=dex.EVERY_SECONDS,
+                pressing=dex_press.pressing(repo), pressed=dex_press.pressed(repo), press_rule=dex_press.RULE)
 
 
 def read_in_level(state) -> int | None:
@@ -124,6 +125,27 @@ def write_dex(repo, root, *, open_repo=None) -> dict:
     return {"ok": True, "did": "dex", "writing": dex.writing(repo)}
 
 
+def merge_dexes(repo, root, body: dict, *, open_repo=None) -> dict:
+    from graph_scale_dynamics.domain.version import BUILD_NUMBER
+    from graph_scale_dynamics.operations import dex_press
+    under_way = dex_press.pressing(repo)
+    if under_way is not None:
+        return {"ok": True, "did": "merge", "pressing": under_way, "already": True}
+    paths = dex_press.chosen(repo, root, body.get("dexes") or [], own=bool(body.get("own")))
+    if open_repo is None:
+        dex_press.claim(repo, paths)
+        return {"ok": True, "did": "merge", "pressed": dex_press.press_folder(repo, root, paths, build=BUILD_NUMBER)}
+    import threading
+
+    def run() -> None:
+        with open_repo() as own:
+            dex_press.press_folder(own, root, paths, build=BUILD_NUMBER)
+
+    claimed = dex_press.claim(repo, paths)
+    threading.Thread(target=run, name="gsd-dex-merge", daemon=True).start()
+    return {"ok": True, "did": "merge", "pressing": claimed}
+
+
 def act(repo, body: dict, *, open_repo=None) -> dict:
     from graph_scale_dynamics.operations import imports
     do = str(body.get("do") or "")
@@ -147,6 +169,11 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
         if root is None:
             raise ValueError("this runtime has no folder of its own to write a dex into")
         return write_dex(repo, root, open_repo=open_repo)
+    if do == "merge":
+        root = folder_root()
+        if root is None:
+            raise ValueError("this runtime has no folder of its own to write a merged dex into")
+        return merge_dexes(repo, root, body, open_repo=open_repo)
     return focus.act(repo, body)
 
 

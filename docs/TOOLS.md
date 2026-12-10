@@ -1031,6 +1031,10 @@ with their words and the regions their laws' zones mapped, and how many laws are
 class table. `make` writes the table and each law's trail into the dex it makes. On the dexes the operator sent on
 2026-12-07: 189's 141 laws in 7 classes, 188's 56 in 2, 187's 376 in 142 (one not classed).
 
+Since 1029 `make` is `operations/dex_press.press`, the press the Dex page's merge button runs (this folder's newest
+dex and the dexes ticked in the import folder, written into the export folder as `dex_<studies>_merged_<utc>`); with
+parts after the first it prints how many of each part's classes matched a class of the parts before it by their words.
+
 `make --heal <record> <dex>` (1024, `heal.applied`, `gsd-heal-applied-1`) merges the record healed by the dex of
 the folder that read it again after the parts named: each row with its seed's verdict, the readings made there taken
 for a law every seed of which is verified or healed, none for a law with a seed that differs, the record's rows kept

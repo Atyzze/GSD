@@ -5508,6 +5508,51 @@ check('shared table and formatting policies preserve their distinct boundaries',
   if(live.cls!=='overdue'||live.fraction!==0.8||done.fraction!==1||failed.fraction!==0.2)throw Error('progress policy');
 });
 
+check('1029: the Dex page is the register: what it is doing, its classes with their centres and bounds, and the merge of the dexes ticked', () => {
+  const map = sandbox.GSD_MAP;
+  const centre = 'c1'.repeat(32);
+  const dex = { path: '/data/191/export/dex_191_2026-12-09T16-00-00Z.tar.zst', utc: '2026-12-09T16:00:00Z', counts: { laws: 858 }, kept: {}, folder: '/data/191/export',
+    press_rule: 'each part read as a folder reads a dex in',
+    class_table: { contract: 'gsd-class-table-1', rule: 'a class’s laws taken by their signature', radius: 0.1, not_classed: 49,
+      classes: [{ number: 3, name: 'C3', laws: 7, regions: ['Z3'], outcomes: ['dark everywhere'], centre, code: 'S191-Z117-G0', signatures: 2,
+        words: { empty: 'dark', given: 'dark', square: 'dark', triangular: 'dark', cubic: 'dark', bcc: 'kept', fcc: 'dark', tesseract: 'kept' },
+        groups: [{ centre, laws: 5, near: 4, widest: 0.083, terms: ['edge_count', 'degree_anchor k=4'], dynamics: 'zero temperature',
+                   bounds: { beta: [2.0, 3.0], swap: [0.5, 0.5] } }] }] },
+    pressed: { name: 'dex_190_191_merged_2026-12-09T16-05-00Z.tar.zst', utc: '2026-12-09T16:05:00Z', laws: 858, classes: 21, not_classed: 49, chains: 20111,
+      parts: ['dex_191_2026-12-09T16-00-00Z', 'dex_190_2026-12-09T07-20-07Z'], seconds: 31.2,
+      matching_words: ['dex_190_2026-12-09T07-20-07Z: 19 classes, 19 matched by their words to a class of the parts before it, 0 new'], prior: [] } };
+  const listed = { name: 'dex_190_2026-12-09T07-20-07Z.tar.zst', kind: 'archive', readable: true, part: 'dex', in_folder: true, study: '190', laws: 482, prior: 0 };
+  const timeline = [{ key: 'read', name: 'read in', state: 'done', elapsed_seconds: 600, dexes: [{ bundle: 'dex_190_2026-12-09T07-20-07Z', mode: 'as recorded', judged: 482, laws: 482, state: 'done', ended_utc: '2026-12-09T13:10:00Z', since_utc: '2026-12-09T13:00:00Z' },
+                                                          { bundle: 'dex_187_2026-12-06T21-43-59Z', mode: 'unverified prior', judged: 112, laws: 376, state: 'under way', ended_utc: null, since_utc: '2026-12-09T15:20:00Z' }] },
+                    { key: 'class', state: 'under way', done: 118, of: 120 }];
+  const page = Object.assign({}, FOCUS_PAGE, { dex, sync: { phases: [], timeline },
+    imports: { folder: '/data/191/import', bundles: [listed], in_hand: { bundle: 'dex_187_2026-12-06T21-43-59Z', why: 'dex_187_2026-12-06T21-43-59Z is being verified: 112 of 376 of its laws judged' } } });
+  map.render(page);
+  const html = getElementById('mapRegister').innerHTML;
+  for (const want of ['id=mapRegisterDoing', '<th>import</th>', 'dex_187_2026-12-06T21-43-59Z is being verified: 112 of 376', '<th>classing</th>', '118 of 120 laws read at N=16,384',
+                      '<th>export</th>', 'the last dex written', 'dex_191_2026-12-09T16-00-00Z.tar.zst', '<th>merge</th>', 'the last merged dex <code>dex_190_191_merged_2026-12-09T16-05-00Z.tar.zst</code>',
+                      '19 matched by their words', 'id=mapRegisterClasses', '1 classes in the last dex written', '49 laws in none', '<b>C3</b>', '<b>dark</b>: empty, random, square, triangular, cubic, fcc',
+                      '<b>kept</b>: bcc, tesseract', '4 of 5 within 0.1', 'the largest of its 2 signatures', 'edge_count + degree_anchor k=4, zero temperature', 'beta 2.000 to 3.000', 'swap 0.5000',
+                      'this folder’s newest dex <code>dex_191_2026-12-09T16-00-00Z.tar.zst</code>', 'data-merge-name="dex_190_2026-12-09T07-20-07Z.tar.zst"']) {
+    if (!html.includes(want)) throw new Error(`the register lacks "${want}": ${html.slice(0, 3000)}`);
+  }
+  if (!/data-map-do=merge disabled/.test(html) || !html.includes('merge the 1 ticked into one dex')) throw new Error(`one dex ticked cannot be merged: ${html.slice(html.indexOf('data-map-do=merge') - 40, html.indexOf('data-map-do=merge') + 200)}`);
+  map.mergeTicks['dex_190_2026-12-09T07-20-07Z.tar.zst'] = true;
+  map.render(page);
+  const two = getElementById('mapRegister').innerHTML;
+  if (/data-map-do=merge disabled/.test(two) || !two.includes('merge the 2 ticked into one dex')) throw new Error('two dexes ticked are not offered to merge');
+  const body = map.bodyFor({ getAttribute: (k) => ({ 'data-map-do': 'merge' })[k] || null });
+  if (JSON.stringify(body) !== JSON.stringify({ do: 'merge', own: true, dexes: ['dex_190_2026-12-09T07-20-07Z.tar.zst'] })) throw new Error(`the merge sends ${JSON.stringify(body)}`);
+  map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { pressing: { parts: ['dex_191_2026-12-09T16-00-00Z', 'dex_190_2026-12-09T07-20-07Z'], started: Date.now() / 1000 - 12 } }) }));
+  const busy = getElementById('mapRegister').innerHTML;
+  if (!busy.includes('id=mapMergePressing') || !busy.includes('merging…') || !busy.includes('pressing dex_191_2026-12-09T16-00-00Z + dex_190_2026-12-09T07-20-07Z')) throw new Error(`a merge under way is not said: ${busy.slice(0, 2000)}`);
+  map.mergeTicks['dex_190_2026-12-09T07-20-07Z.tar.zst'] = false;
+  const sync = getElementById('mapSync').innerHTML;
+  for (const want of ['<code>dex_190_2026-12-09T07-20-07Z</code> as recorded: 482 of 482 judged, done', '<code>dex_187_2026-12-06T21-43-59Z</code> unverified prior: 112 of 376 judged, under way']) {
+    if (!sync.includes(want)) throw new Error(`each dex's own check is not said under its phase: "${want}" in ${sync.slice(0, 1500)}`);
+  }
+});
+
 checkAsync('1008: every region a redraw writes a dropdown into is patched in place, so the tick never closes an open one', async () => {
   const live = new Set(sandbox.GSD_APP.LIVE_HOSTS);
   const loose = [...elements.values()].filter((el) => el.id && /<select\b/i.test(String(el.innerHTML || '')) && !live.has(el.id))

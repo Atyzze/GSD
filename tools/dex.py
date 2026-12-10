@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from graph_scale_dynamics.operations import dex as D  # noqa: E402
 
 
-def _science(args, parts: list[dict]) -> dict:
+def _science(args) -> dict:
     if args.science_of:
         return dict(D.read_part(args.science_of)["science"])
     from graph_scale_dynamics.reporting import science_contract
@@ -20,41 +20,27 @@ def _science(args, parts: list[dict]) -> dict:
 
 
 def matched(parts: list[dict], healed: dict) -> tuple[int, int]:
-    from graph_scale_dynamics.operations import names
-    first = D.registers_of(parts).get(names.KEY) or {}
-    theirs = set((healed.get(names.KEY) or {}).get(names.NUMBERED) or {})
-    held = set(first.get(names.NUMBERED) or {})
-    return len(theirs & held), len(theirs - held)
+    from graph_scale_dynamics.operations import dex_press
+    found = dex_press.matching([*parts, healed])[-1]
+    return found["matched"], found["new"]
 
 
 def make(args) -> int:
-    from graph_scale_dynamics.operations import prior
-    parts = [D.read_in(path) for path in args.parts]
-    healed = None
-    if args.heal:
-        from graph_scale_dynamics.operations import heal as H
-        record, folder = (D.read_part(path) for path in args.heal)
-        healed = H.applied(record, folder)
-    if not parts and healed is None:
-        raise SystemExit("name a dex or study bundle, or --heal a record and the dex of the folder that read it again")
-    science = _science(args, parts + ([healed] if healed else []))
-    every = parts + ([healed] if healed else [])
-    label = args.label or "_".join(sorted({str(p.get("study") or "x") for p in every}))
-    dex = D.merge(every, science=science, made_by={"study": label, "build": None, "folder": "tools/dex.py"},
-                  verify_to=args.verify_to)
-    kept_apart = prior.total(parts)
-    if kept_apart:
-        dex["held_back"] = {"prior": kept_apart}
-        dex["changes"] = dict(dex.get("changes") or {}, words=list((dex.get("changes") or {}).get("words") or [])
-                              + prior.words(kept_apart))
-    D.with_classes(D.with_trails(dex))
-    path = D.write(dex, Path(args.out), label)
+    from graph_scale_dynamics.operations import dex_press
+    science = _science(args)
+    try:
+        made = dex_press.press(args.parts, out=Path(args.out), label=args.label, science=science,
+                               verify_to=args.verify_to, heal=args.heal)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    dex, path, healed, said = made["dex"], made["path"], made["healed"], made["said"]
     print(f"{path}: {len(dex['laws'])} laws, {len(dex['top'])} in the top, {len(dex['regions'])} regions, "
           f"{len(dex['chains'])} chains, from {len(dex['sources'])} sources"
           + (f", read again to N={dex['verify_to']:,}" if dex.get("verify_to") else ""))
-    for line in prior.words(kept_apart):
+    for line in said["prior"]:
         print(f"  {line}")
     if healed is not None:
+        from graph_scale_dynamics.operations import heal as H
         log = healed["heals"]
         tally = {}
         for row in log["by_size"].values():
@@ -64,13 +50,15 @@ def make(args) -> int:
               + ", ".join(f"{tally.get(name, 0):,} {name}" for name in H.VERDICTS) + "; laws "
               + ", ".join(f"{count:,} {name}" for name, count in log["law_verdicts"].items())
               + (f"; {len(log['denied']):,} taking no reading until read again" if log["denied"] else ""))
-        if parts:
-            both, new = matched(parts, healed)
-            print(f"  classes of the healed record matched by their words: {both:,} to a class of the parts named, "
-                  f"{new:,} new")
-    table = (dex.get("classes") or {}).get("table") or {}
-    print(f"  {len(table.get('classes') or [])} classes, each with its centre and bounds "
-          f"(radius {table.get('radius')}), {int((table.get('not_classed') or {}).get('laws') or 0):,} laws not classed")
+        if args.parts:
+            last = said["matching"][-1]
+            print(f"  classes of the healed record matched by their words: {last['matched']:,} to a class of the "
+                  f"parts named, {last['new']:,} new")
+    elif len(said["matching"]):
+        for line in said["matching_words"]:
+            print(f"  {line}")
+    print(f"  {said['classes']} classes, each with its centre and bounds "
+          f"(radius {said['radius']}), {said['not_classed']:,} laws not classed")
     return 0
 
 

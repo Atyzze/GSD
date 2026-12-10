@@ -342,6 +342,13 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1029: the Dex page is the register, with the merge.** The page says what the register is doing (a dex
+imported and checked, classing, a class's zones explored, the dex exported, a merge), holds the classes of the last
+dex written with each class's centre and bounds, and presses this folder's newest dex with the dexes ticked in the
+import folder into one, written beside it (`operations/dex_press.py`, the one press `tools/dex.py make` calls); the
+sync's phases said for each dex read in, a dex read in later no longer showing class and zone as not begun.
+**Next**: 1030, a seed runs once, whichever campaign asks.
+
 **Made, 1028: one merge rule, and a class's push waits.** The press reads every part as a folder does, a record
 made before every run carried its verdict kept apart (in the press of 190 and 187 none of 187's laws is classed on
 unverified readings, 190's 19 numbers kept); a class's central law waits on the push list while a dex read in is owed

@@ -1188,6 +1188,23 @@ def with_centres(table: dict, specs: dict[str, dict], radius: float | None = Non
     return dict(table, centre_rule=CENTRE_RULE, radius=radius)
 
 
+SHOWN_GROUPS = 3
+
+
+def class_rows(dex: dict, *, most: int = SHOWN_GROUPS) -> dict:
+    table = (dex.get("classes") or {}).get("table") or {}
+    codes = {str(entry.get("law")): (entry.get("codes") or [None])[0] for entry in dex.get("laws") or []}
+    rows = []
+    for row in table.get("classes") or []:
+        groups = [dict(group, code=codes.get(str(group.get("centre")))) for group in row.get("groups") or []]
+        rows.append({"number": row.get("number"), "name": row.get("name"), "words": row.get("words") or {},
+                     "laws": int(row.get("laws") or 0), "regions": list(row.get("regions") or []),
+                     "outcomes": list(row.get("outcomes") or []), "centre": row.get("centre"),
+                     "code": codes.get(str(row.get("centre"))), "signatures": len(groups), "groups": groups[:most]})
+    return {"contract": table.get("contract"), "rule": table.get("centre_rule"), "radius": table.get("radius"),
+            "classes": rows, "not_classed": int((table.get("not_classed") or {}).get("laws") or 0)}
+
+
 def classes_now(held: dict, registry: dict | None, conditions: dict[str, dict] | None = None) -> dict:
     from graph_scale_dynamics.classes import reader
     from graph_scale_dynamics.operations import universality as U
@@ -1322,6 +1339,7 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
                                     "laws": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"]),
                                     "seeds": seeds_read(repo), "steps": dict(done),
                                     "held_back": dex.get("held_back") or {}, "since": DH.since(written),
+                                    "class_table": class_rows(dex),
                                     "classes_in_order": DH.classes_in_order(found_history)}, sort_keys=True))
     step(None, "kept")
     return path
@@ -1512,7 +1530,7 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
     return done
 
 
-__all__ = ["CENTRE_RULE", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
+__all__ = ["CENTRE_RULE", "SHOWN_GROUPS", "class_rows", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
            "class_groups", "class_radius", "document", "files", "folder_id", "healed_at_write", "held_now",
            "is_dex_path", "keep",
            "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",

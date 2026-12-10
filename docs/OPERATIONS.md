@@ -813,6 +813,17 @@ chain seconds alone, said so; and how it will be read (every law again for a dex
 verdict, or one whose laws carry no reading of their starts, as dex 190's do not). A dex's laws run again on the
 seeds its record ran them on.
 
+**The register and the merge on the Dex page** (1029). Under the sync, "The register" says what the folder's
+register is doing (a dex imported and checked, its laws classed, a class's zones searched, the dex exported, a merge),
+holds the classes of the last dex written (each a law's eight settled words, its laws, its centre linked to its law
+page, the bounds of each parameter over its largest signature, its terms and dynamics), and merges dexes: tick this
+folder's newest dex (ticked from the start) and the dexes of the import folder to press, then "merge the ticked into
+one dex" (on the admin link). The merged dex is written into the folder's `export/` as `dex_<studies>_merged_<utc>`
+(on the dexes of 191, 190 and 187 here, 15 seconds), never pruned and read nowhere until it is put into an import
+folder; the panel says the last one made, its laws and classes, how many of each dex's classes matched one before it
+by their words, and what was kept apart as unverified prior. One merge at a time. Whether moment 2's
+best-of-two dex is the folder's own or one pressed here is 1032's to say.
+
 **Study 191, the merge** (1026, moment 1 of `docs/agent/PLAN_1026.md`). On 1026, with study 190 stopped, in a new
 folder: `uv run python main.py run --allow-host <host> --study 191`. It draws blind on 190's design and four new search
 seeds; nothing in `import/` at the start. At about 30 minutes upload `dex_190_2026-12-09T07-20-07Z.tar.zst` on the Dex

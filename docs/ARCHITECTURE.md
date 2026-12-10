@@ -1761,6 +1761,21 @@ record's own seeds** (`operations/recorded_seeds.py`, the flag `dex_recorded_see
 `DecisionStore.seeds_for` gives a law of the dex campaign or the verify (`recorded_seeds.reads_a_record`) those seeds,
 lowest first, at a size the record never ran the seeds it ran at most sizes, filled from the campaign's own
 (`job_creation.seeds_of`) where the record ran fewer.
+**The Dex page is the register; the press on the page** (1029). `operations/dex_press.py` is the one press:
+`press` reads each part with `D.read_in`, merges by `D.merge`, keeps prior apart (`prior.total`), classes with centres
+(`with_classes`), writes the dex and says it (`gsd-dex-press-1`: laws, classes, the parts, each later part's classes
+matched by their words to those before it, `matching`); `tools/dex.py make` calls it. The page's `do: merge`
+(`focus_route.merge_dexes`) takes this folder's newest dex (`dex.written`'s path) and the dexes of the import folder
+ticked (`dex_press.chosen`: two or more, each one the listing reads as a dex), presses them on a thread of its own
+under the flag `dex_pressing` (one at a time) into the export folder as `dex_<studies>_merged_<utc>`, a name the
+folder's pruning never takes, and keeps what it made in `dex_pressed`. Each write of the folder's dex keeps its class
+table for the page (`dex.class_rows`: each class's words, laws, centre with its code, and its three largest
+signatures with their bounds) in `dex_written`'s `class_table`. The register panel (`map.js`, `registerPanel`) draws
+what the register is doing from the sync, the import listing, the zoning and the two flags; the classes; and the
+merge's ticks. `dex_groups.timeline` says each dex read in (`dexes_of`, `register.progress_of`'s `ended_utc`) under
+the read and verify phases; the class phase begins where the first verify ended or the second size began and ends no
+earlier than the last dex's check, the zone phase where the first zone was chosen, so a dex read in later no longer
+returns them to not begun.
 **One merge rule; a class's push waits** (1028). `tools/dex.py make` reads each part with `D.read_in`
 (`prior.kept_apart`), as `imported_parts` does for the folder's writer, and writes `held_back.prior` and its words;
 `--heal` merges `heal.applied`, the rule `heal.at_write` keeps at each write. `class_pushes.waiting` holds the laws a

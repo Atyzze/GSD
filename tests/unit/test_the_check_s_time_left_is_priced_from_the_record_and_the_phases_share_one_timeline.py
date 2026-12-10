@@ -118,3 +118,35 @@ def test_every_phase_from_the_read_in_to_the_push_is_a_row_from_the_first_minute
     assert [p["unit"] for p in found] == ["laws", "laws", "laws read at N=16,384", "zones", "central laws"]
     assert klass["left_seconds"] == 420.0, "59 left at 59 in seven minutes: seven more"
     assert dex_groups.timeline({}, {"done": 0, "of": 0, "by_n": []}, now="2026-12-01T14:08:10Z")[0]["state"] == "not begun"
+
+
+def test_a_dex_read_in_later_keeps_the_phases_the_first_dex_began_and_each_dex_says_its_own_check():
+    laws = {"a": {"verdict": "confirmed", "at": "2026-12-09T13:02:00Z"},
+            "b": {"verdict": "confirmed", "at": "2026-12-09T13:10:13Z"},
+            "p": {"verdict": "read", "at": "2026-12-09T16:20:00Z"}}
+    state = {"dex_check": {"began_utc": "2026-12-09T13:00:00Z", "done_utc": "2026-12-09T13:45:14Z", "laws": laws},
+             "dex_groups": {"second": {"n": 16384, "seeds": 1, "wanted": 120, "read": 118, "waiting": 2,
+                                       "since_utc": "2026-12-09T13:10:14Z"}},
+             "zoning": {"zones": {"offered": 24, "searched": 20, "passed_over": 4, "mapped": 18, "left": 0},
+                        "done": True, "since_utc": "2026-12-09T13:45:14Z", "done_utc": "2026-12-09T15:00:00Z"},
+             "register": {"reads": {"dex_190": {"mode": "as recorded", "since_utc": "2026-12-09T13:00:00Z"},
+                                    "dex_187": {"mode": "unverified prior", "since_utc": "2026-12-09T15:20:00Z"}}},
+             "seeded": [{"bundle": "dex_190", "laws": {"a": {}, "b": {}}},
+                        {"bundle": "dex_187", "laws": {"p": {}, "q": {}, "r": {}}}]}
+    found = dex_groups.timeline(state, _check(["a", "b", "p", "q", "r"]), now="2026-12-09T16:31:00Z")
+    read, verify, klass, zone = found[0], found[1], found[2], found[3]
+    assert verify["state"] == "under way" and (verify["done"], verify["of"]) == (3, 5), "dex 187's laws owed their check"
+    assert klass["state"] == "under way" and klass["began"] == "2026-12-09T13:10:14Z", (
+        "the class phase the first dex began is under way again for the later dex's laws, never not begun")
+    assert klass["left_seconds"] == 204.2, "the later dex's two laws left at the pace of the classing so far"
+    assert zone["state"] == "done" and zone["began"] == "2026-12-09T13:45:14Z", "the zoning the first dex ended stays"
+    assert [(d["bundle"], d["mode"], d["judged"], d["laws"], d["state"]) for d in verify["dexes"]] == [
+        ("dex_190", "as recorded", 2, 2, "done"), ("dex_187", "unverified prior", 1, 3, "under way")]
+    assert verify["dexes"][0]["ended_utc"] == "2026-12-09T13:10:13Z" and verify["dexes"][1]["ended_utc"] is None
+    assert read["dexes"] == verify["dexes"], "the read in says each dex too"
+    laws.update({"q": {"verdict": "read", "at": "2026-12-09T17:00:00Z"}, "r": {"verdict": "denied", "at": "2026-12-09T17:05:00Z"}})
+    state["dex_groups"]["second"].update(read=120, waiting=0)
+    done = dex_groups.timeline(state, _check(["a", "b", "p", "q", "r"]), now="2026-12-09T17:10:00Z")
+    assert done[1]["state"] == "done" and done[1]["finished"] == "2026-12-09T17:05:00Z"
+    assert done[2]["state"] == "done" and done[2]["finished"] == "2026-12-09T17:05:00Z", (
+        "the class phase ends no earlier than the later dex's check")
