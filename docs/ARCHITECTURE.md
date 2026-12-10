@@ -1725,7 +1725,8 @@ chains differ is filed `otherwise` and its law stays `carried`, never denied: th
 **A dex whose runs carry no verdict, read in as unverified prior** (997, `operations/prior.py`, `gsd-prior-1`). A
 run in a dex carries its verdict since 994 (`certified`, `certified_under`); one that carries none is prior
 (`prior.verdict`), and a law with a reading (conditions, a fingerprint, scores, a sighting's score) and no run with a
-verdict is a prior law (`prior.laws_of`). The folder reads every dex through `dex.read_in`, which is
+verdict is a prior law (`prior.laws_of`); a law's rank is the dex's order, not a reading (1034: dex 191 ranks a law
+it never ran, which made the whole dex prior). The folder reads every dex through `dex.read_in`, which is
 `prior.kept_apart` of `dex.read_part`: the export's own filter (`dex_export.kept_part`) keeps the other laws whole,
 and each prior law keeps only its name (spec, codes, its sightings with the score moved to `prior_score`), none of
 its runs, readings, zones, regions or lucky hits, and every prior run of a law read since is dropped beside it; the

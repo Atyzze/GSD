@@ -1,61 +1,57 @@
-# The next build is 1034
+# The next build is 1035
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1034, the handover with study 192 from empty
+## Where to begin: 1035, study 192's first reading
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1031.md` whole**,
-`docs/build_notes/BUILD1026_NOTES.md` to `BUILD1033_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1033 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1035.md` whole**,
+`docs/build_notes/BUILD1031_NOTES.md` to `BUILD1034_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
+871 to 1034 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
 `build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from `build-1025` as #103 (merged
-on 2026-12-09); 1026 to 1033 go up from `build-1034` as #104, one commit a build. **Start from `main`**, not
+on 2026-12-09); 1026 to 1034 go up from `build-1034` as #104, one commit a build. **Start from `main`**, not
 from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and history of
 each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its gate
 passes.
 
-**What is running** (the host as of 2026-12-09 21:16): study 191 on 1027, to be stopped by the operator (decision 1
-of 21:16); its bundle of 18:56:03Z and its folder's dex of 18:49:34Z read at 1030's session (`docs/agent/PLAN_1031.md`,
-"What 191's reading said"); not in the tree. Study 190 stopped; study 189 on 998.
+**What is running** (the host as of 2026-12-09 21:16): study 191 on 1027, stopped on the operator's word of 21:16; its
+bundle of 18:56:03Z and dex of 18:49:34Z its final reading (`docs/agent/PLAN_1031.md`, "What 191's reading said").
+Study 192 designed at 1034, to be started by the operator on 1034 in a new folder (`docs/OPERATIONS.md`, "Study 192,
+the default explore from empty"). Study 190 stopped; study 189 on 998.
 
-**1033 made** (`docs/build_notes/BUILD1033_NOTES.md`): the early gate (`research/early_gate.py`,
-`tools/early_gate.py`, the Dex page under the compression), measured only. On 190's bundle a pattern of 50 laws 98%
-alike at 4,096 would have held 1,303 laws at 1,024, sparing 39% of the hours at 4,096 and above, and missed 43, 9 of
-their words seen in no law let on; the words at 256 and the term set hold less and miss as often per law held. The
-setting that missed nothing on 190 and 191 (`early_gate.CHOSEN`: the words at 256 and 1,024 in the term set, 50 laws
-all alike) spares 1%; chosen on them, it is tested on 192's own laws. **1032 made**: how few rules tell the classes
-(`research/compression.py`). **1031 made**: every dex in contract 4; the heal said whole.
+**1034 made** (`docs/build_notes/BUILD1034_NOTES.md`): study 192, the default explore from empty: 190's blind design
+on four new search seeds, the register empty, dex 191 in contract 4 uploaded when the operator chooses; its criterion
+(E1 to E7) committed before any start; `tools/study_192_reading.py` says at any bundle what the folder has found of
+dex 191 by itself, class by class and since when, and judges E1 to E7. A dex that only ranks a law it never ran is no
+longer read in as unverified prior (`prior.READING_FIELDS`): dex 191 would have been, for one law of 488. The plan for
+the next context: `docs/agent/PLAN_1035.md`. **1033 made**: the early gate, measured. **1032**: the compression.
+**1031**: every dex in contract 4.
 
-**1034** (`docs/agent/PLAN_1031.md`, its fourth row): the handover, with study 192 from empty. 192 is the default
-explore: 190's blind design (189's grid, starts, ladder, budgets and gates) on four new search seeds, no dex in the
-import folder at its start, the register empty and its classes its own; the operator uploads
-`dex_191v4_2026-12-09T18-49-34Z` on the Dex page when they choose. Its design and criterion committed before any
-start, as 191's were (`resources/readings/study_192_design.json`, `study_192_criterion.json`, `studies.json`, the
-committed-readings fixture), its predictions the read-in kept (191's M1), the merge (M5), the fleet (M6), what 192
-found by itself of dex 191 at the upload (by each class's eight words, the laws in them and since when), and the early
-gate's chosen setting missing no law of 192's own. A reader of its own, run dry on 191's bundle and
-dexes; a PostgreSQL test that 192 starts blind from an empty register and reads the dex uploaded while it runs; the
-sandbox started once. Then the handover: a plan for the next context beside `PLAN_1031.md` (what 192 is to answer, what
-is left: the blind draw said once, predicting before running, Top takes Explorer, recording along live runs, a
-packing pre-check, the constants in one home, the push's `kept_runs` fold), this page for 1035, and the five
-minutes of `HANDOFF.md`. *Done when* a cold context could start at 1035 from the tree alone.
+**1035** (`docs/agent/PLAN_1035.md`, its first row): 192's first reading. Read each bundle the operator sends with
+`python3 tools/study_192_reading.py <bundle> --dex <the folder's dex> --uploaded dex_191v4_2026-12-09T18-49-34Z.tar.zst`
+(the dex as sent at 20:32 on 2026-12-09; ask for it again if it is not in the session); say first how 192 stands
+against E1 to E7, then what the folder has found of dex 191 so far and whether the upload is due (advised: 12 hours
+into the blind draw or later). Then put the rows from 1036 of `PLAN_1035.md` to the operator, with their numbers, and
+build what they approve. *Done when* 192's first bundle is read and the plan from 1036 is answered.
 
-**The first message of a new session**: say in one sentence where the plan stands (1033 made; 1034 in hand), and ask
-by name for what waits on the operator (`docs/agent/PLAN_1031.md`): 191's last bundle and dex if 191 has stopped.
+**The first message of a new session**: say in one sentence where the plan stands (1034 made, the plan of 21:16
+done; 192 ready or running), and ask by name for what waits on the operator: 192's first bundle and the folder's dex,
+and when they mean to upload dex 191.
 
-## The plan from 1034
+## The plan from 1035
 
-`docs/agent/PLAN_1031.md` in full: four builds to the handover, the four decisions of 21:16, what is left for the
-next context. What 1026 planned: `docs/agent/PLAN_1026.md`; 1017 to 1025: `docs/agent/PLAN_1016.md` and the notes.
+`docs/agent/PLAN_1035.md`: where it stands at 1034, what 192 answers and when to upload, what 1032 and 1033 found, the
+builds proposed from 1035 and the operator's questions. The plan of 21:16, made whole: `docs/agent/PLAN_1031.md`.
+What 1026 planned: `docs/agent/PLAN_1026.md`; 1017 to 1025: `docs/agent/PLAN_1016.md` and the notes.
 
 | build | what | done when |
 |---|---|---|
 | 1026 to 1030 | 191 ready and run; its first problems fixed; one merge rule; the Dex page the register; a seed run once | made |
-| 1031 | **191 closed, v4 by default**: every dex in contract 4; the heal said whole | made |
-| 1032 | **The compression reading** | made |
-| 1033 | **The early gate**, replayed on 190 and 191, measured | made |
-| 1034 | **The handover, with study 192 from empty** | a cold context starts at 1035 |
+| 1031 to 1033 | 191 closed and every dex in contract 4; the compression reading; the early gate, measured | made |
+| 1034 | **The handover, with study 192 from empty** | made |
+| 1035 | **192's first reading**; the plan from 1036 put to the operator | its first bundle read; the plan answered |
+| 1036 on | as `docs/agent/PLAN_1035.md` proposes, once approved | each row's own |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the

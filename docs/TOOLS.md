@@ -644,6 +644,23 @@ nothing judged. Run on the rehearsal's bundle at 1026 (45 s): M1 holds (0 and 20
 
     python3 tools/study_191_reading.py <bundle> [--dex <the folder's dex>] [--recorded <dex 190>] [--record <dex 187>] [--json <reading.json>]
 
+## tools/study_192_reading.py
+
+Study 192, the default explore from empty, read against its criterion
+(`graph_scale_dynamics/resources/readings/study_192_criterion.json`, E1 to E7, committed at 1034 before any start).
+From the bundle: E1, nothing read in before the first upload and every record read in one uploaded (`focus.json`'s
+uploads and seeded records, `study.json`'s campaigns); E2, the upload read in at once (191's M1); E3, the dex read in
+as recorded or one reading a zone (`register.modes`); E4, what the folder found of dex 191 by itself before the dex
+entered: each law of the folder's own campaigns (every one but the dex's) by its eight words at N=4,096
+(`class_prediction.words_of_bundle`) and its first run there, matched to dex 191's classes (`dex.with_classes`), the
+classes and laws found and since when, judged where the dex entered 12 hours or more into the blind draw; E6, 191's
+M6; E7, the early gate's chosen setting over the same laws (`early_gate.replay`), measured. With the folder's dex: E5,
+the merge. Before any upload it says what has been found so far. A bundle of another study is read with nothing
+judged. Run dry at 1034 on 191's bundle: E5, E6 and E7 hold; on 190's own campaigns E4 reads 54% of dex 191's classed
+laws by 12 hours, 59% by 24.
+
+    python3 tools/study_192_reading.py <bundle> [--dex <the folder's dex>] [--uploaded <dex 191>] [--json <reading.json>]   # 71 s on 191's
+
 ## tools/start_table.py
 
 A bundle's classes take the numbers of the folder's class register it carries since 1013 (`dex.py classes`;

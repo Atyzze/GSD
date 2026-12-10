@@ -167,7 +167,8 @@ def said(found: dict) -> str:
     one = found["chosen"]
     if not found["laws"]:
         return "no law read at both N=1,024 and N=4,096 yet"
-    text = (f"{found['laws']:,} laws read at N=1,024 and at 4,096; with the words at {one['key']} as the pattern, "
+    text = (f"{found['laws']:,} law{'' if found['laws'] == 1 else 's'} read at N=1,024 and at 4,096; with the words at "
+            f"{one['key']} as the pattern, "
             f"{one['hits']} laws a pattern and {one['agree']:.0%} of them alike: the gate would have held "
             f"{one['held']:,} laws ({one['held_share']:.0%}), {one['spared']:.0%} of the hours at 4,096 and above, ")
     text += (f"and missed {one['misses']:,} that read otherwise there"

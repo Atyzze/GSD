@@ -832,6 +832,17 @@ and every merge, is now the dex of each start (contract 4); a dex of an older co
 `tools/dex.py convert --to 4` converts one by hand. Study 191 is stopped on the operator's word of 21:16, its
 folder kept.
 
+**Study 192, the default explore from empty** (1034, `docs/agent/PLAN_1035.md`). With 191 stopped, in a new folder:
+`uv run python main.py run --allow-host <host> --study 192`. It draws blind on 190's design and four new search seeds,
+nothing in `import/` at the start, so the register starts empty and its classes are the folder's own. Upload
+`dex_191v4_2026-12-09T18-49-34Z.tar.zst` on the Dex page when you choose (advised: 12 hours into the blind draw or
+later): it is read in as recorded, the same science on this host model, one reading a zone run again on the record's
+own seeds and compared chain by chain, and read again to N=16,384, its price said on the Dex page as it is read.
+Before the upload, `python3 tools/study_192_reading.py <bundle> --uploaded <dex 191>` says what the folder has already
+found of dex 191 by itself, class by class and since when. Send a bundle and the folder's newest dex
+(`export/dex_192_*.tar.zst`) just before the upload, about an hour after it, and once dex 191's laws have read to
+N=16,384 (the judged one). Its criterion (`study_192_criterion.json`, E1 to E7) was committed before any start.
+
 **Study 191, the merge** (1026, moment 1 of `docs/agent/PLAN_1026.md`). On 1026, with study 190 stopped, in a new
 folder: `uv run python main.py run --allow-host <host> --study 191`. It draws blind on 190's design and four new search
 seeds; nothing in `import/` at the start. At about 30 minutes upload `dex_190_2026-12-09T07-20-07Z.tar.zst` on the Dex

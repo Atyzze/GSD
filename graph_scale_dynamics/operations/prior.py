@@ -5,7 +5,7 @@ VERDICTS_FROM = 994
 CERTIFIED, REFUSED = "certified", "refused"
 WHY = ("made before every run carried its verdict: unverified prior data, kept as the baseline a heal is read against "
        "and never taken as a reading")
-READING_FIELDS = ("conditions", "fingerprint", "scores", "score", "rank", "sizes", "claim", "verified")
+READING_FIELDS = ("conditions", "fingerprint", "scores", "score", "sizes", "claim", "verified")
 KEPT_FIELDS = ("law", "spec", "codes", "seen")
 
 

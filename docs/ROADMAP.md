@@ -342,6 +342,13 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1034: the handover, with study 192 from empty.** Study 192 is the default explore: 190's blind design on
+four new search seeds, the register empty, dex 191 in contract 4 uploaded when the operator chooses and read in as
+recorded; its criterion (E1 to E7) and reader, which says at any bundle what the folder has found of the dex by
+itself. A law a dex only ranks is no reading: dex 191 would have been read in as unverified prior for one law never
+run. The plan for the next context: `docs/agent/PLAN_1035.md`. **Next**: 1035, 192's first reading, and the rows
+from 1036 put to the operator.
+
 **Made, 1033: the early gate, replayed and measured.** A law held at N=1,024 when the laws of its pattern before it
 read alike at 4,096 (`research/early_gate.py`, `tools/early_gate.py`, the Dex page), its let-through the one rule's
 die: on 190's bundle, a pattern of 50 laws 98% alike spares 39% of the hours at 4,096 and above and misses 43 of the
