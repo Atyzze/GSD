@@ -1027,7 +1027,7 @@ DECISION_RULE = ("a reading read in is kept where its runs here are the record's
 def with_decisions(dex: dict, state: dict | None) -> dict:
     from graph_scale_dynamics.operations import dex_check, register, study_seed
     checked = ((state or {}).get(dex_check.STATE) or {}).get("laws") or {}
-    taken_prior = register.held(state or {}).get("mode") == register.PRIOR
+    taken = register.modes(state or {})
     records = [r for r in study_seed.records(state) if study_seed.selected(r)]
     read_in = {str(law): str(record.get("bundle")) for record in records
                for law in [*(record.get("laws") or {}), *(record.get("laws_only") or {})]}
@@ -1041,7 +1041,8 @@ def with_decisions(dex: dict, state: dict | None) -> dict:
         decision = READ_HERE if check.get("hand_fed") and verdict == "read" else DECIDED.get(str(verdict), OWED)
         trail["read_again"] = {"record": read_in[law], "decision": decision,
                                "verdict": verdict, "agree": check.get("agree"), "differ": check.get("differ"),
-                               "sizes": check.get("sizes"), "prior": bool(check.get("prior")) or taken_prior,
+                               "sizes": check.get("sizes"),
+                               "prior": bool(check.get("prior")) or taken.get(read_in[law]) == register.PRIOR,
                                "rule": DECISION_RULE}
     return dex
 

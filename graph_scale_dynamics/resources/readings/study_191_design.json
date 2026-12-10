@@ -1,18 +1,22 @@
 {
  "contract": "gsd-study-design-1",
  "study": "191",
- "name": "the heal of dex 187 (1002): no law drawn; dex 187 (dex_187_2026-12-06T21-43-59Z, made by 969, 376 laws and 74,032 runs, none with a verdict) put in the import folder before the start, read in as unverified prior (997), every law run again on the record's own seeds under today's rules, a size it is refused at continued once from its own saved state (991), and read beside the record by tools/dex.py heal; a dry run here at 1002, on the host when the operator says",
- "question": "The operator's question (2026-10-13): can simple local rules make a graph grow a real dimension, like space; which keep one they are given; and can the null map predict a law before it runs? Study 169 is the first study on the final probes, the installed table and the deterministic fleet (800 to 806), run on 813, its data the first clean data (the operator, 2026-11-19 21:11: \"This way, we immediately have clean data from our latest codebase\"). Study 188 asks it again blind, on new laws, under the rule that a reading exists only where every seed of it is certified (989) and every rule of run length, certificate and record made since (991 to 995); it is read against 187's pinned record and census: how do their numbers differ, and why.",
+ "name": "study 191, the merge, on build 1026: 190's blind design on four new search seeds, and two dexes uploaded on the Dex page while it runs, each read in by its own mode and read again on its record's own seeds to N=16,384: dex 190 as recorded at about 30 minutes, dex 187 as unverified prior once 190's check has ended; the folder's own dex the best of the three",
+ "question": "The operator's question (2026-10-13): can simple local rules make a graph grow a real dimension, like space; which keep one they are given; and can the null map predict a law before it runs? Study 191 asks what happens to a folder that draws blind and builds its own dex when a more complete dex enters, and how the data of the three merge into one dex: every law once, a reading only where every seed of it is certified, a run with no verdict never a reading but the baseline it is healed against, the classes matched by their eight words. It is read against 190's bundle of 2026-12-09T07:21:32Z (P1 to P10 hold), dex 190 (106 laws in 19 classes, every run with its verdict) and dex 187 (376 laws, 74,032 runs, none with a verdict).",
  "decided": {
-  "why_now": "the plan from 997 (docs/agent/PLAN_997.md, T9) and the operator, 2026-12-07 11:49: \"we will be testing the blind mapping again first ... and only oce that is confirmed ... will we after importing testing our old dex again\": dex 187 is verified and healed in a folder of its own, never in 189's import folder",
-  "blind": "none: the folder draws no law, so every worker reads the record",
-  "focus": "as 183's, and it takes zones only: once a dex is read in, the focus takes no law until every law of the dex has read again, then the centre of the first zone (operations/zone_choice.py); when no zone is left and none stands aside it takes nothing (927: the plan's after_zones is not set to score), a part of its step that fails is passed by and said with its place, and a zone that ends is saved before the next is chosen",
-  "dex": "dex 187 only, put in the import folder before the first start; read in as unverified prior because none of its runs carries a verdict (operations/prior.py): none of its readings taken, every law run again here and read beside the record, its readings here the ones the folder writes",
-  "after": "the record read whole is the heal's end; what the focus does after the dex has read again (the zones of the record searched on today's rules) is the operator's to start or not",
-  "groups": "one group, N: the folder's work is the dex's campaign and what the focus makes",
-  "seeds": "the record's own seeds, as a dex is read again (its laws run again on their own seeds)",
+  "why_now": "the operator, 2026-12-09 08:36: \"the main goal is being able to heal/import/merge two-dexes that are in the import folder so that that process of blind draw + building own dex can be tested to what happens when a more complete dex enters\", \"how do we merge our data into 1 new best of two dex?\", \"after say half an hour, we add dex 190 to the import folder\", \"there should be an upload button perhaps on the dex page itself\"; and at 09:28, \"all as recommended\" to the plan of 1026 to 1040: a blind start, dex 190 at about 30 minutes, dex 187 once 190's check has ended, 187 read again to 16,384, the class numbers in the order found, the folder's dex in contract 3; study 190 stopped and its last bundle its final reading, P1 to P10 holding on its bundle of 07:21:32Z, taken as the blind mapping confirmed (the operator's condition of 2026-12-07 11:49 for importing the old dex)",
+  "blind": "A is 190's design, which is 189's, on four new search seeds and four batches of 2,500: the same grid, starts, ladder, budgets and gates; no dex in the import folder at its start, so the register begins empty and the folder's own classes are its own until a dex enters",
+  "focus": "as 183's, and it takes zones only: once a dex is read in, the focus takes no law until every law of the dex has read again, then the centre of the first zone (operations/zone_choice.py); when no zone is left and none stands aside it takes nothing (927: the plan's after_zones is not set to score), a part of its step that fails is passed by and said with its place, and a zone that ends is saved before the next is chosen; since 1004 a law the focus takes by score is classed from its own runs at 4,096 first, a keeper parked there, and any other law has its terms switched off before its rings; no law of known answer leads the zones (focus_plan.search.known_first is empty); a dex read in after a zone was chosen is judged all the same, and the next zone is chosen with it (1026)",
+  "dex": "two dexes uploaded on the Dex page while the blind draw runs (1026), each read in by its own mode and judged by it (operations/register.reads): dex_190_2026-12-09T07-20-07Z at about 30 minutes, the same science on the host model that made it, so read in as recorded: its 106 laws held, one reading a zone run again on the record's own seeds and compared chain by chain; dex_187_2026-12-06T21-43-59Z once the Dex page says 190's check has ended, made on 969 before runs carried a verdict, so read in as unverified prior: its 376 laws run again on their record's own seeds and read beside the record, none of its readings taken; each read again to N=16,384 (dex.verify_to), the two sizes a class is read at, 65,536 and above on the operator's word; class work, the dex read again among it, takes the workers before the blind draw (the fleet's order since 1005)",
+  "zone": "one zone a settled class a term set (scheme 916: classer settled, zoner settled-class-in-term-set, judge margin); a zone is searched as 182's, each term switched off, each line stepped and halved at 4,096, no line stepped on beta, locality or the swap share; an edge is read at 16,384, and one not held is followed one step along its line and says where it is at 16,384; a search whose awaited laws have nothing queued and nothing running gives up after wait_hours (2) and ends with what it has; the zoning is done when the choice has nothing to choose, no search runs and none stands aside; a law born in zone 7 is named S184-Z7-G0 if it is the central law and S184-Z7-G1 onward as its steps are made; a zone the dex records is searched again from its recorded edges, a line that reads as recorded done in two reads; a search that fails on every step for wait_hours is given up as unconfirmed, with the place it failed; since 1004 a search switches its centre's terms off before its ring, and a class that rests on no term, or a frozen centre, is parked there and not mapped ring by ring",
+  "after": "the central law of each zone is pushed to 65,536 (confirm_to), and to 262,144 (surprise_to) only where 65,536 was not what 16,384 told; a law whose empty or random start reads above a line at any size it was run to is listed as a lucky hit and pushed one size deeper, to 262,144 at most (hit_to); the push runs as many laws side by side to 65,536 as half the workers hold while other work waits (push_share, push_side_to); a blind law decided at 4,096 that makes or changes something is run to 16,384 on one seed in the edges' campaign and, if its words hold, pushed to 65,536 (scout_to); the central laws are grouped into universality classes by their states and (d_s, d_V, d_w) at their largest size, with no run",
+  "groups": "A 2, N 1, D 1, the focus's plan; a split the operator set is never reset",
   "gates": "174's, as 176's and 177's",
-  "edges": "no recorded edge is searched again at the start, since no dex is read in"
+  "seeds": "four search seeds drawn with Python's secrets.randbits(63) at 2026-12-09T08:54:35Z, one for each batch of A, none of them any earlier design's; the blind chains' seeds from 9 (ladder.first_seed), none of 190's 6 to 8; a law of a dex on its record's own seeds (operations/recorded_seeds.py: dex 190's on 6 to 8, dex 187's mostly 0 to 2)",
+  "edges": "no recorded edge is searched again at the start, since no dex is read in at the start",
+  "budgets": "190's: 100 G at 64, 180 G at 256, 900 G at 1,024, 1.8 T at 4,096, 13 T at 16,384 and 24 T at 65,536; since 1009 a hard maximum in the blind draw, so no longer chain past it is bought there (on 1006, 1,357 of 190's longer chains ran past their size's budget, up to 16 times); in class work, the dex read again among it, a refused size runs its longer chain to the cap at the price its own seeds give",
+  "classes": "a class's number in the order its laws were first found (1015): dex 190's certified classes numbered first, the folder's own and dex 187's healed classes matched to them by their eight words, the rest numbered after as they are found",
+  "written": "the folder's dex in contract 3, as both dexes are; dex 187's record kept beside its laws read here, never taken as a reading; the heal applied at each write from 1027 (the operator's word at 09:28), read by tools/dex.py heal until then"
  },
  "axes": {
   "zero_temperature": "drawn",
@@ -33,32 +37,32 @@
   "budgets": [
    [
     64,
-    400000000000
+    100000000000
    ],
    [
     256,
-    400000000000
+    180000000000
    ],
    [
     1024,
-    400000000000
+    900000000000
    ],
    [
     4096,
-    1600000000000
+    1800000000000
    ],
    [
     16384,
-    8000000000000
+    13000000000000
    ],
    [
     65536,
     24000000000000
    ]
   ],
-  "first_seed": 3
+  "first_seed": 9
  },
- "law_budget": 0,
+ "law_budget": 2500,
  "starts": [
   {
    "name": "random",
@@ -205,18 +209,98 @@
   "hold_structure": true,
   "lattice_chains_meet": false
  },
- "finds": false,
+ "finds": true,
  "terms_left_out": [
   "ollivier_curvature"
  ],
- "search_seeds": [],
+ "search_seeds": [
+  5482891919882504271,
+  7432656131674034950,
+  1534262561422608924,
+  6880124123791467896
+ ],
  "groups": {
-  "N": 1
+  "A": 2,
+  "N": 1,
+  "D": 1
  },
  "focus": true,
- "campaigns": [],
+ "campaigns": [
+  {
+   "label": "laws free of N, drawn blind, batch 1 of 4",
+   "kind": "blind",
+   "group": "A",
+   "grid": {
+    "local_moves": [
+     "toggle"
+    ],
+    "scales": [
+     "one"
+    ],
+    "magnitudes": {
+     "min": 0.005,
+     "max": 20.0,
+     "spacing": "log"
+    }
+   }
+  },
+  {
+   "label": "laws free of N, drawn blind, batch 2 of 4",
+   "kind": "blind",
+   "group": "A",
+   "grid": {
+    "local_moves": [
+     "toggle"
+    ],
+    "scales": [
+     "one"
+    ],
+    "magnitudes": {
+     "min": 0.005,
+     "max": 20.0,
+     "spacing": "log"
+    }
+   }
+  },
+  {
+   "label": "laws free of N, drawn blind, batch 3 of 4",
+   "kind": "blind",
+   "group": "A",
+   "grid": {
+    "local_moves": [
+     "toggle"
+    ],
+    "scales": [
+     "one"
+    ],
+    "magnitudes": {
+     "min": 0.005,
+     "max": 20.0,
+     "spacing": "log"
+    }
+   }
+  },
+  {
+   "label": "laws free of N, drawn blind, batch 4 of 4",
+   "kind": "blind",
+   "group": "A",
+   "grid": {
+    "local_moves": [
+     "toggle"
+    ],
+    "scales": [
+     "one"
+    ],
+    "magnitudes": {
+     "min": 0.005,
+     "max": 20.0,
+     "spacing": "log"
+    }
+   }
+  }
+ ],
  "dex": {
-  "label": "dex 187, made before 989 judged runs: read in as unverified prior, its laws run again on their own seeds under today's rules and read beside the record",
+  "label": "two dexes uploaded while the blind draw runs, each read in by its own mode: dex 190 as recorded, dex 187 as unverified prior; their laws run again on their record's own seeds to N=16,384 and verified first",
   "kind": "seed",
   "group": "N",
   "engine": {
@@ -308,7 +392,8 @@
     ]
    ]
   },
-  "verified_first": true
+  "verified_first": true,
+  "verify_to": 16384
  },
  "focus_plan": {
   "search": {
@@ -325,7 +410,8 @@
    "push_side_to": 65536,
    "scout_to": 65536,
    "hit_to": 262144,
-   "scouts_at_once": 16
+   "scouts_at_once": 16,
+   "known_first": []
   }
  }
 }

@@ -1,6 +1,6 @@
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc;
-  let data=null, note='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, pendingTicks={}, offsetMs=0, ticking=false;
+  let data=null, note='', uploadNote='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, pendingTicks={}, offsetMs=0, ticking=false;
   const num=v=>Number(v).toLocaleString('en-US');
   const size=v=>v==null?'not yet':num(v);
   const radiusText=r=>{const x=Number(r);return x<1e-3?x.toExponential(0):String(x)};
@@ -234,10 +234,11 @@
     return `<table class=dex-phases id=dexPhases><colgroup><col class=dex-col-name><col class=dex-col-bar><col class=dex-col-count><col class=dex-col-time><col class=dex-col-left><col class=dex-col-ends><col></colgroup><thead><tr><th>phase</th><th>its own share</th><th>done</th><th title="from its start to its end, or to now${host?`; timed on ${esc(host)}, a benchmark of the machine, never science`:''}">time</th><th title="what is left at its pace so far; the verifying runs priced from the dex's own timings over the runs on them now">left</th><th title="now plus what is left, in your time zone">ends about</th><th></th></tr></thead><tbody>${rows}</tbody></table>`}
   function shownPhases(timeline){return (timeline||[]).filter(p=>!(p.key==='read'&&p.state==='done'&&!(+p.elapsed_seconds>=1)))}
   function registerLine(r){
-    if(!r||!r.mode)return '';
+    const reads=(r&&r.reads&&r.reads.length)?r.reads:(r&&r.mode?[r]:[]);
+    if(!reads.length)return '';
     const v=r.verified||{},bit=+v['to the bit']||0,within=+v["within the probes' tolerances"]||0,other=+v.otherwise||0,insufficient=+v["insufficient evidence"]||0,read=bit+within+other+insufficient;
     const found=read?` · ${esc(num(read))} zone${read===1?'':'s'} read again here: <span class=good>${esc(num(bit))} with matching counters</span>, ${esc(num(within))} within the probes’ tolerances${other?`, <b class=warn title="a reading that does not match is one more reading of the zone's range, never an error; nothing recorded is rewritten">${esc(num(other))} read otherwise</b>`:''}${insufficient?`, ${esc(num(insufficient))} insufficient evidence`:''}`:'';
-    return `<div class="toolbar dex-register" id=dexRegister><span><b>how the dex was read in: ${esc(r.mode)}</b> <span class=muted title="${esc(r.words||'')}">${esc(r.why||'')}</span>${found}${+r.verifying?` · <b class=live>${esc(num(r.verifying))}</b> being read again now`:''}</span><button type=button class=gsd-control data-admin-write data-map-do=verify_again title="run one reading of every zone again here, to the size the dex is read to, and compare it with the dex: its recorded execution counters, its dimension within the probes' tolerances; a zone with a law already run here is left alone">verify again: one reading a zone</button></div>`}
+    return `<div class="toolbar dex-register" id=dexRegister><span>${reads.length===1?`<b>how the dex was read in: ${esc(reads[0].mode)}</b> <span class=muted title="${esc(reads[0].words||'')}">${esc(reads[0].why||'')}</span>`:`<b>how each dex was read in:</b> ${reads.map(x=>`<span class=dex-read title="${esc(x.words||'')}: ${esc(x.why||'')}"><code>${esc(x.bundle||'')}</code> ${esc(x.mode)}${+x.held?`, ${esc(num(x.held))} held as recorded`:''}${x.progress&&+x.progress.laws?`, ${esc(num(x.progress.judged||0))} of ${esc(num(x.progress.laws))} laws judged`:''}</span>`).join(' \u00b7 ')}`}${found}${+r.verifying?` · <b class=live>${esc(num(r.verifying))}</b> being read again now`:''}</span><button type=button class=gsd-control data-admin-write data-map-do=verify_again title="run one reading of every zone again here, to the size the dex is read to, and compare it with the dex: its recorded execution counters, its dimension within the probes' tolerances; a zone with a law already run here is left alone">verify again: one reading a zone</button></div>`}
   function sizeRows(ph){
     const rows=(ph&&ph.by_n)||[], most=Math.max(1,...rows.map(r=>+r.left_seconds||0));
     if(!rows.length||phaseShare(ph)>=1||!+ph.run_here)return '';
@@ -254,7 +255,7 @@
     const y=d&&d.sync;
     if(!y)return '<div class=empty>no dex read in: nothing to sync; put a dex in the import folder below</div>';
     if(y.error)return `<div class="empty warn">the sync could not be read: ${esc(y.error)}</div>`;
-    const ph=y.phases||[],[check,grouped]=ph,mode=y.register&&y.register.mode,recorded=mode==='as recorded'||mode==='one reading a zone';
+    const ph=y.phases||[],[check,grouped]=ph,recorded=((y.register&&y.register.reads)||(y.register&&y.register.mode?[y.register]:[])).some(x=>x.mode==='as recorded'||x.mode==='one reading a zone');
     const left=phaseLeft(check||{}), ledger=d.focus&&d.focus.zoning;
     const card=(p,body)=>`<div class="dex-sync-card dex-card-${esc(p.key)}${phaseShare(p)>=1?' full':''}"><div class=dex-sync-card-head><b>${esc(p.title)}</b></div><div class=dex-sync-count><b>${esc(num(p.done||0))}</b> of ${esc(num(p.of||0))}</div>${body}</div>`;
     const tl=shownPhases(y.timeline), current=tl.find(p=>p.state!=='done')||null;
@@ -365,12 +366,19 @@
     if(m)return `<span class=muted>let go ${esc(String(m.let_go_utc||'').replace('T',' ').slice(0,16))}; its readings kept</span>`;
     if(b.identical_to)return `<b class=warn>identical to ${esc(b.identical_to)}: refused</b>`;
     return '<span class=muted>not in the map</span>'}
-  function importRow(b){
+  function priceText(b,im){
+    const by=(b.price&&b.price.seconds_by_n)||null;if(!by)return '';
+    const level=+(im&&im.level)||0,sizes=Object.keys(by).map(Number).filter(n=>!level||n<=level),secs=sizes.reduce((t,n)=>t+(+by[n]||0),0);
+    if(!sizes.length)return '';
+    const workers=+(im&&im.workers)||0,hours=secs/3600;
+    const how=+b.prior?'every law run again':b.recorded!=null&&!+b.recorded?'every law run again: an older dex, it records no reading of its laws\u2019 starts to carry':'at most, every law run again; read in as recorded, one reading a zone';
+    return ` <span class=muted title="${esc((b.price&&b.price.said)||'')}">\u00b7 to read again here to N=${esc(num(Math.max(...sizes)))}: about ${esc(hours<10?hours.toFixed(1):Math.round(hours))} core-hours by its record\u2019s own seconds${workers?`, ${esc((hours/workers).toFixed(1))} hours on ${esc(num(workers))} workers`:''} (${how})</span>`}
+  function importRow(b,im){
     if(!b.readable)return `<tr class=map-import-unread><td></td><td><code>${esc(b.name)}</code></td><td colspan=6 class=muted>not readable yet${b.why?`: ${say(b.why)}`:''} (still being copied?)</td></tr>`;
     const same=b.science_same?'<span class=good>same</span>':`<b class=warn title="${esc((b.science_differ||[]).join(', '))}: its laws come in alone, each run here from nothing, no score or zone carried">another science: laws only</b>`;
     const on=!!(b.seeded&&b.seeded.selected), can=!b.identical_to&&(b.in_folder!==false||b.seeded);
     const where=b.in_folder===false?' <span class=muted title="read from its path or no longer in the import folder">(not in the folder)</span>':'';
-    return `<tr><td><input type=checkbox class=map-import-tick data-admin-write data-import-name="${esc(b.bundle||b.name)}" ${on?'checked ':''}${can?'':'disabled'}></td><td><code>${esc(b.name)}</code>${where}</td><td>study ${esc(b.study)}</td><td>${b.build!=null?`build ${esc(b.build)}`:'<span class=muted>-</span>'}</td><td>${esc(SYS.clockLocal(b.built_utc,{date:true,seconds:true}))}</td><td>${b.bytes!=null?esc(bytesText(b.bytes)):'<span class=muted>-</span>'}</td><td>${b.part==='dex'?'<b>dex</b>: ':''}${+b.prior?`<b class=warn title="made before every run carried its verdict: its readings are unverified prior data, kept beside as the baseline a heal is read against; every law is run here again and read on its own certified seeds">${esc(num(b.prior))} law${+b.prior===1?'':'s'} unverified prior, run here again</b>${b.laws!=null?` of ${esc(num(b.laws))}`:''}`:`${esc(num(b.scoring||0))} scoring laws${b.laws!=null?` of ${esc(num(b.laws))}`:''}${b.regions!=null?`, ${esc(num(b.regions))} zone${+b.regions===1?'':'s'}`:''}`}</td><td>${same} ${seedState(b)}</td></tr>`}
+    return `<tr><td><input type=checkbox class=map-import-tick data-admin-write data-import-name="${esc(b.bundle||b.name)}" ${on?'checked ':''}${can?'':'disabled'}></td><td><code>${esc(b.name)}</code>${where}</td><td>study ${esc(b.study)}</td><td>${b.build!=null?`build ${esc(b.build)}`:'<span class=muted>-</span>'}</td><td>${esc(SYS.clockLocal(b.built_utc,{date:true,seconds:true}))}</td><td>${b.bytes!=null?esc(bytesText(b.bytes)):'<span class=muted>-</span>'}</td><td>${b.part==='dex'?'<b>dex</b>: ':''}${+b.prior?`<b class=warn title="made before every run carried its verdict: its readings are unverified prior data, kept beside as the baseline a heal is read against; every law is run here again and read on its own certified seeds">${esc(num(b.prior))} law${+b.prior===1?'':'s'} unverified prior, run here again</b>${b.laws!=null?` of ${esc(num(b.laws))}`:''}`:`${esc(num(b.scoring||0))} scoring laws${b.laws!=null?` of ${esc(num(b.laws))}`:''}${b.regions!=null?`, ${esc(num(b.regions))} zone${+b.regions===1?'':'s'}`:''}`}${priceText(b,im)}</td><td>${same} ${seedState(b)}</td></tr>`}
   function dexLine(d){
     const w=(d&&d.dex)||{},c=w.counts||{},k=w.kept||{};
     const zoned=c.zones!=null&&c.readings!=null;
@@ -396,11 +404,11 @@
     return `<div class=map-dex-check-line>${line}<div class=muted>${tally}${c.campaign?` · the dex campaign C${esc(c.campaign)}`:''}${z&&z.passed_over?` · ${esc(num(z.passed_over))} laws passed over, inside or at the centre of a zone already searched`:''}</div></div>${done}${groups}${table}`}
   function seeds(d){
     const f=d&&d.focus, im=(d&&d.imports)||{};
-    const where=im.folder?`<div class="toolbar map-import-where"><span>the import folder:</span> <code id=mapImportFolder>${esc(im.folder)}</code><button type=button class=gsd-control data-admin-write data-map-do=open_import title="open this folder in the file manager of the machine GSD runs on">open the folder</button><button type=button class=chip data-map-copy="${esc(im.folder)}" title="copy the folder's path">copy the path</button></div>
-      <div class=muted>Put a dex or a study bundle into it, its <code>.tar.zst</code> as downloaded or its unpacked folder; it is listed below within a few seconds. A dex is read in by itself within a minute; a study bundle once ticked and synchronized. Nothing in the folder is changed.</div>${dexLine(d)}`
+    const where=im.folder?`<div class="toolbar map-import-where"><span>the import folder:</span> <code id=mapImportFolder>${esc(im.folder)}</code><button type=button class=gsd-control data-admin-write data-map-do=open_import title="open this folder in the file manager of the machine GSD runs on">open the folder</button><button type=button class=chip data-map-copy="${esc(im.folder)}" title="copy the folder's path">copy the path</button><button type=button class=gsd-control data-admin-write data-map-upload title="send a dex or a study bundle from this browser into the import folder: its .tar.zst as downloaded, checked by its first bytes and read before it is put there under its own name; nothing in the folder is replaced">upload a dex or study bundle</button><input type=file id=mapUploadFile accept=".zst" hidden><span id=mapUploadNote class=muted>${esc(uploadNote)}</span></div>
+      <div class=muted>Upload a dex or a study bundle here, or put one into the folder, its <code>.tar.zst</code> as downloaded or its unpacked folder; it is listed below within a few seconds. A dex is read in by itself within a minute; a study bundle once ticked and synchronized. Nothing in the folder is changed.</div>${dexLine(d)}`
       :`<div class=empty>${esc(im.why||'no import folder')}</div>`;
     const list=(im.bundles||[]);
-    const table=list.length?`<table class=map-imports><thead><tr><th title="ticked: its laws and zones are in this study's map">in the map</th><th>bundle</th><th>study</th><th>build</th><th>built</th><th>size</th><th>its laws</th><th>science and state</th></tr></thead><tbody>${list.map(importRow).join('')}</tbody></table>
+    const table=list.length?`<table class=map-imports><thead><tr><th title="ticked: its laws and zones are in this study's map">in the map</th><th>bundle</th><th>study</th><th>build</th><th>built</th><th>size</th><th>its laws</th><th>science and state</th></tr></thead><tbody>${list.map(b=>importRow(b,im)).join('')}</tbody></table>
       <div class=toolbar><button type=button class=gsd-control data-admin-write data-map-do=synchronize ${f?'':'disabled'} title="read in what is newly ticked and let go of what is unticked: its laws no longer focused on or taken deeper, its zones off the map; the readings already taken are kept">synchronize</button>${f?'':'<span class=muted>a seed joins a focus: start one first</span>'}</div>
       <div class="muted map-merge-line">Every dex and bundle ticked here is merged with this folder's own laws into the dex it writes every hour.</div>`
       :(im.folder?'<div class=empty>no dex or study bundle in the import folder yet</div>':'');
@@ -464,17 +472,27 @@
     catch(e){note=String((e&&e.message)||e)}
     finally{resource.resume()}
     render(data)}
+  function uploadDone(r){return `uploaded ${r.name} (${bytesText(r.bytes)}): ${r.kind||'a bundle'} of study ${r.study||'?'}${r.build!=null?`, build ${r.build}`:''}, ${num(r.laws||0)} laws${+r.prior?`, ${num(r.prior)} of them unverified prior, each run here again`:''}; ${r.kind==='dex'?'it is read in at the next dex pass, within a minute':'tick it and synchronize to read it in'}`}
+  function showUpload(text){uploadNote=text;const el=document.getElementById('mapUploadNote');if(el)el.textContent=text}
+  async function upload(file){
+    if(!file)return;
+    if(!/(\.tar\.zst|_tar\.zst)$/.test(file.name)){showUpload(`${file.name} is not a .tar.zst: upload a dex or a study bundle as it was downloaded`);return}
+    showUpload(`uploading ${file.name}: 0% of ${bytesText(file.size)}`);resource.suspend();
+    try{const r=await SYS.postFile(`/api/focus/upload?name=${encodeURIComponent(file.name)}`,file,(done,total)=>showUpload(`uploading ${file.name}: ${Math.floor(100*done/Math.max(1,total))}% of ${bytesText(total)}`));showUpload(uploadDone(r))}
+    catch(e){showUpload(String((e&&e.message)||e))}
+    finally{resource.resume();refresh(true)}}
   function wire(){
     if(wired)return;const root=document.getElementById('gsdMap');if(!root)return;wired=true;
     root.addEventListener('click',e=>{
       const copy=e.target.closest&&e.target.closest('[data-map-copy]');if(copy){const text=copy.getAttribute('data-map-copy');SYS.copyText(text).then(ok=>{if(ok)copy.textContent='copied'}).catch(()=>{});return}
+      const up=e.target.closest&&e.target.closest('[data-map-upload]');if(up){const input=document.getElementById('mapUploadFile');if(input)input.click();return}
       const button=e.target.closest&&e.target.closest('[data-map-do]');if(!button)return;
       let body;try{body=bodyFor(button)}catch(err){note=String(err.message||err);render(data);return}
       act(body)});
-    root.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('map-import-tick'))pendingTicks[e.target.getAttribute('data-import-name')]=!!e.target.checked;})}
+    root.addEventListener('change',e=>{if(e.target&&e.target.id==='mapUploadFile'){const file=e.target.files&&e.target.files[0];e.target.value='';upload(file);return}if(e.target&&e.target.classList&&e.target.classList.contains('map-import-tick'))pendingTicks[e.target.getAttribute('data-import-name')]=!!e.target.checked;})}
   const resource=SYS.liveResource({endpoint:'/api/focus',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
   const refresh=resource.refresh;
-  window.GSD_MAP={refresh,render,act,bodyFor,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
+  window.GSD_MAP={refresh,render,act,upload,uploadDone,priceText,importRow,bodyFor,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
 })();
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP;

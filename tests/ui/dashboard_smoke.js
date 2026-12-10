@@ -4388,6 +4388,48 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
   }
 });
 
+check('1026: the Dex page uploads a dex into the import folder and prices reading each dex again', () => {
+  const map = sandbox.GSD_MAP;
+  const prior = { name: 'dex_187_2026-12-06T21-43-59Z.tar.zst', kind: 'archive', bytes: 6153449, readable: true, bundle: 'dex_187_2026-12-06T21-43-59Z',
+    study: '187', build: 969, built_utc: '2026-12-06T21:43:56Z', laws: 376, scoring: 0, prior: 376, part: 'dex', regions: 0, science_same: true, science_differ: [], in_folder: true, seeded: null,
+    price: { seconds_by_n: { 64: 1152, 256: 2772, 1024: 9612, 4096: 75960, 16384: 165960, 65536: 232452, 262144: 76572, 1048576: 31572 }, said: "the record's own chain seconds" } };
+  const recorded = { name: 'dex_190_2026-12-09T07-20-07Z.tar.zst', kind: 'archive', bytes: 1410980, readable: true, bundle: 'dex_190_2026-12-09T07-20-07Z',
+    study: '190', build: 1006, built_utc: '2026-12-09T07:20:07Z', laws: 106, scoring: 106, prior: 0, recorded: 0, part: 'dex', regions: 3, science_same: true, science_differ: [], in_folder: true, seeded: null,
+    price: { seconds_by_n: { 64: 108, 256: 72, 1024: 504, 4096: 2052, 16384: 9324, 65536: 6660 }, said: "the record's own chain seconds" } };
+  const page = Object.assign({}, FOCUS_PAGE, { imports: { contract: 'gsd-imports-2', folder: '/data/projects/GSD/191/main/import', exists: true, level: 16384, workers: 16,
+    bundles: [prior, recorded] } });
+  map.render(page);
+  const seedHtml = getElementById('mapSeed').innerHTML;
+  for (const want of ['data-map-upload', 'upload a dex or study bundle', 'id=mapUploadFile', 'id=mapUploadNote', 'Upload a dex or a study bundle here',
+                      'to read again here to N=16,384: about 71 core-hours', '4.4 hours on 16 workers', 'every law run again',
+                      'to read again here to N=16,384: about 3.4 core-hours', 'every law run again: an older dex, it records no reading of its laws\u2019 starts to carry']) {
+    if (!seedHtml.includes(want)) throw new Error(`the import panel lacks "${want}": ${seedHtml.slice(0, 1600)}`);
+  }
+  const carried = map.priceText(Object.assign({}, recorded, { recorded: 106 }), { level: 16384, workers: 16 });
+  if (!carried.includes('at most, every law run again; read in as recorded, one reading a zone')) throw new Error(`a dex whose laws carry their readings is priced at most: ${carried}`);
+  if (seedHtml.includes('N=65,536: about')) throw new Error('a dex is priced to the size its read-in reads to, not past it');
+  const said = map.uploadDone({ name: 'dex_187_2026-12-06T21-43-59Z.tar.zst', bytes: 6153449, kind: 'dex', study: '187', build: 969, laws: 376, prior: 376 });
+  for (const want of ['uploaded dex_187_2026-12-06T21-43-59Z.tar.zst (5.9 MiB)', 'dex of study 187, build 969, 376 laws', '376 of them unverified prior, each run here again', 'read in at the next dex pass, within a minute']) {
+    if (!said.includes(want)) throw new Error(`the note after an upload lacks "${want}": ${said}`);
+  }
+  const two = { phases: [{ key: 'check', title: 'dex_190: read in as recorded; dex_187: read in as unverified prior', done: 226, of: 482, run_here: 376, carried: 106,
+                           counts: { confirmed: 0, denied: 0, unmatched: 0, carried: 106, read: 120 }, by_n: [] },
+                         { key: 'grouped', title: 'every law classed', done: 0, of: 482 }],
+                register: { mode: null, modes: ['as recorded', 'unverified prior'], held: 106, verifying: 0, verified: {},
+                            reads: [{ bundle: 'dex_190_2026-12-09T07-20-07Z', mode: 'as recorded', words: 'read in as recorded', why: 'the same science on this host model', held: 106,
+                                      progress: { laws: 106, judged: 106, verdicts: { carried: 106 } } },
+                                    { bundle: 'dex_187_2026-12-06T21-43-59Z', mode: 'unverified prior', words: 'read in as unverified prior', why: 'made before every run carried its verdict', held: 0,
+                                      progress: { laws: 376, judged: 120, verdicts: { read: 120 } } }] },
+                timeline: [] };
+  map.render(Object.assign({}, FOCUS_PAGE, { sync: two }));
+  const html = getElementById('mapSync').innerHTML;
+  for (const want of ['how each dex was read in:', '<code>dex_190_2026-12-09T07-20-07Z</code> as recorded, 106 held as recorded, 106 of 106 laws judged',
+                      '<code>dex_187_2026-12-06T21-43-59Z</code> unverified prior, 120 of 376 laws judged']) {
+    if (!html.includes(want)) throw new Error(`two dexes read in lack "${want}": ${html.slice(0, 2400)}`);
+  }
+  if (html.includes('how the dex was read in: unverified prior')) throw new Error('two dexes are never said as one mode, the last one read');
+});
+
 check('a running law says whether the blind draw or the focus drew it (15:18)', () => {
   const app = sandbox.GSD_APP;
   const rows = [{ campaign_id: '3', design_kind: 'blind', group: 'A', study_batch: true }, { campaign_id: '12', design_kind: 'focus', group: 'N', focus_part: 'N' },

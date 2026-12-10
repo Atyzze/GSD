@@ -588,10 +588,11 @@ def next_zone(repo, state: dict) -> dict | None:
 
 def prior_laws(state: dict | None) -> set[str]:
     from graph_scale_dynamics.operations import register
-    if register.held(state).get("mode") != register.PRIOR:
-        return set()
+    taken = register.modes(state)
     out: set[str] = set()
     for record in records(state):
+        if taken.get(str(record.get("bundle"))) != register.PRIOR:
+            continue
         out |= {str(law) for law in (record.get("laws") or {})} | {str(law) for law in (record.get("laws_only") or {})}
     return out
 
@@ -618,7 +619,8 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
     if not force and clock - _LAST.get(str(state["study"]), -1e18) < EVERY_SECONDS:
         return None
     _LAST[str(state["study"])] = clock
-    if chosen_before and not register.verifying(state):
+    if chosen_before and not register.verifying(state) and not register.sample_owed(state) \
+            and not to_judge(repo, state):
         if read_behind(repo, state, root, blobs, science_contract.science()[0].get("sha256")):
             focus.save(repo, state)
         return None
@@ -671,11 +673,12 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
     left = len(pending) + len(register.verifying(state)) - len(ready)
     check["counts"] = dict(Z.counts(check["laws"]), owed=left, held=len(laws_held(repo, campaign_id)))
     if chosen_before:
-        if added:
+        released = sample_first(repo, state, root) if not left else 0
+        if added or released:
             dex_groups.group(repo, state, root)
-            state["events"].append({"at": utc_now(), "verified_again": added, "owed": left})
+            state["events"].append({"at": utc_now(), "verified_again": added, "owed": left + released})
         focus.save(repo, state)
-        return {"checked": added, "owed": left, "chosen": None, "none": False}
+        return {"checked": added, "owed": left + released, "chosen": None, "none": False}
     chosen = None
     released = sample_first(repo, state, root)
     if released:
@@ -692,7 +695,7 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
                 dex_groups.group(repo, state, root)
             check["second"] = second
             drawn = (register.verify_again(repo, state, why=register.DRAWN_WHY)
-                     if (not second or not second["waiting"]) and register.held(state).get("mode") in register.SAMPLED
+                     if (not second or not second["waiting"]) and register.sampled(state)
                      and register.one_of_each(state) else None)
             if drawn and drawn["released"]:
                 check["counts"]["owed"] = drawn["released"]
@@ -719,6 +722,18 @@ def taken(state: dict) -> dict | None:
     return zone
 
 
+def taken_words(taken: dict[str, str]) -> str:
+    from graph_scale_dynamics.operations import register
+
+    def how(mode: str | None) -> str:
+        return ("as recorded" if mode in register.SAMPLED else "as unverified prior" if mode == register.PRIOR
+                else "verified")
+    if len(taken) > 1:
+        return "the dexes read in: " + "; ".join(f"{bundle} {how(mode)}" for bundle, mode in taken.items())
+    one = next(iter(taken.values()), None)
+    return "the dex verified" if how(one) == "verified" else f"the dex read in {how(one)}"
+
+
 def words(state: dict) -> str | None:
     from graph_scale_dynamics.operations import register
     if not first(state):
@@ -736,18 +751,17 @@ def words(state: dict) -> str | None:
             + (f", {read:,} read here beside an unverified prior record" if read else ""))
     held = tally.get("held") or len({law for r in records(state) for law in list((r.get("laws") or {}))
                                      + list((r.get("laws_only") or {}))})
-    mode, again = register.held(state).get("mode"), len(register.verifying(state))
-    taken = ("the dex read in as recorded" if mode in (register.AS_RECORDED, register.ONE_A_ZONE)
-             else "the dex read in as unverified prior" if mode == register.PRIOR else "the dex verified")
+    sampled, again = register.sampled(state), len(register.verifying(state))
+    taken = taken_words(register.modes(state))
     second = check.get("second") or {}
     if zone is None and second.get("waiting"):
         return (f"{taken} ({said}); before a zone is chosen every law that is not parked is read at "
                 f"N={int(second['n']):,}: {int(second['read']):,} of {int(second['wanted']):,} read")
     left = int(tally.get("owed") or 0)
-    if zone is None and mode in (register.AS_RECORDED, register.ONE_A_ZONE) and left and not again:
+    if zone is None and sampled and left and not again:
         return (f"{taken} ({said}); {left:,} law{'' if left == 1 else 's'} the record holds no whole reading of "
                 f"{'is' if left == 1 else 'are'} run here first, then a zone is chosen")
-    if zone is None and mode in register.SAMPLED and again:
+    if zone is None and sampled and again:
         own = max(0, left - again)
         return (f"{taken} ({said}); one reading a zone is run here and compared with the dex before a zone is "
                 f"chosen: {again:,} still to read"
@@ -787,4 +801,4 @@ __all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "LONGER", "LONGER_RU
            "prior_laws",
            "problems_here", "read_behind", "read_to_level", "reading", "recorded",
            "records", "note_scores", "note_seconds", "scores_of", "scores_recorded", "searched", "seconds_of",
-           "seconds_recorded", "taken", "to_judge", "verdict_of", "waiting", "words", "zones_only"]
+           "seconds_recorded", "taken", "taken_words", "to_judge", "verdict_of", "waiting", "words", "zones_only"]

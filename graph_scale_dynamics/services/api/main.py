@@ -43,8 +43,8 @@ from graph_scale_dynamics.research.report_catalog import REPORT_BY_CODE, REPORT_
 from graph_scale_dynamics.scheduling.memory import admission_headroom, recorded_lease_reservations
 from graph_scale_dynamics.scheduling.runtime import observed_analysis_profile, observed_profile, predict_wall
 from graph_scale_dynamics.services.api import (
-    admin_link, admin_view, campaign_manager, dashboard_limit, events, freshness, landscape_inputs, law_elsewhere,
-    readings_route, study_scope,
+    admin_link, admin_view, campaign_manager, dashboard_limit, events, focus_route, freshness, landscape_inputs,
+    law_elsewhere, readings_route, study_scope,
 )
 from graph_scale_dynamics.services.api.law_dynamics import law_dynamics_of
 from graph_scale_dynamics.services.api.dashboard_workers import DashboardWorkers
@@ -62,6 +62,7 @@ ROOT = PROJECT_ROOT
 CLIENT_DISCONNECTS = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
 
 MAX_REQUEST_BYTES = 1_000_000
+MAX_UPLOAD_BYTES = 4 << 30
 SOCKET_TIMEOUT_SECONDS = 60.0
 ANSWER_CHUNK_BYTES = 1 << 20
 
@@ -545,9 +546,12 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             return True
 
         def _json_request_authorized(self) -> bool:
+            return self._request_authorized("application/json")
+
+        def _request_authorized(self, wanted: str) -> bool:
             content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
-            if content_type != "application/json":
-                self._json({"error": "application/json required"}, 415)
+            if content_type != wanted:
+                self._json({"error": f"{wanted} required"}, 415)
                 return False
             origin = self.headers.get("Origin")
             if origin:
@@ -586,9 +590,17 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
         def _post(self):
             if not self._host_authorized():
                 return
+            parts = [p for p in self._route_path().split("/") if p]
+            if parts == focus_route.UPLOAD:
+                if not self._request_authorized(focus_route.UPLOAD_TYPE):
+                    self.close_connection = True
+                    return
+                if not self._admin_authorized():
+                    self.close_connection = True
+                    return
+                return focus_route.upload(self, db_path, MAX_UPLOAD_BYTES)
             if not self._json_request_authorized():
                 return
-            parts = [p for p in self._route_path().split("/") if p]
             if readings_route.handles(parts):
                 return self._admin_authorized() and readings_route.post(self, db_path, parts, MAX_REQUEST_BYTES)
 

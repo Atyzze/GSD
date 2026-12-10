@@ -66,7 +66,7 @@ def test_a_dex_whose_runs_carry_no_verdict_is_read_in_as_unverified_prior_and_no
         study.start_study(repo, json.loads(json.dumps(T.SURVEY)), var=var, tree=ROOT, study="185", log=lambda *_a: None)
         state = focus.load(repo)
         home = study_seed.campaign_of(state)
-        taken = state["register"]
+        taken = register.latest(state)
         assert taken["mode"] == register.PRIOR and taken["held"] == 0 and taken["bundle"] == D.name_of(dropped)
         assert "2 laws with readings are unverified prior data" in taken["why"]
         rows = {str(row["candidate_id"]): str(row["state"]) for row in repo.conn.execute(

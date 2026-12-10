@@ -598,6 +598,21 @@ frozen, mapped ring by ring with no knockout first, and P7 and P10 wait on a bun
 
     python3 tools/study_190_reading.py <bundle | bundle folder | bundle .tar.zst> [--json <reading.json>]
 
+## tools/study_191_reading.py
+
+Study 191, the merge, read against its criterion (`graph_scale_dynamics/resources/readings/study_191_criterion.json`,
+M1 to M6, committed at 1026 before any start). From the bundle alone: M1, each dex uploaded read in at most 120
+seconds after the event its upload writes (`focus.json`'s events beside its seeded records); M2, each dex's own
+read-in mode in the register and every judged law of a dex beside its record's prior flag (`register.modes`,
+`dex_check`); M6, 190's P7 and P10 by `tools/study_190_reading.py`'s code. With the folder's dex and the two dexes as
+uploaded: M3 and M4, dex 187's H1 and H2, by `heal.reading` as `tools/dex.py heal` reads them; M5, the merge (every
+law of both dexes in the folder's dex or held back with a reason, no run without a verdict, no two classes with the
+same eight words, dex 190's classes numbered as dex 190 numbered them). A bundle of another study is read with
+nothing judged. Run on the rehearsal's bundle at 1026 (45 s): M1 holds (0 and 20 seconds), M2 fails on its words
+"dex 190 as recorded" (a dex of 1006 is read as every law), M3 and M4 not yet, M5 and M6 hold so far.
+
+    python3 tools/study_191_reading.py <bundle> [--dex <the folder's dex>] [--recorded <dex 190>] [--record <dex 187>] [--json <reading.json>]
+
 ## tools/start_table.py
 
 A bundle's classes take the numbers of the folder's class register it carries since 1013 (`dex.py classes`;
@@ -1024,7 +1039,7 @@ healed record's classes are matched to them by their words. It prints the verdic
 classes matched; every class in the table it writes holds its centre and bounds (`dex.class_groups`).
 
 `heal` (1003, `operations/heal.py`, `gsd-heal-reading-1`) reads a record against the dex of a folder that read it
-again (a study of a design that draws no law, as study 191, with the record in its import folder): each seed of the record,
+again (a study with the record in its import folder, as study 191's folder holds dex 187 since 1026): each seed of the record,
 by size, is **verified** (certified here, every chain the record holds of it run here at the record's own length with
 the record's counters), **healed** (certified here at another length: the reading here replaces the record's),
 **differs** (certified here at the record's own length with a counter apart: neither taken until read again),

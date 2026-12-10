@@ -103,7 +103,7 @@ def test_no_law_is_proposed_every_zone_is_read_here_before_the_zoning_and_a_zone
         study.start_study(repo, json.loads(json.dumps(T.SURVEY)), var=var, tree=ROOT, study="183", log=lambda *_a: None)
         state = focus.load(repo)
         home = study_seed.campaign_of(state)
-        taken = state["register"]
+        taken = register.latest(state)
         assert taken["mode"] == register.AS_RECORDED and taken["held"] == 3 and taken["bundle"] == D.name_of(dropped)
         assert "one reading a zone run here again" in taken["why"] and register.host_here() in taken["why"]
         assert _states(repo, home) == {law: (register.HELD_STATE, "") for law in (k1, c1, c2)}, (
@@ -258,7 +258,7 @@ def test_a_register_of_another_host_has_one_reading_a_zone_run_here_before_any_z
         study.start_study(repo, json.loads(json.dumps(T.SURVEY)), var=var, tree=ROOT, study="183", log=lambda *_a: None)
         state = focus.load(repo)
         home = study_seed.campaign_of(state)
-        assert state["register"]["mode"] == register.ONE_A_ZONE and ELSEWHERE in state["register"]["why"]
+        assert register.latest(state)["mode"] == register.ONE_A_ZONE and ELSEWHERE in register.latest(state)["why"]
         assert all(register.is_held(repo, state, home, law) for law in (k1, c1, c2))
         monkeypatch.setattr(zone_choice, "KNOWN_FIRST", ())
         checked = dex_check.keep(repo, var.parent, blobs=None, force=True)
@@ -300,7 +300,7 @@ def test_an_older_dex_is_read_in_as_before_every_law_run_again(isolated_postgres
         study.start_study(repo, json.loads(json.dumps(T.SURVEY)), var=var, tree=ROOT, study="183", log=lambda *_a: None)
         state = focus.load(repo)
         home = study_seed.campaign_of(state)
-        assert state["register"]["mode"] == register.EVERY_LAW and "an older dex" in state["register"]["why"]
+        assert register.latest(state)["mode"] == register.EVERY_LAW and "an older dex" in register.latest(state)["why"]
         assert {found[0] for found in _states(repo, home).values()} == {"PROPOSED"}, "every law is proposed to the fleet"
         assert not (state.get("dex_check") or {}).get("laws"), "no law is judged before it has run"
         assert register.central_laws(state) == set()
@@ -323,7 +323,7 @@ def test_a_reading_the_record_made_from_one_seed_is_run_again_here_and_no_zone_i
         study.start_study(repo, json.loads(json.dumps(T.SURVEY)), var=var, tree=ROOT, study="183", log=lambda *_a: None)
         state = focus.load(repo)
         home = study_seed.campaign_of(state)
-        taken = state["register"]
+        taken = register.latest(state)
         assert taken["mode"] == register.AS_RECORDED and taken["one_seed"] == [c2] and taken["held"] == 2
         assert "1 law the record read from one seed is run again here and read whole" in taken["why"]
         assert _states(repo, home) == {k1: (register.HELD_STATE, ""), c1: (register.HELD_STATE, ""), c2: ("PROPOSED", "")}
@@ -371,8 +371,8 @@ def test_a_register_taken_as_recorded_is_verified_one_reading_a_zone_before_its_
         study.start_study(repo, json.loads(json.dumps(T.SURVEY)), var=var, tree=ROOT, study="185", log=lambda *_a: None)
         state = focus.load(repo)
         home = study_seed.campaign_of(state)
-        assert state["register"]["mode"] == register.AS_RECORDED and register.sample_owed(state)
-        assert "one reading a zone run here again and compared before the zoning" in state["register"]["why"]
+        assert register.latest(state)["mode"] == register.AS_RECORDED and register.sample_owed(state)
+        assert "one reading a zone run here again and compared before the zoning" in register.latest(state)["why"]
         assert all(register.is_held(repo, state, home, law) for law in (k1, c1, c2)), "no law is proposed to the fleet"
         monkeypatch.setattr(zone_choice, "KNOWN_FIRST", ())
         checked = dex_check.keep(repo, var.parent, blobs=None, force=True)

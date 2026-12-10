@@ -35,10 +35,11 @@ def name_of(path) -> str:
 
 
 def read(path) -> dict:
-    from graph_scale_dynamics.operations import dex, prior
+    from graph_scale_dynamics.operations import dex, prior, recorded_seeds
     found = dex.files(path, dex.SEEDING_FILES + (dex.CHAINS,))
     if dex.is_dex(found):
-        return dex.seeding(prior.kept_apart(dex.part_of_dex(found, name_of(path))))
+        part = dex.part_of_dex(found, name_of(path))
+        return dict(dex.seeding(prior.kept_apart(part)), seeds=recorded_seeds.of_chains(part.get("chains")))
     if STUDY not in found or LAWS not in found:
         raise ValueError(f"{path} is not a study bundle with its laws table (study.json and {LAWS}) nor a dex")
     meta = json.loads(found[STUDY])
@@ -300,6 +301,9 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
             held = set(recorded) - thin
         else:
             thin = set()
+    if bundle.get("seeds"):
+        from graph_scale_dynamics.operations import recorded_seeds
+        recorded_seeds.note(repo, {law: bundle["seeds"][law] for law in plan["insert"] if law in bundle["seeds"]})
     for law in (reading_order(plan["insert"], [e["law"] for e in bundle["scoring"]] + list(bundle.get("laws_only") or []))
                 if state.get("dex_first") else list(plan["insert"])):
         if law in held:

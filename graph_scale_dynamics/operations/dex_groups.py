@@ -880,7 +880,7 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
     names = dict(PHASES)
     out = []
     out.append(_timed("read", names["read"], held if began else 0, held, began, began if began else None, None, now,
-                      mode=((register.held(state) or {}).get("mode")),
+                      mode=mode_label(register.modes(state)),
                       carried=int(check_phase.get("carried") or 0), run_here=int(check_phase.get("run_here") or 0),
                       cannot=int(check_phase.get("cannot") or 0)))
     here = [str(law) for law in check_phase.get("run_here_laws") or []]
@@ -938,6 +938,20 @@ def phase_now(phases: list[dict]) -> dict | None:
     return next((phase for phase in phases if phase.get("state") != PHASE_DONE), None)
 
 
+def mode_label(taken: dict[str, str]) -> str | None:
+    kinds = set(taken.values())
+    if len(kinds) <= 1:
+        return next(iter(kinds), None)
+    return "; ".join(f"{bundle} {mode}" for bundle, mode in taken.items())
+
+
+def check_title_of(taken: dict[str, str], level: int, again: int) -> str:
+    kinds = set(taken.values())
+    if len(kinds) <= 1:
+        return check_title(next(iter(kinds), None), level, again)
+    return "; ".join(f"{bundle}: {check_title(mode, level, again)}" for bundle, mode in taken.items())
+
+
 def check_title(mode: str | None, level: int, again: int) -> str:
     from graph_scale_dynamics.operations import register
     if mode == register.AS_RECORDED:
@@ -978,7 +992,7 @@ def sync(repo, state: dict | None) -> dict | None:
     found = {"contract": CONTRACT, "level": int(level), "seeds": int(seeds),
             "running": sum(row["running"] for row in by_n), "register": taken,
             "phases": [
-                {"key": "check", "title": check_title((taken or {}).get("mode"), int(level), len(again)),
+                {"key": "check", "title": check_title_of(register.modes(state), int(level), len(again)),
                  "done": read, "of": len(held), "run_here": len(run_here), "run_here_laws": sorted(run_here),
                  "carried": len(carried),
                  "cannot": sum(1 for law in held if law in cannot),
@@ -1011,6 +1025,6 @@ def sync(repo, state: dict | None) -> dict | None:
 
 __all__ = ["ALIKE_SECONDS", "BASIS", "FROM_READINGS", "ONE_READING", "conditions_of_readings", "read_from_readings",
            "readings_by_law", "alike", "at_own_pairs", "bases", "rows_of", "stale", "starts_of", "CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
-           "TAKEN", "WAITING", "WHOLE", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
+           "TAKEN", "WAITING", "WHOLE", "centres_of", "check_title_of", "mode_label", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
            "phase_now", "sync", "timeline", "wall_ratio", "wanted_of", "zone_of", "zone_pushes"]

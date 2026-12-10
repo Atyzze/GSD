@@ -1292,7 +1292,8 @@ stretch with no seed ending and how many reach five minutes (1007).
 **A study is a number** (1007). A design's id is digits (`study_design.study_order` refuses any other,
 `designed_studies` lists only numbered designs, `design_for` finds none for another id) and a folder is refused a
 `--study` that is not one (`operations/study.py`); a folder started with no design keeps the record's own kinds
-(default, spec). The heal of dex 187, written as 187h at 1002, is study 191.
+(default, spec). The heal of dex 187, written as 187h at 1002, was study 191 until 1026, which made 191 the merge
+(the heal's design never started).
 In the zone search the slots its work leaves free (`zone_search.free_runs`: the worker count less the mode's queued and
 running runs) run its lines ahead (`zone_search._look_ahead`, `ahead`): while a line's step is read, the two points it
 may need next are made (marked `ahead`), three runs a point, and the line reads the one it comes to without a new law
@@ -1619,8 +1620,8 @@ law has read here. The folder writes each decision into the law's trail at every
 record was prior). `tools/dex.py heal <record> <healed>` reads a record against the dex of a folder that read it again,
 seed by seed (`gsd-heal-reading-1`): verified, healed (certified here at another length), differs (at the record's
 own length, a counter apart), refused, unread; by size, the zero-temperature seeds healed longer, the classes that
-change, and the rest priced. A design that draws no law (`law_budget` 0, no campaigns, a dex entry: study 191, named
-187h until 1007) begins its
+change, and the rest priced. A design that draws no law (`law_budget` 0, no campaigns, a dex entry: the heal designed at 1002, 187h until 1007
+and study 191 until 1026) begins its
 focus from the dex's entry (`focus.draws_none`), and `study_design.start` names the focus's campaign at N as the
 study's own.
 
@@ -1637,8 +1638,8 @@ named and the healed record's classes are matched to them by their words (`names
 matched and how many are new. Every class row of a dex's table now holds its `centre` and its `groups`
 (`dex.class_groups`, `CENTRE_RULE`): its laws by signature, in each the zone choice's centre over the focus plan's
 confirm radius, the laws near it, the mean and widest distance, and each parameter's least and greatest; the class's
-centre is its largest group's. Merging 189 with 187 healed by study 191 is this command on the host, once 191 has
-run and 189's blind mapping is confirmed.
+centre is its largest group's. Merging dex 190 with 187 healed in study 191's folder is this command until 1028 makes one
+merge rule (`docs/agent/PLAN_1026.md`); it classes a prior record's laws on their readings, which a folder never does.
 
 **The dex's contracts, one home** (1020, `operations/dex_contracts.py`): `gsd-dex-1` (its laws first) and
 `gsd-dex-2` (one document of laws, zones and chain runs, `operations/dex.py`), `gsd-dex-3` (a folder of tables) and
@@ -1739,6 +1740,27 @@ a prior run (`longer_owed` and `dex_groups.recorded_chains` read only runs with 
 before 994, whose laws table carries no run, seeds its laws alone in the order of their prior scores
 (`prior.bundle_seeding`). The dex the folder writes says in its changes how much it kept apart (`prior.total`,
 `prior.words`): nothing of a prior record crosses into it, and a law of it is written once read here.
+**Several dexes in one folder, each its own read-in; a dex uploaded; a dex's laws on its record's seeds** (1026).
+`register.begin` keeps one read-in a dex under `state["register"]["reads"]`, keyed by its bundle: its mode, why, host
+and hosts, when, the laws it held and those read from one seed; a folder written before keeps its one read-in as the
+first (`register.reads` reads the old fields). `register.modes` gives each dex's mode, `register.sampled` whether any
+owes a sample, `register.progress_of` a dex's laws judged; `dex_check.prior_laws` reads a law's prior flag from its
+own record's mode, and `dex.with_decisions` writes it so; `dex_check.keep` judges the laws of a dex read in after a
+zone was chosen before it returns. `register.check_of` is the dex document's `check`: the latest read-in, its mode
+only where every dex read in has the same, and `reads` where there are several. A dex whose laws carry no reading of
+their starts (`register.has_reading`; a dex of 1006 carries none) gives `recorded` 0 and is read as every law on any
+host. **The upload**: POST `/api/focus/upload?name=<name>` (`services/api/focus_route.upload`), sent as
+`application/octet-stream` with the admin token from the page's own origin, at most 4 GiB, the web front streaming
+the body on (`streaming.body_length`, `send_request_body`); `imports.receive` takes a name `UPLOAD_NAME` allows and
+no file holds, zstd's first bytes and the whole length into the hidden part `.upload-<name>`, reads it with `read_one`,
+then `os.replace`s it in; `focus_route.note_upload` writes the event `uploaded` in the folder's trail. The import list
+(`imports.listing`) carries each dex's `price` (`imports.price_of`: the record's chain seconds by size) and `recorded`,
+from which the Dex page prices reading it again to the study's level on the folder's workers. **A dex's laws on its
+record's own seeds** (`operations/recorded_seeds.py`, the flag `dex_recorded_seeds`, `gsd-recorded-seeds-1`):
+`study_seed.seed` notes for each law it inserts the seeds the record ran it on at each size (`recorded_seeds.of_chains`);
+`DecisionStore.seeds_for` gives a law of the dex campaign or the verify (`recorded_seeds.reads_a_record`) those seeds,
+lowest first, at a size the record never ran the seeds it ran at most sizes, filled from the campaign's own
+(`job_creation.seeds_of`) where the record ran fewer.
 **Every first chunk priced** (933, `operations/first_chunks.py`, the operator's option C of 2026-12-02 10:08). Before
 the push's ladder (`push_ladder._step_law`) or the zone search (`zone_search.bought`, which `register.bought_again`
 uses too) queues a size for a law, `first_chunks.priced` builds the law's rungs in that campaign from its seeds' work

@@ -207,8 +207,8 @@ def register(args) -> int:
           f"{counts.get('readings', 0):,} readings, {counts.get('here', 0):,} run by the folder that wrote it, "
           f"{counts.get('imported', 0):,} imported; {counts.get('verified_zones', 0):,} zones verified there")
     check = document.get("check") or {}
-    if check.get("mode"):
-        print(f"  the dex it read in was taken {check['mode']}: {check.get('why')}")
+    for read in check.get("reads") or ([check] if check.get("mode") else []):
+        print(f"  {read.get('bundle') or 'the dex it read in'} was taken {read.get('mode')}: {read.get('why')}")
     by_size: dict[int, list[int]] = {}
     for zone in document.get("zones") or []:
         for n, entry in (zone.get("sizes") or {}).items():

@@ -3,6 +3,7 @@ from __future__ import annotations
 from graph_scale_dynamics.db.control_documents import StudyBusy, mutation_lock
 
 import json
+import os
 
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.operations import focus
@@ -38,6 +39,25 @@ def dex_reading(repo) -> dict:
                 writing=dex.writing_now(repo), failed=dex.write_failed(repo), every_seconds=dex.EVERY_SECONDS)
 
 
+def read_in_level(state) -> int | None:
+    from graph_scale_dynamics import PROJECT_ROOT
+    from graph_scale_dynamics.operations import study_design as SD
+    study = str((state or {}).get("study") or "")
+    design = SD.design_for(PROJECT_ROOT, study) if study else None
+    if not design or SD.dex_entry(design) is None:
+        return None
+    return SD.verify_level(design)
+
+
+def workers_of(repo) -> int | None:
+    from graph_scale_dynamics.scheduling import worker_count
+    try:
+        return worker_count.wanted(repo.get_flag(worker_count.FLAG, ""),
+                                   worker_count.most_of(repo.get_flag(worker_count.MOST_FLAG, ""), os.cpu_count() or 1))
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def answer(repo) -> dict:
     from graph_scale_dynamics.operations import imports, run_on, zone_live
     from graph_scale_dynamics.scheduling import work_groups
@@ -47,7 +67,8 @@ def answer(repo) -> dict:
             "work": focus.work_of(repo, state),
             "workload": work_groups.reading(repo), "defaults": focus.settings_of(focus.plan()),
             "run_on": run_on.reading(repo), "run_on_lists": run_on.lists(focus.studies(repo)),
-            "imports": imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
+            "imports": dict(imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
+                            level=read_in_level(state), workers=workers_of(repo)),
             "sync": sync_of(repo, state), "groups": groups_of(state), "push": push_of(state)}
 
 
@@ -180,6 +201,55 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             handler._json(top(repo) if parts[-1] == "top" else answer(repo))
     except Exception as exc:  # noqa: BLE001
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
+
+
+UPLOAD = ["api", "focus", "upload"]
+UPLOAD_TYPE = "application/octet-stream"
+UPLOAD_NOTE_TRIES = 20
+
+
+def note_upload(repo, found: dict) -> bool:
+    import time
+
+    from graph_scale_dynamics.domain.model import utc_now
+    for _attempt in range(UPLOAD_NOTE_TRIES):
+        try:
+            with mutation_lock(repo, focus.FLAG):
+                state = focus.load(repo)
+                if state is None:
+                    return False
+                state.setdefault("events", []).append({"at": utc_now(), "uploaded": found["name"],
+                                                       "bytes": found["bytes"], "kind": found.get("kind")})
+                focus.save(repo, state)
+                return True
+        except StudyBusy:
+            time.sleep(0.5)
+    return False
+
+
+def upload(handler, db_path: str, max_bytes: int) -> None:
+    from urllib.parse import parse_qs, urlparse
+
+    from graph_scale_dynamics.operations import imports
+    try:
+        length = int(handler.headers.get("Content-Length", -1))
+    except ValueError:
+        length = -1
+    if length < 0:
+        handler.close_connection = True
+        return handler._json({"error": "an upload carries its Content-Length"}, 411)
+    if length > max_bytes:
+        handler.close_connection = True
+        return handler._json({"error": f"an upload is at most {max_bytes:,} bytes"}, 413)
+    name = str((parse_qs(urlparse(handler.path).query).get("name") or [""])[0])
+    try:
+        found = imports.receive(import_folder(), name, handler.rfile, length)
+    except ValueError as exc:
+        handler.close_connection = True
+        return handler._json({"error": str(exc)}, 400)
+    with Repo(db_path) as repo:
+        noted = note_upload(repo, found)
+    handler._json(dict(found, ok=True, did="upload", noted=noted))
 
 
 def _body(handler, max_bytes: int) -> dict | None:

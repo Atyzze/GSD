@@ -2744,6 +2744,19 @@ made; a time without a Z is the operator's local time.
   account of GitHub (871 to 927 on `main`) while `main` held 996, then 1016 (#102, merged at 06:42Z). They went up
   together as `build-1025` on `main` at 1016, one commit a build, each the build's released tree with what `main`
   gained beside 1016's archive kept and the pages' account of GitHub mended on top, as #103.
+* **The merge study, 191, and the plan to 1040** (2026-12-09 08:36 and 09:28). 08:36, with study 190's bundle of
+  07:21:32Z, dex 190 and dex 187: "the main goal is being able to heal/import/merge two-dexes that are in the import
+  folder so that that process of blind draw + building own dex can be tested to what happens when a more complete
+  dex enters? how do we merge our data into 1 new best of two dex?"; "bootstrap this with dex 190 and let it do more
+  blindruns for a few minutes and then after say half an hour, we add dex 190 to the import folder, frankly, there
+  should be an upload button perhaps on the dex page itself"; "dont start building until your new updated roadmap
+  proposal for the 15 builds is ready and approved"; "plan for 2 data collecting / build-deploying moments"; 1026
+  "aimed at preparing this", so 191 starts without hours of waiting. 09:28, to the plan and its eight decisions: "all
+  as recommended": 191 blind on 190's design, dex 190 at about 30 minutes, dex 187 once 190's check has ended; 187
+  read again to 16,384; the heal at every write from 1027; class numbers in the order found, 190's first; 190 stopped,
+  its last bundle its final reading and the blind mapping confirmed; contract 3 until 191's first bundle; 192 in a
+  fresh folder at moment 2; 1027 applied to 191's folder only if a fault stops it. Made: 1026; planned:
+  `docs/agent/PLAN_1026.md`.
 * **Each start judged on its own history** (2026-12-08 16:59 and 17:11), after the per-start ladder was moved past
   the handover (the session's message of 15:45): "its indeed a ton of work to suddenly consider each start as being
   worthy of being its own full chain that can pass the gates on its own history instead of being grouped together,

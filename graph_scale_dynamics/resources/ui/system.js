@@ -222,6 +222,17 @@
   }
   const HTTP=createHttpClient();
   const getFresh=HTTP.getFresh, getJson=HTTP.getJson, postJson=HTTP.postJson;
+  async function postFile(path,file,onProgress){
+    if(DOOR.held.token&&!DOOR.held.sure) await doorOpened;
+    return new Promise((resolve,reject)=>{
+      const x=new XMLHttpRequest();x.open('POST',api(path));
+      const h=Object.assign({},headers(),{'Content-Type':'application/octet-stream'});Object.keys(h).forEach(k=>x.setRequestHeader(k,h[k]));
+      if(x.upload&&onProgress)x.upload.onprogress=e=>{if(e.lengthComputable)onProgress(e.loaded,e.total)};
+      x.onload=()=>{let j={};try{j=JSON.parse(x.responseText||'{}')}catch(_){}
+        if(x.status>=200&&x.status<300)return resolve(j);
+        const e=new Error(`POST ${path} \u2192 HTTP ${x.status}${j.error?': '+j.error:''}`);e.status=x.status;reject(e)};
+      x.onerror=()=>reject(new Error(`POST ${path}: the upload did not reach the server`));
+      x.send(file)})}
   function liveResource({endpoint,current,accept,onError,hasNote,render}){
     let pending=null, generation=0, forceDraw=false, suspended=0;
     function refresh(force=false){
@@ -985,5 +996,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,postFile,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();

@@ -37,6 +37,23 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 1026
+
+* **A plan says how a dex will be read in only after reading whether its laws carry their readings.** The plan of
+  1026 to 1040, approved, said dex 190 would be read as recorded, from its science and its host alone; the rehearsal
+  read it in as every law, a dex of 1006 carrying no reading of its laws' starts (`register.has_reading`), and 191's
+  criterion, committed before the rehearsal began, says "as recorded" in M2. The criterion stays as committed and the
+  notes name the clause that will fail; `register.mode_for` and `dex.seeding`'s `recorded` say it in a second.
+* **A dex's laws are compared with their record on the record's own seeds.** Dex 190's laws ran on seeds 6 to 8; a
+  dex campaign ran every law on 0 to 2, so a chain-by-chain comparison would have found no chain to compare
+  (`operations/recorded_seeds.py`). Which seeds a record ran is read before what it is compared against.
+* **A change to how the web front answers is run with every test that builds its handler.** The upload read the
+  request's verb in `_answering`; a seam test builds a handler with no request line and drives `_answering` by hand,
+  and the gate failed on it (5,160 passed, 1 failed, 35 minutes) where the check set had picked tests by name. Pick
+  the tests that import the module touched (`grep -rl` on its import path), not those named like the change.
+* **A rehearsal uploads through the page.** The upload was tried in a browser on the admin link, as the operator
+  will, not by copying into the folder: the page's file input, the admin token and the origin all on the path.
+
 ## From the session of 1017 to 1025
 
 * **A change to where a campaign runs is checked with the PostgreSQL tests that drive it, before the release.** 1022

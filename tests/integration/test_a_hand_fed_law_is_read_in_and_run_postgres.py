@@ -48,7 +48,7 @@ def test_the_known_answers_dropped_into_a_study_s_import_folder_are_read_in_hand
         assert held == set(five.values()), "the five, in the study's own campaign of what is read in"
         state = focus.load(repo)
         assert study_seed.hand_fed(state) == set(five.values())
-        taken = register.held(state)
+        taken = register.latest(state)
         assert taken["mode"] == register.EVERY_LAW and taken["why"].startswith("hand fed") and taken["held"] == 0
         assert zone_live.part_of(state, zone_live.DEX, seeded, five["P1"]) == "a hand-fed law, read here"
         known = dex_check.known_first(repo, state, set())

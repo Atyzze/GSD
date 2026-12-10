@@ -719,17 +719,17 @@ class DecisionStore:
                       queue_order: int, longer: bool = False, budget_scale: float = 1.0,
                       named: list[int] | None = None, by: str = "decider", longer_to: int | None = None,
                       starts: list[str] | None = None) -> int:
-        from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, seeds_of
+        from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung
         scale = float(budget_scale or 1.0)
         stretched = {"budget_scale": scale} if scale != 1.0 else {}
         if named:
             wanted = [int(seed) for seed in named]
         elif longer:
-            wanted = seeds_of(self.spec, int(seeds))
+            wanted = self.seeds_for(law, int(n), int(seeds))
         else:
             done = {str(j.get("seed")) for j in self.repo.jobs(campaign_id, candidate_id=law, n=int(n))
                     if int(j.get("n") or 0) == int(n) and j.get("status") == "done"}
-            wanted = [s for s in seeds_of(self.spec, int(seeds)) if str(s) not in done]
+            wanted = [s for s in self.seeds_for(law, int(n), int(seeds)) if str(s) not in done]
         how = self._longer_chain(campaign_id, law, int(n), to=longer_to) if longer else {}
         if longer and starts is None:
             starts = self.starts_ran(campaign_id, law, int(n))
@@ -739,6 +739,16 @@ class DecisionStore:
         return int(enqueue_simulation_rung(self.repo, self.log, self.campaign, candidate, int(n), wanted, by,
                                            queue_priority=queue_priority(queue_order, n), revive_cancelled=revive,
                                            starts=starts, **how, **stretched) or 0)
+
+    def seeds_for(self, law: str, n: int, count: int) -> list[int]:
+        from graph_scale_dynamics.operations import recorded_seeds
+        from graph_scale_dynamics.scheduling.job_creation import seeds_of
+        fallback = seeds_of(self.spec, int(count))
+        if not recorded_seeds.reads_a_record(self.spec):
+            return fallback
+        if getattr(self, "_recorded", None) is None:
+            self._recorded = recorded_seeds.held(self.repo)
+        return recorded_seeds.for_rung(self._recorded, str(law), int(n), int(count), fallback) or fallback
 
     def _longer_chain(self, campaign_id: str, law: str, n: int, *, to: int | None = None) -> dict:
         from graph_scale_dynamics.scheduling.job_creation import initial_sweeps_multiplier, one_shot_policy
