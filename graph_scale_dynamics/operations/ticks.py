@@ -7,7 +7,8 @@ from graph_scale_dynamics.db.control_documents import ControlDocument
 CONTRACT = "gsd-ticks-1"
 FLAG, EVER_FLAG = "controller_ticks_failing", "controller_ticks_failed"
 PUSH, PAPER, SCOUTS, DEX = "the push's ladder", "the paper's shadow", "the scouts", "the dex pass"
-NAMES = (PUSH, PAPER, SCOUTS, DEX)
+KEPT = "the kept runs"
+NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT)
 OWN_FILE = "ticks.py"
 
 
@@ -74,5 +75,5 @@ def for_the_bundle(repo) -> dict:
     return {"contract": CONTRACT, "failing": failing(repo), "ever": ever(repo)}
 
 
-__all__ = ["CONTRACT", "DEX", "EVER_FLAG", "FLAG", "NAMES", "OWN_FILE", "PAPER", "PUSH", "SCOUTS", "ever", "failing",
+__all__ = ["CONTRACT", "DEX", "EVER_FLAG", "FLAG", "KEPT", "NAMES", "OWN_FILE", "PAPER", "PUSH", "SCOUTS", "ever", "failing",
            "for_the_bundle", "note", "passed", "place_of", "run", "words"]

@@ -39,12 +39,12 @@ def test_the_design_is_the_bytes_the_campaigns_were_made_with(tmp_path):
     assert SD.designed_studies(tree) == ["261"]
     assert SD.designed_studies(ROOT) == ["169", "170", "171", "172", "173", "174", "175", "176", "177", "178",
                                          "179", "180", "181", "182", "183", "184", "185", "186", "187", "188",
-                                         "189", "190", "191"], (
+                                         "189", "190", "191", "192"], (
         "the designs in the tree: 169's, written on 813, 170's on 820, 171's on 827, 172's on 835, 173's on 841, "
         "174's on 844, 175's on 847, 176's on 856, 177's on 881, 178's on 887, 179's on 907, 180's on 909, "
         "181's on 910, 182's on 911, 183's on 916, 184's on 927, 185's on 931, 186's on 952, 187's on 935 (written "
         "as 186, renumbered at 952), 188's on 996, 189's on 998, 190's on 1005 and 191's (the heal of dex 187, "
-        "written on 1003 as 187h, numbered 191 at 1007: a study is a number)")
+        "written on 1003 as 187h, numbered 191 at 1007: a study is a number) and 192's on 1034")
 
 
 def test_the_readings_folder_is_small_and_names_no_archive():

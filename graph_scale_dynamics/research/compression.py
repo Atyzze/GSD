@@ -1,0 +1,276 @@
+from __future__ import annotations
+
+import collections
+
+CONTRACT = "gsd-class-compression-1"
+MOST_RULES = 48
+LEAST_LAWS = 2
+SHARES = (0.9, 1.0)
+BRANCHES = 12
+RULE = ("a rule is one leaf of a tree grown over a law's own numbers (its dynamics, each term's presence, the sign and "
+        "size of its coupling, and an anchor's degree), each split the one that best separates the laws' classes "
+        "(Gini), the leaf that gains most split first, a leaf of fewer than two laws never made; a class is told by the "
+        "rules that name it; the rules a share of the laws needs are counted on the laws they were grown on, and "
+        "checked on laws held out, five folds, each fold's tree grown without it")
+
+
+def feature_names(ops: list[str]) -> list[str]:
+    names = ["beta", "zero temperature", "locality", "add", "swap"]
+    for op in ops:
+        names += [op, f"{op} coupling", f"{op} k"]
+    return names
+
+
+def zones_of(dex: dict) -> dict[str, tuple]:
+    from graph_scale_dynamics.operations import dex as D
+    out = {}
+    for zone in D.registered(dex).get("zones") or []:
+        central = str(((zone.get("central") or {}).get("law")) or "")
+        for law in zone.get("laws") or {}:
+            out[str(law)] = (str(zone.get("zone")), central)
+    return out
+
+
+def rows_of(dex: dict, *, one_a_zone: bool = False) -> list[dict]:
+    table = (dex.get("classes") or {}).get("table") or {}
+    specs = {str(entry["law"]): entry.get("spec") for entry in dex.get("laws") or []}
+    out = []
+    for row in table.get("classes") or []:
+        for law in row.get("members") or []:
+            if isinstance(specs.get(str(law)), dict):
+                out.append({"law": str(law), "class": str(row["name"]), "words": dict(row.get("words") or {}),
+                            "spec": specs[str(law)]})
+    out.sort(key=lambda row: row["law"])
+    if not one_a_zone:
+        return out
+    zones, kept = zones_of(dex), {}
+    for row in out:
+        zone, central = zones.get(row["law"], (row["law"], ""))
+        held = kept.get(zone)
+        if held is None or (row["law"] == central and held["law"] != central):
+            kept[zone] = row
+    return sorted(kept.values(), key=lambda row: row["law"])
+
+
+def _impurity(counts) -> float:
+    total = counts.sum()
+    return 0.0 if total <= 0 else float(1.0 - ((counts / total) ** 2).sum())
+
+
+def _best_split(matrix, codes, rows, kinds: int, least: int):
+    import numpy as np
+    count = len(rows)
+    if count < 2 * least:
+        return None
+    here = np.bincount(codes[rows], minlength=kinds).astype(float)
+    parent = _impurity(here) * count
+    best = None
+    for feature in range(matrix.shape[1]):
+        values = matrix[rows, feature]
+        order = np.argsort(values, kind="stable")
+        ordered, labels = values[order], codes[rows][order]
+        if ordered[0] == ordered[-1]:
+            continue
+        hot = np.zeros((count, kinds))
+        hot[np.arange(count), labels] = 1.0
+        left = np.cumsum(hot, axis=0)[:-1]
+        right = here[None, :] - left
+        sizes = np.arange(1, count, dtype=float)
+        apart = ordered[:-1] != ordered[1:]
+        allowed = apart & (sizes >= least) & (count - sizes >= least)
+        if not allowed.any():
+            continue
+        gini_left = 1.0 - ((left / sizes[:, None]) ** 2).sum(1)
+        gini_right = 1.0 - ((right / (count - sizes)[:, None]) ** 2).sum(1)
+        cost = np.where(allowed, gini_left * sizes + gini_right * (count - sizes), np.inf)
+        at = int(np.argmin(cost))
+        if not np.isfinite(cost[at]):
+            continue
+        gain = parent - float(cost[at])
+        if gain > 1e-12 and (best is None or gain > best[0] + 1e-12):
+            threshold = float((ordered[at] + ordered[at + 1]) / 2.0)
+            chosen = rows[order[:at + 1]], rows[order[at + 1:]]
+            best = (gain, feature, threshold, chosen)
+    return best
+
+
+def grow(matrix, codes, kinds: int, *, most: int = MOST_RULES, least: int = LEAST_LAWS,
+         rows=None) -> list[list[dict]]:
+    import numpy as np
+    rows = np.arange(len(codes)) if rows is None else np.asarray(rows)
+    leaves = [{"rows": rows, "path": []}]
+    grown = [_leaves(leaves, codes, kinds)]
+    splits: dict[int, object] = {}
+    while len(leaves) < most:
+        for index, leaf in enumerate(leaves):
+            if index not in splits:
+                splits[index] = _best_split(matrix, codes, leaf["rows"], kinds, least)
+        candidates = [(found[0], index) for index, found in splits.items() if found is not None]
+        if not candidates:
+            break
+        _gain, index = max(candidates, key=lambda item: (item[0], -item[1]))
+        _gain, feature, threshold, (low, high) = splits[index]
+        leaf = leaves[index]
+        leaves[index] = {"rows": low, "path": leaf["path"] + [(feature, "<=", threshold)]}
+        leaves.append({"rows": high, "path": leaf["path"] + [(feature, ">", threshold)]})
+        splits.pop(index)
+        grown.append(_leaves(leaves, codes, kinds))
+    return grown
+
+
+def _leaves(leaves: list[dict], codes, kinds: int) -> list[dict]:
+    import numpy as np
+    out = []
+    for leaf in leaves:
+        counts = np.bincount(codes[leaf["rows"]], minlength=kinds)
+        label = int(np.argmax(counts))
+        out.append({"path": list(leaf["path"]), "label": label, "laws": int(len(leaf["rows"])),
+                    "right": int(counts[label])})
+    return out
+
+
+def predict(leaves: list[dict], vector) -> int:
+    for leaf in leaves:
+        if all((vector[feature] <= threshold) if side == "<=" else (vector[feature] > threshold)
+               for feature, side, threshold in leaf["path"]):
+            return leaf["label"]
+    return leaves[0]["label"]
+
+
+def curve(matrix, labels: list[str], *, most: int = MOST_RULES, folds=None) -> dict:
+    import numpy as np
+    from graph_scale_dynamics.research import class_prediction as P
+    names = sorted(set(labels))
+    codes = np.array([names.index(label) for label in labels])
+    whole = grow(matrix, codes, len(names), most=most)
+    folds = P.folds_of(len(labels)) if folds is None else folds
+    held = collections.defaultdict(int)
+    for fold in folds:
+        train = np.setdiff1d(np.arange(len(labels)), np.asarray(fold))
+        steps = grow(matrix, codes, len(names), most=most, rows=train)
+        for size in range(1, len(whole) + 1):
+            leaves = steps[min(size, len(steps)) - 1]
+            held[size] += sum(1 for index in fold if predict(leaves, matrix[int(index)]) == codes[int(index)])
+    points = [{"rules": size, "laws": int(sum(leaf["right"] for leaf in leaves)),
+               "share": round(sum(leaf["right"] for leaf in leaves) / len(labels), 4),
+               "held_out": round(held[size] / len(labels), 4)} for size, leaves in enumerate(whole, start=1)]
+    return {"labels": names, "points": points, "leaves": whole}
+
+
+def needed(points: list[dict], share: float) -> dict | None:
+    return next((point for point in points if point["share"] >= share - 1e-9), None)
+
+
+def branches(leaves: list[dict], names: list[str], features: list[str], labels: list[str]) -> list[dict]:
+    sizes = collections.Counter(labels)
+    out = []
+    for leaf in leaves:
+        said = [f"{features[feature]} {side} {threshold:.4g}" for feature, side, threshold in leaf["path"]]
+        name = names[leaf["label"]]
+        out.append({"class": name, "rule": " and ".join(said) or "every law", "conditions": len(said),
+                    "laws": leaf["laws"], "right": leaf["right"], "purity": round(leaf["right"] / max(1, leaf["laws"]), 3),
+                    "of_class": round(leaf["right"] / max(1, sizes[name]), 3),
+                    "laws_per_condition": round(leaf["right"] / max(1, len(said)), 2)})
+    out.sort(key=lambda branch: (-branch["laws_per_condition"], -branch["purity"], branch["class"], branch["rule"]))
+    return out
+
+
+def by_class(leaves: list[dict], names: list[str], labels: list[str]) -> list[dict]:
+    sizes = collections.Counter(labels)
+    rules, right = collections.Counter(), collections.Counter()
+    for leaf in leaves:
+        rules[names[leaf["label"]]] += 1
+        right[names[leaf["label"]]] += leaf["right"]
+    out = [{"class": name, "laws": sizes[name], "rules": rules[name], "told": right[name],
+            "laws_per_rule": round(right[name] / rules[name], 2) if rules[name] else 0.0}
+           for name in sizes]
+    out.sort(key=lambda row: (-row["laws_per_rule"], -row["laws"], row["class"]))
+    return out
+
+
+def reading(dex: dict, *, most: int = MOST_RULES, starts: bool = True, one_a_zone: bool = False) -> dict:
+    import numpy as np
+    from graph_scale_dynamics.observability import conditions as C
+    from graph_scale_dynamics.research import class_prediction as P
+    rows = rows_of(dex, one_a_zone=one_a_zone)
+    if len(rows) < 2 * LEAST_LAWS:
+        return {"contract": CONTRACT, "rule": RULE, "laws": len(rows), "classes": len({row["class"] for row in rows}),
+                "said": f"{len(rows)} classed laws: too few to grow a rule"}
+    ops = sorted({term["op"] for row in rows for term in row["spec"].get("terms") or []})
+    features = feature_names(ops)
+    matrix = np.array([P.law_numbers(row["spec"], ops) for row in rows], dtype=float)
+    labels = [row["class"] for row in rows]
+    folds = P.folds_of(len(rows))
+    found = curve(matrix, labels, most=most, folds=folds)
+    at = {f"{int(share * 100)}%": needed(found["points"], share) for share in SHARES}
+    best = max(found["points"], key=lambda point: (point["held_out"], -point["rules"]))
+    chosen = needed(found["points"], SHARES[0]) or found["points"][-1]
+    leaves = found["leaves"][chosen["rules"] - 1]
+    out = {"contract": CONTRACT, "rule": RULE, "laws": len(rows), "classes": len(found["labels"]),
+           "terms": len(ops), "ops": ops, "most_common": round(P.most_common(labels), 4), "one_a_zone": one_a_zone,
+           "single": sum(1 for count in collections.Counter(labels).values() if count == 1),
+           "points": found["points"], "needed": at, "best_held_out": best, "chosen": chosen["rules"],
+           "branches": branches(leaves, found["labels"], features, labels)[:BRANCHES],
+           "by_class": by_class(leaves, found["labels"], labels)}
+    if starts:
+        per = {}
+        for start in C.ORDER:
+            words = [row["words"].get(start) or "?" for row in rows]
+            each = curve(matrix, words, most=most, folds=folds)
+            per[start] = {"words": len(each["labels"]), "most_common": round(P.most_common(words), 4),
+                          "needed": {f"{int(share * 100)}%": needed(each["points"], share) for share in SHARES},
+                          "best_held_out": max(each["points"], key=lambda point: (point["held_out"], -point["rules"]))}
+        out["starts"] = per
+        reached = [row["needed"]["90%"] for row in per.values() if row["needed"]["90%"]]
+        out["starts_reached_90"] = len(reached)
+        out["starts_rules_90"] = sum(int(point["rules"]) for point in reached)
+    out["said"] = said(out)
+    return out
+
+
+def said(found: dict) -> str:
+    ninety, every = (found.get("needed") or {}).get("90%"), (found.get("needed") or {}).get("100%")
+    best = found.get("best_held_out") or {}
+    kind = "zones, one law of each," if found.get("one_a_zone") else "classed laws"
+    text = (f"{found['laws']:,} {kind} in {found['classes']:,} classes ({found['single']:,} of one), "
+            f"{found['terms']:,} terms at play: ")
+    text += (f"{ninety['rules']:,} rules tell 90% of the laws' classes ({ninety['held_out']:.0%} of laws held out)"
+             if ninety else f"no {MOST_RULES} rules tell 90% of the laws' classes")
+    text += (f", {every['rules']:,} tell them all" if every else "")
+    text += (f"; held out, the best is {best.get('held_out', 0):.0%} with {best.get('rules', 0):,} rules "
+             f"(the most common class alone {found['most_common']:.0%})")
+    if found.get("starts_reached_90") is not None:
+        text += (f"; each start's word alone: 90% told for {found['starts_reached_90']} of the 8 starts, by "
+                 f"{found['starts_rules_90']:,} rules in all")
+    return text
+
+
+SHOWN_POINTS = (1, 2, 4, 8, 16, 32)
+
+
+def short(found: dict) -> dict:
+    points = found.get("points") or []
+    shown = [point for point in points if point["rules"] in SHOWN_POINTS]
+    if points and points[-1] not in shown:
+        shown.append(points[-1])
+    return {"contract": found.get("contract"), "said": found.get("said"), "laws": found.get("laws"),
+            "classes": found.get("classes"), "single": found.get("single"), "terms": found.get("terms"),
+            "most_common": found.get("most_common"), "needed": found.get("needed"),
+            "best_held_out": found.get("best_held_out"), "points": shown,
+            "branches": (found.get("branches") or [])[:6],
+            "starts": {start: {"words": row["words"], "most_common": row["most_common"],
+                               "needed": row["needed"]["90%"], "best_held_out": row["best_held_out"]}
+                       for start, row in (found.get("starts") or {}).items()},
+            "starts_reached_90": found.get("starts_reached_90"), "starts_rules_90": found.get("starts_rules_90")}
+
+
+def of_dex(dex: dict) -> dict:
+    try:
+        return {"contract": CONTRACT, "rule": RULE, "laws": short(reading(dex)),
+                "zones": short(reading(dex, starts=False, one_a_zone=True))}
+    except Exception as exc:  # noqa: BLE001
+        return {"contract": CONTRACT, "failed": f"{type(exc).__name__}: {exc}"[:300]}
+
+
+__all__ = ["BRANCHES", "CONTRACT", "SHOWN_POINTS", "LEAST_LAWS", "MOST_RULES", "RULE", "SHARES", "branches", "by_class", "curve",
+           "feature_names", "grow", "needed", "of_dex", "predict", "reading", "rows_of", "said", "short", "zones_of"]

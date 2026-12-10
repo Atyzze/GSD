@@ -3,6 +3,8 @@ from __future__ import annotations
 from graph_scale_dynamics.db.control_documents import StudyBusy, mutation_lock
 
 import json
+import os
+from pathlib import Path
 
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.operations import focus
@@ -30,12 +32,32 @@ def blobs_of(root):
 
 
 def dex_reading(repo) -> dict:
-    from graph_scale_dynamics.operations import dex
+    from graph_scale_dynamics.operations import dex, dex_press
     root = folder_root()
     return dict({k: v for k, v in dex.written(repo).items() if k != "laws"},
                 folder=None if root is None else str(root / dex.FOLDER),
                 kept={"hourly": dex.KEPT_HOURLY, "daily": dex.KEPT_DAILY, "monthly": dex.KEPT_MONTHLY},
-                writing=dex.writing_now(repo), failed=dex.write_failed(repo), every_seconds=dex.EVERY_SECONDS)
+                writing=dex.writing_now(repo), failed=dex.write_failed(repo), every_seconds=dex.EVERY_SECONDS,
+                pressing=dex_press.pressing(repo), pressed=dex_press.pressed(repo), press_rule=dex_press.RULE)
+
+
+def read_in_level(state) -> int | None:
+    from graph_scale_dynamics import PROJECT_ROOT
+    from graph_scale_dynamics.operations import study_design as SD
+    study = str((state or {}).get("study") or "")
+    design = SD.design_for(PROJECT_ROOT, study) if study else None
+    if not design or SD.dex_entry(design) is None:
+        return None
+    return SD.verify_level(design)
+
+
+def workers_of(repo) -> int | None:
+    from graph_scale_dynamics.scheduling import worker_count
+    try:
+        return worker_count.wanted(repo.get_flag(worker_count.FLAG, ""),
+                                   worker_count.most_of(repo.get_flag(worker_count.MOST_FLAG, ""), os.cpu_count() or 1))
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def answer(repo) -> dict:
@@ -47,7 +69,9 @@ def answer(repo) -> dict:
             "work": focus.work_of(repo, state),
             "workload": work_groups.reading(repo), "defaults": focus.settings_of(focus.plan()),
             "run_on": run_on.reading(repo), "run_on_lists": run_on.lists(focus.studies(repo)),
-            "imports": imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
+            "imports": dict(imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
+                            level=read_in_level(state), workers=workers_of(repo), in_hand=in_hand_of(repo, state),
+                            ratios=run_ratios_of(repo, state)),
             "sync": sync_of(repo, state), "groups": groups_of(state), "push": push_of(state)}
 
 
@@ -101,6 +125,27 @@ def write_dex(repo, root, *, open_repo=None) -> dict:
     return {"ok": True, "did": "dex", "writing": dex.writing(repo)}
 
 
+def merge_dexes(repo, root, body: dict, *, open_repo=None) -> dict:
+    from graph_scale_dynamics.domain.version import BUILD_NUMBER
+    from graph_scale_dynamics.operations import dex_press
+    under_way = dex_press.pressing(repo)
+    if under_way is not None:
+        return {"ok": True, "did": "merge", "pressing": under_way, "already": True}
+    paths = dex_press.chosen(repo, root, body.get("dexes") or [], own=bool(body.get("own")))
+    if open_repo is None:
+        dex_press.claim(repo, paths)
+        return {"ok": True, "did": "merge", "pressed": dex_press.press_folder(repo, root, paths, build=BUILD_NUMBER)}
+    import threading
+
+    def run() -> None:
+        with open_repo() as own:
+            dex_press.press_folder(own, root, paths, build=BUILD_NUMBER)
+
+    claimed = dex_press.claim(repo, paths)
+    threading.Thread(target=run, name="gsd-dex-merge", daemon=True).start()
+    return {"ok": True, "did": "merge", "pressing": claimed}
+
+
 def act(repo, body: dict, *, open_repo=None) -> dict:
     from graph_scale_dynamics.operations import imports
     do = str(body.get("do") or "")
@@ -124,6 +169,11 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
         if root is None:
             raise ValueError("this runtime has no folder of its own to write a dex into")
         return write_dex(repo, root, open_repo=open_repo)
+    if do == "merge":
+        root = folder_root()
+        if root is None:
+            raise ValueError("this runtime has no folder of its own to write a merged dex into")
+        return merge_dexes(repo, root, body, open_repo=open_repo)
     return focus.act(repo, body)
 
 
@@ -180,6 +230,96 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             handler._json(top(repo) if parts[-1] == "top" else answer(repo))
     except Exception as exc:  # noqa: BLE001
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
+
+
+UPLOAD = ["api", "focus", "upload"]
+UPLOAD_TYPE = "application/octet-stream"
+UPLOAD_NOTE_TRIES = 20
+
+
+UPLOADS = "uploads"
+
+
+def note_upload(repo, found: dict) -> bool:
+    import time
+
+    from graph_scale_dynamics.domain.model import utc_now
+    for _attempt in range(UPLOAD_NOTE_TRIES):
+        try:
+            with mutation_lock(repo, focus.FLAG):
+                state = focus.load(repo)
+                if state is None:
+                    return False
+                noted = {"at": utc_now(), "uploaded": found["name"], "bytes": found["bytes"], "kind": found.get("kind")}
+                state.setdefault("events", []).append(noted)
+                state.setdefault(UPLOADS, []).append(noted)
+                focus.save(repo, state)
+                return True
+        except StudyBusy:
+            time.sleep(0.5)
+    return False
+
+
+def upload(handler, db_path: str, max_bytes: int) -> None:
+    from urllib.parse import parse_qs, urlparse
+
+    from graph_scale_dynamics.operations import imports
+    try:
+        length = int(handler.headers.get("Content-Length", -1))
+    except ValueError:
+        length = -1
+    if length < 0:
+        handler.close_connection = True
+        return handler._json({"error": "an upload carries its Content-Length"}, 411)
+    if length > max_bytes:
+        handler.close_connection = True
+        return handler._json({"error": f"an upload is at most {max_bytes:,} bytes"}, 413)
+    name = str((parse_qs(urlparse(handler.path).query).get("name") or [""])[0])
+    try:
+        found = imports.receive(import_folder(), name, handler.rfile, length)
+    except ValueError as exc:
+        handler.close_connection = True
+        return handler._json({"error": str(exc)}, 400)
+    with Repo(db_path) as repo:
+        busy = in_hand_of(repo, focus.load(repo)) if found.get("kind") == "dex" else None
+        if busy:
+            (Path(found["folder"]) / found["name"]).unlink(missing_ok=True)
+            return handler._json({"error": f"not taken: {busy['why']}", "in_hand": busy}, 409)
+        noted = note_upload(repo, found)
+    handler._json(dict(found, ok=True, did="upload", noted=noted))
+
+
+RATIOS_EVERY = 60.0
+_RATIOS: dict[str, tuple[float, dict]] = {}
+
+
+def run_ratios_of(repo, state) -> dict:
+    import time
+
+    from graph_scale_dynamics.operations import dex_groups, study_seed
+    home = study_seed.campaign_of(state) if state else None
+    key = f"{id(repo.conn)}:{home}"
+    held = _RATIOS.get(key)
+    if held and time.monotonic() - held[0] < RATIOS_EVERY:
+        return held[1]
+    try:
+        found = dex_groups.wall_ratios(repo, home)
+    except Exception as exc:  # noqa: BLE001
+        return {"by_n": {}, "why": f"{type(exc).__name__}: {exc}"[:200]}
+    out = {"by_n": {str(n): round(float(ratio), 3) for n, ratio in sorted(found.items())},
+           "said": "at each size, the median over the dex's laws run here of a seed's wall seconds here against the "
+                   f"seconds its record gives a seed: a run's whole work beside its chains, read once "
+                   f"{dex_groups.RATIO_FROM} laws have run at that size"}
+    _RATIOS[key] = (time.monotonic(), out)
+    return out
+
+
+def in_hand_of(repo, state) -> dict | None:
+    from graph_scale_dynamics.operations import dex_check
+    try:
+        return dex_check.in_hand(repo, state)
+    except Exception as exc:  # noqa: BLE001
+        return {"why": f"whether a dex is in hand could not be read: {str(exc)[:200]}", "unread": True}
 
 
 def _body(handler, max_bytes: int) -> dict | None:

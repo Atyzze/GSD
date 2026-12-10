@@ -157,3 +157,66 @@ def test_a_dex_s_register_is_read_back_and_the_tool_merges_a_healed_record_after
     assert held["heals"][0]["contract"] == H.APPLIED and held["heals"][0]["denied"] == [L["c"]]
     verdicts = {row.get("heal") for row in merged["chains"] if row.get("study") in ("187", "191")}
     assert verdicts >= {H.VERIFIED, H.HEALED, H.DIFFERS, H.UNREAD}
+
+
+def test_the_heal_read_at_a_write_holds_back_the_law_that_differs_and_says_each_seed_s_verdict():
+    record, folder = _record_and_folder()
+    log = H.at_write(record, folder)
+    assert log["contract"] == H.APPLIED and log["rule"] == H.WRITE_RULE
+    assert log["by_size"] == {"64": {H.VERIFIED: 1, H.HEALED: 1, H.DIFFERS: 1, H.REFUSED: 0, H.UNREAD: 1}}
+    assert log["denied"] == [L["c"]] and log["law_verdicts"] == {Z.CONFIRMED: 2, Z.DENIED: 1, Z.UNMATCHED: 1}
+    assert H.write_words(log) == ("dex_187 healed at this write: 4 seeds of the record, 1 verified, 1 healed, "
+                                  "1 differs, 0 refused, 1 unread; 1 law with a seed that differs held back until "
+                                  "read again")
+
+
+@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
+def test_the_press_keeps_a_prior_record_apart_as_a_folder_does_and_classes_none_of_it(tmp_path):
+    made, laws = _classed((2.0, 2.1))
+    for row in made["chains"]:
+        row["certified_under"] = "gsd-certified-3"
+    first = D.write(made, tmp_path / "190", "190")
+    record, _folder = _record_and_folder()
+    whole = D.merge([record], science={}, made_by={"study": "187", "folder": "a folder"})
+    for row in whole["chains"]:
+        row.pop("via", None)
+    prior_dex = D.write(whole, tmp_path / "187", "187")
+    done = subprocess.run([sys.executable, str(ROOT / "tools" / "dex.py"), "make", str(prior_dex), str(first),
+                           "--out", str(tmp_path / "pressed"), "--label", "187_190"],
+                          capture_output=True, text=True, timeout=300, cwd=ROOT)
+    assert done.returncode == 0, done.stderr[-2000:]
+    assert "4 laws read in as unverified prior: 4 chains" in done.stdout and "1 classes" in done.stdout, done.stdout
+    path = next((tmp_path / "pressed").glob("dex_187_190_*"))
+    pressed = D.read_part(path)
+    assert pressed[names.KEY][names.NUMBERED] == made[names.KEY][names.NUMBERED], (
+        "the classes of the dex with verdicts keep their numbers, whichever part is named first")
+    for name in "abcd":
+        entry = pressed["laws"][L[name]]
+        assert not entry.get("conditions") and not entry.get("classes") and entry.get("score") is None, (
+            "a law of the prior record takes no reading and no class in the press")
+        assert entry["seen"][0]["prior_score"] == 5, "its record's score is kept as a prior score, never as a score"
+    assert not [row for row in pressed["chains"] if row.get("study") == "187"], "the record's runs are kept apart"
+    held = json.loads(D.files(path)[D.NAME])
+    assert held["held_back"]["prior"]["laws"] == 4 and held["held_back"]["prior"]["chains"] == 4
+
+
+def test_each_unread_seed_of_a_record_says_why_it_is_unread():
+    record = {"name": "dex_187", "study": "187", "kind": D.DEX, "laws": {L[name]: _entry(name) for name in "ad"},
+              "chains": [_row("a", study="187", seed=seed) for seed in (0, 1, 2, 3)]
+                        + [_row("a", 25600, study="187", n=256), _row("a", 102400, study="187", n=1024),
+                           _row("d", study="187")]}
+    folder = {"name": "dex_191", "study": "191", "kind": D.DEX, "laws": {L["a"]: _entry("a")},
+              "chains": [_row("a", study="191", seed=seed, certified=True) for seed in (0, 1, 2)]}
+    found = H.unread_why(record, folder, level=256, seeds=3, ended={L["a"]})
+    assert found["by_size"] == {
+        "64": {H.STOPPED_BELOW: 0, H.ABOVE_LEVEL: 0, H.BEYOND_SEEDS: 1, H.NOT_RUN: 1, H.TO_COME: 0},
+        "256": {H.STOPPED_BELOW: 1, H.ABOVE_LEVEL: 0, H.BEYOND_SEEDS: 0, H.NOT_RUN: 0, H.TO_COME: 0},
+        "1024": {H.STOPPED_BELOW: 0, H.ABOVE_LEVEL: 1, H.BEYOND_SEEDS: 0, H.NOT_RUN: 0, H.TO_COME: 0}}
+    assert H.unread_why(record, folder, level=256, seeds=3, ended=set())["reasons"][H.TO_COME] == 1, (
+        "a law still climbing here reads its next size later")
+    log = H.at_write(record, folder, level=256, seeds=3, ended={L["a"]})
+    assert log["unread"]["reasons"] == {H.STOPPED_BELOW: 1, H.ABOVE_LEVEL: 1, H.BEYOND_SEEDS: 1, H.NOT_RUN: 1,
+                                        H.TO_COME: 0}
+    assert "unread" not in H.at_write(record, folder), "a press with no folder to ask says no reasons"
+    said = D.heal_said(dict(log, denied=["x"], at="now"))
+    assert said["unread"] == log["unread"] and said["denied"] == 1 and said["record"] == "dex_187"

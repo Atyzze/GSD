@@ -187,11 +187,19 @@
   },
   {
    "id": "191",
-   "notes": "the heal of dex 187: no law drawn; dex 187 read in as unverified prior, every law run again on its own seeds under today's rules and read beside the record by tools/dex.py heal; a dry run at 1003, on the host when the operator says, in a folder of its own and never in 189's",
+   "notes": "the merge: 190's blind design on four new search seeds on 1026, and two dexes uploaded on the Dex page while it runs, each read in by its own mode and read again on its record's own seeds to N=16,384: dex 190 as recorded at about 30 minutes, dex 187 as unverified prior once 190's check has ended (the heal designed at 1002 as 187h, its H1 and H2 kept as M3 and M4); the folder's dex the best of the three; read by tools/study_191_reading.py, M1 to M6",
    "design": "graph_scale_dynamics/resources/readings/study_191_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_191_criterion.json",
-   "laws": 376,
-   "status": "designed at 1002 (the plan's T9); a dry run in the sandbox at 1003: 29 laws read to 4,096, H1 and H2 hold; numbered 191 at 1007, after study 190: a study is a number (it was 187h from 1002 to 1006)"
+   "laws": 10000,
+   "status": "designed at 1026 from 190's last bundle (07:21:32Z) and the two dexes, its criterion committed before any start; ran on 1026 to 1027 and stopped by the operator's decision of 2026-12-09 21:16: its bundle of 18:56:03Z and its folder's dex of 18:49:34Z its final reading (M3, M5, M6 hold; M2 fails on its words; M4 fails, 30 zero-temperature seeds healed longer here; M1 not read, the upload's event dropped with the focus's older events), its dex written again in contract 4 as dex_191v4_2026-12-09T18-49-34Z"
+  },
+  {
+   "id": "192",
+   "notes": "the default explore from empty: 190's blind design on four new search seeds on 1034, the register empty at its start, dex 191 in contract 4 uploaded on the Dex page when the operator chooses and read in as recorded; what the folder found by itself of dex 191 said at the upload, class by class; the early gate measured, holding nothing; read by tools/study_192_reading.py, E1 to E7",
+   "design": "graph_scale_dynamics/resources/readings/study_192_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_192_criterion.json",
+   "laws": 10000,
+   "status": "designed at 1034 from 191's last bundle (18:56:03Z), dex 191 in contract 4 and 190's last bundle, its criterion committed before any start; starts on 1034 in a folder of its own, 191 stopped"
   }
  ]
 }

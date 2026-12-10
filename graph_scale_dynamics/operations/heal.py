@@ -241,6 +241,85 @@ def applied(record_part: dict, healed_part: dict) -> dict:
                 rungs=[row for row in mine.get("rungs") or [] if str(row.get("law")) not in denied], heals=log)
 
 
+STOPPED_BELOW, ABOVE_LEVEL, BEYOND_SEEDS, NOT_RUN, TO_COME = (
+    "above the size its law stopped at here", "above the size the read-in reads to", "beyond the seeds a read-in takes",
+    "its law not run here", "to come")
+UNREAD_WHY = (STOPPED_BELOW, ABOVE_LEVEL, BEYOND_SEEDS, NOT_RUN, TO_COME)
+UNREAD_WORDS = {
+    STOPPED_BELOW: "its law was refused or ended here below this size, so this size is not run for it: the record's "
+                   "reading stays unverified prior",
+    ABOVE_LEVEL: "above the size the folder reads a dex again to: stays unverified prior unless the read-in goes deeper",
+    BEYOND_SEEDS: "a seed of the record past those the read-in runs at its size: stays unverified prior",
+    NOT_RUN: "its law never ran here (it cannot run here, or was let go)",
+    TO_COME: "its law still climbs here: read once it reaches this size"}
+
+
+def unread_why(record_part: dict, healed_part: dict, *, level: int | None, seeds: int | None,
+               ended: set[str] | None) -> dict:
+    record, here = _seeds(record_part.get("chains")), _seeds(run_here(record_part, healed_part))
+    sizes_here: dict[str, set[int]] = {}
+    for law, n, _seed, _replicate in here:
+        sizes_here.setdefault(str(law), set()).add(int(n))
+    taken: dict[tuple, list] = {}
+    for law, n, seed, _replicate in record:
+        taken.setdefault((str(law), int(n)), []).append(seed)
+    lowest = {key: set(sorted(found, key=lambda value: (str(type(value)), value))[:int(seeds)])
+              for key, found in taken.items()} if seeds else {}
+    by_size: dict[str, dict[str, int]] = {}
+    for key, chains in record.items():
+        if judged(chains, here.get(key))["verdict"] != UNREAD:
+            continue
+        law, n, seed = str(key[0]), int(key[1]), key[2]
+        ran = sizes_here.get(law) or set()
+        if level and n > int(level):
+            why = ABOVE_LEVEL
+        elif seeds and seed not in lowest.get((law, n), set()):
+            why = BEYOND_SEEDS
+        elif not ran:
+            why = NOT_RUN
+        elif n > max(ran) and law in (ended or set()):
+            why = STOPPED_BELOW
+        else:
+            why = TO_COME
+        row = by_size.setdefault(str(n), {name: 0 for name in UNREAD_WHY})
+        row[why] += 1
+    return {"by_size": dict(sorted(by_size.items(), key=lambda item: int(item[0]))),
+            "reasons": {name: sum(row[name] for row in by_size.values()) for name in UNREAD_WHY},
+            "level": None if level is None else int(level), "seeds": None if seeds is None else int(seeds),
+            "words": UNREAD_WORDS}
+
+
+WRITE_RULE = ("at each write of the folder's dex, a record read in as unverified prior is read again seed by seed "
+              "against the runs made here, as tools/dex.py heal reads it; a law with a seed that differs is held "
+              "back, here and in the record, until it is read again; the record's rows stay apart, never taken")
+
+
+def at_write(record_part: dict, own_part: dict, *, level: int | None = None, seeds: int | None = None,
+             ended: set[str] | None = None) -> dict:
+    from graph_scale_dynamics.operations import zone_choice as Z
+    found = reading(record_part, own_part)
+    said = found["law_verdicts"]
+    unread = (unread_why(record_part, own_part, level=level, seeds=seeds, ended=ended)
+              if level is not None or seeds is not None or ended is not None else None)
+    return {**({"unread": unread} if unread is not None else {}), "contract": APPLIED, "rule": WRITE_RULE, "words": WORDS, "record": record_part.get("name"),
+            "record_study": record_part.get("study"), "folder": own_part.get("name"),
+            "folder_study": own_part.get("study"), "seeds": found["seeds"], "by_size": found["by_size"],
+            "law_verdicts": {name: sum(1 for verdict in said.values() if verdict == name)
+                             for name in (Z.CONFIRMED, Z.DENIED, Z.UNMATCHED)},
+            "denied": sorted(law for law, verdict in said.items() if verdict == Z.DENIED),
+            "differs_count": found["differs_count"], "apart_refused": found["apart_refused"],
+            "zero_temperature_longer_here": found["zero_temperature_longer_here"]}
+
+
+def write_words(log: dict) -> str:
+    tally = {name: sum(int(row.get(name) or 0) for row in (log.get("by_size") or {}).values()) for name in VERDICTS}
+    held = len(log.get("denied") or [])
+    return (f"{log.get('record')} healed at this write: {int(log.get('seeds') or 0):,} seeds of the record, "
+            + ", ".join(f"{tally[name]:,} {name}" for name in VERDICTS)
+            + (f"; {held:,} law{'' if held == 1 else 's'} with a seed that differs held back until read again"
+               if held else ""))
+
+
 def price(found: dict, *, workers: int) -> dict:
     out, total = {}, 0.0
     for n, row in found["seconds"].items():
@@ -261,6 +340,8 @@ def price(found: dict, *, workers: int) -> dict:
                      "recorded; the chains' seconds alone, the analysis beside them not counted")}
 
 
-__all__ = ["APPLIED", "APPLIED_RULE", "CONTRACT", "COUNTERS", "DIFFERS", "HEALED", "REFUSED", "UNREAD", "VERDICTS",
-           "VERIFIED", "WORDS", "applied", "certified", "class_changes", "judged", "made_here", "part_here", "price",
-           "reading", "run_here", "seed_key", "settled_at_both", "words_at"]
+__all__ = ["ABOVE_LEVEL", "APPLIED", "APPLIED_RULE", "BEYOND_SEEDS", "CONTRACT", "COUNTERS", "DIFFERS", "HEALED",
+           "NOT_RUN", "REFUSED", "STOPPED_BELOW", "TO_COME", "UNREAD", "UNREAD_WHY", "UNREAD_WORDS", "VERDICTS",
+           "VERIFIED", "WORDS", "WRITE_RULE", "applied", "at_write", "certified", "class_changes", "judged", "made_here",
+           "part_here", "price", "reading", "run_here", "seed_key", "settled_at_both", "unread_why", "words_at",
+           "write_words"]

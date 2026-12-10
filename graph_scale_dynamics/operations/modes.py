@@ -27,6 +27,10 @@ def zone_work(state: dict) -> str | None:
     again = register.verifying(state)
     if again:
         return f"{len(again)} zone{'' if len(again) == 1 else 's'} of the register read again here"
+    owed = dex_check.unjudged(state)
+    if owed:
+        bundle, left = next(iter(owed.items()))
+        return f"{left:,} law{'' if left == 1 else 's'} of {bundle} read in, read again here before the blind draw"
     return None
 
 

@@ -87,8 +87,10 @@ def adopt_now(state: dict) -> bool:
 
 
 def listed(state: dict | None, done=()) -> list[str]:
+    from graph_scale_dynamics.operations import class_pushes
     held = (state or {}).get("contenders") or {}
-    return [law for law in laws(state) + central(state) if law not in done and law in held]
+    waits = class_pushes.waiting(state)
+    return [law for law in laws(state) + central(state) if law not in done and law in held and law not in waits]
 
 
 def ahead(state: dict, done) -> str | None:
@@ -864,8 +866,12 @@ def listing(state: dict | None) -> dict:
     held = home_of(state, now["law"]) if now and now.get("law") else None
     if held:
         now = dict(now, campaign=held["campaign"], label=held["label"], pushed_in=now.get("campaign"))
+    from graph_scale_dynamics.operations import class_pushes
+    waits = class_pushes.waiting(state)
     for entry in pushed:
         entry["ceiling"] = ceiling_of(state, entry["law"])
+        if entry["law"] in waits:
+            entry["waits"] = class_pushes.WAITS
     return {"contract": LIST_CONTRACT, "pushed": pushed, "now": now,
             "done": list(state.get("pushed_done") or [])[-ENDED_SHOWN:]}
 

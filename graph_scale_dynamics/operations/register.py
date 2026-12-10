@@ -96,21 +96,60 @@ def verifying(state: dict | None) -> dict[str, dict]:
     return dict(held(state).get("verifying") or {})
 
 
+READS = "reads"
+READ_FIELDS = ("mode", "why", "host", "hosts", "since_utc", "held", "one_seed")
+
+
+def reads(state: dict | None) -> list[dict]:
+    kept = held(state)
+    found = kept.get(READS)
+    if isinstance(found, dict) and found:
+        return [dict(found[name], bundle=name)
+                for name in sorted(found, key=lambda name: (str(found[name].get("since_utc") or ""), name))]
+    if kept.get("mode"):
+        return [{"bundle": kept.get("bundle"), **{field: kept.get(field) for field in READ_FIELDS}}]
+    return []
+
+
+def latest(state: dict | None) -> dict:
+    found = reads(state)
+    return found[-1] if found else {}
+
+
+def modes(state: dict | None) -> dict[str, str]:
+    return {str(read.get("bundle")): str(read["mode"]) for read in reads(state) if read.get("mode")}
+
+
+def sampled(state: dict | None) -> bool:
+    return any(mode in SAMPLED for mode in modes(state).values())
+
+
+def read_of_law(state: dict | None, law: str) -> dict:
+    from graph_scale_dynamics.operations import study_seed
+    by_bundle = {str(read.get("bundle")): read for read in reads(state)}
+    for record in study_seed.records(state):
+        if not study_seed.selected(record):
+            continue
+        if str(law) in (record.get("laws") or {}) or str(law) in (record.get("laws_only") or {}):
+            return by_bundle.get(str(record.get("bundle"))) or {}
+    return {}
+
+
 def central_laws(state: dict | None) -> set[str]:
     from graph_scale_dynamics.operations import zone_search
-    if held(state).get("mode") not in (AS_RECORDED, ONE_A_ZONE):
-        return set()
+    taken = modes(state)
+    any_sampled = any(mode in SAMPLED for mode in taken.values())
+
+    def sampled_here(zone: dict) -> bool:
+        mode = taken.get(str((zone.get("imported_from") or {}).get("bundle")))
+        return mode in SAMPLED or (mode is None and any_sampled)
     return {str(zone["central"]["law"]) for zone in zone_search.imported(state)
-            if (zone.get("central") or {}).get("law")}
+            if (zone.get("central") or {}).get("law") and sampled_here(zone)}
 
 
 def hold(repo, campaign_id: str, spec: dict) -> str:
-    from graph_scale_dynamics.dsl import dsl
-    normalized = dsl.normalize(spec)
-    law = dsl.fingerprint(normalized)
-    repo.insert_candidate(law, str(campaign_id), normalized, normalized["dynamics"]["kind"],
-                          dsl.complexity(normalized), HELD_STATE)
-    return law
+    from graph_scale_dynamics.operations import campaign_laws
+    return campaign_laws.put(repo, campaign_id, spec, HELD_STATE)
 
 
 def is_held(repo, state: dict | None, campaign_id: str, law: str) -> bool:
@@ -135,11 +174,19 @@ def bought_again(repo, state: dict, law: str) -> str | None:
 
 def begin(state: dict, bundle: dict, found: dict, laws: list[str], one_seed: list[str] | None = None) -> dict:
     kept = state.setdefault(KEY, {"contract": CONTRACT, "verified": {}, "verifying": {}})
-    thin = sorted(set(kept.get("one_seed") or []) | set(one_seed or []))
+    if not isinstance(kept.get(READS), dict):
+        kept[READS] = {str(read["bundle"]): {field: read.get(field) for field in READ_FIELDS}
+                       for read in reads(state) if read.get("bundle")}
+        for field in ("bundle", *READ_FIELDS):
+            if field != "one_seed":
+                kept.pop(field, None)
+    thin = sorted(set(one_seed or []))
     why = found["why"] + (f"; {len(thin):,} law{'' if len(thin) == 1 else 's'} the record read from one seed "
                           f"{'is' if len(thin) == 1 else 'are'} run again here and read whole" if thin else "")
-    kept.update(mode=found["mode"], why=why, host=found.get("host"), hosts=found.get("hosts") or [],
-                bundle=bundle["name"], since_utc=utc_now(), held=len(laws), one_seed=thin,
+    kept[READS][str(bundle["name"])] = {"mode": found["mode"], "why": why, "host": found.get("host"),
+                                         "hosts": found.get("hosts") or [], "since_utc": utc_now(),
+                                         "held": len(laws), "one_seed": thin}
+    kept.update(one_seed=sorted(set(kept.get("one_seed") or []) | set(thin)),
                 held_laws=sorted(set(kept.get("held_laws") or []) | set(laws)))
     if found["mode"] in SAMPLED:
         kept["sample"] = "owed"
@@ -163,9 +210,11 @@ def to_read_again(state: dict | None) -> dict[str, dict]:
 
 
 def sample_why(state: dict | None) -> str:
-    if held(state).get("mode") == AS_RECORDED:
-        return "a dex taken as recorded: one reading a zone is run here again and compared before the zoning"
-    return "a dex of another host: one reading a zone is run here"
+    taken = [read for read in reads(state) if read.get("mode") in SAMPLED]
+    named = f" ({', '.join(str(read.get('bundle')) for read in taken)})" if taken else ""
+    if any(read.get("mode") == AS_RECORDED for read in taken):
+        return f"a dex taken as recorded{named}: one reading a zone is run here again and compared before the zoning"
+    return f"a dex of another host{named}: one reading a zone is run here"
 
 
 def carried_verdict(bundle: dict, law: str) -> dict:
@@ -618,8 +667,22 @@ def of(dex: dict, state: dict | None = None, carried: list[dict] | None = None) 
               "regions_alone": len(orphaned)}
     return {"contract": CONTRACT, "zones": zones, "regions_alone": [entry["region"] for entry in orphaned],
             "readings": rows, "zone_of_law": zone_of_law, "counts": counts,
-            "check": {key: held(state).get(key) for key in ("mode", "why", "host", "bundle", "since_utc", "asked_utc")
-                      if held(state).get(key) is not None}}
+            "check": check_of(state)}
+
+
+def check_of(state: dict | None) -> dict:
+    found = reads(state)
+    one = {read.get("mode") for read in found}
+    last = found[-1] if found else {}
+    out = {key: last.get(key) for key in ("why", "host", "bundle", "since_utc") if last.get(key) is not None}
+    if len(one) == 1 and last.get("mode"):
+        out["mode"] = last["mode"]
+    if held(state).get("asked_utc"):
+        out["asked_utc"] = held(state)["asked_utc"]
+    if len(found) > 1:
+        out["reads"] = [{key: read.get(key) for key in ("bundle", "mode", "why", "host", "since_utc", "held")
+                         if read.get(key) is not None} for read in found]
+    return out
 
 
 def part_of(document: dict) -> dict:
@@ -793,13 +856,39 @@ def top_of(repo) -> dict | None:
     return found if isinstance(found, dict) and found.get("contract") == TOP_CONTRACT else None
 
 
+def progress_of(state: dict | None, bundle: str) -> dict:
+    from graph_scale_dynamics.operations import dex_check, study_seed
+    record = next((r for r in study_seed.records(state) if str(r.get("bundle")) == str(bundle)), None) or {}
+    laws = {str(law) for law in [*(record.get("laws") or {}), *(record.get("laws_only") or {})]}
+    judged = (((state or {}).get(dex_check.STATE) or {}).get("laws") or {})
+    verdicts: dict[str, int] = {}
+    stamps = []
+    for law in laws:
+        verdict = (judged.get(law) or {}).get("verdict")
+        if verdict:
+            verdicts[str(verdict)] = verdicts.get(str(verdict), 0) + 1
+            stamps.append(str((judged.get(law) or {}).get("at") or ""))
+    done = sum(verdicts.values())
+    ended = max(stamps) if laws and done >= len(laws) and any(stamps) else None
+    return {"laws": len(laws), "judged": done, "verdicts": verdicts, "ended_utc": ended}
+
+
 def reading(state: dict | None) -> dict | None:
     kept = held(state)
-    if not kept.get("mode"):
+    found = [read for read in reads(state) if read.get("mode") in MODES]
+    if not found:
         return None
     verified = kept.get("verified") or {}
-    return {"contract": CONTRACT, "mode": kept["mode"], "words": MODE_WORDS[kept["mode"]], "why": kept.get("why"),
-            "host": kept.get("host"), "bundle": kept.get("bundle"), "since_utc": kept.get("since_utc"),
+    shown = [{"bundle": read.get("bundle"), "mode": read["mode"], "words": MODE_WORDS[read["mode"]],
+              "why": read.get("why"), "host": read.get("host"), "since_utc": read.get("since_utc"),
+              "held": int(read.get("held") or 0), "one_seed": len(read.get("one_seed") or []),
+              "progress": progress_of(state, str(read.get("bundle")))} for read in found]
+    one = {read["mode"] for read in found}
+    last = shown[-1]
+    return {"contract": CONTRACT, "reads": shown, "mode": last["mode"] if len(one) == 1 else None,
+            "modes": sorted(one), "words": last["words"] if len(one) == 1 else None,
+            "why": "; ".join(f"{read['bundle']}: {read['why']}" for read in shown) if len(shown) > 1 else last["why"],
+            "host": last["host"], "bundle": last["bundle"], "since_utc": last["since_utc"],
             "held": len(kept.get("held_laws") or []), "one_seed": len(kept.get("one_seed") or []),
             "asked_utc": kept.get("asked_utc"),
             "verifying": len(kept.get("verifying") or {}),
@@ -810,7 +899,8 @@ def reading(state: dict | None) -> dict | None:
 
 
 __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GROUPED", "HELD_STATE", "KEY", "MAPPED",
-           "MODES", "MODE_WORDS", "DRAWN_WHY", "PRIOR", "RUNS_EVERY_LAW", "SAMPLED", "runs_every_law", "by_class", "central_of", "key_of", "numbers_of", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
+           "MODES", "MODE_WORDS", "DRAWN_WHY", "PRIOR", "READS", "READ_FIELDS", "RUNS_EVERY_LAW", "SAMPLED",
+           "check_of", "latest", "modes", "progress_of", "read_of_law", "reads", "sampled", "runs_every_law", "by_class", "central_of", "key_of", "numbers_of", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
            "REGION", "STATUSES", "STATUS_WORDS", "TO_THE_BIT", "WITHIN_TOLERANCE", "begin", "carried_verdict",
            "central_laws", "with_their_central_laws",
            "bought_again", "edges_by_size", "has_reading", "held", "here_by", "hold", "host_here", "is_held", "mode_for",

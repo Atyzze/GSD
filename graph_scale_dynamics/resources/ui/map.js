@@ -1,6 +1,6 @@
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc;
-  let data=null, note='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, pendingTicks={}, offsetMs=0, ticking=false;
+  let data=null, note='', uploadNote='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, compressionOpen=false, earlyGateOpen=false, pendingTicks={}, mergeTicks={own:true}, offsetMs=0, ticking=false;
   const num=v=>Number(v).toLocaleString('en-US');
   const size=v=>v==null?'not yet':num(v);
   const radiusText=r=>{const x=Number(r);return x<1e-3?x.toExponential(0):String(x)};
@@ -222,7 +222,9 @@
   const PHASE_TITLE={read:'every law and zone of the dex taken into this folder, and how: as recorded (trusted, not run here), one reading a zone, or every law run again',verify:'the laws run here again and compared with the dex chain by chain: confirmed by recorded counters, denied, or unmatched; a law trusted as recorded is not run',class:'each law classed by the condition of its eight starts at N=4,096, then read again at N=16,384 on one seed: a class is the words that hold at both sizes; a class that keeps a lattice is parked',zone:'each candidate zone searched: the zones the dex recorded first, from their recorded edges, then the rest in the order of their classes',push:'the central law of each mapped zone pushed to its size: one law at a time, beside the zone search'};
   function pct(share){return Math.floor(100*Math.max(0,Math.min(1,+share||0)))}
   function phaseEnds(p){return p.state!=='under way'||p.left_seconds==null?'':clockText(new Date(Date.now()-offsetMs+1000*(+p.left_seconds)))}
-  function phaseNote(p){
+  function eachDex(p){const x=p.dexes||[];return x.length>1?`<div class=dex-phase-each>${x.map(e=>`<span class="dex-each dex-each-${esc(String(e.state).replace(/\s+/g,'-'))}"><code>${esc(e.bundle)}</code> ${esc(e.mode||'')}: ${esc(num(e.judged||0))} of ${esc(num(e.laws||0))} judged${e.ended_utc?`, done ${esc(clockText(e.ended_utc))}`:e.state==='under way'?', under way':''}</span>`).join(' \u00b7 ')}</div>`:''}
+  function phaseNote(p){return phaseWords(p)+((p.key==='read'||p.key==='verify')?eachDex(p):'')}
+  function phaseWords(p){
     if(p.key==='read')return p.state==='not begun'?'':`${p.mode?`${esc(p.mode)}: `:''}${esc(num(p.carried||0))} trusted as recorded, ${esc(num(p.run_here||0))} to run here${+p.cannot?`, <b class=warn>${esc(num(p.cannot))} cannot run here</b>`:''}`;
     if(p.key==='verify')return `${esc(num(p.confirmed||0))} confirmed by recorded counters${+p.read?`, ${esc(num(p.read))} read here beside an unverified prior record`:''}${+p.denied?`, <b class=bad>${esc(num(p.denied))} denied</b>`:''}${+p.unmatched?`, ${esc(num(p.unmatched))} unmatched`:''} · ${esc(num(p.trusted||0))} trusted, not run here${+p.running?` · <b class=live>${esc(num(p.running))}</b> running`:''}${+p.by_record?` · ${esc(num(p.by_record))} seeds priced from the dex's own timings`:''}${+p.again?` · ${esc(num(p.again))} zones being read again`:''}`;
     if(p.key==='class')return (p.steps||[]).map((x,i)=>`N=${esc(num(x.n))}${x.seeds?` on ${esc(num(x.seeds))} seed${+x.seeds===1?'':'s'}`:''}: ${i&&!x.chosen&&!+x.of?(p.state==='not begun'?'its laws chosen once the verify ends':'its laws being chosen'):`${esc(num(x.done||0))} of ${esc(num(x.of||0))}${!i&&p.state==='not begun'&&+x.of?' already classed from the readings in':''}`}`).join(' · ');
@@ -234,10 +236,11 @@
     return `<table class=dex-phases id=dexPhases><colgroup><col class=dex-col-name><col class=dex-col-bar><col class=dex-col-count><col class=dex-col-time><col class=dex-col-left><col class=dex-col-ends><col></colgroup><thead><tr><th>phase</th><th>its own share</th><th>done</th><th title="from its start to its end, or to now${host?`; timed on ${esc(host)}, a benchmark of the machine, never science`:''}">time</th><th title="what is left at its pace so far; the verifying runs priced from the dex's own timings over the runs on them now">left</th><th title="now plus what is left, in your time zone">ends about</th><th></th></tr></thead><tbody>${rows}</tbody></table>`}
   function shownPhases(timeline){return (timeline||[]).filter(p=>!(p.key==='read'&&p.state==='done'&&!(+p.elapsed_seconds>=1)))}
   function registerLine(r){
-    if(!r||!r.mode)return '';
+    const reads=(r&&r.reads&&r.reads.length)?r.reads:(r&&r.mode?[r]:[]);
+    if(!reads.length)return '';
     const v=r.verified||{},bit=+v['to the bit']||0,within=+v["within the probes' tolerances"]||0,other=+v.otherwise||0,insufficient=+v["insufficient evidence"]||0,read=bit+within+other+insufficient;
     const found=read?` · ${esc(num(read))} zone${read===1?'':'s'} read again here: <span class=good>${esc(num(bit))} with matching counters</span>, ${esc(num(within))} within the probes’ tolerances${other?`, <b class=warn title="a reading that does not match is one more reading of the zone's range, never an error; nothing recorded is rewritten">${esc(num(other))} read otherwise</b>`:''}${insufficient?`, ${esc(num(insufficient))} insufficient evidence`:''}`:'';
-    return `<div class="toolbar dex-register" id=dexRegister><span><b>how the dex was read in: ${esc(r.mode)}</b> <span class=muted title="${esc(r.words||'')}">${esc(r.why||'')}</span>${found}${+r.verifying?` · <b class=live>${esc(num(r.verifying))}</b> being read again now`:''}</span><button type=button class=gsd-control data-admin-write data-map-do=verify_again title="run one reading of every zone again here, to the size the dex is read to, and compare it with the dex: its recorded execution counters, its dimension within the probes' tolerances; a zone with a law already run here is left alone">verify again: one reading a zone</button></div>`}
+    return `<div class="toolbar dex-register" id=dexRegister><span>${reads.length===1?`<b>how the dex was read in: ${esc(reads[0].mode)}</b> <span class=muted title="${esc(reads[0].words||'')}">${esc(reads[0].why||'')}</span>`:`<b>how each dex was read in:</b> ${reads.map(x=>`<span class=dex-read title="${esc(x.words||'')}: ${esc(x.why||'')}"><code>${esc(x.bundle||'')}</code> ${esc(x.mode)}${+x.held?`, ${esc(num(x.held))} held as recorded`:''}${x.progress&&+x.progress.laws?`, ${esc(num(x.progress.judged||0))} of ${esc(num(x.progress.laws))} laws judged`:''}</span>`).join(' \u00b7 ')}`}${found}${+r.verifying?` · <b class=live>${esc(num(r.verifying))}</b> being read again now`:''}</span><button type=button class=gsd-control data-admin-write data-map-do=verify_again title="run one reading of every zone again here, to the size the dex is read to, and compare it with the dex: its recorded execution counters, its dimension within the probes' tolerances; a zone with a law already run here is left alone">verify again: one reading a zone</button></div>`}
   function sizeRows(ph){
     const rows=(ph&&ph.by_n)||[], most=Math.max(1,...rows.map(r=>+r.left_seconds||0));
     if(!rows.length||phaseShare(ph)>=1||!+ph.run_here)return '';
@@ -254,7 +257,7 @@
     const y=d&&d.sync;
     if(!y)return '<div class=empty>no dex read in: nothing to sync; put a dex in the import folder below</div>';
     if(y.error)return `<div class="empty warn">the sync could not be read: ${esc(y.error)}</div>`;
-    const ph=y.phases||[],[check,grouped]=ph,mode=y.register&&y.register.mode,recorded=mode==='as recorded'||mode==='one reading a zone';
+    const ph=y.phases||[],[check,grouped]=ph,recorded=((y.register&&y.register.reads)||(y.register&&y.register.mode?[y.register]:[])).some(x=>x.mode==='as recorded'||x.mode==='one reading a zone');
     const left=phaseLeft(check||{}), ledger=d.focus&&d.focus.zoning;
     const card=(p,body)=>`<div class="dex-sync-card dex-card-${esc(p.key)}${phaseShare(p)>=1?' full':''}"><div class=dex-sync-card-head><b>${esc(p.title)}</b></div><div class=dex-sync-count><b>${esc(num(p.done||0))}</b> of ${esc(num(p.of||0))}</div>${body}</div>`;
     const tl=shownPhases(y.timeline), current=tl.find(p=>p.state!=='done')||null;
@@ -343,7 +346,7 @@
     const p=(d&&d.push)||{},rows=p.pushed||[],now=(p.now||{}).law;
     if(!rows.length)return '<div class=empty>no law is on the push list</div>';
     const to=e=>e.to?`N=${esc(num(e.to))}`:`the N limit${e.ceiling?` (N=${esc(num(e.ceiling))})`:''}`;
-    return `<table class=map-queue id=dexPushList><thead><tr><th></th><th>law</th><th title="who put the law on the list: the operator, a class’s central law, a lucky hit of the scouts">put there by</th><th>pushed to</th><th title="the push runs the first law of the list; the rest wait in this order, their runs kept">where it stands</th><th>since</th></tr></thead><tbody>${rows.map((e,i)=>`<tr><td class=muted>${i+1}</td><td>${lawLink(e.law,e.of,e.label,e.origin)}</td><td>${esc(e.by||'')}</td><td>${to(e)}</td><td>${e.law===now?'<b>pushing now</b>':'<span class=muted>waiting</span>'}</td><td class=muted>${esc(String(e.since||'').replace('T',' ').replace('Z',''))}</td></tr>`).join('')}</tbody></table>`}
+    return `<table class=map-queue id=dexPushList><thead><tr><th></th><th>law</th><th title="who put the law on the list: the operator, a class’s central law, a lucky hit of the scouts">put there by</th><th>pushed to</th><th title="the push runs the first law of the list; the rest wait in this order, their runs kept">where it stands</th><th>since</th></tr></thead><tbody>${rows.map((e,i)=>`<tr><td class=muted>${i+1}</td><td>${lawLink(e.law,e.of,e.label,e.origin)}</td><td>${esc(e.by||'')}</td><td>${to(e)}</td><td>${e.law===now?'<b>pushing now</b>':e.waits?`<span class=warn title="${esc(e.waits)}">waits: a dex read in is checked first</span>`:'<span class=muted>waiting</span>'}</td><td class=muted>${esc(String(e.since||'').replace('T',' ').replace('Z',''))}</td></tr>`).join('')}</tbody></table>`}
   function pushEnded(d){
     const rows=((d&&d.push)||{}).done||[];
     if(!rows.length)return '<div class=empty>no push has ended yet</div>';
@@ -365,12 +368,24 @@
     if(m)return `<span class=muted>let go ${esc(String(m.let_go_utc||'').replace('T',' ').slice(0,16))}; its readings kept</span>`;
     if(b.identical_to)return `<b class=warn>identical to ${esc(b.identical_to)}: refused</b>`;
     return '<span class=muted>not in the map</span>'}
-  function importRow(b){
+  function priceText(b,im){
+    const p=b.price||{},by=p.seconds_by_n||null;if(!by)return '';
+    const level=+(im&&im.level)||0,sizes=Object.keys(by).map(Number).filter(n=>!level||n<=level);
+    if(!sizes.length)return '';
+    const ratio=((im&&im.ratios)||{}).by_n||{},alone=[];let secs=0;
+    for(const n of sizes){const r=+ratio[n];secs+=(+by[n]||0)*(r||1);if(!r)alone.push(n)}
+    const workers=+(im&&im.workers)||0,hours=secs/3600;
+    const how=+b.prior?'every law run again':b.recorded!=null&&!+b.recorded?'every law run again: an older dex, it records no reading of its laws’ starts to carry':'at most, every law run again; read in as recorded, one reading a zone';
+    const basis=alone.length===sizes.length?'by its record’s own chain seconds, which leave out a run’s work beside its chains':alone.length?`by its record’s seconds times a run’s whole time here against them, N=${alone.map(num).join(', ')} by its record’s seconds alone (no dex law run at that size here yet)`:'by its record’s seconds times a run’s whole time here against them';
+    return ` <span class=muted title="${esc(p.said||'')}">· to read again here to N=${esc(num(Math.max(...sizes)))}: about ${esc(hours<10?hours.toFixed(1):Math.round(hours))} core-hours ${basis}${workers?`, ${esc((hours/workers).toFixed(1))} hours on ${esc(num(workers))} workers`:''} (${how})</span>`}
+  function importRow(b,im){
     if(!b.readable)return `<tr class=map-import-unread><td></td><td><code>${esc(b.name)}</code></td><td colspan=6 class=muted>not readable yet${b.why?`: ${say(b.why)}`:''} (still being copied?)</td></tr>`;
     const same=b.science_same?'<span class=good>same</span>':`<b class=warn title="${esc((b.science_differ||[]).join(', '))}: its laws come in alone, each run here from nothing, no score or zone carried">another science: laws only</b>`;
     const on=!!(b.seeded&&b.seeded.selected), can=!b.identical_to&&(b.in_folder!==false||b.seeded);
     const where=b.in_folder===false?' <span class=muted title="read from its path or no longer in the import folder">(not in the folder)</span>':'';
-    return `<tr><td><input type=checkbox class=map-import-tick data-admin-write data-import-name="${esc(b.bundle||b.name)}" ${on?'checked ':''}${can?'':'disabled'}></td><td><code>${esc(b.name)}</code>${where}</td><td>study ${esc(b.study)}</td><td>${b.build!=null?`build ${esc(b.build)}`:'<span class=muted>-</span>'}</td><td>${esc(SYS.clockLocal(b.built_utc,{date:true,seconds:true}))}</td><td>${b.bytes!=null?esc(bytesText(b.bytes)):'<span class=muted>-</span>'}</td><td>${b.part==='dex'?'<b>dex</b>: ':''}${+b.prior?`<b class=warn title="made before every run carried its verdict: its readings are unverified prior data, kept beside as the baseline a heal is read against; every law is run here again and read on its own certified seeds">${esc(num(b.prior))} law${+b.prior===1?'':'s'} unverified prior, run here again</b>${b.laws!=null?` of ${esc(num(b.laws))}`:''}`:`${esc(num(b.scoring||0))} scoring laws${b.laws!=null?` of ${esc(num(b.laws))}`:''}${b.regions!=null?`, ${esc(num(b.regions))} zone${+b.regions===1?'':'s'}`:''}`}</td><td>${same} ${seedState(b)}</td></tr>`}
+    const waits=b.part==='dex'&&!b.seeded&&im&&im.in_hand?` <span class=warn title="${esc(im.in_hand.why)}">waits: read in once ${esc(im.in_hand.bundle||'the dex before it')} has been checked</span>`:'';
+    return `<tr><td><input type=checkbox class=map-import-tick data-admin-write data-import-name="${esc(b.bundle||b.name)}" ${on?'checked ':''}${can?'':'disabled'}></td><td><code>${esc(b.name)}</code>${where}</td><td>study ${esc(b.study)}</td><td>${b.build!=null?`build ${esc(b.build)}`:'<span class=muted>-</span>'}</td><td>${esc(SYS.clockLocal(b.built_utc,{date:true,seconds:true}))}</td><td>${b.bytes!=null?esc(bytesText(b.bytes)):'<span class=muted>-</span>'}</td><td>${b.part==='dex'?'<b>dex</b>: ':''}${+b.prior?`<b class=warn title="made before every run carried its verdict: its readings are unverified prior data, kept beside as the baseline a heal is read against; every law is run here again and read on its own certified seeds">${esc(num(b.prior))} law${+b.prior===1?'':'s'} unverified prior, run here again</b>${b.laws!=null?` of ${esc(num(b.laws))}`:''}`:`${esc(num(b.scoring||0))} scoring laws${b.laws!=null?` of ${esc(num(b.laws))}`:''}${b.regions!=null?`, ${esc(num(b.regions))} zone${+b.regions===1?'':'s'}`:''}`}${priceText(b,im)}${waits}</td><td>${same} ${seedState(b)}</td></tr>`}
+  function inHandLine(im){const h=im&&im.in_hand;return h?`<div class="warn map-in-hand" id=mapInHand title="the dex check reads one dex at a time: a dex uploaded or put into the folder now waits there">a dex is in hand: ${say(h.why)}. A study bundle can still be uploaded.</div>`:''}
   function dexLine(d){
     const w=(d&&d.dex)||{},c=w.counts||{},k=w.kept||{};
     const zoned=c.zones!=null&&c.readings!=null;
@@ -396,11 +411,11 @@
     return `<div class=map-dex-check-line>${line}<div class=muted>${tally}${c.campaign?` · the dex campaign C${esc(c.campaign)}`:''}${z&&z.passed_over?` · ${esc(num(z.passed_over))} laws passed over, inside or at the centre of a zone already searched`:''}</div></div>${done}${groups}${table}`}
   function seeds(d){
     const f=d&&d.focus, im=(d&&d.imports)||{};
-    const where=im.folder?`<div class="toolbar map-import-where"><span>the import folder:</span> <code id=mapImportFolder>${esc(im.folder)}</code><button type=button class=gsd-control data-admin-write data-map-do=open_import title="open this folder in the file manager of the machine GSD runs on">open the folder</button><button type=button class=chip data-map-copy="${esc(im.folder)}" title="copy the folder's path">copy the path</button></div>
-      <div class=muted>Put a dex or a study bundle into it, its <code>.tar.zst</code> as downloaded or its unpacked folder; it is listed below within a few seconds. A dex is read in by itself within a minute; a study bundle once ticked and synchronized. Nothing in the folder is changed.</div>${dexLine(d)}`
+    const where=im.folder?`<div class="toolbar map-import-where"><span>the import folder:</span> <code id=mapImportFolder>${esc(im.folder)}</code><button type=button class=gsd-control data-admin-write data-map-do=open_import title="open this folder in the file manager of the machine GSD runs on">open the folder</button><button type=button class=chip data-map-copy="${esc(im.folder)}" title="copy the folder's path">copy the path</button><button type=button class=gsd-control data-admin-write data-map-upload title="send a dex or a study bundle from this browser into the import folder: its .tar.zst as downloaded, checked by its first bytes and read before it is put there under its own name; nothing in the folder is replaced">upload a dex or study bundle</button><input type=file id=mapUploadFile accept=".zst" hidden><span id=mapUploadNote class=muted>${esc(uploadNote)}</span></div>${inHandLine(im)}
+      <div class=muted>Upload a dex or a study bundle here, or put one into the folder, its <code>.tar.zst</code> as downloaded or its unpacked folder; it is listed below within a few seconds. A dex is read in by itself within a minute; a study bundle once ticked and synchronized. Nothing in the folder is changed.</div>${dexLine(d)}`
       :`<div class=empty>${esc(im.why||'no import folder')}</div>`;
     const list=(im.bundles||[]);
-    const table=list.length?`<table class=map-imports><thead><tr><th title="ticked: its laws and zones are in this study's map">in the map</th><th>bundle</th><th>study</th><th>build</th><th>built</th><th>size</th><th>its laws</th><th>science and state</th></tr></thead><tbody>${list.map(importRow).join('')}</tbody></table>
+    const table=list.length?`<table class=map-imports><thead><tr><th title="ticked: its laws and zones are in this study's map">in the map</th><th>bundle</th><th>study</th><th>build</th><th>built</th><th>size</th><th>its laws</th><th>science and state</th></tr></thead><tbody>${list.map(b=>importRow(b,im)).join('')}</tbody></table>
       <div class=toolbar><button type=button class=gsd-control data-admin-write data-map-do=synchronize ${f?'':'disabled'} title="read in what is newly ticked and let go of what is unticked: its laws no longer focused on or taken deeper, its zones off the map; the readings already taken are kept">synchronize</button>${f?'':'<span class=muted>a seed joins a focus: start one first</span>'}</div>
       <div class="muted map-merge-line">Every dex and bundle ticked here is merged with this folder's own laws into the dex it writes every hour.</div>`
       :(im.folder?'<div class=empty>no dex or study bundle in the import folder yet</div>':'');
@@ -413,6 +428,70 @@
         <table class=map-run-on><thead><tr><th>campaign</th><th>law</th><th>class at the gate</th><th>where it stands</th><th>its latest decision</th></tr></thead><tbody>${rows}</tbody></table>`}
     if(!lists.length)return '<div class=empty>no run-on list for this folder\u2019s study</div>';
     return lists.map(l=>`<div class=toolbar><span>study ${esc(l.study)}: ${esc(num(l.held))} laws ${esc(l.gate)} holds at N=${esc(num(l.at_n))} in ${esc(l.bundle||'its bundle')}, ${esc(num(l.run_on))} of them read something (${Object.entries(l.classes||{}).map(([k,v])=>`${esc(k)} ${esc(num(v))}`).join(', ')})</span><button type=button class=gsd-control data-admin-write data-map-do=run_on data-map-study="${esc(l.study)}" title="each named law is decided again at the size its gate held it and goes to the next size; the gate's own counts do not move">run them on</button></div>`).join('')}
+  function wordsText(words){
+    const by=new Map();Object.entries(words||{}).forEach(([start,word])=>{if(!by.has(word))by.set(word,[]);by.get(word).push(START_NAME[start]||start)});
+    return [...by.entries()].map(([word,starts])=>`<span class=dex-words><b>${esc(word)}</b>: ${esc(starts.join(', '))}</span>`).join(' · ')}
+  function boundsText(g){return g?`<div class=muted>${esc((g.terms||[]).join(' + '))}, ${esc(g.dynamics||'')}</div>${Object.entries(g.bounds||{}).map(([p,[lo,hi]])=>`<div>${esc(p)} ${rangeText(lo,hi)}</div>`).join('')}`:'<span class=muted>no law with its spec</span>'}
+  function registerClasses(d){
+    const t=d&&d.dex&&d.dex.class_table;
+    if(!t||!(t.classes||[]).length)return '<div class=empty id=mapRegisterClasses>the classes arrive with the next dex this folder writes: each a law’s eight settled words, with its centre and bounds</div>';
+    const camp=(d.groups&&d.groups.campaign)||null;
+    const row=k=>{const g=(k.groups||[])[0];return `<tr class=dex-register-class data-class="${esc(k.name)}"><td><b>${esc(k.name)}</b>${(k.regions||[]).length?`<div class=muted>${esc(k.regions.join(', '))}</div>`:''}</td><td class=dex-words-cell>${wordsText(k.words)}${(k.outcomes||[]).length?`<div class=muted>${esc(k.outcomes.join('; '))}</div>`:''}</td><td>${esc(num(k.laws))}</td><td>${k.centre?`${lawLink(k.centre,camp,k.code)}${g?`<div class=muted title="the laws of its signature within the radius of its centre, and the farthest of them">${esc(num(g.near))} of ${esc(num(g.laws))} within ${esc(radiusText(t.radius))}, the widest ${esc(Number(g.widest).toPrecision(3))}</div>`:''}${+k.signatures>1?`<div class=muted>the largest of its ${esc(num(k.signatures))} signatures</div>`:''}`:'<span class=muted>none</span>'}</td><td class=dex-bounds>${boundsText(g)}</td></tr>`};
+    return `<table class="dex-groups dex-register-classes" id=mapRegisterClasses><caption class=muted title="${esc(t.rule||'')}">${esc(num(t.classes.length))} classes in the last dex written, each a law’s eight settled words, ${esc(num(t.not_classed||0))} laws in none; a class’s centre and the bounds of its laws are of its largest signature (terms and dynamics)</caption><thead><tr><th>class</th><th title="each start's settled word: the starts that end alike">its eight words</th><th>laws</th><th title="the law with the most others within the radius, then the nearest to the rest">its centre</th><th title="each parameter's least and greatest over the laws of its largest signature">its bounds</th></tr></thead><tbody>${t.classes.map(row).join('')}</tbody></table>`}
+  function mergedText(m){
+    if(!m)return '<span class=muted>no merge pressed yet</span>';
+    if(m.failed)return `<b class=warn>the last merge failed</b> (${esc((m.parts||[]).join(' + '))}): ${say(m.failed)}`;
+    return `the last merged dex <code>${esc(m.name)}</code>, ${esc(SYS.clockLocal(m.utc,{date:true,seconds:true}))}: ${esc(num(m.laws||0))} laws, ${esc(num(m.classes||0))} classes (${esc(num(m.not_classed||0))} laws in none), ${esc(num(m.chains||0))} chains, from ${esc((m.parts||[]).join(' + '))}${(m.matching_words||[]).length?`; ${esc(m.matching_words.join('; '))}`:''}${(m.prior||[]).length?`; ${esc(m.prior.join('; '))}`:''}; pressed in ${esc(SYS.duration(+m.seconds||0,'live'))}`}
+  function mergeTicked(){return Object.keys(mergeTicks).filter(k=>k!=='own'&&mergeTicks[k])}
+  function mergeBlock(d){
+    const w=(d&&d.dex)||{},im=(d&&d.imports)||{},own=w.path?String(w.path).split('/').pop():null;
+    const dexes=(im.bundles||[]).filter(b=>b.in_folder&&b.readable&&b.part==='dex');
+    const ticked=mergeTicked().filter(n=>dexes.some(b=>b.name===n)),count=ticked.length+(own&&mergeTicks.own?1:0),p=w.pressing;
+    const ownTick=own?`<label class=map-merge-part><input type=checkbox class=map-merge-tick data-merge-own${mergeTicks.own?' checked':''}> this folder’s newest dex <code>${esc(own)}</code></label>`:'<span class=muted>no dex written by this folder yet</span>';
+    const parts=dexes.map(b=>`<label class=map-merge-part><input type=checkbox class=map-merge-tick data-merge-name="${esc(b.name)}"${mergeTicks[b.name]?' checked':''}> <code>${esc(b.name)}</code> <span class=muted>study ${esc(b.study||'?')}, ${esc(num(b.laws||0))} laws${+b.prior?`, ${esc(num(b.prior))} unverified prior, kept apart`:''}</span></label>`).join('');
+    const pressing=p?`<div class="study-camp study-live-camp map-merge-pressing" id=mapMergePressing><b>merging</b><span class="study-bar running"><i style="width:50%"></i></span><small>${esc((p.parts||[]).join(' + '))}${p.started?` &middot; ${esc(SYS.duration(Date.now()/1000-(+p.started),'live'))} so far`:''}</small></div>`:'';
+    return `<div class=map-merge id=mapMerge><div class=muted title="${esc(w.press_rule||'')}">Merge dexes into one: tick this folder’s newest dex and the dexes of the import folder to press together; the merged dex is written into <code>${esc(w.folder||'the export folder')}</code> beside this folder’s own and read nowhere until it is put into an import folder. ${esc(w.press_rule||'')}.</div><div class=map-merge-parts>${ownTick}${parts||'<span class=muted>no dex in the import folder</span>'}</div><div class=toolbar><button type=button class=gsd-control data-admin-write data-map-do=merge${p||count<2?' disabled':''} title="press the dexes ticked into one dex, by the rule of tools/dex.py make">${p?'merging…':`merge the ${esc(num(count))} ticked into one dex`}</button><span class=muted id=mapMerged>${mergedText(w.pressed)}</span></div>${pressing}</div>`}
+  function doingRows(d){
+    const im=(d&&d.imports)||{},w=(d&&d.dex)||{},tl=(d&&d.sync&&d.sync.timeline)||[],klass=tl.find(p=>p.key==='class'),read=tl.find(p=>p.key==='read');
+    const dexes=(read&&read.dexes)||[],last=dexes[dexes.length-1];
+    const zoning=d&&d.focus&&d.focus.zoning,now=(zoning&&zoning.now)||[],zones=(d&&d.groups&&d.groups.zones)||[];
+    const zoneText=z=>{const g=zones.find(x=>+x.number===+z.zone);return `zone ${esc(z.zone)}${g?` of class ${esc(g.class)}${g.name?` (${esc(g.name)})`:''}`:''}`};
+    const rows=[
+      ['import',im.in_hand?'live':'',im.in_hand?esc(im.in_hand.why):last?`nothing in hand: ${esc(num(dexes.length))} dex${dexes.length===1?'':'es'} read in, the last <code>${esc(last.bundle)}</code> ${esc(SYS.clockLocal(last.since_utc,{date:true}))}`:'no dex read in'],
+      ['classing',klass&&klass.state==='under way'?'live':klass&&klass.state==='done'?'good':'',!klass?'nothing to class':klass.state==='under way'?`${esc(num(klass.done||0))} of ${esc(num(klass.of||0))} laws read at N=16,384, each law’s eight starts`:klass.state==='done'?`every law read in classed, ${esc(SYS.clockLocal(klass.finished,{date:true}))}`:'not begun: once the verify ends'],
+      ['a class explored',now.length?'live':'',now.length?`searching ${now.map(zoneText).join(', ')}`:zoning&&zoning.done?'every zone dealt with':'no zone searched now'],
+      ['export',w.writing&&w.writing.step?'live':'',w.writing&&w.writing.step?`writing the dex, step ${esc(w.writing.index)} of ${esc(w.writing.of)}: ${say(w.writing.words)}`:w.path?`the last dex written ${esc(SYS.clockLocal(w.utc,{date:true,seconds:true}))}: <code>${esc(String(w.path).split('/').pop())}</code>`:'no dex written yet'],
+      ['merge',w.pressing?'live':'',w.pressing?`pressing ${esc((w.pressing.parts||[]).join(' + '))}`:mergedText(w.pressed)]];
+    return `<table class=dex-doing id=mapRegisterDoing><tbody>${rows.map(([what,cls,text])=>`<tr class="dex-doing-${esc(what.replace(/\s+/g,'-'))}"><th>${esc(what)}</th><td class="${cls}">${text}</td></tr>`).join('')}</tbody></table>`}
+  const HEAL_VERDICTS=['verified','healed','differs','refused','unread'];
+  function healBlock(d){
+    const logs=(d&&d.dex&&d.dex.heals)||[];
+    if(!logs.length)return '';
+    return logs.map(h=>{
+      const sizes=Object.keys(h.by_size||{}).sort((a,b)=>+a-+b),u=h.unread||{},why=Object.keys(u.reasons||{}),words=u.words||{};
+      const total=k=>sizes.reduce((a,n)=>a+(+((h.by_size[n]||{})[k])||0),0);
+      const head=`<b>${esc(h.record||'the record')}</b> at the last write: ${esc(num(h.seeds||0))} seeds of the record, ${HEAL_VERDICTS.map(k=>`${esc(num(total(k)))} ${esc(k)}`).join(', ')}${+h.zero_temperature_longer_here?` \u00b7 ${esc(num(h.zero_temperature_longer_here))} zero-temperature seeds healed longer here than recorded`:''}${+h.denied?` \u00b7 <b class=warn>${esc(num(h.denied))} law${+h.denied===1?'':'s'} held back</b>`:''}`;
+      const reasons=why.length?`<div class=muted>why a seed is unread: ${why.filter(k=>+u.reasons[k]).map(k=>`<span title="${esc(words[k]||'')}">${esc(num(u.reasons[k]))} ${esc(k)}</span>`).join(' \u00b7 ')||'none unread'}${u.level?` (the read-in reads to N=${esc(num(u.level))} on ${esc(num(u.seeds||0))} seeds)`:''}</div>`:'';
+      const rows=sizes.map(n=>{const r=h.by_size[n]||{},w=(u.by_size||{})[n]||{};return `<tr><td>${esc(num(n))}</td>${HEAL_VERDICTS.map(k=>`<td>${+r[k]?esc(num(r[k])):'<span class=muted>0</span>'}</td>`).join('')}<td class=muted>${why.filter(k=>+w[k]).map(k=>`${esc(num(w[k]))} ${esc(k)}`).join('; ')}</td></tr>`}).join('');
+      return `<div class=map-heal data-record="${esc(h.record||'')}"><div>${head}</div>${reasons}<table class="dex-groups map-heal-table"><thead><tr><th>N</th>${HEAL_VERDICTS.map(k=>`<th>${esc(k)}</th>`).join('')}<th>why unread</th></tr></thead><tbody>${rows}</tbody></table></div>`}).join('')}
+  function compressionBlock(d){
+    const c=d&&d.dex&&d.dex.compression;
+    if(!c)return '';
+    if(c.failed)return `<div class="warn map-compression" id=mapCompression>the compression could not be read: ${esc(c.failed)}</div>`;
+    const laws=c.laws||{},zones=c.zones||{},pct=v=>v==null?'-':`${Math.round(100*(+v))}%`;
+    const curve=`<table class="dex-groups map-compression-curve"><thead><tr><th>rules</th>${(laws.points||[]).map(p=>`<th>${esc(num(p.rules))}</th>`).join('')}</tr></thead><tbody><tr><td>laws told</td>${(laws.points||[]).map(p=>`<td>${esc(pct(p.share))}</td>`).join('')}</tr><tr><td>held out</td>${(laws.points||[]).map(p=>`<td>${esc(pct(p.held_out))}</td>`).join('')}</tr></tbody></table>`;
+    const starts=Object.entries(laws.starts||{}).map(([start,r])=>`<span class=map-compression-start title="${esc(num(r.words))} words; the most common alone ${esc(pct(r.most_common))}">${esc(START_NAME[start]||start)}: ${r.needed?`${esc(num(r.needed.rules))} rules, ${esc(pct(r.needed.held_out))} held out`:'90% not reached'}</span>`).join(' \u00b7 ');
+    const branches=(laws.branches||[]).map(b=>`<li><b>${esc(b.class)}</b> ${esc(num(b.right))} of ${esc(num(b.laws))} laws (${esc(pct(b.of_class))} of its class) by ${esc(num(b.conditions))} condition${+b.conditions===1?'':'s'}: <span class=muted>${esc(b.rule)}</span></li>`).join('');
+    return `<details class=map-compression id=mapCompression${compressionOpen?' open':''}><summary title="${esc(c.rule||'')}"><b>How few rules tell the classes</b>: ${esc(laws.said||'')}</summary><div class=muted>one law of each zone, so a searched zone's near copies count once: ${esc(zones.said||'')}</div>${curve}${starts?`<div>each start's word, the rules for 90% of the laws: ${starts}</div>`:''}${branches?`<div>the branches that tell the most laws a condition, to probe next:</div><ol>${branches}</ol>`:''}</details>`}
+  function earlyGateBlock(d){
+    const g=d&&d.dex&&d.dex.early_gate;
+    if(!g)return '';
+    if(g.failed)return `<div class="warn map-early-gate" id=mapEarlyGate>the early gate could not be read: ${esc(g.failed)}</div>`;
+    const pct=v=>v==null?'-':`${Math.round(100*(+v))}%`;
+    const rows=(g.settings||[]).map(s=>`<tr><td>the words at ${esc(s.key)}</td><td>${esc(num(s.hits))}</td><td>${esc(pct(s.agree))}</td><td>${esc(num(s.held))}</td><td>${esc(pct(s.spared))}</td><td>${esc(num(s.misses))}</td><td>${esc(num(s.hidden_words))}</td></tr>`).join('');
+    const missed=((g.chosen||{}).missed||[]).map(m=>`<li><code>${esc(String(m.law||'').slice(0,16))}</code>${m.class?` ${esc(m.class)}`:''}: told ${esc((m.told||[]).join(' | '))}; read ${esc((m.read||[]).join(' | '))}</li>`).join('');
+    return `<details class=map-early-gate id=mapEarlyGate${earlyGateOpen?' open':''}><summary title="${esc(g.rule||'')}"><b>The early gate, measured</b>: ${esc(g.said||'')}</summary><table class="dex-groups map-early-gate-table"><thead><tr><th>pattern</th><th>laws to settle</th><th>alike</th><th>held</th><th>hours spared</th><th>missed</th><th>words hidden</th></tr></thead><tbody>${rows}</tbody></table>${missed?`<div>the laws the chosen gate would have missed:</div><ul>${missed}</ul>`:''}</details>`}
+  function registerPanel(d){return doingRows(d)+registerClasses(d)+compressionBlock(d)+earlyGateBlock(d)+healBlock(d)+mergeBlock(d)}
   function render(d){
     data=d||data;
     const put=(id,html)=>{const el=document.getElementById(id);if(el)SYS.patchHtml(el,html)};
@@ -427,9 +506,11 @@
     {const el=document.getElementById('dexScheme');if(el)schemeOpen=!!el.open}
     {const el=document.getElementById('dexUniversality');if(el)universalityOpen=!!el.open}
     {const el=document.getElementById('dexFound');if(el)foundOpen=!!el.open}
+    {const el=document.getElementById('mapCompression');if(el)compressionOpen=!!el.open}
+    {const el=document.getElementById('mapEarlyGate');if(el)earlyGateOpen=!!el.open}
     const at=Date.parse(String((data&&data.zone_now&&data.zone_now.at)||''));if(isFinite(at))offsetMs=Date.now()-at;
     if(!typing)put('mapControls',controls(data));
-    put('mapSync',syncPanel(data));put('mapGroups',groupsPanel(data));put('mapCurrent',current(data));put('mapWorking',working(data));put('mapRegions',regions(data));put('mapPush',pushList(data));put('mapQueue',queue(data));put('mapFocusList',listTable(data,'focus'));put('mapPushEnded',pushEnded(data));put('mapDone',done(data));put('mapRunOn',runOn(data));put('mapSeed',dexCheck(data)+seeds(data));
+    put('mapSync',syncPanel(data));put('mapRegister',registerPanel(data));put('mapGroups',groupsPanel(data));put('mapCurrent',current(data));put('mapWorking',working(data));put('mapRegions',regions(data));put('mapPush',pushList(data));put('mapQueue',queue(data));put('mapFocusList',listTable(data,'focus'));put('mapPushEnded',pushEnded(data));put('mapDone',done(data));put('mapRunOn',runOn(data));put('mapSeed',dexCheck(data)+seeds(data));
     document.querySelectorAll('.map-import-tick').forEach(t=>{const k=t.getAttribute('data-import-name');if(k in pendingTicks)t.checked=!!pendingTicks[k]});
     wire();
     if(!ticking&&typeof setInterval==='function'){ticking=true;setInterval(tick,1000)}}
@@ -445,12 +526,14 @@
     if(what==='synchronize')return {do:'synchronize',ticked:[...document.querySelectorAll('.map-import-tick')].filter(t=>t.checked).map(t=>t.getAttribute('data-import-name'))};
     if(what==='open_import')return {do:'open_import'};
     if(what==='dex')return {do:'dex'};
+    if(what==='merge')return {do:'merge',own:!!mergeTicks.own,dexes:mergeTicked()};
     if(what==='verify_again')return {do:'verify_again'};
     if(what==='order')return {do:'order',list:button.getAttribute('data-map-list'),law:law||'',move:button.getAttribute('data-map-move')};
     if(what==='run_on_clear')return {do:'run_on',clear:true};
     return {do:'settings',settings:{radii:parseRings(value('mapRings')),confirm_share:+value('mapConfirm'),contenders:+value('mapContenders'),outward_most:+value('mapOutward'),inside_share:+value('mapInside'),mapped_per_type:+value('mapPerType')||3}}}
   function doneNote(body,d){
     if(body.do==='verify_again'&&d&&d.verify_again)return `${num(d.verify_again.released||0)} zone${+d.verify_again.released===1?'':'s'} of ${num(d.verify_again.zones||0)} set to run one reading again here`;
+    if(body.do==='merge'&&d)return d.already?'a merge is already being pressed: it shows by the button':`merging ${((d.pressing&&d.pressing.parts)||[]).join(' + ')}: the merged dex is written into the export folder`;
     if(body.do==='dex'&&d&&d.writing)return d.already?'a dex is already being written: its steps show by the button':'writing the dex: its steps show by the button, and the page keeps reading';
     if(body.do!=='synchronize'||!d)return `done: ${body.do}`;
     const parts=[];
@@ -464,17 +547,28 @@
     catch(e){note=String((e&&e.message)||e)}
     finally{resource.resume()}
     render(data)}
+  function uploadDone(r){return `uploaded ${r.name} (${bytesText(r.bytes)}): ${r.kind||'a bundle'} of study ${r.study||'?'}${r.build!=null?`, build ${r.build}`:''}, ${num(r.laws||0)} laws${+r.prior?`, ${num(r.prior)} of them unverified prior, each run here again`:''}; ${r.kind==='dex'?'it is read in at the next dex pass, within a minute':'tick it and synchronize to read it in'}`}
+  function showUpload(text){uploadNote=text;const el=document.getElementById('mapUploadNote');if(el)el.textContent=text}
+  async function upload(file){
+    if(!file)return;
+    if(!/(\.tar\.zst|_tar\.zst)$/.test(file.name)){showUpload(`${file.name} is not a .tar.zst: upload a dex or a study bundle as it was downloaded`);return}
+    const held=((data&&data.imports)||{}).in_hand;if(held&&/^dex_/i.test(file.name)){showUpload(`${file.name} not uploaded: ${held.why}`);return}
+    showUpload(`uploading ${file.name}: 0% of ${bytesText(file.size)}`);resource.suspend();
+    try{const r=await SYS.postFile(`/api/focus/upload?name=${encodeURIComponent(file.name)}`,file,(done,total)=>showUpload(`uploading ${file.name}: ${Math.floor(100*done/Math.max(1,total))}% of ${bytesText(total)}`));showUpload(uploadDone(r))}
+    catch(e){showUpload(String((e&&e.message)||e))}
+    finally{resource.resume();refresh(true)}}
   function wire(){
     if(wired)return;const root=document.getElementById('gsdMap');if(!root)return;wired=true;
     root.addEventListener('click',e=>{
       const copy=e.target.closest&&e.target.closest('[data-map-copy]');if(copy){const text=copy.getAttribute('data-map-copy');SYS.copyText(text).then(ok=>{if(ok)copy.textContent='copied'}).catch(()=>{});return}
+      const up=e.target.closest&&e.target.closest('[data-map-upload]');if(up){const input=document.getElementById('mapUploadFile');if(input)input.click();return}
       const button=e.target.closest&&e.target.closest('[data-map-do]');if(!button)return;
       let body;try{body=bodyFor(button)}catch(err){note=String(err.message||err);render(data);return}
       act(body)});
-    root.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('map-import-tick'))pendingTicks[e.target.getAttribute('data-import-name')]=!!e.target.checked;})}
+    root.addEventListener('change',e=>{if(e.target&&e.target.id==='mapUploadFile'){const file=e.target.files&&e.target.files[0];e.target.value='';upload(file);return}if(e.target&&e.target.classList&&e.target.classList.contains('map-import-tick'))pendingTicks[e.target.getAttribute('data-import-name')]=!!e.target.checked;if(e.target&&e.target.classList&&e.target.classList.contains('map-merge-tick')){if(e.target.hasAttribute('data-merge-own'))mergeTicks.own=!!e.target.checked;else mergeTicks[e.target.getAttribute('data-merge-name')]=!!e.target.checked;const el=document.getElementById('mapRegister');if(el&&data)SYS.patchHtml(el,registerPanel(data))}})}
   const resource=SYS.liveResource({endpoint:'/api/focus',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
   const refresh=resource.refresh;
-  window.GSD_MAP={refresh,render,act,bodyFor,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
+  window.GSD_MAP={refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,registerPanel,mergeBlock,doingRows,registerClasses,healBlock,compressionBlock,earlyGateBlock,get mergeTicks(){return mergeTicks},parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note},get pendingTicks(){return pendingTicks}};
 })();
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP;

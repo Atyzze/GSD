@@ -462,6 +462,37 @@ ended at. On 185's bundle, 60 seeds to 1,024 in nine minutes: `graph_scale_dynam
 
     python3 tools/islands_effect.py <bundle> [--at-most 1024] [--per-size 4] [--engine rust] [--json <file>]
 
+## tools/class_rules.py
+
+How few rules tell a dex's classes (1032, `graph_scale_dynamics/research/compression.py`, `gsd-class-compression-1`;
+the operator, 2026-12-09 20:08: "whats the smallest possible descriptor for all the observed behavior ... ideally, less
+than the amount of terms at play"). It reads a dex's classed laws (each law's eight settled words, `dex.with_classes`)
+and grows a tree over each law's own numbers (`class_prediction.law_numbers`: its dynamics, each term's presence, the
+sign and size of its coupling, an anchor's degree), the leaf that gains most split first (Gini), a leaf of fewer than
+two laws never made; each leaf is a rule. It says, for 1 to 48 rules, the share of the laws whose class the rules
+tell, and the share told of laws held out (five folds, `class_prediction.folds_of`); the rules 90% and all the laws
+need; the branches that tell the most laws a condition (the classes that compress best, to probe next); each class's
+laws per rule; and the same for each start's word alone. `--one-a-zone` reads one law of each zone, its central law
+where classed, so a searched zone's points, near copies of one law, count once. The folder's dex carries the reading
+at every write (`dex_written`'s `compression`), drawn under the classes on the Dex page.
+
+    python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--most 48] [--json <file>]   # 13 s on dex 191
+
+## tools/early_gate.py
+
+The early gate replayed (1033, `graph_scale_dynamics/research/early_gate.py`, `gsd-early-gate-1`; the operator,
+2026-12-09 20:03: "after enough hits, we should try and make a dynamic gate for those kind of chains to see if there
+is to gain from pre filtering them without filtering out the potential others"). For a study bundle's folder it reads
+every law at N=256, 1,024 and 4,096 from report 28 (`class_prediction.words_of_bundle`) and the hours of its runs at
+4,096 and above (`tables/runs.ndjson.gz`); for a dex, the dex's own readings. Laws taken in the order their 4,096
+reading came, it says for each pattern (the words at 1,024; at 256 and 1,024; those in the law's term set) and each
+setting (laws to settle a pattern, the share alike) the laws the gate would have held at 1,024, the hours spared, the
+held laws that read otherwise at 4,096 (misses) and the words no law let on showed (hidden), with the misses of the
+chosen setting. Its let-through is the one rule's die (`gates.die`). The folder's dex carries the reading at every
+write (`dex_written`'s `early_gate`), drawn on the Dex page; measured only, it holds nothing.
+
+    python3 tools/early_gate.py <bundle folder or dex>... [--json <file>]   # minutes on 190's bundle (2,936 laws), 12 s on dex 191
+
 ## tools/class_reading.py
 
 Reading B of 945, what a class is (contract `gsd-class-reading-1`; criterion
@@ -597,6 +628,38 @@ is not 190's is read with nothing judged: run dry on 189's last bundle at 1005 (
 frozen, mapped ring by ring with no knockout first, and P7 and P10 wait on a bundle with its runs.
 
     python3 tools/study_190_reading.py <bundle | bundle folder | bundle .tar.zst> [--json <reading.json>]
+
+## tools/study_191_reading.py
+
+Study 191, the merge, read against its criterion (`graph_scale_dynamics/resources/readings/study_191_criterion.json`,
+M1 to M6, committed at 1026 before any start). From the bundle alone: M1, each dex uploaded read in at most 120
+seconds after the event its upload writes (`focus.json`'s events beside its seeded records); M2, each dex's own
+read-in mode in the register and every judged law of a dex beside its record's prior flag (`register.modes`,
+`dex_check`); M6, 190's P7 and P10 by `tools/study_190_reading.py`'s code. With the folder's dex and the two dexes as
+uploaded: M3 and M4, dex 187's H1 and H2, by `heal.reading` as `tools/dex.py heal` reads them; M5, the merge (every
+law of both dexes in the folder's dex or held back with a reason, no run without a verdict, no two classes with the
+same eight words, dex 190's classes numbered as dex 190 numbered them). A bundle of another study is read with
+nothing judged. Run on the rehearsal's bundle at 1026 (45 s): M1 holds (0 and 20 seconds), M2 fails on its words
+"dex 190 as recorded" (a dex of 1006 is read as every law), M3 and M4 not yet, M5 and M6 hold so far.
+
+    python3 tools/study_191_reading.py <bundle> [--dex <the folder's dex>] [--recorded <dex 190>] [--record <dex 187>] [--json <reading.json>]
+
+## tools/study_192_reading.py
+
+Study 192, the default explore from empty, read against its criterion
+(`graph_scale_dynamics/resources/readings/study_192_criterion.json`, E1 to E7, committed at 1034 before any start).
+From the bundle: E1, nothing read in before the first upload and every record read in one uploaded (`focus.json`'s
+uploads and seeded records, `study.json`'s campaigns); E2, the upload read in at once (191's M1); E3, the dex read in
+as recorded or one reading a zone (`register.modes`); E4, what the folder found of dex 191 by itself before the dex
+entered: each law of the folder's own campaigns (every one but the dex's) by its eight words at N=4,096
+(`class_prediction.words_of_bundle`) and its first run there, matched to dex 191's classes (`dex.with_classes`), the
+classes and laws found and since when, judged where the dex entered 12 hours or more into the blind draw; E6, 191's
+M6; E7, the early gate's chosen setting over the same laws (`early_gate.replay`), measured. With the folder's dex: E5,
+the merge. Before any upload it says what has been found so far. A bundle of another study is read with nothing
+judged. Run dry at 1034 on 191's bundle: E5, E6 and E7 hold; on 190's own campaigns E4 reads 54% of dex 191's classed
+laws by 12 hours, 59% by 24.
+
+    python3 tools/study_192_reading.py <bundle> [--dex <the folder's dex>] [--uploaded <dex 191>] [--json <reading.json>]   # 71 s on 191's
 
 ## tools/start_table.py
 
@@ -1016,6 +1079,10 @@ with their words and the regions their laws' zones mapped, and how many laws are
 class table. `make` writes the table and each law's trail into the dex it makes. On the dexes the operator sent on
 2026-12-07: 189's 141 laws in 7 classes, 188's 56 in 2, 187's 376 in 142 (one not classed).
 
+Since 1029 `make` is `operations/dex_press.press`, the press the Dex page's merge button runs (this folder's newest
+dex and the dexes ticked in the import folder, written into the export folder as `dex_<studies>_merged_<utc>`); with
+parts after the first it prints how many of each part's classes matched a class of the parts before it by their words.
+
 `make --heal <record> <dex>` (1024, `heal.applied`, `gsd-heal-applied-1`) merges the record healed by the dex of
 the folder that read it again after the parts named: each row with its seed's verdict, the readings made there taken
 for a law every seed of which is verified or healed, none for a law with a seed that differs, the record's rows kept
@@ -1024,7 +1091,7 @@ healed record's classes are matched to them by their words. It prints the verdic
 classes matched; every class in the table it writes holds its centre and bounds (`dex.class_groups`).
 
 `heal` (1003, `operations/heal.py`, `gsd-heal-reading-1`) reads a record against the dex of a folder that read it
-again (a study of a design that draws no law, as study 191, with the record in its import folder): each seed of the record,
+again (a study with the record in its import folder, as study 191's folder holds dex 187 since 1026): each seed of the record,
 by size, is **verified** (certified here, every chain the record holds of it run here at the record's own length with
 the record's counters), **healed** (certified here at another length: the reading here replaces the record's),
 **differs** (certified here at the record's own length with a counter apart: neither taken until read again),

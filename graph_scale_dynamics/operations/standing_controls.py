@@ -67,6 +67,7 @@ def existing(repo, name: str = NAME) -> list[dict]:
 def _insert_laws(repo, campaign_id: str, spec: dict, criterion: dict) -> int:
     from graph_scale_dynamics.domain.model import CandidateState
     from graph_scale_dynamics.dsl import dsl
+    from graph_scale_dynamics.operations import campaign_laws
     held = {str(c["candidate_id"]) for c in repo.candidates(campaign_id)}
     added = 0
     for law in laws(criterion):
@@ -77,9 +78,7 @@ def _insert_laws(repo, campaign_id: str, spec: dict, criterion: dict) -> int:
                                 operator_whitelist=spec["operator_whitelist"])
         if problems:
             raise ValueError(f"law of known answer {law['label']} is not a valid law: {problems}")
-        normalized = dsl.normalize(raw)
-        repo.insert_candidate(law["candidate_id"], campaign_id, normalized, normalized["dynamics"]["kind"],
-                              dsl.complexity(normalized), CandidateState.PROPOSED.value)
+        campaign_laws.put(repo, campaign_id, raw, CandidateState.PROPOSED.value, law=law["candidate_id"])
         added += 1
     return added
 

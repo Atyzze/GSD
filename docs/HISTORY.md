@@ -2744,6 +2744,54 @@ made; a time without a Z is the operator's local time.
   account of GitHub (871 to 927 on `main`) while `main` held 996, then 1016 (#102, merged at 06:42Z). They went up
   together as `build-1025` on `main` at 1016, one commit a build, each the build's released tree with what `main`
   gained beside 1016's archive kept and the pages' account of GitHub mended on top, as #103.
+* **1026 to 1034 on GitHub** (2026-12-10 08:29: "alright can you update github too please"). None had been pushed:
+  the session made them from 1025's archive without attaching the repository, and its pages kept that archive's
+  account of GitHub (871 to 927 on `main`, 938 on as archives alone) while `main` held 1025 (#103). They went up
+  together as `build-1034` on `main` at 1025, one commit a build, each the build's released tree with what `main`
+  gained beside 1025's archive kept, and the pages' account of GitHub mended on top, as #104.
+* **191 judged, the dex in v4, compression and a study from empty** (2026-12-09 20:03, 20:08 and 21:16). 20:03,
+  with 191's bundle of 18:56:03Z and its dex of 18:49:34Z: "the two most important things are :1 verifying all the
+  data is healed/properly-recorded, export it as the new proper dex export format, v4 or w/e, :2 building the
+  handover build design also for the new build that starts empty as default base explore mechanism, and then
+  depending on how long I wait before adding my own dex, we should see the majority if not all of its finding already
+  described within the dex no?"; "after enough hits, we should try and make a dynamic gate for those kind of chains to
+  see if there is to gain from pre filtering them without filtering out the potential others, can we refine the detail
+  on the branch without making it bigger basically"; "perhaps we need 2-4 more builds to round this context up";
+  "a deep early analysis on the compression rates of our classes, ideally, the less data needed to describe/predict
+  the most laws their behavior at once is a prime candidate to keep probing for more data on its tree". 20:08: "we
+  want to see that 481 law count go down, as low as possible, to 1 even ... whats the smallest possible descriptor
+  for all the observed behavior and how can we compress all of it down to the least amount of different rules,
+  ideally, less than the amount of terms at play". 21:16, to the plan of four builds and its four decisions:
+  "Continue as recommended. The 4 builds as described here." (`docs/agent/PLAN_1031.md`): 191 stopped, 187's unread
+  seeds left as unverified prior, the dynamic gate on in 192 if its replay misses nothing, 191's dex in v4 added to
+  192. Planned: 1031 to 1034.
+* **A class's push waits for a dex's check** (2026-12-09 16:31 and 16:34). 16:31, on 1027, with S191-Z117-G0's
+  page: "for some reason it started pushing this law? Ive stopped that ... I see no reason to push it to 1M at this
+  time ....but at least the dex/class work now seems to have continued"; "Meanwhile you can continue with the rest of
+  the builds no?". 16:34, of the three ways offered (the class push waits while a dex read in has laws owed their
+  check; only on the operator's word; as now): "Yes, this." (the first). Made: 1028.
+* **One dex at a time, the Top 100's box, and 191 stuck** (2026-12-09 14:40 and 15:19). 14:40, with the Dex page
+  after dex 190's check: "We should probably make it impossible to upload a second dex when we are already
+  processing/verifying 1?"; the Home Top 100 "stops showing laws ... its just ... empty", "the tickbox moves depending
+  on whether or not its ticked, we dont want that and we also do not want to update any text when changing it, only
+  change the actual filter applied to the top100 list, so a simple new line after 'top 100 THE BLIND DRAW' and the
+  line underneath 'leave out classed laws' default ticked off"; "is it time to upload the second dex yet?" (yes, the
+  check had ended). 15:19, with 191's first bundle: "progress seems to be stuck, the 2nd dex verify work doesnt seem to
+  start": the fleet's mode left the dex campaign out once the zones were searched. Made: 1027, a fault that stops
+  191's merge, so applied to its folder on the operator's word (decision 8).
+* **The merge study, 191, and the plan to 1040** (2026-12-09 08:36 and 09:28). 08:36, with study 190's bundle of
+  07:21:32Z, dex 190 and dex 187: "the main goal is being able to heal/import/merge two-dexes that are in the import
+  folder so that that process of blind draw + building own dex can be tested to what happens when a more complete
+  dex enters? how do we merge our data into 1 new best of two dex?"; "bootstrap this with dex 190 and let it do more
+  blindruns for a few minutes and then after say half an hour, we add dex 190 to the import folder, frankly, there
+  should be an upload button perhaps on the dex page itself"; "dont start building until your new updated roadmap
+  proposal for the 15 builds is ready and approved"; "plan for 2 data collecting / build-deploying moments"; 1026
+  "aimed at preparing this", so 191 starts without hours of waiting. 09:28, to the plan and its eight decisions: "all
+  as recommended": 191 blind on 190's design, dex 190 at about 30 minutes, dex 187 once 190's check has ended; 187
+  read again to 16,384; the heal at every write from 1027; class numbers in the order found, 190's first; 190 stopped,
+  its last bundle its final reading and the blind mapping confirmed; contract 3 until 191's first bundle; 192 in a
+  fresh folder at moment 2; 1027 applied to 191's folder only if a fault stops it. Made: 1026; planned:
+  `docs/agent/PLAN_1026.md`.
 * **Each start judged on its own history** (2026-12-08 16:59 and 17:11), after the per-start ladder was moved past
   the handover (the session's message of 15:45): "its indeed a ton of work to suddenly consider each start as being
   worthy of being its own full chain that can pass the gates on its own history instead of being grouped together,

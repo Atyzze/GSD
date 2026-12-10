@@ -128,6 +128,10 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
                         errors=scouts.ERRORS)
     if scouted:
         log.write("scouts", **{key: value for key, value in scouted.items() if isinstance(value, int)})
+    from graph_scale_dynamics.operations import kept_runs
+    kept = ticks.run(repo, log, ticks.KEPT, lambda: kept_runs.sweep(repo), event="kept_runs_failed")
+    if kept and kept.get("kept"):
+        log.write("kept_runs", kept=kept["kept"], looked=kept["looked"])
     dex_pass(repo, log, root, blobs)
     return extended
 

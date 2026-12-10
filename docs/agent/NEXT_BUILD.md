@@ -1,62 +1,57 @@
-# The next build is 1026
+# The next build is 1035
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1026, a seed runs once whichever campaign asks
+## Where to begin: 1035, study 192's first reading
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1025.md` whole**,
-`docs/build_notes/BUILD1017_NOTES.md` to `BUILD1025_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1025 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
-`build-996` as #99, 997 to 1016 from `build-1016` as #102 (one commit for 997 to 1007, the tree of 1007's archive,
-then one commit a build), 1017 to 1025 from `build-1025` as #103 on 2026-12-09 (one commit a build). **Start from
-`main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and
-history of 983 to 1016 on GitHub, the GitHub accounts in the notes of 984, 990, 996 and 1016). A build goes up as
-its own branch and pull request once its gate passes.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1035.md` whole**,
+`docs/build_notes/BUILD1031_NOTES.md` to `BUILD1034_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
+871 to 1034 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
+`build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from `build-1025` as #103 (merged
+on 2026-12-09); 1026 to 1034 go up from `build-1034` as #104, one commit a build. **Start from `main`**, not
+from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and history of
+each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its gate
+passes.
 
-**What is running** (the host as of 2026-12-08 10:42): study 190 on 1006 in a folder of its own, read at its bundle of
-08:04:07Z; study 189 on 998, read at its bundle of 06:00:18Z; study 191, the heal of dex 187, waiting on the operator's
-word. No bundle is in the tree.
+**What is running** (the host as of 2026-12-09 21:16): study 191 on 1027, stopped on the operator's word of 21:16; its
+bundle of 18:56:03Z and dex of 18:49:34Z its final reading (`docs/agent/PLAN_1031.md`, "What 191's reading said").
+Study 192 designed at 1034, to be started by the operator on 1034 in a new folder (`docs/OPERATIONS.md`, "Study 192,
+the default explore from empty"). Study 190 stopped; study 189 on 998.
 
-**1017 to 1025 made** (`docs/agent/PLAN_1016.md`, as made): each start its own pattern (its own room, verdict and
-ladder; the start list on the job; refusals said per start; the dex of each start; the certificate audited per
-start), a class's zone search in its own campaigns, past chains replayed onto a time grid, the press that merges a
-healed record with other dexes and every class with its centre and bounds, and the handover.
+**1034 made** (`docs/build_notes/BUILD1034_NOTES.md`): study 192, the default explore from empty: 190's blind design
+on four new search seeds, the register empty, dex 191 in contract 4 uploaded when the operator chooses; its criterion
+(E1 to E7) committed before any start; `tools/study_192_reading.py` says at any bundle what the folder has found of
+dex 191 by itself, class by class and since when, and judges E1 to E7. A dex that only ranks a law it never ran is no
+longer read in as unverified prior (`prior.READING_FIELDS`): dex 191 would have been, for one law of 488. The plan for
+the next context: `docs/agent/PLAN_1035.md`. **1033 made**: the early gate, measured. **1032**: the compression.
+**1031**: every dex in contract 4.
 
-**First, whatever the host sent** (`docs/agent/PLAN_1025.md`, "The host's readings come first"): a bundle of 1017 or
-later read for the twin split's share and the rooms; 191's folder's dex read by `tools/dex.py heal`, then merged with
-189's by `tools/dex.py make --heal` on the operator's word.
+**1035** (`docs/agent/PLAN_1035.md`, its first row): 192's first reading. Read each bundle the operator sends with
+`python3 tools/study_192_reading.py <bundle> --dex <the folder's dex> --uploaded dex_191v4_2026-12-09T18-49-34Z.tar.zst`
+(the dex as sent at 20:32 on 2026-12-09; ask for it again if it is not in the session); say first how 192 stands
+against E1 to E7, then what the folder has found of dex 191 so far and whether the upload is due (advised: 12 hours
+into the blind draw or later). Then put the rows from 1036 of `PLAN_1035.md` to the operator, with their numbers, and
+build what they approve. *Done when* 192's first bundle is read and the plan from 1036 is answered.
 
-**1026** (`docs/agent/PLAN_1025.md`, its first row). A seed runs once, whichever campaign asks: the decider's
-campaigns count each other's seeds as the push does (`kept_runs`), so a law in two campaigns never runs a seed twice
-(51 of 190's seeds ran twice, 1.5% of its engine time); with it the places that put a law into a campaign made one.
-*Done when* in a rehearsal no seed of a law runs twice across its campaigns.
+**The first message of a new session**: say in one sentence where the plan stands (1034 made, the plan of 21:16
+done; 192 ready or running), and ask by name for what waits on the operator: 192's first bundle and the folder's dex,
+and when they mean to upload dex 191.
 
-**The first message of a new session**: say in one sentence where the plan stands (1025 made, the handover; 1026 in
-hand), and ask by name for what waits on the operator (`docs/agent/PLAN_1025.md`, its last section): study 191 run
-whole on the host; 189's blind mapping confirmed, for the merge; T1; a bundle of 1017 or later; the packing
-pre-check's channels; whether a find must grow from empty or random.
+## The plan from 1035
 
-## The plan from 1026
-
-`docs/agent/PLAN_1025.md` in full; the host's readings first; the numbers go in the order the builds are made; the
-operator's points of a day come first; a file is asked for by name, a command never; each build folds the duplicates
-it meets in the parts it touches and names them in its notes (the operator, 2026-12-08 10:15). 1017 to 1025:
-`docs/agent/PLAN_1016.md` and the notes.
+`docs/agent/PLAN_1035.md`: where it stands at 1034, what 192 answers and when to upload, what 1032 and 1033 found, the
+builds proposed from 1035 and the operator's questions. The plan of 21:16, made whole: `docs/agent/PLAN_1031.md`.
+What 1026 planned: `docs/agent/PLAN_1026.md`; 1017 to 1025: `docs/agent/PLAN_1016.md` and the notes.
 
 | build | what | done when |
 |---|---|---|
-| 1017 to 1025 | each start its own room, verdict and ladder; the start list; refusals per start; the audit and the dex of each start; a class's campaigns; replay; the heal applied and merged; the handover | made |
-| 1026 | **A seed runs once, whichever campaign asks** | in a rehearsal no seed of a law runs twice across its campaigns |
-| 1027 | **The blind draw said once** | one function says what the blind draw is |
-| 1028 | **Top takes the Explorer** | one page lists a folder's laws |
-| 1029 | **The Dex page is the register** | the Dex page holds the classes |
-| 1030 | **The recording along live runs** | a running seed's checks carry every group's reading and price |
-| 1031 | **The packing pre-check** | its reading judged against its committed criterion |
-| 1032 | **Predicting before running** | an action's predicted and real time on its page |
-| 1033 | **The constants in one home** | none set alike in two modules |
-| 1034 | **The handover** | a cold context starts at 1035 |
+| 1026 to 1030 | 191 ready and run; its first problems fixed; one merge rule; the Dex page the register; a seed run once | made |
+| 1031 to 1033 | 191 closed and every dex in contract 4; the compression reading; the early gate, measured | made |
+| 1034 | **The handover, with study 192 from empty** | made |
+| 1035 | **192's first reading**; the plan from 1036 put to the operator | its first bundle read; the plan answered |
+| 1036 on | as `docs/agent/PLAN_1035.md` proposes, once approved | each row's own |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
@@ -71,7 +66,7 @@ table of a campaign's parts; a session that can push opens the pull requests (ab
 criterion than the one committed before its run; a study is a number (1007); the gate's time is not cut yet (966's
 notes); no queued run waits on an idle fleet (998: a mode leads, it never bars); a region the page redraws is patched
 in place (1008); in the blind draw the budget is a maximum and an uncertified chain acceptable, in classifying none is
-(1009).
+(1009); a plan says how a dex will be read in only after reading whether its laws carry their readings (1026).
 
 ## Reading a study's bundle
 
@@ -83,6 +78,7 @@ not **done** or **at its law budget** is said first: the reading is then a progr
 and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). 171's numbers are in 838's notes and 172's
 in 839's, 173's predictions in `study_173_criterion.json`; no bundle is in the tree.
 
+    python3 tools/study_191_reading.py <bundle> --dex <its dex> --recorded <dex 190> --record <dex 187>   # 191's criterion, M1 to M6 (45 s)
     python3 tools/study_190_reading.py <bundle>                             # 190's criterion, P1 to P10, the fleet's hour
     python3 tools/twin_split_reading.py <bundle>                            # how often the twin split alone refuses a seed (1017)
     python3 tools/study_189_reading.py <bundle>                             # 189's criterion, P1 to P7, the seeds' ends (30 s)

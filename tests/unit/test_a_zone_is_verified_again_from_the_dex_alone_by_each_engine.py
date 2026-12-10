@@ -89,7 +89,9 @@ def test_the_dex_carries_each_run_s_execution_through_its_file_and_a_merge(tmp_p
     dex["chains"] = [dict(row, run=key) for row in dex["chains"]]
     dex["register"] = R.of(dex, state, dex.get("zones_read_in"))
     path = D.write(dex, tmp_path, "185")
-    assert set(D.files(path)) == {D.NAME, D.EXECUTIONS, D.CHAINS, D.READINGS}
+    from graph_scale_dynamics.operations import dex3
+    assert set(D.files(path)) == {D.NAME, D.EXECUTIONS, D.CHAINS, D.READINGS, dex3.STARTS}, (
+        "a dex is written in contract 4, each start's table beside its rows")
     part = D.read_part(path)
     assert part["executions"] == dex["executions"] and all(row.get("run") == key for row in part["chains"])
     onward = D.merge([part], science=RT.SCIENCE, made_by={"study": "186", "build": 934, "folder": "study 186's folder"})

@@ -29,12 +29,8 @@ def save(repo, state: dict) -> None:
 
 def _insert(repo, campaign_id: str, spec: dict) -> str:
     from graph_scale_dynamics.domain.model import CandidateState
-    from graph_scale_dynamics.dsl import dsl
-    normalized = dsl.normalize(spec)
-    law = dsl.fingerprint(normalized)
-    repo.insert_candidate(law, str(campaign_id), normalized, normalized["dynamics"]["kind"],
-                          dsl.complexity(normalized), CandidateState.PROPOSED.value)
-    return law
+    from graph_scale_dynamics.operations import campaign_laws
+    return campaign_laws.put(repo, campaign_id, spec, CandidateState.PROPOSED.value)
 
 
 def points_of(holder: dict, *, step: float, halvings: int, complexity_budget: int, whitelist) -> tuple[list, dict]:

@@ -799,6 +799,66 @@ dexes in `import/` are several pools of suggestions; none of them reaches the ex
 `export/` is the one to carry to the next study. "write the dex now" on the Dex page writes it apart from the page:
 the page draws its steps (this folder read, the archive, the register and the old copies) and keeps what each took.
 
+**Uploading a dex on the Dex page** (1026). Beside the import folder's path, "upload a dex or study bundle" (on the
+admin link) sends a `.tar.zst` as it was downloaded into the folder's `import/` under its own name: never over a file
+the folder holds, refused if it is not zstd, cut short or unreadable, and up to 4 GiB. A dex is read in at the
+controller's next pass, within a minute; a study bundle is ticked and synchronized as before. **One dex at a time**
+(1027): while a dex read in is being verified, classed or sampled, the page says "a dex is in hand" with its progress,
+a dex chosen then is not sent, and a dex put into the folder by hand waits there, its row saying what it waits on;
+study bundles can still be uploaded. Each dex read in keeps its own read-in, said on the Dex page ("how each dex was
+read in: ..."), with its laws judged so far, and its laws run ahead of the blind draw however late it came. Each row of
+the import list says what reading it again to the study's level costs: its record's chain seconds times what a run
+here takes against them, once five of a dex's laws have run at that size here (on the host 2.1 at N=16,384), else the
+chain seconds alone, said so; and how it will be read (every law again for a dex made before every run carried a
+verdict, or one whose laws carry no reading of their starts, as dex 190's do not). A dex's laws run again on the
+seeds its record ran them on.
+
+**The register and the merge on the Dex page** (1029). Under the sync, "The register" says what the folder's
+register is doing (a dex imported and checked, its laws classed, a class's zones searched, the dex exported, a merge),
+holds the classes of the last dex written (each a law's eight settled words, its laws, its centre linked to its law
+page, the bounds of each parameter over its largest signature, its terms and dynamics), and merges dexes: tick this
+folder's newest dex (ticked from the start) and the dexes of the import folder to press, then "merge the ticked into
+one dex" (on the admin link). The merged dex is written into the folder's `export/` as `dex_<studies>_merged_<utc>`
+(on the dexes of 191, 190 and 187 here, 15 seconds), never pruned and read nowhere until it is put into an import
+folder; the panel says the last one made, its laws and classes, how many of each dex's classes matched one before it
+by their words, and what was kept apart as unverified prior. One merge at a time. Whether moment 2's
+best-of-two dex is the folder's own or one pressed here is 1032's to say.
+
+**The heal on the Dex page, and the dex in contract 4** (1031). Under "The register", each record read in as
+unverified prior says what the folder's last write found of it: its seeds verified, healed, differing, refused and
+unread at each size, and why each unread seed is unread (its law stopped below that size here; above the size the
+read-in reads to; beyond the seeds a read-in takes; its law never ran here; or to come). Every dex a folder writes,
+and every merge, is now the dex of each start (contract 4); a dex of an older contract is read as before, and
+`tools/dex.py convert --to 4` converts one by hand. Study 191 is stopped on the operator's word of 21:16, its
+folder kept.
+
+**Study 192, the default explore from empty** (1034, `docs/agent/PLAN_1035.md`). With 191 stopped, in a new folder:
+`uv run python main.py run --allow-host <host> --study 192`. It draws blind on 190's design and four new search seeds,
+nothing in `import/` at the start, so the register starts empty and its classes are the folder's own. Upload
+`dex_191v4_2026-12-09T18-49-34Z.tar.zst` on the Dex page when you choose (advised: 12 hours into the blind draw or
+later): it is read in as recorded, the same science on this host model, one reading a zone run again on the record's
+own seeds and compared chain by chain, and read again to N=16,384, its price said on the Dex page as it is read.
+Before the upload, `python3 tools/study_192_reading.py <bundle> --uploaded <dex 191>` says what the folder has already
+found of dex 191 by itself, class by class and since when. Send a bundle and the folder's newest dex
+(`export/dex_192_*.tar.zst`) just before the upload, about an hour after it, and once dex 191's laws have read to
+N=16,384 (the judged one). Its criterion (`study_192_criterion.json`, E1 to E7) was committed before any start.
+
+**Study 191, the merge** (1026, moment 1 of `docs/agent/PLAN_1026.md`). On 1026, with study 190 stopped, in a new
+folder: `uv run python main.py run --allow-host <host> --study 191`. It draws blind on 190's design and four new search
+seeds; nothing in `import/` at the start. At about 30 minutes upload `dex_190_2026-12-09T07-20-07Z.tar.zst` on the Dex
+page: its 106 laws are read as every law (a dex of 1006 carries no reading of its laws' starts), run again on seeds 6
+to 8 to N=16,384 and compared chain by chain: on the host 61 minutes and 8.0 hours of workers' time, all 106
+confirmed, the blind draw waiting behind them. Once the Dex page says 190's check has ended, upload `dex_187_2026-12-06T21-43-59Z.tar.zst`
+the same way: 376 laws as unverified prior, each run again on its record's seeds and read beside the record, about 71
+core-hours by its record's seconds, about 158 and 10 hours on 16 workers at the host's own ratio. On 1026 its laws were
+queued and never run once 190's zones had been searched: apply 1027 to the folder (stop 191, apply, start it again);
+they start within a minute. A class's central law put on the push list once the zoning is done waits there while a
+dex's laws are read again (1028). Send a bundle and the folder's newest dex (`export/dex_191_*.tar.zst`) about an
+hour after 187's upload (a progress reading), and again once dex 187's laws have read to N=16,384 (the judged one).
+Read by `python3 tools/study_191_reading.py <bundle> --dex <the folder's dex> --recorded <dex 190> --record <dex
+187>`. Its criterion (`study_191_criterion.json`, M1 to M6) was committed before any start; M2 reads failing on its
+words "dex 190 as recorded" (1026's notes).
+
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at
 the zone's workers now; the next, who runs now against the zone's share. In the rings table, "running", "queued" and

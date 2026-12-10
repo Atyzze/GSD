@@ -93,6 +93,9 @@ SLOW_ROUTES = (("/api/memory-ledger", 20.0), ("/api/runtime-imports", 10.0),
 WRITE_TIMEOUT_SECONDS = 300.0
 READ_METHODS = ("GET", "HEAD", "OPTIONS")
 MAX_REQUEST_BYTES = 1_000_000
+MAX_UPLOAD_BYTES = 4 << 30
+UPLOAD_PATH = "/api/focus/upload"
+UPLOAD_TYPE = "application/octet-stream"
 SOCKET_TIMEOUT_SECONDS = 60.0
 MAX_CONCURRENT_REQUESTS = 64
 KEEPALIVE_IDLE_SECONDS = 5.0
@@ -246,7 +249,9 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
             return True
 
         def _proxy(self, upstream_override: str | None = None) -> None:
-            body = (getattr(self, "_body", b"") or None) if str(self.command).upper() not in READ_METHODS else None
+            streamed = getattr(self, "_streamed", None)
+            body = ((getattr(self, "_body", b"") or None) if str(self.command).upper() not in READ_METHODS
+                    and streamed is None else None)
             headers = {}
             for key in ("Content-Type", ADMIN_TOKEN_HEADER, "If-None-Match"):
                 if self.headers.get(key):
@@ -267,7 +272,15 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 upstream_path, self.command, with_token=bool(self.headers.get(ADMIN_TOKEN_HEADER))))
             sent = False
             try:
-                conn.request(self.command, upstream_path, body=body, headers=headers)
+                if streamed is None:
+                    conn.request(self.command, upstream_path, body=body, headers=headers)
+                else:
+                    conn.putrequest(self.command, upstream_path, skip_host=True, skip_accept_encoding=True)
+                    for key, value in dict(headers, **{"Content-Length": str(streamed)}).items():
+                        conn.putheader(key, value)
+                    conn.endheaders()
+                    if not streaming.send_request_body(self, conn, streamed):
+                        return
                 sent = True
                 response = conn.getresponse()
                 streaming.relay(self, large, response, scrub=(
@@ -421,6 +434,17 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
 
         def _answering(self, answer=None) -> None:
             try:
+                self._streamed = None
+                if str(getattr(self, "command", "") or "").upper() == "POST" and self._path() == UPLOAD_PATH:
+                    self.close_connection = True
+                    kind = str(self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+                    if kind != UPLOAD_TYPE:
+                        return streaming.refuse(self, 415, f"{UPLOAD_TYPE} required")
+                    self._streamed = streaming.body_length(self, MAX_UPLOAD_BYTES)
+                    if self._streamed is not None:
+                        self._body = b""
+                        (answer or self._dispatch)()
+                    return
                 read, self._body = streaming.read_request_body(self, MAX_REQUEST_BYTES)
                 if read:
                     (answer or self._dispatch)()

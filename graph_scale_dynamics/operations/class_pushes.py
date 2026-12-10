@@ -10,6 +10,21 @@ SAID = ("once the zoning is done, one central law a class is pushed to the large
         "seed fits the push's room, at its ceiling, or where its next first chunk is priced over its budget")
 
 
+WAITS = "a class's central law waits on the push list while a dex read in still has laws owed their check"
+
+
+def is_class_push(entry: dict | None) -> bool:
+    by = str((entry or {}).get("by") or "")
+    return by.startswith("class ") and by.endswith(BY.split("}", 1)[1])
+
+
+def waiting(state: dict | None) -> set[str]:
+    from graph_scale_dynamics.operations import dex_check, push
+    if not dex_check.unjudged(state):
+        return set()
+    return {str(entry["law"]) for entry in push.entries(state) if entry.get("law") and is_class_push(entry)}
+
+
 def chosen(state: dict | None) -> list[dict]:
     from graph_scale_dynamics.operations import dex_groups, zone_search
     groups = (state or {}).get(dex_groups.STATE) or {}
@@ -67,4 +82,4 @@ def keep(state: dict) -> int:
     return added
 
 
-__all__ = ["BY", "CONTRACT", "KEY", "SAID", "chosen", "keep"]
+__all__ = ["BY", "CONTRACT", "KEY", "SAID", "WAITS", "chosen", "is_class_push", "keep", "waiting"]

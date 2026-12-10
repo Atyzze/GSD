@@ -32,6 +32,7 @@ PREFIX = "dex_"
 ARCHIVE_ENDINGS = (".tar.zst", "_tar.zst")
 TOP = 100
 FOLDER = "export"
+WRITTEN_AS = DC.EACH_START
 EVERY_SECONDS = 3600.0
 LONG_SEED_SECONDS = 3600.0
 WRITING = "dex_writing"
@@ -601,7 +602,7 @@ def folder_table() -> bytes | None:
 
 def write(dex: dict, folder: Path, label: str, *, contract: str | None = None, table: bytes | None = None) -> Path:
     from graph_scale_dynamics.operations import dex3
-    contract = contract or dex3.CONTRACT
+    contract = contract or WRITTEN_AS
     if contract in dex3.CONTRACTS and table is None:
         table = folder_table()
     stamp = time.strftime("%Y-%m-%dT%H-%M-%SZ", time.gmtime())
@@ -906,7 +907,7 @@ def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=Non
 
 
 def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None, build=None) -> tuple[dict, dict]:
-    from graph_scale_dynamics.operations import dex_export, focus, prior, register
+    from graph_scale_dynamics.operations import dex_export, focus, heal, prior, register
     from graph_scale_dynamics.reporting import science_contract
     state = focus.load(repo)
     study = str((state or {}).get("study") or "")
@@ -923,10 +924,16 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     checks = verify([row for part in parts for row in part.get("chains") or []], own["chains"], by=own["name"],
                      science=science.get("sha256"))
     full = _assembled(repo, parts, own, state, science, made_by, checks)
-    differ = dex_export.differing(state, checks)
+    heals = healed_at_write(state, import_folder, own, repo)
+    if heals:
+        full["heals"] = heals
+    differ = sorted(set(dex_export.differing(state, checks)) | {law for log in heals for law in log["denied"]})
     keep = dex_export.verified_laws(full, state, checks) - set(differ)
     kept = [dex_export.kept_part(part, keep) for part in parts]
     own_kept = dex_export.kept_own(own, keep)
+    denied = {law for log in heals for law in log["denied"]}
+    if denied:
+        own_kept = dex_export.kept_part(own_kept, {str(law) for law in own_kept.get("laws") or {}} - denied)
     gone = dex_export.held_back(parts + [own], kept + [own_kept], differ)
     if not gone["laws"] and not gone["chains"] and not gone["rungs"] and not gone["zones"]:
         exported = dict(full)
@@ -936,10 +943,45 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     if kept_prior:
         gone["prior"] = kept_prior
     exported["held_back"] = gone
+    if heals:
+        exported["heals"] = heals
     exported["changes"] = dict(exported.get("changes") or {},
                                words=list((exported.get("changes") or {}).get("words") or [])
-                               + dex_export.words(gone) + prior.words(kept_prior))
+                               + dex_export.words(gone) + prior.words(kept_prior)
+                               + [heal.write_words(log) for log in heals])
     return full, exported
+
+
+def read_in_bounds(repo, state: dict | None) -> tuple[int | None, int | None, set[str] | None]:
+    from graph_scale_dynamics.operations import dex_check, study_seed
+    home = study_seed.campaign_of(state) if state else None
+    if repo is None or home is None or not callable(getattr(repo, "campaign", None)):
+        return None, None, None
+    _sizes, level, seeds = dex_check.level_of((repo.campaign(str(home)) or {}).get("spec"))
+    lister = getattr(repo, "candidates", None)
+    from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES
+    ended = ({str(row["candidate_id"]) for row in lister(str(home))
+              if str(row.get("state")) in TERMINAL_CANDIDATE_STATES}
+             if callable(lister) else None)
+    return (int(level) if level else None), (int(seeds) if seeds else None), ended
+
+
+def healed_at_write(state: dict | None, import_folder: Path | None, own: dict, repo=None) -> list[dict]:
+    from graph_scale_dynamics.operations import dex_check, heal, register
+    if import_folder is None or not Path(import_folder).is_dir():
+        return []
+    level, seeds, ended = read_in_bounds(repo, state)
+    out = []
+    for bundle, mode in register.modes(state).items():
+        path = dex_check.path_of(Path(import_folder), bundle) if mode == register.PRIOR else None
+        if path is None:
+            continue
+        try:
+            record = read_part(path)
+        except (OSError, ValueError, KeyError):
+            continue
+        out.append(dict(heal.at_write(record, own, level=level, seeds=seeds, ended=ended), at=utc_now()))
+    return out
 
 
 def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: dict, made_by: dict,
@@ -1027,7 +1069,7 @@ DECISION_RULE = ("a reading read in is kept where its runs here are the record's
 def with_decisions(dex: dict, state: dict | None) -> dict:
     from graph_scale_dynamics.operations import dex_check, register, study_seed
     checked = ((state or {}).get(dex_check.STATE) or {}).get("laws") or {}
-    taken_prior = register.held(state or {}).get("mode") == register.PRIOR
+    taken = register.modes(state or {})
     records = [r for r in study_seed.records(state) if study_seed.selected(r)]
     read_in = {str(law): str(record.get("bundle")) for record in records
                for law in [*(record.get("laws") or {}), *(record.get("laws_only") or {})]}
@@ -1041,7 +1083,8 @@ def with_decisions(dex: dict, state: dict | None) -> dict:
         decision = READ_HERE if check.get("hand_fed") and verdict == "read" else DECIDED.get(str(verdict), OWED)
         trail["read_again"] = {"record": read_in[law], "decision": decision,
                                "verdict": verdict, "agree": check.get("agree"), "differ": check.get("differ"),
-                               "sizes": check.get("sizes"), "prior": bool(check.get("prior")) or taken_prior,
+                               "sizes": check.get("sizes"),
+                               "prior": bool(check.get("prior")) or taken.get(read_in[law]) == register.PRIOR,
                                "rule": DECISION_RULE}
     return dex
 
@@ -1159,6 +1202,39 @@ def with_centres(table: dict, specs: dict[str, dict], radius: float | None = Non
         row["centre"] = groups[0]["centre"] if groups else None
         row["groups"] = groups
     return dict(table, centre_rule=CENTRE_RULE, radius=radius)
+
+
+SHOWN_GROUPS = 3
+
+
+def compression_of(dex: dict) -> dict:
+    from graph_scale_dynamics.research import compression
+    return compression.of_dex(dex)
+
+
+def early_gate_of(dex: dict) -> dict:
+    from graph_scale_dynamics.research import early_gate
+    return early_gate.of_dex(dex)
+
+
+def heal_said(log: dict) -> dict:
+    return {key: log.get(key) for key in ("record", "record_study", "folder", "seeds", "by_size", "law_verdicts",
+                                          "differs_count", "zero_temperature_longer_here", "unread", "at")
+            if log.get(key) is not None} | {"denied": len(log.get("denied") or [])}
+
+
+def class_rows(dex: dict, *, most: int = SHOWN_GROUPS) -> dict:
+    table = (dex.get("classes") or {}).get("table") or {}
+    codes = {str(entry.get("law")): (entry.get("codes") or [None])[0] for entry in dex.get("laws") or []}
+    rows = []
+    for row in table.get("classes") or []:
+        groups = [dict(group, code=codes.get(str(group.get("centre")))) for group in row.get("groups") or []]
+        rows.append({"number": row.get("number"), "name": row.get("name"), "words": row.get("words") or {},
+                     "laws": int(row.get("laws") or 0), "regions": list(row.get("regions") or []),
+                     "outcomes": list(row.get("outcomes") or []), "centre": row.get("centre"),
+                     "code": codes.get(str(row.get("centre"))), "signatures": len(groups), "groups": groups[:most]})
+    return {"contract": table.get("contract"), "rule": table.get("centre_rule"), "radius": table.get("radius"),
+            "classes": rows, "not_classed": int((table.get("not_classed") or {}).get("laws") or 0)}
 
 
 def classes_now(held: dict, registry: dict | None, conditions: dict[str, dict] | None = None) -> dict:
@@ -1295,6 +1371,9 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
                                     "laws": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"]),
                                     "seeds": seeds_read(repo), "steps": dict(done),
                                     "held_back": dex.get("held_back") or {}, "since": DH.since(written),
+                                    "class_table": class_rows(dex), "compression": compression_of(dex),
+                                    "early_gate": early_gate_of(dex),
+                                    "heals": [heal_said(log) for log in full.get("heals") or []],
                                     "classes_in_order": DH.classes_in_order(found_history)}, sort_keys=True))
     step(None, "kept")
     return path
@@ -1458,13 +1537,14 @@ def is_dex_path(path: Path) -> bool:
 
 
 def absorb(repo, import_folder: Path | None) -> list[dict]:
-    from graph_scale_dynamics.operations import focus, study_seed
+    from graph_scale_dynamics.operations import dex_check, focus, hand_fed, study_seed
     if import_folder is None or not Path(import_folder).is_dir():
         return []
     state = focus.load(repo)
     if state is None:
         return []
     known = {str(r.get("bundle")) for r in study_seed.records(state)}
+    one_at_a_time, read = dex_check.first(state), False
     done = []
     for path in sorted(Path(import_folder).iterdir(), key=lambda p: p.name):
         if not is_dex_path(path) or name_of(path) in known:
@@ -1472,16 +1552,21 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
         stamp = [path.stat().st_size, path.stat().st_mtime_ns]
         if _TRIED.get(str(path)) == stamp:
             continue
+        a_dex = not (path.is_file() and hand_fed.is_file(path))
+        if one_at_a_time and a_dex and (read or dex_check.in_hand(repo, state)):
+            continue
         _TRIED[str(path)] = stamp
         try:
             done.append(study_seed.seed(repo, path))
+            read = read or a_dex
         except ValueError as exc:
             done.append({"bundle": name_of(path), "refused": str(exc)[:300]})
     return done
 
 
-__all__ = ["CENTRE_RULE", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
-           "class_groups", "class_radius", "document", "files", "folder_id", "held_now", "is_dex_path", "keep",
+__all__ = ["CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "early_gate_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
+           "class_groups", "class_radius", "document", "files", "folder_id", "healed_at_write", "held_now",
+           "is_dex_path", "keep",
            "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",
            "part_of_bundle", "part_of_dex", "prune", "read_in", "read_part", "registered", "scoring_here", "seeding",
            "stamp_of", "standing", "verify", "with_centres", "write", "write_folder", "writing", "writing_now",

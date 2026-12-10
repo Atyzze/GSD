@@ -108,11 +108,11 @@ def busy(handler) -> None:
     }).encode(), JSON, 503, extra_headers={"Retry-After": RETRY_AFTER_SECONDS})
 
 
-def read_request_body(handler, limit: int) -> tuple[bool, bytes]:
+def body_length(handler, limit: int) -> int | None:
     coding = str(handler.headers.get("Transfer-Encoding") or "").strip().lower()
     if coding and coding != "identity":
         refuse(handler, 411, "a request body must carry a Content-Length")
-        return False, b""
+        return None
     declared = {str(value).strip() for value in (handler.headers.get_all("Content-Length") or [])}
     try:
         if len(declared) > 1:
@@ -120,9 +120,28 @@ def read_request_body(handler, limit: int) -> tuple[bool, bytes]:
         length = int(next(iter(declared), "") or 0)
     except ValueError as exc:
         refuse(handler, 400, "malformed request", detail=type(exc).__name__)
-        return False, b""
+        return None
     if length < 0 or length > int(limit):
         refuse(handler, 413, f"a request body must be 0 to {int(limit):,} bytes")
+        return None
+    return length
+
+
+def send_request_body(handler, conn, length: int) -> bool:
+    left = int(length)
+    while left > 0:
+        chunk = handler.rfile.read(min(CHUNK_BYTES, left))
+        if not chunk:
+            handler.close_connection = True
+            return False
+        conn.send(chunk)
+        left -= len(chunk)
+    return True
+
+
+def read_request_body(handler, limit: int) -> tuple[bool, bytes]:
+    length = body_length(handler, limit)
+    if length is None:
         return False, b""
     body = handler.rfile.read(length) if length else b""
     if len(body) != length:

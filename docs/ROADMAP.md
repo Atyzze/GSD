@@ -42,14 +42,14 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
-Open, from 1024: **whose class numbers come first in the merge of 189 and healed 187** (advised: 189's, the
-blind mapping the merge confirms; the healed record's classes matched to them by their words, the rest new) and
-**whether a heal is applied at each write of 191's folder's dex** (advised: no; the press, `tools/dex.py make --heal`,
-read once 191 has run, so the healed dex is written once and said whole).
+Answered 2026-12-09 09:28 ("all as recommended", `docs/agent/PLAN_1026.md`): the class numbers in the order found,
+dex 190's first and the rest matched by their eight words; the heal applied at every write of the folder's dex from
+1027; 191's dex in contract 3, contract 4 after 191's first bundle.
+Answered by the start of 191 on 1026 (2026-12-09 12:44): dex 190 read as every law, all 106 laws confirmed by recorded
+counters. Open, from 1027: **1027 onto 191's folder** (advised: yes, decision 8; 1026 never ran dex 187's laws).
 Open, from 1022: **whether the push follows a law's class** (advised: no; the push is the operator's queue
 across classes and a pushed law runs where its push began; a class's own exploration is in its own campaigns).
-Open, from 1021: **which contract a folder writes its dex in** (advised: contract 4, the dex of each start, once a
-host bundle of 1021 or later has been read with it; until then contract 3, as today). From 1017: **whether the twin
+From 1017: **whether the twin
 split keeps gating** (advised: it gates until a bundle of 1017 or later reads its share at 1,024 to 16,384 by
 `tools/twin_split_reading.py`; 3 of 86 refused seeds at N=64 in the sandbox).
 
@@ -341,6 +341,64 @@ by its id, its study code its history. Study 189 designed: 188's on new seeds, i
 run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998): 999 the folder's own sentences
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
+
+**Made, 1034: the handover, with study 192 from empty.** Study 192 is the default explore: 190's blind design on
+four new search seeds, the register empty, dex 191 in contract 4 uploaded when the operator chooses and read in as
+recorded; its criterion (E1 to E7) and reader, which says at any bundle what the folder has found of the dex by
+itself. A law a dex only ranks is no reading: dex 191 would have been read in as unverified prior for one law never
+run. The plan for the next context: `docs/agent/PLAN_1035.md`. **Next**: 1035, 192's first reading, and the rows
+from 1036 put to the operator.
+
+**Made, 1033: the early gate, replayed and measured.** A law held at N=1,024 when the laws of its pattern before it
+read alike at 4,096 (`research/early_gate.py`, `tools/early_gate.py`, the Dex page), its let-through the one rule's
+die: on 190's bundle, a pattern of 50 laws 98% alike spares 39% of the hours at 4,096 and above and misses 43 of the
+1,303 laws it holds, 9 of their words seen nowhere else; a finer pattern (the words at 256, the term set) holds less
+and misses as often per law held. The one setting that missed nothing on both 190 and 191 spares 1%; chosen on them,
+it is measured in 192, holding nothing (decision 3 of 21:16). **Next**: 1034, the handover with 192 from empty.
+
+**Made, 1032: how few rules tell the classes.** A tree over each law's own numbers, grown best leaf first and held
+out on five folds, says how many rules tell a dex's classes and each start's word (`research/compression.py`,
+`tools/class_rules.py`, the Dex page): in dex 190 each start's word is told for 90% of the laws by 3 to 7 rules
+over 13 terms; the class, a product of eight words, needs a rule for each class seen once. **Next**: 1033, the dynamic
+gate.
+
+**Made, 1031: 191 closed, every dex in contract 4.** A folder's dex and every press are written as the dex of each
+start (`dex.WRITTEN_AS`, `gsd-dex-4`); the Dex page's register says each record healed at the last write seed by
+seed, by size, and why each unread seed is unread (`heal.unread_why`); an upload is kept beside the focus's last 200
+events, which had dropped 191's. 191 healed dex 187 as far as its design reaches (`docs/agent/PLAN_1031.md`).
+**Next** (the plan of 21:16): 1032 the compression reading, 1033 the dynamic gate, 1034 the handover with 192 from
+empty.
+
+**Made, 1030: a seed runs once, whichever campaign asks.** A run whose twin (the same law, size, seed and chains) is
+done and measured in another campaign is written into the campaign that asks as its own, with its chains and its
+measurement, and never run or analysed again; a run asked while its twin is in flight is kept once the twin is measured
+(`kept_runs`, `JobStore.keep_job`); in 190 447 of 466 seeds asked by two campaigns ran the same chains twice. A law is
+put into a campaign one way (`campaign_laws.put`). **Next**: 1031, the blind draw said once.
+
+**Made, 1029: the Dex page is the register, with the merge.** The page says what the register is doing (a dex
+imported and checked, classing, a class's zones explored, the dex exported, a merge), holds the classes of the last
+dex written with each class's centre and bounds, and presses this folder's newest dex with the dexes ticked in the
+import folder into one, written beside it (`operations/dex_press.py`, the one press `tools/dex.py make` calls); the
+sync's phases said for each dex read in, a dex read in later no longer showing class and zone as not begun.
+**Next**: 1030, a seed runs once, whichever campaign asks.
+
+**Made, 1028: one merge rule, and a class's push waits.** The press reads every part as a folder does, a record
+made before every run carried its verdict kept apart (in the press of 190 and 187 none of 187's laws is classed on
+unverified readings, 190's 19 numbers kept); a class's central law waits on the push list while a dex read in is owed
+its check (the operator, 16:34). **Next**: 1029, the Dex page is the register, with the merge.
+
+**Made, 1027: 191's first problems mended.** A dex read in after the zones were searched keeps the dex campaign in
+the fleet's mode (on 1026 dex 187's laws were queued and never run); one dex at a time, the upload refused and a dex in
+the folder waiting while another is verified or classed; the Home Top 100 reads the blind draw's own rows, its box on a
+line of its own, unticked; a dex priced by its record's seconds times a run here against them; the heal at every write
+of the folder's dex. 191's first bundle read: M1, M5, M6 hold, M2 fails.
+
+**Made, 1026: study 191 ready, the merge.** A dex uploaded on the Dex page into the import folder (admin only, same
+origin, never replacing a file, read whole before it lands); each dex read in keeping its own mode, progress and price;
+a dex's laws run again on the seeds its record ran them on (`operations/recorded_seeds.py`); 191 designed (190's
+blind design on new search seeds, the dex read again to 16,384), its criterion M1 to M6 committed before any start,
+its reader; rehearsed here with both dexes uploaded through the page. The plan from 1026 to 1040 approved
+(`docs/agent/PLAN_1026.md`).
 
 **Made, 1025: the handover, documents only.** The plan from 1026 (`docs/agent/PLAN_1025.md`): the host's readings
 first, then a seed run once whichever campaign asks, the blind draw said once, Top taking the Explorer, the Dex page

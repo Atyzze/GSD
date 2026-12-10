@@ -336,8 +336,8 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
 
     from graph_scale_dynamics import PROJECT_ROOT
     from graph_scale_dynamics.domain.model import CandidateState
-    from graph_scale_dynamics.dsl import dsl
     from graph_scale_dynamics.operations import campaign_control as control
+    from graph_scale_dynamics.operations import campaign_laws
     from graph_scale_dynamics.operations.study import budget_once
     tree = Path(tree) if tree is not None else Path(PROJECT_ROOT)
     if not fresh(design):
@@ -368,9 +368,7 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
             campaign_id = str(created["campaign_id"])
         first = first or campaign_id
         for law in laws:
-            normalized = dsl.normalize(law["spec"])
-            repo.insert_candidate(law["candidate_id"], campaign_id, normalized, normalized["dynamics"]["kind"],
-                                  dsl.complexity(normalized), CandidateState.PROPOSED.value)
+            campaign_laws.put(repo, campaign_id, law["spec"], CandidateState.PROPOSED.value, law=law["candidate_id"])
         laws_budget = int(budget if budget is not None else design["law_budget"])
         if entry["kind"] == BLIND and laws_budget:
             budget_once(repo, campaign_id, laws_budget, reason=f"study {design['study']}'s law budget")

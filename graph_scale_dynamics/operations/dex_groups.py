@@ -786,6 +786,18 @@ def wall_ratio(n: int, walls: dict, recorded: dict) -> float:
     return ratios[len(ratios) // 2] if len(ratios) >= RATIO_FROM else 1.0
 
 
+def wall_ratios(repo, campaign: str | None) -> dict[int, float]:
+    from graph_scale_dynamics.operations import dex_check
+    walls, recorded = _walls(repo, campaign), dex_check.seconds_recorded(repo)
+    out = {}
+    for n in sorted({size for _law, size in walls}):
+        ratios = sorted(wall / float(recorded[law][str(n)]) for (law, size), wall in walls.items()
+                        if size == n and float((recorded.get(law) or {}).get(str(n)) or 0.0) > 0.0)
+        if len(ratios) >= RATIO_FROM:
+            out[int(n)] = ratios[len(ratios) // 2]
+    return out
+
+
 def _by_size(laws: list[str], sizes: list[int], cells: dict, typical: dict[int, float], seeds: int,
              recorded: dict | None = None, walls: dict | None = None) -> list[dict]:
     out = []
@@ -878,11 +890,12 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
     began = check.get("began_utc")
     held = int(check_phase.get("of") or 0)
     names = dict(PHASES)
+    dexes = dexes_of(state)
     out = []
     out.append(_timed("read", names["read"], held if began else 0, held, began, began if began else None, None, now,
-                      mode=((register.held(state) or {}).get("mode")),
+                      mode=mode_label(register.modes(state)),
                       carried=int(check_phase.get("carried") or 0), run_here=int(check_phase.get("run_here") or 0),
-                      cannot=int(check_phase.get("cannot") or 0)))
+                      cannot=int(check_phase.get("cannot") or 0), dexes=dexes))
     here = [str(law) for law in check_phase.get("run_here_laws") or []]
     rows = check_phase.get("by_n") or []
     verified = [law for law in here if law not in again and (judged.get(law) or {}).get("verdict") is not None]
@@ -896,7 +909,7 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
                       owed / max(1, running), now, workers_seconds_left=round(owed, 1), running=running,
                       rough=any(row.get("rough") for row in rows),
                       by_record=sum(int(row.get("by_record") or 0) for row in rows),
-                      trusted=int(check_phase.get("carried") or 0), again=len(again), **tally))
+                      trusted=int(check_phase.get("carried") or 0), again=len(again), dexes=dexes, **tally))
     classed_done, classed_of = int(check_phase.get("classed") or 0), int(check_phase.get("to_class") or 0)
     wanted = int(second.get("wanted") or 0)
     second_read = int(second.get("read") or 0) + len(second.get("gave_up") or {})
@@ -906,9 +919,11 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
         second_share = 1.0 if second.get("done_utc") else 0.0
     spent = _between(second.get("since_utc"), now) or 0.0
     waiting = int(second.get("waiting") or 0)
-    second_left = (waiting * spent / second_read) if second_read and not second.get("done_utc") else None
-    class_ended = check.get("done_utc") if verify_ended else None
-    out.append(_timed("class", names["class"], second_read, wanted, verify_ended,
+    second_left = (waiting * spent / second_read) if second_read and waiting else None
+    class_ended = (_latest((check.get("done_utc"), verify_ended))
+                   if verify_ended and check.get("done_utc") and not waiting else None)
+    class_began = verify_ended or second.get("since_utc") or check.get("done_utc")
+    out.append(_timed("class", names["class"], second_read, wanted, class_began,
                       class_ended, second_left, now, share=second_share,
                       steps=[{"n": 4096, "done": classed_done, "of": classed_of},
                              {"n": int(second.get("n") or SECOND_N), "done": second_read, "of": wanted,
@@ -916,7 +931,7 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
                               "chosen": bool(second.get("since_utc"))}]))
     zones = zoned.get("zones") or {}
     hours = zoned.get("hours_left")
-    zone_began = zoned.get("since_utc") if class_ended else None
+    zone_began = zoned.get("since_utc") if class_ended or check.get("done_utc") else None
     zone_ended = (zoned.get("done_utc") or now) if zoned.get("done") and zone_began else None
     out.append(_timed("zone", names["zone"], int(zones.get("searched") or 0) + int(zones.get("passed_over") or 0),
                       int(zones.get("offered") or 0), zone_began, zone_ended,
@@ -934,8 +949,35 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
     return out
 
 
+def dexes_of(state: dict | None) -> list[dict]:
+    from graph_scale_dynamics.operations import register
+    out = []
+    for read in register.reads(state):
+        bundle = str(read.get("bundle") or "")
+        done = register.progress_of(state, bundle)
+        state_now = (PHASE_DONE if done["ended_utc"] else UNDER_WAY if done["laws"] else NOT_BEGUN)
+        out.append({"bundle": bundle, "mode": read.get("mode"), "since_utc": read.get("since_utc"),
+                    "laws": int(done["laws"]), "judged": int(done["judged"]), "ended_utc": done["ended_utc"],
+                    "state": state_now})
+    return out
+
+
 def phase_now(phases: list[dict]) -> dict | None:
     return next((phase for phase in phases if phase.get("state") != PHASE_DONE), None)
+
+
+def mode_label(taken: dict[str, str]) -> str | None:
+    kinds = set(taken.values())
+    if len(kinds) <= 1:
+        return next(iter(kinds), None)
+    return "; ".join(f"{bundle} {mode}" for bundle, mode in taken.items())
+
+
+def check_title_of(taken: dict[str, str], level: int, again: int) -> str:
+    kinds = set(taken.values())
+    if len(kinds) <= 1:
+        return check_title(next(iter(kinds), None), level, again)
+    return "; ".join(f"{bundle}: {check_title(mode, level, again)}" for bundle, mode in taken.items())
 
 
 def check_title(mode: str | None, level: int, again: int) -> str:
@@ -978,7 +1020,7 @@ def sync(repo, state: dict | None) -> dict | None:
     found = {"contract": CONTRACT, "level": int(level), "seeds": int(seeds),
             "running": sum(row["running"] for row in by_n), "register": taken,
             "phases": [
-                {"key": "check", "title": check_title((taken or {}).get("mode"), int(level), len(again)),
+                {"key": "check", "title": check_title_of(register.modes(state), int(level), len(again)),
                  "done": read, "of": len(held), "run_here": len(run_here), "run_here_laws": sorted(run_here),
                  "carried": len(carried),
                  "cannot": sum(1 for law in held if law in cannot),
@@ -1010,7 +1052,7 @@ def sync(repo, state: dict | None) -> dict | None:
 
 
 __all__ = ["ALIKE_SECONDS", "BASIS", "FROM_READINGS", "ONE_READING", "conditions_of_readings", "read_from_readings",
-           "readings_by_law", "alike", "at_own_pairs", "bases", "rows_of", "stale", "starts_of", "CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
-           "TAKEN", "WAITING", "WHOLE", "centres_of", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
+           "readings_by_law", "alike", "at_own_pairs", "bases", "dexes_of", "rows_of", "stale", "starts_of", "CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
+           "TAKEN", "WAITING", "WHOLE", "centres_of", "check_title_of", "mode_label", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
-           "phase_now", "sync", "timeline", "wall_ratio", "wanted_of", "zone_of", "zone_pushes"]
+           "phase_now", "sync", "timeline", "wall_ratio", "wall_ratios", "wanted_of", "zone_of", "zone_pushes"]

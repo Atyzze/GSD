@@ -170,3 +170,20 @@ def test_the_dex_a_folder_writes_says_what_it_kept_apart():
     found = prior.total([prior.kept_apart(part), {"name": "study 997's folder"}])
     assert found["laws"] == 2 and found["chains"] == 6 and found["parts"] == ["dex_187_2026-12-06T21-43-59Z"]
     assert prior.total([{"name": "study 997's folder"}]) is None and prior.words(None) == []
+
+
+def test_a_law_the_dex_only_ranks_and_never_ran_is_not_prior_and_the_dex_reads_as_recorded():
+    part, a, b = _part()
+    judged = _judged(part, {a, b})
+    never, never_spec = _law(0.41)
+    judged["laws"][never] = {"law": never, "spec": never_spec, "codes": ["S191-Z544-G1"], "rank": 477, "score": None,
+                             "seen": [{"source": "study 191's folder", "study": "191", "score": None}],
+                             "sizes": [], "verified": [], "trail": {"law": never}}
+    assert prior.laws_of(judged) == set(), "a rank is the dex's order, not a reading: a law never run is no prior record"
+    kept = prior.kept_apart(judged)
+    assert kept["prior_laws"] == [] and never in kept["laws"]
+    taken = register.mode_for(same_science=True, hosts=["0ffb4c1e3a1e"], recorded=2, here="0ffb4c1e3a1e",
+                              prior=len(kept["prior_laws"]))
+    assert taken["mode"] == register.AS_RECORDED, taken
+    judged["laws"][never]["score"] = 3
+    assert prior.laws_of(judged) == {never}, "a law with a reading and no verdicted run is still prior"

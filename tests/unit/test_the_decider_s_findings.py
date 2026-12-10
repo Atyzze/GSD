@@ -49,6 +49,9 @@ CREATE TABLE candidate_evidence_rebuilds (campaign_id text, candidate_id text, a
     status text, attempts integer DEFAULT 0, max_attempts integer DEFAULT 3, lease_owner text, claim_token text,
     lease_expires_utc text, next_attempt_utc text, error text, updated_utc text);
 CREATE TABLE events (event_id integer PRIMARY KEY, topic text, payload_json text, created_utc text);
+CREATE TABLE seed_chains (job_id text PRIMARY KEY, campaign_id text, candidate_id text, n integer, seed integer,
+    replicate integer DEFAULT 0, created_utc text);
+CREATE TABLE measurements (campaign_id text, input_artifact text, analysis_version text);
 CREATE TABLE rung_summaries (campaign_id text, candidate_id text, analysis_version text, n integer);
 CREATE TABLE engine_decisions (campaign_id text, decision_id text, candidate_id text, at_n integer, next_n integer,
     action text, rule text, reason text, priority integer, queue_order integer, jobs_created integer,

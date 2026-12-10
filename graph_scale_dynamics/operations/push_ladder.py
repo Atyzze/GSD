@@ -328,11 +328,9 @@ def _queue(repo, campaign_id: str, law: str, n: int, seeds: int, *, besides=()) 
 
 def _held(repo, campaign_id: str, law: str, spec: dict) -> None:
     from graph_scale_dynamics.domain.model import CandidateState
-    from graph_scale_dynamics.dsl import dsl
+    from graph_scale_dynamics.operations import campaign_laws
     if repo.candidate(str(law), str(campaign_id)) is None:
-        normalized = dsl.normalize(spec)
-        repo.insert_candidate(dsl.fingerprint(normalized), str(campaign_id), normalized,
-                              normalized["dynamics"]["kind"], dsl.complexity(normalized), CandidateState.EXTENDING.value)
+        campaign_laws.put(repo, campaign_id, spec, CandidateState.EXTENDING.value)
 
 
 SIDE = "push_side"
@@ -364,7 +362,7 @@ def beside(repo, state: dict) -> list[str]:
     lead = push.ahead(state, {})
     if lead is None:
         return []
-    rest = [law for law in push.laws(state) if law != lead and law in (state.get("contenders") or {})]
+    rest = [law for law in push.listed(state, {}) if law != lead and law in push.laws(state)]
     return [lead] + rest[:max(0, at_once(repo, state) - 1)]
 
 

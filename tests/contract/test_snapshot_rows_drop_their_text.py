@@ -12,6 +12,7 @@ MAY_NAME = {
     "db/repo_campaigns.py": "the repository's own queries and writers, on database rows",
     "db/repo_candidates.py": "the repository's own queries and writers, on database rows",
     "db/repo_records.py": "the repository's own queries and writers, on database rows",
+    "db/repo_jobs.py": "a kept run copies its twin's measurement row in the database",
     "operations/campaign_archive.py": "the archive copies database rows",
     "research/anchors.py": "anchors read rung summaries from the database",
     "services/api/landscape_worker.py": "the landscape reads database rows",
