@@ -786,6 +786,18 @@ def wall_ratio(n: int, walls: dict, recorded: dict) -> float:
     return ratios[len(ratios) // 2] if len(ratios) >= RATIO_FROM else 1.0
 
 
+def wall_ratios(repo, campaign: str | None) -> dict[int, float]:
+    from graph_scale_dynamics.operations import dex_check
+    walls, recorded = _walls(repo, campaign), dex_check.seconds_recorded(repo)
+    out = {}
+    for n in sorted({size for _law, size in walls}):
+        ratios = sorted(wall / float(recorded[law][str(n)]) for (law, size), wall in walls.items()
+                        if size == n and float((recorded.get(law) or {}).get(str(n)) or 0.0) > 0.0)
+        if len(ratios) >= RATIO_FROM:
+            out[int(n)] = ratios[len(ratios) // 2]
+    return out
+
+
 def _by_size(laws: list[str], sizes: list[int], cells: dict, typical: dict[int, float], seeds: int,
              recorded: dict | None = None, walls: dict | None = None) -> list[dict]:
     out = []
@@ -1027,4 +1039,4 @@ __all__ = ["ALIKE_SECONDS", "BASIS", "FROM_READINGS", "ONE_READING", "conditions
            "readings_by_law", "alike", "at_own_pairs", "bases", "rows_of", "stale", "starts_of", "CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
            "TAKEN", "WAITING", "WHOLE", "centres_of", "check_title_of", "mode_label", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
-           "phase_now", "sync", "timeline", "wall_ratio", "wanted_of", "zone_of", "zone_pushes"]
+           "phase_now", "sync", "timeline", "wall_ratio", "wall_ratios", "wanted_of", "zone_of", "zone_pushes"]

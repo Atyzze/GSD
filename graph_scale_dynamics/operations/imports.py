@@ -11,6 +11,7 @@ from pathlib import Path
 CONTRACT = "gsd-imports-2"
 FOLDER = "import"
 INDEX = "import_index.json"
+READ_VERSION = 3
 ARCHIVE_ENDINGS = (".tar.zst", "_tar.zst")
 STUDY = "study.json"
 _OURS: dict = {}
@@ -78,8 +79,9 @@ def price_of(path: Path) -> dict | None:
         if row.get("n") and row.get("seconds") is not None:
             seconds[int(row["n"])] = seconds.get(int(row["n"]), 0.0) + float(row["seconds"])
     return {"seconds_by_n": {str(n): round(value, 1) for n, value in sorted(seconds.items())},
-            "said": "the record's own chain seconds at each size, made on the host that ran it: what reading every "
-                    "law of it again would take there, the probes beside them not counted"}
+            "said": "the record's own chain seconds at each size, times what a run here takes against the seconds its "
+                    "record gives it where the dex's laws have run at that size here; else those seconds alone, which "
+                    "leave out a run's work beside its chains (dex 190 read again on the host took 2.2 times them)"}
 
 
 def read_one(path: Path) -> dict:
@@ -94,7 +96,7 @@ def read_one(path: Path) -> dict:
             "laws_only": len(bundle.get("laws_only") or []), "prior": len(bundle.get("prior_laws") or []),
             "part": kind, "regions": len(bundle["regions"]), "science": bundle["science"], "sha256": bundle["sha256"],
             "price": price_of(path) if kind == "dex" else None,
-            "recorded": len(bundle.get("recorded") or []) if kind == "dex" else None}
+            "recorded": len(bundle.get("recorded") or []) if kind == "dex" else None, "version": READ_VERSION}
 
 
 def _index(var: Path) -> dict:
@@ -147,9 +149,7 @@ def listing(folder: Path | None, *, seeded: list | None = None, ours: dict | Non
         stamp = _stamp(path)
         known = index.get(path.name)
         if not known or known.get("stamp") != stamp or (known["read"].get("readable")
-                                                         and ("sha256" not in known["read"]
-                                                              or "price" not in known["read"]
-                                                              or "recorded" not in known["read"])):
+                                                         and known["read"].get("version") != READ_VERSION):
             known = {"stamp": stamp, "read": reader(path)}
             changed = True
         kept[path.name] = known
@@ -333,5 +333,5 @@ def open_folder(folder: Path | None, *, launch=None) -> dict:
     return {"opened": str(folder)}
 
 
-__all__ = ["CONTRACT", "FOLDER", "UPLOAD_PREFIX", "ZSTD_MAGIC", "folder_of", "is_bundle", "listing", "named",
+__all__ = ["CONTRACT", "FOLDER", "READ_VERSION", "UPLOAD_PREFIX", "ZSTD_MAGIC", "folder_of", "is_bundle", "listing", "named",
            "open_folder", "price_of", "read_one", "receive", "seed", "synchronize", "upload_refusal"]

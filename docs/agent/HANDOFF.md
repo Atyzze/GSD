@@ -1,8 +1,8 @@
-# Handoff: the state of GSD at build 1026
+# Handoff: the state of GSD at build 1027
 
-What is true now, for a context that has just opened this archive (the host's state as of 2026-12-09 09:28: study 190
-stopped, read at its last bundle of 07:21:32Z; study 191, the merge, ready on 1026; study 189 read at its bundle of
-06:00:18Z on the 8th). Each fact has one home; the last section says where.
+What is true now, for a context that has just opened this archive (the host's state as of 2026-12-09 15:19: study 191, the
+merge, on 1026 since 11:44Z, dex 190 confirmed whole and dex 187 read in but not run, which 1027 mends; study 190
+stopped; study 189 read at its bundle of 06:00:18Z on the 8th). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
@@ -56,14 +56,15 @@ it again merges with other dexes, its classes matched by their words, every clas
 `tools/dex.py make --heal`); the merge of 189 and healed 187 is a host step once 191 has run. The handover: the
 plan from 1026 (1025). A dex uploaded on the Dex page goes into the import folder; each dex read in keeps its own
 mode, progress and price, and its laws run again on the seeds its record ran them on; a dex whose laws carry no
-reading of their starts is read as every law on any host (1026). A study is a number (1007): 191, once the heal of
+reading of their starts is read as every law on any host (1026). A dex read in later keeps its workers while its laws
+are owed; one dex is taken at a time; the folder's dex heals a prior record at every write (1027). A study is a number (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
-**What runs** (the host as of 2026-12-09 09:28). Study 190 stopped on the operator's word, its bundle of 07:21:32Z
-its final reading (`study_190_design.json`, P1 to P10, `tools/study_190_reading.py`). Study 191, the merge, ready on
-1026 for moment 1: blind in a new folder, dex 190 uploaded on the Dex page at about 30 minutes, dex 187 once 190's
-check has ended (`study_191_design.json`, M1 to M6, `tools/study_191_reading.py`). Study 189 on 998 in
+**What runs** (the host as of 2026-12-09 15:19). Study 191, the merge, on 1026 since 11:44:51Z: dex 190 uploaded at
+12:14 and confirmed whole by 13:15; dex 187 uploaded at 13:48, its laws queued but never run on 1026, mended by 1027
+on the operator's word (`study_191_design.json`, M1 to M6, `tools/study_191_reading.py`). Study 190 stopped, its
+bundle of 07:21:32Z its final reading. Study 189 on 998 in
 `/data/projects/GSD/189/main` (whether it runs on is the operator's). 188 stopped at 10:15:27Z on 2026-12-07; 187 at
 21:47:08Z on 2026-12-06, its folder and scratch kept until its dex is healed.
 
@@ -86,8 +87,9 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1026 made, 191 ready for moment 1;
-1027 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1026.md`, the last section).
+**The first message of a new session**: one sentence on where the plan stands (1027 made, 191 mended on the
+operator's word; 1028 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1026.md`, the last
+section).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -294,8 +296,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **Study 191** started on 1026 (moment 1), or held for 1027 (1026's notes, "For the operator"); its first bundle
-  and the folder's newest dex about an hour after dex 187's upload. **T1**, S187-Z13-G0 to 262,144, pressed once its
+* **Study 191** with 1027 applied to its folder (decision 8: 1026 never ran dex 187's laws); its next bundle and the
+  folder's newest dex once 187's laws have run a while, and the judged one once they have read to N=16,384. **T1**, S187-Z13-G0 to 262,144, pressed once its
   law reads again.
 * **189**: whether it runs on.
 * **A bundle of 1017 or later**: the twin split's share of refusals at 1,024 to 16,384 (`tools/twin_split_reading.py`;
@@ -310,7 +312,7 @@ Builds go on without them while nothing waits on them.
 * **The pull requests**: 902 to 1025 are merged, as #44 to #99, #102 and #103 (985 to 990 from `build-990` as
   #98, 991 to 996 from `build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from
   `build-1025` as #103, both on 2026-12-09 at the operator's word, each with what `main` gained beside the
-  archive before kept). 1026 to 1026 go up from `build-1034` as #104 (2026-12-10, one commit a build, each the
+  archive before kept). 1026 to 1027 go up from `build-1034` as #104 (2026-12-10, one commit a build, each the
   build's released tree with what `main` gained beside 1025's archive kept); a context starts from `main`.
 
 ## Where everything else lives

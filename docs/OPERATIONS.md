@@ -802,21 +802,27 @@ the page draws its steps (this folder read, the archive, the register and the ol
 **Uploading a dex on the Dex page** (1026). Beside the import folder's path, "upload a dex or study bundle" (on the
 admin link) sends a `.tar.zst` as it was downloaded into the folder's `import/` under its own name: never over a file
 the folder holds, refused if it is not zstd, cut short or unreadable, and up to 4 GiB. A dex is read in at the
-controller's next pass, within a minute; a study bundle is ticked and synchronized as before. Each dex read in keeps
-its own read-in, said on the Dex page ("how each dex was read in: ..."), with its laws judged so far; each row of the
-import list says what reading it again to the study's level costs by its record's own seconds on the folder's
-workers, and how it will be read (every law again for a dex made before every run carried a verdict, or one whose
-laws carry no reading of their starts, as dex 190's do not). A dex's laws run again on the seeds its record ran them
-on.
+controller's next pass, within a minute; a study bundle is ticked and synchronized as before. **One dex at a time**
+(1027): while a dex read in is being verified, classed or sampled, the page says "a dex is in hand" with its progress,
+a dex chosen then is not sent, and a dex put into the folder by hand waits there, its row saying what it waits on;
+study bundles can still be uploaded. Each dex read in keeps its own read-in, said on the Dex page ("how each dex was
+read in: ..."), with its laws judged so far, and its laws run ahead of the blind draw however late it came. Each row of
+the import list says what reading it again to the study's level costs: its record's chain seconds times what a run
+here takes against them, once five of a dex's laws have run at that size here (on the host 2.1 at N=16,384), else the
+chain seconds alone, said so; and how it will be read (every law again for a dex made before every run carried a
+verdict, or one whose laws carry no reading of their starts, as dex 190's do not). A dex's laws run again on the
+seeds its record ran them on.
 
 **Study 191, the merge** (1026, moment 1 of `docs/agent/PLAN_1026.md`). On 1026, with study 190 stopped, in a new
 folder: `uv run python main.py run --allow-host <host> --study 191`. It draws blind on 190's design and four new search
 seeds; nothing in `import/` at the start. At about 30 minutes upload `dex_190_2026-12-09T07-20-07Z.tar.zst` on the Dex
 page: its 106 laws are read as every law (a dex of 1006 carries no reading of its laws' starts), run again on seeds 6
-to 8 to N=16,384 and compared chain by chain, about 3.4 core-hours by its record, 13 minutes on 16 workers, the blind
-draw waiting behind them. Once the Dex page says 190's check has ended, upload `dex_187_2026-12-06T21-43-59Z.tar.zst`
+to 8 to N=16,384 and compared chain by chain: on the host 61 minutes and 8.0 hours of workers' time, all 106
+confirmed, the blind draw waiting behind them. Once the Dex page says 190's check has ended, upload `dex_187_2026-12-06T21-43-59Z.tar.zst`
 the same way: 376 laws as unverified prior, each run again on its record's seeds and read beside the record, about 71
-core-hours, 4.4 hours on 16 workers. Send a bundle and the folder's newest dex (`export/dex_191_*.tar.zst`) about an
+core-hours by its record's seconds, about 158 and 10 hours on 16 workers at the host's own ratio. On 1026 its laws were
+queued and never run once 190's zones had been searched: apply 1027 to the folder (stop 191, apply, start it again);
+they start within a minute. Send a bundle and the folder's newest dex (`export/dex_191_*.tar.zst`) about an
 hour after 187's upload (a progress reading), and again once dex 187's laws have read to N=16,384 (the judged one).
 Read by `python3 tools/study_191_reading.py <bundle> --dex <the folder's dex> --recorded <dex 190> --record <dex
 187>`. Its criterion (`study_191_criterion.json`, M1 to M6) was committed before any start; M2 reads failing on its

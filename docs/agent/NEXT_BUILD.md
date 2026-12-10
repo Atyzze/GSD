@@ -1,51 +1,46 @@
-# The next build is 1027
+# The next build is 1028
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1027, 191's first problems fixed and the heal at every write
+## Where to begin: 1028, one merge rule
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1026.md` whole**,
-`docs/build_notes/BUILD1017_NOTES.md` to `BUILD1026_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1026 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
+`docs/build_notes/BUILD1017_NOTES.md` to `BUILD1027_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
+871 to 1027 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
 `build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from `build-1025` as #103 (merged
-on 2026-12-09); 1026 to 1026 go up from `build-1034` as #104, one commit a build. **Start from `main`**, not
+on 2026-12-09); 1026 to 1027 go up from `build-1034` as #104, one commit a build. **Start from `main`**, not
 from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and history of
 each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its gate
 passes.
 
-**What is running** (the host as of 2026-12-09 09:28): study 190 stopped (the operator's decision 5 of 09:28), read at
-its last bundle of 07:21:32Z, all ten predictions holding (1026's notes); study 191, the merge, ready on 1026 for
-moment 1 (`docs/agent/PLAN_1026.md`): blind in a new folder, dex 190 uploaded on the Dex page at about 30 minutes,
-dex 187 once 190's check has ended. Study 189 on 998, read at its bundle of 06:00:18Z on the 8th. No bundle is in the
-tree.
+**What is running** (the host as of 2026-12-09 15:19): study 191, the merge, on 1026 since 11:44:51Z in its own
+folder; dex 190 read in at 12:14 and all 106 of its laws confirmed by recorded counters; dex 187 read in at 13:48 but
+its laws never ran on 1026 (1027's notes: the fleet's mode left the dex campaign out once the zones were searched).
+1027 mends it and goes onto 191's folder on the operator's word (decision 8). Study 190 stopped, read at its last
+bundle of 07:21:32Z (1026's notes). Study 189 on 998. No bundle is in the tree.
 
-**1026 made** (`docs/build_notes/BUILD1026_NOTES.md`): a dex uploaded on the Dex page; each dex read in keeping its
-own mode, progress and price; a dex's laws run again on the seeds its record ran them on; 191 designed, its criterion
-(M1 to M6) committed before any start and its reader; rehearsed here: both dexes uploaded through the page, each read
-in within 20 seconds of its upload with its own mode. Found there: dex 190 is read as every law, not as recorded (a
-dex of 1006 carries no reading of its laws' starts), so 191's M2 reads failing on its words "dex 190 as recorded".
+**1027 made** (`docs/build_notes/BUILD1027_NOTES.md`): a dex read in later keeps its workers; one dex at a time (the
+upload refused, a dex in the folder waiting, while another is verified or classed); the Top 100 reads the blind
+draw's own rows, its box on a line of its own, unticked; a dex priced by its record's seconds times a run here against
+them; the heal at every write of the folder's dex. 191's first bundle read: M1, M5, M6 hold; M2 fails.
 
-**First, whatever the host sent**: 191's first bundle and its folder's newest dex, read by `python3
-tools/study_191_reading.py <bundle> --dex <the folder's dex> --recorded <dex 190> --record <dex 187>` (a progress
-reading: M1, M2 and M6 said as holding or failing, M3 to M5 as they stand), then `tools/twin_split_reading.py` (the
-twin split's share at 1,024 to 16,384, a bundle of 1017 or later at last) and `tools/study_190_reading.py`'s fleet
-lines. Each fault the bundle shows is named in 1027's notes and mended there.
+**First, whatever the host sent**: 191's next bundle and its folder's newest dex, read by `python3
+tools/study_191_reading.py <bundle> --dex <the folder's dex> --recorded <dex 190> --record <dex 187>`: whether 187's
+laws run on 1027, M3 and M4 as its seeds are read, the heal's log in the folder's dex (`heals`); then
+`tools/twin_split_reading.py` on it.
 
-**1027** (`docs/agent/PLAN_1026.md`, its second row): 191's first problems fixed, and the heal of dex 187 applied at
-every write of the folder's dex (decision 3: `tools/dex.py heal`'s reading inside the write, its record kept beside
-and never taken). *Done when* 191's first bundle is read, each fault it shows mended by a test, and a folder's dex is
-written healed. If the operator chose to hold 191 for 1027 (1026's notes, "For the operator", 2), a dex of an earlier
-build has its laws' readings read from its own chains, so dex 190 is taken as recorded. Nothing is applied to 191's
-folder unless a fault stops it, and then on the operator's word (decision 8).
+**1028** (`docs/agent/PLAN_1026.md`, its third row): one merge rule. The folder's dex writer, the heal and the press
+merge by one rule; the press keeps prior readings apart as a folder does (`prior.kept_apart`; its own `read_part`
+classes them today); class numbers in the order found (decision 4). *Done when* a press of dex 190 and dex 187
+classes none of 187's laws on unverified readings and keeps 190's 19 numbers.
 
-**The first message of a new session**: say in one sentence where the plan stands (1026 made, 191 ready, moment 1;
-1027 in hand), and ask by name for what waits on the operator (`docs/agent/PLAN_1026.md`, its last section): 191's
-first bundle and the folder's dex, whether 191 started on 1026, the packing pre-check's channels, whether a find must
-grow from empty or random.
+**The first message of a new session**: say in one sentence where the plan stands (1027 made, 191 mended on the
+operator's word; 1028 in hand), and ask by name for what waits on the operator (`docs/agent/PLAN_1026.md`, its last
+section): 191's next bundle and dex, the packing pre-check's channels, whether a find must grow from empty or random.
 
-## The plan from 1027
+## The plan from 1028
 
 `docs/agent/PLAN_1026.md` in full: two moments with the host (1026: 191 starts; 1032: 191 judged, the best-of-two
 dex made, 192 started on it), the eight decisions of 09:28, the duplicates each build folds (the operator,
@@ -54,7 +49,7 @@ dex made, 192 started on it), the eight decisions of 09:28, the duplicates each 
 | build | what | done when |
 |---|---|---|
 | 1026 | **191 ready**: the upload, each dex its own read-in, a dex's laws on its record's seeds, 191's design, criterion and reader | made |
-| 1027 | **191's first problems fixed, and the heal at every write** | 191's first bundle read, each fault mended by a test |
+| 1027 | **191's first problems fixed, and the heal at every write** | made |
 | 1028 | **One merge rule**, the press keeping prior apart | a press of 190 and 187 classes none of 187's laws on unverified readings |
 | 1029 | **The Dex page is the register, with the merge** | the Dex page holds the classes and makes a merged dex |
 | 1030 | **A seed runs once, whichever campaign asks** | in a rehearsal no seed of a law runs twice across its campaigns |

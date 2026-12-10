@@ -39,6 +39,14 @@ And:
 
 ## From the session of 1026
 
+* **A rehearsal tries the order the operator will use, as well as the harder one.** 1026's rehearsal uploaded dex 187
+  during dex 190's check, a harder order than the plan's; on the host 187 came after 190's zones were searched, and the
+  fleet's mode, which let the dex campaign run only while the first dex was checked, left 187's runs unclaimed for half
+  an hour (1027). Each order a plan names is rehearsed, or its path is held by a test.
+* **A price counts a run's whole time.** The record's chain seconds were 3.6 hours of dex 190's read-again; the runs
+  took 8.0 (a run's work beside its chains: 2.1 times at N=16,384, 7.9 at 256). A price is the record's seconds times
+  what a run here takes against them, once runs here can say it.
+
 * **A plan says how a dex will be read in only after reading whether its laws carry their readings.** The plan of
   1026 to 1040, approved, said dex 190 would be read as recorded, from its science and its host alone; the rehearsal
   read it in as every law, a dex of 1006 carrying no reading of its laws' starts (`register.has_reading`), and 191's

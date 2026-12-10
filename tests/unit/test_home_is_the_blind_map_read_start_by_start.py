@@ -91,6 +91,25 @@ def test_the_study_s_map_counts_its_blind_batches_apart():
     assert merged["blind_batches"] == ["1", "2"]
 
 
+def test_the_blind_draw_keeps_its_own_top_rows_when_the_dex_s_laws_fill_the_study_s_hundred():
+    from graph_scale_dynamics.services.api import study_scope as S
+
+    def row(law, score):
+        return {"candidate_id": law, "law_score": {"score": score}}
+
+    def body(cid, group, rows):
+        return {"campaign_id": cid, "group": group, "revision": f"r{cid}", "generated_utc": "2026-12-09T13:00:00Z",
+                "counts": {}, "dimension_points": [], "top_candidates": rows}
+
+    dex = [row(f"d{i:03d}", 50) for i in range(S.TOP)]
+    merged = S.merge_landscapes([body("1", "A", [row("a", 0), row("b", 2)]), body("7", "N", dex)])
+    assert {r["candidate_id"] for r in merged["top_candidates"]} == {r["candidate_id"] for r in dex}, (
+        "the study's hundred is the dex's laws, which is why the Home page went empty")
+    assert [r["candidate_id"] for r in merged["blind_top_candidates"]] == ["b", "a"]
+    assert all(r["campaign_id"] == "1" for r in merged["blind_top_candidates"])
+    assert S.merge_landscapes([])["blind_top_candidates"] == []
+
+
 def _chain(campaign, job, n, start, seconds, edges, moves=640, *, ran=True, memory=None):
     return {"campaign_id": campaign, "job_id": job, "n": n, "chain": start, "ran": ran, "seconds": seconds,
             "final_edges": edges, "moves": moves, "seed_peak_memory_bytes": memory}

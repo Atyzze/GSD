@@ -124,3 +124,43 @@ def test_an_upload_without_the_token_or_from_another_page_reaches_no_folder(thro
         "X-GSD-Admin-Token": W.TOKEN, "Content-Type": "text/plain"})
     assert status == 415, "a form a cross-site page could send without a preflight is never taken"
     assert not folder.exists() or not list(folder.iterdir())
+
+
+def test_a_dex_uploaded_while_another_is_in_hand_is_not_kept_and_the_answer_says_why(a_dex, tmp_path, monkeypatch):
+    import contextlib
+    import io
+
+    from graph_scale_dynamics.services.api import focus_route
+    folder = tmp_path / "import"
+    folder.mkdir()
+    body = a_dex.read_bytes()
+    held = {"bundle": "dex_190_2026-12-09T07-20-07Z", "judged": 40, "laws": 106, "left": 66,
+            "why": "dex_190_2026-12-09T07-20-07Z is being verified: 40 of 106 of its laws judged; another dex is "
+                   "read in once the check of the one before it has ended"}
+    noted = []
+    monkeypatch.setattr(focus_route, "import_folder", lambda: folder)
+    monkeypatch.setattr(focus_route, "Repo", lambda _path: contextlib.nullcontext(object()))
+    monkeypatch.setattr(focus_route.focus, "load", lambda _repo: {})
+    monkeypatch.setattr(focus_route, "note_upload", lambda _repo, found: noted.append(found) or True)
+
+    class Handler:
+        def __init__(self, name):
+            self.headers = {"Content-Length": str(len(body))}
+            self.rfile = io.BytesIO(body)
+            self.path = f"/api/focus/upload?name={name}"
+            self.answers = []
+            self.close_connection = False
+
+        def _json(self, payload, code=200):
+            self.answers.append((code, payload))
+
+    monkeypatch.setattr(focus_route, "in_hand_of", lambda _repo, _state: held)
+    refused = Handler("dex_187_2026-12-06T21-43-59Z.tar.zst")
+    focus_route.upload(refused, "folder", 1 << 30)
+    assert refused.answers[0][0] == 409 and held["why"] in refused.answers[0][1]["error"]
+    assert not list(folder.iterdir()) and not noted, "the refused dex is not left in the folder, and no upload is noted"
+    monkeypatch.setattr(focus_route, "in_hand_of", lambda _repo, _state: None)
+    taken = Handler("dex_187_2026-12-06T21-43-59Z.tar.zst")
+    focus_route.upload(taken, "folder", 1 << 30)
+    assert taken.answers[0][0] == 200 and (folder / "dex_187_2026-12-06T21-43-59Z.tar.zst").read_bytes() == body
+    assert len(noted) == 1

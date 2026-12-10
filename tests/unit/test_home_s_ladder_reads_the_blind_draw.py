@@ -21,6 +21,9 @@ def test_the_study_s_fleet_ladder_reads_the_blind_draw_and_now_researching_every
     assert [row["laws"] for row in plain["rung_distribution"]] == [7], "a folder with no blind draw reads every batch"
 
 
-def test_the_top_100_box_carries_its_one_checkbox_ticked():
+def test_the_top_100_box_carries_its_one_checkbox_on_a_line_of_its_own_unticked():
     page = (ROOT / "graph_scale_dynamics/resources/ui/index.html").read_text(encoding="utf-8")
-    assert 'id="topClassedOut" checked' in page and "leave out classed laws" in page
+    title = page[page.index("<h2>Top 100"):page.index("</h2>", page.index("<h2>Top 100"))]
+    assert "topClassedOut" not in title, "the box sits under the title, so ticking it moves nothing"
+    assert '<input type="checkbox" id="topClassedOut">' in page and "leave out classed laws" in page, (
+        "unticked by default, so the Top 100 holds every law of the blind draw")

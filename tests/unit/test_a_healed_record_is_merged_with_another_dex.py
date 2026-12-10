@@ -157,3 +157,14 @@ def test_a_dex_s_register_is_read_back_and_the_tool_merges_a_healed_record_after
     assert held["heals"][0]["contract"] == H.APPLIED and held["heals"][0]["denied"] == [L["c"]]
     verdicts = {row.get("heal") for row in merged["chains"] if row.get("study") in ("187", "191")}
     assert verdicts >= {H.VERIFIED, H.HEALED, H.DIFFERS, H.UNREAD}
+
+
+def test_the_heal_read_at_a_write_holds_back_the_law_that_differs_and_says_each_seed_s_verdict():
+    record, folder = _record_and_folder()
+    log = H.at_write(record, folder)
+    assert log["contract"] == H.APPLIED and log["rule"] == H.WRITE_RULE
+    assert log["by_size"] == {"64": {H.VERIFIED: 1, H.HEALED: 1, H.DIFFERS: 1, H.REFUSED: 0, H.UNREAD: 1}}
+    assert log["denied"] == [L["c"]] and log["law_verdicts"] == {Z.CONFIRMED: 2, Z.DENIED: 1, Z.UNMATCHED: 1}
+    assert H.write_words(log) == ("dex_187 healed at this write: 4 seeds of the record, 1 verified, 1 healed, "
+                                  "1 differs, 0 refused, 1 unread; 1 law with a seed that differs held back until "
+                                  "read again")

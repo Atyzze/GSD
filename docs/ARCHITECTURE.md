@@ -1761,6 +1761,21 @@ record's own seeds** (`operations/recorded_seeds.py`, the flag `dex_recorded_see
 `DecisionStore.seeds_for` gives a law of the dex campaign or the verify (`recorded_seeds.reads_a_record`) those seeds,
 lowest first, at a size the record never ran the seeds it ran at most sizes, filled from the campaign's own
 (`job_creation.seeds_of`) where the record ran fewer.
+**A dex read in later keeps its workers; one dex at a time; the heal at every write** (1027). `dex_check.unjudged`
+counts, from the focus state alone, each selected dex's laws without a verdict (laws let go and laws that cannot run
+here apart); while any is owed, `modes.zone_work` says the zone has work, so `modes.compute` keeps every zone-kind
+campaign, the dex campaign among them, in the fleet's mode and first; on 1026 a dex read in after the zones were
+searched left the mode the N-push or the blind draw alone and its runs queued unclaimed. `dex_check.in_hand` names the
+dex being verified, classed and its first zone chosen, or sampled; `dex.absorb` then reads no other dex and at most
+one a pass (the hand-fed answers apart), `focus_route.upload` answers 409 and removes the file, and the Dex page's
+import panel says so (`im.in_hand`). `dex.healed_at_write`, in `of_folder_and_export`, reads each record taken as
+unverified prior again seed by seed against the folder's own part (`heal.at_write`, the reading `tools/dex.py heal`
+prints), writes the logs under `heals` and a line in `changes`, and adds the laws with a seed that differs to those
+held back, the folder's own part of them too (`dex_export.kept_part`). The Dex page prices a dex by
+`dex_groups.wall_ratios` (`focus_route.run_ratios_of`, read once a minute): at each size the median over the dex's
+laws run here of a seed's wall seconds against the seconds its record gives a seed (`dex_check.seconds_recorded`),
+once `RATIO_FROM` laws have run there. Home's Top 100 reads `blind_top_candidates`, the blind batches' own rows ranked
+before any cut (`study_scope.merge_landscapes`), not the study's hundred.
 **Every first chunk priced** (933, `operations/first_chunks.py`, the operator's option C of 2026-12-02 10:08). Before
 the push's ladder (`push_ladder._step_law`) or the zone search (`zone_search.bought`, which `register.bought_again`
 uses too) queues a size for a law, `first_chunks.priced` builds the law's rungs in that campaign from its seeds' work

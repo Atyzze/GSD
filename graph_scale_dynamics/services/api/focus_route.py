@@ -4,6 +4,7 @@ from graph_scale_dynamics.db.control_documents import StudyBusy, mutation_lock
 
 import json
 import os
+from pathlib import Path
 
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.operations import focus
@@ -68,7 +69,8 @@ def answer(repo) -> dict:
             "workload": work_groups.reading(repo), "defaults": focus.settings_of(focus.plan()),
             "run_on": run_on.reading(repo), "run_on_lists": run_on.lists(focus.studies(repo)),
             "imports": dict(imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
-                            level=read_in_level(state), workers=workers_of(repo)),
+                            level=read_in_level(state), workers=workers_of(repo), in_hand=in_hand_of(repo, state),
+                            ratios=run_ratios_of(repo, state)),
             "sync": sync_of(repo, state), "groups": groups_of(state), "push": push_of(state)}
 
 
@@ -248,8 +250,45 @@ def upload(handler, db_path: str, max_bytes: int) -> None:
         handler.close_connection = True
         return handler._json({"error": str(exc)}, 400)
     with Repo(db_path) as repo:
+        busy = in_hand_of(repo, focus.load(repo)) if found.get("kind") == "dex" else None
+        if busy:
+            (Path(found["folder"]) / found["name"]).unlink(missing_ok=True)
+            return handler._json({"error": f"not taken: {busy['why']}", "in_hand": busy}, 409)
         noted = note_upload(repo, found)
     handler._json(dict(found, ok=True, did="upload", noted=noted))
+
+
+RATIOS_EVERY = 60.0
+_RATIOS: dict[str, tuple[float, dict]] = {}
+
+
+def run_ratios_of(repo, state) -> dict:
+    import time
+
+    from graph_scale_dynamics.operations import dex_groups, study_seed
+    home = study_seed.campaign_of(state) if state else None
+    key = f"{id(repo.conn)}:{home}"
+    held = _RATIOS.get(key)
+    if held and time.monotonic() - held[0] < RATIOS_EVERY:
+        return held[1]
+    try:
+        found = dex_groups.wall_ratios(repo, home)
+    except Exception as exc:  # noqa: BLE001
+        return {"by_n": {}, "why": f"{type(exc).__name__}: {exc}"[:200]}
+    out = {"by_n": {str(n): round(float(ratio), 3) for n, ratio in sorted(found.items())},
+           "said": "at each size, the median over the dex's laws run here of a seed's wall seconds here against the "
+                   f"seconds its record gives a seed: a run's whole work beside its chains, read once "
+                   f"{dex_groups.RATIO_FROM} laws have run at that size"}
+    _RATIOS[key] = (time.monotonic(), out)
+    return out
+
+
+def in_hand_of(repo, state) -> dict | None:
+    from graph_scale_dynamics.operations import dex_check
+    try:
+        return dex_check.in_hand(repo, state)
+    except Exception as exc:  # noqa: BLE001
+        return {"why": f"whether a dex is in hand could not be read: {str(exc)[:200]}", "unread": True}
 
 
 def _body(handler, max_bytes: int) -> dict | None:

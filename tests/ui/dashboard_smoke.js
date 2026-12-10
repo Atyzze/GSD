@@ -4044,6 +4044,28 @@ checkAsync('1008: Home draws no start table, and the fleet’s last hour reads a
   }
 });
 
+check('1027: the Top 100 reads the blind draw\u2019s own rows, so the dex\u2019s laws cannot crowd it out, and its box starts unticked on a line of its own', () => {
+  const app = sandbox.GSD_APP, was = app.campaign, held = app.landscape;
+  const law = (id, group, score, cid) => ({ candidate_id: id.padEnd(64, '0'), campaign_id: cid, group, law_score: { score } });
+  try {
+    if (app.topClassedOut) throw new Error('1027: the box to leave out classed laws starts unticked');
+    const html = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8');
+    const head = (html.match(/<h2>Top 100[\s\S]*?<\/h2>/) || [''])[0];
+    if (head.includes('topClassedOut') || !/<\/h2><label class="top-classed"[^>]*><input type="checkbox" id="topClassedOut">/.test(html)) {
+      throw new Error(`1027: the box sits on its own line under the Top 100's title, unticked: ${head}`);
+    }
+    app.campaign = 'study';
+    const crowd = Array.from({ length: 100 }, (_, i) => law(`d${i}`, 'N', 50, '7'));
+    app.landscape = { campaign_id: 'study', top_candidates: crowd, blind_top_candidates: [law('a', 'A', 0, '1'), law('b', 'A', 2, '2')],
+                      counts: { measured_candidates: 102 }, blind_counts: { measured_candidates: 2 } };
+    const top = app.wholeTop().map((p) => p.candidate_id[0]).join('');
+    if (top !== 'ba') throw new Error(`1027: the dex's hundred laws crowd the blind draw out of its Top 100: ${top}`);
+  } finally {
+    app.landscape = held;
+    app.campaign = was;
+  }
+});
+
 check('1006: a law the dex has classed leaves the Top 100, and the blind map leaves the other groups aside', () => {
   const app = sandbox.GSD_APP, sys = sandbox.GSD_SYSTEM, was = app.campaign, held = app.landscape, before = sys.classOf;
   const law = (id, group, score) => ({ candidate_id: id.padEnd(64, '0'), campaign_id: '1', group, law_score: { score } });
@@ -4053,6 +4075,7 @@ check('1006: a law the dex has classed leaves the Top 100, and the blind map lea
     app.landscape = { campaign_id: 'study', top_candidates: [law('a', 'A', 3), law('b', 'A', 9), law('c', 'N', 5)],
                       counts: { measured_candidates: 3 }, blind_counts: { measured_candidates: 2 } };
     const top = () => app.wholeTop().map((p) => p.candidate_id[0]).join('');
+    app.chooseTopClassed(true);
     if (top() !== 'a') throw new Error(`the blind map with classed laws aside kept ${top()}`);
     if (app.landChainCounts().measured_candidates !== 2) throw new Error('the map\u2019s counts are not the blind batches\u2019');
     app.landscape.blind_batches = ['1'];
@@ -4068,17 +4091,18 @@ check('1006: a law the dex has classed leaves the Top 100, and the blind map lea
     if (!app.blindScope(fact('1')) || app.blindScope(fact('6'))) throw new Error('the blind map keeps the fleet ladder\u2019s blind laws alone');
     app.studyNowData = null;
     if ('chooseFilter' in app || 'homeFilter' in app) throw new Error('1008: Which laws left Home, and with it the ticks that brought these laws back');
-    if (!app.topClassedOut) throw new Error('1011: the Top 100 leaves classed laws out until its box is unticked');
     app.chooseTopClassed(false);
     if (top() !== 'ba') throw new Error(`1011: unticked, the Top 100 keeps the blind draw's classed laws too: ${top()}`);
+    app.paintBlindScope();
     if (!/the blind draw/.test(getElementById('ladderScope').textContent || '')) {
       throw new Error('1011: the fleet ladder does not say it reads the blind draw');
     }
-    if (/classed laws aside/.test(getElementById('topScope').textContent || '')) throw new Error('1011: the Top 100 still says classed laws aside');
+    const said = getElementById('topScope').textContent;
     app.chooseTopClassed(true);
-    if (top() !== 'a' || !/classed laws aside/.test(getElementById('topScope').textContent || '')) {
-      throw new Error('1011: ticked again, the classed laws leave the Top 100 and its title says so');
+    if (top() !== 'a' || getElementById('topScope').textContent !== said) {
+      throw new Error('1027: ticked, the classed laws leave the Top 100 and no word of its title changes');
     }
+    app.chooseTopClassed(false);
   } finally {
     sys.classOf = before;
     app.landscape = held;
@@ -4408,6 +4432,12 @@ check('1026: the Dex page uploads a dex into the import folder and prices readin
   const carried = map.priceText(Object.assign({}, recorded, { recorded: 106 }), { level: 16384, workers: 16 });
   if (!carried.includes('at most, every law run again; read in as recorded, one reading a zone')) throw new Error(`a dex whose laws carry their readings is priced at most: ${carried}`);
   if (seedHtml.includes('N=65,536: about')) throw new Error('a dex is priced to the size its read-in reads to, not past it');
+  const timed = map.priceText(prior, { level: 16384, workers: 16, ratios: { by_n: { 64: 4.7, 256: 7.94, 1024: 2.61, 4096: 2.18, 16384: 2.12 } } });
+  if (!timed.includes('about 158 core-hours by its record\u2019s seconds times a run\u2019s whole time here against them') || !timed.includes('9.9 hours on 16 workers')) {
+    throw new Error(`1027: a dex is priced by its record's seconds times the host's own ratio at each size: ${timed}`);
+  }
+  const part = map.priceText(prior, { level: 16384, workers: 16, ratios: { by_n: { 64: 4.7, 256: 7.94, 1024: 2.61, 4096: 2.18 } } });
+  if (!part.includes('N=16,384 by its record\u2019s seconds alone (no dex law run at that size here yet)')) throw new Error(`1027: a size not yet run here is said: ${part}`);
   const said = map.uploadDone({ name: 'dex_187_2026-12-06T21-43-59Z.tar.zst', bytes: 6153449, kind: 'dex', study: '187', build: 969, laws: 376, prior: 376 });
   for (const want of ['uploaded dex_187_2026-12-06T21-43-59Z.tar.zst (5.9 MiB)', 'dex of study 187, build 969, 376 laws', '376 of them unverified prior, each run here again', 'read in at the next dex pass, within a minute']) {
     if (!said.includes(want)) throw new Error(`the note after an upload lacks "${want}": ${said}`);
@@ -4428,6 +4458,35 @@ check('1026: the Dex page uploads a dex into the import folder and prices readin
     if (!html.includes(want)) throw new Error(`two dexes read in lack "${want}": ${html.slice(0, 2400)}`);
   }
   if (html.includes('how the dex was read in: unverified prior')) throw new Error('two dexes are never said as one mode, the last one read');
+});
+
+checkAsync('1027: while a dex is in hand the Dex page says so, a dex waiting in the folder says what it waits on, and a dex chosen then is not sent', async () => {
+  const map = sandbox.GSD_MAP, sys = sandbox.GSD_SYSTEM, sent = [];
+  const held = { bundle: 'dex_190_2026-12-09T07-20-07Z', judged: 40, laws: 106, left: 66,
+                 why: 'dex_190_2026-12-09T07-20-07Z is being verified: 40 of 106 of its laws judged; another dex is read in once the check of the one before it has ended' };
+  const waiting = { name: 'dex_187_2026-12-06T21-43-59Z.tar.zst', kind: 'archive', bytes: 6153449, readable: true, bundle: 'dex_187_2026-12-06T21-43-59Z',
+    study: '187', build: 969, built_utc: '2026-12-06T21:43:56Z', laws: 376, scoring: 0, prior: 376, part: 'dex', regions: 0, science_same: true, science_differ: [], in_folder: true, seeded: null };
+  const page = Object.assign({}, FOCUS_PAGE, { imports: { contract: 'gsd-imports-2', folder: '/data/projects/GSD/191/main/import', exists: true, level: 16384, workers: 16,
+    in_hand: held, bundles: [waiting] } });
+  const was = sys.postFile;
+  try {
+    sys.postFile = (...args) => { sent.push(args); return Promise.resolve({}); };
+    map.render(page);
+    const html = getElementById('mapSeed').innerHTML;
+    for (const want of ['id=mapInHand', 'a dex is in hand: dex_190_2026-12-09T07-20-07Z is being verified: 40 of 106 of its laws judged',
+                        'A study bundle can still be uploaded', 'waits: read in once dex_190_2026-12-09T07-20-07Z has been checked']) {
+      if (!html.includes(want)) throw new Error(`the guard is not said: "${want}" in ${html.slice(0, 1800)}`);
+    }
+    await map.upload({ name: 'dex_191_2026-12-09T15-00-00Z.tar.zst', size: 1000 });
+    if (sent.length) throw new Error('a dex chosen while another is in hand was sent');
+    if (!(getElementById('mapUploadNote').textContent || '').includes('not uploaded: dex_190_2026-12-09T07-20-07Z is being verified')) {
+      throw new Error(`the refusal is not said: ${getElementById('mapUploadNote').textContent}`);
+    }
+    map.render(Object.assign({}, page, { imports: Object.assign({}, page.imports, { in_hand: null }) }));
+    if (getElementById('mapSeed').innerHTML.includes('id=mapInHand')) throw new Error('the guard is said with no dex in hand');
+  } finally {
+    sys.postFile = was;
+  }
 });
 
 check('a running law says whether the blind draw or the focus drew it (15:18)', () => {

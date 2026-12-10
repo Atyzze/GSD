@@ -45,9 +45,8 @@ Written here in plain words the turn a question is asked; it leaves when answere
 Answered 2026-12-09 09:28 ("all as recommended", `docs/agent/PLAN_1026.md`): the class numbers in the order found,
 dex 190's first and the rest matched by their eight words; the heal applied at every write of the folder's dex from
 1027; 191's dex in contract 3, contract 4 after 191's first bundle.
-Open, from 1026: **whether 191 starts on 1026 with dex 190 read as every law** (advised: yes; a dex of 1006 carries no
-reading of its laws' starts, so all 106 laws run again on seeds 6 to 8, about 10 minutes more than as recorded on 16
-workers, and M2 reads failing on its words "dex 190 as recorded"; or 191 waits for 1027 to read such a dex as recorded).
+Answered by the start of 191 on 1026 (2026-12-09 12:44): dex 190 read as every law, all 106 laws confirmed by recorded
+counters. Open, from 1027: **1027 onto 191's folder** (advised: yes, decision 8; 1026 never ran dex 187's laws).
 Open, from 1022: **whether the push follows a law's class** (advised: no; the push is the operator's queue
 across classes and a pushed law runs where its push began; a class's own exploration is in its own campaigns).
 From 1017: **whether the twin
@@ -343,12 +342,18 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1027: 191's first problems mended.** A dex read in after the zones were searched keeps the dex campaign in
+the fleet's mode (on 1026 dex 187's laws were queued and never run); one dex at a time, the upload refused and a dex in
+the folder waiting while another is verified or classed; the Home Top 100 reads the blind draw's own rows, its box on a
+line of its own, unticked; a dex priced by its record's seconds times a run here against them; the heal at every write
+of the folder's dex. 191's first bundle read: M1, M5, M6 hold, M2 fails. **Next**: 1028, one merge rule.
+
 **Made, 1026: study 191 ready, the merge.** A dex uploaded on the Dex page into the import folder (admin only, same
 origin, never replacing a file, read whole before it lands); each dex read in keeping its own mode, progress and price;
 a dex's laws run again on the seeds its record ran them on (`operations/recorded_seeds.py`); 191 designed (190's
 blind design on new search seeds, the dex read again to 16,384), its criterion M1 to M6 committed before any start,
 its reader; rehearsed here with both dexes uploaded through the page. The plan from 1026 to 1040 approved
-(`docs/agent/PLAN_1026.md`). **Next**: 1027, 191's first problems fixed and the heal at every write.
+(`docs/agent/PLAN_1026.md`).
 
 **Made, 1025: the handover, documents only.** The plan from 1026 (`docs/agent/PLAN_1025.md`): the host's readings
 first, then a seed run once whichever campaign asks, the blind draw said once, Top taking the Explorer, the Dex page

@@ -906,7 +906,7 @@ def of_folder(repo, *, blobs: Path | None, import_folder: Path | None, build=Non
 
 
 def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None, build=None) -> tuple[dict, dict]:
-    from graph_scale_dynamics.operations import dex_export, focus, prior, register
+    from graph_scale_dynamics.operations import dex_export, focus, heal, prior, register
     from graph_scale_dynamics.reporting import science_contract
     state = focus.load(repo)
     study = str((state or {}).get("study") or "")
@@ -923,10 +923,16 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     checks = verify([row for part in parts for row in part.get("chains") or []], own["chains"], by=own["name"],
                      science=science.get("sha256"))
     full = _assembled(repo, parts, own, state, science, made_by, checks)
-    differ = dex_export.differing(state, checks)
+    heals = healed_at_write(state, import_folder, own)
+    if heals:
+        full["heals"] = heals
+    differ = sorted(set(dex_export.differing(state, checks)) | {law for log in heals for law in log["denied"]})
     keep = dex_export.verified_laws(full, state, checks) - set(differ)
     kept = [dex_export.kept_part(part, keep) for part in parts]
     own_kept = dex_export.kept_own(own, keep)
+    denied = {law for log in heals for law in log["denied"]}
+    if denied:
+        own_kept = dex_export.kept_part(own_kept, {str(law) for law in own_kept.get("laws") or {}} - denied)
     gone = dex_export.held_back(parts + [own], kept + [own_kept], differ)
     if not gone["laws"] and not gone["chains"] and not gone["rungs"] and not gone["zones"]:
         exported = dict(full)
@@ -936,10 +942,30 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     if kept_prior:
         gone["prior"] = kept_prior
     exported["held_back"] = gone
+    if heals:
+        exported["heals"] = heals
     exported["changes"] = dict(exported.get("changes") or {},
                                words=list((exported.get("changes") or {}).get("words") or [])
-                               + dex_export.words(gone) + prior.words(kept_prior))
+                               + dex_export.words(gone) + prior.words(kept_prior)
+                               + [heal.write_words(log) for log in heals])
     return full, exported
+
+
+def healed_at_write(state: dict | None, import_folder: Path | None, own: dict) -> list[dict]:
+    from graph_scale_dynamics.operations import dex_check, heal, register
+    if import_folder is None or not Path(import_folder).is_dir():
+        return []
+    out = []
+    for bundle, mode in register.modes(state).items():
+        path = dex_check.path_of(Path(import_folder), bundle) if mode == register.PRIOR else None
+        if path is None:
+            continue
+        try:
+            record = read_part(path)
+        except (OSError, ValueError, KeyError):
+            continue
+        out.append(dict(heal.at_write(record, own), at=utc_now()))
+    return out
 
 
 def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: dict, made_by: dict,
@@ -1459,13 +1485,14 @@ def is_dex_path(path: Path) -> bool:
 
 
 def absorb(repo, import_folder: Path | None) -> list[dict]:
-    from graph_scale_dynamics.operations import focus, study_seed
+    from graph_scale_dynamics.operations import dex_check, focus, hand_fed, study_seed
     if import_folder is None or not Path(import_folder).is_dir():
         return []
     state = focus.load(repo)
     if state is None:
         return []
     known = {str(r.get("bundle")) for r in study_seed.records(state)}
+    one_at_a_time, read = dex_check.first(state), False
     done = []
     for path in sorted(Path(import_folder).iterdir(), key=lambda p: p.name):
         if not is_dex_path(path) or name_of(path) in known:
@@ -1473,16 +1500,21 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
         stamp = [path.stat().st_size, path.stat().st_mtime_ns]
         if _TRIED.get(str(path)) == stamp:
             continue
+        a_dex = not (path.is_file() and hand_fed.is_file(path))
+        if one_at_a_time and a_dex and (read or dex_check.in_hand(repo, state)):
+            continue
         _TRIED[str(path)] = stamp
         try:
             done.append(study_seed.seed(repo, path))
+            read = read or a_dex
         except ValueError as exc:
             done.append({"bundle": name_of(path), "refused": str(exc)[:300]})
     return done
 
 
 __all__ = ["CENTRE_RULE", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
-           "class_groups", "class_radius", "document", "files", "folder_id", "held_now", "is_dex_path", "keep",
+           "class_groups", "class_radius", "document", "files", "folder_id", "healed_at_write", "held_now",
+           "is_dex_path", "keep",
            "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",
            "part_of_bundle", "part_of_dex", "prune", "read_in", "read_part", "registered", "scoring_here", "seeding",
            "stamp_of", "standing", "verify", "with_centres", "write", "write_folder", "writing", "writing_now",

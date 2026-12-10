@@ -182,6 +182,40 @@ def owed(repo, state: dict | None) -> list[str]:
     return to_judge(repo, state)
 
 
+NEXT_DEX = "another dex is read in once the check of the one before it has ended"
+
+
+def unjudged(state: dict | None) -> dict[str, int]:
+    from graph_scale_dynamics.operations import study_seed
+    if not first(state):
+        return {}
+    gone, stuck = study_seed.let_go(state), set(cannot(state))
+    judged = ((state or {}).get(STATE) or {}).get("laws") or {}
+    out = {}
+    for record in records(state):
+        laws = {str(law) for law in [*(record.get("laws") or {}), *(record.get("laws_only") or {})]}
+        left = sum(1 for law in laws if law not in gone and law not in stuck
+                   and (judged.get(law) or {}).get("verdict") is None)
+        if left:
+            out[str(record.get("bundle"))] = left
+    return out
+
+
+def in_hand(repo, state: dict | None) -> dict | None:
+    from graph_scale_dynamics.operations import register
+    if not first(state) or not records(state):
+        return None
+    left = to_judge(repo, state)
+    if (state or {}).get(ZONE) and not left and not register.verifying(state) and not register.sample_owed(state):
+        return None
+    bundle = str(register.latest(state).get("bundle") or records(state)[-1].get("bundle"))
+    done = register.progress_of(state, bundle)
+    doing = "verified" if left else "classed and its first zone chosen" if not (state or {}).get(ZONE) else "sampled"
+    return {"bundle": bundle, "judged": int(done["judged"]), "laws": int(done["laws"]), "left": len(left),
+            "why": f"{bundle} is being {doing}: {int(done['judged']):,} of {int(done['laws']):,} of its laws judged; "
+                   f"{NEXT_DEX}"}
+
+
 def waiting(state: dict | None) -> bool:
     return first(state) and not (state or {}).get(ZONE) and bool(records(state))
 
@@ -794,9 +828,9 @@ def reading(state: dict | None) -> dict | None:
                       for z in zone_search.zones(state)]}
 
 
-__all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "LONGER", "LONGER_RULE", "NOT_BEGUN", "SCORES_FLAG",
+__all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "LONGER", "LONGER_RULE", "NEXT_DEX", "NOT_BEGUN", "SCORES_FLAG",
            "STATE", "ZONE", "beside_hand_fed", "beside_prior", "buy_longer", "by_of", "cannot", "cannot_run", "chains_here", "choose", "controls", "decided",
-           "first", "judged", "longer_owed",
+           "first", "in_hand", "judged", "longer_owed", "unjudged",
            "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "not_begun", "owed", "path_of",
            "prior_laws",
            "problems_here", "read_behind", "read_to_level", "reading", "recorded",

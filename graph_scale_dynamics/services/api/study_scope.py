@@ -14,6 +14,7 @@ from graph_scale_dynamics.services.api.law_order import LATTICE_WHO, law_rank
 STUDY = "study"
 CONTRACT = "gsd-study-scope-1"
 TOP = 100
+BLIND_TOP = 2 * TOP
 _LADDER_ADDS = ("abandoned", "analysing", "attempts", "chains", "completed", "done_without_artifact", "graphs",
                 "interrupted", "budget_ended_seeds", "budget_ended_laws", "running_laws", "queued_laws", "running_graphs",
                 "work_past_own", "work_first_past_own", "work_by_budget",
@@ -68,15 +69,17 @@ def merge_every_chain(bodies: list[dict]) -> dict:
 def merge_landscapes(bodies: list[dict]) -> dict:
     if not bodies:
         return {"campaign_id": STUDY, "contract": CONTRACT, "batches": [], "dimension_points": [], "counts": {},
-                "top_candidates": []}
-    points, top, counts, blind = [], [], {}, {}
+                "top_candidates": [], "blind_top_candidates": []}
+    points, top, counts, blind, blind_top = [], [], {}, {}, []
     for body in bodies:
         cid = str(body.get("campaign_id"))
         points.extend(dict(point, campaign_id=point.get("campaign_id") or cid) for point in body.get("dimension_points") or [])
-        top.extend(dict(row, campaign_id=row.get("campaign_id") or cid) for row in body.get("top_candidates") or [])
+        rows = [dict(row, campaign_id=row.get("campaign_id") or cid) for row in body.get("top_candidates") or []]
+        top.extend(rows)
         counts = _add(counts, body.get("counts") or {}) if counts else dict(body.get("counts") or {})
         if body.get("group") == BLIND_GROUP:
             blind = _add(blind, body.get("counts") or {}) if blind else dict(body.get("counts") or {})
+            blind_top.extend(rows)
     first = bodies[0]
     batches = [str(b.get("campaign_id")) for b in bodies]
     selection = dict(first.get("selection") or {})
@@ -90,6 +93,7 @@ def merge_landscapes(bodies: list[dict]) -> dict:
             "blind_batches": [str(b.get("campaign_id")) for b in bodies if b.get("group") == BLIND_GROUP],
             "dimension_points": points, "refused_candidates": [],
             "selection": selection, "top_candidates": sorted(top, key=law_rank)[:TOP],
+            "blind_top_candidates": sorted(blind_top, key=law_rank)[:BLIND_TOP],
             "lattice_who": list(LATTICE_WHO), "gates_ledger": merge_ledgers(ledgers),
             "every_chain": merge_every_chain(bodies)}
 

@@ -241,6 +241,34 @@ def applied(record_part: dict, healed_part: dict) -> dict:
                 rungs=[row for row in mine.get("rungs") or [] if str(row.get("law")) not in denied], heals=log)
 
 
+WRITE_RULE = ("at each write of the folder's dex, a record read in as unverified prior is read again seed by seed "
+              "against the runs made here, as tools/dex.py heal reads it; a law with a seed that differs is held "
+              "back, here and in the record, until it is read again; the record's rows stay apart, never taken")
+
+
+def at_write(record_part: dict, own_part: dict) -> dict:
+    from graph_scale_dynamics.operations import zone_choice as Z
+    found = reading(record_part, own_part)
+    said = found["law_verdicts"]
+    return {"contract": APPLIED, "rule": WRITE_RULE, "words": WORDS, "record": record_part.get("name"),
+            "record_study": record_part.get("study"), "folder": own_part.get("name"),
+            "folder_study": own_part.get("study"), "seeds": found["seeds"], "by_size": found["by_size"],
+            "law_verdicts": {name: sum(1 for verdict in said.values() if verdict == name)
+                             for name in (Z.CONFIRMED, Z.DENIED, Z.UNMATCHED)},
+            "denied": sorted(law for law, verdict in said.items() if verdict == Z.DENIED),
+            "differs_count": found["differs_count"], "apart_refused": found["apart_refused"],
+            "zero_temperature_longer_here": found["zero_temperature_longer_here"]}
+
+
+def write_words(log: dict) -> str:
+    tally = {name: sum(int(row.get(name) or 0) for row in (log.get("by_size") or {}).values()) for name in VERDICTS}
+    held = len(log.get("denied") or [])
+    return (f"{log.get('record')} healed at this write: {int(log.get('seeds') or 0):,} seeds of the record, "
+            + ", ".join(f"{tally[name]:,} {name}" for name in VERDICTS)
+            + (f"; {held:,} law{'' if held == 1 else 's'} with a seed that differs held back until read again"
+               if held else ""))
+
+
 def price(found: dict, *, workers: int) -> dict:
     out, total = {}, 0.0
     for n, row in found["seconds"].items():
@@ -262,5 +290,5 @@ def price(found: dict, *, workers: int) -> dict:
 
 
 __all__ = ["APPLIED", "APPLIED_RULE", "CONTRACT", "COUNTERS", "DIFFERS", "HEALED", "REFUSED", "UNREAD", "VERDICTS",
-           "VERIFIED", "WORDS", "applied", "certified", "class_changes", "judged", "made_here", "part_here", "price",
-           "reading", "run_here", "seed_key", "settled_at_both", "words_at"]
+           "VERIFIED", "WORDS", "WRITE_RULE", "applied", "at_write", "certified", "class_changes", "judged", "made_here",
+           "part_here", "price", "reading", "run_here", "seed_key", "settled_at_both", "words_at", "write_words"]

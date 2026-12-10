@@ -2744,6 +2744,15 @@ made; a time without a Z is the operator's local time.
   account of GitHub (871 to 927 on `main`) while `main` held 996, then 1016 (#102, merged at 06:42Z). They went up
   together as `build-1025` on `main` at 1016, one commit a build, each the build's released tree with what `main`
   gained beside 1016's archive kept and the pages' account of GitHub mended on top, as #103.
+* **One dex at a time, the Top 100's box, and 191 stuck** (2026-12-09 14:40 and 15:19). 14:40, with the Dex page
+  after dex 190's check: "We should probably make it impossible to upload a second dex when we are already
+  processing/verifying 1?"; the Home Top 100 "stops showing laws ... its just ... empty", "the tickbox moves depending
+  on whether or not its ticked, we dont want that and we also do not want to update any text when changing it, only
+  change the actual filter applied to the top100 list, so a simple new line after 'top 100 THE BLIND DRAW' and the
+  line underneath 'leave out classed laws' default ticked off"; "is it time to upload the second dex yet?" (yes, the
+  check had ended). 15:19, with 191's first bundle: "progress seems to be stuck, the 2nd dex verify work doesnt seem to
+  start": the fleet's mode left the dex campaign out once the zones were searched. Made: 1027, a fault that stops
+  191's merge, so applied to its folder on the operator's word (decision 8).
 * **The merge study, 191, and the plan to 1040** (2026-12-09 08:36 and 09:28). 08:36, with study 190's bundle of
   07:21:32Z, dex 190 and dex 187: "the main goal is being able to heal/import/merge two-dexes that are in the import
   folder so that that process of blind draw + building own dex can be tested to what happens when a more complete
