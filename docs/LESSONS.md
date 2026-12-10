@@ -62,6 +62,19 @@ And:
 * **A rehearsal uploads through the page.** The upload was tried in a browser on the admin link, as the operator
   will, not by copying into the folder: the page's file input, the admin token and the origin all on the path.
 
+## From the session of 1026 to 1034
+
+* **The repository is attached before the first build, and the archive compared with `main`.** 1026 to 1034 kept
+  1025's archive's account of GitHub (871 to 927 on `main`, 938 on as archives alone) while `main` held 1025 (#103),
+  a fifth time: the session began from the archive and attached the repository only when the operator asked
+  (2026-12-10 08:29), though `main`'s lesson below says to read it first. The first step of a session given an
+  archive is to attach the repository and diff the archive against `main`: what differs is taken in before a word
+  about GitHub is written.
+* **A new tool's name is looked for in `tools/` before it is written.** 1032's compression reading was written over
+  936's `tools/class_compression.py`, a different tool of the same name; the gate caught it only because
+  `docs/TOOLS.md` then named one tool twice. 936's tool came back as it was and the reading took its own name
+  (`tools/class_rules.py`).
+
 ## From the session of 1017 to 1025
 
 * **A change to where a campaign runs is checked with the PostgreSQL tests that drive it, before the release.** 1022

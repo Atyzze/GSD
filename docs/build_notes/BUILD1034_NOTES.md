@@ -73,6 +73,17 @@ minutes after the upload (37 s) carried both readings, the early gate over the o
 `rank` still counted as a reading, the same dex is read in as unverified prior, every law run again (the PostgreSQL
 test, run against the rule before its mend).
 
+## On GitHub
+
+1026 to 1034 were made from 1025's archive without the repository attached, and their pages kept that archive's
+account of GitHub (871 to 927 on `main`, 928 to 937 open, 938 on as archives alone) while `main` held 1025 (#103,
+merged on 2026-12-09). At the operator's ask (2026-12-10 08:29: "alright can you update github too please") they went
+up together as `build-1034` on `main` at 1025: one commit a build, each the build's released tree with what `main`
+gained beside 1025's archive kept (`import/README.md`, the lessons and history of each push to GitHub, the GitHub
+accounts in the notes of 984, 990, 996, 1016 and 1025, and the account of GitHub in HANDOFF and NEXT_BUILD, written
+so that it holds at each build), the pages' account of GitHub mended on top, as #104. The mend also takes out of
+`docs/WHERE_WE_ARE.md` an ask 1027 had overtaken (apply 1027 to 191's folder).
+
 ## The tests
 
 - `tests/unit/test_study_192_starts_empty_and_says_what_it_found_of_a_dex_by_itself.py`: 192 is 190's blind draw from

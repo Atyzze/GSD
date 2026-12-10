@@ -2744,6 +2744,11 @@ made; a time without a Z is the operator's local time.
   account of GitHub (871 to 927 on `main`) while `main` held 996, then 1016 (#102, merged at 06:42Z). They went up
   together as `build-1025` on `main` at 1016, one commit a build, each the build's released tree with what `main`
   gained beside 1016's archive kept and the pages' account of GitHub mended on top, as #103.
+* **1026 to 1034 on GitHub** (2026-12-10 08:29: "alright can you update github too please"). None had been pushed:
+  the session made them from 1025's archive without attaching the repository, and its pages kept that archive's
+  account of GitHub (871 to 927 on `main`, 938 on as archives alone) while `main` held 1025 (#103). They went up
+  together as `build-1034` on `main` at 1025, one commit a build, each the build's released tree with what `main`
+  gained beside 1025's archive kept, and the pages' account of GitHub mended on top, as #104.
 * **191 judged, the dex in v4, compression and a study from empty** (2026-12-09 20:03, 20:08 and 21:16). 20:03,
   with 191's bundle of 18:56:03Z and its dex of 18:49:34Z: "the two most important things are :1 verifying all the
   data is healed/properly-recorded, export it as the new proper dex export format, v4 or w/e, :2 building the
