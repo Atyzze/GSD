@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1029
+# Handoff: the state of GSD at build 1030
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-09 15:19: study 191, the
 merge, on 1026 since 11:44Z, dex 190 confirmed whole and dex 187 read in but not run, which 1027 mends; study 190
@@ -61,7 +61,10 @@ are owed; one dex is taken at a time; the folder's dex heals a prior record at e
 a dex read in is owed its check; the press keeps a prior record apart as a folder does (1028). The Dex page is the
 register: what it is doing, the classes of the last dex written with their centres and bounds, and a merge button
 that presses the folder's newest dex with dexes ticked in the import folder (`dex_press`, the rule of `tools/dex.py
-make`); the sync's phases said for each dex read in (1029). A study is a number (1007): 191, once the heal of
+make`); the sync's phases said for each dex read in (1029). A seed runs once whichever campaign asks: a run whose
+twin is done and measured elsewhere is written into the campaign that asks with its chains and measurement, one
+whose twin is in flight waits for it (`kept_runs`, `JobStore.keep_job`, `wait_for_twin`); a law is put into a
+campaign one way (`campaign_laws.put`) (1030). A study is a number (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
@@ -75,7 +78,7 @@ bundle of 07:21:32Z its final reading. Study 189 on 998 in
 **The plan from here: `docs/agent/PLAN_1026.md`** (approved 2026-12-09 09:28, "all as recommended"): two moments
 with the host. 1026 made 191 ready; 1027 fixes what 191's first bundle shows and applies the heal at every write;
 1028 one merge rule (the press keeping prior apart); 1029 the Dex page as the register with a merge button (made); 1030 a
-seed run once; 1031 the blind draw said once; 1032 191 judged, the best-of-two dex made and study 192 started on it in
+seed run once (made); 1031 the blind draw said once; 1032 191 judged, the best-of-two dex made and study 192 started on it in
 a fresh folder; then 192 read, predicting before running, Top taking the Explorer, the recording along live runs, the
 packing pre-check, the constants in one home, and the handover at 1040. What 1025 planned: `docs/agent/PLAN_1025.md`;
 1017 to 1025 as made: `docs/agent/PLAN_1016.md`.
@@ -91,7 +94,7 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1029 made; 1030 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1026.md`, the last
+**The first message of a new session**: one sentence on where the plan stands (1030 made; 1031 in hand), then ask by name for what waits on the operator (`docs/agent/PLAN_1026.md`, the last
 section).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
@@ -315,7 +318,7 @@ Builds go on without them while nothing waits on them.
 * **The pull requests**: 902 to 1025 are merged, as #44 to #99, #102 and #103 (985 to 990 from `build-990` as
   #98, 991 to 996 from `build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from
   `build-1025` as #103, both on 2026-12-09 at the operator's word, each with what `main` gained beside the
-  archive before kept). 1026 to 1029 go up from `build-1034` as #104 (2026-12-10, one commit a build, each the
+  archive before kept). 1026 to 1030 go up from `build-1034` as #104 (2026-12-10, one commit a build, each the
   build's released tree with what `main` gained beside 1025's archive kept); a context starts from `main`.
 
 ## Where everything else lives

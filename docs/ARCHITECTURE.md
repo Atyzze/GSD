@@ -1761,6 +1761,24 @@ record's own seeds** (`operations/recorded_seeds.py`, the flag `dex_recorded_see
 `DecisionStore.seeds_for` gives a law of the dex campaign or the verify (`recorded_seeds.reads_a_record`) those seeds,
 lowest first, at a size the record never ran the seeds it ran at most sizes, filled from the campaign's own
 (`job_creation.seeds_of`) where the record ran fewer.
+**A seed runs once, whichever campaign asks** (1030, the push's counting of 944 made general). Runs are made in one
+place, `job_creation.enqueue_simulation_rung`; before a run is made there, `kept_runs.keep` looks for its twin, the
+same law, size, seed and replicate run in another campaign on the same chains (`kept_runs.chains_key`: the law's spec,
+the engine's version, the execution with its multiplier and run policy, the record points), found through the seeds'
+chains (`seed_chains`, its identity index). A twin done and measured at the analysis version is written into the
+campaign that asks as its own (`JobStore.keep_job`, one transaction): the job done with the twin's artifact, its spec
+naming `kept_from`, the artifact's simulation producer, its chains, its measurement, its evidence audit, its analysis
+done and its evidence rebuild queued; no engine runs and the analysis is not run again (the analyzer evicts a run's raw
+body once it is measured). A kept run counts as made, so the decider goes on. A run asked for while its twin is in
+flight is queued and waits for it (`kept_runs.asked`, `JobStore.wait_for_twin`: its `next_attempt_utc` ten minutes
+ahead) while the twin runs or awaits its measurement, and, of two twins only queued, the one the fleet's order serves
+later waits (`kept_runs.served_first` on `modes.here`'s campaigns, then the older), for at most two hours; the
+controller's tick "the kept runs" (`kept_runs.sweep`, once a minute, `ticks.KEPT`) keeps every queued run whose twin
+is now measured and renews the waits, finding twins in flight through the queued and leased jobs and the analysis
+queue alone (`keep_job` and `wait_for_twin` change only a queued job). How often each seed ran: `kept_runs.runs_of` (its jobs, its runs by a successful attempt, those kept,
+the campaigns that asked). A law is put into a campaign one way (`campaign_laws.put`: its normalized spec under its
+fingerprint, in the state named): `register.hold`, `standing_controls`, `push_ladder._held`, `study_design` and
+`study_map._insert`; the proposer admits the laws it draws as drawn, with their lineage and audit sample.
 **The Dex page is the register; the press on the page** (1029). `operations/dex_press.py` is the one press:
 `press` reads each part with `D.read_in`, merges by `D.merge`, keeps prior apart (`prior.total`), classes with centres
 (`with_classes`), writes the dex and says it (`gsd-dex-press-1`: laws, classes, the parts, each later part's classes

@@ -215,7 +215,8 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
     if isinstance(budget_scale, bool) or not isinstance(budget_scale, (int, float)) or budget_scale <= 0:
         raise ValueError("budget_scale must be a positive number")
     budget = int(work_budget(spec, n) * float(budget_scale))
-    created = 0
+    created = kept = 0
+    from graph_scale_dynamics.operations import kept_runs
     for seed in seed_values:
         stage = f"{stage_prefix}_n{n}" + ("" if sweeps_multiplier == 1 else f"_x{sweeps_multiplier}")
         jid = make_job_id(campaign["campaign_id"], candidate["candidate_id"], JobKind.SIMULATE.value,
@@ -226,26 +227,37 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
         execution.update(dict(execution_overrides or {}))
         if float(budget_scale) != 1.0 and isinstance(execution.get("one_shot"), dict):
             execution["one_shot"] = dict(execution["one_shot"], work_budget=budget)
+        job_spec = {"candidate_spec": candidate_spec,
+                    "engine_version": ENGINE_VERSION,
+                    "execution": execution,
+                    "resource_limits": dict(resource_limits
+                                            if resource_limits is not None
+                                            else (spec.get("resource_limits") or {})),
+                    "rung_extension": dict(spec.get("rung_extension") or {}),
+                    "max_attempts": 0 if one_shot is not None else 3, "record_points": 240}
+        priority = int(queue_priority) if queue_priority is not None else n
+        if not sealed and kept_runs.keep(repo, job_id=jid, campaign_id=campaign["campaign_id"],
+                                         law=candidate["candidate_id"], stage=stage, n=n, seed=seed,
+                                         replicate=replicate, spec=job_spec, priority=priority,
+                                         requested_by=requested_by):
+            created += 1
+            kept += 1
+            continue
         if repo.insert_job(
             job_id=jid, campaign_id=campaign["campaign_id"], candidate_id=candidate["candidate_id"],
             kind=JobKind.SIMULATE.value, stage=stage, n=n, seed=seed, replicate=replicate,
-            spec={"candidate_spec": candidate_spec,
-                  "engine_version": ENGINE_VERSION,
-                  "execution": execution,
-                  "resource_limits": dict(resource_limits
-                                          if resource_limits is not None
-                                          else (spec.get("resource_limits") or {})),
-                  "rung_extension": dict(spec.get("rung_extension") or {}),
-                  "max_attempts": 0 if one_shot is not None else 3, "record_points": 240},
-            priority=(int(queue_priority) if queue_priority is not None else n),
-            requested_by=requested_by, sealed=sealed,
+            spec=job_spec, priority=priority, requested_by=requested_by, sealed=sealed,
         ):
             created += 1
+            if not sealed:
+                kept_runs.asked(repo, jid, campaign["campaign_id"], candidate["candidate_id"], n, seed, replicate,
+                                job_spec)
         elif revive_cancelled and repo.requeue_cancelled_job(
                 jid, int(queue_priority) if queue_priority is not None else n):
             created += 1
     if created:
-        log.write("jobs_enqueued", candidate=candidate["candidate_id"][:12], n=n, count=created)
+        log.write("jobs_enqueued", candidate=candidate["candidate_id"][:12], n=n, count=created,
+                  **({"kept": kept} if kept else {}))
     else:
         log.write("enqueue_noop", candidate=candidate["candidate_id"][:12], n=n,
                   note="all requested job ids already exist")

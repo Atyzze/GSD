@@ -384,6 +384,108 @@ class JobStore:
             self.conn.rollback_if_open()
             raise
 
+    def keep_job(self, *, job_id: str, campaign_id: str, candidate_id: str, stage: str, n: int, seed: int,
+                 replicate: int, spec: dict, priority: int, requested_by: str | None, twin_job: str,
+                 analysis_version: str) -> bool:
+        self.begin_transaction(attempts=12)
+        try:
+            if not self.lock_candidate(campaign_id, candidate_id):
+                self.conn.rollback_if_open()
+                return False
+            twin = self.conn.execute(
+                "SELECT job_id,campaign_id,result_artifact FROM jobs WHERE job_id=? AND kind='simulate' "
+                "AND status='done' AND result_artifact IS NOT NULL", (str(twin_job),)).fetchone()
+            measured = None if twin is None else self.conn.execute(
+                "SELECT * FROM measurements WHERE campaign_id=? AND input_artifact=? AND analysis_version=? "
+                "ORDER BY created_utc LIMIT 1",
+                (twin["campaign_id"], twin["result_artifact"], str(analysis_version))).fetchone()
+            if measured is None or str(twin["campaign_id"]) == str(campaign_id):
+                self.conn.rollback_if_open()
+                return False
+            artifact, now = str(twin["result_artifact"]), utc_now()
+            kept = dict(spec, kept_from={"job_id": str(twin["job_id"]), "campaign_id": str(twin["campaign_id"])})
+            held = self.conn.execute("SELECT status FROM jobs WHERE job_id=? FOR UPDATE", (str(job_id),)).fetchone()
+            if held is None:
+                self.conn.execute(
+                    "INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,replicate,graph_ordinal,"
+                    "spec_json,priority,sealed,status,result_artifact,requested_by,created_utc,updated_utc) "
+                    "VALUES(?,?,?,'simulate',?,?,?,?,?,?,?,0,'done',?,?,?,?)",
+                    (str(job_id), str(campaign_id), str(candidate_id), str(stage), int(n),
+                     _validated_persisted_seed(seed), int(replicate), self._next_graph_ordinal(campaign_id),
+                     json.dumps(kept), int(priority), artifact, requested_by, now, now))
+            elif str(held["status"]) == "queued":
+                self.conn.execute(
+                    "UPDATE jobs SET status='done',result_artifact=?,spec_json=?,lease_owner=NULL,"
+                    "lease_expires_utc=NULL,memory_reservation_bytes=0,error=NULL,updated_utc=? "
+                    "WHERE job_id=? AND status='queued'", (artifact, json.dumps(kept), now, str(job_id)))
+            else:
+                self.conn.rollback_if_open()
+                return False
+            self.conn.execute(
+                "INSERT INTO artifact_producers(artifact_hash,job_id,role,created_utc) VALUES(?,?,?,?) "
+                "ON CONFLICT DO NOTHING", (artifact, str(job_id), "simulation", now))
+            chains = self.conn.execute("SELECT * FROM seed_chains WHERE job_id=?", (str(twin["job_id"]),)).fetchone()
+            if chains is not None:
+                self.conn.execute(
+                    "INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,replicate,sweeps_multiplier,"
+                    "execution_key,result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?) "
+                    "ON CONFLICT(job_id) DO NOTHING",
+                    (str(job_id), str(campaign_id), str(candidate_id), int(n), int(seed), int(replicate),
+                     int(chains["sweeps_multiplier"] or 1), chains["execution_key"], artifact, chains["chains_json"],
+                     now))
+            self.conn.execute(
+                "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
+                "metrics_json,curves_artifact,created_utc,probe_seconds_d_s,probe_seconds_d_v,probe_seconds_d_b,"
+                "probe_seconds_d_w) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+                (str(campaign_id), measured["analysis_id"], str(candidate_id), int(n), int(seed),
+                 str(analysis_version), artifact, measured["metrics_json"], measured["curves_artifact"], now,
+                 measured["probe_seconds_d_s"], measured["probe_seconds_d_v"], measured["probe_seconds_d_b"],
+                 measured["probe_seconds_d_w"]))
+            audit = self.conn.execute(
+                "SELECT status,detail_json FROM evidence_audits WHERE campaign_id=? AND artifact_hash=?",
+                (twin["campaign_id"], artifact)).fetchone()
+            if audit is not None:
+                self.conn.execute(
+                    "INSERT INTO evidence_audits(campaign_id,artifact_hash,candidate_id,status,detail_json,"
+                    "audited_utc) VALUES(?,?,?,?,?,?) ON CONFLICT(campaign_id,artifact_hash) DO NOTHING",
+                    (str(campaign_id), artifact, str(candidate_id), audit["status"], audit["detail_json"], now))
+            self.conn.execute(
+                "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
+                "producer_job,priority,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,'done',?,?) "
+                "ON CONFLICT(campaign_id,input_artifact,analysis_version) DO UPDATE SET status='done',"
+                "producer_job=excluded.producer_job,lease_owner=NULL,claim_token=NULL,lease_expires_utc=NULL,"
+                "memory_reservation_bytes=0,next_attempt_utc=NULL,error=NULL,error_class=NULL,"
+                "updated_utc=excluded.updated_utc",
+                (str(campaign_id), artifact, str(analysis_version), str(candidate_id), int(n), int(seed),
+                 str(job_id), int(priority), now, now))
+            revision = self.conn.execute(
+                "SELECT COUNT(*) c,COALESCE(MAX(created_utc),'') newest FROM measurements "
+                "WHERE campaign_id=? AND candidate_id=? AND analysis_version=?",
+                (str(campaign_id), str(candidate_id), str(analysis_version))).fetchone()
+            self.conn.execute(
+                "INSERT INTO candidate_evidence_rebuilds(campaign_id,candidate_id,analysis_version,"
+                "status,requested_measurement_count,requested_newest_utc,created_utc,updated_utc) "
+                "VALUES(?,?,?,'queued',?,?,?,?) "
+                "ON CONFLICT(campaign_id,candidate_id,analysis_version) DO UPDATE SET "
+                "requested_measurement_count=excluded.requested_measurement_count,"
+                "requested_newest_utc=excluded.requested_newest_utc,"
+                "status=CASE WHEN candidate_evidence_rebuilds.status='leased' "
+                "THEN 'leased' ELSE 'queued' END,"
+                "next_attempt_utc=NULL,error=NULL,updated_utc=excluded.updated_utc",
+                (str(campaign_id), str(candidate_id), str(analysis_version), int(revision["c"]),
+                 revision["newest"], now, now))
+            self.conn.execute("COMMIT")
+            return True
+        except Exception:
+            self.conn.rollback_if_open()
+            raise
+
+    def wait_for_twin(self, job_id: str, until_utc: str) -> bool:
+        return self._write(
+            "UPDATE jobs SET next_attempt_utc=? WHERE job_id=? AND status='queued' "
+            "AND (next_attempt_utc IS NULL OR next_attempt_utc<?)",
+            (str(until_utc), str(job_id), str(until_utc)))
+
     def requeue_cancelled_job(self, job_id: str, priority: int) -> bool:
         return self._write(
             "UPDATE jobs SET status='queued',attempts=0,lease_owner=NULL,lease_expires_utc=NULL,"

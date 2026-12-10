@@ -148,12 +148,8 @@ def central_laws(state: dict | None) -> set[str]:
 
 
 def hold(repo, campaign_id: str, spec: dict) -> str:
-    from graph_scale_dynamics.dsl import dsl
-    normalized = dsl.normalize(spec)
-    law = dsl.fingerprint(normalized)
-    repo.insert_candidate(law, str(campaign_id), normalized, normalized["dynamics"]["kind"],
-                          dsl.complexity(normalized), HELD_STATE)
-    return law
+    from graph_scale_dynamics.operations import campaign_laws
+    return campaign_laws.put(repo, campaign_id, spec, HELD_STATE)
 
 
 def is_held(repo, state: dict | None, campaign_id: str, law: str) -> bool:

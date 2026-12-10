@@ -342,6 +342,12 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1030: a seed runs once, whichever campaign asks.** A run whose twin (the same law, size, seed and chains) is
+done and measured in another campaign is written into the campaign that asks as its own, with its chains and its
+measurement, and never run or analysed again; a run asked while its twin is in flight is kept once the twin is measured
+(`kept_runs`, `JobStore.keep_job`); in 190 447 of 466 seeds asked by two campaigns ran the same chains twice. A law is
+put into a campaign one way (`campaign_laws.put`). **Next**: 1031, the blind draw said once.
+
 **Made, 1029: the Dex page is the register, with the merge.** The page says what the register is doing (a dex
 imported and checked, classing, a class's zones explored, the dex exported, a merge), holds the classes of the last
 dex written with each class's centre and bounds, and presses this folder's newest dex with the dexes ticked in the
