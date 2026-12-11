@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.observability import conditions as C
+from graph_scale_dynamics.domain.names import EXPONENTS
 
 CONTRACT = "gsd-universality-1"
 KEY = "universality"
-EXPONENTS = ("d_s", "d_V", "d_w")
 READ_STATES = (C.IS_KEPT, C.IS_ANOTHER, C.IS_LINE)
 FLOOR, SIGMAS = 0.10, 3.0
 

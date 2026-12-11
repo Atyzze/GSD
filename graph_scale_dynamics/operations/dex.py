@@ -15,6 +15,7 @@ from pathlib import Path
 from graph_scale_dynamics.domain.model import utc_now
 
 from graph_scale_dynamics.operations import dex_contracts as DC
+from graph_scale_dynamics.domain.names import ARCHIVE_ENDINGS
 
 CONTRACT = DC.ZONED
 LAWS_FIRST = DC.LAWS_FIRST
@@ -30,7 +31,6 @@ DEX_FILES = (NAME, CHAINS, RUNGS, READINGS, EXECUTIONS, STARTS)
 BUNDLE_FILES = (STUDY, LAWS, FOCUS, BUNDLE_CHAINS, BUNDLE_RUNGS, BUNDLE_REGISTER)
 SEEDING_FILES = (NAME, STUDY, LAWS, FOCUS)
 PREFIX = "dex_"
-ARCHIVE_ENDINGS = (".tar.zst", "_tar.zst")
 TOP = 100
 FOLDER = "export"
 WRITTEN_AS = DC.EACH_START

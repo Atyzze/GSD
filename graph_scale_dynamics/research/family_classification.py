@@ -5,10 +5,10 @@ from graph_scale_dynamics.domain.numeric import parse_finite_number as _finite
 
 from graph_scale_dynamics.measurements.calibration import (
     CALIBRATION_FAMILIES, ladder_tolerance)
+from graph_scale_dynamics.domain.names import PROBES
 
 CLASSIFICATION_CONTRACT = "gsd-family-classification-1"
 
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 
 MIN_COMPARABLE_PROBES = 2
 

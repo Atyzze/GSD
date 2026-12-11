@@ -5,10 +5,10 @@ import math
 import statistics
 from functools import lru_cache
 from pathlib import Path
+from graph_scale_dynamics.domain.names import PROBES
 
 CONTRACT = "gsd-catalogue-2"
 SOURCE = Path(__file__).resolve().parents[1] / "resources" / "catalogue" / "catalogue.json"
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 
 
 @lru_cache(maxsize=1)

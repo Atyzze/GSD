@@ -1,7 +1,7 @@
 from __future__ import annotations
+from graph_scale_dynamics.domain.names import PROBES
 
 CONTRACT = "gsd-dex-claims-2"
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 _PROBES_FROM: dict[tuple, tuple[int, dict]] = {}
 FILLED = [0]
 

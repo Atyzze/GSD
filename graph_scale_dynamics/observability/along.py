@@ -3,9 +3,9 @@ from __future__ import annotations
 import math
 
 from graph_scale_dynamics.domain import chain_list as CL
+from graph_scale_dynamics.domain.names import PROBES
 
 CONTRACT = "gsd-along-1"
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 SIGMAS = 2.0
 
 

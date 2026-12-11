@@ -7,6 +7,7 @@ from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.scheduling.limits import limits, mean_degree_cap_armed, work_budget, work_unit
 from graph_scale_dynamics.scaleflow.one_shot import ONE_SHOT_CONTRACT
 from graph_scale_dynamics.engine.engine import ENGINE_VERSION
+from graph_scale_dynamics.domain.names import TWINS
 
 
 def initial_sweeps_multiplier(spec: dict, n: int) -> int:
@@ -55,7 +56,7 @@ def resolve_given_start(campaign_spec: dict, n, candidate_id: str | None = None,
     return {"family": family, "n": int(n)}
 
 
-RESERVED_START_NAMES = frozenset({"empty", "given"})
+RESERVED_START_NAMES = frozenset(TWINS)
 _START_NAME = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 
 

@@ -7,12 +7,12 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from graph_scale_dynamics.domain.names import ARCHIVE_ENDINGS
 
 CONTRACT = "gsd-imports-2"
 FOLDER = "import"
 INDEX = "import_index.json"
 READ_VERSION = 3
-ARCHIVE_ENDINGS = (".tar.zst", "_tar.zst")
 STUDY = "study.json"
 _OURS: dict = {}
 

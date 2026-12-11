@@ -6,6 +6,7 @@ from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.observability import likeness as L
+from graph_scale_dynamics.domain.names import SHARES as KINETIC
 
 CONTRACT = "gsd-zone-search-9"
 ZONE_CONTRACT = "gsd-zone-1"
@@ -24,7 +25,6 @@ OUTWARD, INWARD = "outward", "inward"
 SIDE_BY_SIDE = 2
 ASIDE = "aside"
 KINETIC_STEP = 0.5
-KINETIC = ("locality", "swap")
 KINETIC_PARAMETERS = ("beta", "locality", "swap")
 SPREAD_PEAK = 2.0
 KNOCKOUTS, MEMBERS, STEPPING, CONFIRMING, DONE = "knockouts", "members", "edges", "confirming", "done"

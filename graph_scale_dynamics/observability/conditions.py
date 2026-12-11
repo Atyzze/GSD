@@ -5,13 +5,12 @@ from functools import lru_cache
 
 from graph_scale_dynamics.observability import catalogue as K
 from graph_scale_dynamics.observability.reading_comparison import sides_of
+from graph_scale_dynamics.domain.names import LATTICES, SPACE_PROBES, TWINS
 
 CONTRACT = "gsd-conditions-1"
 AT_N = 4096
 EARLY_N = 1024
-SPACE_PROBES = ("d_s", "d_V", "d_B")
-TWINS = ("empty", "given")
-ORDER = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
+ORDER = TWINS + LATTICES
 SAID = {"given": "random"}
 UNTOUCHED, THINNED, THICKENED, REWIRED = "untouched", "thinned", "thickened", "rewired"
 BREAKING, IN_PIECES, EMPTIED, FULL, UNREAD = "breaking", "in pieces", "emptied", "full", "unread"

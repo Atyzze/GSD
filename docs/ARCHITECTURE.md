@@ -358,7 +358,8 @@ runs them as one list of chains, the chain from empty first (below, "The engines
 operator, 2026-11-14 18:45 and 18:55) are the chain from empty and the random start's, the only two given no
 structure, of equal weight (`measurements/starts.the_twin_starts`; in the engines' list the chain from empty and a first
 given chain whose start is random, `domain/chain_list.twin_names`); the six lattice starts are given structure and ask
-whether it melts, changes or stays. The word names only this pair. Every chain at the cap ends alone, the chain from empty too; a
+whether it melts, changes or stays (the twins, the six lattices and the four probes are named once, in
+`domain/names.py`, since 1047; the frozen sources keep their own copy). The word names only this pair. Every chain at the cap ends alone, the chain from empty too; a
 chain stopped on request names itself by its start (`in_segment.chain`) and resumes where it stood. The certificate
 (below, "The certificate") counts every chain on its own and compares only the twins, the analysis reads every chain
 alike (below, "Every chain its own readings"), and every given chain's records are kept alike

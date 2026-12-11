@@ -3,11 +3,11 @@ from __future__ import annotations
 from graph_scale_dynamics.domain.numeric import parse_finite_number as _finite
 
 import statistics
+from graph_scale_dynamics.domain.names import PROBES
 
 
 ANCHOR_CONTRACT = "gsd-measured-anchors-1"
 
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 
 MIN_SEEDS_FOR_ANCHOR = 3
 

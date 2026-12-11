@@ -4,8 +4,8 @@ from graph_scale_dynamics.domain.numeric import parse_finite_number as _finite
 
 
 from graph_scale_dynamics.research.family_classification import classify_law
+from graph_scale_dynamics.domain.names import PROBES
 
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 
 
 def place(rungs, *, anchors: dict | None) -> dict | None:

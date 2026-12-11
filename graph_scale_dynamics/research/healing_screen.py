@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 
 from graph_scale_dynamics.research import mender_screen as S
+from graph_scale_dynamics.domain.names import LATTICES
 
 CONTRACT = "gsd-healing-screen-1"
 CRITERION = "healing_screen_criterion.json"
-LATTICES = ("square", "triangular", "cubic", "bcc", "fcc", "tesseract")
 FILLS = "fills"
 WORDS = dict(S.WORDS, **{FILLS: "the whole lattice is filled: its start ends at the cap of mean degree, or holds more "
                                 "other edges than half the lattice's own"})

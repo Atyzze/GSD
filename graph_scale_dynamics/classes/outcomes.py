@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import collections
 import math
+from graph_scale_dynamics.domain.names import EXPONENTS
 
 DIMENSIONS = {1: "periodic_ring", 2: "periodic_square_lattice", 3: "periodic_cubic_lattice",
               4: "periodic_hypercubic_lattice_4d"}
-EXPONENTS = ("d_s", "d_V", "d_w")
 
 
 def references(table: dict | None) -> dict[int, dict[str, dict[int, float]]]:

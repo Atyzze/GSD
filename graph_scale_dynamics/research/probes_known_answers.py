@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
+from graph_scale_dynamics.domain.names import PROBES as EVERY_PROBE
 
-EVERY_PROBE = ("d_s", "d_V", "d_B", "d_w")
 
 
 def build(structure: dict, size, seed: int):

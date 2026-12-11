@@ -5,9 +5,9 @@ import math
 import statistics
 from functools import lru_cache
 from pathlib import Path
+from graph_scale_dynamics.domain.names import PROBES
 
 SOURCE = Path(__file__).resolve().parents[1] / "resources" / "catalogue" / "lexicon.json"
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 REFUSED = "refused"
 
 

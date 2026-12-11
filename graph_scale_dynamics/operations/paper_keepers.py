@@ -1,7 +1,7 @@
 from __future__ import annotations
+from graph_scale_dynamics.domain.names import LATTICES
 
 CONTRACT = "gsd-paper-keepers-1"
-LATTICES = ("square", "triangular", "cubic", "bcc", "fcc", "tesseract")
 N = 256
 STRICT, NEUTRAL, DOWNHILL = "a strict minimum", "level moves", "a move downhill"
 

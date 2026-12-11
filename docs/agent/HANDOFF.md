@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1046
+# Handoff: the state of GSD at build 1047
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-10 23:06: study 191
 closed, its dex `dex_191_2026-12-10T20-07-57Z` validated at 1042 and the operator's last, `dex_191_2026-12-10T22-17-49Z`,
@@ -84,7 +84,7 @@ runs in the writer's process (1042). The classes are merged into behaviours, an 
 and every curve is held out by zone as well as by random folds (1043). The write's first step is eleven timed parts,
 its bar moving through them, the times kept in the dex; an answer above 4 MiB goes compressed (1044). The behaviours' 18 rules grown on dex 191 are committed before 192 is
 read, judged each zone once (`tools/compression_prediction.py`, 1045). Deferring what the early gate would hold, replayed
-on 191, reads the rest only 0.9% of the hours sooner: measured, not adopted (1046). A study is a number (1007): 191, once the heal of
+on 191, reads the rest only 0.9% of the hours sooner: measured, not adopted (1046). The lists of names many modules shared have one home, `domain/names.py` (1047). A study is a number (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
