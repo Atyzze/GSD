@@ -362,6 +362,9 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1046: the early gate deferring, replayed.** On 191: 104 of 2,595 laws queued last (2% of the hours), the
+rest read a median 0.9% sooner, every law read; not worth a change to the fleet's order.
+
 **Made, 1045: the behaviours' rules committed for 192.** 18 rules grown on dex 191, frozen and pinned; C1 and C2
 judged each zone once on 192's own classed laws (`tools/compression_prediction.py`).
 

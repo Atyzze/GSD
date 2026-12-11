@@ -14,6 +14,7 @@ GATE = "early_word"
 KEYS = ("1024", "256 and 1024", "256 and 1024 in its term set")
 SETTINGS = ((20, 0.97), (50, 0.98), (50, 1.0))
 CHOSEN = ("256 and 1024 in its term set", 50, 1.0)
+DEFERRED = ("1024", 50, 0.98)
 MODE = "measured"
 SHOWN_MISSES = 8
 RULE = ("a law's eight words at N=1,024 (and at 256, and its term set: which terms it has and whether it runs at zero "
@@ -82,6 +83,62 @@ def replay(rows: list[dict], *, key: str = CHOSEN[0], hits: int = CHOSEN[1], agr
             "spared": held_seconds / seconds if seconds else 0.0, "misses": misses,
             "missed_classes": len({m["class"] for m in missed if m.get("class") is not None}),
             "hidden_words": len(hidden), "missed": missed[:SHOWN_MISSES]}
+
+
+DEFER_RULE = ("deferring, not holding: a law the gate would hold is queued last instead of never, so every law is read; "
+              "the hours at 4,096 and above are taken as one queue in the study's own order, the laws the gate lets on "
+              "read first in that order and the held ones after them in theirs; a law's reading comes when the hours "
+              "before it and its own are spent; measured only, the fleet's order is not changed")
+SHARES_SEEN = (0.25, 0.5, 0.75)
+
+
+def held_rows(rows: list[dict], *, key: str = CHOSEN[0], hits: int = CHOSEN[1], agree: float = CHOSEN[2]) -> set[int]:
+    tally: dict = collections.defaultdict(collections.Counter)
+    clean: collections.Counter = collections.Counter()
+    held: set[int] = set()
+    for place, row in enumerate(rows):
+        pattern = pattern_of(row, key)
+        counts = tally[pattern]
+        seen = sum(counts.values())
+        told = counts.most_common(1)[0] if counts else (None, 0)
+        settled = seen >= hits and told[1] / seen >= agree
+        if settled and not let_through(row["law"], share_of(clean[pattern])):
+            held.add(place)
+            continue
+        if settled:
+            clean[pattern] = clean[pattern] + 1 if row["late"] == told[0] else 0
+        counts[row["late"]] += 1
+    return held
+
+
+def deferred(rows: list[dict], *, key: str = CHOSEN[0], hits: int = CHOSEN[1], agree: float = CHOSEN[2]) -> dict:
+    import statistics
+    held = held_rows(rows, key=key, hits=hits, agree=agree)
+    total = sum(float(row.get("seconds") or 0) for row in rows)
+    spent, before = 0.0, {}
+    for place, row in enumerate(rows):
+        spent += float(row.get("seconds") or 0)
+        before[place] = spent
+    spent, after = 0.0, {}
+    for place in [place for place in range(len(rows)) if place not in held] + sorted(held):
+        spent += float(rows[place].get("seconds") or 0)
+        after[place] = spent
+    free = [place for place in range(len(rows)) if place not in held]
+    sooner = [(before[place] - after[place]) / total for place in free] if total else []
+
+    def read_by(share: float, when: dict) -> float:
+        return sum(1 for place in free if when[place] <= share * total + 1e-9) / len(free) if free else 0.0
+
+    return {"rule": DEFER_RULE, "key": key, "hits": int(hits), "agree": float(agree), "laws": len(rows),
+            "held": len(held), "let_on": len(free), "every_law_read": len(after) == len(rows),
+            "hours": round(total / 3600.0, 2),
+            "sooner_median": round(statistics.median(sooner), 4) if sooner else 0.0,
+            "sooner_mean": round(statistics.fmean(sooner), 4) if sooner else 0.0,
+            "read_by": {f"{int(share * 100)}%": {"now": round(read_by(share, before), 4),
+                                                 "deferred": round(read_by(share, after), 4)}
+                        for share in SHARES_SEEN},
+            "held_from": round(1.0 - sum(float(rows[place].get("seconds") or 0) for place in held) / total, 4)
+            if total else 1.0}
 
 
 def _words(found: dict | None) -> tuple | None:
@@ -155,7 +212,8 @@ def rows_of_bundle(root) -> list[dict]:
 def reading(rows: list[dict]) -> dict:
     settings = [replay(rows, key=key, hits=hits, agree=agree) for key in KEYS for hits, agree in SETTINGS]
     chosen = next(found for found in settings if (found["key"], found["hits"], found["agree"]) == CHOSEN)
-    found = {"contract": CONTRACT, "mode": MODE, "rule": RULE, "laws": len(rows),
+    later = deferred(rows, key=DEFERRED[0], hits=DEFERRED[1], agree=DEFERRED[2])
+    found = {"contract": CONTRACT, "mode": MODE, "rule": RULE, "laws": len(rows), "deferred": later,
              "settings": [{k: v for k, v in one.items() if k != "missed"} for one in settings], "chosen": chosen,
              "safe": [one["key"] + f" {one['hits']} {one['agree']:.2f}" for one in settings
                       if one["held"] and not one["misses"]]}
@@ -174,11 +232,19 @@ def said(found: dict) -> str:
     text += (f"and missed {one['misses']:,} that read otherwise there"
              + (f", {one['hidden_words']} of their words seen in no law let on" if one["hidden_words"] else "")
              if one["misses"] else "and missed none")
+    later = found.get("deferred") or {}
+    if later.get("held"):
+        half = later["read_by"]["50%"]
+        text += (f"; deferring instead of holding at {later['key']} {later['hits']} {later['agree']:.0%} "
+                 f"({later['held']:,} laws queued last): the laws let on read a median {later['sooner_median']:.0%} "
+                 f"of the hours sooner, {half['deferred']:.0%} of them read in the first half of the hours against "
+                 f"{half['now']:.0%}, every law read")
     return text + "; measured only, the gate holds nothing"
 
 
 def short(found: dict) -> dict:
-    return {key: found.get(key) for key in ("contract", "mode", "rule", "laws", "settings", "chosen", "said", "safe")}
+    return {key: found.get(key) for key in ("contract", "mode", "rule", "laws", "settings", "chosen", "said", "safe",
+                                            "deferred")}
 
 
 def of_dex(dex: dict) -> dict:
@@ -188,6 +254,6 @@ def of_dex(dex: dict) -> dict:
         return {"contract": CONTRACT, "mode": MODE, "failed": f"{type(exc).__name__}: {exc}"[:300]}
 
 
-__all__ = ["CHOSEN", "CONTRACT", "EARLY", "FIRST", "GATE", "KEYS", "LATE", "MODE", "RULE", "SETTINGS",
+__all__ = ["DEFERRED", "DEFER_RULE", "SHARES_SEEN", "deferred", "held_rows", "CHOSEN", "CONTRACT", "EARLY", "FIRST", "GATE", "KEYS", "LATE", "MODE", "RULE", "SETTINGS",
            "SHOWN_MISSES", "let_through", "of_dex", "share_of", "terms_of", "pattern_of", "reading", "replay", "rows_of_bundle", "rows_of_dex",
            "said", "short"]

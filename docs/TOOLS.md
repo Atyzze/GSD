@@ -545,6 +545,12 @@ held laws that read otherwise at 4,096 (misses) and the words no law let on show
 chosen setting. Its let-through is the one rule's die (`gates.die`). The folder's dex carries the reading at every
 write (`dex_written`'s `early_gate`), drawn on the Dex page; measured only, it holds nothing.
 
+Since 1046 it also replays **deferring** (`early_gate.deferred`, `DEFERRED` the words at 1,024, 50 laws, 98% alike):
+a law the gate would hold queued last instead of never, the hours at 4,096 and above one queue in the study's own
+order; it says how much sooner the laws let on are read and that every law is read. On 191's final bundle: 104 of
+2,595 laws queued last (2% of 201 core-hours), the rest read a median 0.9% of the hours sooner, 36% of them read by
+half the hours either way: in 191, deferring buys almost nothing.
+
     python3 tools/early_gate.py <bundle folder or dex>... [--json <file>]   # minutes on 190's bundle (2,936 laws), 12 s on dex 191
 
 ## tools/class_reading.py
