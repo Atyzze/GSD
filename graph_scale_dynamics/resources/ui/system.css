@@ -386,7 +386,9 @@ th { white-space: nowrap; overflow-wrap: normal; }
 #calibAtlas{max-width:100%}
 .calib-margins td:last-child{white-space:normal;text-align:left;min-width:24em}
 .study-live td{background:color-mix(in srgb,var(--blue) 7%,var(--panel))}
-.study-live-camp{display:grid;grid-template-columns:2.4em minmax(120px,200px) minmax(0,1fr);gap:10px;align-items:center;margin:3px 0}
+.study-live-camp{display:grid;grid-template-columns:minmax(2.4em,max-content) minmax(120px,200px) minmax(0,1fr);gap:10px;align-items:center;margin:3px 0}
+.study-live-camp.map-dex-writing{grid-template-columns:minmax(2.4em,max-content) minmax(120px,200px) minmax(0,1fr) max-content}
+.study-live-camp>button{justify-self:end;white-space:nowrap}
 .study-bar{display:block;height:8px;border-radius:4px;background:var(--panel2);border:1px solid var(--line2);overflow:hidden}
 .study-bar i{display:block;height:100%;background:var(--blue)}
 .study-bar.complete i,.study-bar.unchanged i{background:var(--green)}

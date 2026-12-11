@@ -1,7 +1,8 @@
-# Handoff: the state of GSD at build 1040
+# Handoff: the state of GSD at build 1041
 
-What is true now, for a context that has just opened this archive (the host's state as of 2026-12-10 18:18: study 191
-on 1038, its dex written again on 1039, then study 192 started; the road from here is `docs/agent/PLAN_1040.md`). Each fact has one home; the last section says where.
+What is true now, for a context that has just opened this archive (the host's state as of 2026-12-10 20:03: study 191
+on 1040, its dex held unwritten since 17:04 by a claim 1038 left, which 1041 frees; study 192 waits for that dex; the
+road from here is `docs/agent/PLAN_1040.md`). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
@@ -77,13 +78,14 @@ operator's actions on a lane of their own, a slot held only for the work and eve
 the overview rebuilds taking turns (1036). One event stream from the API for every browser; a full door refuses at
 once (1037). A class's own campaigns rest once their laws are decided, nothing is queued and the focus has moved
 on, and wake when work is put into them (1038). A folder's dex is written in a process of its own, and a law
-with no class number runs in the shared campaigns; the dashboard measures itself (1039). A study is a number (1007): 191, once the heal of
+with no class number runs in the shared campaigns; the dashboard measures itself (1039). A claim that names no
+process holds no write: it is set aside at once (1041). A study is a number (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
-**What runs** (the host as of 2026-12-10 18:18): study 191 on 1038 in `/data/projects/GSD/191/main`, its bundle of
-16:48 (`study_191_2026-12-10T16-48-31Z`) and dex of 15:39 its latest; its dex written again on 1039, then 192 started
-in a new folder (`docs/OPERATIONS.md`, "Study 192"). 190, 188 and 187 stopped (187's folder kept); 189 on 998.
+**What runs** (the host as of 2026-12-10 20:03): study 191 on 1040 in `/data/projects/GSD/191/main`, its bundle of
+16:48 (`study_191_2026-12-10T16-48-31Z`) and dex of 15:39 its latest; its dex written again on 1041 (a claim 1038 left
+held every write on 1039 and 1040), then 192 started in a new folder (`docs/OPERATIONS.md`, "Study 192"). 190, 188 and 187 stopped (187's folder kept); 189 on 998.
 
 **The plan from here: `docs/agent/PLAN_1031.md`** (approved 2026-12-09 21:16, "Continue as recommended. The 4 builds
 as described here."): 1031 191 closed and every dex in contract 4 (made); 1032 the compression reading; 1033 the

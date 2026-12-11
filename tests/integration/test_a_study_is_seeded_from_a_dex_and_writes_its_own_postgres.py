@@ -124,6 +124,23 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
                                                                        if (root / D_LOG).exists() else None)
         assert D.written(repo)["path"] != before and D.written(repo)["why"] == "written in a process of its own", (
             "the writer process wrote the folder's dex and its record")
+        repo.set_flag(D.WRITING, json.dumps({"step": "own", "index": 1, "of": len(D.WRITE_STEPS),
+                                             "words": dict(D.WRITE_STEPS)["own"], "started": time.time() - 3 * 3600,
+                                             "utc": "2026-12-10T16:04:39Z", "done": {}}, sort_keys=True))
+        assert D.writing_now(repo) is None and D.write_failed(repo)["no_process"], (
+            "a claim that names no process, as the builds before 1039 left one, holds no write")
+        before = D.written(repo)["path"]
+        time.sleep(1.1)
+        pressed = focus_route.write_dex(repo, root, open_repo=lambda: None)
+        assert "already" not in pressed and D.writing_now(repo)["pid"] == pressed["by"]["pid"]
+        ends = time.monotonic() + 240
+        while D.writing_now(repo) is not None and time.monotonic() < ends:
+            time.sleep(0.5)
+        failed = D.write_failed(repo) or {}
+        assert D.writing_now(repo) is None and not failed.get("why"), (failed, (root / D_LOG).read_text()[-2000:]
+                                                                       if (root / D_LOG).exists() else None)
+        assert D.written(repo)["path"] != before and D.written(repo)["why"] == "written on the Dex page", (
+            "the press wrote the folder's dex past the claim that named no process")
         assert focus_route.answer(repo)["dex"]["folder"] == str(root / D.FOLDER)
 
 

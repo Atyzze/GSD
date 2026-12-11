@@ -1332,6 +1332,10 @@ def ended_unfinished(repo) -> dict | None:
     if not found or not dex_writer.gone(found):
         return None
     where = f"step {found.get('index')} of {found.get('of')}" + (f", {found['part']}" if found.get("part") else "")
+    if dex_writer.names_no_process(found):
+        return {"at": float(found.get("started") or 0.0), "no_process": True,
+                "why": f"a write claimed at {where} named no process (a claim from before a dex was written in a "
+                       f"process of its own), so nothing could end it: set aside, never finished"}
     return {"at": float(found.get("started") or 0.0), "why": f"the write stopped at {where}, its process "
                                                               f"(pid {found.get('pid')}) gone before it finished"}
 

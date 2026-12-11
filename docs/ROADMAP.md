@@ -362,6 +362,10 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1041: 191's dex written again.** A claim that names no process (1038's, from 17:04) held every write on 1039
+and 1040 until four hours old; it now holds nothing. The Dex page's progress rows keep their label and button apart.
+The road moves one build on: the packing probe is 1042.
+
 **Made, 1040: the handover, documents only.** The road from 1041 (`docs/agent/PLAN_1040.md`): the packing probe as the
 operator chose it on 2026-12-10, 192's first reading, the science of `PLAN_1035.md` from its 1036, then the cleaning
 road; the two handovers of 2026-12-06 read against the tree, what they left said there and in

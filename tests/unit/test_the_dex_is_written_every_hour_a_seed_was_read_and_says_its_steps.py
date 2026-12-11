@@ -175,3 +175,59 @@ def test_a_write_says_the_part_of_its_step_it_is_in(monkeypatch, tmp_path):
         dex.write_folder(repo, tmp_path, blobs=None)
     assert seen[0] == "the rungs of 3 campaigns" and list(seen[1]) == ["the rungs of 3 campaigns"]
     assert dex.writing(repo) is None, "the claim ends with the write, failed or not"
+
+
+def _claim_naming_no_process(started: float) -> str:
+    return json.dumps({"step": "own", "index": 1, "of": len(dex.WRITE_STEPS), "words": dict(dex.WRITE_STEPS)["own"],
+                       "started": started, "utc": "2026-12-10T16:04:39Z", "done": {}}, sort_keys=True)
+
+
+def test_a_claim_that_names_no_process_holds_no_write(monkeypatch, tmp_path):
+    import time
+
+    from graph_scale_dynamics.operations import dex_writer
+    from graph_scale_dynamics.services.api import focus_route
+    repo = _Repo(seeds=0)
+    repo.db_target = "folder"
+    repo.flags[dex.WRITING] = _claim_naming_no_process(time.time() - 3 * 3600)
+    assert dex.writing_now(repo) is None, "a claim with no process to ask is not a write under way"
+    failed = dex.write_failed(repo)
+    assert failed["no_process"] is True and "named no process" in failed["why"] and "set aside" in failed["why"]
+    assert "step 1 of 3" in failed["why"]
+    children: list = []
+    monkeypatch.setattr(dex_writer, "start", _writer_like(children))
+    try:
+        started = focus_route.write_dex(repo, tmp_path, open_repo=object)
+        assert "already" not in started and started["by"]["pid"] == children[0].pid, (
+            "the page's press starts a writer of its own at once")
+        assert dex.writing_now(repo)["pid"] == children[0].pid and dex.write_failed(repo) is None
+    finally:
+        for child in children:
+            child.kill()
+
+
+def test_the_hourly_write_is_not_held_by_a_claim_that_names_no_process(folder, monkeypatch, tmp_path):
+    repo = _Repo(seeds=40)
+    now = 5 * dex.EVERY_SECONDS
+    monkeypatch.setattr(dex, "written", lambda _repo: {"at": 0.0, "seeds": 37})
+    repo.flags[dex.WRITING] = _claim_naming_no_process(now - 3 * 3600)
+    assert dex.keep(repo, tmp_path, blobs=None, now=now) == tmp_path
+    assert folder == ["an hour since the last, 3 seeds read since"]
+
+
+def test_stop_and_write_again_replaces_a_claim_that_names_no_process(monkeypatch, tmp_path):
+    import time
+
+    from graph_scale_dynamics.operations import dex_writer
+    from graph_scale_dynamics.services.api import focus_route
+    repo = _Repo(seeds=0)
+    repo.db_target = "folder"
+    repo.flags[dex.WRITING] = _claim_naming_no_process(time.time() - 60)
+    children: list = []
+    monkeypatch.setattr(dex_writer, "start", _writer_like(children))
+    try:
+        again = focus_route.write_dex(repo, tmp_path, open_repo=object, again=True)
+        assert again["by"]["pid"] == children[0].pid, "never 'a process this page cannot stop (pid None on None)'"
+    finally:
+        for child in children:
+            child.kill()

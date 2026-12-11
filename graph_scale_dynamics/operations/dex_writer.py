@@ -33,9 +33,15 @@ def _state(pid: int) -> str | None:
     return stat[stat.rindex(")") + 2:].split()[0] if ")" in stat else None
 
 
+def names_no_process(found: dict | None) -> bool:
+    return isinstance(found, dict) and not isinstance(found.get("pid"), int)
+
+
 def gone(found: dict | None) -> bool:
-    if not isinstance(found, dict) or not isinstance(found.get("pid"), int):
+    if not isinstance(found, dict):
         return False
+    if names_no_process(found):
+        return True
     if found.get("host") != socket.gethostname():
         return False
     state = _state(found["pid"])

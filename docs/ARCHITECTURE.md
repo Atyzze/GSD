@@ -2754,7 +2754,9 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
 Dex page's press and the controller's hourly turn start it and go on; its claim (`dex.WRITING`) names the process
 (pid, host, start), so a claim whose process is gone is free at once (`dex_writer.gone`, `dex.ended_unfinished`),
 and it says the part of its step it is in (`dex.part`). Until 1039 the page's press wrote in a thread of the API
-process and the controller inline, the claim naming no process and lapsing after four hours.
+process and the controller inline, the claim naming no process and lapsing after four hours; since 1041 such a claim
+holds nothing (`dex_writer.names_no_process`): with no process to ask, it is set aside at once and said as a write that
+never finished, so a claim a build before 1039 left in the folder's database no longer holds every write for four hours.
   **The dashboard measures itself** (1039, `services/dashboard_record.py`): the door times each request it answers
   (from the request read to the answer sent) by route, its ids taken out; each process writes a row a minute (CPU in
   cores, resident memory, threads, its door, and each route's count, 4xx, 5xx, median, p99 and slowest), the web's
