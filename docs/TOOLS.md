@@ -375,6 +375,39 @@ cores on the Rust engine); judged: `docs/readings/damaged_torus_1_judged.md` (D1
     python3 tools/damaged_torus.py run --out <runs.json> [--jobs 2]
     python3 tools/damaged_torus.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
 
+## tools/load_dashboard.py
+
+The dashboard under load (1036, `gsd-load-dashboard-1`; the operator, 2026-12-10, a room of a few dozen viewers). It
+runs the dashboard's own web and API servers in one process over a timed stand-in database (an overview snapshot
+1.2 s, a query 25 ms, a connection 5 ms, a landscape 20 s, a work event every 2 s, the study's scan 2 s; each a flag
+or `TIMINGS`), and drives `--viewers` browsers of six connections each, `--tabs` tabs a browser sharing one event
+stream and polling as the pages do while shown (`--hidden` of them hidden), with the operator pressing make the study
+bundle every `--press-every` seconds (0 for never). It says for each route how often it was asked and answered, its
+median, 99th percentile and slowest time and its refusals, after the first quarter of the run; the stand-in's queries a
+minute and the part of them made on a request's own thread (`in_requests_per_minute`, 0 when every viewer reads a
+snapshot); and the API's `/api/capacity` at the end. The sandbox's numbers are the sandbox's: on the research host the
+database is slower and the fleet beside it. Since 1039 (`gsd-load-dashboard-2`) every browser opens at once and the
+first quarter is said apart (`opening`); `servers` is the servers' process's CPU in cores and its memory over the
+counted part; the press's database work, on the operator's lane, is no viewer's; and `judge` (`--judge`, exit 1 with
+each miss) holds a run to `TARGET`: the header, the reports' status and the landscape under 300 ms at p99, the opening's
+pages under 2 s, no request lost or answered 5xx, the press within 2 s, at most one core, no viewer's request on the
+database and, given a run at one viewer, the database work within 5% of it. The capacity lane is two of its runs.
+
+    python3 tools/load_dashboard.py [--viewers 10] [--tabs 3] [--hidden 0] [--seconds 60] [--press-every 8] [--out <file>] [--judge]
+
+## tools/dashboard_soak_reading.py
+
+The dashboard's soak read from a study bundle (1039, contract `gsd-dashboard-soak-1`): the bundle's
+`dashboard_record.jsonl`, the dashboard's own record (a row a minute for the API and the web,
+`services/dashboard_record.py`), over its latest stretch without a restart, judged against the target of
+`docs/agent/PLAN_DASHBOARD.md`: every minute at most one core for the two processes, every minute's header p99 under
+300 ms as the web answered it, no server error, the press within 2 s, each process's memory within 5% from the first
+minute to the last (judged only over four hours or more); with the door's refusals, the most event streams and the
+fleet's runs finished and CPU-hours an hour beside it (`tables/runs.ndjson.gz`). It says "holds the target", "holds so
+far" (shorter than four hours) or "misses the target" with each miss. A bundle made before 1039 has no record.
+
+    python3 tools/dashboard_soak_reading.py <bundle or its folder> [--json <file>]
+
 ## tools/mender_screen.py
 
 The parked keepers tested for mending (926, contract `gsd-mender-screen-1`; criterion
@@ -476,7 +509,28 @@ laws per rule; and the same for each start's word alone. `--one-a-zone` reads on
 where classed, so a searched zone's points, near copies of one law, count once. The folder's dex carries the reading
 at every write (`dex_written`'s `compression`), drawn under the classes on the Dex page.
 
-    python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--most 48] [--json <file>]   # 13 s on dex 191
+Since 1043 it also says the classes held out **by zone** (`compression.zone_folds`: five folds of whole zones, so a
+searched zone's near copies are never both grown on and held out) and the **behaviours** (`compression.behaviours`:
+classes that agree on every start both read, `unsettled` and `refused` agreeing with any word), with their own curve
+held out both ways and each behaviour's classes and words (`--behaviours <n>` lists the largest). On dex
+`dex_191_2026-12-10T22-17-49Z`: 290 classed laws in 57 classes, held out by zone (108 zones, the largest 53 laws) 43% at
+best; 33 behaviours (11 of one, none read two ways), held out by zone 69% with 18 rules.
+
+    python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--behaviours 12] [--most 48] [--json <file>]   # 13 s on dex 191
+
+## tools/compression_prediction.py
+
+The behaviours' rules committed before study 192 is read (1045, `research/compression.py`'s `frozen`, `told_by`,
+`agreeing`, `judged`; criterion `graph_scale_dynamics/resources/readings/study_192_behaviour_rules_criterion.json`,
+contract `gsd-behaviour-rules-criterion-1`). `freeze` grows the behaviours' tree on a dex and writes it, its 18 rules
+named by the law numbers they read, beside its predictions: C1, of 192's classed laws dex 191 does not hold, in zones
+whose words agree with a behaviour of dex 191 (an unread or unknown start agreeing with any word), each zone once,
+the rules tell at least 35%; C2, at least 15 points more than dex 191's most common behaviour alone (on dex 191 held
+out by zone, each zone once: 38.5% to 49.7% over the five folds, the most common 0% to 15.6%). `read` judges them on a
+dex, from ten zones; `--with-trained` judges the rules' own laws too (83% of dex 191's laws, 60% of its zones).
+
+    python3 tools/compression_prediction.py read <the dex of 192's folder> [--json <file>]
+    python3 tools/compression_prediction.py freeze <dex> --rules 18 --write   # done once, at 1045: never again for 192
 
 ## tools/early_gate.py
 
@@ -490,6 +544,12 @@ setting (laws to settle a pattern, the share alike) the laws the gate would have
 held laws that read otherwise at 4,096 (misses) and the words no law let on showed (hidden), with the misses of the
 chosen setting. Its let-through is the one rule's die (`gates.die`). The folder's dex carries the reading at every
 write (`dex_written`'s `early_gate`), drawn on the Dex page; measured only, it holds nothing.
+
+Since 1046 it also replays **deferring** (`early_gate.deferred`, `DEFERRED` the words at 1,024, 50 laws, 98% alike):
+a law the gate would hold queued last instead of never, the hours at 4,096 and above one queue in the study's own
+order; it says how much sooner the laws let on are read and that every law is read. On 191's final bundle: 104 of
+2,595 laws queued last (2% of 201 core-hours), the rest read a median 0.9% of the hours sooner, 36% of them read by
+half the hours either way: in 191, deferring buys almost nothing.
 
     python3 tools/early_gate.py <bundle folder or dex>... [--json <file>]   # minutes on 190's bundle (2,936 laws), 12 s on dex 191
 
@@ -1112,7 +1172,8 @@ takes every law as confirmed, as a fresh study will find them if no chain differ
 19:33Z it reads, with every law confirmed, 29 laws within 0.1 of S176-C12-G100 (45 of its term set) ahead of 28 within
 0.1 of S177-C12-G1015 (34) and 25 of S176-C11-G4 (31), three standing controls left out.
 
-`register` (918) reads a dex as the register of zones (`operations/register.py`): how many zones of each status
+`register` names each law the dex holds back with where it came from and why (1042, `held_back.held`, each with its
+spec). `register` (918) reads a dex as the register of zones (`operations/register.py`): how many zones of each status
 hold how many laws, the readings by size with how many the folder that wrote it ran and how many it imported, how
 the dex it read in was taken, then the zones by their deepest reading (status, laws, readings, whether verified
 there and how, its central law or first code, its class and the class found for it) and the outcomes and classes
@@ -1764,6 +1825,11 @@ The test lanes with consistent resource bounds; `tools/gate.py` and the release 
 
     python3 tools/test_suite.py --lane all --require-postgres --shards auto
     python3 tools/test_suite.py --lane fast --require-postgres [--changed-since <rev>]
+    python3 tools/test_suite.py --lane capacity        # the dashboard against its target, alone (1039, 3 minutes)
+
+The capacity lane (`tests/capacity`, outside `testpaths`, so no other lane collects it) drives
+`tools/load_dashboard.py` at the target of `docs/agent/PLAN_DASHBOARD.md`; the release runs it alone after the full
+lane, since it measures the servers' CPU, and stamps its line beside the full lane's.
 
 The fast lane selects the tests that import a changed file, or start it: a module after `"-m"`, every module name a
 file holds when it starts one by a name in a variable (as `main.py` starts the services), and a file of the tree right

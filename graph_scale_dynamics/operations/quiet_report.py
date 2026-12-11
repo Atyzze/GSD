@@ -125,8 +125,9 @@ def _campaign_order(campaign_id: str):
 
 def reportable(repo) -> list[str]:
     from graph_scale_dynamics.operations import campaign_control as control
-    return sorted((str(row["campaign_id"]) for row in repo.active_campaigns()
-                   if control.focus_problem(repo, row) is None), key=_campaign_order)
+    from graph_scale_dynamics.operations import class_rest, focus
+    found = {str(row["campaign_id"]) for row in repo.active_campaigns() if control.focus_problem(repo, row) is None}
+    return sorted(found | set(class_rest.resting(repo, focus.load(repo))), key=_campaign_order)
 
 
 def start(repo, campaign_id: str | None = None, *, report_base=None, db: str | None = None,

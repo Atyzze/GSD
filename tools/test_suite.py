@@ -30,6 +30,7 @@ LANES = {
                 "tests/unit/test_candidate_smoke.py",
                 "tests/unit/test_layout_check.py",
                 "tests/unit/test_the_study_explorer_in_a_browser.py"],
+    "capacity": ["tests/capacity"],
 }
 
 ALLOWED_SKIPS: dict[str, str] = {}

@@ -48,12 +48,15 @@ def test_a_class_s_first_law_makes_its_own_campaigns_and_keeps_where_it_was_foun
     assert len(made) == 2 and state["campaigns"]["N"] == "13", "a second law of the class runs in the same campaigns"
 
     focus.class_campaigns(repo, state, "cccc3", "7")
-    key = "the class of S9-C7-cccc"
-    assert state["class_campaigns"][key]["campaigns"] == {"N": "15", "S": "16"} and state["campaigns"]["S"] == "16", (
-        "a law with no class number yet is held under its own label until it has one")
-    assert focus.every_campaign(state) == ["15", "16", "20", "11", "12", "13", "14"]
-    assert focus.earlier_classes(state) == ["11", "12", "13", "14"], "the classes not in focus, their runs set behind"
-    assert [e["class_campaigns"] for e in state["events"]] == ["C4", key]
+    assert len(made) == 2 and set(state["class_campaigns"]) == {focus.SHARED, "C4"}, (
+        "a law with no class number yet makes no campaigns: one set of campaigns a class, never one a law")
+    assert state["campaigns"] == {"N": "11", "S": "12", "D": "20"} and state[focus.IN_FOCUS] is None, (
+        "it runs in the shared campaigns until its class is known")
+    assert focus.every_campaign(state) == ["11", "12", "20", "13", "14"]
+    assert focus.earlier_classes(state) == ["13", "14"], "the classes not in focus, their runs set behind"
+    assert [e["class_campaigns"] for e in state["events"]] == ["C4"]
+    from graph_scale_dynamics.operations import class_rest
+    assert class_rest.may_rest(state) == {"13", "14"}, "the class out of focus may rest; the shared campaigns never"
 
 
 def test_a_repo_that_makes_no_campaigns_leaves_the_focus_as_it_is():

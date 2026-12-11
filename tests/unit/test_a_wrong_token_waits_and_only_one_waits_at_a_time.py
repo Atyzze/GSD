@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import json
 import threading
@@ -138,7 +139,7 @@ def api(monkeypatch, tmp_path: Path):
     handler = api_main.build_handler("unused", str(tmp_path / "blobs"), TOKEN, 0, snapshot_tmp=tmp_path / "tmp",
                                      calibration_root=tmp_path / "calibration", repository_root=tmp_path,
                                      internal_token="internal")
-    server = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield server.server_address[1]
     server.shutdown()
@@ -200,9 +201,9 @@ def test_the_web_process_waits_for_a_held_token_longer_than_for_a_viewer(monkeyp
     monkeypatch.setattr(api_main, "Repo", _Repo)
     monkeypatch.setattr(admin_link, "_said", lambda _line: None)
     monkeypatch.setenv("GSD_WEB_API_TIMEOUT_SECONDS", "0.5")
-    api = api_main.ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
+    api = ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
         "unused", str(tmp_path), TOKEN, 8765, bind_host="127.0.0.1"))
-    web = web_main.ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
+    web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="0.0.0.0",
         allowed_hosts=("snekpas.nl",), base_path="", report_root=None))
     for server in (api, web):

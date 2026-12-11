@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 import math
+from graph_scale_dynamics.domain.names import LATTICES, TWINS
 
 CONTRACT = "gsd-compressed-classes-1"
-LATTICES = ("square", "triangular", "cubic", "bcc", "fcc", "tesseract")
-TWINS = ("empty", "given")
 MAKES_A_LINE, CHANGES, TO_A_LINE, KEEPS, NOTHING = ("makes a line", "changes a lattice", "turns a lattice into a line",
                                                     "keeps a lattice", "keeps nothing")
 SMALL_WORLD, IN_PIECES, OTHER_DARK = "a random graph at its degree", "in pieces", "unread otherwise"

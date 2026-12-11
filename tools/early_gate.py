@@ -38,6 +38,14 @@ def main(argv=None) -> int:
             print(f"  {one['key']:>12} {one['hits']:>3} laws {one['agree']:.0%} alike: held {one['held']:>5,} "
                   f"({one['held_share']:.0%}), {one['spared']:.0%} of the hours spared, {one['misses']:>3} missed, "
                   f"{one['hidden_words']} words hidden")
+        later = reading.get("deferred") or {}
+        if later:
+            print(f"  deferring at {later['key']} {later['hits']} {later['agree']:.0%}: {later['held']:,} of {later['laws']:,} "
+                  f"laws queued last, {later['hours']:,} core-hours at 4,096 and above; the {later['let_on']:,} let on read "
+                  f"{later['sooner_median']:.1%} of the hours sooner (median), {later['sooner_mean']:.1%} (mean)")
+            for share, seen in later["read_by"].items():
+                print(f"    by {share} of the hours: {seen['now']:.0%} of them read in the study's order, "
+                      f"{seen['deferred']:.0%} deferring")
         for miss in reading["chosen"]["missed"]:
             print(f"  missed {miss['law'][:16]}: told {'|'.join(miss['told'])}; read {'|'.join(miss['read'])}")
     if args.json:

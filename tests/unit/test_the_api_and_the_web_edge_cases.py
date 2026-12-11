@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import json
 import threading
@@ -26,9 +27,9 @@ def test_the_access_file_keeps_only_the_dashboard_s_words_and_so_many_keys():
 def servers(tmp_path):
     from graph_scale_dynamics.services.api import main as api_main
     from graph_scale_dynamics.services.web import main as web_main
-    api = api_main.ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
+    api = ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
         "unused", str(tmp_path), "token", 8765, bind_host="127.0.0.1"))
-    web = web_main.ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
+    web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1",
         allowed_hosts=(), base_path="", report_root=None))
     for server in (api, web):
@@ -120,7 +121,7 @@ def test_a_500_names_its_exception_only_to_a_request_that_carries_the_admin_toke
             pass
 
     api = ThreadingHTTPServer(("127.0.0.1", 0), Failing)
-    web = web_main.ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
+    web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1",
         allowed_hosts=(), base_path="", report_root=None))
     for server in (api, web):

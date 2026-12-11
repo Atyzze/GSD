@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import hashlib
 import http.client
 import json
@@ -358,7 +359,7 @@ def test_an_admin_route_requires_the_token_from_loopback_and_sets_hardening_head
     monkeypatch.setattr(api_main, "Repo", FakeRepo)
     token = "secret-token"
     handler = api_main.build_handler("unused", str(tmp_path), token, 0)
-    server = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     headers = {"Content-Type": "application/json"}
@@ -403,7 +404,7 @@ def test_a_failed_change_from_the_campaigns_page_answers_with_what_failed(monkey
     monkeypatch.setattr(api_main.campaign_manager, "handle", failing)
     token = "secret-token"
     handler = api_main.build_handler("unused", str(tmp_path), token, 0)
-    server = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -565,7 +566,7 @@ def test_wildcard_bound_dashboard_requires_actual_loopback_and_capability(monkey
         "unused", str(tmp_path), token, 8765,
         bind_host="0.0.0.0",
     )
-    server = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -621,7 +622,7 @@ def test_a_page_without_the_admin_token_never_pauses_the_fleet(monkeypatch, tmp_
         "unused", str(tmp_path), token, 8765, bind_host="0.0.0.0",
         allowed_hosts=("snekpas.nl",), base_path="/research",
     )
-    server = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -666,7 +667,7 @@ def test_same_host_reverse_proxy_cannot_make_server_disclose_admin_token(monkeyp
         "unused", str(tmp_path), token, 0, bind_host="0.0.0.0",
         allowed_hosts=("proxy.example",), base_path="/research",
     )
-    server = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:

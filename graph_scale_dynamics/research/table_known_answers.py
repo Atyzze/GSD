@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import statistics
+from graph_scale_dynamics.domain.names import PROBES
 
 CONTRACT = "gsd-table-known-answers-1"
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 FOR_ITS_BALLS = ("EXPONENTIAL_GROWTH", "GROWTH_UNDECIDED", "GROWTH_UNEVEN")
 BY_THE_TABLE = "this table's own cells"
 ITS_SEEDS_MAY_BE_REFUSED_FOR_THEIR_BALLS = ("uniform_random_tree",)

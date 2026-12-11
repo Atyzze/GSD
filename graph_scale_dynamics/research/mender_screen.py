@@ -6,6 +6,7 @@ import copy
 import json
 import random
 from pathlib import Path
+from graph_scale_dynamics.domain.names import PROBED
 
 CONTRACT = "gsd-mender-screen-1"
 CRITERION = "mender_screen_criterion.json"
@@ -20,7 +21,6 @@ WORDS = {MENDS: "the edges put in are gone, the edges taken out are back, and it
          COLLAPSES: "the damage took more than half of the lattice with it",
          LOSES: "the whole lattice is not kept edge for edge at this length, damaged or not"}
 ORDER = (MENDS, CLEARS, EASES, FROZEN, SPREADS, COLLAPSES, LOSES)
-PROBED = ("local_d_s", "half_volume_radius", "giant_fraction")
 
 
 def _pair(a: int, b: int) -> tuple[int, int]:

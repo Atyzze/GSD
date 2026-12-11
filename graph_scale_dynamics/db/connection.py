@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import time
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import parse_qsl, quote, urlencode, urlparse, urlsplit, urlunsplit
@@ -17,6 +18,7 @@ LOCAL_POSTGRES_ENV = PROJECT_ROOT / ".env.postgres"
 POSTGRES_INSTANCE_HELPER = PROJECT_ROOT / "tools" / "postgres_instance.py"
 INTERNAL_POSTGRES_READY = "GSD_INTERNAL_POSTGRES_READY"
 _POSTGRES_ENSURED = False
+STATEMENT_TIMEOUT_MS: ContextVar[int | None] = ContextVar("gsd_statement_timeout_ms", default=None)
 
 def _read_local_postgres_env() -> dict[str, str]:
     if not LOCAL_POSTGRES_ENV.is_file():
@@ -367,7 +369,8 @@ class PostgresConnection:
         try:
             lock_ms = max(100, int(os.environ.get("GSD_DATABASE_LOCK_TIMEOUT_MS", "10000")))
             statement_ms = max(
-                1000, int(os.environ.get("GSD_DATABASE_STATEMENT_TIMEOUT_MS", "300000"))
+                1000, int(STATEMENT_TIMEOUT_MS.get()
+                          or os.environ.get("GSD_DATABASE_STATEMENT_TIMEOUT_MS", "300000"))
             )
             idle_ms = max(
                 1000, int(os.environ.get("GSD_DATABASE_IDLE_TX_TIMEOUT_MS", "120000"))
@@ -648,4 +651,7 @@ def split_sql_script(script: str) -> list[str]:
 
 
 def connect_database(target: str | Path | None = None) -> PostgresConnection:
-    return PostgresConnection(resolve_target(target))
+    resolved = resolve_target(target)
+    from graph_scale_dynamics.db.pool import pooled_for
+    lent = pooled_for(resolved)
+    return lent if lent is not None else PostgresConnection(resolved)

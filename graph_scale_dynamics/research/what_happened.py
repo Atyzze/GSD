@@ -4,9 +4,9 @@ import math
 from collections import Counter
 
 from graph_scale_dynamics.domain import chain_list as CL
+from graph_scale_dynamics.domain.names import SIGNS
 
 STORY_CONTRACT = "what-happened-1"
-SIGNS = ("neg", "zero", "pos")
 MOTION_SHARE = 0.5
 
 

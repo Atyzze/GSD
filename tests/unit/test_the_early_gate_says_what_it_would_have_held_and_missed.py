@@ -96,3 +96,25 @@ def test_the_term_set_splits_laws_of_one_word_by_the_terms_they_have():
     found = G.replay(laid, key=G.KEYS[2], hits=50, agree=0.98)
     assert found["misses"] == 0
     assert found["patterns"] == 2
+
+
+def test_deferring_reads_every_law_and_the_laws_no_pattern_predicts_sooner():
+    laid = rows(200, DARK, DARK)
+    for row in laid[100:200:2]:
+        row["early"], row["late"] = LINE, LINE
+    later = G.deferred(laid, key=G.KEYS[0], hits=50, agree=0.98)
+    held = G.held_rows(laid, key=G.KEYS[0], hits=50, agree=0.98)
+    assert later["held"] == len(held) > 0 and later["let_on"] == 200 - len(held) and later["every_law_read"]
+    assert later["hours"] == round(2000.0 / 3600.0, 2)
+    assert later["sooner_mean"] > 0 and later["sooner_median"] >= 0, "a law let on never waits behind a held one"
+    half = later["read_by"]["50%"]
+    assert half["deferred"] >= half["now"]
+    assert later["held_from"] == round(1.0 - 10.0 * len(held) / 2000.0, 4)
+    assert G.held_rows(laid, key=G.KEYS[0], hits=50, agree=0.98) == held, "the same laws a replay would hold"
+    assert G.replay(laid, key=G.KEYS[0], hits=50, agree=0.98)["held"] == len(held)
+
+
+def test_the_reading_says_what_deferring_would_change():
+    found = G.reading(rows(200, DARK, DARK))
+    assert found["deferred"]["key"] == G.DEFERRED[0] and "deferring instead of holding" in found["said"]
+    assert "every law read" in found["said"] and "deferred" in G.short(found)

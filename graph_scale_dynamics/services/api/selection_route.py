@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.observability import selection_ladder
-from graph_scale_dynamics.services.api.answer_cache import ANSWERS
+from graph_scale_dynamics.services.api import dashboard_limit
 
 STUDY = "study"
 def study_campaigns(repo) -> list[str]:
@@ -24,7 +24,9 @@ def get(handler, db_path: str, parts: list[str]) -> None:
         def now():
             with Repo(db_path) as repo:
                 return answer(repo, parts[2])
-        handler._json(ANSWERS.answer(("selection-ladder", db_path, parts[2]), now))
+        handler._json(dashboard_limit.cached(handler, ("selection-ladder", db_path, parts[2]), now))
+    except (dashboard_limit.Busy, dashboard_limit.Late) as why:
+        dashboard_limit.refuse(handler, why)
     except Exception as exc:  # noqa: BLE001
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
@@ -38,7 +40,9 @@ def hours(handler, db_path: str, parts: list[str]) -> None:
             with Repo(db_path) as repo:
                 ids = None if parts[2] == STUDY else [parts[2]]
                 return study_hours.hours(repo, ids)
-        handler._json(ANSWERS.answer(("study-hours", db_path, parts[2]), now))
+        handler._json(dashboard_limit.cached(handler, ("study-hours", db_path, parts[2]), now))
+    except (dashboard_limit.Busy, dashboard_limit.Late) as why:
+        dashboard_limit.refuse(handler, why)
     except Exception as exc:  # noqa: BLE001
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 

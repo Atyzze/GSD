@@ -68,3 +68,49 @@ def test_a_searched_zone_s_near_copies_count_once_when_read_one_a_zone(monkeypat
     few = K.reading(_dex(rows[:3]), most=8)
     assert "too few" in few["said"]
     assert K.of_dex({"laws": [], "classes": "not a table"})["failed"], "a reading that cannot be made is said, never raised"
+
+
+def _words(**read) -> dict:
+    return {start: read.get(start, "dark") for start in WORDS}
+
+
+def test_classes_that_agree_on_every_start_both_read_are_one_behaviour():
+    rows = ([{"law": f"a{i}", "class": "C1", "words": _words(triangular="kept")} for i in range(3)]
+            + [{"law": "b0", "class": "C2", "words": _words(triangular="kept", square="unsettled")}]
+            + [{"law": "c0", "class": "C3", "words": _words(fcc="kept", square="refused")}]
+            + [{"law": "d0", "class": "C4", "words": {start: "refused" for start in WORDS}}])
+    made = K.behaviours(rows)
+    names = {one["name"]: one for one in made["behaviours"]}
+    assert made["of_class"]["C1"] == made["of_class"]["C2"] == "B1", "an unread start agrees with any word"
+    assert made["of_class"]["C3"] != "B1", "a start both read two ways keeps them apart"
+    assert names["B1"]["laws"] == 5 and names["B1"]["classes"] == ["C1", "C2", "C4"], (
+        "a class read at no start agrees with the largest behaviour, taken first")
+    assert names["B1"]["words"]["square"] == "dark" and names["B1"]["words"]["triangular"] == "kept"
+    assert names[made["of_class"]["C3"]]["words"]["square"] == K.UNKNOWN, "a start none of its classes read is unknown"
+    assert made["two_ways"] == 0 and not K.agree(_words(fcc="kept"), _words(fcc="another"))
+
+
+def test_folds_by_zone_never_split_a_zone_and_balance_the_laws():
+    zones = ["Z1"] * 6 + ["Z2"] * 3 + ["Z3"] * 2 + [f"alone{i}" for i in range(9)]
+    folds = K.zone_folds(zones)
+    assert sorted(int(i) for fold in folds for i in fold) == list(range(len(zones)))
+    for zone in set(zones):
+        assert sum(1 for fold in folds if any(zones[int(i)] == zone for i in fold)) == 1, zone
+    assert max(len(fold) for fold in folds) - min(len(fold) for fold in folds) <= 3
+
+
+def test_the_reading_says_the_behaviours_and_what_holds_out_by_zone(monkeypatch):
+    rows = [(-2.0 - i / 10, 4, 0.2, "C1") for i in range(6)] + [(1.0 + i / 10, 4, 0.2, "C2") for i in range(6)]
+    dex = _dex(rows)
+    laws = [entry["law"] for entry in dex["laws"]]
+    monkeypatch.setattr(K, "zones_of", lambda _dex: {law: (f"Z{index % 4}", "") for index, law in enumerate(laws)})
+    found = K.reading(dex, most=8, starts=False)
+    assert found["by_zone"]["zones"] == 4 and found["by_zone"]["largest"] == 3
+    assert all("held_out_by_zone" in point for point in found["points"])
+    assert found["behaviours"]["count"] == 2 and found["behaviours"]["two_ways"] == 0
+    assert "the 2 classes are 2 behaviours where an unread start is unknown" in found["said"]
+    assert "held out by zone (4 zones, the largest 3 laws)" in found["said"]
+    short = K.short(found)
+    assert short["behaviours"]["count"] == 2 and short["by_zone"]["zones"] == 4
+    alone = K.reading(dex, most=8, starts=False, one_a_zone=True)
+    assert "behaviours" not in alone, "one law a zone has nothing to hold out by zone"

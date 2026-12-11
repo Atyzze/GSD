@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import io
 import json
@@ -82,9 +83,9 @@ def through_web_upload(monkeypatch, tmp_path: Path, a_dex):
     monkeypatch.setattr(focus_route, "Repo", W._Repo)
     monkeypatch.setattr(focus_route, "import_folder", lambda: folder)
     monkeypatch.setattr(focus_route, "note_upload", lambda repo, found: True)
-    api = api_main.ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
+    api = ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
         "unused", str(tmp_path), W.TOKEN, 8765, bind_host="127.0.0.1"))
-    web = web_main.ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
+    web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="0.0.0.0",
         allowed_hosts=("snekpas.nl",), base_path="", report_root=None))
     for server in (api, web):

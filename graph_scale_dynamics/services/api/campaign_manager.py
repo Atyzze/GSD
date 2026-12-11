@@ -54,6 +54,13 @@ _STOPPED_BY_RULE = (
 
 _AGGREGATES: dict[str, dict] = {}
 _AGGREGATES_LOCK = threading.Lock()
+GATHERING_RETRY_MS = 4000
+GATHERING_SAID = ("the study's counts are being gathered once, for every page: this page is answered when they are "
+                  "in, and asks again meanwhile")
+
+
+class Gathering(RuntimeError):
+    pass
 _ACTIVE_TTL = ticks(4)
 _SETTLED_TTL = 3600.0
 
@@ -487,11 +494,7 @@ def _aggregates(repo, signature: str, active: bool) -> tuple[dict, dict]:
         held = _AGGREGATES.setdefault(str(target), {})
         entry = dict(held)
     if entry.get("slow") is None:
-        slow = _slow_scan(repo)
-        with _AGGREGATES_LOCK:
-            held.update(slow=slow, signature=signature, built=time.monotonic(),
-                        error=None, refreshing=False)
-        return slow, {"age_seconds": 0.0, "refreshing": False, "error": None}
+        return _gathered_once(repo, held, signature, entry, target)
     ttl = _ACTIVE_TTL if active else _SETTLED_TTL
     due = entry.get("signature") != signature or now - float(entry.get("built") or 0.0) >= ttl
     refreshing = bool(entry.get("refreshing"))
@@ -511,6 +514,21 @@ def _aggregates(repo, signature: str, active: bool) -> tuple[dict, dict]:
     built = float(entry.get("built") or 0.0)
     age = None if built == float("-inf") else round(max(0.0, now - built), 1)
     return entry["slow"], {"age_seconds": age, "refreshing": refreshing, "error": entry.get("error")}
+
+
+def _gathered_once(repo, held: dict, signature: str, entry: dict, target) -> tuple[dict, dict]:
+    if target is None:
+        ready = _slow_scan(repo)
+        with _AGGREGATES_LOCK:
+            held.update(slow=ready, signature=signature, built=time.monotonic(), error=None)
+        return ready, {"age_seconds": 0.0, "refreshing": False, "error": None}
+    with _AGGREGATES_LOCK:
+        start = not held.get("refreshing")
+        held["refreshing"] = True
+    if start:
+        threading.Thread(target=_rebuild_aggregates, args=(str(target), signature),
+                         name="gsd-campaigns-overview", daemon=True).start()
+    raise Gathering(GATHERING_SAID)
 
 
 def cached_overview(repo, cache_root=None) -> dict:
@@ -584,10 +602,13 @@ def panel(repo, campaign_id: str, cache_root=None) -> dict:
 
 
 def read(repo, rest: list[str], cache_root=None) -> tuple[dict, int]:
-    if rest[:1] == ["overview"] and len(rest) == 1:
-        return cached_overview(repo, cache_root), 200
-    if rest[:1] == ["panel"] and len(rest) == 2:
-        return panel(repo, rest[1], cache_root), 200
+    try:
+        if rest[:1] == ["overview"] and len(rest) == 1:
+            return cached_overview(repo, cache_root), 200
+        if rest[:1] == ["panel"] and len(rest) == 2:
+            return panel(repo, rest[1], cache_root), 200
+    except Gathering as gathering:
+        return {"error": str(gathering), "retryable": True, "retry_after_ms": GATHERING_RETRY_MS}, 503
     return {"error": "not found"}, 404
 
 

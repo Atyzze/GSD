@@ -6,9 +6,9 @@ import json
 import math
 
 from graph_scale_dynamics.domain import chain_list as CL
+from graph_scale_dynamics.domain.names import PROBES
 
 TABLES_CONTRACT = "gsd-study-tables-1"
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 RUNG_MEANS = ("mean_degree", "connected_fraction", "two_core_fraction", "clustering", "half_volume_radius",
               "effective_samples")
 PAGE = 2000

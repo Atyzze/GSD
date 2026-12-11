@@ -9,6 +9,7 @@ import random
 from pathlib import Path
 
 from graph_scale_dynamics.research.planted_control import plain_torus
+from graph_scale_dynamics.domain.names import PROBED
 
 CONTRACT = "gsd-damaged-torus-1"
 CRITERION = "damaged_torus_criterion.json"
@@ -20,7 +21,6 @@ EMPTY, GIVEN = "empty", "given"
 WHOLE, ALL = "whole", "all"
 FAMILY = "damaged_square_torus"
 ZERO = "zero"
-PROBED = ("local_d_s", "half_volume_radius", "giant_fraction")
 
 
 def start_name(one_in: int | None) -> str:

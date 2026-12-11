@@ -5,9 +5,9 @@ import platform
 import pkgutil
 
 from graph_scale_dynamics.calibration import fingerprint as FP
+from graph_scale_dynamics.domain.names import PROBES as GEOMETRY_CHANNELS
 
 GEOMETRY = "geometry"
-GEOMETRY_CHANNELS = ("d_s", "d_V", "d_B", "d_w")
 APPENDED_PACKAGE = "graph_scale_dynamics.probes"
 APPENDED_DIR = "graph_scale_dynamics/probes"
 GROUP_ATTRIBUTES = ("GROUP", "VERSION", "CHANNELS", "measure")

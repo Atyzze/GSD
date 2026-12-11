@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from graph_scale_dynamics.observability import law_score as L
 from graph_scale_dynamics.observability.reading_comparison import apart, compare, shared_starts, sides_of
+from graph_scale_dynamics.domain.names import SPACE_PROBES, TWINS as NEVER_MOVED
 
 CONTRACT = "gsd-fingerprint-2"
 AT_N = 4096
@@ -13,11 +14,9 @@ NONE, LOST, APPEARS, STEADY, RISING, FALLING, TURNING = ("none", "lost", "appear
                                                          "turning")
 TRENDS = (NONE, LOST, APPEARS, STEADY, RISING, FALLING, TURNING)
 EMPTY_BELOW = 0.05
-NEVER_MOVED = ("empty", "given")
 TOLERANCE_AT = L.LADDER[2]
 DIGITS = 3
 LADDER_SHOWN = 4
-SPACE_PROBES = ("d_s", "d_V", "d_B")
 QUARTER = 0.25
 
 

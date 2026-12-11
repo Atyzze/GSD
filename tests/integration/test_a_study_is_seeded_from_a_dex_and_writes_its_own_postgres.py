@@ -83,6 +83,10 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
 
         written = D.write_folder(repo, root, blobs=None, build=882)
         assert written.parent == root / D.FOLDER and written.name.startswith("dex_177_")
+        took = D.written(repo)["parts"]
+        assert len(took) == D.OWN_PARTS and all(seconds >= 0 for seconds in took.values()), (
+            "every part of the first step timed, as many as the bar counts")
+        assert json.loads(D.files(written, (D.NAME,))[D.NAME])["took"]["parts"] == took, "the dex keeps them too"
         again = D.read_part(written)
         assert set(again["laws"]) == set(), (
             "a law it was seeded with and has not verified is a suggestion: held here, not written out")
@@ -110,7 +114,50 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
         monkeypatch.setattr(focus_route, "blobs_of", lambda found: None)
         pressed = focus_route.act(repo, {"do": "dex"}, open_repo=None)
         assert pressed["ok"] and Path(pressed["dex"]).parent == root / D.FOLDER
+        import time
+        D_LOG = "dex_writer.log"
+        before = D.written(repo)["path"]
+        time.sleep(1.1)
+        by = D.started(repo, root, blobs=None, why="written in a process of its own")
+        assert D.writing_now(repo)["pid"] == by["pid"], "the claim names the writer's own process"
+        ends = time.monotonic() + 240
+        while D.writing_now(repo) is not None and time.monotonic() < ends:
+            time.sleep(0.5)
+        failed = D.write_failed(repo) or {}
+        assert D.writing_now(repo) is None and not failed.get("why"), (failed, (root / D_LOG).read_text()[-2000:]
+                                                                       if (root / D_LOG).exists() else None)
+        assert D.written(repo)["path"] != before and D.written(repo)["why"] == "written in a process of its own", (
+            "the writer process wrote the folder's dex and its record")
+        repo.set_flag(D.WRITING, json.dumps({"step": "own", "index": 1, "of": len(D.WRITE_STEPS),
+                                             "words": dict(D.WRITE_STEPS)["own"], "started": time.time() - 3 * 3600,
+                                             "utc": "2026-12-10T16:04:39Z", "done": {}}, sort_keys=True))
+        assert D.writing_now(repo) is None and D.write_failed(repo)["no_process"], (
+            "a claim that names no process, as the builds before 1039 left one, holds no write")
+        before = D.written(repo)["path"]
+        time.sleep(1.1)
+        pressed = focus_route.write_dex(repo, root, open_repo=lambda: None)
+        assert "already" not in pressed and D.writing_now(repo)["pid"] == pressed["by"]["pid"]
+        ends = time.monotonic() + 240
+        while D.writing_now(repo) is not None and time.monotonic() < ends:
+            time.sleep(0.5)
+        failed = D.write_failed(repo) or {}
+        assert D.writing_now(repo) is None and not failed.get("why"), (failed, (root / D_LOG).read_text()[-2000:]
+                                                                       if (root / D_LOG).exists() else None)
+        assert D.written(repo)["path"] != before and D.written(repo)["why"] == "written on the Dex page", (
+            "the press wrote the folder's dex past the claim that named no process")
         assert focus_route.answer(repo)["dex"]["folder"] == str(root / D.FOLDER)
+        from graph_scale_dynamics.operations import dex_press
+        monkeypatch.setattr(focus_route, "folder_root", lambda: root)
+        merging = focus_route.act(repo, {"do": "merge", "own": True, "dexes": [dropped.name]},
+                                  open_repo=lambda: None)
+        assert merging["pressing"]["pid"] == merging["by"]["pid"], "the merge runs in a process of its own"
+        ends = time.monotonic() + 240
+        while dex_press.pressing(repo) is not None and time.monotonic() < ends:
+            time.sleep(0.5)
+        pressed = dex_press.pressed(repo) or {}
+        assert dex_press.pressing(repo) is None and not pressed.get("failed"), (
+            pressed, (root / D_LOG).read_text()[-2000:] if (root / D_LOG).exists() else None)
+        assert pressed["name"].startswith("dex_176_177_merged_") and Path(pressed["path"]).exists(), pressed
 
 
 def test_no_outlier_before_a_law_scores_and_an_early_one_yields_to_a_scoring_law(isolated_postgres_schema,

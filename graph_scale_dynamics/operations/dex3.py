@@ -356,7 +356,10 @@ def readme(contract: str = CONTRACT) -> dict:
         READINGS: "one row a distinct reading: a law at a size on its seeds, what the probes read",
         READING_ROWS: ("one row for every reading the register lists, in its order: `row`, the distinct reading it is, "
                        "and where it was made (source, campaign, folder, host, zone)"),
-        CHAIN_RUNS: "one row a chain run from every source: what a run again on the same science reproduces to the bit",
+        CHAIN_RUNS: ("one row a chain run from every source: what a run again on the same science reproduces to the "
+                     "bit; `certified`, `refused` and `seed_ended` are the seed's verdict, the same on every chain of "
+                     "the seed, and `held_back` and `held_by` the chain's own (false where the chain passed its own "
+                     "tests)"),
         EXECUTIONS: "one row per way a run was made, by its key",
         TABLE: ("the calibration table every reading here was made on, gzipped byte for byte: a folder without a "
                 "table of its own installs it (calibration/suite.py)")},

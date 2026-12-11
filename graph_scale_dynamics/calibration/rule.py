@@ -9,7 +9,6 @@ RULE = ROOT / "graph_scale_dynamics" / "resources" / "calibration" / "table_rule
 HOLDS = ROOT / "graph_scale_dynamics" / "resources" / "calibration" / "table_holds.json"
 RULE_CONTRACT = "gsd-table-rule-2"
 HOLDS_CONTRACT = "gsd-table-holds-1"
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 
 
 def _json(path: Path) -> dict:

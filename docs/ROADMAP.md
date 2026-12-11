@@ -286,6 +286,26 @@ Open, none waiting:
   by a steady growth rate over N (kept since 761 in `volume_growth`) with local structure a random graph lacks (the
   growth class, below). Not asked for; theirs to say.
 
+## The cleaning road (after the numbers are locked)
+
+The operator, 2026-12-10 17:58: "Ill want to do a deep deep extreme clean later on, but not before we've locked in
+all the science numbers on our latest dex in a clean study, only then, can we start to optimize/clean the hell out of
+it as our core functionality will be self validating afterwards"; and at 18:27, of a claim that held four hours:
+"stuff for on the cleaning road map". Found so far, each to be measured before it is changed:
+
+* **One claim with liveness for every claim.** The dex's write named its process only from 1039; the merge of dexes
+  (`dex_press`, still a thread of the API process), the study's report runner (`quiet_report`, its own `_alive`) and
+  the folder's pid files each keep their own; four `_alive` helpers (`folder_guard`, `quiet_report`, `leftovers`,
+  `dex_writer`) do one thing.
+* **No heavy work in the API process**: the merge press, and any other work a thread of the API does at length.
+* **What a study holds per campaign**: a report cycle and a bundle part for each of 191's 221 empty campaigns; each
+  campaign's evidence fetched again; the per-law campaigns 1014 to 1038 made.
+* **The controller's loop**: what it does inline each pass at hundreds of campaigns (the dex's write left it at 1039).
+* **The files at their limits**: `focus.py` at the 100 KB ratchet, the API's `build_handler` near its bound.
+* **The P0's last items** (`docs/agent/CERTIFIED_READINGS.md`): C9's trend panel; dex v4's whole end-of-run record per
+  seed and sizing path, the rule in its manifest, its heal words; the raw values of refused seeds in the per-seed
+  readings table; T1 pressed on the host.
+
 ## Planned builds, in order
 
 **Made, 983: 971 to 982 repaired on the operator's four choices, and gated.** A confirmation counts what agreed, as
@@ -341,6 +361,73 @@ by its id, its study code its history. Study 189 designed: 188's on new seeds, i
 run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998): 999 the folder's own sentences
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
+
+**Made, 1048: the handover.** Study 192 the baseline; the plan from 1049 (`docs/agent/PLAN_1048.md`): 192 read, its
+behaviours' rules judged, the fleet's order said once, Top takes the Explorer, the branches probed finer, then the clean.
+
+**Made, 1047: the constants in one home.** `domain/names.py` holds the lists of names set alike in many modules;
+32 modules and a tool read it, the frozen sources keep their own and a test holds the home to them.
+
+**Made, 1046: the early gate deferring, replayed.** On 191: 104 of 2,595 laws queued last (2% of the hours), the
+rest read a median 0.9% sooner, every law read; not worth a change to the fleet's order.
+
+**Made, 1045: the behaviours' rules committed for 192.** 18 rules grown on dex 191, frozen and pinned; C1 and C2
+judged each zone once on 192's own classed laws (`tools/compression_prediction.py`).
+
+**Made, 1044: the write timed, large answers compressed.** The first step's eleven parts timed and kept, the bar
+moving through them; a dex read once a write; answers above 4 MiB compressed to the browser at gzip level 1.
+
+**Made, 1043: the classes compressed.** Behaviours (classes that agree on every start both read) and every curve held
+out by zone: on dex 191, 57 classes are 33 behaviours, told at 69% held out by zone against 43% for the classes.
+
+**Made, 1042: the register whole.** Dex 191 validated and study 191 closed; a law held back travels with its spec and
+why; the merge runs in the writer's process. The road to the handover: `docs/agent/PLAN_1042.md`.
+
+**Made, 1041: 191's dex written again.** A claim that names no process (1038's, from 17:04) held every write on 1039
+and 1040 until four hours old; it now holds nothing. The Dex page's progress rows keep their label and button apart.
+The road moves one build on: the packing probe is 1042.
+
+**Made, 1040: the handover, documents only.** The road from 1041 (`docs/agent/PLAN_1040.md`): the packing probe as the
+operator chose it on 2026-12-10, 192's first reading, the science of `PLAN_1035.md` from its 1036, then the cleaning
+road; the two handovers of 2026-12-06 read against the tree, what they left said there and in
+`docs/agent/CERTIFIED_READINGS.md`.
+
+**Made, 1039: the dex of a folder written again, one set of campaigns a class.** A folder's dex is written in a
+process of its own, its claim naming the process, so a write whose process is gone frees it at once (on 1038 a write
+held every other for four hours); the Dex page says the part of the step a write is in, offers to stop it and write
+again, and puts the dex in and out first. A law with no class number runs in the shared campaigns: one set of
+campaigns a class, never one a law (191 had 366 campaigns, 221 empty). And the dashboard's round 4:
+**The dashboard holds a room, and measures itself.** The capacity lane in the release (50 viewers of three
+tabs, one browser of twenty, judged against the target of `docs/agent/PLAN_DASHBOARD.md`); the servers' CPU in every
+run of `tools/load_dashboard.py`; the dashboard's own record, a row a minute for the API and the web, in the folder's
+log and once in every study bundle, read by `tools/dashboard_soak_reading.py`; the reports' status rebuilt on a
+steady beat. **Next**: 1040 back to the science, `docs/agent/PLAN_1035.md` from its 1036.
+
+**Made, 1038: a class's campaigns rest.** A class's own campaign, its class out of focus, is completed once every
+law of it is decided and nothing of it is queued, so the controller, the proposer and the claims pass it by; work
+put into it wakes it, at the insert or at the next pass (`class_rest.may_rest`, `class_rest.wake_owed`). The study bundle
+still reports it. **Next**: 1039 the capacity lane in the release gate and the soak; one campaign a part for the
+study (option B) only if the active count still grows.
+
+**Made, 1037: one stream for every browser, and a study of 366 campaigns.** An idle campaign's overview and
+landscape are rebuilt every 10 minutes, the study merged once a change. The web process follows the API's event stream once and passes
+it to every browser (`services/web/fanout.py`); the web and the API share one bounded server that refuses at the door
+at once (`services/door.py`); answers go compressed; the System page's memory ledger is a snapshot. aiohttp not
+adopted: the threaded servers hold the target. **Next**: 1038 the capacity lane in the release gate and the soak.
+
+**Made, 1036: a viewer's request never touches the database.** One shelf of snapshots made from the overview's
+cache (`services/api/snapshots.py`), the Reports page's status on it; a law's shared answers served old while one
+rebuild runs; the dashboard's connections lent from one `psycopg_pool` pool; the web process without Nagle's wait;
+`tools/load_dashboard.py`. **Next**: 1037 one listener and aiohttp; 1038 the capacity lane and the soak.
+
+**Made, 1035: the dashboard's first round** (the operator, 2026-12-10: three tabs froze the dashboard and the study
+bundle answered 503). One event stream a browser shared by its tabs; hidden tabs silent; `Retry-After` and a deadline
+on every fetch; the operator's actions on a control lane of their own; a database slot held only for the work; one
+scan of the study however many pages ask; the proxy's deadline carried to the database; the failing batch named;
+`/api/capacity` and the System page's panel. **Next** (`docs/agent/PLAN_DASHBOARD.md`): 1036 a viewer's request
+never touches the database (snapshots, `psycopg_pool`, the harness in the tree); 1037 aiohttp and one listener; 1038
+the capacity lane in the release gate and the soak, to a room of 50 viewers with three tabs each. Then 192's reading
+and the rows of `docs/agent/PLAN_1035.md`, from 1039.
 
 **Made, 1034: the handover, with study 192 from empty.** Study 192 is the default explore: 190's blind design on
 four new search seeds, the register empty, dex 191 in contract 4 uploaded when the operator chooses and read in as

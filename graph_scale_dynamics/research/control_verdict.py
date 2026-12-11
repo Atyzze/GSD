@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from graph_scale_dynamics import PROJECT_ROOT
+from graph_scale_dynamics.domain.names import PROBES
 
 READINGS = Path(PROJECT_ROOT) / "graph_scale_dynamics" / "resources" / "readings"
 CRITERIA = {"campaign-positive-control": READINGS / "positive_control_criterion.json",
@@ -12,7 +13,6 @@ CAMPAIGN_OF = {"gsd-positive-control-criterion-1": "campaign-positive-control",
                "gsd-controls-criterion-2": "campaign-standing-controls",
                "gsd-controls-criterion-3": "campaign-growth-controls"}
 FINITE, NOT_FINITE = "finite dimension", "not finite"
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 STEM = {"empty": "from_empty", "given": "given"}
 WORDS = {True: FINITE, False: "no finite dimension", None: "not decidable yet"}
 READ_FROM_N = 16384

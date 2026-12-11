@@ -37,6 +37,20 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 1041 to 1048
+
+* **The repository is attached before the first build, a sixth time.** 1041 to 1048 kept 1040's archive's account
+  of GitHub (871 to 927 on `main`, 938 on as archives alone) while `main` held 1034 (#104): the session began from
+  the archive and attached the repository only when the operator asked (2026-12-11 08:23). The lesson of the
+  session of 1026 to 1034, below, says the same; it lives only on `main`, which an archive's context never reads.
+  So the archive's own pages now say it: `docs/agent/NEXT_BUILD.md`, "Starting cold", names `main` first.
+* **A column copied from the seed is not the chain's verdict.** Dex 191's chain rows carry `certified`, `refused`
+  and `seed_ended` as the seed's verdict, copied to every chain of it; the chain's own is `held_back`. Read as the
+  chain's, `certified` made four classed laws look built on uncertified chains (2026-12-10, 1042's reading), and
+  the claim went to the operator before it was checked against `held_back`, which showed every word on a certified
+  chain. The READMEs of the dex say which columns are whose since 1042; a claim about a column is checked against
+  what the README says the column is before it is said.
+
 ## From the session of 1026
 
 * **A rehearsal tries the order the operator will use, as well as the harder one.** 1026's rehearsal uploaded dex 187

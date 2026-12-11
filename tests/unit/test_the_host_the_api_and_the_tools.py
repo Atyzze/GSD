@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import json
 import os
@@ -76,7 +77,7 @@ def test_a_study_bundle_link_carries_the_base_path_once(tmp_path):
     from graph_scale_dynamics.services.web import main as web
     root = tmp_path / "reports" / "live_campaign_1"
     root.mkdir(parents=True)
-    server = web.ThreadingHTTPServer(("127.0.0.1", 0), web.build_handler(
+    server = ThreadingHTTPServer(("127.0.0.1", 0), web.build_handler(
         api_host="127.0.0.1", api_port=9, bind_host="127.0.0.1", allowed_hosts=(), base_path="/research",
         report_root=root))
     threading.Thread(target=server.serve_forever, daemon=True).start()

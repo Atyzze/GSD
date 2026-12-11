@@ -184,6 +184,7 @@ const shows = () => ({admin: document.documentElement.dataset.admin, hidden: bad
 def _bar(url: str, script: str):
     system = (UI / "system.js").read_text(encoding="utf-8")
     bar = system[system.index("  const ADMIN_SAYS = {"):system.index("  try { paintAccess(); } catch (_) {}\n  doorOpened = refreshAccess()")]
+    bar = system[system.index("  const GET_DEADLINE_MS"):system.index("  const BOXES = new Map();")] + bar
     return _node(TOP_BAR.replace("__URL__", json.dumps(url)).replace("__BAR__", bar) + script)
 
 

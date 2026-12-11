@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import json
 import threading
@@ -52,7 +53,7 @@ def server(monkeypatch, tmp_path: Path):
     _Repo.calls = []
     monkeypatch.setattr(api_main, "Repo", _Repo)
     handler = api_main.build_handler("unused", str(tmp_path), TOKEN, 8765, bind_host="127.0.0.1")
-    httpd = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     try:

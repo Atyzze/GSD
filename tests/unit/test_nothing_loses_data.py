@@ -57,7 +57,7 @@ class _Alerts:
 
 def test_a_campaign_is_checked_for_completion_and_no_calendar_stops_its_laws(monkeypatch):
     from graph_scale_dynamics.services.controller import main as C
-    monkeypatch.setattr(C, "campaign_complete", lambda repo, campaign: True)
+    monkeypatch.setattr(C, "campaign_complete", lambda repo, campaign, **_: True)
     repo = _Alerts()
     campaign = {"campaign_id": "7", "created_utc": "2000-01-01T00:00:00Z",
                 "spec": {"mode": "bounded", "budgets": {"wall_seconds": 1000}}}

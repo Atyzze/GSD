@@ -53,8 +53,12 @@ def press(paths, *, out: Path, label: str | None = None, science: dict | None = 
     dex = D.merge(every, science=science, made_by=dict(made_by or {"build": None, "folder": "tools/dex.py"},
                                                          study=label), verify_to=verify_to)
     kept_apart = prior.total(parts)
-    if kept_apart:
-        dex["held_back"] = {"prior": kept_apart}
+    from graph_scale_dynamics.operations import dex_export
+    held = dex_export.held_laws(every, [{"laws": {str(entry["law"]): entry for entry in dex["laws"]}}])
+    if kept_apart or held:
+        dex["held_back"] = {**({"prior": kept_apart} if kept_apart else {}),
+                            **({"held": held, "laws": len(held), "law_ids": [one["law"][:12] for one in held[:40]]}
+                               if held else {})}
         changes = dex.get("changes") or {}
         dex["changes"] = dict(changes, words=list(changes.get("words") or []) + prior.words(kept_apart))
     D.with_classes(D.with_trails(dex))
@@ -67,14 +71,15 @@ def press(paths, *, out: Path, label: str | None = None, science: dict | None = 
             "sources": len(dex["sources"]), "verify_to": dex.get("verify_to"),
             "classes": len(table.get("classes") or []),
             "not_classed": int((table.get("not_classed") or {}).get("laws") or 0), "radius": table.get("radius"),
-            "held_back": kept_apart, "prior": prior.words(kept_apart), "matching": found,
+            "held_back": kept_apart, "prior": prior.words(kept_apart), "matching": found, "held": len(held),
             "matching_words": matching_words(found), "seconds": round(time.monotonic() - began, 1)}
     return {"dex": dex, "path": path, "healed": healed, "said": said}
 
 
 def pressing(repo, *, now: float | None = None) -> dict | None:
+    from graph_scale_dynamics.operations import dex_writer
     found = _flag(repo, PRESSING)
-    if not found:
+    if not found or dex_writer.gone(found):
         return None
     clock = time.time() if now is None else float(now)
     return found if clock - float(found.get("started") or 0.0) < STALE_SECONDS else None
@@ -126,8 +131,10 @@ def label_of(paths: list[Path]) -> str:
     return "_".join(sorted(set(studies))) + f"_{MERGED}"
 
 
-def claim(repo, paths: list[Path]) -> dict:
-    found = {"contract": CONTRACT, "started": time.time(), "utc": utc_now(), "parts": [D.name_of(p) for p in paths]}
+def claim(repo, paths: list[Path], by: dict | None = None) -> dict:
+    from graph_scale_dynamics.operations import dex_writer
+    found = {"contract": CONTRACT, "started": time.time(), "utc": utc_now(), "parts": [D.name_of(p) for p in paths],
+             **(by or dex_writer.mark())}
     repo.set_flag(PRESSING, json.dumps(found, sort_keys=True))
     return found
 

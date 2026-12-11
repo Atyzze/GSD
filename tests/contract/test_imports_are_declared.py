@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DECLARED = {"numpy", "scipy", "psutil", "psycopg", "ijson", "gsd_engine_rs"}
+DECLARED = {"numpy", "scipy", "psutil", "psycopg", "psycopg_pool", "ijson", "gsd_engine_rs"}
 OWN = {"graph_scale_dynamics", "tools", "runtime", "main"} | {p.stem for p in (ROOT / "tools").glob("*.py")}
 
 

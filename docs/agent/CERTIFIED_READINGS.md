@@ -97,6 +97,14 @@ seeds ran past the mean-degree cap still reads `full`: the cap is what was measu
   structure along the run, so its noise can be measured). **R5: not borne out** on 187's sample: the rest refusals
   coarsen slowly (62), none barely drops. **T7**: no seed certified only at x256 had moved from its x64 structure.
 
+## Where it stands at 1040
+
+Read against the tree at 1039 (the operator, 2026-12-10 17:42; `docs/agent/PLAN_1040.md`): C1 to C8 and C10 made, R5
+audited, T2 to T9 done, the heal of dex 187 through 191 (1031), dex v4 written (1031). Left: T1 (a press on the host),
+C9, and of dex v4 the whole end-of-run record per seed and the sizing path, the rule in its manifest, the heal words
+of this page (the tree says verified, healed, differs, refused, unread), and the raw values of refused seeds apart
+from the per-seed readings table. The table below is as it was planned at 991.
+
 ## Left, in order (the plan: `docs/agent/PLAN_991.md`)
 
 | # | change | done when |
@@ -119,9 +127,9 @@ seeds ran past the mean-degree cap still reads `full`: the cap is what was measu
 | T4 | a law with one refused start at 4k or 16k | its class is "unread" | **989** |
 | T5 | a refused rung on A2 and A5 to A8 | a gap and a refusal note; the tooltip names the failure | **995** |
 | T6 | the A15 invariant | every rung reported as read ends below the 1% line in A15 | **995** |
-| T7 | laws that end at the ceiling, run at double length | within the probe's tolerance, or still refused | later |
+| T7 | laws that end at the ceiling, run at double length | within the probe's tolerance, or still refused | **992** |
 | T8 | the same seed and sizing path on the old and the new build | chains bit-identical, as the dex check already reads | **997**: 162 of 162 runs of 16 laws of dex 187, to 1,024, to the bit on their own branch; under today's rules 107 end where the record ended and 55 sooner (54 at zero temperature, 991's doubling) |
-| T9 | the verify-and-heal dry run over `dex_187_2026-12-06T18-23-58Z` | a report: counts per heal state, every class that changes | 993 |
+| T9 | the verify-and-heal dry run over `dex_187_2026-12-06T18-23-58Z` | a report: counts per heal state, every class that changes | **1003** (dry run); the heal itself through 191, 1031 |
 
 Expect T9 to refuse much before any run again: about 17% of zero-temperature sizes and most equilibrium sizes.
 

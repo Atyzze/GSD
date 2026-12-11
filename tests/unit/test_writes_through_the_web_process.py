@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import json
 import threading
@@ -45,9 +46,9 @@ def through_web(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(api_main.campaign_manager, "handle", lambda repo, sent: (
         _Repo.workers.update({sent["campaign_id"]: sent["target"]}) or ({"ok": True}, 200)))
     _Repo.flags, _Repo.workers = {}, {}
-    api = api_main.ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
+    api = ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
         "unused", str(tmp_path), TOKEN, 8765, bind_host="127.0.0.1"))
-    web = web_main.ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
+    web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="0.0.0.0",
         allowed_hosts=("snekpas.nl",), base_path="", report_root=None))
     for server in (api, web):
@@ -130,9 +131,9 @@ def test_options_is_answered_405(through_web):
 def test_pause_needs_the_token_even_from_a_page_of_this_dashboard(monkeypatch, tmp_path):
     monkeypatch.setattr(api_main, "Repo", _Repo)
     _Repo.flags, _Repo.workers = {}, {}
-    api = api_main.ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
+    api = ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
         "unused", str(tmp_path), TOKEN, 8765, bind_host="127.0.0.1"))
-    web = web_main.ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
+    web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="0.0.0.0",
         allowed_hosts=("snekpas.nl",), base_path="", report_root=None))
     for server in (api, web):

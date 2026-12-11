@@ -6,8 +6,8 @@ import json
 import math
 
 from graph_scale_dynamics.domain import chain_list as CL
+from graph_scale_dynamics.domain.names import PROBES as PROBE_KEYS
 
-PROBE_KEYS = ("d_s", "d_V", "d_B", "d_w")
 CHAINS_CONTRACT = "landscape-every-chain-1"
 
 _PROBE_PART = ("jsonb_build_object('d_s',e.v->'d_s','d_V',e.v->'d_V','d_B',e.v->'d_B','d_w',e.v->'d_w',"

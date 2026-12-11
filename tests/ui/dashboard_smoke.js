@@ -4216,6 +4216,77 @@ checkAsync('the reports page says late, not offline, while the API is busy, and 
   }
 });
 
+checkAsync('1035: a busy database before the first answer reads "reports busy", never offline', async () => {
+  const app = sandbox.GSD_APP, original = sandbox.fetch;
+  sandbox.fetch = (url) => Promise.resolve(/\/api\/reports\/status\//.test(String(url))
+    ? { ok: false, status: 503, json: () => Promise.resolve({ error: 'dashboard database capacity busy', retryable: true }),
+        text: () => Promise.resolve('') }
+    : { ok: true, status: 200, json: () => Promise.resolve({}), text: () => Promise.resolve('{}') });
+  try {
+    app.campaign = '1';
+    app.reportsAnsweredAt = 0;
+    await app.refreshReports(true);
+    const badge = getElementById('reportsBadge').textContent, said = getElementById('reportFailure').innerHTML;
+    if (badge !== 'reports busy') throw new Error(`a busy database before any answer reads "${badge}"`);
+    if (!/capacity busy/.test(said) || /report-error-box/.test(said)) throw new Error(`it shows: ${said}`);
+  } finally {
+    sandbox.fetch = original;
+    app.reportsAnsweredAt = 0;
+  }
+});
+
+check('1035: the System page draws the dashboard\'s capacity from its rows', () => {
+  const host = getElementById('dashboardCapacity');
+  sandbox.GSD_APP.renderCapacity(host, {
+    contract: 'gsd-capacity-1',
+    slots: { dashboard: { limit: 4, in_use: 4, waiting: 2, refused: 17, oldest_seconds: 12.5,
+                          holders: [{ route: '/api/campaigns/overview', held_seconds: 12.5 }, { route: 'overview rebuild, campaign 3', held_seconds: 0.8 }] },
+             control: { limit: 2, in_use: 0, refused: 0 } },
+    request_threads: { limit: 16, busy: 9 }, event_streams: { limit: 8, open: 1 },
+    answers: { entries: 5, limit: 64, being_computed: 1 }, refreshing: { overviews: ['3'], landscapes: [], heavy: [] },
+    web: { connections: { limit: 64, busy: 6 } } });
+  const drawn = host.innerHTML;
+  for (const want of ['database slots for viewers', 'class="bad" style="text-align:right;font-variant-numeric:tabular-nums">4 of 4',
+                      '2 waiting · 17 refused since the start · the oldest held 12.5 s', 'database slots for the operator&#39;s actions',
+                      '9 of 16', 'event streams', '1 of 8', 'web connections', '<code>/api/campaigns/overview</code> 12.5 s',
+                      'shared answers 5 of 64, 1 being computed', 'rebuilding overviews: 3']) {
+    if (!drawn.includes(want)) throw new Error(`the capacity panel does not say "${want}": ${drawn}`);
+  }
+  sandbox.GSD_APP.renderCapacity(host, { error: 'the API did not answer' });
+  if (!/the API did not answer/.test(host.innerHTML)) throw new Error(`an unanswered reading reads: ${host.innerHTML}`);
+});
+
+check('1037: a room of campaigns rebuilding is counted, not listed', () => {
+  const host = getElementById('dashboardCapacity');
+  const ids = Array.from({ length: 366 }, (_, i) => String(i + 1));
+  sandbox.GSD_APP.renderCapacity(host, {
+    contract: 'gsd-capacity-1',
+    slots: { dashboard: { limit: 4, in_use: 3, waiting: 0, refused: 0, holders: [] }, control: { limit: 2, in_use: 0, refused: 0 } },
+    event_streams: { limit: 8, open: 1 }, answers: { entries: 0, limit: 64 },
+    refreshing: { overviews: ids, landscapes: ['351'], heavy: [] } });
+  const drawn = host.innerHTML;
+  for (const want of ['366 overviews (1, 2, 3, 4, 5, 6, …)', 'landscapes: 351']) {
+    if (!drawn.includes(want)) throw new Error(`the capacity panel does not say "${want}": ${drawn}`);
+  }
+  if (drawn.includes('366, ') || drawn.includes(', 200,')) throw new Error(`the panel lists every campaign: ${drawn}`);
+});
+
+check('1036: the capacity panel draws the dashboard\'s connections and its snapshots', () => {
+  const host = getElementById('dashboardCapacity');
+  sandbox.GSD_APP.renderCapacity(host, {
+    contract: 'gsd-capacity-1',
+    slots: { dashboard: { limit: 4, in_use: 1, waiting: 0, refused: 0, holders: [] }, control: { limit: 2, in_use: 0, refused: 0 } },
+    pool: { open: true, limit: 12, connections: 5, idle: 3, waiting: 0, refused: 2 },
+    request_threads: { limit: 16, busy: 2 }, event_streams: { limit: 8, open: 1 }, answers: { entries: 0, limit: 64 },
+    refreshing: {}, snapshots: { overview: { kept: 5, slowest_ms: 1210.5, failing: [] },
+                                  'reports status': { kept: 1, slowest_ms: 31.2, failing: ['fleet'] } } });
+  const drawn = host.innerHTML;
+  for (const want of ['database connections', '2 of 12', '5 open · 0 waiting · 2 refused since the start',
+                      'snapshots: overview 5 kept, slowest 1210.5 ms', 'reports status 1 kept, slowest 31.2 ms, failing: fleet']) {
+    if (!drawn.includes(want)) throw new Error(`the capacity panel does not say "${want}": ${drawn}`);
+  }
+});
+
 const FOCUS_PAGE = {
   contract: 'gsd-map-page-1', studies: [{ study: '174', campaigns: 11 }],
   push: { contract: 'gsd-push-list-1', now: { law: 'e1'.repeat(32), campaign: '1', label: 'S174C1G100' },
@@ -5558,14 +5629,19 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
     if (!healed.includes(want)) throw new Error(`the heal is not said whole: "${want}" in ${healed.slice(healed.indexOf('map-heal') - 20, healed.indexOf('map-heal') + 1600)}`);
   }
   map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { compression: { contract: 'gsd-class-compression-1', rule: 'a rule is one leaf',
-    laws: { said: '106 classed laws in 19 classes (7 of one), 13 terms at play', points: [{ rules: 1, share: 0.245, held_out: 0.245 }, { rules: 8, share: 0.745, held_out: 0.641 }],
+    laws: { said: '106 classed laws in 19 classes (7 of one), 13 terms at play', classes: 19, points: [{ rules: 1, share: 0.245, held_out: 0.245, held_out_by_zone: 0.05 }, { rules: 8, share: 0.745, held_out: 0.641, held_out_by_zone: 0.31 }],
+      by_zone: { rule: 'held out by zone', zones: 86, largest: 20 },
+      behaviours: { rule: 'a behaviour is the classes that agree', count: 12, single: 3, two_ways: 0, best_held_out: { rules: 12, held_out: 0.7 }, best_by_zone: { rules: 16, held_out: 0.6 },
+        behaviours: [{ name: 'B1', laws: 40, classes: ['C4', 'C72'], words: { empty: 'dark', given: 'unknown' } }] },
       starts: { empty: { words: 3, most_common: 0.57, needed: { rules: 3, held_out: 0.87 } }, given: { words: 4, most_common: 0.77, needed: null } },
       branches: [{ class: 'C4', right: 61, laws: 62, of_class: 0.95, conditions: 2, rule: 'induced_square_count coupling > 0.6079 and degree_anchor > 0.5' }] },
     zones: { said: '86 zones, one law of each, in 35 classes' } } }) }));
   const pressed = getElementById('mapRegister').innerHTML;
   for (const want of ['id=mapCompression', 'How few rules tell the classes</b>: 106 classed laws in 19 classes', "one law of each zone, so a searched zone's near copies count once: 86 zones",
                       '<td>laws told</td><td>25%</td><td>75%</td>', '<td>held out</td><td>25%</td><td>64%</td>', 'empty: 3 rules, 87% held out', 'random: 90% not reached',
-                      '<b>C4</b> 61 of 62 laws (95% of its class) by 2 conditions']) {
+                      '<b>C4</b> 61 of 62 laws (95% of its class) by 2 conditions', '<td title="held out by zone">held out by zone</td><td>5%</td><td>31%</td>',
+                      '<b>19 classes are 12 behaviours</b> where an unread start is unknown (3 of one): held out the best 70% with 12 rules, by zone 60% with 16',
+                      '<td>B1</td><td>40</td><td>C4 C72</td><td>dark</td><td class=muted>unknown</td>']) {
     if (!pressed.includes(want)) throw new Error(`the compression is not said: "${want}" in ${pressed.slice(pressed.indexOf('mapCompression') - 30, pressed.indexOf('mapCompression') + 1500)}`);
   }
   map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { early_gate: { contract: 'gsd-early-gate-1', mode: 'measured', rule: 'a law\'s eight words at N=1,024',

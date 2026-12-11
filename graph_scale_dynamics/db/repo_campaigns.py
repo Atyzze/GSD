@@ -331,6 +331,14 @@ class CampaignStore:
         ).fetchall()
         return [dict(row) for row in rows]
 
+    def wake_completed(self, campaign_id: str) -> bool:
+        woken = self._write("UPDATE campaigns SET status='active' WHERE campaign_id=? AND status='completed'",
+                            (str(campaign_id),))
+        if woken:
+            self.record_campaign_event(str(campaign_id), "campaign_status_changed",
+                                       {"from": "completed", "to": "active", "why": "work was put into it"})
+        return woken
+
     def set_campaign_status(self, campaign_id: str, status: str) -> None:
         row = self.conn.execute("SELECT status FROM campaigns WHERE campaign_id=?",
                                 (str(campaign_id),)).fetchone()

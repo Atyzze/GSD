@@ -25,8 +25,7 @@ FILE_ALLOWLIST: dict[str, int] = {
 }
 
 FUNCTION_ALLOWLIST: dict[str, int] = {
-    "graph_scale_dynamics/services/api/main.py::build_handler": 1160,
-    "graph_scale_dynamics/services/api/main.py::_get": 560,
+    "graph_scale_dynamics/services/api/main.py::build_handler": 1085,
     "main.py::_cmd_run_locked": 655,
     "graph_scale_dynamics/services/api/overview.py::build_fast_overview": 520,
     "graph_scale_dynamics/services/worker/main.py::run_one": 440,

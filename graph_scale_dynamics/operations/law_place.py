@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 from functools import lru_cache
+from graph_scale_dynamics.domain.names import PROBES
 
 CONTRACT = "gsd-law-place-6"
 
@@ -32,7 +33,6 @@ def class_of(found: dict | None) -> dict | None:
             "scheme": found.get("scheme") or S.DEFAULT}
 
 
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 
 
 @lru_cache(maxsize=1)

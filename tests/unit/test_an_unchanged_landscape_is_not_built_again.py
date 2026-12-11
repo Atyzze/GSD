@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import json
 import os
@@ -48,7 +49,7 @@ def api(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(landscape_inputs, "stamp", lambda _conn: state["inputs"])
     handler = api_main.build_handler("unused", str(tmp_path), "token", 0, snapshot_tmp=tmp_path / "tmp",
                                      exploration_map_mode="off", past_research_mode="off")
-    server = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     def get(path: str):

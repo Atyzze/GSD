@@ -1,57 +1,67 @@
-# The next build is 1035
+# The next build is 1049
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1035, study 192's first reading
+## Where to begin: 1049, study 192 read for the first time
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1035.md` whole**,
-`docs/build_notes/BUILD1031_NOTES.md` to `BUILD1034_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1034 are made and go on `main` by pull request: 985 to 990 from `build-990` as #98, 991 to 996 from
-`build-996` as #99, 997 to 1016 from `build-1016` as #102 and 1017 to 1025 from `build-1025` as #103 (merged
-on 2026-12-09); 1026 to 1034 go up from `build-1034` as #104, one commit a build. **Start from `main`**, not
-from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and history of
-each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its gate
-passes.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1048.md`
+whole** (the road from 1049), `docs/build_notes/BUILD1046_NOTES.md` to `BUILD1048_NOTES.md`, and
+`CLAUDE.md`'s rules for a shared repository.
+871 to 1048 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to 1025
+from `build-1025` as #103 (merged on 2026-12-09) and 1026 to 1034 from `build-1034` as #104 (merged on
+2026-12-10); 1035 to 1048 go up from `build-1048` as #105, one commit for 1035 to 1040 and one a build from 1041.
+**Start from `main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the
+lessons and history of each push, the GitHub accounts in the notes). A build goes up as its own branch and pull
+request once its gate passes.
 
-**What is running** (the host as of 2026-12-09 21:16): study 191 on 1027, stopped on the operator's word of 21:16; its
-bundle of 18:56:03Z and dex of 18:49:34Z its final reading (`docs/agent/PLAN_1031.md`, "What 191's reading said").
-Study 192 designed at 1034, to be started by the operator on 1034 in a new folder (`docs/OPERATIONS.md`, "Study 192,
-the default explore from empty"). Study 190 stopped; study 189 on 998.
+**What is running** (the host as of 2026-12-11): study 192, the clean study and the baseline, started empty on 1041;
+dex `dex_191_2026-12-10T22-17-49Z` (the operator's last of 191) uploaded into it on the 11th. Study 191 closed (its
+final bundle read at 1042); 190, 188 and 187 stopped, 189 on 998.
 
-**1034 made** (`docs/build_notes/BUILD1034_NOTES.md`): study 192, the default explore from empty: 190's blind design
-on four new search seeds, the register empty, dex 191 in contract 4 uploaded when the operator chooses; its criterion
-(E1 to E7) committed before any start; `tools/study_192_reading.py` says at any bundle what the folder has found of
-dex 191 by itself, class by class and since when, and judges E1 to E7. A dex that only ranks a law it never ran is no
-longer read in as unverified prior (`prior.READING_FIELDS`): dex 191 would have been, for one law of 488. The plan for
-the next context: `docs/agent/PLAN_1035.md`. **1033 made**: the early gate, measured. **1032**: the compression.
-**1031**: every dex in contract 4.
+**1048 made**: the handover: the plan from 1049 (`docs/agent/PLAN_1048.md`), the pages a cold context reads first
+rewritten for 192 as the baseline. **1047**: the lists of names set alike in many modules given one home,
+`domain/names.py`. **1046**: the early gate deferring replayed on 191: 2% of the hours queued last, the rest read 0.9%
+sooner; not adopted. **1045**: the behaviours' 18 rules grown on dex 191 committed before 192 is read (C1: at least 35%
+of 192's zones told, each zone once; C2: 15 points above the most common behaviour). **1044**: the write's first step
+in eleven timed parts, the times kept in the dex; answers above 4 MiB compressed to the browser. **1043**: the classes
+merged into behaviours and held out by zone. **1042**: a law held back travels with its spec and why; the merge in the
+writer's process; dex 191 validated and study 191 read for the last time.
 
-**1035** (`docs/agent/PLAN_1035.md`, its first row): 192's first reading. Read each bundle the operator sends with
-`python3 tools/study_192_reading.py <bundle> --dex <the folder's dex> --uploaded dex_191v4_2026-12-09T18-49-34Z.tar.zst`
-(the dex as sent at 20:32 on 2026-12-09; ask for it again if it is not in the session); say first how 192 stands
-against E1 to E7, then what the folder has found of dex 191 so far and whether the upload is due (advised: 12 hours
-into the blind draw or later). Then put the rows from 1036 of `PLAN_1035.md` to the operator, with their numbers, and
-build what they approve. *Done when* 192's first bundle is read and the plan from 1036 is answered.
+**1049** (`PLAN_1048.md`): when the operator sends 192's first bundle and its folder's dex, read them with
+`python3 tools/study_192_reading.py <bundle> --dex <the folder's dex> --uploaded dex_191_2026-12-10T22-17-49Z.tar.zst`:
+how 192 stands against E1 to E7 and what the folder found of dex 191 before it was read in, said first in the build's
+notes. Then read the dex's `took` (each of the eleven parts of the write's first step, 1044) and make the slowest part
+fast, measured before and after. Until they send it, nothing of 1049 can be made: ask for it.
 
-**The first message of a new session**: say in one sentence where the plan stands (1034 made, the plan of 21:16
-done; 192 ready or running), and ask by name for what waits on the operator: 192's first bundle and the folder's dex,
-and when they mean to upload dex 191.
+**The first message of a new session**: say in one sentence where the plan stands (1048 made, the handover; 1049 reads
+192), and ask by name for 192's first bundle and its folder's dex.
 
-## The plan from 1035
+## The plan from 1049
 
-`docs/agent/PLAN_1035.md`: where it stands at 1034, what 192 answers and when to upload, what 1032 and 1033 found, the
-builds proposed from 1035 and the operator's questions. The plan of 21:16, made whole: `docs/agent/PLAN_1031.md`.
-What 1026 planned: `docs/agent/PLAN_1026.md`; 1017 to 1025: `docs/agent/PLAN_1016.md` and the notes.
+`docs/agent/PLAN_1048.md`: the road from 1049. `docs/agent/PLAN_1042.md`: the road to the handover at 1048, made.
+`docs/agent/PLAN_1040.md`: where it stood at 1040 and the two
+handovers of 2026-12-06 read against the tree. Earlier plans: `docs/agent/PLAN_1035.md`, `PLAN_1031.md`.
 
 | build | what | done when |
 |---|---|---|
-| 1026 to 1030 | 191 ready and run; its first problems fixed; one merge rule; the Dex page the register; a seed run once | made |
-| 1031 to 1033 | 191 closed and every dex in contract 4; the compression reading; the early gate, measured | made |
-| 1034 | **The handover, with study 192 from empty** | made |
-| 1035 | **192's first reading**; the plan from 1036 put to the operator | its first bundle read; the plan answered |
-| 1036 on | as `docs/agent/PLAN_1035.md` proposes, once approved | each row's own |
+| 1026 to 1034 | 191 run, merged and closed; every dex in contract 4; the compression; the early gate; 192 | made |
+| 1035 | **The dashboard, round 1**: three tabs and the study bundle again | made |
+| 1036 | **Round 2**: a viewer's request never touches the database; the harness; `psycopg_pool` | made |
+| 1037 | **Round 3**: one stream for every browser; the door refuses at once; compression | made |
+| 1038 | **A class's campaigns rest**, and wake when work is put into them | made |
+| 1039 | **Round 4**; the dex written in a process of its own; one set of campaigns a class | made; the soak read from a bundle |
+| 1040 | **The handover**: 191's dex out, 192 running, the road written down (`docs/agent/PLAN_1040.md`) | made |
+| 1041 | **191's dex written again**: a claim that names no process holds nothing; the progress rows' layout | made |
+| 1042 | **The register whole**: held laws with their spec; the merge in a process of its own | made |
+| 1043 | **The classes compressed**: behaviours, and the curve held out by zone | made |
+| 1044 | **The write timed and large answers compressed**: eleven parts, the bar through them; gzip above 4 MiB | made |
+| 1045 | **The behaviours' rules committed for 192**: 18 rules frozen, C1 and C2, `tools/compression_prediction.py` | made |
+| 1046 | **The early gate deferring, replayed**: 2% of 191's hours, the rest 0.9% sooner | made |
+| 1047 | **The constants in one home**: `domain/names.py`, 32 modules and a tool read it | made |
+| 1048 | **The handover**: 192 the baseline, the plan from 1049 | made |
+| 1049 to 1054 | `docs/agent/PLAN_1048.md`: 192 read, its rules judged, the fleet's order said once, Top, the branches, a handover | each row's own |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
@@ -78,26 +88,17 @@ not **done** or **at its law budget** is said first: the reading is then a progr
 and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). 171's numbers are in 838's notes and 172's
 in 839's, 173's predictions in `study_173_criterion.json`; no bundle is in the tree.
 
-    python3 tools/study_191_reading.py <bundle> --dex <its dex> --recorded <dex 190> --record <dex 187>   # 191's criterion, M1 to M6 (45 s)
-    python3 tools/study_190_reading.py <bundle>                             # 190's criterion, P1 to P10, the fleet's hour
+    python3 tools/study_192_reading.py <bundle> --dex <its dex> --uploaded dex_191_2026-12-10T22-17-49Z.tar.zst   # 192's criterion, E1 to E7
+    python3 tools/compression_prediction.py read <its dex>                  # 1045's behaviours' rules, C1 and C2
     python3 tools/twin_split_reading.py <bundle>                            # how often the twin split alone refuses a seed (1017)
-    python3 tools/study_189_reading.py <bundle>                             # 189's criterion, P1 to P7, the seeds' ends (30 s)
     python3 tools/start_table.py <bundle> --measure all                     # each start of the blind draw, size by size
     python3 tools/dex.py classes <bundle> --top 30 --json <dir>/classes.json   # every law classed (13 s at 835 laws)
-    python3 tools/study_188_reading.py <bundle>                             # 188's criterion, P1 to P6, beside 187 (35 s)
+    python3 tools/dashboard_soak_reading.py <bundle>                        # the dashboard's soak, from its own record (1039)
     python3 tools/read_bundle.py <bundle>                                   # the first look: build, campaigns, laws
     python3 tools/catalogue_reading.py <bundle> --md <dir>/kinds.md        # every law's kind, the score in force
-    python3 tools/study_173_reading.py <bundle>                             # 173's criterion, P1 to P12 (46 s)
-    python3 tools/study_172_reading.py <bundle>                             # 172's criterion, R1 to R7 (30 s)
     python3 tools/replay_bundle.py <bundle>                                 # every decision replayed (13 s)
-    python3 tools/counters_reading.py <bundle>                              # C1 to C3 (24 s)
-    python3 tools/lattice_cost.py <bundle>                                  # the lattice starts above 4,096 (842)
-    python3 tools/cap_reading.py <bundle>                                   # what a lower cap would cut (6 s)
-    python3 tools/gate_variants.py <bundle>                                 # the fact gates on 1 and 4 sizes, the die
-    python3 tools/budget_reading.py <bundle> --md <dir>/budgets.md          # seeds cut, laws stopped, by size
-    python3 tools/bundle_growth.py <bundle> --json <dir>/growth.json --md <dir>/growth.md   # what grows (2 min)
-    python3 tools/design_on_a_bundle.py <bundle> --design 173                # 173's rules on it, its predictions (12 s)
 
+The readers of the older studies (172 to 190, the counters, the costs, the gates' variants, the growth): `docs/TOOLS.md`.
 From 951 a bundle's `tables/` also holds the rows (`readings`, `rung_readings`, `zones`, `zone_edges`, `classes`,
 `law_class`, `outcomes`; `tables/README.json` names each), read as rows with no nested JSON to undo.
 

@@ -551,6 +551,11 @@ def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None =
             from graph_scale_dynamics.reporting.study_explorer import unavailable
             return unavailable(f"Study {sid}", f"{type(exc).__name__}: {str(exc)[:200]}").encode("utf-8")
 
+    from graph_scale_dynamics.services import dashboard_record
+    try:
+        dashboard = dashboard_record.file_of(Path(base).parent).read_bytes()
+    except OSError:
+        dashboard = b""
     document = {
         "contract": STUDY_BUNDLE_CONTRACT, "study_id": sid, "folder": str(study_tree(base)),
         "note": _study_note(base),
@@ -585,6 +590,9 @@ def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None =
                       "regions": [region.get("name") for region in the_focus.get("regions") or []],
                       **{key: (the_focus.get("current") or {}).get(key) for key in ("law", "label", "stage")}}}
            if the_focus else {}),
+        **({"dashboard_record": {"file": dashboard_record.FILE, "contract": dashboard_record.CONTRACT,
+                                 "rows": dashboard.count(b"\n"), "reading": dashboard_record.READING}}
+           if dashboard else {}),
         "work_groups": groups,
         "science": science,
         "advice": _advice_summary(advice), "front_page": "index.html", "gate_trees": "gate_trees.html",
@@ -612,6 +620,8 @@ def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None =
             yield f"{stem}/map.json", _compact(the_map)
         if the_focus:
             yield f"{stem}/focus.json", _compact(the_focus)
+        if dashboard:
+            yield f"{stem}/{dashboard_record.FILE}", dashboard
         kept: dict[tuple[str, str], str] = {}
         copies: list[dict] = []
         if table is not None:

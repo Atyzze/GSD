@@ -739,6 +739,7 @@ def _chosen(repo, state: dict, law: str | None, ranked: list | None = None) -> d
 CLASS_PARTS = (NEIGHBOURS, SEEDS)
 SEARCH_PARTS = ("E", "V")
 SHARED = "shared"
+UNCLASSED = "the class of "
 IN_FOCUS = "class_in_focus"
 
 
@@ -746,7 +747,7 @@ def class_key(repo, law: str, origin: str) -> str:
     from graph_scale_dynamics.operations import names
     number = names.law_numbers(repo).get(str(law))
     if number is None:
-        return f"the class of {label(repo, origin, law)}"
+        return f"{UNCLASSED}{label(repo, origin, law)}"
     words = [key for key, held in (names.load(repo).get(names.NUMBERED) or {}).items() if int(held) == int(number)]
     return words[0] if words else f"C{int(number)}"
 
@@ -778,7 +779,9 @@ def class_campaigns(repo, state: dict, law: str, origin: str) -> dict:
         held[SHARED] = {"campaigns": {part: str(state["campaigns"][part]) for part in CLASS_PARTS}}
     key = class_key(repo, law, origin)
     _held_under_its_words(held, key, class_label(repo, key))
-    if key not in held:
+    if key.startswith(UNCLASSED):
+        key = SHARED
+    elif key not in held:
         first = label(repo, origin, law)
         made = {}
         for part in CLASS_PARTS:
@@ -800,7 +803,7 @@ def class_campaigns(repo, state: dict, law: str, origin: str) -> dict:
         state["campaigns"].pop(part, None)
     for part, campaign_id in held[key]["campaigns"].items():
         state["campaigns"][part] = campaign_id
-    state[IN_FOCUS] = key
+    state[IN_FOCUS] = None if key == SHARED else key
     return held
 
 

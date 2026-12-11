@@ -3,10 +3,10 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from graph_scale_dynamics.domain.names import DIGEST
 
 CONTRACT = "gsd-zone-bench-1"
 SPEC_CONTRACT = "gsd-zone-bench-spec-1"
-DIGEST = ("termination", "final_edges", "peak_edges", "max_degree", "moves", "accepted_moves", "work_units")
 PAGE = 2000
 
 

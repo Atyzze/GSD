@@ -3,13 +3,13 @@ from __future__ import annotations
 import hashlib
 import random
 from copy import deepcopy
+from graph_scale_dynamics.domain.names import SHARES
 
 CONTRACT = "gsd-perturb-1"
 RADII = (1e-9, 1e-3, 1e-2, 1e-1)
 PER_RADIUS = 4
 SIGNIFICANT_FIGURES = 12
 TRIES = 50
-SHARES = ("locality", "swap")
 
 
 def stream(*parts) -> random.Random:

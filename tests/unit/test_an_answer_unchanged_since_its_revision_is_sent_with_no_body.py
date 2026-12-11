@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import threading
 from pathlib import Path
@@ -52,10 +53,10 @@ def ports(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(api_main.evidence_sources, "performance_payload", lambda _repo, campaign: dict(said, campaign=campaign))
     var = tmp_path / "var"
     (var / "log").mkdir(parents=True)
-    api = api_main.ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
+    api = ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
         "unused", str(tmp_path / "blobs"), TOKEN, 0, snapshot_tmp=tmp_path / "tmp", calibration_root=var / "calibration",
         repository_root=tmp_path, internal_token="inside"))
-    web = web_main.ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
+    web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1", allowed_hosts=(), base_path="",
         report_root=None))
     for server in (api, web):

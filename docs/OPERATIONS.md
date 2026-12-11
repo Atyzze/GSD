@@ -842,6 +842,9 @@ Before the upload, `python3 tools/study_192_reading.py <bundle> --uploaded <dex 
 found of dex 191 by itself, class by class and since when. Send a bundle and the folder's newest dex
 (`export/dex_192_*.tar.zst`) just before the upload, about an hour after it, and once dex 191's laws have read to
 N=16,384 (the judged one). Its criterion (`study_192_criterion.json`, E1 to E7) was committed before any start.
+From 1038 the Campaigns page shows a class the focus has left as completed once its laws are decided and nothing
+of it is queued: at rest, not ended. A press on one of its laws, or the focus taking the class again, sets it active
+at once; nothing is asked of you, and its laws stay in the study bundle and the dex.
 
 **Study 191, the merge** (1026, moment 1 of `docs/agent/PLAN_1026.md`). On 1026, with study 190 stopped, in a new
 folder: `uv run python main.py run --allow-host <host> --study 191`. It draws blind on 190's design and four new search
@@ -889,8 +892,9 @@ reserve kept" the system's too, on a second click under its warning: nothing is 
 It lasts while that law is first on the push list. The Top page plots its
 ladder ahead with the break-points marked (fewer at once than its seeds, two passes, one at a time) and when it ends,
 read again with every finished run. A zone whose ring at 0.1 is not two thirds alike stands at ring 0.01 if that one
-is; else the law is a lucky hit, its readings kept. **The pages follow the fleet** (894): each page opens one event
-stream (`/api/events`) and reads again when the work changes; an open law page brings a new reading within seconds of
+is; else the law is a lucky hit, its readings kept. **The pages follow the fleet** (894): one tab of each browser opens
+the event stream (`/api/events`) for all its tabs (1035), the web process follows the API's stream once for every
+browser (1037), and every page reads again when the work changes; an open law page brings a new reading within seconds of
 its probe ending. A law pushed to the N limit keeps, on every page, the code it was pushed with.
 
 **If `uv run` fails building `gsd-engine-rs`** with `rustc: symbol lookup error: .../librustc_driver-*.so: undefined
@@ -1063,6 +1067,18 @@ to buy, from the share of laws that went on at each size. When something looks w
   for a lane's seed (and until when), a seed too large to hold for, and what the RAM scratch relief is doing ("The
   host's memory floor", above).
 - **Underfilled**: the System page's capacity verdict names the limit; the Campaigns page shows slots and queue.
+- **"capacity busy" or a slow page** (1035): the System page's **Dashboard capacity** names who holds each pool of
+  database slots (the viewers' 4, `GSD_DASHBOARD_DB_CONCURRENCY`; the operator's control lane 2,
+  `GSD_DASHBOARD_CONTROL_CONCURRENCY`) and for how long, the dashboard's database connections (1036,
+  `GSD_DASHBOARD_POOL_SIZE`, 12), the request threads, the event streams, the shared answers and each snapshot
+  (kept, its slowest build, a failing one named) (`GET /api/capacity`). A hidden tab asks nothing, a browser keeps one
+  stream and a viewer reads snapshots, so many open tabs cost little; the study bundle's buttons never wait behind a
+  viewer. "Being gathered once" on Home is the study's first scan, run once for every page. The load a room puts on
+  the dashboard, measured here: `tools/load_dashboard.py` (`docs/TOOLS.md`). Since 1039 the panel's last line is the
+  dashboard measuring itself over the last hour: the API's and the web's cores, memory, answers, server errors and
+  slowest route. **The soak** is no extra step: the dashboard keeps that record a minute at a time in
+  `var/log/dashboard_record.jsonl` and every study bundle carries it, so a bundle made after four hours of the
+  dashboard in use (tabs open, a room) is the soak, read with `tools/dashboard_soak_reading.py`.
 - `failed` on Now Researching carries its reason on hover; `gap` is no result and no job.
 
 Home is the blind map (1006): in the study's view the landscape, its counts, the Top 100 and the fleet ladder's

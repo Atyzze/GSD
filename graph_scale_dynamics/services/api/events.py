@@ -4,6 +4,7 @@ import json
 import threading
 import time
 
+from graph_scale_dynamics.db import pool as db_pool
 from graph_scale_dynamics.domain.model import utc_now
 
 CONTRACT = "gsd-events-1"
@@ -86,13 +87,18 @@ def _notes(raw, timeout: float, *, clock=time.monotonic) -> list[str]:
         found += [note.payload for note in raw.notifies(timeout=left)]
 
 
+def open_count() -> int:
+    return MOST - int(_OPEN._value)
+
+
 def stream(handler, open_repo, *, on_readings=None, rounds: int | None = None, notes=_notes) -> int:
     if not _OPEN.acquire(blocking=False):
         _refuse(handler, 503, f"{MOST} pages already follow the events; this one polls instead")
         return 0
     sent = 0
     try:
-        repo = open_repo()
+        with db_pool.apart():
+            repo = open_repo()
         try:
             repo.conn.listen_for_work()
             _head(handler)
@@ -120,4 +126,4 @@ def stream(handler, open_repo, *, on_readings=None, rounds: int | None = None, n
 
 
 __all__ = ["CONTRACT", "GATHER_SECONDS", "MOST", "PARTS", "PING_SECONDS", "READINGS", "RETRY_MS", "frame", "gathered",
-           "stream"]
+           "open_count", "stream"]

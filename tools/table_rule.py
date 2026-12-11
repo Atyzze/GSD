@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from graph_scale_dynamics.calibration import rule as R  # noqa: E402
+from graph_scale_dynamics.domain.names import PROBES  # noqa: E402
 
 
 def shown(document: dict) -> str:
@@ -18,7 +19,7 @@ def shown(document: dict) -> str:
              f"{document['a_refusal_is_required_from_nodes']:,} nodes: " + ", ".join(document["without_a_dimension"])]
     for family, held in document["with_a_dimension"].items():
         lines.append(family)
-        for probe in R.PROBES:
+        for probe in PROBES:
             if probe not in held:
                 lines.append(f"  {probe}: measured and shown")
                 continue

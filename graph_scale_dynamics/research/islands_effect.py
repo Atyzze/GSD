@@ -5,9 +5,9 @@ from graph_scale_dynamics.infrastructure.records import gzip_json_rows as _rows
 import collections
 import json
 from pathlib import Path
+from graph_scale_dynamics.domain.names import DIGEST
 
 CONTRACT = "gsd-islands-effect-1"
-DIGEST = ("termination", "final_edges", "peak_edges", "max_degree", "moves", "accepted_moves", "work_units")
 
 
 def coupled(root: Path, *, at_most_n: int) -> list[dict]:

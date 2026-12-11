@@ -8,13 +8,13 @@ import random
 from pathlib import Path
 
 from graph_scale_dynamics.classes.outcomes import anchor_of, anchored, distance, key_of, linked, pattern, references
+from graph_scale_dynamics.domain.names import PROBES
 
 CONTRACT = "gsd-class-audit-1"
 LEADER, LINKAGE, GRID, ANCHORED = "first example, lowest first", "complete linkage", "fixed grid", "anchored"
 GROUPINGS = (ANCHORED, LINKAGE, GRID, LEADER)
 ROLE, KEY_916, SETTLED, OUTCOMES = "role", "scheme 916", "settled words", "settled words and outcomes"
 DEFINITIONS = (ROLE, KEY_916, SETTLED, OUTCOMES)
-PROBES = ("d_s", "d_V", "d_B", "d_w")
 QUANTITIES = ("mean_degree", "giant_fraction", *PROBES)
 FLIP_SHARES = (0.05, 0.25)
 UNSETTLED = "unsettled"

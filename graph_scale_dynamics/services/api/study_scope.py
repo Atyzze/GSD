@@ -227,20 +227,38 @@ def merge_overviews(payloads: list[dict]) -> dict:
 
 MERGE_RETRY_SECONDS = 60.0
 FOLLOW_SECONDS = 120.0
+IDLE_TTL_SECONDS = 600.0
+
+
+def busy(payload: dict | None) -> bool:
+    if not payload or "rung_distribution" not in payload or "runtime_counts" not in payload:
+        return True
+    if payload.get("paused"):
+        return False
+    counts = payload.get("runtime_counts") or {}
+    if int(counts.get("simulation_leases") or 0) or int(counts.get("analysis_leases") or 0) or payload.get("active"):
+        return True
+    return any(int(row.get("running") or 0) or int(row.get("queued") or 0)
+               for row in payload.get("rung_distribution") or [])
 
 
 class Scope:
     def __init__(self, *, batches, landscape_status, schedule_landscape, landscape_ttl, cached_overview,
                  schedule_overview, overview_ttl, host_snapshot, incidents, cache_root: Path, python: str, root: Path,
-                 overview_slots: int = 1):
+                 overview_slots: int = 1, overview_rebuilding=lambda: 0):
         self.batches, self.landscape_status, self.schedule_landscape = batches, landscape_status, schedule_landscape
         self.landscape_ttl, self.cached_overview, self.schedule_overview = landscape_ttl, cached_overview, schedule_overview
         self.overview_ttl, self.host_snapshot, self.incidents = overview_ttl, host_snapshot, incidents
         self.overview_slots = max(1, int(overview_slots))
+        self.overview_rebuilding = overview_rebuilding
+        self._merged: tuple | None = None
         self.cache_root, self.python, self.root = Path(cache_root), python, root
         self.merging = threading.Lock()
         self.merge_failed: dict | None = None
         self.asked_at: float | None = None
+
+    def _lively(self, cid) -> bool:
+        return self.cached_overview is None or busy(self.cached_overview((cid, False, False))[0])
 
     def serve(self, handler, kind: str, query) -> None:
         (self.landscape if kind == "landscape" else self.overview)(handler, query)
@@ -284,7 +302,8 @@ class Scope:
             if error and (meta is None or not body_path.is_file()):
                 errors[str(cid)] = str(admin_view.refresh_error(error, admin))[:300]
             missing = meta is None or not body_path.is_file()
-            if (missing or age is None or age >= self.landscape_ttl) and not refreshing:
+            ttl = self.landscape_ttl if self._lively(cid) else IDLE_TTL_SECONDS
+            if (missing or age is None or age >= ttl) and not refreshing:
                 due.append((not missing, -(age if age is not None else float("inf")), place, cid))
             if missing:
                 waiting.append(cid)
@@ -334,45 +353,57 @@ class Scope:
         if not ids:
             handler._json({"error": "this folder's study has no batch", "campaign_id": STUDY}, 404)
             return
-        payloads, stale_any, refreshing_any, oldest, failed = [], False, False, 0.0, {}
+        payloads, stale_any, refreshing_any, oldest, failed, waiting = [], False, False, 0.0, {}, []
+        rebuilding, idle = self.overview_rebuilding(), 0
         for cid in ids:
             key = (cid, False, False)
             cached, age, refreshing, error = self.cached_overview(key)
-            stale = cached is None or age is None or age >= self.overview_ttl
-            if stale and not refreshing:
+            lively = busy(cached)
+            stale = cached is None or age is None or age >= (self.overview_ttl if lively else IDLE_TTL_SECONDS)
+            if stale and not refreshing and (lively or rebuilding < self.overview_slots):
                 self.schedule_overview(key)
-                refreshing = True
-            stale_any, refreshing_any = stale_any or stale, refreshing_any or refreshing
-            oldest = max(oldest, age or 0.0)
+                refreshing, rebuilding = True, rebuilding + (0 if lively else 1)
+            if lively:
+                stale_any, refreshing_any = stale_any or stale, refreshing_any or refreshing
+                oldest = max(oldest, age or 0.0)
+            idle += 0 if lively else 1
             if error:
                 failed[str(cid)] = error
-            if cached is not None:
+            if cached is None:
+                waiting.append(cid)
+            else:
                 payloads.append(cached)
-        if len(payloads) < len(ids):
+        if not payloads:
             handler._json({"campaign_id": STUDY, "dashboard_response": {
                 "pending": True, "stale": True, "refreshing": True, "retry_after_ms": 250,
-                "cache_contract": "gsd-dashboard-async-cache-2",
-                "waiting_for": [cid for cid in ids if cid not in {str(p.get("campaign_id")) for p in payloads}]}})
+                "cache_contract": "gsd-dashboard-async-cache-2", "waiting_for": waiting,
+                **failures(failed, handler._privileged())}})
             return
-        payload = merge_overviews(payloads)
+        signature = tuple(id(found) for found in payloads)
+        if self._merged is None or self._merged[0] != signature:
+            self._merged = (signature, merge_overviews(payloads), [freshness.build_seconds(p) for p in payloads])
+        payload, builds = dict(self._merged[1]), self._merged[2]
         payload["access"] = handler._access_payload()
         payload["system_resources"] = self.host_snapshot()
         response = dict(payload.get("dashboard_response") or {})
-        builds = [freshness.build_seconds(p) for p in payloads]
-        admin = handler._privileged()
-        response.update({"pending": False, "stale": bool(stale_any), "refreshing": bool(refreshing_any),
-                         "source_age_ms": round(oldest * 1000.0, 1),
+        response.update({"pending": False, "stale": bool(stale_any or waiting), "refreshing": bool(refreshing_any),
+                         "source_age_ms": round(oldest * 1000.0, 1), "batches": len(ids), "idle_batches": idle,
+                         **({"waiting_for": waiting} if waiting else {}),
                          **freshness.answer(self.overview_ttl, builds, self.overview_slots),
                          "retry_after_ms": 100 if stale_any else None, "incidents": self.incidents(handler),
-                         "cache_contract": "gsd-dashboard-async-cache-2"})
-        if failed:
-            first = sorted(failed, key=lambda cid: (not cid.isdigit(), int(cid) if cid.isdigit() else 0, cid))[0]
-            response["last_refresh_error"] = admin_view.refresh_error(
-                f"batch {first}: {failed[first]}" + (f" (and {len(failed) - 1} other batch(es))" if len(failed) > 1
-                                                     else ""), admin)
-            response["refresh_errors"] = {cid: admin_view.refresh_error(text, admin) for cid, text in failed.items()}
+                         "cache_contract": "gsd-dashboard-async-cache-2", **failures(failed, handler._privileged())})
         payload["dashboard_response"] = response
         handler._json(payload, 200)
+
+
+def failures(failed: dict, admin: bool) -> dict:
+    if not failed:
+        return {}
+    first = sorted(failed, key=lambda cid: (not cid.isdigit(), int(cid) if cid.isdigit() else 0, cid))[0]
+    return {"last_refresh_error": admin_view.refresh_error(
+                f"batch {first}: {failed[first]}" + (f" (and {len(failed) - 1} other batch(es))" if len(failed) > 1
+                                                     else ""), admin),
+            "refresh_errors": {cid: admin_view.refresh_error(text, admin) for cid, text in failed.items()}}
 
 
 def main(argv=None) -> int:
