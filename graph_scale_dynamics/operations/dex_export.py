@@ -76,14 +76,33 @@ def kept_own(own: dict, keep: set[str]) -> dict:
                 lucky=[hit for hit in own.get("lucky") or [] if str(hit.get("law")) in laws])
 
 
-def held_back(parts: list[dict], kept: list[dict], differ: list[str]) -> dict:
+def held_laws(parts: list[dict], kept: list[dict], why_of: dict[str, str] | None = None) -> list[dict]:
+    from graph_scale_dynamics.operations import register
+    written = {str(law) for part in kept for law in part.get("laws") or {}}
+    held: dict[str, dict] = {}
+    for part in parts:
+        for law, entry in (part.get("laws") or {}).items():
+            law = str(law)
+            if law in written or law in held:
+                continue
+            held[law] = {"law": law, "code": register.first_named((entry or {}).get("codes"), law[:10]),
+                         "spec": (entry or {}).get("spec"), "from": str(part.get("name") or ""),
+                         "why": (why_of or {}).get(law) or WHY}
+        for one in part.get("held") or []:
+            law = str((one or {}).get("law") or "")
+            if law and law not in written and law not in held:
+                held[law] = dict(one)
+    return [held[law] for law in sorted(held)]
+
+
+def held_back(parts: list[dict], kept: list[dict], differ: list[str], why_of: dict[str, str] | None = None) -> dict:
     def count(key: str, many) -> int:
         return sum(len(many(part.get(key))) for part in parts) - sum(len(many(part.get(key))) for part in kept)
 
-    laws = sorted({str(law) for part in parts for law in part.get("laws") or {}}
-                  - {str(law) for part in kept for law in part.get("laws") or {}})
+    held = held_laws(parts, kept, why_of)
+    laws = [one["law"] for one in held]
     return {"contract": CONTRACT, "why": WHY, "laws": len(laws), "law_ids": [law[:12] for law in laws[:40]],
-            "chains": count("chains", lambda v: v or []), "rungs": count("rungs", lambda v: v or []),
+            "held": held, "chains": count("chains", lambda v: v or []), "rungs": count("rungs", lambda v: v or []),
             "zones": count("zones", lambda v: v or []), "differ": [law[:12] for law in differ[:40]],
             "differ_count": len(differ)}
 
@@ -102,4 +121,4 @@ def words(found: dict | None) -> list[str]:
     return out
 
 
-__all__ = ["CONTRACT", "WHY", "differing", "held_back", "kept_own", "kept_part", "verified_laws", "words"]
+__all__ = ["CONTRACT", "WHY", "differing", "held_back", "held_laws", "kept_own", "kept_part", "verified_laws", "words"]

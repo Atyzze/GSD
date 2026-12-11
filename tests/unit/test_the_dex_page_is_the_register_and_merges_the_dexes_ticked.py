@@ -86,14 +86,35 @@ def test_a_merge_needs_two_dexes_named_in_the_import_folder_and_one_at_a_time(tm
         "a second press waits for the first")
     assert not list((root / D.FOLDER).glob("dex_187_191_merged_*"))
     repo.set_flag(dex_press.PRESSING, "")
-    first = focus_route.act(repo, {"do": "merge", "own": True, "dexes": [other.name]}, open_repo=open_repo)
-    assert first["pressing"]["parts"] == [D.name_of(own), D.name_of(other)]
-    for _ in range(600):
-        if dex_press.pressing(repo) is None:
-            break
-        time.sleep(0.1)
-    assert dex_press.pressing(repo) is None and dex_press.pressed(repo)["laws"] == 6
-    assert focus_route.dex_reading(repo)["pressed"]["name"].startswith("dex_187_191_merged_")
+    from graph_scale_dynamics.operations import dex_writer
+    from tests.unit.test_the_dex_is_written_every_hour_a_seed_was_read_and_says_its_steps import _writer_like
+    children: list = []
+    started: list = []
+    like = _writer_like(children)
+
+    def start(db, where, *, blobs, why, merge=None):
+        started.append({"root": where, "why": why, "merge": list(merge or [])})
+        return like(db, where, blobs=blobs, why=why)
+
+    monkeypatch.setattr(dex_writer, "start", start)
+    repo.db_target = "folder"
+    try:
+        first = focus_route.act(repo, {"do": "merge", "own": True, "dexes": [other.name]}, open_repo=open_repo)
+        assert first["pressing"]["parts"] == [D.name_of(own), D.name_of(other)]
+        assert started == [{"root": root, "why": "merged on the Dex page", "merge": [own, root / imports.FOLDER / other.name]}]
+        assert first["pressing"]["pid"] == children[0].pid == dex_press.pressing(repo)["pid"], (
+            "the merge runs in a process of its own, named in its claim")
+        assert focus_route.act(repo, {"do": "merge", "own": True, "dexes": [other.name]}, open_repo=open_repo)["already"]
+        children[0].kill()
+        children[0].wait(15)
+        time.sleep(0.2)
+        assert dex_press.pressing(repo) is None, "a merge whose process is gone holds the button no longer"
+    finally:
+        for child in children:
+            child.kill()
+    repo.set_flag(dex_press.PRESSING, json.dumps({"contract": dex_press.CONTRACT, "started": time.time(),
+                                                  "parts": [D.name_of(own)]}))
+    assert dex_press.pressing(repo) is None, "a claim of a build before 1042, naming no process, holds nothing"
 
 
 def test_the_last_dex_written_carries_each_class_with_its_centre_and_bounds_for_the_dex_page():
@@ -108,3 +129,19 @@ def test_the_last_dex_written_carries_each_class_with_its_centre_and_bounds_for_
     assert row["groups"][0]["bounds"]["beta"] == [2.0, 3.0] and row["groups"][0]["near"] == 3
     assert "members" not in row, "the page needs the class, not its every law"
     assert found["not_classed"] == 0
+
+
+def test_a_law_held_back_travels_with_its_spec_through_a_dex_written_read_and_merged(tmp_path):
+    root, own, other, _made = _folder(tmp_path)
+    made, _laws = _classed((2.0, 2.1))
+    gone = {"law": "f" * 64, "code": "S176-C15-G7", "spec": {"terms": [{"op": "ollivier_curvature"}]},
+            "from": "dex_187_2026-12-06T21-43-59Z", "why": "cannot run here: operator 'ollivier_curvature' is not "
+                                                            "whitelisted for this campaign"}
+    made["held_back"] = {"laws": 1, "law_ids": ["f" * 12], "held": [gone]}
+    path = D.write(made, tmp_path / "out", "191")
+    assert D.read_part(path)["held"] == [gone], "the dex read in again still names the law it held back, whole"
+    said = dex_press.press([path, other], out=tmp_path / "merged", label="191_187")
+    assert said["said"]["held"] == 1
+    merged = json.loads(D.files(said["path"], (D.NAME,))[D.NAME])
+    assert merged["held_back"]["held"] == [gone] and merged["held_back"]["law_ids"] == ["f" * 12], (
+        "a merge of dexes carries every law a part held back, with its spec and why")

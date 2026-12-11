@@ -231,3 +231,11 @@ def test_stop_and_write_again_replaces_a_claim_that_names_no_process(monkeypatch
     finally:
         for child in children:
             child.kill()
+
+
+def test_the_page_s_record_of_a_write_names_each_law_held_back_without_its_spec():
+    held = {"laws": 2, "held": [{"law": "a" * 64, "code": "S1", "spec": {"terms": []}, "from": "dex_1", "why": "w"}] * 50}
+    said = dex.held_said(held)
+    assert len(said["held"]) == dex.HELD_SHOWN and "spec" not in said["held"][0] and said["held"][0]["code"] == "S1"
+    assert held["held"][0]["spec"] == {"terms": []}, "the dex itself keeps the spec"
+    assert dex.held_said(None) == {}

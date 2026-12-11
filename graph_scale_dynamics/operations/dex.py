@@ -46,6 +46,7 @@ KEPT_HOURLY, KEPT_DAILY, KEPT_MONTHLY = 24, 7, 1
 STAMP = re.compile(r"_(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z$")
 LOOK_SECONDS = 60.0
 KEPT_ID = 16
+HELD_SHOWN = 40
 FLAG = "dex_written"
 HISTORY_FLAG = "dex_writes"
 DEX, BUNDLE, OWN = "dex", "study bundle", "folder"
@@ -275,6 +276,7 @@ def part_of_dex(found: dict, name: str) -> dict:
             "science": _dict(dex.get("science")), "laws": laws, "regions": held["regions"],
             "lucky": held["lucky"], "verify_to": level_of(dex.get("verify_to")),
             "hosts": dict(dex.get("hosts") or {}), "zones": zones, "classes": dex.get("classes"),
+            "held": [dict(one) for one in ((dex.get("held_back") or {}).get("held") or []) if isinstance(one, dict)],
             "chains": [row for row in _rows(found.get(CHAINS)) if str(row.get("law")) in laws],
             "rungs": [row for row in rungs if str(row.get("law")) in laws],
             "executions": {str(row["key"]): row for row in _rows(found.get(EXECUTIONS)) if row.get("key")},
@@ -550,8 +552,9 @@ def readme() -> dict:
                "benchmark and never science; `sources`: every dex, bundle and folder merged into it; `changes`: "
                "what this register adds to the one read in; `held_back`: what was read in and is not written "
                "here, because no run in this folder verified it (a law read here apart from the record is written "
-               "as read here, and named under `differ`): what a dex carries on was run or verified where it was "
-               "written"),
+               "as read here, and named under `differ`), each law of it under `held` with its spec, its code, "
+               "where it came from and why, so the register names every law it was given: what a dex carries on "
+               "was run or verified where it was written"),
         READINGS: ("every reading by its size: one row per zone, law, size, source and campaign, with `here` "
                    "(run in the folder that wrote this register) or not, and then `source` the folder or bundle "
                    "that ran it and `via` the file it was read in from; its seeds (`seed_list`), its starts, how "
@@ -567,7 +570,9 @@ def readme() -> dict:
         CHAINS: ("one row per law, size, seed and start from every source, with its zone: what a run again on the "
                  "same science must reproduce to the bit (moves, accepted moves, edges, largest degree, work), "
                  "its seconds and the seed's peak memory with the id of the host they were taken on; `again` "
-                 "names every other folder that ran the same chain to the same bits")},
+                 "names every other folder that ran the same chain to the same bits; `certified`, `refused` and "
+                 "`seed_ended` are the seed's verdict, the same on every chain of the seed, and `held_back` and "
+                 "`held_by` the chain's own (false where the chain passed its own tests)")},
         "reading": ("data only: no report, no page; read by operations/dex.py, which reads a dex of contract "
                     f"{LAWS_FIRST} as before (its laws first, each a zone of its own until grouped)")}
 
@@ -944,7 +949,9 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     denied = {law for log in heals for law in log["denied"]}
     if denied:
         own_kept = dex_export.kept_part(own_kept, {str(law) for law in own_kept.get("laws") or {}} - denied)
-    gone = dex_export.held_back(parts + [own], kept + [own_kept], differ)
+    cannot = (((state or {}).get("cannot_run") or {}).get("laws")) or {}
+    gone = dex_export.held_back(parts + [own], kept + [own_kept], differ,
+                                {str(law): f"cannot run here: {why}" for law, why in cannot.items()})
     if not gone["laws"] and not gone["chains"] and not gone["rungs"] and not gone["zones"]:
         exported = dict(full)
     else:
@@ -1424,13 +1431,21 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
                                     "check": dex["register"]["check"], "pruned": len(gone),
                                     "laws": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"]),
                                     "seeds": seeds_read(repo), "steps": dict(done),
-                                    "held_back": dex.get("held_back") or {}, "since": DH.since(written),
+                                    "held_back": held_said(dex.get("held_back")), "since": DH.since(written),
                                     "class_table": class_rows(dex), "compression": compression_of(dex),
                                     "early_gate": early_gate_of(dex),
                                     "heals": [heal_said(log) for log in full.get("heals") or []],
                                     "classes_in_order": DH.classes_in_order(found_history)}, sort_keys=True))
     step(None, "kept")
     return path
+
+
+def held_said(held: dict | None) -> dict:
+    found = dict(held or {})
+    if isinstance(found.get("held"), list):
+        found["held"] = [{key: value for key, value in one.items() if key != "spec"}
+                         for one in found["held"][:HELD_SHOWN] if isinstance(one, dict)]
+    return found
 
 
 def stamp_of(path: Path) -> tuple[int, ...] | None:
@@ -1630,7 +1645,7 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
     return done
 
 
-__all__ = ["CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "early_gate_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
+__all__ = ["HELD_SHOWN", "held_said", "CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "early_gate_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
            "class_groups", "class_radius", "document", "files", "folder_id", "healed_at_write", "held_now",
            "is_dex_path", "keep",
            "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",

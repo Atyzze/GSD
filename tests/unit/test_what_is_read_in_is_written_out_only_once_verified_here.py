@@ -62,3 +62,23 @@ def test_a_zone_verified_here_carries_every_law_of_it_and_a_counter_check_counts
 
 def test_nothing_held_back_says_nothing():
     assert X.words(X.held_back([_imported()], [_imported()], [])) == []
+
+
+def test_every_law_held_back_is_carried_with_its_spec_code_source_and_why():
+    imported = _imported()
+    imported["laws"][B]["spec"] = {"terms": [{"op": "ollivier_curvature"}]}
+    imported["laws"][B]["codes"] = ["S176-C15-G7"]
+    imported["held"] = [{"law": "e" * 64, "code": "S170-C1-G1", "spec": {"terms": []}, "from": "dex_170.tar.zst",
+                         "why": "carried from the dex read in"},
+                        {"law": A, "code": "S1", "spec": {}, "from": "dex_170.tar.zst", "why": "verified since"}]
+    kept = [X.kept_part(imported, {A}), X.kept_own(_own(), {A})]
+    gone = X.held_back([imported, _own()], kept, [], {B: "cannot run here: operator 'ollivier_curvature' is not "
+                                                       "whitelisted for this campaign"})
+    held = {one["law"]: one for one in gone["held"]}
+    assert set(held) == {B, "e" * 64} and gone["laws"] == 2, (
+        "a law held back here and one a dex read in carried as held back are both named; one written is not")
+    assert held[B]["spec"] == {"terms": [{"op": "ollivier_curvature"}]} and held[B]["code"] == "S176-C15-G7"
+    assert held[B]["from"] == "dex_187.tar.zst" and held[B]["why"].startswith("cannot run here: operator")
+    assert held["e" * 64]["why"] == "carried from the dex read in", "a carried reason stays as it was given"
+    plain = X.held_back([_imported(), _own()], [X.kept_part(_imported(), {A}), X.kept_own(_own(), {A})], [])
+    assert plain["held"][0]["why"] == X.WHY and plain["held"][0]["spec"] is None

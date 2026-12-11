@@ -1145,7 +1145,8 @@ takes every law as confirmed, as a fresh study will find them if no chain differ
 19:33Z it reads, with every law confirmed, 29 laws within 0.1 of S176-C12-G100 (45 of its term set) ahead of 28 within
 0.1 of S177-C12-G1015 (34) and 25 of S176-C11-G4 (31), three standing controls left out.
 
-`register` (918) reads a dex as the register of zones (`operations/register.py`): how many zones of each status
+`register` names each law the dex holds back with where it came from and why (1042, `held_back.held`, each with its
+spec). `register` (918) reads a dex as the register of zones (`operations/register.py`): how many zones of each status
 hold how many laws, the readings by size with how many the folder that wrote it ran and how many it imported, how
 the dex it read in was taken, then the zones by their deepest reading (status, laws, readings, whether verified
 there and how, its central law or first code, its class and the class found for it) and the outcomes and classes

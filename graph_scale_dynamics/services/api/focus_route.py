@@ -129,15 +129,12 @@ def merge_dexes(repo, root, body: dict, *, open_repo=None) -> dict:
     if open_repo is None:
         dex_press.claim(repo, paths)
         return {"ok": True, "did": "merge", "pressed": dex_press.press_folder(repo, root, paths, build=BUILD_NUMBER)}
-    import threading
-
-    def run() -> None:
-        with open_repo() as own:
-            dex_press.press_folder(own, root, paths, build=BUILD_NUMBER)
-
-    claimed = dex_press.claim(repo, paths)
-    threading.Thread(target=run, name="gsd-dex-merge", daemon=True).start()
-    return {"ok": True, "did": "merge", "pressing": claimed}
+    from graph_scale_dynamics.db.connection import service_database_reference
+    from graph_scale_dynamics.operations import dex_writer
+    by = dex_writer.start(service_database_reference(repo.db_target), Path(root), blobs=None,
+                          why="merged on the Dex page", merge=paths)
+    claimed = dex_press.claim(repo, paths, by)
+    return {"ok": True, "did": "merge", "pressing": claimed, "by": by}
 
 
 def act(repo, body: dict, *, open_repo=None) -> dict:

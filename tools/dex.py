@@ -205,6 +205,9 @@ def register(args) -> int:
     check = document.get("check") or {}
     for read in check.get("reads") or ([check] if check.get("mode") else []):
         print(f"  {read.get('bundle') or 'the dex it read in'} was taken {read.get('mode')}: {read.get('why')}")
+    for one in (document.get("held_back") or {}).get("held") or []:
+        print(f"  held back, with its spec: {one.get('code') or str(one.get('law'))[:12]} from {one.get('from')}: "
+              f"{one.get('why')}")
     by_size: dict[int, list[int]] = {}
     for zone in document.get("zones") or []:
         for n, entry in (zone.get("sizes") or {}).items():

@@ -2757,6 +2757,12 @@ and it says the part of its step it is in (`dex.part`). Until 1039 the page's pr
 process and the controller inline, the claim naming no process and lapsing after four hours; since 1041 such a claim
 holds nothing (`dex_writer.names_no_process`): with no process to ask, it is set aside at once and said as a write that
 never finished, so a claim a build before 1039 left in the folder's database no longer holds every write for four hours.
+The Dex page's merge runs in the same writer (1042, `dex_writer --merge`, `dex_press.claim` naming the
+process), so a restart of the API no longer holds the merge for four hours. A law a folder or a merge holds back
+travels whole (1042, `dex_export.held_laws`): `held_back.held` names each with its spec, code, source and why
+("cannot run here: ..." from the dex check's `cannot_run`), a dex read in hands its list on, and the page's
+record of a write keeps them without their specs (`dex.held_said`). In the chain rows `certified`, `refused` and
+`seed_ended` are the seed's verdict, the same on each of its chains; `held_back` and `held_by` are the chain's own.
   **The dashboard measures itself** (1039, `services/dashboard_record.py`): the door times each request it answers
   (from the request read to the answer sent) by route, its ids taken out; each process writes a row a minute (CPU in
   cores, resident memory, threads, its door, and each route's count, 4xx, 5xx, median, p99 and slowest), the web's

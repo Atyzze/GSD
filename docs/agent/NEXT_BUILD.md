@@ -1,49 +1,44 @@
-# The next build is 1042
+# The next build is 1043
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1042, the packing probe
+## Where to begin: 1043, the classes compressed
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1040.md`
-whole** (the road from here, the operator's four choices for the probe, what the two handovers of 2026-12-06 left),
-`docs/build_notes/BUILD1038_NOTES.md` to `BUILD1041_NOTES.md`, and `CLAUDE.md`'s rules for a shared repository.
-871 to 1041 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to 1025
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1042.md`
+whole** (the road to the handover at 1048), `docs/build_notes/BUILD1040_NOTES.md` to `BUILD1042_NOTES.md`, and
+`CLAUDE.md`'s rules for a shared repository.
+871 to 1042 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to 1025
 from `build-1025` as #103 (merged on 2026-12-09) and 1026 to 1034 from `build-1034` as #104 (merged on
 2026-12-10); 1035 to 1048 go up from `build-1048` as #105, one commit for 1035 to 1040 and one a build from 1041.
 **Start from `main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the
 lessons and history of each push, the GitHub accounts in the notes). A build goes up as its own branch and pull
 request once its gate passes.
 
-**What is running** (the host as of 2026-12-10 20:03): study 191 on 1040, its dex not yet written (a claim 1038 left
-held every write; 1041 frees it); study 192, the clean study, waits for that dex. 190, 188 and 187 stopped, 189 on 998.
+**What is running** (the host as of 2026-12-10 23:06): study 192, the clean study, started empty on 1041; dex
+`dex_191_2026-12-10T20-07-57Z` to be uploaded into it on the 11th. Study 191 closed (its final bundle read at 1042);
+190, 188 and 187 stopped, 189 on 998.
 
-**1041 made**: a claim that names no process holds no write, so 191's dex is written again; the progress rows' label
-and button kept apart. **1040 made**: the handover, documents only. **1039**: a folder's dex written in a process of its own, its claim
-naming it; one set of campaigns a class; the dashboard's round 4. **1035 to 1038**: the dashboard's rounds 1 to 3
-(`docs/agent/PLAN_DASHBOARD.md`) and a class's campaigns at rest. **1034**: study 192 from empty.
+**1042 made**: a law held back travels with its spec and why; the merge in the writer's process; dex 191 validated
+and study 191 read for the last time. **1041**: a claim that names no process holds no write. **1040**: the handover.
+**1039**: a folder's dex written in a process of its own.
 
-**1042** (`PLAN_1040.md`, its first row, there numbered 1041): the packing probe as the operator chose it at 18:01. Put the order of the
-rows to the operator first; if 1039's dex write is slow on the host, its Dex page names the part, and that part comes
-first. The soak: any bundle after four hours of the dashboard in use (`tools/dashboard_soak_reading.py <bundle>`).
+**1043** (`PLAN_1042.md`): the classes compressed, measured on dex 191 at 1042 (56 classes in 33 behaviours; by zone
+held out, 37% of the classes told at best, 59% to 68% of the behaviours). The operator said at 23:06 to go on build
+after build to the handover; each build's notes say what it did.
 
 **Between builds, when the operator sends it**: 192's first bundle, read with `python3 tools/study_192_reading.py
-<bundle> --dex <the folder's dex> --uploaded dex_191v4_2026-12-09T18-49-34Z.tar.zst` (ask for the dex again if it is
-not in the session): how 192 stands against E1 to E7, what the folder found of dex 191 so far, whether the upload is
-due (advised: 12 hours into the blind draw or later). The rows from 1036 of `PLAN_1035.md` are `PLAN_1040.md`'s from 1043.
+<bundle> --dex <the folder's dex> --uploaded dex_191_2026-12-10T20-07-57Z.tar.zst`: how 192 stands against E1 to E7,
+what the folder found of dex 191 before it was uploaded, and the reading said first in the build then being made.
 
-**The first message of a new session**: say in one sentence where the plan stands (1041 made, 191's dex freed;
-1042 the packing probe; 192 running or about to), and ask by name for what waits on the operator: whether 191's dex was written on 1041
-and 192 started, 192's first bundle and its folder's dex, and the order of `PLAN_1040.md`'s rows.
+**The first message of a new session**: say in one sentence where the plan stands (1042 made, the register whole;
+1043 the classes compressed; 192 running), and ask by name for 192's bundle and its folder's dex.
 
-## The plan from 1042
+## The plan from 1043
 
-`docs/agent/PLAN_1040.md`: the road from 1042 (its rows numbered from 1041, each one later now), put to the operator first.
-`docs/agent/PLAN_DASHBOARD.md`: the four rounds, the target and the two packages, 1035 to 1039, made.
-`docs/agent/PLAN_1035.md`: where the science stood at 1034, what 192 answers and when to upload, and the operator's
-questions. Earlier plans: `docs/agent/PLAN_1031.md`, `PLAN_1026.md`,
-`PLAN_1016.md`.
+`docs/agent/PLAN_1042.md`: the road to the handover. `docs/agent/PLAN_1040.md`: where it stood at 1040 and the two
+handovers of 2026-12-06 read against the tree. Earlier plans: `docs/agent/PLAN_1035.md`, `PLAN_1031.md`.
 
 | build | what | done when |
 |---|---|---|
@@ -55,7 +50,8 @@ questions. Earlier plans: `docs/agent/PLAN_1031.md`, `PLAN_1026.md`,
 | 1039 | **Round 4**; the dex written in a process of its own; one set of campaigns a class | made; the soak read from a bundle |
 | 1040 | **The handover**: 191's dex out, 192 running, the road written down (`docs/agent/PLAN_1040.md`) | made |
 | 1041 | **191's dex written again**: a claim that names no process holds nothing; the progress rows' layout | made |
-| 1042 on | `docs/agent/PLAN_1040.md`'s rows: the packing probe, 192's reading, the science, then the cleaning road | each row's own |
+| 1042 | **The register whole**: held laws with their spec; the merge in a process of its own | made |
+| 1043 to 1048 | `docs/agent/PLAN_1042.md`: compression, the slow pages, predictions for 192, the early gate deferring, the constants, the handover | each row's own |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
