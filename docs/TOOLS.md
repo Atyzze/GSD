@@ -518,6 +518,20 @@ best; 33 behaviours (11 of one, none read two ways), held out by zone 69% with 1
 
     python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--behaviours 12] [--most 48] [--json <file>]   # 13 s on dex 191
 
+## tools/compression_prediction.py
+
+The behaviours' rules committed before study 192 is read (1045, `research/compression.py`'s `frozen`, `told_by`,
+`agreeing`, `judged`; criterion `graph_scale_dynamics/resources/readings/study_192_behaviour_rules_criterion.json`,
+contract `gsd-behaviour-rules-criterion-1`). `freeze` grows the behaviours' tree on a dex and writes it, its 18 rules
+named by the law numbers they read, beside its predictions: C1, of 192's classed laws dex 191 does not hold, in zones
+whose words agree with a behaviour of dex 191 (an unread or unknown start agreeing with any word), each zone once,
+the rules tell at least 35%; C2, at least 15 points more than dex 191's most common behaviour alone (on dex 191 held
+out by zone, each zone once: 38.5% to 49.7% over the five folds, the most common 0% to 15.6%). `read` judges them on a
+dex, from ten zones; `--with-trained` judges the rules' own laws too (83% of dex 191's laws, 60% of its zones).
+
+    python3 tools/compression_prediction.py read <the dex of 192's folder> [--json <file>]
+    python3 tools/compression_prediction.py freeze <dex> --rules 18 --write   # done once, at 1045: never again for 192
+
 ## tools/early_gate.py
 
 The early gate replayed (1033, `graph_scale_dynamics/research/early_gate.py`, `gsd-early-gate-1`; the operator,

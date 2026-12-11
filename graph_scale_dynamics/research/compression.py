@@ -116,6 +116,91 @@ def zone_folds(zones: list[str], folds: int | None = None) -> list:
             for place in range(folds)]
 
 
+FROZEN_CONTRACT = "gsd-behaviour-rules-1"
+JUDGED_CONTRACT = "gsd-behaviour-rules-judged-1"
+WILD = UNREAD + (UNKNOWN,)
+
+
+def matrix_of(rows: list[dict], ops: list[str]):
+    import numpy as np
+    from graph_scale_dynamics.research import class_prediction as P
+    return np.array([P.law_numbers(row["spec"], ops) for row in rows], dtype=float)
+
+
+def frozen(dex: dict, *, rules: int, source: str) -> dict:
+    import hashlib
+
+    import numpy as np
+    rows = rows_of(dex)
+    ops = sorted({term["op"] for row in rows for term in row["spec"].get("terms") or []})
+    features = feature_names(ops)
+    made = behaviours(rows)
+    named = [made["of_class"][row["class"]] for row in rows]
+    names = sorted(set(named))
+    codes = np.array([names.index(name) for name in named])
+    steps = grow(matrix_of(rows, ops), codes, len(names), most=int(rules))
+    leaves = steps[min(int(rules), len(steps)) - 1]
+    trained = sorted(row["law"] for row in rows)
+    return {"contract": FROZEN_CONTRACT, "source": source, "rule": RULE, "behaviour_rule": BEHAVIOUR_RULE,
+            "rules": len(leaves), "ops": ops, "features": features,
+            "leaves": [{"path": [[features[feature], side, float(threshold)] for feature, side, threshold in leaf["path"]],
+                        "behaviour": names[leaf["label"]], "laws": leaf["laws"], "right": leaf["right"]}
+                       for leaf in leaves],
+            "behaviours": made["behaviours"], "laws": len(rows),
+            "trained_on": {"count": len(trained), "sha256": hashlib.sha256("\n".join(trained).encode()).hexdigest(),
+                           "laws": trained}}
+
+
+def told_by(rules: dict, spec: dict) -> str:
+    from graph_scale_dynamics.research import class_prediction as P
+    numbers = dict(zip(rules["features"], P.law_numbers(spec, rules["ops"]), strict=True))
+    for leaf in rules["leaves"]:
+        if all((numbers[name] <= threshold) if side == "<=" else (numbers[name] > threshold)
+               for name, side, threshold in leaf["path"]):
+            return leaf["behaviour"]
+    return rules["leaves"][0]["behaviour"]
+
+
+def agreeing(rules: dict, words: dict) -> list[str]:
+    return [one["name"] for one in rules["behaviours"]
+            if all(words.get(start) in (word, None) or words.get(start) in WILD or word in WILD
+                   for start, word in one["words"].items())]
+
+
+def judged(rules: dict, dex: dict, *, with_trained: bool = False) -> dict:
+    trained = set(rules["trained_on"]["laws"])
+    common = max(rules["behaviours"], key=lambda one: one["laws"])["name"]
+    out = []
+    zones = zones_of(dex)
+    for row in rows_of(dex):
+        if row["law"] in trained and not with_trained:
+            continue
+        found = agreeing(rules, row["words"])
+        told = told_by(rules, row["spec"])
+        ops = {term["op"] for term in row["spec"].get("terms") or []}
+        out.append({"law": row["law"], "class": row["class"], "zone": zones.get(row["law"], (row["law"], ""))[0],
+                    "central": zones.get(row["law"], ("", ""))[1] == row["law"], "agrees_with": found, "told": told,
+                    "right": told in found, "common_right": common in found,
+                    "unseen_terms": sorted(ops - set(rules["ops"]))})
+    known = [one for one in out if one["agrees_with"]]
+    by_zone: dict[str, list[dict]] = collections.defaultdict(list)
+    for one in known:
+        by_zone[str(one["zone"])].append(one)
+
+    def zone_share(key: str) -> float | None:
+        if not by_zone:
+            return None
+        return round(sum(sum(1 for one in held if one[key]) / len(held) for held in by_zone.values()) / len(by_zone), 4)
+
+    return {"contract": JUDGED_CONTRACT, "rules": rules["rules"], "source": rules["source"],
+            "laws": len(out), "known": len(known), "new": len(out) - len(known),
+            "new_zones": len({str(one["zone"]) for one in out if not one["agrees_with"]}),
+            "zones": len(by_zone), "unseen_terms": sum(1 for one in out if one["unseen_terms"]),
+            "told": round(sum(1 for one in known if one["right"]) / len(known), 4) if known else None,
+            "told_by_zone": zone_share("right"), "common_by_zone": zone_share("common_right"),
+            "common": common, "with_trained": with_trained, "rows": out}
+
+
 def _held_points(points: list[dict], other: list[dict]) -> list[dict]:
     by = {point["rules"]: point["held_out"] for point in other}
     return [dict(point, held_out_by_zone=by.get(point["rules"])) for point in points]
@@ -383,6 +468,7 @@ def of_dex(dex: dict) -> dict:
         return {"contract": CONTRACT, "failed": f"{type(exc).__name__}: {exc}"[:300]}
 
 
-__all__ = ["BEHAVIOUR_RULE", "SHOWN_BEHAVIOURS", "UNKNOWN", "UNREAD", "ZONE_RULE", "agree", "behaviours", "zone_folds",
+__all__ = ["FROZEN_CONTRACT", "JUDGED_CONTRACT", "WILD", "agreeing", "frozen", "judged", "matrix_of", "told_by",
+           "BEHAVIOUR_RULE", "SHOWN_BEHAVIOURS", "UNKNOWN", "UNREAD", "ZONE_RULE", "agree", "behaviours", "zone_folds",
            "BRANCHES", "CONTRACT", "SHOWN_POINTS", "LEAST_LAWS", "MOST_RULES", "RULE", "SHARES", "branches", "by_class", "curve",
            "feature_names", "grow", "needed", "of_dex", "predict", "reading", "rows_of", "said", "short", "zones_of"]

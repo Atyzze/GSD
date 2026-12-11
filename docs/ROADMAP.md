@@ -362,6 +362,9 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1045: the behaviours' rules committed for 192.** 18 rules grown on dex 191, frozen and pinned; C1 and C2
+judged each zone once on 192's own classed laws (`tools/compression_prediction.py`).
+
 **Made, 1044: the write timed, large answers compressed.** The first step's eleven parts timed and kept, the bar
 moving through them; a dex read once a write; answers above 4 MiB compressed to the browser at gzip level 1.
 
