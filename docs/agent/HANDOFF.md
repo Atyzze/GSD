@@ -179,12 +179,13 @@ sometimes with the operator's words typed above it; a context that opens either 
 
 ## What is live
 
-* **Study 190** stopped on 2026-12-09 (the operator, 09:28), read at its last bundle of 07:21:32Z: all ten
-  predictions hold (1026's notes). **Study 191**, the merge, is ready on 1026 and starts in a folder of its own on the
-  operator's word; nothing built after it applies to its folder unless a fault stops it (decision 8). **Study 189** on
-  998 (`/data/projects/GSD/189/main`), read at its bundle of 06:00:18Z (`docs/agent/STUDY_189_READING.md`). **188**
-  and **187** stopped; every reading made before 989 is prior data (`docs/agent/CERTIFIED_READINGS.md`); dex 187 is
-  read in as unverified prior since 997 and is one of 191's two dexes. Earlier studies and their folders:
+* **Study 192**, the clean study and the baseline, started empty on 1041 in a folder of its own (2026-12-10);
+  dex `dex_191_2026-12-10T22-17-49Z` (529 laws) uploaded into it on the 11th. Its criterion (E1 to E7) and the
+  behaviours' rules (C1, C2) were committed before any of its laws was read; nothing built after it applies to its
+  folder unless a fault stops it. **Study 191** closed, read at its final bundle of 20:25:03Z (1042's notes); its
+  folder kept until the operator removes it. **Study 190** stopped on 2026-12-09, all ten predictions held (1026's
+  notes). **Study 189** on 998 (`/data/projects/GSD/189/main`). **188** and **187** stopped; every reading made
+  before 989 is prior data (`docs/agent/CERTIFIED_READINGS.md`). Earlier studies and their folders:
   `docs/agent/HANDOFF_STORY.md`, "What was live".
 * **The worker count while a study runs** (846, System page, Workers): `compute_worker_target`, read by the
   supervisor every half second; a lower count stops the slots above it at once, each saving its seed and giving its
@@ -325,9 +326,9 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **Study 191** with 1027 applied to its folder (decision 8: 1026 never ran dex 187's laws); its next bundle and the
-  folder's newest dex once 187's laws have run a while, and the judged one once they have read to N=16,384. **T1**, S187-Z13-G0 to 262,144, pressed once its
-  law reads again.
+* **Study 192**: its first bundle and its folder's dex, once dex 191 is read in and synchronized, read by 1049
+  (`docs/agent/PLAN_1048.md`); the plan from 1049, approved or reordered; when 191's folder is removed. **T1**,
+  S187-Z13-G0 to 262,144, pressed once its law reads again.
 * **189**: whether it runs on.
 * **A bundle of 1017 or later**: the twin split's share of refusals at 1,024 to 16,384 (`tools/twin_split_reading.py`;
   3 of 86 refused seeds at N=64 in the sandbox).

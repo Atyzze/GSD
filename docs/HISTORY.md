@@ -2749,6 +2749,13 @@ made; a time without a Z is the operator's local time.
   account of GitHub (871 to 927 on `main`, 938 on as archives alone) while `main` held 1025 (#103). They went up
   together as `build-1034` on `main` at 1025, one commit a build, each the build's released tree with what `main`
   gained beside 1025's archive kept, and the pages' account of GitHub mended on top, as #104.
+* **1035 to 1048 on GitHub** (2026-12-11 08:23: "now also update github please :)"). None had been pushed: 1035 to
+  1040 went to the operator as their archives, and 1041 to 1048 were made from 1040's archive in one session
+  (2026-12-10 and 11) before the repository was attached, so their pages kept that archive's account of GitHub (871
+  to 927 on `main`, 938 on as archives alone) while `main` held 1034 (#104). They went up together as `build-1048` on
+  `main` at 1034, one commit for 1035 to 1040 (1040's archive as distributed) and one a build from 1041, each the
+  build's released tree with what `main` gained beside 1034's archive kept, and the pages' account of GitHub mended
+  on top, as #105.
 * **The dex of 191 again, and one set of campaigns a class** (2026-12-10 17:58 to 18:27). 17:58, with the Reports
   page's 366 campaigns and the Dex page writing for 53 minutes: "I meant 1 campaign per class, not per law, and the
   campaign for the class can then neatly contain all the parameter ranges explored so far, I dont expect 300 classess

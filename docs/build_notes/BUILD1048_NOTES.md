@@ -36,6 +36,18 @@ read only on 192's own classed laws, once they reach 10 zones.
 
 192's first bundle and its folder's dex; approving or reordering the plan from 1049; when to remove 191's folder.
 
+## On GitHub
+
+1035 to 1040 went to the operator as their archives, and 1041 to 1048 were made from 1040's archive without the
+repository attached; their pages kept that archive's account of GitHub (871 to 927 on `main`, 928 to 937 open, 938
+on as archives alone) while `main` held 1034 (#104, merged on 2026-12-10). At the operator's ask (2026-12-11 08:23:
+"now also update github please :)") they went up together as `build-1048` on `main` at 1034: one commit for 1035
+to 1040 (1040's archive as distributed) and one a build from 1041, each the build's released tree with what `main`
+gained beside 1034's archive kept (`import/README.md`, the lessons and history of each push to GitHub, the GitHub
+accounts in the notes of 984, 990, 996, 1016, 1025 and 1034, and the account of GitHub in HANDOFF, NEXT_BUILD and
+WHERE_WE_ARE, written so that it holds at each build), the pages' account of GitHub mended on top, as #105. The
+mend also brings `docs/agent/HANDOFF.md`'s "What is live" and "What waits on the operator", left at 1026, to 192.
+
 ## The tests
 
 The documents' own: `tests/unit/test_next_build_is_named.py`, `tests/unit/test_where_we_are_is_current.py`,
