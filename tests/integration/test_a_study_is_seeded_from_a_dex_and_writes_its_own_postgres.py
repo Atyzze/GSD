@@ -110,6 +110,20 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
         monkeypatch.setattr(focus_route, "blobs_of", lambda found: None)
         pressed = focus_route.act(repo, {"do": "dex"}, open_repo=None)
         assert pressed["ok"] and Path(pressed["dex"]).parent == root / D.FOLDER
+        import time
+        D_LOG = "dex_writer.log"
+        before = D.written(repo)["path"]
+        time.sleep(1.1)
+        by = D.started(repo, root, blobs=None, why="written in a process of its own")
+        assert D.writing_now(repo)["pid"] == by["pid"], "the claim names the writer's own process"
+        ends = time.monotonic() + 240
+        while D.writing_now(repo) is not None and time.monotonic() < ends:
+            time.sleep(0.5)
+        failed = D.write_failed(repo) or {}
+        assert D.writing_now(repo) is None and not failed.get("why"), (failed, (root / D_LOG).read_text()[-2000:]
+                                                                       if (root / D_LOG).exists() else None)
+        assert D.written(repo)["path"] != before and D.written(repo)["why"] == "written in a process of its own", (
+            "the writer process wrote the folder's dex and its record")
         assert focus_route.answer(repo)["dex"]["folder"] == str(root / D.FOLDER)
 
 

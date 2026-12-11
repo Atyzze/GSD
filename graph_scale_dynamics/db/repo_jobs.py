@@ -31,7 +31,7 @@ class JobStore:
             ).fetchone() is not None:
                 return False
             ordinal = self._next_graph_ordinal(f["campaign_id"])
-            return self._write(
+            put = self._write(
                 "INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,replicate,"
                 "graph_ordinal,spec_json,priority,sealed,requested_by,created_utc,updated_utc) "
                 "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (job_id) DO NOTHING",
@@ -40,14 +40,18 @@ class JobStore:
                  f.get("priority", 100), int(f.get("sealed", False)), f.get("requested_by"),
                  now, now),
             )
-        return self._write(
-            "INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,replicate,"
-            "spec_json,priority,sealed,requested_by,created_utc,updated_utc) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
-            (f["job_id"], f["campaign_id"], f["candidate_id"], f["kind"], f["stage"], f["n"], seed,
-             f.get("replicate", 0), json.dumps(f["spec"]), f.get("priority", 100),
-             int(f.get("sealed", False)), f.get("requested_by"), now, now),
-        )
+        else:
+            put = self._write(
+                "INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,replicate,"
+                "spec_json,priority,sealed,requested_by,created_utc,updated_utc) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+                (f["job_id"], f["campaign_id"], f["candidate_id"], f["kind"], f["stage"], f["n"], seed,
+                 f.get("replicate", 0), json.dumps(f["spec"]), f.get("priority", 100),
+                 int(f.get("sealed", False)), f.get("requested_by"), now, now),
+            )
+        if put:
+            self.wake_completed(f["campaign_id"])
+        return put
 
     def claim_job(self, owner: str, kinds: tuple[str, ...], lease_seconds: int = 60,
                   max_n: int | None = None, campaigns: tuple[str, ...] | None = None,

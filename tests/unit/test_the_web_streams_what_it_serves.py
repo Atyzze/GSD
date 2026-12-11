@@ -252,7 +252,7 @@ def test_the_scrub_for_outside_viewers_still_reads_a_bounded_body(tmp_path):
             pass
 
     api = ThreadingHTTPServer(("127.0.0.1", 0), Failing)
-    server = web.ThreadingHTTPServer(("127.0.0.1", 0), web.build_handler(
+    server = ThreadingHTTPServer(("127.0.0.1", 0), web.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1",
         allowed_hosts=(), base_path="", report_root=None))
     for each in (api, server):

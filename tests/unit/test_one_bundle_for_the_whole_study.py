@@ -285,3 +285,21 @@ def test_a_folder_s_focus_goes_into_its_bundle_whole_and_named_on_the_study_s_pa
     assert json.loads(members[f"{stem}/study.json"])["focus"] == {
         "file": "focus.json", "contract": focus.CONTRACT, "campaigns": state["campaigns"], "done": 1, "regions": ["GG#1"],
         "law": "ab" * 32, "label": "SGSD533-C3-G7363", "stage": focus.BOUNDARIES}
+
+
+def test_the_dashboard_s_record_goes_into_the_bundle_once(tmp_path):
+    from graph_scale_dynamics.services import dashboard_record as R
+    base = _recorded(tmp_path / "F1039" / "var" / "reports")
+    _report_root(base, "1")
+    _report_root(base, "2")
+    record = R.Record("api", minute=1.0)
+    record.keep_in(R.file_of(base.parent))
+    record.answered("/api/overview/study", 200, 0.02)
+    record.roll(record._began + 1.0)
+    entry = B.build(base, Repo(), ["1", "2"], request_id="r-1039")
+    stem = entry["filename"][:-len(".tar.zst")]
+    members = _members(B.bundles_dir(base) / entry["filename"])
+    carried = [name for name in members if name.endswith(R.FILE)]
+    assert carried == [f"{stem}/{R.FILE}"], "once for the study, never once a campaign"
+    assert json.loads(members[carried[0]].splitlines()[0])["routes"]["/api/overview/study"]["n"] == 1
+    assert json.loads(members[f"{stem}/study.json"])["dashboard_record"]["rows"] == 1

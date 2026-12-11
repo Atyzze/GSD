@@ -13,7 +13,7 @@ from graph_scale_dynamics.decisions.engine import is_engine_campaign
 from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES, utc_now
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability.log import Log
-from graph_scale_dynamics.operations import auto_extend, focus, paper_shadow, push_ladder, scouts, study_map, zone_search
+from graph_scale_dynamics.operations import auto_extend, class_rest, focus, paper_shadow, push_ladder, scouts, study_map, zone_search
 from graph_scale_dynamics.services.controller.engine_campaign import run_engine_campaign
 
 TERMINAL = TERMINAL_CANDIDATE_STATES
@@ -37,23 +37,26 @@ def decision_relevant(payload: str | None) -> bool:
     return note.get("table") in _DECISION_TABLES and note.get("status") in _FINISHED
 
 
-def campaign_complete(repo: Repo, campaign: dict) -> bool:
+def campaign_complete(repo: Repo, campaign: dict, *, empty_done: bool = False) -> bool:
     candidates = repo.candidates(campaign["campaign_id"])
-    if not candidates or any(candidate["state"] not in TERMINAL for candidate in candidates):
+    if (not candidates and not empty_done) or any(candidate["state"] not in TERMINAL for candidate in candidates):
         return False
     return not repo.campaign_pending_work(campaign["campaign_id"])
 
 
-def _completion(repo: Repo, log: Log, campaign: dict) -> None:
+def _completion(repo: Repo, log: Log, campaign: dict, may_rest: set[str] | frozenset = frozenset()) -> None:
     stored = campaign["spec"]
     campaign_id = str(campaign["campaign_id"])
-    if stored.get("mode", "bounded") == "continuous" or not campaign_complete(repo, campaign):
+    resting = campaign_id in may_rest
+    if ((stored.get("mode", "bounded") == "continuous" and not resting)
+            or not campaign_complete(repo, campaign, empty_done=resting)):
         return
     if auto_extend.holds(repo, campaign_id):
         return
     repo.set_campaign_status(campaign_id, "completed")
-    repo.emit("campaign_closed", {"campaign_id": campaign_id, "reason": "all candidates terminal"})
-    log.write("campaign_complete", campaign=campaign_id[:17])
+    repo.emit("campaign_closed", {"campaign_id": campaign_id,
+                                  "reason": class_rest.AT_REST if resting else "all candidates terminal"})
+    log.write("campaign_rested" if resting else "campaign_complete", campaign=campaign_id[:17])
 
 
 def timings_of_a_campaign_no_engine_pass_reads(repo: Repo, log: Log, campaign_id: str) -> int:
@@ -90,17 +93,22 @@ def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
     if grouped:
         log.write("dex_grouped", laws=grouped["laws"], zones=grouped["zones"], classes=grouped["classes"],
                   alone=grouped["alone"], differs=grouped["differs"], unread=grouped["unread"])
-    written = dex.keep(repo, root, blobs=blobs, build=BUILD_NUMBER)
+    written = dex.keep(repo, root, blobs=blobs, build=BUILD_NUMBER, write=dex.started)
     if written is not None:
-        log.write("dex_written", path=str(written), why=str(dex.written(repo).get("why"))[:200])
+        log.write("dex_write_started", pid=written.get("pid"), why=str((dex.writing(repo) or {}).get("words"))[:200])
 
 
 def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None = None,
                 blobs: Path | None = None) -> dict | None:
     from graph_scale_dynamics.operations import ticks
+    held = focus.load(repo)
+    may_rest = class_rest.may_rest(held)
     for campaign in active:
-        if is_engine_campaign(campaign["spec"]):
-            _completion(repo, log, campaign)
+        if is_engine_campaign(campaign["spec"]) or str(campaign["campaign_id"]) in may_rest:
+            _completion(repo, log, campaign, may_rest)
+    woken = class_rest.wake_owed(repo, held)
+    if woken:
+        log.write("campaigns_woken", campaigns=[c[:17] for c in woken])
     extended = auto_extend.extend_if_all_finished(repo)
     if extended:
         log.write("study_auto_extended", laws=extended["laws"], campaigns=sorted(extended["campaigns"]))

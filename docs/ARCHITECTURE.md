@@ -920,13 +920,17 @@ their verdict. A click reads every blind batch in the panels below; one batch al
 Campaigns page (1008 took Home's filter panel out).
 
 **How old Home's numbers may be** (`services/api/freshness.py`, 860). The overview is rebuilt in the API every refresh
-period (one tick) when a poll finds it due; the study's view answers with the oldest of its batches' snapshots, each
+period (one tick) when a poll finds it due, as a snapshot on its shelf (`services/api/snapshots.py`, 1036); a
+campaign whose overview shows nothing leased, running or queued, or that is paused, is due again only after 10
+minutes, its landscape too, and is queued only while a rebuild's turn is free (`study_scope.busy`, 1037: study 192
+had 366 campaigns); the study's view is merged once a change and answers with the campaigns it has, naming the
+rest (`waiting_for`); the study's view answers with the oldest of its batches' snapshots, each
 rebuilt alone, through the API's database slots. The answer carries the age (`source_age_ms`), shown in the FRESHNESS
 tile, and the age past which the page shows the orange banner (`stale_after_ms`): twice one round of the refreshes by
 their own measured build time (`build_ms`), the refresh period, the page's poll and the slowest rebuild times the
 waves the batches need through the slots; never under three refresh periods nor over a minute. A rebuild waits 16 s
-for a slot; a batch whose rebuild failed is named in the study's answer (`last_refresh_error`, `refresh_errors`), and a
-failure shows the banner whatever the age.
+for a slot; a batch whose rebuild failed is named in the study's answer (`last_refresh_error`, `refresh_errors`;
+while the view is still pending too, `study_scope.failures`, 1035), and a failure shows the banner whatever the age.
 
 The landscape's bands (`services/api/landscape_worker.band_of_items`, since 784) are the score's: how many of the four
 probes settled (2 points or more) on the part the law is read by, 1 to 4, and the 5th band, `einstein`, four settled
@@ -2142,9 +2146,16 @@ every change of a run, a probe and a rung summary rebuilt (the triggers of `sche
 gathers what came within `GATHER_SECONDS` (`gathered`: the tables and statuses, `readings` when a probe or a rebuild
 is done, `runs` when a run is done, failed or queued), sends it as an event `work`, and a ping every `PING_SECONDS`;
 a reading drops the cached structure and curves answers (`ANSWERS.forget`). At most `MOST` (8) pages follow at once;
-a ninth is answered 503 and polls. The web service relays the stream as it is written (`streaming.relay_events`,
-`read1`). In the browser `GSD_SYSTEM.followEvents` opens one `EventSource` a page and `onWork` calls each page's
-handler after `WORK_GATHER_MS`: the header's overview at once (its poll every 15 seconds while the stream is open,
+a ninth is answered 503 and polls. **The web service follows one stream for every page** (1037,
+`services/web/fanout.py`): the first page that asks opens the API's stream, every page after it is a follower given
+the stream's hello and each frame as it comes (200 followers at most; a follower that falls 64 frames behind is let
+go), a quiet follower is pinged every 20 s, the stream is opened again 2 s after it ends, and it is closed 30 s after
+the last follower leaves; so the API holds one stream and one connection for every browser, and the cap of 8 is the
+API's own clients'. In the browser one tab a browser holds the stream (1035): `GSD_SYSTEM.followEvents` asks for a Web Lock (a
+localStorage lease renewed every 2 s where there is none), the tab that holds it opens the `EventSource` and passes
+each event to the browser's other tabs over a `BroadcastChannel`, and when it closes another takes the lock. A
+hidden tab polls nothing (`every`), a 503's `Retry-After` is kept with jitter, and a fetch ends at 35 s (a POST at
+330 s). `onWork` calls each page's handler after `WORK_GATHER_MS`: the header's overview at once (its poll every 15 seconds while the stream is open,
 every 4 without it), the Top and Map pages, Home's selection and landscape on a reading, and the law page
 (`followLaw`, at most every 15 seconds, keeping the scroll, not while a tooltip is pinned or the tab is hidden).
 
@@ -2341,12 +2352,23 @@ and its first law, the law kept in the campaign it was found in. Since 1022 the 
 edges (E) and their verification (V, `zone_search.EDGES`, `VERIFY`) are made for the class in focus when first needed
 (`focus.SEARCH_PARTS`, `owned_by_the_class`, their search seeds salted by the class), the campaigns from before kept
 as the shared ones, so a class's every run of its exploration is in its own campaigns and a search taken up again
-goes on where it ran. A class is held by its words (`focus.class_key`: its eight settled words as the register keys
+goes on where it ran. **A law with no class number has none of its own** (1039; the operator, 2026-12-10: "I meant 1
+campaign per class, not per law"): it runs in the shared campaigns (`focus.UNCLASSED`), the class in focus none, until
+its class is numbered; from 1014 to 1038 such a law was held under its own label with its own campaigns, which made
+study 191's 366, 221 of them empty. A class is held by its words (`focus.class_key`: its eight settled words as the register keys
 them, `names.class_key`; its number, `class_label`, only names it), so a class numbered after its campaigns began keeps
 one key, and one held under its number before 1022 is moved under its words with its campaigns. The push stays one
 campaign: it is the operator's queue across classes, its runs where each push began. The Explorer names each law's
 class campaigns beside the campaign it was found in (`study_explorer.class_campaigns_of`, the field
-`class_campaigns`).
+`class_campaigns`). **A class's campaigns rest** (1038; the operator, 2026-12-10: study 192 had 366 campaigns and the
+controller passed every one of them each pass): at the end of a controller pass (`finish_pass`), a class's own
+campaign whose class is not in focus (`class_rest.may_rest`; never the shared ones, never one the focus runs now) is
+completed, continuous as it is, once every law of it is decided and nothing of it is queued or leased
+(`_completion`, `class_rest.AT_REST`), so the controller, the proposer and the claims pass it by. Work put into it wakes
+it: a job or a law inserted into a completed campaign sets it active again (`wake_completed`, the rule the focus's
+inserts and the zone search's buys already kept for their own), and at every pass a class's campaign at rest with
+work queued or a law undecided by any other road is woken (`class_rest.wake_owed`). A class at rest is still reported in
+the study bundle (`quiet_report.reportable` adds `class_rest.resting`), and the dashboard still counts it.
 
 ## A law's status in words (`observability/law_status.py`, 864)
 
@@ -2691,9 +2713,55 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
   with `Retry-After` (`services/web/streaming.py`). The API writes a MiB at a time too, waiting as long as the web
   does (60 s a write), so a large answer goes at its reader's pace. It reads and drops any body a request declares, so
   a kept-alive connection is never read out of step, and refuses one over 1 MB or without a length, closing the
-  connection. In the API every read that walks the database or the disk waits for a dashboard database slot
-  (`GSD_DASHBOARD_DB_CONCURRENCY`, 4) or answers 503 after 2 s, as the Campaigns routes do
-  (`services/api/dashboard_limit.py`). The admin token is the run's (`services/api/admin_link.py`, 853): `GET
+  connection. In the API every read that walks the database or the disk takes a dashboard database slot
+  (`GSD_DASHBOARD_DB_CONCURRENCY`, 4; `services/api/dashboard_limit.py`, `Slots`), waiting at most half the time
+  its asker has left (1 s without a deadline) before answering 503 retryable. **The slots are held only for the work**
+  (1035): the answer is kept, the slot freed, then the answer written (`within`, `answering_later`), so a slow reader
+  holds none. **The operator's actions have a lane of their own** (`capacity.View.control`,
+  `GSD_DASHBOARD_CONTROL_CONCURRENCY`, 2): the study bundle's make and pause wait up to 10 s there, never behind a
+  viewer. **Every read carries its deadline**: the web proxy stamps when it stops waiting (`X-GSD-Deadline-At`, its
+  route's timeout less 0.25 s); the API answers work past it 503 `LATE` before opening the database, and sets the
+  statement timeout to what is left (`db.connection.STATEMENT_TIMEOUT_MS`, a context variable `_open` reads), 30 s
+  for a read with no deadline. **What holds the dashboard** is `GET /api/capacity` (`services/api/capacity.py`,
+  `gsd-capacity-1`, drawn on the System page): each slot pool with its holders, their routes and ages, its waiters
+  and refusals, the request threads, the event streams, the shared answers, what is being rebuilt, and the web
+  process's connections. Both servers queue 128 connections at the door. The campaigns overview's first scan of a
+  study runs once, apart from every page and under the fleet's statement timeout (`campaign_manager._gathered_once`):
+  every asker meanwhile, the first too, is told at once that the study's counts are being gathered (503, retryable).
+  **A viewer reads snapshots** (1036, `services/api/snapshots.py`): a `Shelf` keeps each product built by one
+  producer at a time (the batch overviews, the Reports page's status), serves what it holds with its age however many
+  ask, starts one rebuild when an asker finds it older than its age (one tick for an overview, 2 s for the reports'
+  status, 15 s for the System page's memory ledger, 1037), each rebuild taking a viewer slot like any read, the overviews at most the slots less one at once
+  (`turns`; a rebuild waits 60 s for its turn and one that waits longer is let go, not failed), so a page and the
+  other shelves always find a slot, and keeps the last snapshot with its error when a rebuild
+  fails; the first asker of an empty shelf waits up to 5 s for its first build. An operator's action marks every shelf
+  old. A shared answer (a law's structure and curves, the gate, names, fleet order) is served old, up to 10 minutes,
+  while one rebuild runs behind it (`AnswerCache.answer(behind=...)`); a reading marks it old rather than dropping
+  it. **The dashboard's database connections are pooled** (1036, `db/pool.py`, `psycopg_pool`): within a viewer's
+  request, a shelf's rebuild or the control lane (`db_pool.borrowing`, a context variable `connect_database` reads), a
+  `Repo` is lent a connection of `DashboardPool` (`GSD_DASHBOARD_POOL_SIZE`, 12; 32 may wait 2 s, the rest are
+  refused, retryable), its session set once (application `gsd-dashboard`, lock timeout 1 s, statement timeout 10 s)
+  and its statement timeout set again to the asker's on each loan; its `LISTEN`s and advisory locks are cleared when
+  it is given back, and a connection the server ended is replaced. The event streams (`db_pool.apart`), the fleet and
+  the API's other threads keep connections of their own. The web process answers with Nagle's algorithm off, so a
+  kept-alive connection's answer is not held 40 ms for an acknowledgement, and holds 256 connections at once (64
+  before 1036), so a room of browsers keeping theirs open does not stall its door. **A full door refuses at once**
+  (1037, `services/door.py`, the web's and the API's one bounded server): a connection that finds no thread free
+  within half a second is answered 503 with `Retry-After: 2` and closed, counted on `/api/capacity`, where it waited
+  in the accept loop before. **Answers go compressed** (1037, `streaming.compressed`): a JSON, text or script answer
+  of 1 KiB or more to a browser that takes gzip, its revision made weak (`W/`), which the API reads as the same.
+  **A folder's dex is written in a process of its own** (1039, `operations/dex_writer.py`, `dex.started`): the
+Dex page's press and the controller's hourly turn start it and go on; its claim (`dex.WRITING`) names the process
+(pid, host, start), so a claim whose process is gone is free at once (`dex_writer.gone`, `dex.ended_unfinished`),
+and it says the part of its step it is in (`dex.part`). Until 1039 the page's press wrote in a thread of the API
+process and the controller inline, the claim naming no process and lapsing after four hours.
+  **The dashboard measures itself** (1039, `services/dashboard_record.py`): the door times each request it answers
+  (from the request read to the answer sent) by route, its ids taken out; each process writes a row a minute (CPU in
+  cores, resident memory, threads, its door, and each route's count, 4xx, 5xx, median, p99 and slowest), the web's
+  rows handed to the API on the loopback call that carries its import set, both kept in
+  `var/log/dashboard_record.jsonl` and carried once by the study bundle; `/api/capacity` sums the last hour and the
+  System page says it. **The reports' status is steady** (1039, `Shelf(steady=True)`): asked within its age it is
+  rebuilt when due, so its database work does not depend on how often viewers ask. The admin token is the run's (`services/api/admin_link.py`, 853): `GET
   /api/access` tells a page whether its link is this run's, an earlier run's or none, and refusals are counted and
   said on the services' console at most once a minute. **The door** (985): a request's token is judged once
   (`AdminLink.judge`, held on the handler for that request) and the answer says how it was taken, `by` the link or
@@ -2709,7 +2777,8 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
   request id, whatever address it comes from (a proxy on the same host names no client), and a read writes nothing. A
   law's structure and the gate are computed once for many readers (748, `services/api/answer_cache.py`): an answer is
   kept by the database, the campaign and the law for 30 s, at most 64 of them, one computation for readers asking at
-  once, and the gate's own writes drop its answers at once; the rows they read are written all the time, so the answer
+  once, which alone takes a slot, the others waiting for it until their deadline and holding none
+  (`dashboard_limit.cached`, 1035), and the gate's own writes drop its answers at once; the rows they read are written all the time, so the answer
   is withdrawn on its own age rather than keyed by them.
 * **A landscape is built again only when what it reads was written** (829). Every page asks for the landscape's meta
   every 4 s, and from 16 s old (`DASHBOARD_LANDSCAPE_TTL_SECONDS`) a batch's landscape is due; before it starts
@@ -2750,8 +2819,8 @@ build that grows past one moves code out first or raises the bound and says so i
   `scheduling/campaign.py::_validate` (389 of 400).
 * The repository: a method goes in the `db/repo_*.py` part whose tables it touches (largest `repo_analysis.py`, 57,100
   bytes), a new family of queries in a module of its own (`db/share_floor.py`).
-* The API: `services/api/main.py` is the server and handler (74,234 bytes; `build_handler` 1,148 of 1,160 lines,
-  `_get` 535 of 560), `host.py` the host's sensors, `fleet_snapshots.py` the fleet's and database's, `overview.py` the
+* The API: `services/api/main.py` is the server and handler (73,168 bytes; `build_handler` 1,085 of 1,085 lines,
+  the generic reads in `Handler._read`, the snapshots in `snapshots.py`), `host.py` the host's sensors, `fleet_snapshots.py` the fleet's and database's, `overview.py` the
   overview (65,956 bytes; `build_fast_overview` 507 of 520). A route goes through `services/api/readings_route.py`.
 * `research/report_pipeline.py`: 54,783 bytes (`_collect_snapshot_rows` 318 lines).
 * `reporting/study_reading.py` (41,706 bytes) and `reporting/study_bundle.py` (27,256): a new part goes in a module

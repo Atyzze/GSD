@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import json
 import threading
@@ -43,7 +44,7 @@ class _Repo:
 
 
 def _serve(handler):
-    server = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
 
@@ -85,9 +86,9 @@ def api(monkeypatch, tmp_path: Path):
     incidents.clear()
 
 
-LIMITED = ("/api/structure/c1/law", "/api/gate", "/api/gate/c1", "/api/performance/c1", "/api/memory-ledger",
+LIMITED = ("/api/structure/c1/law", "/api/gate", "/api/gate/c1", "/api/performance/c1",
            "/api/stranded/c1", "/api/schema", "/api/calibration", "/api/calibration/cells", "/api/supervisor-log",
-           "/api/runtime-imports", "/api/reports/status/c1", "/api/campaigns")
+           "/api/runtime-imports", "/api/campaigns")
 
 
 def test_every_read_that_walks_the_database_or_the_disk_waits_for_the_dashboard_s_slot(api, monkeypatch):
@@ -118,13 +119,15 @@ def test_every_read_that_walks_the_database_or_the_disk_waits_for_the_dashboard_
     for path in ("/api/performance/c1", "/api/supervisor-log", "/api/gate/c1", "/api/schema"):
         status, _body = _get(port, path, **{"X-GSD-Admin-Token": TOKEN})
         assert status != 503, (path, status)
-    assert dashboard_limit.limited(["api", "structure", "c1", "law"]) and not dashboard_limit.limited(
-        ["api", "overview", "c1"]), "the cached pages answer from their caches and take no slot here"
+    assert not dashboard_limit.limited(["api", "structure", "c1", "law"]) and not dashboard_limit.limited(
+        ["api", "overview", "c1"]), "a shared answer takes a slot only while it is computed; the cached pages take none"
+    assert not dashboard_limit.limited(["api", "reports", "status", "c1"]), "the reports' status is a snapshot"
+    assert not dashboard_limit.limited(["api", "memory-ledger"]), "the memory ledger is a snapshot"
 
 
 def test_the_services_console_is_the_admin_s_and_the_study_runner_s_alone(api, tmp_path):
     port = api()
-    web = web_main.ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
+    web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=port, bind_host="127.0.0.1", allowed_hosts=(), base_path="",
         report_root=None))
     threading.Thread(target=web.serve_forever, daemon=True).start()

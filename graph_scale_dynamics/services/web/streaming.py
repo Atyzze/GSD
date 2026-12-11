@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import http.client
 import json
 import os
@@ -17,6 +18,9 @@ RETRY_AFTER_SECONDS = int(ticks(1))
 ERROR_BODY_BYTES = 64 * 1024
 BODY_KINDS = ("file", "api")
 NO_BODY_STATUSES = frozenset({204, 304})
+GZIP_FROM_BYTES = 1024
+GZIP_LEVEL = 5
+GZIP_TYPES = ("application/json", "text/", "application/javascript", "image/svg+xml")
 
 SECURITY_HEADERS = (
     ("X-Content-Type-Options", "nosniff"),
@@ -33,8 +37,12 @@ JSON = "application/json; charset=utf-8"
 
 class LargeBodies:
     def __init__(self, slots: int | None = None):
-        count = int(LARGE_BODY_SLOTS if slots is None else slots)
-        self.slots = {kind: threading.BoundedSemaphore(count) for kind in BODY_KINDS}
+        self.count = int(LARGE_BODY_SLOTS if slots is None else slots)
+        self.slots = {kind: threading.BoundedSemaphore(self.count) for kind in BODY_KINDS}
+
+    def snapshot(self) -> dict:
+        return {kind: {"limit": self.count, "busy": self.count - int(slot._value)}
+                for kind, slot in self.slots.items()}
 
     @contextmanager
     def held(self, kind: str, size: int | None):
@@ -49,6 +57,20 @@ class LargeBodies:
             yield True
         finally:
             slot.release()
+
+
+def compressed(handler, body: bytes, content_type: str, code: int, extra_headers: dict | None):
+    headers = getattr(handler, "headers", None)
+    accepted = str(headers.get("Accept-Encoding") or "") if headers is not None else ""
+    if (int(code) != 200 or len(body) < GZIP_FROM_BYTES or "gzip" not in accepted.lower()
+            or not str(content_type).startswith(GZIP_TYPES) or "Content-Encoding" in (extra_headers or {})):
+        return body, extra_headers
+    said = dict(extra_headers or {})
+    tag = said.get("ETag")
+    if tag and not str(tag).startswith("W/"):
+        said["ETag"] = "W/" + str(tag)
+    said.update({"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
+    return gzip.compress(body, compresslevel=GZIP_LEVEL, mtime=0), said
 
 
 def send_head(handler, code: int, content_type: str, length: int | None, *, cache_control: str = "no-store",
@@ -184,40 +206,6 @@ def upstream_length(response) -> int | None:
 
 EVENTS_TIMEOUT_SECONDS = 60.0
 EVENTS_PATH = "/api/events"
-
-
-def relay_events(handler, connect, headers: dict) -> bool:
-    conn = connect()
-    try:
-        try:
-            conn.request("GET", EVENTS_PATH, headers=headers)
-            response = conn.getresponse()
-        except (OSError, http.client.HTTPException):
-            handler._send(b'{"error":"the event stream is not reachable; the page polls instead"}',
-                          "application/json; charset=utf-8", 503)
-            return False
-        if response.status != 200:
-            handler._send(response.read(ERROR_BODY_BYTES), response.getheader("Content-Type") or "application/json",
-                          response.status)
-            return False
-        handler.send_response(200)
-        handler.send_header("Content-Type", response.getheader("Content-Type") or "text/event-stream")
-        handler.send_header("Cache-Control", "no-store")
-        handler.send_header("Connection", "close")
-        handler.send_header("X-Accel-Buffering", "no")
-        handler.end_headers()
-        handler.close_connection = True
-        try:
-            while True:
-                chunk = response.read1(CHUNK_BYTES)
-                if not chunk:
-                    return True
-                handler.wfile.write(chunk)
-                handler.wfile.flush()
-        except (OSError, http.client.HTTPException):
-            return False
-    finally:
-        conn.close()
 
 
 def relay(handler, large: LargeBodies, response, *, scrub) -> None:

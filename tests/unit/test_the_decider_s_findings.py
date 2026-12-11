@@ -136,6 +136,9 @@ class _Repo(CandidateStore, JobStore):
     def set_flag(self, name, value):
         pass
 
+    def wake_completed(self, campaign_id):
+        return False
+
     def state(self, law=LAW):
         return self.conn.execute("SELECT state FROM campaign_candidates WHERE candidate_id=?", (law,)).fetchone()[0]
 

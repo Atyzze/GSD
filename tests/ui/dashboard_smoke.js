@@ -4216,6 +4216,77 @@ checkAsync('the reports page says late, not offline, while the API is busy, and 
   }
 });
 
+checkAsync('1035: a busy database before the first answer reads "reports busy", never offline', async () => {
+  const app = sandbox.GSD_APP, original = sandbox.fetch;
+  sandbox.fetch = (url) => Promise.resolve(/\/api\/reports\/status\//.test(String(url))
+    ? { ok: false, status: 503, json: () => Promise.resolve({ error: 'dashboard database capacity busy', retryable: true }),
+        text: () => Promise.resolve('') }
+    : { ok: true, status: 200, json: () => Promise.resolve({}), text: () => Promise.resolve('{}') });
+  try {
+    app.campaign = '1';
+    app.reportsAnsweredAt = 0;
+    await app.refreshReports(true);
+    const badge = getElementById('reportsBadge').textContent, said = getElementById('reportFailure').innerHTML;
+    if (badge !== 'reports busy') throw new Error(`a busy database before any answer reads "${badge}"`);
+    if (!/capacity busy/.test(said) || /report-error-box/.test(said)) throw new Error(`it shows: ${said}`);
+  } finally {
+    sandbox.fetch = original;
+    app.reportsAnsweredAt = 0;
+  }
+});
+
+check('1035: the System page draws the dashboard\'s capacity from its rows', () => {
+  const host = getElementById('dashboardCapacity');
+  sandbox.GSD_APP.renderCapacity(host, {
+    contract: 'gsd-capacity-1',
+    slots: { dashboard: { limit: 4, in_use: 4, waiting: 2, refused: 17, oldest_seconds: 12.5,
+                          holders: [{ route: '/api/campaigns/overview', held_seconds: 12.5 }, { route: 'overview rebuild, campaign 3', held_seconds: 0.8 }] },
+             control: { limit: 2, in_use: 0, refused: 0 } },
+    request_threads: { limit: 16, busy: 9 }, event_streams: { limit: 8, open: 1 },
+    answers: { entries: 5, limit: 64, being_computed: 1 }, refreshing: { overviews: ['3'], landscapes: [], heavy: [] },
+    web: { connections: { limit: 64, busy: 6 } } });
+  const drawn = host.innerHTML;
+  for (const want of ['database slots for viewers', 'class="bad" style="text-align:right;font-variant-numeric:tabular-nums">4 of 4',
+                      '2 waiting · 17 refused since the start · the oldest held 12.5 s', 'database slots for the operator&#39;s actions',
+                      '9 of 16', 'event streams', '1 of 8', 'web connections', '<code>/api/campaigns/overview</code> 12.5 s',
+                      'shared answers 5 of 64, 1 being computed', 'rebuilding overviews: 3']) {
+    if (!drawn.includes(want)) throw new Error(`the capacity panel does not say "${want}": ${drawn}`);
+  }
+  sandbox.GSD_APP.renderCapacity(host, { error: 'the API did not answer' });
+  if (!/the API did not answer/.test(host.innerHTML)) throw new Error(`an unanswered reading reads: ${host.innerHTML}`);
+});
+
+check('1037: a room of campaigns rebuilding is counted, not listed', () => {
+  const host = getElementById('dashboardCapacity');
+  const ids = Array.from({ length: 366 }, (_, i) => String(i + 1));
+  sandbox.GSD_APP.renderCapacity(host, {
+    contract: 'gsd-capacity-1',
+    slots: { dashboard: { limit: 4, in_use: 3, waiting: 0, refused: 0, holders: [] }, control: { limit: 2, in_use: 0, refused: 0 } },
+    event_streams: { limit: 8, open: 1 }, answers: { entries: 0, limit: 64 },
+    refreshing: { overviews: ids, landscapes: ['351'], heavy: [] } });
+  const drawn = host.innerHTML;
+  for (const want of ['366 overviews (1, 2, 3, 4, 5, 6, …)', 'landscapes: 351']) {
+    if (!drawn.includes(want)) throw new Error(`the capacity panel does not say "${want}": ${drawn}`);
+  }
+  if (drawn.includes('366, ') || drawn.includes(', 200,')) throw new Error(`the panel lists every campaign: ${drawn}`);
+});
+
+check('1036: the capacity panel draws the dashboard\'s connections and its snapshots', () => {
+  const host = getElementById('dashboardCapacity');
+  sandbox.GSD_APP.renderCapacity(host, {
+    contract: 'gsd-capacity-1',
+    slots: { dashboard: { limit: 4, in_use: 1, waiting: 0, refused: 0, holders: [] }, control: { limit: 2, in_use: 0, refused: 0 } },
+    pool: { open: true, limit: 12, connections: 5, idle: 3, waiting: 0, refused: 2 },
+    request_threads: { limit: 16, busy: 2 }, event_streams: { limit: 8, open: 1 }, answers: { entries: 0, limit: 64 },
+    refreshing: {}, snapshots: { overview: { kept: 5, slowest_ms: 1210.5, failing: [] },
+                                  'reports status': { kept: 1, slowest_ms: 31.2, failing: ['fleet'] } } });
+  const drawn = host.innerHTML;
+  for (const want of ['database connections', '2 of 12', '5 open · 0 waiting · 2 refused since the start',
+                      'snapshots: overview 5 kept, slowest 1210.5 ms', 'reports status 1 kept, slowest 31.2 ms, failing: fleet']) {
+    if (!drawn.includes(want)) throw new Error(`the capacity panel does not say "${want}": ${drawn}`);
+  }
+});
+
 const FOCUS_PAGE = {
   contract: 'gsd-map-page-1', studies: [{ study: '174', campaigns: 11 }],
   push: { contract: 'gsd-push-list-1', now: { law: 'e1'.repeat(32), campaign: '1', label: 'S174C1G100' },

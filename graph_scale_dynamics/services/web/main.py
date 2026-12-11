@@ -7,8 +7,9 @@ import mimetypes
 import os
 import sys
 import threading
+import time
 from importlib.resources import files as resource_files
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -17,11 +18,15 @@ from graph_scale_dynamics.infrastructure import request_policy
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, runtime_fingerprint
 from graph_scale_dynamics.operations.report_home import base_of, current_root
 from graph_scale_dynamics.reporting.study_bundle import STUDY_DIR, bundles_dir, read_index as read_study_index
-from graph_scale_dynamics.services.web import streaming
+from graph_scale_dynamics.services import door
+from graph_scale_dynamics.services.web import fanout, streaming
 from graph_scale_dynamics.services.web.bundle_keeper import AccessCounter, BundleKeeper
 
 CLIENT_DISCONNECTS = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
 ADMIN_TOKEN_HEADER = request_policy.ADMIN_TOKEN_HEADER
+DEADLINE_HEADER = "X-GSD-Deadline-At"
+DEADLINE_MARGIN_SECONDS = 0.25
+CAPACITY_PATH = "/api/capacity"
 GENERIC_FAULT = "internal server error"
 
 SPA_SHELL_PATHS = frozenset({
@@ -31,8 +36,9 @@ SPA_SHELL_PATHS = frozenset({
 
 class RuntimeImportHeartbeat:
     def __init__(self, api_host: str, api_port: int, token_file: str | None,
-                 *, interval_seconds: float = 60.0) -> None:
+                 *, interval_seconds: float = 60.0, record=None) -> None:
         self._api_host, self._api_port = api_host, int(api_port)
+        self.record, self._rolled = record, 0
         self._token = None
         if token_file:
             try:
@@ -58,9 +64,11 @@ class RuntimeImportHeartbeat:
         )
         names = runtime_import_snapshot()
         digest = runtime_import_digest(names)
-        if digest == self._digest:
+        rows, rolled = self.record.since(self._rolled) if self.record is not None else ([], 0)
+        if digest == self._digest and not rows:
             return False
-        body = json.dumps({"modules": names}).encode("utf-8")
+        said = {"record": rows, **({"modules": names} if digest != self._digest else {})}
+        body = json.dumps(said).encode("utf-8")
         conn = http.client.HTTPConnection(self._api_host, self._api_port, timeout=5.0)
         try:
             conn.request("POST", "/internal/runtime-imports/web", body=body,
@@ -72,7 +80,7 @@ class RuntimeImportHeartbeat:
                 return False
         finally:
             conn.close()
-        self._digest = digest
+        self._digest, self._rolled = digest, rolled
         return True
 
     def _run(self) -> None:
@@ -97,30 +105,16 @@ MAX_UPLOAD_BYTES = 4 << 30
 UPLOAD_PATH = "/api/focus/upload"
 UPLOAD_TYPE = "application/octet-stream"
 SOCKET_TIMEOUT_SECONDS = 60.0
-MAX_CONCURRENT_REQUESTS = 64
+MAX_CONCURRENT_REQUESTS = 512
 KEEPALIVE_IDLE_SECONDS = 5.0
 
 
-class BoundedThreadingHTTPServer(ThreadingHTTPServer):
-    daemon_threads = True
+class BoundedThreadingHTTPServer(door.BoundedServer):
+    record_name = "web"
 
     def __init__(self, *args, **kwargs):
+        kwargs.setdefault("max_request_threads", MAX_CONCURRENT_REQUESTS)
         super().__init__(*args, **kwargs)
-        self._slots = threading.BoundedSemaphore(MAX_CONCURRENT_REQUESTS)
-
-    def process_request(self, request, client_address):
-        self._slots.acquire()
-        try:
-            super().process_request(request, client_address)
-        except BaseException:
-            self._slots.release()
-            raise
-
-    def process_request_thread(self, request, client_address):
-        try:
-            super().process_request_thread(request, client_address)
-        finally:
-            self._slots.release()
 
 
 def normalize_base_path(value: str) -> str:
@@ -155,6 +149,8 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
 
     report_root = _FollowingRoot() if launch_root is not None else None
     large = streaming.LargeBodies()
+    followers = fanout.Fanout(lambda: http.client.HTTPConnection(
+        api_host, api_port, timeout=streaming.EVENTS_TIMEOUT_SECONDS), {"Host": f"{api_host}:{api_port}"})
     api_timeout_seconds = max(0.25, float(os.environ.get("GSD_WEB_API_TIMEOUT_SECONDS", "1.5")))
 
     def timeout_for(path: str, method: str = "GET", *, with_token: bool = False) -> float:
@@ -165,6 +161,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
         return held + max(api_timeout_seconds, next((t for prefix, t in SLOW_ROUTES if route.startswith(prefix)), 0.0))
 
     class Handler(BaseHTTPRequestHandler):
+        disable_nagle_algorithm = True
         protocol_version = "HTTP/1.1"
 
         def setup(self):
@@ -197,6 +194,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
         def _send(self, body: bytes, content_type: str, code: int = 200,
                   *, cache_control: str = "no-store",
                   extra_headers: dict | None = None) -> None:
+            body, extra_headers = streaming.compressed(self, body, content_type, code, extra_headers)
             try:
                 streaming.send_head(self, code, content_type, len(body), cache_control=cache_control,
                                     extra_headers=extra_headers)
@@ -268,8 +266,10 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                     parsed = urlparse(self.path)
                     route = self._path()
                     upstream_path = route + (("?" + parsed.query) if parsed.query else "")
-            conn = http.client.HTTPConnection(api_host, api_port, timeout=timeout_for(
-                upstream_path, self.command, with_token=bool(self.headers.get(ADMIN_TOKEN_HEADER))))
+            timeout = timeout_for(upstream_path, self.command, with_token=bool(self.headers.get(ADMIN_TOKEN_HEADER)))
+            if str(self.command).upper() in READ_METHODS:
+                headers[DEADLINE_HEADER] = f"{time.time() + timeout - DEADLINE_MARGIN_SECONDS:.3f}"
+            conn = http.client.HTTPConnection(api_host, api_port, timeout=timeout)
             sent = False
             try:
                 if streamed is None:
@@ -423,14 +423,32 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
             elif path == "/reports" or path.startswith("/reports/"):
                 access_counter.record(path, self.headers.get("Referer"), self.headers.get("X-GSD-Page"))
                 self._serve_report(path)
+            elif path == CAPACITY_PATH:
+                self._capacity()
             elif path == "/api/events":
-                streaming.relay_events(self, lambda: http.client.HTTPConnection(
-                    api_host, api_port, timeout=streaming.EVENTS_TIMEOUT_SECONDS), {"Host": f"{api_host}:{api_port}"})
+                followers.follow(self)
             elif path == "/api" or path.startswith("/api/"):
                 access_counter.record(path, self.headers.get("Referer"), self.headers.get("X-GSD-Page"))
                 self._proxy()
             else:
                 self._send(b'{"error":"not found"}', "application/json", 404)
+
+        def _capacity(self) -> None:
+            conn = http.client.HTTPConnection(api_host, api_port, timeout=api_timeout_seconds)
+            try:
+                conn.request("GET", CAPACITY_PATH, headers={"Host": f"{api_host}:{api_port}"})
+                response = conn.getresponse()
+                found = json.loads(response.read(streaming.ERROR_BODY_BYTES * 4) or b"{}")
+            except (OSError, http.client.HTTPException, ValueError) as exc:
+                found = {"error": "the API did not answer", "detail": type(exc).__name__}
+            finally:
+                conn.close()
+            found = found if isinstance(found, dict) else {}
+            record = getattr(self.server, "record", None)
+            found["web"] = {"connections": connections_of(self.server), "large_answers": large.snapshot(),
+                            "event_followers": followers.snapshot(),
+                            "record": None if record is None else record.summary()}
+            self._send(json.dumps(found, sort_keys=True).encode(), "application/json; charset=utf-8")
 
         def _answering(self, answer=None) -> None:
             try:
@@ -469,6 +487,10 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
     return Handler
 
 
+def connections_of(server) -> dict | None:
+    return door.load(server)
+
+
 def _without_detail(payload: bytes, path: str, status: int = 500) -> bytes:
     try:
         found = json.loads(payload or b"{}")
@@ -501,8 +523,6 @@ def main(argv=None) -> int:
     if args.reports:
         keeper = BundleKeeper(Path(args.reports), counter)
         keeper.start()
-    heartbeat = RuntimeImportHeartbeat(args.api_host, args.api_port, args.internal_token_file)
-    heartbeat.start()
     server = BoundedThreadingHTTPServer(
         (args.bind, args.port),
         build_handler(api_host=args.api_host, api_port=args.api_port, bind_host=args.bind,
@@ -510,6 +530,9 @@ def main(argv=None) -> int:
                       report_root=Path(args.reports) if args.reports else None,
                       access_counter=counter),
     )
+    server.start_record()
+    heartbeat = RuntimeImportHeartbeat(args.api_host, args.api_port, args.internal_token_file, record=server.record)
+    heartbeat.start()
     print(f"[web] dashboard shell listening on {args.bind}:{args.port}; API upstream 127.0.0.1:{args.api_port}")
     try:
         server.serve_forever(poll_interval=0.2)

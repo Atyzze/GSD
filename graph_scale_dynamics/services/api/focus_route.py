@@ -4,6 +4,7 @@ from graph_scale_dynamics.db.control_documents import StudyBusy, mutation_lock
 
 import json
 import os
+import time
 from pathlib import Path
 
 from graph_scale_dynamics.db.repo import Repo
@@ -100,29 +101,22 @@ def groups_of(state) -> dict | None:
         return {"error": f"{type(exc).__name__}: {exc}"[:300]}
 
 
-def write_dex(repo, root, *, open_repo=None) -> dict:
+def write_dex(repo, root, *, open_repo=None, again: bool = False) -> dict:
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
-    from graph_scale_dynamics.operations import dex
+    from graph_scale_dynamics.operations import dex, dex_writer
     under_way = dex.writing_now(repo)
-    if under_way is not None:
+    if under_way is not None and not again:
         return {"ok": True, "did": "dex", "writing": under_way, "already": True}
+    if under_way is not None:
+        if not dex_writer.stop(under_way):
+            raise ValueError(f"the write under way runs in a process this page cannot stop (pid {under_way.get('pid')} "
+                             f"on {under_way.get('host')}): stop the folder, or wait for it")
+        repo.set_flag(dex.WRITE_FAILED, json.dumps({"at": time.time(), "why": dex_writer.STOPPED}))
     if open_repo is None:
         path = dex.write_folder(repo, root, blobs=blobs_of(root), build=BUILD_NUMBER)
         return {"ok": True, "did": "dex", "dex": str(path), **dex.written(repo)}
-    import threading
-    import time
-
-    def run() -> None:
-        try:
-            with open_repo() as own:
-                dex.write_folder(own, root, blobs=blobs_of(root), build=BUILD_NUMBER, why="written on the Map page")
-        except Exception as exc:  # noqa: BLE001
-            with open_repo() as own:
-                own.set_flag(dex.WRITE_FAILED, json.dumps({"at": time.time(), "why": f"{type(exc).__name__}: {exc}"}))
-
-    dex.claim_writing(repo)
-    threading.Thread(target=run, name="gsd-dex-write", daemon=True).start()
-    return {"ok": True, "did": "dex", "writing": dex.writing(repo)}
+    by = dex.started(repo, root, blobs=blobs_of(root), why="written on the Dex page")
+    return {"ok": True, "did": "dex", "writing": dex.writing(repo), "by": by}
 
 
 def merge_dexes(repo, root, body: dict, *, open_repo=None) -> dict:
@@ -168,7 +162,7 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
         root = folder_root()
         if root is None:
             raise ValueError("this runtime has no folder of its own to write a dex into")
-        return write_dex(repo, root, open_repo=open_repo)
+        return write_dex(repo, root, open_repo=open_repo, again=bool(body.get("again")))
     if do == "merge":
         root = folder_root()
         if root is None:

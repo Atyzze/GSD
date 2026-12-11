@@ -34,6 +34,8 @@ def test_a_focus_takes_one_law_of_study_174_into_its_neighbours_its_seeds_and_it
         other = study_map._insert(repo, batches[0], dict(H12, dynamics=dict(H12["dynamics"], beta=0.5)))
         assert focus.command(repo, "174", "ffff", False)[0] == 2
         assert sorted(str(c["campaign_id"]) for c in repo.all_campaigns()) == batches, "a law it lacks makes nothing"
+        from graph_scale_dynamics.operations import names
+        names.note_law_numbers(repo, {holder: 4, other: 5})
 
         state = focus.begin(repo, "174", law=holder[:12], tree=ROOT)
         made = state["campaigns"]
@@ -154,5 +156,28 @@ def test_the_map_page_starts_steers_stops_and_starts_the_focus_again(isolated_po
         focus.act(repo, {"do": "law", "law": holder[:12]})
         state = focus.load(repo)
         assert holder not in state["skipped"] and state["current"]["radii"] == [[0.1, 2]], "the settings, from this law"
+    finally:
+        repo.close()
+
+
+def test_a_law_with_no_class_number_runs_in_the_shared_campaigns_and_makes_none(isolated_postgres_schema):
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.operations import focus
+    from graph_scale_dynamics.operations import study_design as SD
+    from graph_scale_dynamics.operations import study_map
+    init_db(isolated_postgres_schema.dsn)
+    repo = Repo(isolated_postgres_schema.dsn)
+    try:
+        SD.start(repo, SD.design_for(ROOT, "174"), json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
+        batches = sorted(str(c["campaign_id"]) for c in repo.all_campaigns())
+        holder = study_map._insert(repo, batches[2], H12)
+        other = study_map._insert(repo, batches[0], dict(H12, dynamics=dict(H12["dynamics"], beta=0.5)))
+        state = focus.begin(repo, "174", law=holder[:12], tree=ROOT)
+        made = sorted(str(c["campaign_id"]) for c in repo.all_campaigns())
+        again = focus.begin(repo, "174", law=other[:12], tree=ROOT)
+        assert set(again["class_campaigns"]) == {focus.SHARED} and again[focus.IN_FOCUS] is None, (
+            "laws not classed yet make no campaigns of their own: one set of campaigns a class, never one a law")
+        assert again["campaigns"] == state["campaigns"] == again["class_campaigns"][focus.SHARED]["campaigns"]
+        assert sorted(str(c["campaign_id"]) for c in repo.all_campaigns()) == made, "the second law made none"
     finally:
         repo.close()

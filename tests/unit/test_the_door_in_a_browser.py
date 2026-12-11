@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import os
 import shutil
 import subprocess
@@ -65,10 +66,10 @@ def dashboard(monkeypatch, tmp_path: Path):
     held.write_text(PHRASE + "\n", encoding="utf-8")
     monkeypatch.setattr(admin_link, "passphrase_from_environment", lambda: admin_link.Passphrase(
         folder / admin_link.PASSPHRASE_FILE, above=admin_link.files_above(folder)))
-    api = api_main.ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
+    api = ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
         "unused", str(tmp_path / "blobs"), TOKEN, 0, bind_host="127.0.0.1", snapshot_tmp=tmp_path / "tmp",
         calibration_root=tmp_path / "calibration", repository_root=tmp_path, internal_token="internal"))
-    web = web_main.ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
+    web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1", allowed_hosts=(),
         base_path="", report_root=None))
     for server in (api, web):

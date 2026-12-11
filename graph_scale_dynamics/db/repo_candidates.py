@@ -39,6 +39,7 @@ class CandidateStore:
         except Exception:
             self.conn.rollback_if_open()
             raise
+        self.wake_completed(campaign_id)
 
     def _resolve_campaign_for_candidate(self, candidate_id: str, campaign_id: str | None) -> str | None:
         if campaign_id is not None:

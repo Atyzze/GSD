@@ -908,7 +908,8 @@ def main(argv: list[str] | None = None) -> int:
                             [sys.executable, "tools/test_suite.py", "--lane", "all", "--require-postgres",
                              "--shards", "auto"])
             summary = run_gate_and_capture_summary(test_command)
-            stamp_gate_result(number, summary)
+            capacity = run_gate_and_capture_summary([sys.executable, "tools/test_suite.py", "--lane", "capacity"])
+            stamp_gate_result(number, f"{summary}; the capacity lane, alone after it: {capacity}")
         else:
             stamp_gate_result(number, "tests skipped (--skip-tests); this archive is not verified")
         if not args.skip_compile and not compileall.compile_dir(ROOT, quiet=1):

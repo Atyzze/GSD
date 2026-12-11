@@ -6,6 +6,7 @@ from graph_scale_dynamics.db.decision_store import EARLY_STAGE_FLAG
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.research.gate_report import folder_status
+from graph_scale_dynamics.services.api import dashboard_limit
 from graph_scale_dynamics.services.api.answer_cache import ANSWERS
 
 def _status_now(db_path: str, campaign_id: str | None) -> dict:
@@ -16,7 +17,10 @@ def _status_now(db_path: str, campaign_id: str | None) -> dict:
 def get(handler, db_path: str, parts: list[str]) -> None:
     campaign_id = parts[2] if len(parts) >= 3 else None
     try:
-        handler._json(ANSWERS.answer(("gate", db_path, campaign_id), lambda: _status_now(db_path, campaign_id)))
+        handler._json(dashboard_limit.cached(handler, ("gate", db_path, campaign_id),
+                                             lambda: _status_now(db_path, campaign_id)))
+    except (dashboard_limit.Busy, dashboard_limit.Late) as why:
+        dashboard_limit.refuse(handler, why)
     except Exception as exc:  # noqa: BLE001
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 

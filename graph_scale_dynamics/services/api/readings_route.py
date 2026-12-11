@@ -9,7 +9,7 @@ from graph_scale_dynamics.observability.two_chains import stopping_numbers, two_
 from graph_scale_dynamics.operations import focus
 from graph_scale_dynamics.research.what_happened import law_story
 from graph_scale_dynamics.services.api import focus_route, gate_route, selection_route, study_route
-from graph_scale_dynamics.services.api.answer_cache import ANSWERS
+from graph_scale_dynamics.services.api import dashboard_limit
 
 PREFIXES = (["api", "structure"], ["api", "gate"], ["api", "study-bundles"], ["api", "runtime-imports"],
             ["api", "curves"], ["api", "focus"], ["api", "selection-ladder"], ["api", "study-hours"], ["api", "names"],
@@ -188,16 +188,23 @@ def fleet_order_now(repo, hours: float = 1.0, *, now: str | None = None) -> dict
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:
+    try:
+        return _get(handler, db_path, parts)
+    except (dashboard_limit.Busy, dashboard_limit.Late) as why:
+        return dashboard_limit.refuse(handler, why)
+
+
+def _get(handler, db_path: str, parts: list[str]) -> None:
     if parts[1] == "names":
         def compute() -> dict:
             with Repo(db_path) as repo:
                 return names(repo)
-        return handler._json(ANSWERS.answer(("names", db_path), compute))
+        return handler._json(dashboard_limit.cached(handler, ("names", db_path), compute))
     if parts[1] == "fleet-order":
         def order() -> dict:
             with Repo(db_path) as repo:
                 return fleet_order_now(repo)
-        return handler._json(ANSWERS.answer(("fleet-order", db_path), order))
+        return handler._json(dashboard_limit.cached(handler, ("fleet-order", db_path), order))
     if parts[1] == "study-bundles":
         return handler._json({"error": "use POST /api/study-bundles/delete"}, 405)
     if parts[1] == "gate":
@@ -214,17 +221,21 @@ def get(handler, db_path: str, parts: list[str]) -> None:
         if len(parts) != 5 or not parts[4].isdigit() or BLOBS_ROOT is None:
             return handler._json({"error": "use /api/curves/<campaign id>/<candidate id>/<N>"}, 404)
         try:
-            payload = ANSWERS.answer(("curves", db_path, parts[2], parts[3], parts[4]),
-                                     lambda: _curves_now(db_path, parts[2], parts[3], int(parts[4])))
+            payload = dashboard_limit.cached(handler, ("curves", db_path, parts[2], parts[3], parts[4]),
+                                             lambda: _curves_now(db_path, parts[2], parts[3], int(parts[4])))
             return handler._json(payload if payload else {"error": "no such law"}, 200 if payload else 404)
+        except (dashboard_limit.Busy, dashboard_limit.Late):
+            raise
         except Exception as exc:  # noqa: BLE001
             return handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
     if len(parts) != 4:
         return handler._json({"error": "use /api/structure/<campaign id>/<candidate id>"}, 404)
     try:
-        payload = ANSWERS.answer(("structure", db_path, parts[2], parts[3]),
-                                 lambda: _structure_now(db_path, parts[2], parts[3]))
+        payload = dashboard_limit.cached(handler, ("structure", db_path, parts[2], parts[3]),
+                                         lambda: _structure_now(db_path, parts[2], parts[3]))
         handler._json(payload if payload else {"error": "no such law"}, 200 if payload else 404)
+    except (dashboard_limit.Busy, dashboard_limit.Late):
+        raise
     except Exception as exc:  # noqa: BLE001
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 

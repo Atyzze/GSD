@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from graph_scale_dynamics.db.repo import Repo, init_db
@@ -30,7 +32,14 @@ def test_a_new_folder_starts_four_quadrants_each_with_its_budget(isolated_postgr
                                    "event_type='campaign_law_budget_changed'").fetchone()["c"]
         assert events == 4
         from graph_scale_dynamics.services.api import campaign_manager
-        shown = campaign_manager.panel(repo, "2")
+        shown = None
+        for _ in range(300):
+            try:
+                shown = campaign_manager.panel(repo, "2")
+                break
+            except campaign_manager.Gathering:
+                time.sleep(0.1)
+        assert shown is not None, "the study's counts were never gathered"
         assert shown["available"] and shown["campaign"]["temperature"] == "zero"
         assert shown["campaign"]["mean_degree_window"]["max"] == 32.0
         assert shown["definition"]["dense_cap"] == 32.0 and shown["definition"]["search_seed"] == 8

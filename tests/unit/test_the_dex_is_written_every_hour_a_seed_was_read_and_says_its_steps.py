@@ -104,31 +104,74 @@ console.log(JSON.stringify(draw({dex: {path: '/x/export/dex_188.tar.zst', utc: '
     assert "the last write of the dex failed: OSError: no room" in failed and "write the dex now" in failed
 
 
-def test_a_write_asked_on_the_page_runs_apart_and_a_second_waits_for_it(monkeypatch, tmp_path):
+def _writer_like(children):
+    import sys
+
+    from graph_scale_dynamics.operations import dex_writer
+
+    def start(db, root, *, blobs, why):
+        child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", dex_writer.MODULE])
+        children.append(child)
+        import threading
+        threading.Thread(target=child.wait, daemon=True).start()
+        return dex_writer.mark(child.pid)
+    return start
+
+
+def test_a_write_asked_on_the_page_runs_in_a_process_of_its_own_and_a_second_waits_for_it(monkeypatch, tmp_path):
+    from graph_scale_dynamics.operations import dex_writer
     from graph_scale_dynamics.services.api import focus_route
     repo = _Repo(seeds=0)
-    began: list[str] = []
-    gate = __import__("threading").Event()
-
-    def write_folder(own, root, **kw):
-        began.append(kw.get("why"))
-        gate.wait(10)
-        return root
-
-    monkeypatch.setattr(dex, "write_folder", write_folder)
-
-    class Own:
-        def __enter__(self):
-            return repo
-
-        def __exit__(self, *_a):
-            return False
-
-    first = focus_route.write_dex(repo, tmp_path, open_repo=Own)
-    assert first["writing"]["step"] == "own" and not first.get("already"), "the answer comes at once, the write runs on"
-    second = focus_route.write_dex(repo, tmp_path, open_repo=Own)
-    assert second["already"] is True, "one write at a time"
-    gate.set()
-    stale = dict(dex.writing(repo), started=0.0)
+    repo.db_target = "folder"
+    children: list = []
+    monkeypatch.setattr(dex_writer, "start", _writer_like(children))
+    try:
+        first = focus_route.write_dex(repo, tmp_path, open_repo=object)
+        assert first["writing"]["step"] == "own" and first["by"]["pid"] == children[0].pid, (
+            "the answer comes at once; the write runs in a process of its own, named in its claim")
+        second = focus_route.write_dex(repo, tmp_path, open_repo=object)
+        assert second["already"] is True, "one write at a time"
+        again = focus_route.write_dex(repo, tmp_path, open_repo=object, again=True)
+        assert children[0].wait(15) is not None and again["by"]["pid"] == children[1].pid, (
+            "stop and write again: the first process ended, a second started")
+        children[1].kill()
+        children[1].wait(15)
+        import time
+        time.sleep(0.2)
+        assert dex.writing_now(repo) is None, "a write whose process is gone does not hold the button for 4 hours"
+        failed = dex.write_failed(repo)
+        assert "its process" in failed["why"] and "gone before it finished" in failed["why"]
+    finally:
+        for child in children:
+            child.kill()
+    stale = dict(dex.writing(repo), started=0.0, host="another-host")
     repo.flags[dex.WRITING] = json.dumps(stale)
-    assert dex.writing_now(repo) is None, "a write that died long ago does not hold the button"
+    assert dex.writing_now(repo) is None, "a claim of another host still lapses after 4 hours"
+
+
+def test_the_write_of_the_controller_does_not_stop_the_controller(monkeypatch, tmp_path):
+    from graph_scale_dynamics.operations import dex_writer
+    repo = _Repo(seeds=0)
+    dex.claim_writing(repo)
+    assert dex.writing_now(repo)["pid"] == __import__("os").getpid()
+    assert not dex_writer.stop(dex.writing(repo)), "a claim held by a process that is not a dex writer is never killed"
+
+
+def test_a_write_says_the_part_of_its_step_it_is_in(monkeypatch, tmp_path):
+    repo = _Repo(seeds=0)
+    seen: list = []
+
+    def of_folder_and_export(_repo, **_kw):
+        dex.part("the rungs of 3 campaigns")
+        seen.append(dex.writing(repo)["part"])
+        dex.part("the laws")
+        seen.append(dict(dex.writing(repo)["parts"]))
+        raise RuntimeError("stop here")
+
+    monkeypatch.setattr(dex, "of_folder_and_export", of_folder_and_export)
+    from graph_scale_dynamics.operations import focus
+    monkeypatch.setattr(focus, "load", lambda _repo: {"study": "191"})
+    with pytest.raises(RuntimeError):
+        dex.write_folder(repo, tmp_path, blobs=None)
+    assert seen[0] == "the rungs of 3 campaigns" and list(seen[1]) == ["the rungs of 3 campaigns"]
+    assert dex.writing(repo) is None, "the claim ends with the write, failed or not"

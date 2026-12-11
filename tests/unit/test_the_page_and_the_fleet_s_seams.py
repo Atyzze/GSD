@@ -99,4 +99,4 @@ def test_a_kept_alive_connection_frees_its_slot_when_idle():
     finally:
         http.server.BaseHTTPRequestHandler.handle_one_request = original
     assert timeouts == [web.KEEPALIVE_IDLE_SECONDS] and 0 < web.KEEPALIVE_IDLE_SECONDS < web.SOCKET_TIMEOUT_SECONDS
-    assert web.MAX_CONCURRENT_REQUESTS == 64
+    assert web.MAX_CONCURRENT_REQUESTS == 512, "a room of a few dozen browsers holds its connections without a stall"

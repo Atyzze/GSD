@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gsd"
-version = "1034"
+version = "1040"
 description = "Graph Scale Dynamics: operator-space finite-size flow in stochastic graph ensembles"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -14,6 +14,7 @@ dependencies = [
   "scipy>=1.14,<2",
   "psutil>=6,<8",
   "psycopg[binary]>=3.2,<4",
+  "psycopg-pool>=3.3,<4",
   # Build 366: the density audit and the audit of chains that disagree stream 05-phenotypes.json,
   # which is half a gigabyte on a real campaign. Loading it whole wants several
   # GiB on a host that is already running a fleet.

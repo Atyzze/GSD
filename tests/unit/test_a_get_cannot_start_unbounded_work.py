@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import json
 import threading
@@ -45,7 +46,7 @@ def api(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(api_main.subprocess, "run", run)
     handler = api_main.build_handler("unused", str(tmp_path), "token", 0, snapshot_tmp=tmp_path / "tmp",
                                      exploration_map_mode="lazy", past_research_mode="off")
-    server = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     def get(path: str):
@@ -128,7 +129,7 @@ def test_a_real_campaign_is_not_called_unknown_when_the_list_cannot_be_read(monk
     monkeypatch.setattr(api_main.subprocess, "run", lambda *_a, **_k: SimpleNamespace(returncode=0, stderr=""))
     handler = api_main.build_handler("unused", str(tmp_path), "token", 0, snapshot_tmp=tmp_path / "tmp",
                                      exploration_map_mode="lazy", past_research_mode="off")
-    server = api_main.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)

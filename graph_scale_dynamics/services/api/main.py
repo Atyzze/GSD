@@ -13,13 +13,15 @@ import threading
 import time
 import traceback
 import uuid
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from graph_scale_dynamics import PROJECT_ROOT
+from graph_scale_dynamics.db import pool as db_pool
 from graph_scale_dynamics.db.connection import DatabaseOperationalError
 from graph_scale_dynamics.db.repo import Repo
+from graph_scale_dynamics.services import dashboard_record, door
 from graph_scale_dynamics.services.api.answer_cache import ANSWERS
 from graph_scale_dynamics.services.api import revisions
 from graph_scale_dynamics.domain.cadence import ticks
@@ -35,7 +37,6 @@ from graph_scale_dynamics.observability import (
 from graph_scale_dynamics.observability.console import error as console_error, iso_utc_now
 from graph_scale_dynamics.observability.heartbeat import start_heartbeat_thread
 from graph_scale_dynamics.operations import power_sidecar as _power_sidecar, campaign_control, quiet_report
-from graph_scale_dynamics.operations.subprocesses import yield_this_thread
 from graph_scale_dynamics.operations.volatile_storage import choose_volatile_dir
 from graph_scale_dynamics.research.law_identity import identity_for
 from graph_scale_dynamics.research.proposal_intelligence import SEARCH_SPACE_VERSION
@@ -43,8 +44,8 @@ from graph_scale_dynamics.research.report_catalog import REPORT_BY_CODE, REPORT_
 from graph_scale_dynamics.scheduling.memory import admission_headroom, recorded_lease_reservations
 from graph_scale_dynamics.scheduling.runtime import observed_analysis_profile, observed_profile, predict_wall
 from graph_scale_dynamics.services.api import (
-    admin_link, admin_view, campaign_manager, dashboard_limit, events, focus_route, freshness, landscape_inputs,
-    law_elsewhere, readings_route, study_scope,
+    admin_link, admin_view, campaign_manager, capacity, dashboard_limit, events, focus_route, freshness,
+    landscape_inputs, law_elsewhere, readings_route, reports_route, snapshots, study_scope,
 )
 from graph_scale_dynamics.services.api.law_dynamics import law_dynamics_of
 from graph_scale_dynamics.services.api.dashboard_workers import DashboardWorkers
@@ -67,6 +68,8 @@ SOCKET_TIMEOUT_SECONDS = 60.0
 ANSWER_CHUNK_BYTES = 1 << 20
 
 DASHBOARD_OVERVIEW_TTL_SECONDS = ticks(1)
+LEDGER_SECONDS = 15.0
+API_DOOR_WAIT_SECONDS = 2.0
 DASHBOARD_OVERVIEW_TTL_PAUSED_SECONDS = ticks(4)
 DASHBOARD_LANDSCAPE_TTL_SECONDS = ticks(4)
 DASHBOARD_HEAVY_TTL_SECONDS = ticks(8)
@@ -166,11 +169,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
     snapshot_tmp_path.mkdir(parents=True, exist_ok=True)
     dashboard_cache_root = snapshot_tmp_path / "dashboard-cache"
     dashboard_cache_root.mkdir(parents=True, exist_ok=True)
-    overview_cache: dict[tuple[str, bool, bool], dict] = {}
-    overview_cache_built_at: dict[tuple[str, bool, bool], float] = {}
-    overview_refreshing: set[tuple[str, bool, bool]] = set()
-    overview_refresh_errors: dict[tuple[str, bool, bool], str] = {}
-    overview_cache_lock = threading.Lock()
     heavy_refreshing: set[tuple[str, bool, bool]] = set()
     heavy_refresh_errors: dict[tuple[str, bool, bool], str] = {}
     heavy_cache_lock = threading.Lock()
@@ -186,98 +184,39 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
         overview_ttl_seconds,
         float(os.environ.get("GSD_DASHBOARD_OVERVIEW_TTL_PAUSED_SECONDS", DASHBOARD_OVERVIEW_TTL_PAUSED_SECONDS)))
     dashboard_db_concurrency = max(1, int(os.environ.get("GSD_DASHBOARD_DB_CONCURRENCY", "4")))
-    dashboard_db_slots = threading.BoundedSemaphore(dashboard_db_concurrency)
+    dashboard_db_slots = dashboard_limit.Slots(dashboard_db_concurrency, "dashboard")
+    dashboard_pool = db_pool.DashboardPool(db_path)
     workers = DashboardWorkers(lambda: Repo(db_path), dashboard_db_slots, note=_note_swallowed)
 
-    def _refresh_overview_cache(key: tuple[str, bool, bool]) -> None:
-        campaign_id, _include_exploration, _include_past = key
-        yield_this_thread()
-        acquired = dashboard_db_slots.acquire(timeout=freshness.REFRESH_SLOT_WAIT_SECONDS)
-        if not acquired:
-            with overview_cache_lock:
-                overview_refresh_errors[key] = "dashboard database capacity busy"
-                overview_refreshing.discard(key)
-            return
-        repo = None
-        try:
-            repo = Repo(db_path)
+    def _build_overview(key: tuple[str, bool, bool]) -> dict:
+        campaign_id = key[0]
+        with Repo(db_path) as repo:
             payload = build_fast_overview(repo, campaign_id)
-            io_summary = dict(payload.get("io_summary") or {})
-            scratch = choose_volatile_dir(
-                namespace=f"blobstore:{Path(blobs_path).resolve()}",
-                allow_persistent_fallback=False,
-            )
-            scratch["staging_path"] = (
-                str(Path(str(scratch["path"])) / "staging")
-                if scratch.get("path") else None
-            )
-            io_summary["scratch_backend"] = scratch
-            payload["io_summary"] = io_summary
-            if "error" not in payload:
-                if report_campaign_now() is not None and campaign_id == report_campaign_now():
-                    payload["reporting"] = {
-                        "integrated": True,
-                        "base_path": f"{base_path}/reports" if base_path else "/reports",
-                    }
-                else:
-                    payload["reporting"] = {"integrated": False}
-                sections = payload.setdefault("dashboard_sections", {})
-                sections.setdefault("exploration_map", {})["mode"] = (
-                    "off" if exploration_map_mode == "off" else "lazy")
-                sections.setdefault("past_research", {})["mode"] = (
-                    "off" if past_research_mode == "off" else "lazy")
-                payload.setdefault("dashboard_response", {})
-                payload["dashboard_response"].update({
-                    "pending": False,
-                    "stale": False,
-                    "cache_contract": "gsd-dashboard-async-cache-2",
-                    "db_concurrency_limit": dashboard_db_concurrency,
-                })
-            with overview_cache_lock:
-                overview_cache[key] = payload
-                overview_cache_built_at[key] = time.monotonic()
-                overview_refresh_errors.pop(key, None)
-                incidents.clear("api", "overview refresh")
-        except Exception as exc:
-            fault = incidents.record("api", "overview refresh", exc,
-                                     detail=f"campaign {key[0]}")
-            with overview_cache_lock:
-                overview_refresh_errors[key] = (
-                    f"{fault['error']}"
-                    + (f" at {fault['origin']}" if fault.get("origin") else ""))
-        finally:
-            if repo is not None:
-                repo.close()
-            dashboard_db_slots.release()
-            with overview_cache_lock:
-                overview_refreshing.discard(key)
+        io_summary = dict(payload.get("io_summary") or {})
+        scratch = choose_volatile_dir(namespace=f"blobstore:{Path(blobs_path).resolve()}",
+                                      allow_persistent_fallback=False)
+        scratch["staging_path"] = str(Path(str(scratch["path"])) / "staging") if scratch.get("path") else None
+        io_summary["scratch_backend"] = scratch
+        payload["io_summary"] = io_summary
+        if "error" not in payload:
+            if report_campaign_now() is not None and campaign_id == report_campaign_now():
+                payload["reporting"] = {"integrated": True,
+                                        "base_path": f"{base_path}/reports" if base_path else "/reports"}
+            else:
+                payload["reporting"] = {"integrated": False}
+            sections = payload.setdefault("dashboard_sections", {})
+            sections.setdefault("exploration_map", {})["mode"] = "off" if exploration_map_mode == "off" else "lazy"
+            sections.setdefault("past_research", {})["mode"] = "off" if past_research_mode == "off" else "lazy"
+            payload.setdefault("dashboard_response", {}).update({
+                "pending": False, "stale": False, "cache_contract": "gsd-dashboard-async-cache-2",
+                "db_concurrency_limit": dashboard_db_concurrency})
+        return payload
 
-    def _schedule_overview_refresh(key: tuple[str, bool, bool]) -> bool:
-        with overview_cache_lock:
-            if key in overview_refreshing:
-                return False
-            overview_refreshing.add(key)
-        threading.Thread(
-            target=_refresh_overview_cache, args=(key,),
-            name=f"gsd-overview-{key[0]}", daemon=True,
-        ).start()
-        return True
-
-    def _cached_overview(key: tuple[str, bool, bool]) -> tuple[dict | None, float | None, bool, str | None]:
-        now = time.monotonic()
-        with overview_cache_lock:
-            cached = overview_cache.get(key)
-            built = overview_cache_built_at.get(key)
-            refreshing = key in overview_refreshing
-            error = overview_refresh_errors.get(key)
-        age = None if not built else max(0.0, now - built)
-        return cached, age, refreshing, error
-
-    def _mark_overview_stale(campaign_id: str | None = None) -> None:
-        with overview_cache_lock:
-            for key in list(overview_cache_built_at):
-                if campaign_id is None or key[0] == str(campaign_id):
-                    overview_cache_built_at[key] = 0.0
+    overview_shelf = snapshots.Shelf("overview", _build_overview, slots=dashboard_db_slots, pool=dashboard_pool,
+                                     turns=dashboard_limit.Slots(max(1, dashboard_db_concurrency - 1), "rebuilds"),
+                                     describe=lambda key: f"campaign {key[0]}")
+    reports_shelf = snapshots.Shelf("reports status", lambda _k: reports_route.status(Repo(db_path), report_root_now),
+                                    slots=dashboard_db_slots, pool=dashboard_pool, steady=True)
 
     def _landscape_paths(campaign_id: str) -> tuple[Path, Path]:
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(campaign_id))[:48] or "campaign"
@@ -349,8 +288,9 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
 
     study = study_scope.Scope(
         batches=workers.batches, landscape_status=_landscape_status, schedule_landscape=_schedule_landscape_refresh,
-        landscape_ttl=landscape_ttl_seconds, cached_overview=_cached_overview, schedule_overview=_schedule_overview_refresh,
-        overview_ttl=overview_ttl_seconds, overview_slots=dashboard_db_concurrency, host_snapshot=host_snapshot,
+        landscape_ttl=landscape_ttl_seconds, cached_overview=overview_shelf.read, schedule_overview=overview_shelf.schedule,
+        overview_ttl=overview_ttl_seconds, overview_slots=overview_shelf.turns.limit,
+        overview_rebuilding=lambda: len(overview_shelf.refreshing()), host_snapshot=host_snapshot,
         incidents=lambda handler: admin_view.incidents(incidents.recent(4), handler._privileged()),
         cache_root=dashboard_cache_root, python=sys.executable, root=ROOT)
 
@@ -411,7 +351,39 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
         ).start()
         return True
 
+    def _build_ledger(_key) -> dict:
+        with Repo(db_path) as repo_for_evidence:
+            pids: dict[str, list[int]] = {}
+            for hb in repo_for_evidence.conn.execute("SELECT service,pid,sampled_utc FROM service_heartbeats").fetchall():
+                if _age_seconds(hb["sampled_utc"]) > 120:
+                    continue
+                name = str(hb["service"])
+                role = "executor" if name.startswith("executor-") else name.rsplit("-", 1)[0] if "-" in name else name
+                pids.setdefault(role, []).append(int(hb["pid"]))
+            try:
+                reservations = recorded_lease_reservations(repo_for_evidence.conn)
+                reservations["admission"] = admission_headroom(repo_for_evidence.conn)
+                reservations["budget"] = reservations["admission"]["budget_bytes"]
+            except Exception as exc:
+                _note_swallowed("memory ledger", exc)
+                reservations = None
+        try:
+            scratch = choose_volatile_dir(namespace=f"blobstore:{Path(blobs_path).resolve()}",
+                                          allow_persistent_fallback=False)
+            scratch_root = Path(str(scratch["path"])) if scratch.get("path") else None
+        except Exception as exc:
+            _note_swallowed("memory ledger", exc)
+            scratch_root = None
+        return memory_ledger.build_ledger(pids, scratch_root=scratch_root, reservations=reservations)
+
+    ledger_shelf = snapshots.Shelf("memory ledger", _build_ledger, slots=dashboard_db_slots, pool=dashboard_pool)
+    capacity_view = capacity.View(dashboard_db_slots, dashboard_pool, overview_shelf, landscape_refreshing,
+                                  heavy_refreshing)
+    capacity_view.shelve(reports_shelf, ledger_shelf)
+
     class Handler(BaseHTTPRequestHandler):
+        dashboard_capacity = capacity_view
+
         def setup(self):
             super().setup()
             self.connection.settimeout(SOCKET_TIMEOUT_SECONDS)
@@ -426,6 +398,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             pass
 
         def _send_bytes(self, body: bytes, content_type: str, code: int = 200) -> bool:
+            if dashboard_limit.kept(self, body, content_type, code):
+                return True
             code, body, tag = revisions.answer(self.command, code, body, self.headers.get(revisions.ASKED))
             try:
                 self.send_response(code)
@@ -605,18 +579,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 return self._admin_authorized() and readings_route.post(self, db_path, parts, MAX_REQUEST_BYTES)
 
             if parts[:2] == ["internal", "runtime-imports"] and len(parts) == 3:
-                if not self._internal_authorized():
-                    return
-                try:
-                    length = int(self.headers.get("Content-Length", 0))
-                    body = json.loads(self.rfile.read(length).decode() or "{}")
-                    names = [str(n) for n in (body.get("modules") or [])]
-                    with Repo(db_path) as repo:
-                        changed = repo.publish_runtime_imports(parts[2], names=names)
-                    self._json({"service": parts[2], "modules": len(names), "changed": bool(changed)})
-                except Exception as exc:
-                    self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
-                return
+                return self._internal_authorized() and capacity.heard(self, lambda: Repo(db_path), parts[2])
 
             is_pause = parts[:2] == ["api", "pause"]
             is_report_trigger = parts[:3] == ["api", "reports", "trigger"]
@@ -662,13 +625,12 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 self._json({"error": "invalid JSON"}, 400)
                 return
 
-            if not dashboard_db_slots.acquire(timeout=2.0):
-                self._json({"error": "dashboard database capacity busy", "retryable": True}, 503)
+            if not dashboard_limit.controlling(self, capacity_view.control):
                 return
             repo = None
             try:
                 try:
-                    repo = Repo(db_path)
+                    repo = capacity_view.lend(lambda: Repo(db_path))
                 except DatabaseOperationalError as exc:
                     if exc.transient:
                         self._json({
@@ -699,7 +661,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                             cancel_active(reason="user cancelled by dashboard PAUSE")
                             if callable(cancel_active) else None
                         )
-                    _mark_overview_stale(None)
+                    overview_shelf.mark_stale()
                     self._json({"paused": repo.get_flag("paused") == "1", "cancellation": cancellation})
                 elif is_report_trigger:
                     if report_campaign_now() is None:
@@ -725,7 +687,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             finally:
                 if repo is not None:
                     repo.close()
-                dashboard_db_slots.release()
+                capacity_view.controlled()
 
         def _get(self):
             if not self._host_authorized():
@@ -734,6 +696,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             parts = [p for p in path.split("/") if p]
             if parts == ["api", "access"]:
                 return self._json(self._access_payload())
+            if parts == capacity.PARTS:
+                return self._json(capacity_view.payload(self))
             if readings_route.handles(parts):
                 return readings_route.get(self, db_path, parts)
             if parts == events.PARTS:
@@ -782,38 +746,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 self._json({"available": True, "path": str(target), "source": kind,
                             "cell_count": len(document.get("cells") or {}), **summary})
                 return
-            if parts[:2] == ["api", "memory-ledger"] and len(parts) == 2:
-                try:
-                    with Repo(db_path) as repo_for_evidence:
-                        pids: dict[str, list[int]] = {}
-                        for hb in repo_for_evidence.conn.execute(
-                                "SELECT service,pid,sampled_utc FROM service_heartbeats").fetchall():
-                            if _age_seconds(hb["sampled_utc"]) > 120:
-                                continue
-                            name = str(hb["service"])
-                            role = ("executor" if name.startswith("executor-") else name.rsplit("-", 1)[0]
-                                    if "-" in name else name)
-                            pids.setdefault(role, []).append(int(hb["pid"]))
-                        try:
-                            reservations = recorded_lease_reservations(repo_for_evidence.conn)
-                            reservations["admission"] = admission_headroom(repo_for_evidence.conn)
-                            reservations["budget"] = reservations["admission"]["budget_bytes"]
-                        except Exception as exc:
-                            _note_swallowed("do_GET", exc)
-                            reservations = None
-                    try:
-                        scratch = choose_volatile_dir(
-                            namespace=f"blobstore:{Path(blobs_path).resolve()}",
-                            allow_persistent_fallback=False)
-                        scratch_root = Path(str(scratch["path"])) if scratch.get("path") else None
-                    except Exception as exc:
-                        _note_swallowed("do_GET", exc)
-                        scratch_root = None
-                    self._json(memory_ledger.build_ledger(pids, scratch_root=scratch_root,
-                                                          reservations=reservations))
-                except Exception as exc:
-                    self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
-                return
             if parts[:2] == ["api", "performance"] and len(parts) == 3:
                 try:
                     with Repo(db_path) as repo_for_evidence:
@@ -849,29 +781,22 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 except Exception as exc:
                     self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
                 return
+            if parts == ["api", "memory-ledger"]:
+                kept, _age, _refreshing, error = ledger_shelf.ask("ledger", LEDGER_SECONDS,
+                                                                  wait=dashboard_limit.first_wait(self))
+                return self._json(kept if kept is not None else {
+                    "error": error or "the memory ledger is being read", "retryable": True}, 200 if kept else 503)
             if parts[:3] == ["api", "reports", "status"] and len(parts) == 4:
-                campaign_id = str(parts[3])
-                try:
-                    with Repo(db_path) as repo:
-                        flight = quiet_report.work_in_flight(repo)
-                        quiet = quiet_report.state(repo)
-                        focus = campaign_control.reporting_focus(repo)
-                    manifest, root_now = None, report_root_now()
-                    asked = root_for(base_of(root_now), campaign_id) / "manifest.json" if root_now is not None else None
-                    if asked is not None and asked.is_file():
-                        try:
-                            manifest = json.loads(asked.read_text(encoding="utf-8"))
-                        except (OSError, json.JSONDecodeError):
-                            manifest = None
-                    self._json({
-                        "campaign_id": campaign_id,
-                        "manifest": manifest, "access": self._access_payload(),
-                        "in_flight": flight, "quiet_report": quiet,
-                        "reporting_campaign_id": focus,
-                    })
-                except Exception as exc:
-                    self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
-                return
+                kept, age, _refreshing, error = reports_shelf.ask(
+                    reports_route.KEY, reports_route.SECONDS, wait=dashboard_limit.first_wait(self))
+                if kept is None:
+                    return self._json({"error": error or "the reports' status is being read", "retryable": True,
+                                       "retry_after_ms": 1000}, 503)
+                root_now = kept["root"]
+                asked = root_for(base_of(root_now), str(parts[3])) / "manifest.json" if root_now is not None else None
+                return self._json({"campaign_id": str(parts[3]), "manifest": reports_route.manifest(asked),
+                                   "access": self._access_payload(), **kept["said"],
+                                   "source_age_ms": None if age is None else round(1000 * age, 1)})
             if parts[:2] == ["api", "reports"] and len(parts) == 3:
                 requested = str(parts[2]).strip()
                 definition = REPORT_BY_NUMBER.get(int(requested)) if requested.isdigit() else None
@@ -959,12 +884,12 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                     return
 
                 overview_key = (parts[2], False, False)
-                cached, age, refreshing, refresh_error = _cached_overview(overview_key)
+                cached, age, refreshing, refresh_error = overview_shelf.read(overview_key)
                 ttl = (overview_ttl_paused_seconds
                        if (cached or {}).get("paused") else overview_ttl_seconds)
                 stale = cached is None or age is None or age >= ttl
                 if stale and not refreshing:
-                    _schedule_overview_refresh(overview_key)
+                    overview_shelf.schedule(overview_key)
                     refreshing = True
                 if cached is None:
                     self._json({
@@ -999,12 +924,9 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 return
 
             clock = dashboard_timing.RequestClock(path)
-            if not dashboard_db_slots.acquire(timeout=dashboard_limit.SLOT_WAIT_SECONDS):
-                clock.mark("slot_wait")
-                clock.finish("capacity_busy")
-                self._json(dict(dashboard_limit.BUSY), 503)
-                return
-            clock.mark("slot_wait")
+            dashboard_limit.within(self, dashboard_db_slots, lambda: self._read(path, parts, clock), path, clock)
+
+        def _read(self, path: str, parts: list[str], clock) -> None:
             repo = None
             try:
                 try:
@@ -1252,34 +1174,12 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             finally:
                 if repo is not None:
                     repo.close()
-                dashboard_db_slots.release()
-                clock.finish()
     return Handler
 
 
-class BoundedThreadingHTTPServer(ThreadingHTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
-
-    def __init__(self, *args, max_request_threads: int = 64, **kwargs):
-        if max_request_threads < 1:
-            raise ValueError("max_request_threads must be positive")
-        self._request_slots = threading.BoundedSemaphore(max_request_threads)
-        super().__init__(*args, **kwargs)
-
-    def process_request(self, request, client_address):
-        self._request_slots.acquire()
-        try:
-            super().process_request(request, client_address)
-        except BaseException:
-            self._request_slots.release()
-            raise
-
-    def process_request_thread(self, request, client_address):
-        try:
-            super().process_request_thread(request, client_address)
-        finally:
-            self._request_slots.release()
+class BoundedThreadingHTTPServer(door.BoundedServer):
+    door_wait_seconds = API_DOOR_WAIT_SECONDS
+    record_name = "api"
 
 
 def _dashboard_admin_token() -> str:
@@ -1348,6 +1248,8 @@ def main(argv=None) -> int:
         ),
         max_request_threads=args.max_request_threads,
     )
+    server.start_record(lambda: {"event_streams": events.open_count()})
+    server.record.keep_in(dashboard_record.file_of(Path(args.blobs).resolve().parent))
     print(f"{iso_utc_now()} [api] API control plane listening on {args.bind}:{args.port}; resident dashboard path uses bounded SQL summaries")
     print(f"{iso_utc_now()} [api] report generation is out of process and on request only; a cycle runs only while no work is in flight")
     if report_campaign_id is not None:

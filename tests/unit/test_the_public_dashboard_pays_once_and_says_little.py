@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from http.server import ThreadingHTTPServer
 import http.client
 import json
 import os
@@ -62,10 +63,10 @@ def served(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(gate_route, "Repo", _Repo)
     monkeypatch.setattr(readings_route.study_route, "REPORT_ROOT", readings_route.study_route.REPORT_ROOT)
     db = f"folder-schema:{tmp_path.name}"
-    api = api_main.ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
+    api = ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
         db, str(tmp_path / "blobs"), TOKEN, 0, snapshot_tmp=tmp_path / "tmp", calibration_root=tmp_path / "cal",
         repository_root=tmp_path, report_root=tmp_path / "reports", report_campaign_id="c1"))
-    web = web_main.ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
+    web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1", allowed_hosts=(),
         base_path="", report_root=None))
     for server in (api, web):

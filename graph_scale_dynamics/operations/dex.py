@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import tarfile
+import threading
 import time
 from pathlib import Path
 
@@ -745,7 +746,9 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     campaigns = study_campaigns(repo, study)
     read = campaigns
     points: dict = {}
+    part(f"the rungs of {len(campaigns)} campaigns")
     rung_rows = list(T.rung_rows(repo, read, points))
+    part("the laws")
     laws: dict[str, dict] = {}
     specs: dict[str, dict] = {}
     own_codes: dict[str, tuple[str, str]] = {}
@@ -790,6 +793,7 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     from graph_scale_dynamics.operations import hosts as H
     folder = folder_id(repo)
     seen_hosts = H.history(repo)
+    part(f"the runs of {len(laws)} laws")
     finished = _finished(repo, read, set(laws)) if seen_hosts and laws else {}
     chains = []
     executions: dict[str, dict] = {}
@@ -802,6 +806,7 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
                        **({"run": runs[str(row.get("job_id"))]} if str(row.get("job_id")) in runs else {}))
                   for row in T.chain_rows(repo, read, BlobStore(Path(blobs)), laws=set(laws))
                   if row.get("candidate_id") is not None]
+    part(f"what the probes read of {len(laws)} laws, and each law's class")
     from graph_scale_dynamics.operations import dex_claims
     filled = dex_claims.FILLED[0]
     for law, found in _probes_from(repo, campaigns, set(laws)).items():
@@ -918,13 +923,18 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
         raise ValueError("this folder holds no single study to write a dex of")
     science = science_contract.science()[0]
     own = own_part(repo, study=study, blobs=blobs, science=science, state=state)
+    part("the dexes read in")
     parts = imported_parts(state, import_folder)
+    part(f"{len(own['chains'])} chains run here checked against the record")
     made_by = {"study": study, "build": build, "folder": own["name"], "folder_id": own.get("folder"),
                "host": register.host_here()}
     checks = verify([row for part in parts for row in part.get("chains") or []], own["chains"], by=own["name"],
                      science=science.get("sha256"))
+    part("the register assembled")
     full = _assembled(repo, parts, own, state, science, made_by, checks)
+    part("the dexes read in healed")
     heals = healed_at_write(state, import_folder, own, repo)
+    part("what is written out chosen")
     if heals:
         full["heals"] = heals
     differ = sorted(set(dex_export.differing(state, checks)) | {law for log in heals for law in log["denied"]})
@@ -1272,7 +1282,18 @@ def held_now(state: dict | None) -> dict:
             "hits": len(state.get("hits") or [])}
 
 
-def _writing(repo, step: str | None, started: float, done: dict[str, float]) -> None:
+_PARTS = threading.local()
+
+
+def part(name: str) -> None:
+    say = getattr(_PARTS, "say", None)
+    if callable(say):
+        say(str(name))
+
+
+def _writing(repo, step: str | None, started: float, done: dict[str, float], *, by: dict | None = None,
+             parts: dict | None = None) -> None:
+    from graph_scale_dynamics.operations import dex_writer
     setter = getattr(repo, "set_flag", None)
     if not callable(setter):
         return
@@ -1280,7 +1301,9 @@ def _writing(repo, step: str | None, started: float, done: dict[str, float]) -> 
     try:
         setter(WRITING, "" if step is None else json.dumps(
             {"step": step, "index": names.index(step) + 1, "of": len(names), "words": dict(WRITE_STEPS)[step],
-             "started": started, "utc": utc_now(), "done": done}, sort_keys=True))
+             "started": started, "utc": utc_now(), "done": done, **(by or dex_writer.mark()),
+             **({"part": parts["now"], "parts": parts["took"]} if parts and parts.get("now") else {})},
+            sort_keys=True))
     except Exception:  # noqa: BLE001
         return
 
@@ -1295,15 +1318,26 @@ def writing(repo) -> dict | None:
 
 
 def writing_now(repo, *, now: float | None = None) -> dict | None:
+    from graph_scale_dynamics.operations import dex_writer
     found = writing(repo)
-    if not found:
+    if not found or dex_writer.gone(found):
         return None
     clock = time.time() if now is None else float(now)
     return found if clock - float(found.get("started") or 0.0) < WRITING_STALE_SECONDS else None
 
 
-def claim_writing(repo) -> None:
-    _writing(repo, "own", time.time(), {})
+def ended_unfinished(repo) -> dict | None:
+    from graph_scale_dynamics.operations import dex_writer
+    found = writing(repo)
+    if not found or not dex_writer.gone(found):
+        return None
+    where = f"step {found.get('index')} of {found.get('of')}" + (f", {found['part']}" if found.get("part") else "")
+    return {"at": float(found.get("started") or 0.0), "why": f"the write stopped at {where}, its process "
+                                                              f"(pid {found.get('pid')}) gone before it finished"}
+
+
+def claim_writing(repo, by: dict | None = None) -> None:
+    _writing(repo, "own", time.time(), {}, by=by)
     setter = getattr(repo, "set_flag", None)
     if callable(setter):
         setter(WRITE_FAILED, "")
@@ -1313,26 +1347,42 @@ def write_failed(repo) -> dict | None:
     getter = getattr(repo, "get_flag", None)
     raw = getter(WRITE_FAILED, "") if callable(getter) else ""
     try:
-        return json.loads(raw) if raw else None
+        said = json.loads(raw) if raw else None
     except ValueError:
-        return None
+        said = None
+    unfinished = ended_unfinished(repo)
+    if unfinished is not None and (not isinstance(said, dict) or float(said.get("at") or 0) < unfinished["at"]):
+        return unfinished
+    return said
 
 
 def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str | None = None) -> Path:
     root = Path(root)
     started, done, mark = time.time(), {}, [time.monotonic()]
+    parts: dict = {"now": None, "took": {}, "since": time.monotonic(), "step": "own"}
 
     def step(name: str | None, finished: str | None = None) -> None:
         now = time.monotonic()
         if finished is not None:
             done[finished] = round(now - mark[0], 2)
         mark[0] = now
+        parts.update(now=None, step=name)
         _writing(repo, name, started, dict(done))
 
+    def said(name: str) -> None:
+        now = time.monotonic()
+        if parts["now"] is not None:
+            parts["took"][parts["now"]] = round(now - parts["since"], 2)
+        parts.update(now=name, since=now)
+        if parts["step"] is not None:
+            _writing(repo, parts["step"], started, dict(done), parts={"now": name, "took": dict(parts["took"])})
+
     step("own")
+    _PARTS.say = said
     try:
         return _write_folder(repo, root, blobs=blobs, build=build, why=why, step=step, done=done)
     finally:
+        _PARTS.say = None
         _writing(repo, None, started, done)
 
 
@@ -1495,15 +1545,27 @@ def written(repo) -> dict:
     return found if isinstance(found, dict) else {}
 
 
-def keep(repo, root: Path, *, blobs: Path | None, now: float | None = None, build=None) -> Path | None:
+def started(repo, root: Path, *, blobs: Path | None, why: str | None = None, **_kwargs) -> dict:
+    from graph_scale_dynamics.operations import dex_writer
+    from graph_scale_dynamics.db.connection import service_database_reference
+    by = dex_writer.start(service_database_reference(repo.db_target), Path(root), blobs=blobs,
+                          why=why or "written on the Dex page")
+    claim_writing(repo, by)
+    return by
+
+
+def keep(repo, root: Path, *, blobs: Path | None, now: float | None = None, build=None, write=None):
     from graph_scale_dynamics.operations import focus
+    write = write_folder if write is None else write
     state = focus.load(repo)
     if state is None:
         return None
     clock = time.time() if now is None else float(now)
     last = written(repo)
     if not last:
-        return write_folder(repo, root, blobs=blobs, build=build, why="the first of this folder")
+        if writing_now(repo, now=clock) is not None:
+            return None
+        return write(repo, root, blobs=blobs, build=build, why="the first of this folder")
     since = clock - float(last.get("at") or 0.0)
     if since < NEW_GAP_SECONDS or clock - _LOOKED.get(str(root), -1e18) < LOOK_SECONDS:
         return None
@@ -1521,7 +1583,7 @@ def keep(repo, root: Path, *, blobs: Path | None, now: float | None = None, buil
     if why is None and since >= EVERY_SECONDS:
         more = seeds_read(repo) - int(last.get("seeds") or 0)
         why = f"an hour since the last, {more} seed{'' if more == 1 else 's'} read since" if more > 0 else None
-    return None if why is None else write_folder(repo, root, blobs=blobs, build=build, why=why)
+    return None if why is None else write(repo, root, blobs=blobs, build=build, why=why)
 
 
 def is_dex_path(path: Path) -> bool:
@@ -1570,4 +1632,4 @@ __all__ = ["CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compressi
            "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",
            "part_of_bundle", "part_of_dex", "prune", "read_in", "read_part", "registered", "scoring_here", "seeding",
            "stamp_of", "standing", "verify", "with_centres", "write", "write_folder", "writing", "writing_now",
-           "written"]
+           "written", "part", "ended_unfinished", "started"]

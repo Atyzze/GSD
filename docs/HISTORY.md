@@ -2749,6 +2749,48 @@ made; a time without a Z is the operator's local time.
   account of GitHub (871 to 927 on `main`, 938 on as archives alone) while `main` held 1025 (#103). They went up
   together as `build-1034` on `main` at 1025, one commit a build, each the build's released tree with what `main`
   gained beside 1025's archive kept, and the pages' account of GitHub mended on top, as #104.
+* **The dex of 191 again, and one set of campaigns a class** (2026-12-10 17:58 to 18:27). 17:58, with the Reports
+  page's 366 campaigns and the Dex page writing for 53 minutes: "I meant 1 campaign per class, not per law, and the
+  campaign for the class can then neatly contain all the parameter ranges explored so far, I dont expect 300 classess
+  at this stage ... a few dozen probably sounds more like it? ... many of them seem to be empty though .... sooooo this
+  points towards untidy code, Ill want to do a deep deep extreme clean later on, but not before we've locked in all
+  the science numbers on our latest dex in a clean study ... Cant seem to get a new dex out of it anymore tho"; 18:01,
+  of the packing probe and its pre-check: "going to need clarification on both, multiple options with their trade offs
+  and a recommendation ... and then after those choices are made, make a new roadmap, 1-2 more builds here, and then a
+  handover build"; the four choices, each the advised one (the pre-check two of the probe's own channels; all five
+  channels; the known answers committed, recorded with a flag, no vote; read at each live run's end from 192); 18:03:
+  "mainly we still want a build here in this context still that lets us export a new dex from study 191, so that the
+  handover can start clean with 192 already design and up and running"; 18:18: "those seem to all be questions for a
+  new feature/probe wheras we are trying to consolidate the current study 191 and move on to the next ... it just
+  hangs , and btw that input/output section should really be somewhere closer towards the top"; 18:27, of a claim that
+  held for four hours: "why was this even possible in the code, this feels like bloated design... Anyway, stuff for on
+  the cleaning road map". Made: 1039; the probe the next agent's.
+* **The dashboard measures itself** (2026-12-10 16:59 to 17:42). 16:59, after 1038: "continue"; 17:41: "and then
+  afterwards when can we go back to where we were before the whole gui/http performance issues? >.>"; 17:42, with
+  the handovers of 2026-12-06 on refusing uncertified readings and on the local packing probe and recording along the
+  chain: "so then, meanwhile, can we evaluate, these two documents their points raised, how much of it has been
+  addressed so far in our current code base?". Made: 1039, the dashboard's last round; the science from 1040.
+* **A class's campaigns rest** (2026-12-10 12:39 to 15:24). 12:39, on 1035, with the Reports page reading
+  "reports busy": "not looking great ... worse even ...."; 12:50, of GraphQL, "is this something we should
+  incorporate/consider?", and 12:58, "nah they can just download the dex and query that directly instead"; 14:05, with
+  the System page's capacity panel listing campaigns 1 to 366: "what on earth are all these numbers?"; 14:18: "right
+  1 campaign for each class ...too many classes, that should reaaaly be consolidated"; 15:24, to closing a class's
+  campaigns once its work is over and waking them when it is taken up again (option A, before one campaign a part for
+  the whole study): "yes continue". Made: 1036 (the rebuilds take turns), 1037 (an idle campaign every 10 minutes),
+  1038 (a class's campaigns rest).
+* **The dashboard for a room** (2026-12-10), with a screenshot of the Reports page reading `HTTP 503: dashboard
+  database capacity busy`: "we've noticed in the past how as soon as there are 3 tabs or more open to the webserver,
+  it becomes extremely sluggish and later requests stop working ... currently doesnt even let us generate a new
+  report bundle anymore ... do a deep root cause analysis and then propose a deep fix road map to address this issue
+  permanently and for good with the needed tests as well". To the analysis's six questions: who it is for, "mostly
+  because I have my public url on my github page so anyone can visit, we should accomodate a few dozen users at
+  least I feel? but hundreds/thousands perhaps not ... it has now always been designed to be just the front end GUI
+  for the operator"; round 1 first, "yes, ... Id like to be able to get the study report"; a package, "it's been a
+  long long time since weve adopted any package, and this suggestion seems worthwhile to work through our code base?
+  especially if it can simplify some of our design patterns"; the pool, "good ol psycopg, ...ill need guidance";
+  the CPU, "a 2% target seems too strict"; one mode for the law pages, "if it can be done cleanly, then yes ideally,
+  we dont need the distinction at all ... I still want to be able to serve it to a few dozen people so I can demo it
+  in a room". Then "make the acutal buiilds please". Planned: 1035 to 1038 (`docs/agent/PLAN_DASHBOARD.md`); made: 1035.
 * **191 judged, the dex in v4, compression and a study from empty** (2026-12-09 20:03, 20:08 and 21:16). 20:03,
   with 191's bundle of 18:56:03Z and its dex of 18:49:34Z: "the two most important things are :1 verifying all the
   data is healed/properly-recorded, export it as the new proper dex export format, v4 or w/e, :2 building the

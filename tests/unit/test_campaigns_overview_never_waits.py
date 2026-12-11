@@ -51,12 +51,35 @@ def _wait_idle(target="postgresql://fake/one", seconds=5.0):
     raise AssertionError("the background rebuild did not finish")
 
 
+def _gathered(repo):
+    try:
+        return cm.cached_overview(repo)
+    except cm.Gathering:
+        _wait_idle(repo.db_target)
+        return cm.cached_overview(repo)
+
+
+def test_a_cold_cache_is_gathered_once_off_every_request(scans):
+    calls, gate = scans
+    gate.clear()
+    repo = _Repo()
+    for _ in range(3):
+        started = time.monotonic()
+        with pytest.raises(cm.Gathering):
+            cm.cached_overview(repo)
+        assert time.monotonic() - started < 0.5, "a cold ask waited for the scan"
+    assert calls == ["gsd-campaigns-overview"], f"one scan, off the request thread: {calls}"
+    gate.set()
+    _wait_idle()
+    assert cm.cached_overview(repo)["slow"] == {"generation": 1}
+
+
 def test_a_due_rebuild_runs_once_in_the_background_while_polls_get_the_last_copy(scans):
     calls, gate = scans
     repo = _Repo()
-    first = cm.cached_overview(repo)
-    assert first["slow"] == {"generation": 1} and calls == [threading.current_thread().name], (
-        "a cold cache is read in the request, once")
+    first = _gathered(repo)
+    assert first["slow"] == {"generation": 1} and calls == ["gsd-campaigns-overview"], (
+        "a cold cache is gathered once, off the request thread")
 
     gate.clear()
     cm._mark_stale()
@@ -80,7 +103,7 @@ def test_a_due_rebuild_runs_once_in_the_background_while_polls_get_the_last_copy
 def test_a_failed_rebuild_keeps_the_last_copy_and_says_why(scans, monkeypatch):
     calls, _gate = scans
     repo = _Repo()
-    cm.cached_overview(repo)
+    _gathered(repo)
     import graph_scale_dynamics.db.repo as repo_module
 
     def refuse(target):
@@ -97,15 +120,15 @@ def test_a_failed_rebuild_keeps_the_last_copy_and_says_why(scans, monkeypatch):
 
 def test_each_database_has_its_own_copy(scans):
     calls, _gate = scans
-    one = cm.cached_overview(_Repo("postgresql://fake/one"))
-    two = cm.cached_overview(_Repo("postgresql://fake/two"))
+    one = _gathered(_Repo("postgresql://fake/one"))
+    two = _gathered(_Repo("postgresql://fake/two"))
     assert one["slow"] == {"generation": 1} and two["slow"] == {"generation": 2}
 
 
 def test_a_settled_folder_keeps_its_aggregates(scans, monkeypatch):
     calls, _gate = scans
     repo = _Repo(status="completed")
-    cm.cached_overview(repo)
+    _gathered(repo)
     clock = time.monotonic() + cm._ACTIVE_TTL + 1.0
     monkeypatch.setattr(cm.time, "monotonic", lambda: clock)
     cm.cached_overview(repo)

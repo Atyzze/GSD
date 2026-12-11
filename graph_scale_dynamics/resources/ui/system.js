@@ -183,6 +183,33 @@
     if (el.classList) { if (quiet > STALE_AFTER_MS) el.classList.add('stale-reading'); else el.classList.remove('stale-reading'); }
   }
   const TICK_MS = 4000, SEEN_MOST = 240;
+  const GET_DEADLINE_MS = 35000, POST_DEADLINE_MS = 330000, BACKOFF_SECONDS = 4;
+  const BACKOFF = {until: 0, said: 0};
+  const pageHidden = () => typeof document !== 'undefined' && !!document.hidden;
+  function backOff(r) {
+    if (!r || r.status !== 503) return;
+    const told = Number(r.headers && typeof r.headers.get === 'function' ? r.headers.get('Retry-After') : NaN);
+    const seconds = Number.isFinite(told) && told > 0 ? told : BACKOFF_SECONDS;
+    BACKOFF.said += 1;
+    BACKOFF.until = Math.max(BACKOFF.until, Date.now() + seconds * 1000 * (1 + 0.5 * Math.random()));
+  }
+  function deadlineSignal(limitMs) {
+    if (typeof AbortSignal !== 'undefined' && AbortSignal && typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(limitMs);
+    if (typeof AbortController !== 'function') return null;
+    const ctl = new AbortController();
+    setTimeout(() => ctl.abort(), limitMs);
+    return ctl.signal;
+  }
+  async function timedFetch(url, init, limitMs) {
+    const signal = deadlineSignal(limitMs);
+    if (!signal) return fetch(url, init);
+    try { return await fetch(url, Object.assign({}, init, {signal})); }
+    catch (error) {
+      if (!signal.aborted) throw error;
+      const late = new Error(`${(init && init.method) || 'GET'} ${url} → no answer in ${Math.round(limitMs / 1000)} s`);
+      late.status = 0; late.retryable = true; throw late;
+    }
+  }
   const BOXES = new Map();
   const LIVE = {ticks: 0, asked: 0, unchanged: 0, changed: 0, patched: 0, replaced: 0, kept: 0};
   function createHttpClient({resolve=api, requestHeaders=headers, capacity=SEEN_MOST, copy=false, stats=LIVE}={}) {
@@ -193,8 +220,9 @@
       if(DOOR.held.token&&!DOOR.held.sure) await doorOpened;
       const h={...requestHeaders(),...extra};
       if(method==='POST') h['Content-Type']='application/json';
-      const r=await fetch(resolve(path),{method,cache:'no-store',headers:h,...(method==='POST'?{body:JSON.stringify(body)}:{})});
+      const r=await timedFetch(resolve(path),{method,cache:'no-store',headers:h,...(method==='POST'?{body:JSON.stringify(body)}:{})},method==='POST'?POST_DEADLINE_MS:GET_DEADLINE_MS);
       heardServer(r);
+      backOff(r);
       return r;
     }
     async function requireOk(r,path,method){
@@ -332,8 +360,7 @@
     const run = async () => {
       box.timer = null;
       if (BOXES.get(key) !== box) return;
-      const hidden = typeof document !== 'undefined' && document.hidden;
-      if (!hidden && !box.busy) {
+      if (!pageHidden() && !box.busy && Date.now() >= BACKOFF.until) {
         box.busy = true; box.runs += 1; LIVE.ticks += 1;
         try { await fn(); } catch (_) {} finally { box.busy = false; }
       }
@@ -800,8 +827,11 @@
     }
     finally { showClock(); }
   }
-  const WORK_GATHER_MS = 800;
-  const EVENTS = {source: null, live: false, last: null, handlers: new Set(), timer: null, said: null};
+  const WORK_GATHER_MS = 800, WORK_SPREAD_MS = 1200;
+  const EVENTS = {source: null, live: false, last: null, handlers: new Set(), timer: null, said: null,
+                  channel: undefined, following: false, leading: false};
+  const EVENTS_NAME = 'gsd-events', LEASE_MS = 6000, RENEW_MS = 2000;
+  const TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
   function heardWork(said) {
     EVENTS.last = Date.now();
     const was = EVENTS.said || {tables: [], readings: false, runs: false};
@@ -810,21 +840,81 @@
     if (EVENTS.timer) return;
     EVENTS.timer = setTimeout(() => {
       EVENTS.timer = null; const told = EVENTS.said; EVENTS.said = null;
-      poll();
       for (const fn of EVENTS.handlers) { try { fn(told); } catch (_) {} }
       try { window.dispatchEvent(new CustomEvent('gsd:work', {detail: told})); } catch (_) {}
-    }, WORK_GATHER_MS);
+    }, WORK_GATHER_MS + Math.floor(Math.random() * WORK_SPREAD_MS));
   }
-  function followEvents() {
+  function eventsName() { return `${EVENTS_NAME}:${route('/')}`; }
+  function tellTabs(kind, body) {
+    if (!EVENTS.channel) return;
+    try { EVENTS.channel.postMessage(Object.assign({kind}, body || {})); } catch (_) {}
+  }
+  function eventsChannel() {
+    if (EVENTS.channel !== undefined) return EVENTS.channel;
+    try { EVENTS.channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(eventsName()) : null; }
+    catch (_) { EVENTS.channel = null; }
+    if (EVENTS.channel) EVENTS.channel.onmessage = ev => {
+      const told = (ev && ev.data) || {};
+      if (told.kind === 'live') EVENTS.live = !!told.live;
+      else if (told.kind === 'ask') { if (EVENTS.leading) tellTabs('live', {live: EVENTS.live}); }
+      else if (told.kind === 'work') { EVENTS.live = true; heardWork(told.said || {}); }
+    };
+    return EVENTS.channel;
+  }
+  function openEvents() {
     if (EVENTS.source || typeof EventSource === 'undefined') return EVENTS.source;
     try {
       const source = new EventSource(route('/api/events'));
-      EVENTS.source = source;
-      source.addEventListener('hello', () => { EVENTS.live = true; });
-      source.addEventListener('work', ev => { let said = {}; try { said = JSON.parse(ev.data); } catch (_) {} heardWork(said); });
-      source.onerror = () => { EVENTS.live = false; };
-    } catch (_) { EVENTS.source = null; }
+      EVENTS.source = source; EVENTS.leading = true;
+      source.addEventListener('hello', () => { EVENTS.live = true; tellTabs('live', {live: true}); });
+      source.addEventListener('work', ev => {
+        let said = {}; try { said = JSON.parse(ev.data); } catch (_) {}
+        heardWork(said); tellTabs('work', {said});
+      });
+      source.onerror = () => { EVENTS.live = false; tellTabs('live', {live: false}); };
+    } catch (_) { EVENTS.source = null; EVENTS.leading = false; }
     return EVENTS.source;
+  }
+  function closeEvents() {
+    try { if (EVENTS.source) EVENTS.source.close(); } catch (_) {}
+    EVENTS.source = null; EVENTS.leading = false;
+  }
+  function leaseKey() { return `${eventsName()}:leader`; }
+  function readLease() { try { return JSON.parse(localStorage.getItem(leaseKey()) || 'null'); } catch (_) { return null; } }
+  function leaseTick() {
+    const now = Date.now(), lease = readLease();
+    const mine = !!lease && lease.id === TAB_ID;
+    if (mine || !lease || !(lease.until > now)) {
+      try { localStorage.setItem(leaseKey(), JSON.stringify({id: TAB_ID, until: now + LEASE_MS})); } catch (_) { return openEvents(); }
+      const kept = readLease();
+      if (kept && kept.id === TAB_ID) return openEvents();
+    }
+    if (EVENTS.source) closeEvents();
+    return null;
+  }
+  function leaveLease() {
+    const lease = readLease();
+    if (lease && lease.id === TAB_ID) { try { localStorage.removeItem(leaseKey()); } catch (_) {} }
+  }
+  function followEvents() {
+    if (EVENTS.following || typeof EventSource === 'undefined') return EVENTS.source;
+    EVENTS.following = true;
+    const channel = eventsChannel();
+    tellTabs('ask');
+    const locks = typeof navigator !== 'undefined' && navigator ? navigator.locks : null;
+    if (channel && locks && typeof locks.request === 'function') {
+      try {
+        Promise.resolve(locks.request(eventsName(), () => new Promise(() => { openEvents(); }))).catch(() => openEvents());
+        return EVENTS.source;
+      } catch (_) {}
+    }
+    if (channel) {
+      leaseTick();
+      setInterval(leaseTick, RENEW_MS);
+      try { addEventListener('pagehide', leaveLease); } catch (_) {}
+      return EVENTS.source;
+    }
+    return openEvents();
   }
   function onWork(fn) { EVENTS.handlers.add(fn); followEvents(); return () => EVENTS.handlers.delete(fn); }
   function installRouter() {
@@ -894,7 +984,7 @@
     const offered = DOOR.offered();
     let said = null;
     try {
-      const r = await fetch(api('/api/access'), {cache: 'no-store', headers: Object.assign({'X-GSD-Page': pageName()}, offered ? {'X-GSD-Admin-Token': offered} : {})});
+      const r = await timedFetch(api('/api/access'), {cache: 'no-store', headers: Object.assign({'X-GSD-Page': pageName()}, offered ? {'X-GSD-Admin-Token': offered} : {})}, GET_DEADLINE_MS);
       if (r.ok) said = await r.json();
     } catch (_) { said = null; }
     if (!said || !said.link || said.link === 'busy') {
@@ -910,7 +1000,7 @@
   function signOut() { DOOR.signOut(); paintAccess(); return refreshAccess(); }
   try { paintAccess(); } catch (_) {}
   doorOpened = refreshAccess().catch(() => {});
-  setInterval(() => { refreshAccess().catch(() => {}); }, ACCESS_EVERY_MS);
+  setInterval(() => { if (!pageHidden()) refreshAccess().catch(() => {}); }, ACCESS_EVERY_MS);
   try {
     addEventListener('storage', e => {
       try {
@@ -996,5 +1086,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,postFile,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,postFile,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();
