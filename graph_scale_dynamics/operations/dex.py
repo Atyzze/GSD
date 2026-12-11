@@ -39,6 +39,7 @@ LONG_SEED_SECONDS = 3600.0
 WRITING = "dex_writing"
 WRITE_FAILED = "dex_write_failed"
 WRITING_STALE_SECONDS = 4 * 3600.0
+OWN_PARTS = 11
 WRITE_STEPS = (("own", "this folder's laws, readings and chains read, and what is read in merged"),
                ("archive", "the archive written and compressed"), ("kept", "the register noted and the old ones pruned"))
 NEW_GAP_SECONDS = 600.0
@@ -296,6 +297,23 @@ def level_of(value) -> int | None:
 
 
 def read_part(path) -> dict:
+    held = getattr(_PARTS, "read", None)
+    if isinstance(held, dict):
+        try:
+            stat = Path(str(path)).stat()
+            key = (str(path), stat.st_size, stat.st_mtime_ns)
+        except OSError:
+            key = None
+        if key is not None and key in held:
+            return held[key]
+        found = _read_part(path)
+        if key is not None:
+            held[key] = found
+        return found
+    return _read_part(path)
+
+
+def _read_part(path) -> dict:
     found = files(path)
     name = name_of(path)
     if is_dex(found):
@@ -798,26 +816,30 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     from graph_scale_dynamics.operations import hosts as H
     folder = folder_id(repo)
     seen_hosts = H.history(repo)
-    part(f"the runs of {len(laws)} laws")
+    part(f"where the runs of {len(laws)} laws ran")
     finished = _finished(repo, read, set(laws)) if seen_hosts and laws else {}
     chains = []
     executions: dict[str, dict] = {}
+    runs: dict[str, str] = {}
     if blobs is not None and Path(blobs).is_dir() and laws:
-        from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         from graph_scale_dynamics.operations import zone_bench
         runs, executions = zone_bench.executions_of(repo, read, set(laws))
+    part(f"the evidence of the runs of {len(laws)} laws read")
+    if blobs is not None and Path(blobs).is_dir() and laws:
+        from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         chains = [dict(_chain(row, str(row["candidate_id"]), name, sha, study), folder=folder,
                        host=H.at(seen_hosts, finished.get(str(row.get("job_id")))),
                        **({"run": runs[str(row.get("job_id"))]} if str(row.get("job_id")) in runs else {}))
                   for row in T.chain_rows(repo, read, BlobStore(Path(blobs)), laws=set(laws))
                   if row.get("candidate_id") is not None]
-    part(f"what the probes read of {len(laws)} laws, and each law's class")
+    part(f"what the probes read of {len(laws)} laws")
     from graph_scale_dynamics.operations import dex_claims
     filled = dex_claims.FILLED[0]
     for law, found in _probes_from(repo, campaigns, set(laws)).items():
         laws[law]["claim"] = {"probes_from": found}
     if dex_claims.FILLED[0] != filled:
         rung_rows = list(T.rung_rows(repo, read, {}))
+    part(f"each of {len(laws)} laws' class")
     from graph_scale_dynamics.observability import fingerprint as F
     from graph_scale_dynamics.operations import dex_groups
     read, classed = dex_groups.prints(repo), dex_groups.conditions(repo)
@@ -1309,7 +1331,8 @@ def _writing(repo, step: str | None, started: float, done: dict[str, float], *, 
         setter(WRITING, "" if step is None else json.dumps(
             {"step": step, "index": names.index(step) + 1, "of": len(names), "words": dict(WRITE_STEPS)[step],
              "started": started, "utc": utc_now(), "done": done, **(by or dex_writer.mark()),
-             **({"part": parts["now"], "parts": parts["took"]} if parts and parts.get("now") else {})},
+             **({"part": parts["now"], "parts": parts["took"], "parts_done": len(parts["took"]),
+                 "parts_of": OWN_PARTS} if parts and parts.get("now") else {})},
             sort_keys=True))
     except Exception:  # noqa: BLE001
         return
@@ -1376,6 +1399,8 @@ def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str |
         now = time.monotonic()
         if finished is not None:
             done[finished] = round(now - mark[0], 2)
+        if parts["now"] is not None:
+            parts["took"][parts["now"]] = round(now - parts["since"], 2)
         mark[0] = now
         parts.update(now=None, step=name)
         _writing(repo, name, started, dict(done))
@@ -1390,18 +1415,22 @@ def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str |
 
     step("own")
     _PARTS.say = said
+    _PARTS.read = {}
     try:
-        return _write_folder(repo, root, blobs=blobs, build=build, why=why, step=step, done=done)
+        return _write_folder(repo, root, blobs=blobs, build=build, why=why, step=step, done=done, took=parts["took"])
     finally:
         _PARTS.say = None
+        _PARTS.read = None
         _writing(repo, None, started, done)
 
 
-def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
+def _write_folder(repo, root: Path, *, blobs, build, why, step, done, took: dict | None = None) -> Path:
     from graph_scale_dynamics.operations import focus, imports
     state = focus.load(repo)
     full, dex = of_folder_and_export(repo, blobs=blobs, import_folder=root / imports.FOLDER, build=build)
     step("archive", "own")
+    took = dict(took or {})
+    dex["took"] = {"own": done.get("own"), "parts": took}
     path = write(dex, root / FOLDER, str(dex["made_by"]["study"]))
     step("kept", "archive")
     from graph_scale_dynamics.operations import names
@@ -1430,7 +1459,7 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done) -> Path:
                                     "changes": (dex.get("changes") or {}).get("words") or [],
                                     "check": dex["register"]["check"], "pruned": len(gone),
                                     "laws": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"]),
-                                    "seeds": seeds_read(repo), "steps": dict(done),
+                                    "seeds": seeds_read(repo), "steps": dict(done), "parts": took,
                                     "held_back": held_said(dex.get("held_back")), "since": DH.since(written),
                                     "class_table": class_rows(dex), "compression": compression_of(dex),
                                     "early_gate": early_gate_of(dex),
@@ -1645,7 +1674,7 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
     return done
 
 
-__all__ = ["HELD_SHOWN", "held_said", "CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "early_gate_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
+__all__ = ["OWN_PARTS", "HELD_SHOWN", "held_said", "CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "early_gate_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
            "class_groups", "class_radius", "document", "files", "folder_id", "healed_at_write", "held_now",
            "is_dex_path", "keep",
            "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",

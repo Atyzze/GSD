@@ -83,6 +83,10 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
 
         written = D.write_folder(repo, root, blobs=None, build=882)
         assert written.parent == root / D.FOLDER and written.name.startswith("dex_177_")
+        took = D.written(repo)["parts"]
+        assert len(took) == D.OWN_PARTS and all(seconds >= 0 for seconds in took.values()), (
+            "every part of the first step timed, as many as the bar counts")
+        assert json.loads(D.files(written, (D.NAME,))[D.NAME])["took"]["parts"] == took, "the dex keeps them too"
         again = D.read_part(written)
         assert set(again["laws"]) == set(), (
             "a law it was seeded with and has not verified is a suggestion: held here, not written out")

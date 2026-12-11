@@ -1,15 +1,15 @@
-# The next build is 1044
+# The next build is 1045
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1044, the slow dex write and the slow pages
+## Where to begin: 1045, the compression's predictions committed for 192
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1042.md`
-whole** (the road to the handover at 1048), `docs/build_notes/BUILD1041_NOTES.md` to `BUILD1043_NOTES.md`, and
+whole** (the road to the handover at 1048), `docs/build_notes/BUILD1042_NOTES.md` to `BUILD1044_NOTES.md`, and
 `CLAUDE.md`'s rules for a shared repository.
-871 to 1043 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to 1025
+871 to 1044 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to 1025
 from `build-1025` as #103 (merged on 2026-12-09) and 1026 to 1034 from `build-1034` as #104 (merged on
 2026-12-10); 1035 to 1048 go up from `build-1048` as #105, one commit for 1035 to 1040 and one a build from 1041.
 **Start from `main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the
@@ -20,23 +20,25 @@ request once its gate passes.
 `dex_191_2026-12-10T22-17-49Z` (the operator's last of 191) to be uploaded into it on the 11th. Study 191 closed (its final bundle read at 1042);
 190, 188 and 187 stopped, 189 on 998.
 
-**1043 made**: the classes merged into behaviours and held out by zone (on dex 191, 57 classes, 33 behaviours;
+**1044 made**: the write's first step in eleven timed parts, its bar moving through them, the times kept on the page
+and in the dex; a dex read once in a write; answers above 4 MiB compressed to the browser. **1043 made**: the classes merged into behaviours and held out by zone (on dex 191, 57 classes, 33 behaviours;
 by zone the classes told at 43% at best, the behaviours at 69%). **1042 made**: a law held back travels with its spec and why; the merge in the writer's process; dex 191 validated
 and study 191 read for the last time. **1041**: a claim that names no process holds no write. **1040**: the handover.
 **1039**: a folder's dex written in a process of its own.
 
-**1044** (`PLAN_1042.md`): the dex write's first step (about 7 minutes on 191, its bar at nothing all along), each
-part timed and the slowest made fast; the overview and landscape pages at a p99 of 2.5 s in 191's last half hour. The operator said at 23:06 to go on build
+**1045** (`PLAN_1042.md`): the rules of 1043 grown on dex 191 frozen and hashed before any law of 192 is read, and a
+reader that judges them on 192's classed laws zone by zone. When 192's first dex comes, read its `took` (each part of
+the write's first step timed, 1044) and make the slowest part fast. The operator said at 23:06 to go on build
 after build to the handover; each build's notes say what it did.
 
 **Between builds, when the operator sends it**: 192's first bundle, read with `python3 tools/study_192_reading.py
 <bundle> --dex <the folder's dex> --uploaded dex_191_2026-12-10T22-17-49Z.tar.zst`: how 192 stands against E1 to E7,
 what the folder found of dex 191 before it was uploaded, and the reading said first in the build then being made.
 
-**The first message of a new session**: say in one sentence where the plan stands (1043 made, the classes in behaviours;
-1044 the slow write and pages; 192 running), and ask by name for 192's bundle and its folder's dex.
+**The first message of a new session**: say in one sentence where the plan stands (1044 made, the write timed and large answers
+compressed; 1045 predictions for 192; 192 running), and ask by name for 192's bundle and its folder's dex.
 
-## The plan from 1044
+## The plan from 1045
 
 `docs/agent/PLAN_1042.md`: the road to the handover. `docs/agent/PLAN_1040.md`: where it stood at 1040 and the two
 handovers of 2026-12-06 read against the tree. Earlier plans: `docs/agent/PLAN_1035.md`, `PLAN_1031.md`.
@@ -53,7 +55,8 @@ handovers of 2026-12-06 read against the tree. Earlier plans: `docs/agent/PLAN_1
 | 1041 | **191's dex written again**: a claim that names no process holds nothing; the progress rows' layout | made |
 | 1042 | **The register whole**: held laws with their spec; the merge in a process of its own | made |
 | 1043 | **The classes compressed**: behaviours, and the curve held out by zone | made |
-| 1044 to 1048 | `docs/agent/PLAN_1042.md`: the slow write and pages, predictions for 192, the early gate deferring, the constants, the handover | each row's own |
+| 1044 | **The write timed and large answers compressed**: eleven parts, the bar through them; gzip above 4 MiB | made |
+| 1045 to 1048 | `docs/agent/PLAN_1042.md`: predictions for 192, the early gate deferring, the constants, the handover | each row's own |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the

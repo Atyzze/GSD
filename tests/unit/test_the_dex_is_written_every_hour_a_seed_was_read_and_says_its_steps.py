@@ -90,17 +90,23 @@ console.log(JSON.stringify(draw({dex: {path: '/x/export/dex_188.tar.zst', utc: '
   held_back: {laws: 5, differ_count: 1, why: 'a suggestion until verified here'},
   steps: {own: 61.5, archive: 3.0, kept: 0.4},
   writing: {step: 'archive', index: 2, of: 3, words: 'the archive written and compressed', started: Date.now() / 1000 - 70}}})));
+console.log(JSON.stringify(draw({dex: {path: '/x/export/dex_192.tar.zst', utc: 'now', counts: {laws: 3}, kept: {},
+  steps: {own: 413, archive: 8}, parts: {'the rungs of 9 campaigns': 41, 'the laws': 12},
+  writing: {step: 'own', index: 1, of: 3, words: 'read', part: 'the runs', parts_done: 4, parts_of: 11, started: Date.now() / 1000 - 300}}})));
 """
     out = subprocess.run([NODE, "-e", script], capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr[-2000:]
-    html = json.loads(out.stdout)
+    html, own = (json.loads(line) for line in out.stdout.splitlines()[:2])
+    assert "width:12%" in own and "step 1 of 3: read (part 5 of 11), now the runs" in own, (
+        "the bar moves through the first step's parts: four of eleven done of the first of three steps")
+    assert "(own: the rungs of 9 campaigns 41 s, the laws 12 s)" in own, "the last write's parts said with their times"
     assert 'id=mapDexWriting data-step="archive"' in html and "step 2 of 3: the archive written and compressed" in html
     assert "70 s so far" in html and "writing the dex…" in html and "disabled" in html
     assert "it took own 62 s, archive 3 s, kept 0 s" in html
     assert "every hour when a seed was read since the last" in html
     assert "5 laws read in held back until verified here" in html and "1 read here apart from the record" in html
     failed = json.loads(subprocess.run([NODE, "-e", script.replace("writing: {step:", "failed: {at: 9e9, why: 'OSError: no room'}, w: {step:")],
-                                       capture_output=True, text=True, timeout=60).stdout)
+                                       capture_output=True, text=True, timeout=60).stdout.splitlines()[0])
     assert "the last write of the dex failed: OSError: no room" in failed and "write the dex now" in failed
 
 
@@ -175,6 +181,33 @@ def test_a_write_says_the_part_of_its_step_it_is_in(monkeypatch, tmp_path):
         dex.write_folder(repo, tmp_path, blobs=None)
     assert seen[0] == "the rungs of 3 campaigns" and list(seen[1]) == ["the rungs of 3 campaigns"]
     assert dex.writing(repo) is None, "the claim ends with the write, failed or not"
+
+
+def test_the_bar_knows_how_many_parts_the_first_step_has_and_a_dex_read_twice_in_a_write_is_read_once(monkeypatch,
+                                                                                                    tmp_path):
+    repo = _Repo(seeds=0)
+    claims: list = []
+
+    def of_folder_and_export(_repo, **_kw):
+        dex.part("the rungs of 3 campaigns")
+        claims.append(dex.writing(repo))
+        path = tmp_path / "dex_187.tar.zst"
+        path.write_bytes(b"x")
+        dex.read_part(path)
+        dex.read_part(path)
+        raise RuntimeError("stop here")
+
+    reads: list = []
+    monkeypatch.setattr(dex, "_read_part", lambda path: reads.append(path) or {"laws": {}})
+    monkeypatch.setattr(dex, "of_folder_and_export", of_folder_and_export)
+    from graph_scale_dynamics.operations import focus
+    monkeypatch.setattr(focus, "load", lambda _repo: {"study": "192"})
+    with pytest.raises(RuntimeError):
+        dex.write_folder(repo, tmp_path, blobs=None)
+    assert claims[0]["parts_of"] == dex.OWN_PARTS and claims[0]["parts_done"] == 0
+    assert len(reads) == 1, "a dex read in and read again for its heal is read from disk once in a write"
+    dex.read_part(tmp_path / "dex_187.tar.zst")
+    assert len(reads) == 2, "outside a write nothing is kept"
 
 
 def _claim_naming_no_process(started: float) -> str:

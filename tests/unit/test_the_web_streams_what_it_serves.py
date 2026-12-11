@@ -166,6 +166,44 @@ def test_a_third_large_answer_at_once_is_told_to_come_back_and_a_small_one_is_no
     assert _fetch(port, "/api/big/c")[2] == len(body), "the slot came back once an answer was sent"
 
 
+def _json_like(size: int) -> bytes:
+    row = b'{"law":"0882accb13d8618ee8aae98717eeeae5","n":4096,"d_s":1.0217775,"d_V":1.0517971,"kept":true},'
+    return (b"[" + row * (size // len(row) + 1))[:size]
+
+
+def _fetch_whole(port: int, path: str, **headers):
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+    conn.request("GET", path, headers={"Host": "127.0.0.1", **headers})
+    response = conn.getresponse()
+    body = response.read()
+    conn.close()
+    return response.status, dict(response.getheaders()), body
+
+
+@pytest.mark.parametrize("framed", [True, False], ids=["with_its_length", "close_delimited"])
+def test_a_large_api_answer_goes_compressed_to_a_browser_that_takes_gzip(served, framed):
+    import gzip
+    port, _ = served
+    body = _json_like(9 * MIB + 3)
+    _Upstream.bodies["/api/landscape/study"] = (body, framed)
+    status, headers, wire = _fetch_whole(port, "/api/landscape/study", **{"Accept-Encoding": "gzip"})
+    assert status == 200 and headers.get("Content-Encoding") == "gzip" and headers.get("Vary") == "Accept-Encoding"
+    assert gzip.decompress(wire) == body, "the browser reads the very answer"
+    assert len(wire) < len(body) / 10, f"{len(wire):,} bytes on the wire for {len(body):,}"
+    status, headers, plain = _fetch_whole(port, "/api/landscape/study")
+    assert status == 200 and "Content-Encoding" not in headers and plain == body, "a browser that takes none gets it plain"
+
+
+def test_a_large_report_file_goes_compressed_to_a_browser_that_takes_gzip(served):
+    import gzip
+    port, report_root = served
+    body = _json_like(6 * MIB)
+    (report_root / "reports" / "05.json").write_bytes(body)
+    status, headers, wire = _fetch_whole(port, "/reports/reports/05.json", **{"Accept-Encoding": "gzip, deflate"})
+    assert status == 200 and headers.get("Content-Encoding") == "gzip" and gzip.decompress(wire) == body
+    assert "Content-Length" not in headers or int(headers["Content-Length"]) == len(wire)
+
+
 class _Unclosed:
     def __init__(self, stream):
         self.stream = stream

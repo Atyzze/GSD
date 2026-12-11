@@ -2753,7 +2753,9 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
   (1037, `services/door.py`, the web's and the API's one bounded server): a connection that finds no thread free
   within half a second is answered 503 with `Retry-After: 2` and closed, counted on `/api/capacity`, where it waited
   in the accept loop before. **Answers go compressed** (1037, `streaming.compressed`): a JSON, text or script answer
-  of 1 KiB or more to a browser that takes gzip, its revision made weak (`W/`), which the API reads as the same.
+  of 1 KiB or more to a browser that takes gzip, its revision made weak (`W/`), which the API reads as the same. Since 1044 an answer above 4 MiB, relayed
+  from the API or a report file, is compressed as it streams to a browser that takes gzip (`streaming.copy_gzipped`,
+  level 1), chunked, its large-answer slot held for a tenth of the bytes.
   **A folder's dex is written in a process of its own** (1039, `operations/dex_writer.py`, `dex.started`): the
 Dex page's press and the controller's hourly turn start it and go on; its claim (`dex.WRITING`) names the process
 (pid, host, start), so a claim whose process is gone is free at once (`dex_writer.gone`, `dex.ended_unfinished`),
@@ -2761,6 +2763,9 @@ and it says the part of its step it is in (`dex.part`). Until 1039 the page's pr
 process and the controller inline, the claim naming no process and lapsing after four hours; since 1041 such a claim
 holds nothing (`dex_writer.names_no_process`): with no process to ask, it is set aside at once and said as a write that
 never finished, so a claim a build before 1039 left in the folder's database no longer holds every write for four hours.
+The first step is `dex.OWN_PARTS` parts (1044), each said as it starts and timed as it ends, the claim carrying
+`parts_done` and `parts_of` so the bar moves through them; `dex_written`'s `parts` and the dex's `took` keep the times;
+a dex is read from disk once in a write (`read_part`, kept by path, size and time on `_PARTS.read`).
 The Dex page's merge runs in the same writer (1042, `dex_writer --merge`, `dex_press.claim` naming the
 process), so a restart of the API no longer holds the merge for four hours. A law a folder or a merge holds back
 travels whole (1042, `dex_export.held_laws`): `held_back.held` names each with its spec, code, source and why

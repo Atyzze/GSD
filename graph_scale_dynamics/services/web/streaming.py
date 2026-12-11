@@ -21,6 +21,7 @@ NO_BODY_STATUSES = frozenset({204, 304})
 GZIP_FROM_BYTES = 1024
 GZIP_LEVEL = 5
 GZIP_TYPES = ("application/json", "text/", "application/javascript", "image/svg+xml")
+LARGE_GZIP_LEVEL = 1
 
 SECURITY_HEADERS = (
     ("X-Content-Type-Options", "nosniff"),
@@ -91,6 +92,56 @@ def send_head(handler, code: int, content_type: str, length: int | None, *, cach
         handler.send_header(header, value)
     handler.end_headers()
     return framing
+
+
+def takes_gzip(handler, content_type: str, code: int, encoded: str | None = None) -> bool:
+    headers = getattr(handler, "headers", None)
+    accepted = str(headers.get("Accept-Encoding") or "") if headers is not None else ""
+    return (int(code) == 200 and "gzip" in accepted.lower() and not (encoded or "").strip()
+            and str(content_type).startswith(GZIP_TYPES))
+
+
+def gzip_headers(extra_headers: dict | None) -> dict:
+    said = dict(extra_headers or {})
+    tag = said.get("ETag")
+    if tag and not str(tag).startswith("W/"):
+        said["ETag"] = "W/" + str(tag)
+    said.update({"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
+    return said
+
+
+def copy_gzipped(handler, source, length: int | None, framing: str) -> bool:
+    import zlib
+    packer = zlib.compressobj(LARGE_GZIP_LEVEL, zlib.DEFLATED, 31)
+    read = 0
+
+    def put(data: bytes) -> None:
+        if not data:
+            return
+        if framing == "chunked":
+            handler.wfile.write(b"%x\r\n" % len(data))
+            handler.wfile.write(data)
+            handler.wfile.write(b"\r\n")
+        else:
+            handler.wfile.write(data)
+
+    try:
+        while length is None or read < length:
+            chunk = source.read(CHUNK_BYTES if length is None else min(CHUNK_BYTES, length - read))
+            if not chunk:
+                break
+            read += len(chunk)
+            put(packer.compress(chunk))
+        complete = length is None or read == length
+        if complete:
+            put(packer.flush())
+            if framing == "chunked":
+                handler.wfile.write(b"0\r\n\r\n")
+    except (OSError, http.client.HTTPException):
+        complete = False
+    if not complete or framing == "close":
+        handler.close_connection = True
+    return complete
 
 
 def copy_body(handler, source, length: int | None, framing: str) -> bool:
@@ -181,15 +232,17 @@ def serve_file(handler, large: LargeBodies, target: Path, content_type: str, *,
         return
     with source:
         size = os.fstat(source.fileno()).st_size
+        packed = size > LARGE_BODY_BYTES and takes_gzip(handler, content_type, 200)
         with large.held("file", size) as held:
             if not held:
                 return busy(handler)
             try:
-                framing = send_head(handler, 200, content_type, size, extra_headers=extra_headers)
+                framing = send_head(handler, 200, content_type, None if packed else size,
+                                    extra_headers=gzip_headers(extra_headers) if packed else extra_headers)
             except OSError:
                 handler.close_connection = True
                 return
-            copy_body(handler, source, size, framing)
+            (copy_gzipped if packed else copy_body)(handler, source, size, framing)
 
 
 def upstream_length(response) -> int | None:
@@ -219,12 +272,14 @@ def relay(handler, large: LargeBodies, response, *, scrub) -> None:
     if length is not None and length <= LARGE_BODY_BYTES:
         handler._send(response.read(length) if length else b"", content_type, response.status, extra_headers=passed)
         return
+    packed = takes_gzip(handler, content_type, response.status, response.getheader("Content-Encoding"))
     with large.held("api", length) as held:
         if not held:
             return busy(handler)
         try:
-            framing = send_head(handler, response.status, content_type, length, extra_headers=passed)
+            framing = send_head(handler, response.status, content_type, None if packed else length,
+                                extra_headers=gzip_headers(passed) if packed else passed)
         except OSError:
             handler.close_connection = True
             return
-        copy_body(handler, response, length, framing)
+        (copy_gzipped if packed else copy_body)(handler, response, length, framing)
