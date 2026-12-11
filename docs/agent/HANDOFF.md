@@ -1,12 +1,12 @@
-# Handoff: the state of GSD at build 1047
+# Handoff: the state of GSD at build 1048
 
-What is true now, for a context that has just opened this archive (the host's state as of 2026-12-10 23:06: study 191
-closed, its dex `dex_191_2026-12-10T20-07-57Z` validated at 1042 and the operator's last, `dex_191_2026-12-10T22-17-49Z`,
-holding all of it and five laws more; study 192 started empty on 1041, that last dex uploaded into it on the 11th; the road from here is `docs/agent/PLAN_1042.md`). Each fact has one home; the last section says where.
+What is true now, for a context that has just opened this archive (the host's state as of 2026-12-11, the handover
+at 1048: study 192, the clean study, the baseline, dex `dex_191_2026-12-10T22-17-49Z` read into it; study 191 closed,
+its dex validated at 1042; the road from here is `docs/agent/PLAN_1048.md`). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016 and 1025, the next handovers, and at 1026)
+## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, 1025, 1034, 1040 and 1048, the next handovers)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). A law is a few weighted terms of a graph's local structure
@@ -84,22 +84,22 @@ runs in the writer's process (1042). The classes are merged into behaviours, an 
 and every curve is held out by zone as well as by random folds (1043). The write's first step is eleven timed parts,
 its bar moving through them, the times kept in the dex; an answer above 4 MiB goes compressed (1044). The behaviours' 18 rules grown on dex 191 are committed before 192 is
 read, judged each zone once (`tools/compression_prediction.py`, 1045). Deferring what the early gate would hold, replayed
-on 191, reads the rest only 0.9% of the hours sooner: measured, not adopted (1046). The lists of names many modules shared have one home, `domain/names.py` (1047). A study is a number (1007): 191, once the heal of
+on 191, reads the rest only 0.9% of the hours sooner: measured, not adopted (1046). The lists of names many modules shared have one home, `domain/names.py` (1047). The handover: study 192 the
+baseline, the plan from 1049 (1048). A study is a number (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
-**What runs** (the host as of 2026-12-10 23:06): study 192 started empty on 1041 in a new folder (`docs/OPERATIONS.md`,
-"Study 192"), dex `dex_191_2026-12-10T22-17-49Z` to be uploaded into it. Study 191 closed: its final bundle
-`study_191_2026-12-10T20-25-03Z` read at 1042, its folder kept only until the operator removes it. 190, 188 and 187 stopped (187's folder kept); 189 on 998.
+**What runs** (the host as of 2026-12-11): study 192 started empty on 1041 in a new folder (`docs/OPERATIONS.md`,
+"Study 192"), dex `dex_191_2026-12-10T22-17-49Z` uploaded into it on the 11th; its first bundle and its folder's dex
+are what the next build reads. Study 191 closed: its final bundle `study_191_2026-12-10T20-25-03Z` read at 1042, its
+folder kept only until the operator removes it. 190, 188 and 187 stopped (187's folder kept); 189 on 998.
 
-**The plan from here: `docs/agent/PLAN_1031.md`** (approved 2026-12-09 21:16, "Continue as recommended. The 4 builds
-as described here."): 1031 191 closed and every dex in contract 4 (made); 1032 the compression reading; 1033 the
-dynamic gate, replayed on 190 and 191 first; 1034 the handover, with study 192 starting empty and 191's dex in contract
-4 added by the operator later. All four made. **Then the dashboard for a room, 1035 to 1039** (the operator, 2026-12-10;
-`docs/agent/PLAN_DASHBOARD.md`): 1035 to 1037 made; 1038 a class's campaigns rest (option A of 14:18, approved at
-15:24); 1039 round 4 (the capacity lane, the soak by the dashboard's own record), made. **The science after it:
-`docs/agent/PLAN_1035.md`**: 192 read, when to upload dex 191, and its builds, now `docs/agent/PLAN_1040.md`'s rows from 1043, put to the operator first. What 1026 planned and what of it is left: `docs/agent/PLAN_1026.md` and the last section
-of `PLAN_1031.md`; 1017 to 1025 as made: `docs/agent/PLAN_1016.md`.
+**The plan from here: `docs/agent/PLAN_1048.md`**: 192 read when its bundle comes (1049), the behaviours' rules judged
+on it (1050), the blind draw and the dex's place in the fleet's order said once (1051), Top takes the Explorer (1052),
+the branches that tell most probed finer (1053), the handover (1054); then, once 192's numbers are locked, the clean
+(`docs/ROADMAP.md`, "The cleaning road"). Each build put to the operator first. The plans before it, as made:
+`docs/agent/PLAN_1042.md` (1042 to 1048), `PLAN_1040.md`, `PLAN_1035.md`, `PLAN_DASHBOARD.md` (1035 to 1039),
+`PLAN_1031.md`, `PLAN_1026.md`, `PLAN_1016.md`.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat; two gates at once (`docs/agent/ENVIRONMENT.md`, section 9); points come
@@ -112,7 +112,8 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1040 made, the handover; 1041 the packing probe, `docs/agent/PLAN_1040.md`; 192 running or about to), then ask by name for what waits on the operator (`docs/agent/NEXT_BUILD.md`).
+**The first message of a new session**: one sentence on where the plan stands (1048 made, the handover; 1049 reads
+192, `docs/agent/PLAN_1048.md`), then ask by name for 192's first bundle and its folder's dex (`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 

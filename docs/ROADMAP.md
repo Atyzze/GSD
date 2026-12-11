@@ -362,6 +362,9 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1048: the handover.** Study 192 the baseline; the plan from 1049 (`docs/agent/PLAN_1048.md`): 192 read, its
+behaviours' rules judged, the fleet's order said once, Top takes the Explorer, the branches probed finer, then the clean.
+
 **Made, 1047: the constants in one home.** `domain/names.py` holds the lists of names set alike in many modules;
 32 modules and a tool read it, the frozen sources keep their own and a test holds the home to them.
 
