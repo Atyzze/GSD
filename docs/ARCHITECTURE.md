@@ -1774,6 +1774,10 @@ grows a tree best leaf first (`grow`, Gini, `LEAST_LAWS` 2, up to `MOST_RULES` 4
 condition, `by_class` each class's laws per rule; the same for each start's word. `dex._write_folder` keeps it in
 `dex_written` (`dex.compression_of`, `compression.of_dex`: the laws with each start, the zones without; a reading that
 cannot be made is said, never raised), drawn by the register panel (`compressionBlock`).
+Since 1043 it holds the classes out **by zone** too (`zone_folds`: whole zones, the largest placed first into the
+fold with fewest laws) and merges them into **behaviours** (`behaviours`: classes that agree on every start both read,
+`unsettled` and `refused` agreeing with any word, the largest first into the first behaviour they agree with), each
+with its curve held out both ways; the page draws the zone's row of the curve and the behaviours' table.
 **The early gate, measured** (1033, `research/early_gate.py`). `early_gate.replay` takes laws in the order their
 4,096 reading came, each with its words at 256, 1,024 and 4,096 and its term set (`terms_of`), and reads a pattern
 (`pattern_of`, one of `KEYS`); once a pattern has `hits` laws let on, `agree` of them alike, it would hold a law of it

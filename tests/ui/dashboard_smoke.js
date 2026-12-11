@@ -5629,14 +5629,19 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
     if (!healed.includes(want)) throw new Error(`the heal is not said whole: "${want}" in ${healed.slice(healed.indexOf('map-heal') - 20, healed.indexOf('map-heal') + 1600)}`);
   }
   map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { compression: { contract: 'gsd-class-compression-1', rule: 'a rule is one leaf',
-    laws: { said: '106 classed laws in 19 classes (7 of one), 13 terms at play', points: [{ rules: 1, share: 0.245, held_out: 0.245 }, { rules: 8, share: 0.745, held_out: 0.641 }],
+    laws: { said: '106 classed laws in 19 classes (7 of one), 13 terms at play', classes: 19, points: [{ rules: 1, share: 0.245, held_out: 0.245, held_out_by_zone: 0.05 }, { rules: 8, share: 0.745, held_out: 0.641, held_out_by_zone: 0.31 }],
+      by_zone: { rule: 'held out by zone', zones: 86, largest: 20 },
+      behaviours: { rule: 'a behaviour is the classes that agree', count: 12, single: 3, two_ways: 0, best_held_out: { rules: 12, held_out: 0.7 }, best_by_zone: { rules: 16, held_out: 0.6 },
+        behaviours: [{ name: 'B1', laws: 40, classes: ['C4', 'C72'], words: { empty: 'dark', given: 'unknown' } }] },
       starts: { empty: { words: 3, most_common: 0.57, needed: { rules: 3, held_out: 0.87 } }, given: { words: 4, most_common: 0.77, needed: null } },
       branches: [{ class: 'C4', right: 61, laws: 62, of_class: 0.95, conditions: 2, rule: 'induced_square_count coupling > 0.6079 and degree_anchor > 0.5' }] },
     zones: { said: '86 zones, one law of each, in 35 classes' } } }) }));
   const pressed = getElementById('mapRegister').innerHTML;
   for (const want of ['id=mapCompression', 'How few rules tell the classes</b>: 106 classed laws in 19 classes', "one law of each zone, so a searched zone's near copies count once: 86 zones",
                       '<td>laws told</td><td>25%</td><td>75%</td>', '<td>held out</td><td>25%</td><td>64%</td>', 'empty: 3 rules, 87% held out', 'random: 90% not reached',
-                      '<b>C4</b> 61 of 62 laws (95% of its class) by 2 conditions']) {
+                      '<b>C4</b> 61 of 62 laws (95% of its class) by 2 conditions', '<td title="held out by zone">held out by zone</td><td>5%</td><td>31%</td>',
+                      '<b>19 classes are 12 behaviours</b> where an unread start is unknown (3 of one): held out the best 70% with 12 rules, by zone 60% with 16',
+                      '<td>B1</td><td>40</td><td>C4 C72</td><td>dark</td><td class=muted>unknown</td>']) {
     if (!pressed.includes(want)) throw new Error(`the compression is not said: "${want}" in ${pressed.slice(pressed.indexOf('mapCompression') - 30, pressed.indexOf('mapCompression') + 1500)}`);
   }
   map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { early_gate: { contract: 'gsd-early-gate-1', mode: 'measured', rule: 'a law\'s eight words at N=1,024',

@@ -362,6 +362,9 @@ run dry on 188's last bundle. **Next** (`docs/agent/PLAN_997.md`, revised at 998
 named, Now researching mended and a budget ladder; 1000 the controls folded into the dex; 1001 and 1002 the heal of
 dex 187; 1003 189's dex and healed 187 merged; 1004 the draw mix and the old dex imported to test; 1005 the handover.
 
+**Made, 1043: the classes compressed.** Behaviours (classes that agree on every start both read) and every curve held
+out by zone: on dex 191, 57 classes are 33 behaviours, told at 69% held out by zone against 43% for the classes.
+
 **Made, 1042: the register whole.** Dex 191 validated and study 191 closed; a law held back travels with its spec and
 why; the merge runs in the writer's process. The road to the handover: `docs/agent/PLAN_1042.md`.
 

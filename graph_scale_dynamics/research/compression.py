@@ -52,6 +52,80 @@ def rows_of(dex: dict, *, one_a_zone: bool = False) -> list[dict]:
     return sorted(kept.values(), key=lambda row: row["law"])
 
 
+UNREAD = ("unsettled", "refused")
+UNKNOWN = "unknown"
+BEHAVIOUR_RULE = ("a behaviour is the classes that agree on every start both of them read: a start's word "
+                  "'unsettled' or 'refused' is no reading and agrees with any word; the classes are taken largest first "
+                  "(then by number), each into the first behaviour every class of which it agrees with, else a "
+                  "behaviour of its own; a behaviour's word at a start is the one its classes read there, 'unknown' "
+                  "where none read it")
+ZONE_RULE = ("held out by zone: the five folds are made of whole zones, the largest zones placed first each into the "
+             "fold that holds fewest laws, so a searched zone's near copies are never both grown on and held out; a law "
+             "in no zone is a zone of its own")
+SHOWN_BEHAVIOURS = 12
+
+
+def _number(name: str) -> int:
+    digits = "".join(ch for ch in str(name) if ch.isdigit())
+    return int(digits) if digits else 0
+
+
+def agree(first: dict, second: dict) -> bool:
+    return all(first.get(start) == second.get(start) or first.get(start) in UNREAD or second.get(start) in UNREAD
+               for start in set(first) | set(second))
+
+
+def behaviours(rows: list[dict]) -> dict:
+    sizes = collections.Counter(row["class"] for row in rows)
+    words = {row["class"]: dict(row.get("words") or {}) for row in rows}
+    groups: list[list[str]] = []
+    for name in sorted(sizes, key=lambda name: (-sizes[name], _number(name), name)):
+        for group in groups:
+            if all(agree(words[name], words[member]) for member in group):
+                group.append(name)
+                break
+        else:
+            groups.append([name])
+    groups.sort(key=lambda group: (-sum(sizes[name] for name in group), _number(group[0])))
+    starts = sorted({start for found in words.values() for start in found})
+    out, of_class, two_ways = [], {}, 0
+    for place, group in enumerate(groups, start=1):
+        name = f"B{place}"
+        merged = {}
+        for start in starts:
+            read = sorted({words[member].get(start) for member in group} - set(UNREAD) - {None})
+            two_ways += len(read) > 1
+            merged[start] = read[0] if len(read) == 1 else (UNKNOWN if not read else "/".join(read))
+        out.append({"name": name, "laws": sum(sizes[member] for member in group),
+                    "classes": sorted(group, key=lambda member: (_number(member), member)), "words": merged})
+        of_class.update({member: name for member in group})
+    return {"behaviours": out, "of_class": of_class, "two_ways": two_ways}
+
+
+def zone_folds(zones: list[str], folds: int | None = None) -> list:
+    import numpy as np
+    from graph_scale_dynamics.research import class_prediction as P
+    folds = P.FOLDS if folds is None else int(folds)
+    sizes = collections.Counter(zones)
+    load, held = [0] * folds, [set() for _ in range(folds)]
+    for zone in sorted(sizes, key=lambda zone: (-sizes[zone], str(zone))):
+        place = min(range(folds), key=lambda index: (load[index], index))
+        held[place].add(zone)
+        load[place] += sizes[zone]
+    return [np.array([index for index, zone in enumerate(zones) if zone in held[place]], dtype=int)
+            for place in range(folds)]
+
+
+def _held_points(points: list[dict], other: list[dict]) -> list[dict]:
+    by = {point["rules"]: point["held_out"] for point in other}
+    return [dict(point, held_out_by_zone=by.get(point["rules"])) for point in points]
+
+
+def _best(points: list[dict], key: str) -> dict:
+    found = max(points, key=lambda point: (point.get(key) or 0.0, -point["rules"]))
+    return {"rules": found["rules"], "held_out": found.get(key), "share": found["share"]}
+
+
 def _impurity(counts) -> float:
     total = counts.sum()
     return 0.0 if total <= 0 else float(1.0 - ((counts / total) ** 2).sum())
@@ -206,12 +280,33 @@ def reading(dex: dict, *, most: int = MOST_RULES, starts: bool = True, one_a_zon
     best = max(found["points"], key=lambda point: (point["held_out"], -point["rules"]))
     chosen = needed(found["points"], SHARES[0]) or found["points"][-1]
     leaves = found["leaves"][chosen["rules"] - 1]
+    if not one_a_zone:
+        zones = zones_of(dex)
+        by_zone = zone_folds([zones.get(row["law"], (row["law"], ""))[0] for row in rows])
+        apart = curve(matrix, labels, most=most, folds=by_zone)
+        found["points"] = _held_points(found["points"], apart["points"])
+        made = behaviours(rows)
+        named = [made["of_class"][row["class"]] for row in rows]
+        told = curve(matrix, named, most=most, folds=folds)
+        told_apart = curve(matrix, named, most=most, folds=by_zone)
+        points = _held_points(told["points"], told_apart["points"])
+        merged = {"rule": BEHAVIOUR_RULE, "count": len(made["behaviours"]),
+                  "single": sum(1 for one in made["behaviours"] if one["laws"] == 1), "two_ways": made["two_ways"],
+                  "behaviours": made["behaviours"], "points": points,
+                  "best_held_out": _best(points, "held_out"), "best_by_zone": _best(points, "held_out_by_zone"),
+                  "most_common": round(P.most_common(named), 4)}
+        zoned = {"rule": ZONE_RULE, "zones": len(set(zones.get(row["law"], (row["law"], ""))[0] for row in rows)),
+                 "largest": max(collections.Counter(zones.get(row["law"], (row["law"], ""))[0] for row in rows).values()),
+                 "best_by_zone": _best(found["points"], "held_out_by_zone")}
+    else:
+        merged, zoned = None, None
     out = {"contract": CONTRACT, "rule": RULE, "laws": len(rows), "classes": len(found["labels"]),
            "terms": len(ops), "ops": ops, "most_common": round(P.most_common(labels), 4), "one_a_zone": one_a_zone,
            "single": sum(1 for count in collections.Counter(labels).values() if count == 1),
            "points": found["points"], "needed": at, "best_held_out": best, "chosen": chosen["rules"],
            "branches": branches(leaves, found["labels"], features, labels)[:BRANCHES],
-           "by_class": by_class(leaves, found["labels"], labels)}
+           "by_class": by_class(leaves, found["labels"], labels),
+           **({"by_zone": zoned, "behaviours": merged} if merged is not None else {})}
     if starts:
         per = {}
         for start in C.ORDER:
@@ -242,6 +337,17 @@ def said(found: dict) -> str:
     if found.get("starts_reached_90") is not None:
         text += (f"; each start's word alone: 90% told for {found['starts_reached_90']} of the 8 starts, by "
                  f"{found['starts_rules_90']:,} rules in all")
+    zoned, merged = found.get("by_zone"), found.get("behaviours")
+    if zoned:
+        best = zoned["best_by_zone"]
+        text += (f"; held out by zone ({zoned['zones']:,} zones, the largest {zoned['largest']:,} laws), the best is "
+                 f"{best['held_out']:.0%} with {best['rules']:,} rules")
+    if merged:
+        best, apart = merged["best_held_out"], merged["best_by_zone"]
+        text += (f"; the {found['classes']:,} classes are {merged['count']:,} behaviours where an unread start is "
+                 f"unknown ({merged['single']:,} of one{', ' + str(merged['two_ways']) + ' starts read two ways' if merged['two_ways'] else ''}), "
+                 f"held out the best {best['held_out']:.0%} with {best['rules']:,} rules, by zone "
+                 f"{apart['held_out']:.0%} with {apart['rules']:,}")
     return text
 
 
@@ -261,7 +367,12 @@ def short(found: dict) -> dict:
             "starts": {start: {"words": row["words"], "most_common": row["most_common"],
                                "needed": row["needed"]["90%"], "best_held_out": row["best_held_out"]}
                        for start, row in (found.get("starts") or {}).items()},
-            "starts_reached_90": found.get("starts_reached_90"), "starts_rules_90": found.get("starts_rules_90")}
+            "starts_reached_90": found.get("starts_reached_90"), "starts_rules_90": found.get("starts_rules_90"),
+            **({"by_zone": found["by_zone"]} if found.get("by_zone") else {}),
+            **({"behaviours": dict(found["behaviours"], behaviours=found["behaviours"]["behaviours"][:SHOWN_BEHAVIOURS],
+                                   points=[point for point in found["behaviours"]["points"]
+                                           if point["rules"] in SHOWN_POINTS or point is found["behaviours"]["points"][-1]])}
+               if found.get("behaviours") else {})}
 
 
 def of_dex(dex: dict) -> dict:
@@ -272,5 +383,6 @@ def of_dex(dex: dict) -> dict:
         return {"contract": CONTRACT, "failed": f"{type(exc).__name__}: {exc}"[:300]}
 
 
-__all__ = ["BRANCHES", "CONTRACT", "SHOWN_POINTS", "LEAST_LAWS", "MOST_RULES", "RULE", "SHARES", "branches", "by_class", "curve",
+__all__ = ["BEHAVIOUR_RULE", "SHOWN_BEHAVIOURS", "UNKNOWN", "UNREAD", "ZONE_RULE", "agree", "behaviours", "zone_folds",
+           "BRANCHES", "CONTRACT", "SHOWN_POINTS", "LEAST_LAWS", "MOST_RULES", "RULE", "SHARES", "branches", "by_class", "curve",
            "feature_names", "grow", "needed", "of_dex", "predict", "reading", "rows_of", "said", "short", "zones_of"]

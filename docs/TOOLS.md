@@ -509,7 +509,14 @@ laws per rule; and the same for each start's word alone. `--one-a-zone` reads on
 where classed, so a searched zone's points, near copies of one law, count once. The folder's dex carries the reading
 at every write (`dex_written`'s `compression`), drawn under the classes on the Dex page.
 
-    python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--most 48] [--json <file>]   # 13 s on dex 191
+Since 1043 it also says the classes held out **by zone** (`compression.zone_folds`: five folds of whole zones, so a
+searched zone's near copies are never both grown on and held out) and the **behaviours** (`compression.behaviours`:
+classes that agree on every start both read, `unsettled` and `refused` agreeing with any word), with their own curve
+held out both ways and each behaviour's classes and words (`--behaviours <n>` lists the largest). On dex
+`dex_191_2026-12-10T22-17-49Z`: 290 classed laws in 57 classes, held out by zone (108 zones, the largest 53 laws) 43% at
+best; 33 behaviours (11 of one, none read two ways), held out by zone 69% with 18 rules.
+
+    python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--behaviours 12] [--most 48] [--json <file>]   # 13 s on dex 191
 
 ## tools/early_gate.py
 

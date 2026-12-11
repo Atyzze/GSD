@@ -1,8 +1,8 @@
-# Handoff: the state of GSD at build 1042
+# Handoff: the state of GSD at build 1043
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-10 23:06: study 191
-closed, its dex `dex_191_2026-12-10T20-07-57Z` validated at 1042; study 192 started empty on 1041, that dex uploaded
-into it on the 11th; the road from here is `docs/agent/PLAN_1042.md`). Each fact has one home; the last section says where.
+closed, its dex `dex_191_2026-12-10T20-07-57Z` validated at 1042 and the operator's last, `dex_191_2026-12-10T22-17-49Z`,
+holding all of it and five laws more; study 192 started empty on 1041, that last dex uploaded into it on the 11th; the road from here is `docs/agent/PLAN_1042.md`). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
@@ -80,12 +80,13 @@ once (1037). A class's own campaigns rest once their laws are decided, nothing i
 on, and wake when work is put into them (1038). A folder's dex is written in a process of its own, and a law
 with no class number runs in the shared campaigns; the dashboard measures itself (1039). A claim that names no
 process holds no write: it is set aside at once (1041). A law held back travels with its spec and why, and the merge
-runs in the writer's process (1042). A study is a number (1007): 191, once the heal of
+runs in the writer's process (1042). The classes are merged into behaviours, an unread start agreeing with any word,
+and every curve is held out by zone as well as by random folds (1043). A study is a number (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
 **What runs** (the host as of 2026-12-10 23:06): study 192 started empty on 1041 in a new folder (`docs/OPERATIONS.md`,
-"Study 192"), dex `dex_191_2026-12-10T20-07-57Z` to be uploaded into it. Study 191 closed: its final bundle
+"Study 192"), dex `dex_191_2026-12-10T22-17-49Z` to be uploaded into it. Study 191 closed: its final bundle
 `study_191_2026-12-10T20-25-03Z` read at 1042, its folder kept only until the operator removes it. 190, 188 and 187 stopped (187's folder kept); 189 on 998.
 
 **The plan from here: `docs/agent/PLAN_1031.md`** (approved 2026-12-09 21:16, "Continue as recommended. The 4 builds

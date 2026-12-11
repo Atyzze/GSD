@@ -29,6 +29,7 @@ def main(argv=None) -> int:
     parser.add_argument("--one-a-zone", action="store_true",
                         help="read one law of each zone (its central law where classed), so a searched zone's "
                              "points, near copies of one law, count once")
+    parser.add_argument("--behaviours", type=int, default=12, help="the behaviours listed, largest first")
     parser.add_argument("--json", help="write every reading to this file")
     args = parser.parse_args(argv)
     found = {}
@@ -38,7 +39,19 @@ def main(argv=None) -> int:
         print(f"{D.name_of(path)}: {reading['said']}")
         for row in reading.get("points") or []:
             if row["rules"] in (1, 2, 4, 8, 12, 16, 24, 32, 48) or row is reading["points"][-1]:
-                print(f"  {row['rules']:>3} rules: {row['share']:.1%} of the laws told, {row['held_out']:.1%} held out")
+                apart = row.get("held_out_by_zone")
+                print(f"  {row['rules']:>3} rules: {row['share']:.1%} of the laws told, {row['held_out']:.1%} held out"
+                      + (f", {apart:.1%} held out by zone" if apart is not None else ""))
+        merged = reading.get("behaviours")
+        if merged:
+            print(f"  behaviours: {merged['count']} ({merged['single']} of one), {merged['two_ways']} starts read two ways")
+            for row in merged["points"]:
+                if row["rules"] in (1, 2, 4, 8, 12, 16, 24, 32, 48) or row is merged["points"][-1]:
+                    print(f"  {row['rules']:>3} rules: {row['share']:.1%} of the laws' behaviours told, "
+                          f"{row['held_out']:.1%} held out, {row['held_out_by_zone']:.1%} held out by zone")
+            for one in merged["behaviours"][:args.behaviours]:
+                print(f"  {one['name']:>4} {one['laws']:>4} laws, classes {' '.join(one['classes'])}: "
+                      + ", ".join(f"{start} {word}" for start, word in one["words"].items()))
         for branch in reading.get("branches") or []:
             print(f"  {branch['class']:>5} {branch['right']:>4} of {branch['laws']:>4} laws "
                   f"({branch['of_class']:.0%} of its class) by {branch['conditions']} condition(s): {branch['rule']}")
