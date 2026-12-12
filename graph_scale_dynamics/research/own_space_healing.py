@@ -191,7 +191,8 @@ def word_of(records: list[dict], damage: str, length: int) -> dict:
         s = pooled(ends[0], ends[1])
         floor = 1e-12 * max(1.0, abs(_mean(ends[0])))
         s = max(s or 0.0, floor)
-        found = {"end": abs(_mean(ends[1]) - _mean(ends[0])) / s, "spread": s}
+        gap = abs(_mean(ends[1]) - _mean(ends[0]))
+        found = {"end": gap / s, "spread": s, "absolute": gap}
         if begins is not None:
             found["put"] = abs(_mean(begins[1]) - _mean(begins[0])) / s
         distances[key] = found
@@ -212,9 +213,15 @@ def word_of(records: list[dict], damage: str, length: int) -> dict:
         word = EASES
     else:
         word = SPREADS
+    worst = max(distances, key=lambda key: distances[key]["end"], default=None)
     return {"damage": damage, "length": int(length), "seeds": len(kept), "word": word,
             "put": None if put is None else round(min(put, 1e9), 3),
             "end": None if end is None else round(min(end, 1e9), 3),
+            "worst": worst, "absolute": None if worst is None else float(f"{distances[worst]['absolute']:.4g}"),
+            "spread": None if worst is None else float(f"{distances[worst]['spread']:.4g}"),
+            "giant": [round(giant_whole, 4), round(giant_hurt, 4)],
+            "removed": sum(int(r["damages"][damage].get("removed") or 0) for r in kept),
+            "added": sum(int(r["damages"][damage].get("added") or 0) for r in kept),
             "seen": put is not None and put > BAND, "unread": unread, **({"not_read": not_read} if not_read else {}),
             "distances": {k: {part: round(min(v, 1e9), 4) for part, v in d.items()} for k, d in distances.items()}}
 

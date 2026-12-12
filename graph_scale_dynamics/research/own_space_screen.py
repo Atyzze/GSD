@@ -132,16 +132,21 @@ def words_of(records: list[dict], damages=H.DAMAGES) -> list[dict]:
     return out
 
 
+KEPT = ("put", "worst", "absolute", "spread", "giant", "removed", "added")
+
+
 def summary_of(records: list[dict], damages=H.DAMAGES) -> list[dict]:
     out: dict[str, dict] = {}
     for cell in words_of(records, damages):
         held = out.setdefault(str(cell["start"]), {"start": str(cell["start"]), "seeds": int(cell["seeds"]),
-                                                    "words": {}, "end": {}})
+                                                    "words": {}, "end": {}, "kept": {}})
         at = H.LENGTHS.index(int(cell["length"]))
         end = cell.get("end")
         held["words"].setdefault(cell["damage"], [None] * len(H.LENGTHS))[at] = cell["word"]
         held["end"].setdefault(cell["damage"], [None] * len(H.LENGTHS))[at] = (
             None if end is None else float(f"{float(end):.3g}"))
+        held["kept"].setdefault(cell["damage"], [None] * len(H.LENGTHS))[at] = {
+            key: cell.get(key) for key in KEPT if cell.get(key) is not None}
     left = sorted({(str(r["start"]), str(r["left"])) for r in records if r.get("left")})
     return list(out.values()) + [{"start": start, "left": why} for start, why in left if start not in out]
 
@@ -165,5 +170,5 @@ def shares(words: list[dict], chosen: list[dict], length: int = H.LONG) -> list[
     return out
 
 
-__all__ = ["CONTRACT", "MADE", "NOT_CERTIFIED", "NOT_KEPT", "NOT_MADE", "SAID", "SEEDS", "SIZE", "centres", "classed",
+__all__ = ["CONTRACT", "KEPT", "MADE", "NOT_CERTIFIED", "NOT_KEPT", "NOT_MADE", "SAID", "SEEDS", "SIZE", "centres", "classed",
            "eligible", "moved", "of_envelope", "plan", "run", "shares", "summary_of", "words_of"]

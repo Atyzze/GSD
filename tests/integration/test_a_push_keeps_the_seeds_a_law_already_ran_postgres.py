@@ -254,3 +254,19 @@ def test_a_pushed_law_s_seeds_are_claimed_first_wherever_they_are_queued(pushed)
     repo.conn.execute("UPDATE jobs SET next_attempt_utc='2999-01-01T00:00:00Z' WHERE campaign_id=? AND status='queued'",
                       (home,))
     assert worker.pushed_seed_queued(repo, camp, law) is None, "a seed told to wait for its twin is not taken early"
+
+
+def test_a_longer_chain_the_decision_engine_bought_is_never_trimmed_as_a_seed(pushed):
+    from graph_scale_dynamics.operations import kept_runs, push_ladder
+    repo, home, camp, law = pushed
+    spec = repo.campaign(camp)["spec"]
+    candidate = repo.candidate(law, camp)["spec"]
+    for seed in (0, 1, 2):
+        _ran(repo, camp, law, 64, seed, kept_runs.wanted_spec(spec, law, candidate, 64))
+    wanted = kept_runs.wanted_spec(spec, law, candidate, 64)
+    longer = _ran(repo, camp, law, 64, 0, dict(wanted, execution=dict(wanted["execution"], sweeps_multiplier=8)),
+                  status="queued")
+    repo.conn.execute("UPDATE jobs SET stage='longer_n64_x8' WHERE job_id=?", (longer,))
+    assert push_ladder.trim(repo, camp, law) == 0, (
+        "1071's rehearsal: three longer chains the engine bought at 16,384 were let go as seeds beyond the rung's")
+    assert repo.conn.execute("SELECT status FROM jobs WHERE job_id=?", (longer,)).fetchone()["status"] == "queued"

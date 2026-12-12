@@ -15,19 +15,32 @@ def _design(study: str = "193") -> dict:
 def test_193_is_192_s_blind_draw_on_new_laws_with_one_thing_changed_the_run_length():
     from graph_scale_dynamics.operations import study_design as SD
     design, before = _design(), _design("192")
-    for same in ("axes", "starts", "engine", "starts_reading", "terms_left_out", "groups", "focus_plan", "campaigns",
-                 "law_budget", "focus", "finds"):
+    for same in ("axes", "starts", "engine", "starts_reading", "terms_left_out", "groups", "focus", "finds"):
         assert design[same] == before[same], same
+    blind = [entry for entry in design["campaigns"] if entry["kind"] == "blind"]
+    assert len(blind) == 1 and design["law_budget"] == 10000 == before["law_budget"] * 4, (
+        "1071, the operator 12:27: the blind draw one campaign of 10,000 laws in place of four of 2,500")
+    assert {k: v for k, v in blind[0].items() if k != "label"} == {
+        k: v for k, v in before["campaigns"][0].items() if k != "label"}, "the same grid"
+    search, was = design["focus_plan"]["search"], before["focus_plan"]["search"]
+    assert search["second_seeds"] == 3 and was["second_seeds"] == 1, "1071: no reading on fewer than three seeds"
+    assert search["six"] == {"seeds": 6, "central_from": 1024, "pushed_from": 4096}
+    assert search["push_first"] == [{"law": "23b6e2e423c7", "to": 65536}], "R2's law pushed by the design"
+    assert {k: v for k, v in search.items() if k not in ("second_seeds", "six", "push_first")} == {
+        k: v for k, v in was.items() if k != "second_seeds"}
     assert design["ladder"]["budgets"] == before["ladder"]["budgets"] and design["ladder"]["first_seed"] == 15
     assert {k: v for k, v in design["limits"].items() if k != "run_length_floor_from"} == before["limits"]
     assert design["limits"]["run_length_floor_from"] == 1024
-    earlier = {seed for path in READINGS.glob("study_*_design.json") if path.name != "study_193_design.json"
+    earlier = {seed for path in READINGS.glob("study_*_design*.json") if path.name != "study_193_design.json"
                for seed in json.loads(path.read_text(encoding="utf-8")).get("search_seeds") or []}
-    assert len(set(design["search_seeds"])) == 4 and not set(design["search_seeds"]) & earlier, "new laws, drawn"
+    assert len(set(design["search_seeds"])) == 1 and not set(design["search_seeds"]) & earlier, "new laws, drawn"
     assert SD.verify_level(design) == 16384 and SD.dex_entry(design)["verified_first"]
     assert "dex_192_2026-12-11T23-53-06Z" in design["decided"]["dex"]
     assert "acts nowhere in 193" in design["decided"]["rest"], "decision 3: recorded only until R3 is read"
-    assert "three seeds everywhere" in design["decided"]["seeds_per_law"], "decision 4: one change at a time"
+    assert "decision 4 as advised" in design["decided"]["seeds_per_law"], "1071: the operator's word of 10:24"
+    first = json.loads((READINGS / "study_193_design_1.json").read_text(encoding="utf-8"))
+    assert "three seeds everywhere" in first["decided"]["seeds_per_law"] and len(first["search_seeds"]) == 4, (
+        "the first commitment kept as it was")
 
 
 def test_every_campaign_193_makes_arms_the_floor_from_1024_and_192_s_arm_none():
@@ -45,6 +58,11 @@ def test_every_campaign_193_makes_arms_the_floor_from_1024_and_192_s_arm_none():
 def test_its_criterion_was_committed_on_its_design_and_names_how_each_bar_is_read():
     criterion = json.loads((READINGS / "study_193_criterion.json").read_text(encoding="utf-8"))
     assert criterion["design_sha256"] == hashlib.sha256((READINGS / "study_193_design.json").read_bytes()).hexdigest()
+    first = json.loads((READINGS / "study_193_criterion_1.json").read_text(encoding="utf-8"))
+    assert first["design_sha256"] == hashlib.sha256((READINGS / "study_193_design_1.json").read_bytes()).hexdigest()
+    assert criterion["replaces"]["design_sha256"] == first["design_sha256"] and first["committed_utc"] < criterion[
+        "committed_utc"], "committed again, the first kept"
+    assert "scored and shown, in observation" in criterion["predictions"]["R7"]
     assert set(criterion["predictions"]) == {"R1", "R2", "R3", "R4", "R5", "R6", "R7"}
     assert "tools/study_193_reading.py" in criterion["read_on"]
     studies = {entry["id"]: entry for entry in json.loads((READINGS / "studies.json").read_text())["studies"]}

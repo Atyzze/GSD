@@ -203,7 +203,7 @@
   },
   {
    "id": "193",
-   "notes": "192's blind design on four new search seeds on 1066 at a run length that does not fall with size: from N=1,024 no seed of a law ends a passed run below the most a smaller size of it reached (limits.run_length_floor_from); dex 192 in the import folder at the start, every law of it read again under the floor to N=16,384; the last doubling recorded and acting nowhere; read by tools/study_193_reading.py, R1 to R7",
+   "notes": "192's blind draw again as one campaign of 10,000 laws on one new search seed, committed again at 1071: from N=1,024 no seed of a law ends a passed run below the most a smaller size of it reached (limits.run_length_floor_from); no reading on fewer than three seeds, six on every class's central law from 1,024 and on a pushed law from 4,096; dex 192 in the import folder at the start, every law of it read again under the floor to N=16,384; R2's law pushed by the design to 65,536; the last doubling recorded and acting nowhere; read by tools/study_193_reading.py, R1 to R7",
    "design": "graph_scale_dynamics/resources/readings/study_193_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_193_criterion.json",
    "laws": 10000,
