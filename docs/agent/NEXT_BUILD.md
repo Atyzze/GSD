@@ -1,31 +1,30 @@
-# The next build is 1056
+# The next build is 1057
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1056, healing on the fleet
+## Where to begin: 1057, healing on the fleet
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1049.md` whole**,
-`docs/build_notes/BUILD1049_NOTES.md` to `BUILD1055_NOTES.md`, `docs/agent/STUDY_192_READING.md`,
-`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1055 are made and go on `main` by pull
+`docs/build_notes/BUILD1049_NOTES.md` to `BUILD1056_NOTES.md`, `docs/agent/STUDY_192_READING.md`,
+`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1056 are made and go on `main` by pull
 request: 997 to 1016 from `build-1016` as #102, 1017 to 1025 from `build-1025` as #103 (merged on 2026-12-09), 1026 to
 1034 from `build-1034` as #104 (merged on 2026-12-10) and 1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11);
-1049 to 1055 went to the operator as their archives and go up from `build-1060`, one commit a build. **Start from
+1049 to 1056 went to the operator as their archives and go up from `build-1060`, one commit a build. **Start from
 `main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and history
 of each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its gate
 passes.
 
 **What is running** (the host as of 2026-12-11): study 192, the baseline, on 1049, whose push climbs again.
 
-**1056**: the healing of a law's own space (1054's harness, its known answers held) run by the fleet, from the graph
+**1057**: the healing of a law's own space (1054's harness, its known answers held) run by the fleet, from the graph
 archive, so the host reads it: as advised to the operator at 1054, each class's central law first, every start whose
 certified end state it made, three seeds, the four probes read only at the long arm's end (about 20 core-hours at
 4,096 and 58 at 16,384 on the dex of 14:56), the words kept per law, start, size and damage and in the dex per class
-as shares; no vote. The operator's answer decides what is built; until it comes, the class reader in shadow (the
-plan's 1055) waits on nothing. D1 and D2 are judged on the next bundle that holds 200 and 100 laws after the cut.
+as shares; no vote. The operator's answer decides what is built; the class reader in shadow is made (1056). D1 and D2 are judged on the next bundle that holds 200 and 100 laws after the cut.
 
-**The first message of a new session**: say in one sentence where the plan stands (1055 made; next healing on the
+**The first message of a new session**: say in one sentence where the plan stands (1056 made; next healing on the
 fleet), then make the next build that waits on nothing; a bundle the operator sends is read first.
 
 ## The plan from 1049
@@ -43,8 +42,9 @@ the order it replaced. `docs/agent/PLAN_1042.md`: 1042 to 1048, made.
 | 1053 | **The course of a run**, the twin starts' cheap metrics at each chunk's end | made |
 | 1054 | **Healing of a law's own space, built and priced** | made |
 | 1055 | **192 read** on the bundle of 14:38: C1, C2, E3, E7 hold; E6 fails; D1, D2 not yet | made |
+| 1056 | **The class reader in shadow** | made |
 | next | **Healing on the fleet**, each class's central law first | its words per class |
-| to 1060 | the class reader in shadow; healing read; the gates replayed; the fleet's order and Top; the frozen move; the handover | each row's own in `PLAN_1049.md` |
+| to 1060 | healing read; the gates replayed; the fleet's order and Top; the frozen move; the handover | each row's own in `PLAN_1049.md` |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the

@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1055
+# Handoff: the state of GSD at build 1056
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-11, the handover
 at 1048: study 192, the clean study, the baseline, dex `dex_191_2026-12-10T22-17-49Z` read into it; study 191 closed,
@@ -97,7 +97,8 @@ graph (1051). The seed spread is carried beside each readout, recorded only, and
 the twin starts' cheap metrics at each chunk's end, the course of a run, into its compact evidence and the bundle's
 chain rows from 4,096 (1053). The healing of a law's own space is built and priced, its known answers committed before
 they ran (criterion 1 failed one check as written and is kept; criterion 2 beside it), `tools/own_space_healing.py`
-(1054). Study 192 read on its bundle of 14:38 (`docs/agent/STUDY_192_READING.md`, 1055). A study is a number
+(1054). Study 192 read on its bundle of 14:38 (`docs/agent/STUDY_192_READING.md`, 1055). The class reader in shadow:
+"another dimension" kept only where d_V settled and the reach grew as d says, `tools/class_shadow.py` (1056). A study is a number
 (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
@@ -126,8 +127,8 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1055 made, 192 read on the bundle of
-14:38; next healing on the fleet, `docs/agent/PLAN_1049.md`), then make the next build that waits on nothing
+**The first message of a new session**: one sentence on where the plan stands (1056 made, the class reader in shadow;
+next healing on the fleet, `docs/agent/PLAN_1049.md`), then make the next build that waits on nothing
 (`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge

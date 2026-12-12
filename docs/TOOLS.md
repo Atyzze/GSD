@@ -548,6 +548,17 @@ from 1,024 on (d_s 1.01 of it at 1,024, 0.91 at 16,384). 50 s.
 
     python3 tools/seed_spread.py <unpacked bundle> [--certified] [--json <file>] [--rows <spreads.ndjson.gz>]
 
+## tools/class_shadow.py
+
+The class reader in shadow (1056, `graph_scale_dynamics/research/class_shadow.py`, `gsd-class-shadow-1`): a start the
+class reader calls "another dimension" at 4,096 keeps the word only where its d_V moved by a quarter or less from 1,024
+(every lattice of the calibration table does) and its reach grew as its d says (`law_score.scale_at`); otherwise it is
+"unsettled" and the law's class key is read again. Says how many starts settle and why the rest do not, the laws that
+change class key and the moves, the class keys and their behaviours under both readings. On the dex of
+2026-12-11T14:56:19Z: 15 of 142 starts settle, 126 fail on d_V (which rises, median +0.51), 59 of 65 laws change key.
+
+    python3 tools/class_shadow.py <dex> [--json <file>]    # 18 s
+
 ## tools/own_space_healing.py
 
 The healing of a law's own space (1054, `graph_scale_dynamics/research/own_space_healing.py`,
