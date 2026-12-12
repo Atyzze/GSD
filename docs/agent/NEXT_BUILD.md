@@ -9,8 +9,10 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1068, first" and "In five minutes"), this page,
 **`docs/agent/PLAN_1068.md` whole** (confirmed by the operator at 11:09 on 2026-12-12, all eight decisions as
 recommended), `docs/build_notes/BUILD1066_NOTES.md` to `BUILD1068_NOTES.md`, `docs/agent/STUDY_193_DESIGN.md`,
-`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1068 are made; 938 to 1068 were
-delivered as their archives, 1068 with a pull request beside it.
+`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1068 are made: 902 to 1048 on
+`main`, 1049 to 1060 open as #106 and 1061 to 1068 as #107 on it (`docs/HISTORY.md`, the entries "on GitHub").
+**Start from `main`, or the newest `build-<N>` branch while its pull requests stand open**: an archive lacks what
+`main` holds.
 
 **What is running** (the host as of 2026-12-12 08:54Z): study 192, the baseline, on 1067. 1068 mends a push that
 never started when a law was pushed again; the operator applies it to 192's folder.

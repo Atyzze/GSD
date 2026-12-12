@@ -129,6 +129,11 @@ the newest runs of the blind draw or the zone giving their slots. In the next bu
 few seconds while other work began (R6 read dry), and `preempted_fleet_mode` attempts rising only by what your pushes
 asked.
 
+## On GitHub
+
+1061 to 1068 go up as `build-1068` on `build-1060` (#106), as #107: 1067's archive as distributed, then 1068, with what
+`main` and #106 hold beside the archives kept. Merge #106 first.
+
 ## Verification
 
 5425 passed, 41 skipped in 1535.44s (3 lanes at once); the capacity lane, alone after it: 6 passed in 182.78s (0:03:02)

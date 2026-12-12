@@ -233,13 +233,10 @@ sometimes with the operator's words typed above it; a context that opens either 
 
 ## What is live
 
-* **Study 192**, the clean study and the baseline, started empty on 1041 in a folder of its own (2026-12-10);
-  dex `dex_191_2026-12-10T22-17-49Z` (529 laws) uploaded into it on the 11th. Its criterion (E1 to E7) and the
-  behaviours' rules (C1, C2) were committed before any of its laws was read; nothing built after it applies to its
-  folder unless a fault stops it. **Study 191** closed, read at its final bundle of 20:25:03Z (1042's notes); its
-  folder kept until the operator removes it. **Study 190** stopped on 2026-12-09, all ten predictions held (1026's
-  notes). **Study 189** on 998 (`/data/projects/GSD/189/main`). **188** and **187** stopped; every reading made
-  before 989 is prior data (`docs/agent/CERTIFIED_READINGS.md`). Earlier studies and their folders:
+* **Study 192**, the baseline, started empty on 1041 (2026-12-10), on 1067 since 2026-12-12 08:22Z, dex 191 read
+  into it; its criterion (E1 to E7, C1, C2) committed before any law was read. **Study 193** committed (1066),
+  committed again and started at 1071. 191 closed (1042's notes), its folder kept until the operator removes it; 190
+  stopped (1026's notes); 189 on 998; 188 and 187 stopped, their readings prior data. Earlier studies:
   `docs/agent/HANDOFF_STORY.md`, "What was live".
 * **The worker count while a study runs** (846, System page, Workers): `compute_worker_target`, read by the
   supervisor every half second; a lower count stops the slots above it at once, each saving its seed and giving its
@@ -380,10 +377,9 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **Study 192**: 1055 to 1060 applied to its folder (one restart; from 1059 the folder reads its central laws'
-  healing by itself); its second bundle and its folder's dex once healing is held at 4,096 for most central laws, read
-  by `docs/agent/PLAN_1060.md`'s first row that waits on it; whether its numbers are locked then; when 191's folder is
-  removed. **T1**, S187-Z13-G0 to 262,144, pressed once its law reads again.
+* **Study 192**: 1068 applied to its folder (one restart); the newest dex and bundle, and starting 193, at 1071
+  (`docs/agent/PLAN_1068.md`); when 191's folder is removed. **T1**, S187-Z13-G0 to 262,144, pressed once its law
+  reads again.
 * **189**: whether it runs on.
 * **A bundle of 1017 or later**: the twin split's share of refusals at 1,024 to 16,384 (`tools/twin_split_reading.py`;
   3 of 86 refused seeds at N=64 in the sandbox).
@@ -393,13 +389,6 @@ again after the paper's three studies, on the final probes, with a criterion wri
   the ones still open are in `docs/ROADMAP.md`, "Questions for the operator".
 
 Builds go on without them while nothing waits on them.
-
-* **The pull requests**: 902 to 1048 are merged, as #44 to #99 and #102 to #105 (997 to 1016 from `build-1016` as
-  #102 and 1017 to 1025 from `build-1025` as #103, both on 2026-12-09, 1026 to 1034 from `build-1034` as #104 on
-  2026-12-10, and 1035 to 1048 from `build-1048` as #105 on 2026-12-11, each at the operator's word, each with what
-  `main` gained beside the archive before kept). 1049 to 1060 go up from `build-1060` as #106 (2026-12-12, one commit
-  a build, each the build's released tree with what `main` gained beside 1048's archive kept); a context starts from
-  `main`.
 
 ## Where everything else lives
 

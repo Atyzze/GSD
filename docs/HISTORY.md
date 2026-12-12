@@ -225,6 +225,13 @@ made; a time without a Z is the operator's local time.
 * **The register and healing next** (2026-12-11 10:28: "personally I feel the proper extendable register + healing
   probe are whats most important in the near term"; "compressing the dex as much as possible feels very important"):
   `docs/agent/PLAN_1049.md`, 1050 to 1057.
+* **1061 to 1068 on GitHub** (2026-12-12, by the rule of `CLAUDE.md`, "Several workers, one repository"). None had
+  been pushed: 1061 to 1067 were made from 1060's archive and went to the operator as their archives, while #106
+  (1049 to 1060, `build-1060`) stood open on `main` at 1048. They went up as `build-1068` on `build-1060`, one commit
+  for 1061 to 1067 (1067's archive as distributed) and one for 1068, each the build's released tree with what `main`
+  and #106 hold beside the archive kept (`import/README.md`, the lessons and history of each push to GitHub, the
+  GitHub accounts in the notes, HANDOFF's "What is live" and "What waits on the operator"), and the pages' account
+  of GitHub mended on top, as #107.
 * **1049 to 1060 on GitHub** (2026-12-12 01:26: "Alright now update github too please :)"). None had been pushed:
   they were made from 1048's archive in one session (2026-12-11) before the repository was attached, so their pages
   kept that archive's account of GitHub (938 on as archives alone) while `main` held 1048 (#105). They went up
