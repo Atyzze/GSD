@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import math
@@ -12,6 +13,8 @@ STARTS_READING_KEYS = ("hold_structure", "lattice_chains_meet")
 DESIGNS = Path("graph_scale_dynamics") / "resources" / "readings"
 BLIND, AROUND, PERTURB, MAP, SEED = "blind", "around", "perturb", "map", "seed"
 DEX = "dex"
+DRAW_ENGINE = "draw_engine"
+DEX_READINGS = "dex_readings"
 NUDGE = 1.5
 SIGNIFICANT_FIGURES = 4
 TRIES = 50
@@ -70,6 +73,12 @@ def design_for(tree: Path | None, study_id: str) -> dict | None:
     if design.get("contract") != DESIGN_CONTRACT or str(design.get("study")) != study_id:
         raise ValueError(f"{path} is not a study design for study {study_id}")
     return dict(design, sha256=hashlib.sha256(raw).hexdigest(), path=str(path.relative_to(tree)))
+
+
+@functools.lru_cache(maxsize=64)
+def dex_seeds_at_least(study_id: str) -> int:
+    design = design_for(None, str(study_id)) if str(study_id).isdigit() else None
+    return int(((design or {}).get(DEX_READINGS) or {}).get("seeds_at_least") or 0)
 
 
 def _stream(*parts) -> random.Random:
@@ -200,10 +209,11 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
         _merge_grid(spec, {GRID_STRATA: design["strata"]})
     if entry.get("grid"):
         _merge_grid(spec, entry["grid"])
-    if design.get("engine") or entry.get("engine"):
+    if design.get("engine") or entry.get("engine") or entry.get(DRAW_ENGINE):
         spec["engine"] = dict(spec.get("engine") or {},
-                              policy={**((spec.get("engine") or {}).get("policy") or {}), **(design.get("engine") or {}),
-                                      **(entry.get("engine") or {})})
+                              policy={**((spec.get("engine") or {}).get("policy") or {}),
+                                      **(design.get("engine") or {}), **(entry.get("engine") or {}),
+                                      **(entry.get(DRAW_ENGINE) or {})})
     if design.get("limits"):
         spec["limits"] = dict(spec.get("limits") or {}, **design["limits"])
     policy = Policy.from_spec(spec)
@@ -261,6 +271,10 @@ def entry_of(design: dict, index: int) -> dict:
     if int(index) == len(campaigns) and design.get(DEX):
         return design[DEX]
     raise ValueError(f"study {design.get('study')}'s design has no campaign {index}")
+
+
+def around_the_draw(entry: dict) -> dict:
+    return {key: value for key, value in dict(entry).items() if key != DRAW_ENGINE}
 
 
 def dex_entry(design: dict | None) -> dict | None:

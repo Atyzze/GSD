@@ -54,8 +54,10 @@ def passed(state: dict | None, zone: dict) -> bool:
 
 
 def of_laws(state: dict | None) -> dict[str, str]:
-    from graph_scale_dynamics.operations import dex_check, dex_groups
-    checked = (((state or {}).get(dex_check.STATE) or {}).get("laws") or {})
+    from graph_scale_dynamics.operations import dex_check, dex_groups, study_seed
+    gone = study_seed.let_go(state)
+    checked = {law: entry for law, entry in ((((state or {}).get(dex_check.STATE) or {}).get("laws") or {})).items()
+               if str(law) not in gone}
     grouped = dex_groups.reading(state) or {}
     out = {str(law): UNREAD for law in checked}
     paper = on_paper(state)
@@ -80,6 +82,16 @@ def of_laws(state: dict | None) -> dict[str, str]:
     return out
 
 
+NO_ZONE_WORDS = ("read in and judged, but in no zone once the classing had nothing left to read: let go, or with no "
+                 "class its starts could give; named, and no longer waited for")
+
+
+def classed(state: dict | None) -> bool:
+    from graph_scale_dynamics.operations import dex_groups
+    second = (((state or {}).get(dex_groups.STATE) or {}).get(dex_groups.SECOND)) or {}
+    return not int(second.get("waiting") or 0) and (bool(second.get("done_utc")) or not second)
+
+
 def reading(state: dict | None) -> dict | None:
     from graph_scale_dynamics.operations import dex_check, dex_groups, zone_live
     if not dex_check.first(state):
@@ -96,9 +108,11 @@ def reading(state: dict | None) -> dict | None:
             by[word] = sum(1 for found in laws.values() if found == word)
     checked = (state or {}).get(dex_check.STATE) or {}
     grouped_yet = bool(zones)
-    done = bool(laws) and grouped_yet and checked.get("done_utc") is not None and not left \
-        and not (state or {}).get("aside") and by[UNREAD] <= sum(
-            1 for entry in (checked.get("laws") or {}).values() if entry.get("verdict") == "denied")
+    denied = {str(law) for law, entry in (checked.get("laws") or {}).items() if entry.get("verdict") == "denied"}
+    settled = bool(laws) and grouped_yet and checked.get("done_utc") is not None and not left \
+        and not (state or {}).get("aside")
+    nowhere = sorted(law for law, word in laws.items() if word == UNREAD and law not in denied)
+    done = settled and (by[UNREAD] <= len(denied) or classed(state))
     over = [zone for zone in offered if passed(state, zone)]
     searched = [zone for zone in offered if zone not in left and zone not in over]
     since = zone_live.when(checked.get("done_utc"))
@@ -116,16 +130,20 @@ def reading(state: dict | None) -> dict | None:
             "left": [{"zone": zone["number"], "class": zone.get("name"), "laws": len(zone.get("laws") or []),
                       "status": zone.get("status")} for zone in left[:LISTED]],
             "done": done, "since_utc": checked.get("done_utc"),
+            "in_no_zone": {"laws": len(nowhere), "listed": [law[:12] for law in nowhere[:LISTED]],
+                           "words": NO_ZONE_WORDS} if done and nowhere else None,
             "hours": None if hours is None else round(hours, 2),
             "zones_an_hour": None if pace is None else round(pace, 2),
             "hours_left": None if not pace or done else round(len(left) / pace, 1),
-            "said": said(by, len(left), done, None if not pace or done else len(left) / pace)}
+            "said": said(by, len(left), done, None if not pace or done else len(left) / pace,
+                         len(nowhere) if done else 0)}
 
 
-def said(by: dict, left: int, done: bool, hours_left: float | None) -> str:
+def said(by: dict, left: int, done: bool, hours_left: float | None, nowhere: int = 0) -> str:
     parts = ", ".join(f"{by[status]:,} {status}" for status in DONE + (CENTRAL,) if by.get(status))
     if done:
-        return f"the zoning is done: every law is {parts or 'accounted for'}"
+        named = f"; {nowhere:,} in no zone" if nowhere else ""
+        return f"the zoning is done: every law is {parts or 'accounted for'}{named}"
     more = f"; {by[LEFT]:,} laws in {left} zone{'' if left == 1 else 's'} left" if left else ""
     unread = f"; {by[UNREAD]:,} not read yet" if by.get(UNREAD) else ""
     pace = f", about {hours_left:.1f} h at the pace so far" if hours_left is not None else ""

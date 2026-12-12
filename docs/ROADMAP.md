@@ -42,7 +42,7 @@ Written here in plain words the turn a question is asked; it leaves when answere
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-12-12 11:09 ("agree with all recommendations"):
 the eight decisions of `docs/agent/PLAN_1068.md`, and with them 193's decision 4 as advised (six seeds on central and
 pushed laws), four of them adjusted 12:19 ("yes approved"); 193's other decisions stand as taken at 1066, and its
-design is committed again at 1071. Answered
+design is committed again at 1071, and a third time at 1072 (17:56, "yes to all, make 1072 please"). Answered
 2026-12-11 11:26 ("all as advised"): the six
 decisions of `docs/agent/PLAN_1049.md`. Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
@@ -304,9 +304,12 @@ held for memory asks no slot; a queued twin elsewhere makes room). **Made, 1070:
 **and the register's contract 4** (every entry of a dex record versioned, with its requirement; the Dex page's steps
 drawn from it). **Made, 1071: 193 committed again** (one blind campaign of 10,000; three seeds to classify, six on
 central and pushed laws; healing keeping what tells size from tolerance; R2's law pushed by the design; E7 in
-observation), to be started at the operator's word. Next: the Dex page's
-strip (1072) and made fast (1073); 193's first bundle (1074); the healing cases repeated (1075); R3 (1076); scale and
-replication, 192 closed (1077); 194's design (1078); the frozen move and the clean (1079); the handover (1080).
+observation). **Made, 1072: 193 committed a third time** on 192's bundle of 16:22Z (its blind draw stops a law that
+read nothing at 4,096; a let-through lasts one size; its dex holds no reading on fewer than three seeds; the zone row
+ends when no zone is left, the push row has a pace), to be started at the operator's word. Next, the plan one number
+on: the Dex page's strip (1073) and made fast (1074); 193's first bundle (1075); the healing cases repeated (1076); R3
+(1077); scale and replication, 192 closed (1078); 194's design (1079); the frozen move and the clean (1080); the
+handover (1081).
 
 **The plan from 1061: `docs/agent/PLAN_1061.md`**, to the handover at 1070. **Made, 1061: the Dex page in ten boxes**
 (`docs/agent/DEX_PAGE.md`), **the push's wait mended and said** (a seed only queued where the mode serves no run is not

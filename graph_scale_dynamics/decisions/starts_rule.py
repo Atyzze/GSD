@@ -275,7 +275,7 @@ def _salted(law: str, decision: E.Decision, reading: dict, policy: E.Policy, fol
     share = policy.salt_share(gate, decision.at_n)
     if not policy.let_through(law, gate, decision.at_n):
         return decision
-    if policy.let_through_rule:
+    if not policy.spends(gate, decision.at_n):
         fired_below = False
     elif gate == SHAPE_UNREAD:
         rung_below = max((int(n) for n in policy.ladder() if int(n) < int(decision.at_n)), default=None)
