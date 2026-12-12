@@ -168,3 +168,89 @@ def test_the_push_buys_no_size_above_one_its_seeds_did_not_certify_and_ends_its_
                             (camp, law)).fetchone()
     assert row["state"] == CandidateState.STOPPED.value, "the push's law does not stay running once its push ends"
     assert ended["law"] == law and ended["rule"] == push_ladder.REFUSED
+
+
+def _a_campaign_the_mode_leaves_out(repo, state: dict, law: str, home: str) -> str:
+    from graph_scale_dynamics.operations import focus, modes, push_ladder
+    left_out = next(str(c["campaign_id"]) for c in repo.all_campaigns()
+                    if modes.kind_of(c.get("spec")) == modes.ZONE and str(c.get("status") or "active") == "active")
+    push_ladder._held(repo, left_out, law, focus._spec_of(repo, home, law))
+    repo.conn.execute("UPDATE campaigns SET status='closed' WHERE campaign_id=?", (left_out,))
+    mode = modes.keep(repo, state)
+    assert mode["mode"] == modes.PUSH and left_out not in mode["campaigns"], (
+        "a closed campaign is in no mode, its queued runs served by no worker")
+    return left_out
+
+
+def test_a_seed_only_queued_where_the_fleet_s_mode_serves_no_run_is_not_waited_for(pushed):
+    from graph_scale_dynamics.operations import focus, kept_runs, modes, push_ladder
+    repo, home, camp, law = pushed
+    spec = repo.campaign(camp)["spec"]
+    candidate = repo.candidate(law, camp)["spec"]
+    state = focus.load(repo)
+    left_out = _a_campaign_the_mode_leaves_out(repo, state, law, home)
+    wanted = kept_runs.wanted_spec(spec, law, candidate, 64)
+    stranded = [_ran(repo, left_out, law, 64, seed, wanted, status="queued") for seed in (0, 1, 2)]
+
+    assert kept_runs.elsewhere(repo, camp, law, in_flight=True) == {}, (
+        "three seeds queued where no worker may take them are no seeds of the push in flight")
+    assert left_out not in modes.keep(repo, focus.load(repo))["campaigns"], "runs queued in a closed campaign wait on it"
+    push_ladder.tick(repo, force=True)
+    assert _queued(repo, camp, law) == {64: [0, 1, 2]}, "the push runs its own three seeds, the first it asks for"
+    assert push_ladder.waits_of(focus.load(repo), law) is None, "and waits on nothing it cannot have"
+    assert [repo.conn.execute("SELECT status FROM jobs WHERE job_id=?", (job,)).fetchone()["status"]
+            for job in stranded] == ["queued"] * 3, "the stranded seeds are neither run twice nor cancelled"
+
+    repo.conn.execute("UPDATE jobs SET status='leased' WHERE job_id=?", (stranded[1],))
+    taken = kept_runs.elsewhere(repo, camp, law, in_flight=True)
+    assert [(s["seed"], s["status"]) for s in taken[64]] == [(1, "leased")], (
+        "a seed a worker holds is in flight wherever it runs: the push counts it and lets its own copy go")
+
+
+def test_the_push_says_whether_its_seeds_are_queued_or_running_and_where(pushed):
+    from graph_scale_dynamics.operations import focus, kept_runs, push, push_ladder
+    repo, home, camp, law = pushed
+    spec = repo.campaign(camp)["spec"]
+    candidate = repo.candidate(law, camp)["spec"]
+    wanted = kept_runs.wanted_spec(spec, law, candidate, 64)
+    for seed in (0, 1, 2):
+        _ran(repo, home, law, 64, seed, wanted, status="queued")
+    push_ladder.tick(repo, force=True)
+    state = focus.load(repo)
+    assert push_ladder.waits_of(state, law) == f"its 3 seeds at N=64 are queued in campaign {home}, none running yet", (
+        "seeds no worker has taken are queued, never under way")
+    listed = next(entry for entry in push.listing(state)["pushed"] if entry["law"] == law)
+    assert listed["waits"] == push_ladder.waits_of(state, law) and listed["waits_since"] == push_ladder.waits_since(state, law)
+    assert listed["waits_since"], "the list says since when it waits, so a wait that does not end is seen"
+
+    repo.conn.execute("UPDATE jobs SET status='leased' WHERE campaign_id=? AND n=64 AND seed IN (0, 1)", (home,))
+    push_ladder.tick(repo, force=True)
+    assert push_ladder.waits_of(focus.load(repo), law) == "its seeds at N=64 are under way: 2 running, 1 queued"
+    assert push_ladder.seeds_said({64: {"queued": 0, "leased": 3}}, [64], None, "at N=64") == (
+        "its seeds at N=64 are under way: 3 running")
+    assert push_ladder.seeds_said({64: {"queued": 1, "leased": 0}}, [64], None, "below N=256") == (
+        "its 1 seed below N=256 is queued, none running yet")
+
+
+def test_a_pushed_law_s_seeds_are_claimed_first_wherever_they_are_queued(pushed):
+    from graph_scale_dynamics.operations import focus, kept_runs, modes, push_ladder
+    from graph_scale_dynamics.services.worker import main as worker
+    repo, home, camp, law = pushed
+    spec = repo.campaign(camp)["spec"]
+    candidate = repo.candidate(law, camp)["spec"]
+    wanted = kept_runs.wanted_spec(spec, law, candidate, 64)
+    at_home = [_ran(repo, home, law, 64, seed, wanted, status="queued") for seed in (0, 1, 2)]
+    push_ladder.tick(repo, force=True)
+    mode = modes.keep(repo, focus.load(repo))
+    assert mode["mode"] == modes.PUSH and home in mode["campaigns"] and _queued(repo, camp, law) == {}, (
+        "the push waits on its law's seeds queued in its home campaign and asks for none of its own")
+
+    found = worker.pushed_seed_queued(repo, camp, law)
+    assert found is not None and found["job_id"] in at_home and found["campaign_id"] == home and found["n"] == 64, (
+        "a seed the push waits on is the push's next seed, in whichever campaign it is queued")
+    job = worker.claim_depth_for_owner(repo, "worker-of-the-test")
+    assert job is not None and job["job_id"] == found["job_id"] and str(job["campaign_id"]) == home, (
+        "and a worker takes it before any run of the blind draw")
+    repo.conn.execute("UPDATE jobs SET next_attempt_utc='2999-01-01T00:00:00Z' WHERE campaign_id=? AND status='queued'",
+                      (home,))
+    assert worker.pushed_seed_queued(repo, camp, law) is None, "a seed told to wait for its twin is not taken early"

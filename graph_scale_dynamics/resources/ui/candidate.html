@@ -394,7 +394,7 @@ function placeBlock(law,campaign,again=false){
         body.append(el('tr',{class:auto?'push-row-auto':r.run?'push-row-run':'push-row-ahead'},el('td',{},placeNumber(r.n)),el('td',{class:'push-time',title:w?placeWindowWords(w):''},time),timeGrew,memory,memoryGrew,pushSeedsCount(size,r.n,r.run?r.runs:0,partialAt(p,r.n)),pushSeeds(size,!!(pushed&&pushed.listed&&pushed.to&&+r.n<=+pushed.to),r.n),acts)); });
       t.append(body); pushLine.append(t);
       const greyed=Object.entries(p.presses||{}).filter(([n])=>sizes.some(r=>String(r.n)===n&&(r.run||((runsBy.get(+n)||{}).seeds||[]).length)));
-      if(greyed.length) pushLine.append(el('div',{class:'push-refused-said',id:'pressesRefused'},`more seeds are greyed at N=${greyed.map(x=>placeNumber(x[0])).join(', ')}: ${[...new Set(greyed.map(x=>x[1]))].join('; ')}`));
+      if(greyed.length) pushLine.append(el('div',{class:'push-refused-said',id:'pressesRefused'},`+3 seeds is off at N=${greyed.map(x=>placeNumber(x[0])).join(', ')}: ${[...new Set(greyed.map(x=>x[1]))].join('; ')}`));
       if(reach&&reach.rooms){ const h=reach.host||{}, rm=reach.rooms, lg=reach.largest||{};
         const said=[`a push may use ${placeBytes(rm.both)} of this host’s ${placeBytes(h.total_bytes)}, ${placeBytes(rm.scouts)} with the scouts’ reserve given to it, ${placeBytes(rm.none)} with none kept`];
         if(lg.both) said.push(`one seed fits to about N=${placeNumber(lg.both)}, N=${placeNumber(lg.scouts)} and N=${placeNumber(lg.none)} in that order${reach.priced_from?`, priced from its runs at ${reach.priced_from}`:''}`);

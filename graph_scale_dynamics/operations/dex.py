@@ -55,7 +55,7 @@ RUN_AGAIN = ("moves", "accepted_moves", "final_edges", "peak_edges", "max_degree
 CHAIN_KEPT = ("n", "seed", "replicate", "chain", "init", "ran", "ended_at_cap", "termination", "final_edges",
               "final_mean_degree", "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves",
               "work_units", "work_parts", "seconds", "seed_peak_memory_bytes", "sweeps_multiplier", "campaign_id",
-              "recorded_utc", "seed_ended", "certified", "refused", "certified_under", "along", "final_graph")
+              "recorded_utc", "seed_ended", "certified", "refused", "certified_under", "along", "final_graph", "course")
 EACH_START_KEPT = ("held_back", "held_by", "refused_alone")
 RUNG_DROPPED = ("candidate_id", "spread")
 ZSTD_LEVEL = 9
@@ -1283,6 +1283,11 @@ def compression_of(dex: dict) -> dict:
     return compression.of_dex(dex)
 
 
+def doubling_of(dex: dict) -> dict:
+    from graph_scale_dynamics.observability import doubling
+    return doubling.of_dex(dex)
+
+
 def early_gate_of(dex: dict) -> dict:
     from graph_scale_dynamics.research import early_gate
     return early_gate.of_dex(dex)
@@ -1501,7 +1506,7 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done, took: dict
                                     "seeds": seeds_read(repo), "steps": dict(done), "parts": took,
                                     "held_back": held_said(dex.get("held_back")), "since": DH.since(written),
                                     "class_table": class_rows(dex), "compression": compression_of(dex),
-                                    "early_gate": early_gate_of(dex),
+                                    "early_gate": early_gate_of(dex), "doubling": doubling_of(dex),
                                     "heals": [heal_said(log) for log in full.get("heals") or []],
                                     "classes_in_order": DH.classes_in_order(found_history)}, sort_keys=True))
     step(None, "kept")

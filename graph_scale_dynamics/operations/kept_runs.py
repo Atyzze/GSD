@@ -43,6 +43,7 @@ def elsewhere(repo, campaign_id: str, law: str, *, in_flight: bool = False) -> d
         return {}
     statuses = TAKEN if in_flight else TAKEN[:1]
     marks = ",".join("?" for _ in statuses)
+    reach = served(repo) if in_flight else None
     mine = KEPT_HERE if in_flight else TAKEN[:1]
     own = {(int(row["n"]), int(row["seed"])) for row in repo.conn.execute(
         "SELECT n, seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' "
@@ -57,6 +58,8 @@ def elsewhere(repo, campaign_id: str, law: str, *, in_flight: bool = False) -> d
             (str(law), str(campaign_id), *statuses)).fetchall():
         n, seed = int(row["n"]), int(row["seed"])
         if (n, seed) in own or seed in found.get(n, {}):
+            continue
+        if reach is not None and str(row["status"]) == "queued" and str(row["campaign_id"]) not in reach:
             continue
         if n not in wanted:
             wanted[n] = wanted_key(campaign["spec"], str(law), candidate["spec"], n)
@@ -76,7 +79,9 @@ RULE = ("a seed is run once whichever campaign asks: a run of the same law, size
         "campaign is written into the campaign that asks as its own, its chains and its measurement with it, and "
         "never run again; a run asked for while its twin is still queued or running is kept once the twin is "
         "measured, if no worker has taken it by then; until then it waits while its twin runs or is measured, and of two "
-    "twins only queued the one the fleet's order serves later waits, for at most two hours")
+    "twins only queued the one the fleet's order serves later waits, for at most two hours; a twin only queued in a "
+        "campaign the fleet's mode serves no run of is never waited for: the campaign that asks runs the seed, and "
+        "the twin is kept from it once it is measured")
 _SWEPT: dict[str, float] = {}
 
 
@@ -149,6 +154,11 @@ def in_flight(repo, campaign_id: str, law: str, n: int, seed: int, replicate: in
 def order_of(repo) -> dict[str, int]:
     from graph_scale_dynamics.operations import modes
     return {str(campaign): place for place, campaign in enumerate((modes.here(repo) or {}).get("campaigns") or [])}
+
+
+def served(repo) -> set[str] | None:
+    order = order_of(repo)
+    return set(order) if order else None
 
 
 def served_first(order: dict[str, int], twin: dict, campaign_id: str, created_utc: str) -> bool:
@@ -263,5 +273,5 @@ def runs_of(repo, *, law: str | None = None) -> list[dict]:
 
 __all__ = ["CONTRACT", "IN_FLIGHT", "KEPT", "KEPT_FROM", "KEPT_HERE", "RULE", "SAID", "SWEEP_MOST", "SWEEP_SECONDS",
            "TAKEN", "TWIN_QUEUED_MOST_SECONDS", "TWIN_WAIT_SECONDS", "UNMEASURED", "chains_key", "elsewhere",
-           "asked", "in_flight", "keep", "order_of", "runs_of", "served_first", "sweep", "twins", "wait", "waits",
+           "asked", "in_flight", "keep", "order_of", "runs_of", "served", "served_first", "sweep", "twins", "wait", "waits",
            "wanted_key", "wanted_spec"]

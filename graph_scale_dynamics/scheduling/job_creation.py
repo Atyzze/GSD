@@ -213,6 +213,8 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
     if not bool((spec.get("sampling_contract") or {}).get("one_shot", True)):
         raise ValueError("every simulation job is one-shot; this spec's sampling contract is not")
     one_shot = with_starts(one_shot_policy(spec, n, candidate["candidate_id"], candidate_spec), chosen)
+    from graph_scale_dynamics.scheduling import run_length_floor
+    one_shot = run_length_floor.floored(one_shot, run_length_floor.floor_of(repo, spec, candidate["candidate_id"], n))
     if isinstance(budget_scale, bool) or not isinstance(budget_scale, (int, float)) or budget_scale <= 0:
         raise ValueError("budget_scale must be a positive number")
     budget = int(work_budget(spec, n) * float(budget_scale))

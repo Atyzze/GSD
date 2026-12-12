@@ -1,46 +1,41 @@
-# The next build is 1061
+# The next build is 1069
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1061, what waits on nothing first
+## Where to begin: 1069, the floor read where a run ends
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1060.md` whole**,
-`docs/build_notes/BUILD1055_NOTES.md` to `BUILD1060_NOTES.md`, `docs/agent/STUDY_192_READING.md`,
-`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1060 are made and go on `main` by pull
-request: 997 to 1016 from `build-1016` as #102, 1017 to 1025 from `build-1025` as #103 (merged on 2026-12-09), 1026 to
-1034 from `build-1034` as #104 (merged on 2026-12-10) and 1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11);
-1049 to 1060 went to the operator as their archives and go up from `build-1060` as #106, one commit a build. **Start
-from `main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and
-history of each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its
-gate passes.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1068, first" and "In five minutes"), this page,
+**`docs/agent/PLAN_1068.md` whole** (confirmed by the operator at 11:09 on 2026-12-12, all eight decisions as
+recommended), `docs/build_notes/BUILD1066_NOTES.md` to `BUILD1068_NOTES.md`, `docs/agent/STUDY_193_DESIGN.md`,
+`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1068 are made: 902 to 1048 on
+`main`, 1049 to 1060 open as #106 and 1061 to 1068 as #107 on it (`docs/HISTORY.md`, the entries "on GitHub").
+**Start from `main`, or the newest `build-<N>` branch while its pull requests stand open**: an archive lacks what
+`main` holds.
 
-**What is running** (the host as of 2026-12-11 17:49): study 192, the baseline, on 1054 (the operator applied it);
-1055 to 1060 delivered. From 1059 on, once applied, the folder reads healing on each class's central law by itself
-(`docs/build_notes/BUILD1059_NOTES.md`).
+**What is running** (the host as of 2026-12-12 08:54Z): study 192, the baseline, on 1067. 1068 mends a push that
+never started when a law was pushed again; the operator applies it to 192's folder.
 
-**1061** is the plan's first row that waits on nothing: why 8 of 189 runs at 1,024 did not reproduce the dex to the
-bit, all on bcc or fcc starts (1057's notes), read against their attempts, and the store's replays marked not
-reproduced; the operator's second bundle and dex (Transfer 2, once healing is held at 4,096 for most central laws) is
-read first when it comes, taking the next number. D1 and D2 are judged on the bundle that holds 200 and 100 laws
-after the cut.
+**1069** is the second row of `docs/agent/PLAN_1068.md`: a run asks its law's floor where it ends, when its
+certificate first passes, from the simulations of the smaller sizes from 1,024 that have ended (their terminal
+multiplier), not from the analysis and not when its job is made (1066's sandbox start: the floor armed in all nine
+campaigns and acting on no job). Done when started in the sandbox with dex 192: a 4,096 run of a law whose 1,024 ran
+longer runs at least as long. The builds after it wait on nothing but 1073 (192's final bundle and dex).
 
-**The first message of a new session**: say in one sentence where the plan stands (1060 made, the handover; next the
-first row of `docs/agent/PLAN_1060.md` that waits on nothing), then make it; a bundle the operator sends is read
-first.
+## The plan from 1068
 
-## The plan from 1061
-
-`docs/agent/PLAN_1060.md`: the road from 1061, written at the handover. `docs/agent/PLAN_1049.md`: 1049 to 1060, made,
-folded at the operator's word of 17:49 on the 11th. `docs/agent/PLAN_1048.md`, `docs/agent/PLAN_1042.md`: before it.
+`docs/agent/PLAN_1068.md`, confirmed. `docs/agent/PLAN_1061.md`: 1061 to 1067, made.
 
 | build | what | done when |
 |---|---|---|
-| 1049 to 1060 | the push climbs again; the register; the graph archive; the seed spread; the course of a run; healing built, read once, asked of every central law and filled in by the folder; 192 read; the class reader in shadow; the handover | made |
-| 1061 | **Why 8 runs did not reproduce** (`PLAN_1060.md`'s 1062, first while Transfer 2 waits) | the cause named and shown by a run here |
-| next | **Transfer 2 read**: D1, D2, E6, healing per class and its prediction at 262,144 | each prediction said once |
-| then | the gates replayed; the fleet's order and Top; the frozen move; a handover; the clean | each row's own in `PLAN_1060.md` |
+| 1068 | the operator's push takes slots within seconds as a press does; a law the push ended runs again when pushed again; more seeds at a size the push ran go to its campaign; R6 counts a run never begun; 192's bundle of 08:54Z read | made |
+| 1069 | the floor read where a run ends | the sandbox with dex 192: a 4,096 run no shorter than its law's 1,024 |
+| 1070 | the import folder by itself, no tick or button | a dex dropped in and taken out, in the sandbox |
+| 1071 | three seeds or no reading; six on central laws; healing on six, keeping what tells size from tolerance | no reading under three seeds in a dex written from dex 192 |
+| 1072 | the steps from the register file; re-run, classify, bounds | one answer gives each step's done of its total |
+| 1073 | 193 committed again on 192's final bundle and dex, started once in the sandbox | the operator starts 193 |
+| 1074 to 1080 | the Dex page's strip and ten boxes; 193's first bundle; 192 closed; the course acting if R3 holds; the frozen move and the clean; the handover | `PLAN_1068.md` |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
@@ -68,6 +63,9 @@ and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). 171's 
 in 839's, 173's predictions in `study_173_criterion.json`; no bundle is in the tree.
 
     python3 tools/study_192_reading.py <bundle> --dex <its dex> --uploaded dex_191_2026-12-10T22-17-49Z.tar.zst   # 192's criterion, E1 to E7
+    python3 tools/study_193_reading.py <bundle> --before <dex 192> --before-bundle <192's bundle>  # 193's, R1 to R7
+    python3 tools/doubling_reading.py <bundle, or a dex from 1063>          # the last doubling of every cell
+    python3 tools/repeat_reading.py <dex>                                  # which repeat readings are repeats (1065)
     python3 tools/compression_prediction.py read <its dex>                  # 1045's behaviours' rules, C1 and C2
     python3 tools/twin_split_reading.py <bundle>                            # how often the twin split alone refuses a seed (1017)
     python3 tools/start_table.py <bundle> --measure all                     # each start of the blind draw, size by size

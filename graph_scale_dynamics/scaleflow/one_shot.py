@@ -84,6 +84,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     declared_sweeps = int(candidate_spec["dynamics"]["sweeps"])
     cap = max(1, int(one_shot["max_sweeps_multiplier"]))
     required = max(1, int(one_shot["required_consecutive_passes"]))
+    floor = max(1, int(one_shot.get("min_sweeps_multiplier") or 1))
     budget = int(one_shot["work_budget"])
     weights = work_weights(one_shot)
     weights_in_order = [weights[name] for name in WORK_PARTS]
@@ -223,7 +224,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             terminal_reason = "budget"
             break
         consecutive = consecutive + 1 if passed else 0
-        if consecutive >= required:
+        if consecutive >= required and multiplier >= floor:
             terminal_reason = "completed"
             break
         if eq.frozen_twice(history):
@@ -277,6 +278,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         "reason": terminal_reason,
         "classification": classification,
         "final_multiplier": last["multiplier"],
+        **({"floor": floor, "under_its_floor": int(last["multiplier"]) < floor} if floor > 1 else {}),
         "chunks": len(history),
         "passes_in_a_row": consecutive,
         "passes_required": required,

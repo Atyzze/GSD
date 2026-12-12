@@ -31,6 +31,8 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
 
 ## How they decide
 
+* **A roadmap waits for their word** (2026-12-12 02:58): a new plan of builds is sent and confirmed before its first
+  build begins; a build of something they asked for directly is made at once, and the plan beside it waits.
 * **They batch** several requests and questions in one message: answer every one.
 * **A decision that is theirs** is asked in plain words with numbered options (as choices, where the session can offer
   them), the recommended one first and labelled so, each with its cost. A qualification ("2, but...") is part of the

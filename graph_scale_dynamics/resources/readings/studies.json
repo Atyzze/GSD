@@ -200,6 +200,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_192_criterion.json",
    "laws": 10000,
    "status": "designed at 1034 from 191's last bundle (18:56:03Z), dex 191 in contract 4 and 190's last bundle, its criterion committed before any start; starts on 1034 in a folder of its own, 191 stopped"
+  },
+  {
+   "id": "193",
+   "notes": "192's blind design on four new search seeds on 1066 at a run length that does not fall with size: from N=1,024 no seed of a law ends a passed run below the most a smaller size of it reached (limits.run_length_floor_from); dex 192 in the import folder at the start, every law of it read again under the floor to N=16,384; the last doubling recorded and acting nowhere; read by tools/study_193_reading.py, R1 to R7",
+   "design": "graph_scale_dynamics/resources/readings/study_193_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_193_criterion.json",
+   "laws": 10000,
+   "status": "designed at 1066 from 192's bundle (23:40:06Z) and dex 192, its criterion committed before any start; starts when the operator says, in a folder of its own, 192 then stopped"
   }
  ]
 }

@@ -176,6 +176,42 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **The plan from 1068, confirmed with five changes** (2026-12-12 10:24: "PLAN_1068 confirmed, with these changes";
+  11:09, to the roadmap from 1068 to 1080 and its eight decisions: "agree with all recommendations, start building
+  :)"): `docs/agent/PLAN_1068.md`, where the five points are quoted whole. In short: the operator's push first (below);
+  the floor read where a run ends; the import folder by itself, with no tick or button ("Taking a file out of the
+  folder lets it go, keeping the readings already taken"); no reading on fewer than three seeds, six on every class's
+  central law, 193's decision 4 as advised and its design committed again before it starts; the Dex page as a strip
+  of steps (import, re-run, classify, bounds, push, heal, dex written), every register entry that applies to dex
+  records given a version and a requirement, "No separate register page; the Dex page stays at ten boxes or fewer".
+* **193 as soon as it can be, informed by 192's last word** (2026-12-12 10:24: "goal: be able to start 193 asap so
+  we can start on a clean slate, 192 has gone through enough builds and 193 should be as best as possible informed by
+  192 its latest study bundle and dex"): the builds that change what 193 runs or records come first, the page builds
+  after it starts (`docs/agent/PLAN_1068.md`, decision 8).
+* **The operator's push takes a slot within seconds** (2026-12-12 10:24: "an operator's push is priority 1, above the
+  dex work. Its seeds take a slot within seconds, the way a press does (the newest runs of any other work give theirs
+  up, their seeds saved). One manual push at a time, as now"): 1068. It makes real the decision of 2026-12-11 10:28
+  below, which 1049 had read as the push's order of claims alone.
+* **A write-up from another reader is checked before it is believed** (2026-12-12 10:24, of a study reading from
+  another model: "no idea yet if its claims are true or make sense / Ill let you be the judge of that"): every number
+  of it recomputed from the bundle and the dex before any is repeated (1068's notes).
+* **A roadmap is confirmed before its first build** (2026-12-12 02:58: "thought I would have wanted confirmation of the
+  proposed road map before beginning, for in the future round"; and, of `docs/agent/PLAN_1061.md`: "keep going until
+  you reach the handover built i guess"): a new plan of builds is put to the operator and begins only at their word;
+  1061 to 1070 go on at this one.
+* **The Dex page is twice Home's boxes** (2026-12-12 00:56: "the dex page needs to be simplified, it is way too many
+  long tables, bring it back down to home-page in terms of boxes and then double it to visually allow for extra
+  complexity yes but not whatever bloated mess it has become now"): 1061, ten boxes (`docs/agent/DEX_PAGE.md`).
+* **Ten builds to a handover at 1070, and study 193** (2026-12-12 00:56: "it is time to design study 193 as well, 192
+  has seen enough builds to warrant it"; "a roadmap for the coming next 10 builds with the last one 1070 being the
+  handover build for the next agent cold context"): `docs/agent/PLAN_1061.md`, `docs/agent/STUDY_193_DESIGN.md`.
+* **A page says what is so of a seed** (2026-12-12 01:04, of a pushed law: "this says the seeds are under way but if I
+  look on the homepage, no theyre not ... this issue should be resolved in the first build or two"): 1061, queued and
+  running said apart, and the two ways a pushed law's seeds stood unserved mended.
+* **The chunks are the doubling test, and the dex should say so** (2026-12-12 01:04: "isnt that already what weve been
+  doing with the chunks the entire time so that we can infer its finished or not? how can we settle this question for
+  good in the future? the dex data alone should be able to confirm that"): the reading at 1061
+  (`tools/doubling_reading.py`), the verdict in the dex at 1063, its test R3 of study 193.
 * **The plan from 1049, all as advised** (2026-12-11 11:26: "all as advised, now make the builds please :)"): the six
   decisions of `docs/agent/PLAN_1049.md`; 1049 to 1060 made in order, the transfers at 1052 and 1056.
 * **Every page shows times in the browser's zone** (2026-12-11 10:28: "only the CLI/backend uses UTC/Zulu, the GUI
@@ -189,6 +225,13 @@ made; a time without a Z is the operator's local time.
 * **The register and healing next** (2026-12-11 10:28: "personally I feel the proper extendable register + healing
   probe are whats most important in the near term"; "compressing the dex as much as possible feels very important"):
   `docs/agent/PLAN_1049.md`, 1050 to 1057.
+* **1061 to 1068 on GitHub** (2026-12-12, by the rule of `CLAUDE.md`, "Several workers, one repository"). None had
+  been pushed: 1061 to 1067 were made from 1060's archive and went to the operator as their archives, while #106
+  (1049 to 1060, `build-1060`) stood open on `main` at 1048. They went up as `build-1068` on `build-1060`, one commit
+  for 1061 to 1067 (1067's archive as distributed) and one for 1068, each the build's released tree with what `main`
+  and #106 hold beside the archive kept (`import/README.md`, the lessons and history of each push to GitHub, the
+  GitHub accounts in the notes, HANDOFF's "What is live" and "What waits on the operator"), and the pages' account
+  of GitHub mended on top, as #107.
 * **1049 to 1060 on GitHub** (2026-12-12 01:26: "Alright now update github too please :)"). None had been pushed:
   they were made from 1048's archive in one session (2026-12-11) before the repository was attached, so their pages
   kept that archive's account of GitHub (938 on as archives alone) while `main` held 1048 (#105). They went up
@@ -2663,7 +2706,6 @@ made; a time without a Z is the operator's local time.
   behind it with nothing ahead, `build-855`'s one commit on `main` as 856), so `main` alone can stand; the session's
   proxy refused to delete a branch, by the API and by git, and the 99 wait for the operator on GitHub. #99's pages had
   said they were gone; #100 corrected them.
-
 * **Eight builds, the ninth a handover** (2026-12-07 09:27, with the archive of 996): "next builds please and before
   you start building, give me a roadmap of the coming 8 builds, aim for the 9th build to be a handover to the next
   clean agent context". The roadmap went first; 997 to 1004, 1005 the handover (`docs/agent/PLAN_997.md`).

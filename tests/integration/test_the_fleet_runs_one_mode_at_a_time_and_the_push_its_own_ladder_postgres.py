@@ -85,9 +85,18 @@ def test_the_fleet_is_in_one_mode_at_a_time_and_the_push_runs_with_the_zone_besi
     neighbour = study_map._insert(repo, zone, _law(0.2))
     blind_job = _job(repo, camps["blind"], laws["blind"], 64)
     zone_job = _job(repo, zone, neighbour, 1024)
-    assert W.claim_simulation_for_owner(repo, "executor-0-1")["job_id"] == blind_job, "blind: the blind ladder alone"
-    assert W.claim_simulation_for_owner(repo, "executor-1-1") is None, "a zone's run waits for the zone search"
+    assert W.claim_simulation_for_owner(repo, "executor-0-1")["job_id"] == blind_job, "blind: the blind ladder"
+    assert W.claim_simulation_for_owner(repo, "executor-1-1") is None, "until the mode is read again"
     assert mode_yield_reason(repo, {"campaign_id": zone, "candidate_id": neighbour, "n": 1024}) == MODE_YIELD_REASON
+    mode = modes.keep(repo, focus.load(repo))
+    assert mode["mode"] == modes.BLIND and mode["campaigns"][0] == zone and zone not in (mode.get("first") or []), (
+        "with no zone at work, a zone campaign with a run left queued is in the mode, before the blind ladder")
+    assert "served before the blind ladder" in mode["why"]
+    assert mode_yield_reason(repo, {"campaign_id": zone, "candidate_id": neighbour, "n": 1024}) is None
+    left = W.claim_simulation_for_owner(repo, "executor-1-1")
+    assert left["job_id"] == zone_job, "a run left queued in a zone campaign is served, never stranded"
+    repo.release_job(left["job_id"], "executor-1-1", int(left["lease_generation"]))
+    repo.conn.execute("UPDATE jobs SET next_attempt_utc=NULL WHERE job_id=?", (zone_job,))
 
     scored = [{"candidate_id": laws["focus"], "campaign": camps["focus"], "score": 1, "graph": 1, "label": "S178-C3-G1"}]
     monkeypatch.setattr(focus, "best", lambda repo, study, state=None: [dict(e) for e in scored])

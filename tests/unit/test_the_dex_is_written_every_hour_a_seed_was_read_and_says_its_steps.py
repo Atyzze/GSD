@@ -82,7 +82,7 @@ def test_the_dex_page_draws_the_write_under_way_and_what_the_last_took():
     start = page.index("    const w=(d&&d.dex)||{},c=w.counts||{},k=w.kept||{};")
     body = page[start:page.index("  function verdictText(v)")]
     script = """
-const esc = v => String(v ?? ''), say = esc, num = n => String(n), dexChangesOpen = false;
+const esc = v => String(v ?? ''), say = esc, num = n => String(n), dexChangesOpen = false, dexHowOpen = false;
 const SYS = {clockLocal: v => String(v), duration: s => `${Math.round(s)} s`};
 function draw(d) {
 """ + body.replace("  function", "function", 0) + """

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-pressed-1"
+CONTRACT = "gsd-pressed-2"
 BY = "more seeds, on the operator's press"
 MARK = "on the operator's press"
 MAY_PAUSE = "may pause the push"
@@ -11,9 +11,13 @@ WAIT_SECONDS = 3.0
 SAID = ("a seed the operator presses for runs before any other: the first free worker takes it whatever mode the fleet "
         "is in, it never gives its slot back to the mode, and when no worker is free the newest run of the scouts or "
         "the zone search gives its slot up within seconds, its seed saved; a run of the law first on the push list "
-        "gives its slot up only when the operator said it may. A run of the zone in hand comes next the same way: "
+        "gives its slot up only when the operator said it may. A law the operator pushed is pressed the same way while "
+        "it is first on the push list: its queued seeds, as many as fit at once, take a slot within seconds, the "
+        "newest run of any other work giving its slot up, its seed saved, the dex's work and the zone's included; one "
+        "law the operator pushed leads at a time. A run of the zone in hand comes next the same way: "
         "the blind ladder runs on every worker the zone leaves free, and gives its newest runs back, seeds saved, when "
-        "a zone's run waits and no worker is free")
+        "a zone's run waits and no worker is free; a run its zone set behind, of a law it left, is no zone's run: it "
+        "waits after the blind draw and takes no slot from it")
 PRESSED_SQL = f"requested_by LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 NOT_PRESSED_SQL = f"COALESCE(requested_by,'') NOT LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 
@@ -24,15 +28,50 @@ def is_pressed(job: dict | None) -> bool:
 
 def waiting(repo, *, older_than: float = 0.0, campaigns: tuple[str, ...] | None = None) -> list[dict]:
     from datetime import datetime, timedelta, timezone
+    from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
+    from graph_scale_dynamics.scheduling.work_groups import BEHIND
     since = (datetime.now(timezone.utc) - timedelta(seconds=float(older_than))).strftime("%Y-%m-%dT%H:%M:%SZ")
-    which = PRESSED_SQL if campaigns is None else (
-        f"{NOT_PRESSED_SQL} AND campaign_id IN ({','.join('?' for _ in campaigns) or 'NULL'})")
+    which = PRESSED_SQL.replace("requested_by", "j.requested_by") if campaigns is None else (
+        f"{NOT_PRESSED_SQL.replace('requested_by', 'j.requested_by')} AND j.priority<{int(BEHIND)} "
+        f"AND j.campaign_id IN ({','.join('?' for _ in campaigns) or 'NULL'})")
     found = repo.conn.execute(
-        "SELECT job_id, campaign_id, candidate_id, n, seed, requested_by, created_utc FROM jobs WHERE kind='simulate' "
-        f"AND status='queued' AND {which} AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) "
-        "AND created_utc<=? ORDER BY created_utc DESC, n, seed, job_id", (*(campaigns or ()), utc_now(), since))
+        "SELECT j.job_id, j.campaign_id, j.candidate_id, j.n, j.seed, j.requested_by, j.created_utc FROM jobs j "
+        "JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON "
+        "cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.kind='simulate' AND j.status='queued' "
+        f"AND c.status='active' AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')} "
+        f"AND {which} AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND j.created_utc<=? "
+        "ORDER BY j.created_utc DESC, j.n, j.seed, j.job_id",
+        (*TERMINAL_STATES, *(campaigns or ()), utc_now(), since))
     fetch = getattr(found, "fetchall", None)
     return [dict(row) for row in fetch()] if callable(fetch) else []
+
+
+def pushed_waiting(repo, *, older_than: float = 0.0) -> list[dict]:
+    from datetime import datetime, timedelta, timezone
+    from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
+    from graph_scale_dynamics.operations import modes
+    order = modes.pushing(repo)
+    lead = (order or {}).get("pressed")
+    conn = getattr(repo, "conn", None)
+    if not lead or conn is None or str(lead.get("law")) != str(order["laws"][0]):
+        return []
+    campaign, law = str(order["campaign"]), str(order["laws"][0])
+    since = (datetime.now(timezone.utc) - timedelta(seconds=float(older_than))).strftime("%Y-%m-%dT%H:%M:%SZ")
+    found = conn.execute(
+        "SELECT j.job_id, j.campaign_id, j.candidate_id, j.n, j.seed, j.requested_by, j.created_utc, j.status FROM jobs j "
+        "JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON "
+        "cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.kind='simulate' "
+        "AND j.status IN ('queued','leased') AND j.campaign_id=? AND j.candidate_id=? AND c.status='active' "
+        f"AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')} "
+        f"AND {NOT_PRESSED_SQL.replace('requested_by', 'j.requested_by')} "
+        "AND (j.status='leased' OR ((j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND j.created_utc<=?)) "
+        "ORDER BY j.n, j.created_utc, j.seed, j.job_id",
+        (campaign, law, *TERMINAL_STATES, utc_now(), since))
+    fetch = getattr(found, "fetchall", None)
+    rows = [dict(row) for row in fetch()] if callable(fetch) else []
+    running = sum(1 for row in rows if row["status"] == "leased")
+    room = max(0, int(lead.get("at_once") or 1) - running)
+    return [row for row in rows if row["status"] == "queued"][:room]
 
 
 def claim(repo, owner: str, take, admitted) -> dict | None:
@@ -69,6 +108,7 @@ def makes_room(repo, *, may_pause_the_push: bool = False) -> list[dict]:
     mode = modes.here(repo)
     first = modes.first_campaigns(mode)
     asked = waiting(repo, older_than=WAIT_SECONDS)
+    asked += pushed_waiting(repo, older_than=WAIT_SECONDS)
     owed = waiting(repo, older_than=WAIT_SECONDS, campaigns=first) if first else []
     if not asked and not owed:
         return []
@@ -112,4 +152,5 @@ def blocked_by_the_push(repo) -> dict | None:
 
 
 __all__ = ["BY", "CONTRACT", "MARK", "MAY_PAUSE", "SAID", "WAIT_SECONDS", "YIELD_REASON", "blocked_by_the_push", "claim",
-           "first_pushed", "free_workers", "is_pressed", "makes_room", "room_reason", "running", "waiting"]
+           "first_pushed", "free_workers", "is_pressed", "makes_room", "pushed_waiting", "room_reason", "running",
+           "waiting"]

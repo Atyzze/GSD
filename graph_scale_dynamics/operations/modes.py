@@ -4,7 +4,7 @@ import json
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-fleet-mode-3"
+CONTRACT = "gsd-fleet-mode-4"
 FLAG = "fleet_mode"
 PUSH, ZONE, BLIND = "push", "zone", "blind"
 NAMES = {PUSH: "the N-push", ZONE: "the zone search", BLIND: "the blind ladder"}
@@ -44,6 +44,16 @@ def kind_of(spec: dict | None) -> str:
     return BLIND
 
 
+def waiting_in(repo) -> set[str]:
+    conn = getattr(repo, "conn", None)
+    if conn is None:
+        return set()
+    found = conn.execute(
+        "SELECT DISTINCT campaign_id FROM jobs WHERE kind='simulate' AND status IN ('queued','leased') "
+        "UNION SELECT DISTINCT campaign_id FROM analysis_queue WHERE status IN ('queued','leased')").fetchall()
+    return {str(row["campaign_id"]) for row in found}
+
+
 def compute(repo, state: dict | None) -> dict | None:
     from graph_scale_dynamics.operations import push, push_ladder, push_reach
     if not state or state.get("stopped"):
@@ -55,20 +65,40 @@ def compute(repo, state: dict | None) -> dict | None:
     why = zone_work(state)
     beside = ZONE if why is not None else BLIND
     zone = by[ZONE] if why is not None else []
+    waiting = waiting_in(repo) if why is None else set()
+    held = [c for c in by[ZONE] if c in waiting]
+    also = (f"; the runs left queued in {len(held)} zone campaign{'' if len(held) == 1 else 's'} are served "
+            f"before the blind ladder" if held else "")
     first = push.ahead(state, {})
     if first is not None:
         camp = str(push_ladder.campaign(repo, state))
         label = (state["contenders"].get(first) or {}).get("label") or first[:12]
         side = [str(law) for law in state.get(push_ladder.SIDE) or [] if str(law) != str(first)]
         kept = push_reach.level_of(state, first)
-        return {"mode": PUSH, "campaigns": [camp] + [c for c in zone + by[BLIND] if c != camp],
+        operator = pressed_push(state, first)
+        return {"mode": PUSH, "campaigns": [camp] + [c for c in zone + held + by[BLIND] if c != camp],
                 "laws": [first] + side, "beside": beside, "first": [c for c in zone if c != camp],
-                "side_to": push_ladder.side_to(state), "room": kept,
+                "side_to": push_ladder.side_to(state), "room": kept, "pressed": operator,
                 "why": f"{label} is first on the push list{'' if kept == push_reach.BOTH else ', with ' + push_reach.KEEPS[kept]}"
-                       f"; {NAMES[beside]} runs beside it on what the push leaves free"}
+                       f"{PRESSED_WORDS if operator else ''}"
+                       f"; {NAMES[beside]} runs beside it on what the push leaves free{also}"}
     if why is not None:
         return {"mode": ZONE, "campaigns": zone + by[BLIND], "first": zone, "beside": BLIND, "laws": [], "why": why}
-    return {"mode": BLIND, "campaigns": by[BLIND], "laws": [], "why": "no law is pushed and no zone has work"}
+    return {"mode": BLIND, "campaigns": held + by[BLIND], "laws": [], "why": f"no law is pushed and no zone has work{also}"}
+
+
+PRESSED_WORDS = (", pushed by the operator: its seeds take a slot within seconds as a press does, the newest run of "
+                 "any other work giving its slot up, its seed saved")
+
+
+def pressed_push(state: dict | None, law: str) -> dict | None:
+    from graph_scale_dynamics.operations import push, push_ladder
+    entry = next((e for e in push.entries(state) if str(e["law"]) == str(law)), None)
+    if entry is None or entry.get("by") != push.BY_THE_OPERATOR:
+        return None
+    now = (state or {}).get(push_ladder.NOW) or {}
+    at_once = now.get("at_once") if str(now.get("law")) == str(law) else None
+    return {"law": str(law), "at_once": int(at_once or push_ladder.SEEDS), "since": push.since_of(entry)}
 
 
 def first_campaigns(mode: dict | None) -> tuple[str, ...]:
@@ -110,7 +140,8 @@ def keep(repo, state: dict | None) -> dict | None:
             setter(FLAG, "")
         return None
     same = was is not None and all(was.get(k) == found.get(k)
-                                   for k in ("mode", "campaigns", "first", "laws", "beside", "side_to", "room"))
+                                   for k in ("mode", "campaigns", "first", "laws", "beside", "side_to", "room",
+                                             "pressed"))
     found["since"] = was["since"] if same and was.get("since") else utc_now()
     if not same or was.get("why") != found["why"]:
         setter(FLAG, json.dumps(found, sort_keys=True))
@@ -133,8 +164,9 @@ def pushing(repo) -> dict | None:
     if found is None or found["mode"] != PUSH or not found.get("campaigns") or not found.get("laws"):
         return None
     return {"campaign": push_campaign(found), "laws": [str(x) for x in found["laws"]], "host": True,
-            "side_to": found.get("side_to"), "room": found.get("room")}
+            "side_to": found.get("side_to"), "room": found.get("room"), "pressed": found.get("pressed")}
 
 
-__all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PUSH", "ZONE", "compute", "first_campaigns", "here", "keep",
-           "kind_of", "push_campaign", "pushed_may_run", "pushing", "side_to", "zone_beside", "zone_work"]
+__all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PRESSED_WORDS", "PUSH", "ZONE", "compute", "first_campaigns", "here",
+           "keep", "kind_of", "pressed_push", "push_campaign", "pushed_may_run", "pushing", "side_to", "waiting_in",
+           "zone_beside", "zone_work"]
