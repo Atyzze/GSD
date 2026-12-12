@@ -306,10 +306,11 @@ drawn from it). **Made, 1071: 193 committed again** (one blind campaign of 10,00
 central and pushed laws; healing keeping what tells size from tolerance; R2's law pushed by the design; E7 in
 observation). **Made, 1072: 193 committed a third time** on 192's bundle of 16:22Z (its blind draw stops a law that
 read nothing at 4,096; a let-through lasts one size; its dex holds no reading on fewer than three seeds; the zone row
-ends when no zone is left, the push row has a pace), to be started at the operator's word. Next, the plan one number
-on: the Dex page's strip (1073) and made fast (1074); 193's first bundle (1075); the healing cases repeated (1076); R3
-(1077); scale and replication, 192 closed (1078); 194's design (1079); the frozen move and the clean (1080); the
-handover (1081).
+ends when no zone is left, the push row has a pace), to be started at the operator's word. **Made, 1073: the
+handover**, pages only (19:49: "round up this session and create the hand over build 1073"). Next, the plan renumbered
+at 1072 and 1073: the Dex page's strip (1074) and made fast (1075); 193's first bundle (1076); R3 (1077); the healing
+cases repeated (1078); scale and replication, 192 closed (1079); 194's design (1080); the frozen move and the clean
+(1081); the handover (1082).
 
 **The plan from 1061: `docs/agent/PLAN_1061.md`**, to the handover at 1070. **Made, 1061: the Dex page in ten boxes**
 (`docs/agent/DEX_PAGE.md`), **the push's wait mended and said** (a seed only queued where the mode serves no run is not

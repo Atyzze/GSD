@@ -1,25 +1,27 @@
-# The next build is 1073
+# The next build is 1074
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1073, the Dex page as a story
+## Where to begin: 1074, the Dex page as a story
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1072, first" and "In five minutes"), this page,
-**`docs/agent/PLAN_1068.md` whole** (confirmed by the operator at 11:09 on 2026-12-12, adjusted and approved at
-12:19; its rows from 1072 one number on since 1072 took 193's third commitment), `docs/build_notes/BUILD1066_NOTES.md`
-to `BUILD1072_NOTES.md`, `docs/agent/STUDY_193_DESIGN.md`,
-`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1072 are made: 902 to 1068 on
-`main` (1049 to 1068 by #106 and #107, merged on 2026-12-12), 1069 to 1072 by their pull requests after it
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At the handover of 1073, first" and "In five minutes"), this
+page, **`docs/agent/PLAN_1068.md` whole** (confirmed by the operator at 11:09 on 2026-12-12, adjusted and approved at
+12:19; its rows renumbered at 1072 and 1073, its section "1072 and 1073, taken first"),
+`docs/build_notes/BUILD1066_NOTES.md` to `BUILD1073_NOTES.md`, `docs/agent/STUDY_193_DESIGN.md`, `docs/LESSONS.md`
+("From the session of 1068 to 1073"), `docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871
+to 1073 are made: 902 to 1068 on `main` (1049 to 1068 by #106 and #107, merged on 2026-12-12), 1069 to 1073 by their
+pull requests after it
 (`docs/HISTORY.md`, the entries "on GitHub"). **Start from `main`, or the newest `build-<N>` branch while its pull
 requests stand open**: an archive lacks what `main` holds.
 
-**What is running** (the host as of 2026-12-12 16:42Z): study 192, the baseline, on 1068; **193 committed a third
-time at 1072**, started at the operator's word. A build after 1072 never changes what 193 runs or records: the page
-builds (1073, 1074) are applied to its folder in one restart.
+**What is running** (the host as of 2026-12-12 19:49): study 192, the baseline, on 1068; **193 committed a third
+time at 1072**, started at the operator's word on 1072 or later (`docs/OPERATIONS.md`, "Study 193"). A build after
+1072 never changes what 193 runs or records: the handover (1073) and the page builds (1074, 1075) are applied to its
+folder in one restart.
 
-**1073** is the plan's fifth row (its 1072, one number on): the Dex page as one strip across the top (import, re-run,
+**1074** is the plan's fifth row (its 1072, two numbers on): the Dex page as one strip across the top (import, re-run,
 classify, bounds, push, heal, dex written; the steps after push drawn from the register,
 `measurement_register.steps`), each step with done of its total and a bar, the step at work lit with what runs now
 under it, explanations on hover, the rest folded; verify, class and zone renamed re-run, classify and bounds on the
@@ -37,7 +39,8 @@ the operator's bundle and a second requirement appears with no page edit.
 | 1070 | the import folder by itself, all its laws, no tick or button; the register's requirements, versioned and scoped | made |
 | 1071 | three seeds or no reading, six on central and pushed laws; healing keeping what tells size from tolerance; 193 committed again, rehearsed | made |
 | 1072 | 193 committed a third time on 192's bundle of 16:22Z: its blind draw stops a law that read nothing at 4,096, a let-through lasts one size, its dex on three seeds or more; the zone row's end and the push row's pace | made; the operator starts 193 |
-| 1073 to 1081 | the Dex page's strip, then made fast; 193's first bundle; the healing cases repeated; R3; scale and replication, 192 closed; 194's design; the frozen move and the clean; the handover (the plan's 1072 to 1080, one number on) | `PLAN_1068.md` |
+| 1073 | the handover, pages only: the start command corrected, the Operations page's 193, the handoff and the lessons of 1068 to 1073 | made |
+| 1074 to 1082 | the Dex page's strip (1074), then made fast (1075); 193's first bundle (1076); R3 (1077, as 193's criterion names it); the healing cases repeated (1078); scale and replication, 192 closed (1079); 194's design (1080); the frozen move and the clean (1081); the handover (1082) | `PLAN_1068.md` |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
