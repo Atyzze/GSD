@@ -115,6 +115,12 @@ def words(found: dict | None) -> list[str]:
         out.append(f"{found['laws']} law{'' if found['laws'] == 1 else 's'} read in and not verified here held back: "
                    f"suggestions, not written out ({found.get('chains') or 0} chains, {found.get('rungs') or 0} "
                    f"readings)")
+    under = found.get("under_seeds") or {}
+    if under.get("readings"):
+        out.append(f"{under['readings']} reading{'' if under['readings'] == 1 else 's'} on fewer than "
+                   f"{under['seeds_at_least']} seeds left out ({under.get('imported') or 0} read in, "
+                   f"{under.get('here') or 0} run here): their chains kept, each reading in the dex or bundle it "
+                   "came from")
     if found.get("differ_count"):
         out.append(f"{found['differ_count']} law{'' if found['differ_count'] == 1 else 's'} read here apart from "
                    f"the record: this folder's reading written, the record's held back")

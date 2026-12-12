@@ -610,7 +610,7 @@ def of(dex: dict, state: dict | None = None, carried: list[dict] | None = None) 
                                 "origin": ALONE, "found": None, "lucky_only": hit_law})
     numbers = numbers_of(found_plans, dex.get(N.KEY) if isinstance(dex.get(N.KEY), dict) else None)
     zone_of_law = {law: numbers[index] for index, plan in enumerate(found_plans) for law in plan["laws"]}
-    rows = reading_rows(dex, zone_of_law, own, own_id)
+    rows, under = at_least_seeds(reading_rows(dex, zone_of_law, own, own_id), seeds_at_least(dex, state))
     by_zone: dict[int, list[dict]] = {}
     for row in rows:
         if row.get("zone"):
@@ -667,7 +667,40 @@ def of(dex: dict, state: dict | None = None, carried: list[dict] | None = None) 
               "regions_alone": len(orphaned)}
     return {"contract": CONTRACT, "zones": zones, "regions_alone": [entry["region"] for entry in orphaned],
             "readings": rows, "zone_of_law": zone_of_law, "counts": counts,
-            "check": check_of(state)}
+            "check": check_of(state), **({"under_seeds": under} if under else {})}
+
+
+def seeds_at_least(dex: dict, state: dict | None) -> int:
+    study = str((state or {}).get("study") or (dex.get("made_by") or {}).get("study") or "")
+    if not study.isdigit():
+        return 0
+    from graph_scale_dynamics.operations import study_design
+    return study_design.dex_seeds_at_least(study)
+
+
+def seeds_of_row(row: dict) -> int:
+    return int(row.get("seeds") or len(row.get("seed_list") or ()))
+
+
+def at_least_seeds(rows: list[dict], least: int) -> tuple[list[dict], dict | None]:
+    if not least:
+        return rows, None
+    kept = [row for row in rows if seeds_of_row(row) >= least]
+    left = [row for row in rows if seeds_of_row(row) < least]
+    by_source: dict[str, int] = {}
+    by_seeds: dict[str, int] = {}
+    for row in left:
+        source = str(row.get("source") or row.get("folder") or "")
+        by_source[source] = by_source.get(source, 0) + 1
+        by_seeds[str(seeds_of_row(row))] = by_seeds.get(str(seeds_of_row(row)), 0) + 1
+    return kept, {"seeds_at_least": least, "readings": len(left), "here": sum(1 for row in left if row.get("here")),
+                  "imported": sum(1 for row in left if not row.get("here")), "by_source": by_source,
+                  "by_seeds": dict(sorted(by_seeds.items())), "words": UNDER_SEEDS_WORDS}
+
+
+UNDER_SEEDS_WORDS = ("a reading on fewer seeds than the study's design asks of its dex (dex_readings.seeds_at_least) "
+                     "is not written into it: its chains stay in the dex's chain runs, and the reading stays in the "
+                     "dex or bundle it came from, nothing measured rewritten")
 
 
 def check_of(state: dict | None) -> dict:

@@ -83,6 +83,7 @@ class Policy:
     nothing_read_from_n: int = 64
     let_through_rule: str = ""
     let_through_from: int = 4096
+    let_through_once: bool = False
     confirm_after: int = 100
     known_result_after: int = 0
     known_result_from: int = 0
@@ -170,6 +171,11 @@ class Policy:
             return G.drawn(law, gate, None if self.in_the_b_arm(n) else n, self.live_share(gate, n),
                            one_die=bool(self.one_die))
         return G.salted(law, gate, self.salt_share(gate, n))
+
+    def spends(self, gate: str, n) -> bool:
+        if not self.let_through_rule:
+            return True
+        return bool(self.let_through_once) and self.salt_share(gate, n) < G.RECORD_ONLY
 
     def deep_lane_width(self, n: int) -> int:
         return int(dict(self.deep_lane_widths).get(int(n), self.deep_lane_laws))
@@ -285,7 +291,7 @@ def in_today_s_fields(block: dict) -> dict:
     return {FORMER_FIELDS.get(key, key): value for key, value in dict(block or {}).items()}
 SET_FIELDS = (("fact_sizes_in_a_row", 0), ("one_die", False), ("nothing_read_piece_share", 0.0),
               ("cut_gate", False), ("longer_chain_budget_scale", 1.0), ("ledger_counts_priced", False),
-              ("one_shot_cap", 64), ("blind_draw", False))
+              ("one_shot_cap", 64), ("blind_draw", False), ("let_through_once", False))
 SPEC_DECIDES_WHEN = ("hold_structure", "lattice_chains_meet")
 SPEC_DECIDES_SAMPLING = ("required_consecutive_passes", "max_sweeps_multiplier", "given_starts", "given_start",
                          "given_start_by_law", "given_start_rule", "one_shot", "hold_structure",
@@ -679,7 +685,8 @@ def _salt(law: str, policy: Policy, decision: Decision, deep_lane_in_flight=None
     share = policy.salt_share(decision.rule, decision.at_n)
     if not policy.let_through(law, decision.rule, decision.at_n):
         return decision
-    spent = None if policy.let_through_rule else _withheld_at_the_rung_below(law, rungs, policy, decision.rule)
+    spent = (_withheld_at_the_rung_below(law, rungs, policy, decision.rule)
+             if policy.spends(decision.rule, decision.at_n) else None)
     if spent is not None:
         return Decision(law=law, action=decision.action, rule=decision.rule,
                         reason=f"{decision.reason}; {_spent_text(spent)}", at_n=decision.at_n,
@@ -921,7 +928,7 @@ def _refuse_or_audit(law: str, policy: Policy, decision: Decision, facts: dict, 
         return Decision(law=law, action=STOP, rule=rule, reason=reason, at_n=decision.at_n, next_n=None,
                         facts=dict(decision.facts, gate=refused), observations=decision.observations)
     spent = (_refused_at_the_rung_below(law, rungs, policy, context, rule)
-             if salted and not policy.let_through_rule else None)
+             if salted and policy.spends(rule, decision.at_n) else None)
     if spent is not None:
         return Decision(law=law, action=STOP, rule=rule, reason=f"{reason}; {_spent_text(spent)}",
                         at_n=decision.at_n, next_n=None, priority=None,
@@ -1035,7 +1042,7 @@ def _decide(law: str, rungs, policy: Policy = Policy(), *, failed_seeds: dict | 
             continue
         if not policy.let_through(law, gate, top.n):
             return make(STOP, gate, why, facts=facts)
-        if not policy.let_through_rule and len(rungs) >= 2 and verdict(rungs[:-1], policy) is not None:
+        if policy.spends(gate, top.n) and len(rungs) >= 2 and verdict(rungs[:-1], policy) is not None:
             spent = _spent(rungs, gate)
             return make(STOP, gate, f"{why}; {_spent_text(spent)}", facts=dict(facts, salt_spent=spent))
         salted.append(gate)

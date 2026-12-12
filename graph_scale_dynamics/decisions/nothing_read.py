@@ -74,7 +74,7 @@ def gate(law: str, decision: E.Decision, chains: dict, policy: E.Policy) -> E.De
     why = (f"no chain of the {len(read)} read any probe at any size from {where}{on_pieces}: nothing a deeper rung "
            "could settle")
     kept = {key: value for key, value in (decision.facts or {}).items() if key != "lane"}
-    if at_n > top_of_base and not policy.let_through_rule:
+    if at_n > top_of_base and policy.spends(GATE, at_n):
         below = max((n for n in sizes if n < at_n), default=top_of_base)
         spent = {"gate": GATE, "salted_at": int(below), "held_at": at_n}
         return E.Decision(law=law, action=E.STOP, rule=GATE,

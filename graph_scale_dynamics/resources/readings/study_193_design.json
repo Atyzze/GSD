@@ -5,23 +5,25 @@
  "question": "The operator's question (2026-10-13): can simple local rules make a graph grow a real dimension, like space; which keep one they are given; and can the null map predict a law before it runs? Study 193 asks whether what 192 reports holds when a chain runs no shorter as N grows: how much of a size trend was the run length, whether a chain's last doubling tells what a longer run finds, and whether 192's blind draw reads the same on new laws at the new run length. It is read against 192's bundle of 2026-12-11T23:40:06Z and its folder's dex dex_192_2026-12-11T23-53-06Z.",
  "decided": {
   "why_now": "the operator, 2026-12-12 00:56: \"it is time to design study 193 as well, 192 has seen enough builds to warrant it\"; and at 02:58, to the plan of 1061 to 1070 (docs/agent/PLAN_1061.md): \"keep going until you reach the handover built i guess\". The seven decisions of docs/agent/STUDY_193_DESIGN.md were put to the operator at 1061 and are taken here as follows until they say otherwise: 1, 2, 5 and 6 as advised; 3 and 4 by their other option, each for the reason under its own key; 7 is the operator's press in 192, outside this design",
-  "blind": "A is 192's design, which is 190's, as one campaign of 10,000 laws on one new search seed (the operator, 12:27), in place of four batches of 2,500 on four: the same grid, starts, ladder, budgets and gates; the group's share of workers is the group's, not a campaign's, and no reader counts batches",
+  "blind": "A is 192's design, which is 190's, as one campaign of 10,000 laws on one new search seed (the operator, 12:27), in place of four batches of 2,500 on four: the same grid, starts, ladder and budgets, and its gates but two of the blind draw's own (draw_gates); the group's share of workers is the group's, not a campaign's, and no reader counts batches",
   "focus": "as 183's, and it takes zones only: once a dex is read in, the focus takes no law until every law of the dex has read again, then the centre of the first zone (operations/zone_choice.py); when no zone is left and none stands aside it takes nothing (927: the plan's after_zones is not set to score), a part of its step that fails is passed by and said with its place, and a zone that ends is saved before the next is chosen; since 1004 a law the focus takes by score is classed from its own runs at 4,096 first, a keeper parked there, and any other law has its terms switched off before its rings; no law of known answer leads the zones (focus_plan.search.known_first is empty); a dex read in after a zone was chosen is judged all the same, and the next zone is chosen with it (1026); before the dex enters, the zones are the folder's own",
   "dex": "decision 5 as advised: dex_192_2026-12-11T23-53-06Z, 192's folder's dex, put in the import folder by the operator before the first start and read in as recorded at the start (operations/register.mode_for); every law of it read again on its record's own seeds to N=16,384 (dex.verify_to), the two sizes a class is read at, under the floor, so its cells from 1,024 run at least as long as the law's smaller sizes did: R3's test, cell by cell, against the course 192 recorded; class work, the dex read again among it, takes the workers before the blind draw (the fleet's order since 1005); at 1071 the newest dex, dex_192_2026-12-12T10-31-02Z or one the operator sends after it, is the one put in the import folder, and R2's law 23b6e2e423c7 is pushed by the design to N=65,536 once read in (focus_plan.search.push_first)",
   "zone": "one zone a settled class a term set (scheme 916: classer settled, zoner settled-class-in-term-set, judge margin); a zone is searched as 182's, each term switched off, each line stepped and halved at 4,096, no line stepped on beta, locality or the swap share; an edge is read at 16,384, and one not held is followed one step along its line and says where it is at 16,384; a search whose awaited laws have nothing queued and nothing running gives up after wait_hours (2) and ends with what it has; the zoning is done when the choice has nothing to choose, no search runs and none stands aside; a law born in zone 7 is named S184-Z7-G0 if it is the central law and S184-Z7-G1 onward as its steps are made; a zone the dex records is searched again from its recorded edges, a line that reads as recorded done in two reads; a search that fails on every step for wait_hours is given up as unconfirmed, with the place it failed; since 1004 a search switches its centre's terms off before its ring, and a class that rests on no term, or a frozen centre, is parked there and not mapped ring by ring",
   "after": "the central law of each zone is pushed to 65,536 (confirm_to), and to 262,144 (surprise_to) only where 65,536 was not what 16,384 told; a law whose empty or random start reads above a line at any size it was run to is listed as a lucky hit and pushed one size deeper, to 262,144 at most (hit_to); the push runs as many laws side by side to 65,536 as half the workers hold while other work waits (push_share, push_side_to); a blind law decided at 4,096 that makes or changes something is run to 16,384 on one seed in the edges' campaign and, if its words hold, pushed to 65,536 (scout_to); the central laws are grouped into universality classes by their states and (d_s, d_V, d_w) at their largest size, with no run",
   "groups": "A 2, N 1, D 1, the focus's plan; a split the operator set is never reset",
-  "gates": "174's, as 176's and 177's",
+  "gates": "174's, as 176's and 177's; in the blind draw two of them changed at 1072 (draw_gates), the focus's campaigns and the dex read in keeping them as they were",
+  "draw_gates": "the operator, 2026-12-12 17:56 (\"yes to all, make 1072 please\"), on 192's bundle of 2026-12-12T16:22:50Z read at 1072 (docs/build_notes/BUILD1072_NOTES.md): in the blind draw alone (campaigns[0].draw_engine, which the focus's campaigns built on the same entry do not take, operations/study_design.around_the_draw) nothing_read acts from N=4,096 and lets no law through, where 192 recorded it below 16,384 and let a tenth through there: of 192's blind laws that read nothing to 4,096, 550 went to 16,384 and took 56.7 of its 80.6 hours, 12 read a probe there and none scores, and 61 went on to 65,536 and took 32.1 of its 68.5 hours, none scoring; and a let-through lasts one size (let_through_once): a law let past a gate that holds laws back is stopped where the same gate would hold it again one size up, as 537's salt was, a gate that records and holds nothing back excepted; in 192, 50 laws went into 65,536 let past the same gate at two sizes in a row and none scores; starts_apart_twice still records and holds nothing back: 66 of 192's blind laws went to 65,536 past it and 9 score, R2's law 23b6e2e4 among them",
   "seeds": "one search seed drawn with Python's secrets.randbits(63) at 2026-12-12T13:56:46Z, none of any earlier design's (the operator, 2026-12-12 12:27: \"lets make the blind draw just 1 campaign instead of 4, and set it to 10k laws, it feels cleaner\"; the first commitment's four are kept in study_193_design_1.json); the blind chains' seeds from 15 (ladder.first_seed), none of 192's 12 to 14; a law of the dex on its record's own seeds (operations/recorded_seeds.py)",
   "edges": "the recorded edges of dex 192's zones are searched again from where the dex left them, as a zone the dex records is (zone above)",
   "budgets": "190's: 100 G at 64, 180 G at 256, 900 G at 1,024, 1.8 T at 4,096, 13 T at 16,384 and 24 T at 65,536; since 1009 a hard maximum in the blind draw, so no longer chain past it is bought there (on 1006, 1,357 of 190's longer chains ran past their size's budget, up to 16 times); in class work, the dex read again among it, a refused size runs its longer chain to the cap at the price its own seeds give",
   "classes": "a class's number in the order its laws were first found (1015): dex 192's classes read in first keep their order, the folder's own numbered after",
   "written": "the folder's dex in contract 4 with each chain's course (1063), the compression of its classes (1032) and the early gate (1033) read at every write",
+  "dex_readings": "the operator, 2026-12-12 17:42 (\"Yes\", to leaving out of 193's dex the readings brought in on fewer than three seeds) and 17:56: the folder's dex holds no reading on fewer than three seeds (dex_readings.seeds_at_least, operations/register.at_least_seeds), each reading judged on the seeds it summarizes, whatever other readings of its law and size hold; one left out is counted in the dex's held_back and its chains stay in the dex's chain runs; dex 192 of 2026-12-12T16:42:03Z held 1,540 readings on fewer than three seeds, 1,327 of them carried from 191's and 190's folders, 205 read by 192's class step on one seed and 8 of the push on two",
   "early_gate": "measured only, as 192: research/early_gate.py says at every write of the folder's dex what a gate at N=1,024 would have held and holds nothing (R7 reads it)",
   "run_length": "decision 2 as advised: from N=1,024 (limits.run_length_floor_from) a seed of a law runs its chunks until its multiplier is at least the most any of the law's seeds reached at a smaller size from 1,024, read from the law's own measured runs in any campaign of the folder (scheduling/run_length_floor.py, 1064); a frozen chain still ends; a seed whose budget in work ends it below its floor ends at its budget and says so; priced on 192's runs at 47.9 h more chain time on 87.4 h (4,400 cells)",
   "rest": "decision 3 by its other option: the last doubling of every cell is recorded (the course in the dex, observability/doubling.py, 1063) and acts nowhere in 193, not in the blind draw, a class, a push or a zone's edge; R3 is the test of whether a cell's last doubling tells what a longer run finds, and a rule that refused cells on it before R3 is read would rest on the reading it tests; if R3 holds, the rule that acts on it is the next design's",
   "seeds_per_law": "decision 4 as advised, at the operator's word of 2026-12-12 10:24 (\"Six seeds on every class's central law, so 193's decision 4 goes back to the advised option\"): six seeds on every class's central law from 1,024, its healing read on six, and on a pushed law from 4,096, six in all, never six more (focus_plan.search.six); three everywhere else, and no reading on fewer: the classify step's read at 16,384 on three seeds (focus_plan.search.second_seeds)",
-  "when": "decision 8 as adjusted at 12:19: 193 starts at 1071, in a folder of its own, with the dex alone in its import folder, once its rehearsal reads clean and the operator says to start; 192 then stops, its folder kept; the floor acts on no folder but 193's own, since no other design names it"
+  "when": "decision 8 as adjusted at 12:19 and at 17:56: 193 starts at 1072, in a folder of its own, with the dex alone in its import folder, once its rehearsal reads clean and the operator says to start; 192 then stops, its folder kept; the floor acts on no folder but 193's own, since no other design names it"
  },
  "axes": {
   "zero_temperature": "drawn",
@@ -245,6 +247,101 @@
      "max": 20.0,
      "spacing": "log"
     }
+   },
+   "draw_engine": {
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      0.1
+     ],
+     [
+      "empty",
+      0.1
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      0.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      0.1
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      0.1
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "gate_from": [
+     [
+      "nothing_read",
+      4096
+     ]
+    ],
+    "let_through_once": true
    }
   }
  ],
@@ -343,6 +440,9 @@
   },
   "verified_first": true,
   "verify_to": 16384
+ },
+ "dex_readings": {
+  "seeds_at_least": 3
  },
  "focus_plan": {
   "search": {

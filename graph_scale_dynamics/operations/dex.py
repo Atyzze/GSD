@@ -995,6 +995,9 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     kept_prior = prior.total(parts)
     if kept_prior:
         gone["prior"] = kept_prior
+    under = (exported.get("register") or {}).get("under_seeds")
+    if under:
+        gone["under_seeds"] = under
     exported["held_back"] = gone
     if heals:
         exported["heals"] = heals

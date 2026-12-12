@@ -89,14 +89,15 @@ def test_a_law_that_cannot_run_here_is_placed_and_does_not_hold_the_zoning_open(
     mapped = [{"centre": "a", "stage": "mapped", "members": []}]
     state = _state(zones, done=mapped, extra=["curved"])
     before = zoning.reading(state)
-    assert before["by"]["not read"] == 1 and not before["done"], (
-        "as study 183 stood: one law the check could not read, so its zoning could never say done")
+    assert before["by"]["not read"] == 1 and before["done"] and before["in_no_zone"]["listed"] == ["curved"], (
+        "as study 183 stood, one law the check could not read held its zoning open for good; since 1072 a judged "
+        "law in no zone is named once the classing has nothing left to read, and holds nothing open")
     assert "cannot run here" not in before["by"], "a study with no such law reads as it did"
     state[dex_check.CANNOT] = {"of": 3, "campaign": "8", "laws": {"curved": "operator 'ollivier_curvature' is not whitelisted"}}
     assert zoning.of_laws(state) == {"a": "mapped", "k": "parked", "curved": "cannot run here"}
     after = zoning.keep(state)
     assert after["by"]["cannot run here"] == 1 and after["by"]["not read"] == 0
-    assert after["done"] and after["done_utc"], after["said"]
+    assert after["done"] and after["done_utc"] and after["in_no_zone"] is None, after["said"]
     assert after["said"] == "the zoning is done: every law is 1 parked, 1 mapped, 1 cannot run here"
     assert zoning.WORDS[zoning.CANNOT].startswith("this folder's design leaves out")
     alone = _state([_zone(1, ["a"]), _zone(3, ["curved"])], done=mapped)

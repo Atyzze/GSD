@@ -204,3 +204,23 @@ Unchanged: the grid, the starts, the ladder, the budgets, the gates, the score, 
 dex read in at the start (the newest, of 10:31Z, or one the operator sends after it) and every law of it read again to
 16,384, the last doubling recorded and acting nowhere.
 
+## Committed a third time at 1072
+
+The operator, 2026-12-12 17:42 and 17:56 ("yes to all, make 1072 please"), on 192's bundle of 16:22:50Z and dex of
+16:42:03Z (`docs/build_notes/BUILD1072_NOTES.md`, "Why"). `study_193_design.json` and `study_193_criterion.json` are
+the third commitment; the second is kept byte for byte as `study_193_design_2.json` and `study_193_criterion_2.json`,
+and the third names it under `replaces`, the first under it. What moved:
+
+| | second (1071) | third (1072) |
+|---|---|---|
+| the blind draw's `nothing_read` | recorded below 16,384, a tenth let through there | acts from 4,096 and lets no law through (`campaigns[0].draw_engine`); in 192, 550 laws that read nothing to 4,096 took 70% of the hours at 16,384 and none scores |
+| a let-through | drawn again at every size | lasts one size: a law the same gate holds again one size up stops there (`let_through_once`); a gate that holds nothing back is never spent; in 192, 50 laws let into 65,536 that way, none scoring |
+| the focus's campaigns and the dex read in | 174's gates | the same, built on the blind entry without its draw engine |
+| the folder's dex | every reading | none on fewer than three seeds (`dex_readings.seeds_at_least`), each counted under `held_back` |
+| R3 | a missing doubling scheduled at 1076 | at 1077, the plan's 1076 one number on |
+| R7 | D1 and D2 on every size a law ran | the same; a law the gate stops at 4,096 read to 4,096 (192 so read: D1 97%, D2 10%) |
+
+Unchanged: everything else of the second commitment, `starts_apart_twice` recording and holding nothing back (it let
+R2's law and 8 other scoring laws through in 192), and every bar.
+
+

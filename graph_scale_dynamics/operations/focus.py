@@ -346,7 +346,7 @@ def campaign_specs(repo, study: str, holder_campaign: str | None, found_plan: di
     base = json.loads((Path(tree) / "graph_scale_dynamics" / "resources" / "configs" / "campaign_engine_survey.json")
                       .read_text(encoding="utf-8"))
     base = SD.without_terms(design, base, log=lambda *_: None)
-    around = SD.campaign_spec(design, base, SD.entry_of(design, index), index)
+    around = SD.campaign_spec(design, base, SD.around_the_draw(SD.entry_of(design, index)), index)
     read_n = int(found_plan["neighbourhood"]["read_n"])
     seeds = int(design["ladder"]["seeds"])
     upto = [int(n) for n in design["ladder"]["deep"] if int(n) <= read_n]

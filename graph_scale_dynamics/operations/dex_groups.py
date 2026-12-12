@@ -842,7 +842,8 @@ PHASES = (("read", "read in"), ("verify", "verify"), ("class", "class"), ("zone"
 UNITS = {"read": "laws", "verify": "laws", "class": "laws read at N=16,384", "zone": "zones", "push": "central laws"}
 WHAT = {"read": "the dex's laws and zones taken into this folder, and how each is taken",
         "verify": "laws run here again and compared with the dex, chain by chain",
-        "class": "each law's eight starts read at N=4,096, then again at N=16,384 on one seed: a class is what holds at both",
+        "class": ("each law's eight starts read at N=4,096, then again at N=16,384 on the seeds the design asks: a "
+                  "class is what holds at both"),
         "zone": "each candidate zone searched, its couplings stepped and halved until its edges hold, or passed over",
         "push": "the central law of each mapped zone pushed to its N limit"}
 NOT_BEGUN, UNDER_WAY, PHASE_DONE = "not begun", "under way", "done"
@@ -939,14 +940,21 @@ def timeline(state: dict | None, check_phase: dict, now: str | None = None) -> l
                       zones_an_hour=zoned.get("zones_an_hour"), mapped=int(zones.get("mapped") or 0),
                       searched=int(zones.get("searched") or 0), passed_over=int(zones.get("passed_over") or 0),
                       zones_left=int(zones.get("left") or 0), searching=list(zoned.get("now") or []),
-                      said=zoned.get("said")))
+                      said=zoned.get("said"), in_no_zone=zoned.get("in_no_zone")))
     listed, ended = zone_pushes(state)
     push_began = next(iter(sorted(str(e["since"]) for e in listed + ended if e.get("since"))), None)
     push_ended = (_latest(e.get("ended_utc") for e in ended) or now) if zone_ended and not listed else None
-    out.append(_timed("push", names["push"], len(ended), len(ended) + len(listed), push_began, push_ended, None, now,
+    out.append(_timed("push", names["push"], len(ended), len(ended) + len(listed), push_began, push_ended,
+                      push_left(len(ended), len(listed), _between(push_began, now)), now,
                       to=sorted({int(e["until"]) for e in listed + ended if e.get("until")}),
                       on_the_list=len(listed)))
     return out
+
+
+def push_left(ended: int, listed: int, spent: float | None) -> float | None:
+    if not ended or not listed or not spent:
+        return None
+    return listed * float(spent) / ended
 
 
 def dexes_of(state: dict | None) -> list[dict]:
