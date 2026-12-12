@@ -189,6 +189,9 @@ made; a time without a Z is the operator's local time.
 * **The register and healing next** (2026-12-11 10:28: "personally I feel the proper extendable register + healing
   probe are whats most important in the near term"; "compressing the dex as much as possible feels very important"):
   `docs/agent/PLAN_1049.md`, 1050 to 1057.
+* **No reliance on old data** (2026-12-11 16:30, asked for dex 191 to read E4 and E5: "I rather stop neediong to
+  rely on old data ...."): 192's E4 and E5, read against dex 191, are left out; dex 191 had gone into the import
+  folder, "not a 100% sure", so E1 and E2 are not judged.
 * **Builds delivered as archives from the sandbox, the pull request the operator's** (2026-11-25 00:47: "I'll let you
   keep making builds here, and I'll approve the pull requests myself manually after having tested a build as delivered
   here in the next build archive please, and also, that roadmap with planned builds to work through all current open

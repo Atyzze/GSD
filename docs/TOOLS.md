@@ -548,6 +548,21 @@ from 1,024 on (d_s 1.01 of it at 1,024, 0.91 at 16,384). 50 s.
 
     python3 tools/seed_spread.py <unpacked bundle> [--certified] [--json <file>] [--rows <spreads.ndjson.gz>]
 
+## tools/own_space_healing.py
+
+The healing of a law's own space (1054, `graph_scale_dynamics/research/own_space_healing.py`,
+`gsd-own-space-healing-1`; the operator's file `docs/roadmap/measurements/measurement_register.md`, "The healing
+experiment"): a law's own end state and a damaged copy (scattered: 1 in 256 or 1 in 16 of its edges rewired; local:
+the edges inside a ball of whole shells holding 1 in 256 or 1 in 16 of the nodes taken out) each run on by the law on
+the same seed's streams, 250 sweeps and on to 2,500; ten readouts each time; the operator's five words per law, start,
+size and damage, each difference counted in the pooled seed spread of the two runs' ends. `known` runs the committed
+criterion's known answers (`own_space_healing_criterion_2.json`), `judge` reads them, `price` says what healing would
+cost on a dex's classed laws from what their moves cost and a reading's measured seconds. Recorded, no vote.
+
+    python3 tools/own_space_healing.py known --out runs.json [--engine rust] [--n 1024] [--case K1]
+    python3 tools/own_space_healing.py judge runs.json [--json judged.json]
+    python3 tools/own_space_healing.py price <dex> [--size 4096 --size 16384] [--seeds 3] [--read-seconds '{"4096": 8.0}']
+
 ## tools/graph_archive.py
 
 The graph archive (1051; `graph_scale_dynamics/artifact_store/graph_archive.py`, `gsd-graph-archive-1`, and

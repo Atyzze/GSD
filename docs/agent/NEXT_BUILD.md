@@ -1,40 +1,36 @@
-# The next build is 1054
+# The next build is 1055
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1054, 192 read whole if the bundle is in, else healing built
+## Where to begin: 1055, 192 read on the bundle of 14:38
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1049.md` whole**,
-`docs/build_notes/BUILD1049_NOTES.md` to `BUILD1053_NOTES.md`, `docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a
-shared repository. 871 to 1053 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to
+`docs/build_notes/BUILD1049_NOTES.md` to `BUILD1054_NOTES.md`, `docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a
+shared repository. 871 to 1054 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to
 1025 from `build-1025` as #103 (merged on 2026-12-09), 1026 to 1034 from `build-1034` as #104 (merged on 2026-12-10) and
-1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11); 1049 to 1053 went to the operator as their archives and
+1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11); 1049 to 1054 went to the operator as their archives and
 go up from `build-1060`, one commit a build. **Start from `main`**, not from an archive: an archive lacks what `main`
 holds beside it (`import/README.md`, the lessons and history of each push, the GitHub accounts in the notes). A build
 goes up as its own branch and pull request once its gate passes.
 
-**What is running** (the host as of 2026-12-11): study 192, the baseline, on 1049, whose push climbs again.
+**What is running** (the host as of 2026-12-11): study 192, the baseline, on 1049, whose push climbs again
+(S192-C3-G8794 reached 1,048,576 on the bundle of 14:38).
 
-**1051 to 1053 made**: the graph archive (`var/graphs`, `tools/graph_archive.py`); the seed spread beside each readout
-(`tools/seed_spread.py`) and a pushed law scored at the sizes its push ran; the course of a run, the twin starts' cheap
-metrics at each chunk's end (`docs/ARCHITECTURE.md`, "The graph archive", "The seed spread", "The course of a run").
+**1055**: 192 read on the operator's bundle `study_192_2026-12-11T14-38-20Z` and the folder's dex
+`dex_192_2026-12-11T14-56-19Z` (Transfer 1, 15:56), by the readers committed with each criterion
+(`tools/study_192_reading.py`, `tools/compression_prediction.py read`, `tools/density_reading.py`), each prediction
+said once in a reading page: C1 and C2 hold (57% of 14 zones told; +43 points); E3 and E7 hold; E6 fails (9.1% of the
+hour's core-hours in runs that gave their slot up, the bar 5%: the push's preemptions); D1 and D2 not yet (112
+finite-temperature and 84 zero-temperature laws after the cut, judged from 200 and 100; 96% and 7% rise so far); E1
+and E2 not judged (the operator, 16:30: dex 191 went into the import folder, not through the Dex page, so there was no
+upload to time); E4 and E5 left out by the operator's word ("I rather stop needing to rely on old data"). Then the
+class reader in shadow (the plan's 1055), and where healing runs (the fleet takes no healing job yet; its price is
+1054's).
 
-**1054**: the plan's builds keep their order, and one that waits on the operator's upload takes the next number once
-it is in. **If a bundle and the folder's dex of 192 on 1049 (12 hours or more) are in**: 192 read whole (the plan's
-1052: E1 to E7, E4 read and said; C1 and C2 once; D1 and D2), each prediction said once. **If not**: healing built
-and priced (the plan's 1054; `docs/roadmap/measurements/measurement_register.md`, "The healing experiment"; the
-operator's answers 3 and 4 in `PLAN_1049.md`): its contract and criterion committed before any reading; every start
-whose end state the law made and certified, lattice starts included, damaged scattered (1 in 256, 1 in 16 rewired)
-and local (a ball's edges taken out), each run on beside its undamaged copy on the same streams; the readouts counted in
-units of their seed spread at that size (1052's `seed_spread`); the five words; from archived graphs
-(`tools/graph_archive.py fill` keeps the older runs'); recorded, no vote. Done when its known answers read as
-committed in the sandbox at 1,024 and 4,096 and its price in core-hours is said.
-
-**The first message of a new session**: say in one sentence where the plan stands (1053 made; next healing built, or
-192 read whole if a bundle has come), then make the next build that waits on nothing; a bundle the operator sends is
-read first.
+**The first message of a new session**: say in one sentence where the plan stands (1054 made; next 192 read on the
+bundle of 14:38), then make the next build that waits on nothing; a bundle the operator sends is read first.
 
 ## The plan from 1049
 
@@ -49,8 +45,9 @@ the order it replaced. `docs/agent/PLAN_1042.md`: 1042 to 1048, made.
 | 1051 | **The graph archive beside the dex** | made |
 | 1052 | **The seed spread beside each readout**, and the score board at a push's sizes | made |
 | 1053 | **The course of a run**, the twin starts' cheap metrics at each chunk's end | made |
-| next | **192 read whole** on the next bundle: E1 to E7, C1 and C2, D1 and D2; until it is in, the builds that wait on nothing | each said once |
-| to 1060 | healing built; the class reader in shadow; healing read; the gates replayed; the fleet's order and Top; the frozen move; the handover | each row's own in `PLAN_1049.md` |
+| 1054 | **Healing of a law's own space, built and priced** | made |
+| next | **192 read** on the bundle of 14:38: E1 to E7, C1 and C2, D1 and D2 | each said once |
+| to 1060 | the class reader in shadow; healing read; the gates replayed; the fleet's order and Top; the frozen move; the handover | each row's own in `PLAN_1049.md` |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the

@@ -56,7 +56,8 @@ def test_no_name_belongs_to_two_entries_and_every_field_holds_a_known_value():
 def test_the_register_holds_the_operator_s_new_entries_without_a_vote():
     register = {e["name"]: e for e in R.load()["entries"]}
     assert register["seed spread"]["status"] == "built" and register["seed spread"]["since"] == 1052
-    assert register["healing of the law's own space"]["status"] == "planned"
+    assert register["healing of the law's own space"]["status"] == "built"
+    assert register["healing of the law's own space"]["since"] == 1054
     for name in ("seed spread", "healing of the law's own space", "the final graph's name"):
         assert register[name]["vote"] == "none", "a new entry gains a vote only by a criterion committed first"
 

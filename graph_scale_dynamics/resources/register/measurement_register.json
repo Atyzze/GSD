@@ -911,16 +911,21 @@
   {
    "name": "healing of the law's own space",
    "kind": "experiment",
-   "definition": "a start's certified end state damaged scattered or local and run on beside its undamaged twin on the same streams; restores, eases, frozen, spreads or collapses, each readout counted in seed spreads",
-   "reference": [],
+   "definition": "a law's own end state and a damaged copy of it (scattered: 1 in 256 or 1 in 16 of its edges rewired; local: the edges inside a ball holding 1 in 256 or 1 in 16 of the nodes taken out) each run on by the law on the same seed's streams, 250 sweeps and on to 2,500; ten readouts against the undamaged run in units of the two runs' pooled seed spread, the largest over the readouts read; the operator's five words (restores, eases, frozen, spreads, collapses) per law, start, size and damage, and by which length it restored. Recorded, no vote",
+   "reference": [
+    "graph_scale_dynamics/research/own_space_healing.py::run_start",
+    "graph_scale_dynamics/research/own_space_healing.py::word_of",
+    "graph_scale_dynamics/research/own_space_healing.py::damaged",
+    "graph_scale_dynamics/research/own_space_healing.py::price"
+   ],
    "values": [],
    "version": null,
    "calibration": null,
-   "criterion": null,
+   "criterion": "graph_scale_dynamics/resources/readings/own_space_healing_criterion.json (its known answers only; no law's word votes)",
    "vote": "none",
    "cost": "two continuations a damage, a start and a law",
    "since": 1054,
-   "status": "planned",
+   "status": "built",
    "directed": "needs a directed version",
    "on_a_graph": null,
    "lands": {}

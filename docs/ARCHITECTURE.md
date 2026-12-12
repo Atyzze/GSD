@@ -731,6 +731,20 @@ The envelope and the compact evidence carry `course`; the bundle's chain rows ca
 nodes (`IN_THE_BUNDLE_FROM`); the dex does not. Nothing in `scaleflow/` reads it, and the run's bytes are the run's
 without it. A seed's points cost 2% to 5% of its engine seconds from 4,096 to 65,536 nodes (1053's notes).
 
+## The healing of a law's own space (`research/own_space_healing.py`, 1054)
+
+A law's own end state and a damaged copy of it are each run on by the law as a declared start (the engine's given
+chain; the chain from empty held to no room, `work_rooms`), on the same seed and so on the same random streams: 250
+sweeps, then on to 2,500 from the short run's checkpoint (the long arm is the straight run of 2,500 to the byte). Damage
+is scattered (the mender screen's rewiring, 1 in 256 or 1 in 16 of the edges) or local (the edges inside a ball of whole
+shells around a node the seed draws, holding 1 in 256 or 1 in 16 of the nodes). Ten readouts are read at the start,
+at 250 and at 2,500 (mean degree, the largest component's share, triangles and squares per node, the mean curvature,
+the half-volume radius, the four probes). Over a law's seeds, each readout's difference between the damaged and the
+undamaged run is counted in the pooled seed spread of their ends, the largest over the readouts every seed read: the
+operator's words in the order collapses, frozen (only where the damage took something out), restores (within two),
+eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
+vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
+
 ## Retries (`observability/child_diagnostics.py`)
 
 No count cap: the third failure with the same `error_class` stops the job. `REFUSED_COMPUTE_BUDGET`, which nothing

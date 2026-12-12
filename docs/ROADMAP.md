@@ -299,8 +299,9 @@ roadmap tree** (`docs/roadmap/`, the operator's measurement register file its fi
 named by its hash, with its origin; a replay gives the same bytes on every engine; a register entry runs over it in
 one command; the dex names each archived graph. **Made, 1052: the seed spread beside each readout**, recorded only
 (`tools/seed_spread.py`), and a pushed law scored at the sizes its push ran. **Made, 1053: the course of a run**, the
-twin starts' cheap metrics at each chunk's end, 2% to 5% of a run's engine time. **Next**: 192 read whole once the
-operator's bundle is in (the plan's 1052); before it, healing built (the plan's 1054), taking the next number.
+twin starts' cheap metrics at each chunk's end, 2% to 5% of a run's engine time. **Made, 1054: healing of a law's own
+space built and priced** (`tools/own_space_healing.py`). **Next**: 192 read on the operator's bundle of 14:38 (the
+plan's 1052).
 
 **Made, 983: 971 to 982 repaired on the operator's four choices, and gated.** A confirmation counts what agreed, as
 970 counted it, and two records that disagree deny in either order; a dex is written in contract 3; the controller
