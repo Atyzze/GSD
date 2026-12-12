@@ -532,6 +532,19 @@ dex, from ten zones; `--with-trained` judges the rules' own laws too (83% of dex
     python3 tools/compression_prediction.py read <the dex of 192's folder> [--json <file>]
     python3 tools/compression_prediction.py freeze <dex> --rules 18 --write   # done once, at 1045: never again for 192
 
+## tools/density_reading.py
+
+Study 192's density prediction (1049; criterion `graph_scale_dynamics/resources/readings/study_192_density_criterion.json`,
+contract `gsd-density-criterion-1`). For each law of a blind campaign it reads its chain from empty's mean degree at each
+size (`tables/rung_readings`), keeps a law whose mean degree lies between 0.05 and 31.5 at three sizes or more, and takes
+its rise as the least-squares slope of mean degree on ln N over its mean; a law rises above 0.01. It counts the laws of
+each regime (`tables/laws`) first run before and after the cut (`tables/runs`), and judges D1 (at least 90% of the
+finite-temperature laws after the cut rise) and D2 (at most 20% of the zero-temperature ones) from 200 and 100 laws. On
+the bundle of 2026-12-11T09:22:44Z, before the cut: 808 of 841 finite-temperature laws rise (96%), 56 of 571
+zero-temperature (10%).
+
+    python3 tools/density_reading.py <bundle> [--json <file>]
+
 ## tools/early_gate.py
 
 The early gate replayed (1033, `graph_scale_dynamics/research/early_gate.py`, `gsd-early-gate-1`; the operator,

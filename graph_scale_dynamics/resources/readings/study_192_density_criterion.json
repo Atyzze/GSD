@@ -1,0 +1,23 @@
+{
+ "committed_before": "any law of study 192 first run after the bundle of 2026-12-11T09:22:44Z was read",
+ "committed_utc": "2026-12-11T10:44:26Z",
+ "contract": "gsd-density-criterion-1",
+ "cut_utc": "2026-12-11T09:22:44Z",
+ "finite_at_least": 0.9,
+ "least": {
+  "equilibrium": 200,
+  "zero_temperature": 100
+ },
+ "not_predicted": "how the rise depends on the law's terms, its beta or its locality; which zero-temperature laws rise and why; what a coupling that scales with ln N would hold",
+ "numbers_from": "the bundle of 2026-12-11T09:22:44Z, every law first run at or before the cut, read by the same tool before this file was committed: 808 of 841 finite-temperature laws rise (96%), 56 of 571 zero-temperature laws (10%)",
+ "passes": "when D1 and D2 hold on the first bundle that counts at least 200 finite-temperature and 100 zero-temperature laws first run after the cut; a bundle before that is a progress reading, each prediction said as not yet",
+ "predictions": {
+  "D1": "of the finite-temperature blind laws first run after the cut and counted, at least 90% rise",
+  "D2": "of the zero-temperature blind laws first run after the cut and counted, at most 20% rise"
+ },
+ "question": "Does a law free of N at a finite temperature hold its density as N grows? On the bundle of 2026-12-11T09:22:44Z the chain from empty of most finite-temperature blind laws rose in mean degree with ln N, as the count of places an edge can go grows with N, while most zero-temperature laws stayed flat. This commits that reading as a prediction on the laws the blind draw runs after it.",
+ "read_on": "a bundle's tables: each law of a blind campaign (study.json's campaigns, study_design.kind blind), its regime (tables/laws, zero_temperature or equilibrium), its first run (the earliest created_utc of tables/runs), and its chain from empty's mean degree at each size (tables/rung_readings, start empty); a law counts where that mean degree lies between 0.05 and 31.5 at three sizes or more; its rise is the least-squares slope of mean degree on ln N over its mean, and it rises above 0.01; read by tools/density_reading.py",
+ "study": "192",
+ "what_follows": "a pass: the next study's blind draw either leaves out finite temperature or gives such a law an edge term that scales with ln N, the operator's choice with the hours each costs; a failure of D1: the share named with the laws that hold their density, read for what they share; of D2: the zero-temperature laws that rise named and read the same way",
+ "zero_at_most": 0.2
+}

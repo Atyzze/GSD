@@ -101,26 +101,28 @@ def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
 def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None = None,
                 blobs: Path | None = None) -> dict | None:
     from graph_scale_dynamics.operations import ticks
+    from graph_scale_dynamics.operations import quiet_report
     held = focus.load(repo)
     may_rest = class_rest.may_rest(held)
+    bundling = quiet_report.holds_the_study(repo)
     for campaign in active:
         if is_engine_campaign(campaign["spec"]) or str(campaign["campaign_id"]) in may_rest:
             _completion(repo, log, campaign, may_rest)
-    woken = class_rest.wake_owed(repo, held)
+    woken = [] if bundling else class_rest.wake_owed(repo, held)
     if woken:
         log.write("campaigns_woken", campaigns=[c[:17] for c in woken])
-    extended = auto_extend.extend_if_all_finished(repo)
+    extended = None if bundling else auto_extend.extend_if_all_finished(repo)
     if extended:
         log.write("study_auto_extended", laws=extended["laws"], campaigns=sorted(extended["campaigns"]))
-    mapped = study_map.step(repo)
+    mapped = None if bundling else study_map.step(repo)
     if mapped and (mapped["added"] or mapped["entered"]):
         log.write("study_map", added=mapped["added"], entered=mapped["entered"], mapping=mapped["mapping"],
                   known=mapped["known"])
+    focused = None
     try:
-        focused = focus.step(repo)
+        focused = None if bundling else focus.step(repo)
     except (ValueError, KeyError, TypeError, IndexError) as exc:
         log.write("study_focus_failed", error=f"{type(exc).__name__}: {exc}"[:400])
-        focused = None
     if focused and focused["added"]:
         log.write("study_focus", law=focused["label"], stage=focused["stage"], added=focused["added"])
     pushed = ticks.run(repo, log, ticks.PUSH, lambda: push_ladder.tick(repo), event="push_ladder_failed",
@@ -132,8 +134,8 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
                          errors=paper_shadow.ERRORS)
     if on_paper and on_paper.get("differ"):
         log.write("paper_shadow", starts=on_paper["starts"], agree=on_paper["agree"], differ=on_paper["differ"])
-    scouted = ticks.run(repo, log, ticks.SCOUTS, lambda: scouts.tick(repo), event="scouts_failed",
-                        errors=scouts.ERRORS)
+    scouted = None if bundling else ticks.run(repo, log, ticks.SCOUTS, lambda: scouts.tick(repo),
+                                              event="scouts_failed", errors=scouts.ERRORS)
     if scouted:
         log.write("scouts", **{key: value for key, value in scouted.items() if isinstance(value, int)})
     from graph_scale_dynamics.operations import kept_runs

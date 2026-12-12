@@ -126,7 +126,7 @@ first half (two presses and a count dropped, the push and the controls named whe
 seed's memory (`push.ONE_PRICE`) and one push list (`push.listing`); 964 what nothing calls taken out; 965 the
 per-seed view reading the chain from empty; 966 the housekeeping (two dead tables and two tools out, the rest read
 and left with its reason); 967 no depth campaign, the push's step named for what it is, campaign where the pages said
-batch. What 929 to 970 made: `docs/WHERE_WE_ARE.md`, "What 800 to 970 changed"; in full, each build's notes. 968
+batch. What 929 to 970 made: `docs/HISTORY.md`, "What the builds made, 800 to 1048"; in full, each build's notes. 968
 wrote 187's third criterion and ran its reader dry on 186; 969 mended what stopped 187's first start; 187 runs on
 969; 970 is the handover; 971 to 984 judge nothing and move no criterion: 187 was read at 984, and its judging
 and the pass for what is said or made twice stand in the plan (987).
@@ -147,7 +147,7 @@ the search buying its points whole, studies 179 to 181. 913 to 917: the keepers 
 way of reading a named part, a class the words that hold at two sizes, study 183. 918 to 922: the register of
 zones, the pages that read it, a law's page in four tabs. 923 and 924: the planted control, the lattice law from
 damaged tori. 925: a push's room. 926: the keepers tested for mending. 927: what stopped study 183, mended; study
-184. 928: the handover. 929 to 970: `docs/WHERE_WE_ARE.md`, "What 800 to 970 changed".
+184. 928: the handover. 929 to 970: `docs/HISTORY.md`, "What the builds made, 800 to 1048".
 
 ## What was live
 

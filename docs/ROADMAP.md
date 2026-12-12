@@ -39,7 +39,8 @@ Each build's notes say in their first line whether it may be started for a pilot
 ## Questions for the operator
 
 Written here in plain words the turn a question is asked; it leaves when answered, the answer going to
-`docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
+`docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-12-11 11:26 ("all as advised"): the six
+decisions of `docs/agent/PLAN_1049.md`. Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
 Answered 2026-12-09 09:28 ("all as recommended", `docs/agent/PLAN_1026.md`): the class numbers in the order found,
@@ -305,8 +306,16 @@ it as our core functionality will be self validating afterwards"; and at 18:27, 
 * **The P0's last items** (`docs/agent/CERTIFIED_READINGS.md`): C9's trend panel; dex v4's whole end-of-run record per
   seed and sizing path, the rule in its manifest, its heal words; the raw values of refused seeds in the per-seed
   readings table; T1 pressed on the host.
+* **The jobs at the smallest sizes** (the bundle of 2026-12-11T09:22:44Z): at N=64 and 256, 33,678 jobs spent 16.4 of
+  their 20.9 wall-hours outside the chains, about 1.4 seconds a job for 0.05 to 0.07 seconds of chain.
 
 ## Planned builds, in order
+
+**The plan from 1049: `docs/agent/PLAN_1049.md`** (approved 2026-12-11 11:26), to the handover at 1060. **Made,
+1049: the push climbs again.** It reads the size it ran itself with its law's base block read where its kept seeds
+ran, and says why it waits; a press stamps its time; the pages show times in the browser's zone; the fleet's last
+hour left Home; a bundle holds the focus while it is made; 192's density prediction committed. **Next, 1050**: the
+roadmap tree (`docs/roadmap/`, the operator's measurement register file its first) and the register as one list.
 
 **Made, 983: 971 to 982 repaired on the operator's four choices, and gated.** A confirmation counts what agreed, as
 970 counted it, and two records that disagree deny in either order; a dex is written in contract 3; the controller

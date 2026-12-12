@@ -12,8 +12,7 @@ from graph_scale_dynamics.services.api import focus_route, gate_route, selection
 from graph_scale_dynamics.services.api import dashboard_limit
 
 PREFIXES = (["api", "structure"], ["api", "gate"], ["api", "study-bundles"], ["api", "runtime-imports"],
-            ["api", "curves"], ["api", "focus"], ["api", "selection-ladder"], ["api", "study-hours"], ["api", "names"],
-            ["api", "fleet-order"])
+            ["api", "curves"], ["api", "focus"], ["api", "selection-ladder"], ["api", "study-hours"], ["api", "names"])
 BLOBS_ROOT = None
 CURVES_MAX_BYTES = 64 * 1024 * 1024
 
@@ -174,19 +173,6 @@ def names(repo) -> dict:
                      "folder wrote is drawn as the name of the law it stands for")}
 
 
-def fleet_order_now(repo, hours: float = 1.0, *, now: str | None = None) -> dict:
-    from datetime import datetime, timedelta, timezone
-    from graph_scale_dynamics.observability import fleet_order as F
-    from graph_scale_dynamics.operations import rows
-    from graph_scale_dynamics.domain.model import utc_now
-    until = now or utc_now()
-    since = (datetime.strptime(until[:19] + "Z", F.UTC).replace(tzinfo=timezone.utc)
-             - timedelta(hours=float(hours))).strftime(F.UTC)
-    parts = F.parts_of([{"campaign_id": c["campaign_id"], "study_design": (c.get("spec") or {}).get("study_design")}
-                        for c in repo.all_campaigns()])
-    return F.reading(rows.runs(repo, since=since), parts, until=until, hours=hours)
-
-
 def get(handler, db_path: str, parts: list[str]) -> None:
     try:
         return _get(handler, db_path, parts)
@@ -200,11 +186,6 @@ def _get(handler, db_path: str, parts: list[str]) -> None:
             with Repo(db_path) as repo:
                 return names(repo)
         return handler._json(dashboard_limit.cached(handler, ("names", db_path), compute))
-    if parts[1] == "fleet-order":
-        def order() -> dict:
-            with Repo(db_path) as repo:
-                return fleet_order_now(repo)
-        return handler._json(dashboard_limit.cached(handler, ("fleet-order", db_path), order))
     if parts[1] == "study-bundles":
         return handler._json({"error": "use POST /api/study-bundles/delete"}, 405)
     if parts[1] == "gate":
