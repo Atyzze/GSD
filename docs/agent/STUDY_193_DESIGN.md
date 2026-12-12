@@ -182,3 +182,25 @@ adjusted at 12:19). Decision 3 stays as taken at 1066: recorded only.
 At 12:27 ("lets make the blind draw just 1 campaign instead of 4, and set it to 10k laws, it feels cleaner"): the
 blind draw is one campaign of 10,000 laws on one new search seed, in place of four batches of 2,500 on four, the grid,
 the starts, the gates and the total unchanged; committed with the rest at 1071.
+
+## Committed again at 1071
+
+`graph_scale_dynamics/resources/readings/study_193_design.json` and `study_193_criterion.json` are the second
+commitment (criterion committed 2026-12-12T13:57:42Z on the design's sha256 `8f73acfb...`); the first is kept byte for
+byte as `study_193_design_1.json` and `study_193_criterion_1.json`, and the second names it under `replaces`. What
+moved, each by the operator's word:
+
+| | first (1066) | second (1071) |
+|---|---|---|
+| the blind draw | four campaigns of 2,500 laws, four search seeds | one campaign of 10,000 laws, one new search seed (12:27) |
+| the classify step's read at 16,384 | one seed | three seeds (`focus_plan.search.second_seeds`; 10:24) |
+| central and pushed laws | three seeds | six on every class's central law from 1,024, its healing on six, and on a pushed law from 4,096 (`focus_plan.search.six`; 10:24, decision 4 as advised) |
+| healing's summary | its words and the worst standardized gap | beside them the damage put, the worst probe, its absolute gap and pooled spread, the largest component's share whole and damaged, the edges removed and added (decision 2) |
+| R2 | read wherever the law reached 65,536 | the law pushed by the design to 65,536 once read in (`focus_plan.search.push_first`) |
+| R3 | its cells run again at twice their moves | the same through 16,384; a cell short of its doubling scheduled at 1076 apart from every primary run |
+| R7 | D1, D2 and E7 judged | D1 and D2 judged; E7 scored and shown, in observation |
+
+Unchanged: the grid, the starts, the ladder, the budgets, the gates, the score, the run-length floor from 1,024, the
+dex read in at the start (the newest, of 10:31Z, or one the operator sends after it) and every law of it read again to
+16,384, the last doubling recorded and acting nowhere.
+

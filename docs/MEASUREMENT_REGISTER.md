@@ -69,7 +69,7 @@ What every class's central law must hold (1058, the operator, 2026-12-11 17:49):
 
 | Name | Sizes | Seeds | Version | From |
 | --- | --- | --- | --- | --- |
-| healing of the law's own space | 1,024, 4,096, 16,384 | 3 | `gsd-own-space-healing-1+own_space_healing_criterion_3` | every start whose end state the law made (an accepted move) and certified, its final graph from the graph archive, or its run again to the bit where the archive does not hold it |
+| healing of the law's own space | 1,024, 4,096, 16,384 | 6 | `gsd-own-space-healing-1+own_space_healing_criterion_3` | every start whose end state the law made (an accepted move) and certified, its final graph from the graph archive, or its run again to the bit where the archive does not hold it |
 
 ## How each entry stands to a dex's records
 
@@ -113,7 +113,7 @@ How an entry stands to a dex's records (1070, the operator, 2026-12-12 10:24: "G
 | mender screen | not of a dex record |  |  | an experiment of its own laws, outside the dex |
 | healing screen | not of a dex record |  |  | an experiment of its own laws, outside the dex |
 | healing, longer and larger | not of a dex record |  |  | an experiment of its own laws, outside the dex |
-| healing of the law's own space | of central laws | `gsd-own-space-healing-1+own_space_healing_criterion_3` | 3 |  |
+| healing of the law's own space | of central laws | `gsd-own-space-healing-1+own_space_healing_criterion_3` | 6 |  |
 | replay with dense recording | not of a dex record |  |  | proposed, not built |
 
 The Dex page's steps, drawn from this file: import → re-run → classify → bounds → push → heal → dex written.

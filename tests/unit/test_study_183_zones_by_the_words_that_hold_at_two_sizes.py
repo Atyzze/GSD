@@ -155,7 +155,7 @@ def _second_state():
             "dex_groups": {"zones": []}, "campaigns": {"E": "10"}}
 
 
-def test_every_law_not_parked_is_read_at_the_second_size_on_one_seed_and_the_keepers_after(monkeypatch):
+def test_every_law_not_parked_is_read_at_the_second_size_on_three_seeds_and_the_keepers_after(monkeypatch):
     conds = {"change": _found(bcc="kept", cubic="another"), "line": _found(given="a line"),
              "keep1": _found(bcc="kept"), "keep2": _found(square="kept"), "keep3": _found(fcc="kept")}
     repo = _Flags(dex_conditions=json.dumps(conds))
@@ -169,7 +169,8 @@ def test_every_law_not_parked_is_read_at_the_second_size_on_one_seed_and_the_kee
     state = _second_state()
     assert dex_groups.second_size(repo, dict(state, plan={"search": {"scheme": "915"}})) is None, "915 has no second size"
     first = dex_groups.second_size(repo, state)
-    assert bought == [("change", 16384, 1), ("line", 16384, 1)], "the laws not parked by their words at 4,096, one seed"
+    assert bought == [("change", 16384, 3), ("line", 16384, 3)], (
+        "the laws not parked by their words at 4,096, three seeds (1071: no reading on fewer than three)")
     assert (first["wanted"], first["read"], first["waiting"], first["changed"]) == (2, 0, 2, 0)
     read["change"] = {"n": 16384, "read": True, "states": {"bcc": "kept", "cubic": "kept"}}
     second = dex_groups.second_size(repo, state)
@@ -186,7 +187,7 @@ def test_every_law_not_parked_is_read_at_the_second_size_on_one_seed_and_the_kee
     said = state["dex_groups"]["second"]
     assert said["done_utc"] and said["gave_up"] == {"line": held["line"]["above"]["why"]}
     assert (said["starts_read"], said["starts_unsettled"]) == (2, 1)
-    assert "1 of 2 laws not parked read at N=16,384 on 1 seed" in said["said"] and "1 not read in time" in said["said"]
+    assert "1 of 2 laws not parked read at N=16,384 on 3 seeds" in said["said"] and "1 not read in time" in said["said"]
     assert len(bought) == 2, "no keeper is bought before the zoning has begun"
     monkeypatch.setattr(dex_groups, "hours_since", lambda utc: 0.1)
     dex_groups.second_size(repo, state, keepers=True)

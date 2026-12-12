@@ -302,7 +302,9 @@ where a run ends**, and the push's three mends (a refusal stands against every p
 held for memory asks no slot; a queued twin elsewhere makes room). **Made, 1070: the import folder reads itself**
 (no tick or button; a file taken out let go, put back taken again, replaced read anew; a study bundle's every law)
 **and the register's contract 4** (every entry of a dex record versioned, with its requirement; the Dex page's steps
-drawn from it). Next: three seeds or no reading, 193 committed again and started (1071); the Dex page's
+drawn from it). **Made, 1071: 193 committed again** (one blind campaign of 10,000; three seeds to classify, six on
+central and pushed laws; healing keeping what tells size from tolerance; R2's law pushed by the design; E7 in
+observation), to be started at the operator's word. Next: the Dex page's
 strip (1072) and made fast (1073); 193's first bundle (1074); the healing cases repeated (1075); R3 (1076); scale and
 replication, 192 closed (1077); 194's design (1078); the frozen move and the clean (1079); the handover (1080).
 

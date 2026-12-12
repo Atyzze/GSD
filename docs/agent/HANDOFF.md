@@ -1,19 +1,22 @@
-# Handoff: the state of GSD at build 1070
+# Handoff: the state of GSD at build 1071
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-12: study 192, the
 clean study, the baseline, on 1067 on the host since 08:22Z, dex `dex_191_2026-12-10T22-17-49Z` read into it; healing
-asked of every class's central law and filled in by the folder since 1059; 1070 made; the road to 1080 is
+asked of every class's central law and filled in by the folder since 1059; 1071 made, 193 ready; the road to 1080 is
 `docs/agent/PLAN_1068.md`, confirmed by the operator at 11:09 on the 12th and adjusted at 12:19).
 Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## At 1070, first
+## At 1071, first
 
 - **What runs**: study 192, the baseline, on the host on 1067, 1068 to be applied; its bundle of 08:54Z and dex of
   08:41Z read at 1068 (`docs/build_notes/BUILD1068_NOTES.md`), its dex of 10:31Z the newest. **Study 193 is committed
-  and not started**; it is committed again at 1071 on 192's newest dex and bundle, rehearsed in an isolated folder,
-  then started (`docs/agent/PLAN_1068.md`, as adjusted at 12:19).
+  again at 1071 and not started** (its first commitment of 1066 kept): it starts at the operator's word, the dex of
+  10:31Z alone in its import folder (`docs/agent/STUDY_193_DESIGN.md`, "Committed again at 1071").
+- **What 1071 made**: 193's design and criterion committed again; the push's seeds by the design
+  (`push_ladder.seeds_at`), R2's law pushed by it (`push_ladder.design_pushes`); classify on three seeds; healing on
+  six, its summary keeping what tells size from tolerance (`own_space_screen.KEPT`); E7 scored, not judged.
 - **What 1069 and 1070 made**: a run asks its law's floor where its certificate passes or it ends at its ceiling on
   a pass (`one_shot.run_one_shot(floor_now=...)`, `run_length_floor.floor_now`), and the push's three mends (1069);
   the import folder reads itself (`imports.settle`, from the controller's dex pass and a study's start), and the
@@ -139,7 +142,7 @@ set behind (1065). Study 193 is committed and not started: 192's draw on new see
 campaigns' `limits`, dex 192 in its import folder, R1 to R7 read by `tools/study_193_reading.py`; decisions 3 and 4
 taken by their other option (1066). A law the operator pushed takes slots within seconds as a press does, and a law
 the push ended is reopened when pushed again (1068); a run reads its law's floor where it ends, and a refusal stands
-against every push but the operator's own (1069); the import folder reads itself (1070). A study is a number
+against every push but the operator's own (1069); the import folder reads itself (1070); 193 committed again (1071). A study is a number
 (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
@@ -151,10 +154,9 @@ E6 fails (12.7%), E7 misses 2; 37 of 69 central laws hold healing at all three s
 bundle `study_191_2026-12-10T20-25-03Z` read at 1042, its folder kept only until the operator removes it. 190, 188 and
 187 stopped (187's folder kept); 189 on 998.
 
-**The plan from here: `docs/agent/PLAN_1068.md`**, confirmed at 11:09 on the 12th and adjusted at 12:19: three seeds
-or no reading with 193 committed again and started (1071), the Dex page's strip (1072) and made fast (1073), 193's
-first bundle (1074), the healing cases repeated (1075), R3 (1076), scale and replication with 192 closed (1077),
-194's design (1078), the frozen move and the clean (1079), the handover (1080). `docs/agent/PLAN_1061.md`: 1061 to 1067, made. The plans before it, as made: `docs/agent/PLAN_1060.md`,
+**The plan from here: `docs/agent/PLAN_1068.md`**, confirmed at 11:09 on the 12th and adjusted at 12:19: 193
+started at the operator's word, then the Dex page's strip (1072) and made fast (1073), 193's first bundle (1074), the
+healing cases repeated (1075), R3 (1076), scale and replication with 192 closed (1077), 194's design (1078), the frozen move and the clean (1079), the handover (1080). `docs/agent/PLAN_1061.md`: 1061 to 1067, made. The plans before it, as made: `docs/agent/PLAN_1060.md`,
 `docs/agent/PLAN_1049.md` (1049 to 1060), `docs/agent/PLAN_1048.md`, `docs/agent/PLAN_1042.md` (1042 to 1048),
 `PLAN_1040.md`, `PLAN_1035.md`, `PLAN_DASHBOARD.md` (1035 to 1039), `PLAN_1031.md`, `PLAN_1026.md`, `PLAN_1016.md`.
 
@@ -169,8 +171,8 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where things stand (1070 made, the plan to 1080
-confirmed and adjusted), then the next build of `docs/agent/PLAN_1068.md` (`docs/agent/NEXT_BUILD.md`).
+**The first message of a new session**: one sentence on where things stand (1071 made, 193 ready or started, the plan
+to 1080 confirmed and adjusted), then the next build of `docs/agent/PLAN_1068.md` (`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 

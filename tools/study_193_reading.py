@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-CONTRACT = "gsd-study-193-reading-2"
+CONTRACT = "gsd-study-193-reading-3"
 STUDY = "193"
 CRITERION = "graph_scale_dynamics/resources/readings/study_193_criterion.json"
 DENSITY = "graph_scale_dynamics/resources/readings/study_192_density_criterion.json"
@@ -284,9 +284,9 @@ def r7(root: Path, study: dict) -> dict:
     verdicts = DR.verdicts(DR.counted(DR.laws_of(root)), criterion)
     seventh, _gate = R192.e7(root, study)
     word = {"holds": True, "fails": False}
-    held = [word.get(verdicts[name]["verdict"]) for name in ("D1", "D2")] + [seventh["holds"]]
+    held = [word.get(verdicts[name]["verdict"]) for name in ("D1", "D2")]
     said = "; ".join([f"{name} {verdicts[name]['verdict']}: {verdicts[name]['said']}" for name in ("D1", "D2")]
-                     + [f"E7 {seventh['read']}"])
+                     + [f"E7, scored and not judged ({'holds' if seventh['holds'] else 'misses' if seventh['holds'] is False else 'not read'}): {seventh['read']}"])
     return _judge(None if None in held else all(held), said)
 
 
