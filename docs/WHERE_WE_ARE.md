@@ -1,4 +1,4 @@
-# Where we are, at build 1054
+# Where we are, at build 1055
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -67,14 +67,15 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
    on); a pushed law scored at its push's sizes; the course of a run at each chunk's end, 2% to 5% of a run's engine
    time; healing of a law's own space, its known answers committed first, priced on your dex of 14:56 at 240 core-hours
    at 4,096 and 609 at 16,384, nearly all of it the four probes.
-3. **Next** (`docs/agent/PLAN_1049.md`): 192 read on your bundle of 14:38 (C1, C2, E3, E7 hold; E6 fails on the push's
-   preemptions; D1 and D2 on course, judged on a later bundle; E4 and E5 left out by your word of 16:30), the class
-   reader in shadow, healing read, the gates replayed, the fleet's order and Top, the frozen move, the handover (1060).
+3. **1055, made**: 192 read on your bundle of 14:38 (`docs/agent/STUDY_192_READING.md`): C1, C2, E3, E7 hold; E6 fails
+   on the push's preemptions; D1 and D2 on course, judged on a later bundle; E4 and E5 left out by your word of 16:30.
+   **Next** (`docs/agent/PLAN_1049.md`): healing on the fleet, the class reader in shadow, healing read, the gates
+   replayed, the fleet's order and Top, the frozen move, the handover (1060).
    What 800 to 1048 made: `docs/HISTORY.md`, "What the builds made, 800 to 1048".
 
 ## The decision in front of you
 
-1. **Yours now**: apply 1049 to 192's folder and restart (1050 to 1054 can follow at the next restart; from 1051 on
+1. **Yours now**: apply 1049 to 192's folder and restart (1050 to 1055 can follow at the next restart; from 1051 on
    the pushed laws' graphs are kept); send a bundle and the folder's dex once it has run 12 hours or more. **Answered at 11:26 on the 11th**: the six decisions of `docs/agent/PLAN_1049.md`, all as advised.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.

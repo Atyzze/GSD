@@ -1,36 +1,32 @@
-# The next build is 1055
+# The next build is 1056
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1055, 192 read on the bundle of 14:38
+## Where to begin: 1056, healing on the fleet
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1049.md` whole**,
-`docs/build_notes/BUILD1049_NOTES.md` to `BUILD1054_NOTES.md`, `docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a
-shared repository. 871 to 1054 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to
-1025 from `build-1025` as #103 (merged on 2026-12-09), 1026 to 1034 from `build-1034` as #104 (merged on 2026-12-10) and
-1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11); 1049 to 1054 went to the operator as their archives and
-go up from `build-1060`, one commit a build. **Start from `main`**, not from an archive: an archive lacks what `main`
-holds beside it (`import/README.md`, the lessons and history of each push, the GitHub accounts in the notes). A build
-goes up as its own branch and pull request once its gate passes.
+`docs/build_notes/BUILD1049_NOTES.md` to `BUILD1055_NOTES.md`, `docs/agent/STUDY_192_READING.md`,
+`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1055 are made and go on `main` by pull
+request: 997 to 1016 from `build-1016` as #102, 1017 to 1025 from `build-1025` as #103 (merged on 2026-12-09), 1026 to
+1034 from `build-1034` as #104 (merged on 2026-12-10) and 1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11);
+1049 to 1055 went to the operator as their archives and go up from `build-1060`, one commit a build. **Start from
+`main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and history
+of each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its gate
+passes.
 
-**What is running** (the host as of 2026-12-11): study 192, the baseline, on 1049, whose push climbs again
-(S192-C3-G8794 reached 1,048,576 on the bundle of 14:38).
+**What is running** (the host as of 2026-12-11): study 192, the baseline, on 1049, whose push climbs again.
 
-**1055**: 192 read on the operator's bundle `study_192_2026-12-11T14-38-20Z` and the folder's dex
-`dex_192_2026-12-11T14-56-19Z` (Transfer 1, 15:56), by the readers committed with each criterion
-(`tools/study_192_reading.py`, `tools/compression_prediction.py read`, `tools/density_reading.py`), each prediction
-said once in a reading page: C1 and C2 hold (57% of 14 zones told; +43 points); E3 and E7 hold; E6 fails (9.1% of the
-hour's core-hours in runs that gave their slot up, the bar 5%: the push's preemptions); D1 and D2 not yet (112
-finite-temperature and 84 zero-temperature laws after the cut, judged from 200 and 100; 96% and 7% rise so far); E1
-and E2 not judged (the operator, 16:30: dex 191 went into the import folder, not through the Dex page, so there was no
-upload to time); E4 and E5 left out by the operator's word ("I rather stop needing to rely on old data"). Then the
-class reader in shadow (the plan's 1055), and where healing runs (the fleet takes no healing job yet; its price is
-1054's).
+**1056**: the healing of a law's own space (1054's harness, its known answers held) run by the fleet, from the graph
+archive, so the host reads it: as advised to the operator at 1054, each class's central law first, every start whose
+certified end state it made, three seeds, the four probes read only at the long arm's end (about 20 core-hours at
+4,096 and 58 at 16,384 on the dex of 14:56), the words kept per law, start, size and damage and in the dex per class
+as shares; no vote. The operator's answer decides what is built; until it comes, the class reader in shadow (the
+plan's 1055) waits on nothing. D1 and D2 are judged on the next bundle that holds 200 and 100 laws after the cut.
 
-**The first message of a new session**: say in one sentence where the plan stands (1054 made; next 192 read on the
-bundle of 14:38), then make the next build that waits on nothing; a bundle the operator sends is read first.
+**The first message of a new session**: say in one sentence where the plan stands (1055 made; next healing on the
+fleet), then make the next build that waits on nothing; a bundle the operator sends is read first.
 
 ## The plan from 1049
 
@@ -46,7 +42,8 @@ the order it replaced. `docs/agent/PLAN_1042.md`: 1042 to 1048, made.
 | 1052 | **The seed spread beside each readout**, and the score board at a push's sizes | made |
 | 1053 | **The course of a run**, the twin starts' cheap metrics at each chunk's end | made |
 | 1054 | **Healing of a law's own space, built and priced** | made |
-| next | **192 read** on the bundle of 14:38: E1 to E7, C1 and C2, D1 and D2 | each said once |
+| 1055 | **192 read** on the bundle of 14:38: C1, C2, E3, E7 hold; E6 fails; D1, D2 not yet | made |
+| next | **Healing on the fleet**, each class's central law first | its words per class |
 | to 1060 | the class reader in shadow; healing read; the gates replayed; the fleet's order and Top; the frozen move; the handover | each row's own in `PLAN_1049.md` |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only

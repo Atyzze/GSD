@@ -1,0 +1,373 @@
+{
+ "contract": "gsd-study-192-reading-1",
+ "bundle": "study_192_2026-12-11T14-38-20Z",
+ "dex": "dex_192_2026-12-11T14-56-19Z",
+ "made_on": 1049,
+ "transfer": "2026-12-11 15:56, the operator's first transfer of the plan from 1049",
+ "E": {
+  "contract": "gsd-study-192-reading-1",
+  "bundle": "study_192_2026-12-11T14-38-20Z",
+  "study": "192",
+  "build_number": 1049,
+  "built_utc": "2026-12-11T14:38:20Z",
+  "judged": true,
+  "said": null,
+  "uploads": [],
+  "found_by_itself": null,
+  "early_gate": {
+   "key": "256 and 1024 in its term set",
+   "hits": 50,
+   "agree": 1.0,
+   "laws": 2182,
+   "patterns": 1247,
+   "held": 12,
+   "held_share": 0.005499541704857928,
+   "held_seconds": 523.7,
+   "seconds": 362548.0,
+   "spared": 0.0014445760604768687,
+   "misses": 0,
+   "missed_classes": 0,
+   "hidden_words": 0
+  },
+  "predictions": {
+   "E1": {
+    "holds": false,
+    "read": "4 blind campaigns; 1 dex read in, 1 of them never uploaded, 1 before the first upload; 1 dex campaigns, 1 made before the first upload (nothing uploaded yet)"
+   },
+   "E2": {
+    "holds": null,
+    "read": "no dex uploaded yet"
+   },
+   "E3": {
+    "holds": true,
+    "read": "dex_191_2026-12-10T22-17-49Z read in as recorded"
+   },
+   "E4": {
+    "holds": null,
+    "read": "the bundle's folder and dex 191 are needed: a folder or archive and --uploaded"
+   },
+   "E5": {
+    "holds": null,
+    "read": "the folder's dex and dex 191 are needed: --dex and --uploaded"
+   },
+   "E6": {
+    "holds": false,
+    "read": "0 whole minutes of the hour before the bundle (2026-12-11T13:38:20Z to 2026-12-11T14:38:20Z) with a run queued and none running; 0 s in all, each gap between two runs counted; 14.71 of 162.0 core-hours in runs that gave their slot up (9.1%, the bar 5.0%), the most their preemption lost"
+   },
+   "E7": {
+    "holds": true,
+    "read": "2,182 of the folder's own laws read at N=1,024 and 4,096; the chosen setting would have held 12 (0% of the hours at 4,096 and above) and missed 0; measured only, it held none"
+   }
+  }
+ },
+ "D": {
+  "after": {
+   "equilibrium": {
+    "laws": 112,
+    "rising": 107,
+    "share": 0.9554
+   },
+   "zero_temperature": {
+    "laws": 84,
+    "rising": 6,
+    "share": 0.0714
+   }
+  },
+  "before": {
+   "equilibrium": {
+    "laws": 843,
+    "rising": 810,
+    "share": 0.9609
+   },
+   "zero_temperature": {
+    "laws": 572,
+    "rising": 57,
+    "share": 0.0997
+   }
+  },
+  "contract": "gsd-density-criterion-1",
+  "cut_utc": "2026-12-11T09:22:44Z",
+  "verdicts": {
+   "D1": {
+    "said": "112 finite-temperature and 84 zero-temperature laws read after the cut: judged from 200 and 100",
+    "verdict": "not yet"
+   },
+   "D2": {
+    "said": "112 finite-temperature and 84 zero-temperature laws read after the cut: judged from 200 and 100",
+    "verdict": "not yet"
+   }
+  }
+ },
+ "C": {
+  "contract": "gsd-behaviour-rules-judged-1",
+  "rules": 18,
+  "source": "dex_191_2026-12-10T22-17-49Z",
+  "laws": 19,
+  "known": 14,
+  "new": 5,
+  "new_zones": 5,
+  "zones": 14,
+  "unseen_terms": 0,
+  "told": 0.5714,
+  "told_by_zone": 0.5714,
+  "common_by_zone": 0.1429,
+  "common": "B1",
+  "with_trained": false,
+  "rows": [
+   {
+    "law": "0f74a528441fe633aabd6610ae72c4e5c3377e0f881a43f41a49e687d7cafdf4",
+    "class": "C6",
+    "zone": "11",
+    "central": false,
+    "agrees_with": [
+     "B13"
+    ],
+    "told": "B6",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "1819cbbd3c55026892d8a17db8e72578118b4ba82e722eb59c6c98e5fee20d76",
+    "class": "C8",
+    "zone": "17",
+    "central": false,
+    "agrees_with": [
+     "B2"
+    ],
+    "told": "B5",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "23b6e2e423c7003140b8c2ce3e430e3385ecdd8d1836d9d9e05dd832342f5b81",
+    "class": "C9",
+    "zone": "18",
+    "central": false,
+    "agrees_with": [
+     "B5"
+    ],
+    "told": "B5",
+    "right": true,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "2c10f276aef21e27d24699821c4b8af6dcf681efbf133971ab8868e6fbc8c1ed",
+    "class": "C7",
+    "zone": "12",
+    "central": false,
+    "agrees_with": [
+     "B7"
+    ],
+    "told": "B7",
+    "right": true,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "2d87fd916fbd38d653205083aa4e2f84d428fa97c7b4003bf7d6f02d4ac06724",
+    "class": "C67",
+    "zone": "379",
+    "central": false,
+    "agrees_with": [],
+    "told": "B5",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "3d4edd55b4b282f3eba22a47d5962c7d89b9d708f7695b0f7118d3576faa51c7",
+    "class": "C63",
+    "zone": "364",
+    "central": false,
+    "agrees_with": [],
+    "told": "B20",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "4551b7855ae66e3fefe4ccc2184e6736eea5b2e8a311ab06226db25355eb9ab9",
+    "class": "C9",
+    "zone": "120",
+    "central": true,
+    "agrees_with": [
+     "B5"
+    ],
+    "told": "B18",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "5ec20ec166fcc8ee021ed7ae7c574775a41099e3302edfeefff9f014ffca0b02",
+    "class": "C5",
+    "zone": "10",
+    "central": false,
+    "agrees_with": [
+     "B8"
+    ],
+    "told": "B8",
+    "right": true,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "6360c020854a733add51827baac273463046760d7c595084d353d3508f849491",
+    "class": "C3",
+    "zone": "7",
+    "central": false,
+    "agrees_with": [
+     "B1"
+    ],
+    "told": "B1",
+    "right": true,
+    "common_right": true,
+    "unseen_terms": []
+   },
+   {
+    "law": "646a89c91a12030698b2847c88134a466f991fd1d23859af8c108d762b6f9f1f",
+    "class": "C3",
+    "zone": "21",
+    "central": false,
+    "agrees_with": [
+     "B1"
+    ],
+    "told": "B1",
+    "right": true,
+    "common_right": true,
+    "unseen_terms": []
+   },
+   {
+    "law": "732b5f83771b581f9ba5e361c546099e379afd233a0488f02bf92d5040524ac7",
+    "class": "C5",
+    "zone": "13",
+    "central": false,
+    "agrees_with": [
+     "B8"
+    ],
+    "told": "B7",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "88e4e8b2d02ace1d942f63d77ef012b7a9bba9f25370bdcbd0625b742e96bbf7",
+    "class": "C7",
+    "zone": "15",
+    "central": false,
+    "agrees_with": [
+     "B7"
+    ],
+    "told": "B7",
+    "right": true,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "8d10c456469e5172ff7abec13e51793b87bc3898a7963aaad01e3cd1748ceeac",
+    "class": "C9",
+    "zone": "109",
+    "central": true,
+    "agrees_with": [
+     "B5"
+    ],
+    "told": "B5",
+    "right": true,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "8ff3bc3e1c03099448b0d3d058688043f6a4e5cfd3960ea02c7052e7ed987783",
+    "class": "C10",
+    "zone": "20",
+    "central": false,
+    "agrees_with": [],
+    "told": "B5",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "9634291184706e4ea28e9e53d9a077f97782ce0789e707b48c0e906d0a71863b",
+    "class": "C1",
+    "zone": "2",
+    "central": false,
+    "agrees_with": [],
+    "told": "B6",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "a4b2777f7e66a6bc52e67dc47d5ac5f6abba15464719628f2a33482f3838d76e",
+    "class": "C2",
+    "zone": "4",
+    "central": false,
+    "agrees_with": [
+     "B12",
+     "B17"
+    ],
+    "told": "B20",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "ad276c49d94e3e98e5da9f7eb930b1a090d131e060eda1980b8769a5547e5881",
+    "class": "C9",
+    "zone": "37",
+    "central": false,
+    "agrees_with": [
+     "B5"
+    ],
+    "told": "B5",
+    "right": true,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "d083b4a11fd4b217ff08b991c7e756fb6fbec5a7bb275d9ca1f1c0107fe2bac4",
+    "class": "C4",
+    "zone": "9",
+    "central": false,
+    "agrees_with": [],
+    "told": "B20",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   },
+   {
+    "law": "ed898430a1ffed4af44e42c8a5efdc968581d9881b260b7dcf5aeb8f01cc6157",
+    "class": "C6",
+    "zone": "16",
+    "central": false,
+    "agrees_with": [
+     "B13"
+    ],
+    "told": "B5",
+    "right": false,
+    "common_right": false,
+    "unseen_terms": []
+   }
+  ],
+  "verdicts": {
+   "C1": {
+    "verdict": "holds",
+    "said": "57% of 14 zones told (the floor 35%)"
+   },
+   "C2": {
+    "verdict": "holds",
+    "said": "57% against 14% for the most common behaviour alone (+43 points, the bar 15)"
+   }
+  }
+ },
+ "not_judged": {
+  "E1": "the operator, 16:30: dex 191 went into the import folder ('not a 100% sure'), not through the Dex page: no upload was made for E1 to find, and neither bundle holds one",
+  "E2": "the same: no upload to time",
+  "E4": "left out: read against dex 191, and the operator, 16:30: 'I rather stop neediong to rely on old data'",
+  "E5": "left out, as E4"
+ }
+}
