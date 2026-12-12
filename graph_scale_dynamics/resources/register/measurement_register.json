@@ -975,7 +975,7 @@
     "seeds": 3,
     "version": "gsd-own-space-healing-1+own_space_healing_criterion_3",
     "from": "every start whose end state the law made (an accepted move) and certified, its final graph from the graph archive, or its run again to the bit where the archive does not hold it",
-    "reads": "graph_scale_dynamics/research/own_space_screen.py::run",
+    "reads": "graph_scale_dynamics/research/own_space_screen.py::of_envelope",
     "said": "graph_scale_dynamics/research/own_space_screen.py::summary_of"
    }
   },

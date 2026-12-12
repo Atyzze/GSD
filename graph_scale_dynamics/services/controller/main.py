@@ -13,7 +13,8 @@ from graph_scale_dynamics.decisions.engine import is_engine_campaign
 from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES, utc_now
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability.log import Log
-from graph_scale_dynamics.operations import auto_extend, class_rest, focus, paper_shadow, push_ladder, scouts, study_map, zone_search
+from graph_scale_dynamics.operations import auto_extend, class_rest, focus, paper_shadow, push_ladder, scouts, study_map
+from graph_scale_dynamics.operations.lifecycle_recovery import decided_by_no_engine
 from graph_scale_dynamics.services.controller.engine_campaign import run_engine_campaign
 
 TERMINAL = TERMINAL_CANDIDATE_STATES
@@ -146,6 +147,11 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     marked = ticks.run(repo, log, ticks.GRAPHS, lambda: graph_keep.mark(repo), event="graph_keep_failed")
     if marked and marked.get("changed"):
         log.write("graph_archive_laws", laws=marked["laws"])
+    from graph_scale_dynamics.operations import central_work
+    central = None if bundling else ticks.run(repo, log, ticks.CENTRAL, lambda: central_work.tick(repo, blobs),
+                                              event="central_work_failed")
+    if central and central.get("queued_now"):
+        log.write("central_work", queued=len(central["queued_now"]), owed=central["owed"])
     dex_pass(repo, log, root, blobs)
     return extended
 
@@ -187,7 +193,7 @@ def main(argv=None) -> int:
                 started = time.monotonic()
                 for campaign in active:
                     campaign_id = str(campaign["campaign_id"])
-                    if push_ladder.is_push(campaign["spec"]) or zone_search.owned(campaign["spec"]):
+                    if decided_by_no_engine(campaign["spec"]):
                         timings_of_a_campaign_no_engine_pass_reads(repo, log, campaign_id)
                         continue
                     if not is_engine_campaign(campaign["spec"]):

@@ -760,8 +760,10 @@ def seeding(part: dict) -> dict:
 
 
 def study_campaigns(repo, study: str) -> list[str]:
+    from graph_scale_dynamics.operations.central_work import is_central
     from graph_scale_dynamics.operations.study_membership import all_of
-    return all_of(repo).for_study(study, ordered=True)
+    return [cid for cid in all_of(repo).for_study(study, ordered=True)
+            if not is_central((repo.campaign(str(cid)) or {}).get("spec"))]
 
 
 def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict | None = None) -> dict:

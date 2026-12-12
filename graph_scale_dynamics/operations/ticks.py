@@ -7,8 +7,8 @@ from graph_scale_dynamics.db.control_documents import ControlDocument
 CONTRACT = "gsd-ticks-1"
 FLAG, EVER_FLAG = "controller_ticks_failing", "controller_ticks_failed"
 PUSH, PAPER, SCOUTS, DEX = "the push's ladder", "the paper's shadow", "the scouts", "the dex pass"
-KEPT, GRAPHS = "the kept runs", "the graph archive's laws"
-NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS)
+KEPT, GRAPHS, CENTRAL = "the kept runs", "the graph archive's laws", "the central laws' readings"
+NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL)
 OWN_FILE = "ticks.py"
 
 

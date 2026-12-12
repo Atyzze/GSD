@@ -14,8 +14,8 @@ FOCUS_FAILING_TEXT = ("The focus's step moves the zone search, chooses the next 
 
 
 def decided_by_no_engine(spec: dict | None) -> bool:
-    from graph_scale_dynamics.operations import push_ladder, zone_search
-    return bool(spec) and (push_ladder.is_push(spec) or zone_search.owned(spec))
+    from graph_scale_dynamics.operations import central_work, push_ladder, zone_search
+    return bool(spec) and (push_ladder.is_push(spec) or zone_search.owned(spec) or central_work.is_central(spec))
 
 
 def focus_failing_alerts(whole: dict | None, parts: dict | None) -> list[dict]:

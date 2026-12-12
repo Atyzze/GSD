@@ -15,6 +15,7 @@ LAWS_IN_KINDS = ("seed",)
 FOCUS_KIND = "focus"
 ZONE_PARTS = ("N", "S", "E")
 VERIFY_PART = "V"
+CENTRAL_PART = "C"
 BEHIND = 10_000_000_000
 ZONE_TIER, DEPTH_TIER, DEX_TIER, BLIND_TIER, LEFTOVER_TIER = range(5)
 TIER_NAMES = ("the zone of the law in focus", "the N-push", "the Dex laws read again", "the blind draw",
@@ -25,7 +26,7 @@ TIER_SQL = ("CASE WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='focus' "
             "AND (c.spec_json::jsonb #>> '{study_design,focus,part}') IN ('D','P') THEN 1 "
             "WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='seed' THEN 2 "
             "WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='focus' "
-            "AND (c.spec_json::jsonb #>> '{study_design,focus,part}')='V' THEN 2 ELSE 3 END")
+            "AND (c.spec_json::jsonb #>> '{study_design,focus,part}') IN ('V','C') THEN 2 ELSE 3 END")
 
 
 def parse_shares(text) -> dict[str, float]:
@@ -269,7 +270,7 @@ def in_turn(tier: int, rows: list[dict]) -> list[list[dict]]:
 def tier_of(row: dict) -> int:
     kind, part = row.get("design_kind"), row.get("focus_part")
     if kind == FOCUS_KIND:
-        if part == VERIFY_PART:
+        if part in (VERIFY_PART, CENTRAL_PART):
             return DEX_TIER
         return ZONE_TIER if part in ZONE_PARTS else DEPTH_TIER if part in (DEPTH, PUSHED) else BLIND_TIER
     if kind in LAWS_IN_KINDS:

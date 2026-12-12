@@ -31,6 +31,7 @@ from graph_scale_dynamics.operations.campaign_control import (
     pause_attempt_class, paused_reason,
 )
 from graph_scale_dynamics.operations.subprocesses import terminate_child
+from graph_scale_dynamics.operations.central_work import store_of
 from graph_scale_dynamics.operations.graph_keep import archive_of
 from graph_scale_dynamics.operations import process_resources
 from graph_scale_dynamics.db.fenced_operations import RETRY, LeaseOutage, retry_fenced_write, unless_the_database_is_away
@@ -245,7 +246,7 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
     error_file = staging / "stderr.log"
     receipt_file = staging / "child_terminal.json"
     child_payload = simulation_child_payload(job, owner, generation)
-    child_payload.update(publication_roots(blobs), **archive_of(repo, blobs.root, job))
+    child_payload.update(publication_roots(blobs), **archive_of(repo, blobs.root, job), **store_of(blobs.root, job))
     env = dict(owned_env(), PYTHONPATH=str(ROOT), GSD_CHILD_KIND="simulation",
                GSD_PROJECT_ROOT=str(ROOT),
                GSD_CHILD_N=str(int(job["n"])), GSD_CHILD_CANDIDATE=str(job.get("candidate_id") or "")[:16],

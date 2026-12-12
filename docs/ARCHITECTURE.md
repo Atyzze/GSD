@@ -705,6 +705,32 @@ manifest's `graph_archive.error`), and the job's resource record keeps the note 
 - **Runs from before 1051** are kept by running them again from the dex (`graph_keep.fill` on a zone benchmark's
   spec), each only where it reproduces its record to the bit.
 
+## What every class's central law must hold (`observability/central_held.py`, `operations/central_work.py`, 1058 and 1059)
+
+The operator, 2026-12-11 17:49: a measurement "should become part of the general set of measurements that are
+asked/required/stored of every single central law of every class", and one added or changed is found missing or
+outdated and read again "from wherever is needed". The register says it: an entry's `of_central_laws` names its sizes,
+its seeds, its version (the code's own constant, held equal by a test) and the two functions that read it on a run
+(`reads`) and sum a size up for the dex (`said`). Healing of the law's own space is the first (1,024, 4,096 and
+16,384, three seeds, criterion 3).
+
+- **The store** (`artifact_store/central_store.py`, `gsd-central-store-1`), the blob root's sibling `central/`: one
+  file a requirement, version, law, size and seed, written once (a part file hard-linked into place), holding the
+  records of every start. A reading at another version stays where it is and counts as outdated.
+- **The overview** (`central_held.of_dex`, `gsd-central-held-1`): each class's central law of the dex's class table,
+  each requirement held, partial, outdated or missing, size by size, and each size's summary (`central.readings`).
+  The folder's dex carries it, the dex press carries its parts', and a dex read in counts as held where its version
+  is in force. The Dex page's class table says what each centre holds and what the fleet is doing about it.
+- **The work** (`central_work.tick`, the controller's tick "the central laws' readings", every five minutes, flag
+  `central_work`): the centres of the last dex written, against the store; what is owed goes to the fleet, the
+  smallest size first, at most six seeds queued at once, each the law's own run at that size and seed (its rung run
+  before a longer chain) asked again with `execution.central` beside it, in a campaign of its own (focus part `C`,
+  decided by no engine, in the tier of the dex's laws read again). A size the law has not run here waits on its runs.
+- **The read** (the worker's child, `central_work.read_quietly`): the run gives the law's own end state to the bit,
+  the requirement is read on it (`own_space_screen.of_envelope`: every start the law made and certified, healed with
+  the probes once) and filed in the store; nothing it does can fail the run. The campaign's runs are replays: the
+  dex leaves them out of its runs (`dex.study_campaigns`) and the study bundle leaves the campaign out, saying why.
+
 ## The seed spread (`observability/seed_spread.py`, 1052)
 
 A readout's spread over the k seeds of a law at a size (s, k - 1 in the denominator; r = s / |mean|; for a probe also

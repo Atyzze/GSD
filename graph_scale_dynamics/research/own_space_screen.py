@@ -90,6 +90,35 @@ def run(archive, entries: list[dict], accepted: dict[tuple, int], engine: str, *
             yield dict(record, **said, wall=round(time.monotonic() - began, 3))
 
 
+def of_envelope(envelope: dict, law: str, spec: dict, simulate, engine: str, *, name: str | None = None,
+                probes_at: int | None = H.LONG, damages=H.DAMAGES) -> list[dict]:
+    from graph_scale_dynamics.artifact_store.retention import kept_terminal
+    from graph_scale_dynamics.domain import chain_list as CL
+    from graph_scale_dynamics.reporting import study_tables as T
+    n, seed = int(envelope["n"]), int(envelope["seed"])
+    compact = {"rung_terminal": kept_terminal(envelope.get("rung_terminal"))}
+    kept = {str(r.get("start")): r for r in CL.records(envelope)}
+    edges, chains, accepted = {}, [], {}
+    for block in CL.blocks(envelope):
+        start = str(block.get("start"))
+        edges[start] = block.get("edge_list") or []
+        chains.append({"start": start, "ran": not (kept.get(start) or {}).get("skipped"),
+                       **T.chain_verdict(compact, start), "refused_alone": T.start_refused(compact, start)})
+        accepted[(str(law), n, seed, start)] = int(T.chain_work(kept.get(start) or {}, None)["accepted_moves"] or 0)
+    entry = {"law": str(law), "n": n, "seed": seed, "chains": chains}
+    out = []
+    for chain, why in eligible(entry, accepted):
+        said = {"law": str(law), "n": n, "seed": seed, "start": chain["start"], "entry": name}
+        if why != MADE:
+            out.append(dict(said, left=why))
+            continue
+        began = time.monotonic()
+        record = H.run_start(spec, n, seed, chain["start"], edges[chain["start"]], simulate=simulate, engine=engine,
+                             damages=damages, probes_at=probes_at)
+        out.append(dict(record, **said, wall=round(time.monotonic() - began, 3)))
+    return out
+
+
 def words_of(records: list[dict], damages=H.DAMAGES) -> list[dict]:
     groups: dict[tuple, list[dict]] = {}
     for record in records:
@@ -137,4 +166,4 @@ def shares(words: list[dict], chosen: list[dict], length: int = H.LONG) -> list[
 
 
 __all__ = ["CONTRACT", "MADE", "NOT_CERTIFIED", "NOT_KEPT", "NOT_MADE", "SAID", "SEEDS", "SIZE", "centres", "classed",
-           "eligible", "moved", "plan", "run", "shares", "summary_of", "words_of"]
+           "eligible", "moved", "of_envelope", "plan", "run", "shares", "summary_of", "words_of"]

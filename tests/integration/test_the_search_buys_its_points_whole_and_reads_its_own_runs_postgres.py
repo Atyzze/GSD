@@ -81,4 +81,4 @@ def test_a_point_is_bought_whole_and_read_once_every_run_and_probe_of_it_has_end
                           (campaign, law))
         assert zone_search.reading(repo, campaign, law, 16384)["kind"] == "still", "a seed that failed does not hold it"
         from graph_scale_dynamics.services.controller import main as controller
-        assert zone_search.owned(spec) and controller.zone_search is zone_search, "and no decision is made for it"
+        assert zone_search.owned(spec) and controller.decided_by_no_engine(spec), "and no decision is made for it"

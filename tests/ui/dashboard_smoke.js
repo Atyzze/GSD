@@ -5562,12 +5562,15 @@ check('1058: the register’s class table says what each class’s centre must h
       held_counts: { [need.name]: { held: 0, partial: 1, outdated: 0, missing: 62 } },
       classes: [{ number: 3, name: 'C3', laws: 7, regions: [], outcomes: [], centre, code: 'S192-Z1-G0', signatures: 1, words: { empty: 'dark' }, groups: [],
         held: { [need.name]: { status: 'partial', sizes: { 1024: 'held', 4096: 'missing', 16384: 'missing' } } } },
-        { number: 4, name: 'C4', laws: 2, regions: [], outcomes: [], centre: 'd2'.repeat(32), code: 'S192-Z2-G0', signatures: 1, words: { empty: 'kept' }, groups: [] }] } };
+        { number: 4, name: 'C4', laws: 2, regions: [], outcomes: [], centre: 'd2'.repeat(32), code: 'S192-Z2-G0', signatures: 1, words: { empty: 'kept' }, groups: [] }] },
+    central_work: { at: '2026-12-11T19:05:00Z', said: 'each class’s central law read for what the register asks', owed: 40, under_way: 6,
+      queued_now: [{ law: centre, n: 1024, seed: 0 }], waits: 3, store: { readings: 21 } } };
   map.render(Object.assign({}, FOCUS_PAGE, { dex }));
   const html = getElementById('mapRegister').innerHTML;
   for (const want of ['what its centre must hold</th>', 'what each centre must hold: healing of the law&#39;s own space: 0 held, 1 partial, 0 outdated, 62 missing',
                       'class="central-held central-partial"', 'healing of the law&#39;s own space: <b>partial</b>', '1,024 held · 4,096 missing · 16,384 missing',
-                      'class="central-held central-missing"']) {
+                      'class="central-held central-missing"', 'on the fleet: 40 seeds owed, 6 under way, 1 queued at',
+                      '3 wait on a size their law has not run here; 21 readings kept']) {
     if (!html.includes(want)) throw new Error(`the centres' readings lack "${want}": ${html.slice(html.indexOf('mapRegisterClasses'), html.indexOf('mapRegisterClasses') + 3000)}`);
   }
 });

@@ -33,13 +33,14 @@ def blobs_of(root):
 
 
 def dex_reading(repo) -> dict:
-    from graph_scale_dynamics.operations import dex, dex_press
+    from graph_scale_dynamics.operations import central_work, dex, dex_press
     root = folder_root()
     return dict({k: v for k, v in dex.written(repo).items() if k != "laws"},
                 folder=None if root is None else str(root / dex.FOLDER),
                 kept={"hourly": dex.KEPT_HOURLY, "daily": dex.KEPT_DAILY, "monthly": dex.KEPT_MONTHLY},
                 writing=dex.writing_now(repo), failed=dex.write_failed(repo), every_seconds=dex.EVERY_SECONDS,
-                pressing=dex_press.pressing(repo), pressed=dex_press.pressed(repo), press_rule=dex_press.RULE)
+                pressing=dex_press.pressing(repo), pressed=dex_press.pressed(repo), press_rule=dex_press.RULE,
+                central_work=central_work.said(repo))
 
 
 def read_in_level(state) -> int | None:

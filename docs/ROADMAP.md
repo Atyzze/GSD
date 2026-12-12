@@ -303,8 +303,8 @@ twin starts' cheap metrics at each chunk's end, 2% to 5% of a run's engine time.
 space built and priced** (`tools/own_space_healing.py`). **Made, 1055: 192 read on the operator's bundle of 14:38**
 (`docs/agent/STUDY_192_READING.md`). **Made, 1056: the class reader in shadow** (`tools/class_shadow.py`). **Made,
 1057: healing with the probes read once** (criterion 3) and the own-space screen (`tools/own_space_screen.py`).
-**Made, 1058: what every class's central law must hold** (`tools/central_laws.py`). **Next** (the operator, 17:49):
-the folder fills it in on the fleet (1059).
+**Made, 1058: what every class's central law must hold** (`tools/central_laws.py`). **Made, 1059: the folder fills
+it in on the fleet by itself.** **Next**: the handover (1060).
 
 **Made, 983: 971 to 982 repaired on the operator's four choices, and gated.** A confirmation counts what agreed, as
 970 counted it, and two records that disagree deny in either order; a dex is written in contract 3; the controller

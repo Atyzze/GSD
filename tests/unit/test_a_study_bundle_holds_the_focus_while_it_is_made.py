@@ -70,6 +70,8 @@ def test_the_controller_takes_no_step_of_the_focus_or_the_scouts_while_a_bundle_
     monkeypatch.setattr(kept_runs, "sweep", mark("kept"))
     from graph_scale_dynamics.operations import graph_keep
     monkeypatch.setattr(graph_keep, "mark", mark("graphs"))
+    from graph_scale_dynamics.operations import central_work
+    monkeypatch.setattr(central_work, "tick", mark("central"))
     monkeypatch.setattr(M, "dex_pass", mark("dex"))
     monkeypatch.setattr(T, "passed", lambda *_a: None)
 
@@ -78,7 +80,8 @@ def test_the_controller_takes_no_step_of_the_focus_or_the_scouts_while_a_bundle_
             pass
 
     for stage, wanted in ((Q.DRAINING, {"push", "paper", "kept", "graphs", "dex"}),
-                          (None, {"wake", "extend", "map", "focus", "push", "paper", "scouts", "kept", "graphs", "dex"})):
+                          (None, {"wake", "extend", "map", "focus", "push", "paper", "scouts", "kept", "graphs",
+                                  "central", "dex"})):
         called.clear()
         monkeypatch.setattr(Q, "holds_the_study", lambda _repo, stage=stage: stage is not None)
         M.finish_pass(object(), _Log(), [])

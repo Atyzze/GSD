@@ -186,6 +186,9 @@ def _run(argv: list[str]) -> int:
         if isinstance(job.get("graph_archive"), dict):
             from graph_scale_dynamics.operations.graph_keep import kept_quietly
             manifest["graph_archive"] = kept_quietly(envelope, job)
+        if isinstance(job.get("central_store"), dict):
+            from graph_scale_dynamics.operations.central_work import read_quietly
+            manifest["central"] = read_quietly(envelope, job, run, engine_name)
         manifest["runtime_imports"] = runtime_import_snapshot()
         from graph_scale_dynamics.observability.attempt_cost import snapshot as cost_snapshot
         manifest["child_cost"] = cost_snapshot()
