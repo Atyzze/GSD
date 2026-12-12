@@ -9,8 +9,8 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1069, first" and "In five minutes"), this page,
 **`docs/agent/PLAN_1068.md` whole** (confirmed by the operator at 11:09 on 2026-12-12, adjusted and approved at
 12:19), `docs/build_notes/BUILD1066_NOTES.md` to `BUILD1069_NOTES.md`, `docs/agent/STUDY_193_DESIGN.md`,
-`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1069 are made: 902 to 1048 on
-`main`, 1049 to 1060 open as #106, 1061 to 1068 as #107 on it and 1069 as #108 on that (`docs/HISTORY.md`, the
+`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1069 are made: 902 to 1068 on
+`main` (1049 to 1068 by #106 and #107, merged on 2026-12-12), 1069 open as #108 (`docs/HISTORY.md`, the
 entries "on GitHub"). **Start from `main`, or the newest `build-<N>` branch while its pull requests stand open**: an
 archive lacks what `main` holds.
 

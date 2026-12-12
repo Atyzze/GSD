@@ -101,8 +101,8 @@ Nothing on 192's folder: applying 1069 changes nothing it runs but the push's th
 
 ## On GitHub
 
-`build-1069` on `build-1068` (#107), as #108: the released tree with `import/README.md` beside it. Merge #106 and
-#107 first. From 1069 the archive carries the pages GitHub holds beside it, so an archive and `main` say the same.
+`build-1069` on `main` at 1068 (#106 and #107 merged at 11:46Z), as #108: the released tree with `import/README.md`
+beside it. From 1069 the archive carries the pages GitHub holds beside it, so an archive and `main` say the same.
 
 ## Verification
 
