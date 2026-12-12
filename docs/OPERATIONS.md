@@ -847,15 +847,17 @@ and every merge, is now the dex of each start (contract 4); a dex of an older co
 `tools/dex.py convert --to 4` converts one by hand. Study 191 is stopped on the operator's word of 21:16, its
 folder kept.
 
-**Study 193, 192's draw at a run length that does not fall** (1066, `docs/agent/STUDY_193_DESIGN.md`). Not started,
-and not to be started before its floor is read where a run ends (1066's notes; the first row of the plan from 1068):
-then, when you have the numbers of 192 you want, in a new folder, with `dex_192_2026-12-11T23-53-06Z.tar.zst` (or
-192's newest dex) put in its `import/` before the first start: `uv run python main.py run --allow-host <host> --study 193`.
-It draws blind on 192's design and four new search seeds; from N=1,024 a seed of a law runs no shorter than the law's
-smaller sizes did (`limits.run_length_floor_from`), and the dex's laws are read again under that rule to N=16,384.
-Stop 192 first (its folder kept). Send a bundle about 12 hours in and the folder's dex beside it;
-`python3 tools/study_193_reading.py <bundle> --before <dex 192> --before-bundle <192's bundle of 23:40:06Z>` reads R1
-to R7, committed before any start (`study_193_criterion.json`).
+**Study 193, 192's draw at a run length that does not fall** (1066, committed again at 1071 and a third time at
+1072, `docs/agent/STUDY_193_DESIGN.md`). Start it on 1072 or later, in a new folder, with 192's newest dex
+(`dex_192_2026-12-12T16-42-03Z.tar.zst` or one after it) alone in its `import/` before the first start:
+`uv run python main.py run --allow-host <host> --study 193`. Stop 192 first (its folder kept). It draws blind on 192's
+design as one campaign of 10,000 laws on one new search seed; from N=1,024 a seed of a law runs no shorter than the
+law's smaller sizes did (`limits.run_length_floor_from`), and the dex's laws are read again under that rule to
+N=16,384 on their record's seeds. Three seeds to classify, six on every class's central law from 1,024 and on a pushed
+law from 4,096; R2's law pushed by the design to 65,536; in the blind draw a law that read nothing through 4,096 stops
+there and a let-through lasts one size; its dex holds no reading on fewer than three seeds. Send a bundle about 12
+hours in and the folder's dex beside it; `python3 tools/study_193_reading.py <bundle> --before <the dex put in its
+import/> --before-bundle <192's last bundle>` reads R1 to R7, committed before any start (`study_193_criterion.json`).
 
 **Study 192, the default explore from empty** (1034, `docs/agent/PLAN_1035.md`). With 191 stopped, in a new folder:
 `uv run python main.py run --allow-host <host> --study 192`. It draws blind on 190's design and four new search seeds,

@@ -74,7 +74,8 @@ The folder and the schema were removed; the bundle is kept in the build's logs.
 ## What the operator does
 
 **Start 193** on 1071, in a folder of its own, with the dex of 10:31Z (or a newer one) alone in its import folder:
-`python3 main.py --var <folder>/var run --study 193`. 192 then stops, its folder kept. 1071 changes nothing 192
+`uv run python main.py run --allow-host <host> --study 193` in that folder (corrected at 1073: these notes first
+gave the rehearsal's own command, with a `--var` the operator never needs). 192 then stops, its folder kept. 1071 changes nothing 192
 runs unless applied to it: there it would ask six seeds of nothing, since 192's design asks none, and heal on six.
 
 ## On GitHub

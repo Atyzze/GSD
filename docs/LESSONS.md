@@ -37,6 +37,23 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 1068 to 1073
+
+* **The operator's command comes from the Operations page, never from the sandbox's recipe** (1071 and 1072; corrected
+  at 1073): two builds' notes told the operator to start 193 with `--var <folder>/var`, the flag that lets this
+  session's rehearsals share one tree. Write "What the operator does" from `docs/OPERATIONS.md`, and keep that page's
+  paragraph on the next study true in the build that changes it.
+* **A done mark that waits must say what it waits for** (1072): 192's zone row waited for every judged law to sit in a
+  zone; about three sat in none, the row stood at 99% with nothing left to search, and the class pushes that wait
+  on it never began.
+  Name what holds a phase open, and stop waiting for what no step will place.
+* **Read a gate's let-throughs on a bundle before its share is set** (1072): on 192's bundle, the let-through past
+  `nothing_read` bought 61 laws at 65,536 and none scores, while the one past `starts_apart_twice` bought R2's law and
+  eight other scoring ones. The same share is waste at one gate and the study's best find at another.
+* **A reading's seeds are the seeds it summarizes** (1072): a first cut that counted seeds across a law's campaigns
+  would have kept 1,536 of dex 192's 1,540 readings on fewer than three seeds; caught by running it on the dex
+  before writing the rule down.
+
 ## From the session of 1041 to 1048
 
 * **The repository is attached before the first build, a sixth time.** 1041 to 1048 kept 1040's archive's account

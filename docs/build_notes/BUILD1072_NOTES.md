@@ -103,7 +103,8 @@ The folder and the schema were removed; the bundle and the dex are kept in the b
 ## What the operator does
 
 **Start 193** on 1072, in a folder of its own, with the dex of 16:42Z (or a newer one) alone in its import folder:
-`python3 main.py --var <folder>/var run --study 193`. 192 then stops, its folder kept. 1072 changes nothing 192 runs
+`uv run python main.py run --allow-host <host> --study 193` in that folder (corrected at 1073: these notes first
+gave the rehearsal's own command, with a `--var` the operator never needs). 192 then stops, its folder kept. 1072 changes nothing 192 runs
 unless applied to it: its design names no draw engine and no dex floor, so only the zone row's end and the push row's
 pace would show there, and the class pushes would then begin.
 

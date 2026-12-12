@@ -1,4 +1,4 @@
-# Where we are, at build 1072
+# Where we are, at build 1073
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -60,23 +60,22 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-1. **Made, 1068 to 1072** (`docs/agent/PLAN_1068.md`): your push takes slots within seconds and runs again when
+1. **Made, 1068 to 1073** (`docs/agent/PLAN_1068.md`): your push takes slots within seconds and runs again when
    pushed again (1068); a run reads its floor where it ends, and the push's mends (1069); the import folder reads
    itself, every register entry versioned with its requirement (1070); **193 committed again**: one blind campaign,
    three seeds to classify, six on central and pushed laws, R2's law pushed by the design (1071); **and a third
    time**: its blind draw stops a law that read nothing at 4,096, a let-through lasts one size, its dex holds no
-   reading on fewer than three seeds, the zone row ends and the push row has a pace (1072).
-2. **Next, in order** (adjusted at 12:19, one number on since 1072): you start 193; the Dex page's strip (1073) and
-   made fast (1074); 193's first bundle (1075); the healing cases repeated (1076); R3 (1077); scale and replication,
-   192 closed (1078); 194's design (1079); the frozen move and the clean (1080); the handover (1081).
+   reading on fewer than three seeds, the zone row ends and the push row has a pace (1072); the handover (1073).
+2. **Next, in order** (adjusted at 12:19, renumbered at 1072 and 1073): you start 193; the Dex page's strip (1074)
+   and made fast (1075); 193's first bundle (1076); R3 (1077); the healing cases repeated (1078); scale and
+   replication, 192 closed (1079); 194's design (1080); the frozen move and the clean (1081); the handover (1082).
    What 800 to 1048 made: `docs/HISTORY.md`, "What the builds made, 800 to 1048".
 
 ## The decision in front of you
 
-1. **Yours now**: **start 193** on 1072 in a folder of its own, the dex of 16:42Z (or a newer one) alone in its import
-   folder; 192 then stops, its folder kept, its blind draw need not reach its budget. If 192 runs on meanwhile: 1068
-   mends its stuck pushes (one restart); 1070 makes its import folder read itself, so first take out of it what should
-   not be read in whole. The plan as adjusted at 12:19 is `docs/agent/PLAN_1068.md`.
+1. **Yours now**: **start 193** on 1072 or 1073 in a new folder, the dex of 16:42Z (or a newer one) alone in its import
+   folder, `uv run python main.py run --allow-host <host> --study 193` there; 192 then stops, its folder kept. Merge
+   #110, #111 and #112 in order. The plan, renumbered at 1072 and 1073, is `docs/agent/PLAN_1068.md`.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
 4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.
