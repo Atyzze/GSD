@@ -668,6 +668,43 @@ and go on, which scaled to eight chains at 65,536 is under a minute in every qua
 a chunk, or where one ended, carries the seed's last whole chunk (`whole`, `whole_envelope`), which a seed resumed
 from it and then cut at its budget ends on.
 
+## The graph archive (`artifact_store/graph_archive.py`, `operations/graph_keep.py`, 1051)
+
+Until 1051 no final graph outlived its run: the edges sat in the checkpoint and the raw envelope, both transient, while
+the record (`chain-record-4`) kept each start's graph only as its sha256 (of the edges written lower node first, sorted,
+as little-endian 64-bit pairs). The archive keeps the graphs themselves, beside the dex and not in it, for the laws that
+pass the whole selection: every law on the push list or done with it (`pushed`, `pushed_done`) and each class's central
+law (`class_pushes`' kept classes, `push.central`). The controller writes the list each minute (the tick "the graph
+archive's laws", flag `graph_archive_laws`, `gsd-graph-archive-laws-1`); the worker reads it at most once a minute,
+keeps the last list read while the database is away, and hands the child the archive's folder (`var/graphs`, the blob
+root's sibling) and the reason with each job of a listed law. After publishing, the child files every start's final
+graph and the run's entry (`graph_keep.keep`); nothing it does there can fail the run (`kept_quietly`: an error is the
+manifest's `graph_archive.error`), and the job's resource record keeps the note (graphs, new, bytes, seconds).
+
+- **A graph** (`gsd-archived-graph-1`) is a short header (N, edges, sha256, `directed: false`) and its upper rows: each
+  node's count of neighbours above it, then each neighbour's gap from the one before (the first from the node), as
+  32-bit planes, xz 6 (3 past 8 MiB; the standard library's, so a host needs nothing more). A graph of unordered
+  labels costs about 2 bytes an edge, near the entropy of its edges; a lattice, next to nothing. It is filed at `graphs/<N>/<ab>/<sha256>.gsdg`, so the same edges at another N
+  are another graph, and read back only if its edges hash to its name.
+- **An entry** (`gsd-graph-archive-entry-1`, `index/<ab>/<job_id>.json`) is the run's origin: the law (its spec filed
+  under `laws/` by its content's hash), the way it was run (`runs/`: execution, record points, engine contract), N,
+  seed, multiplier, sweeps, engine, the science fingerprint it was made under, build, campaign, why, the seed's verdict (`certified`, `refused`, `seed_ended`) and
+  each start's own (`held_back`, `held_by`, `refused_alone`) as the folder's chain rows read them, and each start's
+  graph. Graphs, specs and entries are written once, by a hard link from a file of their own: a second writer finds
+  the name taken and leaves it.
+- **The dex names each archived graph** by the first 16 hex digits of its sha256 (`final_graph` on the folder's own
+  chain rows, null elsewhere: 78,793 rows of the dex of 2026-12-11T09:20:37Z would carry 2.5 MB of digests in full);
+  its `made_by.graph_archive` gives the archive's entries, graphs and bytes, by reason.
+- **A replay is its check** (`graph_keep.replay`, `zone_bench.run_again`): an entry is run again from its law and its
+  way of running, as the child ran it, and every start's final graph compared byte for byte; the engines are
+  deterministic, so any of them gives the same bytes.
+- **A register entry reads it** (`graph_keep.read`): the register's `on_a_graph` names an entry's reader of one graph
+  (`structure_census.census`, `one_shot.chain_probes`, `curvature_probe.read`, `quantum_walk.measure`) and the keys
+  of its answer that are the entry's; the reader is given N, the edges and, where it takes them, the run's seed and the
+  start's name, as the run gives them.
+- **Runs from before 1051** are kept by running them again from the dex (`graph_keep.fill` on a zone benchmark's
+  spec), each only where it reproduces its record to the bit.
+
 ## Retries (`observability/child_diagnostics.py`)
 
 No count cap: the third failure with the same `error_class` stops the job. `REFUSED_COMPUTE_BUDGET`, which nothing

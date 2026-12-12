@@ -521,17 +521,42 @@ best; 33 behaviours (11 of one, none read two ways), held out by zone 69% with 1
 ## tools/measurement_register.py
 
 The measurement register (1050; `graph_scale_dynamics/observability/measurement_register.py`, contract
-`gsd-measurement-register-1`): one data file, `graph_scale_dynamics/resources/register/measurement_register.json`, of
+`gsd-measurement-register-2` since 1051, which gave each entry `on_a_graph`): one data file, `graph_scale_dynamics/resources/register/measurement_register.json`, of
 every metric, probe and experiment GSD reads, each with its definition, the code that computes it, the values it owns
 in a bundle or a dex, its version, calibration, criterion, vote, cost, the build that added it and whether it carries
 over to directed graphs; then the rules that read them and the keys a record carries. `check` says every reference
 points at code that exists, no value is owned twice, and, given a dex or a bundle, every value it carries is named (on
-the dex of 2026-12-11T09:20:37Z and the bundle of 09:22:44Z: 35 entries, 6 rules, 79 keys, every check holds). `page
+the dex of 2026-12-11T09:20:37Z and the bundle of 09:22:44Z: 36 entries, 6 rules, 79 keys, every check holds). `page
 --write` writes `docs/MEASUREMENT_REGISTER.md` from the file. How an entry is added:
 `docs/roadmap/measurements/measurement_register.md`, "Writing and adding an entry".
 
     python3 tools/measurement_register.py check [--dex <dex>] [--bundle <bundle>]
     python3 tools/measurement_register.py page [--write]
+
+## tools/graph_archive.py
+
+The graph archive (1051; `graph_scale_dynamics/artifact_store/graph_archive.py`, `gsd-graph-archive-1`, and
+`graph_scale_dynamics/operations/graph_keep.py`): the final graph of every start of each run of a pushed law and of
+each class's central law, kept in the folder's `var/graphs` beside its blobs, content-addressed (a graph is filed at
+`graphs/<N>/<ab>/<sha256>.gsdg` under the digest its run's record already carries) and append-only (nothing is written
+twice). Each run's entry (`index/`) holds its origin: the law and its spec, the way it was run, N, seed, multiplier,
+engine, science fingerprint, build, campaign, why it was kept, the seed's verdict and each start's own, and that the
+graph is undirected.
+`replay` runs an entry again on each engine named and compares every start's final graph byte for byte; `read` runs a
+register entry's reader of one graph (the register's `on_a_graph`) over the graphs chosen; `fill` keeps the graphs of
+runs the dex records, from a zone benchmark's spec, for each run that reproduces its record to the bit; `export`
+writes the entries chosen whole, as a tar that unpacks to an archive. In the sandbox on the dex of 2026-12-11T09:20:37Z:
+class Kf6250b's central laws at N=1,024 filled on rust, 69 of 71 runs to the bit (the other two ran a chunk further
+than their record, not kept), 478 graphs in 1.6 MB; one replayed on python, rust and c, the same bytes on the eight
+starts (276 s, 4.0 s, 3.8 s).
+
+    python3 tools/graph_archive.py [--root var/graphs] held
+    python3 tools/graph_archive.py list [--law <fp>] [--n 1024] [--start empty] [--why pushed] [--certified]
+    python3 tools/graph_archive.py check
+    python3 tools/graph_archive.py replay [--name <entry>] [--engine python --engine rust]
+    python3 tools/graph_archive.py read "cycle rank" [--start empty] [--certified] [--out rows.ndjson]
+    python3 tools/graph_archive.py fill <zone benchmark spec> [--engine rust] [--n 1024]
+    python3 tools/graph_archive.py export --out graphs.tar [--law <fp>] [--n 4096]
 
 ## tools/compression_prediction.py
 

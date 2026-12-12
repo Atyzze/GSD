@@ -237,23 +237,25 @@ def longer_chain_of(spec: dict, n: int, multiplier: int, one_shot: dict | None) 
     return out
 
 
-def run_job(spec: dict, job: dict, engine: str) -> dict:
-    from graph_scale_dynamics.engine.boundary import OutsideCoverage
+def run_again(law: dict, held: dict, n: int, seed: int, engine: str) -> dict:
     from graph_scale_dynamics.engine.engine import ENGINE_VERSION
     from graph_scale_dynamics.scaleflow.one_shot import run_one_shot
     from graph_scale_dynamics.services.worker.engine_registry import simulate_of
-    held = spec["executions"][job["run"]]
-    law = spec["laws"][job["law"]]
     execution = held["execution"]
-    one_shot = dict(execution["one_shot"])
-    weights = (one_shot.get("work_unit") or {}).get("weights")
+    return run_one_shot(law, int(n), int(seed), one_shot=dict(execution["one_shot"]),
+                        initial_multiplier=int(execution.get("sweeps_multiplier") or 1),
+                        record_points=int(held.get("record_points") or 240),
+                        proposal_locality=float(execution.get("proposal_locality") or 0.0),
+                        engine_contract_version=ENGINE_VERSION, simulate=simulate_of(engine))
+
+
+def run_job(spec: dict, job: dict, engine: str) -> dict:
+    from graph_scale_dynamics.engine.boundary import OutsideCoverage
+    held = spec["executions"][job["run"]]
+    weights = (dict(held["execution"]["one_shot"]).get("work_unit") or {}).get("weights")
     began = time.monotonic()
     try:
-        envelope = run_one_shot(law, int(job["n"]), int(job["seed"]), one_shot=one_shot,
-                                initial_multiplier=int(execution.get("sweeps_multiplier") or 1),
-                                record_points=int(held.get("record_points") or 240),
-                                proposal_locality=float(execution.get("proposal_locality") or 0.0),
-                                engine_contract_version=ENGINE_VERSION, simulate=simulate_of(engine))
+        envelope = run_again(spec["laws"][job["law"]], held, int(job["n"]), int(job["seed"]), engine)
     except OutsideCoverage as exc:
         return {"engine": engine, "law": job["law"], "n": job["n"], "seed": job["seed"], "outside": str(exc)[:300],
                 "seconds": None}
@@ -358,4 +360,4 @@ def words(found: dict) -> str:
 
 __all__ = ["BRANCH", "CONTRACT", "DIGEST", "ON_ITS_BRANCH", "SPEC_CONTRACT", "TODAY", "apart_of", "branch_job",
            "campaign_spec_of", "digest", "digests_of", "execution_of", "executions_of", "key_of", "laws_of",
-           "longer_chain_of", "rebuilt", "recorded_length", "run", "run_job", "sampled", "spec_of", "words"]
+           "longer_chain_of", "rebuilt", "recorded_length", "run", "run_again", "run_job", "sampled", "spec_of", "words"]

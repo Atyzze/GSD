@@ -294,7 +294,11 @@ Open, none waiting:
 ran, and says why it waits; a press stamps its time; the pages show times in the browser's zone; the fleet's last
 hour left Home; a bundle holds the focus while it is made; 192's density prediction committed. **Made, 1050: the
 roadmap tree** (`docs/roadmap/`, the operator's measurement register file its first) **and the register as one list**
-(`docs/MEASUREMENT_REGISTER.md`). **Next, 1051**: the graph archive beside the dex.
+(`docs/MEASUREMENT_REGISTER.md`). **Made, 1051: the graph archive beside the dex** (`var/graphs`,
+`tools/graph_archive.py`): every start's final graph of each run of a pushed law and of each class's central law,
+named by its hash, with its origin; a replay gives the same bytes on every engine; a register entry runs over it in
+one command; the dex names each archived graph. **Next**: 192 read whole once the operator's bundle is in (the plan's
+1052); before it, the seed spread and the course of a run (the plan's 1053), taking the next number.
 
 **Made, 983: 971 to 982 repaired on the operator's four choices, and gated.** A confirmation counts what agreed, as
 970 counted it, and two records that disagree deny in either order; a dex is written in contract 3; the controller

@@ -142,6 +142,10 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     kept = ticks.run(repo, log, ticks.KEPT, lambda: kept_runs.sweep(repo), event="kept_runs_failed")
     if kept and kept.get("kept"):
         log.write("kept_runs", kept=kept["kept"], looked=kept["looked"])
+    from graph_scale_dynamics.operations import graph_keep
+    marked = ticks.run(repo, log, ticks.GRAPHS, lambda: graph_keep.mark(repo), event="graph_keep_failed")
+    if marked and marked.get("changed"):
+        log.write("graph_archive_laws", laws=marked["laws"])
     dex_pass(repo, log, root, blobs)
     return extended
 

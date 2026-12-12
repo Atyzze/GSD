@@ -176,6 +176,9 @@ def _run(argv: list[str]) -> int:
             expected_candidate_id=str(job.get("candidate_id")), keep_checkpoint=True,
             compresslevel=int(job.get("publish_compresslevel", 1) or 1),
         )
+        if isinstance(job.get("graph_archive"), dict):
+            from graph_scale_dynamics.operations.graph_keep import kept_quietly
+            manifest["graph_archive"] = kept_quietly(envelope, job)
         manifest["runtime_imports"] = runtime_import_snapshot()
         from graph_scale_dynamics.observability.attempt_cost import snapshot as cost_snapshot
         manifest["child_cost"] = cost_snapshot()

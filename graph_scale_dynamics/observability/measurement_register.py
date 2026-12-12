@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PATH = ROOT / "graph_scale_dynamics" / "resources" / "register" / "measurement_register.json"
 PAGE = ROOT / "docs" / "MEASUREMENT_REGISTER.md"
-CONTRACT = "gsd-measurement-register-1"
+CONTRACT = "gsd-measurement-register-2"
 KINDS = ("metric", "probe", "experiment")
 NESTED = ("per_start", "work_parts", "along")
 
@@ -38,10 +38,15 @@ def defined(path: Path, symbol: str) -> bool:
     return re.search(rf"^\s*(?:def|class)\s+{name}\b|^\s*{name}\s*[:=]|[\"']{name}[\"']", text, re.M) is not None
 
 
+def readers(register: dict) -> dict[str, dict]:
+    return {str(e["name"]): dict(e["on_a_graph"]) for e in register["entries"] if e.get("on_a_graph")}
+
+
 def missing_references(register: dict, root: Path = ROOT) -> list[str]:
     missing = []
     for item in list(register["entries"]) + list(register["rules"]):
-        for reference in item.get("reference") or []:
+        reader = (item.get("on_a_graph") or {}).get("reader")
+        for reference in list(item.get("reference") or []) + ([reader] if reader else []):
             path, _, symbol = str(reference).partition("::")
             if not symbol or not defined(Path(root) / path, symbol):
                 missing.append(f"{item['name']}: {reference}")
@@ -66,18 +71,22 @@ def page(register: dict) -> str:
              "Written by `tools/measurement_register.py page --write` from "
              "`graph_scale_dynamics/resources/register/measurement_register.json` "
              f"({register['contract']}, since {register['since']}); the file is the register, this page shows it. What "
-             "the register is and how an entry is added: `docs/roadmap/measurements/measurement_register.md`.", ""]
+             "the register is and how an entry is added: `docs/roadmap/measurements/measurement_register.md`.", "",
+             "**Read on one graph**: " + register["on_a_graph"] + ".", ""]
     for kind in KINDS:
         mine = [e for e in register["entries"] if e["kind"] == kind]
         said = register["kinds"][kind]
         lines += [f"## {kind.capitalize()}s ({len(mine)})", "", said[:1].upper() + said[1:] + ".", "",
-                  "| Name | Definition | Reference | Values it owns | Vote | Directed graphs | Status |",
-                  "| --- | --- | --- | --- | --- | --- | --- |"]
+                  "| Name | Definition | Reference | Values it owns | Vote | Directed graphs | Read on one graph | Status |",
+                  "| --- | --- | --- | --- | --- | --- | --- | --- |"]
         for e in mine:
             status = e["status"] + (f", {e['since']}" if e.get("since") else "")
+            graph = e.get("on_a_graph") or {}
+            alone = (f"`{graph['reader'].rpartition('/')[2]}`: " + ", ".join(f"`{k}`" for k in graph["keys"])
+                     if graph else "")
             lines.append("| " + " | ".join(_cell(x) for x in (
                 e["name"], e["definition"], ", ".join(f"`{r}`" for r in e["reference"]),
-                ", ".join(f"`{v}`" for v in e["values"]), e["vote"], e["directed"], status)) + " |")
+                ", ".join(f"`{v}`" for v in e["values"]), e["vote"], e["directed"], alone, status)) + " |")
         lines.append("")
     lines += ["## The rules that read the register", "", "| Rule | Reads | Effect | Reference | Values it owns |",
               "| --- | --- | --- | --- | --- |"]
@@ -93,4 +102,4 @@ def page(register: dict) -> str:
 
 
 __all__ = ["CONTRACT", "KINDS", "NESTED", "PAGE", "PATH", "columns_of", "defined", "load", "missing_references",
-           "owners", "page", "unnamed"]
+           "owners", "page", "readers", "unnamed"]

@@ -55,7 +55,7 @@ RUN_AGAIN = ("moves", "accepted_moves", "final_edges", "peak_edges", "max_degree
 CHAIN_KEPT = ("n", "seed", "replicate", "chain", "init", "ran", "ended_at_cap", "termination", "final_edges",
               "final_mean_degree", "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves",
               "work_units", "work_parts", "seconds", "seed_peak_memory_bytes", "sweeps_multiplier", "campaign_id",
-              "recorded_utc", "seed_ended", "certified", "refused", "certified_under", "along")
+              "recorded_utc", "seed_ended", "certified", "refused", "certified_under", "along", "final_graph")
 EACH_START_KEPT = ("held_back", "held_by", "refused_alone")
 RUNG_DROPPED = ("candidate_id",)
 ZSTD_LEVEL = 9
@@ -827,9 +827,13 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     part(f"the evidence of the runs of {len(laws)} laws read")
     if blobs is not None and Path(blobs).is_dir() and laws:
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+        from graph_scale_dynamics.operations.graph_keep import names_of
+        named = names_of(blobs)
         chains = [dict(_chain(row, str(row["candidate_id"]), name, sha, study), folder=folder,
                        host=H.at(seen_hosts, finished.get(str(row.get("job_id")))),
-                       **({"run": runs[str(row.get("job_id"))]} if str(row.get("job_id")) in runs else {}))
+                       **({"run": runs[str(row.get("job_id"))]} if str(row.get("job_id")) in runs else {}),
+                       **({"final_graph": named[(str(row.get("job_id")), str(row.get("chain")))]}
+                          if (str(row.get("job_id")), str(row.get("chain"))) in named else {}))
                   for row in T.chain_rows(repo, read, BlobStore(Path(blobs)), laws=set(laws))
                   if row.get("candidate_id") is not None]
     part(f"what the probes read of {len(laws)} laws")
@@ -953,8 +957,10 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     part("the dexes read in")
     parts = imported_parts(state, import_folder)
     part(f"{len(own['chains'])} chains run here checked against the record")
+    from graph_scale_dynamics.operations.graph_keep import held_now
+    archived = held_now(blobs) if blobs is not None else None
     made_by = {"study": study, "build": build, "folder": own["name"], "folder_id": own.get("folder"),
-               "host": register.host_here()}
+               "host": register.host_here(), **({"graph_archive": archived} if archived else {})}
     checks = verify([row for part in parts for row in part.get("chains") or []], own["chains"], by=own["name"],
                      science=science.get("sha256"))
     part("the register assembled")

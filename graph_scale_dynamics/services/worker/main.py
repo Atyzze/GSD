@@ -31,6 +31,7 @@ from graph_scale_dynamics.operations.campaign_control import (
     pause_attempt_class, paused_reason,
 )
 from graph_scale_dynamics.operations.subprocesses import terminate_child
+from graph_scale_dynamics.operations.graph_keep import archive_of
 from graph_scale_dynamics.operations import process_resources
 from graph_scale_dynamics.db.fenced_operations import RETRY, LeaseOutage, retry_fenced_write, unless_the_database_is_away
 from graph_scale_dynamics.observability.child_diagnostics import (
@@ -220,6 +221,10 @@ def simulation_child_payload(job: dict, owner: str, generation: int) -> dict:
     }
 
 
+def graph_archive_note(extracted: dict) -> dict:
+    return {"graph_archive": extracted["graph_archive"]} if isinstance(extracted.get("graph_archive"), dict) else {}
+
+
 def publication_roots(blobs: BlobStore) -> dict:
     return {"publish_blob_root": str(blobs.root), "publish_compresslevel": 1,
             "resume_root": str(blobs.volatile_root),
@@ -240,7 +245,7 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
     error_file = staging / "stderr.log"
     receipt_file = staging / "child_terminal.json"
     child_payload = simulation_child_payload(job, owner, generation)
-    child_payload.update(publication_roots(blobs))
+    child_payload.update(publication_roots(blobs), **archive_of(repo, blobs.root, job))
     env = dict(owned_env(), PYTHONPATH=str(ROOT), GSD_CHILD_KIND="simulation",
                GSD_PROJECT_ROOT=str(ROOT),
                GSD_CHILD_N=str(int(job["n"])), GSD_CHILD_CANDIDATE=str(job.get("candidate_id") or "")[:16],
@@ -492,8 +497,8 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
                 float(size) / raw_uncompressed_size if raw_uncompressed_size else None
             )
             resource_record.update(cost=attempt_cost.record(extracted.get("child_cost"), cost_start),
-                                   compact_artifact_bytes=int(compact_size), record_artifact_bytes=record_size)
-            resource_record["checkpoint_artifact_bytes"] = int(checkpoint_size)
+                                   compact_artifact_bytes=int(compact_size), record_artifact_bytes=record_size,
+                                   checkpoint_artifact_bytes=int(checkpoint_size), **graph_archive_note(extracted))
             resource_record["transient_raw_artifact_bytes"] = (
                 int(size) if raw_body_state == "transient" else 0
             )

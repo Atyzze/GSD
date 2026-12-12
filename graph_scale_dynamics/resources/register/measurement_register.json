@@ -1,5 +1,5 @@
 {
- "contract": "gsd-measurement-register-1",
+ "contract": "gsd-measurement-register-2",
  "since": 1050,
  "reading": "the measurement register: every metric, probe and experiment GSD reads, each with its definition, the code that computes it and the values it owns in a bundle or a dex; then the rules that read them, and the keys a record carries beside its readings. The page docs/MEASUREMENT_REGISTER.md is written from this file by tools/measurement_register.py",
  "kinds": {
@@ -46,6 +46,13 @@
    "since": null,
    "status": "built",
    "directed": "carries over unchanged",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/measurements/structure_census.py::census",
+    "keys": [
+     "n",
+     "edges"
+    ]
+   },
    "lands": {}
   },
   {
@@ -69,6 +76,7 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -92,6 +100,14 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/measurements/structure_census.py::census",
+    "keys": [
+     "components.count",
+     "largest_component.size",
+     "largest_component.edges"
+    ]
+   },
    "lands": {}
   },
   {
@@ -111,6 +127,7 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -131,6 +148,13 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/measurements/structure_census.py::census",
+    "keys": [
+     "degree_histogram",
+     "assortativity"
+    ]
+   },
    "lands": {}
   },
   {
@@ -153,6 +177,13 @@
    "since": null,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/measurements/structure_census.py::census",
+    "keys": [
+     "k_core.degeneracy",
+     "k_core.profile"
+    ]
+   },
    "lands": {}
   },
   {
@@ -171,6 +202,12 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/measurements/structure_census.py::census",
+    "keys": [
+     "largest_component.cycle_rank"
+    ]
+   },
    "lands": {}
   },
   {
@@ -193,6 +230,16 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/measurements/structure_census.py::census",
+    "keys": [
+     "cliques.triangles",
+     "squares",
+     "cliques.k4",
+     "cliques.k5",
+     "cliques.largest_clique"
+    ]
+   },
    "lands": {}
   },
   {
@@ -214,6 +261,7 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -236,6 +284,12 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/measurements/structure_census.py::census",
+    "keys": [
+     "largest_component.diameter"
+    ]
+   },
    "lands": {}
   },
   {
@@ -255,6 +309,12 @@
    "since": null,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/measurements/structure_census.py::census",
+    "keys": [
+     "largest_component.spectral_gap.value"
+    ]
+   },
    "lands": {}
   },
   {
@@ -277,6 +337,12 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/measurements/structure_census.py::census",
+    "keys": [
+     "largest_component.spectral_gap.half_volume_radius"
+    ]
+   },
    "lands": {}
   },
   {
@@ -296,6 +362,15 @@
    "since": null,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/measurements/curvature_probe.py::read",
+    "keys": [
+     "mean",
+     "median",
+     "positive_share",
+     "negative_share"
+    ]
+   },
    "lands": {}
   },
   {
@@ -314,6 +389,7 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -345,6 +421,30 @@
    "since": null,
    "status": "built",
    "directed": "carries over unchanged",
+   "on_a_graph": null,
+   "lands": {}
+  },
+  {
+   "name": "the final graph's name",
+   "kind": "metric",
+   "definition": "the sha256 of a chain's final edge list, each edge written lower node first, sorted, as little-endian 64-bit pairs: the run's record carries it whole (chain-record-4), the graph archive files the graph under it, and the dex names an archived graph by its first 16 hex digits",
+   "reference": [
+    "graph_scale_dynamics/artifact_store/chain_record.py::graph_digest",
+    "graph_scale_dynamics/artifact_store/graph_archive.py::sha_of",
+    "graph_scale_dynamics/operations/graph_keep.py::NAME_HEX"
+   ],
+   "values": [
+    "final_graph"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": 1051,
+   "status": "built",
+   "directed": "needs a directed version",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -368,6 +468,7 @@
    "since": null,
    "status": "built",
    "directed": "carries over unchanged",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -386,6 +487,7 @@
    "since": null,
    "status": "built",
    "directed": "carries over unchanged",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -406,6 +508,7 @@
    "since": null,
    "status": "built",
    "directed": "carries over unchanged",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -427,6 +530,7 @@
    "since": null,
    "status": "built",
    "directed": "carries over unchanged",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -443,6 +547,7 @@
    "since": 1053,
    "status": "planned",
    "directed": "carries over unchanged",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -465,6 +570,13 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/scaleflow/one_shot.py::chain_probes",
+    "keys": [
+     "small_world",
+     "log_diameter_flag"
+    ]
+   },
    "lands": {}
   },
   {
@@ -490,6 +602,12 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/scaleflow/one_shot.py::chain_probes",
+    "keys": [
+     "d_V"
+    ]
+   },
    "lands": {}
   },
   {
@@ -513,6 +631,12 @@
    "since": null,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/scaleflow/one_shot.py::chain_probes",
+    "keys": [
+     "d_s"
+    ]
+   },
    "lands": {}
   },
   {
@@ -538,6 +662,12 @@
    "since": null,
    "status": "built",
    "directed": "needs a directed version",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/scaleflow/one_shot.py::chain_probes",
+    "keys": [
+     "d_B"
+    ]
+   },
    "lands": {}
   },
   {
@@ -561,6 +691,12 @@
    "since": null,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/scaleflow/one_shot.py::chain_probes",
+    "keys": [
+     "d_w"
+    ]
+   },
    "lands": {}
   },
   {
@@ -584,6 +720,7 @@
    "since": 995,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -603,6 +740,13 @@
    "since": null,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/probes/quantum_walk.py::measure",
+    "keys": [
+     "channels.q_alpha",
+     "channels.q_decay"
+    ]
+   },
    "lands": {}
   },
   {
@@ -622,6 +766,7 @@
    "since": null,
    "status": "built",
    "directed": "carries over unchanged",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -640,6 +785,7 @@
    "since": null,
    "status": "built",
    "directed": "carries over unchanged",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -659,6 +805,7 @@
    "since": 924,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -678,6 +825,7 @@
    "since": 926,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -697,6 +845,7 @@
    "since": 940,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -715,6 +864,7 @@
    "since": 941,
    "status": "built",
    "directed": "undirected only",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -731,6 +881,7 @@
    "since": 1054,
    "status": "planned",
    "directed": "needs a directed version",
+   "on_a_graph": null,
    "lands": {}
   },
   {
@@ -747,6 +898,7 @@
    "since": null,
    "status": "proposed",
    "directed": "carries over unchanged",
+   "on_a_graph": null,
    "lands": {}
   }
  ],
@@ -983,5 +1135,6 @@
     "per_start"
    ]
   }
- }
+ },
+ "on_a_graph": "an entry's reader of one graph alone: the function called as reader(N, edges[, seed, name]) on a final graph from the graph archive (`tools/graph_archive.py read`), and the keys of its answer that are the entry's; none where the entry reads the run, the law or many runs, not an end state"
 }

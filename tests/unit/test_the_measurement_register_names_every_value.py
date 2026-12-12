@@ -40,7 +40,7 @@ def test_no_name_belongs_to_two_entries_and_every_field_holds_a_known_value():
     names = [e["name"] for e in register["entries"]] + [r["name"] for r in register["rules"]] + list(register["keys"])
     assert len(names) == len(set(names)), "one name, one entry"
     fields = {"name", "kind", "definition", "reference", "values", "version", "calibration", "criterion", "vote",
-              "cost", "since", "status", "directed", "lands"}
+              "cost", "since", "status", "directed", "on_a_graph", "lands"}
     for entry in register["entries"]:
         assert set(entry) == fields, entry["name"]
         assert entry["kind"] in R.KINDS and entry["vote"] in register["votes"]
@@ -71,3 +71,38 @@ def test_a_column_the_register_does_not_name_is_found(tmp_path):
     assert R.defined(ROOT / "graph_scale_dynamics/measurements/estimators.py", "fit_ds")
     assert not R.defined(ROOT / "graph_scale_dynamics/measurements/estimators.py", "fit_nothing")
     assert not R.defined(tmp_path / "absent.py", "anything")
+
+
+def _has(answer, dotted: str) -> bool:
+    for part in dotted.split("."):
+        if not isinstance(answer, dict) or part not in answer:
+            return False
+        answer = answer[part]
+    return True
+
+
+def test_each_reader_of_one_graph_answers_every_key_it_names():
+    import inspect
+
+    import numpy as np
+
+    from graph_scale_dynamics.operations import graph_keep as G
+    side = 32
+    torus = np.asarray([(r * side + c, r * side + (c + 1) % side) for r in range(side) for c in range(side)]
+                       + [(r * side + c, ((r + 1) % side) * side + c) for r in range(side) for c in range(side)])
+    register = R.load()
+    readers = R.readers(register)
+    assert set(readers) >= {"nodes and edges", "cycle rank", "d_V", "d_s", "d_B", "d_w", "edge curvature",
+                            "q_alpha, q_decay"}
+    answers: dict = {}
+    for entry in register["entries"]:
+        if not entry.get("on_a_graph"):
+            continue
+        reader, keys = G.reader_of(entry)
+        if entry["on_a_graph"]["reader"] not in answers:
+            takes = set(inspect.signature(reader).parameters)
+            answers[entry["on_a_graph"]["reader"]] = reader(side * side, torus.tolist(), **({"seed": 1} if "seed" in takes
+                                                                                    else {}))
+        answer = answers[entry["on_a_graph"]["reader"]]
+        assert keys and all(_has(answer, key) for key in keys), (entry["name"], [k for k in keys
+                                                                                 if not _has(answer, k)])
