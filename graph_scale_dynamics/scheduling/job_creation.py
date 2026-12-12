@@ -111,6 +111,7 @@ CERTIFICATE_OVERRIDES = ("equilibration_connected_delta_floor", "equilibration_c
 
 def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None,
                     candidate_spec: dict | None = None) -> dict:
+    from graph_scale_dynamics.scheduling import run_length_floor
     policy = dict(campaign_spec.get("policy") or {})
     sampling = dict(campaign_spec.get("sampling_contract") or {})
     lim = limits(campaign_spec)
@@ -139,6 +140,7 @@ def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None
         **({"seed_policy": seed_policy_of(sampling)} if seed_policy_of(sampling) else {}),
         **({"analysis_version": str(campaign_spec["analysis_version"])}
            if campaign_spec.get("analysis_version") else {}),
+        **run_length_floor.of_policy(campaign_spec, n),
     }
 
 
@@ -213,8 +215,6 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
     if not bool((spec.get("sampling_contract") or {}).get("one_shot", True)):
         raise ValueError("every simulation job is one-shot; this spec's sampling contract is not")
     one_shot = with_starts(one_shot_policy(spec, n, candidate["candidate_id"], candidate_spec), chosen)
-    from graph_scale_dynamics.scheduling import run_length_floor
-    one_shot = run_length_floor.floored(one_shot, run_length_floor.floor_of(repo, spec, candidate["candidate_id"], n))
     if isinstance(budget_scale, bool) or not isinstance(budget_scale, (int, float)) or budget_scale <= 0:
         raise ValueError("budget_scale must be a positive number")
     budget = int(work_budget(spec, n) * float(budget_scale))

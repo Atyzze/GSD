@@ -166,12 +166,19 @@ starts, since nothing starts without them.
    ends (1066's notes).
 7. The press of C67 to 1,048,576 is the operator's, in 192; R5 is read wherever it is pressed.
 
-## Changed by the operator, 2026-12-12 10:24 and 11:09
+## Changed by the operator, 2026-12-12 10:24, 11:09, 12:19 and 12:27
 
 Decision 4 goes back to its advised option ("Six seeds on every class's central law, so 193's decision 4 goes back to
 the advised option, and its design is committed again before it starts"): six seeds from 1,024 on every class's
 central law and from 4,096 on a pushed law (1071). The classify step's read at 16,384 goes from one seed to three
-(1071). The design and its criterion are committed again at 1073 on 192's final bundle and dex, before any start, with
-dex 192 replayed to 65,536 where its course is so that R3 is judged on 96 cells rather than 24, E7 within R7 reported
-and not judged (192 itself misses 2), and R6 reading the operator's push above the zone's work
-(`docs/agent/PLAN_1068.md`, decisions 3, 4 and 8). Decision 3 stays as taken at 1066: recorded only.
+(1071). The design and its criterion are committed again at 1071 on 192's newest dex and bundle, the first commitment
+kept beside it, before any start, and rehearsed in an isolated folder: R3 judged through 16,384, each missing doubling
+of its cells scheduled explicitly as a validation that touches no primary run and no floor, the replay to 65,536 an
+extension; R2's law `23b6e2e423c7` scheduled explicitly to 65,536; E7 within R7 scored and shown in observation, a
+miss stopping nothing (192 itself misses 2); R6 reading the operator's push above the zone's work; 193's folder
+starting with only the dex, the study bundle the reference (`docs/agent/PLAN_1068.md`, decisions 3, 4, 6 and 8, as
+adjusted at 12:19). Decision 3 stays as taken at 1066: recorded only.
+
+At 12:27 ("lets make the blind draw just 1 campaign instead of 4, and set it to 10k laws, it feels cleaner"): the
+blind draw is one campaign of 10,000 laws on one new search seed, in place of four batches of 2,500 on four, the grid,
+the starts, the gates and the total unchanged; committed with the rest at 1071.

@@ -176,6 +176,17 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **193's blind draw is one campaign of 10,000 laws** (2026-12-12 12:27: "also minor change to fold into the next
+  study, lets make the blind draw just 1 campaign instead of 4, and set it to 10k laws, it feels cleaner"): in place
+  of four batches of 2,500 on four search seeds, one campaign on one new search seed; folded into 193's design when
+  it is committed again at 1071 (`docs/agent/PLAN_1068.md`, decision 9).
+* **The plan from 1068 adjusted by another reader's comparison** (2026-12-12 12:07: "can we adjust our planned build
+  roadmap to incorporate these latest updates?"; 12:19, to the adjusted roadmap: "yes approved"):
+  `docs/agent/PLAN_1068.md`, "The adjustment of 12:19". 193 starts at 1071, on the newest dex and bundle, once its
+  rehearsal reads clean; 1069 adds to the floor the push's three mends (a refusal stands against every push but the
+  operator's own, a seed held for memory asks no slot, a queued twin elsewhere makes room); R3 judged through 16,384
+  with each missing doubling scheduled, the replay to 65,536 an extension; E7 scored in observation; every file in
+  the import folder processed whole, 193 starting with only the dex, the 63 finds outside it a validation list.
 * **The plan from 1068, confirmed with five changes** (2026-12-12 10:24: "PLAN_1068 confirmed, with these changes";
   11:09, to the roadmap from 1068 to 1080 and its eight decisions: "agree with all recommendations, start building
   :)"): `docs/agent/PLAN_1068.md`, where the five points are quoted whole. In short: the operator's push first (below);
@@ -225,6 +236,10 @@ made; a time without a Z is the operator's local time.
 * **The register and healing next** (2026-12-11 10:28: "personally I feel the proper extendable register + healing
   probe are whats most important in the near term"; "compressing the dex as much as possible feels very important"):
   `docs/agent/PLAN_1049.md`, 1050 to 1057.
+* **1069 on GitHub** (2026-12-12, by the same rule). 1069 goes up as `build-1069` on `build-1068` (#107), as #108:
+  its released tree with `import/README.md` beside it, the one file of `main` an archive does not carry; from 1069
+  the archive's pages hold what GitHub holds (the lessons and history of each push, the GitHub accounts in the notes,
+  HANDOFF's "What is live" and "What waits on the operator").
 * **1061 to 1068 on GitHub** (2026-12-12, by the rule of `CLAUDE.md`, "Several workers, one repository"). None had
   been pushed: 1061 to 1067 were made from 1060's archive and went to the operator as their archives, while #106
   (1049 to 1060, `build-1060`) stood open on `main` at 1048. They went up as `build-1068` on `build-1060`, one commit

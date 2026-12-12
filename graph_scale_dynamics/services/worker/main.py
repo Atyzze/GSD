@@ -41,7 +41,7 @@ from graph_scale_dynamics.observability.child_diagnostics import (
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.artifact_store.resume_state import (
     STOP_GRACE_SECONDS, discard_resume_state, resume_path, resume_saved_at, stop_file_for)
-from graph_scale_dynamics.scheduling import fleet_halves, memory_hold, work_groups
+from graph_scale_dynamics.scheduling import fleet_halves, memory_hold, run_length_floor, work_groups
 from graph_scale_dynamics.scheduling.memory import (
     RUNAWAY,
     hard_process_limit_bytes,
@@ -303,7 +303,7 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
         branch_note = seed_the_branch(repo, blobs, child_payload)
         if branch_note:
             log.write("branch_in_time", job=str(job["job_id"])[:16], said=branch_note)
-        job_file.write_text(json.dumps(child_payload), encoding="utf-8")
+        floor = KeptFloor.beside(repo, job, job_file, child_payload)
         stdout_handle, error_handle = stdout_file.open("wb"), error_file.open("wb")
         work_groups.pin_to_work(repo)
         child = subprocess.Popen(
@@ -363,7 +363,7 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
                         owner, _renewal_detail(job, resource_peaks, sample, peak_rss, generation, now - started)))
                 last_renew = now if held else now - SIM_LEASE_RENEW_SECONDS + DATABASE_RETRY_SECONDS
             if now - last_preempt_check > 2.0:
-                last_preempt_check = now
+                last_preempt_check = floor.kept_at(now)
                 stop_reason = unless_the_database_is_away(
                     lambda: paused_reason(repo, job.get("campaign_id")) or lane_yield_reason(repo, job)
                     or mode_yield_reason(repo, job))
@@ -706,6 +706,36 @@ def close_unfinished_attempt(repo: Repo, log: Log, job: dict, owner: str, attemp
 
 
 CURRENT_CHILD = None
+
+
+class KeptFloor:
+    def __init__(self, repo, job: dict, job_file: Path):
+        self.repo, self.job, self.job_file = repo, job, job_file
+        self.kept, self.at = keep_the_floor(repo, job, job_file), time.monotonic()
+
+    @classmethod
+    def beside(cls, repo, job: dict, job_file: Path, payload: dict) -> "KeptFloor":
+        job_file.write_text(json.dumps(payload), encoding="utf-8")
+        return cls(repo, job, job_file)
+
+    def kept_at(self, now: float) -> float:
+        if self.kept and now - self.at > run_length_floor.EVERY_SECONDS:
+            self.at, self.kept = now, keep_the_floor(self.repo, self.job, self.job_file)
+        return now
+
+
+def keep_the_floor(repo, job: dict, job_file: Path) -> bool:
+    try:
+        return run_length_floor.keep(repo, job, job_file) is not None
+    except (DatabaseOperationalError, OSError, ValueError, KeyError, TypeError) as exc:
+        if isinstance(exc, DatabaseOperationalError) and not retryable_db_error(exc):
+            raise
+        try:
+            run_length_floor.write(run_length_floor.file_for(job_file), {"floor": None, "waiting": 1,
+                                                                        "unread": str(exc)[:200]})
+        except OSError:
+            pass
+        return True
 
 
 def stop_current_child(staging: Path, grace: float = STOP_GRACE_SECONDS) -> bool:

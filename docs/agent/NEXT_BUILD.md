@@ -1,41 +1,42 @@
-# The next build is 1069
+# The next build is 1070
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1069, the floor read where a run ends
+## Where to begin: 1070, the import folder by itself and the register's requirements
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1068, first" and "In five minutes"), this page,
-**`docs/agent/PLAN_1068.md` whole** (confirmed by the operator at 11:09 on 2026-12-12, all eight decisions as
-recommended), `docs/build_notes/BUILD1066_NOTES.md` to `BUILD1068_NOTES.md`, `docs/agent/STUDY_193_DESIGN.md`,
-`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1068 are made: 902 to 1048 on
-`main`, 1049 to 1060 open as #106 and 1061 to 1068 as #107 on it (`docs/HISTORY.md`, the entries "on GitHub").
-**Start from `main`, or the newest `build-<N>` branch while its pull requests stand open**: an archive lacks what
-`main` holds.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1069, first" and "In five minutes"), this page,
+**`docs/agent/PLAN_1068.md` whole** (confirmed by the operator at 11:09 on 2026-12-12, adjusted and approved at
+12:19), `docs/build_notes/BUILD1066_NOTES.md` to `BUILD1069_NOTES.md`, `docs/agent/STUDY_193_DESIGN.md`,
+`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1069 are made: 902 to 1048 on
+`main`, 1049 to 1060 open as #106, 1061 to 1068 as #107 on it and 1069 as #108 on that (`docs/HISTORY.md`, the
+entries "on GitHub"). **Start from `main`, or the newest `build-<N>` branch while its pull requests stand open**: an
+archive lacks what `main` holds.
 
-**What is running** (the host as of 2026-12-12 08:54Z): study 192, the baseline, on 1067. 1068 mends a push that
-never started when a law was pushed again; the operator applies it to 192's folder.
+**What is running** (the host as of 2026-12-12 10:31Z): study 192, the baseline, on 1067, then 1068 once the operator
+applies it (the stall of a second push mended); 1069 changes nothing 192 runs.
 
-**1069** is the second row of `docs/agent/PLAN_1068.md`: a run asks its law's floor where it ends, when its
-certificate first passes, from the simulations of the smaller sizes from 1,024 that have ended (their terminal
-multiplier), not from the analysis and not when its job is made (1066's sandbox start: the floor armed in all nine
-campaigns and acting on no job). Done when started in the sandbox with dex 192: a 4,096 run of a law whose 1,024 ran
-longer runs at least as long. The builds after it wait on nothing but 1073 (192's final bundle and dex).
+**1070** is the third row of `docs/agent/PLAN_1068.md`: every valid dex and study bundle in a folder's import folder
+read in, re-run, classified, bounded, pushed, healed and merged into the folder's dex with no tick or button, all its
+laws, on startup and while running; a file taken out lets its outstanding work go and keeps the readings taken; the
+synchronize button and the ticks go. Beside it, every register entry that applies to dex records gets a version, a
+scope (of every reading, or of central laws) and a requirement, and the work it asks for is keyed by requirement and
+version, so two requirements on one seed never share a job. Done when, in the sandbox with the dashboard closed: both
+orders of arrival, a file half copied, a bad file beside a good one, a file taken out and put back, a same-name
+replacement and a restart each end as the plan says, and the folder's own written dex is never read back in.
 
 ## The plan from 1068
 
-`docs/agent/PLAN_1068.md`, confirmed. `docs/agent/PLAN_1061.md`: 1061 to 1067, made.
+`docs/agent/PLAN_1068.md`, confirmed and adjusted. `docs/agent/PLAN_1061.md`: 1061 to 1067, made.
 
 | build | what | done when |
 |---|---|---|
 | 1068 | the operator's push takes slots within seconds as a press does; a law the push ended runs again when pushed again; more seeds at a size the push ran go to its campaign; R6 counts a run never begun; 192's bundle of 08:54Z read | made |
-| 1069 | the floor read where a run ends | the sandbox with dex 192: a 4,096 run no shorter than its law's 1,024 |
-| 1070 | the import folder by itself, no tick or button | a dex dropped in and taken out, in the sandbox |
-| 1071 | three seeds or no reading; six on central laws; healing on six, keeping what tells size from tolerance | no reading under three seeds in a dex written from dex 192 |
-| 1072 | the steps from the register file; re-run, classify, bounds | one answer gives each step's done of its total |
-| 1073 | 193 committed again on 192's final bundle and dex, started once in the sandbox | the operator starts 193 |
-| 1074 to 1080 | the Dex page's strip and ten boxes; 193's first bundle; 192 closed; the course acting if R3 holds; the frozen move and the clean; the handover | `PLAN_1068.md` |
+| 1069 | the floor read where a run ends; a refusal stands against every push but the operator's own; a seed held for memory asks no slot; a queued twin elsewhere makes room | made |
+| 1070 | the import folder by itself, all its laws, no tick or button; the register's requirements, versioned and scoped | the sandbox with the dashboard closed, each arrival and removal as the plan says |
+| 1071 | three seeds or no reading, six on central and pushed laws; healing keeping what tells size from tolerance; 193 committed again, rehearsed and started | the rehearsal reads R1 to R7; the operator starts 193 |
+| 1072 to 1080 | the Dex page's strip, then made fast; 193's first bundle; the healing cases repeated; R3; scale and replication, 192 closed; 194's design; the frozen move and the clean; the handover | `PLAN_1068.md` |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the

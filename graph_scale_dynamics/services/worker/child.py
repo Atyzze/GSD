@@ -127,12 +127,15 @@ def _run(argv: list[str]) -> int:
                 discard_resume_state(disk_copy_kept.pop())
 
     stop_file = str(stop_file_for(job_file))
+    from graph_scale_dynamics.scheduling import run_length_floor
+    floor_now = (run_length_floor.asker(run_length_floor.file_for(job_file))
+                 if run_length_floor.asked_from(one_shot) is not None else None)
     try:
         envelope = run_one_shot(
             candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier,
             record_points=record_points, proposal_locality=proposal_locality,
             engine_contract_version=ENGINE_VERSION, simulate=run,
-            resume=resume, on_chunk=keep_state, stop_file=stop_file,
+            resume=resume, on_chunk=keep_state, stop_file=stop_file, floor_now=floor_now,
         )
     except StopRequested:
         return STOPPED_EXIT_CODE

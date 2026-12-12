@@ -12,9 +12,11 @@ SAID = ("a seed the operator presses for runs before any other: the first free w
         "is in, it never gives its slot back to the mode, and when no worker is free the newest run of the scouts or "
         "the zone search gives its slot up within seconds, its seed saved; a run of the law first on the push list "
         "gives its slot up only when the operator said it may. A law the operator pushed is pressed the same way while "
-        "it is first on the push list: its queued seeds, as many as fit at once, take a slot within seconds, the "
-        "newest run of any other work giving its slot up, its seed saved, the dex's work and the zone's included; one "
-        "law the operator pushed leads at a time. A run of the zone in hand comes next the same way: "
+        "it is first on the push list: its queued seeds, as many as fit at once, a twin queued in another campaign "
+        "among them, take a slot within seconds, the newest run of any other work giving its slot up, its seed saved, "
+        "the dex's work and the zone's included; a seed the memory hold waits for asks no more room, since a slot "
+        "would not run it; one law the operator pushed leads at a time. A run of the zone in hand comes next the same "
+        "way: "
         "the blind ladder runs on every worker the zone leaves free, and gives its newest runs back, seeds saved, when "
         "a zone's run waits and no worker is free; a run its zone set behind, of a law it left, is no zone's run: it "
         "waits after the blind draw and takes no slot from it")
@@ -56,19 +58,25 @@ def pushed_waiting(repo, *, older_than: float = 0.0) -> list[dict]:
     if not lead or conn is None or str(lead.get("law")) != str(order["laws"][0]):
         return []
     campaign, law = str(order["campaign"]), str(order["laws"][0])
+    from graph_scale_dynamics.scheduling import memory_hold
+    hold = memory_hold.active(conn)
     since = (datetime.now(timezone.utc) - timedelta(seconds=float(older_than))).strftime("%Y-%m-%dT%H:%M:%SZ")
+    twins = [str(job) for job in lead.get("twins") or []]
     found = conn.execute(
         "SELECT j.job_id, j.campaign_id, j.candidate_id, j.n, j.seed, j.requested_by, j.created_utc, j.status FROM jobs j "
         "JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON "
         "cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.kind='simulate' "
-        "AND j.status IN ('queued','leased') AND j.campaign_id=? AND j.candidate_id=? AND c.status='active' "
+        "AND j.status IN ('queued','leased') AND j.candidate_id=? "
+        f"AND (j.campaign_id=? OR j.job_id IN ({','.join('?' for _ in twins) or 'NULL'})) AND c.status='active' "
         f"AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')} "
         f"AND {NOT_PRESSED_SQL.replace('requested_by', 'j.requested_by')} "
         "AND (j.status='leased' OR ((j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND j.created_utc<=?)) "
         "ORDER BY j.n, j.created_utc, j.seed, j.job_id",
-        (campaign, law, *TERMINAL_STATES, utc_now(), since))
+        (law, campaign, *twins, *TERMINAL_STATES, utc_now(), since))
     fetch = getattr(found, "fetchall", None)
     rows = [dict(row) for row in fetch()] if callable(fetch) else []
+    if hold and any(str(row["job_id"]) == str(hold.get("job_id")) for row in rows):
+        return []
     running = sum(1 for row in rows if row["status"] == "leased")
     room = max(0, int(lead.get("at_once") or 1) - running)
     return [row for row in rows if row["status"] == "queued"][:room]

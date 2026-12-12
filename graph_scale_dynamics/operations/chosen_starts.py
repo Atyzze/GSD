@@ -118,7 +118,7 @@ def press(repo, law: str, n: int, starts: list[str], *, campaign: str | None = N
     if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= push.MORE_SEEDS:
         raise ValueError(f"seeds of chosen starts are asked one to {push.MORE_SEEDS} at a time, not {count}")
     camp = push_ladder.campaign(repo, state)
-    push_ladder._held(repo, camp, str(law), focus._spec_of(repo, str(home), str(law)))
+    push_ladder._held(repo, camp, str(law), focus._spec_of(repo, str(home), str(law)), operator=True)
     ran = _ran(repo, law).get(int(n), set())
     first = max(ran) + 1 if ran else 0
     seeds = list(range(first, first + int(count)))

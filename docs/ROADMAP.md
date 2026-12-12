@@ -41,7 +41,8 @@ Each build's notes say in their first line whether it may be started for a pilot
 Written here in plain words the turn a question is asked; it leaves when answered, the answer going to
 `docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-12-12 11:09 ("agree with all recommendations"):
 the eight decisions of `docs/agent/PLAN_1068.md`, and with them 193's decision 4 as advised (six seeds on central and
-pushed laws); 193's other decisions stand as taken at 1066, and its design is committed again at 1073. Answered
+pushed laws), four of them adjusted 12:19 ("yes approved"); 193's other decisions stand as taken at 1066, and its
+design is committed again at 1071. Answered
 2026-12-11 11:26 ("all as advised"): the six
 decisions of `docs/agent/PLAN_1049.md`. Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
@@ -292,15 +293,16 @@ Open, none waiting:
 
 ## Planned builds, in order
 
-**The plan from 1068: `docs/agent/PLAN_1068.md`** (confirmed 2026-12-12 11:09, its eight decisions as recommended), to
-the handover at 1080. **Made, 1068: the operator's push first, and a second push that runs**: a law the operator
-pushed takes slots within seconds as a press does, the newest run of any other work giving its slot up, its seed
-saved; a law the push ended is reopened when pushed again; more seeds at a size the push ran go to the push's
-campaign; R6 counts a run never begun; 192's bundle of 08:54Z read. Next: the floor read where a run ends (1069); the
-import folder by itself (1070); three seeds or no reading, six on central laws (1071); the steps from the register
-file (1072); 193 committed again and started (1073); the Dex page's strip (1074) and ten boxes (1075); 193's first
-bundle (1076); 192 closed (1077); the course acting if R3 holds (1078); the frozen move and the clean (1079); the
-handover (1080).
+**The plan from 1068: `docs/agent/PLAN_1068.md`** (confirmed 2026-12-12 11:09, its eight decisions as recommended;
+adjusted 12:19, "yes approved"), to the handover at 1080. **Made, 1068: the operator's push first, and a second push
+that runs**: a law the operator pushed takes slots within seconds as a press does, the newest run of any other work
+giving its slot up, its seed saved; a law the push ended is reopened when pushed again; more seeds at a size the push
+ran go to the push's campaign; R6 counts a run never begun; 192's bundle of 08:54Z read. **Made, 1069: the floor read
+where a run ends**, and the push's three mends (a refusal stands against every push but the operator's own; a seed
+held for memory asks no slot; a queued twin elsewhere makes room). Next: the import folder by itself and the
+register's requirements (1070); three seeds or no reading, 193 committed again and started (1071); the Dex page's
+strip (1072) and made fast (1073); 193's first bundle (1074); the healing cases repeated (1075); R3 (1076); scale and
+replication, 192 closed (1077); 194's design (1078); the frozen move and the clean (1079); the handover (1080).
 
 **The plan from 1061: `docs/agent/PLAN_1061.md`**, to the handover at 1070. **Made, 1061: the Dex page in ten boxes**
 (`docs/agent/DEX_PAGE.md`), **the push's wait mended and said** (a seed only queued where the mode serves no run is not
