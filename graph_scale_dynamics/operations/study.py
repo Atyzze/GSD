@@ -258,12 +258,15 @@ def make_import_folder(var) -> Path | None:
 
 
 def read_in_at_start(repo, var, *, log=print) -> list[dict]:
-    from graph_scale_dynamics.operations import dex
+    from graph_scale_dynamics.operations import imports
     folder = make_import_folder(var)
-    found = dex.absorb(repo, folder)
+    found = imports.settle(repo, folder, steady=imports.stamps_of(folder))
     for each in found:
         if each.get("refused"):
-            log(f"the dex {each['bundle']} in {folder} was not read in: {each['refused']}")
+            log(f"{each['bundle']} in {folder} was not read in: {each['refused']}")
+        elif each.get("kind") == "study bundle":
+            log(f"the study bundle {each['bundle']} in {folder} read in at the study's start: "
+                f"{each.get('laws_added')} laws, run here again")
         elif each.get("hand_fed"):
             log(f"the hand-fed laws of {each['bundle']} in {folder} read in at the study's start: "
                 f"{each.get('laws_added')} laws, run before anything else")

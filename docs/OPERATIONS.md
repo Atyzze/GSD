@@ -789,8 +789,8 @@ start and prints it; `--search-seed <n>` gives the first batch's, the rest count
 **Seeding a study from the dex** (882). Put a dex (`dex_*.tar.zst`, from a folder's `export/` or `tools/dex.py
 make`) into the new folder's `import/`, before or after its start: within a minute the controller reads it in, its
 scoring laws go into the seeded campaign and the focus takes the best of them at its next step on its score in the
-dex. An old study bundle in `import/` is ticked and synchronized on the Map page as before; one of another science
-brings its laws alone. Every folder writes its own dex into `export/` when it changes, at most every 10 minutes, and
+dex. Since 1070 a study bundle in `import/` is read in the same way, all its laws, with no tick or button; one of
+another science brings its laws alone. Every folder writes its own dex into `export/` when it changes, at most every 10 minutes, and
 every hour a seed was read since the last (988: a new seed of a law the dex holds is one more seed of it). What it
 was seeded with crosses into that dex only once verified here (a zone's reading run here within the probes'
 tolerances, a law run again to the bit, or the dex's check confirming it): the rest is a suggestion, held in the
@@ -799,10 +799,25 @@ dexes in `import/` are several pools of suggestions; none of them reaches the ex
 `export/` is the one to carry to the next study. "write the dex now" on the Dex page writes it apart from the page:
 the page draws its steps (this folder read, the archive, the register and the old copies) and keeps what each took.
 
+**The import folder reads itself** (1070, the operator, 2026-12-12 10:24: "every dex and study bundle there is read
+in, re-run, healed and merged into the folder's dex with no tick or button; the synchronize button and the ticks go.
+Taking a file out of the folder lets it go, keeping the readings already taken"). The controller's dex pass reads the
+folder each pass, the dashboard open or closed (`imports.settle`): a file is taken once it has stood unchanged one
+pass, so one still being copied is not read half; a file that cannot be read is said once on its row, with why, and
+holds nothing back; a file taken out lets go of what it brought (`study_seed.release`), the readings kept, but only a
+file the folder has seen there since 1070 (`import_seen`), so a record read in before and gone since is kept; put
+back, it is taken again (`study_seed.choose`); a file of the same name with another laws table lets the old go and
+reads the new. A dex the folder wrote itself is refused. Under the dex check, one file at a time, a study bundle as
+a dex: while one is in hand, the next waits in the folder, its row saying what it waits on; taking the one in hand
+out lets the next be read. A study bundle brings all its laws, the ones that scored
+nothing too, each run here again: one of a whole study is a second blind draw's worth of laws, so put it in on
+purpose. The Dex page shows each row as taken, waits a pass, let go or refused; its merge ticks are gone, the folder's
+dex being the merge of everything taken.
+
 **Uploading a dex on the Dex page** (1026). Beside the import folder's path, "upload a dex or study bundle" (on the
 admin link) sends a `.tar.zst` as it was downloaded into the folder's `import/` under its own name: never over a file
 the folder holds, refused if it is not zstd, cut short or unreadable, and up to 4 GiB. A dex is read in at the
-controller's next pass, within a minute; a study bundle is ticked and synchronized as before. **One dex at a time**
+controller's next pass, within a minute; a study bundle too, since 1070 (below). **One dex at a time**
 (1027): while a dex read in is being verified, classed or sampled, the page says "a dex is in hand" with its progress,
 a dex chosen then is not sent, and a dex put into the folder by hand waits there, its row saying what it waits on;
 study bundles can still be uploaded. Each dex read in keeps its own read-in, said on the Dex page ("how each dex was

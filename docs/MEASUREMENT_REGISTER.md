@@ -1,6 +1,6 @@
 # The measurement register
 
-Written by `tools/measurement_register.py page --write` from `graph_scale_dynamics/resources/register/measurement_register.json` (gsd-measurement-register-3, since 1050); the file is the register, this page shows it. What the register is and how an entry is added: `docs/roadmap/measurements/measurement_register.md`.
+Written by `tools/measurement_register.py page --write` from `graph_scale_dynamics/resources/register/measurement_register.json` (gsd-measurement-register-4, since 1050); the file is the register, this page shows it. What the register is and how an entry is added: `docs/roadmap/measurements/measurement_register.md`.
 
 **Read on one graph**: an entry's reader of one graph alone: the function called as reader(N, edges[, seed, name]) on a final graph from the graph archive (`tools/graph_archive.py read`), and the keys of its answer that are the entry's; none where the entry reads the run, the law or many runs, not an end state.
 
@@ -70,6 +70,53 @@ What every class's central law must hold (1058, the operator, 2026-12-11 17:49):
 | Name | Sizes | Seeds | Version | From |
 | --- | --- | --- | --- | --- |
 | healing of the law's own space | 1,024, 4,096, 16,384 | 3 | `gsd-own-space-healing-1+own_space_healing_criterion_3` | every start whose end state the law made (an accepted move) and certified, its final graph from the graph archive, or its run again to the bit where the archive does not hold it |
+
+## How each entry stands to a dex's records
+
+How an entry stands to a dex's records (1070, the operator, 2026-12-12 10:24: "Give every register entry that applies to dex records a version and a requirement"): `of every reading`, read in every run of a law and counted inside the Dex page's re-run and classify; `of central laws`, an experiment asked of each class's central law, a step of its own after push (heal the first), its requirement under `of_central_laws`; `not of a dex record`, with why. An entry of a dex record names the version of the code that reads it, and the work it asks for is keyed by its name and version, so two requirements on one seed never share a job; its seeds are three from 1071 ("No reading on fewer than three seeds").
+
+| Name | Scope | Version | Seeds | Why not |
+| --- | --- | --- | --- | --- |
+| nodes and edges | of every reading | `analysis-5.3.0` | 3 |  |
+| mean degree | of every reading | `analysis-5.3.0` | 3 |  |
+| components, largest component | of every reading | `analysis-5.3.0` | 3 |  |
+| the piece the score reads | of every reading | `gsd-law-score-9` | 3 |  |
+| degree histogram, assortativity | of every reading | `analysis-5.3.0` | 3 |  |
+| degeneracy, k-core | of every reading | `analysis-5.3.0` | 3 |  |
+| cycle rank | not of a dex record |  |  | read on a graph alone, by the graph archive's reader; no dex record carries it |
+| triangles, squares, cliques | not of a dex record |  |  | read on a graph alone, by the graph archive's reader; no dex record carries it |
+| clustering | of every reading | `analysis-5.3.0` | 3 |  |
+| diameter | of every reading | `analysis-5.3.0` | 3 |  |
+| spectral gap | not of a dex record |  |  | read on a graph alone, by the graph archive's reader; no dex record carries it |
+| half-volume radius | of every reading | `analysis-5.3.0` | 3 |  |
+| edge curvature | not of a dex record |  |  | a probe of its own runs, outside the dex |
+| energy | not of a dex record |  |  | the engine's own sum, carried in a run's record, not in the dex |
+| the run's digest | of every reading | `engine-3.3.0` | 3 |  |
+| the final graph's name | of every reading | `chain-record-4` | 3 |  |
+| the run's cost | of every reading | `chain-record-4` | 3 |  |
+| moves by sign | not of a dex record |  |  | the engine's accounting, carried in a run's record, not in the dex |
+| moved, still | of every reading | `two-chains-1` | 3 |  |
+| effective samples | of every reading | `gsd-certified-3` | 3 |  |
+| seed spread | of every reading | `gsd-seed-spread-1` | 3 |  |
+| ball growth | of every reading | `analysis-5.3.0` | 3 |  |
+| d_V | of every reading | `analysis-5.3.0` | 3 |  |
+| d_s | of every reading | `analysis-5.3.0` | 3 |  |
+| d_B | of every reading | `gsd-box-covering-2` | 3 |  |
+| d_w | of every reading | `analysis-5.3.0` | 3 |  |
+| the four probes along the run | of every reading | `gsd-along-1` | 3 |  |
+| the course of a run | of every reading | `gsd-course-1` | 3 |  |
+| the last doubling of a run | of every reading | `gsd-doubling-1` | 3 |  |
+| q_alpha, q_decay | not of a dex record |  |  | a probe of its own runs, outside the dex |
+| neighbour rings | not of a dex record |  |  | a decision's experiment: the laws it adds are run as laws |
+| seeds read alone | not of a dex record |  |  | a decision's experiment: its seeds are runs as any other |
+| damaged tori | not of a dex record |  |  | an experiment on known graphs, outside the dex |
+| mender screen | not of a dex record |  |  | an experiment of its own laws, outside the dex |
+| healing screen | not of a dex record |  |  | an experiment of its own laws, outside the dex |
+| healing, longer and larger | not of a dex record |  |  | an experiment of its own laws, outside the dex |
+| healing of the law's own space | of central laws | `gsd-own-space-healing-1+own_space_healing_criterion_3` | 3 |  |
+| replay with dense recording | not of a dex record |  |  | proposed, not built |
+
+The Dex page's steps, drawn from this file: import → re-run → classify → bounds → push → heal → dex written.
 
 ## The rules that read the register
 

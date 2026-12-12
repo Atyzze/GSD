@@ -7,9 +7,10 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from graph_scale_dynamics.db.control_documents import study_mutation
 from graph_scale_dynamics.domain.names import ARCHIVE_ENDINGS
 
-CONTRACT = "gsd-imports-2"
+CONTRACT = "gsd-imports-3"
 FOLDER = "import"
 INDEX = "import_index.json"
 READ_VERSION = 3
@@ -173,12 +174,7 @@ def listing(folder: Path | None, *, seeded: list | None = None, ours: dict | Non
     if changed or set(kept) != set(index):
         _save_index(var, kept)
     return {"contract": CONTRACT, "folder": str(folder), "exists": True, "bundles": entries,
-            "reading": ("a dex or a study bundle put into this folder, its .tar.zst or its unpacked folder, is listed "
-                        "here; a dex is read in by itself at the focus's next step, a study bundle once ticked and "
-                        "synchronized; its laws, and its regions where it was read by this folder's science, are in "
-                        "this study's map, a law of another science run here from nothing; synchronize reads in what "
-                        "is newly ticked and lets go of what is unticked, the readings already taken kept; nothing in "
-                        "the folder is changed or removed")}
+            "reading": READS}
 
 
 def named(folder: Path | None, names) -> list[Path]:
@@ -209,48 +205,108 @@ def seed(repo, folder: Path | None, names) -> dict:
     return {"seeded": seeded, "failed": failed}
 
 
-def synchronize(repo, folder: Path | None, ticked, *, seeded: list | None = None) -> dict:
-    from graph_scale_dynamics.operations import focus, study_seed
-    wanted = {str(name or "") for name in ticked or []}
-    wanted |= {study_seed.name_of(name) for name in wanted}
-    state = focus.load(repo) if seeded is None else {"seeded": seeded}
+SEEN = "import_seen"
+STEADY: dict[str, list] = {}
+_SAID: dict[str, list] = {}
+READS = ("a dex or a study bundle put into this folder, its .tar.zst or its unpacked folder, is read in by itself "
+         "once it has stood unchanged one pass of the folder: all its laws are run again here, classified, bounded, "
+         "pushed, healed and written into this folder's dex; a file taken out lets go of what it brought, the readings "
+         "already taken kept; put back, it is taken again; a file of the same name with other laws lets the old go and "
+         "reads the new; a file that cannot be read is listed with why and holds nothing back; nothing in the folder "
+         "is changed or removed")
+
+
+def _known_read(folder: Path, path: Path, *, reader=read_one) -> dict:
+    var = _var_of(folder)
+    index = _index(var)
+    stamp = _stamp(path)
+    known = index.get(path.name)
+    if not known or known.get("stamp") != stamp or (known["read"].get("readable")
+                                                     and known["read"].get("version") != READ_VERSION):
+        known = {"stamp": stamp, "read": reader(path)}
+        index[path.name] = known
+        _save_index(var, index)
+    return known["read"]
+
+
+def _attempt(name: str, did: str, act) -> dict:
+    try:
+        found = act() or {}
+    except ValueError as exc:
+        return {"bundle": name, "refused": str(exc)[:300]}
+    return dict({k: v for k, v in found.items() if k not in ("laws", "laws_only")}, bundle=name, **{did: True})
+
+
+def settle(repo, folder: Path | None, *, steady: dict | None = None, reader=read_one) -> list[dict]:
+    from graph_scale_dynamics.operations import dex, focus, study_seed
+    if folder is None or not Path(folder).is_dir():
+        return []
+    try:
+        paths = [path for path in sorted(Path(folder).iterdir(), key=lambda p: p.name) if is_bundle(path)]
+        stamps = {path.name: _stamp(path) for path in paths}
+    except OSError as exc:
+        return [{"scan": "failed", "why": f"{type(exc).__name__}: {exc}"[:300]}]
+    state = focus.load(repo)
+    if state is None:
+        return []
+    before = STEADY if steady is None else steady
+    still = {name for name, stamp in stamps.items() if before.get(name) == stamp}
+    before.clear()
+    before.update(stamps)
+    here = {study_seed.name_of(path): path for path in paths}
     records = {str(r.get("bundle") or ""): r for r in study_seed.records(state)}
-    paths: dict[str, Path] = {}
-    if folder is not None and folder.is_dir():
-        for path in sorted(folder.iterdir(), key=lambda p: p.name):
-            if is_bundle(path):
-                paths.setdefault(study_seed.name_of(path), path)
-    read_in, let_go, refused, kept = [], [], [], []
-
-    def attempt(name: str, act) -> None:
-        try:
-            act()
-        except ValueError as exc:
-            refused.append({"name": name, "why": str(exc)})
-
+    seen, done, again = set(state.get(SEEN) or []), [], set()
     for name, record in records.items():
-        if name in wanted or not study_seed.selected(record):
+        if record.get("laws") is None:
             continue
+        path = here.get(name)
+        if path is None:
+            if name in seen and study_seed.selected(record):
+                done.append(_attempt(name, "let_go", lambda name=name: study_seed.release(repo, name)))
+            continue
+        if path.name not in still:
+            continue
+        sha = _known_read(Path(folder), path, reader=reader).get("sha256")
+        if sha and record.get("sha256") and sha != record["sha256"]:
+            if study_seed.selected(record):
+                done.append(_attempt(name, "replaced", lambda name=name: study_seed.release(repo, name)))
+            again.add(name)
+        elif not study_seed.selected(record):
+            done.append(_attempt(name, "taken_again", lambda name=name: study_seed.choose(repo, name)))
+    taken = {name for name, record in records.items() if study_seed.selected(record)} - again
+    for name, path in here.items():
+        if path.name not in still or name in taken:
+            continue
+        read = _known_read(Path(folder), path, reader=reader)
+        if read.get("readable"):
+            continue
+        still.discard(path.name)
+        if _SAID.get(path.name) != stamps[path.name]:
+            _SAID[path.name] = stamps[path.name]
+            done.append({"bundle": name, "refused": f"it cannot be read: {read.get('why')}"[:300]})
+    done += dex.absorb(repo, Path(folder), steady=still, studies=True, again=again)
+    _note_seen(repo, set(here))
+    return done
 
-        def release(name=name, record=record):
-            if record.get("laws") is None and paths.get(name) is not None:
-                study_seed.seed(repo, paths[name])
-            let_go.append(study_seed.release(repo, name))
-        attempt(name, release)
-    for name in sorted(n for n in wanted if n in records or n in paths):
-        record = records.get(name)
-        if record is not None and study_seed.selected(record):
-            if record.get("laws") is None and paths.get(name) is not None:
-                attempt(name, lambda name=name: read_in.append(study_seed.seed(repo, paths[name])))
-            else:
-                kept.append(name)
-        elif record is not None and record.get("laws") is not None:
-            attempt(name, lambda name=name: read_in.append(study_seed.choose(repo, name)))
-        elif paths.get(name) is not None:
-            attempt(name, lambda name=name: read_in.append(study_seed.seed(repo, paths[name])))
-        else:
-            refused.append({"name": name, "why": f"{name} is not in the import folder"})
-    return {"read_in": read_in, "let_go": let_go, "refused": refused, "kept": kept}
+
+def stamps_of(folder: Path | None) -> dict:
+    if folder is None or not Path(folder).is_dir():
+        return {}
+    return {path.name: _stamp(path) for path in sorted(Path(folder).iterdir(), key=lambda p: p.name)
+            if is_bundle(path)}
+
+
+@study_mutation
+def _note_seen(repo, here: set[str]) -> None:
+    from graph_scale_dynamics.operations import focus, study_seed
+    state = focus.load(repo)
+    if state is None:
+        return
+    taken = {str(r.get("bundle")) for r in study_seed.records(state) if study_seed.selected(r)} & set(here)
+    seen = set(state.get(SEEN) or [])
+    if taken - seen:
+        state[SEEN] = sorted(seen | taken)
+        focus.save(repo, state)
 
 
 UPLOAD_PREFIX = ".upload-"
@@ -333,5 +389,5 @@ def open_folder(folder: Path | None, *, launch=None) -> dict:
     return {"opened": str(folder)}
 
 
-__all__ = ["CONTRACT", "FOLDER", "READ_VERSION", "UPLOAD_PREFIX", "ZSTD_MAGIC", "folder_of", "is_bundle", "listing", "named",
-           "open_folder", "price_of", "read_one", "receive", "seed", "synchronize", "upload_refusal"]
+__all__ = ["CONTRACT", "FOLDER", "READS", "READ_VERSION", "SEEN", "STEADY", "UPLOAD_PREFIX", "settle", "stamps_of", "ZSTD_MAGIC", "folder_of", "is_bundle", "listing", "named",
+           "open_folder", "price_of", "read_one", "receive", "seed", "upload_refusal"]

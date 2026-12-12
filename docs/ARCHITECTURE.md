@@ -732,7 +732,12 @@ asked/required/stored of every single central law of every class", and one added
 outdated and read again "from wherever is needed". The register says it: an entry's `of_central_laws` names its sizes,
 its seeds, its version (the code's own constant, held equal by a test) and the two functions that read it on a run
 (`reads`) and sum a size up for the dex (`said`). Healing of the law's own space is the first (1,024, 4,096 and
-16,384, three seeds, criterion 3).
+16,384, three seeds, criterion 3). Since 1070 (`gsd-measurement-register-4`) every entry says how it stands to a dex's
+records (`dex`: `of every reading`, `of central laws` with its `step`, or `not of a dex record` with why), each of a
+record with its version and requirement (`measurement_register.dex_gaps` holds that an entry a dex carries a value of
+is never said outside it); the Dex page's steps are `measurement_register.steps`, the entries of central laws placed
+after push, and a central job's stage carries its requirement and version (`central_work.enqueue`,
+`gsd-central-work-2`), so two requirements on one seed are two jobs.
 
 - **The store** (`artifact_store/central_store.py`, `gsd-central-store-1`), the blob root's sibling `central/`: one
   file a requirement, version, law, size and seed, written once (a part file hard-linked into place), holding the
@@ -1153,11 +1158,15 @@ table's sha256 and whether it is ticked (`selected`). `focus.best` takes a ticke
 (`study_seed.let_go`). A law in focus without its own kind at `read_n` waits for it before its neighbours are judged,
 and `depth_of` compares only the sizes its own campaign read, or every size once it is decided. A seed is refused when
 the bundle is ticked already, when a ticked bundle has the same laws table, or when it adds no law and no region.
-`imports.synchronize` (the Map page's `do: synchronize`, the ticked bundles' names) lets go of a ticked bundle no
-longer ticked first (`study_seed.release`: out of the focus's lists and the depth seeker, the law in focus set aside,
-each region that names it alone in `sources` and that no law mapped here joined moved to `regions_let_go`), then reads
-in each newly ticked one (`study_seed.seed` from the import folder, or `study_seed.choose` from its record, which
-brings its regions back). A let-go law stays in the seeded campaign and its runs go on: nothing measured is rewritten.
+Since 1070 nothing is ticked: `imports.settle`, called by the controller's dex pass and at a study's start, reads
+the import folder by itself. It takes a file once its stamp (size and time) has stood one pass, lets go of a bundle
+whose file left the folder after the folder saw it there (`import_seen`; `study_seed.release`: out of the focus's
+lists and the depth seeker, the law in focus set aside, each region that names it alone in `sources` and that no law
+mapped here joined moved to `regions_let_go`), takes again one put back (`study_seed.choose`, which brings its regions
+back), lets go and reads again one replaced under its name by another laws table, says once a file it cannot read,
+and reads every other new file (`dex.absorb`, dexes one at a time as before, study bundles beside them). A study
+bundle's laws that scored nothing come in too (`laws_only`), and a dex this folder wrote is refused
+(`study_seed.own_dex`). A let-go law stays in the seeded campaign and its runs go on: nothing measured is rewritten.
 
 **Since 967 no depth campaign is made.** What follows, to "A law pushed to the N limit", is how the depth campaign
 worked from 873 to 966; of it today: the spec (the ladder open to 4,194,304, the memory share) is the push's own

@@ -7,7 +7,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PATH = ROOT / "graph_scale_dynamics" / "resources" / "register" / "measurement_register.json"
 PAGE = ROOT / "docs" / "MEASUREMENT_REGISTER.md"
-CONTRACT = "gsd-measurement-register-3"
+CONTRACT = "gsd-measurement-register-4"
+EVERY, CENTRAL, NONE = "of every reading", "of central laws", "not of a dex record"
+SCOPES = (EVERY, CENTRAL, NONE)
+FIRST_STEPS = ("import", "re-run", "classify", "bounds", "push")
+LAST_STEP = "dex written"
 KINDS = ("metric", "probe", "experiment")
 NESTED = ("per_start", "work_parts", "along")
 
@@ -55,6 +59,37 @@ def missing_references(register: dict, root: Path = ROOT) -> list[str]:
     return missing
 
 
+def steps(register: dict | None = None) -> list[dict]:
+    register = load() if register is None else register
+    asked = [{"step": str(e["dex"].get("step") or e["name"]), "entry": str(e["name"]), "version": e["dex"]["version"]}
+             for e in register["entries"] if (e.get("dex") or {}).get("scope") == CENTRAL]
+    return ([{"step": step} for step in FIRST_STEPS] + asked + [{"step": LAST_STEP}])
+
+
+def dex_gaps(register: dict, dex_columns: set[str]) -> list[str]:
+    gaps = []
+    for e in register["entries"]:
+        found = e.get("dex") or {}
+        scope = found.get("scope")
+        if scope not in SCOPES:
+            gaps.append(f"{e['name']}: no scope of a dex record")
+            continue
+        if scope == NONE:
+            if not found.get("why"):
+                gaps.append(f"{e['name']}: not of a dex record, and no why")
+            carried = sorted(set(e.get("values") or []) & set(dex_columns))
+            if carried:
+                gaps.append(f"{e['name']}: said not of a dex record, but a dex carries {', '.join(carried)}")
+            continue
+        if not found.get("version"):
+            gaps.append(f"{e['name']}: {scope} with no version")
+        if scope == EVERY and int((found.get("requirement") or {}).get("seeds") or 0) < 3:
+            gaps.append(f"{e['name']}: of every reading with fewer than three seeds asked")
+        if scope == CENTRAL and (found.get("requirement") != "of_central_laws" or not e.get("of_central_laws")):
+            gaps.append(f"{e['name']}: of central laws with no requirement of them")
+    return gaps
+
+
 def unnamed(register: dict, columns: set[str]) -> list[str]:
     return sorted(set(columns) - set(owners(register)))
 
@@ -100,6 +135,17 @@ def page(register: dict) -> str:
             e["name"], ", ".join(f"{int(n):,}" for n in need["sizes"]), need["seeds"], f"`{need['version']}`",
             need.get("from"))) + " |")
     lines.append("")
+    lines += ["## How each entry stands to a dex's records", "", register["dex"][:1].upper() + register["dex"][1:] + ".",
+              "", "| Name | Scope | Version | Seeds | Why not |", "| --- | --- | --- | --- | --- |"]
+    for e in register["entries"]:
+        found = e.get("dex") or {}
+        need = found.get("requirement")
+        seeds = (need.get("seeds") if isinstance(need, dict) else (e.get("of_central_laws") or {}).get("seeds"))
+        lines.append("| " + " | ".join(_cell(x) for x in (
+            e["name"], found.get("scope"), f"`{found['version']}`" if found.get("version") else "", seeds,
+            found.get("why"))) + " |")
+    lines += ["", "The Dex page's steps, drawn from this file: " + " → ".join(one["step"] for one in steps(register))
+              + ".", ""]
     lines += ["## The rules that read the register", "", "| Rule | Reads | Effect | Reference | Values it owns |",
               "| --- | --- | --- | --- | --- |"]
     for r in register["rules"]:
@@ -113,5 +159,6 @@ def page(register: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-__all__ = ["CONTRACT", "KINDS", "NESTED", "PAGE", "PATH", "columns_of", "defined", "load", "missing_references",
-           "owners", "page", "readers", "unnamed"]
+__all__ = ["CENTRAL", "CONTRACT", "EVERY", "FIRST_STEPS", "KINDS", "LAST_STEP", "NESTED", "NONE", "PAGE", "PATH",
+           "SCOPES", "columns_of", "defined", "dex_gaps", "load", "missing_references", "owners", "page", "readers",
+           "steps", "unnamed"]

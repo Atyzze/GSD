@@ -79,7 +79,7 @@ def test_study_176_starts_ten_blind_batches_an_empty_seeded_campaign_and_its_foc
         repo.close()
 
 
-def test_a_bundle_seeds_its_scoring_laws_and_its_regions_a_second_appends_only_what_is_new_and_a_third_is_refused(
+def test_a_bundle_seeds_all_its_laws_and_its_regions_a_second_appends_only_what_is_new_and_a_third_is_refused(
         isolated_postgres_schema, tmp_path):
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.operations import focus, study_seed
@@ -99,8 +99,8 @@ def test_a_bundle_seeds_its_scoring_laws_and_its_regions_a_second_appends_only_w
         seeded = study_seed.seeded_campaign(repo, "176")
         laws = {row["candidate_id"] for row in repo.conn.execute(
             "SELECT candidate_id FROM campaign_candidates WHERE campaign_id=?", (seeded,)).fetchall()}
-        assert laws == {holder, other}, "every law the bundle scores, and none it does not"
-        assert record["laws_added"] == 2 and record["regions"] == ["Z3"] and record["scoring"] == 2
+        assert laws == {holder, other, quiet}, "1070: all its laws, the one that scores nothing too, run here again"
+        assert record["laws_added"] == 3 and record["regions"] == ["Z3"] and record["scoring"] == 2
         state = focus.load(repo)
         assert [r["name"] for r in state["regions"]] == ["Z3"] and state["regions"][0]["seeded_from"]["bundle"] == (
             "study_174_a")

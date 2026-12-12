@@ -1,5 +1,5 @@
 {
- "contract": "gsd-measurement-register-3",
+ "contract": "gsd-measurement-register-4",
  "since": 1050,
  "reading": "the measurement register: every metric, probe and experiment GSD reads, each with its definition, the code that computes it and the values it owns in a bundle or a dex; then the rules that read them, and the keys a record carries beside its readings. The page docs/MEASUREMENT_REGISTER.md is written from this file by tools/measurement_register.py",
  "kinds": {
@@ -24,6 +24,7 @@
   "planned",
   "proposed"
  ],
+ "dex": "how an entry stands to a dex's records (1070, the operator, 2026-12-12 10:24: \"Give every register entry that applies to dex records a version and a requirement\"): `of every reading`, read in every run of a law and counted inside the Dex page's re-run and classify; `of central laws`, an experiment asked of each class's central law, a step of its own after push (heal the first), its requirement under `of_central_laws`; `not of a dex record`, with why. An entry of a dex record names the version of the code that reads it, and the work it asks for is keyed by its name and version, so two requirements on one seed never share a job; its seeds are three from 1071 (\"No reading on fewer than three seeds\")",
  "entries": [
   {
    "name": "nodes and edges",
@@ -54,7 +55,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "mean degree",
@@ -79,7 +90,17 @@
    "directed": "needs a directed version",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "components, largest component",
@@ -111,7 +132,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "the piece the score reads",
@@ -132,7 +163,17 @@
    "directed": "needs a directed version",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "gsd-law-score-9",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "degree histogram, assortativity",
@@ -160,7 +201,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "degeneracy, k-core",
@@ -190,7 +241,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "cycle rank",
@@ -215,7 +276,11 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "read on a graph alone, by the graph archive's reader; no dex record carries it"
+   }
   },
   {
    "name": "triangles, squares, cliques",
@@ -248,7 +313,11 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "read on a graph alone, by the graph archive's reader; no dex record carries it"
+   }
   },
   {
    "name": "clustering",
@@ -271,7 +340,17 @@
    "directed": "needs a directed version",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "diameter",
@@ -300,7 +379,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "spectral gap",
@@ -326,7 +415,11 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "read on a graph alone, by the graph archive's reader; no dex record carries it"
+   }
   },
   {
    "name": "half-volume radius",
@@ -355,7 +448,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "edge curvature",
@@ -384,7 +487,11 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "a probe of its own runs, outside the dex"
+   }
   },
   {
    "name": "energy",
@@ -404,7 +511,11 @@
    "directed": "needs a directed version",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "the engine's own sum, carried in a run's record, not in the dex"
+   }
   },
   {
    "name": "the run's digest",
@@ -437,7 +548,17 @@
    "directed": "carries over unchanged",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "engine-3.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "the final graph's name",
@@ -461,7 +582,17 @@
    "directed": "needs a directed version",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "chain-record-4",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "the run's cost",
@@ -486,7 +617,17 @@
    "directed": "carries over unchanged",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "chain-record-4",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "moves by sign",
@@ -506,7 +647,11 @@
    "directed": "carries over unchanged",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "the engine's accounting, carried in a run's record, not in the dex"
+   }
   },
   {
    "name": "moved, still",
@@ -528,7 +673,17 @@
    "directed": "carries over unchanged",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "two-chains-1",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "effective samples",
@@ -551,7 +706,17 @@
    "directed": "carries over unchanged",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "gsd-certified-3",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "seed spread",
@@ -577,7 +742,17 @@
    "directed": "carries over unchanged",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "gsd-seed-spread-1",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "ball growth",
@@ -607,7 +782,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "d_V",
@@ -639,7 +824,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "d_s",
@@ -669,7 +864,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "d_B",
@@ -701,7 +906,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "gsd-box-covering-2",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "d_w",
@@ -731,7 +946,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "analysis-5.3.0",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "the four probes along the run",
@@ -756,7 +981,17 @@
    "directed": "undirected only",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "gsd-along-1",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "the course of a run",
@@ -790,7 +1025,17 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "gsd-course-1",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "the last doubling of a run",
@@ -814,7 +1059,17 @@
    "directed": "needs a directed version",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "gsd-doubling-1",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
   },
   {
    "name": "q_alpha, q_decay",
@@ -841,7 +1096,11 @@
     ]
    },
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "a probe of its own runs, outside the dex"
+   }
   },
   {
    "name": "neighbour rings",
@@ -862,7 +1121,11 @@
    "directed": "carries over unchanged",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "a decision's experiment: the laws it adds are run as laws"
+   }
   },
   {
    "name": "seeds read alone",
@@ -882,7 +1145,11 @@
    "directed": "carries over unchanged",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "a decision's experiment: its seeds are runs as any other"
+   }
   },
   {
    "name": "damaged tori",
@@ -903,7 +1170,11 @@
    "directed": "undirected only",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "an experiment on known graphs, outside the dex"
+   }
   },
   {
    "name": "mender screen",
@@ -924,7 +1195,11 @@
    "directed": "undirected only",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "an experiment of its own laws, outside the dex"
+   }
   },
   {
    "name": "healing screen",
@@ -945,7 +1220,11 @@
    "directed": "undirected only",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "an experiment of its own laws, outside the dex"
+   }
   },
   {
    "name": "healing, longer and larger",
@@ -965,7 +1244,11 @@
    "directed": "undirected only",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "an experiment of its own laws, outside the dex"
+   }
   },
   {
    "name": "healing of the law's own space",
@@ -1001,6 +1284,12 @@
     "from": "every start whose end state the law made (an accepted move) and certified, its final graph from the graph archive, or its run again to the bit where the archive does not hold it",
     "reads": "graph_scale_dynamics/research/own_space_screen.py::of_envelope",
     "said": "graph_scale_dynamics/research/own_space_screen.py::summary_of"
+   },
+   "dex": {
+    "scope": "of central laws",
+    "version": "gsd-own-space-healing-1+own_space_healing_criterion_3",
+    "step": "heal",
+    "requirement": "of_central_laws"
    }
   },
   {
@@ -1019,7 +1308,11 @@
    "directed": "carries over unchanged",
    "on_a_graph": null,
    "lands": {},
-   "of_central_laws": null
+   "of_central_laws": null,
+   "dex": {
+    "scope": "not of a dex record",
+    "why": "proposed, not built"
+   }
   }
  ],
  "rules": [

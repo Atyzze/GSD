@@ -40,7 +40,7 @@ def test_no_name_belongs_to_two_entries_and_every_field_holds_a_known_value():
     names = [e["name"] for e in register["entries"]] + [r["name"] for r in register["rules"]] + list(register["keys"])
     assert len(names) == len(set(names)), "one name, one entry"
     fields = {"name", "kind", "definition", "reference", "values", "version", "calibration", "criterion", "vote",
-              "cost", "since", "status", "directed", "on_a_graph", "of_central_laws", "lands"}
+              "cost", "since", "status", "directed", "on_a_graph", "of_central_laws", "lands", "dex"}
     for entry in register["entries"]:
         assert set(entry) == fields, entry["name"]
         assert entry["kind"] in R.KINDS and entry["vote"] in register["votes"]

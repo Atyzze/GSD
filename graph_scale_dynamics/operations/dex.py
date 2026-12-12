@@ -277,6 +277,7 @@ def part_of_dex(found: dict, name: str) -> dict:
         fed[names.KEY] = names.merged(names.empty(), kept)
     return {"name": name, "kind": DEX, "contract": contract, "study": (dex.get("made_by") or {}).get("study"), **fed,
             "build": (dex.get("made_by") or {}).get("build"), "made_utc": dex.get("made_utc"),
+            "folder_id": (dex.get("made_by") or {}).get("folder_id"),
             "science": _dict(dex.get("science")), "laws": laws, "regions": held["regions"],
             "lucky": held["lucky"], "verify_to": level_of(dex.get("verify_to")),
             "hosts": dict(dex.get("hosts") or {}), "zones": zones, "classes": dex.get("classes"),
@@ -751,7 +752,7 @@ def seeding(part: dict) -> dict:
             "study": str(part.get("study") or ""), "science": part.get("science") or {}, "specs": specs,
             "scoring": scoring, "laws_only": laws_only, "regions": regions, "codes": codes,
             "verify_to": level_of(part.get("verify_to")), "contract": part.get("contract"),
-            "hosts": sorted(str(host) for host in part.get("hosts") or {}),
+            "folder_id": part.get("folder_id"), "hosts": sorted(str(host) for host in part.get("hosts") or {}),
             **({"hand_fed": True} if part.get("hand_fed") else {}),
             "recorded": [law for law in order if register.has_reading(part["laws"][law])],
             "one_seed": [law for law in order if register.one_seed(part["laws"][law])],
@@ -1690,18 +1691,21 @@ def is_dex_path(path: Path) -> bool:
                                                               if dex3.is_folder(p.parent)]) == 1)
 
 
-def absorb(repo, import_folder: Path | None) -> list[dict]:
-    from graph_scale_dynamics.operations import dex_check, focus, hand_fed, study_seed
+def absorb(repo, import_folder: Path | None, *, steady: set[str] | None = None, studies: bool = False,
+           again: set[str] = frozenset()) -> list[dict]:
+    from graph_scale_dynamics.operations import dex_check, focus, hand_fed, imports, study_seed
     if import_folder is None or not Path(import_folder).is_dir():
         return []
     state = focus.load(repo)
     if state is None:
         return []
-    known = {str(r.get("bundle")) for r in study_seed.records(state)}
+    known = {str(r.get("bundle")) for r in study_seed.records(state)} - set(again)
     one_at_a_time, read = dex_check.first(state), False
     done = []
     for path in sorted(Path(import_folder).iterdir(), key=lambda p: p.name):
-        if not is_dex_path(path) or name_of(path) in known:
+        if not (is_dex_path(path) or (studies and imports.is_bundle(path))) or name_of(path) in known:
+            continue
+        if steady is not None and path.name not in steady:
             continue
         stamp = [path.stat().st_size, path.stat().st_mtime_ns]
         if _TRIED.get(str(path)) == stamp:

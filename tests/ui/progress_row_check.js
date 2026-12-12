@@ -28,13 +28,10 @@ function drawn() {
   };
   const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const make = new Function('SYS', 'esc', `
-    const say = esc, num = (v) => Number(v).toLocaleString('en-US'), dexChangesOpen = false, dexHowOpen = false, mergeTicks = {};
-    const mergedText = () => '';
-    function mergeTicked() { return []; }
+    const say = esc, num = (v) => Number(v).toLocaleString('en-US'), dexChangesOpen = false, dexHowOpen = false;
     ${functionOf(source, 'dexLine')}
-    ${functionOf(source, 'mergeBlock')}
-    return {dexLine, mergeBlock};`);
-  const {dexLine, mergeBlock} = make(SYS, esc);
+    return {dexLine};`);
+  const {dexLine} = make(SYS, esc);
   const now = Date.now() / 1000;
   const dex = {
     path: '/data/projects/GSD/191/main/export/dex_191_2026-12-10T14-38-56Z.tar.zst', utc: '2026-12-10 15:39:05',
@@ -45,9 +42,8 @@ function drawn() {
     writing: {step: 'own', index: 1, of: 3, words: "this folder's laws, readings and chains read, and what is read in merged",
               part: 'the runs of 514 laws', parts: {'the rungs of 145 campaigns': 41, 'the laws': 12},
               started: now - 10725, pid: 48213},
-    pressing: {parts: ['dex_191_2026-12-10T14-38-56Z', 'dex_190_2026-12-09T07-20-07Z'], started: now - 95},
   };
-  return dexLine({dex}) + mergeBlock({dex, imports: {bundles: []}});
+  return dexLine({dex});
 }
 
 function inspect() {
@@ -98,7 +94,7 @@ function inspect() {
     for (const problem of await page.evaluate(inspect)) found.set(problem, (found.get(problem) || []).concat(width));
   }
   await browser.close();
-  if (rows < 2) { console.log(`FAIL only ${rows} progress row drawn`); process.exitCode = 1; return; }
+  if (rows < 1) { console.log(`FAIL no progress row drawn`); process.exitCode = 1; return; }
   if (!found.size) { console.log(`OK ${rows} progress rows at ${WIDTHS.join(', ')} px`); return; }
   console.log('FAIL');
   for (const [problem, widths] of found) console.log(`${problem} at ${widths.join(', ')} px`);

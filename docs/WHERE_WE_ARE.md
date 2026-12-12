@@ -1,4 +1,4 @@
-# Where we are, at build 1069
+# Where we are, at build 1070
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -60,12 +60,12 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-1. **Made, 1068 and 1069** (`docs/agent/PLAN_1068.md`): a law you push takes slots within seconds as a press does,
-   and runs again when pushed again (on 1067 S192-C4-G7027 stood 9 h 12 min); your bundle of 08:54Z read (1068). A
-   run reads its law's floor where it ends, so 193's R1 can hold; a refusal stands against every push but yours, a
-   seed held for memory asks no slot, a queued twin elsewhere makes room (1069).
-2. **Next, in order** (adjusted at 12:19): the import folder by itself and the register's requirements (1070); three
-   seeds or no reading, 193 committed again, rehearsed and started (1071); the Dex page's strip (1072) and made fast
+1. **Made, 1068 to 1070** (`docs/agent/PLAN_1068.md`): your push takes slots within seconds and runs again when
+   pushed again (1068); a run reads its floor where it ends, and the push's three mends (1069); the import folder
+   reads itself, no tick or button, a file taken out let go and put back taken again, and every register entry of a
+   dex record versioned with its requirement (1070).
+2. **Next, in order** (adjusted at 12:19): three seeds or no reading, 193 committed again, rehearsed and started
+   (1071); the Dex page's strip (1072) and made fast
    (1073); 193's first bundle (1074); the healing cases repeated (1075); R3 (1076); scale and replication, 192 closed
    (1077); 194's design (1078); the frozen move and the clean (1079); the handover (1080).
    What 800 to 1048 made: `docs/HISTORY.md`, "What the builds made, 800 to 1048".
@@ -73,7 +73,8 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 ## The decision in front of you
 
 1. **Yours now**: apply 1068 to 192's folder (one restart, the running seeds saved): the two stuck pushes start at once;
-   1069 after it changes only how the push schedules there. At 1071, the newest dex and study bundle are 193's baseline (your dex of
+   1069 after it changes only how the push schedules there; 1070 makes its import folder read itself, so first take
+   out of it what should not be read in whole. At 1071, the newest dex and study bundle are 193's baseline (your dex of
    10:31Z is in hand); 192's blind draw need not reach its budget first. The plan as adjusted at 12:19 is
    `docs/agent/PLAN_1068.md`.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
