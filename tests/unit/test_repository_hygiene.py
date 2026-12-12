@@ -11,7 +11,7 @@ def test_operator_docs_are_current_and_consolidated():
     docs = ROOT / "docs"
     present = {p.name for p in docs.glob("*.md")}
     canonical = {"ARCHITECTURE.md", "DECISIONS.md", "HISTORY.md", "LESSONS.md", "TOOLS.md",
-                 "OPERATIONS.md", "RESEARCH_METHOD.md", "ROADMAP.md", "WHERE_WE_ARE.md"}
+                 "OPERATIONS.md", "RESEARCH_METHOD.md", "ROADMAP.md", "WHERE_WE_ARE.md", "MEASUREMENT_REGISTER.md"}
     assert present == canonical, present ^ canonical
 
     notes = {p.name for p in (docs / "build_notes").glob("*.md")}

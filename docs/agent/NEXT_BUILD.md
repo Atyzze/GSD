@@ -1,37 +1,34 @@
-# The next build is 1050
+# The next build is 1051
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1050, the roadmap tree and the register as one list
+## Where to begin: 1051, the graph archive beside the dex
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1049.md` whole** (the
-road from 1049 to 1060 and the operator's six answers), `docs/build_notes/BUILD1049_NOTES.md`, and `CLAUDE.md`'s rules
-for a shared repository. 871 to 1049 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102,
-1017 to 1025 from `build-1025` as #103 (merged on 2026-12-09), 1026 to 1034 from `build-1034` as #104 (merged on
-2026-12-10) and 1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11); 1049 went to the operator as its archive
-and goes up from `build-1060`, one commit a build. **Start from `main`**, not from an archive: an archive lacks what
-`main` holds beside it (`import/README.md`, the lessons and history of each push, the GitHub accounts in the notes). A
-build goes up as its own branch and pull request once its gate passes.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1049.md` whole**,
+`docs/build_notes/BUILD1049_NOTES.md` and `BUILD1050_NOTES.md`, `docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a
+shared repository. 871 to 1050 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to
+1025 from `build-1025` as #103 (merged on 2026-12-09), 1026 to 1034 from `build-1034` as #104 (merged on 2026-12-10) and
+1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11); 1049 to 1050 went to the operator as their archives and
+go up from `build-1060`, one commit a build. **Start from `main`**, not from an archive: an archive lacks what `main`
+holds beside it (`import/README.md`, the lessons and history of each push, the GitHub accounts in the notes). A build
+goes up as its own branch and pull request once its gate passes.
 
-**What is running** (the host as of 2026-12-11): study 192, the clean study and the baseline, started empty on 1041,
-dex 191 read into it; its bundle of 09:22:44Z and dex of 09:20:37Z were read in the session of the 11th. 1049 mends
-its push (no push had ended in 192) and goes to its live folder.
+**What is running** (the host as of 2026-12-11): study 192, the baseline, on 1049, whose push climbs again.
 
-**1049 made**: the push reads the size it ran itself, its law's base block read where its kept seeds ran, and says
-why it waits; a press stamps its own time; every page shows times in the browser's zone; the fleet's last hour left
-Home; a bundle holds the focus while it is made; the density prediction (D1, D2) committed with
-`tools/density_reading.py`.
+**1050 made**: the roadmap tree (`docs/roadmap/`) and the measurement register as one list
+(`graph_scale_dynamics/resources/register/measurement_register.json`, its page `docs/MEASUREMENT_REGISTER.md`,
+`tools/measurement_register.py check`).
 
-**1050** (`PLAN_1049.md`): `docs/roadmap/`, today's `docs/ROADMAP.md` split into it by area, the operator's file
-"GSD measurement register: metrics, probes and experiments" its first file (`docs/roadmap/measurements/`); then the
-register as one data file of every metric, probe and experiment with the fields that file lists (the directed-graph
-field among them), pointing at the code where it lives, its page, and its test: every value a bundle or dex carries
-is named, every entry points at code that exists, no name belongs to two entries. No frozen file moves.
+**1051** (`PLAN_1049.md`; `docs/roadmap/measurements/measurement_register.md`, "The graph archive"): beside the dex,
+content-addressed and append-only, the certified final graph of each start and seed of each class's central law and of
+every pushed law, each with its origin (the law's fingerprint, the start, the seed, the size, the engine, the sweeps,
+the science fingerprint) and its direction; each chain run carries its graph's digest; one command runs a register
+entry over the archive. Done when a replay of an archived entry gives the same bytes on both engines.
 
-**The first message of a new session**: say in one sentence where the plan stands (1049 made; 1050 the register),
-then make the next build that waits on nothing; a bundle the operator sends is read first.
+**The first message of a new session**: say in one sentence where the plan stands (1050 made; 1051 the archive), then
+make the next build that waits on nothing; a bundle the operator sends is read first.
 
 ## The plan from 1049
 
@@ -42,7 +39,7 @@ the order it replaced. `docs/agent/PLAN_1042.md`: 1042 to 1048, made.
 |---|---|---|
 | 1042 to 1048 | the register whole; behaviours; the write timed; the rules committed for 192; the early gate replayed; one home for names; the handover | made |
 | 1049 | **The push climbs again, and the four faults** | made |
-| 1050 | **The roadmap tree and the register as one list** | every value named, every entry at code, no name twice |
+| 1050 | **The roadmap tree and the register as one list** | made |
 | 1051 | **The graph archive beside the dex** | a replay gives the same bytes on both engines |
 | 1052 | **192 read whole** on the next bundle: E1 to E7, C1 and C2, D1 and D2 | each said once |
 | 1053 to 1060 | the seed spread; healing built; the class reader in shadow; healing read; the gates replayed; the fleet's order and Top; the frozen move; the handover | each row's own in `PLAN_1049.md` |

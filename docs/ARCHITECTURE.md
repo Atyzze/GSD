@@ -671,7 +671,7 @@ from it and then cut at its budget ends on.
 ## Retries (`observability/child_diagnostics.py`)
 
 No count cap: the third failure with the same `error_class` stops the job. `REFUSED_COMPUTE_BUDGET`, which nothing
-has written since 782, is still a bucket the reports count (`docs/ROADMAP.md`, "Unscheduled"). `no_space_left` (exit 74) never counts: a simulation's claim goes back
+has written since 782, is still a bucket the reports count (`docs/roadmap/README.md`). `no_space_left` (exit 74) never counts: a simulation's claim goes back
 unspent (`repo.finish_job(spent=False)`), retried after a minute, doubling to an hour (`no_space_deferral`); an
 analysis's a minute later (`repo.fail_analysis_claim`). The interrupted classes
 (`domain/model.INTERRUPTED_ATTEMPT_CLASSES`: a pause, a shutdown, a shed, a lane yield, a full filesystem, a share

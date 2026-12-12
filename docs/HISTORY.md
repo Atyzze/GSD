@@ -291,7 +291,7 @@ made; a time without a Z is the operator's local time.
   pipelines to turn this into a shared community effort of exploring that space together, and share the
   results/region-details+law-range/set sustaining that configuration/transformation, but thats for later once we've
   confirmed the auto zone mapping system works and just needs more compute to map it faster ... we keep focus on being
-  able to run a single node first before decentralizing the search effort"): `docs/ROADMAP.md`, "Unscheduled".
+  able to run a single node first before decentralizing the search effort"): `docs/roadmap/README.md`.
 * **A law's type where "DONE" stood, and every top law in the catalogue** (2026-11-25 11:58, on C2-G3187, the new
   highest score: "I just see a ring/torus of width 1? but I could be wrong, either way, classify it and added it to our
   pokedex ... the poke/gg-type should be visible where it says 'DONE' currently instead, nothing is ever done,
@@ -2233,7 +2233,7 @@ made; a time without a Z is the operator's local time.
   a structure, better than nothing, and from there, a search/hope for more?"; 2026-12-03 02:35: "continue
   building"). 940: every zone's central law of 185's dex started at the six lattices, damaged lightly and heavily,
   and ranked by what it heals, beside what its starts from empty and random end as. The directed edges:
-  `docs/ROADMAP.md`, "Unscheduled", after the paper's studies.
+  `docs/roadmap/README.md`, after the paper's studies.
 * **The laws that clear a damage, run longer and larger** (2026-12-03 10:11, of 940's question, whether S184-Z21-G0
   and the laws that clear one lattice, with 926's three bcc keepers, are run at ten times the sweeps and at 16,384:
   "Agree with the recommendation"). 941, under a criterion of its own; 185's and 186's bundles move to 942.
@@ -2889,7 +2889,7 @@ made; a time without a Z is the operator's local time.
   build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
   908 to 912, which were never pushed.
 * **The far road: an open network that does science, played as a game** (2026-11-28 17:12, "for the far future [...]
-  leave it in now"): `docs/ROADMAP.md`, "The far road". First, "confirm that everything works for just me as a single
+  leave it in now"): `docs/roadmap/far/the_far_road.md`. First, "confirm that everything works for just me as a single
   user"; "the exploration of the zones need to be rock solid before [...] all the other stuff"; "this is just the bare
   bone protocol of zone discovery, mapping, and defining".
 * **The project's own map** (2026-11-28 15:35: "our own ... graph [...] to best represent our entire project

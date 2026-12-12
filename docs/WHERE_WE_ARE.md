@@ -1,4 +1,4 @@
-# Where we are, at build 1049
+# Where we are, at build 1050
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -60,16 +60,15 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-1. **1049, made** (your screenshots and bundle of the 11th): no push had ended in 192, because the push read its own
-   size in a campaign that holds no base block and waited on it for good; it now reads its law's base where its kept
-   seeds ran, and says why while it waits. A press stamps its own time, every page shows times in your browser's zone,
-   the fleet's last hour left Home, and a bundle holds the focus while it is made. The density prediction (D1, D2) is
-   committed before the laws it reads.
-2. **The plan to 1060** (`docs/agent/PLAN_1049.md`): the roadmap tree and the register (1050), the graph archive
-   (1051), 192 read whole on your next bundle (1052), the seed spread and the course of a run (1053), healing built
-   (1054), the class reader in shadow (1055), healing read on the bundle after (1056), the gates that need no compute
-   replayed (1057), the fleet's order and Top (1058), the frozen move once 192's numbers are locked (1059), the
-   handover (1060). What 800 to 1048 made: `docs/HISTORY.md`, "What the builds made, 800 to 1048".
+1. **1049, made**: no push had ended in 192 (it read its own size where no base block was and waited for good); it now
+   reads its law's base where its kept seeds ran and says why it waits. Times in your browser's zone, the fleet's last
+   hour off Home, a bundle holds the focus while made, the density prediction (D1, D2) committed.
+2. **1050, made**: the roadmap is a tree of files (`docs/roadmap/`, your register file its first); the register is one
+   list of every metric, probe and experiment (`docs/MEASUREMENT_REGISTER.md`), each value of your dex and bundle named.
+3. **The plan to 1060** (`docs/agent/PLAN_1049.md`): the graph archive (1051), 192 read whole on your next bundle
+   (1052), the seed spread and the course of a run (1053), healing built (1054), the class reader in shadow (1055),
+   healing read (1056), the gates replayed (1057), the fleet's order and Top (1058), the frozen move once 192's numbers
+   are locked (1059), the handover (1060). What 800 to 1048 made: `docs/HISTORY.md`, "What the builds made, 800 to 1048".
 
 ## The decision in front of you
 

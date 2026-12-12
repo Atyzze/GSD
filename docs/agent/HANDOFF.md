@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1049
+# Handoff: the state of GSD at build 1050
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-11, the handover
 at 1048: study 192, the clean study, the baseline, dex `dex_191_2026-12-10T22-17-49Z` read into it; study 191 closed,
@@ -87,7 +87,9 @@ read, judged each zone once (`tools/compression_prediction.py`, 1045). Deferring
 on 191, reads the rest only 0.9% of the hours sooner: measured, not adopted (1046). The lists of names many modules shared have one home, `domain/names.py` (1047). The handover: study 192 the
 baseline, the plan from 1049 (1048). The push reads the size it ran itself, its law's base block read where its kept
 seeds ran, and says why it waits; a press stamps its time; every page shows times in the browser's zone; the fleet's
-last hour left Home; a bundle holds the focus while it is made; 192's density prediction is committed (1049). A study is a number (1007): 191, once the heal of
+last hour left Home; a bundle holds the focus while it is made; 192's density prediction is committed (1049). The roadmap is a tree of files, `docs/roadmap/`, the operator's register
+file its first; the measurement register is one list, `docs/MEASUREMENT_REGISTER.md`, every value of a dex and a
+bundle named once (1050). A study is a number (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
@@ -99,8 +101,7 @@ folder kept only until the operator removes it. 190, 188 and 187 stopped (187's 
 **The plan from here: `docs/agent/PLAN_1049.md`** (approved at 11:26 on the 11th, "all as advised"): the roadmap tree
 and the register (1050), the graph archive (1051), 192 read whole on the next bundle (1052), the seed spread (1053),
 healing built (1054), the class reader in shadow (1055), healing read (1056), the gates replayed (1057), the fleet's
-order and Top (1058), the frozen move (1059), the handover (1060); then the clean (`docs/ROADMAP.md`, "The cleaning
-road"). The plans before it, as made: `docs/agent/PLAN_1048.md` (its order replaced at 1049),
+order and Top (1058), the frozen move (1059), the handover (1060); then the clean (`docs/roadmap/cleaning/the_cleaning_road.md`). The plans before it, as made: `docs/agent/PLAN_1048.md` (its order replaced at 1049),
 `docs/agent/PLAN_1042.md` (1042 to 1048), `PLAN_1040.md`, `PLAN_1035.md`, `PLAN_DASHBOARD.md` (1035 to 1039),
 `PLAN_1031.md`, `PLAN_1026.md`, `PLAN_1016.md`.
 
@@ -115,8 +116,8 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1049 made, the push mended; 1050 the
-register, `docs/agent/PLAN_1049.md`), then make the next build that waits on nothing (`docs/agent/NEXT_BUILD.md`).
+**The first message of a new session**: one sentence on where the plan stands (1050 made, the register; 1051 the
+graph archive, `docs/agent/PLAN_1049.md`), then make the next build that waits on nothing (`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 

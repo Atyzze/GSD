@@ -1,0 +1,987 @@
+{
+ "contract": "gsd-measurement-register-1",
+ "since": 1050,
+ "reading": "the measurement register: every metric, probe and experiment GSD reads, each with its definition, the code that computes it and the values it owns in a bundle or a dex; then the rules that read them, and the keys a record carries beside its readings. The page docs/MEASUREMENT_REGISTER.md is written from this file by tools/measurement_register.py",
+ "kinds": {
+  "metric": "an exact value computed from a graph, a run's record or a set of seeds; its definition is the whole story",
+  "probe": "an estimator whose reading means something only once checked against graphs whose answer is known",
+  "experiment": "a measurement that runs the law again under conditions it sets, read with metrics and probes"
+ },
+ "votes": [
+  "none",
+  "bucket",
+  "score",
+  "gate",
+  "decision"
+ ],
+ "directed": [
+  "carries over unchanged",
+  "needs a directed version",
+  "undirected only"
+ ],
+ "statuses": [
+  "built",
+  "planned",
+  "proposed"
+ ],
+ "entries": [
+  {
+   "name": "nodes and edges",
+   "kind": "metric",
+   "definition": "N and the number of edges E of the chain's final state, and the most edges it held on its way",
+   "reference": [
+    "graph_scale_dynamics/measurements/structure_census.py::census",
+    "graph_scale_dynamics/domain/names.py::DIGEST"
+   ],
+   "values": [
+    "edges",
+    "final_edges",
+    "peak_edges"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "carries over unchanged",
+   "lands": {}
+  },
+  {
+   "name": "mean degree",
+   "kind": "metric",
+   "definition": "2E / N of the final state, its standard error over seeds, and its largest on the way",
+   "reference": [
+    "graph_scale_dynamics/measurements/analysis.py::health_metrics"
+   ],
+   "values": [
+    "mean_degree",
+    "mean_degree_se",
+    "final_mean_degree",
+    "peak_mean_degree"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "components, largest component",
+   "kind": "metric",
+   "definition": "the connected pieces and the share of the graph the largest holds",
+   "reference": [
+    "graph_scale_dynamics/measurements/structure_census.py::components",
+    "graph_scale_dynamics/measurements/structure_census.py::largest_component"
+   ],
+   "values": [
+    "connected_fraction",
+    "connected_fraction_se",
+    "giant_fraction"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "the piece the score reads",
+   "kind": "metric",
+   "definition": "the largest component holds at least 4,096 nodes and at least half the graph",
+   "reference": [
+    "graph_scale_dynamics/observability/law_score.py::piece_holds",
+    "graph_scale_dynamics/observability/law_score.py::CONNECTED_AT_LEAST"
+   ],
+   "values": [],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "score",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "degree histogram, assortativity",
+   "kind": "metric",
+   "definition": "how many nodes have each degree; the correlation of degrees across edges",
+   "reference": [
+    "graph_scale_dynamics/measurements/structure_census.py::_assortativity"
+   ],
+   "values": [
+    "max_degree"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "degeneracy, k-core",
+   "kind": "metric",
+   "definition": "the largest k with a non-empty k-core, each node's core number to 262,144 nodes, and the share of the largest piece in its 2-core",
+   "reference": [
+    "graph_scale_dynamics/measurements/structure_census.py::_core_numbers",
+    "graph_scale_dynamics/measurements/estimators.py::graph_structure_metrics"
+   ],
+   "values": [
+    "two_core_fraction",
+    "two_core_fraction_se"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "cycle rank",
+   "kind": "metric",
+   "definition": "edges minus nodes plus 1 on the largest component: its independent cycles",
+   "reference": [
+    "graph_scale_dynamics/measurements/structure_census.py::cycle_rank"
+   ],
+   "values": [],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "triangles, squares, cliques",
+   "kind": "metric",
+   "definition": "the triangle count; 4-cycles and the largest clique to 262,144 nodes; K4 and K5 counts",
+   "reference": [
+    "graph_scale_dynamics/measurements/structure_census.py::triangles",
+    "graph_scale_dynamics/measurements/structure_census.py::k4",
+    "graph_scale_dynamics/measurements/structure_census.py::k5",
+    "graph_scale_dynamics/measurements/structure_census.py::largest_clique",
+    "graph_scale_dynamics/measurements/structure_census.py::_squares"
+   ],
+   "values": [],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "clustering",
+   "kind": "metric",
+   "definition": "the share of a node's pairs of neighbours that are neighbours, the mean over nodes",
+   "reference": [
+    "graph_scale_dynamics/measurements/analysis.py::health_metrics"
+   ],
+   "values": [
+    "clustering",
+    "clustering_se"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "diameter",
+   "kind": "metric",
+   "definition": "a lower and an upper bound from four eccentricity sweeps; flagged where it grows as log N",
+   "reference": [
+    "graph_scale_dynamics/measurements/structure_census.py::diameter",
+    "graph_scale_dynamics/measurements/structure_census.py::_eccentricity_sweep",
+    "graph_scale_dynamics/measurements/structure_census.py::log_diameter_state"
+   ],
+   "values": [
+    "log_diameter_flags"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "spectral gap",
+   "kind": "metric",
+   "definition": "1 minus the second eigenvalue of the normalized adjacency on the 2-core, by Lanczos, to 65,536 nodes",
+   "reference": [
+    "graph_scale_dynamics/measurements/structure_census.py::_spectral_gap",
+    "graph_scale_dynamics/measurements/structure_census.py::CENSUS_CONTRACT"
+   ],
+   "values": [],
+   "version": "structure-census-3",
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "half-volume radius",
+   "kind": "metric",
+   "definition": "the median over three sources of the distance within which half the component lies; a start's reach",
+   "reference": [
+    "graph_scale_dynamics/measurements/structure_census.py::_half_volume_radius"
+   ],
+   "values": [
+    "half_volume_radius",
+    "half_volume_radius_se",
+    "reach"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "edge curvature",
+   "kind": "metric",
+   "definition": "per edge, the exact combinatorial Ollivier-Ricci form from its triangles, squares and pentagons and its end degrees; summarized as mean, median, quartiles and signed shares",
+   "reference": [
+    "graph_scale_dynamics/measurements/curvature_probe.py::read",
+    "graph_scale_dynamics/engine/engine.py::scaled_curvature"
+   ],
+   "values": [],
+   "version": "gsd-curvature-probe-1",
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "energy",
+   "kind": "metric",
+   "definition": "the law's energy of a configuration",
+   "reference": [
+    "graph_scale_dynamics/engine/engine.py::configuration_energy"
+   ],
+   "values": [],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "the run's digest",
+   "kind": "metric",
+   "definition": "how the run ended, its moves and accepted moves, its work in the engine's unit and the six counts that unit weighs, and whether it ended at the degree cap",
+   "reference": [
+    "graph_scale_dynamics/domain/names.py::DIGEST",
+    "graph_scale_dynamics/operations/dex.py::RUN_AGAIN"
+   ],
+   "values": [
+    "termination",
+    "moves",
+    "accepted_moves",
+    "work_units",
+    "work_parts",
+    "changes",
+    "entries",
+    "evaluations",
+    "lists",
+    "tests",
+    "ended_at_cap"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "carries over unchanged",
+   "lands": {}
+  },
+  {
+   "name": "the run's cost",
+   "kind": "metric",
+   "definition": "a seed's seconds in the engine, its wall and processor seconds, and the most memory the operating system saw it hold",
+   "reference": [
+    "graph_scale_dynamics/operations/rows.py::runs"
+   ],
+   "values": [
+    "seconds",
+    "wall_seconds",
+    "user_cpu_seconds",
+    "seed_peak_memory_bytes"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "carries over unchanged",
+   "lands": {}
+  },
+  {
+   "name": "moves by sign",
+   "kind": "metric",
+   "definition": "every move counted by the sign of its energy change: down, flat or up",
+   "reference": [
+    "graph_scale_dynamics/engine/engine.py::ACCOUNTING_SIGNS"
+   ],
+   "values": [],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "carries over unchanged",
+   "lands": {}
+  },
+  {
+   "name": "moved, still",
+   "kind": "metric",
+   "definition": "the median over seeds of accepted moves per final edge; a lattice chain still when its mean degree stays within 5% of its lattice's and moved is at most 0.05",
+   "reference": [
+    "graph_scale_dynamics/observability/two_chains.py::accepted_moves_of",
+    "graph_scale_dynamics/observability/law_score.py::moved_of",
+    "graph_scale_dynamics/observability/law_score.py::still_at"
+   ],
+   "values": [],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "score",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "carries over unchanged",
+   "lands": {}
+  },
+  {
+   "name": "effective samples",
+   "kind": "metric",
+   "definition": "a chain's independent samples over its late run, as the certificate counts them",
+   "reference": [
+    "graph_scale_dynamics/scaleflow/equilibration.py::CERT_ESS_LOW"
+   ],
+   "values": [
+    "effective_samples",
+    "effective_samples_se"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "bucket",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "carries over unchanged",
+   "lands": {}
+  },
+  {
+   "name": "seed spread",
+   "kind": "metric",
+   "definition": "for a readout read on k seeds at a size, its standard deviation across seeds and that over its mean; for a probe also in units of its own error",
+   "reference": [],
+   "values": [],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": 1053,
+   "status": "planned",
+   "directed": "carries over unchanged",
+   "lands": {}
+  },
+  {
+   "name": "ball growth",
+   "kind": "probe",
+   "definition": "how the mean ball around a source grows with radius: a power law, exponential, undecided or uneven; decides whether any probe reads, and flags a small world",
+   "reference": [
+    "graph_scale_dynamics/measurements/estimators.py::growth_of_the_balls"
+   ],
+   "values": [
+    "exponential_growth_flags",
+    "small_world_fraction",
+    "small_world_fraction_top"
+   ],
+   "version": "analysis-5.3.0",
+   "calibration": "calibration/probe_calibration.json",
+   "criterion": null,
+   "vote": "bucket",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "d_V",
+   "kind": "probe",
+   "definition": "volume dimension: the slope of log mean ball size on log(r + 1/2) over the upper half of its window",
+   "reference": [
+    "graph_scale_dynamics/measurements/estimators.py::fit_dh"
+   ],
+   "values": [
+    "d_V",
+    "d_V_se",
+    "d_V_valid_fraction",
+    "d_V_n",
+    "d_v",
+    "d_v_se"
+   ],
+   "version": "analysis-5.3.0",
+   "calibration": "calibration/probe_calibration.json",
+   "criterion": null,
+   "vote": "score",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "d_s",
+   "kind": "probe",
+   "definition": "spectral dimension: twice the slope of the random walk's return probability on log time, over the latest third of its usable times",
+   "reference": [
+    "graph_scale_dynamics/measurements/estimators.py::fit_ds"
+   ],
+   "values": [
+    "d_s",
+    "d_s_se",
+    "d_s_valid_fraction",
+    "d_s_n"
+   ],
+   "version": "analysis-5.3.0",
+   "calibration": "calibration/probe_calibration.json",
+   "criterion": null,
+   "vote": "score",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "d_B",
+   "kind": "probe",
+   "definition": "box dimension: the slope of log box count on log box width, three greedy covers a radius",
+   "reference": [
+    "graph_scale_dynamics/measurements/box_covering.py::box_covering_dimension"
+   ],
+   "values": [
+    "d_B",
+    "d_B_se",
+    "d_B_valid_fraction",
+    "d_B_n",
+    "d_b",
+    "d_b_se"
+   ],
+   "version": "gsd-box-covering-2",
+   "calibration": "calibration/probe_calibration.json",
+   "criterion": null,
+   "vote": "score",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "d_w",
+   "kind": "probe",
+   "definition": "walk dimension: the walker's mean squared distance on time on log scales, 16 walks from 48 sources",
+   "reference": [
+    "graph_scale_dynamics/measurements/walk_dimension.py::walk_dimension"
+   ],
+   "values": [
+    "d_w",
+    "d_w_se",
+    "d_w_valid_fraction",
+    "d_w_n"
+   ],
+   "version": "analysis-5.3.0",
+   "calibration": "calibration/probe_calibration.json",
+   "criterion": null,
+   "vote": "score",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "the four probes along the run",
+   "kind": "probe",
+   "definition": "the four probes read at the checks before the last, while their cost stays within a quarter of the run's work, with the stretches where they agree",
+   "reference": [
+    "graph_scale_dynamics/observability/along.py::along_of",
+    "graph_scale_dynamics/observability/along.py::agree"
+   ],
+   "values": [
+    "along",
+    "multiplier",
+    "sweeps"
+   ],
+   "version": "gsd-along-1",
+   "calibration": "calibration/probe_calibration.json, the same four probes read sooner",
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": 995,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "q_alpha, q_decay",
+   "kind": "probe",
+   "definition": "a continuous-time quantum walk on the largest component from four starts: the exponent of its mean squared distance and of its return probability",
+   "reference": [
+    "graph_scale_dynamics/probes/quantum_walk.py::GROUP",
+    "graph_scale_dynamics/probes/quantum_walk.py::CHANNELS"
+   ],
+   "values": [],
+   "version": "quantum-walk-1",
+   "calibration": "the ring and the square torus (agrees with d_s); the Sierpinski gasket and a random tree, where it does not spread",
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "neighbour rings",
+   "kind": "experiment",
+   "definition": "the law's neighbours, every coupling moved at once on rings from 1e-9 to 0.4, each run to 16,384; whether each keeps the law's kind",
+   "reference": [
+    "graph_scale_dynamics/research/perturb.py::variants",
+    "graph_scale_dynamics/operations/focus.py::neighbours"
+   ],
+   "values": [],
+   "version": "gsd-perturb-1",
+   "calibration": null,
+   "criterion": null,
+   "vote": "decision",
+   "cost": "a ring's laws at the design's seeds to 16,384",
+   "since": null,
+   "status": "built",
+   "directed": "carries over unchanged",
+   "lands": {}
+  },
+  {
+   "name": "seeds read alone",
+   "kind": "experiment",
+   "definition": "the law on twice the design's seeds to 16,384, each seed read on its own",
+   "reference": [
+    "graph_scale_dynamics/operations/focus.py::campaign_specs"
+   ],
+   "values": [],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "decision",
+   "cost": "twice the design's seeds to 16,384",
+   "since": null,
+   "status": "built",
+   "directed": "carries over unchanged",
+   "lands": {}
+  },
+  {
+   "name": "damaged tori",
+   "kind": "experiment",
+   "definition": "the lattice law P1 given a square torus with 1 edge in 256, 64, 16 or 4 moved; the edges that differ, energy, squares, degree-4 nodes, probes",
+   "reference": [
+    "graph_scale_dynamics/research/damaged_torus.py::run_one",
+    "graph_scale_dynamics/research/damaged_torus.py::judged"
+   ],
+   "values": [],
+   "version": "gsd-damaged-torus-1",
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": "320 chains to 4,096",
+   "since": 924,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "mender screen",
+   "kind": "experiment",
+   "definition": "each keeper given its lattices whole and damaged; one of seven words",
+   "reference": [
+    "graph_scale_dynamics/research/mender_screen.py::run_pair",
+    "graph_scale_dynamics/research/mender_screen.py::judged"
+   ],
+   "values": [],
+   "version": "gsd-mender-screen-1",
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": 926,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "healing screen",
+   "kind": "experiment",
+   "definition": "every zone's central law at all six lattices, whole and damaged 1 in 256 and 1 in 16, at 4,096, 250 sweeps, three seeds",
+   "reference": [
+    "graph_scale_dynamics/research/healing_screen.py::run_law",
+    "graph_scale_dynamics/research/healing_screen.py::judged"
+   ],
+   "values": [],
+   "version": "gsd-healing-screen-1",
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": 940,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "healing, longer and larger",
+   "kind": "experiment",
+   "definition": "the pairs that cleared, at larger sizes and to ten times the sweeps",
+   "reference": [
+    "graph_scale_dynamics/research/healing_longer.py::judged"
+   ],
+   "values": [],
+   "version": "gsd-healing-longer-1",
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": 941,
+   "status": "built",
+   "directed": "undirected only",
+   "lands": {}
+  },
+  {
+   "name": "healing of the law's own space",
+   "kind": "experiment",
+   "definition": "a start's certified end state damaged scattered or local and run on beside its undamaged twin on the same streams; restores, eases, frozen, spreads or collapses, each readout counted in seed spreads",
+   "reference": [],
+   "values": [],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": "two continuations a damage, a start and a law",
+   "since": 1054,
+   "status": "planned",
+   "directed": "needs a directed version",
+   "lands": {}
+  },
+  {
+   "name": "replay with dense recording",
+   "kind": "experiment",
+   "definition": "a finished chain replayed to the bit, every metric read often and the probes on a schedule chosen knowing where the run ends",
+   "reference": [],
+   "values": [],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": null,
+   "since": null,
+   "status": "proposed",
+   "directed": "carries over unchanged",
+   "lands": {}
+  }
+ ],
+ "rules": [
+  {
+   "name": "the rung's bucket",
+   "reads": [
+    "components, largest component",
+    "effective samples",
+    "ball growth",
+    "d_s",
+    "d_V",
+    "d_B",
+    "d_w"
+   ],
+   "effect": "whether a size has a usable reading at all, each probe's refusal named",
+   "reference": [
+    "graph_scale_dynamics/scaleflow/probes.py::bucket_for_rung",
+    "graph_scale_dynamics/scaleflow/equilibration.py::CERT_ESS_LOW"
+   ],
+   "values": [
+    "probe_refusals",
+    "refused_starts"
+   ]
+  },
+  {
+   "name": "certified reading",
+   "reads": [
+    "the run's digest",
+    "effective samples"
+   ],
+   "effect": "only certified seeds are read",
+   "reference": [
+    "graph_scale_dynamics/scaleflow/certified.py::CONTRACT",
+    "graph_scale_dynamics/scaleflow/certified.py::refused_block"
+   ],
+   "values": [
+    "certified",
+    "certified_under",
+    "refused",
+    "refused_alone",
+    "seed_ended",
+    "held_back",
+    "held_by",
+    "evidence",
+    "ends"
+   ]
+  },
+  {
+   "name": "the score, 0 to 100",
+   "reads": [
+    "d_V",
+    "d_s",
+    "d_B",
+    "d_w",
+    "the piece the score reads",
+    "moved, still"
+   ],
+   "effect": "ranks laws; a law that scores enters the dex",
+   "reference": [
+    "graph_scale_dynamics/observability/law_score.py::piece_holds",
+    "graph_scale_dynamics/operations/dex.py::RUN_AGAIN"
+   ],
+   "values": [
+    "law_score"
+   ]
+  },
+  {
+   "name": "the gates and the decision engine",
+   "reads": [
+    "the rung's bucket",
+    "the score, 0 to 100",
+    "ball growth"
+   ],
+   "effect": "which size a law runs next, or why it stops; every gate lets a share through",
+   "reference": [
+    "graph_scale_dynamics/decisions/gates.py::gate_of",
+    "graph_scale_dynamics/decisions/structure_gate.py::GATE_CONTRACT",
+    "graph_scale_dynamics/decisions/depth.py::bar"
+   ],
+   "values": [
+    "decision",
+    "action",
+    "rule",
+    "reason",
+    "at_n",
+    "next_n",
+    "priority",
+    "queue_order",
+    "facts_json",
+    "inputs_json",
+    "context_json",
+    "jobs_created",
+    "jobs_seen",
+    "rows_changed",
+    "released_hold",
+    "decision_id",
+    "engine",
+    "state",
+    "state_reason",
+    "outcome"
+   ]
+  },
+  {
+   "name": "classes and behaviours",
+   "reads": [
+    "the rung's bucket",
+    "d_s",
+    "d_V",
+    "components, largest component",
+    "moved, still"
+   ],
+   "effect": "each start's word per size; a class is a law's eight words that hold at two sizes",
+   "reference": [
+    "graph_scale_dynamics/observability/conditions.py::ORDER",
+    "graph_scale_dynamics/research/compression.py::CONTRACT"
+   ],
+   "values": [
+    "class",
+    "words",
+    "outcomes",
+    "projection_916"
+   ]
+  },
+  {
+   "name": "early gate replay",
+   "reads": [
+    "classes and behaviours"
+   ],
+   "effect": "measured only; holds nothing",
+   "reference": [
+    "graph_scale_dynamics/research/early_gate.py::replay"
+   ],
+   "values": []
+  }
+ ],
+ "keys": {
+  "who and where": {
+   "what": "a law, its codes, its campaign, its folder, host, study and science",
+   "names": [
+    "law",
+    "candidate_id",
+    "candidate_number",
+    "campaign_id",
+    "code",
+    "graph",
+    "study",
+    "folder",
+    "host",
+    "hosts",
+    "science",
+    "analysis_version",
+    "engine_version",
+    "source",
+    "via",
+    "here",
+    "spec",
+    "entry",
+    "name",
+    "regime",
+    "dynamics",
+    "terms",
+    "init",
+    "number",
+    "row",
+    "key"
+   ]
+  },
+  "which run": {
+   "what": "the size, the start, the seed and the job or run of a reading",
+   "names": [
+    "n",
+    "start",
+    "starts",
+    "chain",
+    "chains",
+    "seed",
+    "seeds",
+    "seed_list",
+    "replicate",
+    "job_id",
+    "run",
+    "again",
+    "ran",
+    "audit",
+    "execution",
+    "record_points",
+    "sweeps_multiplier",
+    "stage",
+    "status",
+    "requested_by",
+    "error_class",
+    "draw_index",
+    "stream_index",
+    "stratum",
+    "top_n"
+   ]
+  },
+  "when": {
+   "what": "the times a record names, in UTC",
+   "names": [
+    "created_utc",
+    "started_utc",
+    "finished_utc",
+    "recorded_utc"
+   ]
+  },
+  "the dex's register": {
+   "what": "the dex's zones, their laws and readings, and what a table row holds",
+   "names": [
+    "zone",
+    "zones",
+    "zone_place",
+    "centre",
+    "central",
+    "box",
+    "region",
+    "held_to",
+    "mapped_in",
+    "status_words",
+    "found",
+    "reached",
+    "lucky",
+    "origin",
+    "place",
+    "law_order",
+    "verified",
+    "readings",
+    "rungs",
+    "sizes",
+    "deepest",
+    "laws",
+    "summary",
+    "per_start"
+   ]
+  }
+ }
+}

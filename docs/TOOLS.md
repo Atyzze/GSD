@@ -518,6 +518,21 @@ best; 33 behaviours (11 of one, none read two ways), held out by zone 69% with 1
 
     python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--behaviours 12] [--most 48] [--json <file>]   # 13 s on dex 191
 
+## tools/measurement_register.py
+
+The measurement register (1050; `graph_scale_dynamics/observability/measurement_register.py`, contract
+`gsd-measurement-register-1`): one data file, `graph_scale_dynamics/resources/register/measurement_register.json`, of
+every metric, probe and experiment GSD reads, each with its definition, the code that computes it, the values it owns
+in a bundle or a dex, its version, calibration, criterion, vote, cost, the build that added it and whether it carries
+over to directed graphs; then the rules that read them and the keys a record carries. `check` says every reference
+points at code that exists, no value is owned twice, and, given a dex or a bundle, every value it carries is named (on
+the dex of 2026-12-11T09:20:37Z and the bundle of 09:22:44Z: 35 entries, 6 rules, 79 keys, every check holds). `page
+--write` writes `docs/MEASUREMENT_REGISTER.md` from the file. How an entry is added:
+`docs/roadmap/measurements/measurement_register.md`, "Writing and adding an entry".
+
+    python3 tools/measurement_register.py check [--dex <dex>] [--bundle <bundle>]
+    python3 tools/measurement_register.py page [--write]
+
 ## tools/compression_prediction.py
 
 The behaviours' rules committed before study 192 is read (1045, `research/compression.py`'s `frozen`, `told_by`,
