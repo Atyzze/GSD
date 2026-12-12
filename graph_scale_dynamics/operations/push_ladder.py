@@ -342,11 +342,25 @@ def _queue(repo, campaign_id: str, law: str, n: int, seeds: int, *, besides=()) 
                                    **({"named": named} if taken else {})) or 0)
 
 
+ENDED_BY_THE_PUSH = "decision engine: the push: "
+REOPENED = "the push: pushed again, its ladder reopened"
+
+
+def ended_by_the_push(found: dict | None) -> bool:
+    from graph_scale_dynamics.domain.model import CandidateState
+    return (str((found or {}).get("state")) in (CandidateState.DONE.value, CandidateState.STOPPED.value)
+            and str((found or {}).get("state_reason") or "").startswith(ENDED_BY_THE_PUSH))
+
+
 def _held(repo, campaign_id: str, law: str, spec: dict) -> None:
     from graph_scale_dynamics.domain.model import CandidateState
     from graph_scale_dynamics.operations import campaign_laws
-    if repo.candidate(str(law), str(campaign_id)) is None:
+    found = repo.candidate(str(law), str(campaign_id))
+    if found is None:
         campaign_laws.put(repo, campaign_id, spec, CandidateState.EXTENDING.value)
+    elif ended_by_the_push(found):
+        _store(repo, campaign_id).set_law_state(str(campaign_id), str(law), CandidateState.EXTENDING.value,
+                                                rule=REOPENED, next_n=None, done_ok=True, stopped_ok=True)
 
 
 SIDE = "push_side"
@@ -426,6 +440,9 @@ def seeds_said(found: dict[int, dict], sizes: list[int], kept: dict[int, list[di
 
 def _going(state: dict, law: str, found: dict) -> dict:
     (state.get(WAITS) or {}).pop(str(law), None)
+    now = state.get(NOW) or {}
+    if str(now.get("law")) == str(law) and found.get("queued"):
+        now["at_once"] = max(1, min(SEEDS, int(found.get("at_once") or found.get("seeds") or SEEDS)))
     return found
 
 
@@ -825,7 +842,7 @@ def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
     return done
 
 
-__all__ = ["CEILING_RULE", "CONTRACT", "EVERY_SECONDS", "NOW", "PUSH", "PUSHED_SLACK", "SEEDS", "asked", "campaign",
+__all__ = ["CEILING_RULE", "CONTRACT", "ENDED_BY_THE_PUSH", "EVERY_SECONDS", "NOW", "REOPENED", "ended_by_the_push", "PUSH", "PUSHED_SLACK", "SEEDS", "asked", "campaign",
            "at_once", "beside", "claim_bytes", "claim_ceiling", "deeper_where_surprised", "forecast", "holders", "is_push", "plan", "price", "pushed", "pushed_ask",
            "reach", "room_of", "rungs", "running", "SCORED", "score_pushed", "side_to", "step", "surprise", "tick", "trim",
            "waits_of", "WAITS", "workers"]

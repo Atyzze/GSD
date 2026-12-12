@@ -67,8 +67,9 @@ def test_seeds_for_a_control_that_ended_are_refused_because_its_chains_are_not_t
     assert not push.same_chains(repo, PUSHED, CONTROLS, law, 1024), (
         "the standing controls run chains four times the base length where the push's campaign runs the base")
     said = push.press_refusal(repo, state, law, CONTROLS, 1024)
-    assert said == (f"this law has ended in campaign {CONTROLS} (stopped) and its chains there are not the push's: "
-                    f"push it, and its seeds run in the push's campaign")
+    assert said == (f"campaign {CONTROLS}, where this law ran this size, has ended it (stopped) and ran its chains at "
+                    f"another length than the push runs them: push the law to this size, and more seeds run in the "
+                    f"push's campaign")
     with pytest.raises(ValueError) as refused:
         push.press_campaign(repo, state, law, CONTROLS, 1024)
     assert str(refused.value) == said, "the page is told beforehand exactly what the press would answer"
@@ -97,7 +98,7 @@ def test_the_law_page_is_told_which_sizes_a_press_would_be_refused_at_and_why(fo
     sizes = [64, 256, 1024, 4096, 16384]
     found = push.presses_refused(repo, state, law, CONTROLS, sizes)
     assert sorted(found, key=int) == [str(n) for n in sizes] and len(set(found.values())) == 1
-    assert "has ended in campaign 8" in found["1024"]
+    assert found["1024"].startswith("campaign 8, where this law ran this size, has ended it")
     assert push.presses_refused(repo, state, law, BLIND, sizes) == {}
     assert all(sql.lstrip().upper().startswith("SELECT") for sql in repo.conn.asked)
 

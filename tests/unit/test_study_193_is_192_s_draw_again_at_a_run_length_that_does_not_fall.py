@@ -88,3 +88,21 @@ def test_r5_is_judged_only_where_the_lead_was_pressed_to_a_million():
     assert R.r5([read(262144, 2.0)])["holds"] is None
     assert R.r5([read(262144, 2.0), read(R.LEAD_N, 2.03)])["holds"] is True
     assert R.r5([read(262144, 2.0), read(R.LEAD_N, 2.2)])["holds"] is False
+
+
+def test_r6_counts_a_pushed_run_still_queued_at_the_bundle_while_later_work_began():
+    from tools import study_193_reading as R
+    study = {"campaigns": [{"campaign_id": "8", "study_design": {"kind": "focus", "group": "D"}},
+                           {"campaign_id": "1", "study_design": {"kind": "blind", "group": "A"}}]}
+    blind = {"job_id": "b", "campaign_id": "1", "status": "done", "created_utc": "2026-12-12T00:10:00Z",
+             "started_utc": "2026-12-12T00:10:01Z", "finished_utc": "2026-12-12T00:11:00Z", "wall_seconds": 59.0}
+    stuck = {"job_id": "p", "campaign_id": "8", "status": "queued", "created_utc": "2026-12-11T23:53:45Z",
+             "started_utc": None, "finished_utc": None, "wall_seconds": None}
+    found = R.r6([stuck, blind], study)
+    assert found["holds"] is False, "a pushed seed queued for 17 minutes while the blind draw began is a wait"
+    assert "1 pushed runs waited over ten minutes while a later tier began (1 of them not begun" in found["read"]
+    begun = dict(stuck, status="done", started_utc="2026-12-11T23:53:50Z", finished_utc="2026-12-11T23:54:30Z",
+                 wall_seconds=40.0)
+    assert R.r6([begun, blind], study)["holds"] is True, "the same seed begun at once is no wait"
+    alone = R.r6([stuck], study)
+    assert alone["holds"] is True, "nothing of a later tier began while it waited: the fleet had nothing else to run"

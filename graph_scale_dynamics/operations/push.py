@@ -493,14 +493,22 @@ def ended_elsewhere(repo, home: str, law: str) -> str | None:
                             (str(home), str(law))).fetchone()
     if row is None or str(row["state"]) not in TERMINAL_CANDIDATE_STATES:
         return None
-    return (f"this law has ended in campaign {home} ({str(row['state']).lower()}) and its chains there are "
-            f"not the push's: push it, and its seeds run in the push's campaign")
+    return (f"campaign {home}, where this law ran this size, has ended it ({str(row['state']).lower()}) and ran its "
+            f"chains at another length than the push runs them: push the law to this size, and more seeds run in "
+            f"the push's campaign")
+
+
+def ran_in(repo, campaign: str, law: str, n: int) -> bool:
+    row = repo.conn.execute("SELECT 1 FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' "
+                            "AND status<>'cancelled' LIMIT 1", (str(campaign), str(law), int(n))).fetchone()
+    return row is not None
 
 
 def press_refusal(repo, state: dict | None, law: str, home: str, n: int) -> str | None:
     from graph_scale_dynamics.operations import push_ladder
     camp = ((state or {}).get("campaigns") or {}).get(push_ladder.PUSH)
-    if not camp or str(camp) == str(home) or same_chains(repo, str(camp), str(home), str(law), int(n)):
+    if not camp or str(camp) == str(home) or ran_in(repo, str(camp), str(law), int(n)) \
+            or same_chains(repo, str(camp), str(home), str(law), int(n)):
         return None
     return ended_elsewhere(repo, str(home), str(law))
 
@@ -524,7 +532,7 @@ def press_campaign(repo, state: dict, law: str, home: str, n: int) -> str:
     camp = str(push_ladder.campaign(repo, state))
     if camp == str(home):
         return camp
-    if same_chains(repo, camp, str(home), str(law), int(n)):
+    if ran_in(repo, camp, str(law), int(n)) or same_chains(repo, camp, str(home), str(law), int(n)):
         push_ladder._held(repo, camp, str(law), focus._spec_of(repo, str(home), str(law)))
         return camp
     refused = ended_elsewhere(repo, str(home), str(law))

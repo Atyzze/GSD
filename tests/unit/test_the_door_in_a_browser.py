@@ -20,8 +20,8 @@ SMOKE = ROOT / "tests" / "ui" / "candidate_smoke.js"
 DOOR = ROOT / "tests" / "ui" / "door_check.js"
 TOKEN = "this-run-s-admin-token"
 PHRASE = "open-the-fleet-for-a-while"
-ENDED = ("this law has ended in campaign 8 (stopped) and its chains there are not the push's: push it, and its seeds "
-         "run in the push's campaign")
+ENDED = ("campaign 8, where this law ran this size, has ended it (stopped) and ran its chains at another length than "
+         "the push runs them: push the law to this size, and more seeds run in the push's campaign")
 
 node = shutil.which("node")
 requires_node = pytest.mark.skipif(node is None, reason="node is not installed")

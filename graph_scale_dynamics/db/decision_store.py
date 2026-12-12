@@ -831,10 +831,11 @@ class DecisionStore:
         self.repo.conn.execute("COMMIT")
 
     def set_law_state(self, campaign_id: str, law: str, state: str, *, rule: str, next_n,
-                      parked_ok: bool = False, done_ok: bool = False) -> int:
+                      parked_ok: bool = False, done_ok: bool = False, stopped_ok: bool = False) -> int:
         if state in RUNNING_CANDIDATE_STATES:
             allowed = (set(RUNNING_CANDIDATE_STATES) | ({CandidateState.PARKED.value} if parked_ok else set())
-                       | ({CandidateState.DONE.value} if done_ok else set()))
+                       | ({CandidateState.DONE.value} if done_ok else set())
+                       | ({CandidateState.STOPPED.value} if stopped_ok else set()))
             return int(bool(self.repo.set_candidate_state(law, state, f"decision engine: {rule}", campaign_id,
                                                           only_from=allowed)))
         result = self.repo.terminalize_candidate(campaign_id, law, state, f"decision engine: {rule}",

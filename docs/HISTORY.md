@@ -176,6 +176,25 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **The plan from 1068, confirmed with five changes** (2026-12-12 10:24: "PLAN_1068 confirmed, with these changes";
+  11:09, to the roadmap from 1068 to 1080 and its eight decisions: "agree with all recommendations, start building
+  :)"): `docs/agent/PLAN_1068.md`, where the five points are quoted whole. In short: the operator's push first (below);
+  the floor read where a run ends; the import folder by itself, with no tick or button ("Taking a file out of the
+  folder lets it go, keeping the readings already taken"); no reading on fewer than three seeds, six on every class's
+  central law, 193's decision 4 as advised and its design committed again before it starts; the Dex page as a strip
+  of steps (import, re-run, classify, bounds, push, heal, dex written), every register entry that applies to dex
+  records given a version and a requirement, "No separate register page; the Dex page stays at ten boxes or fewer".
+* **193 as soon as it can be, informed by 192's last word** (2026-12-12 10:24: "goal: be able to start 193 asap so
+  we can start on a clean slate, 192 has gone through enough builds and 193 should be as best as possible informed by
+  192 its latest study bundle and dex"): the builds that change what 193 runs or records come first, the page builds
+  after it starts (`docs/agent/PLAN_1068.md`, decision 8).
+* **The operator's push takes a slot within seconds** (2026-12-12 10:24: "an operator's push is priority 1, above the
+  dex work. Its seeds take a slot within seconds, the way a press does (the newest runs of any other work give theirs
+  up, their seeds saved). One manual push at a time, as now"): 1068. It makes real the decision of 2026-12-11 10:28
+  below, which 1049 had read as the push's order of claims alone.
+* **A write-up from another reader is checked before it is believed** (2026-12-12 10:24, of a study reading from
+  another model: "no idea yet if its claims are true or make sense / Ill let you be the judge of that"): every number
+  of it recomputed from the bundle and the dex before any is repeated (1068's notes).
 * **A roadmap is confirmed before its first build** (2026-12-12 02:58: "thought I would have wanted confirmation of the
   proposed road map before beginning, for in the future round"; and, of `docs/agent/PLAN_1061.md`: "keep going until
   you reach the handover built i guess"): a new plan of builds is put to the operator and begins only at their word;

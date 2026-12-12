@@ -165,3 +165,13 @@ starts, since nothing starts without them.
    sandbox at 1066, the floor armed in every campaign and acting on no job: 193 waits for it to be read where a run
    ends (1066's notes).
 7. The press of C67 to 1,048,576 is the operator's, in 192; R5 is read wherever it is pressed.
+
+## Changed by the operator, 2026-12-12 10:24 and 11:09
+
+Decision 4 goes back to its advised option ("Six seeds on every class's central law, so 193's decision 4 goes back to
+the advised option, and its design is committed again before it starts"): six seeds from 1,024 on every class's
+central law and from 4,096 on a pushed law (1071). The classify step's read at 16,384 goes from one seed to three
+(1071). The design and its criterion are committed again at 1073 on 192's final bundle and dex, before any start, with
+dex 192 replayed to 65,536 where its course is so that R3 is judged on 96 cells rather than 24, E7 within R7 reported
+and not judged (192 itself misses 2), and R6 reading the operator's push above the zone's work
+(`docs/agent/PLAN_1068.md`, decisions 3, 4 and 8). Decision 3 stays as taken at 1066: recorded only.

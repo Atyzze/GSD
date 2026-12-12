@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-CONTRACT = "gsd-study-193-reading-1"
+CONTRACT = "gsd-study-193-reading-2"
 STUDY = "193"
 CRITERION = "graph_scale_dynamics/resources/readings/study_193_criterion.json"
 DENSITY = "graph_scale_dynamics/resources/readings/study_192_density_criterion.json"
@@ -231,34 +231,49 @@ def r6(runs: list[dict] | None, study: dict) -> dict:
     lost = sum(float(row.get("wall_seconds") or 0.0) for row in runs if str(row.get("error_class") or "") in F.GAVE)
     tiers = {str(c["campaign_id"]): tier_of(c) for c in study.get("campaigns") or []}
     first: dict[str, dict] = {}
+    queued: dict[str, dict] = {}
+    until = None
     for row in runs:
+        for key in ("created_utc", "started_utc", "finished_utc"):
+            seen = _t(row.get(key))
+            if seen is not None and (until is None or seen > until):
+                until = seen
         began = _t(row.get("started_utc"))
         if began is not None and (row["job_id"] not in first or began < first[row["job_id"]]["began"]):
             first[row["job_id"]] = {"began": began, "made": _t(row.get("created_utc")),
                                     "tier": tiers.get(str(row.get("campaign_id")), 3)}
+        elif began is None and str(row.get("status") or "") == "queued":
+            queued[row["job_id"]] = {"made": _t(row.get("created_utc")), "tier": tiers.get(str(row.get("campaign_id")), 3)}
     by_tier: dict[int, list[float]] = collections.defaultdict(list)
     for job in first.values():
         by_tier[job["tier"]].append(job["began"])
     for times in by_tier.values():
         times.sort()
+    never = [dict(job, began=until, never=True) for job_id, job in queued.items() if job_id not in first
+             and until is not None and job["made"] is not None]
 
     def began_between(tier: int, since: float, until: float) -> bool:
         return any(bisect.bisect_right(times, since) < bisect.bisect_left(times, until)
                    for other, times in by_tier.items() if other > tier)
     push_waits, queue_waits = [], []
-    for job in first.values():
+    for job in list(first.values()) + never:
         if job["made"] is None:
             continue
         later = began_between(job["tier"], job["made"], job["began"])
         waited = job["began"] - job["made"]
         if later and job["tier"] == 1 and waited > PUSH_WAIT:
-            push_waits.append(waited)
+            push_waits.append(job)
         if later and waited > QUEUE_WAIT:
-            queue_waits.append(waited)
+            queue_waits.append(job)
     share = lost / total if total else 0.0
+
+    def still(found: list[dict]) -> str:
+        left = sum(1 for job in found if job.get("never"))
+        return f" ({left:,} of them not begun at the bundle's last run)" if left else ""
     said = (f"{lost / 3600:,.2f} of {total / 3600:,.1f} core-hours in runs that gave their slot up ({_pct(share)}, the "
             f"bar {_pct(LOST_AT_MOST)}); {len(push_waits):,} pushed runs waited over ten minutes while a later tier "
-            f"began; {len(queue_waits):,} runs waited over two hours while a later tier began")
+            f"began{still(push_waits)}; {len(queue_waits):,} runs waited over two hours while a later tier began"
+            f"{still(queue_waits)}")
     return _judge(share <= LOST_AT_MOST and not push_waits and not queue_waits, said)
 
 

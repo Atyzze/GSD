@@ -1,42 +1,39 @@
-# The next build is 1068
+# The next build is 1069
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1068, once the operator confirms the plan
+## Where to begin: 1069, the floor read where a run ends
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1068.md` whole** (proposed, not confirmed), `docs/agent/PLAN_1061.md` (made),
-`docs/build_notes/BUILD1061_NOTES.md` to `BUILD1067_NOTES.md`, `docs/agent/STUDY_193_DESIGN.md`, `docs/agent/STUDY_192_READING.md`,
-`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1067 are made; 938 to 1067 were
-delivered as their archives alone.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1068, first" and "In five minutes"), this page,
+**`docs/agent/PLAN_1068.md` whole** (confirmed by the operator at 11:09 on 2026-12-12, all eight decisions as
+recommended), `docs/build_notes/BUILD1066_NOTES.md` to `BUILD1068_NOTES.md`, `docs/agent/STUDY_193_DESIGN.md`,
+`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1068 are made; 938 to 1068 were
+delivered as their archives, 1068 with a pull request beside it.
 
-**What is running** (the host as of 2026-12-12 01:04): study 192, the baseline, on 1060; 1061 delivered. The folder
-reads healing on each class's central law by itself; 8 of 67 held some of it at the dex of 23:53Z.
+**What is running** (the host as of 2026-12-12 08:54Z): study 192, the baseline, on 1067. 1068 mends a push that
+never started when a law was pushed again; the operator applies it to 192's folder.
 
-**1068** is the first row of `docs/agent/PLAN_1068.md`, proposed at the handover and **not confirmed**: since 02:58
-on 2026-12-12 a roadmap waits for the operator's word before its first build
-(`docs/agent/WORKING_WITH_THE_OPERATOR.md`). A bundle the operator sends is read first.
-
-**The first message of a new session**: say in one sentence where things stand (1067, the handover, made; study 192
-on the host, 193 committed and not started), put `PLAN_1068.md`'s table to the operator with what waits on them, and
-build nothing of it until they answer; a bundle they send is read first, and reading is not building.
+**1069** is the second row of `docs/agent/PLAN_1068.md`: a run asks its law's floor where it ends, when its
+certificate first passes, from the simulations of the smaller sizes from 1,024 that have ended (their terminal
+multiplier), not from the analysis and not when its job is made (1066's sandbox start: the floor armed in all nine
+campaigns and acting on no job). Done when started in the sandbox with dex 192: a 4,096 run of a law whose 1,024 ran
+longer runs at least as long. The builds after it wait on nothing but 1073 (192's final bundle and dex).
 
 ## The plan from 1068
 
-`docs/agent/PLAN_1068.md`: proposed at 1067, to be confirmed. `docs/agent/PLAN_1061.md`: 1061 to 1067, made, the road
-confirmed by the operator at 02:58 on the 12th. `docs/agent/PLAN_1060.md` and `PLAN_1049.md`: the plans before it.
+`docs/agent/PLAN_1068.md`, confirmed. `docs/agent/PLAN_1061.md`: 1061 to 1067, made.
 
 | build | what | done when |
 |---|---|---|
-| 1061 | the Dex page in ten boxes; the push's wait mended and said; the last doubling read; 192 read; 193 proposed | made |
-| 1062 | a zone campaign with a run left queued is in the mode; the roadmap confirmed first, recorded | made |
-| 1063 | the dex carries each chain's course and counts the cells still moving | made |
-| 1064 | a size's floor, armed by a design | made |
-| 1065 | what does not repeat; a chain's seconds; no slot for a run set behind | made |
-| 1066 | study 193 committed: design, R1 to R7, reader; the floor read from limits | made |
-| 1067 | the handover: the plan from 1068 proposed | made |
-| 1068 on | the floor read where a run ends; the Dex page's answer; the fleet's mends read; Transfer 2; 193's first bundle; the course acts if R3 holds | `PLAN_1068.md`, once confirmed |
+| 1068 | the operator's push takes slots within seconds as a press does; a law the push ended runs again when pushed again; more seeds at a size the push ran go to its campaign; R6 counts a run never begun; 192's bundle of 08:54Z read | made |
+| 1069 | the floor read where a run ends | the sandbox with dex 192: a 4,096 run no shorter than its law's 1,024 |
+| 1070 | the import folder by itself, no tick or button | a dex dropped in and taken out, in the sandbox |
+| 1071 | three seeds or no reading; six on central laws; healing on six, keeping what tells size from tolerance | no reading under three seeds in a dex written from dex 192 |
+| 1072 | the steps from the register file; re-run, classify, bounds | one answer gives each step's done of its total |
+| 1073 | 193 committed again on 192's final bundle and dex, started once in the sandbox | the operator starts 193 |
+| 1074 to 1080 | the Dex page's strip and ten boxes; 193's first bundle; 192 closed; the course acting if R3 holds; the frozen move and the clean; the handover | `PLAN_1068.md` |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the

@@ -1,31 +1,27 @@
-# Handoff: the state of GSD at build 1067
+# Handoff: the state of GSD at build 1068
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-12: study 192, the
-clean study, the baseline, on 1060 on the host, dex `dex_191_2026-12-10T22-17-49Z` read into it; healing asked of
-every class's central law and filled in by the folder since 1059; 1061 to 1067 delivered; 1067 the handover; the road from
-1068 is `docs/agent/PLAN_1068.md`, proposed and waiting for the operator's word). Each fact has one home; the last section says where.
+clean study, the baseline, on 1067 on the host since 08:22Z, dex `dex_191_2026-12-10T22-17-49Z` read into it; healing
+asked of every class's central law and filled in by the folder since 1059; 1068 made; the road to 1080 is
+`docs/agent/PLAN_1068.md`, confirmed by the operator at 11:09 on the 12th, its eight decisions all as recommended).
+Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## At the handover of 1067, first
+## At 1068, first
 
-- **What runs**: study 192, the baseline, on the host on 1060 (its folder reads healing on each class's central law by
-  itself); the builds 1061 to 1067 are delivered as archives, applied when the operator says. **Study 193 is committed
-  and not started** (`docs/agent/STUDY_193_DESIGN.md`, `study_193_criterion.json`, R1 to R7).
-- **What the next session does first**: reads a bundle the operator sends, then puts `docs/agent/PLAN_1068.md` to them
-  and builds nothing of it until they confirm (their rule of 02:58 on the 12th).
-- **What 1061 to 1066 found that the next plan rests on**: a chunk is a doubling, so a run's last two course points
-  are its doubling test, and half of 192's certified cells still moved over theirs (`tools/doubling_reading.py`,
-  carried in the dex since 1063); the run length fell with size, which 193's floor mends; every repeat reading of dex
-  192 that differs ran other chains (`tools/repeat_reading.py`); 42,326 blind slots were given back for runs set
-  behind (mended at 1065, to be confirmed on a bundle); a chain's seconds were its last chunk's until 1065. **Study 193
-  waits on 1068**: started once in the sandbox, its floor was armed in every campaign and acted on no job (read when a
-  job is made, from the analysis), so it is to be read where a run ends before 193 starts (1066's notes).
-- **The answer to the operator's question of 01:04 on the 12th** (whether the chunks are not already the doubling
-  test): they are, and the course kept since 1060 and in the dex since 1063 reads it with no extra run; what the
-  certificate checks is the energy and the structure's bands, not whether the reported numbers moved against their
-  seeds. R3 of 193 settles it: if a cell's last doubling predicts what a run twice as long finds, no chain is run
-  again to know it.
+- **What runs**: study 192, the baseline, on the host on 1067; its bundle of 08:54Z and dex of 08:41Z read at 1068
+  (`docs/build_notes/BUILD1068_NOTES.md`). **Study 193 is committed and not started**; it is committed again at 1073
+  on 192's final bundle and dex (six seeds on central laws, the dex replayed to 65,536 for R3), then started.
+- **What 1068 mended**: on 1067 a law pushed a second time never started, its seeds queued in a campaign where the push
+  had written it done; the push now reopens a law it ended (`push_ladder._held`). A law the operator pushed, while
+  first on the list, takes slots within seconds as a press does (`pressed.pushed_waiting`); a push the folder made
+  waits for a free worker as before.
+- **What the next builds rest on**: 23 of 69 central laws can never hold healing in 192's folder (read in from dex
+  191, never run there); 81% of healing's "restores" at 16,384 are on graphs under 1% connected, and its fall with N
+  reads as the bar tightening, which 1071 can tell by keeping what the harness drops; R3 as committed has 24 cells.
+- **What the next session does first**: reads a bundle the operator sends, then makes the next build of
+  `docs/agent/PLAN_1068.md` (confirmed: no new confirmation is asked for a build of it).
 
 ## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, 1025, 1034, 1040, 1048, 1060 and 1067, the next handovers)
 
@@ -138,25 +134,26 @@ size are a repeat only on the same chains' moves (`tools/repeat_reading.py`: non
 seconds are every chunk it ran; a slot is owed only to a run a freed worker would take first, never to one its zone
 set behind (1065). Study 193 is committed and not started: 192's draw on new seeds with the floor from 1,024 in its
 campaigns' `limits`, dex 192 in its import folder, R1 to R7 read by `tools/study_193_reading.py`; decisions 3 and 4
-taken by their other option (1066). A study is a number
+taken by their other option (1066). A law the operator pushed takes slots within seconds as a press does, and a law
+the push ended is reopened when pushed again (1068). A study is a number
 (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
 **What runs** (the host as of 2026-12-12): study 192 started empty on 1041 in a new folder (`docs/OPERATIONS.md`,
-"Study 192"), dex `dex_191_2026-12-10T22-17-49Z` read into it on the 11th, on 1060 since the evening of the 11th;
-1061 to 1066 delivered. Read at 1061 on its bundle of 23:40Z and dex of 23:53Z (`docs/build_notes/BUILD1061_NOTES.md`): C1,
-C2, D1, D2, E3 and E7 hold, E6 fails; 8 of 67 central laws hold some of their healing, none all. Study 191 closed: its
-final bundle `study_191_2026-12-10T20-25-03Z` read at 1042, its folder kept only until the operator removes it. 190,
-188 and 187 stopped (187's folder kept); 189 on 998.
+"Study 192"), dex `dex_191_2026-12-10T22-17-49Z` read into it on the 11th, on 1067 since 08:22Z on the 12th. Read at
+1068 on its bundle of 08:54Z and dex of 08:41Z (`docs/build_notes/BUILD1068_NOTES.md`): C1, C2, D1, D2 and E3 hold,
+E6 fails (12.7%), E7 misses 2; 37 of 69 central laws hold healing at all three sizes. Study 191 closed: its final
+bundle `study_191_2026-12-10T20-25-03Z` read at 1042, its folder kept only until the operator removes it. 190, 188 and
+187 stopped (187's folder kept); 189 on 998.
 
-**The plan from here: `docs/agent/PLAN_1068.md`**, proposed at 1067 and waiting for the operator's word: the floor
-read where a run ends (1068, before 193 starts), the Dex page's answer made small (1069), the fleet's mends read on a
-bundle (1070), Transfer 2 and 192's numbers locked (1071), 193's first bundle (1072), the course acting if R3 holds
-(1073), the course on every start (1074), the frozen move and the clean (1075), the handover (1076). `docs/agent/PLAN_1061.md`: 1061 to 1067, made. The plans before it, as
-made: `docs/agent/PLAN_1060.md` (its rows taken up by 1061's), `docs/agent/PLAN_1049.md` (1049 to 1060),
-`docs/agent/PLAN_1048.md`, `docs/agent/PLAN_1042.md` (1042 to 1048), `PLAN_1040.md`, `PLAN_1035.md`,
-`PLAN_DASHBOARD.md` (1035 to 1039), `PLAN_1031.md`, `PLAN_1026.md`, `PLAN_1016.md`.
+**The plan from here: `docs/agent/PLAN_1068.md`**, confirmed at 11:09 on the 12th: the floor read where a run ends
+(1069), the import folder by itself (1070), three seeds or no reading (1071), the steps from the register file
+(1072), 193 committed again and started (1073), the Dex page's strip and ten boxes (1074, 1075), 193's first bundle
+(1076), 192 closed (1077), the course acting if R3 holds (1078), the frozen move and the clean (1079), the handover
+(1080). `docs/agent/PLAN_1061.md`: 1061 to 1067, made. The plans before it, as made: `docs/agent/PLAN_1060.md`,
+`docs/agent/PLAN_1049.md` (1049 to 1060), `docs/agent/PLAN_1048.md`, `docs/agent/PLAN_1042.md` (1042 to 1048),
+`PLAN_1040.md`, `PLAN_1035.md`, `PLAN_DASHBOARD.md` (1035 to 1039), `PLAN_1031.md`, `PLAN_1026.md`, `PLAN_1016.md`.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
 archive (`GSD<N>.tar.zst`) sent in the chat; two gates at once (`docs/agent/ENVIRONMENT.md`, section 9); points come
@@ -169,8 +166,8 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where things stand (1067, the handover, made), then
-`docs/agent/PLAN_1068.md` put to the operator; no build of it before their word (`docs/agent/NEXT_BUILD.md`).
+**The first message of a new session**: one sentence on where things stand (1068 made, the plan to 1080
+confirmed), then the next build of `docs/agent/PLAN_1068.md` (`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -411,6 +408,7 @@ Builds go on without them while nothing waits on them.
 | the project on one page, in the operator's words | `docs/WHERE_WE_ARE.md` |
 | where the project is heading: zones, their behaviour, how one is mapped | `docs/agent/ZONE_MAP.md` |
 | the next build, how to make and release one | `docs/agent/NEXT_BUILD.md` |
+| the plan from 1068 to 1080, confirmed: the operator's push first, 193 on 192's last word, the Dex page's strip | `docs/agent/PLAN_1068.md` |
 | the plan from 1031: compression, the dynamic gate, 192 from empty, the handover | `docs/agent/PLAN_1031.md` |
 | the plan from 1026: study 191, the merge | `docs/agent/PLAN_1026.md` |
 | the plan as it stood at the handover of 1025 | `docs/agent/PLAN_1025.md` |

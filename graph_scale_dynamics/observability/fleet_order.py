@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-CONTRACT = "gsd-fleet-order-1"
+CONTRACT = "gsd-fleet-order-2"
 PRESS, PUSH, CLASS, BLIND = "a press of the operator's", "the push", "class work", "the blind draw"
 ORDER = (PRESS, PUSH, CLASS, BLIND)
-SAID = ("the fleet's order, first to last: a seed the operator presses for (the first free worker takes it, and when "
-        "none is free the newest other run gives its slot up within seconds, its seed saved); the push's first law; "
+SAID = ("the fleet's order, first to last: a seed the operator presses for, and the seeds of a law the operator "
+        "pushed while it is first on the push list (the first free worker takes it, and when none is free the newest "
+        "other run gives its slot up within seconds, its seed saved); the push's first law; "
         "class work (the dex read again, the zones searched, the law in focus and its seeds, a hand-fed law); the "
         "blind draw on every worker the rest leaves free, giving its newest runs back when class work waits. No run "
         "waits on an idle worker (998)")

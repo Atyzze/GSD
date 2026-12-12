@@ -1392,9 +1392,24 @@ active and with workers, its law not in an end state, its next attempt due, and 
 (`focus._behind` raises a left law's runs by `work_groups.BEHIND`, and a claim takes those only after the blind draw).
 192 gave 42,326 blind slots back in eight hours, a median 2.8 s after each began, the freed worker taking the blind
 draw again each time (`docs/build_notes/BUILD1065_NOTES.md`).
-**The fleet's order, said once and read from its runs** (1005, `observability/fleet_order.py`, `gsd-fleet-order-1`;
-the operator, 2026-12-07 16:57). `fleet_order.SAID` and `ORDER` say it first to last: a press of the operator's, the
-push's first law, class work (the dex read again, the zones searched, the law in focus and its seeds, a hand-fed law),
+**Since 1068 the operator's push makes room as a press does** (`pressed.pushed_waiting`, `modes.pressed_push`,
+`gsd-pressed-2`, `gsd-fleet-mode-4`; the operator, 2026-12-12 10:24). While the law first on the push list is one the
+operator pushed (its list entry `by` the operator), the mode carries `pressed`: the law and how many of its seeds fit
+at once (`at_once`, kept on the push's `depth_now` when its ladder queues a rung, the plan's count by memory, three at
+most). Its queued seeds in the push's campaign, three seconds old and as many as fit beside its running ones, are
+asked for in `makes_room` beside the presses: the newest run of any other work gives its slot up, its seed saved, the
+zone's and the dex's work included, and the freed worker's claim takes the push's seed first
+(`claim_depth_for_owner`). A push the folder made (a scout, a zone's central law, a class's) still waits for a free
+worker. A seed the push counts from another campaign (a twin, `kept_runs`) is claimed first but makes no room. **And a
+law the push ended is reopened when it is pushed again** (`push_ladder._held`, `ended_by_the_push`): the push writes
+its law done or stopped in its own campaign when it ends (`_end`), and a worker takes no seed of a law in an end state
+there (`runnable_candidate_sql`); pushed again, by the operator or by a surprise one size deeper, the law stayed so
+until 1068, and its new seeds stood queued with no worker allowed to take them. Only a state the push itself wrote is
+undone (its reason begins `decision engine: the push:`), through `DecisionStore.set_law_state` (`stopped_ok`). More seeds pressed at a size the push ran go to the push's
+campaign (`push.ran_in`, `press_campaign`), never refused for the law's home.
+**The fleet's order, said once and read from its runs** (1005, `observability/fleet_order.py`, `gsd-fleet-order-2`
+since 1068; the operator, 2026-12-07 16:57). `fleet_order.SAID` and `ORDER` say it first to last: a press of the
+operator's and, since 1068, the seeds of a law the operator pushed while it leads the list, the push's first law, class work (the dex read again, the zones searched, the law in focus and its seeds, a hand-fed law),
 the blind draw on what the rest leaves free; the rules are 998's (`pressed.makes_room`, `modes`), not new. Every bundle
 carries every simulation's attempts (`tables/runs.ndjson.gz`, `rows.runs`: the job's campaign, law, size, seed, who
 asked and when, and each attempt's start, end, wall and processor seconds and `error_class`), and the order is read
