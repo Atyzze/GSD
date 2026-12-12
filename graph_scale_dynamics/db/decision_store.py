@@ -305,6 +305,7 @@ class DecisionStore:
         self.policy = Policy.from_spec(self.spec)
         self._marks: dict[str, str] = {}
         self._measurements: dict[str, list] = {}
+        self._borrowed: dict[str, dict[int, str]] = {}
         self._contracts: dict[str, str] = {}
         self.scored: dict[str, dict] = {}
         self.learning: set = set()
@@ -323,10 +324,31 @@ class DecisionStore:
             awaiting.append(str(row["candidate_id"]))
         return awaiting
 
+    def borrow(self, law: str, holders: dict[int, str]) -> None:
+        self._borrowed[str(law)] = {int(n): str(campaign) for n, campaign in (holders or {}).items()}
+        self._measurements.pop(str(law), None)
+
+    def _borrowed_sizes(self, campaign_id: str, law: str, own: set[int]) -> dict[int, str]:
+        return {n: holder for n, holder in sorted((self._borrowed.get(str(law)) or {}).items())
+                if n not in own and holder != str(campaign_id)}
+
     def _law_measurements(self, campaign_id: str, law: str) -> list:
         if law not in self._measurements:
-            self._measurements[law] = self.repo.measurements(law, ANALYSIS_VERSION, campaign_id)
+            own = self.repo.measurements(law, ANALYSIS_VERSION, campaign_id)
+            borrowed = self._borrowed_sizes(campaign_id, law, {int(m["n"]) for m in own})
+            for holder in sorted(set(borrowed.values())):
+                own = own + [m for m in self.repo.measurements(law, ANALYSIS_VERSION, holder)
+                             if borrowed.get(int(m["n"])) == holder]
+            self._measurements[law] = own
         return self._measurements[law]
+
+    def _law_summaries(self, campaign_id: str, law: str) -> dict[int, dict]:
+        found = {int(r["n"]): r["summary"] for r in self.repo.rung_summaries(law, ANALYSIS_VERSION, campaign_id)}
+        borrowed = self._borrowed_sizes(campaign_id, law, set(found))
+        for holder in sorted(set(borrowed.values())):
+            found.update({int(r["n"]): r["summary"] for r in self.repo.rung_summaries(law, ANALYSIS_VERSION, holder)
+                          if borrowed.get(int(r["n"])) == holder})
+        return dict(sorted(found.items()))
 
     def analysis_contract(self, campaign_id: str) -> str:
         if campaign_id not in self._contracts:
@@ -378,7 +400,7 @@ class DecisionStore:
         reasons = evidence_pending_reasons(self.repo.conn, campaign_id, law, ANALYSIS_VERSION)
         if reasons:
             return {"pending": True, "pending_reasons": reasons}
-        summaries = {int(r["n"]): r["summary"] for r in self.repo.rung_summaries(law, ANALYSIS_VERSION, campaign_id)}
+        summaries = self._law_summaries(campaign_id, law)
         if not summaries:
             return {"entries": {}, "phenotype": None}
         history = [m.get("metrics") or {} for m in best_runs(self._law_measurements(campaign_id, law))]
@@ -975,9 +997,9 @@ class DecisionStore:
         except Exception:  # noqa: BLE001
             self.scored.pop(str(law), None)
 
-    def law_score(self, campaign_id: str, law: str) -> dict:
+    def law_score(self, campaign_id: str, law: str, *, rows: list[dict] | None = None) -> dict:
         from graph_scale_dynamics.observability import starts_reading, law_score, two_chains
-        rows = self.repo.measurements(law, ANALYSIS_VERSION, campaign_id)
+        rows = self.repo.measurements(law, ANALYSIS_VERSION, campaign_id) if rows is None else rows
         top = max((int(r["n"]) for r in rows if r.get("n") is not None), default=None)
         if top is None or top < law_score.LADDER[0]:
             return law_score.zero(top)

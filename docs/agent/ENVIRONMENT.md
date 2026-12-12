@@ -37,6 +37,12 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
   `focus.load(repo)` (events, `dex_check`, `register`), `modes.here(repo)`. Do not edit the tree while it runs, and
   remove the folder and `DROP SCHEMA <name> CASCADE` before a lane. Two cores do in twenty minutes what the host
   does in two; to see one law through, lower its queued runs' `priority`.
+* **Never run Python from the release tree as root** (1055): its `__pycache__` then belongs to root, and the
+  release's compile step, run as the user, fails after every lane has passed (the tree goes back and no number is
+  spent, but the lanes are run again). Read a released module from a clone, or `chown -R claude:claude` the tree first.
+* **A new module or tool is named only after looking that the name is free** (1057): a file written whole replaces
+  one of the same name without a word (`tools/healing_screen.py`, the screen of 940, was so replaced for a moment and
+  put back from git); `ls` the name, or grep the register's references, first.
 * **After a release the tree holds `build/`**, the wheel's leftover: remove that one folder by its full path before
   running tests by hand (a contract test reads its texts), then `chown -R claude:claude` the tree.
 * **A removal by wildcard after a `cd` can be refused by the session's own safety check**, and the whole command

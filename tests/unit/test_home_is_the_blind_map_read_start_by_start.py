@@ -40,41 +40,18 @@ def test_each_start_is_a_row_and_each_size_a_column_in_the_order_the_starts_are_
         "the given start is the random graph at the drawn degree, said as the dex pages say it")
 
 
-def test_home_draws_no_start_table_and_asks_for_the_fleet_s_hour_alone():
+def test_home_draws_neither_the_start_table_nor_the_fleet_s_last_hour():
     from graph_scale_dynamics.services.api import readings_route as R
     from graph_scale_dynamics.services.web import main as W
-    assert ["api", "starts"] not in R.PREFIXES and ["api", "fleet-order"] in R.PREFIXES, (
-        "1008: the start table left Home at the operator's word; the fleet's hour stays")
-    assert not R.handles(["api", "starts"]) and R.handles(["api", "fleet-order"])
+    assert ["api", "starts"] not in R.PREFIXES and ["api", "fleet-order"] not in R.PREFIXES, (
+        "1008: the start table left Home; 1049: the fleet's last hour left it too, its reading kept in the bundle")
+    assert not R.handles(["api", "starts"]) and not R.handles(["api", "fleet-order"])
     routes = dict(W.SLOW_ROUTES)
-    assert "/api/starts" not in routes and routes["/api/fleet-order"] >= 10.0
+    assert "/api/starts" not in routes and "/api/fleet-order" not in routes
+    assert not hasattr(R, "fleet_order_now"), "nothing serves the hour to a page"
+    assert hasattr(F, "reading") and F.ORDER, "the bundle still reads the fleet's order from its runs"
     assert not hasattr(T, "reading") and not hasattr(T, "CELLS"), (
         "the folder's grouped reading served Home alone; a bundle is read by of_bundle")
-
-
-def test_the_fleet_s_hour_reads_the_runs_of_that_hour_alone(monkeypatch):
-    from graph_scale_dynamics.operations import rows
-    from graph_scale_dynamics.scheduling import pressed
-    from graph_scale_dynamics.services.api import readings_route as R
-    asked = {}
-
-    def runs(repo, *, since=None):
-        asked["since"] = since
-        return [{"job_id": "b1", "campaign_id": "1", "status": "done", "requested_by": None,
-                 "created_utc": "2026-12-08T09:30:00Z", "number": 1, "started_utc": "2026-12-08T09:30:00Z",
-                 "finished_utc": "2026-12-08T09:40:00Z", "wall_seconds": 600.0, "error_class": None},
-                {"job_id": "p1", "campaign_id": "6", "status": "done", "requested_by": pressed.BY,
-                 "created_utc": "2026-12-08T09:50:00Z", "number": 1, "started_utc": "2026-12-08T09:50:00Z",
-                 "finished_utc": "2026-12-08T09:55:00Z", "wall_seconds": 300.0, "error_class": None}]
-
-    monkeypatch.setattr(rows, "runs", runs)
-    repo = _Campaigns([{"campaign_id": "1", "spec": {"study_design": {"kind": "blind"}}},
-                       {"campaign_id": "6", "spec": {"study_design": {"kind": "focus", "focus": {"part": "N"}}}}])
-    found = R.fleet_order_now(repo, now="2026-12-08T10:00:00Z")
-    assert asked["since"] == "2026-12-08T09:00:00Z", "the runs are asked from the hour's start, not the folder's first"
-    assert found["from"] == "2026-12-08T09:00:00Z" and found["to"] == "2026-12-08T10:00:00Z"
-    assert found["core_seconds"] == {F.PRESS: 300.0, F.PUSH: 0.0, F.CLASS: 0.0, F.BLIND: 600.0}
-    assert found["idle_minutes"] == []
 
 
 def test_the_study_s_map_counts_its_blind_batches_apart():

@@ -66,17 +66,28 @@ def test_a_folder_s_dex_names_the_run_of_each_chain_and_carries_every_way_of_run
                            "sweeps_multiplier": multiplier}
         monkeypatch.setattr(T, "chain_rows", rows)
         (tmp_path / "blobs").mkdir()
+        from graph_scale_dynamics.artifact_store import graph_archive as A
+        from graph_scale_dynamics.operations import graph_keep as G
+        archive = A.GraphArchive(G.root_of(tmp_path / "blobs"))
+        ring = archive.put_graph(64, [(i, (i + 1) % 64) for i in range(64)])
+        assert archive.add({"contract": A.ENTRY_CONTRACT, "name": "job-b", "job_id": "job-b", "n": 64,
+                            "chains": [{"start": "empty", "sha256": ring["sha256"]}]})
         state = {"central": [{"law": kept, "label": "S177-C1-G1", "of": blind[0]}]}
         part = D.own_part(repo, study="177", blobs=tmp_path / "blobs", science=science_contract.science()[0],
                           state=state)
         runs = {row["seed"]: row.get("run") for row in part["chains"]}
         assert runs[0] == runs[2] == by_job["job-a"] and runs[1] == by_job["job-b"]
         assert runs[4] is None, "a chain whose job recorded no execution names none"
+        graphs = {row["seed"]: row.get("final_graph") for row in part["chains"]}
+        assert graphs == {0: None, 1: ring["sha256"][:G.NAME_HEX], 2: None, 4: None}, (
+            "the dex names an archived chain's final graph by its hash, and no other")
+        assert archive.graph(64, graphs[1]).shape == (64, 2)
         assert set(part["executions"]) == {by_job["job-a"], by_job["job-b"]}
         written = D.write(D.merge([part], science=science_contract.science()[0],
                                   made_by={"study": "177", "build": 934, "folder": None}), tmp_path / "out", "177")
         assert D.EXECUTIONS in D.files(written)
         again = D.read_part(written)
         assert again["executions"] == part["executions"]
+        assert {row["seed"]: row.get("final_graph") for row in again["chains"]} == graphs
         spec = B.spec_of(again, law=kept)
         assert spec["without_execution"] == 1 and len(spec["jobs"]) == 3 and len(spec["executions"]) == 2

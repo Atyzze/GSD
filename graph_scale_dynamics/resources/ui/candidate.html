@@ -247,7 +247,7 @@ function lawTabs(){
     const b=el('button',{class:'law-tab-button',type:'button',title,role:'tab','data-law-tab-button':name},label); b.onclick=()=>show(name); buttons[name]=b; bar.append(b); });
   show(LAW_TABS.some(([name])=>name===lawTabShown)?lawTabShown:'chains');
   return {bar,said:null,pane,show}; }
-const clockOf=u=>{ const t=String(u||''), at=new Date(/[Zz]$|[+-]\d\d:?\d\d$/.test(t)?t:t.replace(' ','T')+'Z'); if(Number.isNaN(at.getTime())) return t; const two=n=>String(n).padStart(2,'0'); return `${two(at.getHours())}:${two(at.getMinutes())}`; };
+const clockOf=u=>window.GSD_SYSTEM.clockLocal(u);
 let placeTimer=null;
 const PLACE_EVERY_MS=4000;
 const PUSH_LEVELS=['both','scouts','none'], PUSH_KEEPS={both:'both reserves kept',scouts:'the scouts\u2019 reserve given to the push',none:'no reserve kept'};
@@ -342,7 +342,7 @@ function placeBlock(law,campaign,again=false){
     controls.append(pushLine);
     const pushed=p.push;
     const reach=p.reach||null, fitBy=new Map(((reach||{}).sizes||[]).map(x=>[+x.n,x]));
-    pushLine.append(el('span',{class:'muted'},pushed?(pushed.listed?`on the push list to N=${placeNumber(pushed.to)}${pushed.room&&PUSH_KEEPS[pushed.room]?`, with ${PUSH_KEEPS[pushed.room]}`:''}${pushed.by?`, by ${pushed.by}`:''}${pushed.since?`, since ${clockOf(pushed.since)}`:''}`:`its push ended at N=${placeNumber(pushed.ended_at)} (${pushed.rule||'ended'})`):`not pushed${cost.read_to?`; read to N=${placeNumber(cost.read_to)} here`:''}`));
+    pushLine.append(el('span',{class:'muted'},pushed?(pushed.listed?`on the push list to N=${placeNumber(pushed.to)}${pushed.room&&PUSH_KEEPS[pushed.room]?`, with ${PUSH_KEEPS[pushed.room]}`:''}${pushed.by?`, by ${pushed.by}`:''}${pushed.since?`, since ${clockOf(pushed.since)}`:''}${pushed.waits?`; waits: ${pushed.waits}`:''}`:`its push ended at N=${placeNumber(pushed.ended_at)} (${pushed.rule||'ended'})`):`not pushed${cost.read_to?`; read to N=${placeNumber(cost.read_to)} here`:''}`));
     const pushAct=(cls,text,title,asked)=>{ const b=el('button',{class:cls,title,'data-admin-write':''},text); b.disabled=!p.focus;
       b.onclick=async()=>{ if(asked.do==='push_to'&&!(await startsConfirmed(p))) return; b.disabled=true; try{ await post(Object.assign({law,campaign:campaign||undefined},asked,asked.do==='push_to'?startsAsked(p):{})); PRESS_REFUSED.delete('line'); flashButton(b,'done'); load(); } catch(e){ PRESS_REFUSED.set('line',pressSaid(e)); b.disabled=false; if(last) draw(last); } };
       return b; };

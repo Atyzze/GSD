@@ -1,12 +1,13 @@
-# Handoff: the state of GSD at build 1048
+# Handoff: the state of GSD at build 1060
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-11, the handover
-at 1048: study 192, the clean study, the baseline, dex `dex_191_2026-12-10T22-17-49Z` read into it; study 191 closed,
-its dex validated at 1042; the road from here is `docs/agent/PLAN_1048.md`). Each fact has one home; the last section says where.
+at 1060: study 192, the clean study, the baseline, on 1054 on the host, dex `dex_191_2026-12-10T22-17-49Z` read into
+it; healing asked of every class's central law and filled in by the folder from 1059; since 1061 the road is
+`docs/agent/PLAN_1060.md`). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, 1025, 1034, 1040 and 1048, the next handovers)
+## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, 1025, 1034, 1040, 1048 and 1060, the next handovers)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). A law is a few weighted terms of a graph's local structure
@@ -85,20 +86,41 @@ and every curve is held out by zone as well as by random folds (1043). The write
 its bar moving through them, the times kept in the dex; an answer above 4 MiB goes compressed (1044). The behaviours' 18 rules grown on dex 191 are committed before 192 is
 read, judged each zone once (`tools/compression_prediction.py`, 1045). Deferring what the early gate would hold, replayed
 on 191, reads the rest only 0.9% of the hours sooner: measured, not adopted (1046). The lists of names many modules shared have one home, `domain/names.py` (1047). The handover: study 192 the
-baseline, the plan from 1049 (1048). A study is a number (1007): 191, once the heal of
+baseline, the plan from 1049 (1048). The push reads the size it ran itself, its law's base block read where its kept
+seeds ran, and says why it waits; a press stamps its time; every page shows times in the browser's zone; the fleet's
+last hour left Home; a bundle holds the focus while it is made; 192's density prediction is committed (1049). The roadmap is a tree of files, `docs/roadmap/`, the operator's register
+file its first; the measurement register is one list, `docs/MEASUREMENT_REGISTER.md`, every value of a dex and a
+bundle named once (1050). The graph archive keeps every start's final graph of each run of a pushed law and of each
+class's central law in the folder's `var/graphs`, named by its hash, with its origin; a replay gives the same bytes on
+every engine; a register entry runs over it in one command (`tools/graph_archive.py`); the dex names each archived
+graph (1051). The seed spread is carried beside each readout, recorded only, and read on a bundle by
+`tools/seed_spread.py`; a pushed law is scored on its home board at the sizes its push ran (1052). Every run reads
+the twin starts' cheap metrics at each chunk's end, the course of a run, into its compact evidence and the bundle's
+chain rows from 4,096 (1053). The healing of a law's own space is built and priced, its known answers committed before
+they ran (criterion 1 failed one check as written and is kept; criterion 2 beside it), `tools/own_space_healing.py`
+(1054). Study 192 read on its bundle of 14:38 (`docs/agent/STUDY_192_READING.md`, 1055). The class reader in shadow:
+"another dimension" kept only where d_V settled and the reach grew as d says, `tools/class_shadow.py` (1056). Healing
+with the probes read once under criterion 3, and the own-space screen of a dex's central laws,
+`tools/own_space_screen.py` (1057). What every class's central law must hold: the register's `of_central_laws`, the
+folder's store `central/` and the dex's `central` section, `tools/central_laws.py` (1058), filled in by the folder
+itself on the fleet: the controller's tick "the central laws' readings", a campaign of focus part `C` (1059). The
+handover: the plan from 1061 (1060). A study is a number
+(1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
 **What runs** (the host as of 2026-12-11): study 192 started empty on 1041 in a new folder (`docs/OPERATIONS.md`,
 "Study 192"), dex `dex_191_2026-12-10T22-17-49Z` uploaded into it on the 11th; its first bundle and its folder's dex
-are what the next build reads. Study 191 closed: its final bundle `study_191_2026-12-10T20-25-03Z` read at 1042, its
+were read in the session of the 11th (`docs/agent/PLAN_1049.md`); the operator applied 1054 on the 11th, and 1055 to
+1060 are delivered. Study 191 closed: its final bundle `study_191_2026-12-10T20-25-03Z` read at 1042, its
 folder kept only until the operator removes it. 190, 188 and 187 stopped (187's folder kept); 189 on 998.
 
-**The plan from here: `docs/agent/PLAN_1048.md`**: 192 read when its bundle comes (1049), the behaviours' rules judged
-on it (1050), the blind draw and the dex's place in the fleet's order said once (1051), Top takes the Explorer (1052),
-the branches that tell most probed finer (1053), the handover (1054); then, once 192's numbers are locked, the clean
-(`docs/ROADMAP.md`, "The cleaning road"). Each build put to the operator first. The plans before it, as made:
-`docs/agent/PLAN_1042.md` (1042 to 1048), `PLAN_1040.md`, `PLAN_1035.md`, `PLAN_DASHBOARD.md` (1035 to 1039),
+**The plan from here: `docs/agent/PLAN_1060.md`** (written at 1060, the handover): Transfer 2 read once the folder
+holds healing at 4,096 for most central laws (1061), why 8 runs at 1,024 did not reproduce (1062), the gates replayed
+(1063), the fleet's order and Top (1064), the frozen move once 192's numbers are locked (1065), a handover (1066);
+then the clean (`docs/roadmap/cleaning/the_cleaning_road.md`). The plans before it, as made: `docs/agent/PLAN_1049.md`
+(1049 to 1060, folded at the operator's word of 17:49 on the 11th), `docs/agent/PLAN_1048.md` (its order replaced at
+1049), `docs/agent/PLAN_1042.md` (1042 to 1048), `PLAN_1040.md`, `PLAN_1035.md`, `PLAN_DASHBOARD.md` (1035 to 1039),
 `PLAN_1031.md`, `PLAN_1026.md`, `PLAN_1016.md`.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
@@ -112,8 +134,9 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1048 made, the handover; 1049 reads
-192, `docs/agent/PLAN_1048.md`), then ask by name for 192's first bundle and its folder's dex (`docs/agent/NEXT_BUILD.md`).
+**The first message of a new session**: one sentence on where the plan stands (1060 made, the handover; next what
+`docs/agent/PLAN_1060.md` puts first that waits on nothing), then make the next build that waits on nothing
+(`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -326,9 +349,10 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **Study 192**: its first bundle and its folder's dex, once dex 191 is read in and synchronized, read by 1049
-  (`docs/agent/PLAN_1048.md`); the plan from 1049, approved or reordered; when 191's folder is removed. **T1**,
-  S187-Z13-G0 to 262,144, pressed once its law reads again.
+* **Study 192**: 1055 to 1060 applied to its folder (one restart; from 1059 the folder reads its central laws'
+  healing by itself); its second bundle and its folder's dex once healing is held at 4,096 for most central laws, read
+  by `docs/agent/PLAN_1060.md`'s first row that waits on it; whether its numbers are locked then; when 191's folder is
+  removed. **T1**, S187-Z13-G0 to 262,144, pressed once its law reads again.
 * **189**: whether it runs on.
 * **A bundle of 1017 or later**: the twin split's share of refusals at 1,024 to 16,384 (`tools/twin_split_reading.py`;
   3 of 86 refused seeds at N=64 in the sandbox).
@@ -339,11 +363,12 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 Builds go on without them while nothing waits on them.
 
-* **The pull requests**: 902 to 1034 are merged, as #44 to #99 and #102 to #104 (997 to 1016 from `build-1016` as
-  #102 and 1017 to 1025 from `build-1025` as #103, both on 2026-12-09, and 1026 to 1034 from `build-1034` as #104
-  on 2026-12-10, each at the operator's word, each with what `main` gained beside the archive before kept). 1035
-  to 1048 go up from `build-1048` as #105 (2026-12-11, one commit for 1035 to 1040 and one a build from 1041, each
-  the build's released tree with what `main` gained beside 1034's archive kept); a context starts from `main`.
+* **The pull requests**: 902 to 1048 are merged, as #44 to #99 and #102 to #105 (997 to 1016 from `build-1016` as
+  #102 and 1017 to 1025 from `build-1025` as #103, both on 2026-12-09, 1026 to 1034 from `build-1034` as #104 on
+  2026-12-10, and 1035 to 1048 from `build-1048` as #105 on 2026-12-11, each at the operator's word, each with what
+  `main` gained beside the archive before kept). 1049 to 1060 go up from `build-1060` as #106 (2026-12-12, one commit
+  a build, each the build's released tree with what `main` gained beside 1048's archive kept); a context starts from
+  `main`.
 
 ## Where everything else lives
 

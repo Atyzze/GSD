@@ -1,0 +1,520 @@
+{
+ "contract": "gsd-healing-screen-plan-1",
+ "committed_utc": "2026-12-11T16:46:00Z",
+ "committed_before": "any healing run of the laws it names",
+ "said": "the healing screen of study 192's classes, run in the build's sandbox on two cores: each class's central law in the dex of 14:56:19Z (Transfer 1), its first three seeds at N=1,024 run again from the dex's own records and kept in the graph archive only where they reproduce the dex to the bit; every start whose end state the law made (at least one accepted move) and certified, damaged four ways (scattered and local, 1 in 256 and 1 in 16) and run on beside its undamaged copy, 250 sweeps and on to 2,500; recorded with no vote",
+ "dex": "dex_192_2026-12-11T14-56-19Z",
+ "n": 1024,
+ "seeds": 3,
+ "engine": "rust",
+ "protocol": "criterion 3's (the probes and the half-volume radius read at the long arm's end) where its known answers hold as committed; criterion 2's (every readout at every point) where they do not",
+ "why_1024": "the sandbox has two cores: at 1,024 the screen is a few core-hours, at 4,096 about 20 (1054's price); the fleet reads 4,096 and 16,384 once the operator says so",
+ "said_per_class": "the words of the central law's starts and damages at the long arm, as shares of its cells",
+ "not_said": "no vote on any law; no word on the class's other laws; no recovery against N from one size",
+ "laws": [
+  {
+   "law": "9634291184706e4ea28e9e53d9a077f97782ce0789e707b48c0e906d0a71863b",
+   "seeds": [
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "law": "a4b2777f7e66a6bc52e67dc47d5ac5f6abba15464719628f2a33482f3838d76e",
+   "seeds": [
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "law": "e2d4599b8962fa687f837d7f731aaa31ba277b4650853c73d745fcee32a30245",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "d083b4a11fd4b217ff08b991c7e756fb6fbec5a7bb275d9ca1f1c0107fe2bac4",
+   "seeds": [
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "law": "f973375aae85421e653cb7f87277b9bded656a88c4afec0bfd141a5a4ecb24fe",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "0f74a528441fe633aabd6610ae72c4e5c3377e0f881a43f41a49e687d7cafdf4",
+   "seeds": [
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "law": "68d98489715591df4b8064db47940ee352a3aa0fb676647a06922a4970687f86",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "b1c6852b55f98957c106956b7a1aedc848809bc4dae680de4de79a69bf152995",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "8d10c456469e5172ff7abec13e51793b87bc3898a7963aaad01e3cd1748ceeac",
+   "seeds": [
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "law": "8ff3bc3e1c03099448b0d3d058688043f6a4e5cfd3960ea02c7052e7ed987783",
+   "seeds": [
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "law": "592833e730cca782ccc2965872994a4fc0f7da53f544b976b7ecfb372a498c45",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "312c992e336769433199f342856c4608a5b967c6de323c308e2f9cdaefbf46ef",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "3f66ebb299bc195331206c4f7048215e46624b34499bca4349b604e061ca4cbc",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "0623313790857ae7f5405d42e7de7f3c7139e6c6e90d5fc29d8a0d8537827dd8",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "28d3cd2a1ba90c8276aaba37872c5dfd0d5e473e203e97ea552ae052c9d2cf46",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "499b3aa2be7e0defe3539aa30a209fb5fb3cec806ede235863c0cf34a3263e38",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "55b19e8f84b8b112350b4c8c8aa4b1061a2d3aeec92779358ce3d1806bd821e3",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "16cb148b8c292a8f689e2e5501ff6776e3288ee175b4d655def30764ef8bd0d3",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "67c26bfc7517a678922c71dae0fa70b7d7f1f483a2024b62589fdb50fd89423e",
+   "seeds": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "law": "e09d3f943bd611ff021c81c56d7ee103be61b32bff16ec3955256536cdb28a8d",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "fdc563a72c98a9fdee01cd0b94feb281995ad45a004b76c7b6f2003001b29f75",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "a2e2c91098eec8f47b652805a11250263342b9fe176f048671cccf8e23ef94fc",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "c2b96e4e3c349c22ef7c3c6f8a99f3c7657cf3e4108bf19422bb34ae7812332c",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "170d0fd45dbbfab4bdb9026e0b0e8ffbdee8a82030e0011c6efbfca8d934b921",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "b8dbe08f56cfcb7f8fad80fcbece6dadbea1d3d251c4725d19ed9e9de7100016",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "cc653b72652c9a4482a423ed58777b8b7474b342068d2c467eb1e282796242b4",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "3e2765bd16bde209c94b6bf12c80373cb1dc80f54ca2782dce8ab6f219f6c73b",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "923f22dec412696a7af175816ae1b388137303c0e6f0b6f92b7735e52a3cf6dd",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "0882accb13d8618ee8aae98717eeeae5f53255fb979ab1b1f6277730c51a9f61",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "ad9d710c885fc549c3d537057b76efc6987eab2c75c688dbc6244931bd651a4d",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "02c582c1a4236fe729c638210c122d2b4745c0d0d8e0150e705bd942a2aff3bf",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "7d3517abf7b8f62eb3e14a7f945dcd771ced191afae86c81df8fb2dec76ff2f4",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "26a3ee8888c2c6cc7a966bdb14c6a53fc4358c2105ec8f4e5c2521fcbb6ec8d2",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "fe22ab05e485522e9f8d40a3893fabef5c33f048d51989b35069956eebc74313",
+   "seeds": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "law": "9624489934b208e2675b4dc9db36f6f6da99628c2dcc02ea39d022fa4007bc83",
+   "seeds": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "law": "093da18862aa7379fca4136419ebe1ea35a115d1eb09a039478b9e20d37289db",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "c3e001ab2a9398227f6059bfd8934b22be462cd6044602acf01696d673f13a8f",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "4ff3cae9303a00ab35859341554b2b1adb7723069c243def3c49b08a125b6c1c",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "318a7fcc0130734a22aa5e209a13b0090118068442ff686ccb8e12815d12701d",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "5bdac8bece479122298bac00a529b2648cf1b3b16ab712d68baefee8885c7e70",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "13c36ff0746184d2bbc4f316c5a93e9175c3b57ddfe105853b8c719cf12bc535",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "5d077de3d954b2b4eed1470b7e99bccc4f06143c71667e86ecfc09bc6626edd5",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "6203e95e532e529c0629087c2dc0e5b84cb5d2c51bdb3c82208ae67d86d4d20a",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "3dc6c017073dd5ff047c602426c63d39f2fef60502870e83cef7a827d8b116ee",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "57ca3d3c108314dcfb28b489022ddd2a5780f4b3b0d27d9bc76186c52c944d15",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "a082ddcf4672e2f71dc3a3cd911f20b900a6b42f261e0ddee250a29017a202b3",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "baa24dc8e15cf4d1cc29fb9d582542af99d1d77d1dd3757c9906310db543960b",
+   "seeds": [
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "law": "8c17964c9d7ac111d9d30217df2ed9612e26a3f4d16e8623af90d3a2a467d484",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "0c94c0d0bcb4d77496ee5c793d6acc116281e8e3f653f63d66fe9b26cc28575e",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "281756d9bdb06ac853f610a674b78bb26a91569b707b5e223a40051593fe82a0",
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "law": "4ac8f0785c08db67de91a95db3e59f46b6cb47f7b678982676de2644951d3b02",
+   "seeds": [
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "law": "3a9cfc1d3d3e60ad8fdf04e1099faa9aa5b8b4ff98b1ddc41d91d0f60ee6300a",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "84a6abecc768706272e2f0232d7e1ea75fcb1e628dc369e5d595765519a1d5ae",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "ce3b04d0d93bfb77de0060a0d9a6478f389981cca10494f9e4b96e48ba975e09",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "da9772a4af32f1bf6103e99b00b4cb9ea796a09be841525c437d9af54123045f",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "3d4edd55b4b282f3eba22a47d5962c7d89b9d708f7695b0f7118d3576faa51c7",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "9d69d011c85ef227f606b36e2be11242a31bc39d90152187b2ed16012e9fcc92",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "a68b46a1ac8c334910fdc8d45993c38f2b4639a5aac061d8fa1752820d42b484",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "law": "2d87fd916fbd38d653205083aa4e2f84d428fa97c7b4003bf7d6f02d4ac06724",
+   "seeds": [
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "law": "e1aec77b17180c6b3ba37b2ece7fe92a7b6a205cda9d69344c723f084a2bae26",
+   "seeds": [
+    9,
+    10,
+    11
+   ]
+  }
+ ]
+}

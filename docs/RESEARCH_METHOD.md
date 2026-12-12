@@ -65,7 +65,7 @@ operator, 2026-11-18 19:15 and 19:18, and 2026-11-20 14:20: "this is our baselin
   the face-centred cubic start reads partly kept (kept 0.63, where 0.5 to 0.8 is what a lattice with about 1% of its
   edges rewired keeps), half that lattice's degree; at 4,096 it reads melted. In all three the class the starts' rule
   decides by and the groups are as expected. So by its own rule the criterion does not pass; the fault is the fate's,
-  which reads the reach alone below 0.8, and its fix waits for 169's bundle (`docs/ROADMAP.md`, "Unscheduled").
+  which reads the reach alone below 0.8, and its fix waits for 169's bundle (`docs/roadmap/README.md`).
 - **The noise floors** (`graph_scale_dynamics/resources/readings/noise_floors_analysis-4.0.0.json`), kept until the
   floors are each law's own errors (`docs/ROADMAP.md`, "Questions for the operator").
 - **The structure rule has a blind spot** (read again on the final probes at 818, `tools/calibrate_structure.py

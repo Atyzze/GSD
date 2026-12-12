@@ -108,8 +108,14 @@ def _run(argv: list[str]) -> int:
         else:
             disk_copy_kept.append(disk_path)
     moves_before = chain_moves((resume or {}).get("checkpoint"))
+    from graph_scale_dynamics.observability import course
+    course_points = list((resume or {}).get("course") or [])
 
     def keep_state(state: dict) -> None:
+        found = course.at_the_chunk(state, n)
+        if found is not None:
+            course_points.append(found)
+        state = dict(state, course=list(course_points))
         let_go_of_its_states(resume)
         if state_path is not None and float(state.get("seconds_spent") or 0.0) >= RESUME_MIN_SECONDS:
             try:
@@ -130,6 +136,7 @@ def _run(argv: list[str]) -> int:
         )
     except StopRequested:
         return STOPPED_EXIT_CODE
+    envelope["course"] = course.course_of(course_points, course.at_the_end(envelope))
     envelope["engine"] = {"name": engine_name, "implementation_fingerprint": engine_fingerprint}
     RUN_ENGINE.update(envelope["engine"])
     if resume is None and resume_note != "no saved state":
@@ -176,6 +183,12 @@ def _run(argv: list[str]) -> int:
             expected_candidate_id=str(job.get("candidate_id")), keep_checkpoint=True,
             compresslevel=int(job.get("publish_compresslevel", 1) or 1),
         )
+        if isinstance(job.get("graph_archive"), dict):
+            from graph_scale_dynamics.operations.graph_keep import kept_quietly
+            manifest["graph_archive"] = kept_quietly(envelope, job)
+        if isinstance(job.get("central_store"), dict):
+            from graph_scale_dynamics.operations.central_work import read_quietly
+            manifest["central"] = read_quietly(envelope, job, run, engine_name)
         manifest["runtime_imports"] = runtime_import_snapshot()
         from graph_scale_dynamics.observability.attempt_cost import snapshot as cost_snapshot
         manifest["child_cost"] = cost_snapshot()

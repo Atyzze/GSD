@@ -4010,38 +4010,12 @@ check('672: the MEM BW tile says what it reads, and what a run of zeros usually 
 const asyncChecks = [];
 function checkAsync(label, fn) { if (bootPath === '/') asyncChecks.push([label, fn]); }
 
-checkAsync('1008: Home draws no start table, and the fleet’s last hour reads across the page, its parts side by side', async () => {
-  const app = sandbox.GSD_APP, sys = sandbox.GSD_SYSTEM, originalGet = sys.getJson;
-  const parts = ["a press of the operator's", 'the push', 'class work', 'the blind draw'];
-  const order = { order: parts, from: '2026-12-08T09:00:00Z', to: '2026-12-08T10:00:00Z',
-    core_seconds: { [parts[0]]: 144, [parts[1]]: 0, [parts[2]]: 862, [parts[3]]: 503 },
-    share: { [parts[0]]: 0.0954, [parts[1]]: 0, [parts[2]]: 0.5713, [parts[3]]: 0.3333 },
-    gave: { preempted_fleet_mode: { runs: 2, seconds: 28, said: 'gave its slot to a press or to the work ahead of it' } },
-    lost_at_most_seconds: 28, idle_minutes: [], idle_seconds: 39.0 };
-  try {
-    if ('refreshStarts' in app || 'renderStarts' in app) throw new Error('the start table is still drawn');
-    sys.getJson = (path) => Promise.resolve(/\/api\/fleet-order$/.test(path) ? order : {});
-    await app.refreshFleetOrder(true);
-    const fleet = getElementById('fleetOrder').innerHTML;
-    for (const want of ['the blind draw', '57%', 'gave their slots up: 2 gave its slot to a press',
-                        'no whole minute with a run queued and none running; 39 s in all', 'class=fleet-order-row']) {
-      if (!fleet.includes(want)) throw new Error(`the fleet's hour lacks ${want}: ${fleet}`);
-    }
-    const head = (fleet.match(/<thead>([\s\S]*?)<\/thead>/) || ['', ''])[1];
-    const heads = (head.match(/<th>(.*?)<\/th>/g) || []).map((h) => h.replace(/<\/?th>/g, ''));
-    if (heads.join('|') !== ['the order, first to last', 'a press of the operator&#39;s', 'the push', 'class work', 'the blind draw'].join('|')) {
-      throw new Error(`the parts are not side by side in one row, in the order: ${heads.join('|')}`);
-    }
-    const rows = (fleet.match(/<tbody>([\s\S]*?)<\/tbody>/) || ['', ''])[1].split('</tr>').filter((r) => r.includes('<td'));
-    if (rows.length !== 2 || !rows[0].includes('<th>core-seconds</th>') || !rows[1].includes('<th>share</th>')
-        || !rows[0].includes('862 s') || !rows[1].includes('33%')) throw new Error(`two rows, the seconds and the shares: ${rows.join(' / ')}`);
-    if (!app.LIVE_HOSTS.includes('fleetOrder')) throw new Error('the fleet’s hour is redrawn whole on every tick, not patched in place');
-    sys.getJson = () => Promise.resolve({});
-    await app.refreshFleetOrder(true);
-    if (!/no run in the hour/.test(getElementById('fleetOrder').innerHTML)) throw new Error('an empty hour is not said');
-  } finally {
-    sys.getJson = originalGet;
-  }
+checkAsync('1008 and 1049: Home draws neither the start table nor the fleet’s last hour', async () => {
+  const app = sandbox.GSD_APP;
+  if ('refreshStarts' in app || 'renderStarts' in app) throw new Error('the start table is still drawn');
+  if ('refreshFleetOrder' in app || app.LIVE_HOSTS.includes('fleetOrder')) throw new Error('the fleet’s last hour is still drawn');
+  const html = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8');
+  if (/fleet-order|The fleet's last hour/.test(html)) throw new Error('the page still names the fleet’s last hour');
 });
 
 check('1027: the Top 100 reads the blind draw\u2019s own rows, so the dex\u2019s laws cannot crowd it out, and its box starts unticked on a line of its own', () => {
@@ -4339,11 +4313,11 @@ check('the Map page shows the law in focus, its rings, seeds, depth, regions, qu
                      'value="1e-9:4, 0.001:4, 0.1:8, 0.2:8"']],
     ['mapFocusList', [nm('ef'.repeat(32)), 'grown ring', 'N=64', nm('34'.repeat(32)), 'placed by hand', 'data-map-move=up', 'the suggested order',
                       nm('56'.repeat(32)) + '</a>', 'from study 174, 38 there', "38 <span class=muted", "in study 174's bundle", 'candidate=' + '56'.repeat(32) + '&amp;campaign=15']],
-    ['mapPushEnded', ['id=dexPushEnded', nm('e3'.repeat(32)), 'a lucky hit', 'N=65,536', 'ceiling', '2026-11-20 08:26:02']],
+    ['mapPushEnded', ['id=dexPushEnded', nm('e3'.repeat(32)), 'a lucky hit', 'N=65,536', 'ceiling', '2026-11-20 09:26']],
     ['mapCurrent', [nm('b4d17dcdb3'.padEnd(64, '0')), 'halving its boundaries', 'its exact parameters', 'its own seeds reproduced', 'between 0.25 and 0.3125']],
     ['mapRegions', ['GG#1', 'coupling degree_cube_sum', '1.100 to 1.300', '41 laws read its kind']],
     ['mapPush', ['id=dexPushList', nm('e1'.repeat(32)), 'the operator', 'N=4,194,304', '<b>pushing now</b>', nm('e2'.repeat(32)), 'its central law',
-                 'the N limit (N=1,048,576)', 'waiting', '2026-11-20 07:00:00']],
+                 'the N limit (N=1,048,576)', 'waiting', '2026-11-20 08:00']],
     ['mapQueue', [nm('ef'.repeat(32)), 'skip', 'put back', 'mapped \u00b7 GG#1']],
     ['mapDone', [nm('cd'.repeat(32)), 'mapped as GG#1', 'sensitive to robust']]]) {
     for (const want of wants) {
@@ -4452,8 +4426,8 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
   const seedHtml = getElementById('mapSeed').innerHTML;
   for (const want of ['/data/projects/GSD/176/main/import', 'data-map-do=open_import', 'open the folder', 'copy the path',
                       'study_174_2026-11-25T13-04-19Z.tar.zst', 'build 865', '172 MiB', '69 scoring laws of 10,058', 'data-map-do=synchronize',
-                      'another science: laws only', 'not readable yet', 'still being copied?', 'in the map since 2026-11-25 14:14', '72 laws, zones GG#3',
-                      'identical to study_174_2026-11-25T13-04-19Z: refused', 'let go 2026-11-25 16:40; its readings kept', '(not in the folder)',
+                      'another science: laws only', 'not readable yet', 'still being copied?', 'in the map since 2026-11-25 15:14', '72 laws, zones GG#3',
+                      'identical to study_174_2026-11-25T13-04-19Z: refused', 'let go 2026-11-25 17:40; its readings kept', '(not in the folder)',
                       "merged with this folder's own laws into the dex it writes every hour", 'write the dex now',
                       'no dex written yet']) {
     if (!seedHtml.includes(want)) throw new Error(`the Seeds panel lacks "${want}": ${seedHtml.slice(0, 300)}`);
@@ -4763,7 +4737,7 @@ check('the Map page lists a dex read in as it is verified, then the first zone a
                  taken_utc: '2026-11-27T08:00:00Z' };
   map.render(page(Object.assign({}, verifying, { zone, done_utc: '2026-11-27T07:59:00Z' })));
   seedHtml = getElementById('mapSeed').innerHTML;
-  for (const want of ['the first zone:', 'S176-C12-G2', 'taken into focus 2026-11-27 08:00', '29 verified laws within 0.1 of S176-C12-G100',
+  for (const want of ['the first zone:', 'S176-C12-G2', 'taken into focus 2026-11-27 09:00', '29 verified laws within 0.1 of S176-C12-G100',
                       '29 within 0.1', 'S177-C12-G1015', '28 within 0.1', 'degree_anchor k=7, induced_square_count, zero temperature', '0.090']) {
     if (!seedHtml.includes(want)) throw new Error(`the zone chosen lacks "${want}": ${seedHtml.slice(0, 400)}`);
   }
@@ -5579,6 +5553,28 @@ check('shared table and formatting policies preserve their distinct boundaries',
   if(live.cls!=='overdue'||live.fraction!==0.8||done.fraction!==1||failed.fraction!==0.2)throw Error('progress policy');
 });
 
+check('1058: the register’s class table says what each class’s centre must hold, size by size, and how many centres hold it', () => {
+  const map = sandbox.GSD_MAP;
+  const centre = 'c1'.repeat(32);
+  const need = { name: "healing of the law's own space", sizes: [1024, 4096, 16384], seeds: 3, version: 'gsd-own-space-healing-1+own_space_healing_criterion_3' };
+  const dex = { path: '/data/192/export/dex_192_2026-12-11T19-00-00Z.tar.zst', utc: '2026-12-11T19:00:00Z', counts: { laws: 331 }, kept: {}, folder: '/data/192/export',
+    class_table: { contract: 'gsd-class-table-1', rule: 'r', radius: 0.1, not_classed: 2, required: [need], held_said: 'what every class’s central law must hold',
+      held_counts: { [need.name]: { held: 0, partial: 1, outdated: 0, missing: 62 } },
+      classes: [{ number: 3, name: 'C3', laws: 7, regions: [], outcomes: [], centre, code: 'S192-Z1-G0', signatures: 1, words: { empty: 'dark' }, groups: [],
+        held: { [need.name]: { status: 'partial', sizes: { 1024: 'held', 4096: 'missing', 16384: 'missing' } } } },
+        { number: 4, name: 'C4', laws: 2, regions: [], outcomes: [], centre: 'd2'.repeat(32), code: 'S192-Z2-G0', signatures: 1, words: { empty: 'kept' }, groups: [] }] },
+    central_work: { at: '2026-12-11T19:05:00Z', said: 'each class’s central law read for what the register asks', owed: 40, under_way: 6,
+      queued_now: [{ law: centre, n: 1024, seed: 0 }], waits: 3, store: { readings: 21 } } };
+  map.render(Object.assign({}, FOCUS_PAGE, { dex }));
+  const html = getElementById('mapRegister').innerHTML;
+  for (const want of ['what its centre must hold</th>', 'what each centre must hold: healing of the law&#39;s own space: 0 held, 1 partial, 0 outdated, 62 missing',
+                      'class="central-held central-partial"', 'healing of the law&#39;s own space: <b>partial</b>', '1,024 held · 4,096 missing · 16,384 missing',
+                      'class="central-held central-missing"', 'on the fleet: 40 seeds owed, 6 under way, 1 queued at',
+                      '3 wait on a size their law has not run here; 21 readings kept']) {
+    if (!html.includes(want)) throw new Error(`the centres' readings lack "${want}": ${html.slice(html.indexOf('mapRegisterClasses'), html.indexOf('mapRegisterClasses') + 3000)}`);
+  }
+});
+
 check('1029: the Dex page is the register: what it is doing, its classes with their centres and bounds, and the merge of the dexes ticked', () => {
   const map = sandbox.GSD_MAP;
   const centre = 'c1'.repeat(32);
@@ -5664,7 +5660,7 @@ checkAsync('1008: every region a redraw writes a dropdown into is patched in pla
   const loose = [...elements.values()].filter((el) => el.id && /<select\b/i.test(String(el.innerHTML || '')) && !live.has(el.id))
     .map((el) => el.id);
   if (loose.length) throw new Error(`redrawn whole, so an open dropdown closes at the next tick: ${loose.join(', ')}`);
-  if (!live.has('fleetOrder') || live.has('startTable') || live.has('homeFilters')) throw new Error(`the live regions: ${[...live].join(', ')}`);
+  if (live.has('fleetOrder') || live.has('startTable') || live.has('homeFilters')) throw new Error(`the live regions: ${[...live].join(', ')}`);
 });
 
 (async () => {

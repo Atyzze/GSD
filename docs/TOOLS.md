@@ -518,6 +518,125 @@ best; 33 behaviours (11 of one, none read two ways), held out by zone 69% with 1
 
     python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--behaviours 12] [--most 48] [--json <file>]   # 13 s on dex 191
 
+## tools/measurement_register.py
+
+The measurement register (1050; `graph_scale_dynamics/observability/measurement_register.py`, contract
+`gsd-measurement-register-3` since 1058, which gave each entry `of_central_laws`, after 1051 gave it `on_a_graph`):
+one data file, `graph_scale_dynamics/resources/register/measurement_register.json`, of
+every metric, probe and experiment GSD reads, each with its definition, the code that computes it, the values it owns
+in a bundle or a dex, its version, calibration, criterion, vote, cost, the build that added it and whether it carries
+over to directed graphs; then the rules that read them and the keys a record carries. `check` says every reference
+points at code that exists, no value is owned twice, and, given a dex or a bundle, every value it carries is named (on
+the dex of 2026-12-11T09:20:37Z and the bundle of 09:22:44Z: 36 entries, 6 rules, 79 keys, every check holds). `page
+--write` writes `docs/MEASUREMENT_REGISTER.md` from the file. How an entry is added:
+`docs/roadmap/measurements/measurement_register.md`, "Writing and adding an entry".
+
+    python3 tools/measurement_register.py check [--dex <dex>] [--bundle <bundle>]
+    python3 tools/measurement_register.py page [--write]
+
+## tools/central_laws.py
+
+What every class's central law must hold (1058; `graph_scale_dynamics/observability/central_held.py`,
+`gsd-central-held-1`, the operator's word of 2026-12-11 17:49): an entry of the register with `of_central_laws` (its
+sizes, its seeds, its version, where it reads from, `reads` and `said`) is asked of each class's central law in a dex's
+class table. A folder keeps what it read in its store beside its blobs (`central/`,
+`graph_scale_dynamics/artifact_store/central_store.py`, `gsd-central-store-1`: one file a requirement, version, law,
+size and seed, written once); the dex it writes carries the overview (`central`: each central law, each requirement
+held, partial, outdated or missing, size by size) and each size's summary (`central.readings`), and a dex read in
+counts as held where its version is in force. A version changed in the register turns every reading at the old one
+outdated. `show` prints the overview, `owed` what is missing or outdated, smallest size first, `keep` puts the
+own-space screen's records into a store, a seed once every start of it is read.
+
+    python3 tools/central_laws.py show <dex> [--store <folder>/central] [--json out.json]
+    python3 tools/central_laws.py owed <dex> [--store <folder>/central]
+    python3 tools/central_laws.py keep records.ndjson [...] --store <folder> --root <graph archive>
+
+## tools/seed_spread.py
+
+The seed spread read on a study's bundle (1052, `graph_scale_dynamics/observability/seed_spread.py`,
+`gsd-seed-spread-1`; the operator's file `docs/roadmap/measurements/measurement_register.md`, "Seed spread"): for each
+law, size, start and readout read on two seeds or more, s (the standard deviation over seeds), r = s / |mean| and, for
+a probe, s over the root mean square of the seeds' own errors, from the bundle's `readings` (d_s, d_V, d_B, d_w, the
+half-volume radius) and `chains` (final and peak edges, final mean degree, largest degree, accepted moves, work); and
+each series' slope of log s on log N over its last four sizes (log r for a count that grows with N): "falls" below
+-0.1, "flat or rises" at zero or above, a red flag to research, not a verdict. Recorded only, no vote. On the bundle
+of 2026-12-11T09:22:44Z: the metrics fall as self-averaging quantities (final mean degree -0.59, final edges -0.66,
+work -0.70), the probes slower (d_B -0.49, d_V -0.32, d_s -0.26, d_w -0.17), and a probe's spread is its own error
+from 1,024 on (d_s 1.01 of it at 1,024, 0.91 at 16,384). 50 s.
+
+    python3 tools/seed_spread.py <unpacked bundle> [--certified] [--json <file>] [--rows <spreads.ndjson.gz>]
+
+## tools/class_shadow.py
+
+The class reader in shadow (1056, `graph_scale_dynamics/research/class_shadow.py`, `gsd-class-shadow-1`): a start the
+class reader calls "another dimension" at 4,096 keeps the word only where its d_V moved by a quarter or less from 1,024
+(every lattice of the calibration table does) and its reach grew as its d says (`law_score.scale_at`); otherwise it is
+"unsettled" and the law's class key is read again. Says how many starts settle and why the rest do not, the laws that
+change class key and the moves, the class keys and their behaviours under both readings. On the dex of
+2026-12-11T14:56:19Z: 15 of 142 starts settle, 126 fail on d_V (which rises, median +0.51), 59 of 65 laws change key.
+
+    python3 tools/class_shadow.py <dex> [--json <file>]    # 18 s
+
+## tools/own_space_healing.py
+
+The healing of a law's own space (1054, `graph_scale_dynamics/research/own_space_healing.py`,
+`gsd-own-space-healing-1`; the operator's file `docs/roadmap/measurements/measurement_register.md`, "The healing
+experiment"): a law's own end state and a damaged copy (scattered: 1 in 256 or 1 in 16 of its edges rewired; local:
+the edges inside a ball of whole shells holding 1 in 256 or 1 in 16 of the nodes taken out) each run on by the law on
+the same seed's streams, 250 sweeps and on to 2,500; ten readouts each time; the operator's five words per law, start,
+size and damage, each difference counted in the pooled seed spread of the two runs' ends. `known` runs the committed
+criterion's known answers (`own_space_healing_criterion_2.json`), `judge` reads them, `price` says what healing would
+cost on a dex's classed laws from what their moves cost and a reading's measured seconds. Recorded, no vote.
+
+    python3 tools/own_space_healing.py known --out runs.json [--engine rust] [--n 1024] [--case K1] [--criterion <file>]
+    python3 tools/own_space_healing.py judge runs.json [--json judged.json] [--criterion <file>]
+    python3 tools/own_space_healing.py price <dex> [--size 4096 --size 16384] [--seeds 3] [--read-seconds '{"4096": 8.0}']
+
+`--criterion` names a criterion in `graph_scale_dynamics/resources/readings/` (default: the one in force). Criterion 3
+(`own_space_healing_criterion_3.json`, 1057) reads the probes and the half-volume radius only at the long arm's end;
+a readout read at the arms' ends alone counts in the distance at the end and not in the one the damage put, and one not
+read at all is named `not_read`, apart from one read and found invalid (`unread`).
+
+## tools/own_space_screen.py
+
+The healing of a law's own space read on a study's classes (1057, `graph_scale_dynamics/research/own_space_screen.py`,
+`gsd-own-space-screen-1`; not the healing screen of lattice starts, `tools/healing_screen.py`): `plan` takes each
+class's central law from a dex's class table and its first seeds at one size, as a zone benchmark's spec that
+`tools/graph_archive.py fill` runs again and keeps where it reproduces the dex to the bit; `run` heals every start of
+the archived runs whose end state the law made (an accepted move, from the dex's chain rows) and certified, with the
+probes at the long arm's end, one JSON line a start, appending, so a stopped run resumes; `read` gives the words per
+law, start and damage and, per class, the central law's words at the long arm as shares of its cells. Recorded, no vote.
+
+    python3 tools/own_space_screen.py plan <dex> --out plan.json [--n 1024] [--seeds 3] [--law <fingerprint>]
+    python3 tools/graph_archive.py --root graphs fill plan.json [--engine rust]
+    python3 tools/own_space_screen.py run <dex> --plan plan.json --root graphs --out records.ndjson [--engine rust]
+    python3 tools/own_space_screen.py read <dex> records.ndjson [--json read.json]
+
+## tools/graph_archive.py
+
+The graph archive (1051; `graph_scale_dynamics/artifact_store/graph_archive.py`, `gsd-graph-archive-1`, and
+`graph_scale_dynamics/operations/graph_keep.py`): the final graph of every start of each run of a pushed law and of
+each class's central law, kept in the folder's `var/graphs` beside its blobs, content-addressed (a graph is filed at
+`graphs/<N>/<ab>/<sha256>.gsdg` under the digest its run's record already carries) and append-only (nothing is written
+twice). Each run's entry (`index/`) holds its origin: the law and its spec, the way it was run, N, seed, multiplier,
+engine, science fingerprint, build, campaign, why it was kept, the seed's verdict and each start's own, and that the
+graph is undirected.
+`replay` runs an entry again on each engine named and compares every start's final graph byte for byte; `read` runs a
+register entry's reader of one graph (the register's `on_a_graph`) over the graphs chosen; `fill` keeps the graphs of
+runs the dex records, from a zone benchmark's spec, for each run that reproduces its record to the bit; `export`
+writes the entries chosen whole, as a tar that unpacks to an archive. In the sandbox on the dex of 2026-12-11T09:20:37Z:
+class Kf6250b's central laws at N=1,024 filled on rust, 69 of 71 runs to the bit (the other two ran a chunk further
+than their record, not kept), 478 graphs in 1.6 MB; one replayed on python, rust and c, the same bytes on the eight
+starts (276 s, 4.0 s, 3.8 s).
+
+    python3 tools/graph_archive.py [--root var/graphs] held
+    python3 tools/graph_archive.py list [--law <fp>] [--n 1024] [--start empty] [--why pushed] [--certified]
+    python3 tools/graph_archive.py check
+    python3 tools/graph_archive.py replay [--name <entry>] [--engine python --engine rust]
+    python3 tools/graph_archive.py read "cycle rank" [--start empty] [--certified] [--out rows.ndjson]
+    python3 tools/graph_archive.py fill <zone benchmark spec> [--engine rust] [--n 1024]
+    python3 tools/graph_archive.py export --out graphs.tar [--law <fp>] [--n 4096]
+
 ## tools/compression_prediction.py
 
 The behaviours' rules committed before study 192 is read (1045, `research/compression.py`'s `frozen`, `told_by`,
@@ -531,6 +650,19 @@ dex, from ten zones; `--with-trained` judges the rules' own laws too (83% of dex
 
     python3 tools/compression_prediction.py read <the dex of 192's folder> [--json <file>]
     python3 tools/compression_prediction.py freeze <dex> --rules 18 --write   # done once, at 1045: never again for 192
+
+## tools/density_reading.py
+
+Study 192's density prediction (1049; criterion `graph_scale_dynamics/resources/readings/study_192_density_criterion.json`,
+contract `gsd-density-criterion-1`). For each law of a blind campaign it reads its chain from empty's mean degree at each
+size (`tables/rung_readings`), keeps a law whose mean degree lies between 0.05 and 31.5 at three sizes or more, and takes
+its rise as the least-squares slope of mean degree on ln N over its mean; a law rises above 0.01. It counts the laws of
+each regime (`tables/laws`) first run before and after the cut (`tables/runs`), and judges D1 (at least 90% of the
+finite-temperature laws after the cut rise) and D2 (at most 20% of the zero-temperature ones) from 200 and 100 laws. On
+the bundle of 2026-12-11T09:22:44Z, before the cut: 808 of 841 finite-temperature laws rise (96%), 56 of 571
+zero-temperature (10%).
+
+    python3 tools/density_reading.py <bundle> [--json <file>]
 
 ## tools/early_gate.py
 

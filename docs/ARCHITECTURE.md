@@ -668,10 +668,113 @@ and go on, which scaled to eight chains at 65,536 is under a minute in every qua
 a chunk, or where one ended, carries the seed's last whole chunk (`whole`, `whole_envelope`), which a seed resumed
 from it and then cut at its budget ends on.
 
+## The graph archive (`artifact_store/graph_archive.py`, `operations/graph_keep.py`, 1051)
+
+Until 1051 no final graph outlived its run: the edges sat in the checkpoint and the raw envelope, both transient, while
+the record (`chain-record-4`) kept each start's graph only as its sha256 (of the edges written lower node first, sorted,
+as little-endian 64-bit pairs). The archive keeps the graphs themselves, beside the dex and not in it, for the laws that
+pass the whole selection: every law on the push list or done with it (`pushed`, `pushed_done`) and each class's central
+law (`class_pushes`' kept classes, `push.central`). The controller writes the list each minute (the tick "the graph
+archive's laws", flag `graph_archive_laws`, `gsd-graph-archive-laws-1`); the worker reads it at most once a minute,
+keeps the last list read while the database is away, and hands the child the archive's folder (`var/graphs`, the blob
+root's sibling) and the reason with each job of a listed law. After publishing, the child files every start's final
+graph and the run's entry (`graph_keep.keep`); nothing it does there can fail the run (`kept_quietly`: an error is the
+manifest's `graph_archive.error`), and the job's resource record keeps the note (graphs, new, bytes, seconds).
+
+- **A graph** (`gsd-archived-graph-1`) is a short header (N, edges, sha256, `directed: false`) and its upper rows: each
+  node's count of neighbours above it, then each neighbour's gap from the one before (the first from the node), as
+  32-bit planes, xz 6 (3 past 8 MiB; the standard library's, so a host needs nothing more). A graph of unordered
+  labels costs about 2 bytes an edge, near the entropy of its edges; a lattice, next to nothing. It is filed at `graphs/<N>/<ab>/<sha256>.gsdg`, so the same edges at another N
+  are another graph, and read back only if its edges hash to its name.
+- **An entry** (`gsd-graph-archive-entry-1`, `index/<ab>/<job_id>.json`) is the run's origin: the law (its spec filed
+  under `laws/` by its content's hash), the way it was run (`runs/`: execution, record points, engine contract), N,
+  seed, multiplier, sweeps, engine, the science fingerprint it was made under, build, campaign, why, the seed's verdict (`certified`, `refused`, `seed_ended`) and
+  each start's own (`held_back`, `held_by`, `refused_alone`) as the folder's chain rows read them, and each start's
+  graph. Graphs, specs and entries are written once, by a hard link from a file of their own: a second writer finds
+  the name taken and leaves it.
+- **The dex names each archived graph** by the first 16 hex digits of its sha256 (`final_graph` on the folder's own
+  chain rows, null elsewhere: 78,793 rows of the dex of 2026-12-11T09:20:37Z would carry 2.5 MB of digests in full);
+  its `made_by.graph_archive` gives the archive's entries, graphs and bytes, by reason.
+- **A replay is its check** (`graph_keep.replay`, `zone_bench.run_again`): an entry is run again from its law and its
+  way of running, as the child ran it, and every start's final graph compared byte for byte; the engines are
+  deterministic, so any of them gives the same bytes.
+- **A register entry reads it** (`graph_keep.read`): the register's `on_a_graph` names an entry's reader of one graph
+  (`structure_census.census`, `one_shot.chain_probes`, `curvature_probe.read`, `quantum_walk.measure`) and the keys
+  of its answer that are the entry's; the reader is given N, the edges and, where it takes them, the run's seed and the
+  start's name, as the run gives them.
+- **Runs from before 1051** are kept by running them again from the dex (`graph_keep.fill` on a zone benchmark's
+  spec), each only where it reproduces its record to the bit.
+
+## What every class's central law must hold (`observability/central_held.py`, `operations/central_work.py`, 1058 and 1059)
+
+The operator, 2026-12-11 17:49: a measurement "should become part of the general set of measurements that are
+asked/required/stored of every single central law of every class", and one added or changed is found missing or
+outdated and read again "from wherever is needed". The register says it: an entry's `of_central_laws` names its sizes,
+its seeds, its version (the code's own constant, held equal by a test) and the two functions that read it on a run
+(`reads`) and sum a size up for the dex (`said`). Healing of the law's own space is the first (1,024, 4,096 and
+16,384, three seeds, criterion 3).
+
+- **The store** (`artifact_store/central_store.py`, `gsd-central-store-1`), the blob root's sibling `central/`: one
+  file a requirement, version, law, size and seed, written once (a part file hard-linked into place), holding the
+  records of every start. A reading at another version stays where it is and counts as outdated.
+- **The overview** (`central_held.of_dex`, `gsd-central-held-1`): each class's central law of the dex's class table,
+  each requirement held, partial, outdated or missing, size by size, and each size's summary (`central.readings`).
+  The folder's dex carries it, the dex press carries its parts', and a dex read in counts as held where its version
+  is in force. The Dex page's class table says what each centre holds and what the fleet is doing about it.
+- **The work** (`central_work.tick`, the controller's tick "the central laws' readings", every five minutes, flag
+  `central_work`): the centres of the last dex written, against the store; what is owed goes to the fleet, the
+  smallest size first, at most six seeds queued at once, each the law's own run at that size and seed (its rung run
+  before a longer chain) asked again with `execution.central` beside it, in a campaign of its own (focus part `C`,
+  decided by no engine, in the tier of the dex's laws read again). A size the law has not run here waits on its runs.
+- **The read** (the worker's child, `central_work.read_quietly`): the run gives the law's own end state to the bit,
+  the requirement is read on it (`own_space_screen.of_envelope`: every start the law made and certified, healed with
+  the probes once) and filed in the store; nothing it does can fail the run. The campaign's runs are replays: the
+  dex leaves them out of its runs (`dex.study_campaigns`) and the study bundle leaves the campaign out, saying why.
+
+## The seed spread (`observability/seed_spread.py`, 1052)
+
+A readout's spread over the k seeds of a law at a size (s, k - 1 in the denominator; r = s / |mean|; for a probe also
+s over the root mean square of the seeds' own errors), recorded beside it and with no vote. A rung's summary keeps
+each start's readouts as mean, se and seeds, se being s over the root of k (`two_chains`), so a rung row carries
+`spread` (each start's `[s, r, k]`, the bundle's `rungs`) read from it, and the dex carries only `spread_seeds`, the k
+that differ from the rung's seeds: the rest is its `per_start` se times the root of k (`of_dex_reading`). The check
+(`trend`, `tools/seed_spread.py`) is the slope of log s on log N over a law's last four sizes, log r for a count that
+grows with N; at zero or above it is a red flag to research.
+
+**A pushed law's score** (`push_ladder.score_pushed`, 1052): once a minute the push's tick scores each law on the
+push list or done with it on its home campaign's board, under the score in force, over its home sizes and the push's
+sizes above them, again when the push reads a new seed or the engine pass wrote the home score alone; the law page,
+the bundle's `law_score` and the dex's claim read that board.
+
+## The course of a run (`observability/course.py`, 1053)
+
+The one-shot doubles a run's length chunk by chunk and hands the child each chunk's state (`on_chunk`), every start's
+graph in it. The child reads there the cheap metrics of the twin starts' graphs (`STARTS`: empty and given): edges, the
+largest degree, components, the largest component's share and cycle rank, the assortativity and, to 16,384 nodes
+(`DIAMETER_UP_TO`), the diameter's bounds, with the census's own functions; past 65,536 nodes (`CENSUS_UP_TO`) the edges
+alone. The run's end is the last point; the points are saved with a resume state and kept by the run that resumes it.
+The envelope and the compact evidence carry `course`; the bundle's chain rows carry each chain's own points from 4,096
+nodes (`IN_THE_BUNDLE_FROM`); the dex does not. Nothing in `scaleflow/` reads it, and the run's bytes are the run's
+without it. A seed's points cost 2% to 5% of its engine seconds from 4,096 to 65,536 nodes (1053's notes).
+
+## The healing of a law's own space (`research/own_space_healing.py`, 1054)
+
+A law's own end state and a damaged copy of it are each run on by the law as a declared start (the engine's given
+chain; the chain from empty held to no room, `work_rooms`), on the same seed and so on the same random streams: 250
+sweeps, then on to 2,500 from the short run's checkpoint (the long arm is the straight run of 2,500 to the byte). Damage
+is scattered (the mender screen's rewiring, 1 in 256 or 1 in 16 of the edges) or local (the edges inside a ball of whole
+shells around a node the seed draws, holding 1 in 256 or 1 in 16 of the nodes). Ten readouts are read at the start,
+at 250 and at 2,500 (mean degree, the largest component's share, triangles and squares per node, the mean curvature,
+the half-volume radius, the four probes). Over a law's seeds, each readout's difference between the damaged and the
+undamaged run is counted in the pooled seed spread of their ends, the largest over the readouts every seed read: the
+operator's words in the order collapses, frozen (only where the damage took something out), restores (within two),
+eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
+vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
+
 ## Retries (`observability/child_diagnostics.py`)
 
 No count cap: the third failure with the same `error_class` stops the job. `REFUSED_COMPUTE_BUDGET`, which nothing
-has written since 782, is still a bucket the reports count (`docs/ROADMAP.md`, "Unscheduled"). `no_space_left` (exit 74) never counts: a simulation's claim goes back
+has written since 782, is still a bucket the reports count (`docs/roadmap/README.md`). `no_space_left` (exit 74) never counts: a simulation's claim goes back
 unspent (`repo.finish_job(spent=False)`), retried after a minute, doubling to an hour (`no_space_deferral`); an
 analysis's a minute later (`repo.fail_analysis_claim`). The interrupted classes
 (`domain/model.INTERRUPTED_ATTEMPT_CLASSES`: a pause, a shutdown, a shed, a lane yield, a full filesystem, a share

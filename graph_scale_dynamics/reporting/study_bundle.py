@@ -434,13 +434,15 @@ def _advice_summary(document: dict) -> dict:
 
 def _absent(repo, campaign_ids: list[str]) -> list[dict]:
     from graph_scale_dynamics.operations import campaign_control as control
+    from graph_scale_dynamics.operations import central_work
     asked = {str(cid) for cid in campaign_ids}
     out = []
     for row in repo.all_campaigns():
         cid = str(row["campaign_id"])
         if cid in asked:
             continue
-        why = control.focus_problem(repo, row) or "it was not asked for in this request"
+        why = (central_work.REPLAYS if central_work.is_central(row.get("spec"))
+               else control.focus_problem(repo, row) or "it was not asked for in this request")
         out.append({"campaign_id": cid, "status": row.get("status"), "why": f"not in this request: {why}"})
     return out
 
@@ -487,6 +489,8 @@ def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None =
     from graph_scale_dynamics.operations import study
     from graph_scale_dynamics.reporting import study_front as F
 
+    from graph_scale_dynamics.operations.central_work import is_central
+    campaign_ids = [cid for cid in campaign_ids if not is_central((repo.campaign(str(cid)) or {}).get("spec"))]
     base = Path(base)
     clock = StepClock(on_step)
     clock.step("parts")

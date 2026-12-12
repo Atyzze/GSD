@@ -49,6 +49,7 @@ def front(state: dict | None, line: list[str], held) -> list[str]:
 
 OWN_LINE = "the law pushed when the push list began"
 BY_THE_OPERATOR = "the operator"
+PRESSED = "pressed_utc"
 LET_GO = "let_go"
 ADOPTED = "push_list_adopted"
 
@@ -66,6 +67,10 @@ def add(state: dict, law: str, of: str, label: str | None, *, by: str | None = N
     state.setdefault("contenders", {}).setdefault(law, {"of": of, "label": label, "joined_utc": utc_now(),
                                                         "pushed": True})
     return True
+
+
+def since_of(entry: dict | None) -> str | None:
+    return (entry or {}).get(PRESSED) or (entry or {}).get("since")
 
 
 def adopt_central(state: dict) -> int:
@@ -150,6 +155,7 @@ def toggle(repo, law: str, *, campaign: str | None = None, on: bool = True) -> d
     if on and there is None:
         name = focus.label(repo, campaign, law)
         add(state, law, campaign, name, by=BY_THE_OPERATOR, first=True)
+        held[0][PRESSED] = utc_now()
         if (state.get("depth_done") or {}).get(law, {}).get("left"):
             state["depth_done"].pop(law)
         state["events"].append({"at": utc_now(), "pushed": name})
@@ -180,6 +186,7 @@ def past(repo, law: str, *, campaign: str | None = None) -> dict:
     ladder = sorted(int(n) for n in ((repo.campaign(str(camp)) or {}).get("spec") or {}).get("ladder") or []) if camp else []
     now = max(CEILING, int(there.get("to") or CEILING))
     there["to"] = next((n for n in ladder if n > now), now * 4)
+    there[PRESSED] = utc_now()
     state["events"].append({"at": utc_now(), "pushed_past": there.get("label"), "to": there["to"]})
     modes.keep(repo, state)
     focus.save(repo, state)
@@ -243,6 +250,7 @@ def to(repo, law: str, n: int, *, campaign: str | None = None, room: str | None 
     there.pop("to", None)
     there.pop("until", None)
     there.pop("room", None)
+    there[PRESSED] = utc_now()
     there["until" if int(n) < CEILING else "to"] = int(n)
     if kept != push_reach.BOTH:
         there["room"] = kept
@@ -866,12 +874,15 @@ def listing(state: dict | None) -> dict:
     held = home_of(state, now["law"]) if now and now.get("law") else None
     if held:
         now = dict(now, campaign=held["campaign"], label=held["label"], pushed_in=now.get("campaign"))
-    from graph_scale_dynamics.operations import class_pushes
+    from graph_scale_dynamics.operations import class_pushes, push_ladder
     waits = class_pushes.waiting(state)
     for entry in pushed:
         entry["ceiling"] = ceiling_of(state, entry["law"])
+        entry["since"] = since_of(entry)
         if entry["law"] in waits:
-            entry["waits"] = class_pushes.WAITS
+            entry["waits"], entry["waits_said"] = class_pushes.WAITS, "a dex read in is checked first"
+        elif push_ladder.waits_of(state, entry["law"]):
+            entry["waits"] = entry["waits_said"] = push_ladder.waits_of(state, entry["law"])
     return {"contract": LIST_CONTRACT, "pushed": pushed, "now": now,
             "done": list(state.get("pushed_done") or [])[-ENDED_SHOWN:]}
 
@@ -964,7 +975,7 @@ def slot(repo, state: dict) -> dict:
             "waiting": [{"law": law, "label": names.get(law), "of": homes.get(law)} for law in on[1:] if law in begun]}
 
 
-__all__ = ["ADOPTED", "BASE", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER", "RUNGS", "growth_between", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
+__all__ = ["PRESSED", "since_of", "ADOPTED", "BASE", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER", "RUNGS", "growth_between", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
            "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
            "listed", "more_seeds", "MORE_SEEDS", "move", "past", "probe_prices", "probe_state", "PROBING", "TO_PROBE", "reading", "run_rows", "run_seconds", "runs", "seed_windows", "side_by_side", "sizes", "slot", "state_of", "to", "toggle",
            "WINDOW_CONTRACT", "WINDOW_WORDS", "window_left", "COUNTED_WORDS", "MEMORY_WORDS", "counted",

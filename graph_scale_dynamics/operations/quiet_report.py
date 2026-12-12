@@ -97,6 +97,11 @@ def holding(repo) -> str | None:
             f"{record.get('request_id')}); it resumes the campaigns it paused itself when they are done")
 
 
+def holds_the_study(repo) -> bool:
+    found = state(repo)
+    return bool(found) and found.get("stage") in ACTIVE_STAGES
+
+
 def _save(repo, record: dict) -> dict:
     repo.set_flag(QUIET_REPORT_KEY, json.dumps(record, sort_keys=True))
     return record
@@ -213,6 +218,10 @@ def step(repo) -> dict | None:
             outcome = control.resume(repo, campaign_id, reason="resumed after the quiet report bundle")
             (resumed if outcome.get("ok") else left).append(campaign_id)
         record["resumed"] = resumed
+        ended = [cid for cid in left if str((repo.campaign(cid) or {}).get("status") or "") not in ("active", "paused")]
+        left = [cid for cid in left if cid not in ended]
+        if ended:
+            record["ended_while_paused"] = ended
         if left:
             record["error"] = _join(record.get("error"), "could not resume " + ", ".join(left))
         if record.get("selected") in (record.get("campaigns") or []):

@@ -39,7 +39,8 @@ Each build's notes say in their first line whether it may be started for a pilot
 ## Questions for the operator
 
 Written here in plain words the turn a question is asked; it leaves when answered, the answer going to
-`docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-11-22 15:38: the next study's gates
+`docs/HISTORY.md`, "The operator's standing decisions". Answered 2026-12-11 11:26 ("all as advised"): the six
+decisions of `docs/agent/PLAN_1049.md`. Answered 2026-11-22 15:38: the next study's gates
 (`nothing_read` from 16,384, `starts_apart_by_history` recording) and 16 workers, SMT decided against.
 
 Answered 2026-12-09 09:28 ("all as recommended", `docs/agent/PLAN_1026.md`): the class numbers in the order found,
@@ -286,27 +287,24 @@ Open, none waiting:
   by a steady growth rate over N (kept since 761 in `volume_growth`) with local structure a random graph lacks (the
   growth class, below). Not asked for; theirs to say.
 
-## The cleaning road (after the numbers are locked)
-
-The operator, 2026-12-10 17:58: "Ill want to do a deep deep extreme clean later on, but not before we've locked in
-all the science numbers on our latest dex in a clean study, only then, can we start to optimize/clean the hell out of
-it as our core functionality will be self validating afterwards"; and at 18:27, of a claim that held four hours:
-"stuff for on the cleaning road map". Found so far, each to be measured before it is changed:
-
-* **One claim with liveness for every claim.** The dex's write named its process only from 1039; the merge of dexes
-  (`dex_press`, still a thread of the API process), the study's report runner (`quiet_report`, its own `_alive`) and
-  the folder's pid files each keep their own; four `_alive` helpers (`folder_guard`, `quiet_report`, `leftovers`,
-  `dex_writer`) do one thing.
-* **No heavy work in the API process**: the merge press, and any other work a thread of the API does at length.
-* **What a study holds per campaign**: a report cycle and a bundle part for each of 191's 221 empty campaigns; each
-  campaign's evidence fetched again; the per-law campaigns 1014 to 1038 made.
-* **The controller's loop**: what it does inline each pass at hundreds of campaigns (the dex's write left it at 1039).
-* **The files at their limits**: `focus.py` at the 100 KB ratchet, the API's `build_handler` near its bound.
-* **The P0's last items** (`docs/agent/CERTIFIED_READINGS.md`): C9's trend panel; dex v4's whole end-of-run record per
-  seed and sizing path, the rule in its manifest, its heal words; the raw values of refused seeds in the per-seed
-  readings table; T1 pressed on the host.
-
 ## Planned builds, in order
+
+**The plan from 1049: `docs/agent/PLAN_1049.md`** (approved 2026-12-11 11:26), to the handover at 1060. **Made,
+1049: the push climbs again.** It reads the size it ran itself with its law's base block read where its kept seeds
+ran, and says why it waits; a press stamps its time; the pages show times in the browser's zone; the fleet's last
+hour left Home; a bundle holds the focus while it is made; 192's density prediction committed. **Made, 1050: the
+roadmap tree** (`docs/roadmap/`, the operator's measurement register file its first) **and the register as one list**
+(`docs/MEASUREMENT_REGISTER.md`). **Made, 1051: the graph archive beside the dex** (`var/graphs`,
+`tools/graph_archive.py`): every start's final graph of each run of a pushed law and of each class's central law,
+named by its hash, with its origin; a replay gives the same bytes on every engine; a register entry runs over it in
+one command; the dex names each archived graph. **Made, 1052: the seed spread beside each readout**, recorded only
+(`tools/seed_spread.py`), and a pushed law scored at the sizes its push ran. **Made, 1053: the course of a run**, the
+twin starts' cheap metrics at each chunk's end, 2% to 5% of a run's engine time. **Made, 1054: healing of a law's own
+space built and priced** (`tools/own_space_healing.py`). **Made, 1055: 192 read on the operator's bundle of 14:38**
+(`docs/agent/STUDY_192_READING.md`). **Made, 1056: the class reader in shadow** (`tools/class_shadow.py`). **Made,
+1057: healing with the probes read once** (criterion 3) and the own-space screen (`tools/own_space_screen.py`).
+**Made, 1058: what every class's central law must hold** (`tools/central_laws.py`). **Made, 1059: the folder fills
+it in on the fleet by itself.** **Made, 1060: the handover**; the road from 1061 is `docs/agent/PLAN_1060.md`.
 
 **Made, 983: 971 to 982 repaired on the operator's four choices, and gated.** A confirmation counts what agreed, as
 970 counted it, and two records that disagree deny in either order; a dex is written in contract 3; the controller
@@ -881,209 +879,14 @@ difference nobody declared is fixed first in the next build; a run answers somet
 a build: a new folder, one command, one bundle. Since 806 no clock ends a seed, so a study run twice gives the same
 bundle on any machine. Each build's notes say in their first line whether it may be started for a pilot.
 
-## The far road
 
-The operator, 2026-11-28 17:12, "for the far future [...] leave it in now"; nothing of it is planned before the zone
-protocol is rock solid on one machine ("First, we want to confirm that everything works for just me as a single user.
-Once everything has been squeezed out of our own single machine, then we can start to think about how to turn it into
-a Steam game").
+## The tree of ideas
 
-* **Science opened up and automated, played**: "open sourcing the scientific process itself and making it so simple
-  such that a certain branch of science can be completely automated such that anyone can join"; players add energy
-  terms, see at once what a term does to the zones already mapped, and spend their compute where a change might be
-  recorded; "if there's any change at all, then you could say that you have effectively created your new phase
-  transition map".
-* **A peer-to-peer network that keeps the phase map**: people sharing the zones they found and how far they pushed
-  them, "an automatic phase map updating itself just by new people joining the network"; work that explores the
-  dynamics of dimensions instead of proving effort.
-* **An identity from what was verified**: a chain of what a node verified, when and in what order, and how it
-  changed its probes, readouts and engines, each swappable on its own; the four engines (Python, Rust, C, assembly)
-  the start of a programming lesson.
-* **The machine's own budget**: the player sets the frame rate they are content with; below it the workers drop, so
-  the node learns how many threads the device spares; research management taught by doing. The dex's hosts (908) are
-  the first stone: each machine's timings beside its CPU, never science.
-* **The probes as tiny sneks** (2026-12-06 22:44: "technically all these probes are tiny sneks their behavior in this
-  environment being analyzed, it tests its environment on certain properties, but lets not muddle the science, though
-  in the scope of game design, a note to take"): each probe drawn as a small walker that tests its patch of graph for
-  one property; a game's picture, never a change to what a probe measures.
-* **The game**: on Steam, natively on the Steam machine, at "the price of a good bread times 10"; aimed at children
-  with basic language, no maths needed, the visuals of a law and how it changes the map; a puzzle from scratch (the
-  operator's own journey) or from the full dex; "a chat room for scientists, and the program itself does the
-  science"; in the end a quiet discovery "that, frankly, we're all scientists".
-
-## Unscheduled
-
-* **A study with directed edges** (the operator, 2026-12-02 19:32: "a new study, where we toggle on the ability for
-  edges to be directed with its own set of terms/variants =) so that we can then compare the data sets and see,
-  which ones sustain more structure at what timings/budgets? which is more 'efficient'?"): after the paper's
-  studies. An edge with a direction is a new kind of graph for every part of the engine: the moves (an edge added
-  one way, turned round), the terms (in and out degree, directed cycles and triangles), the probes (a walk that
-  follows the edges reads another dimension than one that ignores them) and the calibration table, which has no
-  directed lattice. Its first build is the known answers: directed lattices and their undirected twins read by the
-  probes both ways, before any law runs. Then the same blind draw on both kinds at one budget, compared by the
-  structure each keeps a unit of work.
-* **Laws and moves designed together, for healing** (940 and 941, the operator's "perhaps we can find 1 law that lets
-  all of them heal?"): no law of the blind draw mends. Putting back an edge taken out is a matter of the moves: a local
-  move toggles an edge between two neighbours of a node, so on the triangular and fcc lattices it can propose a removed
-  edge (laws there put back 30% to 69% of them) and on the square, cubic, bcc and tesseract lattices it cannot (0% to
-  3%, by lottery). Taking away what was put in is a matter of the terms, and the clearers do it where nothing comes
-  back. 924 found the square lattice's own law with the local walk, which reaches, still does not mend. A study would
-  pair a term that rewards the missing edge with a move that can propose it, on one lattice at a time, and judge them
-  by 940's and 941's words.
-* **The healing board on the pages** (940's reading, the operator's 19:32 "how would/should we rank the
-  classes/zones up anyway? whatever is most 'healing' like perhaps?"): a column on the Top page's leaderboard, each
-  zone's points and the lattices its central law clears, filled when a dex is read in by the same harness at a size
-  and length a host can afford a zone. Held off by 941: clearing at 250 sweeps is mostly a passing state (its K3
-  and K4 fail), so the board goes on the pages only if a later screen finds a clearing that holds.
-
-* **A shared mapping effort, once one node has proven it** (the operator, 2026-11-25 11:08 and 11:10): when the zone
-  mapping is confirmed on the host and only needs more compute, a node's bundle seeds another's study (865's seed is
-  that path already, append-only, by science hash), its regions with their laws, ranges and the law sets that sustain
-  them shared; the paper's invitation is to run a node and add terms to the collective map. Before it, the engines in
-  order, each proven by replaying a study's seeds to the bit and timed on the same seeds through the same search:
-  Rust to the limit of the language (the engine's diet, planned), then C, then x86-64 assembly
-  (`docs/agent/APPEND_ONLY_PLAN.md`, the reference set of four).
-
-* **Is the Rust engine as lean as it can be, in memory and in speed?** (the operator, 2026-11-24 18:28): not
-  measured. A profile at 65,536 nodes, the bytes a node and an edge and the moves a second against a plain adjacency
-  list of the same graph, says what is left; it comes before group D, whose depth memory sets.
-* **The square lattice's hysteresis, a phase transition the instrument can report now** (2026-11-24): P1 holds its
-  torus and stalls near 80% of its energy from empty (854's table). Run P1 with beta swept up from empty and down
-  from the torus at 256 to 4,096, the energy a node and the induced squares at each beta: two branches that meet
-  only at the ends are a first-order crystallisation, measured, and the loop's width at each N says how the trap
-  grows.
-* **The quantum walk beside a law's reading**, once its known answers are committed (`docs/agent/APPEND_ONLY_PLAN.md`,
-  L2): on a chain's final graph, as the four probes are read, so a state that diffuses but holds a wave is named.
-* **A release path for pages and appended files** (the operator, 2026-11-24 19:56: "that fast lane path for docs only
-  updates shouldnt take that long"): `package_release.py --fast` taking a build whose only changes are pages, readings
-  and files that no frozen source imports, without the PostgreSQL lane; today any change under
-  `graph_scale_dynamics/calibration/` or a frozen source takes the full lane, about 22 minutes on two cores.
-
-* **Can the probes see eight dimensions?** (the operator, 2026-11-24 19:49, and 2026-11-25 00:25: "is there enough data
-  provided in their paper to reproduce their claims?"): read at 860 on this tree's probes. The 8D cubic torus at
-  65,536 nodes reads d_V 5.07 and d_s 6.7 and refuses d_B and d_w; E8's torus at 256, 6,561 and 65,536 nodes refuses
-  all four, the whole graph within four steps. A scaling window at d 8 needs a side near 20, about 2.6 x 10^10 nodes.
-  So E8 is appended to the table as a known refusal at the host's sizes (side 4 and 5), with the 8D cubic lattice
-  beside it, under the append-only plan's rule (a criterion before its readings vote), and no study at a cap above
-  32 is run for it. The paper itself has no reading the instrument makes: its one number reproduces by arithmetic.
-
-* **Calling a lattice left alone before it runs** (850): the early call from a chain's own moves catches a quarter to two
-  thirds of the still lattices at 1,024 or 4,096; whether any single move of the law pays at the perfect lattice could
-  call them before any chain runs, starting from `tools/neutral_moves_check.py`.
-* **A law stopped `empty` while its other starts are full** (849): when every start but the empty one stops at the
-  mean degree cap of 32, the law's own reading falls to the empty start and the stop is named `empty`, as in three
-  of H15's four 1e-9 twins in study 175. A truer name changes a decision's words, so it is the operator's to agree.
-* **Distribution: every folder its own seed** (the operator, 2026-11-21 23:21: "if 1,000 people run it, that 1,000 different starting seats have been tried out ... for later"): a run without `--study`, or of a design with no `search_seeds`, draws its own seed already; what is left is study A's design for others to run without fixed seeds, each bundle carrying its seeds so the runs pool and any one can be run again.
-
-Each is fixed or closed before study A's trial, in builds held to move no output a running study runs; 814 sorted
-them.
-
-**Touches what a study decides, records or replays** (measured on the pilots' bundles first, each fix named in the
-notes):
-
-* Where repeats_a_known_result or a gate can still change a law's share or signature at a size, the law waits, as
-  before 834, for every earlier law to be past that size: a gate with `confirm_after` let-through laws there, or
-  `known_result_after` laws sharing a signature. The narrower wait is for the laws let through by that gate, or sharing
-  the law's own signature, alone; measured on 170's bundle (where the gate acted, as seen_enough) before a gated study
-  runs, once there is more data to measure it on (the operator, 2026-11-21 02:32: "wait with this until we have
-  more/better data"). In 172 a fact gate may confirm in 2,500 laws, so its laws may wait there; since 834 a waiting law
-  gives up its place.
-* **repeats_a_known_result tuned after the other gates** (the operator, 2026-11-21 02:32: "A gate we definitely want to
-  keep, but not enabled at this time"): until then it records only and marks no law, and the laws that reach the same
-  result are found by the signature every decision from 4,096 carries, in the study's tables; 172's criterion reports
-  them so.
-
-* The fate of a lattice chain whose mean degree is more than a tenth from its start's reads the reach alone below a
-  kept of 0.8, so a random graph of half the fcc start's degree reads `partly` at 1,024 (819's K1, K10, K11): read on
-  169's bundle how often a chain's fate is `partly` with its degree off by more than a tenth, by start and size, before
-  `observability/starts_reading.lattice_fate` reads such a chain `melted`; then 819's criterion run again on the fix.
-* **The let-through ledger leaves out the verdicts of a law stopped `over_budget`** (821; done at 841 as a design's
-  `ledger_counts_priced`, on in study 173): `Ledger.feed` read `salted` only on `run_next` or `hold`, so 11 laws of
-  169 that gates would have withheld were in no gate's count.
-* **What a gate withholds that scores** (821, on 169's score's list; corrected at 825): all 10 of 169's drawn laws
-  that score come through a lattice start and meet a gate read off the twin starts (at 256, 1,024 or 4,096); the
-  ledger counts them held. (Its other three scorers are the standing controls.) Read on 170's
-  let-through laws before any gate is confirmed for study A: what the withheld laws score a size later, by law id.
-
-* The score names a standing control's given chain "given (random)" where it starts at the declared answer (825, on
-  169's controls): report 28's entry for a control lacks its `given_family`; read on 170's bundle, fixed in the report.
-* `complete_rung` records a decision and its core-seconds when no job is created (`decisions/depth.complete_budget`,
-  `decisions/decider`): read on 169's decisions how often, before changing what a decision records.
-* From the code review of 2026-10-20 (`GSD626_review_reports.md`, the operator's; not in the tree, so each is checked
-  against today's code when it is taken up): memory kills classified the wrong way round
-  (`observability/child_diagnostics.failure_class` reads a SIGKILL as `oom_killed`); report 28 and the law page reading
-  the space score's stage differently; the worker reading a child's whole output into memory.
-* What still reads the fleet's state when it decides, none of it acting where a ladder ends at 65,536, as 169's does
-  (806 found them): a deep size's lane (`deep_lane_full`, `lane_resumed`, `lane_yielded`), `hold_released` when the
-  queue is empty, the structure gate's audit and plateau follow under their in-flight counts, the gate's early stage on
-  its five-minute cache. Each takes a fixed point of its own before a study deeper than 65,536 is run twice.
-* The control-family match compares a law only at a size the calibration table holds a cell at exactly
-  (`research/stability_score.control_family_match`), so the balanced binary tree (2^k - 1 nodes), the gaskets and the
-  close-packed 4D lattices are never matched; a match withholds the law's points from the score, so a match at a
-  nearby size changes the score, read on the pilots' laws first (moved here at 837).
-* `REFUSED_COMPUTE_BUDGET`, which nothing has written since 782, is still a bucket (`scaleflow/probes.py`,
-  `decisions/gates.REFUSAL_LIMITS`, the law page, two tests); taking it out moves every report's bucket counts.
-
-**Touches nothing a study decides**: none left; 837 took the list (below, and closed). Its notes say which were fixed
-and which were closed.
-
-**Closed, with the reason**:
-
-* **The budget is read only between chunks** (821 on 169, 99 seeds past it; 172, 127): made at 840, a stop inside the
-  chunk in both engines at the same move, the seed ending on its last whole chunk; a stop waits 120 s for the save
-  and a seed saves inside a long chunk (`docs/build_notes/BUILD840_NOTES.md`). Left open by it: the first chunk runs
-  whole; a save is JSON of every chain's edges, 19 s at 65,536 at mean degree 32, and grows with N, so before a study
-  deeper than 65,536 the state is written faster or the wait is scaled.
-
-* Taken at 837 (`docs/build_notes/BUILD837_NOTES.md`): a seed whose worker commits reads `committing`; the release
-  ships only what git tracks and names what it left; `tests/integration/test_operator_path.py` runs its fleet in a
-  folder of its own; the Campaigns page divides the fleet all or nothing and answers a failure as what failed; a
-  deletion checks its guard again under the maintenance lock; the disordered reader leaves a study's controls out;
-  the last dashboard test that read the page's source as text runs its code; two timing assertions count work instead.
-* Kept at 837, each with its reason: the three connectivity floors', `DEGRADED_WITH_N`'s and `audit_sample`'s names
-  are recorded keys (a campaign's spec, a policy's fingerprint, every report's bucket counts), and
-  `docs/DECISIONS.md` says what each means; the CPU tile's btop is the publisher's child and dies with it
-  (`power_sidecar._die_with_parent`), and an orphan one is ended at every fleet start (`leftovers`, `orphan_tile`);
-  a re-made folder's old PostgreSQL is ended by `leftovers` (`replaced`), now held by a test; the staleness probe the
-  2026-10-20 review named is not in today's code (the source fingerprint hashes every byte, the landscape counts
-  inserts, updates and deletes).
-
-* The d_s shape's errors are generous (`measurements/d_s_shape.py`) and the spectral gap is reproducible to its
-  solver's tolerance, not to the bit: each touches a frozen file of the table's key or the start reading's
-  fingerprint, so only on the operator's word; both stay as they are.
-* The Rust engine on Python 3.14 waits for a PyO3 that builds it: outside the tree.
-* Decisions of the starts' rule with two held lattices not replaying from their own row (the review of 2026-10-20):
-  every decision of 169 and 170 replays from its own row (821, 827).
-* The work unit weighs an energy evaluation alike at every degree (814): measured at 821 on 169's seeds, a unit at
-  4,096 takes about twice the host's seconds at mean degree 16 and up as at 1 to 4; it decides nothing, the budget
-  being in units, and the hours beside the units are an estimate.
-* Readouts split by dynamics regime and by bands of each axis, budgets that scale with locality or swap share, causal
-  structure as an axis: features, each offered when a study's data asks for it; the MEM BW tile after a suspend is
-  parked by the operator.
-
-## Open questions, gated on data
-
-* How each reading of two chains' meeting scores; whether a rung's uncertainty should be the between-seed dispersion;
-  seeds per rung at low N; geometry on budget-terminated envelopes; how large a budget (read on 169 at 821: 4,096 binds
-  most; 171 runs four times 170's there); two consecutive certificate passes; does a seed at the multiplier's ceiling read
-  what a certified one does.
-* Is a hold a shape, read against its start's census and largest piece?
-* Is the second number the cycles: beyond the degree, does d_s fall with the cycles a node sits in?
-* Do the controls pass on the whole ladder (`tools/positive_control.py check <bundle>`), and what does each gate cost?
-* The mean degree k (the operator, 2026-11-17 19:32): does a law under k 3 at a size ever score at a larger one, and
-  what would a gate on k cost? Read on every pilot from 169.
-* Rings (19:17): can they be parked before 4,096 from the energy (degrees alone, least degree 2) or from k, at what
-  cost? Read on every pilot from 169. In 172 at its progress bundle 37 laws match the ring's calibration family and
-  about 45 have a chain from empty or random reading d near 1 at mean degree near 2 in several pieces; none scores
-  yet, a score needing a piece of 4,096 nodes at two sizes. They are classed and predicted, not parked (the operator,
-  2026-11-21 18:08).
-* Coefficients scaled by N (19:35, not strictly local): does a law with a coupling scaled by N ever score? Studies 169
-  and 170 draw only laws free of N (the operator, 2026-11-18 01:04 and 10:17); asked again when a study draws such laws.
-* What the sizes to 4,096 say (2026-11-18 00:12): a chain steady from 1,024 to 4,096, the kind of law, the starts
-  alike at 1,024, the squares a node; read on 169's and 170's bundles before any gate moves.
-* Additions draw from every pair of nodes and a run is the same number of sweeps at every size, so a law adds near
-  a node a count of edges that does not grow with the graph (795): is that the dynamics the search wants at 65,536?
-  The operator's to weigh; nothing changed.
+Every idea or feature not yet in the code has a file of its own in `docs/roadmap/` (since 1050; how the tree works:
+`docs/roadmap/README.md`): the measurement register, healing, the readings along a run and the graph archive in
+`docs/roadmap/measurements/`, the instrument, the dashboard, the fleet, the science, the cleaning road and the far road
+each in its folder. This page keeps what a build being released owns: the thread, the operator's questions, the
+planned builds, the standing constraints and the cadence.
 
 ## Standing constraints
 

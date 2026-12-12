@@ -68,6 +68,7 @@ def compact_payload(envelope: dict, histograms: dict[str, dict]) -> dict:
         "wall_seconds": envelope.get("wall_seconds"),
         "rung_terminal": kept_terminal(envelope.get("rung_terminal")),
         "along": along_points(envelope.get("sampling_checkpoints")),
+        "course": envelope.get("course") if isinstance(envelope.get("course"), dict) else None,
         "discarded_raw_fields": ["sampling_checkpoint"],
     })
 

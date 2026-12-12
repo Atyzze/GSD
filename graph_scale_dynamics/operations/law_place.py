@@ -130,8 +130,10 @@ def pushed_of(state: dict | None, law: str) -> dict | None:
     from graph_scale_dynamics.operations import push
     entry = next((e for e in push.entries(state) if str(e["law"]) == str(law)), None)
     if entry is not None:
-        return {"listed": True, "to": push.ceiling_of(state, law), "by": entry.get("by"), "since": entry.get("since"),
-                **({"room": entry["room"]} if entry.get("room") else {})}
+        from graph_scale_dynamics.operations import push_ladder
+        waits = push_ladder.waits_of(state, law)
+        return {"listed": True, "to": push.ceiling_of(state, law), "by": entry.get("by"), "since": push.since_of(entry),
+                **({"room": entry["room"]} if entry.get("room") else {}), **({"waits": waits} if waits else {})}
     done = next((e for e in reversed((state or {}).get("pushed_done") or []) if str(e.get("law")) == str(law)), None)
     if done is not None:
         return {"listed": False, "ended_at": done.get("at_n"), "rule": done.get("rule"), "ended_utc": done.get("ended_utc")}

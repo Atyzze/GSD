@@ -186,7 +186,7 @@ def test_the_verify_campaign_is_read_with_the_dex_s_laws_the_dex_s_own_campaign_
     from graph_scale_dynamics.operations import modes, zone_search
     from graph_scale_dynamics.services.worker.main import offers
     again = _focus_row("10", "focus", "V", 0, 1464)
-    assert W.tier_of(again) == W.DEX_TIER and "='V' THEN 2" in W.TIER_SQL
+    assert W.tier_of(again) == W.DEX_TIER and "IN ('V','C') THEN 2" in W.TIER_SQL
     spec = {"study_design": {"kind": "focus", "focus": {"part": "V"}}}
     assert modes.kind_of(spec) == modes.ZONE and zone_search.owned(spec), (
         "a campaign of the zone search's mode, bought whole by the focus: on 968 it was neither, and 187 stood still")

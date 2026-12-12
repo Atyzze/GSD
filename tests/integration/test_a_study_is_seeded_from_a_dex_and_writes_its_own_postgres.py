@@ -101,10 +101,15 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
             law for row in table["classes"] for law in row["members"]} == {best, next_one}, (
             "1002: every law of the folder's dex in its class table, classed or not")
         assert all(entry["trail"]["contract"] == D.TRAIL_CONTRACT for entry in full["laws"])
+        assert full["central"]["contract"] == "gsd-central-held-1" and [
+            need["name"] for need in full["central"]["requirements"]] == ["healing of the law's own space"], (
+            "1058: the dex says what the register asks of every class's central law, and what each holds")
         assert D.keep(repo, root, blobs=None) is None, "written once an hour"
         assert D.written(repo)["counts"]["laws"] == 0 and D.written(repo)["held_back"]["laws"] == 2
         assert D.written(repo)["class_table"]["contract"] == D.CLASS_TABLE_CONTRACT, (
             "the Dex page reads the classes of the last dex written, each with its centre and bounds")
+        assert [need["name"] for need in D.written(repo)["class_table"]["required"]] == [
+            "healing of the law's own space"], "and what each centre must hold"
         assert D.written(repo)["early_gate"]["contract"] == "gsd-early-gate-1", D.written(repo)["early_gate"]
         assert D.written(repo)["early_gate"]["mode"] == "measured"
         assert D.written(repo)["compression"]["contract"] == "gsd-class-compression-1", (

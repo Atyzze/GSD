@@ -117,7 +117,7 @@ def test_the_dex_check_buys_its_longer_chain_at_the_engine_s_price(monkeypatch):
             Store.asked = dict(kwargs, n=n)
             return len(kwargs.get("named") or ())
 
-    monkeypatch.setattr(push_ladder, "_store", lambda _repo, _campaign: Store())
+    monkeypatch.setattr(push_ladder, "_store", lambda _repo, _campaign, **_kw: Store())
     assert dex_check.buy_longer(None, "9", LAW, N, 256, [0, 1, 2]) == 3
     assert Store.asked["budget_scale"] == longer_chain_scale(_rungs(spent)[1], CLASS) > 1
     assert "work_budget" not in Store.asked and Store.asked["longer"] is True
