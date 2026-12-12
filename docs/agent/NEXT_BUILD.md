@@ -11,10 +11,10 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 `docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1060 are made and go on `main` by pull
 request: 997 to 1016 from `build-1016` as #102, 1017 to 1025 from `build-1025` as #103 (merged on 2026-12-09), 1026 to
 1034 from `build-1034` as #104 (merged on 2026-12-10) and 1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11);
-1049 to 1060 went to the operator as their archives and go up from `build-1060`, one commit a build. **Start from
-`main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and history
-of each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its gate
-passes.
+1049 to 1060 went to the operator as their archives and go up from `build-1060` as #106, one commit a build. **Start
+from `main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and
+history of each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its
+gate passes.
 
 **What is running** (the host as of 2026-12-11 17:49): study 192, the baseline, on 1054 (the operator applied it);
 1055 to 1060 delivered. From 1059 on, once applied, the folder reads healing on each class's central law by itself

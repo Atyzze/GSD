@@ -45,6 +45,17 @@ three seeds each, then 4,096 and 16,384 (about 20 and 58 core-hours as priced).
 Applying 1055 to 1060 (one restart); Transfer 2 once healing is held at 4,096 for most central laws; whether 192's
 numbers are locked then.
 
+## On GitHub
+
+1049 to 1060 went to the operator as their archives and were made from 1048's archive without the repository
+attached; their pages kept that archive's account of GitHub (938 on as archives alone) while `main` held 1048 (#105,
+merged on 2026-12-11). At the operator's ask (2026-12-12 01:26: "Alright now update github too please :)") they went
+up together as `build-1060` on `main` at 1048, one commit a build, each the build's released tree with what `main`
+gained beside 1048's archive kept (`import/README.md`, the lessons and history of each push to GitHub, the GitHub
+accounts in the notes of 984, 990, 996, 1016, 1025, 1034 and 1048, and HANDOFF's "What is live" and account of the
+pull requests), `docs/agent/NEXT_BUILD.md`'s account of GitHub written so that it holds at each build, and the rest
+mended on top, as #106. The mend also brings HANDOFF's "What waits on the operator", left at 1048, to 1060.
+
 ## The tests
 
 The documents' own: `tests/unit/test_next_build_is_named.py`, `tests/unit/test_where_we_are_is_current.py`,

@@ -349,9 +349,10 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 ## What waits on the operator
 
-* **Study 192**: its first bundle and its folder's dex, once dex 191 is read in and synchronized, read by 1049
-  (`docs/agent/PLAN_1048.md`); the plan from 1049, approved or reordered; when 191's folder is removed. **T1**,
-  S187-Z13-G0 to 262,144, pressed once its law reads again.
+* **Study 192**: 1055 to 1060 applied to its folder (one restart; from 1059 the folder reads its central laws'
+  healing by itself); its second bundle and its folder's dex once healing is held at 4,096 for most central laws, read
+  by `docs/agent/PLAN_1060.md`'s first row that waits on it; whether its numbers are locked then; when 191's folder is
+  removed. **T1**, S187-Z13-G0 to 262,144, pressed once its law reads again.
 * **189**: whether it runs on.
 * **A bundle of 1017 or later**: the twin split's share of refusals at 1,024 to 16,384 (`tools/twin_split_reading.py`;
   3 of 86 refused seeds at N=64 in the sandbox).
@@ -362,11 +363,12 @@ again after the paper's three studies, on the final probes, with a criterion wri
 
 Builds go on without them while nothing waits on them.
 
-* **The pull requests**: 902 to 1034 are merged, as #44 to #99 and #102 to #104 (997 to 1016 from `build-1016` as
-  #102 and 1017 to 1025 from `build-1025` as #103, both on 2026-12-09, and 1026 to 1034 from `build-1034` as #104
-  on 2026-12-10, each at the operator's word, each with what `main` gained beside the archive before kept). 1035
-  to 1048 go up from `build-1048` as #105 (2026-12-11, one commit for 1035 to 1040 and one a build from 1041, each
-  the build's released tree with what `main` gained beside 1034's archive kept); a context starts from `main`.
+* **The pull requests**: 902 to 1048 are merged, as #44 to #99 and #102 to #105 (997 to 1016 from `build-1016` as
+  #102 and 1017 to 1025 from `build-1025` as #103, both on 2026-12-09, 1026 to 1034 from `build-1034` as #104 on
+  2026-12-10, and 1035 to 1048 from `build-1048` as #105 on 2026-12-11, each at the operator's word, each with what
+  `main` gained beside the archive before kept). 1049 to 1060 go up from `build-1060` as #106 (2026-12-12, one commit
+  a build, each the build's released tree with what `main` gained beside 1048's archive kept); a context starts from
+  `main`.
 
 ## Where everything else lives
 

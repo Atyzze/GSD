@@ -189,6 +189,13 @@ made; a time without a Z is the operator's local time.
 * **The register and healing next** (2026-12-11 10:28: "personally I feel the proper extendable register + healing
   probe are whats most important in the near term"; "compressing the dex as much as possible feels very important"):
   `docs/agent/PLAN_1049.md`, 1050 to 1057.
+* **1049 to 1060 on GitHub** (2026-12-12 01:26: "Alright now update github too please :)"). None had been pushed:
+  they were made from 1048's archive in one session (2026-12-11) before the repository was attached, so their pages
+  kept that archive's account of GitHub (938 on as archives alone) while `main` held 1048 (#105). They went up
+  together as `build-1060` on `main` at 1048, one commit a build, each the build's released tree with what `main`
+  gained beside 1048's archive kept (`import/README.md`, the lessons and history of each push to GitHub, the GitHub
+  accounts in the notes, and HANDOFF's "What is live" and its account of the pull requests), `NEXT_BUILD.md`'s account
+  of GitHub written so that it holds at each build, and the rest mended on top, as #106.
 * **Healing asked of every central law, filled in by itself** (2026-12-11 17:49: it "should become part of the
   general set of measurements that are asked/required/stored of every single central law of every class, and when a
   new test/metric/probe is added that hasnt been filled in the dex yet it needs to automatically detect missing
