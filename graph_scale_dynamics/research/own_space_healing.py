@@ -7,8 +7,10 @@ import time
 from graph_scale_dynamics.research import mender_screen as S
 
 CONTRACT = "gsd-own-space-healing-1"
-CRITERION = "own_space_healing_criterion_2.json"
+CRITERION = "own_space_healing_criterion_3.json"
 FIRST_CRITERION = "own_space_healing_criterion.json"
+SECOND_CRITERION = "own_space_healing_criterion_2.json"
+THIRD_CRITERION = "own_space_healing_criterion_3.json"
 SCATTERED, LOCAL, NONE = "scattered", "local", "none"
 DAMAGES = ((SCATTERED, 256), (SCATTERED, 16), (LOCAL, 256), (LOCAL, 16))
 SWEEPS, LONG = 250, 2500
@@ -70,7 +72,7 @@ def damaged(edges, n: int, kind: str, one_in: int, seed: int, start: str = "") -
     raise ValueError(f"no damage of kind {kind!r}")
 
 
-def readouts(n: int, edges, seed: int, name: str) -> dict:
+def readouts(n: int, edges, seed: int, name: str, *, probes: bool = True) -> dict:
     from graph_scale_dynamics.measurements import curvature_probe
     from graph_scale_dynamics.measurements.structure_census import census
     from graph_scale_dynamics.scaleflow.one_shot import chain_probes
@@ -79,16 +81,17 @@ def readouts(n: int, edges, seed: int, name: str) -> dict:
     found = census(int(n), pairs, gap_max_n=0)
     giant = found.get("largest_component") or {}
     cliques = found.get("cliques") or {}
-    probes = chain_probes(int(n), pairs, seed=int(seed), name=str(name)) if pairs else {}
     curvature = curvature_probe.read(int(n), pairs) if pairs else {}
     out = {"mean_degree": 2 * len(pairs) / int(n), "giant": int(giant.get("size") or 0) / int(n),
            "triangles": None if cliques.get("triangles") is None else int(cliques["triangles"]) / int(n),
            "squares": None if found.get("squares") is None else int(found["squares"]) / int(n),
-           "curvature": curvature.get("mean") if curvature.get("measured") else None,
-           "half_volume_radius": probes.get("half_volume_radius")}
-    for key, probe in PROBE_KEYS.items():
-        block = probes.get(probe) or {}
-        out[key] = block.get("value") if block.get("valid") else None
+           "curvature": curvature.get("mean") if curvature.get("measured") else None}
+    if probes:
+        read = chain_probes(int(n), pairs, seed=int(seed), name=str(name)) if pairs else {}
+        out["half_volume_radius"] = read.get("half_volume_radius")
+        for key, probe in PROBE_KEYS.items():
+            block = read.get(probe) or {}
+            out[key] = block.get("value") if block.get("valid") else None
     out["seconds"] = round(time.monotonic() - began, 3)
     return out
 
@@ -111,23 +114,29 @@ def continued(spec: dict, n: int, seed: int, edges, *, simulate, label: str) -> 
 
 
 def run_start(spec: dict, n: int, seed: int, start: str, edges, *, simulate, engine: str | None = None,
-              damages=DAMAGES, read=readouts) -> dict:
+              damages=DAMAGES, read=readouts, probes_at: int | None = None) -> dict:
     began = time.monotonic()
     own = _pairs(edges)
+
+    def reading(graph, at):
+        if probes_at is None or at == probes_at:
+            return read(n, graph, seed, OWN)
+        return read(n, graph, seed, OWN, probes=False)
+
     whole = continued(spec, n, seed, own, simulate=simulate, label=f"{start}_whole")
     record = {"contract": CONTRACT, "start": start, "n": int(n), "seed": int(seed), "engine": engine,
-              "edges": len(own), "whole": {AT_START: read(n, own, seed, OWN)}, "damages": {}}
+              "edges": len(own), "probes_at": probes_at, "whole": {AT_START: reading(own, AT_START)}, "damages": {}}
     for length in LENGTHS:
-        record["whole"][str(length)] = read(n, whole[length]["edges"], seed, OWN)
+        record["whole"][str(length)] = reading(whole[length]["edges"], length)
     for kind, one_in in damages:
         hurt = damaged(own, n, kind, one_in, seed, start)
         ran = continued(spec, n, seed, hurt["edges"], simulate=simulate, label=f"{start}_{damage_name(kind, one_in)}")
         put = set(hurt["edges"])
         found = {"kind": kind, "one_in": int(one_in), "removed": len(hurt["removed"]), "added": len(hurt["added"]),
-                 "radius": hurt.get("radius"), "ball": hurt.get("ball"), AT_START: read(n, hurt["edges"], seed, OWN),
+                 "radius": hurt.get("radius"), "ball": hurt.get("ball"), AT_START: reading(hurt["edges"], AT_START),
                  "unchanged": {}, "seconds": ran["seconds"]}
         for length in LENGTHS:
-            found[str(length)] = read(n, ran[length]["edges"], seed, OWN)
+            found[str(length)] = reading(ran[length]["edges"], length)
             found["unchanged"][str(length)] = set(ran[length]["edges"]) == put
         record["damages"][damage_name(kind, one_in)] = found
     record["seconds"] = round(time.monotonic() - began, 3)
@@ -139,6 +148,10 @@ def _values(cells: list[dict], key: str) -> list[float] | None:
     if any(v is None or (isinstance(v, float) and not math.isfinite(v)) for v in values):
         return None
     return [float(v) for v in values]
+
+
+def _not_read(cells: list[dict], key: str) -> bool:
+    return all(key not in cell for cell in cells)
 
 
 def pooled(first: list[float], second: list[float]) -> float | None:
@@ -163,18 +176,25 @@ def word_of(records: list[dict], damage: str, length: int) -> dict:
     whole_end = [r["whole"][str(length)] for r in kept]
     hurt_start = [r["damages"][damage][AT_START] for r in kept]
     hurt_end = [r["damages"][damage][str(length)] for r in kept]
-    distances, unread = {}, []
+    distances, unread, not_read = {}, [], []
     for key in READOUTS:
-        columns = [_values(cells, key) for cells in (whole_start, whole_end, hurt_start, hurt_end)]
-        if any(c is None for c in columns):
+        if _not_read(whole_end + hurt_end, key):
+            not_read.append(key)
+            continue
+        ends = [_values(cells, key) for cells in (whole_end, hurt_end)]
+        begins = (None if _not_read(whole_start + hurt_start, key)
+                  else [_values(cells, key) for cells in (whole_start, hurt_start)])
+        if any(c is None for c in ends) or (begins is not None and any(c is None for c in begins)):
             unread.append(key)
             continue
-        s = pooled(columns[1], columns[3])
-        floor = 1e-12 * max(1.0, abs(_mean(columns[1])))
+        s = pooled(ends[0], ends[1])
+        floor = 1e-12 * max(1.0, abs(_mean(ends[0])))
         s = max(s or 0.0, floor)
-        distances[key] = {"put": abs(_mean(columns[2]) - _mean(columns[0])) / s,
-                          "end": abs(_mean(columns[3]) - _mean(columns[1])) / s, "spread": s}
-    put = max((d["put"] for d in distances.values()), default=None)
+        found = {"end": abs(_mean(ends[1]) - _mean(ends[0])) / s, "spread": s}
+        if begins is not None:
+            found["put"] = abs(_mean(begins[1]) - _mean(begins[0])) / s
+        distances[key] = found
+    put = max((d["put"] for d in distances.values() if "put" in d), default=None)
     end = max((d["end"] for d in distances.values()), default=None)
     frozen = (any(int(r["damages"][damage].get("removed") or 0) > 0 for r in kept)
               and all(r["damages"][damage]["unchanged"][str(length)] for r in kept))
@@ -194,7 +214,7 @@ def word_of(records: list[dict], damage: str, length: int) -> dict:
     return {"damage": damage, "length": int(length), "seeds": len(kept), "word": word,
             "put": None if put is None else round(min(put, 1e9), 3),
             "end": None if end is None else round(min(end, 1e9), 3),
-            "seen": put is not None and put > BAND, "unread": unread,
+            "seen": put is not None and put > BAND, "unread": unread, **({"not_read": not_read} if not_read else {}),
             "distances": {k: {part: round(min(v, 1e9), 4) for part, v in d.items()} for k, d in distances.items()}}
 
 
@@ -247,7 +267,7 @@ def known_answers(criterion: dict, engine: str, *, sizes=None, cases=None) -> di
             for seed in case["seeds"]:
                 start, graph = graph_of(case, spec, int(n), int(seed), simulate=simulate)
                 record = run_start(spec, int(n), int(seed), start, graph, simulate=simulate, engine=engine,
-                                   damages=damages)
+                                   damages=damages, probes_at=criterion.get("probes_at"))
                 out["runs"].append(dict(record, case=case["name"]))
     return out
 
@@ -312,7 +332,8 @@ def laws_to_price(path, *, sizes=(4096, 16384)) -> list[dict]:
     return rows
 
 
-def price(rows: list[dict], *, sizes=(4096, 16384), seeds: int = 3, read_seconds: dict | None = None) -> dict:
+def price(rows: list[dict], *, sizes=(4096, 16384), seeds: int = 3, read_seconds: dict | None = None,
+          probes_at: int | None = None) -> dict:
     per_size: dict = {}
     for row in rows:
         for n in sizes:
@@ -321,7 +342,7 @@ def price(rows: list[dict], *, sizes=(4096, 16384), seeds: int = 3, read_seconds
                 continue
             continuations = (1 + len(DAMAGES)) * int(row["starts"]) * int(seeds)
             moves = continuations * LONG * int(n)
-            reads = (1 + len(DAMAGES)) * (1 + len(LENGTHS)) * int(row["starts"]) * int(seeds)
+            reads = (1 + len(DAMAGES)) * (1 if probes_at else 1 + len(LENGTHS)) * int(row["starts"]) * int(seeds)
             held = per_size.setdefault(int(n), {"laws": 0, "starts": 0, "core_seconds": 0.0, "read_seconds": 0.0})
             held["laws"] += 1
             held["starts"] += int(row["starts"])
@@ -330,10 +351,11 @@ def price(rows: list[dict], *, sizes=(4096, 16384), seeds: int = 3, read_seconds
     for held in per_size.values():
         held["core_hours"] = round((held.pop("core_seconds") + held.pop("read_seconds")) / 3600.0, 2)
     return {"contract": CONTRACT, "sizes": per_size, "seeds": int(seeds), "damages": len(DAMAGES),
-            "lengths": list(LENGTHS)}
+            "lengths": list(LENGTHS), "probes_at": probes_at}
 
 
-__all__ = ["AT_START", "BAND", "COLLAPSES", "CONTRACT", "CRITERION", "DAMAGES", "FIRST_CRITERION", "EASES", "FROZEN", "LENGTHS", "LOCAL",
+__all__ = ["AT_START", "BAND", "COLLAPSES", "CONTRACT", "CRITERION", "DAMAGES", "FIRST_CRITERION", "SECOND_CRITERION",
+           "THIRD_CRITERION", "EASES", "FROZEN", "LENGTHS", "LOCAL",
            "LONG", "NONE", "OWN", "READOUTS", "RESTORES", "SCATTERED", "SPREADS", "SWEEPS", "WORDS", "continued",
            "damage_name", "damaged", "gas", "graph_of", "holed", "judged", "known_answers", "law_of", "laws_to_price",
            "PRICED_FROM", "pooled", "price",

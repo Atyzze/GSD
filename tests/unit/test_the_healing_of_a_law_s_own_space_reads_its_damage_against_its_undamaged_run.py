@@ -115,7 +115,7 @@ def test_each_criterion_is_kept_as_it_was_committed_before_its_seeds_ran():
     judged = json.loads((READINGS / "own_space_healing_1_judged.json").read_text())
     assert judged["holds"] is False and [c["holds"] for c in judged["cases"]["K2"]["checks"]] == [False, True], (
         "criterion 1 failed one check as written; it is kept, not changed")
-    second = json.loads((READINGS / H.CRITERION).read_text())
+    second = json.loads((READINGS / H.SECOND_CRITERION).read_text())
     assert second["contract"] == "gsd-own-space-healing-criterion-2" and second["committed_utc"] > first["committed_utc"]
     assert [(c["name"], c["seeds"]) for c in second["cases"]] == [("K1", [111, 112, 113, 114, 115, 116]),
                                                                    ("K2", [211, 212, 213])]

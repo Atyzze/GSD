@@ -570,9 +570,29 @@ size and damage, each difference counted in the pooled seed spread of the two ru
 criterion's known answers (`own_space_healing_criterion_2.json`), `judge` reads them, `price` says what healing would
 cost on a dex's classed laws from what their moves cost and a reading's measured seconds. Recorded, no vote.
 
-    python3 tools/own_space_healing.py known --out runs.json [--engine rust] [--n 1024] [--case K1]
-    python3 tools/own_space_healing.py judge runs.json [--json judged.json]
+    python3 tools/own_space_healing.py known --out runs.json [--engine rust] [--n 1024] [--case K1] [--criterion <file>]
+    python3 tools/own_space_healing.py judge runs.json [--json judged.json] [--criterion <file>]
     python3 tools/own_space_healing.py price <dex> [--size 4096 --size 16384] [--seeds 3] [--read-seconds '{"4096": 8.0}']
+
+`--criterion` names a criterion in `graph_scale_dynamics/resources/readings/` (default: the one in force). Criterion 3
+(`own_space_healing_criterion_3.json`, 1057) reads the probes and the half-volume radius only at the long arm's end;
+a readout read at the arms' ends alone counts in the distance at the end and not in the one the damage put, and one not
+read at all is named `not_read`, apart from one read and found invalid (`unread`).
+
+## tools/own_space_screen.py
+
+The healing of a law's own space read on a study's classes (1057, `graph_scale_dynamics/research/own_space_screen.py`,
+`gsd-own-space-screen-1`; not the healing screen of lattice starts, `tools/healing_screen.py`): `plan` takes each
+class's central law from a dex's class table and its first seeds at one size, as a zone benchmark's spec that
+`tools/graph_archive.py fill` runs again and keeps where it reproduces the dex to the bit; `run` heals every start of
+the archived runs whose end state the law made (an accepted move, from the dex's chain rows) and certified, with the
+probes at the long arm's end, one JSON line a start, appending, so a stopped run resumes; `read` gives the words per
+law, start and damage and, per class, the central law's words at the long arm as shares of its cells. Recorded, no vote.
+
+    python3 tools/own_space_screen.py plan <dex> --out plan.json [--n 1024] [--seeds 3] [--law <fingerprint>]
+    python3 tools/graph_archive.py --root graphs fill plan.json [--engine rust]
+    python3 tools/own_space_screen.py run <dex> --plan plan.json --root graphs --out records.ndjson [--engine rust]
+    python3 tools/own_space_screen.py read <dex> records.ndjson [--json read.json]
 
 ## tools/graph_archive.py
 

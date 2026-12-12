@@ -1,0 +1,140 @@
+{
+ "contract": "gsd-own-space-healing-criterion-3",
+ "committed_utc": "2026-12-11T16:38:00Z",
+ "committed_before": "any run of the seeds it names. Criterion 2 (own_space_healing_criterion_2.json, committed 2026-12-11T15:16:00Z) holds as written on its seeds with every readout read at every point (own_space_healing_2_judged.json). This one asks the same of the same cases with the four probes and the half-volume radius read only at the long arm's end, as the healing screen reads them (most of a reading's price is the probes: 8 s of a reading's 8.2 at 4,096), on new seeds, and adds one check those reads make possible",
+ "question": "The operator's file (docs/roadmap/measurements/measurement_register.md, 'The healing experiment'): when part of the structure a law grew is destroyed, does the law restore it? Before the experiment reads any law of a study, its harness must read its known answers as committed here",
+ "harness": "graph_scale_dynamics/research/own_space_healing.py and tools/own_space_healing.py: a graph and a damaged copy of it each run on by the law as a declared start (the engine's given chain, the chain from empty held to no room), on the same seed and so on the same random streams, 250 sweeps and on to 2,500 (the long arm, continued from the short one); each read by ten readouts: the mean degree, the largest component's share, triangles and squares per node and the mean edge curvature at every point, the half-volume radius and the four probes (d_s, d_V, d_B, d_w) only at the long arm's end (probes_at 2,500); the damaged run against the undamaged one over the seeds by the operator's words, a difference counted in units of the pooled seed spread of the two runs' ends, the largest over the readouts read on every seed; a run is frozen only where its damage took at least one edge out (mended after criterion 1)",
+ "probes_at": 2500,
+ "reading": "a readout read at both ends of a comparison counts in its distance at the end and in the distance the damage put; one read only at the arms' ends counts at the end alone; one read at neither is not read there and is named so, apart from a readout read and found invalid",
+ "damages": {
+  "scattered": "1 in 256 or 1 in 16 of the edges taken out and as many put between random pairs (the mender screen's rewiring)",
+  "local": "the edges inside a ball around a node drawn by the seed taken out, the ball grown by whole shells until it holds 1 in 256 or 1 in 16 of the nodes",
+  "none": "nothing taken out"
+ },
+ "band": 2.0,
+ "words": {
+  "restores": "every readout is back within two seed spreads of the undamaged run",
+  "eases": "it ends nearer the undamaged run than the damage put it, not all the way back",
+  "frozen": "nothing moved: the damage stays as it was put",
+  "spreads": "it ends farther from the undamaged run than the damage put it",
+  "collapses": "the largest component loses more than half of its nodes"
+ },
+ "cases": [
+  {
+   "name": "K1",
+   "law": "gas",
+   "c0": 6.0,
+   "graph": "own",
+   "sizes": [
+    1024,
+    4096
+   ],
+   "seeds": [
+    121,
+    122,
+    123,
+    124,
+    125,
+    126
+   ],
+   "damages": [
+    [
+     "none",
+     1
+    ],
+    [
+     "scattered",
+     256
+    ],
+    [
+     "scattered",
+     16
+    ],
+    [
+     "local",
+     256
+    ],
+    [
+     "local",
+     16
+    ]
+   ],
+   "checks": [
+    {
+     "kind": "exact",
+     "damages": [
+      "none_1"
+     ],
+     "length": 250,
+     "says": "K0: with nothing taken out the damaged run is the undamaged run to the byte, so every readout's distance is zero: the same streams"
+    },
+    {
+     "kind": "restores",
+     "damages": [
+      "scattered_256",
+      "scattered_16",
+      "local_256",
+      "local_16"
+     ],
+     "length": 2500,
+     "misses": 1,
+     "says": "the ideal gas (energy 6 a edge, beta 1, its own state grown from empty in 250 sweeps) restores every damage by the long arm at 1,024 and 4,096: its equilibrium forgets its start. One cell of the eight may miss: with six seeds a side and ten readouts, two pooled seed spreads let through a run that has healed with about 5% chance of a miss a cell, by Student's t on 10 degrees of freedom"
+    }
+   ]
+  },
+  {
+   "name": "K2",
+   "law": "P1",
+   "beta": 2.0,
+   "graph": "square",
+   "sizes": [
+    1024,
+    4096
+   ],
+   "seeds": [
+    221,
+    222,
+    223
+   ],
+   "damages": [
+    [
+     "none",
+     1
+    ],
+    [
+     "scattered",
+     16
+    ]
+   ],
+   "checks": [
+    {
+     "kind": "exact",
+     "damages": [
+      "none_1"
+     ],
+     "length": 250,
+     "says": "K0 on another law and graph: nothing taken out, the same bytes"
+    },
+    {
+     "kind": "not_restores",
+     "damages": [
+      "scattered_16"
+     ],
+     "length": 250,
+     "says": "P1, the positive control, on the square torus it keeps whole at beta 2, does not restore 1 in 16 of its edges rewired in 250 sweeps at 1,024 or 4,096: 924 found none of 320 such chains came back to the torus's energy"
+    },
+    {
+     "kind": "not_restores",
+     "damages": [
+      "scattered_16"
+     ],
+     "length": 2500,
+     "says": "the square torus P1 does not restore one edge in 16 rewired by the long arm either, read with the probes at the arm's end: on criterion 2's seeds its half-volume radius ended 267 and 592 seed spreads apart at 1,024 and 4,096"
+    }
+   ]
+  }
+ ],
+ "passes": "every check holds",
+ "not_predicted": "the words of any law of a study; the recovery's dependence on N; local damage read on the ball",
+ "what_follows": "if every check holds, the screen reads a study's laws with the probes at the long arm's end, recorded with no vote; if one fails, the screen reads every readout at every point (criterion 2), and this criterion is not changed"
+}

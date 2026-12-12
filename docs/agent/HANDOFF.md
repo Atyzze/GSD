@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1056
+# Handoff: the state of GSD at build 1057
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-11, the handover
 at 1048: study 192, the clean study, the baseline, dex `dex_191_2026-12-10T22-17-49Z` read into it; study 191 closed,
@@ -98,7 +98,9 @@ the twin starts' cheap metrics at each chunk's end, the course of a run, into it
 chain rows from 4,096 (1053). The healing of a law's own space is built and priced, its known answers committed before
 they ran (criterion 1 failed one check as written and is kept; criterion 2 beside it), `tools/own_space_healing.py`
 (1054). Study 192 read on its bundle of 14:38 (`docs/agent/STUDY_192_READING.md`, 1055). The class reader in shadow:
-"another dimension" kept only where d_V settled and the reach grew as d says, `tools/class_shadow.py` (1056). A study is a number
+"another dimension" kept only where d_V settled and the reach grew as d says, `tools/class_shadow.py` (1056). Healing
+with the probes read once under criterion 3, and the own-space screen of a dex's central laws,
+`tools/own_space_screen.py` (1057). A study is a number
 (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
@@ -110,8 +112,9 @@ folder kept only until the operator removes it. 190, 188 and 187 stopped (187's 
 
 **The plan from here: `docs/agent/PLAN_1049.md`** (approved at 11:26 on the 11th, "all as advised"): the roadmap tree
 and the register (1050), the graph archive (1051), 192 read whole on the next bundle (1052), the seed spread (1053),
-healing built (1054), the class reader in shadow (1055), healing read (1056), the gates replayed (1057), the fleet's
-order and Top (1058), the frozen move (1059), the handover (1060); a build that waits on the operator's upload takes
+healing built (1054), 192 read (1055), the class reader in shadow (1056), and by the operator's word of 17:49 healing
+with the probes once and its screen (1057), what every central law must hold (1058), the folder filling it in on the
+fleet (1059), the handover (1060), healing read, the gates replayed, the fleet's order and the frozen move after it; a build that waits on the operator's upload takes
 the next number once the upload is in, the builds that wait on nothing going first; then the clean (`docs/roadmap/cleaning/the_cleaning_road.md`). The plans before it, as made: `docs/agent/PLAN_1048.md` (its order replaced at 1049),
 `docs/agent/PLAN_1042.md` (1042 to 1048), `PLAN_1040.md`, `PLAN_1035.md`, `PLAN_DASHBOARD.md` (1035 to 1039),
 `PLAN_1031.md`, `PLAN_1026.md`, `PLAN_1016.md`.
@@ -127,8 +130,8 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1056 made, the class reader in shadow;
-next healing on the fleet, `docs/agent/PLAN_1049.md`), then make the next build that waits on nothing
+**The first message of a new session**: one sentence on where the plan stands (1057 made, healing with the probes
+once; next what every central law must hold, `docs/agent/PLAN_1049.md`), then make the next build that waits on nothing
 (`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge

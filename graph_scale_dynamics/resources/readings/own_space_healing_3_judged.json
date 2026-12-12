@@ -1,0 +1,1468 @@
+{
+ "contract": "gsd-own-space-healing-1",
+ "criterion": "gsd-own-space-healing-criterion-3",
+ "cases": {
+  "K1": {
+   "cells": {
+    "1024": [
+     {
+      "damage": "none_1",
+      "length": 250,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.0,
+      "end": 0.0,
+      "seen": false,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0,
+        "spread": 0.061,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0178,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.0,
+        "spread": 0.0017,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.0,
+        "spread": 0.0015,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.0,
+        "spread": 0.0179,
+        "put": 0.0
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "none_1",
+      "length": 2500,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.0,
+      "end": 0.0,
+      "seen": false,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0,
+        "spread": 0.0738,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0065,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.0,
+        "spread": 0.0019,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.0,
+        "spread": 0.0018,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.0,
+        "spread": 0.0242,
+        "put": 0.0
+       },
+       "half_volume_radius": {
+        "end": 0.0,
+        "spread": 0.1299
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "scattered_256",
+      "length": 250,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.05,
+      "end": 0.515,
+      "seen": false,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0107,
+        "spread": 0.0606,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0996,
+        "spread": 0.0163,
+        "put": 0.0498
+       },
+       "triangles": {
+        "end": 0.5152,
+        "spread": 0.0016,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.1254,
+        "spread": 0.0026,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.2054,
+        "spread": 0.0182,
+        "put": 0.0265
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "scattered_256",
+      "length": 2500,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.114,
+      "end": 0.562,
+      "seen": false,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.1351,
+        "spread": 0.0651,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.3195,
+        "spread": 0.0071,
+        "put": 0.1141
+       },
+       "triangles": {
+        "end": 0.0982,
+        "spread": 0.0017,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.562,
+        "spread": 0.0017,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.0533,
+        "spread": 0.0225,
+        "put": 0.0214
+       },
+       "half_volume_radius": {
+        "end": 0.0378,
+        "spread": 0.1376
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "scattered_16",
+      "length": 250,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.576,
+      "end": 0.288,
+      "seen": false,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.1747,
+        "spread": 0.0633,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0189,
+        "spread": 0.0172,
+        "put": 0.0189
+       },
+       "triangles": {
+        "end": 0.2879,
+        "spread": 0.0017,
+        "put": 0.5758
+       },
+       "squares": {
+        "end": 0.1614,
+        "spread": 0.002,
+        "put": 0.0807
+       },
+       "curvature": {
+        "end": 0.0212,
+        "spread": 0.0168,
+        "put": 0.0375
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "scattered_16",
+      "length": 2500,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.601,
+      "end": 0.353,
+      "seen": false,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.061,
+        "spread": 0.0694,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0854,
+        "spread": 0.0076,
+        "put": 0.0427
+       },
+       "triangles": {
+        "end": 0.0,
+        "spread": 0.0016,
+        "put": 0.6012
+       },
+       "squares": {
+        "end": 0.353,
+        "spread": 0.0018,
+        "put": 0.0883
+       },
+       "curvature": {
+        "end": 0.0835,
+        "spread": 0.023,
+        "put": 0.0274
+       },
+       "half_volume_radius": {
+        "end": 0.0545,
+        "spread": 0.1434
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "local_256",
+      "length": 250,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.2,
+      "end": 0.592,
+      "seen": false,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0,
+        "spread": 0.0603,
+        "put": 0.1996
+       },
+       "giant": {
+        "end": 0.3652,
+        "spread": 0.0156,
+        "put": 0.1461
+       },
+       "triangles": {
+        "end": 0.592,
+        "spread": 0.0019,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.0,
+        "spread": 0.0025,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.3206,
+        "spread": 0.0193,
+        "put": 0.1183
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "local_256",
+      "length": 2500,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.279,
+      "end": 0.298,
+      "seen": false,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.073,
+        "spread": 0.0714,
+        "put": 0.1688
+       },
+       "giant": {
+        "end": 0.2985,
+        "spread": 0.0082,
+        "put": 0.2786
+       },
+       "triangles": {
+        "end": 0.2559,
+        "spread": 0.0019,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.2054,
+        "spread": 0.0016,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.0987,
+        "spread": 0.0232,
+        "put": 0.0986
+       },
+       "half_volume_radius": {
+        "end": 0.1304,
+        "spread": 0.1298
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "local_16",
+      "length": 250,
+      "seeds": 6,
+      "word": "restores",
+      "put": 3.704,
+      "end": 0.48,
+      "seen": true,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0975,
+        "spread": 0.0601,
+        "put": 3.7044
+       },
+       "giant": {
+        "end": 0.1233,
+        "spread": 0.0158,
+        "put": 3.2973
+       },
+       "triangles": {
+        "end": 0.4798,
+        "spread": 0.0017,
+        "put": 0.1919
+       },
+       "squares": {
+        "end": 0.3565,
+        "spread": 0.0027,
+        "put": 0.2971
+       },
+       "curvature": {
+        "end": 0.0285,
+        "spread": 0.0175,
+        "put": 2.0373
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "local_16",
+      "length": 2500,
+      "seeds": 6,
+      "word": "restores",
+      "put": 7.288,
+      "end": 0.298,
+      "seen": true,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.033,
+        "spread": 0.069,
+        "put": 3.2271
+       },
+       "giant": {
+        "end": 0.2498,
+        "spread": 0.0072,
+        "put": 7.2883
+       },
+       "triangles": {
+        "end": 0.0,
+        "spread": 0.0016,
+        "put": 0.2004
+       },
+       "squares": {
+        "end": 0.2979,
+        "spread": 0.0016,
+        "put": 0.4965
+       },
+       "curvature": {
+        "end": 0.1348,
+        "spread": 0.0234,
+        "put": 1.5215
+       },
+       "half_volume_radius": {
+        "end": 0.0591,
+        "spread": 0.1542
+       }
+      },
+      "recovered_by": 250
+     }
+    ],
+    "4096": [
+     {
+      "damage": "none_1",
+      "length": 250,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.0,
+      "end": 0.0,
+      "seen": false,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0,
+        "spread": 0.064,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.0,
+        "spread": 0.0023,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.0,
+        "spread": 0.0088,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.0,
+        "spread": 0.0016,
+        "put": 0.0
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "none_1",
+      "length": 2500,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.0,
+      "end": 0.0,
+      "seen": false,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0,
+        "spread": 0.0777,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0002,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.0,
+        "spread": 0.0019,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.0,
+        "spread": 0.01,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.0,
+        "spread": 0.0022,
+        "put": 0.0
+       },
+       "half_volume_radius": {
+        "end": 0.0,
+        "spread": 0.004
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "scattered_256",
+      "length": 250,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.041,
+      "end": 0.382,
+      "seen": false,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0025,
+        "spread": 0.0648,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.3821,
+        "spread": 0.0027,
+        "put": 0.0153
+       },
+       "squares": {
+        "end": 0.199,
+        "spread": 0.011,
+        "put": 0.0405
+       },
+       "curvature": {
+        "end": 0.1889,
+        "spread": 0.0029,
+        "put": 0.0211
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "scattered_256",
+      "length": 2500,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.041,
+      "end": 0.523,
+      "seen": false,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.107,
+        "spread": 0.0798,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0002,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.2138,
+        "spread": 0.0017,
+        "put": 0.0238
+       },
+       "squares": {
+        "end": 0.1131,
+        "spread": 0.0108,
+        "put": 0.0415
+       },
+       "curvature": {
+        "end": 0.5228,
+        "spread": 0.0031,
+        "put": 0.02
+       },
+       "half_volume_radius": {
+        "end": 0.2582,
+        "spread": 0.005
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "scattered_16",
+      "length": 250,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.452,
+      "end": 0.226,
+      "seen": false,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0126,
+        "spread": 0.0648,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.226,
+        "spread": 0.0025,
+        "put": 0.4521
+       },
+       "squares": {
+        "end": 0.0,
+        "spread": 0.0079,
+        "put": 0.2172
+       },
+       "curvature": {
+        "end": 0.1041,
+        "spread": 0.0018,
+        "put": 0.3874
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "scattered_16",
+      "length": 2500,
+      "seeds": 6,
+      "word": "restores",
+      "put": 0.518,
+      "end": 1.074,
+      "seen": false,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0446,
+        "spread": 0.0802,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.5064,
+        "spread": 0.0002,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.2959,
+        "spread": 0.0022,
+        "put": 0.5178
+       },
+       "squares": {
+        "end": 0.2256,
+        "spread": 0.0094,
+        "put": 0.1822
+       },
+       "curvature": {
+        "end": 0.4355,
+        "spread": 0.0028,
+        "put": 0.2468
+       },
+       "half_volume_radius": {
+        "end": 1.0742,
+        "spread": 0.0036
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "local_256",
+      "length": 250,
+      "seeds": 6,
+      "word": "restores",
+      "put": 1000000000.0,
+      "end": 0.18,
+      "seen": true,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0249,
+        "spread": 0.0654,
+        "put": 0.6437
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 1000000000.0
+       },
+       "triangles": {
+        "end": 0.1757,
+        "spread": 0.0025,
+        "put": 0.0799
+       },
+       "squares": {
+        "end": 0.1797,
+        "spread": 0.0088,
+        "put": 0.2673
+       },
+       "curvature": {
+        "end": 0.1296,
+        "spread": 0.0016,
+        "put": 0.0438
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "local_256",
+      "length": 2500,
+      "seeds": 6,
+      "word": "restores",
+      "put": 12.153,
+      "end": 0.645,
+      "seen": true,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0716,
+        "spread": 0.0795,
+        "put": 0.529
+       },
+       "giant": {
+        "end": 0.5064,
+        "spread": 0.0002,
+        "put": 12.1529
+       },
+       "triangles": {
+        "end": 0.2087,
+        "spread": 0.0019,
+        "put": 0.1044
+       },
+       "squares": {
+        "end": 0.3906,
+        "spread": 0.0127,
+        "put": 0.1857
+       },
+       "curvature": {
+        "end": 0.4018,
+        "spread": 0.0033,
+        "put": 0.0215
+       },
+       "half_volume_radius": {
+        "end": 0.6455,
+        "spread": 0.004
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "local_16",
+      "length": 250,
+      "seeds": 6,
+      "word": "restores",
+      "put": 1000000000.0,
+      "end": 0.423,
+      "seen": true,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0316,
+        "spread": 0.0696,
+        "put": 13.9042
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 1000000000.0
+       },
+       "triangles": {
+        "end": 0.0826,
+        "spread": 0.003,
+        "put": 2.9874
+       },
+       "squares": {
+        "end": 0.4233,
+        "spread": 0.0115,
+        "put": 6.3354
+       },
+       "curvature": {
+        "end": 0.3761,
+        "spread": 0.0028,
+        "put": 2.4908
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "local_16",
+      "length": 2500,
+      "seeds": 6,
+      "word": "restores",
+      "put": 162.798,
+      "end": 0.506,
+      "seen": true,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0249,
+        "spread": 0.0817,
+        "put": 11.8526
+       },
+       "giant": {
+        "end": 0.5064,
+        "spread": 0.0002,
+        "put": 162.7979
+       },
+       "triangles": {
+        "end": 0.3536,
+        "spread": 0.0021,
+        "put": 4.2633
+       },
+       "squares": {
+        "end": 0.2476,
+        "spread": 0.0131,
+        "put": 5.5576
+       },
+       "curvature": {
+        "end": 0.3203,
+        "spread": 0.0029,
+        "put": 2.4419
+       },
+       "half_volume_radius": {
+        "end": 0.488,
+        "spread": 0.0053
+       }
+      },
+      "recovered_by": 250
+     }
+    ]
+   },
+   "checks": [
+    {
+     "says": "K0: with nothing taken out the damaged run is the undamaged run to the byte, so every readout's distance is zero: the same streams",
+     "holds": true,
+     "cells": 2,
+     "words": [
+      [
+       "none_1",
+       250,
+       "restores",
+       0.0
+      ],
+      [
+       "none_1",
+       250,
+       "restores",
+       0.0
+      ]
+     ]
+    },
+    {
+     "says": "the ideal gas (energy 6 a edge, beta 1, its own state grown from empty in 250 sweeps) restores every damage by the long arm at 1,024 and 4,096: its equilibrium forgets its start. One cell of the eight may miss: with six seeds a side and ten readouts, two pooled seed spreads let through a run that has healed with about 5% chance of a miss a cell, by Student's t on 10 degrees of freedom",
+     "holds": true,
+     "cells": 8,
+     "words": [
+      [
+       "scattered_256",
+       2500,
+       "restores",
+       0.562
+      ],
+      [
+       "scattered_16",
+       2500,
+       "restores",
+       0.353
+      ],
+      [
+       "local_256",
+       2500,
+       "restores",
+       0.298
+      ],
+      [
+       "local_16",
+       2500,
+       "restores",
+       0.298
+      ],
+      [
+       "scattered_256",
+       2500,
+       "restores",
+       0.523
+      ],
+      [
+       "scattered_16",
+       2500,
+       "restores",
+       1.074
+      ],
+      [
+       "local_256",
+       2500,
+       "restores",
+       0.645
+      ],
+      [
+       "local_16",
+       2500,
+       "restores",
+       0.506
+      ]
+     ]
+    }
+   ]
+  },
+  "K2": {
+   "cells": {
+    "1024": [
+     {
+      "damage": "none_1",
+      "length": 250,
+      "seeds": 3,
+      "word": "restores",
+      "put": 0.0,
+      "end": 0.0,
+      "seen": false,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "none_1",
+      "length": 2500,
+      "seeds": 3,
+      "word": "restores",
+      "put": 0.0,
+      "end": 0.0,
+      "seen": false,
+      "unread": [],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.0,
+        "spread": 0.0011,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.0,
+        "spread": 0.0011,
+        "put": 0.0
+       },
+       "half_volume_radius": {
+        "end": 0.0,
+        "spread": 0.0
+       },
+       "d_s": {
+        "end": 0.0,
+        "spread": 0.0359
+       },
+       "d_V": {
+        "end": 0.0,
+        "spread": 0.0023
+       },
+       "d_B": {
+        "end": 0.0,
+        "spread": 0.0629
+       },
+       "d_w": {
+        "end": 0.0,
+        "spread": 0.0284
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "scattered_16",
+      "length": 250,
+      "seeds": 3,
+      "word": "spreads",
+      "put": 32.441,
+      "end": 43.332,
+      "seen": true,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 9.9612,
+        "spread": 0.0052,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 4.0825,
+        "spread": 0.0004,
+        "put": 4.899
+       },
+       "squares": {
+        "end": 33.3604,
+        "spread": 0.0105,
+        "put": 21.6951
+       },
+       "curvature": {
+        "end": 43.3315,
+        "spread": 0.009,
+        "put": 32.4411
+       }
+      },
+      "recovered_by": null
+     },
+     {
+      "damage": "scattered_16",
+      "length": 2500,
+      "seeds": 3,
+      "word": "spreads",
+      "put": 85.847,
+      "end": 502.706,
+      "seen": true,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 9.1924,
+        "spread": 0.0028,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 2.4689,
+        "spread": 0.0011,
+        "put": 1.8516
+       },
+       "squares": {
+        "end": 80.0596,
+        "spread": 0.0037,
+        "put": 62.2587
+       },
+       "curvature": {
+        "end": 96.7232,
+        "spread": 0.0034,
+        "put": 85.8471
+       },
+       "half_volume_radius": {
+        "end": 502.7063,
+        "spread": 0.0178
+       }
+      },
+      "recovered_by": null
+     }
+    ],
+    "4096": [
+     {
+      "damage": "none_1",
+      "length": 250,
+      "seeds": 3,
+      "word": "restores",
+      "put": 0.0,
+      "end": 0.0,
+      "seen": false,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "none_1",
+      "length": 2500,
+      "seeds": 3,
+      "word": "restores",
+      "put": 0.0,
+      "end": 0.0,
+      "seen": false,
+      "unread": [],
+      "distances": {
+       "mean_degree": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "squares": {
+        "end": 0.0,
+        "spread": 0.0003,
+        "put": 0.0
+       },
+       "curvature": {
+        "end": 0.0,
+        "spread": 0.0003,
+        "put": 0.0
+       },
+       "half_volume_radius": {
+        "end": 0.0,
+        "spread": 0.0
+       },
+       "d_s": {
+        "end": 0.0,
+        "spread": 0.0691
+       },
+       "d_V": {
+        "end": 0.0,
+        "spread": 0.0007
+       },
+       "d_B": {
+        "end": 0.0,
+        "spread": 0.0094
+       },
+       "d_w": {
+        "end": 0.0,
+        "spread": 0.0315
+       }
+      },
+      "recovered_by": 250
+     },
+     {
+      "damage": "scattered_16",
+      "length": 250,
+      "seeds": 3,
+      "word": "spreads",
+      "put": 71.871,
+      "end": 145.664,
+      "seen": true,
+      "unread": [],
+      "not_read": [
+       "half_volume_radius",
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 145.664,
+        "spread": 0.0003,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 1.4142,
+        "spread": 0.0002,
+        "put": 3.2998
+       },
+       "squares": {
+        "end": 73.1311,
+        "spread": 0.0049,
+        "put": 45.7586
+       },
+       "curvature": {
+        "end": 98.02,
+        "spread": 0.0041,
+        "put": 71.8711
+       }
+      },
+      "recovered_by": null
+     },
+     {
+      "damage": "scattered_16",
+      "length": 2500,
+      "seeds": 3,
+      "word": "spreads",
+      "put": 854.841,
+      "end": 1323.306,
+      "seen": true,
+      "unread": [
+       "d_s",
+       "d_V",
+       "d_B",
+       "d_w"
+      ],
+      "distances": {
+       "mean_degree": {
+        "end": 19.2879,
+        "spread": 0.0011,
+        "put": 0.0
+       },
+       "giant": {
+        "end": 0.0,
+        "spread": 0.0,
+        "put": 0.0
+       },
+       "triangles": {
+        "end": 4.0825,
+        "spread": 0.0001,
+        "put": 5.7155
+       },
+       "squares": {
+        "end": 1323.3055,
+        "spread": 0.0003,
+        "put": 854.8406
+       },
+       "curvature": {
+        "end": 237.3832,
+        "spread": 0.0016,
+        "put": 185.9314
+       },
+       "half_volume_radius": {
+        "end": 688.4185,
+        "spread": 0.0336
+       }
+      },
+      "recovered_by": null
+     }
+    ]
+   },
+   "checks": [
+    {
+     "says": "K0 on another law and graph: nothing taken out, the same bytes",
+     "holds": true,
+     "cells": 2,
+     "words": [
+      [
+       "none_1",
+       250,
+       "restores",
+       0.0
+      ],
+      [
+       "none_1",
+       250,
+       "restores",
+       0.0
+      ]
+     ]
+    },
+    {
+     "says": "P1, the positive control, on the square torus it keeps whole at beta 2, does not restore 1 in 16 of its edges rewired in 250 sweeps at 1,024 or 4,096: 924 found none of 320 such chains came back to the torus's energy",
+     "holds": true,
+     "cells": 2,
+     "words": [
+      [
+       "scattered_16",
+       250,
+       "spreads",
+       43.332
+      ],
+      [
+       "scattered_16",
+       250,
+       "spreads",
+       145.664
+      ]
+     ]
+    },
+    {
+     "says": "the square torus P1 does not restore one edge in 16 rewired by the long arm either, read with the probes at the arm's end: on criterion 2's seeds its half-volume radius ended 267 and 592 seed spreads apart at 1,024 and 4,096",
+     "holds": true,
+     "cells": 2,
+     "words": [
+      [
+       "scattered_16",
+       2500,
+       "spreads",
+       502.706
+      ],
+      [
+       "scattered_16",
+       2500,
+       "spreads",
+       1323.306
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "holds": true
+}

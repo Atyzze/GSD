@@ -301,8 +301,9 @@ one command; the dex names each archived graph. **Made, 1052: the seed spread be
 (`tools/seed_spread.py`), and a pushed law scored at the sizes its push ran. **Made, 1053: the course of a run**, the
 twin starts' cheap metrics at each chunk's end, 2% to 5% of a run's engine time. **Made, 1054: healing of a law's own
 space built and priced** (`tools/own_space_healing.py`). **Made, 1055: 192 read on the operator's bundle of 14:38**
-(`docs/agent/STUDY_192_READING.md`). **Made, 1056: the class reader in shadow** (`tools/class_shadow.py`). **Next**:
-healing on the fleet, on the operator's answer.
+(`docs/agent/STUDY_192_READING.md`). **Made, 1056: the class reader in shadow** (`tools/class_shadow.py`). **Made,
+1057: healing with the probes read once** (criterion 3) and the own-space screen (`tools/own_space_screen.py`).
+**Next** (the operator, 17:49): what every class's central law must hold (1058), filled in by the folder (1059).
 
 **Made, 983: 971 to 982 repaired on the operator's four choices, and gated.** A confirmation counts what agreed, as
 970 counted it, and two records that disagree deny in either order; a dex is written in contract 3; the controller
