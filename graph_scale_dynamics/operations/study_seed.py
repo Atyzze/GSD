@@ -66,10 +66,12 @@ def read(path) -> dict:
                                 labels=[LC.upgraded(label, study) for label in region.get("labels") or []]))
     scoring.sort(key=lambda e: (-e["score"], int(e["campaign"]) if e["campaign"].isdigit() else 0,
                                 e["number"] or 0, e["law"]))
+    ranked = {e["law"] for e in scoring}
     return prior.bundle_seeding({"name": name_of(path), "kind": "study bundle", "built_utc": meta.get("built_utc"),
                                  "build": meta.get("build_number"), "study": study,
                                  "science": _dict(meta.get("science")), "specs": specs, "scoring": scoring,
-                                 "laws_only": [], "regions": regions, "codes": codes,
+                                 "laws_only": [law for law in specs if law not in ranked], "regions": regions,
+                                 "codes": codes,
                                  "sha256": hashlib.sha256(found[LAWS]).hexdigest()})
 
 
@@ -253,6 +255,18 @@ def refusal(state: dict | None, bundle: dict) -> str | None:
     return None
 
 
+OWN_DEX = ("{name} is a dex this folder wrote: its readings are this folder's own, so reading it in would read the "
+           "folder into itself")
+
+
+def own_dex(repo, bundle: dict) -> str | None:
+    from graph_scale_dynamics.operations import dex
+    here = dex.folder_id(repo)
+    if bundle.get("kind") != "dex" or not here or str(bundle.get("folder_id") or "") != here:
+        return None
+    return OWN_DEX.format(name=bundle["name"])
+
+
 @study_mutation
 def seed(repo, path, *, science: dict | None = None) -> dict:
     from graph_scale_dynamics.operations import focus
@@ -265,11 +279,12 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
     compared = science_contract.same(bundle["science"], ours)
     fed = bool(bundle.get("hand_fed"))
     carried = bool(compared["same"]) or fed
-    refused = refusal(state, bundle)
+    refused = refusal(state, bundle) or own_dex(repo, bundle)
     if refused:
         raise ValueError(refused)
     earlier = _record_of(state, bundle["name"])
-    if earlier is not None and earlier.get("laws") is not None and not selected(earlier):
+    if (earlier is not None and earlier.get("laws") is not None and not selected(earlier)
+            and earlier.get("sha256") in (None, bundle.get("sha256"))):
         return choose(repo, bundle["name"])
     try:
         campaign = seeded_campaign(repo, state["study"])
@@ -459,5 +474,5 @@ def choose(repo, name: str) -> dict:
     return dict({k: v for k, v in record.items() if k != "laws"}, regions_back=back, laws_standing=len(record["laws"]))
 
 
-__all__ = ["CONTRACT", "KIND", "bundles_let_go", "campaign_of", "choose", "hand_fed", "let_go", "name_of", "origin_of",
+__all__ = ["CONTRACT", "KIND", "OWN_DEX", "bundles_let_go", "own_dex", "campaign_of", "choose", "hand_fed", "let_go", "name_of", "origin_of",
            "read", "records", "refusal", "release", "seed", "seeded_campaign", "selected", "standing"]

@@ -4424,29 +4424,28 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
       seeded: { at: '2026-11-25T15:00:00Z', selected: false, let_go_utc: '2026-11-25T16:40:00Z', laws_recorded: true, laws_standing: 12, regions: [] } },
     { name: 'study_170_old.tar.zst', kind: 'archive', bytes: 1000, readable: true, bundle: 'study_170_old', study: '170', build: 790,
       built_utc: '2026-10-01T00:00:00Z', laws: 10, scoring: 1, regions: 0, science_same: false, science_differ: ['probes'], seeded: null },
-    { name: 'copying.tar.zst', kind: 'archive', bytes: 10, readable: false, why: 'ValueError: truncated' }] } });
+    { name: 'copying.tar.zst', kind: 'archive', bytes: 10, readable: false, why: 'ValueError: truncated' }],
+    reading: 'a dex or a study bundle put into this folder is read in by itself once it has stood unchanged one pass of the folder' } });
   map.render(page);
   const seedHtml = getElementById('mapSeed').innerHTML;
   for (const want of ['/data/projects/GSD/176/main/import', 'data-map-do=open_import', 'open the folder', 'copy the path',
-                      'study_174_2026-11-25T13-04-19Z.tar.zst', 'build 865', '172 MiB', '69 scoring laws of 10,058', 'data-map-do=synchronize',
+                      'study_174_2026-11-25T13-04-19Z.tar.zst', 'build 865', '172 MiB', '69 scoring laws of 10,058', '>taken</span>', '>waits a pass</span>', '>let go</span>',
                       'another science: laws only', 'not readable yet', 'still being copied?', 'in the map since 2026-11-25 15:14', '72 laws, zones GG#3',
                       'identical to study_174_2026-11-25T13-04-19Z: refused', 'let go 2026-11-25 17:40; its readings kept', '(not in the folder)',
-                      "merged with this folder's own laws into the dex it writes every hour"]) {
+                      'read in by itself once it has stood unchanged one pass of the folder']) {
     if (!seedHtml.includes(want)) throw new Error(`the Seeds panel lacks "${want}": ${seedHtml.slice(0, 300)}`);
   }
   const dexHtml = getElementById('mapDex').innerHTML;
-  for (const want of ['write the dex now', 'no dex written yet', 'id=mapRegisterDoing', 'merge dexes into one']) {
+  for (const want of ['write the dex now', 'no dex written yet', 'id=mapRegisterDoing']) {
     if (!dexHtml.includes(want)) throw new Error(`the dex's box lacks "${want}": ${dexHtml.slice(0, 300)}`);
   }
+  if (/merge dexes into one|map-merge-tick|data-map-do=merge/.test(dexHtml)) throw new Error('1070: the folder merges what it reads in by itself: no merge ticks');
   if (/write the dex now|Upload a dex or a study bundle here/.test(seedHtml)) throw new Error('1061: the import box holds the folder and its uploads alone: the dex is said in its own box, the how-to in the heading\u2019s line');
   if (/mapBundle|path\/to\//.test(seedHtml)) throw new Error('the Seeds panel still asks for a path');
-  const ticks = seedHtml.split('map-import-tick').length - 1;
-  if (ticks !== 4 || /data-import-name="study_170_old" disabled/.test(seedHtml)) throw new Error('a bundle of another science cannot be ticked for its laws alone');
+  if (/map-import-tick|type=checkbox|data-map-do=synchronize/.test(seedHtml)) throw new Error('1070: the import folder is read by itself, with no tick or button');
   const dexButton = { getAttribute: (k) => ({ 'data-map-do': 'dex' })[k] || null };
   if (JSON.stringify(map.bodyFor(dexButton)) !== JSON.stringify({ do: 'dex' })) throw new Error('the dex button sends nothing');
-  if (!/data-import-name="study_174_2026-11-25T13-04-19Z" checked/.test(seedHtml)) throw new Error('a bundle in the map is not ticked');
-  if (!/data-import-name="study_174_copy" disabled/.test(seedHtml)) throw new Error('a bundle identical to one in the map can be ticked');
-  if (/data-import-name="study_175_b" checked/.test(seedHtml) || /data-import-name="study_175_b" disabled/.test(seedHtml)) throw new Error('a bundle let go is not offered again');
+  if (!/<b class=warn>refused<\/b><\/td><td><code>study_174_copy.tar.zst/.test(seedHtml)) throw new Error('a bundle identical to one in the map is not said refused');
   if (/seeded so far/.test(seedHtml)) throw new Error('a bundle is one row, not a row and a line of what was seeded');
   const controls = getElementById('mapControls').innerHTML;
   if (!/<details class=map-settings/.test(controls) || / open>/.test(controls.split('<summary>')[0])) throw new Error('the focus\u2019s settings are not folded away');
@@ -4455,13 +4454,6 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
   }
   const open = { getAttribute: (k) => ({ 'data-map-do': 'open_import' })[k] || null };
   if (JSON.stringify(map.bodyFor(open)) !== JSON.stringify({ do: 'open_import' })) throw new Error('opening the folder sends nothing');
-  const sync = { getAttribute: (k) => ({ 'data-map-do': 'synchronize' })[k] || null };
-  if (JSON.stringify(map.bodyFor(sync)) !== JSON.stringify({ do: 'synchronize', ticked: [] })) throw new Error(JSON.stringify(map.bodyFor(sync)));
-  const said = map.doneNote({ do: 'synchronize' }, { read_in: [{ bundle: 'study_174_b', laws_added: 3, laws_standing: 40 }], let_go: [{ bundle: 'study_175_b' }],
-                                                  refused: [{ name: 'study_174_c', why: 'bundle study_174_c was read already' }] });
-  for (const want of ['read in study_174_b: 3 laws new, 40 standing on its scores', 'let go of study_175_b', 'refused study_174_c: bundle study_174_c was read already']) {
-    if (!said.includes(want)) throw new Error(`the note after synchronize lacks "${want}": ${said}`);
-  }
 });
 
 check('1026: the Dex page uploads a dex into the import folder and prices reading each dex again', () => {
@@ -4493,7 +4485,7 @@ check('1026: the Dex page uploads a dex into the import folder and prices readin
   const part = map.priceText(prior, { level: 16384, workers: 16, ratios: { by_n: { 64: 4.7, 256: 7.94, 1024: 2.61, 4096: 2.18 } } });
   if (!part.includes('N=16,384 by its record\u2019s seconds alone (no dex law run at that size here yet)')) throw new Error(`1027: a size not yet run here is said: ${part}`);
   const said = map.uploadDone({ name: 'dex_187_2026-12-06T21-43-59Z.tar.zst', bytes: 6153449, kind: 'dex', study: '187', build: 969, laws: 376, prior: 376 });
-  for (const want of ['uploaded dex_187_2026-12-06T21-43-59Z.tar.zst (5.9 MiB)', 'dex of study 187, build 969, 376 laws', '376 of them unverified prior, each run here again', 'read in at the next dex pass, within a minute']) {
+  for (const want of ['uploaded dex_187_2026-12-06T21-43-59Z.tar.zst (5.9 MiB)', 'dex of study 187, build 969, 376 laws', '376 of them unverified prior, each run here again', 'read in by itself within a minute or two']) {
     if (!said.includes(want)) throw new Error(`the note after an upload lacks "${want}": ${said}`);
   }
   const two = { phases: [{ key: 'check', title: 'dex_190: read in as recorded; dex_187: read in as unverified prior', done: 226, of: 482, run_here: 376, carried: 106,
@@ -5588,7 +5580,7 @@ check('1058: the register’s class table says what each class’s centre must h
   }
 });
 
-check('1029: the Dex page is the register: what it is doing, its classes with their centres and bounds, and the merge of the dexes ticked', () => {
+check('1029: the Dex page is the register: what it is doing, its classes with their centres and bounds (1070: no merge ticks)', () => {
   const map = sandbox.GSD_MAP;
   const centre = 'c1'.repeat(32);
   const dex = { path: '/data/191/export/dex_191_2026-12-09T16-00-00Z.tar.zst', utc: '2026-12-09T16:00:00Z', counts: { laws: 858 }, kept: {}, folder: '/data/191/export',
@@ -5610,23 +5602,11 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
   map.render(page);
   const html = registerHtml();
   for (const want of ['id=mapRegisterDoing', '<th>import</th>', 'dex_187_2026-12-06T21-43-59Z is being verified: 112 of 376', '<th>classing</th>', '118 of 120 laws read at N=16,384',
-                      '<th>export</th>', 'the last dex written', 'dex_191_2026-12-09T16-00-00Z.tar.zst', '<th>merge</th>', 'the last merged dex <code>dex_190_191_merged_2026-12-09T16-05-00Z.tar.zst</code>',
-                      '19 matched by their words', 'id=mapRegisterClasses', '1 classes in the last dex written', '49 laws in none', '<b>C3</b>', '<b>dark</b>: empty, random, square, triangular, cubic, fcc',
-                      '<b>kept</b>: bcc, tesseract', '4 of 5 within 0.1', 'the largest of its 2 signatures', 'edge_count + degree_anchor k=4, zero temperature', 'beta 2.000 to 3.000', 'swap 0.5000',
-                      'this folder’s newest dex <code>dex_191_2026-12-09T16-00-00Z.tar.zst</code>', 'data-merge-name="dex_190_2026-12-09T07-20-07Z.tar.zst"']) {
+                      '<th>export</th>', 'the last dex written', 'dex_191_2026-12-09T16-00-00Z.tar.zst', 'id=mapRegisterClasses', '1 classes in the last dex written', '49 laws in none', '<b>C3</b>', '<b>dark</b>: empty, random, square, triangular, cubic, fcc',
+                      '<b>kept</b>: bcc, tesseract', '4 of 5 within 0.1', 'the largest of its 2 signatures', 'edge_count + degree_anchor k=4, zero temperature', 'beta 2.000 to 3.000', 'swap 0.5000']) {
     if (!html.includes(want)) throw new Error(`the register lacks "${want}": ${html.slice(0, 3000)}`);
   }
-  if (!/data-map-do=merge disabled/.test(html) || !html.includes('merge the 1 ticked into one dex')) throw new Error(`one dex ticked cannot be merged: ${html.slice(html.indexOf('data-map-do=merge') - 40, html.indexOf('data-map-do=merge') + 200)}`);
-  map.mergeTicks['dex_190_2026-12-09T07-20-07Z.tar.zst'] = true;
-  map.render(page);
-  const two = registerHtml();
-  if (/data-map-do=merge disabled/.test(two) || !two.includes('merge the 2 ticked into one dex')) throw new Error('two dexes ticked are not offered to merge');
-  const body = map.bodyFor({ getAttribute: (k) => ({ 'data-map-do': 'merge' })[k] || null });
-  if (JSON.stringify(body) !== JSON.stringify({ do: 'merge', own: true, dexes: ['dex_190_2026-12-09T07-20-07Z.tar.zst'] })) throw new Error(`the merge sends ${JSON.stringify(body)}`);
-  map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { pressing: { parts: ['dex_191_2026-12-09T16-00-00Z', 'dex_190_2026-12-09T07-20-07Z'], started: Date.now() / 1000 - 12 } }) }));
-  const busy = registerHtml();
-  if (!busy.includes('id=mapMergePressing') || !busy.includes('merging…') || !busy.includes('pressing dex_191_2026-12-09T16-00-00Z + dex_190_2026-12-09T07-20-07Z')) throw new Error(`a merge under way is not said: ${busy.slice(0, 2000)}`);
-  map.mergeTicks['dex_190_2026-12-09T07-20-07Z.tar.zst'] = false;
+  if (/<th>merge<\/th>|data-merge-name|data-map-do=merge/.test(html)) throw new Error('1070: no merge ticks on the Dex page');
   map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { heals: [{ record: 'dex_187_2026-12-06T21-43-59Z', seeds: 7495, denied: 0, zero_temperature_longer_here: 30,
     by_size: { 64: { verified: 320, healed: 375, differs: 0, refused: 430, unread: 185 }, 65536: { verified: 0, healed: 0, differs: 0, refused: 0, unread: 793 } },
     unread: { level: 16384, seeds: 3, reasons: { 'above the size its law stopped at here': 0, 'above the size the read-in reads to': 793, 'beyond the seeds a read-in takes': 182, 'its law not run here': 3, 'to come': 0 },
@@ -5685,7 +5665,7 @@ check('1061: the Dex page opens on ten boxes: the dex in tiles, the import box a
   for (const want of ['id=mapDexTiles', '<b>375</b><span>zones</span><small>25 mapped, 4 not mapped, 84 parked, 262 of one reading</small>', '<b>582</b><span>laws</span>',
                       '<b>7,324</b><span>readings</span>', '2,102 run here</span>, 5,222 imported', '<b>324</b><span>zones verified here</span>', '<b>44</b><span>classes found</span><small>22 outcomes</small>',
                       'the last dex, a register of zones: <code>dex_192_2026-12-11T23-16-56Z.tar.zst</code>', 'write the dex now', '<summary>how it is written and kept</summary>',
-                      'kept: 24 of the last day, 7 daily, 1 monthly', 'it took archive', 'in <code>/data/192/export</code>', 'id=mapRegisterDoing', '<details class="dex-fold" id=mapMergeFold>', 'id=mapMerge']) {
+                      'kept: 24 of the last day, 7 daily, 1 monthly', 'it took archive', 'in <code>/data/192/export</code>', 'id=mapRegisterDoing']) {
     if (!dexBox.includes(want)) throw new Error(`1061: the dex's box lacks "${want}": ${dexBox.slice(0, 900)}`);
   }
   if (dexBox.indexOf('id=mapDexTiles') > dexBox.indexOf('write the dex now') || /holding 582 laws/.test(dexBox)) throw new Error('1061: the dex opens on its tiles, not on a sentence of every count');

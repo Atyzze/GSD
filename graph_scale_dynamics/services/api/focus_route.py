@@ -145,8 +145,6 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
         return {"ok": True, "did": do, **imports.open_folder(import_folder())}
     if do == "seed" and "bundles" in body:
         return {"ok": True, "did": do, **imports.seed(repo, import_folder(), body.get("bundles") or [])}
-    if do == "synchronize":
-        return {"ok": True, "did": do, **imports.synchronize(repo, import_folder(), body.get("ticked") or [])}
     if do == "verify_again":
         from graph_scale_dynamics.operations import register
         with mutation_lock(repo, focus.FLAG):

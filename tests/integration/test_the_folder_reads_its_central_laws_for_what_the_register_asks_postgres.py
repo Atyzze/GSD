@@ -75,7 +75,9 @@ def test_the_folder_puts_what_its_central_laws_owe_on_the_fleet_a_few_at_a_time_
     assert asked[W.KEY] == {"requirement": NEED["name"], "version": "test-1", "from": "blind-64-12"}
     assert {k: v for k, v in asked.items() if k != W.KEY} == json.loads(source)["execution"], (
         "the run is the law's own run again, so it gives the same end state to the bit")
-    assert jobs[0]["stage"].startswith("central_n64") and jobs[0]["requested_by"] == W.BY and jobs[0]["priority"] == 64
+    assert jobs[0]["stage"].startswith("central_healing_of_the_law_s_own_space_test_1_n64"), (
+        "1070: a central job is keyed by its requirement and version, so two on one seed are two jobs")
+    assert jobs[0]["requested_by"] == W.BY and jobs[0]["priority"] == 64
     assert found["owed"] == 2 and found["waits"] == 1 and found["waiting"][0]["n"] == 256, "256 waits on its runs"
     assert W.said(repo)["campaign"] == camp and len(found["queued_now"]) == 2
     again = W.tick(repo, blobs, force=True)

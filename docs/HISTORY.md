@@ -236,6 +236,8 @@ made; a time without a Z is the operator's local time.
 * **The register and healing next** (2026-12-11 10:28: "personally I feel the proper extendable register + healing
   probe are whats most important in the near term"; "compressing the dex as much as possible feels very important"):
   `docs/agent/PLAN_1049.md`, 1050 to 1057.
+* **1070 on GitHub** (2026-12-12, by the same rule): `build-1070`, as #109, on `main` if #108 is merged by then, else
+  on `build-1069`; its released tree with `import/README.md` beside it.
 * **1069 on GitHub** (2026-12-12, by the same rule). #106 and #107 were merged at 11:46Z, so `main` holds 1068. 1069
   goes up as `build-1069` on `main`, as #108:
   its released tree with `import/README.md` beside it, the one file of `main` an archive does not carry; from 1069

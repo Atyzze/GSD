@@ -23,9 +23,9 @@ def _run(ui_dir: Path) -> subprocess.CompletedProcess:
 
 
 @requires_node
-def test_the_dex_write_and_the_merge_draw_their_label_bar_words_and_button_side_by_side():
+def test_the_dex_write_draws_its_label_bar_words_and_button_side_by_side():
     result = _run(UI_DIR)
-    assert result.returncode == 0 and result.stdout.startswith("OK 2 progress rows"), (
+    assert result.returncode == 0 and result.stdout.startswith("OK 1 progress rows"), (
         result.stdout[-3000:] + result.stderr[-2000:])
 
 

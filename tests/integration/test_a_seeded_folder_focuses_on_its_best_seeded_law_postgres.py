@@ -78,7 +78,8 @@ def test_a_folder_seeded_from_a_bundle_focuses_on_its_best_seeded_law_at_its_nex
     try:
         _folder, bundle, best, next_, low = _three(tmp_path)
         record = study_seed.seed(repo, bundle, science=SCIENCE)
-        assert record["laws_standing"] == 2 and record["laws_added"] == 2
+        assert record["laws_standing"] == 2 and record["laws_added"] == 3, (
+            "1070: all its laws come in, the one that scored nothing too, each run here again")
         assert focus.best(repo, "176") and focus.load(repo)["current"] is None, "nothing scores in this folder yet"
         focus.step(repo, force=True)
         state = focus.load(repo)
@@ -123,13 +124,12 @@ def test_a_bundle_read_already_is_refused_with_its_reason_and_one_that_adds_noth
         assert list(rows) == ["study_174_2026-11-25T13-04-19Z"], "one row a bundle"
         listed = imports.listing(folder, seeded=focus.load(repo)["seeded"], ours=SCIENCE)["bundles"]
         assert [(b["bundle"], b["seeded"]["selected"]) for b in listed] == [("study_174_2026-11-25T13-04-19Z", True)]
-        done = imports.synchronize(repo, folder, ["study_174_2026-11-25T13-04-19Z"])
-        assert done["kept"] == ["study_174_2026-11-25T13-04-19Z"] and not done["read_in"] and not done["refused"]
+        assert imports.settle(repo, folder, steady=imports.stamps_of(folder)) == [], "a bundle taken stays taken"
     finally:
         repo.close()
 
 
-def test_a_bundle_unticked_and_synchronized_leaves_the_focus_and_the_map_its_readings_kept(isolated_postgres_schema,
+def test_a_bundle_taken_out_of_the_folder_leaves_the_focus_and_the_map_its_readings_kept(isolated_postgres_schema,
                                                                                             tmp_path, monkeypatch):
     from graph_scale_dynamics.operations import focus, imports, study_seed
     monkeypatch.setattr(study_seed, "_science_of_this_folder", lambda: SCIENCE)
@@ -137,13 +137,16 @@ def test_a_bundle_unticked_and_synchronized_leaves_the_focus_and_the_map_its_rea
     try:
         folder, bundle, best, next_, low = _three(tmp_path)
         name = "study_174_2026-11-25T13-04-19Z"
-        assert imports.synchronize(repo, folder, [name])["read_in"][0]["bundle"] == name
+        assert imports.settle(repo, folder, steady={}) == [], "a file is read once it has stood one pass unchanged"
+        assert imports.settle(repo, folder, steady=imports.stamps_of(folder))[0]["bundle"] == name
         focus.step(repo, force=True)
         state = focus.load(repo)
         seeded = study_seed.campaign_of(state)
         assert state["current"]["law"] == best and [r["name"] for r in state["regions"]] == ["Z3"]
-        done = imports.synchronize(repo, folder, [])
-        assert done["let_go"][0]["bundle"] == name and done["let_go"][0]["regions_off"] == ["Z3"]
+        aside = tmp_path / "aside"
+        shutil.move(str(bundle), str(aside))
+        done = imports.settle(repo, folder, steady={})
+        assert done[0]["let_go"] and done[0]["bundle"] == name and done[0]["regions_off"] == ["Z3"]
         state = focus.load(repo)
         assert state["regions"] == [] and next_ not in (state.get("region_of") or {}), "its regions off the map"
         assert state["current"] is None and best not in state["contenders"], "no longer focused on or taken deeper"
@@ -156,11 +159,12 @@ def test_a_bundle_unticked_and_synchronized_leaves_the_focus_and_the_map_its_rea
         assert {best, next_} <= held, "the readings already taken are kept: its laws stay in the seeded campaign"
         row = next(b for b in focus.reading(repo)["seeded"] if b["bundle"] == name)
         assert row["selected"] is False and row["let_go_utc"]
-        back = imports.synchronize(repo, folder, [name])
-        assert back["read_in"][0]["regions_back"] == ["Z3"]
+        shutil.move(str(aside), str(bundle))
+        back = imports.settle(repo, folder, steady=imports.stamps_of(folder))
+        assert back[0]["taken_again"] and back[0]["regions_back"] == ["Z3"]
         state = focus.load(repo)
         assert [r["name"] for r in state["regions"]] == ["Z3"] and best in {
-            e["candidate_id"] for e in focus.best(repo, "176")}, "ticked again, it is in the map again"
+            e["candidate_id"] for e in focus.best(repo, "176")}, "put back, it is in the map again"
     finally:
         repo.close()
 

@@ -8,7 +8,7 @@ from pathlib import Path
 from graph_scale_dynamics.db.control_documents import study_mutation
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-central-work-1"
+CONTRACT = "gsd-central-work-2"
 PART = "C"
 FLAG = "central_work"
 STAGE = "central"
@@ -73,12 +73,20 @@ def runs_of(repo, law: str, n: int, *, besides=()) -> list[dict]:
     return [found[seed] for seed in sorted(found)]
 
 
-def asked(repo, camp: str | None) -> set[tuple[str, int, int]]:
+def asked(repo, camp: str | None) -> set[tuple[str, str, str, int, int]]:
     if camp is None:
         return set()
-    return {(str(r["candidate_id"]), int(r["n"]), int(r["seed"])) for r in repo.conn.execute(
-        "SELECT candidate_id, n, seed FROM jobs WHERE campaign_id=? AND kind='simulate' AND status IN "
-        "('queued','leased')", (str(camp),)).fetchall()}
+    out = set()
+    for r in repo.conn.execute(
+            "SELECT candidate_id, n, seed, spec_json FROM jobs WHERE campaign_id=? AND kind='simulate' AND status IN "
+            "('queued','leased')", (str(camp),)).fetchall():
+        try:
+            mine = (json.loads(r["spec_json"] or "{}").get("execution") or {}).get(KEY) or {}
+        except (TypeError, ValueError):
+            mine = {}
+        out.add((str(mine.get("requirement")), str(mine.get("version")), str(r["candidate_id"]), int(r["n"]),
+                 int(r["seed"])))
+    return out
 
 
 def owed(repo, store, laws: list[dict], needs: list[dict], camp: str | None) -> tuple[list[dict], list[dict]]:
@@ -108,7 +116,7 @@ def owed(repo, store, laws: list[dict], needs: list[dict], camp: str | None) -> 
                     out.append({"requirement": need["name"], "version": need["version"], "law": law["law"],
                                 "class": law.get("class"), "number": law.get("number"), "n": n, "seed": seed,
                                 "from": run["job_id"], "spec_json": run["spec_json"], "artifact": run["result_artifact"],
-                                "under_way": (law["law"], n, seed) in under_way,
+                                "under_way": (need["name"], need["version"], law["law"], n, seed) in under_way,
                                 "outdated": seed in set(cell.get("outdated") or [])})
     out.sort(key=lambda one: (one["n"], one.get("number") if one.get("number") is not None else 10 ** 9, one["seed"]))
     return out, waits
@@ -146,7 +154,9 @@ def enqueue(repo, camp: str, one: dict, *, expect: dict | None = None) -> bool:
         "requirement": one["requirement"], "version": one["version"], "from": one["from"],
         **({"expect": dict(expect)} if expect else {})}})
     multiplier = int(execution.get("sweeps_multiplier") or 1)
-    stage = f"{STAGE}_n{int(one['n'])}" + ("" if multiplier == 1 else f"_x{multiplier}")
+    from graph_scale_dynamics.artifact_store import central_store as C
+    stage = (f"{STAGE}_{C.slug(one['requirement'])}_{C.slug(one['version'])}_n{int(one['n'])}"
+             + ("" if multiplier == 1 else f"_x{multiplier}"))
     job_id = make_job_id(camp, one["law"], JobKind.SIMULATE.value, stage, int(one["n"]), int(one["seed"]), 0,
                          ENGINE_VERSION)
     spec = dict(source, execution=execution, engine_version=ENGINE_VERSION)

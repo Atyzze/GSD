@@ -82,9 +82,10 @@ def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
     noted = hosts.note(repo) if hosts.due(repo) and focus.load(repo) is not None else None
     if noted is not None:
         log.write("host_noted", host=noted["id"], cpu=str(noted["host"].get("cpu"))[:120])
-    for found in dex.absorb(repo, root / imports.FOLDER):
-        log.write("dex_read_in", bundle=str(found.get("bundle"))[:80], laws=found.get("laws_added"),
-                  standing=found.get("laws_standing"), refused=found.get("refused"))
+    for found in imports.settle(repo, root / imports.FOLDER):
+        did = next((word for word in ("let_go", "replaced", "taken_again") if found.get(word)), "read_in")
+        log.write("import_settled", did=did, bundle=str(found.get("bundle"))[:80], laws=found.get("laws_added"),
+                  standing=found.get("laws_standing"), refused=found.get("refused"), scan=found.get("scan"))
     checked = dex_check.keep(repo, root, blobs=blobs)
     if checked and (checked["checked"] or checked["chosen"] or checked["none"]):
         log.write("dex_checked", checked=checked["checked"], owed=checked["owed"], zone=checked["chosen"],
