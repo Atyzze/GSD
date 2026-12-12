@@ -1948,6 +1948,10 @@ the held laws that read otherwise (misses) and the 4,096 words only held laws sh
 readings (`dex_groups.readings_by_law`, `schemes.conditions` at each size), `rows_of_bundle` every law of a bundle
 (`class_prediction.words_of_bundle`, `tables/runs.ndjson.gz`). `dex._write_folder` keeps it in `dex_written`
 (`dex.early_gate_of`), drawn by the register panel (`earlyGateBlock`). Measured only: nothing the fleet runs reads it.
+**The dex's keys** (1074, `early_gate.dex_reading`, `gsd-dex-gates-1`) are read through the same `replay`, a key's
+target its own (`target_of`: the twin key judges the twin starts' words alone) and a key acting only where its
+pattern foretells quiet twins (`acts_on`); they are not among `KEYS`, so the early gate a dex writes and E7 keep their
+settings, and only `tools/early_gate.py` reads them, against `study_193_dex_gates_criterion.json`.
 **Every dex in contract 4; the heal said whole** (1031). `dex.write` writes `dex.WRITTEN_AS` (`gsd-dex-4`, the
 rooted 3 with each start's table, 1021) unless a contract is named, so a folder's dex at every write and every press
 carry each start's verdict; every reader took contract 4 since 1021. `dex.healed_at_write` reads the read-in's bounds

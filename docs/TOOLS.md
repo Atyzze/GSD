@@ -712,7 +712,17 @@ order; it says how much sooner the laws let on are read and that every law is re
 2,595 laws queued last (2% of 201 core-hours), the rest read a median 0.9% of the hours sooner, 36% of them read by
 half the hours either way: in 191, deferring buys almost nothing.
 
+Since 1074 it also reads **the dex's keys** (`early_gate.dex_reading`, `gsd-dex-gates-1`), apart from the early gate
+the dex writes: the twins at 1024 (the twin starts' words at 1,024 as the pattern, judged on those two words at 4,096,
+acting only on a pattern that foretells empty or dark twins), each held law whose twin grew counted (`held_grew`),
+and for a dex the rule on paper that a law penalising induced squares keeps the triangular lattice (`paper_rule`). With
+`--criterion` (by default `study_193_dex_gates_criterion.json`) it says G1 to G3, and `--leave-out <dex>` judges them
+only on laws that dex does not hold. On the final dex of 192: of 341 laws, the twin key at 50 laws and 98% would hold
+116 and spare 55% of the hours at 4,096 and above, none of them grown; 120 of 122 laws that penalise induced squares
+keep triangular.
+
     python3 tools/early_gate.py <bundle folder or dex>... [--json <file>]   # minutes on 190's bundle (2,936 laws), 12 s on dex 191
+    python3 tools/early_gate.py <193's bundle> <its dex> --leave-out <dex 192>   # 193's dex gates, G1 to G3
 
 ## tools/class_reading.py
 

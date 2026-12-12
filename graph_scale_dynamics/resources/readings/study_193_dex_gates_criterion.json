@@ -1,0 +1,37 @@
+{
+ "bars": {
+  "G1": {
+   "agree": 0.98,
+   "held_at_least": 0.2,
+   "hits": 50,
+   "key": "the twins at 1024",
+   "least_laws": 300
+  },
+  "G2": {
+   "agree": 0.98,
+   "grew_at_most": 0.01,
+   "hits": 50,
+   "key": "the twins at 1024",
+   "least_laws": 300
+  },
+  "G3": {
+   "kept_at_least": 0.85,
+   "kind": "paper",
+   "least_laws": 20
+  }
+ },
+ "committed_before": "any bundle or dex of study 193 was read: 193 started on the host on 2026-12-12 at about 21:25Z with dex_192_2026-12-12T20-50-24Z alone in its import folder, and this criterion is made on that dex alone",
+ "committed_utc": "2026-12-12T21:43:38Z",
+ "contract": "gsd-dex-gates-criterion-1",
+ "measured_on": "dex_192_2026-12-12T20-50-24Z by tools/early_gate.py on build 1074: of 341 laws read at N=1,024 and 4,096, the twins at 1024 at 50 laws and 98% alike would hold 116 (34%) and spare 55% of the hours at 4,096 and above; 3 of them read otherwise there, each the random start dark at 1,024 and empty at 4,096, and none grew; at 20 laws and 97% it would hold 194 (57%) and none grew; of 122 classed laws whose energy penalises induced squares, 120 keep the triangular lattice, 120 of its 125 keepers",
+ "not_predicted": "what the twin key spares in 193's hours (193's floor changes the hours at 4,096 and above); the lattice starts of a held law; anything at N=16,384",
+ "predictions": {
+  "G1": "on study 193's laws read at N=1,024 and 4,096 that the dex of 192 does not hold, the twins at 1024 at 50 laws a pattern and 98% alike would hold at least 20% of them; judged from 300 laws",
+  "G2": "of the laws it would hold, at most 1% grow from empty or random at 4,096 (either twin reads anything but empty or dark there); judged from 300 laws",
+  "G3": "of 193's classed laws that the dex of 192 does not hold, those whose energy penalises induced squares keep the triangular lattice in at least 85% of cases; judged from 20 such laws"
+ },
+ "question": "the operator, 2026-12-12 22:09: the dex needs its laws and classes \"reduced and maximally absorbed/turned into new gates for the blind draw\"; two rules the final dex of 192 suggests, committed before 193's laws are read on them, judged only on laws that dex does not hold",
+ "read_on": "python3 tools/early_gate.py <193's bundle folder> <193's folder's dex> --leave-out dex_192_2026-12-12T20-50-24Z.tar.zst: G1 and G2 on the bundle, G3 on the dex",
+ "study": "193",
+ "what_follows": "G1 and G2 held: the twin key is offered for 194's design as a gate with a let-through, and whether a law that only keeps a lattice it was given may be held there stays the operator's to say, since the key holds every such keeper; G2 failed: the key is not used, and the laws that grew are named. G3 held: a law that penalises induced squares is offered as a triangular keeper on paper; failed, the rule is dropped"
+}
