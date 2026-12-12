@@ -13,7 +13,8 @@ SAID = ("a seed the operator presses for runs before any other: the first free w
         "the zone search gives its slot up within seconds, its seed saved; a run of the law first on the push list "
         "gives its slot up only when the operator said it may. A run of the zone in hand comes next the same way: "
         "the blind ladder runs on every worker the zone leaves free, and gives its newest runs back, seeds saved, when "
-        "a zone's run waits and no worker is free")
+        "a zone's run waits and no worker is free; a run its zone set behind, of a law it left, is no zone's run: it "
+        "waits after the blind draw and takes no slot from it")
 PRESSED_SQL = f"requested_by LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 NOT_PRESSED_SQL = f"COALESCE(requested_by,'') NOT LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 
@@ -24,13 +25,20 @@ def is_pressed(job: dict | None) -> bool:
 
 def waiting(repo, *, older_than: float = 0.0, campaigns: tuple[str, ...] | None = None) -> list[dict]:
     from datetime import datetime, timedelta, timezone
+    from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
+    from graph_scale_dynamics.scheduling.work_groups import BEHIND
     since = (datetime.now(timezone.utc) - timedelta(seconds=float(older_than))).strftime("%Y-%m-%dT%H:%M:%SZ")
-    which = PRESSED_SQL if campaigns is None else (
-        f"{NOT_PRESSED_SQL} AND campaign_id IN ({','.join('?' for _ in campaigns) or 'NULL'})")
+    which = PRESSED_SQL.replace("requested_by", "j.requested_by") if campaigns is None else (
+        f"{NOT_PRESSED_SQL.replace('requested_by', 'j.requested_by')} AND j.priority<{int(BEHIND)} "
+        f"AND j.campaign_id IN ({','.join('?' for _ in campaigns) or 'NULL'})")
     found = repo.conn.execute(
-        "SELECT job_id, campaign_id, candidate_id, n, seed, requested_by, created_utc FROM jobs WHERE kind='simulate' "
-        f"AND status='queued' AND {which} AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) "
-        "AND created_utc<=? ORDER BY created_utc DESC, n, seed, job_id", (*(campaigns or ()), utc_now(), since))
+        "SELECT j.job_id, j.campaign_id, j.candidate_id, j.n, j.seed, j.requested_by, j.created_utc FROM jobs j "
+        "JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON "
+        "cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.kind='simulate' AND j.status='queued' "
+        f"AND c.status='active' AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')} "
+        f"AND {which} AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND j.created_utc<=? "
+        "ORDER BY j.created_utc DESC, j.n, j.seed, j.job_id",
+        (*TERMINAL_STATES, *(campaigns or ()), utc_now(), since))
     fetch = getattr(found, "fetchall", None)
     return [dict(row) for row in fetch()] if callable(fetch) else []
 

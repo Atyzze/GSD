@@ -44,6 +44,16 @@ def kind_of(spec: dict | None) -> str:
     return BLIND
 
 
+def waiting_in(repo) -> set[str]:
+    conn = getattr(repo, "conn", None)
+    if conn is None:
+        return set()
+    found = conn.execute(
+        "SELECT DISTINCT campaign_id FROM jobs WHERE kind='simulate' AND status IN ('queued','leased') "
+        "UNION SELECT DISTINCT campaign_id FROM analysis_queue WHERE status IN ('queued','leased')").fetchall()
+    return {str(row["campaign_id"]) for row in found}
+
+
 def compute(repo, state: dict | None) -> dict | None:
     from graph_scale_dynamics.operations import push, push_ladder, push_reach
     if not state or state.get("stopped"):
@@ -55,20 +65,24 @@ def compute(repo, state: dict | None) -> dict | None:
     why = zone_work(state)
     beside = ZONE if why is not None else BLIND
     zone = by[ZONE] if why is not None else []
+    waiting = waiting_in(repo) if why is None else set()
+    held = [c for c in by[ZONE] if c in waiting]
+    also = (f"; the runs left queued in {len(held)} zone campaign{'' if len(held) == 1 else 's'} are served "
+            f"before the blind ladder" if held else "")
     first = push.ahead(state, {})
     if first is not None:
         camp = str(push_ladder.campaign(repo, state))
         label = (state["contenders"].get(first) or {}).get("label") or first[:12]
         side = [str(law) for law in state.get(push_ladder.SIDE) or [] if str(law) != str(first)]
         kept = push_reach.level_of(state, first)
-        return {"mode": PUSH, "campaigns": [camp] + [c for c in zone + by[BLIND] if c != camp],
+        return {"mode": PUSH, "campaigns": [camp] + [c for c in zone + held + by[BLIND] if c != camp],
                 "laws": [first] + side, "beside": beside, "first": [c for c in zone if c != camp],
                 "side_to": push_ladder.side_to(state), "room": kept,
                 "why": f"{label} is first on the push list{'' if kept == push_reach.BOTH else ', with ' + push_reach.KEEPS[kept]}"
-                       f"; {NAMES[beside]} runs beside it on what the push leaves free"}
+                       f"; {NAMES[beside]} runs beside it on what the push leaves free{also}"}
     if why is not None:
         return {"mode": ZONE, "campaigns": zone + by[BLIND], "first": zone, "beside": BLIND, "laws": [], "why": why}
-    return {"mode": BLIND, "campaigns": by[BLIND], "laws": [], "why": "no law is pushed and no zone has work"}
+    return {"mode": BLIND, "campaigns": held + by[BLIND], "laws": [], "why": f"no law is pushed and no zone has work{also}"}
 
 
 def first_campaigns(mode: dict | None) -> tuple[str, ...]:
@@ -137,4 +151,4 @@ def pushing(repo) -> dict | None:
 
 
 __all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PUSH", "ZONE", "compute", "first_campaigns", "here", "keep",
-           "kind_of", "push_campaign", "pushed_may_run", "pushing", "side_to", "zone_beside", "zone_work"]
+           "kind_of", "push_campaign", "pushed_may_run", "pushing", "side_to", "waiting_in", "zone_beside", "zone_work"]

@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
+
+
+def _design(study: str = "193") -> dict:
+    return json.loads((READINGS / f"study_{study}_design.json").read_text(encoding="utf-8"))
+
+
+def test_193_is_192_s_blind_draw_on_new_laws_with_one_thing_changed_the_run_length():
+    from graph_scale_dynamics.operations import study_design as SD
+    design, before = _design(), _design("192")
+    for same in ("axes", "starts", "engine", "starts_reading", "terms_left_out", "groups", "focus_plan", "campaigns",
+                 "law_budget", "focus", "finds"):
+        assert design[same] == before[same], same
+    assert design["ladder"]["budgets"] == before["ladder"]["budgets"] and design["ladder"]["first_seed"] == 15
+    assert {k: v for k, v in design["limits"].items() if k != "run_length_floor_from"} == before["limits"]
+    assert design["limits"]["run_length_floor_from"] == 1024
+    earlier = {seed for path in READINGS.glob("study_*_design.json") if path.name != "study_193_design.json"
+               for seed in json.loads(path.read_text(encoding="utf-8")).get("search_seeds") or []}
+    assert len(set(design["search_seeds"])) == 4 and not set(design["search_seeds"]) & earlier, "new laws, drawn"
+    assert SD.verify_level(design) == 16384 and SD.dex_entry(design)["verified_first"]
+    assert "dex_192_2026-12-11T23-53-06Z" in design["decided"]["dex"]
+    assert "acts nowhere in 193" in design["decided"]["rest"], "decision 3: recorded only until R3 is read"
+    assert "three seeds everywhere" in design["decided"]["seeds_per_law"], "decision 4: one change at a time"
+
+
+def test_every_campaign_193_makes_arms_the_floor_from_1024_and_192_s_arm_none():
+    from graph_scale_dynamics.operations import campaign_control as control
+    from graph_scale_dynamics.operations import study_design as SD
+    from graph_scale_dynamics.scheduling import run_length_floor as F
+    from graph_scale_dynamics.scheduling.campaign import validate_campaign
+    for study, armed in (("193", 1024), ("192", None)):
+        design = SD.design_for(ROOT, study)
+        for index, entry in enumerate(design["campaigns"]):
+            spec = SD.campaign_spec(design, control.shipped_spec(), entry, index)
+            assert validate_campaign(spec) == [] and F.armed_from(spec) == armed, (study, index)
+
+
+def test_its_criterion_was_committed_on_its_design_and_names_how_each_bar_is_read():
+    criterion = json.loads((READINGS / "study_193_criterion.json").read_text(encoding="utf-8"))
+    assert criterion["design_sha256"] == hashlib.sha256((READINGS / "study_193_design.json").read_bytes()).hexdigest()
+    assert set(criterion["predictions"]) == {"R1", "R2", "R3", "R4", "R5", "R6", "R7"}
+    assert "tools/study_193_reading.py" in criterion["read_on"]
+    studies = {entry["id"]: entry for entry in json.loads((READINGS / "studies.json").read_text())["studies"]}
+    assert studies["193"]["design"].endswith("study_193_design.json")
+    assert studies["193"]["criterion"].endswith("study_193_criterion.json")
+
+
+def _chain(law, n, start, seed, moves, **more):
+    return dict({"candidate_id": law, "n": n, "chain": start, "seed": seed, "moves": moves * n, "ran": True,
+                 "ended_at_cap": False, "seed_ended": "completed", "final_edges": n, "final_mean_degree": 2.0,
+                 "certified": True, "held_back": False}, **more)
+
+
+def test_r1_counts_a_size_run_shorter_than_a_smaller_one_and_leaves_out_what_the_floor_allows():
+    from tools import study_193_reading as R
+    law = "a" * 64
+    held = [_chain(law, 1024, "empty", 1, 1920), _chain(law, 4096, "empty", 1, 1920)]
+    assert R.r1(held)["holds"] is True
+    short = held + [_chain(law, 16384, "empty", 1, 960)]
+    found = R.r1(short)
+    assert found["holds"] is False and found["under"][0]["n"] == 16384 and found["under"][0]["floor"] == 1920
+    allowed = held + [_chain(law, 16384, "empty", 1, 960, seed_ended="budget")]
+    assert R.r1(allowed)["holds"] is True, "a seed its budget ended is under its floor by the floor's own rule"
+    assert R.r1([_chain(law, 256, "empty", 1, 4000)])["holds"] is None
+
+
+def test_r2_reads_the_rings_as_the_budget_the_size_or_neither():
+    from tools import study_193_reading as R
+    law = R.RINGS + "0" * 56
+    rings = lambda extra, degree: [_chain(law, R.RINGS_N, "empty", s, 1920, final_edges=R.RINGS_N + extra,
+                                          final_mean_degree=degree) for s in (12, 13, 14)]
+    assert R.r2(rings(10, 2.0003))["holds"] is True
+    assert R.r2(rings(56, 2.0017))["holds"] is False, "192's 56.1 at 240 moves a node is the size"
+    assert R.r2(rings(25, 2.0008))["holds"] is None and R.r2([])["holds"] is None
+
+
+def test_r5_is_judged_only_where_the_lead_was_pressed_to_a_million():
+    from tools import study_193_reading as R
+    law = R.LEAD + "0" * 56
+    read = lambda n, d_b: {"candidate_id": law, "n": n, "start": R.LEAD_START, "d_b": d_b}
+    assert R.r5([read(262144, 2.0)])["holds"] is None
+    assert R.r5([read(262144, 2.0), read(R.LEAD_N, 2.03)])["holds"] is True
+    assert R.r5([read(262144, 2.0), read(R.LEAD_N, 2.2)])["holds"] is False

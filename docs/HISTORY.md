@@ -176,6 +176,23 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **A roadmap is confirmed before its first build** (2026-12-12 02:58: "thought I would have wanted confirmation of the
+  proposed road map before beginning, for in the future round"; and, of `docs/agent/PLAN_1061.md`: "keep going until
+  you reach the handover built i guess"): a new plan of builds is put to the operator and begins only at their word;
+  1061 to 1070 go on at this one.
+* **The Dex page is twice Home's boxes** (2026-12-12 00:56: "the dex page needs to be simplified, it is way too many
+  long tables, bring it back down to home-page in terms of boxes and then double it to visually allow for extra
+  complexity yes but not whatever bloated mess it has become now"): 1061, ten boxes (`docs/agent/DEX_PAGE.md`).
+* **Ten builds to a handover at 1070, and study 193** (2026-12-12 00:56: "it is time to design study 193 as well, 192
+  has seen enough builds to warrant it"; "a roadmap for the coming next 10 builds with the last one 1070 being the
+  handover build for the next agent cold context"): `docs/agent/PLAN_1061.md`, `docs/agent/STUDY_193_DESIGN.md`.
+* **A page says what is so of a seed** (2026-12-12 01:04, of a pushed law: "this says the seeds are under way but if I
+  look on the homepage, no theyre not ... this issue should be resolved in the first build or two"): 1061, queued and
+  running said apart, and the two ways a pushed law's seeds stood unserved mended.
+* **The chunks are the doubling test, and the dex should say so** (2026-12-12 01:04: "isnt that already what weve been
+  doing with the chunks the entire time so that we can infer its finished or not? how can we settle this question for
+  good in the future? the dex data alone should be able to confirm that"): the reading at 1061
+  (`tools/doubling_reading.py`), the verdict in the dex at 1063, its test R3 of study 193.
 * **The plan from 1049, all as advised** (2026-12-11 11:26: "all as advised, now make the builds please :)"): the six
   decisions of `docs/agent/PLAN_1049.md`; 1049 to 1060 made in order, the transfers at 1052 and 1056.
 * **Every page shows times in the browser's zone** (2026-12-11 10:28: "only the CLI/backend uses UTC/Zulu, the GUI
@@ -2663,7 +2680,6 @@ made; a time without a Z is the operator's local time.
   behind it with nothing ahead, `build-855`'s one commit on `main` as 856), so `main` alone can stand; the session's
   proxy refused to delete a branch, by the API and by git, and the 99 wait for the operator on GitHub. #99's pages had
   said they were gone; #100 corrected them.
-
 * **Eight builds, the ninth a handover** (2026-12-07 09:27, with the archive of 996): "next builds please and before
   you start building, give me a roadmap of the coming 8 builds, aim for the 9th build to be a handover to the next
   clean agent context". The roadmap went first; 997 to 1004, 1005 the handover (`docs/agent/PLAN_997.md`).

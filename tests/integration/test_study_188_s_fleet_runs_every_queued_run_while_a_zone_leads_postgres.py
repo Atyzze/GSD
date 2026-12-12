@@ -51,3 +51,34 @@ def test_a_zone_in_focus_with_nothing_to_run_leaves_every_worker_to_the_blind_la
     repo.conn.execute("DELETE FROM attempts WHERE job_id=?", (runs[2]["job_id"],))
     assert W.claim_simulation_for_owner(repo, "executor-2-2")["job_id"] == waits, (
         "the freed worker takes the zone's run before the blind run it gave way for")
+
+
+def test_a_zone_s_run_set_behind_takes_no_slot_from_the_blind_ladder(folder, monkeypatch):
+    from graph_scale_dynamics.operations import modes, study_map
+    from graph_scale_dynamics.scheduling import pressed, worker_count
+    from graph_scale_dynamics.scheduling.work_groups import BEHIND
+    repo, W, focus, camps, laws = folder
+    focus.step(repo, force=True)
+    scored = [{"candidate_id": laws["focus"], "campaign": camps["focus"], "score": 1, "graph": 1,
+               "label": "S188-C4-G1090"}]
+    monkeypatch.setattr(focus, "best", lambda repo, study, state=None: [dict(e) for e in scored])
+    focus.step(repo, force=True)
+    zone = str(focus.load(repo)["campaigns"][focus.NEIGHBOURS])
+    assert zone in modes.here(repo)["first"]
+    queued = {_job(repo, camps["blind"], laws["blind"], 64, seed=seed) for seed in range(4)}
+    repo.set_flag(worker_count.FLAG, "3")
+    taken = [W.claim_simulation_for_owner(repo, f"executor-{i}-1") for i in range(3)]
+    runs = [_started(repo, job, at) for job, at in zip(taken, ("2026-12-07T10:16:00Z", "2026-12-07T10:17:00Z",
+                                                                "2026-12-07T10:18:00Z"), strict=True)]
+    left = study_map._insert(repo, zone, _law(0.3))
+    behind = _job(repo, zone, left, 16384)
+    repo.conn.execute("UPDATE jobs SET created_utc='2026-12-07T10:19:00Z', priority=priority+? WHERE job_id=?",
+                      (BEHIND, behind))
+    assert {pressed.room_reason(repo, job) for job in runs} == {None}, (
+        "1065: 42,326 blind runs gave their slot in eight hours of 192, a median 2.8 s after they began, and each "
+        "freed worker took the blind draw again: a run its zone set behind waits after the blind draw, so no run "
+        "gives its slot for it")
+    repo.conn.execute("UPDATE jobs SET status='queued', lease_owner=NULL WHERE job_id=?", (runs[2]["job_id"],))
+    repo.conn.execute("DELETE FROM attempts WHERE job_id=?", (runs[2]["job_id"],))
+    again = W.claim_simulation_for_owner(repo, "executor-2-2")["job_id"]
+    assert again in queued and again != behind, "what a freed worker takes is the blind draw, as the room was owed"

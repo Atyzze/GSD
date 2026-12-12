@@ -402,11 +402,26 @@ def waits_of(state: dict | None, law: str) -> str | None:
     return (((state or {}).get(WAITS) or {}).get(str(law)) or {}).get("why")
 
 
+def waits_since(state: dict | None, law: str) -> str | None:
+    return (((state or {}).get(WAITS) or {}).get(str(law)) or {}).get("since")
+
+
 def _waits(state: dict, law: str, words: str) -> None:
     held = state.setdefault(WAITS, {})
     if (held.get(str(law)) or {}).get("why") != words:
         held[str(law)] = {"why": words, "since": utc_now()}
     return None
+
+
+def seeds_said(found: dict[int, dict], sizes: list[int], kept: dict[int, list[dict]] | None, where: str) -> str:
+    queued = sum(int(found[n]["queued"]) for n in sizes)
+    leased = sum(int(found[n]["leased"]) for n in sizes)
+    if leased:
+        return f"its seeds {where} are under way: {leased} running" + (f", {queued} queued" if queued else "")
+    held = sorted({str(seed["campaign"]) for n in sizes for seed in (kept or {}).get(n) or []
+                   if str(seed.get("status") or "done") == "queued"}, key=lambda c: (len(c), c))
+    return (f"its {queued} seed{'' if queued == 1 else 's'} {where} {'is' if queued == 1 else 'are'} queued"
+            f"{' in campaign ' + ', '.join(held) if held else ''}, none running yet")
 
 
 def _going(state: dict, law: str, found: dict) -> dict:
@@ -437,8 +452,9 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     short = next((n for n in ladder if top is not None and n <= top and found.get(n, {}).get("kept")
                   and found[n]["done"] + found[n]["queued"] + found[n]["leased"] < SEEDS), None)
     if short is not None:
-        if any(r["queued"] or r["leased"] for size, r in found.items() if size < short):
-            return _waits(state, first, f"its seeds below N={short:,} are under way")
+        below = sorted(size for size, r in found.items() if size < short and (r["queued"] or r["leased"]))
+        if below:
+            return _waits(state, first, seeds_said(found, below, kept, f"below N={short:,}"))
         missing = SEEDS - found[short]["done"] - found[short]["queued"] - found[short]["leased"]
         _queue(repo, camp, first, short, missing, besides=found[short].get("kept_seeds") or ())
         return _going(state, first, {"law": first, "queued": short, "seeds": missing, "kept": found[short]["kept"]})
@@ -457,11 +473,11 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
                     first_chunks.past_words(n, past[n]), repo=repo, campaign_id=camp)
     if found[top]["done"] < 1:
         if found[top]["queued"] or found[top]["leased"]:
-            return _waits(state, first, f"its seeds at N={top:,} are under way")
+            return _waits(state, first, seeds_said(found, [top], kept, f"at N={top:,}"))
         return _end(state, first, entry, "failed", max((n for n, r in found.items() if r["done"]), default=None),
                     f"every seed of N={top:,} failed", repo=repo, campaign_id=camp)
     if found[top]["queued"] or found[top]["leased"]:
-        return _waits(state, first, f"its seeds at N={top:,} are under way")
+        return _waits(state, first, seeds_said(found, [top], kept, f"at N={top:,}"))
     reading = read_at(repo, camp, first, top, kept)
     if reading["state"] == UNREAD:
         return _waits(state, first, f"N={top:,} is not read yet where its seeds ran (campaign {reading['campaign']})")

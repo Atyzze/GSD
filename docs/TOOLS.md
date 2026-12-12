@@ -566,6 +566,35 @@ from 1,024 on (d_s 1.01 of it at 1,024, 0.91 at 16,384). 50 s.
 
     python3 tools/seed_spread.py <unpacked bundle> [--certified] [--json <file>] [--rows <spreads.ndjson.gz>]
 
+## tools/doubling_reading.py
+
+A run's last doubling read from its course (1061, `gsd-doubling-reading-1`; `docs/roadmap/measurements/rest_read_on_the_last_doubling.md`):
+a chunk ends where the run's length has doubled, so a chain's last two course points are the run at half its moves and
+at its end. For every cell (a law at a size from one start, three seeds or more, each certified and off the cap, the
+course ending on an exact doubling at the chain's own end): frozen (not one edge changed in any seed), every seed
+moved the same way, the mean degree moved past twice its seeds' error, and the doubling before where it is on record;
+by size with the median moves a node; and for each probe read at both ends of the doubling from 1,024 nodes, the
+cells that moved past their seeds and by more than 0.1. It names the cells that moved most by law. Recorded only, no
+vote: a cell that moved is not shown not at rest, it is shown to have been moving until its end. On the bundle of
+2026-12-11T23:40:06Z: 890 cells of 386 laws, 230 frozen, 472 the same way, 455 past their seeds. 25 s. Since 1063 the
+rule lives in `graph_scale_dynamics/observability/doubling.py` and the tool reads a dex too, whose chain rows carry
+their course from 1063 (a dex written before says it holds none).
+
+    python3 tools/doubling_reading.py <unpacked bundle, or a dex from 1063> [--json <file>]
+
+## tools/repeat_reading.py
+
+Which repeat readings of a dex are repeats (1065, `gsd-repeat-reading-1`): a law at a size read more than once
+(another campaign, another folder) repeats only where both readings read the same seeds whose chains ran the same
+moves. For every such cell whose readings differ it says why: another number of seeds, other seeds or starts, the same
+seeds run to another length, a reading with no chain in the dex, or the same moves read otherwise, which is what does
+not reproduce. A chain is counted in every folder the dex saw it in (`again`). It also counts the chains that ran with
+no time recorded, by campaign and size. On the dex of 2026-12-11T23:53:06Z: 2,205 cells read more than once, 1,007
+read otherwise (250 laws): 896 another number of seeds, 85 other seeds or starts, 8 another run length, 18 with no
+chain, none the same moves read otherwise; 4,456 of 95,670 chains that ran had no time. 40 s.
+
+    python3 tools/repeat_reading.py <dex> [--json <file>]
+
 ## tools/class_shadow.py
 
 The class reader in shadow (1056, `graph_scale_dynamics/research/class_shadow.py`, `gsd-class-shadow-1`): a start the
@@ -852,6 +881,23 @@ judged. Run dry at 1034 on 191's bundle: E5, E6 and E7 hold; on 190's own campai
 laws by 12 hours, 59% by 24.
 
     python3 tools/study_192_reading.py <bundle> [--dex <the folder's dex>] [--uploaded <dex 191>] [--json <reading.json>]   # 71 s on 191's
+
+## tools/study_193_reading.py
+
+Study 193, 192's draw again at a run length that does not fall with size, read against its criterion
+(`graph_scale_dynamics/resources/readings/study_193_criterion.json`, R1 to R7, committed at 1066 before any start).
+From the bundle: R1, no size of a law and start from 1,024 ran a chain fewer moves a node than a smaller size of it
+did (a seed ended by its budget or frozen left out, as the floor allows); R2, the rings of law 23b6e2e4 at 65,536,
+mean extra edges a chain and mean degree; R5, the lead 2d87fd91's d_B step to 1,048,576 on its triangular start, if
+pressed; R6, the share of core-hours given up (190's P10) and the runs that waited while a later tier began; R7, D1
+and D2 (`tools/density_reading.py`'s counts on all of the folder's blind laws) and E7 (192's). With dex 192
+(`--before`): R3, its cells' last doubling (`observability/doubling.py`) against the cells run again here at twice
+their moves a node or more. With 192's bundle (`--before-bundle`): R4, the d_B steps it read across a budget drop
+(`steps_of`), read again here. A bundle of another study is read with nothing judged. Run dry at 1066 on 192's bundle
+and dex: R1 7,665 of 25,521 sizes under a smaller one, R2 56.1 extra edges (the size), R4 19.3% of 924 steps, R6 17.9%,
+R7 D1 97%, D2 10%, E7 none missed; R3 and R5 not read. 30 s.
+
+    python3 tools/study_193_reading.py <bundle> --before <dex 192> --before-bundle <192's bundle> [--json <file>]
 
 ## tools/start_table.py
 

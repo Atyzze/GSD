@@ -28,7 +28,7 @@ function drawn() {
   };
   const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const make = new Function('SYS', 'esc', `
-    const say = esc, num = (v) => Number(v).toLocaleString('en-US'), dexChangesOpen = false, mergeTicks = {};
+    const say = esc, num = (v) => Number(v).toLocaleString('en-US'), dexChangesOpen = false, dexHowOpen = false, mergeTicks = {};
     const mergedText = () => '';
     function mergeTicked() { return []; }
     ${functionOf(source, 'dexLine')}

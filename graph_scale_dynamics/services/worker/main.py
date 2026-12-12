@@ -946,17 +946,36 @@ def claim_depth_for_owner(repo: Repo, owner: str) -> dict | None:
         return None
     campaign = str(order["campaign"])
     for law in order["laws"]:
-        row = repo.conn.execute(
-            "SELECT job_id, n FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND status='queued' "
-            "AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) ORDER BY n, created_utc, job_id LIMIT 1",
-            (campaign, str(law), utc_now())).fetchone()
-        if row is None or not modes.pushed_may_run(order, str(law), int(row["n"])):
+        found = pushed_seed_queued(repo, campaign, str(law))
+        if found is None or not modes.pushed_may_run(order, str(law), int(found["n"])):
             continue
-        job = repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, campaigns=(campaign,),
-                             job_id=str(row["job_id"]))
+        job = repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS,
+                             campaigns=(str(found["campaign_id"]),), job_id=str(found["job_id"]))
         if job is not None:
             return job if _admitted(repo, owner, job, None) else None
     return None
+
+
+def pushed_seed_queued(repo: Repo, campaign: str, law: str) -> dict | None:
+    from graph_scale_dynamics.operations import kept_runs
+    now = utc_now()
+    row = repo.conn.execute(
+        "SELECT job_id, n FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND status='queued' "
+        "AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) ORDER BY n, created_utc, job_id LIMIT 1",
+        (campaign, law, now)).fetchone()
+    own = None if row is None else {"job_id": str(row["job_id"]), "n": int(row["n"]), "campaign_id": str(campaign)}
+    elsewhere = [str(seed["job_id"]) for seeds in kept_runs.elsewhere(repo, campaign, law, in_flight=True).values()
+                 for seed in seeds if str(seed.get("status")) == "queued"]
+    if not elsewhere:
+        return own
+    marks = ",".join("?" for _ in elsewhere)
+    twin = repo.conn.execute(
+        f"SELECT job_id, n, campaign_id FROM jobs WHERE job_id IN ({marks}) AND status='queued' "
+        "AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) ORDER BY n, created_utc, job_id LIMIT 1",
+        (*elsewhere, now)).fetchone()
+    if twin is None or (own is not None and own["n"] <= int(twin["n"])):
+        return own
+    return {"job_id": str(twin["job_id"]), "n": int(twin["n"]), "campaign_id": str(twin["campaign_id"])}
 
 
 def in_mode(offered: list, allowed: tuple[str, ...]) -> list:

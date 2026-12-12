@@ -883,6 +883,7 @@ def listing(state: dict | None) -> dict:
             entry["waits"], entry["waits_said"] = class_pushes.WAITS, "a dex read in is checked first"
         elif push_ladder.waits_of(state, entry["law"]):
             entry["waits"] = entry["waits_said"] = push_ladder.waits_of(state, entry["law"])
+            entry["waits_since"] = push_ladder.waits_since(state, entry["law"])
     return {"contract": LIST_CONTRACT, "pushed": pushed, "now": now,
             "done": list(state.get("pushed_done") or [])[-ENDED_SHOWN:]}
 

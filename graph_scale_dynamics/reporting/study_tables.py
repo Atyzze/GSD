@@ -301,6 +301,27 @@ def chain_work(chain: dict, weights: dict | None) -> dict:
             "work_units": units_of(counted, weights) if weights else None, "work_parts": counted}
 
 
+def summed_seconds(raw) -> dict:
+    from graph_scale_dynamics.observability.chain_mixing import seed_seconds
+    try:
+        found = json.loads(raw) if isinstance(raw, str) else raw
+    except ValueError:
+        return {}
+    if not isinstance(found, dict):
+        return {}
+    return {str(name): float(value) for name, value in seed_seconds({"chain_seconds": found}).items()
+            if isinstance(value, (int, float)) and not isinstance(value, bool)}
+
+
+def chain_seconds(chain: dict, summed: dict):
+    if chain.get("skipped"):
+        return None
+    total = summed.get(str(chain.get("start")))
+    if total is not None:
+        return round(total, 3)
+    return chain.get("seconds") if isinstance(chain.get("seconds"), (int, float)) else None
+
+
 def chain_rows(repo, campaign_ids, store, laws=None):
     from graph_scale_dynamics.artifact_store.retention import COMPACT_SCHEMAS
     from graph_scale_dynamics.domain.model import INTERRUPTED_ATTEMPT_CLASSES
@@ -319,7 +340,9 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                 "j.exec_sampler_audit AS audit,ar.compact_artifact,"
                 "(SELECT COALESCE(a.peak_pss_bytes,a.peak_uss_bytes,a.peak_rss_bytes) FROM attempts a "
                 f"WHERE a.job_id=j.job_id AND a.wall_seconds IS NOT NULL AND (a.error_class IS NULL OR a.error_class "
-                f"NOT IN ({interrupted})) ORDER BY a.finished_utc DESC LIMIT 1) AS memory "
+                f"NOT IN ({interrupted})) ORDER BY a.finished_utc DESC LIMIT 1) AS memory,"
+                "(SELECT m.metrics_json::jsonb #>> '{chain_mixing,chain_seconds}' FROM measurements m "
+                "WHERE m.input_artifact=j.result_artifact ORDER BY m.created_utc DESC LIMIT 1) AS chain_seconds "
                 "FROM jobs j LEFT JOIN artifact_retention ar ON ar.artifact_hash=j.result_artifact "
                 "WHERE j.campaign_id=? AND j.kind='simulate' AND j.status='done' AND j.job_id>? " + among +
                 "ORDER BY j.job_id LIMIT ?", (cid, after, *(only or ()), PAGE)).fetchall()
@@ -331,6 +354,7 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                        "n": n, "seed": row["seed"], "replicate": row["replicate"],
                        "sweeps_multiplier": row["multiplier"], "audit": bool(row["audit"]),
                        "seed_peak_memory_bytes": row["memory"], "recorded_utc": row["done_utc"]}
+                summed = summed_seconds(dict(row).get("chain_seconds"))
                 compact, why = None, None
                 if not row["compact_artifact"]:
                     why = "no compact evidence is recorded for this run"
@@ -360,8 +384,7 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                            "peak_edges": final.get("peak_edge_count"),
                            "peak_mean_degree": _degree(final.get("peak_edge_count"), n),
                            "max_degree": final.get("max_degree"), **chain_work(chain, weights),
-                           "seconds": (chain.get("seconds") if not chain.get("skipped")
-                                       and isinstance(chain.get("seconds"), (int, float)) else None),
+                           "seconds": chain_seconds(chain, summed),
                            "evidence": "compact"}
             after = str(rows[-1]["job_id"])
 

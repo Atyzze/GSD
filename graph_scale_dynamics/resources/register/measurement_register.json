@@ -466,7 +466,7 @@
   {
    "name": "the run's cost",
    "kind": "metric",
-   "definition": "a seed's seconds in the engine, its wall and processor seconds, and the most memory the operating system saw it hold",
+   "definition": "a seed's seconds in the engine, its wall and processor seconds, and the most memory the operating system saw it hold; since 1065 a chain's seconds in a study's tables are every chunk it ran, summed as the run sums them, where a chain that ended in an earlier chunk had read 0 s from its last one",
    "reference": [
     "graph_scale_dynamics/operations/rows.py::runs"
    ],
@@ -761,7 +761,7 @@
   {
    "name": "the course of a run",
    "kind": "metric",
-   "definition": "the cheap metrics of the twin starts' graphs (empty and given) read at each chunk's end, the run's length having doubled or more: edges, the largest degree, components, the largest component's share and cycle rank, the assortativity, and to 16,384 nodes the diameter's bounds; past 65,536 nodes the edges alone. Carried in the run's compact evidence, in the bundle's chain rows from 4,096 nodes, not in the dex; a resumed run keeps the points it had read",
+   "definition": "the cheap metrics of the twin starts' graphs (empty and given) read at each chunk's end, the run's length having doubled or more: edges, the largest degree, components, the largest component's share and cycle rank, the assortativity, and to 16,384 nodes the diameter's bounds; past 65,536 nodes the edges alone. Carried in the run's compact evidence, in the bundle's chain rows from 4,096 nodes, and since 1063 in the dex's chain rows; a resumed run keeps the points it had read",
    "reference": [
     "graph_scale_dynamics/observability/course.py::at_the_chunk",
     "graph_scale_dynamics/observability/course.py::metrics_of",
@@ -789,6 +789,30 @@
      "assortativity"
     ]
    },
+   "lands": {},
+   "of_central_laws": null
+  },
+  {
+   "name": "the last doubling of a run",
+   "kind": "metric",
+   "definition": "for each cell, a law at a size from one start over three seeds or more, each certified and off the cap, whose course ends on an exact doubling at the chain's end: frozen where not one edge changed in any seed over the last doubling, the same way where every seed's mean degree moved up or every seed's down, past its seeds where the mean move is more than twice the standard error of the seeds' mean degree at the end; and each probe read at both ends of the doubling from 1,024 nodes. Read from a bundle or a dex; the dex's write counts it by size",
+   "reference": [
+    "graph_scale_dynamics/observability/doubling.py::reading",
+    "graph_scale_dynamics/observability/doubling.py::of_dex",
+    "tools/doubling_reading.py::main"
+   ],
+   "values": [
+    "doubling"
+   ],
+   "version": "gsd-doubling-1",
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": "no run: read from the course the chains already carry, about 25 s on a bundle of 674,221 chain rows",
+   "since": 1063,
+   "status": "built",
+   "directed": "needs a directed version",
+   "on_a_graph": null,
    "lands": {},
    "of_central_laws": null
   },

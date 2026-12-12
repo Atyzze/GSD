@@ -478,6 +478,13 @@ cap; `ended_at_cap` lists the chains that did. Every reader finds a chain's entr
 guard and the three readings; `decisions/structure_gate.rung_structure` keeps each chain's log-diameter flags beside its
 census.
 
+**A size's floor** (1064, `scheduling/run_length_floor.py`): a design that names `run_length_floor_from` gives a
+seed at a larger size a floor, the most multiplier the law's seeds reached at a smaller size from it, read from its
+measured runs; the one-shot loop does not end a passed run below it, a frozen chain still ends, and the terminal record
+says `floor` and `under_its_floor`. A design that names no size runs as before. Since 1066 the size is read from the
+campaign's `limits` (`limits.run_length_floor_from`), where a design's `limits` land in every campaign it makes; 1064
+read it from a `policy` no design writes, so it armed nothing until 193.
+
 **The certificate** (`measurements/certificate.py`, `scaleflow/equilibration.py`, `every-chain-certificate-2` since
 781). One rule (the operator, 2026-11-14 18:37 to 18:55): every graph must stop changing; at a finite temperature the
 twin starts must also land together; at zero temperature where each rests is the finding. Each chain that ran counts
@@ -1380,6 +1387,11 @@ focus, its zone with nothing it could run (its last neighbour left live with no 
 rung above 4,096), held the fleet in the zone search and barred 337 queued blind runs; 180 and 183 had met the same
 bar. The focus's own words (`focus.waits_words`) now take `modes.zone_work` as their judge, so the page and the mode
 cannot disagree, and say what the law in focus waits on.
+**Since 1065 a run is owed a slot only where a freed worker would take it first** (`pressed.waiting`): its campaign
+active and with workers, its law not in an end state, its next attempt due, and a zone's run not set behind
+(`focus._behind` raises a left law's runs by `work_groups.BEHIND`, and a claim takes those only after the blind draw).
+192 gave 42,326 blind slots back in eight hours, a median 2.8 s after each began, the freed worker taking the blind
+draw again each time (`docs/build_notes/BUILD1065_NOTES.md`).
 **The fleet's order, said once and read from its runs** (1005, `observability/fleet_order.py`, `gsd-fleet-order-1`;
 the operator, 2026-12-07 16:57). `fleet_order.SAID` and `ORDER` say it first to last: a press of the operator's, the
 push's first law, class work (the dex read again, the zones searched, the law in focus and its seeds, a hand-fed law),
@@ -1594,7 +1606,13 @@ ran, its own rung and each campaign's whose seeds it keeps; at its own refused s
 chain through the decider (`_held_at`, recorded in its campaign's trail), and at a size refused where it kept its
 seeds, or after its longer chain, it ends there with the refusal's words, its law's state ended with it (`_end`).
 A seed queued or running elsewhere under the same chains is taken (`kept_runs.elsewhere(in_flight=True)`): the push
-lets its own queued copy go and waits for it.
+lets its own queued copy go and waits for it. Since 1061 a twin only queued in a campaign the fleet's mode serves no
+run of is not taken (`kept_runs.served`): the push queues its own, and the twin is kept from it by the sweep; and a
+seed the push waits on is a worker's first claim wherever it is queued (`services/worker/main.py`,
+`pushed_seed_queued`). Since 1062 a zone campaign with a run or a probe reading left queued is in the mode whatever it
+is, before the blind ladder (`modes.compute`, `modes.waiting_in`), so no queued run waits on a mode that serves no
+one; it leaves the list once nothing waits there. What it waits on is said as it is (`push_ladder.seeds_said`): queued or running, how many, in
+which campaign, and the list carries since when (`push.listing`, `waits_since`).
 **Since 960 every column of a row reads the same seeds** (`push.counted`, `push.COUNTED_WORDS`): where the push
 climbs, its own campaign's seeds and those another campaign ran under the same execution, which it keeps
 (`kept_runs.elsewhere`, matched by `job_id`); elsewhere every seed of the law, one run a seed, the furthest on.
@@ -1615,7 +1633,8 @@ more (`depth_reach.SAFETY`) where the size has not run. The table's column (`see
 limit) all read it, so the line under the table names the column's top and a tenth, and the forecast stops where the
 reach breaks. **One push list** (963, `push.listing`, contract `gsd-push-list-1`): what the push holds in its order,
 the law it pushes now and the last 20 that ended; `push.reading` is built on it, `/api/focus` serves it as `push`,
-and the Dex page draws it as The push list and Pushes ended, where it drew the depth worker's two panels.
+and the Dex page draws it in its box The push (the list, and the pushes ended behind a fold), where it drew the
+depth worker's two panels.
 
 **What a dex adds** (914, `operations/dex_changes.py`, `gsd-dex-changes-1`). `view` reduces a dex to its laws
 (code, deepest size run, verifications that agree, class, fingerprint), zones and the bytes of each part;
@@ -2449,7 +2468,8 @@ fingerprint is the identity underneath. The focus's labels, `/api/structure`'s `
 page) and the bundle's `tables/laws` (`code`, `graph`) all make it the same way; `law_code.parse` and `same` read
 S176C11G79, s176-c11-g79 and C11-G79 alike.
 
-**Held laws run on** (864, `operations/run_on.py`): the Map page's last panel reads each study's committed run-on list
+**Held laws run on** (864, `operations/run_on.py`): the Dex page's import box (since 1061, and only when a bundle
+names a list) reads each study's committed run-on list
 (`study_<id>_run_on.json`, `tools/held_by_a_gate.py`) and offers "run them on" (`do: run_on`, the flag `run_on`, how
 the decider takes it in `docs/DECISIONS.md`, "A law run on by word"); once named, it lists each law as waiting, running
 on or settled again with its latest decision, and "name no more" clears the flag, a law already run on going on.

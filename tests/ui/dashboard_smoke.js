@@ -10,6 +10,9 @@ const LATTICE_WHO = JSON.parse(require('child_process').execFileSync(process.env
   ['-c', 'import json\nfrom graph_scale_dynamics.services.api.law_order import LATTICE_WHO\nprint(json.dumps(list(LATTICE_WHO)))'],
   { cwd: path.resolve(__dirname, '..', '..'), encoding: 'utf8' }));
 const bootPath = process.argv[3] || '/';
+const groupingHtml = () => ['mapZonesHead', 'mapGroups', 'mapTell', 'mapLegend', 'mapVerify'].map((id) => getElementById(id).innerHTML).join('');
+const registerHtml = () => ['mapDex', 'mapRegister', 'mapTell', 'mapVerify'].map((id) => getElementById(id).innerHTML).join('');
+const dexCheckHtml = () => ['mapZonesHead', 'mapZonesDone', 'mapDexLaws'].map((id) => getElementById(id).innerHTML).join('');
 
 function makeClassList() {
   const set = new Set();
@@ -4428,10 +4431,14 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
                       'study_174_2026-11-25T13-04-19Z.tar.zst', 'build 865', '172 MiB', '69 scoring laws of 10,058', 'data-map-do=synchronize',
                       'another science: laws only', 'not readable yet', 'still being copied?', 'in the map since 2026-11-25 15:14', '72 laws, zones GG#3',
                       'identical to study_174_2026-11-25T13-04-19Z: refused', 'let go 2026-11-25 17:40; its readings kept', '(not in the folder)',
-                      "merged with this folder's own laws into the dex it writes every hour", 'write the dex now',
-                      'no dex written yet']) {
+                      "merged with this folder's own laws into the dex it writes every hour"]) {
     if (!seedHtml.includes(want)) throw new Error(`the Seeds panel lacks "${want}": ${seedHtml.slice(0, 300)}`);
   }
+  const dexHtml = getElementById('mapDex').innerHTML;
+  for (const want of ['write the dex now', 'no dex written yet', 'id=mapRegisterDoing', 'merge dexes into one']) {
+    if (!dexHtml.includes(want)) throw new Error(`the dex's box lacks "${want}": ${dexHtml.slice(0, 300)}`);
+  }
+  if (/write the dex now|Upload a dex or a study bundle here/.test(seedHtml)) throw new Error('1061: the import box holds the folder and its uploads alone: the dex is said in its own box, the how-to in the heading\u2019s line');
   if (/mapBundle|path\/to\//.test(seedHtml)) throw new Error('the Seeds panel still asks for a path');
   const ticks = seedHtml.split('map-import-tick').length - 1;
   if (ticks !== 4 || /data-import-name="study_170_old" disabled/.test(seedHtml)) throw new Error('a bundle of another science cannot be ticked for its laws alone');
@@ -4469,7 +4476,9 @@ check('1026: the Dex page uploads a dex into the import folder and prices readin
     bundles: [prior, recorded] } });
   map.render(page);
   const seedHtml = getElementById('mapSeed').innerHTML;
-  for (const want of ['data-map-upload', 'upload a dex or study bundle', 'id=mapUploadFile', 'id=mapUploadNote', 'Upload a dex or a study bundle here',
+  const shell = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8');
+  if (!/In: the import folder<\/h2>/.test(shell) || !shell.includes('Upload a dex or a study bundle here')) throw new Error('1061: how a dex comes in is said on the import box\u2019s heading');
+  for (const want of ['data-map-upload', 'upload a dex or study bundle', 'id=mapUploadFile', 'id=mapUploadNote',
                       'to read again here to N=16,384: about 71 core-hours', '4.4 hours on 16 workers', 'every law run again',
                       'to read again here to N=16,384: about 3.4 core-hours', 'every law run again: an older dex, it records no reading of its laws\u2019 starts to carry']) {
     if (!seedHtml.includes(want)) throw new Error(`the import panel lacks "${want}": ${seedHtml.slice(0, 1600)}`);
@@ -4671,7 +4680,7 @@ check('1012: the Top page lists the classes in one table, a leaderboard by the l
   top.filterBy('class', '');
 });
 
-check('932: the Dex page has one table of classes, each by the outcomes its starts reach with the scheme’s words beside them', () => {
+check('932: the grouping’s own classes are one table, folded under what the classes tell, each by the outcomes its starts reach with the scheme’s words beside them', () => {
   const groups = { contract: 'gsd-dex-groups-1', laws: 9, families: 3, campaign: '8', alone: 0, searched: 1,
     zones: [{ number: 4, class: 1, name: 'keeps bcc; the rest another dimension', parked: null, laws: ['a'.repeat(64), 'b'.repeat(64)], codes: {}, terms: ['x'], dynamics: 'z', status: 'searched' },
             { number: 7, class: 2, name: 'keeps bcc', parked: 'a lattice kept', laws: ['c'.repeat(64)], codes: {}, terms: ['y'], dynamics: 'z', status: 'parked' }],
@@ -4680,8 +4689,9 @@ check('932: the Dex page has one table of classes, each by the outcomes its star
              classes: [{ name: 'K1a2b3c', said: 'a lattice kept at (2.92, 2.98, -)', reaches: ['O9f'], zones: [4], laws: 2, term_sets: 1 },
                        { name: 'K4d5e6f', said: 'a lattice kept at (2.92, 2.98, -); nothing left', reaches: ['O9f', 'O1a'], zones: [7], laws: 1, term_sets: 1 }] } };
   sandbox.GSD_MAP.render({ focus: { focus: { study: '184' } }, groups });
-  const html = getElementById('mapGroups').innerHTML;
-  for (const want of ['id=dexClasses', '>K1a2b3c</b>', 'keeps bcc; the rest another dimension', '1 of 1 zone searched', '>K4d5e6f</b>', '>parked</span>',
+  const html = getElementById('mapTell').innerHTML;
+  if (getElementById('mapGroups').innerHTML.includes('id=dexClasses')) throw new Error('1061: the zones\u2019 box holds the zones alone; the class table of the page is the register\u2019s');
+  for (const want of ['id=dexGroupingClasses', 'the grouping’s own classes, by what their starts reach (2)', 'id=dexClasses', '>K1a2b3c</b>', 'keeps bcc; the rest another dimension', '1 of 1 zone searched', '>K4d5e6f</b>', '>parked</span>',
                       '1 zone: 4', '1 zone: 7', '1 zone whose starts have not settled: in no class yet']) {
     if (!html.includes(want)) throw new Error(`the Dex page's one class table lacks "${want}": ${html.slice(0, 3000)}`);
   }
@@ -4704,10 +4714,11 @@ check('the Map page shows the work law by law, each with its progress, and why a
                                                                       counts: { laws: 5, zones: 3, mapped: 1, not_mapped: 0, parked: 1, one_reading: 1, readings: 40, here: 12, imported: 28, verified_zones: 2, outcomes: 4, classes: 2 },
                                                                       kept: { hourly: 24, daily: 7, monthly: 1 }, pruned: 3, why: '3 laws of the dex verified here since the last dex' } }));
   if (!getElementById('mapCurrent').innerHTML.includes('no law is in focus while the dex is verified')) throw new Error('the focus panel does not say it waits for the dex');
-  const seed = getElementById('mapSeed').innerHTML;
+  const seed = getElementById('mapZonesHead').innerHTML + getElementById('mapDex').innerHTML;
   for (const want of ['0 of 193 laws read again, each to N=4,096', 'title="laws of the dex read again and judged"', '(3 laws of the dex verified here since the last dex)', 'at most every 10 minutes',
-                      'a register of zones', '3 zones (1 mapped, 0 not mapped, 1 parked, 1 of one reading) holding 5 laws', '40 readings', '12 run here</span>, 28 imported', '2 zones verified here',
-                      '4 outcomes, 2 classes found', 'a new one when it changes (a zone mapped, a push ended, a class added', 'every hour when a seed was read since the last', 'kept: 24 of the last day, 7 daily, 1 monthly, 3 older removed']) {
+                      'a register of zones', 'id=mapDexTiles', '<b>3</b><span>zones</span><small>1 mapped, 0 not mapped, 1 parked, 1 of one reading</small>', '<b>5</b><span>laws</span>',
+                      '<b>40</b><span>readings</span>', '12 run here</span>, 28 imported', '<b>2</b><span>zones verified here</span>',
+                      '<b>2</b><span>classes found</span><small>4 outcomes</small>', '<summary>how it is written and kept</summary>', 'a new one when it changes (a zone mapped, a push ended, a class added', 'every hour when a seed was read since the last', 'kept: 24 of the last day, 7 daily, 1 monthly, 3 older removed']) {
     if (!seed.includes(want)) throw new Error(`the Seeds panel lacks "${want}": ${seed.slice(0, 700)}`);
   }
 });
@@ -4722,12 +4733,14 @@ check('the Map page lists a dex read in as it is verified, then the first zone a
                       counts: { confirmed: 1, denied: 1, unmatched: 1, controls: 0, laws: 3, owed: 190, held: 193 } };
   const page = (check) => Object.assign({}, FOCUS_PAGE, { focus: Object.assign({}, FOCUS_PAGE.focus, { dex_check: check }) });
   map.render(page(verifying));
-  let seedHtml = getElementById('mapSeed').innerHTML;
+  let seedHtml = dexCheckHtml();
   for (const want of ['verifying the dex first', '3 of 193 laws read again', 'no law is taken into focus before every law has read',
-                      '1 confirmed', '1 denied', '1 unmatched', 'the dex campaign C15', 'the dex’s laws as they read again (3)',
+                      '1 confirmed', '1 denied', '1 unmatched', 'the dex campaign C15',
                       'S177-C12-G565', '8 of another length', '1 differ', 'candidate=' + 'cc'.repeat(32) + '&amp;campaign=15']) {
     if (!seedHtml.includes(want)) throw new Error(`the dex check lacks "${want}": ${seedHtml.slice(0, 400)}`);
   }
+  if (getElementById('mapDexLawsCount').textContent !== '(3)') throw new Error('1061: the fold of the dex\u2019s laws as they read again says how many it holds');
+  if (getElementById('mapSeed').innerHTML.includes('verifying the dex')) throw new Error('1061: the import box does not carry the dex check');
   const zone = { contract: 'gsd-zone-choice-1', radius: 0.1, campaign: '15', centre: 'cc'.repeat(32), code: 'S176-C12-G2',
                  why: 'the most verified laws of one term set nearest one centre: 29 verified laws within 0.1 of S176-C12-G100',
                  chosen: { centre: 'cc'.repeat(32), code: 'S176-C12-G2', near: 29, laws: 45 },
@@ -4736,15 +4749,15 @@ check('the Map page lists a dex read in as it is verified, then the first zone a
                           { centre: 'dd'.repeat(32), code: 'S177-C12-G1015', near: 28, laws: 34, terms: ['degree_cube_sum'], dynamics: 'zero temperature', mean: 0.09 }],
                  taken_utc: '2026-11-27T08:00:00Z' };
   map.render(page(Object.assign({}, verifying, { zone, done_utc: '2026-11-27T07:59:00Z' })));
-  seedHtml = getElementById('mapSeed').innerHTML;
+  seedHtml = dexCheckHtml();
   for (const want of ['the first zone:', 'S176-C12-G2', 'taken into focus 2026-11-27 09:00', '29 verified laws within 0.1 of S176-C12-G100',
                       '29 within 0.1', 'S177-C12-G1015', '28 within 0.1', 'degree_anchor k=7, induced_square_count, zero temperature', '0.090']) {
     if (!seedHtml.includes(want)) throw new Error(`the zone chosen lacks "${want}": ${seedHtml.slice(0, 400)}`);
   }
   map.render(page(Object.assign({}, verifying, { zone: { radius: 0.1, chosen: null, why: 'no two verified laws of one term set lie within 0.1 of each other' } })));
-  if (!getElementById('mapSeed').innerHTML.includes('no zone chosen')) throw new Error('a dex with no zone in it is not said');
+  if (!dexCheckHtml().includes('no zone chosen')) throw new Error('a dex with no zone in it is not said');
   map.render(FOCUS_PAGE);
-  if (getElementById('mapSeed').innerHTML.includes('verifying the dex')) throw new Error('a folder with no dex first shows a dex check');
+  if (dexCheckHtml().includes('verifying the dex')) throw new Error('a folder with no dex first shows a dex check');
 });
 
 check('929: the Dex page lists every phase from the read in to the push, each a row with its own share, and says which one it is in', () => {
@@ -4800,7 +4813,7 @@ check('929: the Dex page lists every phase from the read in to the push, each a 
   if (/dex-sync-seg|UTC|40%|\b1 unmatched\b/.test(html)) throw new Error(`no segmented bar, no time in UTC, no blended share, the law that cannot run not called unmatched: ${html.slice(0, 600)}`);
   if (html.includes('dex-sync-sizes')) throw new Error('a phase done folds its sizes away: the 12 seeds of a law that cannot run are never owed');
   if (!/<td>\d\d:\d\d<\/td><td class="muted dex-phase-note">dealt with: 4 searched/.test(html)) throw new Error('the phase under way says about when it ends, in local time');
-  const groupsHtml = getElementById('mapGroups').innerHTML;
+  const groupsHtml = groupingHtml();
   for (const want of ['<b>7 of 24</b> zones dealt with: 4 searched (4 mapped), 3 passed over, 17 left', 'searching now: zone 4 (4 of 24)',
                       'laws, 311 in all: 207 parked, 8 in mapped zones, 3 on paper, 1 cannot run here, 41 in zones left, 51 central laws the dex recorded',
                       'zones, 7 of 24 dealt with: 4 searched (4 mapped), 3 passed over, 17 left, 2.04 an hour, about 8 h 18 min left']) {
@@ -4857,7 +4870,7 @@ check('919: a term named by its number, and a class\u2019s term sets, carry the 
                 term_sets: ['degree_anchor k=2, induced_square_count', 'degree_cube_sum, square_edge_overlap', 'edge_count, triangle_count, wedge_count'],
                 zones: [], offered: [], parked: null, starts: [] }] };
   map.render(Object.assign({}, FOCUS_PAGE, { groups }));
-  const c = getElementById('mapGroups').innerHTML;
+  const c = groupingHtml();
   const cell = (c.match(/<td class=dex-term-sets>[\s\S]*?<\/td>/) || [''])[0];
   if (!/^<td class=dex-term-sets><b>3<\/b><div><span class=dex-term-set>/.test(cell)) throw new Error(`the count of term sets stands before the sets themselves: ${cell.slice(0, 400)}`);
   for (const want of ['<b>degree anchor</b></span><span class="muted dex-term-param">k=2</span>', '<b>induced square</b>', '<b>\u03a3d\u00b3</b>',
@@ -4944,7 +4957,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
             { number: 3, class: 3, laws: ['c1'.repeat(32), 'c2'.repeat(32)], codes: {}, terms: ['square_count'], dynamics: 'zero temperature', best: 1,
               status: 'waiting', strip: strip(Array(8).fill(['empty', NO, NO, NO, NO])) }] };
   map.render(Object.assign({}, FOCUS_PAGE, { groups }));
-  const g = getElementById('mapGroups').innerHTML;
+  const g = groupingHtml();
   for (const want of ['<b>1 of 3</b> zones dealt with: 1 searched', 'searching zone 2 now', '5 laws in 2 term sets', '2 zones of more than one law holding 5',
                       'class=dex-spectrum', 'dex-state-unmoved', 'dex-state-cap', 'square start: unmoved, d_s steady at 2.01, d_V steady at 2, d_w steady at 2.02',
                       'empty start: empty, no probe reads', 'cubic start: moved, d_s rising at 3.1, d_V falling at 2.9, d_B turning at 3, d_w lost',
@@ -4958,10 +4971,10 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
   }
   map.render(Object.assign({}, FOCUS_PAGE, { groups: Object.assign({}, groups, { differs: [{ law: 'a2'.repeat(32), code: 'S178-C15-G9',
     where: [{ start: 'cubic', what: 'd_s', recorded: 3.1, read: null }] }] }) }));
-  if (!getElementById('mapGroups').innerHTML.includes('cubic d_s: recorded 3.1, read nothing')) throw new Error('a law read otherwise than the dex recorded says where');
+  if (!groupingHtml().includes('cubic d_s: recorded 3.1, read nothing')) throw new Error('a law read otherwise than the dex recorded says where');
   getElementById('dexGroupsAlone').open = true;
   map.render(Object.assign({}, FOCUS_PAGE, { groups }));
-  if (!getElementById('mapGroups').innerHTML.includes('<details class=dex-groups-alone id=dexGroupsAlone open>')) throw new Error('the laws alone fold back when the page is drawn again (180: within a second)');
+  if (!groupingHtml().includes('<details class=dex-groups-alone id=dexGroupsAlone open>')) throw new Error('the laws alone fold back when the page is drawn again (180: within a second)');
   const starts = (cells) => ['empty', 'given', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'].map((name, i) => [name].concat(cells[i]));
   const DARK = ['dark', 'thinned', 'nothing', null, []];
   const classed = Object.assign({}, groups, { contract: 'gsd-dex-groups-3', conditions: 'gsd-conditions-1', offered: 2,
@@ -4984,7 +4997,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
       starts: i === 0 ? starts([['empty', 'nothing', 'nothing', null, []], DARK, DARK, DARK, DARK, ['kept', 'thinned', 'its own', 3.05, []], DARK,
                                 ['another', 'thinned', 'another', 4.2, ['rising']]]) : undefined })) });
   map.render(Object.assign({}, FOCUS_PAGE, { groups: classed }));
-  const c = getElementById('mapGroups').innerHTML;
+  const c = groupingHtml();
   for (const want of ['<b>1 of 2</b> zones dealt with: 1 searched', '<b>2</b> laws parked in 1 classes: no zone, no search, no push',
                       '<table class="dex-groups dex-classes">', '<b>changes tesseract, keeps bcc</b>', 'changes a lattice, which then reads another dimension',
                       '<b>keeps triangular</b>', '<tr class="dex-class dex-class-parked">', 'title="a lattice kept: no zone drawn, no search, no central law, no push">parked</span>',
@@ -4999,7 +5012,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
   if (c.includes('dexFolded3') || /<tr class="dex-zone-parked">/.test(c)) throw new Error('913: a parked zone is not drawn among the zones offered to the search');
   getElementById('dexClass3').open = true;
   map.render(Object.assign({}, FOCUS_PAGE, { groups: classed }));
-  if (!getElementById('mapGroups').innerHTML.includes('<details class=dex-class-folded id="dexClass3" open>')) throw new Error('913: a class folded open stays open when the page is drawn again');
+  if (!groupingHtml().includes('<details class=dex-class-folded id="dexClass3" open>')) throw new Error('913: a class folded open stays open when the page is drawn again');
   const parkedSync = JSON.parse(JSON.stringify(done));
   Object.assign(parkedSync.phases[1], { offered: 42, parked: { zones: 55, laws: 143, classes: 10 } });
   map.render(Object.assign({}, FOCUS_PAGE, { sync: parkedSync }));
@@ -5041,14 +5054,14 @@ check('the Map page lists the zones searched, how each ended and its central law
                  why: 'the most verified laws of one term set nearest one centre', passed_over: 31, groups: [] };
   const check = { contract: 'gsd-dex-check-1', campaign: '15', laws: [], counts: { confirmed: 193, held: 193 }, zone: next, zones };
   map.render(Object.assign({}, FOCUS_PAGE, { focus: Object.assign({}, FOCUS_PAGE.focus, { dex_check: check }) }));
-  const html = getElementById('mapSeed').innerHTML;
+  const html = dexCheckHtml();
   for (const want of ['the next zone:', 'S178-C15-G31', '31 laws passed over, inside or at the centre of a zone already searched',
                       '<td>Z1</td>', 'S178-C15-G2', 'mapped <span class=muted>(made)</span>', 'held to N=16,384', 'S178-C11-G40',
                       'S178-C15-G9', 'a lucky hit: no zone found around it, kept to revisit']) {
     if (!html.includes(want)) throw new Error(`the zones searched lack "${want}": ${html.slice(0, 900)}`);
   }
   map.render(Object.assign({}, FOCUS_PAGE, { focus: Object.assign({}, FOCUS_PAGE.focus, { dex_check: Object.assign({}, check, { zone: { radius: 0.1, chosen: null, why: 'none left' } }) }) }));
-  if (!getElementById('mapSeed').innerHTML.includes('no zone left to choose')) throw new Error('the zones run out unsaid');
+  if (!dexCheckHtml().includes('no zone left to choose')) throw new Error('the zones run out unsaid');
 });
 
 check('the Map page reads its rings and settings and refuses what is not radius:laws', () => {
@@ -5151,7 +5164,7 @@ check('914: a Dex row opens on the centre searched, and the focus panel says its
   page.dex = { path: '/x/export/dex_182.tar.zst', utc: '2026-11-29T12:00:00Z', counts: { laws: 249 },
                changes: ['since dex_181: 249 laws then, 249 now (0 new, 0 gone)', '248 laws classed for the first time'] };
   map.render(page);
-  const g = getElementById('mapGroups').innerHTML, c = getElementById('mapCurrent').innerHTML;
+  const g = groupingHtml(), c = getElementById('mapCurrent').innerHTML;
   for (const want of [nm(a(2)) + '</a></b> <span class=muted title="the law this row opens on: the centre a search stood on, then the law read to the largest size, then the best score">to show: the centre being searched now</span>',
                       '<b title="the centre being searched now"><a']) {
     if (!g.includes(want)) throw new Error(`914: the Dex rows lack "${want}": ${g.slice(0, 2600)}`);
@@ -5172,7 +5185,7 @@ check('914: a Dex row opens on the centre searched, and the focus panel says its
                       'its search reads its 4 edges again at N=16,384, 1 read']) {
     if (!c.includes(want)) throw new Error(`914: the focus panel lacks "${want}": ${c.slice(0, 2200)}`);
   }
-  const d = getElementById('mapSeed').innerHTML + getElementById('mapGroups').innerHTML + getElementById('mapSync').innerHTML + getElementById('mapControls').innerHTML;
+  const d = getElementById('mapDex').innerHTML + groupingHtml() + getElementById('mapSync').innerHTML + getElementById('mapControls').innerHTML;
   if (!d.includes('what this dex adds to the one read in') || !d.includes('<li>248 laws classed for the first time</li>')) {
     throw new Error('914: the page does not say what the dex written adds to the dex read in');
   }
@@ -5208,7 +5221,7 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
                                 forecast: { edges: 1, starts: 16, right: 14, late: 1, in_word_only: 0 } } };
   page.focus.current.search_words = 'its search reads its 1 edges again at N=16,384, 1 read';
   map.render(page);
-  const g = getElementById('mapGroups').innerHTML, c = getElementById('mapCurrent').innerHTML;
+  const g = groupingHtml(), c = getElementById('mapCurrent').innerHTML;
   for (const want of ['<div class="dex-zoning" id=dexZoning', '<b>the zoning</b> \u00b7 laws, 248 in all: 152 parked, 12 in mapped zones, 3 alone, 81 in zones left',
                       'zones, 3 of 48 dealt with: 3 searched (2 mapped), 0 passed over, 45 left, 7.3 an hour, about 6 h 12 min left', 'parked: its class keeps a lattice', '<div class="muted dex-paper" id=dexPaper',
                       '<b class=warn>2 differ</b>: S182-C8-G94 square, S182-C8-G94 bcc', '5 laws still to read on paper']) {
@@ -5224,7 +5237,7 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
   page.focus.hits = [{ label: 'S183-Z3-G7', n: 16384, starts: [{ start: 'empty', d: 1.514 }, { start: 'given', d: null }], pushed_to: 65536 }];
   page.focus.universality = { said: '9 central laws fall into 4 universality classes', classes: [{ name: 'U1', said: 'empty a line (1, 1, 2)', laws: ['S183-Z1-G0', 'S183-Z2-G0'], term_sets: ['a', 'b'] }] };
   map.render(page);
-  const g2 = getElementById('mapGroups').innerHTML;
+  const g2 = groupingHtml();
   for (const want of ['<div class="muted dex-second" id=dexSecond', '116 of 120 laws not parked read at N=16,384 on 1 seed', '2 laws with a start unsettled', '150 of 900 starts change their word',
                       '<b>1 lucky hit</b>: S183-Z3-G7 (empty 1.51, random above a line at N=16,384, pushed to 65,536)', '<div class="muted dex-scouts" id=dexScouts', 'scouts: 40 blind laws looked at',
                       '<details class=dex-universality id=dexUniversality', '<td><b>U1</b></td><td>empty a line (1, 1, 2)</td><td>S183-Z1-G0, S183-Z2-G0</td><td>2</td>']) {
@@ -5235,7 +5248,7 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
   page.groups.searched = 3;
   page.focus.zoning.zones = { offered: 4, searched: 3, mapped: 2, left: 0, passed_over: 1 };
   map.render(page);
-  const passedOver = getElementById('mapGroups').innerHTML;
+  const passedOver = groupingHtml();
   for (const want of ['<b>4 of 4</b> zones dealt with: 3 searched (2 mapped), 1 passed over, 0 left', 'zones, 4 of 4 dealt with: 3 searched (2 mapped), 1 passed over, 0 left']) {
     if (!passedOver.includes(want)) throw new Error(`927: a zone passed over is still counted as one to search (study 183 stood at 24 of 28 with 3 passed over): lacks "${want}": ${passedOver.slice(0, 900)}`);
   }
@@ -5245,7 +5258,7 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
                                    { name: 'O5', said: 'a lattice kept at (2.89, 2.98, -)', readings: 180, laws: 165, starts: { cubic: 11, bcc: 146, fcc: 23 } }],
                         classes: [{ name: 'K1', said: 'a lattice kept at (2.89, 2.98, -); a graph no probe reads', zones: [3, 7, 9], laws: 28, term_sets: 11 }] };
   map.render(page);
-  const g3 = getElementById('mapGroups').innerHTML;
+  const g3 = groupingHtml();
   for (const want of ['<details class=dex-universality id=dexFound', 'the outcomes the classes are made of, found and not named beforehand: 2,304 readings', 'title="two readings are one outcome when the calibration cannot tell them apart"',
                       '<td><b>O5</b></td><td>a lattice kept at (2.89, 2.98, -)</td><td>180</td><td>165</td><td class=muted>cubic 11, bcc 146, fcc 23</td>',
                       '<td><b>O1</b></td><td>full, at the cap</td><td>70</td><td>38</td><td class=muted>random 11, fcc 33</td>',
@@ -5256,7 +5269,7 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
   page.focus.zoning.done = true;
   delete page.focus.current.search.edges['beta +'].at_confirm;
   map.render(page);
-  if (!getElementById('mapGroups').innerHTML.includes('<div class="dex-zoning good" id=dexZoning')) throw new Error('916: a zoning that is done is not drawn as done');
+  if (!groupingHtml().includes('<div class="dex-zoning good" id=dexZoning')) throw new Error('916: a zoning that is done is not drawn as done');
   if (!getElementById('mapCurrent').innerHTML.includes('followed: reading')) throw new Error('916: an edge being followed does not say so');
 });
 
@@ -5566,7 +5579,7 @@ check('1058: the register’s class table says what each class’s centre must h
     central_work: { at: '2026-12-11T19:05:00Z', said: 'each class’s central law read for what the register asks', owed: 40, under_way: 6,
       queued_now: [{ law: centre, n: 1024, seed: 0 }], waits: 3, store: { readings: 21 } } };
   map.render(Object.assign({}, FOCUS_PAGE, { dex }));
-  const html = getElementById('mapRegister').innerHTML;
+  const html = registerHtml();
   for (const want of ['what its centre must hold</th>', 'what each centre must hold: healing of the law&#39;s own space: 0 held, 1 partial, 0 outdated, 62 missing',
                       'class="central-held central-partial"', 'healing of the law&#39;s own space: <b>partial</b>', '1,024 held · 4,096 missing · 16,384 missing',
                       'class="central-held central-missing"', 'on the fleet: 40 seeds owed, 6 under way, 1 queued at',
@@ -5595,7 +5608,7 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
   const page = Object.assign({}, FOCUS_PAGE, { dex, sync: { phases: [], timeline },
     imports: { folder: '/data/191/import', bundles: [listed], in_hand: { bundle: 'dex_187_2026-12-06T21-43-59Z', why: 'dex_187_2026-12-06T21-43-59Z is being verified: 112 of 376 of its laws judged' } } });
   map.render(page);
-  const html = getElementById('mapRegister').innerHTML;
+  const html = registerHtml();
   for (const want of ['id=mapRegisterDoing', '<th>import</th>', 'dex_187_2026-12-06T21-43-59Z is being verified: 112 of 376', '<th>classing</th>', '118 of 120 laws read at N=16,384',
                       '<th>export</th>', 'the last dex written', 'dex_191_2026-12-09T16-00-00Z.tar.zst', '<th>merge</th>', 'the last merged dex <code>dex_190_191_merged_2026-12-09T16-05-00Z.tar.zst</code>',
                       '19 matched by their words', 'id=mapRegisterClasses', '1 classes in the last dex written', '49 laws in none', '<b>C3</b>', '<b>dark</b>: empty, random, square, triangular, cubic, fcc',
@@ -5606,19 +5619,19 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
   if (!/data-map-do=merge disabled/.test(html) || !html.includes('merge the 1 ticked into one dex')) throw new Error(`one dex ticked cannot be merged: ${html.slice(html.indexOf('data-map-do=merge') - 40, html.indexOf('data-map-do=merge') + 200)}`);
   map.mergeTicks['dex_190_2026-12-09T07-20-07Z.tar.zst'] = true;
   map.render(page);
-  const two = getElementById('mapRegister').innerHTML;
+  const two = registerHtml();
   if (/data-map-do=merge disabled/.test(two) || !two.includes('merge the 2 ticked into one dex')) throw new Error('two dexes ticked are not offered to merge');
   const body = map.bodyFor({ getAttribute: (k) => ({ 'data-map-do': 'merge' })[k] || null });
   if (JSON.stringify(body) !== JSON.stringify({ do: 'merge', own: true, dexes: ['dex_190_2026-12-09T07-20-07Z.tar.zst'] })) throw new Error(`the merge sends ${JSON.stringify(body)}`);
   map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { pressing: { parts: ['dex_191_2026-12-09T16-00-00Z', 'dex_190_2026-12-09T07-20-07Z'], started: Date.now() / 1000 - 12 } }) }));
-  const busy = getElementById('mapRegister').innerHTML;
+  const busy = registerHtml();
   if (!busy.includes('id=mapMergePressing') || !busy.includes('merging…') || !busy.includes('pressing dex_191_2026-12-09T16-00-00Z + dex_190_2026-12-09T07-20-07Z')) throw new Error(`a merge under way is not said: ${busy.slice(0, 2000)}`);
   map.mergeTicks['dex_190_2026-12-09T07-20-07Z.tar.zst'] = false;
   map.render(Object.assign({}, page, { dex: Object.assign({}, dex, { heals: [{ record: 'dex_187_2026-12-06T21-43-59Z', seeds: 7495, denied: 0, zero_temperature_longer_here: 30,
     by_size: { 64: { verified: 320, healed: 375, differs: 0, refused: 430, unread: 185 }, 65536: { verified: 0, healed: 0, differs: 0, refused: 0, unread: 793 } },
     unread: { level: 16384, seeds: 3, reasons: { 'above the size its law stopped at here': 0, 'above the size the read-in reads to': 793, 'beyond the seeds a read-in takes': 182, 'its law not run here': 3, 'to come': 0 },
       by_size: { 64: { 'beyond the seeds a read-in takes': 182, 'its law not run here': 3 }, 65536: { 'above the size the read-in reads to': 793 } }, words: {} } }] }) }));
-  const healed = getElementById('mapRegister').innerHTML;
+  const healed = registerHtml();
   for (const want of ['<b>dex_187_2026-12-06T21-43-59Z</b> at the last write: 7,495 seeds of the record, 320 verified, 375 healed, 0 differs, 430 refused, 978 unread',
                       '30 zero-temperature seeds healed longer here than recorded', '793 above the size the read-in reads to', '182 beyond the seeds a read-in takes',
                       '(the read-in reads to N=16,384 on 3 seeds)', '<td>65,536</td>', '182 beyond the seeds a read-in takes; 3 its law not run here']) {
@@ -5632,7 +5645,7 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
       starts: { empty: { words: 3, most_common: 0.57, needed: { rules: 3, held_out: 0.87 } }, given: { words: 4, most_common: 0.77, needed: null } },
       branches: [{ class: 'C4', right: 61, laws: 62, of_class: 0.95, conditions: 2, rule: 'induced_square_count coupling > 0.6079 and degree_anchor > 0.5' }] },
     zones: { said: '86 zones, one law of each, in 35 classes' } } }) }));
-  const pressed = getElementById('mapRegister').innerHTML;
+  const pressed = registerHtml();
   for (const want of ['id=mapCompression', 'How few rules tell the classes</b>: 106 classed laws in 19 classes', "one law of each zone, so a searched zone's near copies count once: 86 zones",
                       '<td>laws told</td><td>25%</td><td>75%</td>', '<td>held out</td><td>25%</td><td>64%</td>', 'empty: 3 rules, 87% held out', 'random: 90% not reached',
                       '<b>C4</b> 61 of 62 laws (95% of its class) by 2 conditions', '<td title="held out by zone">held out by zone</td><td>5%</td><td>31%</td>',
@@ -5644,7 +5657,7 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
     said: '257 laws read at N=1,024 and at 4,096; the gate would have held 13 laws (5%) and missed none; measured only, the gate holds nothing',
     settings: [{ key: '1024', hits: 20, agree: 0.97, held: 38, spared: 0.08, misses: 0, hidden_words: 0 }, { key: '256 and 1024', hits: 50, agree: 0.98, held: 13, spared: 0.03, misses: 2, hidden_words: 1 }],
     chosen: { missed: [{ law: 'e983637bc1de874a4403bfee57a5721f', class: 'C9', told: ['dark', 'dark'], read: ['full', 'dark'] }] } } }) }));
-  const gated = getElementById('mapRegister').innerHTML;
+  const gated = registerHtml();
   for (const want of ['id=mapEarlyGate', '<b>The early gate, measured</b>: 257 laws read at N=1,024 and at 4,096', 'measured only, the gate holds nothing',
                       '<td>the words at 256 and 1024</td><td>50</td><td>98%</td><td>13</td><td>3%</td><td>2</td><td>1</td>', '<code>e983637bc1de874a</code> C9: told dark | dark; read full | dark']) {
     if (!gated.includes(want)) throw new Error(`the early gate is not said: "${want}" in ${gated.slice(gated.indexOf('mapEarlyGate') - 30, gated.indexOf('mapEarlyGate') + 1500)}`);
@@ -5653,6 +5666,68 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
   for (const want of ['<code>dex_190_2026-12-09T07-20-07Z</code> as recorded: 482 of 482 judged, done', '<code>dex_187_2026-12-06T21-43-59Z</code> unverified prior: 112 of 376 judged, under way']) {
     if (!sync.includes(want)) throw new Error(`each dex's own check is not said under its phase: "${want}" in ${sync.slice(0, 1500)}`);
   }
+});
+
+check('1061: the Dex page opens on ten boxes: the dex in tiles, the import box alone, a push that waits said first with how long, and every long list behind its count', () => {
+  const map = sandbox.GSD_MAP;
+  const waits = 'its 3 seeds at N=64 are queued in campaign 41, none running';
+  const push = Object.assign({}, FOCUS_PAGE.push, { pushed: FOCUS_PAGE.push.pushed.map((e, i) => (i ? e : Object.assign({}, e, { waits, waits_said: waits, waits_since: '2026-11-20T02:32:00Z' }))) });
+  const check = { contract: 'gsd-dex-check-1', campaign: '15', counts: { confirmed: 2, held: 2 }, zone: { radius: 0.1, chosen: null, why: 'none left' },
+                  laws: [{ law: 'aa'.repeat(32), code: 'S190-C1-G1', verdict: 'confirmed', agree: 24, sizes: [64, 256] }, { law: 'ab'.repeat(32), code: 'S190-C1-G2', verdict: 'denied', agree: 3, differ: 1, sizes: [64] }],
+                  zones: [{ region: 'Z1', centre: 'aa'.repeat(32), of: '15', label: 'S190-C1-G1', stage: 'mapped', kind: 'ring', members: 2, edges: 6, held_to: 16384 }] };
+  const dex = { path: '/data/192/export/dex_192_2026-12-11T23-16-56Z.tar.zst', utc: '2026-12-11T23:16:56Z', folder: '/data/192/export', kept: { hourly: 24, daily: 7, monthly: 1 },
+                counts: { laws: 582, zones: 375, mapped: 25, not_mapped: 4, parked: 84, one_reading: 262, readings: 7324, here: 2102, imported: 5222, verified_zones: 324, outcomes: 22, classes: 44 },
+                steps: { archive: 11.7, own: 66.7 }, parts: { 'the laws': 0.2 } };
+  map.render(Object.assign({}, FOCUS_PAGE, { push, dex, focus: Object.assign({}, FOCUS_PAGE.focus, { dex_check: check }),
+                                              imports: { contract: 'gsd-imports-2', folder: '/data/192/import', exists: true, bundles: [] } }));
+  const html = (id) => getElementById(id).innerHTML, text = (id) => getElementById(id).textContent;
+  const dexBox = html('mapDex');
+  for (const want of ['id=mapDexTiles', '<b>375</b><span>zones</span><small>25 mapped, 4 not mapped, 84 parked, 262 of one reading</small>', '<b>582</b><span>laws</span>',
+                      '<b>7,324</b><span>readings</span>', '2,102 run here</span>, 5,222 imported', '<b>324</b><span>zones verified here</span>', '<b>44</b><span>classes found</span><small>22 outcomes</small>',
+                      'the last dex, a register of zones: <code>dex_192_2026-12-11T23-16-56Z.tar.zst</code>', 'write the dex now', '<summary>how it is written and kept</summary>',
+                      'kept: 24 of the last day, 7 daily, 1 monthly', 'it took archive', 'in <code>/data/192/export</code>', 'id=mapRegisterDoing', '<details class="dex-fold" id=mapMergeFold>', 'id=mapMerge']) {
+    if (!dexBox.includes(want)) throw new Error(`1061: the dex's box lacks "${want}": ${dexBox.slice(0, 900)}`);
+  }
+  if (dexBox.indexOf('id=mapDexTiles') > dexBox.indexOf('write the dex now') || /holding 582 laws/.test(dexBox)) throw new Error('1061: the dex opens on its tiles, not on a sentence of every count');
+  if (/write the dex now|a register of zones|map-zones-done|map-dex-check/.test(html('mapSeed'))) throw new Error('1061: the import box holds the folder and its uploads alone');
+  const head = html('mapPushHead');
+  for (const want of ['id=mapPushHeadLine', 'pushing now: <b>', '<span class=warn title="' + waits + '">waits for <span class=map-since data-map-since="2026-11-20T02:32:00Z">', '</span>: ' + waits + '</span>',
+                      '2 on the list, 1 waiting on something', '1 ended']) {
+    if (!head.includes(want)) throw new Error(`1061: the push's first line lacks "${want}": ${head}`);
+  }
+  const list = html('mapPush');
+  if (!list.includes('<b>pushing now</b> · <span class=warn title="' + waits + '">waits for ')) throw new Error(`1061: the law pushed now says what it waits on and for how long, in its own row: ${list.slice(0, 1200)}`);
+  for (const [id, want] of [['mapQueueCount', '(' + FOCUS_PAGE.focus.queue.length + ')'], ['mapDoneCount', '(1)'], ['mapPushEndedCount', '(1)'], ['mapZonesDoneCount', '(1)'],
+                            ['mapRegionsCount', '(1)'], ['mapDexLawsCount', '(2)'], ['mapFocusListCount', '(3)']]) {
+    if (text(id) !== want) throw new Error(`1061: the fold ${id} says ${JSON.stringify(text(id))}, not ${want}`);
+  }
+  if (!html('mapZonesDone').includes('<td>Z1</td>') || !html('mapZonesDone').includes('held to N=16,384')) throw new Error('1061: the zones dealt with are in their fold');
+  if (!html('mapDexLaws').includes('<b class=warn>denied</b>') || /<details/.test(html('mapDexLaws'))) throw new Error('1061: the dex’s laws as they read again are one table in their fold');
+  if (!html('mapZonesHead').includes('no zone left to choose') || !html('mapZonesHead').includes('2 confirmed')) throw new Error('1061: the zones’ box opens on the zone choice and its tally');
+  map.render(Object.assign({}, FOCUS_PAGE, { focus: Object.assign({}, FOCUS_PAGE.focus, { queue: [], done: [] }) }));
+  if (text('mapQueueCount') !== '' || text('mapDoneCount') !== '') throw new Error('1061: an empty fold carries no count');
+  if (html('mapRunOn') !== '') throw new Error('1061: with no run-on list the import box says nothing of one');
+  map.render(Object.assign({}, FOCUS_PAGE, { run_on_lists: [{ study: '174', held: 9, gate: 'nothing_read', at_n: 4096, bundle: 'study_174_x', run_on: 4, classes: { ring: 4 } }] }));
+  if (!html('mapRunOn').includes('held laws a bundle names, to run on') || !html('mapRunOn').includes('data-map-do=run_on')) throw new Error('1061: a run-on list is offered in the import box');
+  const shell = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8');
+  const boxes = (id) => (shell.split(`<main id="${id}"`)[1] || '').split('</main>')[0].split('<section class="panel').length - 1;
+  if (boxes('gsdMap') !== 10 || boxes('gsdHome') !== 5) throw new Error(`1061: the Dex page is twice Home's five boxes: ${boxes('gsdMap')} against ${boxes('gsdHome')}`);
+  map.render(FOCUS_PAGE);
+});
+
+check('1063: the record read again opens on the last doubling the dex counts, by size', () => {
+  const map = sandbox.GSD_MAP;
+  const doubling = { contract: 'gsd-doubling-1', laws: 386, cells: { cells: 890, frozen: 230, same_way: 472, past_its_seeds: 455 },
+                     by_size: { 4096: { cells: 533, frozen: 167, same_way: 256, past_its_seeds: 251 }, 65536: { cells: 92, frozen: 13, same_way: 63, past_its_seeds: 64 } } };
+  map.render(Object.assign({}, FOCUS_PAGE, { dex: { path: '/x/dex_192.tar.zst', utc: 'now', counts: {}, kept: {}, doubling } }));
+  const html = getElementById('mapVerify').innerHTML;
+  for (const want of ['id=mapDoubling', '<b>the last doubling</b> of 890 certified cells', '230 frozen', '472 every seed moving the same way', '455 past their seeds',
+                      'N=4,096: 256 of 533', 'N=65,536: 63 of 92']) {
+    if (!html.includes(want)) throw new Error(`1063: the last doubling lacks "${want}": ${html.slice(0, 900)}`);
+  }
+  map.render(Object.assign({}, FOCUS_PAGE, { dex: { path: '/x/dex_191.tar.zst', utc: 'now', counts: {}, kept: {}, doubling: { contract: 'gsd-doubling-1', cells: null, said: 'no chain of this dex carries its course' } } }));
+  if (!getElementById('mapVerify').innerHTML.includes('no chain of this dex carries its course')) throw new Error('1063: an older dex says it carries no course');
+  map.render(FOCUS_PAGE);
 });
 
 checkAsync('1008: every region a redraw writes a dropdown into is patched in place, so the tick never closes an open one', async () => {

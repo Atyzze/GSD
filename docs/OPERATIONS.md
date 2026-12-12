@@ -832,6 +832,16 @@ and every merge, is now the dex of each start (contract 4); a dex of an older co
 `tools/dex.py convert --to 4` converts one by hand. Study 191 is stopped on the operator's word of 21:16, its
 folder kept.
 
+**Study 193, 192's draw at a run length that does not fall** (1066, `docs/agent/STUDY_193_DESIGN.md`). Not started,
+and not to be started before its floor is read where a run ends (1066's notes; the first row of the plan from 1068):
+then, when you have the numbers of 192 you want, in a new folder, with `dex_192_2026-12-11T23-53-06Z.tar.zst` (or
+192's newest dex) put in its `import/` before the first start: `uv run python main.py run --allow-host <host> --study 193`.
+It draws blind on 192's design and four new search seeds; from N=1,024 a seed of a law runs no shorter than the law's
+smaller sizes did (`limits.run_length_floor_from`), and the dex's laws are read again under that rule to N=16,384.
+Stop 192 first (its folder kept). Send a bundle about 12 hours in and the folder's dex beside it;
+`python3 tools/study_193_reading.py <bundle> --before <dex 192> --before-bundle <192's bundle of 23:40:06Z>` reads R1
+to R7, committed before any start (`study_193_criterion.json`).
+
 **Study 192, the default explore from empty** (1034, `docs/agent/PLAN_1035.md`). With 191 stopped, in a new folder:
 `uv run python main.py run --allow-host <host> --study 192`. It draws blind on 190's design and four new search seeds,
 nothing in `import/` at the start, so the register starts empty and its classes are the folder's own. Upload
