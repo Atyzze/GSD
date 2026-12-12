@@ -62,6 +62,7 @@ def press(paths, *, out: Path, label: str | None = None, science: dict | None = 
         changes = dex.get("changes") or {}
         dex["changes"] = dict(changes, words=list(changes.get("words") or []) + prior.words(kept_apart))
     D.with_classes(D.with_trails(dex))
+    dex["central"] = D.central_of(dex, None, every)
     path = D.write(dex, Path(out), label)
     table = (dex.get("classes") or {}).get("table") or {}
     found = matching(every)

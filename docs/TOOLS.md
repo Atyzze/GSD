@@ -521,7 +521,8 @@ best; 33 behaviours (11 of one, none read two ways), held out by zone 69% with 1
 ## tools/measurement_register.py
 
 The measurement register (1050; `graph_scale_dynamics/observability/measurement_register.py`, contract
-`gsd-measurement-register-2` since 1051, which gave each entry `on_a_graph`): one data file, `graph_scale_dynamics/resources/register/measurement_register.json`, of
+`gsd-measurement-register-3` since 1058, which gave each entry `of_central_laws`, after 1051 gave it `on_a_graph`):
+one data file, `graph_scale_dynamics/resources/register/measurement_register.json`, of
 every metric, probe and experiment GSD reads, each with its definition, the code that computes it, the values it owns
 in a bundle or a dex, its version, calibration, criterion, vote, cost, the build that added it and whether it carries
 over to directed graphs; then the rules that read them and the keys a record carries. `check` says every reference
@@ -532,6 +533,23 @@ the dex of 2026-12-11T09:20:37Z and the bundle of 09:22:44Z: 36 entries, 6 rules
 
     python3 tools/measurement_register.py check [--dex <dex>] [--bundle <bundle>]
     python3 tools/measurement_register.py page [--write]
+
+## tools/central_laws.py
+
+What every class's central law must hold (1058; `graph_scale_dynamics/observability/central_held.py`,
+`gsd-central-held-1`, the operator's word of 2026-12-11 17:49): an entry of the register with `of_central_laws` (its
+sizes, its seeds, its version, where it reads from, `reads` and `said`) is asked of each class's central law in a dex's
+class table. A folder keeps what it read in its store beside its blobs (`central/`,
+`graph_scale_dynamics/artifact_store/central_store.py`, `gsd-central-store-1`: one file a requirement, version, law,
+size and seed, written once); the dex it writes carries the overview (`central`: each central law, each requirement
+held, partial, outdated or missing, size by size) and each size's summary (`central.readings`), and a dex read in
+counts as held where its version is in force. A version changed in the register turns every reading at the old one
+outdated. `show` prints the overview, `owed` what is missing or outdated, smallest size first, `keep` puts the
+own-space screen's records into a store, a seed once every start of it is read.
+
+    python3 tools/central_laws.py show <dex> [--store <folder>/central] [--json out.json]
+    python3 tools/central_laws.py owed <dex> [--store <folder>/central]
+    python3 tools/central_laws.py keep records.ndjson [...] --store <folder> --root <graph archive>
 
 ## tools/seed_spread.py
 

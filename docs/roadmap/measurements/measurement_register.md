@@ -167,8 +167,11 @@ Every entry carries the same fields, whatever its kind, so the register reads as
 | Where its values land | The bundle table and column, and the dex table and column |
 | Cost | For an experiment: the extra runs it needs |
 | Since | The build that added it |
+| Of the central laws | Whether every class's central law must hold it (1058): its sizes, its seeds, its version, where it reads from, the function that runs it (`reads`) and the one that sums a size up for the dex (`said`); none where the runs already read it |
 
 **Adding one.** A metric needs its definition written before its code, and a test that runs it on a graph whose value is known by hand. A probe keeps today's contract for an appended group: a module in `graph_scale_dynamics/probes/` declaring `GROUP`, `VERSION`, `CHANNELS` and `measure(n, edges, seed)`, with its own random stream and fingerprint, read on the calibration families before any study reads it. An experiment runs the engine the way a worker does (`engine_registry.resolve_engine`, under the survey's job limits), and has its own contract and criterion. All three start with no vote.
+
+**Asked of every central law** (the operator, 2026-12-11 17:49: a measurement "should become part of the general set of measurements that are asked/required/stored of every single central law of every class", missing or outdated ones found and read again). An entry whose `of_central_laws` is set is read on each class's central law at the sizes it names; the dex says for each central law whether it is held, partial, outdated or missing (`tools/central_laws.py`, 1058), and the folder reads what is owed, smallest size first (1059). Raising the version reads it again everywhere: an entry's version is the code's own constant (healing: `own_space_healing.VERSION`, its contract and the criterion in force), and a test holds the two equal.
 
 **A test keeps it honest.** Every value a bundle or dex carries is named in the register; every entry points at code that exists; no name belongs to two entries.
 

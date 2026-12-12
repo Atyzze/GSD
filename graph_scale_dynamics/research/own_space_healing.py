@@ -11,6 +11,7 @@ CRITERION = "own_space_healing_criterion_3.json"
 FIRST_CRITERION = "own_space_healing_criterion.json"
 SECOND_CRITERION = "own_space_healing_criterion_2.json"
 THIRD_CRITERION = "own_space_healing_criterion_3.json"
+VERSION = f"{CONTRACT}+{CRITERION.removesuffix('.json')}"
 SCATTERED, LOCAL, NONE = "scattered", "local", "none"
 DAMAGES = ((SCATTERED, 256), (SCATTERED, 16), (LOCAL, 256), (LOCAL, 16))
 SWEEPS, LONG = 250, 2500
@@ -355,7 +356,7 @@ def price(rows: list[dict], *, sizes=(4096, 16384), seeds: int = 3, read_seconds
 
 
 __all__ = ["AT_START", "BAND", "COLLAPSES", "CONTRACT", "CRITERION", "DAMAGES", "FIRST_CRITERION", "SECOND_CRITERION",
-           "THIRD_CRITERION", "EASES", "FROZEN", "LENGTHS", "LOCAL",
+           "THIRD_CRITERION", "VERSION", "EASES", "FROZEN", "LENGTHS", "LOCAL",
            "LONG", "NONE", "OWN", "READOUTS", "RESTORES", "SCATTERED", "SPREADS", "SWEEPS", "WORDS", "continued",
            "damage_name", "damaged", "gas", "graph_of", "holed", "judged", "known_answers", "law_of", "laws_to_price",
            "PRICED_FROM", "pooled", "price",

@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PATH = ROOT / "graph_scale_dynamics" / "resources" / "register" / "measurement_register.json"
 PAGE = ROOT / "docs" / "MEASUREMENT_REGISTER.md"
-CONTRACT = "gsd-measurement-register-2"
+CONTRACT = "gsd-measurement-register-3"
 KINDS = ("metric", "probe", "experiment")
 NESTED = ("per_start", "work_parts", "along")
 
@@ -46,7 +46,9 @@ def missing_references(register: dict, root: Path = ROOT) -> list[str]:
     missing = []
     for item in list(register["entries"]) + list(register["rules"]):
         reader = (item.get("on_a_graph") or {}).get("reader")
-        for reference in list(item.get("reference") or []) + ([reader] if reader else []):
+        need = item.get("of_central_laws") or {}
+        for reference in (list(item.get("reference") or []) + ([reader] if reader else [])
+                          + [need[key] for key in ("reads", "said") if need.get(key)]):
             path, _, symbol = str(reference).partition("::")
             if not symbol or not defined(Path(root) / path, symbol):
                 missing.append(f"{item['name']}: {reference}")
@@ -88,6 +90,16 @@ def page(register: dict) -> str:
                 e["name"], e["definition"], ", ".join(f"`{r}`" for r in e["reference"]),
                 ", ".join(f"`{v}`" for v in e["values"]), e["vote"], e["directed"], alone, status)) + " |")
         lines.append("")
+    needs = [e for e in register["entries"] if e.get("of_central_laws")]
+    lines += ["## What every class's central law must hold", "", register["of_central_laws"][:1].upper()
+              + register["of_central_laws"][1:] + ".", "", "| Name | Sizes | Seeds | Version | From |",
+              "| --- | --- | --- | --- | --- |"]
+    for e in needs:
+        need = e["of_central_laws"]
+        lines.append("| " + " | ".join(_cell(x) for x in (
+            e["name"], ", ".join(f"{int(n):,}" for n in need["sizes"]), need["seeds"], f"`{need['version']}`",
+            need.get("from"))) + " |")
+    lines.append("")
     lines += ["## The rules that read the register", "", "| Rule | Reads | Effect | Reference | Values it owns |",
               "| --- | --- | --- | --- | --- |"]
     for r in register["rules"]:

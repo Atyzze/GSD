@@ -5553,6 +5553,25 @@ check('shared table and formatting policies preserve their distinct boundaries',
   if(live.cls!=='overdue'||live.fraction!==0.8||done.fraction!==1||failed.fraction!==0.2)throw Error('progress policy');
 });
 
+check('1058: the register’s class table says what each class’s centre must hold, size by size, and how many centres hold it', () => {
+  const map = sandbox.GSD_MAP;
+  const centre = 'c1'.repeat(32);
+  const need = { name: "healing of the law's own space", sizes: [1024, 4096, 16384], seeds: 3, version: 'gsd-own-space-healing-1+own_space_healing_criterion_3' };
+  const dex = { path: '/data/192/export/dex_192_2026-12-11T19-00-00Z.tar.zst', utc: '2026-12-11T19:00:00Z', counts: { laws: 331 }, kept: {}, folder: '/data/192/export',
+    class_table: { contract: 'gsd-class-table-1', rule: 'r', radius: 0.1, not_classed: 2, required: [need], held_said: 'what every class’s central law must hold',
+      held_counts: { [need.name]: { held: 0, partial: 1, outdated: 0, missing: 62 } },
+      classes: [{ number: 3, name: 'C3', laws: 7, regions: [], outcomes: [], centre, code: 'S192-Z1-G0', signatures: 1, words: { empty: 'dark' }, groups: [],
+        held: { [need.name]: { status: 'partial', sizes: { 1024: 'held', 4096: 'missing', 16384: 'missing' } } } },
+        { number: 4, name: 'C4', laws: 2, regions: [], outcomes: [], centre: 'd2'.repeat(32), code: 'S192-Z2-G0', signatures: 1, words: { empty: 'kept' }, groups: [] }] } };
+  map.render(Object.assign({}, FOCUS_PAGE, { dex }));
+  const html = getElementById('mapRegister').innerHTML;
+  for (const want of ['what its centre must hold</th>', 'what each centre must hold: healing of the law&#39;s own space: 0 held, 1 partial, 0 outdated, 62 missing',
+                      'class="central-held central-partial"', 'healing of the law&#39;s own space: <b>partial</b>', '1,024 held · 4,096 missing · 16,384 missing',
+                      'class="central-held central-missing"']) {
+    if (!html.includes(want)) throw new Error(`the centres' readings lack "${want}": ${html.slice(html.indexOf('mapRegisterClasses'), html.indexOf('mapRegisterClasses') + 3000)}`);
+  }
+});
+
 check('1029: the Dex page is the register: what it is doing, its classes with their centres and bounds, and the merge of the dexes ticked', () => {
   const map = sandbox.GSD_MAP;
   const centre = 'c1'.repeat(32);

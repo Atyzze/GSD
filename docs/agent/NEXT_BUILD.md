@@ -1,35 +1,33 @@
-# The next build is 1058
+# The next build is 1059
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1058, what every class's central law must hold
+## Where to begin: 1059, the folder fills in what its central laws owe
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1049.md` whole** (its
-section "The operator's word of 17:49"), `docs/build_notes/BUILD1049_NOTES.md` to `BUILD1057_NOTES.md`,
+section "The operator's word of 17:49"), `docs/build_notes/BUILD1049_NOTES.md` to `BUILD1058_NOTES.md`,
 `docs/agent/STUDY_192_READING.md`, `docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to
-1057 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to 1025 from `build-1025` as
+1058 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to 1025 from `build-1025` as
 #103 (merged on 2026-12-09), 1026 to 1034 from `build-1034` as #104 (merged on 2026-12-10) and 1035 to 1048 from
-`build-1048` as #105 (merged on 2026-12-11); 1049 to 1057 went to the operator as their archives and go up from
+`build-1048` as #105 (merged on 2026-12-11); 1049 to 1058 went to the operator as their archives and go up from
 `build-1060`, one commit a build. **Start from `main`**, not from an archive: an archive lacks what `main` holds beside
 it (`import/README.md`, the lessons and history of each push, the GitHub accounts in the notes). A build goes up as its
 own branch and pull request once its gate passes.
 
 **What is running** (the host as of 2026-12-11 17:49): study 192, the baseline, on 1054 (the operator applied it).
 
-**1058**: the register says what every class's central law must hold (the operator, 17:49: healing "should become
-part of the general set of measurements that are asked/required/stored of every single central law of every class",
-and a measurement added or changed is found missing or outdated and read again "from wherever is needed"): an entry's
-requirement of the central laws (its sizes, its seeds, its version, where it reads from), and the dex's overview of
-its central laws, each requirement held, missing, outdated or running. Healing (criterion 3 in force, 1057) is the
-first requirement; the register's other entries say whether they are one. **1059** puts the check on the host: what
-is missing or outdated goes to the fleet by the mechanism that exists, made general (the operator, 2026-12-07 09:55),
-from the archive's final graph, the run's kept checkpoint, or the run again to the bit. D1 and D2 are judged on the
-next bundle that holds 200 and 100 laws after the cut.
+**1059**: the folder reads its central laws against the register by itself and puts what is owed on the fleet (the
+operator, 17:49: missing or outdated measurements found "automatically" and read again "from wherever is needed"):
+a controller tick, the centres of the last dex written against the folder's store (1058), the smallest size first, a
+few seeds at a time, each the law's own run asked again with the reading beside it, in a campaign of its own decided
+by no engine and kept out of the dex's runs and the study bundle; the worker's child reads the requirement on the
+run's end state and files it in the store. Started once in the sandbox before it is delivered. D1 and D2 are judged
+on the next bundle that holds 200 and 100 laws after the cut.
 
-**The first message of a new session**: say in one sentence where the plan stands (1057 made; next what every class's central law
-must hold), then make the next build that waits on nothing; a bundle the operator sends is read first.
+**The first message of a new session**: say in one sentence where the plan stands (1058 made; next the folder fills in what its central
+laws owe), then make the next build that waits on nothing; a bundle the operator sends is read first.
 
 ## The plan from 1049
 
@@ -48,7 +46,7 @@ the order it replaced. `docs/agent/PLAN_1042.md`: 1042 to 1048, made.
 | 1055 | **192 read** on the bundle of 14:38: C1, C2, E3, E7 hold; E6 fails; D1, D2 not yet | made |
 | 1056 | **The class reader in shadow** | made |
 | 1057 | **Healing with the probes read once** (criterion 3) and **the own-space screen** of 192's central laws here | made |
-| 1058 | **What every class's central law must hold**: the register's requirements and the dex's overview | each central law shown with each requirement held, missing or outdated |
+| 1058 | **What every class's central law must hold**: the register's requirements and the dex's overview | made |
 | 1059 | **The automatic check on the host**: missing or outdated readings of the central laws put on the fleet | a central law with nothing held is filled; a version bumped is read again |
 | 1060 | **The handover** | a context with only the repository can start |
 | after | healing read per class and its prediction at 262,144; the gates replayed; the fleet's order and Top; the frozen move | each row's own in `PLAN_1049.md` |

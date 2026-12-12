@@ -968,6 +968,7 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
                      science=science.get("sha256"))
     part("the register assembled")
     full = _assembled(repo, parts, own, state, science, made_by, checks)
+    full["central"] = central_of(full, blobs, parts)
     part("the dexes read in healed")
     heals = healed_at_write(state, import_folder, own, repo)
     part("what is written out chosen")
@@ -987,6 +988,7 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
         exported = dict(full)
     else:
         exported = _assembled(repo, kept, own_kept, state, science, made_by, checks, before=parts)
+    exported["central"] = full["central"]
     kept_prior = prior.total(parts)
     if kept_prior:
         gone["prior"] = kept_prior
@@ -998,6 +1000,25 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
                                + dex_export.words(gone) + prior.words(kept_prior)
                                + [heal.write_words(log) for log in heals])
     return full, exported
+
+
+def central_of(document: dict, blobs, parts: list[dict] | None = None) -> dict:
+    from graph_scale_dynamics.artifact_store import central_store as CS
+    from graph_scale_dynamics.observability import central_held as CH
+    carried: dict = {}
+    rows: list[dict] = []
+    for one in parts or []:
+        for key, versions in CH.carried_by(one).items():
+            for version, sizes in versions.items():
+                for n, seeds in sizes.items():
+                    held = carried.setdefault(key, {}).setdefault(version, {})
+                    held[int(n)] = sorted(set(held.get(int(n), [])) | set(seeds))
+        rows.extend((one.get("central") or {}).get("readings") or [])
+    try:
+        store = CS.CentralStore(CS.root_of(blobs)) if blobs is not None else None
+        return CH.of_dex(document, store=store, carried=carried, carried_rows=rows)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return {"contract": CH.CONTRACT, "error": f"{type(exc).__name__}: {exc}"[:300]}
 
 
 def read_in_bounds(repo, state: dict | None) -> tuple[int | None, int | None, set[str] | None]:
@@ -1272,17 +1293,24 @@ def heal_said(log: dict) -> dict:
 
 
 def class_rows(dex: dict, *, most: int = SHOWN_GROUPS) -> dict:
+    from graph_scale_dynamics.observability import central_held as CH
     table = (dex.get("classes") or {}).get("table") or {}
     codes = {str(entry.get("law")): (entry.get("codes") or [None])[0] for entry in dex.get("laws") or []}
+    held = CH.by_law(dex.get("central"))
     rows = []
     for row in table.get("classes") or []:
         groups = [dict(group, code=codes.get(str(group.get("centre")))) for group in row.get("groups") or []]
         rows.append({"number": row.get("number"), "name": row.get("name"), "words": row.get("words") or {},
                      "laws": int(row.get("laws") or 0), "regions": list(row.get("regions") or []),
                      "outcomes": list(row.get("outcomes") or []), "centre": row.get("centre"),
-                     "code": codes.get(str(row.get("centre"))), "signatures": len(groups), "groups": groups[:most]})
+                     "code": codes.get(str(row.get("centre"))), "signatures": len(groups), "groups": groups[:most],
+                     "held": held.get(str(row.get("centre"))) or {}})
+    central = dex.get("central") or {}
     return {"contract": table.get("contract"), "rule": table.get("centre_rule"), "radius": table.get("radius"),
-            "classes": rows, "not_classed": int((table.get("not_classed") or {}).get("laws") or 0)}
+            "classes": rows, "not_classed": int((table.get("not_classed") or {}).get("laws") or 0),
+            "required": [{key: need.get(key) for key in ("name", "sizes", "seeds", "version")}
+                         for need in central.get("requirements") or []],
+            "held_counts": central.get("counts") or {}, "held_said": CH.SAID, "held_error": central.get("error")}
 
 
 def classes_now(held: dict, registry: dict | None, conditions: dict[str, dict] | None = None) -> dict:
@@ -1683,7 +1711,7 @@ def absorb(repo, import_folder: Path | None) -> list[dict]:
     return done
 
 
-__all__ = ["OWN_PARTS", "HELD_SHOWN", "held_said", "CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "early_gate_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
+__all__ = ["OWN_PARTS", "HELD_SHOWN", "held_said", "central_of", "CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "early_gate_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
            "class_groups", "class_radius", "document", "files", "folder_id", "healed_at_write", "held_now",
            "is_dex_path", "keep",
            "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",

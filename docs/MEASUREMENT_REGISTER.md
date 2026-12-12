@@ -1,6 +1,6 @@
 # The measurement register
 
-Written by `tools/measurement_register.py page --write` from `graph_scale_dynamics/resources/register/measurement_register.json` (gsd-measurement-register-2, since 1050); the file is the register, this page shows it. What the register is and how an entry is added: `docs/roadmap/measurements/measurement_register.md`.
+Written by `tools/measurement_register.py page --write` from `graph_scale_dynamics/resources/register/measurement_register.json` (gsd-measurement-register-3, since 1050); the file is the register, this page shows it. What the register is and how an entry is added: `docs/roadmap/measurements/measurement_register.md`.
 
 **Read on one graph**: an entry's reader of one graph alone: the function called as reader(N, edges[, seed, name]) on a final graph from the graph archive (`tools/graph_archive.py read`), and the keys of its answer that are the entry's; none where the entry reads the run, the law or many runs, not an end state.
 
@@ -61,6 +61,14 @@ A measurement that runs the law again under conditions it sets, read with metric
 | healing, longer and larger | the pairs that cleared, at larger sizes and to ten times the sweeps | `graph_scale_dynamics/research/healing_longer.py::judged` |  | none | undirected only |  | built, 941 |
 | healing of the law's own space | a law's own end state and a damaged copy of it (scattered: 1 in 256 or 1 in 16 of its edges rewired; local: the edges inside a ball holding 1 in 256 or 1 in 16 of the nodes taken out) each run on by the law on the same seed's streams, 250 sweeps and on to 2,500; ten readouts (the probes and the half-volume radius at the long arm's end, from 1057) against the undamaged run in units of the two runs' pooled seed spread, the largest over the readouts read; the operator's five words (restores, eases, frozen, spreads, collapses) per law, start, size and damage, and by which length it restored. Recorded, no vote | `graph_scale_dynamics/research/own_space_healing.py::run_start`, `graph_scale_dynamics/research/own_space_healing.py::word_of`, `graph_scale_dynamics/research/own_space_healing.py::damaged`, `graph_scale_dynamics/research/own_space_healing.py::price`, `graph_scale_dynamics/research/own_space_screen.py::run`, `graph_scale_dynamics/research/own_space_screen.py::shares` |  | none | needs a directed version |  | built, 1054 |
 | replay with dense recording | a finished chain replayed to the bit, every metric read often and the probes on a schedule chosen knowing where the run ends |  |  | none | carries over unchanged |  | proposed |
+
+## What every class's central law must hold
+
+What every class's central law must hold (1058, the operator, 2026-12-11 17:49): an entry with a requirement is read on each class's central law at the sizes it names, on as many seeds, at its version, from the law's own certified end state; a reading held at another version is outdated and read again, one not held is missing (graph_scale_dynamics/observability/central_held.py); `reads` runs it on a law's archived runs, `said` sums a size's records up for the dex.
+
+| Name | Sizes | Seeds | Version | From |
+| --- | --- | --- | --- | --- |
+| healing of the law's own space | 1,024, 4,096, 16,384 | 3 | `gsd-own-space-healing-1+own_space_healing_criterion_3` | every start whose end state the law made (an accepted move) and certified, its final graph from the graph archive, or its run again to the bit where the archive does not hold it |
 
 ## The rules that read the register
 
