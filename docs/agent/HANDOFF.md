@@ -1,12 +1,13 @@
-# Handoff: the state of GSD at build 1059
+# Handoff: the state of GSD at build 1060
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-11, the handover
-at 1048: study 192, the clean study, the baseline, dex `dex_191_2026-12-10T22-17-49Z` read into it; study 191 closed,
-its dex validated at 1042; since 1049 the road is `docs/agent/PLAN_1049.md`). Each fact has one home; the last section says where.
+at 1060: study 192, the clean study, the baseline, on 1054 on the host, dex `dex_191_2026-12-10T22-17-49Z` read into
+it; healing asked of every class's central law and filled in by the folder from 1059; since 1061 the road is
+`docs/agent/PLAN_1060.md`). Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, 1025, 1034, 1040 and 1048, the next handovers)
+## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, 1025, 1034, 1040, 1048 and 1060, the next handovers)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). A law is a few weighted terms of a graph's local structure
@@ -102,23 +103,24 @@ they ran (criterion 1 failed one check as written and is kept; criterion 2 besid
 with the probes read once under criterion 3, and the own-space screen of a dex's central laws,
 `tools/own_space_screen.py` (1057). What every class's central law must hold: the register's `of_central_laws`, the
 folder's store `central/` and the dex's `central` section, `tools/central_laws.py` (1058), filled in by the folder
-itself on the fleet: the controller's tick "the central laws' readings", a campaign of focus part `C` (1059). A study is a number
+itself on the fleet: the controller's tick "the central laws' readings", a campaign of focus part `C` (1059). The
+handover: the plan from 1061 (1060). A study is a number
 (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
 
 **What runs** (the host as of 2026-12-11): study 192 started empty on 1041 in a new folder (`docs/OPERATIONS.md`,
 "Study 192"), dex `dex_191_2026-12-10T22-17-49Z` uploaded into it on the 11th; its first bundle and its folder's dex
-were read in the session of the 11th (`docs/agent/PLAN_1049.md`); 1049 mends its push. Study 191 closed: its final bundle `study_191_2026-12-10T20-25-03Z` read at 1042, its
+were read in the session of the 11th (`docs/agent/PLAN_1049.md`); the operator applied 1054 on the 11th, and 1055 to
+1060 are delivered. Study 191 closed: its final bundle `study_191_2026-12-10T20-25-03Z` read at 1042, its
 folder kept only until the operator removes it. 190, 188 and 187 stopped (187's folder kept); 189 on 998.
 
-**The plan from here: `docs/agent/PLAN_1049.md`** (approved at 11:26 on the 11th, "all as advised"): the roadmap tree
-and the register (1050), the graph archive (1051), 192 read whole on the next bundle (1052), the seed spread (1053),
-healing built (1054), 192 read (1055), the class reader in shadow (1056), and by the operator's word of 17:49 healing
-with the probes once and its screen (1057), what every central law must hold (1058), the folder filling it in on the
-fleet (1059), the handover (1060), healing read, the gates replayed, the fleet's order and the frozen move after it; a build that waits on the operator's upload takes
-the next number once the upload is in, the builds that wait on nothing going first; then the clean (`docs/roadmap/cleaning/the_cleaning_road.md`). The plans before it, as made: `docs/agent/PLAN_1048.md` (its order replaced at 1049),
-`docs/agent/PLAN_1042.md` (1042 to 1048), `PLAN_1040.md`, `PLAN_1035.md`, `PLAN_DASHBOARD.md` (1035 to 1039),
+**The plan from here: `docs/agent/PLAN_1060.md`** (written at 1060, the handover): Transfer 2 read once the folder
+holds healing at 4,096 for most central laws (1061), why 8 runs at 1,024 did not reproduce (1062), the gates replayed
+(1063), the fleet's order and Top (1064), the frozen move once 192's numbers are locked (1065), a handover (1066);
+then the clean (`docs/roadmap/cleaning/the_cleaning_road.md`). The plans before it, as made: `docs/agent/PLAN_1049.md`
+(1049 to 1060, folded at the operator's word of 17:49 on the 11th), `docs/agent/PLAN_1048.md` (its order replaced at
+1049), `docs/agent/PLAN_1042.md` (1042 to 1048), `PLAN_1040.md`, `PLAN_1035.md`, `PLAN_DASHBOARD.md` (1035 to 1039),
 `PLAN_1031.md`, `PLAN_1026.md`, `PLAN_1016.md`.
 
 **How the operator works** (`docs/agent/WORKING_WITH_THE_OPERATOR.md`): one plain sentence first; each build an
@@ -132,8 +134,8 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1059 made, the folder fills in what
-its central laws owe; next the handover, `docs/agent/PLAN_1049.md`), then make the next build that waits on nothing
+**The first message of a new session**: one sentence on where the plan stands (1060 made, the handover; next what
+`docs/agent/PLAN_1060.md` puts first that waits on nothing), then make the next build that waits on nothing
 (`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge

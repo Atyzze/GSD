@@ -189,6 +189,12 @@ made; a time without a Z is the operator's local time.
 * **The register and healing next** (2026-12-11 10:28: "personally I feel the proper extendable register + healing
   probe are whats most important in the near term"; "compressing the dex as much as possible feels very important"):
   `docs/agent/PLAN_1049.md`, 1050 to 1057.
+* **Healing asked of every central law, filled in by itself** (2026-12-11 17:49: it "should become part of the
+  general set of measurements that are asked/required/stored of every single central law of every class, and when a
+  new test/metric/probe is added that hasnt been filled in the dex yet it needs to automatically detect missing
+  measurements or outdated ones and start revalidating it from wherever is needed"; 1054 applied and running; "ill let
+  you fold it into the rest of the build map"): 1057 to 1059 (`docs/agent/PLAN_1049.md`, "The operator's word of
+  17:49"), the handover at 1060, the road after it `docs/agent/PLAN_1060.md`.
 * **No reliance on old data** (2026-12-11 16:30, asked for dex 191 to read E4 and E5: "I rather stop neediong to
   rely on old data ...."): 192's E4 and E5, read against dex 191, are left out; dex 191 had gone into the import
   folder, "not a 100% sure", so E1 and E2 are not judged.

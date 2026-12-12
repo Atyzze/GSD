@@ -1,51 +1,46 @@
-# The next build is 1060
+# The next build is 1061
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1060, the handover
+## Where to begin: 1061, what waits on nothing first
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1049.md` whole** (its
-section "The operator's word of 17:49"), `docs/build_notes/BUILD1049_NOTES.md` to `BUILD1059_NOTES.md`,
-`docs/agent/STUDY_192_READING.md`, `docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to
-1059 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to 1025 from `build-1025` as
-#103 (merged on 2026-12-09), 1026 to 1034 from `build-1034` as #104 (merged on 2026-12-10) and 1035 to 1048 from
-`build-1048` as #105 (merged on 2026-12-11); 1049 to 1059 went to the operator as their archives and go up from
-`build-1060`, one commit a build. **Start from `main`**, not from an archive: an archive lacks what `main` holds beside
-it (`import/README.md`, the lessons and history of each push, the GitHub accounts in the notes). A build goes up as its
-own branch and pull request once its gate passes.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1060.md` whole**,
+`docs/build_notes/BUILD1055_NOTES.md` to `BUILD1060_NOTES.md`, `docs/agent/STUDY_192_READING.md`,
+`docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a shared repository. 871 to 1060 are made and go on `main` by pull
+request: 997 to 1016 from `build-1016` as #102, 1017 to 1025 from `build-1025` as #103 (merged on 2026-12-09), 1026 to
+1034 from `build-1034` as #104 (merged on 2026-12-10) and 1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11);
+1049 to 1060 went to the operator as their archives and go up from `build-1060`, one commit a build. **Start from
+`main`**, not from an archive: an archive lacks what `main` holds beside it (`import/README.md`, the lessons and history
+of each push, the GitHub accounts in the notes). A build goes up as its own branch and pull request once its gate
+passes.
 
-**What is running** (the host as of 2026-12-11 17:49): study 192, the baseline, on 1054 (the operator applied it).
+**What is running** (the host as of 2026-12-11 17:49): study 192, the baseline, on 1054 (the operator applied it);
+1055 to 1060 delivered. From 1059 on, once applied, the folder reads healing on each class's central law by itself
+(`docs/build_notes/BUILD1059_NOTES.md`).
 
-**1060**: the handover (the operator, 10:28 on the 11th: 1060 is the handover): the pages a cold context reads first
-rewritten so a context with only the repository can start, and the plan after it written (healing read per class
-with its prediction at 262,144 once the folder has filled it in, the gates replayed, the fleet's order and Top, the
-frozen move, then the clean). D1 and D2 are judged on the next bundle that holds 200 and 100 laws after the cut.
+**1061** is the plan's first row that waits on nothing: why 8 of 189 runs at 1,024 did not reproduce the dex to the
+bit, all on bcc or fcc starts (1057's notes), read against their attempts, and the store's replays marked not
+reproduced; the operator's second bundle and dex (Transfer 2, once healing is held at 4,096 for most central laws) is
+read first when it comes, taking the next number. D1 and D2 are judged on the bundle that holds 200 and 100 laws
+after the cut.
 
-**The first message of a new session**: say in one sentence where the plan stands (1059 made; next the handover), then make the next build that waits on nothing; a bundle the operator sends is read first.
+**The first message of a new session**: say in one sentence where the plan stands (1060 made, the handover; next the
+first row of `docs/agent/PLAN_1060.md` that waits on nothing), then make it; a bundle the operator sends is read
+first.
 
-## The plan from 1049
+## The plan from 1061
 
-`docs/agent/PLAN_1049.md`: the road from 1049 to 1060, approved at 11:26 on 2026-12-11. `docs/agent/PLAN_1048.md`:
-the order it replaced. `docs/agent/PLAN_1042.md`: 1042 to 1048, made.
+`docs/agent/PLAN_1060.md`: the road from 1061, written at the handover. `docs/agent/PLAN_1049.md`: 1049 to 1060, made,
+folded at the operator's word of 17:49 on the 11th. `docs/agent/PLAN_1048.md`, `docs/agent/PLAN_1042.md`: before it.
 
 | build | what | done when |
 |---|---|---|
-| 1042 to 1048 | the register whole; behaviours; the write timed; the rules committed for 192; the early gate replayed; one home for names; the handover | made |
-| 1049 | **The push climbs again, and the four faults** | made |
-| 1050 | **The roadmap tree and the register as one list** | made |
-| 1051 | **The graph archive beside the dex** | made |
-| 1052 | **The seed spread beside each readout**, and the score board at a push's sizes | made |
-| 1053 | **The course of a run**, the twin starts' cheap metrics at each chunk's end | made |
-| 1054 | **Healing of a law's own space, built and priced** | made |
-| 1055 | **192 read** on the bundle of 14:38: C1, C2, E3, E7 hold; E6 fails; D1, D2 not yet | made |
-| 1056 | **The class reader in shadow** | made |
-| 1057 | **Healing with the probes read once** (criterion 3) and **the own-space screen** of 192's central laws here | made |
-| 1058 | **What every class's central law must hold**: the register's requirements and the dex's overview | made |
-| 1059 | **The automatic check on the host**: missing or outdated readings of the central laws put on the fleet | made |
-| 1060 | **The handover** | a context with only the repository can start |
-| after | healing read per class and its prediction at 262,144; the gates replayed; the fleet's order and Top; the frozen move | each row's own in `PLAN_1049.md` |
+| 1049 to 1060 | the push climbs again; the register; the graph archive; the seed spread; the course of a run; healing built, read once, asked of every central law and filled in by the folder; 192 read; the class reader in shadow; the handover | made |
+| 1061 | **Why 8 runs did not reproduce** (`PLAN_1060.md`'s 1062, first while Transfer 2 waits) | the cause named and shown by a run here |
+| next | **Transfer 2 read**: D1, D2, E6, healing per class and its prediction at 262,144 | each prediction said once |
+| then | the gates replayed; the fleet's order and Top; the frozen move; a handover; the clean | each row's own in `PLAN_1060.md` |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
