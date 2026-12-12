@@ -533,6 +533,21 @@ the dex of 2026-12-11T09:20:37Z and the bundle of 09:22:44Z: 36 entries, 6 rules
     python3 tools/measurement_register.py check [--dex <dex>] [--bundle <bundle>]
     python3 tools/measurement_register.py page [--write]
 
+## tools/seed_spread.py
+
+The seed spread read on a study's bundle (1052, `graph_scale_dynamics/observability/seed_spread.py`,
+`gsd-seed-spread-1`; the operator's file `docs/roadmap/measurements/measurement_register.md`, "Seed spread"): for each
+law, size, start and readout read on two seeds or more, s (the standard deviation over seeds), r = s / |mean| and, for
+a probe, s over the root mean square of the seeds' own errors, from the bundle's `readings` (d_s, d_V, d_B, d_w, the
+half-volume radius) and `chains` (final and peak edges, final mean degree, largest degree, accepted moves, work); and
+each series' slope of log s on log N over its last four sizes (log r for a count that grows with N): "falls" below
+-0.1, "flat or rises" at zero or above, a red flag to research, not a verdict. Recorded only, no vote. On the bundle
+of 2026-12-11T09:22:44Z: the metrics fall as self-averaging quantities (final mean degree -0.59, final edges -0.66,
+work -0.70), the probes slower (d_B -0.49, d_V -0.32, d_s -0.26, d_w -0.17), and a probe's spread is its own error
+from 1,024 on (d_s 1.01 of it at 1,024, 0.91 at 16,384). 50 s.
+
+    python3 tools/seed_spread.py <unpacked bundle> [--certified] [--json <file>] [--rows <spreads.ndjson.gz>]
+
 ## tools/graph_archive.py
 
 The graph archive (1051; `graph_scale_dynamics/artifact_store/graph_archive.py`, `gsd-graph-archive-1`, and

@@ -740,6 +740,54 @@ def _headroom(repo) -> int | None:
     return int(memory.admission_headroom(repo.conn, no_floor=memory.floor_given(repo.conn)).get("headroom_bytes") or 0)
 
 
+SCORED = "push_scored"
+SCORE_EVERY_SECONDS = 60.0
+_SCORED_AT: dict[str, float] = {}
+
+
+def _pushed_tops(repo, campaign_id: str) -> dict[str, list[int]]:
+    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
+    rows = repo.conn.execute(
+        "SELECT candidate_id, COUNT(*) AS seeds, MAX(n) AS top FROM measurements WHERE campaign_id=? "
+        "AND analysis_version=? GROUP BY candidate_id", (str(campaign_id), ANALYSIS_VERSION)).fetchall()
+    return {str(row["candidate_id"]): [int(row["seeds"]), int(row["top"])] for row in rows}
+
+
+def _board_top(repo, campaign_id: str, law: str) -> int | None:
+    from graph_scale_dynamics.observability import score_board
+    found = score_board.board(repo, campaign_id)["scores"].get(str(law)) or {}
+    return int(found["top_n"]) if found.get("top_n") is not None else None
+
+
+def score_pushed(repo, state: dict, *, now: float | None = None) -> int:
+    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
+    from graph_scale_dynamics.observability import score_board
+    from graph_scale_dynamics.operations import push
+    held = (state.get("campaigns") or {}).get(PUSH)
+    clock = time.monotonic() if now is None else float(now)
+    if not held or clock - _SCORED_AT.get(str(state.get("study")), -1e18) < SCORE_EVERY_SECONDS:
+        return 0
+    _SCORED_AT[str(state.get("study"))] = clock
+    tops = _pushed_tops(repo, str(held))
+    scored = state.setdefault(SCORED, {})
+    done = 0
+    for law in dict.fromkeys(push.laws(state) + [str(e["law"]) for e in state.get("pushed_done") or [] if e.get("law")]):
+        home = (push.home_of(state, law) or {}).get("campaign")
+        mark = tops.get(law)
+        if not home or str(home) == str(held) or mark is None:
+            continue
+        board_top = _board_top(repo, str(home), law)
+        if scored.get(law) == mark and (board_top is None or board_top >= mark[1]):
+            continue
+        own = repo.measurements(law, ANALYSIS_VERSION, str(home))
+        sizes = {int(row["n"]) for row in own}
+        rows = own + [row for row in repo.measurements(law, ANALYSIS_VERSION, str(held)) if int(row["n"]) not in sizes]
+        score_board.keep(repo, str(home), {law: _store(repo, str(home)).law_score(str(home), law, rows=rows)})
+        scored[law] = mark
+        done += 1
+    return done
+
+
 @study_mutation
 def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
     from graph_scale_dynamics.operations import focus, modes
@@ -751,10 +799,11 @@ def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
         return None
     _LAST[str(state["study"])] = clock
     before = (deepcopy(state.get(NOW)), list(state["campaigns"].values()), len(state.get("pushed") or []),
-              deepcopy(state.get(WAITS)))
+              deepcopy(state.get(WAITS)), deepcopy(state.get(SCORED)))
     done = step(repo, state)
+    score_pushed(repo, state, now=clock)
     if (deepcopy(state.get(NOW)), list(state["campaigns"].values()), len(state.get("pushed") or []),
-            deepcopy(state.get(WAITS))) != before:
+            deepcopy(state.get(WAITS)), deepcopy(state.get(SCORED))) != before:
         focus.save(repo, state)
     modes.keep(repo, state)
     return done
@@ -762,4 +811,5 @@ def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
 
 __all__ = ["CEILING_RULE", "CONTRACT", "EVERY_SECONDS", "NOW", "PUSH", "PUSHED_SLACK", "SEEDS", "asked", "campaign",
            "at_once", "beside", "claim_bytes", "claim_ceiling", "deeper_where_surprised", "forecast", "holders", "is_push", "plan", "price", "pushed", "pushed_ask",
-           "reach", "room_of", "rungs", "running", "side_to", "step", "surprise", "tick", "trim", "waits_of", "WAITS", "workers"]
+           "reach", "room_of", "rungs", "running", "SCORED", "score_pushed", "side_to", "step", "surprise", "tick", "trim",
+           "waits_of", "WAITS", "workers"]

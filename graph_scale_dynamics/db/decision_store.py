@@ -997,9 +997,9 @@ class DecisionStore:
         except Exception:  # noqa: BLE001
             self.scored.pop(str(law), None)
 
-    def law_score(self, campaign_id: str, law: str) -> dict:
+    def law_score(self, campaign_id: str, law: str, *, rows: list[dict] | None = None) -> dict:
         from graph_scale_dynamics.observability import starts_reading, law_score, two_chains
-        rows = self.repo.measurements(law, ANALYSIS_VERSION, campaign_id)
+        rows = self.repo.measurements(law, ANALYSIS_VERSION, campaign_id) if rows is None else rows
         top = max((int(r["n"]) for r in rows if r.get("n") is not None), default=None)
         if top is None or top < law_score.LADDER[0]:
             return law_score.zero(top)

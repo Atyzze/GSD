@@ -705,6 +705,21 @@ manifest's `graph_archive.error`), and the job's resource record keeps the note 
 - **Runs from before 1051** are kept by running them again from the dex (`graph_keep.fill` on a zone benchmark's
   spec), each only where it reproduces its record to the bit.
 
+## The seed spread (`observability/seed_spread.py`, 1052)
+
+A readout's spread over the k seeds of a law at a size (s, k - 1 in the denominator; r = s / |mean|; for a probe also
+s over the root mean square of the seeds' own errors), recorded beside it and with no vote. A rung's summary keeps
+each start's readouts as mean, se and seeds, se being s over the root of k (`two_chains`), so a rung row carries
+`spread` (each start's `[s, r, k]`, the bundle's `rungs`) read from it, and the dex carries only `spread_seeds`, the k
+that differ from the rung's seeds: the rest is its `per_start` se times the root of k (`of_dex_reading`). The check
+(`trend`, `tools/seed_spread.py`) is the slope of log s on log N over a law's last four sizes, log r for a count that
+grows with N; at zero or above it is a red flag to research.
+
+**A pushed law's score** (`push_ladder.score_pushed`, 1052): once a minute the push's tick scores each law on the
+push list or done with it on its home campaign's board, under the score in force, over its home sizes and the push's
+sizes above them, again when the push reads a new seed or the engine pass wrote the home score alone; the law page,
+the bundle's `law_score` and the dex's claim read that board.
+
 ## Retries (`observability/child_diagnostics.py`)
 
 No count cap: the third failure with the same `error_class` stops the job. `REFUSED_COMPUTE_BUDGET`, which nothing

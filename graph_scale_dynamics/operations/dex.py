@@ -57,7 +57,7 @@ CHAIN_KEPT = ("n", "seed", "replicate", "chain", "init", "ran", "ended_at_cap", 
               "work_units", "work_parts", "seconds", "seed_peak_memory_bytes", "sweeps_multiplier", "campaign_id",
               "recorded_utc", "seed_ended", "certified", "refused", "certified_under", "along", "final_graph")
 EACH_START_KEPT = ("held_back", "held_by", "refused_alone")
-RUNG_DROPPED = ("candidate_id",)
+RUNG_DROPPED = ("candidate_id", "spread")
 ZSTD_LEVEL = 9
 AGAIN_KEPT = 8
 _TRIED: dict[str, list] = {}
@@ -186,8 +186,11 @@ def _chain(row: dict, law: str, source: str, science: str | None, study) -> dict
 
 
 def _rung(row: dict, law: str, source: str, science: str | None, study) -> dict:
+    from graph_scale_dynamics.observability.seed_spread import seeds_apart
     kept = {key: value for key, value in row.items() if key not in RUNG_DROPPED}
-    return dict(kept, law=law, source=source, science=science, study=None if study in (None, "") else str(study))
+    apart = seeds_apart(row.get("spread"), row.get("seeds"))
+    return dict(kept, **({"spread_seeds": apart} if apart else {}), law=law, source=source, science=science,
+                study=None if study in (None, "") else str(study))
 
 
 def _regions_of(focus: dict, study, keep: set[str], source: str) -> list[dict]:

@@ -1,4 +1,4 @@
-# Where we are, at build 1051
+# Where we are, at build 1052
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -60,23 +60,23 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-1. **1049, made**: no push had ended in 192 (it read its own size where no base block was and waited for good); it now
-   reads its law's base where its kept seeds ran and says why it waits. Times in your browser's zone, the fleet's last
-   hour off Home, a bundle holds the focus while made, the density prediction (D1, D2) committed.
-2. **1050, made**: the roadmap is a tree of files (`docs/roadmap/`, your register file its first); the register is one
-   list of every metric, probe and experiment (`docs/MEASUREMENT_REGISTER.md`), each value of your dex and bundle named.
-3. **1051, made**: the graph archive (`var/graphs`): every start's final graph of each run of a pushed law and of each
-   class's central law, named by its hash, with its origin; a replay gives the same bytes on every engine, and one
-   command runs a register entry over it (`tools/graph_archive.py`). The dex names each archived graph.
-4. **The plan to 1060** (`docs/agent/PLAN_1049.md`): 192 read whole on your next bundle, the seed spread and the course
-   of a run, healing built, the class reader in shadow, healing read, the gates replayed, the fleet's order and Top, the
-   frozen move once 192's numbers are locked, the handover (1060). A build that waits on your upload takes the next
-   number once it is in. What 800 to 1048 made: `docs/HISTORY.md`, "What the builds made, 800 to 1048".
+1. **1049 to 1051, made**: the push climbs again (it read its own size where no base block was and waited for good);
+   times in your browser's zone, the fleet's last hour off Home, D1 and D2 committed (1049). The roadmap tree and the
+   register as one list, `docs/MEASUREMENT_REGISTER.md` (1050). The graph archive (`var/graphs`): every start's final
+   graph of a pushed law and of each class's central law, named by its hash, replayed to the same bytes on every
+   engine, read by a register entry in one command, `tools/graph_archive.py` (1051).
+2. **1052, made**: the seed spread beside each readout, recorded only; on your bundle of the 11th the metrics average
+   out as N grows and a probe's spread over seeds is its own error from 1,024 on. A pushed law is scored at the sizes
+   its push ran.
+3. **The plan to 1060** (`docs/agent/PLAN_1049.md`): 192 read whole on your next bundle, the course of a run, healing
+   built, the class reader in shadow, healing read, the gates replayed, the fleet's order and Top, the frozen move once
+   192's numbers are locked, the handover (1060). A build that waits on your upload takes the next number once it is
+   in. What 800 to 1048 made: `docs/HISTORY.md`, "What the builds made, 800 to 1048".
 
 ## The decision in front of you
 
-1. **Yours now**: apply 1049 to 192's folder and restart (1050 and 1051 can follow at the next restart); send a
-   bundle and the folder's dex once it has run 12 hours or more. **Answered at 11:26 on the 11th**: the six decisions of `docs/agent/PLAN_1049.md`, all as advised.
+1. **Yours now**: apply 1049 to 192's folder and restart (1050 to 1052 can follow at the next restart; from 1051 on
+   the pushed laws' graphs are kept); send a bundle and the folder's dex once it has run 12 hours or more. **Answered at 11:26 on the 11th**: the six decisions of `docs/agent/PLAN_1049.md`, all as advised.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
 4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time. 928 to 1034 are merged on GitHub; 1035 to 1048 go up as #105.

@@ -1,39 +1,42 @@
-# The next build is 1052
+# The next build is 1053
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1052, 192 read whole if the bundle is in, else the seed spread
+## Where to begin: 1053, 192 read whole if the bundle is in, else the course of a run
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
 `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("In five minutes"), this page, **`docs/agent/PLAN_1049.md` whole**,
-`docs/build_notes/BUILD1049_NOTES.md` to `BUILD1051_NOTES.md`, `docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a
-shared repository. 871 to 1051 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to
+`docs/build_notes/BUILD1049_NOTES.md` to `BUILD1052_NOTES.md`, `docs/roadmap/README.md`, and `CLAUDE.md`'s rules for a
+shared repository. 871 to 1052 are made and go on `main` by pull request: 997 to 1016 from `build-1016` as #102, 1017 to
 1025 from `build-1025` as #103 (merged on 2026-12-09), 1026 to 1034 from `build-1034` as #104 (merged on 2026-12-10) and
-1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11); 1049 to 1051 went to the operator as their archives and
+1035 to 1048 from `build-1048` as #105 (merged on 2026-12-11); 1049 to 1052 went to the operator as their archives and
 go up from `build-1060`, one commit a build. **Start from `main`**, not from an archive: an archive lacks what `main`
 holds beside it (`import/README.md`, the lessons and history of each push, the GitHub accounts in the notes). A build
 goes up as its own branch and pull request once its gate passes.
 
 **What is running** (the host as of 2026-12-11): study 192, the baseline, on 1049, whose push climbs again.
 
-**1051 made**: the graph archive (`var/graphs`, `tools/graph_archive.py`, `docs/ARCHITECTURE.md` "The graph
-archive"): every start's final graph of each run of a pushed law and of each class's central law, from the build it is
-applied on; a replay gives the same bytes on every engine; `read` runs a register entry over it; `fill` keeps the
-graphs of older runs by running them again from a dex, to the bit.
+**1051 and 1052 made**: the graph archive (`var/graphs`, `tools/graph_archive.py`, `docs/ARCHITECTURE.md` "The graph
+archive"); the seed spread beside each readout and its reading on a bundle (`tools/seed_spread.py`), and a pushed law
+scored at the sizes its push ran (`docs/ARCHITECTURE.md`, "The seed spread").
 
-**1052**: the plan's builds keep their order, and one that waits on the operator's upload takes the next number once
+**1053**: the plan's builds keep their order, and one that waits on the operator's upload takes the next number once
 it is in. **If a bundle and the folder's dex of 192 on 1049 (12 hours or more) are in**: 192 read whole (the plan's
-1052: E1 to E7, E4 read and said; C1 and C2 once; D1 and D2), each prediction said once. **If not**: the seed spread
-and the course of a run (the plan's 1053), recorded only: each readout's spread over seeds beside it, for a probe also
-in units of its own error; the metrics read each time a run's length doubles; the score board reaches the sizes a push
-ran, by the score in force. Done when the spreads of the 11th's reading are read on its bundle and the course's cost is
-measured. Then healing built (the plan's 1054, on the archive: its contract and criterion committed before any
-reading; its known answers at 1,024 and 4,096 in the sandbox, from graphs `tools/graph_archive.py fill` keeps).
+1052: E1 to E7, E4 read and said; C1 and C2 once; D1 and D2), each prediction said once. **If not**: the course of a
+run (the rest of the plan's 1053), recorded only: the metrics read each time a run's length doubles, which is each
+chunk's end (the one-shot doubles its length chunk by chunk). The child's `on_chunk` (`services/worker/child.py`, not
+a frozen source) is handed each chunk's state, every start's graph among it: read there the census's cheap metrics
+(edges, components, largest component, cycle rank, the k-core, triangles; no spectral gap, no clique search), carry
+them in the envelope and the compact evidence, and in the bundle's chain rows; the dex only for archived chains, or not
+at all, by what they cost. Nothing in `scaleflow/` moves. Done when the course's cost is measured (seconds and memory
+a chunk, by N, in the sandbox, to 262,144) and a run's bytes are shown unchanged by it. Then healing built (the plan's
+1054, on the archive: its contract and criterion committed before any reading; its known answers at 1,024 and 4,096 in
+the sandbox, from graphs `tools/graph_archive.py fill` keeps).
 
-**The first message of a new session**: say in one sentence where the plan stands (1051 made; next the seed spread,
-or 192 read whole if a bundle has come), then make the next build that waits on nothing; a bundle the operator sends
-is read first.
+**The first message of a new session**: say in one sentence where the plan stands (1052 made; next the course of a
+run, or 192 read whole if a bundle has come), then make the next build that waits on nothing; a bundle the operator
+sends is read first.
 
 ## The plan from 1049
 
@@ -46,8 +49,9 @@ the order it replaced. `docs/agent/PLAN_1042.md`: 1042 to 1048, made.
 | 1049 | **The push climbs again, and the four faults** | made |
 | 1050 | **The roadmap tree and the register as one list** | made |
 | 1051 | **The graph archive beside the dex** | made |
+| 1052 | **The seed spread beside each readout**, and the score board at a push's sizes | made |
 | next | **192 read whole** on the next bundle: E1 to E7, C1 and C2, D1 and D2; until it is in, the builds that wait on nothing | each said once |
-| to 1060 | the seed spread; healing built; the class reader in shadow; healing read; the gates replayed; the fleet's order and Top; the frozen move; the handover | each row's own in `PLAN_1049.md` |
+| to 1060 | the course of a run; healing built; the class reader in shadow; healing read; the gates replayed; the fleet's order and Top; the frozen move; the handover | each row's own in `PLAN_1049.md` |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
