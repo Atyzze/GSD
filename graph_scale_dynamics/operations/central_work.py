@@ -203,9 +203,16 @@ def tick(repo, blobs, *, now: float | None = None, force: bool = False) -> dict 
     summary = {"contract": CONTRACT, "said": SAID, "at": utc_now(), "campaign": str(camp) if camp else None,
                "laws": len(laws), "requirements": [need["name"] for need in needs], "owed": len(found),
                "under_way": running + len(queued), "queued_now": queued, "waits": len(waits),
-               "waiting": waits[:20], "store": store.count()}
+               "waiting": waits[:20], "store": store.count(), "held_laws": held_laws(laws, needs, found, waits)}
     repo.set_flag(FLAG, json.dumps(summary, sort_keys=True))
     return summary
+
+
+def held_laws(laws: list[dict], needs: list[dict], owed_now: list[dict], waits: list[dict]) -> dict[str, int]:
+    every = {str(law["law"]) for law in laws}
+    return {need["name"]: len(every - {str(one["law"]) for one in list(owed_now) + list(waits)
+                                       if one.get("requirement") == need["name"]})
+            for need in needs}
 
 
 def store_of(blob_root, job: dict) -> dict:
@@ -251,6 +258,6 @@ def read_quietly(envelope: dict, job: dict, simulate, engine: str) -> dict | Non
         return {"contract": CONTRACT, "error": f"{type(exc).__name__}: {exc}"[:300]}
 
 
-__all__ = ["AT_ONCE", "BY", "CONTRACT", "EVERY_SECONDS", "FLAG", "KEY", "PART", "REPLAYS", "SAID", "STAGE", "WAITS", "asked",
+__all__ = ["AT_ONCE", "BY", "CONTRACT", "EVERY_SECONDS", "FLAG", "KEY", "PART", "REPLAYS", "SAID", "STAGE", "WAITS", "asked", "held_laws",
            "campaign", "centres", "enqueue", "expected", "is_central", "owed", "read", "read_quietly", "runs_of", "said",
            "store_of", "tick"]

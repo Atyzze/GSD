@@ -838,7 +838,7 @@ def _between(began: str | None, ended: str | None) -> float | None:
     return None if a is None or b is None else max(0.0, (b - a).total_seconds())
 
 
-PHASES = (("read", "read in"), ("verify", "verify"), ("class", "class"), ("zone", "zone"), ("push", "push"))
+PHASES = (("read", "import"), ("verify", "re-run"), ("class", "classify"), ("zone", "bounds"), ("push", "push"))
 UNITS = {"read": "laws", "verify": "laws", "class": "laws read at N=16,384", "zone": "zones", "push": "central laws"}
 WHAT = {"read": "the dex's laws and zones taken into this folder, and how each is taken",
         "verify": "laws run here again and compared with the dex, chain by chain",

@@ -66,6 +66,7 @@ def answer(repo) -> dict:
     from graph_scale_dynamics.operations import imports, run_on, zone_live
     from graph_scale_dynamics.scheduling import work_groups
     state = focus.load(repo)
+    synced = sync_of(repo, state)
     return {"contract": PAGE_CONTRACT, "focus": focus.reading(repo), "studies": focus.studies(repo),
             "dex": dex_reading(repo), "zone_now": zone_live.safe(repo, state),
             "work": focus.work_of(repo, state),
@@ -74,7 +75,16 @@ def answer(repo) -> dict:
             "imports": dict(imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
                             level=read_in_level(state), workers=workers_of(repo), in_hand=in_hand_of(repo, state),
                             ratios=run_ratios_of(repo, state)),
-            "sync": sync_of(repo, state), "groups": groups_of(state), "push": push_of(state)}
+            "sync": synced, "strip": strip_of(repo, synced), "groups": groups_of(state), "push": push_of(state)}
+
+
+def strip_of(repo, synced) -> dict | None:
+    from graph_scale_dynamics.operations import central_work, dex, dex_strip
+    try:
+        return dex_strip.of((synced or {}).get("timeline") if isinstance(synced, dict) else None,
+                            central=central_work.said(repo), written=dex.written(repo), writing=dex.writing_now(repo))
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"{type(exc).__name__}: {exc}"[:300]}
 
 
 def push_of(state) -> dict:

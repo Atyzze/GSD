@@ -296,7 +296,8 @@ Open, none waiting:
 **The plan from 1074: `docs/agent/PLAN_1074.md`** (proposed at 1073, taken up at 22:30 on 2026-12-12), to the
 handover at 1080. **Made, 1074: the dex's gates committed for 193 before it is read** (the twins at 1024 and a rule on
 paper for triangular keepers, measured only, G1 to G3), the report pointer's race mended and the power line a status.
-Next: the Dex page's strip and its speed, the Explorer kept (1075); 193's first bundle and 192 closed (1076); R3
+**Made, 1075: the Dex page's strip** (import to dex written, the heal step drawn from the register, the phases named as
+the steps and folded, the Explorer kept). Next: 193's first bundle, 192 closed and `/api/focus` made small (1076); R3
 (1077); healing told and R2 to R7 (1078); 194's design (1079); the handover with a consolidation (1080); the frozen
 move and the clean after it.
 

@@ -4835,6 +4835,50 @@ check('929: the Dex page lists every phase from the read in to the push, each a 
   }
 });
 
+check('1075: the Dex page opens on one strip of steps from the import to the dex written, the step at work lit, the phases folded under it', () => {
+  const map = sandbox.GSD_MAP;
+  const timeline = [
+    { key: 'read', name: 'import', state: 'done', share: 1, done: 614, of: 614, elapsed_seconds: 0 },
+    { key: 'verify', name: 're-run', state: 'done', share: 1, done: 299, of: 299, confirmed: 299, trusted: 315 },
+    { key: 'class', name: 'classify', state: 'under way', share: 0.4, done: 40, of: 100, began: '2026-12-12T21:30:00Z', elapsed_seconds: 600, left_seconds: 900,
+      steps: [{ n: 4096, done: 352, of: 352 }, { n: 16384, done: 40, of: 100, seeds: 3, chosen: true }] },
+    { key: 'zone', name: 'bounds', state: 'not begun', share: 0, done: 0, of: 0 },
+    { key: 'push', name: 'push', state: 'not begun', share: 0, done: 0, of: 0 }];
+  const strip = { contract: 'gsd-dex-strip-1', current: 'classify', now: ['classify', 'heal'], steps: [
+    { step: 'import', key: 'read', kind: 'phase', state: 'done', share: 1, done: 614, of: 614, what: 'the dex taken in' },
+    { step: 're-run', key: 'verify', kind: 'phase', state: 'done', share: 1, done: 299, of: 299, what: 'the laws run again' },
+    { step: 'classify', key: 'class', kind: 'phase', state: 'under way', share: 0.4, done: 40, of: 100, what: 'each law classed at 4,096 and 16,384' },
+    { step: 'bounds', key: 'zone', kind: 'phase', state: 'not begun', share: 0, done: 0, of: 0, what: 'each zone searched' },
+    { step: 'push', key: 'push', kind: 'phase', state: 'not begun', share: 0, done: 0, of: 0, what: 'the central laws pushed' },
+    { step: 'heal', key: "healing of the law's own space", kind: 'central', state: 'under way', share: 0.64, done: 45, of: 70, owed: 120, under_way: 6, waits: 3,
+      sizes: [1024, 4096, 16384], seeds: 6, unit: 'central laws', what: "healing of the law's own space: a law's own end state and a damaged copy" },
+    { step: 'dex written', key: 'dex', kind: 'dex', state: 'done', share: 1, done: 1, of: 1, at: '2026-12-12T20:50:22Z', laws: 614, what: 'the folder’s dex written out' }] };
+  const page = (s) => Object.assign({}, FOCUS_PAGE, { strip: s, sync: { contract: 'gsd-dex-groups-4', level: 16384, seeds: 3, running: 0, phases: [], timeline } });
+  map.render(page(strip));
+  const html = getElementById('mapStrip').innerHTML;
+  const names = [...html.matchAll(/<b>(\d) · ([^<]+)<\/b>/g)].map((m) => m[2]);
+  if (names.join('|') !== 'import|re-run|classify|bounds|push|heal|dex written') throw new Error(`the strip's steps are out of order: ${names.join('|')}`);
+  for (const want of ['class="dex-step dex-step-now current" title="each law classed at 4,096 and 16,384"', '40 of 100', '45 of 70', '<span class=good>written</span>',
+                      'class="dex-step dex-step-ahead" title="each zone searched"', '<span class=muted>not begun</span>',
+                      '<b>classify now</b>: N=4,096: 352 of 352 · N=16,384 on 3 seeds: 40 of 100',
+                      '<b>heal now</b>: 45 of 70 central laws hold it at N=1,024, 4,096, 16,384 on 6 seeds · 120 seed readings owed, <b class=live>6</b> under way, 3 waiting for their run']) {
+    if (!html.includes(want)) throw new Error(`the strip lacks "${want}": ${html.slice(0, 2400)}`);
+  }
+  if ((html.match(/class="dex-step /g) || []).length !== 7) throw new Error('one step a box of the strip');
+  const synced = getElementById('mapSync').innerHTML;
+  if (!synced.includes('<details class=dex-fold id=dexPhasesFold><summary') || !synced.includes('<b>2 · classify</b>')) {
+    throw new Error(`the phases wait folded under the strip: ${synced.slice(0, 800)}`);
+  }
+  getElementById('dexPhasesFold').open = true;
+  map.render(page(strip));
+  if (!getElementById('mapSync').innerHTML.includes('<details class=dex-fold id=dexPhasesFold open>')) throw new Error('the phases folded open stay open when the page is polled again');
+  if (!getElementById('mapStrip').innerHTML.includes('<b>classify now</b>')) throw new Error('the strip survives a poll');
+  map.render(page(Object.assign({}, strip, { current: null, now: [], steps: strip.steps.map((s) => Object.assign({}, s, { state: 'done', share: 1 })) })));
+  if (!getElementById('mapStrip').innerHTML.includes('every step done')) throw new Error('a strip with every step done says so');
+  map.render(page({ error: 'KeyError: entries' }));
+  if (!getElementById('mapStrip').innerHTML.includes('the steps could not be read: KeyError: entries')) throw new Error('a strip that could not be read says why');
+});
+
 check('919: a term named by its number, and a class\u2019s term sets, carry the term\u2019s chip as the law\u2019s title card draws it', () => {
   const map = sandbox.GSD_MAP;
   const terms = [{ op: 'degree_anchor', params: { k: 3 }, coeff: { c0: 3.85785 } }, { op: 'edge_count', params: {}, coeff: { c0: -6.36824 } },

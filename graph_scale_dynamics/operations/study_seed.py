@@ -436,8 +436,8 @@ def release(repo, name: str) -> dict:
     if not selected(record):
         return {"bundle": record["bundle"], "let_go": [], "already": True}
     if record.get("laws") is None:
-        raise ValueError(f"bundle {name} was read before its laws were recorded one by one: tick it and synchronize "
-                         f"once with the bundle in the import folder, then untick it")
+        raise ValueError(f"bundle {name} was read before its laws were recorded one by one: put it in the import "
+                         f"folder so it is read again whole, then take it out")
     record["selected"], record["let_go_utc"] = False, utc_now()
     _put_record(state, record)
     off = _let_go_of(state, record["bundle"])
