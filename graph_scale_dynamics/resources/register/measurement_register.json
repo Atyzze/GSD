@@ -732,6 +732,39 @@
    "lands": {}
   },
   {
+   "name": "the course of a run",
+   "kind": "metric",
+   "definition": "the cheap metrics of the twin starts' graphs (empty and given) read at each chunk's end, the run's length having doubled or more: edges, the largest degree, components, the largest component's share and cycle rank, the assortativity, and to 16,384 nodes the diameter's bounds; past 65,536 nodes the edges alone. Carried in the run's compact evidence, in the bundle's chain rows from 4,096 nodes, not in the dex; a resumed run keeps the points it had read",
+   "reference": [
+    "graph_scale_dynamics/observability/course.py::at_the_chunk",
+    "graph_scale_dynamics/observability/course.py::metrics_of",
+    "graph_scale_dynamics/observability/course.py::of_chain"
+   ],
+   "values": [
+    "course"
+   ],
+   "version": null,
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": "a seed's points cost 2% to 5% of its engine seconds from 4,096 to 65,536 nodes (two starts, four chunks, a random graph of mean degree 6, against study 192's median engine seconds a seed), nothing past 65,536",
+   "since": 1053,
+   "status": "built",
+   "directed": "needs a directed version",
+   "on_a_graph": {
+    "reader": "graph_scale_dynamics/observability/course.py::metrics_of",
+    "keys": [
+     "edges",
+     "max_degree",
+     "components",
+     "giant",
+     "cycle_rank",
+     "assortativity"
+    ]
+   },
+   "lands": {}
+  },
+  {
    "name": "q_alpha, q_decay",
    "kind": "probe",
    "definition": "a continuous-time quantum walk on the largest component from four starts: the exponent of its mean squared distance and of its return probability",

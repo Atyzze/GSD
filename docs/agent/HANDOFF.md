@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1052
+# Handoff: the state of GSD at build 1053
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-11, the handover
 at 1048: study 192, the clean study, the baseline, dex `dex_191_2026-12-10T22-17-49Z` read into it; study 191 closed,
@@ -93,7 +93,9 @@ bundle named once (1050). The graph archive keeps every start's final graph of e
 class's central law in the folder's `var/graphs`, named by its hash, with its origin; a replay gives the same bytes on
 every engine; a register entry runs over it in one command (`tools/graph_archive.py`); the dex names each archived
 graph (1051). The seed spread is carried beside each readout, recorded only, and read on a bundle by
-`tools/seed_spread.py`; a pushed law is scored on its home board at the sizes its push ran (1052). A study is a number
+`tools/seed_spread.py`; a pushed law is scored on its home board at the sizes its push ran (1052). Every run reads
+the twin starts' cheap metrics at each chunk's end, the course of a run, into its compact evidence and the bundle's
+chain rows from 4,096 (1053). A study is a number
 (1007): 191, once the heal of
 dex 187, is the merge since 1026. How the work came here, the five minutes as written at 1006 among it:
 `docs/agent/HANDOFF_STORY.md`.
@@ -122,9 +124,9 @@ things at once; a rule judged on the data it was chosen on; and since 989, a rea
 come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`. Since 1007: a file sent in the chat is checked by its first bytes
 before it is read (the dex of 2026-12-08 arrived as text).
 
-**The first message of a new session**: one sentence on where the plan stands (1052 made, the seed spread; next the
-course of a run, or 192 read whole if a bundle has come, `docs/agent/PLAN_1049.md`), then make the next build that
-waits on nothing (`docs/agent/NEXT_BUILD.md`).
+**The first message of a new session**: one sentence on where the plan stands (1053 made, the course of a run; next
+healing built, or 192 read whole if a bundle has come, `docs/agent/PLAN_1049.md`), then make the next build that waits
+on nothing (`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 

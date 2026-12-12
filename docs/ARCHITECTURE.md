@@ -720,6 +720,17 @@ push list or done with it on its home campaign's board, under the score in force
 sizes above them, again when the push reads a new seed or the engine pass wrote the home score alone; the law page,
 the bundle's `law_score` and the dex's claim read that board.
 
+## The course of a run (`observability/course.py`, 1053)
+
+The one-shot doubles a run's length chunk by chunk and hands the child each chunk's state (`on_chunk`), every start's
+graph in it. The child reads there the cheap metrics of the twin starts' graphs (`STARTS`: empty and given): edges, the
+largest degree, components, the largest component's share and cycle rank, the assortativity and, to 16,384 nodes
+(`DIAMETER_UP_TO`), the diameter's bounds, with the census's own functions; past 65,536 nodes (`CENSUS_UP_TO`) the edges
+alone. The run's end is the last point; the points are saved with a resume state and kept by the run that resumes it.
+The envelope and the compact evidence carry `course`; the bundle's chain rows carry each chain's own points from 4,096
+nodes (`IN_THE_BUNDLE_FROM`); the dex does not. Nothing in `scaleflow/` reads it, and the run's bytes are the run's
+without it. A seed's points cost 2% to 5% of its engine seconds from 4,096 to 65,536 nodes (1053's notes).
+
 ## Retries (`observability/child_diagnostics.py`)
 
 No count cap: the third failure with the same `error_class` stops the job. `REFUSED_COMPUTE_BUDGET`, which nothing

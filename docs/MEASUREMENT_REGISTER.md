@@ -4,7 +4,7 @@ Written by `tools/measurement_register.py page --write` from `graph_scale_dynami
 
 **Read on one graph**: an entry's reader of one graph alone: the function called as reader(N, edges[, seed, name]) on a final graph from the graph archive (`tools/graph_archive.py read`), and the keys of its answer that are the entry's; none where the entry reads the run, the law or many runs, not an end state.
 
-## Metrics (21)
+## Metrics (22)
 
 An exact value computed from a graph, a run's record or a set of seeds; its definition is the whole story.
 
@@ -31,6 +31,7 @@ An exact value computed from a graph, a run's record or a set of seeds; its defi
 | moved, still | the median over seeds of accepted moves per final edge; a lattice chain still when its mean degree stays within 5% of its lattice's and moved is at most 0.05 | `graph_scale_dynamics/observability/two_chains.py::accepted_moves_of`, `graph_scale_dynamics/observability/law_score.py::moved_of`, `graph_scale_dynamics/observability/law_score.py::still_at` |  | score | carries over unchanged |  | built |
 | effective samples | a chain's independent samples over its late run, as the certificate counts them | `graph_scale_dynamics/scaleflow/equilibration.py::CERT_ESS_LOW` | `effective_samples`, `effective_samples_se` | bucket | carries over unchanged |  | built |
 | seed spread | for a readout X read on k seeds of a law at size N: s, the standard deviation over the seeds (k - 1 in the denominator), and r = s / \|mean\|; a rung row carries each start's [s, r, k] (`spread`), the dex only the k that differ from the rung's seeds (`spread_seeds`, s being its se times the root of k); for a probe also s over the root mean square of the seeds' own errors; the check reads the slope of log s (log r for a count that grows with N) on log N over a law's last sizes, a slope at zero or above a red flag to research, not a verdict | `graph_scale_dynamics/observability/seed_spread.py::spread`, `graph_scale_dynamics/observability/seed_spread.py::of_summary`, `graph_scale_dynamics/observability/seed_spread.py::trend`, `graph_scale_dynamics/observability/seed_spread.py::in_errors` | `spread`, `spread_seeds` | none | carries over unchanged |  | built, 1052 |
+| the course of a run | the cheap metrics of the twin starts' graphs (empty and given) read at each chunk's end, the run's length having doubled or more: edges, the largest degree, components, the largest component's share and cycle rank, the assortativity, and to 16,384 nodes the diameter's bounds; past 65,536 nodes the edges alone. Carried in the run's compact evidence, in the bundle's chain rows from 4,096 nodes, not in the dex; a resumed run keeps the points it had read | `graph_scale_dynamics/observability/course.py::at_the_chunk`, `graph_scale_dynamics/observability/course.py::metrics_of`, `graph_scale_dynamics/observability/course.py::of_chain` | `course` | none | needs a directed version | `course.py::metrics_of`: `edges`, `max_degree`, `components`, `giant`, `cycle_rank`, `assortativity` | built, 1053 |
 
 ## Probes (7)
 

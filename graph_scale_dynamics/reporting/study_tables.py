@@ -220,7 +220,12 @@ CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate
                 "chain", "init", "ran", "ended_at_cap", "termination", "final_edges", "final_mean_degree",
                 "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves", "work_units",
                 "work_parts", "seconds", "seed_peak_memory_bytes", "evidence", "recorded_utc", "seed_ended",
-                "certified", "refused", "certified_under", "along", "held_back", "held_by", "refused_alone")
+                "certified", "refused", "certified_under", "along", "held_back", "held_by", "refused_alone", "course")
+
+
+def course_of_chain(compact: dict, chain: str | None) -> list | None:
+    from graph_scale_dynamics.observability import course
+    return course.of_chain(compact, chain)
 
 
 def along_of_chain(compact: dict, chain: str | None) -> list | None:
@@ -346,6 +351,7 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                     yield {**job, **verdict, **chain_verdict(compact, chain.get("start")),
                            "refused_alone": start_refused(compact, chain.get("start")),
                            "along": along_of_chain(compact, chain.get("start")),
+                           "course": course_of_chain(compact, chain.get("start")),
                            "chain": chain.get("start"), "init": chain.get("init"),
                            "ran": not chain.get("skipped"), "ended_at_cap": CL.ended_at_cap(chain),
                            "termination": _termination(chain.get("termination")),
