@@ -76,7 +76,8 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                  initial_multiplier: int = 1, record_points: int = 240,
                  proposal_locality: float = 0.0, engine_contract_version: str | None = None,
                  clock=time.monotonic, simulate=None, resume: dict | None = None, on_chunk=None,
-                 stop_file: str | None = None, save_every_units: int | None = SAVE_EVERY_UNITS) -> dict:
+                 stop_file: str | None = None, save_every_units: int | None = SAVE_EVERY_UNITS,
+                 floor_now=None) -> dict:
     simulate = simulate or run_simulation
     if str(one_shot.get("contract")) not in ONE_SHOT_CONTRACTS:
         raise ValueError(f"unsupported one-shot contract {one_shot.get('contract')!r}")
@@ -100,6 +101,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     t0 = clock()
     spent_seconds, attempts_before = 0.0, 0
     multiplier = max(1, min(cap, int(initial_multiplier)))
+    read_floors: list[dict] = []
     checkpoint = None
     history: list[dict] = []
     consecutive = 0
@@ -224,7 +226,16 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             terminal_reason = "budget"
             break
         consecutive = consecutive + 1 if passed else 0
-        if consecutive >= required and multiplier >= floor:
+        waits = False
+        if (consecutive >= required or (passed and multiplier >= cap)) and floor_now is not None:
+            asked = floor_now() or {}
+            read_floors.append({"chunk": len(history), "multiplier": multiplier, "floor": asked.get("floor"),
+                                "waiting": int(asked.get("waiting") or 0)})
+            if isinstance(asked.get("floor"), int) and int(asked["floor"]) > floor:
+                floor = int(asked["floor"])
+                cap = max(cap, floor)
+            waits = int(asked.get("waiting") or 0) > 0
+        if consecutive >= required and multiplier >= floor and not waits:
             terminal_reason = "completed"
             break
         if eq.frozen_twice(history):
@@ -279,6 +290,8 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         "classification": classification,
         "final_multiplier": last["multiplier"],
         **({"floor": floor, "under_its_floor": int(last["multiplier"]) < floor} if floor > 1 else {}),
+        **({"floor_read": {"asked": len(read_floors), "waited": sum(1 for a in read_floors if a["waiting"]),
+                           "last": read_floors[-1]}} if read_floors else {}),
         "chunks": len(history),
         "passes_in_a_row": consecutive,
         "passes_required": required,

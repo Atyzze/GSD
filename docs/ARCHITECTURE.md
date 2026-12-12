@@ -484,6 +484,19 @@ measured runs; the one-shot loop does not end a passed run below it, a frozen ch
 says `floor` and `under_its_floor`. A design that names no size runs as before. Since 1066 the size is read from the
 campaign's `limits` (`limits.run_length_floor_from`), where a design's `limits` land in every campaign it makes; 1064
 read it from a `policy` no design writes, so it armed nothing until 193.
+**Since 1069 the floor is read where a run ends** (`gsd-run-length-floor-2`). 1066's start of 193 in the sandbox found
+the floor armed in every campaign and on no job: it was read when a job was made, from the analysis, and the blind
+draw makes its base block, 64 to 4,096, at once. Now a job of an armed campaign carries only the size the floor is
+armed from (`one_shot.run_length_floor_from`, `run_length_floor.of_policy`, no floor fixed at its making); its worker
+keeps the law's floor beside the child, in `floor.json` next to `job.json` (`run_length_floor.keep`, at the start and
+every 15 seconds while the child runs), read from the law's simulations that have ended, in any campaign: the most
+moves a node of their chains, as each run's committed result wrote them into `seed_chains` (`floor_now`), in the
+multiplier's units, and how many of its runs at a smaller size from that size are still running or queued where a
+worker may take them. The one-shot loop asks the file where its certificate passes, and where it ends at its ceiling on
+a pass (`run_one_shot(floor_now=...)`): a run under its floor, or with a smaller size of its law still in flight, runs its next doubling; the ceiling rises to the
+floor; a frozen chain and a budget still end it. The terminal record says `floor_read`: how often it asked, how often
+it waited, and its last answer. A floor the worker cannot read is written as one waited on, so the run doubles rather
+than ending unread.
 
 **The certificate** (`measurements/certificate.py`, `scaleflow/equilibration.py`, `every-chain-certificate-2` since
 781). One rule (the operator, 2026-11-14 18:37 to 18:55): every graph must stop changing; at a finite temperature the

@@ -67,7 +67,7 @@ def test_a_second_push_s_seeds_queued_while_the_law_stood_done_are_taken_once_th
     assert taken is not None and taken["job_id"] == stuck, "1068: the folder's stuck seeds start once the push steps"
 
 
-def test_only_a_push_the_operator_made_reopens_and_nothing_else_the_push_did_not_end(folder):
+def test_only_what_the_push_ended_reopens_and_a_stop_only_on_the_operator_s_own_push(folder):
     from graph_scale_dynamics.domain.model import CandidateState
     from graph_scale_dynamics.operations import push_ladder
     repo, _W, focus, camps, laws = folder
@@ -76,11 +76,14 @@ def test_only_a_push_the_operator_made_reopens_and_nothing_else_the_push_did_not
     spec = focus._spec_of(repo, camps["pushed"], laws["pushed"])
     push_ladder._held(repo, camp, laws["pushed"], spec)
     repo.set_candidate_state(laws["pushed"], CandidateState.PARKED.value, "decision engine: starts_alike", camp)
-    push_ladder._held(repo, camp, laws["pushed"], spec)
+    push_ladder._held(repo, camp, laws["pushed"], spec, operator=True)
     assert _state_in(repo, camp, laws["pushed"]) == "PARKED", "a state the push did not write is not the push's to undo"
     repo.set_candidate_state(laws["pushed"], CandidateState.STOPPED.value, "decision engine: the push: refused", camp)
     push_ladder._held(repo, camp, laws["pushed"], spec)
-    assert _state_in(repo, camp, laws["pushed"]) == "EXTENDING"
+    assert _state_in(repo, camp, laws["pushed"]) == "STOPPED", (
+        "a refusal is never cleared by a push the folder makes (a scout, a surprise one size deeper)")
+    push_ladder._held(repo, camp, laws["pushed"], spec, operator=True)
+    assert _state_in(repo, camp, laws["pushed"]) == "EXTENDING", "the operator's own push asks for it again"
 
 
 def test_a_law_the_operator_pushed_makes_room_within_seconds_and_a_scout_s_push_does_not(folder):
@@ -141,3 +144,58 @@ def test_more_seeds_at_a_size_the_push_ran_go_to_the_push_s_campaign_and_are_not
     assert push.press_campaign(repo, state, laws["pushed"], camps["pushed"], 16384) == camp
     assert _state_in(repo, camp, laws["pushed"]) == "EXTENDING", "and the push's campaign takes them, reopened"
     _pressed(repo, camp, laws["pushed"], 16384, 9)
+
+
+def test_a_twin_the_operator_s_push_counts_makes_room_and_a_seed_the_memory_hold_waits_for_asks_no_more(folder):
+    import json
+    import time
+
+    from graph_scale_dynamics.operations import modes, push_ladder
+    from graph_scale_dynamics.scheduling import memory_hold, pressed
+    from graph_scale_dynamics.services.api import focus_route
+    repo, _W, focus, camps, laws = folder
+    focus.step(repo, force=True)
+    focus_route.act(repo, {"do": "push", "law": laws["pushed"], "campaign": camps["pushed"]})
+    push_ladder.tick(repo, force=True)
+    camp = str(focus.load(repo)["campaigns"][push_ladder.PUSH])
+    queued = [r["job_id"] for r in repo.conn.execute(
+        "SELECT job_id FROM jobs WHERE campaign_id=? AND status='queued' ORDER BY seed", (camp,)).fetchall()]
+    repo.conn.execute("UPDATE jobs SET status='cancelled' WHERE job_id=?", (queued[2],))
+    state = focus.load(repo)
+    twin = _job(repo, camps["pushed"], laws["pushed"], 64, seed=99)
+    state[push_ladder.NOW]["twins"] = [twin]
+    focus.save(repo, state)
+    modes.keep(repo, focus.load(repo))
+    repo.conn.execute("UPDATE jobs SET created_utc='2026-12-03T10:00:00Z' WHERE candidate_id=?", (laws["pushed"],))
+    asked = {row["job_id"] for row in pressed.pushed_waiting(repo, older_than=pressed.WAIT_SECONDS)}
+    assert twin in asked, "a seed the push counts from its law's home campaign is asked for as its own are"
+    hold = {"contract": memory_hold.MEMORY_HOLD_CONTRACT, "state": "holding", "job_id": queued[0],
+            "campaign_id": camp, "n": 64, "requested_bytes": 9 * 1024 ** 3, "until_epoch": time.time() + 600}
+    repo.conn.execute("INSERT INTO control(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                      (memory_hold.HOLD_KEY, json.dumps(hold)))
+    assert pressed.pushed_waiting(repo, older_than=pressed.WAIT_SECONDS) == [], (
+        "the memory hold waits for one of its seeds: a slot would not run it, so no run is stopped for it")
+    said = push_ladder.memory_wait(repo, laws["pushed"], "its 3 seeds at N=64 are queued, none running yet")
+    assert said.endswith("one waits for memory, asking 9.0 GiB, the smaller runs admitted after it")
+
+
+def test_a_push_the_folder_makes_of_a_law_the_push_stopped_ends_at_once_and_queues_nothing(folder):
+    from graph_scale_dynamics.domain.model import CandidateState
+    from graph_scale_dynamics.operations import push, push_ladder
+    repo, _W, focus, camps, laws = folder
+    focus.step(repo, force=True)
+    state = focus.load(repo)
+    camp = str(push_ladder.campaign(repo, state))
+    push_ladder._held(repo, camp, laws["pushed"], focus._spec_of(repo, camps["pushed"], laws["pushed"]))
+    repo.set_candidate_state(laws["pushed"], CandidateState.STOPPED.value, "decision engine: the push: refused", camp)
+    push.add(state, laws["pushed"], camps["pushed"], "pushed", by="zone Z1", first=True)
+    focus.save(repo, state)
+    push_ladder.tick(repo, force=True)
+    state = focus.load(repo)
+    assert laws["pushed"] not in push.laws(state), "a zone's push of a law the push refused ends at once"
+    assert _state_in(repo, camp, laws["pushed"]) == "STOPPED", "the refusal stands"
+    assert not repo.conn.execute("SELECT 1 FROM jobs WHERE campaign_id=? AND candidate_id=? AND status='queued'",
+                                 (camp, laws["pushed"])).fetchall(), "no seed queued that no worker could take"
+    said = state["events"][-1]["why"] if "why" in state["events"][-1] else next(
+        e["why"] for e in reversed(state["events"]) if "why" in e)
+    assert "only the operator's own push asks for it again" in said

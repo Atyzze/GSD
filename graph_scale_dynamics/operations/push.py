@@ -533,7 +533,7 @@ def press_campaign(repo, state: dict, law: str, home: str, n: int) -> str:
     if camp == str(home):
         return camp
     if ran_in(repo, camp, str(law), int(n)) or same_chains(repo, camp, str(home), str(law), int(n)):
-        push_ladder._held(repo, camp, str(law), focus._spec_of(repo, str(home), str(law)))
+        push_ladder._held(repo, camp, str(law), focus._spec_of(repo, str(home), str(law)), operator=True)
         return camp
     refused = ended_elsewhere(repo, str(home), str(law))
     if refused:

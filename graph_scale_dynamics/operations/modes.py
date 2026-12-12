@@ -97,8 +97,10 @@ def pressed_push(state: dict | None, law: str) -> dict | None:
     if entry is None or entry.get("by") != push.BY_THE_OPERATOR:
         return None
     now = (state or {}).get(push_ladder.NOW) or {}
-    at_once = now.get("at_once") if str(now.get("law")) == str(law) else None
-    return {"law": str(law), "at_once": int(at_once or push_ladder.SEEDS), "since": push.since_of(entry)}
+    mine = str(now.get("law")) == str(law)
+    at_once = now.get("at_once") if mine else None
+    return {"law": str(law), "at_once": int(at_once or push_ladder.SEEDS), "since": push.since_of(entry),
+            "twins": [str(job) for job in (now.get("twins") or [])] if mine else []}
 
 
 def first_campaigns(mode: dict | None) -> tuple[str, ...]:

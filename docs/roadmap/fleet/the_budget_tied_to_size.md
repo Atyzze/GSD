@@ -1,6 +1,7 @@
 # The budget tied to size: larger sizes get fewer moves per node, and the rest test cannot see it
 
-Status: item 1, the floor, built at 1064 and armed by a design (`scheduling/run_length_floor.py`); item 2 read at
+Status: item 1, the floor, built at 1064 and armed by a design (`scheduling/run_length_floor.py`), read where a run
+ends since 1069; item 2 read at
 1063 (`observability/doubling.py`); items 3 to 6 are builds 1066 and 1067 of `docs/agent/PLAN_1061.md`; from the
 operator's session of 2026-12-11 on study 192's dex (`dex_192_2026-12-11T18-26-25Z`) and
 build 1056

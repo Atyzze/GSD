@@ -346,19 +346,20 @@ ENDED_BY_THE_PUSH = "decision engine: the push: "
 REOPENED = "the push: pushed again, its ladder reopened"
 
 
-def ended_by_the_push(found: dict | None) -> bool:
+def ended_by_the_push(found: dict | None, *, operator: bool = False) -> bool:
     from graph_scale_dynamics.domain.model import CandidateState
-    return (str((found or {}).get("state")) in (CandidateState.DONE.value, CandidateState.STOPPED.value)
+    reopened = (CandidateState.DONE.value, CandidateState.STOPPED.value) if operator else (CandidateState.DONE.value,)
+    return (str((found or {}).get("state")) in reopened
             and str((found or {}).get("state_reason") or "").startswith(ENDED_BY_THE_PUSH))
 
 
-def _held(repo, campaign_id: str, law: str, spec: dict) -> None:
+def _held(repo, campaign_id: str, law: str, spec: dict, *, operator: bool = False) -> None:
     from graph_scale_dynamics.domain.model import CandidateState
     from graph_scale_dynamics.operations import campaign_laws
     found = repo.candidate(str(law), str(campaign_id))
     if found is None:
         campaign_laws.put(repo, campaign_id, spec, CandidateState.EXTENDING.value)
-    elif ended_by_the_push(found):
+    elif ended_by_the_push(found, operator=operator):
         _store(repo, campaign_id).set_law_state(str(campaign_id), str(law), CandidateState.EXTENDING.value,
                                                 rule=REOPENED, next_n=None, done_ok=True, stopped_ok=True)
 
@@ -427,6 +428,20 @@ def _waits(state: dict, law: str, words: str) -> None:
     return None
 
 
+MEMORY_WAIT = "{said}: one waits for memory, asking {gib:.1f} GiB, the smaller runs admitted after it"
+
+
+def memory_wait(repo, law: str, said: str) -> str:
+    from graph_scale_dynamics.scheduling import memory_hold
+    hold = memory_hold.active(getattr(repo, "conn", None))
+    if not hold:
+        return said
+    row = repo.conn.execute("SELECT candidate_id FROM jobs WHERE job_id=?", (str(hold["job_id"]),)).fetchone()
+    if row is None or str(row["candidate_id"]) != str(law):
+        return said
+    return MEMORY_WAIT.format(said=said, gib=int(hold.get("requested_bytes") or 0) / 1024 ** 3)
+
+
 def seeds_said(found: dict[int, dict], sizes: list[int], kept: dict[int, list[dict]] | None, where: str) -> str:
     queued = sum(int(found[n]["queued"]) for n in sizes)
     leased = sum(int(found[n]["leased"]) for n in sizes)
@@ -450,12 +465,19 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     from graph_scale_dynamics.operations import focus, push
     camp = campaign(repo, state)
     entry = state["contenders"][first]
-    _held(repo, camp, first, focus._spec_of(repo, entry["of"], first))
+    listed = next((e for e in push.entries(state) if str(e["law"]) == str(first)), {})
+    operator = listed.get("by") == push.BY_THE_OPERATOR
+    _held(repo, camp, first, focus._spec_of(repo, entry["of"], first), operator=operator)
+    if not operator and ended_by_the_push(repo.candidate(str(first), str(camp)), operator=True):
+        return _let_stand(state, first, entry, repo.candidate(str(first), str(camp)))
     now = state.get(NOW) or {}
     if lead and now.get("law") != first:
         state[NOW] = now = {"law": first, "label": entry.get("label"), "campaign": camp, "since": utc_now()}
     from graph_scale_dynamics.operations import kept_runs
     kept = kept_runs.elsewhere(repo, camp, first, in_flight=True)
+    if lead:
+        now["twins"] = sorted(str(seed["job_id"]) for seeds in kept.values() for seed in seeds
+                              if str(seed.get("status") or "") == "queued")
     trimmed = trim(repo, camp, first, kept)
     if trimmed:
         state.setdefault("events", []).append({"at": utc_now(), "law": entry.get("label"), "trimmed": trimmed,
@@ -494,7 +516,7 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
         return _end(state, first, entry, "failed", max((n for n, r in found.items() if r["done"]), default=None),
                     f"every seed of N={top:,} failed", repo=repo, campaign_id=camp)
     if found[top]["queued"] or found[top]["leased"]:
-        return _waits(state, first, seeds_said(found, [top], kept, f"at N={top:,}"))
+        return _waits(state, first, memory_wait(repo, first, seeds_said(found, [top], kept, f"at N={top:,}")))
     reading = read_at(repo, camp, first, top, kept)
     if reading["state"] == UNREAD:
         return _waits(state, first, f"N={top:,} is not read yet where its seeds ran (campaign {reading['campaign']})")
@@ -629,6 +651,23 @@ def _end(state: dict, law: str, entry: dict, rule: str, deepest: int | None = No
     state.setdefault("events", []).append({"at": utc_now(), "push_ended": entry.get("label"), "at_n": deepest,
                                            "why": why})
     state[NOW] = None
+    return {"law": law, "ended": why}
+
+
+STOPPED_BEFORE = "stopped before"
+LET_STAND = ("the push stopped it before ({why}); a push the folder makes leaves that standing, and only the "
+             "operator's own push asks for it again")
+
+
+def _let_stand(state: dict, law: str, entry: dict, found: dict | None) -> dict:
+    from graph_scale_dynamics.operations import push
+    why = LET_STAND.format(why=str((found or {}).get("state_reason") or "")[len(ENDED_BY_THE_PUSH):] or "refused")
+    push.ended(state, law, {"action": "settled", "rule": STOPPED_BEFORE, "at_n": None, "ended_utc": utc_now()})
+    (state.get(WAITS) or {}).pop(str(law), None)
+    state.setdefault("events", []).append({"at": utc_now(), "push_ended": entry.get("label"), "at_n": None,
+                                           "why": why})
+    if str((state.get(NOW) or {}).get("law")) == str(law):
+        state[NOW] = None
     return {"law": law, "ended": why}
 
 
@@ -842,7 +881,7 @@ def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
     return done
 
 
-__all__ = ["CEILING_RULE", "CONTRACT", "ENDED_BY_THE_PUSH", "EVERY_SECONDS", "NOW", "REOPENED", "ended_by_the_push", "PUSH", "PUSHED_SLACK", "SEEDS", "asked", "campaign",
+__all__ = ["CEILING_RULE", "CONTRACT", "ENDED_BY_THE_PUSH", "EVERY_SECONDS", "LET_STAND", "MEMORY_WAIT", "NOW", "REOPENED", "STOPPED_BEFORE", "ended_by_the_push", "memory_wait", "PUSH", "PUSHED_SLACK", "SEEDS", "asked", "campaign",
            "at_once", "beside", "claim_bytes", "claim_ceiling", "deeper_where_surprised", "forecast", "holders", "is_push", "plan", "price", "pushed", "pushed_ask",
            "reach", "room_of", "rungs", "running", "SCORED", "score_pushed", "side_to", "step", "surprise", "tick", "trim",
            "waits_of", "WAITS", "workers"]

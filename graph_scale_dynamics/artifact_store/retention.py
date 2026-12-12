@@ -11,7 +11,7 @@ from graph_scale_dynamics.domain import chain_list as CL
 COMPACT_SCHEMA = "compact-simulation-evidence-v3"
 COMPACT_SCHEMAS = ("compact-simulation-evidence-v1", "compact-simulation-evidence-v2", COMPACT_SCHEMA)
 TERMINAL_KEPT = ("reason", "classification", "passes_in_a_row", "passes_required", "final_multiplier", "branch",
-                 "floor", "under_its_floor")
+                 "floor", "under_its_floor", "floor_read")
 
 
 def along_points(checks) -> dict | None:
