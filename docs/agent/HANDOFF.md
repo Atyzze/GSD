@@ -14,7 +14,7 @@ is fixed in the same build.
   (09:39Z on the 13th, 1,897 of 10,000 blind laws) read at 1076, a progress reading: R1 and R6 fail, R2, R3 and R7
   hold. 192 stopped; nothing more is read from it (the operator, 2026-12-13 13:44), so R4 stays unread.
 - **What waits to be applied**: 1074 to 1080, in one restart of 193's folder (pull requests #113 and #114 merged;
-  #115 to #117 and the two after them, each on the one before). 1077 changes what 193 runs: a size of a law is taken
+  #115 to #118 and 1080's after them, each on the one before). 1077 changes what 193 runs: a size of a law is taken
   only once its smaller sizes from the floor's start have ended in its campaign, and a run reads its floor at its
   start. The rest add readers and pages.
 - **What the session of 1074 to 1080 found** (each build's notes): the dex's gates committed again with no guessed
