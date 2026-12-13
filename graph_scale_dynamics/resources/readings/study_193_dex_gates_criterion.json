@@ -1,37 +1,39 @@
 {
- "bars": {
-  "G1": {
-   "agree": 0.98,
-   "held_at_least": 0.2,
-   "hits": 50,
-   "key": "the twins at 1024",
-   "least_laws": 300
+  "contract": "gsd-dex-gates-criterion-2",
+  "study": "193",
+  "committed_utc": "2026-12-13T10:15:25Z",
+  "committed_before": "study 193's first bundle (study_193_2026-12-13T09-39-20Z) and its dex (dex_193_2026-12-13T09-36-32Z) were opened: both are on this host unread, and no reading of study 193 has been made by anyone working on this criterion; the numbers below are dex 192's alone",
+  "question": "the operator, 2026-12-13 11:08 (Amsterdam), on the first commitment's three bars: the twin key is a gate like the early gate's and keeps its let-through (\"keep to 10% let through, once enough data points to confirm lock it in at 1%\"); G2 \"at 0, not even 1%\"; \"why guess percentages when we can just let the data speak for itself?\"; and 10:47, on whether a law that only keeps a lattice it was given may be held: \"let the data speak for itself\"",
+  "key": {
+    "name": "the twins at 1024",
+    "pattern": "the words of the chain from empty and of the random start's at N=1,024",
+    "judged": "those two words at N=4,096",
+    "hits": 50,
+    "agree": 1.0,
+    "settings_from": "the early gate's chosen setting (graph_scale_dynamics/research/early_gate.py CHOSEN): 50 laws a pattern, all of them alike; the first commitment's 98% was a guess and is not kept",
+    "acts_on": "a settled pattern whose two words at 4,096 are both empty or dark",
+    "let_through": "the early gate's own (graph_scale_dynamics/decisions/gates.py): a tenth of the laws it would hold run on all the same, a hundredth once a hundred of those in a row read as told, a tenth again after one reads otherwise"
   },
-  "G2": {
-   "agree": 0.98,
-   "grew_at_most": 0.01,
-   "hits": 50,
-   "key": "the twins at 1024",
-   "least_laws": 300
+  "bars": {
+    "G1": {"kind": "count", "key": "the twins at 1024", "hits": 50, "agree": 1.0},
+    "G2": {"kind": "none_grew", "key": "the twins at 1024", "hits": 50, "agree": 1.0, "grew_at_most_laws": 0},
+    "G3": {"kind": "paper", "otherwise_at_most_laws": 0},
+    "G4": {"kind": "kept_stays_kept", "from": 1024, "sizes": [4096, 16384], "turned_at_most_starts": 0}
   },
-  "G3": {
-   "kept_at_least": 0.85,
-   "kind": "paper",
-   "least_laws": 20
+  "predictions": {
+    "G1": "a count, not a bar: on study 193's laws read at N=1,024 and 4,096 that dex 192 does not hold, how many the twin key would hold and what share of the hours at 4,096 and above that spares",
+    "G2": "no law grows that the twin key stops: of the laws it would hold, and of the laws of a settled pattern that the let-through runs on, none reads anything but empty or dark from empty or from random at N=4,096; one such law fails it",
+    "G3": "of 193's classed laws that dex 192 does not hold, every one whose energy penalises induced squares keeps the triangular lattice; one that does not fails it",
+    "G4": "of 193's laws that dex 192 does not hold, every lattice start (square, triangular, cubic, bcc, fcc, tesseract) kept at N=1,024 is still kept at each size it was read at above, 4,096 and 16,384; one that is not fails it"
+  },
+  "judged": "no least number of laws and no percentage: each reading gives its counts; G2, G3 and G4 fail at their first exception, which is named, and otherwise hold on the counts given; G1 has no verdict",
+  "measured_on": "dex_192_2026-12-12T20-50-24Z by build 1075's code: of 341 laws read at N=1,024 and 4,096, the twin key at 50 laws and all alike would hold 112 (33%) and spare 51% of the hours at 4,096 and above, and its let-through runs on 19 more of settled patterns; none of the 131 grew; of 122 classed laws whose energy penalises induced squares, 120 keep the triangular lattice and 2 make a line (G3 on dex 192 would fail); 232 lattice starts on 228 laws were kept at 1,024, all 232 kept at 4,096, and the 182 of them read at 16,384 all kept",
+  "not_predicted": "what the twin key spares in 193's hours (193's floor changes the hours at 4,096 and above); anything above N=16,384",
+  "read_on": "python3 tools/early_gate.py <193's bundle folder> <193's folder's dex> --leave-out dex_192_2026-12-12T20-50-24Z.tar.zst: G1 and G2 on the bundle, G3 and G4 on the dex",
+  "what_follows": "G2 and G4 hold: the twin key is offered for 194's design as a gate with the early gate's let-through, a law that only keeps a lattice held as any other, since the data then say a lattice kept at 1,024 stays kept; G2 holds and G4 fails: the key is offered holding no law with a lattice start kept at 1,024, and the starts that turned are named; G2 fails: the key is not used, and the laws that grew are named. G3 holds: a law that penalises induced squares is offered as a triangular keeper on paper; fails: the rule is not used, and the laws that break it are named",
+  "replaces": {
+    "criterion": "graph_scale_dynamics/resources/readings/study_193_dex_gates_criterion_1.json",
+    "criterion_sha256": "2556dd781758e4825c9429479b930b030cb6c1faf59817223bb4375addbde052",
+    "why": "the operator, 2026-12-13 11:08: no guessed percentage; the twin key at the early gate's own setting and let-through; G2 at zero; and 10:47, the keeper question answered by the data, which is G4; G1's 20% and the 300 and 20 laws to judge from are dropped, G3 is held to zero as G2 is"
   }
- },
- "committed_before": "any bundle or dex of study 193 was read: 193 started on the host on 2026-12-12 at about 21:25Z with dex_192_2026-12-12T20-50-24Z alone in its import folder, and this criterion is made on that dex alone",
- "committed_utc": "2026-12-12T21:43:38Z",
- "contract": "gsd-dex-gates-criterion-1",
- "measured_on": "dex_192_2026-12-12T20-50-24Z by tools/early_gate.py on build 1074: of 341 laws read at N=1,024 and 4,096, the twins at 1024 at 50 laws and 98% alike would hold 116 (34%) and spare 55% of the hours at 4,096 and above; 3 of them read otherwise there, each the random start dark at 1,024 and empty at 4,096, and none grew; at 20 laws and 97% it would hold 194 (57%) and none grew; of 122 classed laws whose energy penalises induced squares, 120 keep the triangular lattice, 120 of its 125 keepers",
- "not_predicted": "what the twin key spares in 193's hours (193's floor changes the hours at 4,096 and above); the lattice starts of a held law; anything at N=16,384",
- "predictions": {
-  "G1": "on study 193's laws read at N=1,024 and 4,096 that the dex of 192 does not hold, the twins at 1024 at 50 laws a pattern and 98% alike would hold at least 20% of them; judged from 300 laws",
-  "G2": "of the laws it would hold, at most 1% grow from empty or random at 4,096 (either twin reads anything but empty or dark there); judged from 300 laws",
-  "G3": "of 193's classed laws that the dex of 192 does not hold, those whose energy penalises induced squares keep the triangular lattice in at least 85% of cases; judged from 20 such laws"
- },
- "question": "the operator, 2026-12-12 22:09: the dex needs its laws and classes \"reduced and maximally absorbed/turned into new gates for the blind draw\"; two rules the final dex of 192 suggests, committed before 193's laws are read on them, judged only on laws that dex does not hold",
- "read_on": "python3 tools/early_gate.py <193's bundle folder> <193's folder's dex> --leave-out dex_192_2026-12-12T20-50-24Z.tar.zst: G1 and G2 on the bundle, G3 on the dex",
- "study": "193",
- "what_follows": "G1 and G2 held: the twin key is offered for 194's design as a gate with a let-through, and whether a law that only keeps a lattice it was given may be held there stays the operator's to say, since the key holds every such keeper; G2 failed: the key is not used, and the laws that grew are named. G3 held: a law that penalises induced squares is offered as a triangular keeper on paper; failed, the rule is dropped"
 }
