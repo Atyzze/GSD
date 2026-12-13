@@ -2045,7 +2045,10 @@ zone's choice, and the zoning counts them `central`.
 seconds for every law at every size (a seed's chains summed, averaged over seeds and sources) in the flag
 `dex_seconds`; `dex_groups._by_size` prices a seed left to run from it, times `wall_ratio` (the median of this
 folder's wall time over the record's at that size, from five laws on, else one), and falls back to the folder's
-own median, then to a guess it marks. Since 929 `dex_groups.timeline` gives the Dex page five phases, every one from
+own median, then to a guess it marks. Since 1075 the phases are named as the Dex page's steps (import, re-run,
+classify, bounds, push; their keys `read`, `verify`, `class`, `zone`, `push` kept), and `operations/dex_strip.py` draws
+them with a step for each register entry of central laws (`central_work.held_laws`, what each tick finds held) and
+dex written into one strip (`/api/focus`'s `strip`). Since 929 `dex_groups.timeline` gives the Dex page five phases, every one from
 the first minute, in order (`PHASES`): **read in** (every law of the dex taken, with the mode and how many are
 trusted as recorded, to run here and cannot run here), **verify** (the laws run here again and judged, from the
 check's start to the last of them; a law trusted as recorded is not run and not counted as verified; a law the

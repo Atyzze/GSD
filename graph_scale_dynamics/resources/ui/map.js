@@ -1,6 +1,6 @@
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc;
-  let data=null, note='', uploadNote='', wired=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, compressionOpen=false, earlyGateOpen=false, dexHowOpen=false, zoneGroupsOpen=false, groupingClassesOpen=false, offsetMs=0, ticking=false;
+  let data=null, note='', uploadNote='', wired=false, phasesOpen=false, settingsOpen=false, lawsOpen=false, aloneOpen=false, foldedOpen={}, classOpen={}, dexChangesOpen=false, schemeOpen=false, universalityOpen=false, foundOpen=false, compressionOpen=false, earlyGateOpen=false, dexHowOpen=false, zoneGroupsOpen=false, groupingClassesOpen=false, offsetMs=0, ticking=false;
   const num=v=>Number(v).toLocaleString('en-US');
   const size=v=>v==null?'not yet':num(v);
   const radiusText=r=>{const x=Number(r);return x<1e-3?x.toExponential(0):String(x)};
@@ -220,7 +220,20 @@
   function chips(counts,order){return order.filter(k=>+counts[k]).map(k=>`<span class="dex-chip ${VERDICT_CLASS[k]||''}">${esc(num(counts[k]))} ${esc(VERDICT_WORD[k]||k)}</span>`).join('')}
   function phaseLeft(ph){return (ph.by_n||[]).reduce((a,r)=>a+(+r.left_seconds||0),0)}
   function phaseShare(ph){return ph.of?Math.min(1,(+ph.done||0)/+ph.of):(ph.finished?1:0)}
-  const PHASE_TITLE={read:'every law and zone of the dex taken into this folder, and how: as recorded (trusted, not run here), one reading a zone, or every law run again',verify:'the laws run here again and compared with the dex chain by chain: confirmed by recorded counters, denied, or unmatched; a law trusted as recorded is not run',class:'each law classed by the condition of its eight starts at N=4,096, then read again at N=16,384 on one seed: a class is the words that hold at both sizes; a class that keeps a lattice is parked',zone:'each candidate zone searched: the zones the dex recorded first, from their recorded edges, then the rest in the order of their classes',push:'the central law of each mapped zone pushed to its size: one law at a time, beside the zone search'};
+  const PHASE_TITLE={read:'import: every law and zone of the dex taken into this folder, and how: as recorded (trusted, not run here), one reading a zone, or every law run again',verify:'re-run: the laws run here again and compared with the dex chain by chain: confirmed by recorded counters, denied, or unmatched; a law trusted as recorded is not run',class:'classify: each law classed by the condition of its eight starts at N=4,096, then read again at N=16,384 on the seeds the design asks: a class is the words that hold at both sizes; a class that keeps a lattice is parked',zone:'bounds: each candidate zone searched: the zones the dex recorded first, from their recorded edges, then the rest in the order of their classes',push:'the central law of each mapped zone pushed to its size: one law at a time, beside the zone search'};
+  function stripNote(s,d){
+    if(s.kind==='phase'){const ph=((d&&d.sync&&d.sync.timeline)||[]).find(p=>p.key===s.key);return ph?phaseWords(ph):''}
+    if(s.kind==='central')return `${esc(num(s.done||0))} of ${esc(num(s.of||0))} central laws hold it${(s.sizes||[]).length?` at N=${s.sizes.map(n=>esc(num(n))).join(', ')}`:''}${s.seeds?` on ${esc(num(s.seeds))} seeds`:''} · ${esc(num(s.owed||0))} seed readings owed${+s.under_way?`, <b class=live>${esc(num(s.under_way))}</b> under way`:''}${+s.waits?`, ${esc(num(s.waits))} waiting for their run`:''}`;
+    if(s.kind==='dex')return s.state==='under way'?'being written now':s.at?`last written ${esc(clockText(s.at))}${s.laws!=null?`, ${esc(num(s.laws))} laws`:''}`:'not written yet';
+    return ''}
+  function stripPanel(d){
+    const x=d&&d.strip;
+    if(!x)return '';
+    if(x.error)return `<div class="empty warn">the steps could not be read: ${esc(x.error)}</div>`;
+    const steps=x.steps||[],cur=steps.find(s=>s.step===x.current)||null;
+    const li=(s,i)=>`<li class="dex-step dex-step-${s.state==='done'?'done':s.state==='under way'?'now':'ahead'}${cur&&cur.step===s.step?' current':''}" title="${esc(s.what||'')}"><b>${esc(i+1)} \u00b7 ${esc(s.step)}</b><span class="dex-phase-bar${s.state==='under way'?' live':''}"><span style="width:${pct(s.share)}%"></span></span><span class=dex-step-count>${s.state==='not begun'?'<span class=muted>not begun</span>':s.kind==='dex'?(s.state==='done'?'<span class=good>written</span>':'writing'):`${esc(num(s.done||0))} of ${esc(num(s.of||0))}`}</span></li>`;
+    const now=steps.filter(s=>s.state==='under way').map(s=>`<div class=dex-strip-now><b>${esc(s.step)} now</b>: ${stripNote(s,d)}</div>`).join('');
+    return `<ol class=dex-strip id=dexStrip>${steps.map(li).join('')}</ol>${now||(cur?'':'<div class="dex-strip-now good">every step done</div>')}`}
   function pct(share){return Math.floor(100*Math.max(0,Math.min(1,+share||0)))}
   function phaseEnds(p){return p.state!=='under way'||p.left_seconds==null?'':clockText(new Date(Date.now()-offsetMs+1000*(+p.left_seconds)))}
   function eachDex(p){const x=p.dexes||[];return x.length>1?`<div class=dex-phase-each>${x.map(e=>`<span class="dex-each dex-each-${esc(String(e.state).replace(/\s+/g,'-'))}"><code>${esc(e.bundle)}</code> ${esc(e.mode||'')}: ${esc(num(e.judged||0))} of ${esc(num(e.laws||0))} judged${e.ended_utc?`, done ${esc(clockText(e.ended_utc))}`:e.state==='under way'?', under way':''}</span>`).join(' \u00b7 ')}</div>`:''}
@@ -262,7 +275,7 @@
     const left=phaseLeft(check||{}), ledger=d.focus&&d.focus.zoning;
     const card=(p,body)=>`<div class="dex-sync-card dex-card-${esc(p.key)}${phaseShare(p)>=1?' full':''}"><div class=dex-sync-card-head><b>${esc(p.title)}</b></div><div class=dex-sync-count><b>${esc(num(p.done||0))}</b> of ${esc(num(p.of||0))}</div>${body}</div>`;
     const tl=shownPhases(y.timeline), current=tl.find(p=>p.state!=='done')||null;
-    const head=tl.length?phasesTable(tl,current,y.host):'<div class=dex-sync-head><span class=dex-sync-words>the dex is being read in: its phases arrive with the next pass</span></div>';
+    const head=tl.length?`<details class=dex-fold id=dexPhasesFold${phasesOpen?' open':''}><summary title="each step from the import to the push, with its own share, time, what is left and what it is doing">each step in detail</summary>${phasesTable(tl,current,y.host)}</details>`:'<div class=dex-sync-head><span class=dex-sync-words>the dex is being read in: its phases arrive with the next pass</span></div>';
     return head+syncCards(check,grouped,recorded,left,card,ledger)+registerLine(y.register)+sizeRows(check)}
   const STATE_LETTER={empty:'e',cap:'c',unmoved:'u',moved:'',unread:'?'};
   const TREND_MARK={steady:'',rising:'↑',falling:'↓',turning:'~',appears:'+',lost:'×',none:''};
@@ -525,6 +538,7 @@
     const scope=document.getElementById('mapScope');if(scope)scope.textContent=data&&data.focus?`study ${data.focus.study}`:'';
     const typing=['mapRings','mapConfirm','mapContenders','mapOutward','mapInside','mapPerType','mapStudy'].some(id=>{const el=document.getElementById(id);return el&&document.activeElement===el});
     const box=document.getElementById('mapSettings');if(box)settingsOpen=!!box.open;
+    {const el=document.getElementById('dexPhasesFold');if(el)phasesOpen=!!el.open}
     const fold=document.getElementById('mapZoneLaws');if(fold)lawsOpen=!!fold.open;
     const alone=document.getElementById('dexGroupsAlone');if(alone)aloneOpen=!!alone.open;
     ((data&&data.groups&&data.groups.zones)||[]).forEach(z=>{if(z.status!=='searched')return;const el=document.getElementById('dexFolded'+z.number);if(el)foldedOpen[z.number]=!!el.open});
@@ -541,7 +555,7 @@
     const at=Date.parse(String((data&&data.zone_now&&data.zone_now.at)||''));if(isFinite(at))offsetMs=Date.now()-at;
     if(!typing)put('mapControls',controls(data));
     const parts=groupsParts(data),f=(data&&data.focus)||{},check=f.dex_check||{};
-    put('mapDex',dexPanel(data));put('mapSeed',seeds(data));put('mapRunOn',runOn(data));put('mapSync',syncPanel(data));put('mapWorking',working(data));
+    put('mapStrip',stripPanel(data));put('mapDex',dexPanel(data));put('mapSeed',seeds(data));put('mapRunOn',runOn(data));put('mapSync',syncPanel(data));put('mapWorking',working(data));
     put('mapCurrent',current(data));put('mapFocusList',listTable(data,'focus'));put('mapQueue',queue(data));put('mapDone',done(data));
     put('mapPushHead',pushHead(data));put('mapPush',pushList(data));put('mapPushEnded',pushEnded(data));
     put('mapRegister',registerClasses(data));

@@ -1,14 +1,14 @@
-# Handoff: the state of GSD at build 1074
+# Handoff: the state of GSD at build 1075
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-12 22:30:
 study 193 started at about 21:25Z on 1072 or 1073 with `dex_192_2026-12-12T20-50-24Z`, 192's final dex, alone in
-its import folder; 192 stopped; 1074 made, nothing 193 runs or records changed; the road to 1080 is
+its import folder; 192 stopped; 1074 and 1075 made, nothing 193 runs or records changed; the road to 1080 is
 `docs/agent/PLAN_1074.md`, proposed to the operator, its decision 7 taken as advised for 1074).
 Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## At 1074, first
+## At 1075, first
 
 - **What runs**: study 193, started on the host at about 21:25Z on 2026-12-12, the final dex of 192
   (`dex_192_2026-12-12T20-50-24Z`) alone in its import folder from the start; 192 stopped, its folder kept. Its dex
@@ -20,9 +20,12 @@ is fixed in the same build.
 - **What the final dex of 192 says** (`docs/build_notes/BUILD1074_NOTES.md`, "Why"): 614 laws in 407 zones, 352
   classed, 351 of them at zero temperature, none growing more than a line from empty or random; its classes read at
   16,384 on one seed. 193 reads it again on three.
-- **What the next session does first**: makes 1075 (the Dex page's strip and its speed, the Explorer kept), then reads
-  193's first bundle (1076) with `tools/study_193_reading.py` and `tools/early_gate.py ... --leave-out` the dex of 192.
-- **On GitHub**: 1073 merged (#112); 1074 as its own pull request.
+- **What 1075 made**: the Dex page opens on one strip of steps (import, re-run, classify, bounds, push, heal, dex
+  written), the steps after push drawn from the register, the phases named as the steps (their keys kept) and their
+  table folded; the Explorer kept. `/api/focus` made small moved to 1076, where a real focus is measured.
+- **What the next session does first**: reads 193's first bundle (1076) with `tools/study_193_reading.py` and
+  `tools/early_gate.py ... --leave-out` the dex of 192, closes 192, and makes `/api/focus` small on its `focus.json`.
+- **On GitHub**: 1073 merged (#112); 1074 and 1075 each a pull request, 1075 on 1074's branch.
 
 ## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, 1025, 1034, 1040, 1048, 1060, 1067 and 1073, the next handovers)
 
@@ -43,7 +46,7 @@ hold; 124 finds, 118 a lattice start kept and six lines; 106 laws in 19 classes;
 in another campaign (4.3%, 1030's work). Dex 190 (106 laws, every run with its verdict, seeds 6 to 8) and dex 187
 (376 laws, none with a verdict) are the two dexes study 191 merges.
 
-**The rules that hold** (each build's notes say how): the list as the handoff kept it to 1073 is `docs/agent/HANDOFF_STORY.md`, "The rules that hold, newest last". Since: the report pointer is kept by one writer at a time, and the dex's gates are read measured only, apart from the early gate the dex writes, their bars for 193 committed before any of its bundles was read (1074).
+**The rules that hold** (each build's notes say how): the list as the handoff kept it to 1073 is `docs/agent/HANDOFF_STORY.md`, "The rules that hold, newest last". Since: the report pointer is kept by one writer at a time, and the dex's gates are read measured only, apart from the early gate the dex writes, their bars for 193 committed before any of its bundles was read (1074). The Dex page opens on one strip of steps drawn from the register, the phases named as its steps, their stored keys kept (1075).
 
 **What runs** (the host as of 2026-12-12): study 192 started empty on 1041 in a new folder (`docs/OPERATIONS.md`,
 "Study 192"), dex `dex_191_2026-12-10T22-17-49Z` read into it on the 11th, on 1068 since the 12th. Read at
@@ -53,8 +56,8 @@ bundle `study_191_2026-12-10T20-25-03Z` read at 1042, its folder kept only until
 187 stopped (187's folder kept); 189 on 998.
 
 **The plan from here: `docs/agent/PLAN_1074.md`**, proposed at 1073 and taken up at 1074, its decision 7 as advised
-(the dex's gates first): the Dex page's strip and its speed, the Explorer kept (1075), 193's first bundle read and 192
-closed (1076), R3 (1077, as 193's criterion names it), healing told and R2 to R7 (1078), 194's design (1079), the
+(the dex's gates first): the Dex page's strip, the Explorer kept (1075, made), 193's first bundle read, 192 closed and
+`/api/focus` made small (1076), R3 (1077, as 193's criterion names it), healing told and R2 to R7 (1078), 194's design (1079), the
 handover with a consolidation (1080); the frozen move and the clean after it. `docs/agent/PLAN_1068.md`: 1068 to 1073
 made, its later rows taken into `PLAN_1074.md`. `docs/agent/PLAN_1061.md`: 1061 to 1067, made. The plans before it, as made: `docs/agent/PLAN_1060.md`,
 `docs/agent/PLAN_1049.md` (1049 to 1060), `docs/agent/PLAN_1048.md`, `docs/agent/PLAN_1042.md` (1042 to 1048),
@@ -72,7 +75,7 @@ come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`.
 before it is read (the dex of 2026-12-08 arrived as text).
 
 **The first message of a new session**: one sentence on where things stand (1074 made; 193 running since the 12th at
-about 21:25Z; the plan to 1080 proposed), then the next build of `docs/agent/PLAN_1074.md` (`docs/agent/NEXT_BUILD.md`).
+about 21:25Z; 1074 and 1075 made; the plan to 1080 proposed), then the next build of `docs/agent/PLAN_1074.md` (`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -284,7 +287,7 @@ again after the paper's three studies, on the final probes, with a criterion wri
 ## What waits on the operator
 
 * **Study 193**: running since the 12th at about 21:25Z with the final dex of 192 alone in its `import/`; its first
-  bundle and dex the morning of the 13th; 1074 and 1075 applied to its folder in one restart after that bundle. When
+  bundle and dex the morning of the 13th; 1074 and 1075 applied to its folder in one restart after that bundle (`docs/build_notes/BUILD1075_NOTES.md`). When
   191's folder is removed. **T1**, S187-Z13-G0 to 262,144, pressed once its law reads again.
 * **The plan to 1080** (`docs/agent/PLAN_1074.md`): its decisions 1 to 6 as advised until the operator says otherwise;
   decision 7 taken as advised at 1074.

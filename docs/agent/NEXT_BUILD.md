@@ -1,33 +1,32 @@
-# The next build is 1075
+# The next build is 1076
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1075, the Dex page's strip and its speed
+## Where to begin: 1076, 193's first bundle
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1074, first" and "In five minutes"), this page,
-**`docs/agent/PLAN_1074.md` whole** (proposed at 1073, taken up at 1074, its decisions as advised until the operator
-says otherwise), `docs/build_notes/BUILD1068_NOTES.md` to `BUILD1074_NOTES.md`, `docs/agent/STUDY_193_DESIGN.md`,
-`docs/agent/DEX_PAGE.md`, `docs/LESSONS.md` ("From the session of 1068 to 1073"), and `CLAUDE.md`'s rules for a shared
-repository. 871 to 1073 are on `main` (1069 to 1073 by #108 to #112); 1074 by its own pull request. **Start from
-`main`, or the newest `build-<N>` branch while its pull requests stand open**: an archive lacks what `main` holds.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1075, first" and "In five minutes"), this page,
+**`docs/agent/PLAN_1074.md` whole**, `docs/build_notes/BUILD1068_NOTES.md` to `BUILD1075_NOTES.md`,
+`docs/agent/STUDY_193_DESIGN.md`, `docs/LESSONS.md` ("From the session of 1068 to 1073"), and `CLAUDE.md`'s rules for
+a shared repository. **Start from `main`, or the newest `build-<N>` branch while its pull requests stand open**: an
+archive lacks what `main` holds.
 
 **What is running** (the host as of 2026-12-12 22:30): study 193, since about 21:25Z, the final dex of 192 alone in its
-import folder; 192 stopped. A build never changes what 193 runs or records: 1074 and 1075 are applied to its folder in
-one restart, once its first bundle is made.
+import folder; 192 stopped. 1074 and 1075 change nothing it runs or records, and are applied in one restart once its
+first bundle is made.
 
-**1075** is the plan's second row: the Dex page as one strip across the top (import, re-run, classify, bounds, push,
-heal, dex written; the steps after push drawn from the register, `measurement_register.steps`, which nothing on the
-page calls yet), each step with done of its total and a bar, the step at work lit with what runs now under it,
-explanations on hover, the rest folded; `dex_groups.timeline` already computes the first five steps. Verify, class
-and zone are named re-run, classify and bounds as steps, on the pages, the API's labels and the documents, the stored
-keys kept (a word with several senses is renamed by the list of its uses, `docs/LESSONS.md`). `/api/focus` answers
-what the ten boxes show, a fold's rows fetched when it is opened; the Explorer stays as it is. The merge action 1070
-left without a control (`focus_route.merge_dexes`, its test, `docs/OPERATIONS.md`'s paragraph) goes. Room first:
-`operations/focus.py` has 624 bytes under its ceiling and `build_handler` 10 lines, so the strip's reading and the
-fold's route go in modules of their own. Done when the page is drawn from a bundle, a second requirement appears with
-no page edit, and `/api/focus` is under 210 kB of its 2.1 MB on the bundle's focus.
+**1076** reads 193's first bundle and its folder's dex (the morning of the 13th) by "Reading a study's bundle" below:
+R1 first, then how 193 stands in one sentence; then what 1072 changed, on real laws for the first time (every blind
+law that read nothing through 4,096 stopped there, no law let past the same gate two sizes running, the dex with no
+reading under three seeds and its `held_back.under_seeds`, the zone row ended and the class pushes begun, R2's law
+pushed, six seeds on central and pushed laws); the dex's gates G1 to G3 as progress (`tools/early_gate.py ...
+--leave-out` the dex of 192); R7, R2 and R3 as progress. Then 192 closed: its last pair read once more by its committed
+readers, its numbers put to the operator to lock in one committed file. And `/api/focus` made small, measured on the
+bundle's `focus.json` (`docs/agent/DEX_PAGE.md`, "Seeing it without a host"): what the ten boxes and the strip show, a
+fold's rows fetched when it opens, under 210 kB of its 2.1 MB; new routes through `readings_route.py`, since
+`build_handler` has 10 lines under its ceiling. Done when 193 is said in one sentence and then bar by bar, 192's
+numbers are in one file, and `/api/focus` is under its bound.
 
 ## The plan from 1074
 
@@ -36,8 +35,8 @@ no page edit, and `/api/focus` is under 210 kB of its 2.1 MB on the bundle's foc
 | build | what | done when |
 |---|---|---|
 | 1074 | the dex's gates committed for 193 before it is read; the report pointer's race; the power line a status | made |
-| 1075 | the Dex page's strip and its speed, the Explorer kept | the page drawn from a bundle; `/api/focus` under 210 kB |
-| 1076 | 193's first bundle read, R1 first; 192 closed | 193 in one sentence, then each bar |
+| 1075 | the Dex page's strip, the phases folded under it, named as steps; the Explorer kept | made |
+| 1076 | 193's first bundle read, R1 first; 192 closed; `/api/focus` made small on its focus | 193 in one sentence, then each bar; `/api/focus` under 210 kB |
 | 1077 | R3: the missing doublings scheduled, as 193's criterion names it | R3's two groups with their coverage |
 | 1078 | healing told; R2 to R7 | the size trend told or said undecided |
 | 1079 | 194's design from 193's result | committed, not started |

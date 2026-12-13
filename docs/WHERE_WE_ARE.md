@@ -1,4 +1,4 @@
-# Where we are, at build 1074
+# Where we are, at build 1075
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -60,13 +60,13 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-1. **Made, 1068 to 1074** (`docs/agent/PLAN_1068.md`, then `PLAN_1074.md`): your push first (1068); the floor read
+1. **Made, 1068 to 1075** (`docs/agent/PLAN_1068.md`, then `PLAN_1074.md`): your push first (1068); the floor read
    where a run ends (1069); the import folder reads itself (1070); 193 committed again (1071) and a third time (1072);
    the handover (1073); **the dex's gates committed before 193 is read** (1074): the twins at 1024 and a rule on paper
    for triangular keepers, measured only, their bars G1 to G3 judged on laws dex 192 does not hold; the report
-   pointer's race in your log mended.
-2. **Next, in order** (`docs/agent/PLAN_1074.md`): the Dex page's strip and its speed, the Explorer kept (1075); 193's
-   first bundle and 192 closed (1076); R3 (1077); healing told and R2 to R7 (1078); 194's design (1079); the handover
+   pointer's race in your log mended; **the Dex page opens on one strip of steps** (1075), import to dex written, the
+   heal step drawn from the register, the phases folded under it, the Explorer kept.
+2. **Next, in order** (`docs/agent/PLAN_1074.md`): 193's first bundle, 192 closed and the Dex page made fast (1076); R3 (1077); healing told and R2 to R7 (1078); 194's design (1079); the handover
    with a consolidation (1080); the frozen move and the clean after it. What 800 to 1048 made: `docs/HISTORY.md`.
 
 ## The decision in front of you

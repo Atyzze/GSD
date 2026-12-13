@@ -51,13 +51,26 @@ say: the law pushed now read "pushing now" while it waited, so the push that sto
 5. **A how-to is on its heading's own line** (its mouse-over), never a paragraph under it.
 6. **Nothing is lost**: every table of 1060 is on the page, in the box it belongs to. A button stays where it acts.
 
+## The strip across the top (1075)
+
+Above the ten boxes, not a box of its own: one strip of steps in the order a dex moves through the folder, import,
+re-run, classify, bounds, push, then one step for each entry of the measurement register that asks something of the
+central laws (heal, today), then dex written (`operations/dex_strip.py`, `gsd-dex-strip-1`, drawn by `stripPanel` into
+`mapStrip`). The steps after push come from the register file (`measurement_register.steps`), so a second requirement
+is a step with no page edit. Each step shows done of its total and a bar; the first step not done is lit; under the
+strip, one line for each step at work says what runs now (the phase's own words, the central laws that hold it with
+the seed readings owed and under way, or when the dex was last written); a step's explanation is on its mouse-over.
+The five phases' table, with each phase's time, what is left and when it ends, waits folded in "Syncing to the dex"
+(`dexPhasesFold`), its fold kept open across a poll. The phases are named as the steps (`dex_groups.PHASES`); their
+stored keys (`read`, `verify`, `class`, `zone`, `push`) stay, as do the dex's.
+
 ## The ten boxes
 
 | box | opens on | behind its folds |
 |---|---|---|
 | The dex | tiles (zones, laws, readings, zones verified here, classes found), the last dex and its button, the register's five rows of what it is doing | what this dex adds, how it is written and kept (the rule, what the write took, the folder), the classes in the order found, merge dexes |
-| In: the import folder | the folder with its buttons, the uploads to tick, synchronize; a run-on list when a bundle names one | |
-| Syncing to the dex | the five phases, each a row | |
+| In: the import folder | the folder with its buttons, each file in it as taken, waiting a pass, let go or refused (no tick or button since 1070); a run-on list when a bundle names one | |
+| Syncing to the dex | what the check and the grouping found, how each dex was read in, the sizes still to run | the five phases, each a row (1075) |
 | Working now | what the focus does, the fleet's order, the work by kind, each law with a run under way | the focus's settings, each run under way |
 | In focus | the law or zone in focus and its search | focus next, the queue, ended |
 | The push | the law pushed now, what it waits on and for how long, the list | pushes ended |

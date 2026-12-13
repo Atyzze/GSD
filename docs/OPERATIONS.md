@@ -828,12 +828,13 @@ chain seconds alone, said so; and how it will be read (every law again for a dex
 verdict, or one whose laws carry no reading of their starts, as dex 190's do not). A dex's laws run again on the
 seeds its record ran them on.
 
-**The register and the merge on the Dex page** (1029). Under the sync, "The register" says what the folder's
-register is doing (a dex imported and checked, its laws classed, a class's zones searched, the dex exported, a merge),
-holds the classes of the last dex written (each a law's eight settled words, its laws, its centre linked to its law
-page, the bounds of each parameter over its largest signature, its terms and dynamics), and merges dexes: tick this
-folder's newest dex (ticked from the start) and the dexes of the import folder to press, then "merge the ticked into
-one dex" (on the admin link). The merged dex is written into the folder's `export/` as `dex_<studies>_merged_<utc>`
+**The register and the merge** (1029; the merge's control gone from the page since 1070). Under the sync, "The
+register" says what the folder's register is doing (a dex imported and checked, its laws classed, a class's zones
+searched, the dex exported), and holds the classes of the last dex written (each a law's eight settled words, its laws,
+its centre linked to its law page, the bounds of each parameter over its largest signature, its terms and dynamics).
+Since 1070 the folder's dex is itself the merge of everything its import folder holds, so the page has no merge
+button; `python3 tools/dex.py make` merges dexes by hand, and the API's `merge` action, which no page calls, waits for
+the clean to be removed with what only it uses. The merged dex is written into the folder's `export/` as `dex_<studies>_merged_<utc>`
 (on the dexes of 191, 190 and 187 here, 15 seconds), never pruned and read nowhere until it is put into an import
 folder; the panel says the last one made, its laws and classes, how many of each dex's classes matched one before it
 by their words, and what was kept apart as unverified prior. One merge at a time. Whether moment 2's
