@@ -189,6 +189,28 @@ check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as
   if (!alone.includes('no other law, in any campaign, is this function')) throw new Error(`an unmatched function is not said: ${alone}`);
 });
 
+check('1079: each start’s time a seed over N is drawn and tabled with its trend, the sizes not run priced from it, the rest of the machine beside', () => {
+  const row = (n, ran, median, seeds, trend) => ({ n, ran, seconds: ran ? [median * 0.9, median, median * 1.2] : null, seeds, trend_seconds: trend });
+  const costs = { contract: 'gsd-start-costs-2', said: 'each start its own cost', trend_said: 'a line through the logarithms', fit: null, room_bytes: null,
+    load: { 1024: { rest_of_machine: 12.4, seeds: 3 }, 4096: { rest_of_machine: 61.0, seeds: 3 } },
+    starts: [{ start: 'empty', growth: 1.0, trend: { power: 1.0, fitted: 1.0, sizes: [1024, 4096], anchor: 4096, anchor_seconds: 4 },
+               sizes: [row(1024, true, 1, 3, 1), row(4096, true, 4, 3, 4), row(16384, false, null, 0, 16)], reach_alone: null, checked: [] },
+             { start: 'bcc', growth: 2.0, trend: { power: 3.0, fitted: 3.4, sizes: [1024, 4096], anchor: 4096, anchor_seconds: 80 },
+               sizes: [row(1024, true, 5, 3, 1.25), row(4096, true, 80, 2, 80), row(16384, false, null, 0, 5120)], reach_alone: null, checked: [] }] };
+  const block = sandbox.startTrendBlock(costs);
+  if (!block || String(block.attributes.id) !== 'startTrend') throw new Error('1079: no block of each start’s time over N');
+  const rows = nodesWhere(block, (n) => n.tagName === 'TR' && n.attributes['data-trend-row']);
+  if (rows.map((n) => String(n.attributes['data-trend-row'])).join(' ') !== 'empty bcc') throw new Error('1079: a row for each start, in its order');
+  const cells = (r) => nodesWhere(r, (n) => n.tagName === 'TD').map((n) => String(n.textContent).trim());
+  const bcc = cells(rows[1]);
+  if (!/^~/.test(bcc[3]) || !/\(2\)/.test(bcc[2]) || bcc[4] !== 'N^3.00 (fitted 3.40, held)') throw new Error(`1079: a size run says its seeds, a size not run is priced from the trend, a power held says so: ${bcc.join(' | ')}`);
+  const load = nodesWhere(block, (n) => n.tagName === 'TR' && String((n.attributes || {}).class || '').split(/\s+/).includes('trend-load'))[0];
+  if (!load || cells(load).slice(0, 4).join(' | ') !== 'the rest of the machine | 12% CPU | 61% CPU | \u2014') throw new Error(`1079: the rest of the machine’s CPU stands beside each size: ${load && cells(load).join(' | ')}`);
+  const svg = sandbox.trendSvg(costs);
+  if (!/id="startTrendChart"/.test(svg) || (svg.match(/class="trend-ran"/g) || []).length !== 2 || (svg.match(/class="trend-ahead"/g) || []).length !== 2) throw new Error('1079: the chart draws each start’s sizes run and, dashed, its sizes priced');
+  if (sandbox.startTrendBlock({ starts: [] }) !== null) throw new Error('1079: a law with no start run draws no block');
+});
+
 check('922: a trend is derived from the numbers the chains\u2019 plots already draw', () => {
   const cell = (mean, se, seeds, of) => ({ mean, se, seeds, of, values: [] });
   const rungs = [
@@ -1468,12 +1490,12 @@ async function pageChecks() {
   if (!pushHeads.join('|').endsWith('N|time a seed|growth|memory a seed|growth|seeds|progress|push')) throw new Error(`944: the controls' columns are not N, time, growth, memory, growth, seeds, progress and push: ${pushHeads.join('|')}`);
   const bars = nodesWhere(place[0], (n) => hasClass(n, 'push-seed'));
   const kinds = bars.map((n) => String(n.attributes.class).replace('push-seed push-seed-', ''));
-  if (kinds.join(' ') !== 'probing running unfreezing') throw new Error(`944: the controls draw a bar for a seed not running: ${kinds.join(' ')}`);
+  if (kinds.join(' ') !== 'probing to-probe whole whole whole whole running unfreezing stored waiting failed waiting') throw new Error(`1079: every seed of a size draws its bar, whatever its state: ${kinds.join(' ')}`);
   const widths = bars.map((n) => String(n.attributes.style));
-  if (widths.join(' ') !== 'width:156px width:76px width:76px') throw new Error(`944: one seed running takes the whole width, two share it: ${widths.join(' ')}`);
+  if (widths.some((w) => w !== 'width:50px')) throw new Error(`1079: the three seeds of a size share its width: ${widths.join(' ')}`);
   const fills = bars.map((n) => String(n.children[0].attributes.style));
-  if (fills.join(' ') !== 'width:50% width:50% width:25%') throw new Error(`920: a bar is as long as its seed's time so far of a seed's time at that size: ${fills.join(' | ')}`);
-  if (String(bars[0].attributes.title) !== 'seed 0: probing; 10 to 30 s left until its probes have read it' || String(bars[2].attributes.title) !== 'seed 1: taking up its saved state; 3 min of it before it was stopped') {
+  if (fills.join(' ') !== 'width:50% width:100% width:100% width:100% width:100% width:100% width:50% width:25% width:0% width:0% width:100% width:0%') throw new Error(`920, 1079: a bar is as long as its seed's time so far, full once read or failed, empty before it begins: ${fills.join(' | ')}`);
+  if (String(bars[0].attributes.title) !== 'seed 0: probing; 10 to 30 s left until its probes have read it' || String(bars[7].attributes.title) !== 'seed 1: taking up its saved state; 3 min of it before it was stopped') {
     throw new Error(`944: a bar says its seed's state and what is left: ${bars[0].attributes.title} | ${bars[2].attributes.title}`);
   }
   const clocks = nodesWhere(place[0], (n) => hasClass(n, 'push-clock'));
@@ -1526,7 +1548,7 @@ async function pageChecks() {
   if (posted.length !== 1 || posted[0].do !== 'more_seeds' || posted[0].n !== 16384 || posted[0].law !== id || posted[0].count !== 3) throw new Error(`942: +3 seeds does not ask for three more of its size: ${JSON.stringify(posted)}`);
   if (counted()[4] !== '3 +3 queued') throw new Error(`942: a press does not show its seeds queued at once: ${counted().join('|')}`);
   const queuedBars = nodesWhere(nodesWhere(documentStub.getElementById('app'), (n) => hasClass(n, 'candidate-place'))[0], (n) => hasClass(n, 'push-seed') && hasClass(n, 'push-seed-waiting'));
-  if (queuedBars.length) throw new Error(`944: a seed not begun still draws a bar: ${queuedBars.length}`);
+  if (!queuedBars.length || queuedBars.some((n) => String(n.children[0].attributes.style) !== 'width:0%')) throw new Error(`1079: a seed not begun draws an empty bar: ${queuedBars.length}`);
   posted.pop();
   placePayload.reach.sizes[1].at_once = { both: 1, scouts: 1, none: 2 };
   const one = await draw();
