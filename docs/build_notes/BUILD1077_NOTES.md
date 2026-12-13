@@ -84,4 +84,4 @@ gone; the 868 stay by choice and the 287 by design.
 
 ## Verification
 
-GATE_RESULT
+5495 passed, 41 skipped in 1954.60s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.21s (0:03:03)
