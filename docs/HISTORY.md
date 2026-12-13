@@ -176,6 +176,15 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **A size waits for its smaller sizes; a gate saves a quarter or is not added; 192 set aside** (2026-12-13 13:44:
+  agreeing to mend R1's floor in 193, "is there not a solid permanent fix possible that doesnt leave us
+  reviewing/iterating?"; on 192's last bundle, "I Rather stop being dragged down by old data"; on gates, "we need to see
+  ~25% gains and above (compute saved) from a gate or the added complexity of hadding the gate on doesnt feel worth
+  it"; 13:57: "I think it's fair to let our algo depend on the lower rungs being filled, required even", with progress
+  and times per law, start and seed asked for, every work resumable, and the host's load beside the times; 14:31:
+  "'zone' is ... urgh, too generic, the classes make sense", and a reading that moves as a coefficient is nudged "its
+  own kind of result to watch for"): 1077 holds the floor by its order within a campaign; 1078 reads the classes'
+  edges for a cut of a quarter or none; 1079 the progress and times.
 * **No guessed bar: let the data speak** (2026-12-13 10:47, on whether a law that only keeps a lattice may be held:
   "let the data speak for itself"; 11:08, on the dex's gates: the twin key keeps the early gate's let-through ("keep to
   10% let through, once enough data points to confirm lock it in at 1%"), G2 "at 0, not even 1%", "why guess

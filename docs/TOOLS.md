@@ -910,7 +910,10 @@ and D2 (`tools/density_reading.py`'s counts on all of the folder's blind laws) a
 their moves a node or more. With 192's bundle (`--before-bundle`): R4, the d_B steps it read across a budget drop
 (`steps_of`), read again here. A bundle of another study is read with nothing judged. Run dry at 1066 on 192's bundle
 and dex: R1 7,665 of 25,521 sizes under a smaller one, R2 56.1 extra edges (the size), R4 19.3% of 924 steps, R6 17.9%,
-R7 D1 97%, D2 10%, E7 none missed; R3 and R5 not read. 30 s.
+R7 D1 97%, D2 10%, E7 none missed; R3 and R5 not read. 30 s. Since 1077 (`gsd-study-193-reading-4`, its verdicts as
+committed) R1 also says why each chain ran under its floor (`split`): it never passed its certificate and ended at its
+ceiling; it passed before the longer run of the smaller size was recorded, in another campaign or in its own; or it
+passed after, the floor's own miss. On 193's first bundle: 868, 287, 112 and 66.
 
     python3 tools/study_193_reading.py <bundle> --before <dex 192> --before-bundle <192's bundle> [--json <file>]
 

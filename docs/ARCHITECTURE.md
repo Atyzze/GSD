@@ -1955,7 +1955,11 @@ settings, and only `tools/early_gate.py` reads them, against `study_193_dex_gate
 `gate_rows` gives the laws a key holds and those its let-through runs on, `held_rows` its first part; `twin_patterns`
 and `kept_stays_kept` count a key's patterns and a dex's kept lattices, and `dex_verdicts` reads the second
 commitment's kinds (`count`, `none_grew`, `paper` with `otherwise_at_most_laws`, `kept_stays_kept`) beside the first's.
-**The Dex page's payload** (1076, `operations/focus_folds.py`): `focus_route.slim_answer` is `/api/focus`, every
+**The floor by its order** (1077): `repo_jobs.SMALLER_SIZES_ENDED` is a clause of every claim, so a job whose design
+arms the floor from N is not taken while a job of its law, kind and campaign at a size from N up to its own is queued
+or running; across campaigns, where a fleet mode takes from its own campaigns only, a run reads its floor before its
+first chunk (`one_shot.run_one_shot`) and doubles while a smaller size of its law runs anywhere. The bundle's chains
+table keeps the floor each run read. **The Dex page's payload** (1076, `operations/focus_folds.py`): `focus_route.slim_answer` is `/api/focus`, every
 fold's rows left out and counted under `folded`; `focus_route.fold_of` is `/api/focus/fold?name=`, routed through
 `readings_route.py` like every `/api/focus` path (`docs/agent/DEX_PAGE.md`).
 **Every dex in contract 4; the heal said whole** (1031). `dex.write` writes `dex.WRITTEN_AS` (`gsd-dex-4`, the
