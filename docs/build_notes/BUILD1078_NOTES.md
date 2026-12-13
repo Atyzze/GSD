@@ -66,4 +66,4 @@ Merge after 1077 and apply 1074 to 1078 in one restart: only the Dex page's word
 
 ## Verification
 
-GATE_RESULT
+5500 passed, 41 skipped in 2066.66s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.20s (0:03:03)
