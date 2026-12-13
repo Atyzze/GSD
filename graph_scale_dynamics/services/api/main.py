@@ -129,8 +129,9 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
         (launch_report_root / "reports").mkdir(parents=True, exist_ok=True)
         readings_route.study_route.REPORT_ROOT = launch_report_root
 
-    from graph_scale_dynamics.operations.report_home import base_of, read_pointer, root_for, write_pointer
+    from graph_scale_dynamics.operations.report_home import PointerKeeper, base_of, root_for
     _home_cache = {"at": 0.0, "campaign": launch_report_campaign}
+    _pointer = PointerKeeper()
 
     def report_campaign_now() -> str | None:
         if launch_report_campaign is None:
@@ -146,9 +147,9 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 _note_swallowed("report_campaign_now", exc)
             _home_cache["at"] = now
             base, campaign = (base_of(launch_report_root) if launch_report_root else None), _home_cache["campaign"]
-            if base is not None and campaign and read_pointer(base) != str(campaign):
+            if base is not None and campaign:
                 try:
-                    write_pointer(base, str(campaign))
+                    _pointer.keep(base, str(campaign))
                 except OSError as exc:
                     _note_swallowed("report_campaign_now", exc)
         return _home_cache["campaign"]

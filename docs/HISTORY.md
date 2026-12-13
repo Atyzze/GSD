@@ -176,6 +176,13 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **The dex before the blind draw, and the dex turned into gates** (2026-12-12 22:09, sending 192's final dex: "imo
+  the blind draw doesnt feel like a priority currently as much since I feel its mostly the dex that needs its
+  laws/classes cleaning up / reduced and maximally absorbed/turned into new gates for the blind draw"; 22:30: "do you
+  have enough work for the night to build?"): 193, started at about 21:25Z with that dex alone in its import folder,
+  already reads the dex first; 1074 commits the gates the dex suggests as predictions judged on 193's own laws
+  (`docs/agent/PLAN_1074.md`, decision 7). And 22:09: the Explorer stays ("maybe we just want to keep the xplorer as is
+  ... no reason to remove something that isnt broken or in the way").
 * **193's blind draw is one campaign of 10,000 laws** (2026-12-12 12:27: "also minor change to fold into the next
   study, lets make the blind draw just 1 campaign instead of 4, and set it to 10k laws, it feels cleaner"): in place
   of four batches of 2,500 on four search seeds, one campaign on one new search seed; folded into 193's design when

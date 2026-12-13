@@ -629,7 +629,7 @@ def describe_reading(reading: dict) -> str:
     capabilities = ", ".join(reading.get("btop_capabilities") or []) or "none"
     line = f"btop pid={reading.get('btop_pid')} started {where}; capabilities {capabilities}"
     if reading.get("watts") is not None:
-        return f"{line}; drawing {reading['watts']} W"
+        return f"reads {reading['watts']} W, as it should: {line}"
     reason = why_no_watts(reading)
     return f"{line}; {reason}" if reason else line
 

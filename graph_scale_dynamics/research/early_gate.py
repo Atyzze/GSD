@@ -17,6 +17,18 @@ CHOSEN = ("256 and 1024 in its term set", 50, 1.0)
 DEFERRED = ("1024", 50, 0.98)
 MODE = "measured"
 SHOWN_MISSES = 8
+DEX_CONTRACT = "gsd-dex-gates-1"
+TWINS_KEY = "the twins at 1024"
+DEX_KEYS = (TWINS_KEY,)
+QUIET = ("empty", "dark")
+SQUARES = "induced_square_count"
+TRIANGULAR = "triangular"
+DEX_RULE = ("a key the dex of 192 suggests, read as the early gate reads its own: the twins at 1024 takes the words of "
+            "the chain from empty and the random start's at N=1,024 as the pattern and judges only those two words at "
+            "4,096, so a law whose twins have settled would be held whatever its lattice starts do, a kept lattice "
+            "included; a held law grew where either twin reads anything but empty or dark at 4,096; and beside it a "
+            "rule on paper: a law whose energy penalises induced squares keeps the triangular lattice; measured only, "
+            "holding nothing, and read apart from the early gate the dex writes")
 RULE = ("a law's eight words at N=1,024 (and at 256, and its term set: which terms it has and whether it runs at zero "
         "temperature) are its pattern; once a pattern has been followed to N=4,096 by "
         "enough laws, all or nearly all of them reading the same there, the gate would hold a law that shows it at "
@@ -42,7 +54,27 @@ def terms_of(spec: dict | None) -> tuple:
             + (bool((spec.get("dynamics") or {}).get("zero_temperature")),))
 
 
+def squares_penalised(spec: dict | None) -> bool:
+    return sum(float((term.get("coeff") or {}).get("c0") or 0.0) for term in (spec or {}).get("terms") or []
+               if term.get("op") == SQUARES) > 0
+
+
+def twins_of(words) -> tuple | None:
+    from graph_scale_dynamics.domain.names import TWINS
+    return None if words is None else tuple(words[:len(TWINS)])
+
+
+def target_of(row: dict, key: str):
+    return twins_of(row["late"]) if key == TWINS_KEY else row["late"]
+
+
+def acts_on(key: str, told) -> bool:
+    return key != TWINS_KEY or all(word in QUIET for word in told or ())
+
+
 def pattern_of(row: dict, key: str):
+    if key == TWINS_KEY:
+        return twins_of(row["early"])
     if key == KEYS[0]:
         return row["early"]
     if key == KEYS[1]:
@@ -62,20 +94,20 @@ def replay(rows: list[dict], *, key: str = CHOSEN[0], hits: int = CHOSEN[1], agr
         counts = tally[pattern]
         seen = sum(counts.values())
         told = counts.most_common(1)[0] if counts else (None, 0)
-        settled = seen >= hits and told[1] / seen >= agree
+        settled = seen >= hits and told[1] / seen >= agree and acts_on(key, told[0])
         if settled and not let_through(row["law"], share_of(clean[pattern])):
             held += 1
             held_seconds += float(row.get("seconds") or 0)
-            held_words.add(row["late"])
-            if row["late"] != told[0]:
+            held_words.add(target_of(row, key))
+            if target_of(row, key) != told[0]:
                 misses += 1
-                missed.append({"law": row["law"], "told": list(told[0]), "read": list(row["late"]),
+                missed.append({"law": row["law"], "told": list(told[0]), "read": list(target_of(row, key)),
                                "class": row.get("class")})
             continue
-        let_on.add(row["late"])
+        let_on.add(target_of(row, key))
         if settled:
-            clean[pattern] = clean[pattern] + 1 if row["late"] == told[0] else 0
-        counts[row["late"]] += 1
+            clean[pattern] = clean[pattern] + 1 if target_of(row, key) == told[0] else 0
+        counts[target_of(row, key)] += 1
     hidden = sorted(held_words - let_on)
     return {"key": key, "hits": int(hits), "agree": float(agree), "laws": len(rows), "patterns": len(tally),
             "held": held, "held_share": held / len(rows) if rows else 0.0,
@@ -101,13 +133,13 @@ def held_rows(rows: list[dict], *, key: str = CHOSEN[0], hits: int = CHOSEN[1], 
         counts = tally[pattern]
         seen = sum(counts.values())
         told = counts.most_common(1)[0] if counts else (None, 0)
-        settled = seen >= hits and told[1] / seen >= agree
+        settled = seen >= hits and told[1] / seen >= agree and acts_on(key, told[0])
         if settled and not let_through(row["law"], share_of(clean[pattern])):
             held.add(place)
             continue
         if settled:
-            clean[pattern] = clean[pattern] + 1 if row["late"] == told[0] else 0
-        counts[row["late"]] += 1
+            clean[pattern] = clean[pattern] + 1 if target_of(row, key) == told[0] else 0
+        counts[target_of(row, key)] += 1
     return held
 
 
@@ -221,6 +253,84 @@ def reading(rows: list[dict]) -> dict:
     return found
 
 
+def grew(row: dict) -> bool:
+    return any(word not in QUIET for word in twins_of(row["late"]) or ())
+
+
+def held_grew(rows: list[dict], *, key: str, hits: int, agree: float) -> dict:
+    held = held_rows(rows, key=key, hits=hits, agree=agree)
+    grown = [rows[place]["law"] for place in sorted(held) if grew(rows[place])]
+    return {"held": len(held), "grew": len(grown), "grew_laws": grown[:SHOWN_MISSES]}
+
+
+def paper_rule(laws: list[dict]) -> dict:
+    penalised = [law for law in laws if squares_penalised(law.get("spec")) and law.get("words")]
+    kept = [law for law in penalised if (law.get("words") or {}).get(TRIANGULAR) == "kept"]
+    keepers = [law for law in laws if (law.get("words") or {}).get(TRIANGULAR) == "kept"]
+    return {"classed": sum(1 for law in laws if law.get("words")), "penalised": len(penalised), "kept": len(kept),
+            "keepers": len(keepers), "found": sum(1 for law in keepers if squares_penalised(law.get("spec"))),
+            "otherwise": [str(law["law"]) for law in penalised if law not in kept][:SHOWN_MISSES]}
+
+
+def classed_laws(dex: dict) -> list[dict]:
+    out = []
+    for entry in dex.get("laws") or []:
+        classes = (entry.get("entry") or entry).get("classes") or []
+        out.append({"law": str(entry.get("law")), "spec": (entry.get("entry") or entry).get("spec"),
+                    "words": (classes[-1].get("words") if classes else None)})
+    return out
+
+
+def dex_reading(rows: list[dict], criterion: dict | None = None, laws: list[dict] | None = None) -> dict:
+    settings = [replay(rows, key=key, hits=hits, agree=agree) for key in DEX_KEYS for hits, agree in SETTINGS]
+    for one in settings:
+        one.update(held_grew(rows, key=one["key"], hits=one["hits"], agree=one["agree"]))
+    found = {"contract": DEX_CONTRACT, "mode": MODE, "rule": DEX_RULE, "laws": len(rows),
+             "settings": [{k: v for k, v in one.items() if k != "missed"} for one in settings],
+             "missed": {f"{one['key']} {one['hits']} {one['agree']:.2f}": one["missed"] for one in settings
+                        if one["missed"]},
+             "paper": None if laws is None else paper_rule(laws)}
+    if criterion is not None:
+        found["verdicts"] = dex_verdicts(settings, found["paper"], criterion)
+    return found
+
+
+def _not_yet(seen: int, least: int, what: str) -> dict:
+    return {"verdict": "not yet", "said": f"{seen:,} {what}: judged from {least:,}"}
+
+
+def dex_verdicts(settings: list[dict], paper: dict | None, criterion: dict) -> dict:
+    out = {}
+    for name, bar in (criterion.get("bars") or {}).items():
+        if bar.get("kind") == "paper":
+            seen = 0 if paper is None else paper["penalised"]
+            if seen < int(bar["least_laws"]):
+                out[name] = _not_yet(seen, int(bar["least_laws"]), "classed laws that penalise induced squares")
+                continue
+            share = paper["kept"] / paper["penalised"]
+            out[name] = {"verdict": "holds" if share >= float(bar["kept_at_least"]) else "fails",
+                         "said": f"{paper['kept']:,} of {paper['penalised']:,} keep the triangular lattice "
+                                 f"({share:.0%}, the bar {float(bar['kept_at_least']):.0%})"}
+            continue
+        one = next((s for s in settings if (s["key"], s["hits"], round(s["agree"], 2))
+                    == (bar["key"], int(bar["hits"]), round(float(bar["agree"]), 2))), None)
+        if one is None or one["laws"] < int(bar["least_laws"]):
+            out[name] = _not_yet(0 if one is None else one["laws"], int(bar["least_laws"]),
+                                 "laws read at 1,024 and 4,096")
+            continue
+        if "held_at_least" in bar:
+            out[name] = {"verdict": "holds" if one["held_share"] >= float(bar["held_at_least"]) else "fails",
+                         "said": f"would hold {one['held']:,} of {one['laws']:,} laws ({one['held_share']:.0%}, the bar "
+                                 f"{float(bar['held_at_least']):.0%}), {one['spared']:.0%} of the hours at 4,096 "
+                                 f"and above"}
+        else:
+            share = one["grew"] / one["held"] if one["held"] else 0.0
+            out[name] = {"verdict": "holds" if share <= float(bar["grew_at_most"]) else "fails",
+                         "said": f"{one['grew']:,} of the {one['held']:,} laws it would hold grew from empty or "
+                                 f"random at 4,096 ({share:.1%}, the bar {float(bar['grew_at_most']):.1%})"}
+    return out
+
+
 def said(found: dict) -> str:
     one = found["chosen"]
     if not found["laws"]:
@@ -254,6 +364,8 @@ def of_dex(dex: dict) -> dict:
         return {"contract": CONTRACT, "mode": MODE, "failed": f"{type(exc).__name__}: {exc}"[:300]}
 
 
-__all__ = ["DEFERRED", "DEFER_RULE", "SHARES_SEEN", "deferred", "held_rows", "CHOSEN", "CONTRACT", "EARLY", "FIRST", "GATE", "KEYS", "LATE", "MODE", "RULE", "SETTINGS",
+__all__ = ["acts_on", "DEX_CONTRACT", "DEX_KEYS", "DEX_RULE", "QUIET", "SQUARES", "TRIANGULAR", "TWINS_KEY", "classed_laws",
+           "dex_reading", "dex_verdicts", "grew", "held_grew", "paper_rule", "squares_penalised", "target_of",
+           "twins_of", "DEFERRED", "DEFER_RULE", "SHARES_SEEN", "deferred", "held_rows", "CHOSEN", "CONTRACT", "EARLY", "FIRST", "GATE", "KEYS", "LATE", "MODE", "RULE", "SETTINGS",
            "SHOWN_MISSES", "let_through", "of_dex", "share_of", "terms_of", "pattern_of", "reading", "replay", "rows_of_bundle", "rows_of_dex",
            "said", "short"]

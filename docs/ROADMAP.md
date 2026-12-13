@@ -293,8 +293,15 @@ Open, none waiting:
 
 ## Planned builds, in order
 
+**The plan from 1074: `docs/agent/PLAN_1074.md`** (proposed at 1073, taken up at 22:30 on 2026-12-12), to the
+handover at 1080. **Made, 1074: the dex's gates committed for 193 before it is read** (the twins at 1024 and a rule on
+paper for triangular keepers, measured only, G1 to G3), the report pointer's race mended and the power line a status.
+Next: the Dex page's strip and its speed, the Explorer kept (1075); 193's first bundle and 192 closed (1076); R3
+(1077); healing told and R2 to R7 (1078); 194's design (1079); the handover with a consolidation (1080); the frozen
+move and the clean after it.
+
 **The plan from 1068: `docs/agent/PLAN_1068.md`** (confirmed 2026-12-12 11:09, its eight decisions as recommended;
-adjusted 12:19, "yes approved"), to the handover at 1080. **Made, 1068: the operator's push first, and a second push
+adjusted 12:19, "yes approved"): 1068 to 1073 made, its later rows taken into `docs/agent/PLAN_1074.md`. **Made, 1068: the operator's push first, and a second push
 that runs**: a law the operator pushed takes slots within seconds as a press does, the newest run of any other work
 giving its slot up, its seed saved; a law the push ended is reopened when pushed again; more seeds at a size the push
 ran go to the push's campaign; R6 counts a run never begun; 192's bundle of 08:54Z read. **Made, 1069: the floor read
@@ -307,10 +314,7 @@ central and pushed laws; healing keeping what tells size from tolerance; R2's la
 observation). **Made, 1072: 193 committed a third time** on 192's bundle of 16:22Z (its blind draw stops a law that
 read nothing at 4,096; a let-through lasts one size; its dex holds no reading on fewer than three seeds; the zone row
 ends when no zone is left, the push row has a pace), to be started at the operator's word. **Made, 1073: the
-handover**, pages only (19:49: "round up this session and create the hand over build 1073"). Next, the plan renumbered
-at 1072 and 1073: the Dex page's strip (1074) and made fast (1075); 193's first bundle (1076); R3 (1077); the healing
-cases repeated (1078); scale and replication, 192 closed (1079); 194's design (1080); the frozen move and the clean
-(1081); the handover (1082).
+handover**, pages only (19:49: "round up this session and create the hand over build 1073").
 
 **The plan from 1061: `docs/agent/PLAN_1061.md`**, to the handover at 1070. **Made, 1061: the Dex page in ten boxes**
 (`docs/agent/DEX_PAGE.md`), **the push's wait mended and said** (a seed only queued where the mode serves no run is not

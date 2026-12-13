@@ -1,4 +1,4 @@
-# Where we are, at build 1073
+# Where we are, at build 1074
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,7 +35,7 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-**Study 192, the clean study, is the baseline** (your word of the 10th at 23:06), on 1068, its bundle of 16:22Z and dex of 16:42Z read at 1072: of 212 blind laws bought 65,536, 151 were let past a gate, 10 of them scoring, and they took 79% of the hours there; 1,540 of its dex's readings stand on fewer than three seeds, 1,327 carried from 191 and 190. **Study 193 is committed a third time** (1072, the first two kept), rehearsed here, and waits for you to start it with the dex of 16:42Z alone in its import folder (`docs/agent/STUDY_193_DESIGN.md`, "Committed a third time at 1072"). **Study 191 closed** (its final bundle of 20:25:03Z read at 1042): its dex holds every law of dex 190 and dex 187 but one your design could not run (S176-C15-G7, held back with its spec), 529 laws, 290 classed in 57 classes, 33 behaviours, its runs repeated here to the bit. **Study 190 stopped** on the 9th at 09:28, all ten predictions held (1026's notes). **Study 189, on 998**, read at its bundle of 06:00:18Z on the 8th (`docs/agent/STUDY_189_READING.md`). **Study 188 stopped working at 10:15:27Z on the 7th** (998 fixed why), and study 187 at 21:47:08Z on the 6th; its folder kept.
+**Study 192, the clean study, is the baseline** (your word of the 10th at 23:06), stopped on the 12th, its bundle of 16:22Z and dex of 16:42Z read at 1072: of 212 blind laws bought 65,536, 151 were let past a gate, 10 of them scoring, and they took 79% of the hours there; 1,540 of its dex's readings stand on fewer than three seeds, 1,327 carried from 191 and 190. **Study 193 runs** since the 12th at about 21:25Z, on 1072 or 1073, the final dex of 192 (20:50Z: 614 laws, 352 classed, none growing more than a line from empty or random, its classes read at 16,384 on one seed) alone in its import folder, read again on three seeds before its blind draw takes a worker; 192 stopped, its folder kept. **Study 191 closed** (its final bundle of 20:25:03Z read at 1042): its dex holds every law of dex 190 and dex 187 but one your design could not run (S176-C15-G7, held back with its spec), 529 laws, 290 classed in 57 classes, 33 behaviours, its runs repeated here to the bit. **Study 190 stopped** on the 9th at 09:28, all ten predictions held (1026's notes). **Study 189, on 998**, read at its bundle of 06:00:18Z on the 8th (`docs/agent/STUDY_189_READING.md`). **Study 188 stopped working at 10:15:27Z on the 7th** (998 fixed why), and study 187 at 21:47:08Z on the 6th; its folder kept.
 **Its record is pinned (991)**, the base a new study is read against: dex 187 of 21:41Z holds 376 laws, 352 read, 170 zones, 39 classes under scheme 916 (`study_187_record.json`). How much of it the rule of 989 lets through, from each law's latest record in the bundle of 21:35Z (4,070 laws): at zero temperature 87% of sizes are certified at N=64, 74% at 4,096, 55% at 65,536; in equilibrium 44%, 32% and 16% (`study_187_certified_census.json`). The P0 read "near a quarter" in equilibrium because it counted completed seeds only; a frozen seed also certifies. Of 352 classed laws, 23 ran both class sizes in these records and 6 are certified at both.
 Every reading of 187, and of every study before it, is unverified prior data since 989: kept as a test corpus and the baseline a heal is read against, never as truth.
 **The checks audited (992)**: a law whose answer is known exactly was certified in 8 runs of 54 though every run reached it, its samples counted over the run's last chunk alone. Counted over the late run (gsd-certified-2), 37 of 54; each early certification of 187's laws held its structure to four times the length. The rest test's refusals were real (slow coarsening), and the longer chain of 991 certifies most of them (`docs/readings/certificate_audit_1_judged.md`). Since 993 the twin starts are told apart only beyond their own spread along the run (gsd-certified-3): 47 of 54, none refused for structure, and each run's course carries the + and - sides of its energy.
@@ -60,22 +60,20 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-1. **Made, 1068 to 1073** (`docs/agent/PLAN_1068.md`): your push takes slots within seconds and runs again when
-   pushed again (1068); a run reads its floor where it ends, and the push's mends (1069); the import folder reads
-   itself, every register entry versioned with its requirement (1070); **193 committed again**: one blind campaign,
-   three seeds to classify, six on central and pushed laws, R2's law pushed by the design (1071); **and a third
-   time**: its blind draw stops a law that read nothing at 4,096, a let-through lasts one size, its dex holds no
-   reading on fewer than three seeds, the zone row ends and the push row has a pace (1072); the handover (1073).
-2. **Next, in order** (adjusted at 12:19, renumbered at 1072 and 1073): you start 193; the Dex page's strip (1074)
-   and made fast (1075); 193's first bundle (1076); R3 (1077); the healing cases repeated (1078); scale and
-   replication, 192 closed (1079); 194's design (1080); the frozen move and the clean (1081); the handover (1082).
-   What 800 to 1048 made: `docs/HISTORY.md`, "What the builds made, 800 to 1048".
+1. **Made, 1068 to 1074** (`docs/agent/PLAN_1068.md`, then `PLAN_1074.md`): your push first (1068); the floor read
+   where a run ends (1069); the import folder reads itself (1070); 193 committed again (1071) and a third time (1072);
+   the handover (1073); **the dex's gates committed before 193 is read** (1074): the twins at 1024 and a rule on paper
+   for triangular keepers, measured only, their bars G1 to G3 judged on laws dex 192 does not hold; the report
+   pointer's race in your log mended.
+2. **Next, in order** (`docs/agent/PLAN_1074.md`): the Dex page's strip and its speed, the Explorer kept (1075); 193's
+   first bundle and 192 closed (1076); R3 (1077); healing told and R2 to R7 (1078); 194's design (1079); the handover
+   with a consolidation (1080); the frozen move and the clean after it. What 800 to 1048 made: `docs/HISTORY.md`.
 
 ## The decision in front of you
 
-1. **Yours now**: **start 193** on 1072 or 1073 in a new folder, the dex of 16:42Z (or a newer one) alone in its import
-   folder, `uv run python main.py run --allow-host <host> --study 193` there; 192 then stops, its folder kept. Merge
-   #110, #111 and #112 in order. The plan, renumbered at 1072 and 1073, is `docs/agent/PLAN_1068.md`.
+1. **Yours now**: 193 runs (since the 12th, about 21:25Z, the final dex of 192 in its import folder); send its first
+   bundle and dex in the morning, then apply 1074 and 1075 in one restart. Whether a law that only keeps a lattice it
+   was given may be held: the dex's twin key holds every such keeper, so it acts in 194 only on your word.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
 4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.
