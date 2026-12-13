@@ -86,9 +86,14 @@ width the pages are read at.
 
 ## What the rework did not do
 
-- **The answer is still whole**: `/api/focus` sends every list, 2.1 MB, whether its fold is open or not, and the page
-  draws all of it (13,616 nodes against 14,071 at 1060). A fold fetched when it is opened, and an answer of what the
-  ten boxes show, is build 1067 of `docs/agent/PLAN_1061.md`.
+- **The answer was whole**: `/api/focus` sent every list, 2.1 MB, whether its fold was open or not. Since 1076 it
+  carries what the boxes and the strip show (`operations/focus_folds.py`, `gsd-focus-folds-1`): fourteen folds leave
+  their rows out and keep their count under `folded`, and `map.js` reads an open fold's rows from
+  `/api/focus/fold?name=` with each new payload, letting them go when it closes. A zone of one law keeps its number,
+  status, laws and class, a class its number, name and whether it is parked; its light, bar and the rest come with the
+  fold of the laws alone, which the grouping's classes also read when they open. On 193's first bundle's focus the
+  page's parts are 180 kB of 1.7 MB, drawn the same in every box but the closed folds; the laws read otherwise wait
+  closed with their count.
 - **The grouping's own classes** (found by the outcomes their starts reach, 31 on this dex) stay, folded, beside the
   register's 67 classes of eight words; which of the two a page should name is the operator's question of 929, still
   open (`docs/ROADMAP.md`).
@@ -100,5 +105,7 @@ width the pages are read at.
 The payload is made from a bundle's `focus.json` by the folder's own readers (`focus.reading_of`,
 `dex_groups.reading`, `push.listing`) and from a dex's manifest (`dex.class_rows` on its `document`); the page is
 drawn by loading the shell with `system.js`, `term_visual.js` and `map.js` in Chromium and calling
-`GSD_MAP.render(payload)`. The checks that hold it: `tests/ui/dashboard_smoke.js` (the check named 1061),
-`tests/unit/test_the_dex_page_is_ten_boxes.py`, `tests/unit/test_layout_check.py`.
+`GSD_MAP.render(payload)`; since 1076 `focus_folds.slim` of it is what `/api/focus` sends, a fold's rows served by
+`focus_folds.fold` (a page that draws it stubs `fetch` with them). The checks that hold it:
+`tests/ui/dashboard_smoke.js` (the checks named 1061 and 1076), `tests/unit/test_the_dex_page_is_ten_boxes.py`,
+`tests/unit/test_layout_check.py`, `tests/unit/test_the_focus_payload_carries_its_boxes_and_a_fold_s_rows_come_when_it_opens.py`.

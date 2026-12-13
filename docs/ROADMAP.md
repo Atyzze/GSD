@@ -297,9 +297,12 @@ Open, none waiting:
 handover at 1080. **Made, 1074: the dex's gates committed for 193 before it is read** (the twins at 1024 and a rule on
 paper for triangular keepers, measured only, G1 to G3), the report pointer's race mended and the power line a status.
 **Made, 1075: the Dex page's strip** (import to dex written, the heal step drawn from the register, the phases named as
-the steps and folded, the Explorer kept). Next: 193's first bundle, 192 closed and `/api/focus` made small (1076); R3
-(1077); healing told and R2 to R7 (1078); 194's design (1079); the handover with a consolidation (1080); the frozen
-move and the clean after it.
+the steps and folded, the Explorer kept). **Made, 1076: 193's first bundle read** (R1 and R6 fail, R2, R3 and R7
+hold, not judged at 1,897 of 10,000 blind laws), the dex's gates committed again with no guessed bar and read (G1 to
+G4, the twin key holding no law of 193's), and `/api/focus` carrying what the boxes show, a fold's rows read when it
+opens (180 kB of 1.7 MB on 193's focus); 192's close waits for its last bundle. Next: R3, and R1's floor on the
+operator's word (1077); healing told and R2 to R7 (1078); 194's design (1079); the handover with a consolidation
+(1080); the frozen move and the clean after it.
 
 **The plan from 1068: `docs/agent/PLAN_1068.md`** (confirmed 2026-12-12 11:09, its eight decisions as recommended;
 adjusted 12:19, "yes approved"): 1068 to 1073 made, its later rows taken into `docs/agent/PLAN_1074.md`. **Made, 1068: the operator's push first, and a second push

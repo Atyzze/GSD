@@ -176,6 +176,12 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **No guessed bar: let the data speak** (2026-12-13 10:47, on whether a law that only keeps a lattice may be held:
+  "let the data speak for itself"; 11:08, on the dex's gates: the twin key keeps the early gate's let-through ("keep to
+  10% let through, once enough data points to confirm lock it in at 1%"), G2 "at 0, not even 1%", "why guess
+  percentages when we can just let the data speak for itself?"): 1076 commits the dex's gates again before 193's first
+  bundle is opened, at the early gate's own setting, G1 a count and G2 to G4 failing at their first exception, the
+  keeper question G4; the first commitment kept under its hash (`study_193_dex_gates_criterion.json`).
 * **The dex before the blind draw, and the dex turned into gates** (2026-12-12 22:09, sending 192's final dex: "imo
   the blind draw doesnt feel like a priority currently as much since I feel its mostly the dex that needs its
   laws/classes cleaning up / reduced and maximally absorbed/turned into new gates for the blind draw"; 22:30: "do you
