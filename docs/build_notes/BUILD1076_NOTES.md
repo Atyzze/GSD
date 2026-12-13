@@ -114,4 +114,4 @@ rule) or left as committed for 194; and send 192's last bundle if it is kept, fo
 
 ## Verification
 
-GATE_RESULT
+5489 passed, 41 skipped in 1911.59s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.04s (0:03:03)
