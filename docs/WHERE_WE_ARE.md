@@ -67,9 +67,8 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
    pointer's race in your log mended; **the Dex page opens on one strip of steps** (1075), import to dex written, the
    heal step drawn from the register, the phases folded under it, the Explorer kept; **193's first bundle read**
    (1076), the dex's gates committed again with no guessed bar and read, `/api/focus` 180 kB of its 1.7 MB; **the
-   floor by its order** (1077): a size of a law waits for its smaller sizes in its campaign, a run reads its floor at
-   its start, R1 says why each chain ran under it; **what the edge search buys** (1078): no edge map would save 40%
-   of the hours, and along 27 of 38 lines of steps judged alike a probe moved past three errors before any word did.
+   floor by its order** (1077): a size waits for its smaller sizes in its campaign; **what the edge search buys**
+   (1078): no edge map would save 40%, and along 27 of 38 step lines a probe moved before any word did.
 2. **Next, in order** (`docs/agent/PLAN_1074.md`): progress and times per law and start, and 194's design (1079); the handover
    with a consolidation (1080); the frozen move and the clean after it. What 800 to 1048 made: `docs/HISTORY.md`.
 
