@@ -1,25 +1,30 @@
-# The next build is 1080
+# The next build is 1081
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1080, the handover with a consolidation
+## Where to begin: 1081, 193's second bundle
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1079, first" and "In five minutes"), this page,
-**`docs/agent/PLAN_1074.md` whole**, `docs/build_notes/BUILD1068_NOTES.md` to `BUILD1079_NOTES.md`,
-`docs/agent/STUDY_193_DESIGN.md`, `docs/agent/STUDY_194_DESIGN.md`, `docs/LESSONS.md` ("From the session of 1068 to
-1073"), and `CLAUDE.md`'s rules for a shared repository. **Start from `main`, or the newest `build-<N>` branch while its
-pull requests stand open**: an archive lacks what `main` holds.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1080, first" and "In five minutes"), this page,
+**`docs/agent/PLAN_1081.md` whole**, `docs/build_notes/BUILD1074_NOTES.md` to `BUILD1080_NOTES.md`,
+`docs/agent/STUDY_193_DESIGN.md`, `docs/agent/STUDY_194_DESIGN.md`, `docs/LESSONS.md` ("From the session of 1074 to
+1080"), and `CLAUDE.md`'s rules for a shared repository. **Start from `main`, or the newest `build-<N>` branch while
+its pull requests stand open**: an archive lacks what `main` holds.
 
 **What is running** (the host as of 2026-12-13 15:42 Amsterdam): study 193 on 1073, its first bundle read at 1076;
-1077 changes what it runs once applied; 1078 and 1079 add readers and pages.
+1074 to 1080 wait to be applied in one restart, 1077 changing what it runs.
 
-**1080** is pages only: the handover's "In five minutes" made true at 1080, the session of 1074 to 1080 in
-`docs/LESSONS.md`, the plan after 1080 proposed, in a page of its own, PLAN_1081, and the pages a cold context reads first
-checked against the code they name.
+**1081** reads 193's second bundle by "Reading a study's bundle" below and the plan's row: R1 first, with its split
+(`tools/study_193_reading.py`: on 1077 no chain should be "missed" or "later in its campaign"), then 193 in one
+sentence and each bar; the dex's gates (`tools/early_gate.py <bundle> <its dex> --leave-out <dex 192>`); the edges and
+the readings that move (`tools/range_edges_reading.py <bundle>`). Done when 193 is said in one sentence and bar by bar.
 
-## The plan from 1074
+## The plan from 1081
+
+`docs/agent/PLAN_1081.md`, proposed at 1080. `docs/agent/PLAN_1074.md`: 1074 to 1080, made.
+
+## The plan from 1074, made
 
 `docs/agent/PLAN_1074.md`, proposed and taken up at 1074. `docs/agent/PLAN_1068.md`: 1068 to 1073, made.
 
@@ -31,7 +36,7 @@ checked against the code they name.
 | 1077 | the floor by its order: a size waits for its smaller sizes in its campaign, a run reads its floor at its start, R1 says why | made |
 | 1078 | the compute of the classes' edges: a cut of a quarter or none; a reading that moves as a coefficient is stepped, watched | made: no edge map saves 40%, 27 of 38 lines move before the word |
 | 1079 | progress and times per law, start and seed, projected over N; 194's design from 193's result | made: the law's page with every seed and start; 194 proposed, not committed |
-| 1080 | the handover, with a consolidation | a context with only the repository can start |
+| 1080 | the handover, with a consolidation | made |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the

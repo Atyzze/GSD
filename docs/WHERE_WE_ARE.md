@@ -1,4 +1,4 @@
-# Where we are, at build 1079
+# Where we are, at build 1080
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -36,8 +36,7 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 ## What is running
 
 **Study 192, the clean study, is the baseline** (your word of the 10th at 23:06), stopped on the 12th, its bundle of 16:22Z and dex of 16:42Z read at 1072: of 212 blind laws bought 65,536, 151 were let past a gate, 10 of them scoring, and they took 79% of the hours there; 1,540 of its dex's readings stand on fewer than three seeds, 1,327 carried from 191 and 190. **Study 193 runs** since the 12th at about 21:25Z, on 1073, the final dex of 192 (20:50Z: 614 laws, 352 classed, none growing more than a line from empty or random, its classes read at 16,384 on one seed) alone in its import folder, read again on three seeds before its blind draw takes a worker; 192 stopped, its folder kept. **Its first bundle** (09:39Z on the 13th, read at 1076, 1,897 of 10,000 blind laws, so not judged): the floor cut the sizes run shorter than a smaller one from 30% to 4% but did not close them (R1 fails: 463 of 10,491); 192's large-N rings were its run length (R2 holds); the blind draw rises as 192's (R7 holds); R3 holds on few cells; 13% of the fleet's hours went to runs that gave up their slot (R6 fails). The twin key of dex 192, committed again at your word with no guessed bar, held no law of 193's: dark twins at 1,024 grew by 4,096 in 26 of 636 blind laws. A gate must save about a quarter of the compute to be added (your word of the 13th); the edges of the classes' ranges take 40% of it, and 69 of 105 of them moved one size up. **Study 191 closed** (its final bundle of 20:25:03Z read at 1042): its dex holds every law of dex 190 and dex 187 but one your design could not run (S176-C15-G7, held back with its spec), 529 laws, 290 classed in 57 classes, 33 behaviours, its runs repeated here to the bit. **Study 190 stopped** on the 9th at 09:28, all ten predictions held (1026's notes). **Study 189, on 998**, read at its bundle of 06:00:18Z on the 8th (`docs/agent/STUDY_189_READING.md`). **Study 188 stopped working at 10:15:27Z on the 7th** (998 fixed why), and study 187 at 21:47:08Z on the 6th; its folder kept.
-**Its record is pinned (991)**, the base a new study is read against: dex 187 of 21:41Z holds 376 laws, 352 read, 170 zones, 39 classes under scheme 916 (`study_187_record.json`). How much of it the rule of 989 lets through, from each law's latest record in the bundle of 21:35Z (4,070 laws): at zero temperature 87% of sizes are certified at N=64, 74% at 4,096, 55% at 65,536; in equilibrium 44%, 32% and 16% (`study_187_certified_census.json`). The P0 read "near a quarter" in equilibrium because it counted completed seeds only; a frozen seed also certifies. Of 352 classed laws, 23 ran both class sizes in these records and 6 are certified at both.
-Every reading of 187, and of every study before it, is unverified prior data since 989: kept as a test corpus and the baseline a heal is read against, never as truth.
+**Its record is pinned (991)**, the base a new study is read against: dex 187 of 21:41Z holds 376 laws, 352 read, 170 zones, 39 classes under scheme 916 (`study_187_record.json`). How much of it the rule of 989 lets through, from each law's latest record in the bundle of 21:35Z (4,070 laws): at zero temperature 87% of sizes are certified at N=64, 74% at 4,096, 55% at 65,536; in equilibrium 44%, 32% and 16% (`study_187_certified_census.json`). The P0 read "near a quarter" in equilibrium because it counted completed seeds only; a frozen seed also certifies. Of 352 classed laws, 23 ran both class sizes in these records and 6 are certified at both. Every reading of 187, and of every study before it, is unverified prior data since 989: kept as a test corpus and the baseline a heal is read against, never as truth.
 **The checks audited (992)**: a law whose answer is known exactly was certified in 8 runs of 54 though every run reached it, its samples counted over the run's last chunk alone. Counted over the late run (gsd-certified-2), 37 of 54; each early certification of 187's laws held its structure to four times the length. The rest test's refusals were real (slow coarsening), and the longer chain of 991 certifies most of them (`docs/readings/certificate_audit_1_judged.md`). Since 993 the twin starts are told apart only beyond their own spread along the run (gsd-certified-3): 47 of 54, none refused for structure, and each run's course carries the + and - sides of its energy.
 
 ## What they show
@@ -68,15 +67,16 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
    heal step drawn from the register, the phases folded under it, the Explorer kept; **193's first bundle read**
    (1076), the dex's gates committed again with no guessed bar and read, `/api/focus` 180 kB of its 1.7 MB; **the
    floor by its order** (1077): a size waits for its smaller sizes in its campaign; **what the edge search buys**
-   (1078): no edge map would save 40%; **each start's time over N** and every seed's bar, 194 proposed (1079).
-2. **Next, in order** (`docs/agent/PLAN_1074.md`): the handover
-   with a consolidation (1080); the frozen move and the clean after it. What 800 to 1048 made: `docs/HISTORY.md`.
+   (1078): no edge map would save 40%; **each start's time over N**, every seed's bar, 194 proposed (1079); 1080.
+2. **Next, proposed** (`docs/agent/PLAN_1081.md`): 193's second bundle (1081); each class's response (1082); 194
+   committed (1083); resumable probes on your word (1084); the words and the clean (1085); 194 started (1086); the
+   handover (1087). What 800 to 1048 made: `docs/HISTORY.md`.
 
 ## The decision in front of you
 
-1. **Yours now**: merge 1076 to 1078 and apply 1074 to 1078 to 193's folder in one restart: from then a size of a
-   law waits for its smaller sizes in its campaign. Whether 194 drops the edge map for each class's response (saves
-   about 40%, `docs/agent/STUDY_194_DESIGN.md`). 192 is set aside, so R4 stays unread.
+1. **Yours now**: merge 1076 to 1080 and apply 1074 to 1080 to 193's folder in one restart (from then a size of a law
+   waits for its smaller sizes in its campaign); the plan from 1081 and its four decisions (`docs/agent/PLAN_1081.md`),
+   first whether 194 drops the edge map for each class's response (about 40% saved). 192 is set aside.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
 4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.

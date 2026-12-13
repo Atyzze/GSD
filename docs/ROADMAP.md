@@ -304,7 +304,12 @@ opens (180 kB of 1.7 MB on 193's focus); 192 set aside. **Made, 1077: the floor 
 law waits for its smaller sizes in its campaign, a run reads its floor at its start, R1 says why each chain ran under
 it). **Made, 1078: what the edge search buys** (no edge map saves 40%; readings move along steps before any word
 does), the Dex page's box "Class ranges". **Made, 1079: each start's time over N** on the law's page, every seed's
-bar, and 194 proposed. Next: the handover with a consolidation (1080); the frozen move and the clean after it.
+bar, and 194 proposed. **Made, 1080: the handover**, the plan from 1081 proposed.
+
+**The plan from 1081: `docs/agent/PLAN_1081.md`** (proposed at 1080, nothing acting before the operator says so):
+193's second bundle (1081); each class's response (1082); 194 committed (1083); resumable probes on the operator's word
+(1084); the words and the clean (1085); 194 started (1086); the handover (1087); the frozen move and the clean after
+it.
 
 **The plan from 1068: `docs/agent/PLAN_1068.md`** (confirmed 2026-12-12 11:09, its eight decisions as recommended;
 adjusted 12:19, "yes approved"): 1068 to 1073 made, its later rows taken into `docs/agent/PLAN_1074.md`. **Made, 1068: the operator's push first, and a second push
