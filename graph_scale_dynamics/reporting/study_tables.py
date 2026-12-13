@@ -220,7 +220,8 @@ CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate
                 "chain", "init", "ran", "ended_at_cap", "termination", "final_edges", "final_mean_degree",
                 "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves", "work_units",
                 "work_parts", "seconds", "seed_peak_memory_bytes", "evidence", "recorded_utc", "seed_ended",
-                "certified", "refused", "certified_under", "along", "held_back", "held_by", "refused_alone", "course")
+                "certified", "refused", "certified_under", "along", "held_back", "held_by", "refused_alone", "course",
+                "floor", "under_its_floor", "floor_asked", "floor_waited")
 
 
 def course_of_chain(compact: dict, chain: str | None) -> list | None:
@@ -241,6 +242,15 @@ def seed_verdict(compact: dict) -> dict:
     found = certified.seed({"health": {"rung_terminal": terminal}})
     return {"seed_ended": terminal.get("reason"), "certified": bool(found["certified"]),
             "refused": found.get("refused"), "certified_under": certified.CONTRACT}
+
+
+def floor_of(terminal: dict | None) -> dict:
+    read = (terminal or {}).get("floor_read") if isinstance((terminal or {}).get("floor_read"), dict) else None
+    floor = (terminal or {}).get("floor")
+    return {"floor": int(floor) if isinstance(floor, (int, float)) else None,
+            "under_its_floor": (terminal or {}).get("under_its_floor") if "floor" in (terminal or {}) else None,
+            "floor_asked": None if read is None else int(read.get("asked") or 0),
+            "floor_waited": None if read is None else int(read.get("waited") or 0)}
 
 
 def chain_verdict(compact: dict, chain: str | None) -> dict:
@@ -369,7 +379,7 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                 if compact is None:
                     yield {**{key: None for key in CHAIN_FIELDS}, **job, "evidence": why}
                     continue
-                verdict = seed_verdict(compact)
+                verdict = dict(seed_verdict(compact), **floor_of(compact.get("rung_terminal")))
                 for chain in compact.get("chains") or []:
                     final = chain.get("final") if isinstance(chain.get("final"), dict) else {}
                     yield {**job, **verdict, **chain_verdict(compact, chain.get("start")),
@@ -450,7 +460,11 @@ def tables(repo, campaign_ids, blobs=None) -> dict:
                     "own tests, by code in `held_by` (false on a certified seed, empty where the record names no "
                     "chain in its failures, as a record before 1017 does); `refused_alone` the start's own refusal "
                     "at that check (`BUDGET` where it ended at its room in the seed's budget, the seed's refusal "
-                    "where the record names no chain, null where the start passed it)")
+                    "where the record names no chain, null where the start passed it); `floor` the multiplier the "
+                    "seed's run-length floor held it to, `under_its_floor` whether it ended below it (by its budget "
+                    "or frozen, as the floor allows), `floor_asked` how often the run read its floor and "
+                    "`floor_waited` how often a smaller size of its law was still running then (null where the "
+                    "design arms no floor)")
     if blobs is not None:
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         try:

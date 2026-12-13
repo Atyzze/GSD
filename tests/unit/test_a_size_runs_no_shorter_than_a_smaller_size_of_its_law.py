@@ -115,3 +115,18 @@ def test_the_floor_is_armed_by_the_design_carried_in_a_job_s_policy_and_read_fro
     assert F.moves_a_node(json.dumps([{"parts": {"moves": 1920 * 1024}}, {"parts": {"moves": 960 * 1024}}]), 1024) == 1920
     floored = F.floored({"max_sweeps_multiplier": 8}, 16)
     assert floored == {"max_sweeps_multiplier": 16, "min_sweeps_multiplier": 16}, "the ceiling never stands under it"
+
+
+def test_a_run_reads_its_floor_before_its_first_chunk_and_holds_to_it_when_a_later_read_fails(law, policy):
+    free = run_one_shot(law, 64, 1, one_shot=policy, initial_multiplier=4, record_points=120)
+    ended = int(free["rung_terminal"]["final_multiplier"])
+    answers = [{"floor": 4 * ended, "waiting": 0}]
+
+    def floor_now():
+        return answers.pop(0) if answers else {"floor": None, "waiting": 0, "unread": True}
+    read = run_one_shot(law, 64, 1, one_shot=policy, initial_multiplier=4, record_points=120, floor_now=floor_now)
+    terminal = read["rung_terminal"]
+    assert terminal["floor"] == 4 * ended, "the floor read before the first chunk stands though every later read fails"
+    if terminal["reason"] == "completed":
+        assert int(terminal["final_multiplier"]) >= 4 * ended and terminal["under_its_floor"] is False
+    assert terminal["floor_read"]["asked"] >= 2
