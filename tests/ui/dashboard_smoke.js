@@ -4879,6 +4879,44 @@ check('1075: the Dex page opens on one strip of steps from the import to the dex
   if (!getElementById('mapStrip').innerHTML.includes('the steps could not be read: KeyError: entries')) throw new Error('a strip that could not be read says why');
 });
 
+checkAsync('1076: a fold of the Dex page is read when it opens: the payload carries its count, its rows come from /api/focus/fold', async () => {
+  const map = sandbox.GSD_MAP, sys = sandbox.GSD_SYSTEM, originalGet = sys.getJson, asked = [];
+  const ended = [{ law: 'ac'.repeat(32), of: '15', label: 'S190-C1-G9', stage: 'mapped', region: 'Z9', why: 'its boundaries halved' }];
+  const page = Object.assign({}, FOCUS_PAGE, { focus: Object.assign({}, FOCUS_PAGE.focus, { done: [], queue: [] }), folded: { done: 1, queue: 7 } });
+  const settle = async () => { for (let i = 0; i < 60; i += 1) await new Promise((r) => setImmediate(r)); };
+  try {
+    sys.getJson = (p) => { asked.push(p); return Promise.resolve(/name=done/.test(p) ? { contract: 'gsd-focus-folds-1', name: 'done', count: 1, rows: ended } : { rows: [] }); };
+    getElementById('dexFoldDone').open = false;
+    getElementById('dexFoldQueue').open = false;
+    map.render(page);
+    await settle();
+    if (getElementById('mapDoneCount').textContent !== '(1)' || getElementById('mapQueueCount').textContent !== '(7)') {
+      throw new Error(`1076: a folded list keeps its count: ${getElementById('mapDoneCount').textContent} and ${getElementById('mapQueueCount').textContent}`);
+    }
+    if (!getElementById('mapDone').innerHTML.includes('1 row, read when this opens')) throw new Error(`1076: a closed fold says how many rows it holds: ${getElementById('mapDone').innerHTML}`);
+    if (asked.length) throw new Error(`1076: a closed fold is not read: ${asked.join(', ')}`);
+    getElementById('dexFoldDone').open = true;
+    map.render(page);
+    await settle();
+    if (asked.join(', ') !== '/api/focus/fold?name=done') throw new Error(`1076: an open fold is read, and only it: ${asked.join(', ')}`);
+    if (!getElementById('mapDone').innerHTML.includes('its boundaries halved')) throw new Error(`1076: the rows read are drawn in the fold: ${getElementById('mapDone').innerHTML}`);
+    map.render(page);
+    await settle();
+    if (asked.length !== 1) throw new Error(`1076: a fold is read once for each payload: ${asked.length} reads`);
+    map.render(Object.assign({}, page));
+    await settle();
+    if (asked.length !== 2) throw new Error(`1076: an open fold is read again with each new payload: ${asked.length} reads`);
+    getElementById('dexFoldDone').open = false;
+    map.render(page);
+    await settle();
+    if (!getElementById('mapDone').innerHTML.includes('read when this opens')) throw new Error('1076: a fold closed again lets its rows go');
+  } finally {
+    sys.getJson = originalGet;
+    getElementById('dexFoldDone').open = false;
+    map.render(FOCUS_PAGE);
+  }
+});
+
 check('919: a term named by its number, and a class\u2019s term sets, carry the term\u2019s chip as the law\u2019s title card draws it', () => {
   const map = sandbox.GSD_MAP;
   const terms = [{ op: 'degree_anchor', params: { k: 3 }, coeff: { c0: 3.85785 } }, { op: 'edge_count', params: {}, coeff: { c0: -6.36824 } },

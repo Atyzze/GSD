@@ -78,6 +78,19 @@ def answer(repo) -> dict:
             "sync": synced, "strip": strip_of(repo, synced), "groups": groups_of(state), "push": push_of(state)}
 
 
+def slim_answer(repo) -> dict:
+    from graph_scale_dynamics.operations import focus_folds
+    return focus_folds.slim(answer(repo))
+
+
+def fold_of(repo, query: dict) -> dict:
+    from graph_scale_dynamics.operations import focus_folds
+    name = str((query.get("name") or [""])[0]).strip()
+    if name not in focus_folds.FOLDS:
+        raise ValueError(f"name a fold: /api/focus/fold?name=<one of {', '.join(focus_folds.FOLDS)}>")
+    return focus_folds.fold(answer(repo), name)
+
+
 def strip_of(repo, synced) -> dict | None:
     from graph_scale_dynamics.operations import central_work, dex, dex_strip
     try:
@@ -217,17 +230,24 @@ def dex_law(repo, query: dict) -> dict:
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:
-    if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "dex-law"]):
-        return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law or /api/focus/dex-law"}, 404)
+    if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "dex-law"],
+                     ["api", "focus", "fold"]):
+        return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/dex-law or "
+                                       "/api/focus/fold"}, 404)
     try:
         with Repo(db_path) as repo:
+            if parts[-1] == "fold":
+                from urllib.parse import parse_qs, urlparse
+                return handler._json(fold_of(repo, parse_qs(urlparse(handler.path).query)))
             if parts[-1] == "dex-law":
                 from urllib.parse import parse_qs, urlparse
                 return handler._json(dex_law(repo, parse_qs(urlparse(handler.path).query)))
             if parts[-1] == "law":
                 from urllib.parse import parse_qs, urlparse
                 return handler._json(law(repo, parse_qs(urlparse(handler.path).query)))
-            handler._json(top(repo) if parts[-1] == "top" else answer(repo))
+            handler._json(top(repo) if parts[-1] == "top" else slim_answer(repo))
+    except ValueError as exc:
+        handler._json({"error": str(exc)}, 400)
     except Exception as exc:  # noqa: BLE001
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
@@ -351,7 +371,7 @@ def post(handler, db_path: str, parts: list[str], max_bytes: int) -> None:
     try:
         with Repo(db_path) as repo:
             done = act(repo, body, open_repo=lambda: Repo(db_path))
-            handler._json(dict(done, **answer(repo)))
+            handler._json(dict(done, **slim_answer(repo)))
     except StudyBusy as exc:
         handler._json({"error": str(exc), "retryable": True}, 503)
     except ValueError as exc:
