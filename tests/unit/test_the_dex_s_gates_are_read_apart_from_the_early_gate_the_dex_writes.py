@@ -11,7 +11,9 @@ QUIET_TWINS = ("empty", "dark")
 KEEPS_TRIANGULAR = QUIET_TWINS + ("dark", "kept", "dark", "dark", "dark", "dark")
 DARK_LATTICES = QUIET_TWINS + ("dark",) * 6
 LINES = ("a line", "a line") + ("a line",) * 6
-CRITERION = ROOT / "graph_scale_dynamics" / "resources" / "readings" / "study_193_dex_gates_criterion.json"
+READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
+CRITERION = READINGS / "study_193_dex_gates_criterion.json"
+FIRST = READINGS / "study_193_dex_gates_criterion_1.json"
 
 
 def rows(count: int, early, late, *, start: int = 0) -> list[dict]:
@@ -67,8 +69,8 @@ def test_the_paper_rule_reads_the_sign_of_the_induced_square_term():
     assert found["otherwise"] == ["p9"]
 
 
-def test_the_committed_bars_say_not_yet_until_enough_laws_and_then_judge():
-    criterion = json.loads(CRITERION.read_text(encoding="utf-8"))
+def test_the_first_commitment_s_bars_say_not_yet_until_enough_laws_and_then_judge():
+    criterion = json.loads(FIRST.read_text(encoding="utf-8"))
     assert criterion["contract"] == "gsd-dex-gates-criterion-1" and criterion["study"] == "193"
     few = G.dex_reading(rows(40, KEEPS_TRIANGULAR, KEEPS_TRIANGULAR), criterion, [])
     assert {name: one["verdict"] for name, one in few["verdicts"].items()} == {"G1": "not yet", "G2": "not yet",
@@ -95,4 +97,5 @@ def test_the_tool_reads_the_dex_s_keys_and_leaves_out_the_laws_they_were_found_o
     one = next(iter(written.values()))
     assert one["dex_keys"]["laws"] == 100 and one["dex_keys"]["left_out"] == 20
     assert one["dex_keys"]["contract"] == "gsd-dex-gates-1" and one["dex_keys"]["mode"] == "measured"
-    assert set(one["dex_keys"]["verdicts"]) == {"G1", "G2", "G3"}
+    assert set(one["dex_keys"]["verdicts"]) == {"G1", "G2", "G3", "G4"}
+    assert "the twins at 1,024, each pattern" in said and "kept lattices: 0 starts on 0 laws" in said
