@@ -46,7 +46,8 @@ itself?". The first commitment's 20%, 1% and 85% were set by eye below dex 192's
 
 - **The second commitment** (`study_193_dex_gates_criterion.json`, `gsd-dex-gates-criterion-2`, committed
   2026-12-13T10:15:25Z and pushed on `build-1076` at 10:15:43Z, before the bundle or its dex was opened; the first kept
-  as `study_193_dex_gates_criterion_1.json` under its hash, both pinned): the twin key at the early gate's own setting
+  as `study_193_dex_gates_criterion_1.json` under its hash, both pinned in `tests/fixtures/committed_readings.json`,
+  where the first's line takes its new name and the second's is added): the twin key at the early gate's own setting
   (50 laws, all alike) and let-through; G1 a count with no bar; G2 none of the laws it stops grows, held or let through;
   G3 no classed law that penalises induced squares fails to keep the triangular lattice; G4 (new: the keeper question
   answered by the data) no lattice start kept at 1,024 reads otherwise at 4,096 or 16,384. No least number of laws:
