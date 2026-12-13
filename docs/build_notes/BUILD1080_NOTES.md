@@ -38,4 +38,4 @@ four decisions (`docs/agent/PLAN_1081.md`), first whether 194 drops the edge map
 
 ## Verification
 
-GATE_RESULT
+5503 passed, 41 skipped in 2035.66s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.77s (0:03:03)
