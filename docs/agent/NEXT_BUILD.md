@@ -16,7 +16,7 @@ pull requests stand open**: an archive lacks what `main` holds.
 1077 changes what it runs once applied; 1078 and 1079 add readers and pages.
 
 **1080** is pages only: the handover's "In five minutes" made true at 1080, the session of 1074 to 1080 in
-`docs/LESSONS.md`, the plan after 1080 proposed (`docs/agent/PLAN_1081.md`), and the pages a cold context reads first
+`docs/LESSONS.md`, the plan after 1080 proposed, in a page of its own, PLAN_1081, and the pages a cold context reads first
 checked against the code they name.
 
 ## The plan from 1074
