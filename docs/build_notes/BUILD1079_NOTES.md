@@ -50,4 +50,4 @@ Merge after 1078 and apply 1074 to 1079 in one restart. Say whether 194 drops th
 
 ## Verification
 
-GATE_RESULT
+5503 passed, 41 skipped in 2067.72s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.39s (0:03:03)
