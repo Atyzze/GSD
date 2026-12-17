@@ -176,6 +176,8 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **Building on to the handover** (2026-12-13 15:42: "continue buiilding until 1080 please"): 1078 reads what the edge
+  search buys, 1079 the progress and times per law and 194's design, 1080 the handover.
 * **A size waits for its smaller sizes; a gate saves a quarter or is not added; 192 set aside** (2026-12-13 13:44:
   agreeing to mend R1's floor in 193, "is there not a solid permanent fix possible that doesnt leave us
   reviewing/iterating?"; on 192's last bundle, "I Rather stop being dragged down by old data"; on gates, "we need to see

@@ -1955,7 +1955,9 @@ settings, and only `tools/early_gate.py` reads them, against `study_193_dex_gate
 `gate_rows` gives the laws a key holds and those its let-through runs on, `held_rows` its first part; `twin_patterns`
 and `kept_stays_kept` count a key's patterns and a dex's kept lattices, and `dex_verdicts` reads the second
 commitment's kinds (`count`, `none_grew`, `paper` with `otherwise_at_most_laws`, `kept_stays_kept`) beside the first's.
-**The floor by its order** (1077): `repo_jobs.SMALLER_SIZES_ENDED` is a clause of every claim, so a job whose design
+**What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign
+serves and by size, and each choice about the edge search priced against all of them; read by
+`tools/range_edges_reading.py`, acting nowhere. **The floor by its order** (1077): `repo_jobs.SMALLER_SIZES_ENDED` is a clause of every claim, so a job whose design
 arms the floor from N is not taken while a job of its law, kind and campaign at a size from N up to its own is queued
 or running; across campaigns, where a fleet mode takes from its own campaigns only, a run reads its floor before its
 first chunk (`one_shot.run_one_shot`) and doubles while a smaller size of its law runs anywhere. The bundle's chains

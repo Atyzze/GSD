@@ -897,6 +897,19 @@ laws by 12 hours, 59% by 24.
 
     python3 tools/study_192_reading.py <bundle> [--dex <the folder's dex>] [--uploaded <dex 191>] [--json <reading.json>]   # 71 s on 191's
 
+## tools/range_edges_reading.py
+
+Where a study's engine hours go and what the edge search of the classes' ranges buys (1078,
+`research/range_edges.py`, `gsd-range-edges-reading-1`): the chains table's seconds by the part of the focus each
+campaign serves (`range_edges.part_of`: the blind draw, the dex read again, the edges, the dex's ranges read again,
+the push, neighbours and seeds) and by size; the edge search's laws stepped to N=4,096 and read again at N=16,384, the
+edges held and moved there; three choices priced against all the hours (no edge map, the edges not read again at
+16,384, every step read there too), a quarter marked; and along each line of steps judged alike, whether a start's
+probe moved past three combined errors from the centre's. On 193's first bundle: 40.4% edges, no edge map saving
+40.4%, 27 of 38 lines moving before the word. 3 s.
+
+    python3 tools/range_edges_reading.py <bundle> [--json <file>]
+
 ## tools/study_193_reading.py
 
 Study 193, 192's draw again at a run length that does not fall with size, read against its criterion

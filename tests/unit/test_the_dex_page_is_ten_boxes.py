@@ -25,7 +25,7 @@ def test_the_dex_page_is_twice_home_s_boxes_and_no_more():
         "the Dex page is twice Home's boxes: a thing added to the page goes into the box it belongs to")
     assert [name.strip() for name in _boxes(dex)] == [
         "The dex", "In: the import folder", "Syncing to the dex", "Working now", "In focus", "The push", "Classes",
-        "Zones", "The record read again", "What the classes tell"]
+        "Class ranges", "The record read again", "What the classes tell"]
 
 
 def test_every_place_the_page_writes_into_is_in_its_shell_once():

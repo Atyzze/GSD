@@ -1,14 +1,14 @@
-# Handoff: the state of GSD at build 1077
+# Handoff: the state of GSD at build 1078
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-13 14:31
 Amsterdam: study 193 running on 1073 since 2026-12-12 at about 21:25Z with `dex_192_2026-12-12T20-50-24Z` read in; its
-first bundle read at 1076; 192 stopped and set aside; 1074 to 1077 made, 1077 changing what 193 runs once applied;
+first bundle read at 1076; 192 stopped and set aside; 1074 to 1078 made, 1077 changing what 193 runs once applied;
 the road to 1080 is `docs/agent/PLAN_1074.md`, its rows from 1078 changed at the operator's word).
 Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## At 1077, first
+## At 1078, first
 
 - **What runs**: study 193 on 1073, since about 21:25Z on 2026-12-12, the final dex of 192 read in; 1,897 of its
   10,000 blind laws drawn by its first bundle (09:39Z on the 13th, read at 1076: R1 and R6 fail, R2, R3 and R7 hold,
@@ -25,8 +25,16 @@ is fixed in the same build.
   one term set, its edges where a nudge of a coefficient changes a start's word. They also asked that a reading which
   moves as a coefficient is nudged be watched as a result of its own, and perhaps steered by, not only the point where
   it disappears.
-- **What the next session does first**: 1078, the compute of the classes' edges (`docs/agent/NEXT_BUILD.md`).
-- **On GitHub**: 1074 and 1075 merged (#113, #114); 1076 (#115) and 1077 pull requests, 1077 on 1076's branch.
+- **What 1078 makes** (`docs/build_notes/BUILD1078_NOTES.md`): `tools/range_edges_reading.py` says where a study's
+  hours go by the part of the focus and by size, what the edge search buys and what three choices save: on 193's first
+  bundle no edge map saves 40.4%, the edges not read again at 16,384 23.8%, every step read there too costs 53.9%;
+  along 27 of 38 lines of steps judged alike a probe moved past three errors before any word changed. Advised for
+  194: no edge map, each class's response to a step of each coupling in its place; the operator's to say. The Dex
+  page's box is "Class ranges".
+- **What the next session does first**: 1079, progress and times per law, start and seed, and 194's design
+  (`docs/agent/NEXT_BUILD.md`).
+- **On GitHub**: 1074 and 1075 merged (#113, #114); 1076 (#115), 1077 (#116) and 1078 pull requests, each on the one
+  before.
 
 ## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, 1025, 1034, 1040, 1048, 1060, 1067 and 1073, the next handovers)
 
@@ -47,7 +55,7 @@ hold; 124 finds, 118 a lattice start kept and six lines; 106 laws in 19 classes;
 in another campaign (4.3%, 1030's work). Dex 190 (106 laws, every run with its verdict, seeds 6 to 8) and dex 187
 (376 laws, none with a verdict) are the two dexes study 191 merges.
 
-**The rules that hold** (each build's notes say how): the list as the handoff kept it to 1073 is `docs/agent/HANDOFF_STORY.md`, "The rules that hold, newest last". Since: the report pointer is kept by one writer at a time, and the dex's gates are read measured only, apart from the early gate the dex writes, their bars for 193 committed before any of its bundles was read (1074). The Dex page opens on one strip of steps drawn from the register, the phases named as its steps, their stored keys kept (1075). A criterion committed again names the one it replaces and keeps it under its hash; `/api/focus` leaves a fold's rows out and keeps its count, the rows read when it opens (1076). A size of a law is taken only once its smaller sizes from the floor's start have ended in its campaign, and a run reads its floor before its first chunk (1077).
+**The rules that hold** (each build's notes say how): the list as the handoff kept it to 1073 is `docs/agent/HANDOFF_STORY.md`, "The rules that hold, newest last". Since: the report pointer is kept by one writer at a time, and the dex's gates are read measured only, apart from the early gate the dex writes, their bars for 193 committed before any of its bundles was read (1074). The Dex page opens on one strip of steps drawn from the register, the phases named as its steps, their stored keys kept (1075). A criterion committed again names the one it replaces and keeps it under its hash; `/api/focus` leaves a fold's rows out and keeps its count, the rows read when it opens (1076). A size of a law is taken only once its smaller sizes from the floor's start have ended in its campaign, and a run reads its floor before its first chunk (1077). What a choice saves is priced against all the study's hours, by part and size (1078).
 
 **What runs** (the host as of 2026-12-12): study 192 started empty on 1041 in a new folder (`docs/OPERATIONS.md`,
 "Study 192"), dex `dex_191_2026-12-10T22-17-49Z` read into it on the 11th, on 1068 since the 12th. Read at

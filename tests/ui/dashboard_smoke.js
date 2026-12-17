@@ -4806,7 +4806,7 @@ check('929: the Dex page lists every phase from the read in to the push, each a 
   if (html.includes('dex-sync-sizes')) throw new Error('a phase done folds its sizes away: the 12 seeds of a law that cannot run are never owed');
   if (!/<td>\d\d:\d\d<\/td><td class="muted dex-phase-note">dealt with: 4 searched/.test(html)) throw new Error('the phase under way says about when it ends, in local time');
   const groupsHtml = groupingHtml();
-  for (const want of ['<b>7 of 24</b> zones dealt with: 4 searched (4 mapped), 3 passed over, 17 left', 'searching now: zone 4 (4 of 24)',
+  for (const want of ['<b>7 of 24</b> class ranges dealt with: 4 searched (4 mapped), 3 passed over, 17 left', 'searching now: zone 4 (4 of 24)',
                       'laws, 311 in all: 207 parked, 8 in mapped zones, 3 on paper, 1 cannot run here, 41 in zones left, 51 central laws the dex recorded',
                       'zones, 7 of 24 dealt with: 4 searched (4 mapped), 3 passed over, 17 left, 2.04 an hour, about 8 h 18 min left']) {
     if (!groupsHtml.includes(want)) throw new Error(`the zoning lines lack "${want}": ${groupsHtml.slice(0, 1500)}`);
@@ -5032,7 +5032,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
               status: 'waiting', strip: strip(Array(8).fill(['empty', NO, NO, NO, NO])) }] };
   map.render(Object.assign({}, FOCUS_PAGE, { groups }));
   const g = groupingHtml();
-  for (const want of ['<b>1 of 3</b> zones dealt with: 1 searched', 'searching zone 2 now', '5 laws in 2 term sets', '2 zones of more than one law holding 5',
+  for (const want of ['<b>1 of 3</b> class ranges dealt with: 1 searched', 'searching zone 2 now', '5 laws in 2 term sets', '2 class ranges of more than one law holding 5',
                       'class=dex-spectrum', 'dex-state-unmoved', 'dex-state-cap', 'square start: unmoved, d_s steady at 2.01, d_V steady at 2, d_w steady at 2.02',
                       'empty start: empty, no probe reads', 'cubic start: moved, d_s rising at 3.1, d_V falling at 2.9, d_B turning at 3, d_w lost',
                       'each probe\'s trend over N=256, 1,024, 4,096', 'class="dex-trend-rising"', '>\u2191</i>', '>\u2193</i>', '>~</i>', '>+</i>', '>\u00d7</i>',
@@ -5072,7 +5072,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
                                 ['another', 'thinned', 'another', 4.2, ['rising']]]) : undefined })) });
   map.render(Object.assign({}, FOCUS_PAGE, { groups: classed }));
   const c = groupingHtml();
-  for (const want of ['<b>1 of 2</b> zones dealt with: 1 searched', '<b>2</b> laws parked in 1 classes: no zone, no search, no push',
+  for (const want of ['<b>1 of 2</b> class ranges dealt with: 1 searched', '<b>2</b> laws parked in 1 classes: no zone, no search, no push',
                       '<table class="dex-groups dex-classes">', '<b>changes tesseract, keeps bcc</b>', 'changes a lattice, which then reads another dimension',
                       '<b>keeps triangular</b>', '<tr class="dex-class dex-class-parked">', 'title="a lattice kept: no zone drawn, no search, no central law, no push">parked</span>',
                       '1 of 1 zone searched', '0 of 1 zone searched', '3 move it', sandbox.GSD_SYSTEM.lawName('c1'.repeat(32)) + '</a></b> <span class=muted title="the law this row opens on: the centre a search stood on, then the law read to the largest size, then the best score">to show</span>',
@@ -5323,7 +5323,7 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
   page.focus.zoning.zones = { offered: 4, searched: 3, mapped: 2, left: 0, passed_over: 1 };
   map.render(page);
   const passedOver = groupingHtml();
-  for (const want of ['<b>4 of 4</b> zones dealt with: 3 searched (2 mapped), 1 passed over, 0 left', 'zones, 4 of 4 dealt with: 3 searched (2 mapped), 1 passed over, 0 left']) {
+  for (const want of ['<b>4 of 4</b> class ranges dealt with: 3 searched (2 mapped), 1 passed over, 0 left', 'zones, 4 of 4 dealt with: 3 searched (2 mapped), 1 passed over, 0 left']) {
     if (!passedOver.includes(want)) throw new Error(`927: a zone passed over is still counted as one to search (study 183 stood at 24 of 28 with 3 passed over): lacks "${want}": ${passedOver.slice(0, 900)}`);
   }
   page.groups.found = { said: '2,304 readings of 102 zones\u2019 starts: 2,049 settled, in 26 outcomes the instrument tells apart; nothing acts on it',

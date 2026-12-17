@@ -86,6 +86,8 @@ width the pages are read at.
 
 ## What the rework did not do
 
+- **The zones' box is "Class ranges"** since 1078 (the operator, 2026-12-13 14:31: "'zone' is ... too generic"), its
+  folds and head saying class ranges; the stored keys keep the word.
 - **The answer was whole**: `/api/focus` sent every list, 2.1 MB, whether its fold was open or not. Since 1076 it
   carries what the boxes and the strip show (`operations/focus_folds.py`, `gsd-focus-folds-1`): fourteen folds leave
   their rows out and keep their count under `folded`, and `map.js` reads an open fold's rows from
