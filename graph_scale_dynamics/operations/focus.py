@@ -143,7 +143,8 @@ def graph_number(repo, campaign_id: str, law: str) -> int | None:
 def _of_chosen_starts(repo, body: dict) -> bool:
     from graph_scale_dynamics.operations import chosen_starts, push_ladder
     state = load(repo) or {}
-    camp = (state.get("campaigns") or {}).get(push_ladder.PUSH) or body.get("campaign")
+    camp = ((state.get("campaigns") or {}).get(push_ladder.PUSH) or body.get("campaign")
+            or next(iter(own_campaigns(repo, str(state.get("study")))), None))
     full = chosen_starts.names_of(((repo.campaign(str(camp)) if camp else None) or {}).get("spec"))
     return chosen_starts.chosen_of(full, body.get("starts")) is not None
 
@@ -191,7 +192,10 @@ def recoded(repo, state: dict) -> int:
     return changed
 
 
-HOME_ORDER = {"blind": 0, "seed": 1, "map": 2, "perturb": 2, NEIGHBOURS: 3, SEEDS: 4, DEPTH: 5}
+BY_HAND = "by_hand"
+BY_HAND_WORDS = ("this study runs the laws its design lists: it takes no zone, pushes no law and reads no central law by "
+                 "itself; a press on a law's page runs first")
+HOME_ORDER = {"blind": 0, "listed": 0, "seed": 1, "map": 2, "perturb": 2, NEIGHBOURS: 3, SEEDS: 4, DEPTH: 5}
 
 
 def home_campaign(repo, campaigns) -> str | None:
@@ -308,6 +312,11 @@ def stopped_words(row: dict | None) -> str:
     if row is None or not row.get("rule"):
         return "stopped"
     return f"stopped: {row['rule']}" if row.get("at_n") is None else f"stopped: {row['rule']} at {int(row['at_n']):,}"
+
+
+def by_hand(state: dict | None) -> bool:
+    from graph_scale_dynamics.operations import zone_search
+    return bool(zone_search.planned(state, BY_HAND, False))
 
 
 def draws_none(tree, study: str) -> bool:
@@ -691,7 +700,7 @@ def zone_entry(repo, state: dict, zone: dict) -> dict:
 
 def _chosen(repo, state: dict, law: str | None, ranked: list | None = None) -> dict | None:
     from graph_scale_dynamics.operations import dex_check
-    if not law and dex_check.waiting(state):
+    if not law and (by_hand(state) or dex_check.waiting(state)):
         return None
     zone = dex_check.taken(state) if not law else None
     if zone is not None:
@@ -1664,7 +1673,7 @@ def waits_words(state: dict, rows: list[dict], pushed: dict | None) -> str:
     from graph_scale_dynamics.operations import modes
     why = modes.zone_work(state)
     if why is None:
-        return "no zone has work: the blind draw has every worker"
+        return BY_HAND_WORDS if by_hand(state) else "no zone has work: the blind draw has every worker"
     current = state.get("current") or {}
     open_needs = ([f"{need['what']} ({need['said']})" for need in needs(state, current) if not need["done"]]
                   if current and current.get("stage") not in ENDED and state.get("plan") else [])
@@ -1896,6 +1905,8 @@ def _doing(state: dict) -> str:
             said += f"; its neighbours wait for its own kind at N={read_n:,}"
         return said + depth
     from graph_scale_dynamics.operations import dex_check
+    if by_hand(state):
+        return BY_HAND_WORDS + depth
     if state.get("aside"):
         return "no zone left to begin" + aside_words(state) + depth
     verifying = dex_check.words(state)

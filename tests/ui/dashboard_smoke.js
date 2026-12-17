@@ -4881,6 +4881,34 @@ check('1075, 1081: the Dex page opens on one strip of six steps from the import 
   if (!getElementById('mapStrip').innerHTML.includes('the steps could not be read: KeyError: entries')) throw new Error('a strip that could not be read says why');
 });
 
+check('1092: a study that lists its laws shows, size by size, what their starts became, the skip rule so far and the classes; no dex is asked for', () => {
+  const map = sandbox.GSD_MAP;
+  const step = (n, read, ended, state) => ({ step: `N=${n.toLocaleString('en-US')}`, key: String(n), kind: 'list', n, done: read + ended, read, ended, of: 4, share: (read + ended) / 4, state, what: `read at ${n}` });
+  const behaviours = { contract: 'gsd-behaviour-list-1', laws: 4, other_words: {},
+    words: { 1024: { empty: 8, 'a line': 16, dark: 8 }, 4096: { empty: 8, 'a line': 12, dark: 4 }, 65536: { empty: 8, 'a line': 7, dark: 1 } },
+    kept: [{ n: 1024, to: 65536, same: 15, starts: 16, share: 0.9375 }, { n: 4096, to: 65536, same: 15, starts: 16, share: 0.9375 }],
+    classes: { 1024: { laws: 4, classes: 3, once: 2, named: [['LLLLLLLL', 2], ['EEEEEEEE', 1], ['DDDDDDDD', 1]] }, 4096: { laws: 3, classes: 3, named: [['LLLLLLLL', 1], ['EEEEEEEE', 1], ['LLLLDDDD', 1]] }, 65536: { laws: 3, classes: 2, named: [['LLLLLLLD', 2], ['EEEEEEEE', 1]] } },
+    main: { rule: 'sharp', starts: 16, wrong: 1, laws: 2, laws_wrong: 1, share_wrong: 0.0625, said: 'a line only where its reach more than doubled', exceptions: [{ law: 'ab12cd34ef56aa', campaign: '1', label: 'S194-C1-G7', start: 'tesseract', word: 'a line', end: 'dark' }] },
+    plain: { rule: 'plain', starts: 16, wrong: 1 } };
+  const steps = [step(1024, 4, 0, 'done'), step(4096, 3, 1, 'done'), step(65536, 2, 1, 'under way')];
+  const page = Object.assign({}, FOCUS_PAGE, { strip: { contract: 'gsd-dex-strip-2', steps, current: 'N=65,536', now: ['N=65,536'] }, behaviours, sync: null });
+  map.render(page);
+  const html = getElementById('mapStrip').innerHTML, text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const want of ['N=65,536', '2 of 4 laws read there, 1 ended below it', 'the list of behaviours', 'no start did anything else', 'same at 65,536 94% of 16', 'wrong on 1 of 16 starts (6.3%) so far',
+                      'the 1 it got wrong', 'a line at 4,096, dark at 65,536', 'the 5 classes', '2 in 3 laws']) {
+    if (!text.includes(want)) throw new Error(`1092: the list lacks "${want}": ${text.slice(0, 2600)}`);
+  }
+  if (!/<a class="candidate-link map-law" href="[^"]*ab12cd34ef56aa/.test(html)) throw new Error('1092: a wrong call links to its law');
+  const first = html.slice(html.indexOf('id=listClasses')).match(/title="[a-z0-9]+ start: [a-z ]+"/g).slice(0, 8);
+  if (first[0] !== 'title="empty start: a line"' || first[1] !== 'title="random start: a line"' || first[7] !== 'title="tesseract start: dark"') throw new Error(`1092: a class is its eight starts in their order, the most common at the largest size first: ${first}`);
+  if (!getElementById('mapSync').innerHTML.includes('no dex is read in') || getElementById('mapSync').innerHTML.includes('put a dex in the import folder')) throw new Error('1092: a study that lists its laws asks for no dex');
+  map.render(Object.assign({}, page, { behaviours: Object.assign({}, behaviours, { other_words: { 'a torus': 2 }, main: { starts: 0 } }) }));
+  const later = getElementById('mapStrip').innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  if (!later.includes('a torus 2: not on the list') || !later.includes('no start read at 1,024, 4,096 and 65,536 yet')) throw new Error(`1092: a word outside the six is said, and a rule with nothing to judge says so: ${later.slice(0, 900)}`);
+  map.render(Object.assign({}, FOCUS_PAGE, { behaviours: null }));
+  if (getElementById('mapStrip').innerHTML.includes('the list of behaviours')) throw new Error('1092: a study with no list draws none');
+});
+
 checkAsync('1076: a fold of the Dex page is read when it opens: the payload carries its count, its rows come from /api/focus/fold', async () => {
   const map = sandbox.GSD_MAP, sys = sandbox.GSD_SYSTEM, originalGet = sys.getJson, asked = [];
   const ended = [{ law: 'ac'.repeat(32), of: '15', label: 'S190-C1-G9', stage: 'mapped', region: 'Z9', why: 'its boundaries halved' }];

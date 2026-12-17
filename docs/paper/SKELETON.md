@@ -36,8 +36,8 @@ lattices), grow a dimension, keep one they are given, and can that be told at a 
 - **Table**: words by size and length; restoring by the start's word. **Figure**: drawn at 1081 from the same dex
   (`healing_by_size.png`, sent to the operator, not in the tree): the share of each word by size, and the restoring
   share by the start's word.
-- **Lacks**: the healing ten times longer (1085's requirement, read on the host), which tells slower from stopped;
-  each class's word from 194 (C3).
+- **Ten times longer** (193's dex of 2026-12-16 09:14Z): 24 classes slower, 15 stopped, 11 open; a kept start restores in
+  9 of 92 cells. **Lacks**: nothing more is planned; 194 runs no healing (1092).
 
 ## Claim 3: what N=1,024 says of the sizes above it, with its exceptions counted
 
@@ -48,12 +48,16 @@ lattices), grow a dimension, keep one they are given, and can that be told at a 
   within 0.1 from N to 4N on every law, d_V least (57 of 700 from 1,024).
 - **Table**: the rules with their counts where grown and where judged. **Figure**: to be drawn: each probe's move
   from N to 4N against N.
-- **Lacks**: the frozen rules judged on readings no one has seen (194's own, C2).
+- **The word, not the number** (`tools/behaviour_reading.py`, 193's bundle of 2026-12-16 09:26Z): a start's word at 1,024
+  and 4,096 is its word at 65,536 but on 24 of 1,171 starts, and on 4 of 1,118 where a line's reach must double and a
+  dark start's degree must hold.
+- **Lacks**: that rule judged on laws it was not found on (194, S1).
 
-## Claim 4: the classes keep their words read deeper (open)
+## Claim 4: the list of what a start becomes is short (open)
 
-- **Reader**: `tools/study_194_reading.py` (C1). **Reading**: none yet; 194 is committed, not started on the host.
-- **Lacks**: 194's dex.
+- **Reader**: `tools/study_194_reading.py` (S3, S4). **Reading**: 193's own so far: six words and no other; at 1,024, 125
+  classes of eight words over 6,553 blind laws, ten holding 97.2% of them, 85 seen once.
+- **Lacks**: 194's bundle: whether the classes seen once are read again on new seeds, and what stands at 65,536.
 
 ## What is not claimed
 

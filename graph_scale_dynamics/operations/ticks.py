@@ -8,7 +8,8 @@ CONTRACT = "gsd-ticks-1"
 FLAG, EVER_FLAG = "controller_ticks_failing", "controller_ticks_failed"
 PUSH, PAPER, SCOUTS, DEX = "the push's ladder", "the paper's shadow", "the scouts", "the dex pass"
 KEPT, GRAPHS, CENTRAL = "the kept runs", "the graph archive's laws", "the central laws' readings"
-NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL)
+LIST = "the list of behaviours"
+NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL, LIST)
 OWN_FILE = "ticks.py"
 
 

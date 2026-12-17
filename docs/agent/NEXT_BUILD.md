@@ -1,30 +1,26 @@
-# The next build is 1092
+# The next build is 1093
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1092, 193 closed and 194 committed again, once the operator says so
+## Where to begin: 1093, 194's first bundle read
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1091, first" and "In five minutes"), this page,
-`docs/build_notes/BUILD1091_NOTES.md` whole, `docs/agent/PLAN_1091.md`, `docs/paper/SKELETON.md`, `docs/LESSONS.md`
-("From 1081"), and `CLAUDE.md`.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1092, first" and "In five minutes"), this page,
+`docs/build_notes/BUILD1092_NOTES.md` whole, `docs/build_notes/BUILD1091_NOTES.md`, `docs/paper/SKELETON.md`,
+`docs/LESSONS.md` ("From 1081"), and `CLAUDE.md`.
 
-**What is running** (the host as of 2026-12-16 11:26 Amsterdam, the last bundle read): study 193 on 1090, its push list
-with 39 laws done and 107 waiting, the 64 its heal steps wait on last. 194 is committed and waits.
+**What is running** (the host as of 2026-12-16 11:26 Amsterdam, the last bundle read): study 193 on 1090, closed at 1092
+and free to be stopped. 194 waits for the operator to start it in a new folder.
 
-**1092, advised and waiting on the operator's word**:
+**1093** reads 194's first bundle: `python3 tools/study_194_reading.py <bundle>` (S1 to S5; a progress reading while any
+law is still going) and `tools/behaviour_reading.py read`. Done when S1 is said, its wrong starts are named and looked
+at, and the classes read again on new seeds are counted. Where S1 holds, the build after arms the rule: a start it calls
+does not run 16,384 or 65,536, but for a share let through that keeps it checked; where it fails, what its wrong starts
+have in common is read first, and nothing is armed.
 
-1. **193 closed** on its dex of 2026-12-16 09:14Z; its record pinned again from it.
-2. **194 committed again**, the one of 1086 set aside before any run: the list of behaviours and a test of what low
-   sizes say. Healing off; no push past 65,536 but the operator's own presses; each law of the dex to 65,536 on the
-   floor. Its rule frozen before it runs: a start with one word at 1,024 and 4,096, not "another", keeps it at 65,536
-   (2.0% wrong on 193's own runs), judged on laws read new, its exceptions counted and named.
-3. **Its reader in the tree**: the share of starts whose word holds from each size up, by word; the classes seen, the
-   share of laws in each, the chance that the next law is new.
-
-Bar C1 of 1086's 194 compares 4,096 and 16,384 alone, one newly read law fails it, and 359 of the 710 laws have no
-words in the record it is read against: a fault to leave behind.
+**After it** (`docs/agent/PLAN_1091.md`): the skeleton's figures in the tree, the clean's second part, the claims as
+prose, directed graphs' known answers, each on the operator's word.
 
 **Before a release** (1082 was refused twice): a page of the build may name only tools that exist at it; nothing else
 runs on the two cores while the gate runs.

@@ -1,24 +1,26 @@
-# Handoff: the state of GSD at build 1091
+# Handoff: the state of GSD at build 1092
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-16 11:26
-Amsterdam, by 193's bundle of 09:26Z and dex of 09:14Z: study 193 on 1090, its push list running, its heal steps waiting
-on the list's last 64 laws; the operator thinks it time to abandon it; what follows is `docs/agent/NEXT_BUILD.md`).
+Amsterdam, by 193's bundle of 09:26Z and dex of 09:14Z: study 193 on 1090, closed at 1092 at the operator's word and free
+to be stopped; 194 committed again and waiting to be started in a new folder; what follows is `docs/agent/NEXT_BUILD.md`).
 Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
+## At 1092, first
+
+- **What runs**: study 193 on 1090, closed: nothing more is read from it. Its last dex (2026-12-16 09:14Z) reads every
+  class as its pinned record does, no law new and no word moved.
+- **What waits**: 194 on 1092 in a new folder, `import/` empty (`docs/OPERATIONS.md`, "Study 194").
+- **What 1092 made** (`docs/build_notes/BUILD1092_NOTES.md`): 194 as a list of 429 laws with no gate holding and a focus
+  that starts nothing by itself; the skip rule with its two checks, its criterion S1 to S5; the list of behaviours live on
+  the Dex page; the law page's table N, seeds, the starts, progress.
+- **What waits on the operator**: stopping 193, starting 194, sending its bundle.
+
 ## At 1091, first
 
-- **What runs**: study 193 on 1090 (its bundle of 2026-12-16 09:26Z the last read). Its heal steps need 64 laws' own six
-  seeds; all 64 are last of the 107 still waiting on a push list with two slots, none had run, and one slot held a law at a million nodes.
-- **What 1091 made** (`docs/build_notes/BUILD1091_NOTES.md`): the law's page one table, one seed a press on a + in each
-  place, its progress moving; a chain's time its whole run's; every plot on one range, what the dex never kept said.
-- **What 193 says on the 16th** (the same notes): healing took 22% of the hours and says nothing of higher sizes; a
-  start's word at 1,024 is its word at 65,536 in 93.6%, at 4,096 in 96.0%; five words a start and no sixth, ten classes
-  holding 97.2% of 6,553 blind laws at 1,024.
-- **What waits on the operator**: 1091 with a restart; whether 193 closes and 194 is committed again without healing
-  (`docs/agent/NEXT_BUILD.md`, "Where to begin").
-- **What the next session does first**: 1092, once the operator says so.
+- **193's heal steps waited on the push list's last 64 laws** (`docs/build_notes/BUILD1091_NOTES.md`): healing took 22% of
+  the hours and says nothing of larger sizes; a start's word at 1,024 is its word at 65,536 in 93.6%, at 4,096 in 96.0%.
 
 ## At 1090, first
 

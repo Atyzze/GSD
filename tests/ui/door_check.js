@@ -51,7 +51,7 @@ function dexLaw(id) {
         { start: 'empty', growth: 1.0, reach_alone: 4194304, checked: [], sizes: [{ n: 65536, ran: true, seconds: [5.9, 6.3, 7.1], seeds: 3, priced_seconds: 6.3, edges: 65536, alone_bytes: null, fits: null }, { n: 262144, ran: false, seconds: null, seeds: 0, priced_seconds: 25.2, edges: 262144, alone_bytes: 300000000, fits: true }] },
         { start: 'given', growth: 1.12, reach_alone: 262144, checked: [{ n: 65536, seed: 3, peak: 623112192, priced: 650000000 }], sizes: [{ n: 65536, ran: true, seconds: [18.0, 19.6, 22.0], seeds: 3, priced_seconds: 19.6, edges: 262144, alone_bytes: 650000000, fits: true }, { n: 262144, ran: false, seconds: null, seeds: 0, priced_seconds: 89.3, edges: 1048576, alone_bytes: 2600000000, fits: true }] },
         { start: 'fcc', growth: 1.6, reach_alone: 65536, checked: [], sizes: [{ n: 65536, ran: true, seconds: [24.0, 26.4, 30.0], seeds: 3, priced_seconds: 26.4, edges: 393216, alone_bytes: 900000000, fits: true }, { n: 262144, ran: false, seconds: null, seeds: 0, priced_seconds: 241.4, edges: 1572864, alone_bytes: 3500000000, fits: false }] }] };
-    const place = Object.assign({}, dump.place, { control: CONTROL, presses: { 256: ended, 1024: ended }, starts: STARTS, start_costs: COSTS,
+    const place = Object.assign({}, dump.place, { control: CONTROL, starts: STARTS, start_costs: COSTS,
       runs: Object.assign({}, dump.place.runs, { sizes: dump.place.runs.sizes.filter((s) => s.n < 262144) }) });
     const sent = [];
     const errors = [];
@@ -85,14 +85,14 @@ function dexLaw(id) {
     const settled = (page, state) => page.waitForFunction((want) => window.GSD_SYSTEM && window.GSD_SYSTEM.access
       && document.documentElement.dataset.admin === want, state, { timeout: 20000 }).then(() => true, () => false);
     const control = (page, n) => page.evaluate((size) => {
-      const b = document.querySelector(`button[data-more="${size}"]`);
+      const b = document.querySelector(`button[data-start-more="given:${size}"]`);
       if (!b) return null;
       const style = getComputedStyle(b);
       return { disabled: b.disabled, title: b.title, text: b.textContent, pointer: style.pointerEvents, opacity: style.opacity,
                marked: b.hasAttribute('data-admin-write'),
                why: ((b.closest('td') || document).querySelector('.push-why') || {}).textContent || '' };
     }, n);
-    const lawReady = (page) => page.waitForFunction(() => document.querySelector('button[data-more="16384"]'), null, { timeout: 30000 });
+    const lawReady = (page) => page.waitForFunction(() => document.querySelector('button[data-start-more="given:16384"]'), null, { timeout: 30000 });
 
     const kept = await browser.newContext();
     await serve(kept);
@@ -120,21 +120,21 @@ function dexLaw(id) {
     expect(drawn.includes('progress') && !/null|undefined/.test(drawn), `the controls draw nothing that is not there: ${drawn.slice(0, 400)}`);
     const [pressed] = await Promise.all([
       tab.waitForResponse((r) => r.url().endsWith('/api/focus') && r.request().method() === 'POST'),
-      tab.click('button[data-more="16384"]')]);
+      tab.click('button[data-start-more="given:16384"]')]);
     expect(pressed.status() === 200, `the press is accepted with the browser's token: HTTP ${pressed.status()}`);
     expect(pressed.request().headers()['x-gsd-admin-token'] === token, 'the press carried the token the browser keeps');
 
     const [refused] = await Promise.all([
       tab.waitForResponse((r) => r.url().endsWith('/api/focus') && r.request().method() === 'POST'),
-      tab.click('button[data-more="4096"]')]);
+      tab.click('button[data-start-more="given:4096"]')]);
     expect(refused.status() === 400, `a press the rule refuses answers 400: ${refused.status()}`);
-    await tab.waitForFunction(() => document.querySelector('.push-why[data-refused="4096"]'), null, { timeout: 15000 }).catch(() => null);
+    await tab.waitForFunction(() => document.querySelector('.push-why[data-refused="given:4096"]'), null, { timeout: 15000 }).catch(() => null);
     const why = await control(tab, 4096);
-    expect(why.why === `refused: ${ended}`, `the refused press says why in its row: ${JSON.stringify(why)}`);
+    expect(why.why === `refused: ${ended}`, `the refused press says why in its cell: ${JSON.stringify(why)}`);
     await tab.waitForTimeout(600);
     const still = await control(tab, 4096);
     expect(still.why === `refused: ${ended}`, 'and the reason stays through the next redraw');
-    expect((await control(tab, 16384)).why === '', 'a row that was not refused says nothing');
+    expect((await control(tab, 16384)).why === '', 'a cell that was not refused says nothing');
 
     const ticks = await tab.evaluate(() => ({
       boxes: [...document.querySelectorAll('.tc-key input[data-start-tick]')].map((b) => `${b.getAttribute('data-start-tick')}:${b.checked}`),
@@ -178,31 +178,16 @@ function dexLaw(id) {
       said: (document.getElementById('lawStarts') || {}).textContent || '' }));
     expect(off.shown === 0 && off.rows === 0 && off.key === false, `unticked in the key, the random start leaves the plots and the table: ${JSON.stringify(off)}`);
     expect(off.kept === '["given"]', `the choice is kept for the next visit: ${off.kept}`);
-    expect(off.said.includes('hidden in the plots: random') && off.said.includes('runs empty and square alone'), `987: the controls say what is hidden and what a press would run: ${off.said}`);
-    await tab.click('button[data-more="16384"]');
-    await tab.waitForSelector('.ask-box', { timeout: 15000 }).catch(() => null);
-    const asked = await tab.evaluate(() => ({ text: (document.querySelector('.ask-box p') || {}).textContent || '',
-      buttons: [...document.querySelectorAll('.ask-box button')].map((b) => b.textContent) }));
-    expect(asked.text.startsWith('Not every start is shown below. These seeds will run the chain from empty and square alone'),
-      `987: a press with a start hidden asks first: ${JSON.stringify(asked)}`);
-    expect(asked.buttons.join('|') === 'run square alone|cancel', `and names what it would run: ${asked.buttons}`);
-    await tab.click('.ask-box button:has-text("cancel")');
-    await tab.waitForTimeout(400);
-    expect((await tab.evaluate(() => document.querySelectorAll('.ask-box').length)) === 0, 'cancelled, nothing is asked of the server');
-    await tab.click('button[data-more="16384"]');
-    await tab.waitForSelector('.ask-box', { timeout: 15000 });
-    const [chosen] = await Promise.all([
-      tab.waitForResponse((r) => r.url().endsWith('/api/focus') && r.request().method() === 'POST'),
-      tab.click('.ask-box button:has-text("run square alone")')]);
-    const sentBody = JSON.parse(chosen.request().postData() || '{}');
-    expect(JSON.stringify(sentBody.starts) === '["square"]', `986: confirmed, the press runs the square start beside empty alone: ${JSON.stringify(sentBody)}`);
+    expect(off.said.includes('hidden in the plots: random') && !off.said.includes('press'), `1092: the controls say what is hidden in the plots, which changes no press: ${off.said}`);
     await tab.click('.tc-key input[data-start-tick="given"]');
-    expect(await tab.evaluate(() => localStorage.getItem('gsd-law-starts-off')) === '[]', 'ticked again, every start is drawn and run');
+    expect(await tab.evaluate(() => localStorage.getItem('gsd-law-starts-off')) === '[]', 'ticked again, every start is drawn');
 
-    const ahead = await control(tab, 1024);
-    expect(ahead.disabled && ahead.title === ended, `a press the rule will refuse is greyed, its reason on it: ${JSON.stringify(ahead)}`);
-    const greyed = await tab.evaluate(() => (document.getElementById('pressesRefused') || {}).textContent || '');
-    expect(greyed.includes('N=256, 1,024') && greyed.includes(ended), `and the reason is written once under the table: ${greyed}`);
+    const laid = await tab.evaluate(() => ({
+      heads: [...document.querySelectorAll('#sizeTable thead th')].map((th) => th.getAttribute('data-start') || th.textContent.trim()),
+      last: [...document.querySelectorAll('#sizeTable tr[data-size-row]')].every((tr) => tr.lastElementChild.classList.contains('rung-progress') && tr.children[1].classList.contains('seeds-read')),
+      inProgress: document.querySelectorAll('#sizeTable .rung-progress button, #sizeTable .seeds-read button').length }));
+    expect(laid.heads.join(' ') === 'N seeds empty given fcc progress' && laid.last && laid.inProgress === 0,
+      `1092: N, the seeds read, a column a start, the bars last, and no press outside a start's cell: ${JSON.stringify(laid)}`);
     const says = await tab.evaluate(() => ({
       control: (document.getElementById('lawControlSaid') || {}).textContent || '',
       heads: [...document.querySelectorAll('.start-curves')].map((t) => `${t.getAttribute('data-start')}:${(t.querySelector('th') || {}).textContent}`),

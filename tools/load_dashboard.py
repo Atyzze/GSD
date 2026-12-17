@@ -36,7 +36,7 @@ READING = ("the dashboard's own web and API servers, in a process of their own, 
            "the part of it done on a request's own thread rather than by a snapshot's producer; `servers` the CPU, "
            "in cores, and the resident memory of the servers' process.")
 TARGET = {"p99_seconds": 0.3, "routes": ("overview", "reports-status", "landscape-meta"), "press_seconds": 2.0,
-          "cores": 1.0, "database_share": 0.05, "opening_seconds": 2.0, "opening": ("page", "access")}
+          "cores": 1.0, "database_share": 0.15, "opening_seconds": 2.0, "opening": ("page", "access")}
 
 
 CONTROL = threading.local()

@@ -176,13 +176,17 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **193 closed, 194 the list and the skip rule** (2026-12-16 12:18, to 1091's proposal: "yes and also for the controls
+  overview have the progress bars be on the right and get rid of the + button in the progress colum and make sure the
+  current finished seed count is its own colum which goes second after the N"): no healing, no automatic push past 65,536,
+  the rule fixed before it runs; 1092.
 * **One table, one seed a press; 193 and healing questioned** (2026-12-16 10:36: "I think it's time to abandon study
   193, it keeps getting seemingly stuck somewhere"; the controls "still feels like two separate tables, they should be
   merged into 1 ... just 1 seed and a simple + button will do ... have the table be dynamic mostly in its progress
   colum"; "how much of this 'healing' experiment is turning up into something useful?"; the main concern "to optimally
   classify/index/identify all the observed behavior and to see if we can find anything reliable to help predict higher N
   behavior faster/earlier ... or instead simply arrive at a complete description/list of all observed behavior"): 1091
-  makes the table and reads 193's dex of the day for both; 1092 waits on their word.
+  makes the table and reads 193's dex of the day for both.
 * **Building on to the handover** (2026-12-13 15:42: "continue buiilding until 1080 please"): 1078 reads what the edge
   search buys, 1079 the progress and times per law and 194's design, 1080 the handover.
 * **A size waits for its smaller sizes; a gate saves a quarter or is not added; 192 set aside** (2026-12-13 13:44:

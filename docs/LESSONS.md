@@ -65,6 +65,11 @@ And:
   above, and the page drew the end as if the law had.
 * **A time missing from a page is looked up before it is called missing** (1091): "no time" stood on runs whose own
   measurement held every second of them.
+* **A bar is set wider than what it measures varies by itself** (1092): the dashboard's database work was held to 5% over
+  one viewer's, and one viewer's minute varies by 12%; the gate refused a whole release on it.
+* **A rule's wrong calls are read before the rule is frozen** (1092): 19 of the 24 starts the skip rule got wrong were lines,
+  16 of them on three laws at a mean degree near 2.02 whose reach grew less than twice between 1,024 and 4,096: rings with
+  shortcuts. One check on the reach took the wrong calls from 24 to 4; on imported laws it was never shown, from 71 to 30.
 * **A claim read on the laws that lasted is said of those laws** (1091): "every line-maker prefers degree 2" was read on
   the dex; over all blind laws more than half do not, and fade.
 

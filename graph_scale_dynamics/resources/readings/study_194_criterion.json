@@ -1,20 +1,32 @@
 {
  "contract": "gsd-study-criterion-1",
  "study": "194",
- "committed_utc": "2026-12-15T15:00:00Z",
- "committed_before": "study 194's first start, in the sandbox (1088) or in its own folder; its reader run dry on 193's bundle of 2026-12-15T09:26:03Z and dex of 09:20:58Z at 1086",
+ "committed_utc": "2026-12-16T11:31:00Z",
+ "committed_before": "study 194's first start, in the sandbox or in its own folder",
  "design": "graph_scale_dynamics/resources/readings/study_194_design.json",
- "design_sha256": "098db5361dbd98ac7e08f1327595ed770f098e0dddabcb0fdd8322b846c5a67e",
- "question": "The operator, 2026-12-15 13:41: \"agree with all recommendations, start building all the way up to 1090\": 194 is the classes' finite-size study, not a third blind draw (docs/agent/PLAN_1081.md, decision 2). Its bars say whether 193's classes keep their words read deeper, what N=1,024 says of the sizes above it on readings no rule was grown on, whether each class's healing is slower with N or stopped, whether the floor holds by its order, and whether the hours went where the design sends them.",
- "read_on": "a bundle of 194's folder and its newest dex, by tools/study_194_reading.py --bundle <bundle> --dex <dex>; C1 against study_193_record.json, C2 on low_n_criterion_1.json, C3 by tools/healing_scaling.py's reading",
- "numbers_from": "the dex's laws and central section, its readings by source, the bundle's chains and runs",
- "predictions": {
-  "C1": "the classes unchanged: a law 193's record holds and 194's dex reads at the same size keeps its eight words, every one (study_record.differences: no difference); judged at its first exception",
-  "C2": "what N=1,024 says: the rules frozen in low_n_criterion_1.json judged on 194's own readings, each rule holding where it has no exception and failing otherwise with its exceptions named; scored, not judged as a whole",
-  "C3": "healing as a finite-size reading: every class whose central law the heal step holds is said slower or stopped by its cells read at 25,000 sweeps; holds when no class read is left open",
-  "C4": "the floor by its order: no chain under its floor in its own campaign after the longer run of the smaller size was recorded ('later in its campaign' and 'missed' at zero, tools/study_193_reading.py's split)",
-  "C5": "the hours where the design sends them: no hour of the edge search and none of a blind draw (research/range_edges.py's parts, both at zero)"
+ "design_sha256": "dda41c1e807fdce9c8c852e1d26d87b4d6edf88b3b7fa159b555e248fe6f4a7f",
+ "laws": "graph_scale_dynamics/resources/readings/study_194_laws.json",
+ "laws_sha256": "1b605628291f6cb566a4cef8319c6593d6c1568ad2664ecf92cb1c2089285e2b",
+ "question": "What does a start of a law become, and can it be said before the large sizes run? Study 194 lists what every start of its laws becomes from N=64 to 65,536, and judges, on laws no rule was found or checked on, whether the word a start has at 1,024 and 4,096 is its word at 65,536 (the operator, 2026-12-16 10:36: \"to optimally classify/index/identify all the observed behavior and to see if we can find anything reliable to help predict higher N behavior faster/earlier\").",
+ "read_on": "a bundle of 194's folder, by tools/study_194_reading.py <bundle>; judged once every law of the list is read at 65,536 or has ended below it, a progress reading before",
+ "words": "a start's word at a size by scheme 916's conditions on its certified seeds (graph_scale_dynamics/research/behaviours.py): empty, kept, a line, another, dark, full; a start refused has none",
+ "found_on": {
+  "plain": "193's own runs, 180 laws read at 65,536: wrong on 24 of 1,171 starts (2.05%), 10 of 179 laws",
+  "sharp": "the same runs: wrong on 4 of 1,118 starts (0.36%), 4 of 174 laws; on 129 imported laws it was not found on, run without the floor, 30 of 794 (3.8%), the plain rule 71 of 854 (8.3%)"
  },
- "what_follows": "a paper's claims are drawn from C1 to C3 (docs/agent/PLAN_1081.md, row 1089); a failed C4 or C5 is a defect of the folder, mended before the study is read further",
- "replaces": null
+ "predictions": {
+  "S1": "the skip rule: a start with one word at 1,024 and 4,096, other than another, has it at 65,536; a line counts only where its reach more than doubled between the two, a dark start only where its mean degree did not fall by more than half. Holds where at most 1 in 100 of the starts it calls are wrong and the starts it calls took at least a quarter of the hours at 65,536; every wrong one named",
+  "S2": "the same rule without its two checks: scored, not judged, beside S1",
+  "S3": "the list of words is whole: no start at any size reads a word outside the six; judged at its first exception",
+  "S4": "the classes: of the laws listed for a class, how many read it again on new seeds at the size they were listed at, those of a class seen once apart; and how many classes stand at each size. Scored, not judged",
+  "S5": "the floor by its order: no chain under its floor in its own campaign after the longer run of the smaller size was recorded (tools/study_193_reading.py's split, its last two at zero)"
+ },
+ "bars_from": "1 in 100: the share the operator set for a gate once enough points confirm it (2026-12-13 11:08: \"lock it in at 1%\"); a quarter: what a gate must spare to be added (2026-12-13 13:44)",
+ "what_follows": "where S1 holds, the next study arms the rule: a start it calls does not run 16,384 or 65,536, but for a share let through to keep it checked. Where it fails, the starts it got wrong say what it lacks, and nothing is armed",
+ "replaces": {
+  "criterion": "graph_scale_dynamics/resources/readings/study_194_criterion_1.json",
+  "design": "graph_scale_dynamics/resources/readings/study_194_design_1.json",
+  "design_sha256": "098db5361dbd98ac7e08f1327595ed770f098e0dddabcb0fdd8322b846c5a67e",
+  "why": "the operator, 2026-12-16 12:18, before any start on the host: the study committed at 1086 waited on the same two-slot push list as 193 and carried the healing steps; its C1 compared 4,096 and 16,384 alone and failed at one law newly read"
+ }
 }

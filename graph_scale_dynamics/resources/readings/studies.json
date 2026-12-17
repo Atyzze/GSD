@@ -207,15 +207,15 @@
    "design": "graph_scale_dynamics/resources/readings/study_193_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_193_criterion.json",
    "laws": 10000,
-   "status": "designed at 1066 from 192's bundle (23:40:06Z) and dex 192, its criterion committed before any start; starts when the operator says, in a folder of its own, 192 then stopped"
+   "status": "closed at 1092 on its dex of 2026-12-16T09:14:54Z and its bundle of 09:26:26Z (the operator, 2026-12-16 10:36 and 12:18): the blind draw whole, its heal steps and 64 laws of its push list not run"
   },
   {
    "id": "194",
-   "notes": "the classes' finite-size study, committed at 1086: no blind draw (law_budget 0) and no edge map (focus_plan.search.edges false); dex 193 in the import folder at the start, every law of it read again under the floor by its order to N=65,536; each class's central law pushed to 65,536, the 35 whose class reads a line or another on some start to 262,144; the healing at three lengths; read by tools/study_194_reading.py, C1 to C5",
+   "notes": "the list of behaviours and the skip rule, committed again at 1092: 429 laws the design lists (200 drawn from 193's blind draw, 150 of its classes at 1,024, 79 of its dex's classes at 4,096, none read at 65,536 before), three new seeds a size, every law to 65,536 under the floor, no gate holding, no zone, no push and no healing by itself; read by tools/study_194_reading.py, S1 to S5",
    "design": "graph_scale_dynamics/resources/readings/study_194_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_194_criterion.json",
-   "laws": 0,
-   "status": "designed at 1086 from 193's dex of 2026-12-15T09:20:58Z and its record, its criterion committed before any start; started in the sandbox at 1088; starts on the host when the operator says, once 193 has run its push list and heal step"
+   "laws": 429,
+   "status": "committed at 1086 and again at 1092 before any start on the host; starts on the host when the operator starts it, its import folder empty"
   }
  ]
 }

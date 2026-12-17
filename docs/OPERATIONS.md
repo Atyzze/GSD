@@ -228,9 +228,9 @@ within reach of a patient guesser (four lowercase letters fall in under six days
 
 On a law's page, each start's entry in the chains' key has a box (987; a row in the controls at 986). Untick a start
 to hide it in the plots and in "each start over N"; the page remembers it. In the law's one table of sizes (since
-1091) the **+** in a start's cell runs one more seed of that start, with the chain from empty and its random twin, and
-the **+** in the progress column one more seed of every start; both are offered up to one size past the deepest the law
-ran whole. A seed of one start means fewer chains, so less time and memory (at 65,536, empty and random took 143 s and 594 MiB where all eight took 626 s and 1.41 GiB).
+1091) the **+** in a start's cell runs one more seed of that start, with the chain from empty and its random twin, up to
+one size past the deepest the law ran whole or that start ran by itself (1092). A seed of one start means fewer chains,
+so less time and memory (at 65,536, empty and random took 143 s and 594 MiB where all eight took 626 s and 1.41 GiB).
 Those seeds run first, in the push's campaign beside the law's whole seeds, each job carrying its start list (since
 1019; before it, in a campaign of their own), and are shown as **partial**: named with their start in the progress
 column while they run, and as rows marked partial in "each start over N", with the largest component beside each. The random start runs in every seed,
@@ -848,6 +848,15 @@ and every merge, is now the dex of each start (contract 4); a dex of an older co
 `tools/dex.py convert --to 4` converts one by hand. Study 191 is stopped on the operator's word of 21:16, its
 folder kept.
 
+**Study 194, the list of behaviours and the skip rule** (committed again at 1092): in a new folder on 1092 or later,
+`uv run python main.py run --allow-host <host> --study 194`, its `import/` left empty. 193 may be stopped first (its
+folder kept). It runs the 429 laws its design lists (`study_194_laws.json`) from their eight starts on three new seeds to
+N=65,536, every gate recording and none holding, and nothing else: no blind draw, no zone, no push and no healing by
+itself; a press on a law's page runs first. The Dex page shows what the starts became, size by size, the skip rule's wrong
+calls and the classes. Priced from 193's own runs, about 195 worker hours. `python3 tools/study_194_reading.py <bundle>`
+reads S1 to S5, committed before any start; a bundle is enough, at any time, and it is judged once every law is read at
+65,536 or has ended.
+
 **Study 193, 192's draw at a run length that does not fall** (1066, committed again at 1071 and a third time at
 1072, `docs/agent/STUDY_193_DESIGN.md`). Start it on 1072 or later, in a new folder, with 192's newest dex
 (`dex_192_2026-12-12T16-42-03Z.tar.zst` or one after it) alone in its `import/` before the first start:
@@ -859,7 +868,8 @@ law from 4,096; R2's law pushed by the design to 65,536; in the blind draw a law
 there and a let-through lasts one size; its dex holds no reading on fewer than three seeds. Send a bundle about 12
 hours in and the folder's dex beside it; `python3 tools/study_193_reading.py <bundle> --before <the dex put in its
 import/> --before-bundle <192's last bundle>` reads R1 to R7, committed before any start (`study_193_criterion.json`).
-Started on the host on 2026-12-12 at about 21:25Z with `dex_192_2026-12-12T20-50-24Z` in its `import/`. Beside R1 to
+Started on the host on 2026-12-12 at about 21:25Z with `dex_192_2026-12-12T20-50-24Z` in its `import/`; closed at 1092
+on its dex of 2026-12-16 09:14Z, its heal steps and the last 64 laws of its push list not run. Beside R1 to
 R7, `python3 tools/early_gate.py <bundle folder> <the folder's dex> --leave-out dex_192_2026-12-12T20-50-24Z.tar.zst`
 reads the dex's gates, committed at 1074 before any of its bundles was read and again at 1076 at the operator's word
 before its first bundle was opened (`study_193_dex_gates_criterion.json`, G1 to G4; the first kept as `_1`). Its first

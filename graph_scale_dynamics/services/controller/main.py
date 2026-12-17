@@ -153,6 +153,11 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
                                               event="central_work_failed")
     if central and central.get("queued_now"):
         log.write("central_work", queued=len(central["queued_now"]), owed=central["owed"])
+    from graph_scale_dynamics.operations import behaviour_list
+    listed = None if bundling else ticks.run(repo, log, ticks.LIST, lambda: behaviour_list.tick(repo),
+                                             event="behaviour_list_failed")
+    if listed:
+        log.write("behaviour_list", laws=listed["laws"], deepest=max((n for n, k in listed["read_to"].items() if k), default=0))
     dex_pass(repo, log, root, blobs)
     return extended
 

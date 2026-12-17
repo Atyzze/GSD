@@ -842,15 +842,32 @@ stopped or open by the counts of its cells that ease at 2,500 sweeps and restore
 
     python3 tools/healing_scaling.py <dex folder | dex .tar.zst> [--json <file>]
 
+## tools/behaviour_reading.py
+
+What every start of a study's laws becomes, size by size, and what its small sizes say of N=65,536
+(`research/behaviours.py`, contract `gsd-behaviours-1`, the reading the Dex page shows of a study that lists its laws).
+A start's word at a size is scheme 916's (empty, kept, a line, another, dark, full) on its certified seeds, the row with
+the most seeds where several campaigns ran it. `read` prints the words counted by size, the share of starts whose word at
+N is their word at 65,536, the plain and the sharp rule from each pair of sizes (256 and 1,024, 1,024 and 4,096, 4,096
+and 16,384) with its wrong calls and the hours it would spare, and the classes of eight words at each size: how many,
+how many seen once, the chance that the next law is new. `choose` draws the laws a next study lists, by hash, from a
+bundle's blind draw, its classes and a dex's, leaving out every law either holds at 65,536; with `--write` it writes
+`study_<study>_laws.json`.
+
+    python3 tools/behaviour_reading.py read <bundle folder | .tar.zst> [--json <file>]
+    python3 tools/behaviour_reading.py read <dex folder | .tar.zst> --dex [--json <file>]
+    python3 tools/behaviour_reading.py choose <bundle> <dex> --study <N> [--draw 200] [--each 3] [--write]
+
 ## tools/study_194_reading.py
 
-Study 194's five bars (`study_194_criterion.json`), from the readers already in the tree: C1 the classes unchanged
-against `study_193_record.json` (`research/study_record.py`), C2 the frozen rules of `low_n_criterion_1.json` on the
-study's own readings (`research/low_n.py`), C3 each class's healing slower, stopped or open
-(`research/healing_scaling.py`), C4 the floor by its order (`tools/study_193_reading.py`'s split), C5 the hours of the
-edge search and of a blind draw (`research/range_edges.py`). The dex gives C1 to C3, the bundle C4 and C5.
+Study 194's five bars (`study_194_criterion.json`, committed again at 1092) on its bundle: how many of its listed laws
+are read at 65,536, ended below it and why, or still going (a progress reading while any is); **S1** the skip rule
+(`research/behaviours.py`, the sharp rule from 1,024 and 4,096: at most 1 in 100 of its calls wrong, at least a quarter
+of the hours at 65,536 spared), by the part of the list too, every wrong call named; **S2** the same rule without its two
+checks, scored; **S3** no word outside the six; **S4** the classes read again on new seeds, scored; **S5** the floor by its
+order (`tools/study_193_reading.py`'s split).
 
-    python3 tools/study_194_reading.py [--bundle <bundle folder | .tar.zst>] [--dex <dex folder | .tar.zst>] [--json <file>]
+    python3 tools/study_194_reading.py <bundle folder | .tar.zst> [--json <file>]
 
 ## tools/certificate_audit.py
 

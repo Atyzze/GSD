@@ -272,7 +272,7 @@ def tick(repo, blobs, *, now: float | None = None, force: bool = False) -> dict 
     from graph_scale_dynamics.observability import central_held as CH
     from graph_scale_dynamics.operations import focus
     state = focus.load(repo)
-    if state is None or state.get("stopped") or blobs is None:
+    if state is None or state.get("stopped") or blobs is None or focus.by_hand(state):
         return None
     clock = time.monotonic() if now is None else float(now)
     if not force and clock - _LAST.get(str(state["study"]), -1e18) < EVERY_SECONDS:

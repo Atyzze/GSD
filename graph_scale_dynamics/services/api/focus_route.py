@@ -75,7 +75,7 @@ def answer(repo) -> dict:
             "imports": dict(imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
                             level=read_in_level(state), workers=workers_of(repo), in_hand=in_hand_of(repo, state),
                             ratios=run_ratios_of(repo, state)),
-            "sync": synced, "strip": strip_of(repo, synced), "groups": groups_of(state), "push": push_of(state)}
+            "sync": synced, "strip": strip_of(repo, synced, state), "behaviours": behaviours_of(repo), "groups": groups_of(state), "push": push_of(state)}
 
 
 def slim_answer(repo) -> dict:
@@ -91,9 +91,16 @@ def fold_of(repo, query: dict) -> dict:
     return focus_folds.fold(answer(repo), name)
 
 
-def strip_of(repo, synced) -> dict | None:
-    from graph_scale_dynamics.operations import central_work, dex_strip
+def behaviours_of(repo) -> dict | None:
+    from graph_scale_dynamics.operations import behaviour_list
+    return behaviour_list.said(repo)
+
+
+def strip_of(repo, synced, state=None) -> dict | None:
+    from graph_scale_dynamics.operations import behaviour_list, central_work, dex_strip
     try:
+        if focus.by_hand(state):
+            return behaviour_list.strip(behaviour_list.said(repo))
         return dex_strip.of((synced or {}).get("timeline") if isinstance(synced, dict) else None,
                             central=central_work.said(repo))
     except Exception as exc:  # noqa: BLE001

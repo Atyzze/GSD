@@ -12,6 +12,7 @@ DESIGN_CONTRACT = "gsd-study-design-1"
 STARTS_READING_KEYS = ("hold_structure", "lattice_chains_meet")
 DESIGNS = Path("graph_scale_dynamics") / "resources" / "readings"
 BLIND, AROUND, PERTURB, MAP, SEED = "blind", "around", "perturb", "map", "seed"
+LISTED = "listed"
 DEX = "dex"
 DRAW_ENGINE = "draw_engine"
 DEX_READINGS = "dex_readings"
@@ -148,6 +149,17 @@ def perturb_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
     return laws
 
 
+def listed_laws(design: dict, tree: Path) -> list[dict]:
+    from graph_scale_dynamics.dsl.dsl import fingerprint
+    from graph_scale_dynamics.resources import committed
+    source = json.loads(committed.resolve(design[LISTED]["source"], tree).read_text(encoding="utf-8"))
+    laws = [dict(law) for law in source["laws"]]
+    wrong = next((law for law in laws if fingerprint(law["spec"]) != law["candidate_id"]), None)
+    if wrong is not None:
+        raise ValueError(f"the list's law {wrong.get('label')} is not the law {wrong['candidate_id'][:12]} it names")
+    return laws
+
+
 def map_holders(design: dict, tree: Path) -> list[dict]:
     from graph_scale_dynamics.resources import committed
     source = json.loads(committed.resolve(design["map"]["source"], tree).read_text(encoding="utf-8"))
@@ -166,6 +178,8 @@ def fixed_laws(design: dict, entry: dict, survey: dict, tree: Path) -> list[dict
         return perturb_laws(design, survey, tree)
     if entry["kind"] == MAP:
         return map_laws(design, survey, tree)
+    if entry["kind"] == LISTED:
+        return listed_laws(design, tree)
     return []
 
 
@@ -250,7 +264,7 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
         spec["study_design"]["arm"] = str(entry["arm"])
     if entry.get("group"):
         spec["study_design"]["group"] = str(entry["group"])
-    if entry["kind"] in (AROUND, PERTURB, MAP, SEED):
+    if entry["kind"] in (AROUND, PERTURB, MAP, SEED, LISTED):
         spec["proposer"] = {"pool_min": 1}
         spec["search_policy"] = {"contract": "gsd-hand-1", "kind": "hand"}
     return spec
@@ -398,7 +412,8 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
         if index in (made or {}):
             continue
         log(f"created Campaign {campaign_id} ({entry['label']}), study {design['study']}: "
-            + (f"{len(laws):,} laws around the design's holders" if laws else
+            + (f"the {len(laws):,} laws the design lists" if entry["kind"] == LISTED else
+               f"{len(laws):,} laws around the design's holders" if laws else
                "empty until a bundle seeds it (the Map page)" if entry["kind"] == SEED else
                f"drawn blind, law budget {laws_budget:,}")
             + f"; {', '.join(f'{k} {v}' for k, v in design['axes'].items())}; to N={campaign['budgets']['max_n']:,}; "

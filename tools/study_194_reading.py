@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import sys
 from pathlib import Path
@@ -10,97 +11,135 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from graph_scale_dynamics.research import healing_scaling as HS  # noqa: E402
-from graph_scale_dynamics.research import low_n as L  # noqa: E402
-from graph_scale_dynamics.research import study_record as SR  # noqa: E402
+from graph_scale_dynamics.research import behaviours as B  # noqa: E402
 from graph_scale_dynamics.resources import committed  # noqa: E402
 
 STUDY = "194"
-BARS = ("C1", "C2", "C3", "C4", "C5")
+BARS = ("S1", "S2", "S3", "S4", "S5")
+WRONG_AT_MOST, SPARED_AT_LEAST = 0.01, 0.25
 
 
-def _verdict(holds, read: str) -> dict:
-    return {"holds": holds, "read": read}
+def _verdict(holds, read: str, **more) -> dict:
+    return dict({"holds": holds, "read": read}, **more)
 
 
-def c1(record: dict, dex: dict) -> dict:
-    found = SR.differences(record, dex)
-    moved = {key: len(value) if isinstance(value, list) else value for key, value in found.items()}
-    count = sum(v for v in moved.values() if isinstance(v, int))
-    return _verdict(count == 0, f"{count} differences from 193's record, word by word: {moved}")
+def listed() -> dict[str, dict]:
+    found = json.loads(committed.path(f"study_{STUDY}_laws.json").read_text(encoding="utf-8"))
+    return {str(law["candidate_id"]): law for law in found["laws"]}
 
 
-def c2(dex_path: Path) -> dict:
-    from tools import low_n_reading as T
-    part, _ = T.opened(dex_path)
-    frozen = json.loads(committed.path("low_n_criterion_1.json").read_text(encoding="utf-8"))
-    own = L.source_of(part.get("study"))
-    found = L.judged(dict(frozen, own=own), part.get("rungs") or [], T.seconds_of(part, own))
-    failing = [r["key"] for r in found["rules"] if r["verdict"] == "fails"]
-    return dict(_verdict(None, f"scored, not judged: {found['holds']} rules hold and {found['fails']} fail on "
-                               f"{own}'s own readings" + (f" ({', '.join(failing[:6])})" if failing else "")),
-                rules=found["rules"])
+def rule_said(rule: dict) -> str:
+    if not rule["starts"]:
+        return "no start read at 1,024, 4,096 and 65,536 yet"
+    spared = f", {100 * rule['share_spared']:.0f}% of the hours at 65,536 spared" if rule.get("share_spared") is not None else ""
+    return (f"wrong on {rule['wrong']} of {rule['starts']} starts ({100 * rule['share_wrong']:.2f}%), "
+            f"{rule['laws_wrong']} of {rule['laws']} laws{spared}")
 
 
-def c3(dex_path: Path) -> dict:
-    from tools import healing_scaling as T
-    document, laws = T.opened(dex_path)
-    starts, classes = T.words_of(laws)
-    found = HS.reading((document.get("central") or {}).get("readings") or [], starts, classes)
-    open_ = [c["class"] for c in found["by_class"] if c["word"].startswith("open")]
-    return dict(_verdict(not open_ and bool(found["by_class"]),
-                         f"{len(found['by_class'])} classes read; {len(open_)} open (not read ten times longer)"),
-                classes=found["by_class"])
+def s1(held: dict, laws: dict[str, dict]) -> dict:
+    rule, (low, high) = B.MAIN
+    found = B.judged(held["by_law"], held["held"], rule, low, high, laws=laws, seconds=held.get("seconds"))
+    by_part = {part: B.judged(held["by_law"], held["held"], rule, low, high, laws=[law for law in laws if laws[law]["part"] == part])
+               for part in sorted({law["part"] for law in laws.values()})}
+    holds = (None if not found["starts"] else
+             found["share_wrong"] <= WRONG_AT_MOST and (found.get("share_spared") or 0.0) >= SPARED_AT_LEAST)
+    parts = "; ".join(f"{part} {one['wrong']} of {one['starts']}" for part, one in by_part.items())
+    return _verdict(holds, f"{rule_said(found)}; {parts}", rule=found, parts=by_part)
 
 
-def c4(bundle: Path) -> dict:
+def s2(held: dict, laws: dict[str, dict]) -> dict:
+    found = B.judged(held["by_law"], held["held"], B.PLAIN, *B.MAIN[1], laws=laws, seconds=held.get("seconds"))
+    return _verdict(None, rule_said(found), rule=found)
+
+
+def s3(held: dict, laws: dict[str, dict]) -> dict:
+    found = B.other_words({law: held["held"].get(law) or {} for law in laws})
+    return _verdict(not found, f"words outside the six: {found or 'none'}", words=found)
+
+
+def s4(held: dict, laws: dict[str, dict]) -> dict:
+    size = collections.Counter((law["was"]["n"], law["was"]["class"]) for law in laws.values() if law.get("was"))
+    again: dict[str, list[int]] = collections.defaultdict(lambda: [0, 0])
+    for law, entry in laws.items():
+        was = entry.get("was")
+        now = B.class_key((held["held"].get(law) or {}).get(int(was["n"]))) if was else None
+        if entry["part"] == "draw" or now is None:
+            continue
+        kind = "the only one listed of its class" if size[(was["n"], was["class"])] == 1 else "one of two or more listed"
+        again[kind][0] += now == was["class"]
+        again[kind][1] += 1
+    classes = {n: B.listed(B.classes_at(held["held"], n, laws=laws).values()) for n in B.SIZES}
+    stand = ", ".join(f"{n:,}: {row['classes']} in {row['laws']} laws" for n, row in classes.items() if row["laws"])
+    told = "; ".join(f"{kind}: {a} of {b} read their class again" for kind, (a, b) in sorted(again.items()))
+    return _verdict(None, f"{told or 'no listed class read again yet'}; classes at {stand or 'no size yet'}",
+                    again={kind: list(count) for kind, count in again.items()}, classes=classes)
+
+
+def s5(chains: list[dict]) -> dict:
     from tools import study_193_reading as R
-    found = R.read(bundle)["predictions"]["R1"]
+    found = R.r1(chains)
     split = found.get("split") or {}
     missed = sum(int(count) for why, count in split.items() if why in R.SPLIT[2:])
-    return dict(_verdict(missed == 0 if split else found.get("holds"), str(found.get("read"))), split=split)
+    return _verdict(missed == 0 if split else None, str(found.get("read")), split=split, later_or_missed=missed)
 
 
-def c5(bundle: Path) -> dict:
-    from graph_scale_dynamics.research import range_edges as E
-    from tools import study_192_reading as R192
-    parts = E.reading(R192.bundle_folder(bundle))["split"]["parts"]
-    edges = float((parts.get("edges") or {}).get("all") or 0.0)
-    blind = float((parts.get("blind draw") or {}).get("all") or 0.0)
-    return _verdict(edges == 0.0 and blind == 0.0, f"the edges {100 * edges:.1f}% and the blind draw "
-                                                   f"{100 * blind:.1f}% of the hours")
+def table(bundle: Path, name: str):
+    from graph_scale_dynamics.operations import dex as D
+    from tools.behaviour_reading import lines_of
+    member = f"tables/{name}.ndjson.gz"
+    return lines_of(D.files(bundle, (member,))[member])
 
 
-def reading(bundle: Path | None, dex_path: Path | None) -> dict:
-    out = {"study": STUDY, "bundle": None if bundle is None else bundle.name, "dex": None if dex_path is None else dex_path.name}
-    record = json.loads(committed.path("study_193_record.json").read_text(encoding="utf-8"))
-    if dex_path is not None:
-        raw, _name = SR.raw_dex(dex_path)
-        out["C1"] = c1(record, json.loads(raw))
-        out["C2"] = c2(dex_path)
-        out["C3"] = c3(dex_path)
-    if bundle is not None:
-        out["C4"] = c4(bundle)
-        out["C5"] = c5(bundle)
+def ended(bundle: Path, laws: dict[str, dict], held: dict) -> dict:
+    short: collections.Counter = collections.Counter()
+    open_ = 0
+    for row in table(Path(bundle), "laws"):
+        law = str(row["candidate_id"])
+        if law not in laws or B.TO_N in (held["held"].get(law) or {}):
+            continue
+        action = (row.get("decision") or {}).get("action")
+        if action in ("stop", "done"):
+            short[str(row.get("state_reason") or action)] += 1
+        else:
+            open_ += 1
+    read = sum(1 for law in laws if B.TO_N in (held["held"].get(law) or {}))
+    return {"laws": len(laws), "read": read, "ended_below": dict(short.most_common()), "open": open_,
+            "whole": read + sum(short.values()) >= len(laws)}
+
+
+def reading(bundle: Path) -> dict:
+    from tools import behaviour_reading as T
+    held, laws = T.opened(Path(bundle)), listed()
+    out = {"study": STUDY, "bundle": Path(bundle).name, "progress": ended(Path(bundle), laws, held)}
+    out.update(S1=s1(held, laws), S2=s2(held, laws), S3=s3(held, laws), S4=s4(held, laws), S5=s5(list(table(Path(bundle), "chains"))))
     return out
 
 
-def word(verdict: dict) -> str:
-    return {True: "holds", False: "fails", None: "scored"}[verdict.get("holds")]
+def word(verdict: dict, whole: bool = True) -> str:
+    found = {True: "holds", False: "fails", None: "scored"}[verdict.get("holds")]
+    return found if whole or found == "scored" else f"{found} so far"
+
+
+def lines(found: dict) -> list[str]:
+    at = found["progress"]
+    out = [f"{at['read']} of {at['laws']} laws read at N=65,536, {sum(at['ended_below'].values())} ended below it, {at['open']} still "
+           f"going" + ("" if at["whole"] else ": a progress reading, not judged")]
+    out += [f"  {count} ended: {why}" for why, count in at["ended_below"].items()]
+    out += [f"{bar} {word(found[bar], at['whole'])}: {found[bar]['read']}" for bar in BARS if bar in found]
+    out += [f"  {one['law'][:12]} from {one['start']}: {one['word']} at 4,096, {one['end']} at 65,536"
+            for one in found["S1"]["rule"]["exceptions"]]
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/study_194_reading.py: see docs/TOOLS.md")
-    parser.add_argument("--bundle", help="a study bundle's folder or its .tar.zst")
-    parser.add_argument("--dex", help="the study's dex: its folder or its .tar.zst")
+    parser.add_argument("bundle", help="a study bundle's folder or its .tar.zst")
     parser.add_argument("--json", help="write the reading as JSON here")
     args = parser.parse_args(argv)
-    found = reading(Path(args.bundle) if args.bundle else None, Path(args.dex) if args.dex else None)
+    found = reading(Path(args.bundle))
     if args.json:
         Path(args.json).write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
-    for bar in BARS:
-        if bar in found:
-            print(f"{bar} {word(found[bar])}: {found[bar]['read']}")
+    print("\n".join(lines(found)))
     return 0
 
 

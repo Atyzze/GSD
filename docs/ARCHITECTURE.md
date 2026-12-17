@@ -1979,12 +1979,23 @@ time recorded said so (`untimed`), and a line through their logarithms from 1,02
 measurement's `chain_mixing.chain_seconds`, kept a run in memory), where a run started again after a stop gave its last
 stretch or nothing, and one run two campaigns both hold is counted once. **The law's page draws one table**
 (`candidate.html`, `#sizeTable`; a block a whole seed and a block a start beside it from 1081 to 1090): a row a size,
-its columns N, progress, then one a start, the trend its last row. A start's cell (`startCell`) holds its time a seed,
+its columns N, the seeds of every start read (`seedsCell`), one a start, then progress (1092; progress stood second, with
+the count and a **+** of its own, at 1091), the trend its last row. A start's cell (`startCell`) holds its time a seed,
 the seeds read in brackets with any of its own under way, the memory it would hold alone, and a **+**: one more seed of
-that start. Progress (`rungProgress`) holds the seeds read, a **+** for one more seed of every start, and one bar a seed
-not yet read, named with its starts when it runs only some, its clock and bar moving every second (`pushTick`); the
-whole seed's time and memory are in its mouse-over. Under the table the time and the memory over N as two charts
+that start, to one size past the deepest the law ran whole or that start ran on its own seeds
+(`chosen_starts.not_run_below`). Progress (`rungProgress`) holds one bar a seed not yet read, named with its starts when
+it runs only some, its clock and bar moving every second (`pushTick`); the whole seed's time and memory are in its
+mouse-over. No press on the page asks for a seed of every start; `do: more_seeds` with no starts still does. Under the table the time and the memory over N as two charts
 (`sizesCharts`). The machine's other load is no longer read (`load_of` removed).
+**A study that lists its laws** (1092; `study_design.LISTED`, a campaign of kind `listed`): its laws are read from the
+file its design names (`listed.source`, each law's fingerprint and the list's hash checked), no proposer, all put in at
+the start. In group A each start climbs on its own certified seeds, as in the blind draw. `focus_plan.search.by_hand`
+(`focus.by_hand`) keeps the focus to what is pressed: no zone taken (`focus._chosen`), no class push
+(`class_pushes.keep`), no scout and no lucky hit (`scouts.plan_of`), no central law's reading (`central_work.tick`);
+presses run as ever. **The list of behaviours** (`operations/behaviour_list.py`, the controller's tick, every two
+minutes, flag `behaviour_list`) reads the listed campaign's rungs through `research/behaviours.py`: the Dex page's strip
+is then a step a size (laws read there, laws ended below it), with the words by size, the skip rule's calls and its wrong
+ones, and the classes under it (`behavioursBlock`). A listed law is a law of the dex the folder writes (`dex.own_part`).
 **A dex write keeps what it read** (1081, `operations/dex_kept.py`, `gsd-dex-kept-1`): each law's probes' first sizes,
 each run's evidence rows and each job's seconds, in `var/dex_kept/kept.json.gz` under the build and the science, so the
 next write reads only what changed (`dex.kept_by_the_last_write`; the manifest's `took.kept` says how much it spared). **What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign
@@ -2167,8 +2178,8 @@ drawn with the page's own styles in an SVG image and painted on a canvas). **Sin
 identity card (its long words on its name, for a pointer resting there), and the table is the **controls**, a panel of
 its own that folds (`#lawControls`): N, time a seed, its growth, memory a seed, its growth, seeds (read, queued, paused
 with their state saved), progress (a bar only for a seed evolving or probed now, at most three sharing the width, each
-with a clock of its time so far that ticks every second, `pushTick`) and one button. (1091 makes it one table with
-the starts', one **+** a place: "A start's time over N" above.) The picture button stands beside
+with a clock of its time so far that ticks every second, `pushTick`) and one button. (since 1091 one table with
+the starts': "A start's time over N" above.) The picture button stands beside
 the repro buttons and copies the PNG to the clipboard and saves it at once (`pictureLaw`; the clipboard takes a
 picture only on https or the machine itself). The legend gives each start its dimension and mean degree at the start,
 the random start its own draw for the law (`startGeometry`), ordered by dimension and then degree.

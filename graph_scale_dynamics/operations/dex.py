@@ -781,6 +781,8 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     laws: dict[str, dict] = {}
     specs: dict[str, dict] = {}
     own_codes: dict[str, tuple[str, str]] = {}
+    from graph_scale_dynamics.operations import behaviour_list
+    listed = set(behaviour_list.campaigns(repo))
     for row in T.law_rows(repo, campaigns, points):
         law, spec = str(row["candidate_id"]), _dict(row.get("spec"))
         if spec:
@@ -788,7 +790,7 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
         if row.get("graph") is not None and row.get("code"):
             own_codes.setdefault(law, (str(row["code"]), str(row.get("campaign_id"))))
         score = int(_dict(row.get("law_score")).get("score") or 0)
-        if score > 0 and spec:
+        if spec and (score > 0 or str(row.get("campaign_id")) in listed):
             entry = laws.setdefault(law, _entry(law, spec))
             _add_seen(entry, _seen(name, study, row.get("code"), score, row.get("top_n"), sha, row.get("campaign_id")))
     for record in study_seed.records(state):

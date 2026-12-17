@@ -63,8 +63,8 @@ def to_of(state: dict | None) -> int | None:
 
 
 def keep(state: dict) -> int:
-    from graph_scale_dynamics.operations import push, zoning
-    if not ((state.get(zoning.KEY) or {}).get("done")):
+    from graph_scale_dynamics.operations import focus, push, zoning
+    if focus.by_hand(state) or not ((state.get(zoning.KEY) or {}).get("done")):
         return 0
     kept = state.setdefault(KEY, {"contract": CONTRACT, "said": SAID, "classes": {}})
     added = 0

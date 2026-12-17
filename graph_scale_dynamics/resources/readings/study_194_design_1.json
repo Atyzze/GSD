@@ -1,0 +1,604 @@
+{
+ "contract": "gsd-study-design-1",
+ "study": "194",
+ "name": "study 194, the classes' finite-size study, on build 1086: no blind draw (its law budget 0) and no edge map (focus_plan.search.edges false); dex 193 in the import folder at the start, every law of it run again under the floor by its order to N=65,536; each class's central law pushed to 65,536 (class_push_to), and the 35 central laws of classes that read a line or another on some start pushed on to 262,144 (push_first); the healing of every central law read at 250, 2,500 and 25,000 sweeps",
+ "question": "The operator's question (2026-10-13): can simple local rules make a graph grow a real dimension, like space; which keep one they are given; and can the null map predict a law before it runs? Study 194 asks it inside the classes 193 found: whether each class's words hold from 1,024 to 65,536 and past, what N=1,024 says of the sizes above it on laws no rule was grown on, and whether a damaged start that eases at 2,500 sweeps restores given ten times longer or has stopped. It is read against 193's record (study_193_record.json, dex 193 of 2026-12-15T09:20:58Z) and its census (study_193_blind_census.json).",
+ "decided": {
+  "why_now": "the operator, 2026-12-15 13:41: \"agree with all recommendations, start building all the way up to 1090\", the plan of 1081 to 1090 (docs/agent/PLAN_1081.md) and its decisions 2 (194 is the classes' finite-size study, not a third blind draw), 4 (the twins' key defers, never holds), 5 (no directed graphs before 1090) and 7 (no edge map).",
+  "blind": "no blind draw: three blind draws (189, 192, 193) said that no law of the pool grows more than a line from empty or random; 193's 10,000 laws are its census (study_193_blind_census.json). The blind campaign stays in the design, empty (law_budget 0), so the tables keep their shape.",
+  "dex": "dex 193 of 2026-12-15T09:20:58Z in the import folder at the start, read in as recorded, every law of it run again on its record's seeds under the floor by its order (1077) to N=65,536 (dex.verify_to): each class's members to 65,536.",
+  "edges": "no edge map (focus_plan.search.edges false): a zone's search steps no coupling; 193 spent 20.7% of its hours on edges and two in three it read again at 16,384 moved.",
+  "push": "each class's central law to 65,536 (focus_plan.search.class_push_to), not to the N limit; the 35 central laws whose class reads a line or another on some start on to 262,144 (push_first): the words that 1,024 does not settle (study_193_low_n_reading.json).",
+  "healing": "the healing of the law's own space at 1,024, 4,096 and 16,384 on six seeds, and ten times longer (25,000 sweeps) at 1,024 and 4,096 on three: the register's two requirements of the central laws (1085).",
+  "early_gate": "the twins' key at 1,024 holds no law: decision 4, it defers (one law in 175 grew in 193's dex, G2).",
+  "seeds": "as 193: three seeds a size, six on a central law from 1,024 and on a pushed law from 4,096 (focus_plan.search.six).",
+  "when": "committed at 1086, started in the sandbox at 1088, on the host at the operator's go once 193 has run its push list and heal step."
+ },
+ "axes": {
+  "zero_temperature": "drawn",
+  "dense_cap": 32.0
+ },
+ "ladder": {
+  "base": [
+   64,
+   256,
+   1024,
+   4096
+  ],
+  "deep": [
+   16384,
+   65536
+  ],
+  "seeds": 3,
+  "budgets": [
+   [
+    64,
+    100000000000
+   ],
+   [
+    256,
+    180000000000
+   ],
+   [
+    1024,
+    900000000000
+   ],
+   [
+    4096,
+    1800000000000
+   ],
+   [
+    16384,
+    13000000000000
+   ],
+   [
+    65536,
+    24000000000000
+   ]
+  ],
+  "first_seed": 15
+ },
+ "law_budget": 0,
+ "starts": [
+  {
+   "name": "random",
+   "family": "random_at_drawn_degree"
+  },
+  {
+   "name": "square",
+   "family": "periodic_square_lattice"
+  },
+  {
+   "name": "triangular",
+   "family": "periodic_triangular_lattice"
+  },
+  {
+   "name": "cubic",
+   "family": "periodic_cubic_quotient"
+  },
+  {
+   "name": "bcc",
+   "family": "periodic_body_centred_cubic_lattice"
+  },
+  {
+   "name": "fcc",
+   "family": "periodic_face_centred_cubic_lattice"
+  },
+  {
+   "name": "tesseract",
+   "family": "periodic_tesseract_quotient"
+  }
+ ],
+ "engine": {
+  "every_chain": true,
+  "dimension_extends": true,
+  "let_through_rule": "gsd-let-through-1",
+  "let_through_from": 256,
+  "fact_sizes_in_a_row": 3,
+  "one_die": true,
+  "confirm_after": 100,
+  "known_result_after": 100,
+  "known_result_from": 256,
+  "kept_shape_park": true,
+  "steady_chain_gate": true,
+  "gate_shares": [
+   [
+    "cut",
+    1.0
+   ],
+   [
+    "disconnected",
+    0.1
+   ],
+   [
+    "empty",
+    0.1
+   ],
+   [
+    "kept_shape",
+    1.0
+   ],
+   [
+    "no_finite_dimension",
+    1.0
+   ],
+   [
+    "no_giant_component",
+    1.0
+   ],
+   [
+    "no_plateau",
+    1.0
+   ],
+   [
+    "no_reading",
+    1.0
+   ],
+   [
+    "no_second_rung",
+    1.0
+   ],
+   [
+    "no_steady_chain",
+    1.0
+   ],
+   [
+    "not_promising",
+    1.0
+   ],
+   [
+    "nothing_read",
+    0.1
+   ],
+   [
+    "reading_lost",
+    1.0
+   ],
+   [
+    "repeats_a_known_result",
+    1.0
+   ],
+   [
+    "starts_alike",
+    0.1
+   ],
+   [
+    "starts_apart_by_history",
+    1.0
+   ],
+   [
+    "starts_apart_twice",
+    1.0
+   ],
+   [
+    "starts_shape_unread",
+    1.0
+   ],
+   [
+    "too_dense",
+    0.1
+   ],
+   [
+    "unsettled",
+    1.0
+   ],
+   [
+    "unsettled_twice",
+    1.0
+   ]
+  ],
+  "cut_gate": true,
+  "nothing_read_piece_share": 0.9,
+  "longer_chain_budget_scale": 2.0,
+  "ledger_counts_priced": true,
+  "gate_from": [
+   [
+    "nothing_read",
+    16384
+   ]
+  ]
+ },
+ "limits": {
+  "mean_degree_cap_armed_from_n": 64,
+  "run_length_floor_from": 1024
+ },
+ "starts_reading": {
+  "hold_structure": true,
+  "lattice_chains_meet": false
+ },
+ "finds": true,
+ "terms_left_out": [
+  "ollivier_curvature"
+ ],
+ "search_seeds": [
+  5775059327074308812
+ ],
+ "groups": {
+  "A": 2,
+  "N": 1,
+  "D": 1
+ },
+ "focus": true,
+ "campaigns": [
+  {
+   "label": "laws free of N, drawn blind",
+   "kind": "blind",
+   "group": "A",
+   "grid": {
+    "local_moves": [
+     "toggle"
+    ],
+    "scales": [
+     "one"
+    ],
+    "magnitudes": {
+     "min": 0.005,
+     "max": 20.0,
+     "spacing": "log"
+    }
+   },
+   "draw_engine": {
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      0.1
+     ],
+     [
+      "empty",
+      0.1
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      0.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      0.1
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      0.1
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "gate_from": [
+     [
+      "nothing_read",
+      4096
+     ]
+    ],
+    "let_through_once": true
+   }
+  }
+ ],
+ "dex": {
+  "label": "dex 193 in the import folder at the start, read in as recorded; its laws run again on their record's own seeds to N=65,536 under the floor by its order and verified first",
+  "kind": "seed",
+  "group": "N",
+  "engine": {
+   "gate_from": [],
+   "gate_shares": [
+    [
+     "cut",
+     1.0
+    ],
+    [
+     "disconnected",
+     0.1
+    ],
+    [
+     "empty",
+     0.1
+    ],
+    [
+     "kept_shape",
+     1.0
+    ],
+    [
+     "no_finite_dimension",
+     1.0
+    ],
+    [
+     "no_giant_component",
+     1.0
+    ],
+    [
+     "no_plateau",
+     1.0
+    ],
+    [
+     "no_reading",
+     1.0
+    ],
+    [
+     "no_second_rung",
+     1.0
+    ],
+    [
+     "no_steady_chain",
+     1.0
+    ],
+    [
+     "not_promising",
+     1.0
+    ],
+    [
+     "nothing_read",
+     1.0
+    ],
+    [
+     "reading_lost",
+     1.0
+    ],
+    [
+     "repeats_a_known_result",
+     1.0
+    ],
+    [
+     "starts_alike",
+     1.0
+    ],
+    [
+     "starts_apart_by_history",
+     1.0
+    ],
+    [
+     "starts_apart_twice",
+     1.0
+    ],
+    [
+     "starts_shape_unread",
+     1.0
+    ],
+    [
+     "too_dense",
+     0.1
+    ],
+    [
+     "unsettled",
+     1.0
+    ],
+    [
+     "unsettled_twice",
+     1.0
+    ]
+   ]
+  },
+  "verified_first": true,
+  "verify_to": 65536
+ },
+ "dex_readings": {
+  "seeds_at_least": 3
+ },
+ "focus_plan": {
+  "search": {
+   "scheme": "916",
+   "second_n": 16384,
+   "second_seeds": 3,
+   "second_wait_hours": 6.0,
+   "second_keepers": true,
+   "second_at_once": 16,
+   "wait_hours": 2.0,
+   "confirm_to": 65536,
+   "surprise_to": 262144,
+   "push_share": 0.5,
+   "push_side_to": 65536,
+   "scout_to": 65536,
+   "hit_to": 262144,
+   "scouts_at_once": 16,
+   "known_first": [],
+   "six": {
+    "seeds": 6,
+    "central_from": 1024,
+    "pushed_from": 4096
+   },
+   "push_first": [
+    {
+     "law": "8d10c456469e",
+     "to": 262144
+    },
+    {
+     "law": "78e970cd67aa",
+     "to": 262144
+    },
+    {
+     "law": "499b3aa2be7e",
+     "to": 262144
+    },
+    {
+     "law": "67c26bfc7517",
+     "to": 262144
+    },
+    {
+     "law": "fdc563a72c98",
+     "to": 262144
+    },
+    {
+     "law": "c18cbba2e105",
+     "to": 262144
+    },
+    {
+     "law": "a114bee2cc31",
+     "to": 262144
+    },
+    {
+     "law": "9de2bfbc2ccf",
+     "to": 262144
+    },
+    {
+     "law": "ad9d710c885f",
+     "to": 262144
+    },
+    {
+     "law": "81adee1c11b6",
+     "to": 262144
+    },
+    {
+     "law": "02c582c1a423",
+     "to": 262144
+    },
+    {
+     "law": "7d3517abf7b8",
+     "to": 262144
+    },
+    {
+     "law": "26a3ee8888c2",
+     "to": 262144
+    },
+    {
+     "law": "9624489934b2",
+     "to": 262144
+    },
+    {
+     "law": "093da18862aa",
+     "to": 262144
+    },
+    {
+     "law": "4ff3cae9303a",
+     "to": 262144
+    },
+    {
+     "law": "5bdac8bece47",
+     "to": 262144
+    },
+    {
+     "law": "3dc6c017073d",
+     "to": 262144
+    },
+    {
+     "law": "57ca3d3c1083",
+     "to": 262144
+    },
+    {
+     "law": "baa24dc8e15c",
+     "to": 262144
+    },
+    {
+     "law": "8c17964c9d7a",
+     "to": 262144
+    },
+    {
+     "law": "281756d9bdb0",
+     "to": 262144
+    },
+    {
+     "law": "4ac8f0785c08",
+     "to": 262144
+    },
+    {
+     "law": "e1aec77b1718",
+     "to": 262144
+    },
+    {
+     "law": "28f7c98ed2f9",
+     "to": 262144
+    },
+    {
+     "law": "3d4edd55b4b2",
+     "to": 262144
+    },
+    {
+     "law": "a68b46a1ac8c",
+     "to": 262144
+    },
+    {
+     "law": "d1e544dc587d",
+     "to": 262144
+    },
+    {
+     "law": "e8e296d990c8",
+     "to": 262144
+    },
+    {
+     "law": "3c7b6bfc0d2e",
+     "to": 262144
+    },
+    {
+     "law": "2d87fd916fbd",
+     "to": 262144
+    },
+    {
+     "law": "a4b2777f7e66",
+     "to": 262144
+    },
+    {
+     "law": "aa94b67db33d",
+     "to": 262144
+    },
+    {
+     "law": "2296afd41f0c",
+     "to": 262144
+    },
+    {
+     "law": "f324e3197717",
+     "to": 262144
+    }
+   ],
+   "edges": false,
+   "class_push_to": 65536
+  }
+ }
+}

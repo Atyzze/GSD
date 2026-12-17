@@ -114,6 +114,12 @@ def test_a_press_of_every_start_is_a_whole_seed_with_the_key_it_had(folder):
     assert plain["did"] == "more_seeds" and plain["seeds"] == [4], "a press with no starts named is as before"
 
 
+def test_a_press_that_names_no_campaign_still_knows_the_study_s_starts(folder):
+    from graph_scale_dynamics.services.api import focus_route
+    repo, _home, law = folder
+    assert focus_route.act(repo, {"do": "more_seeds", "law": law, "n": 4096, "count": 1, "starts": ["fcc"]})["queued"] == 1
+
+
 def test_a_press_of_chosen_starts_is_refused_with_its_reason(folder):
     from graph_scale_dynamics.services.api import focus_route
     repo, home, law = folder
@@ -122,7 +128,7 @@ def test_a_press_of_chosen_starts_is_refused_with_its_reason(folder):
         focus_route.act(repo, dict(ask, n=4096, starts=["empty"]))
     with pytest.raises(ValueError, match="no start of this study is named honeycomb"):
         focus_route.act(repo, dict(ask, n=4096, starts=["honeycomb"]))
-    with pytest.raises(ValueError, match="N=4,096 has no whole seed of this law yet"):
+    with pytest.raises(ValueError, match="N=4,096 has no seed of random of this law yet"):
         focus_route.act(repo, dict(ask, n=16384, starts=["random"]))
     with pytest.raises(ValueError, match="one to 3 at a time"):
         focus_route.act(repo, dict(ask, n=4096, starts=["random"], count=4))
@@ -130,6 +136,22 @@ def test_a_press_of_chosen_starts_is_refused_with_its_reason(folder):
         focus_route.act(repo, dict(ask, n=16384))
     with pytest.raises(ValueError, match="is no rung of the ladder"):
         focus_route.act(repo, dict(ask, n=5000))
+
+
+def test_a_start_climbs_on_its_own_seeds_one_size_at_a_time_where_no_whole_seed_ran(folder):
+    from graph_scale_dynamics.services.api import focus_route
+    repo, home, law = folder
+    ask = {"do": "more_seeds", "law": law, "campaign": home, "count": 1}
+    first = focus_route.act(repo, dict(ask, n=4096, starts=["fcc"]))
+    with pytest.raises(ValueError, match="N=4,096 has no seed of random, fcc of this law yet"):
+        focus_route.act(repo, dict(ask, n=16384, starts=["fcc"]))
+    repo.conn.execute("UPDATE jobs SET status='done' WHERE campaign_id=? AND candidate_id=?", (first["campaign"], law))
+    up = focus_route.act(repo, dict(ask, n=16384, starts=["fcc"]))
+    assert (up["n"], up["queued"], up["starts"]) == (16384, 1, ["empty", "random", "fcc"])
+    with pytest.raises(ValueError, match="N=4,096 has no seed of random, bcc of this law yet"):
+        focus_route.act(repo, dict(ask, n=16384, starts=["bcc"]))
+    with pytest.raises(ValueError, match="N=16,384 has no seed of random, fcc of this law yet"):
+        focus_route.act(repo, dict(ask, n=65536, starts=["fcc"]))
 
 
 def test_one_seed_of_every_start_goes_one_size_past_the_deepest_the_law_ran_whole(folder):

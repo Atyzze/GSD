@@ -1,18 +1,17 @@
 {
  "contract": "gsd-study-design-1",
  "study": "194",
- "name": "study 194, the classes' finite-size study, on build 1086: no blind draw (its law budget 0) and no edge map (focus_plan.search.edges false); dex 193 in the import folder at the start, every law of it run again under the floor by its order to N=65,536; each class's central law pushed to 65,536 (class_push_to), and the 35 central laws of classes that read a line or another on some start pushed on to 262,144 (push_first); the healing of every central law read at 250, 2,500 and 25,000 sweeps",
- "question": "The operator's question (2026-10-13): can simple local rules make a graph grow a real dimension, like space; which keep one they are given; and can the null map predict a law before it runs? Study 194 asks it inside the classes 193 found: whether each class's words hold from 1,024 to 65,536 and past, what N=1,024 says of the sizes above it on laws no rule was grown on, and whether a damaged start that eases at 2,500 sweeps restores given ten times longer or has stopped. It is read against 193's record (study_193_record.json, dex 193 of 2026-12-15T09:20:58Z) and its census (study_193_blind_census.json).",
+ "name": "study 194, the list of behaviours and the skip rule, on build 1092: 429 laws the design lists, each run from its eight starts on three new seeds to N=65,536 under the floor, every gate recording and none holding; the focus takes no zone, pushes no law and reads no central law (focus_plan.search.by_hand)",
+ "question": "What does a start of a law become, and can it be said before the large sizes run? Study 194 lists what every start of its laws becomes from N=64 to 65,536, and judges, on laws no rule was found or checked on, whether the word a start has at 1,024 and 4,096 is its word at 65,536 (the operator, 2026-12-16 10:36: \"to optimally classify/index/identify all the observed behavior and to see if we can find anything reliable to help predict higher N behavior faster/earlier\").",
  "decided": {
-  "why_now": "the operator, 2026-12-15 13:41: \"agree with all recommendations, start building all the way up to 1090\", the plan of 1081 to 1090 (docs/agent/PLAN_1081.md) and its decisions 2 (194 is the classes' finite-size study, not a third blind draw), 4 (the twins' key defers, never holds), 5 (no directed graphs before 1090) and 7 (no edge map).",
-  "blind": "no blind draw: three blind draws (189, 192, 193) said that no law of the pool grows more than a line from empty or random; 193's 10,000 laws are its census (study_193_blind_census.json). The blind campaign stays in the design, empty (law_budget 0), so the tables keep their shape.",
-  "dex": "dex 193 of 2026-12-15T09:20:58Z in the import folder at the start, read in as recorded, every law of it run again on its record's seeds under the floor by its order (1077) to N=65,536 (dex.verify_to): each class's members to 65,536.",
-  "edges": "no edge map (focus_plan.search.edges false): a zone's search steps no coupling; 193 spent 20.7% of its hours on edges and two in three it read again at 16,384 moved.",
-  "push": "each class's central law to 65,536 (focus_plan.search.class_push_to), not to the N limit; the 35 central laws whose class reads a line or another on some start on to 262,144 (push_first): the words that 1,024 does not settle (study_193_low_n_reading.json).",
-  "healing": "the healing of the law's own space at 1,024, 4,096 and 16,384 on six seeds, and ten times longer (25,000 sweeps) at 1,024 and 4,096 on three: the register's two requirements of the central laws (1085).",
-  "early_gate": "the twins' key at 1,024 holds no law: decision 4, it defers (one law in 175 grew in 193's dex, G2).",
-  "seeds": "as 193: three seeds a size, six on a central law from 1,024 and on a pushed law from 4,096 (focus_plan.search.six).",
-  "when": "committed at 1086, started in the sandbox at 1088, on the host at the operator's go once 193 has run its push list and heal step."
+  "why_now": "the operator, 2026-12-16 10:36: \"I think it's time to abandon study 193\", and 12:18, to the proposal of 1091's reply (193 closed on its dex of 2026-12-16T09:14:54Z; 194 the list of behaviours and a fair test of the skip rule, no healing, no automatic push past 65,536, the rule fixed before it runs): \"yes\".",
+  "laws": "200 drawn by hash from 193's blind draw of 10,000; at most three of each of the classes of eight words that draw read at 1,024 (150); at most three of each class the dex's laws read at 4,096 (79); none of the 309 laws read at 65,536 in 193 or in what it imported (study_194_laws.json, tools/behaviour_reading.py choose).",
+  "seeds": "three a size, 18 to 20, which no study has used: a class seen once at 1,024 is read again on new seeds.",
+  "gates": "every gate records its verdict and holds no law (gate_shares at 1 from the first size that acts); each start climbs on its own certified seeds, as in the blind draw (group A).",
+  "healing": "none: it took 140 of 193's 625 worker hours and says nothing of larger sizes (build 1091's notes).",
+  "push": "none by itself: no class push, no scout, no lucky hit pushed on; a press on a law's page runs first, as ever.",
+  "dex": "none read in: the import folder stays empty; the laws of the list are the laws of the dex this study writes.",
+  "when": "committed at 1092, started in the sandbox the same build, on the host when the operator starts it; 193 may be stopped first."
  },
  "axes": {
   "zero_temperature": "drawn",
@@ -56,9 +55,9 @@
     24000000000000
    ]
   ],
-  "first_seed": 15
+  "first_seed": 18
  },
- "law_budget": 0,
+ "law_budget": 429,
  "starts": [
   {
    "name": "random",
@@ -221,23 +220,11 @@
  "focus": true,
  "campaigns": [
   {
-   "label": "laws free of N, drawn blind",
-   "kind": "blind",
+   "label": "the 429 laws of the list, each to N=65,536",
+   "kind": "listed",
    "group": "A",
-   "grid": {
-    "local_moves": [
-     "toggle"
-    ],
-    "scales": [
-     "one"
-    ],
-    "magnitudes": {
-     "min": 0.005,
-     "max": 20.0,
-     "spacing": "log"
-    }
-   },
    "draw_engine": {
+    "gate_from": [],
     "gate_shares": [
      [
       "cut",
@@ -245,11 +232,11 @@
      ],
      [
       "disconnected",
-      0.1
+      1.0
      ],
      [
       "empty",
-      0.1
+      1.0
      ],
      [
       "kept_shape",
@@ -285,7 +272,7 @@
      ],
      [
       "nothing_read",
-      0.0
+      1.0
      ],
      [
       "reading_lost",
@@ -297,7 +284,7 @@
      ],
      [
       "starts_alike",
-      0.1
+      1.0
      ],
      [
       "starts_apart_by_history",
@@ -313,7 +300,7 @@
      ],
      [
       "too_dense",
-      0.1
+      1.0
      ],
      [
       "unsettled",
@@ -324,281 +311,26 @@
       1.0
      ]
     ],
-    "gate_from": [
-     [
-      "nothing_read",
-      4096
-     ]
-    ],
-    "let_through_once": true
+    "let_through_once": false
    }
   }
  ],
- "dex": {
-  "label": "dex 193 in the import folder at the start, read in as recorded; its laws run again on their record's own seeds to N=65,536 under the floor by its order and verified first",
-  "kind": "seed",
-  "group": "N",
-  "engine": {
-   "gate_from": [],
-   "gate_shares": [
-    [
-     "cut",
-     1.0
-    ],
-    [
-     "disconnected",
-     0.1
-    ],
-    [
-     "empty",
-     0.1
-    ],
-    [
-     "kept_shape",
-     1.0
-    ],
-    [
-     "no_finite_dimension",
-     1.0
-    ],
-    [
-     "no_giant_component",
-     1.0
-    ],
-    [
-     "no_plateau",
-     1.0
-    ],
-    [
-     "no_reading",
-     1.0
-    ],
-    [
-     "no_second_rung",
-     1.0
-    ],
-    [
-     "no_steady_chain",
-     1.0
-    ],
-    [
-     "not_promising",
-     1.0
-    ],
-    [
-     "nothing_read",
-     1.0
-    ],
-    [
-     "reading_lost",
-     1.0
-    ],
-    [
-     "repeats_a_known_result",
-     1.0
-    ],
-    [
-     "starts_alike",
-     1.0
-    ],
-    [
-     "starts_apart_by_history",
-     1.0
-    ],
-    [
-     "starts_apart_twice",
-     1.0
-    ],
-    [
-     "starts_shape_unread",
-     1.0
-    ],
-    [
-     "too_dense",
-     0.1
-    ],
-    [
-     "unsettled",
-     1.0
-    ],
-    [
-     "unsettled_twice",
-     1.0
-    ]
-   ]
-  },
-  "verified_first": true,
-  "verify_to": 65536
- },
  "dex_readings": {
   "seeds_at_least": 3
  },
  "focus_plan": {
   "search": {
    "scheme": "916",
+   "by_hand": true,
+   "edges": false,
    "second_n": 16384,
    "second_seeds": 3,
-   "second_wait_hours": 6.0,
-   "second_keepers": true,
-   "second_at_once": 16,
-   "wait_hours": 2.0,
-   "confirm_to": 65536,
-   "surprise_to": 262144,
-   "push_share": 0.5,
-   "push_side_to": 65536,
-   "scout_to": 65536,
-   "hit_to": 262144,
-   "scouts_at_once": 16,
-   "known_first": [],
-   "six": {
-    "seeds": 6,
-    "central_from": 1024,
-    "pushed_from": 4096
-   },
-   "push_first": [
-    {
-     "law": "8d10c456469e",
-     "to": 262144
-    },
-    {
-     "law": "78e970cd67aa",
-     "to": 262144
-    },
-    {
-     "law": "499b3aa2be7e",
-     "to": 262144
-    },
-    {
-     "law": "67c26bfc7517",
-     "to": 262144
-    },
-    {
-     "law": "fdc563a72c98",
-     "to": 262144
-    },
-    {
-     "law": "c18cbba2e105",
-     "to": 262144
-    },
-    {
-     "law": "a114bee2cc31",
-     "to": 262144
-    },
-    {
-     "law": "9de2bfbc2ccf",
-     "to": 262144
-    },
-    {
-     "law": "ad9d710c885f",
-     "to": 262144
-    },
-    {
-     "law": "81adee1c11b6",
-     "to": 262144
-    },
-    {
-     "law": "02c582c1a423",
-     "to": 262144
-    },
-    {
-     "law": "7d3517abf7b8",
-     "to": 262144
-    },
-    {
-     "law": "26a3ee8888c2",
-     "to": 262144
-    },
-    {
-     "law": "9624489934b2",
-     "to": 262144
-    },
-    {
-     "law": "093da18862aa",
-     "to": 262144
-    },
-    {
-     "law": "4ff3cae9303a",
-     "to": 262144
-    },
-    {
-     "law": "5bdac8bece47",
-     "to": 262144
-    },
-    {
-     "law": "3dc6c017073d",
-     "to": 262144
-    },
-    {
-     "law": "57ca3d3c1083",
-     "to": 262144
-    },
-    {
-     "law": "baa24dc8e15c",
-     "to": 262144
-    },
-    {
-     "law": "8c17964c9d7a",
-     "to": 262144
-    },
-    {
-     "law": "281756d9bdb0",
-     "to": 262144
-    },
-    {
-     "law": "4ac8f0785c08",
-     "to": 262144
-    },
-    {
-     "law": "e1aec77b1718",
-     "to": 262144
-    },
-    {
-     "law": "28f7c98ed2f9",
-     "to": 262144
-    },
-    {
-     "law": "3d4edd55b4b2",
-     "to": 262144
-    },
-    {
-     "law": "a68b46a1ac8c",
-     "to": 262144
-    },
-    {
-     "law": "d1e544dc587d",
-     "to": 262144
-    },
-    {
-     "law": "e8e296d990c8",
-     "to": 262144
-    },
-    {
-     "law": "3c7b6bfc0d2e",
-     "to": 262144
-    },
-    {
-     "law": "2d87fd916fbd",
-     "to": 262144
-    },
-    {
-     "law": "a4b2777f7e66",
-     "to": 262144
-    },
-    {
-     "law": "aa94b67db33d",
-     "to": 262144
-    },
-    {
-     "law": "2296afd41f0c",
-     "to": 262144
-    },
-    {
-     "law": "f324e3197717",
-     "to": 262144
-    }
-   ],
-   "edges": false,
-   "class_push_to": 65536
+   "known_first": []
   }
+ },
+ "listed": {
+  "source": "graph_scale_dynamics/resources/readings/study_194_laws.json",
+  "laws": 429,
+  "laws_sha256": "bada828491a596063bb5c564a9675f16a208ce5f3acc2983239cf28a2df0ced8"
  }
 }

@@ -23,8 +23,8 @@ _LAST: dict[str, float] = {}
 
 
 def plan_of(state: dict | None) -> dict | None:
-    from graph_scale_dynamics.operations import dex_groups, zone_search
-    second = dex_groups.second_plan(state)
+    from graph_scale_dynamics.operations import dex_groups, focus, zone_search
+    second = None if focus.by_hand(state) else dex_groups.second_plan(state)
     if second is None:
         return None
     return {"second": second, "up_n": int(second["n"]),
