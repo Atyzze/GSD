@@ -21,6 +21,13 @@ from graph_scale_dynamics.db.repo_shared import (
 RUNAWAY_REQUEUE_SECONDS = 30
 
 
+
+FLOOR_FROM_SQL = "(j.spec_json::jsonb #>> '{execution,one_shot,run_length_floor_from}')::int"
+SMALLER_SIZES_ENDED = (
+    "NOT EXISTS (SELECT 1 FROM jobs s WHERE s.campaign_id=j.campaign_id AND s.candidate_id=j.candidate_id "
+    f"AND s.kind=j.kind AND s.n<j.n AND s.n>=COALESCE({FLOOR_FROM_SQL},j.n) AND s.status IN ('queued','leased'))"
+)
+
 class JobStore:
     def insert_job(self, **f) -> bool:
         now = utc_now()
@@ -62,7 +69,8 @@ class JobStore:
         clauses = ["j.status='queued'", f"j.kind IN ({marks})", "c.status='active'",
                    "c.workers_target IS DISTINCT FROM 0",
                    runnable_candidate_sql("cc.state"),
-                   "(j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?)"]
+                   "(j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?)",
+                   SMALLER_SIZES_ENDED]
         params: list = list(kinds) + list(TERMINAL_STATES) + [now]
         if max_n is not None:
             clauses.append("j.n <= ?")

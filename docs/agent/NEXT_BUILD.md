@@ -1,30 +1,30 @@
-# The next build is 1077
+# The next build is 1078
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1077, R3 and the operator's word on R1's floor
+## Where to begin: 1078, the compute of the classes' edges
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1076, first" and "In five minutes"), this page,
-**`docs/agent/PLAN_1074.md` whole**, `docs/build_notes/BUILD1068_NOTES.md` to `BUILD1076_NOTES.md`,
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1077, first" and "In five minutes"), this page,
+**`docs/agent/PLAN_1074.md` whole**, `docs/build_notes/BUILD1068_NOTES.md` to `BUILD1077_NOTES.md`,
 `docs/agent/STUDY_193_DESIGN.md`, `docs/LESSONS.md` ("From the session of 1068 to 1073"), and `CLAUDE.md`'s rules for
 a shared repository. **Start from `main`, or the newest `build-<N>` branch while its pull requests stand open**: an
 archive lacks what `main` holds.
 
-**What is running** (the host as of 2026-12-13 11:08 Amsterdam): study 193 on 1073, its first bundle of 09:39Z read
-at 1076 (`docs/build_notes/BUILD1076_NOTES.md`: R1 and R6 fail, R2, R3 and R7 hold, a progress reading at 1,897 of
-10,000 blind laws). 1074 to 1076 change nothing it runs or records, and are applied in one restart.
+**What is running** (the host as of 2026-12-13 14:31 Amsterdam): study 193 on 1073, its first bundle read at 1076.
+1077 changes what it runs (a size waits for its smaller sizes in its campaign) once applied with a restart.
 
-**1077** schedules R3's missing doublings, as 193's criterion names it (`study_193_criterion.json`, R3: "R3's missing
-doublings are scheduled at 1077"), and reads R3's two groups with their coverage on the next bundle. **R1's floor
-waits for the operator** (1076's notes, "What the operator does"): if they say so, its own misses are mended, the 66
-runs that passed below a floor already recorded in their campaign and the 112 of the push whose ladder ran every size
-at once (`scheduling/run_length_floor.py`, `floor_now`), checked first with the PostgreSQL tests that drive a floor
-(1022) and started once in the sandbox; the 868 chains that never passed their certificate are named in R1's reading
-and left to the floor's rule. **192 closed** once its last bundle is in hand (its last pair read by its committed
-readers, its numbers put to the operator to lock in one committed file); R4 reads it too. The dex's gates are read on
-each bundle by `tools/early_gate.py <bundle> <its dex> --leave-out <dex 192>` (G1 to G4, the twin patterns).
+**1078** reads where the edges of the classes' ranges spend their compute and what they buy, on 193's bundles: the
+first bundle's engine hours were 40% edges (24% at 16,384), and of 105 edges read again at 16,384, 36 held where
+4,096 put them and 69 moved. It says, each with the compute it saves and what it loses: the edges searched at 16,384
+alone, fewer edges, or no edge map and one law kept for each class; and it reads how each start's readings move as a
+coefficient is stepped (the operator, 2026-12-13 14:31: "the reading itself moving/responding to the readout is its own
+kind of result to watch for no? maybe we can dynamically steer it then instead of it just dissapearing?"). A cut is
+made only where it saves about a quarter of the compute or more (the operator, 13:44). The pages say "a class's range
+in a term set" where they said "zone" (14:31: "'zone' is ... urgh, too generic, the classes make sense"). The dex's gates
+and R1 are read on each bundle: `tools/early_gate.py <bundle> <its dex> --leave-out <dex 192>`,
+`tools/study_193_reading.py <bundle> --before <dex 192>`.
 
 ## The plan from 1074
 
@@ -35,9 +35,9 @@ each bundle by `tools/early_gate.py <bundle> <its dex> --leave-out <dex 192>` (G
 | 1074 | the dex's gates committed for 193 before it is read; the report pointer's race; the power line a status | made |
 | 1075 | the Dex page's strip, the phases folded under it, named as steps; the Explorer kept | made |
 | 1076 | 193's first bundle read, R1 first; the dex's gates committed again and read; `/api/focus` made small on its focus | made (192's close waits for its last bundle) |
-| 1077 | R3: the missing doublings scheduled, as 193's criterion names it | R3's two groups with their coverage |
-| 1078 | healing told; R2 to R7 | the size trend told or said undecided |
-| 1079 | 194's design from 193's result | committed, not started |
+| 1077 | the floor by its order: a size waits for its smaller sizes in its campaign, a run reads its floor at its start, R1 says why | made |
+| 1078 | the compute of the classes' edges: a cut of a quarter or none; a reading that moves as a coefficient is stepped, watched | the options read on 193's bundles, each with its saving |
+| 1079 | progress and times per law, start and seed, projected over N; 194's design from 193's result | the law's page with every seed and start; 194 committed, not started |
 | 1080 | the handover, with a consolidation | a context with only the repository can start |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only

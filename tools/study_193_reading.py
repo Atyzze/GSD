@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-CONTRACT = "gsd-study-193-reading-3"
+CONTRACT = "gsd-study-193-reading-4"
 STUDY = "193"
 CRITERION = "graph_scale_dynamics/resources/readings/study_193_criterion.json"
 DENSITY = "graph_scale_dynamics/resources/readings/study_192_density_criterion.json"
@@ -39,7 +39,13 @@ def _pct(share: float) -> str:
 
 
 CHAIN_KEPT = ("candidate_id", "n", "chain", "seed", "moves", "ran", "ended_at_cap", "seed_ended", "final_edges",
-              "final_mean_degree", "certified", "held_back")
+              "final_mean_degree", "certified", "held_back", "campaign_id", "recorded_utc", "floor", "under_its_floor")
+SPLIT = ("never passed", "later elsewhere", "later in its campaign", "missed")
+SPLIT_WORDS = {"never passed": "never passed its certificate and ended at its ceiling, where the floor is not asked",
+               "later elsewhere": "passed before the longer run of the smaller size was recorded, in another campaign",
+               "later in its campaign": "passed before the longer run of the smaller size was recorded, in its own "
+                                        "campaign",
+               "missed": "passed after the longer run of the smaller size was recorded: the floor's own miss"}
 
 
 def rows(root: Path, name: str, keep: tuple[str, ...] | None = None):
@@ -59,6 +65,7 @@ def a_node(row: dict) -> float | None:
 
 def r1(chains: list[dict]) -> dict:
     most: dict[tuple, dict[int, float]] = collections.defaultdict(dict)
+    longest: dict[tuple, dict[int, dict]] = collections.defaultdict(dict)
     least: dict[tuple, dict[int, float]] = collections.defaultdict(dict)
     by_rule = 0
     for row in chains:
@@ -66,7 +73,8 @@ def r1(chains: list[dict]) -> dict:
         if moves is None or n < FLOOR_FROM or row.get("ended_at_cap"):
             continue
         key = (str(row["candidate_id"]), str(row["chain"]))
-        most[key][n] = max(moves, most[key].get(n, 0.0))
+        if moves > most[key].get(n, 0.0):
+            most[key][n], longest[key][n] = moves, row
         if str(row.get("seed_ended")) in ENDS_BY_ITS_RULE:
             by_rule += 1
             continue
@@ -84,7 +92,40 @@ def r1(chains: list[dict]) -> dict:
         return _judge(None, "no law ran two sizes from 1,024 yet")
     said = (f"{len(under):,} of {steps:,} sizes of a law and start from 1,024 ran a chain fewer moves a node than a "
             f"smaller size of it ({by_rule:,} chains ended by their budget or frozen, as the floor allows, left out)")
-    return dict(_judge(not under, said), under=sorted(under, key=lambda u: u["floor"] - u["moves_a_node"])[-10:])
+    split = split_under(chains, most, longest)
+    return dict(_judge(not under, said), under=sorted(under, key=lambda u: u["floor"] - u["moves_a_node"])[-10:],
+                split=split, split_said=split_words(split))
+
+
+def why_under(row: dict, floor_row: dict) -> str:
+    if not row.get("certified"):
+        return SPLIT[0]
+    if str(floor_row.get("recorded_utc") or "") > str(row.get("recorded_utc") or ""):
+        return SPLIT[2] if str(floor_row.get("campaign_id")) == str(row.get("campaign_id")) else SPLIT[1]
+    return SPLIT[3]
+
+
+def split_under(chains: list[dict], most: dict, longest: dict) -> dict:
+    found = {why: 0 for why in SPLIT}
+    for row in chains:
+        moves, n = a_node(row), int(row.get("n") or 0)
+        if moves is None or n < FLOOR_FROM or row.get("ended_at_cap") or str(row.get("seed_ended")) in ENDS_BY_ITS_RULE:
+            continue
+        key = (str(row["candidate_id"]), str(row["chain"]))
+        smaller = {size: value for size, value in most.get(key, {}).items() if size < n}
+        if not smaller or moves >= max(smaller.values()):
+            continue
+        floor_row = longest[key][max(smaller, key=smaller.get)]
+        found[why_under(row, floor_row)] += 1
+    return found
+
+
+def split_words(split: dict) -> str:
+    total = sum(split.values())
+    if not total:
+        return "no chain under its floor"
+    return f"of the {total:,} chains under the floor: " + "; ".join(
+        f"{count:,} {SPLIT_WORDS[why]}" for why, count in split.items() if count)
 
 
 def r2(chains: list[dict]) -> dict:
@@ -329,6 +370,8 @@ def main(argv: list[str] | None = None) -> int:
         verdict = found["predictions"][name]
         word = {True: "holds", False: "fails", None: "not yet"}[verdict["holds"]] if found["judged"] else "read"
         print(f"{name} {word}: {verdict['read']}")
+        if verdict.get("split_said"):
+            print(f"   {verdict['split_said']}")
     return 0
 
 

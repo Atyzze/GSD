@@ -86,6 +86,13 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     cap = max(1, int(one_shot["max_sweeps_multiplier"]))
     required = max(1, int(one_shot["required_consecutive_passes"]))
     floor = max(1, int(one_shot.get("min_sweeps_multiplier") or 1))
+    read_floors: list[dict] = []
+    if floor_now is not None:
+        asked = floor_now() or {}
+        read_floors.append({"chunk": 0, "multiplier": None, "floor": asked.get("floor"),
+                            "waiting": int(asked.get("waiting") or 0)})
+        if isinstance(asked.get("floor"), int) and int(asked["floor"]) > floor:
+            floor = int(asked["floor"])
     budget = int(one_shot["work_budget"])
     weights = work_weights(one_shot)
     weights_in_order = [weights[name] for name in WORK_PARTS]
@@ -101,7 +108,6 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     t0 = clock()
     spent_seconds, attempts_before = 0.0, 0
     multiplier = max(1, min(cap, int(initial_multiplier)))
-    read_floors: list[dict] = []
     checkpoint = None
     history: list[dict] = []
     consecutive = 0
@@ -233,7 +239,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                                 "waiting": int(asked.get("waiting") or 0)})
             if isinstance(asked.get("floor"), int) and int(asked["floor"]) > floor:
                 floor = int(asked["floor"])
-                cap = max(cap, floor)
+            cap = max(cap, floor)
             waits = int(asked.get("waiting") or 0) > 0
         if consecutive >= required and multiplier >= floor and not waits:
             terminal_reason = "completed"
