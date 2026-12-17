@@ -14,19 +14,21 @@ TIMELINE = [
 ]
 CENTRAL = {"at": "2026-12-12T22:00:00Z", "laws": 70, "owed": 120, "under_way": 6, "waits": 3,
            "held_laws": {"healing of the law's own space": 45}}
-WRITTEN = {"utc": "2026-12-12T20:50:22Z", "counts": {"laws": 614}}
 
 
-def test_the_strip_runs_from_the_import_to_the_dex_written_in_the_register_s_order():
-    found = dex_strip.of(TIMELINE, central=CENTRAL, written=WRITTEN)
+def test_the_strip_runs_from_the_import_to_the_last_requirement_of_central_laws_in_the_register_s_order():
+    found = dex_strip.of(TIMELINE, central=CENTRAL)
     assert [one["step"] for one in found["steps"]] == [one["step"] for one in R.steps()]
-    assert [one["step"] for one in found["steps"]][:5] == ["import", "re-run", "classify", "bounds", "push"]
-    assert found["steps"][-1]["step"] == "dex written" and found["steps"][-1]["state"] == "done"
+    assert [one["step"] for one in found["steps"]] == ["import", "re-run", "classify", "bounds", "push", "heal",
+                                                       "heal longer"], "1085: the healing ten times longer, a step"
+    assert found["steps"][-1]["kind"] == "central"
     assert found["current"] == "classify"
-    assert set(found["now"]) == {"classify", "heal"}
+    assert set(found["now"]) == {"classify", "heal", "heal longer"}
     classify = found["steps"][2]
     assert (classify["done"], classify["of"], classify["left_seconds"]) == (40, 100, 3600.0)
     heal = next(one for one in found["steps"] if one["kind"] == "central")
+    longer = found["steps"][-1]
+    assert longer["sizes"] == [1024, 4096] and longer["seeds"] == 3 and longer["of"] == 70
     assert (heal["done"], heal["of"], heal["state"], heal["unit"]) == (45, 70, "under way", "central laws")
     assert heal["what"].startswith("healing of the law's own space: a law's own end state")
     assert heal["sizes"] == [1024, 4096, 16384]
@@ -41,15 +43,25 @@ def test_a_second_requirement_of_central_laws_is_a_step_with_no_page_edit():
     register["entries"].append(second)
     found = dex_strip.of(TIMELINE, register=register, central=dict(CENTRAL, held_laws={"a second requirement": 70}))
     names = [one["step"] for one in found["steps"]]
-    assert names == ["import", "re-run", "classify", "bounds", "push", "heal", "hold", "dex written"]
-    hold = found["steps"][6]
+    assert names == ["import", "re-run", "classify", "bounds", "push", "heal", "heal longer", "hold"]
+    hold = found["steps"][7]
     assert (hold["key"], hold["done"], hold["state"]) == ("a second requirement", 70, "done")
 
 
 def test_a_strip_before_anything_is_read_in_says_not_begun():
-    found = dex_strip.of([], central={}, written={})
+    found = dex_strip.of([], central={})
     assert all(one["state"] == "not begun" for one in found["steps"])
     assert found["current"] == "import" and found["now"] == []
+
+
+def test_the_writing_of_the_dex_is_no_step_of_the_strip():
+    found = dex_strip.of(TIMELINE, central=CENTRAL)
+    assert all(one["kind"] in ("phase", "central") for one in found["steps"])
+    assert not any("written" in one["step"] for one in found["steps"])
+    done = dex_strip.of([dict(phase, state="done", share=1.0) for phase in TIMELINE],
+                        central=dict(CENTRAL, held_laws={"healing of the law's own space": 70,
+                                                         "healing of the law's own space, ten times longer": 70}))
+    assert done["current"] is None and done["now"] == []
 
 
 def test_the_phases_are_named_as_the_strip_names_its_steps_and_keep_their_stored_keys():

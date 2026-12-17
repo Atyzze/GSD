@@ -73,7 +73,6 @@ def counts(series, batch_counts) -> dict:
 
 
 RUNG_CONTRACT = "gsd-certificate-known-answers-2"
-RUNG_CHAIN_NAMES = (CL.FROM_EMPTY, CL.GIVEN, "c2", "c3", "c4", "c5", "c6", "c7")
 
 
 def own_count_of(series) -> float | None:

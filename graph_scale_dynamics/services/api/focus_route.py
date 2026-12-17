@@ -63,7 +63,7 @@ def workers_of(repo) -> int | None:
 
 
 def answer(repo) -> dict:
-    from graph_scale_dynamics.operations import imports, run_on, zone_live
+    from graph_scale_dynamics.operations import imports, run_on, zone_live, zone_search
     from graph_scale_dynamics.scheduling import work_groups
     state = focus.load(repo)
     synced = sync_of(repo, state)
@@ -73,9 +73,9 @@ def answer(repo) -> dict:
             "workload": work_groups.reading(repo), "defaults": focus.settings_of(focus.plan()),
             "run_on": run_on.reading(repo), "run_on_lists": run_on.lists(focus.studies(repo)),
             "imports": dict(imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
-                            level=read_in_level(state), workers=workers_of(repo), in_hand=in_hand_of(repo, state),
+                            level=read_in_level(state), check=zone_search.planned(state, "check", None), workers=workers_of(repo), in_hand=in_hand_of(repo, state),
                             ratios=run_ratios_of(repo, state)),
-            "sync": synced, "strip": strip_of(repo, synced), "groups": groups_of(state), "push": push_of(state)}
+            "sync": synced, "strip": strip_of(repo, synced, state), "behaviours": behaviours_of(repo), "groups": groups_of(state), "push": push_of(state)}
 
 
 def slim_answer(repo) -> dict:
@@ -91,11 +91,18 @@ def fold_of(repo, query: dict) -> dict:
     return focus_folds.fold(answer(repo), name)
 
 
-def strip_of(repo, synced) -> dict | None:
-    from graph_scale_dynamics.operations import central_work, dex, dex_strip
+def behaviours_of(repo) -> dict | None:
+    from graph_scale_dynamics.operations import behaviour_list
+    return behaviour_list.said(repo)
+
+
+def strip_of(repo, synced, state=None) -> dict | None:
+    from graph_scale_dynamics.operations import behaviour_list, central_work, dex_strip
     try:
-        return dex_strip.of((synced or {}).get("timeline") if isinstance(synced, dict) else None,
-                            central=central_work.said(repo), written=dex.written(repo), writing=dex.writing_now(repo))
+        timeline = (synced or {}).get("timeline") if isinstance(synced, dict) else None
+        if focus.by_hand(state):
+            return behaviour_list.strip(behaviour_list.said(repo), timeline, ((synced or {}).get("eta") or {}).get("list_share"))
+        return dex_strip.of(timeline, central=central_work.said(repo))
     except Exception as exc:  # noqa: BLE001
         return {"error": f"{type(exc).__name__}: {exc}"[:300]}
 
@@ -177,6 +184,9 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
             found = register.verify_again(repo, state)
             focus.save(repo, state)
             return {"ok": True, "did": do, "verify_again": found}
+    if do == "bring_back":
+        from graph_scale_dynamics.operations import retired
+        return {"ok": True, "did": do, **retired.pressed(repo, body.get("laws"), import_folder())}
     if do == "dex":
         root = folder_root()
         if root is None:
@@ -194,7 +204,16 @@ def top(repo) -> dict:
     from graph_scale_dynamics.operations import push, register
     state = focus.load(repo)
     return dict(push.reading(repo, state), focus=state is not None,
-                register=register.named_now(register.top_of(repo), state), classes=classes_of(repo))
+                register=register.with_progress(register.named_now(register.top_of(repo), state), state),
+                again=run_again_of(repo, state), classes=classes_of(repo))
+
+
+def run_again_of(repo, state) -> dict | None:
+    if not focus.by_hand(state):
+        return None
+    synced = sync_of(repo, state) or {}
+    return {"laws": ((synced.get("phases") or [{}])[0]).get("of"), "ended": ((synced.get("phases") or [{}])[0]).get("done"),
+            "so_far": synced.get("so_far"), "eta": synced.get("eta"), "in_turn": synced.get("in_turn")} if synced.get("phases") else None
 
 
 def classes_of(repo) -> dict | None:
@@ -210,12 +229,16 @@ def classes_of(repo) -> dict | None:
 
 
 def law(repo, query: dict) -> dict:
-    from graph_scale_dynamics.operations import law_place
+    from graph_scale_dynamics.operations import dex_law as D
+    from graph_scale_dynamics.operations import law_place, retired
     given = str((query.get("law") or [""])[0]).strip()
     campaign = str((query.get("campaign") or [""])[0]).strip() or None
     if not given:
         raise ValueError("name the law: /api/focus/law?law=<id>&campaign=<campaign>")
-    return law_place.reading(repo, focus.load(repo), given, campaign)
+    state = focus.load(repo)
+    kept = retired.shown(state, D.marked(repo, import_folder())).get(given)
+    return dict(law_place.reading(repo, state, given, campaign),
+                **({"retired": {key: kept.get(key) for key in ("why", "again")}} if kept else {}))
 
 
 def dex_law(repo, query: dict) -> dict:
@@ -224,16 +247,16 @@ def dex_law(repo, query: dict) -> dict:
     given = str((query.get("law") or [""])[0]).strip()
     if not given:
         raise ValueError("name the law: /api/focus/dex-law?law=<id>")
-    found = D.reading(repo, given)
+    found = D.reading(repo, given, import_folder())
     names = (focus.load(repo) or {}).get("names") or {}
     return dict(found, name=register.shown_name(found.get("law"), None, found.get("codes"), names))
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:
     if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "dex-law"],
-                     ["api", "focus", "fold"]):
-        return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/dex-law or "
-                                       "/api/focus/fold"}, 404)
+                     ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"]):
+        return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/dex-law, "
+                                       "/api/focus/dex-laws, /api/focus/landscape or /api/focus/fold"}, 404)
     try:
         with Repo(db_path) as repo:
             if parts[-1] == "fold":
@@ -242,6 +265,14 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             if parts[-1] == "dex-law":
                 from urllib.parse import parse_qs, urlparse
                 return handler._json(dex_law(repo, parse_qs(urlparse(handler.path).query)))
+            if parts[-1] == "dex-laws":
+                from graph_scale_dynamics.operations import dex_law as listing
+                return handler._json(listing.listing(repo, import_folder()))
+            if parts[-1] == "landscape":
+                from urllib.parse import parse_qs, urlparse
+
+                from graph_scale_dynamics.operations import landscape_page
+                return handler._json(landscape_page.answer(repo, import_folder(), folder_root(), parse_qs(urlparse(handler.path).query)))
             if parts[-1] == "law":
                 from urllib.parse import parse_qs, urlparse
                 return handler._json(law(repo, parse_qs(urlparse(handler.path).query)))

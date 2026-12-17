@@ -61,6 +61,10 @@ def press(paths, *, out: Path, label: str | None = None, science: dict | None = 
                                if held else {})}
         changes = dex.get("changes") or {}
         dex["changes"] = dict(changes, words=list(changes.get("words") or []) + prior.words(kept_apart))
+    from graph_scale_dynamics.operations import retired
+    said_retired = retired.words(retired.mark(dex, None), every)
+    changes = dex.get("changes") or {}
+    dex["changes"] = dict(changes, words=list(changes.get("words") or []) + said_retired)
     D.with_classes(D.with_trails(dex))
     dex["central"] = D.central_of(dex, None, every)
     path = D.write(dex, Path(out), label)

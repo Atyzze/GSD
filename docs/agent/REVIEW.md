@@ -11,7 +11,7 @@ Code, logic or a page element that does nearly the same as another under a secon
 function, class or component would do as well: beyond the obvious, two readers of the same rows, two words for one
 thing, two tables of the same parts, a fact shown twice on one page. For each: its homes, the one home proposed, and
 a test that fails when a second appears. What the operator sees changes only on their word (the pass for what is said
-twice, `docs/agent/PLAN_985_993.md`).
+twice, `docs/agent/past/PLAN_985_993.md`).
 
 Met so far, not yet reviewed:
 
@@ -26,7 +26,7 @@ Met so far, not yet reviewed:
 
 The doors (who may write, and how a wrong guess is met), every input a request or a file brings (sizes, depths,
 names, paths), secrets (never in a tracked text, an address that a log keeps, or an archive), and what a page shows a
-viewer who is not admin. Met so far: the engines' two faults (`docs/agent/PLAN_985_993.md`, "The engines' doors").
+viewer who is not admin. Met so far: the engines' two faults (`docs/agent/past/PLAN_985_993.md`, "The engines' doors").
 
 ## Science
 

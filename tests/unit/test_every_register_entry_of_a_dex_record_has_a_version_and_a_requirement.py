@@ -36,15 +36,15 @@ def test_an_entry_a_dex_carries_cannot_be_said_outside_it():
 def test_the_dex_page_s_steps_are_drawn_from_the_register_and_a_second_requirement_is_a_step_with_no_page_edit():
     register = copy.deepcopy(R.load())
     assert [one["step"] for one in R.steps(register)] == ["import", "re-run", "classify", "bounds", "push", "heal",
-                                                         "dex written"]
+                                                          "heal longer"]
     healing = next(e for e in register["entries"] if e["dex"]["scope"] == R.CENTRAL)
     later = copy.deepcopy(healing)
     later.update(name="a second experiment of central laws")
     later["dex"] = dict(later["dex"], step="probe again", version="gsd-probe-again-1")
     register["entries"].append(later)
     steps = R.steps(register)
-    assert [one["step"] for one in steps][-3:] == ["heal", "probe again", "dex written"]
-    assert steps[-2]["version"] == "gsd-probe-again-1"
+    assert [one["step"] for one in steps][-3:] == ["heal", "heal longer", "probe again"]
+    assert steps[-1]["version"] == "gsd-probe-again-1"
 
 
 def test_two_requirements_on_one_seed_are_two_jobs(monkeypatch):

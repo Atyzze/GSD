@@ -1,0 +1,336 @@
+{
+ "contract": "gsd-study-design-1",
+ "study": "194",
+ "name": "study 194, the list of behaviours and the skip rule, on build 1092: 429 laws the design lists, each run from its eight starts on three new seeds to N=65,536 under the floor, every gate recording and none holding; the focus takes no zone, pushes no law and reads no central law (focus_plan.search.by_hand)",
+ "question": "What does a start of a law become, and can it be said before the large sizes run? Study 194 lists what every start of its laws becomes from N=64 to 65,536, and judges, on laws no rule was found or checked on, whether the word a start has at 1,024 and 4,096 is its word at 65,536 (the operator, 2026-12-16 10:36: \"to optimally classify/index/identify all the observed behavior and to see if we can find anything reliable to help predict higher N behavior faster/earlier\").",
+ "decided": {
+  "why_now": "the operator, 2026-12-16 10:36: \"I think it's time to abandon study 193\", and 12:18, to the proposal of 1091's reply (193 closed on its dex of 2026-12-16T09:14:54Z; 194 the list of behaviours and a fair test of the skip rule, no healing, no automatic push past 65,536, the rule fixed before it runs): \"yes\".",
+  "laws": "200 drawn by hash from 193's blind draw of 10,000; at most three of each of the classes of eight words that draw read at 1,024 (150); at most three of each class the dex's laws read at 4,096 (79); none of the 309 laws read at 65,536 in 193 or in what it imported (study_194_laws.json, tools/behaviour_reading.py choose).",
+  "seeds": "three a size, 18 to 20, which no study has used: a class seen once at 1,024 is read again on new seeds.",
+  "gates": "every gate records its verdict and holds no law (gate_shares at 1 from the first size that acts); each start climbs on its own certified seeds, as in the blind draw (group A).",
+  "healing": "none: it took 140 of 193's 625 worker hours and says nothing of larger sizes (build 1091's notes).",
+  "push": "none by itself: no class push, no scout, no lucky hit pushed on; a press on a law's page runs first, as ever.",
+  "dex": "none read in: the import folder stays empty; the laws of the list are the laws of the dex this study writes.",
+  "when": "committed at 1092, started in the sandbox the same build, on the host when the operator starts it; 193 may be stopped first."
+ },
+ "axes": {
+  "zero_temperature": "drawn",
+  "dense_cap": 32.0
+ },
+ "ladder": {
+  "base": [
+   64,
+   256,
+   1024,
+   4096
+  ],
+  "deep": [
+   16384,
+   65536
+  ],
+  "seeds": 3,
+  "budgets": [
+   [
+    64,
+    100000000000
+   ],
+   [
+    256,
+    180000000000
+   ],
+   [
+    1024,
+    900000000000
+   ],
+   [
+    4096,
+    1800000000000
+   ],
+   [
+    16384,
+    13000000000000
+   ],
+   [
+    65536,
+    24000000000000
+   ]
+  ],
+  "first_seed": 18
+ },
+ "law_budget": 429,
+ "starts": [
+  {
+   "name": "random",
+   "family": "random_at_drawn_degree"
+  },
+  {
+   "name": "square",
+   "family": "periodic_square_lattice"
+  },
+  {
+   "name": "triangular",
+   "family": "periodic_triangular_lattice"
+  },
+  {
+   "name": "cubic",
+   "family": "periodic_cubic_quotient"
+  },
+  {
+   "name": "bcc",
+   "family": "periodic_body_centred_cubic_lattice"
+  },
+  {
+   "name": "fcc",
+   "family": "periodic_face_centred_cubic_lattice"
+  },
+  {
+   "name": "tesseract",
+   "family": "periodic_tesseract_quotient"
+  }
+ ],
+ "engine": {
+  "every_chain": true,
+  "dimension_extends": true,
+  "let_through_rule": "gsd-let-through-1",
+  "let_through_from": 256,
+  "fact_sizes_in_a_row": 3,
+  "one_die": true,
+  "confirm_after": 100,
+  "known_result_after": 100,
+  "known_result_from": 256,
+  "kept_shape_park": true,
+  "steady_chain_gate": true,
+  "gate_shares": [
+   [
+    "cut",
+    1.0
+   ],
+   [
+    "disconnected",
+    0.1
+   ],
+   [
+    "empty",
+    0.1
+   ],
+   [
+    "kept_shape",
+    1.0
+   ],
+   [
+    "no_finite_dimension",
+    1.0
+   ],
+   [
+    "no_giant_component",
+    1.0
+   ],
+   [
+    "no_plateau",
+    1.0
+   ],
+   [
+    "no_reading",
+    1.0
+   ],
+   [
+    "no_second_rung",
+    1.0
+   ],
+   [
+    "no_steady_chain",
+    1.0
+   ],
+   [
+    "not_promising",
+    1.0
+   ],
+   [
+    "nothing_read",
+    0.1
+   ],
+   [
+    "reading_lost",
+    1.0
+   ],
+   [
+    "repeats_a_known_result",
+    1.0
+   ],
+   [
+    "starts_alike",
+    0.1
+   ],
+   [
+    "starts_apart_by_history",
+    1.0
+   ],
+   [
+    "starts_apart_twice",
+    1.0
+   ],
+   [
+    "starts_shape_unread",
+    1.0
+   ],
+   [
+    "too_dense",
+    0.1
+   ],
+   [
+    "unsettled",
+    1.0
+   ],
+   [
+    "unsettled_twice",
+    1.0
+   ]
+  ],
+  "cut_gate": true,
+  "nothing_read_piece_share": 0.9,
+  "longer_chain_budget_scale": 2.0,
+  "ledger_counts_priced": true,
+  "gate_from": [
+   [
+    "nothing_read",
+    16384
+   ]
+  ]
+ },
+ "limits": {
+  "mean_degree_cap_armed_from_n": 64,
+  "run_length_floor_from": 1024
+ },
+ "starts_reading": {
+  "hold_structure": true,
+  "lattice_chains_meet": false
+ },
+ "finds": true,
+ "terms_left_out": [
+  "ollivier_curvature"
+ ],
+ "search_seeds": [
+  5775059327074308812
+ ],
+ "groups": {
+  "A": 2,
+  "N": 1,
+  "D": 1
+ },
+ "focus": true,
+ "campaigns": [
+  {
+   "label": "the 429 laws of the list, each to N=65,536",
+   "kind": "listed",
+   "group": "A",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   }
+  }
+ ],
+ "dex_readings": {
+  "seeds_at_least": 3
+ },
+ "focus_plan": {
+  "search": {
+   "scheme": "916",
+   "by_hand": true,
+   "edges": false,
+   "second_n": 16384,
+   "second_seeds": 3,
+   "known_first": []
+  }
+ },
+ "listed": {
+  "source": "graph_scale_dynamics/resources/readings/study_194_laws.json",
+  "laws": 429,
+  "laws_sha256": "bada828491a596063bb5c564a9675f16a208ce5f3acc2983239cf28a2df0ced8"
+ }
+}

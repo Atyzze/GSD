@@ -320,6 +320,15 @@ def table_rows(files3: dict[str, bytes], manifest: dict, member: str) -> list[di
     return rows_of(files3.get(member), count=entry.get("rows"), by_column=entry.get("layout") == "columns", columns=entry.get("columns"))
 
 
+def readings_of(files3: dict[str, bytes]) -> tuple[dict, list[dict]]:
+    manifest = checked_manifest(json.loads(files3[MANIFEST]))
+    for member in (ZONES, LAWS, READINGS, READING_ROWS):
+        if member not in files3 or hashlib.sha256(gzip.decompress(files3[member])).hexdigest() != manifest["tables"][member]["sha256"]:
+            raise ValueError(f"the dex's {member} is not the table its manifest names")
+    return (joined_document(manifest["document"], table_rows(files3, manifest, ZONES), table_rows(files3, manifest, LAWS)),
+            joined_readings(table_rows(files3, manifest, READINGS), table_rows(files3, manifest, READING_ROWS)))
+
+
 def unpack(files3: dict[str, bytes], wanted=None) -> dict[str, bytes]:
     from graph_scale_dynamics.operations import dex as D
     manifest = checked(files3)

@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from graph_scale_dynamics.db.repo import Repo
+from graph_scale_dynamics.decisions.engine import blind_draw
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
-from graph_scale_dynamics.observability import evidence_sources, law_score, law_status
+from graph_scale_dynamics.observability import evidence_sources, law_score, law_status, start_by_start
 from graph_scale_dynamics.observability.starts_reading import hold_structure, law_reading as starts_reading
 from graph_scale_dynamics.observability.space_score import space_score
 from graph_scale_dynamics.observability.two_chains import stopping_numbers, two_chains
@@ -49,16 +50,17 @@ def structure(repo, campaign_id: str, candidate_id: str) -> dict | None:
     policy = _stopping_policy(repo, campaign_id)
     chains = two_chains(rows, given_start=given_start, policy=policy, starts=starts)
     every, elsewhere = law_elsewhere.measurements(repo, candidate_id, campaign_id, rows)
-    shown = two_chains(every, given_start=given_start, policy=policy, starts=starts) if elsewhere else chains
-    law = repo.candidate(str(candidate_id), str(campaign_id)) or {}
     campaign_spec = (repo.campaign(str(campaign_id)) or {}).get("spec")
+    shown = two_chains(every, given_start=given_start, policy=policy, starts=starts) if elsewhere else chains
+    drawn = start_by_start.drawn(shown, every, starts) if blind_draw(campaign_spec) else shown
+    law = repo.candidate(str(candidate_id), str(campaign_id)) or {}
     structure = hold_structure(campaign_spec)
     read = starts_reading(chains, starts, structure=structure)
     read_every = starts_reading(shown, starts, structure=structure) if elsewhere else read
     state = focus.load(repo) if callable(getattr(repo, "get_flag", None)) else None
     return {"campaign_id": campaign_id, "candidate_id": candidate_id, **_named(repo, state, campaign_id, candidate_id),
             "what_happened": law_story(rows, latest), "read_elsewhere": elsewhere,
-            "every_chain": every_chain(every, shown, given_start), "given_start": given_start, "chains": shown,
+            "every_chain": every_chain(every, drawn, given_start), "given_start": given_start, "chains": drawn,
             "space_score": space_score(chains, law.get("spec") if isinstance(law.get("spec"), dict) else None),
             "starts_reading": read, "starts_reading_every": read_every,
             "phenotype": law_status.phenotype(chains, focus.place_of(state, str(candidate_id))),

@@ -291,6 +291,13 @@
   },
   {
    "action": "run_next",
+   "rule": "one_length",
+   "means": "a size was called at rest on a shorter run than another size of the law needed: its seeds go on to that length (1096, a design that asks for it)",
+   "audit": false,
+   "gate": false
+  },
+  {
+   "action": "run_next",
    "rule": "starts_shape",
    "means": "a lattice start holds its shape, or a start without one reaches a held lattice's state: the next size (602, a campaign decided chain by chain)",
    "audit": false,

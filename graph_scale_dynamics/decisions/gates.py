@@ -119,6 +119,8 @@ STREAMS = (
     Stream("run_next", "second_rung", "unsettled below the plateau rungs: the next rung once, the look before a park"),
     Stream("run_next", "longer_chain", "no d_s at the top two rungs, refused for the sampling, or a rung whose seeds "
                                        "did not come to rest (991): the rung once more with a longer chain"),
+    Stream("run_next", "one_length", "a size was called at rest on a shorter run than another size of the law needed: its "
+                                     "seeds go on to that length (1096, a design that asks for it)"),
     Stream("run_next", "starts_shape", "a lattice start holds its shape, or a start without one reaches a held "
                                        "lattice's state: the next size (602, a campaign decided chain by chain)"),
     Stream("run_next", "starts_apart", "the starts end apart, no shape held: the next size once, the look before a "

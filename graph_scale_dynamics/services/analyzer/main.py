@@ -11,7 +11,7 @@ import time
 from graph_scale_dynamics.operations.process_ownership import owned_env
 from graph_scale_dynamics import PROJECT_ROOT
 from graph_scale_dynamics.observability.chain_mixing import rung_mixing
-from graph_scale_dynamics.observability import rung_starts
+from graph_scale_dynamics.observability import rung_run, rung_starts
 from graph_scale_dynamics.artifact_store.blobstore import BlobStore
 from graph_scale_dynamics.operations.artifact_retention import evict_analyzed_raw_body
 from graph_scale_dynamics.db.repo import Repo, retryable_db_error
@@ -253,6 +253,9 @@ def _rebuild_candidate(repo: Repo, campaign_id: str, candidate_id: str,
         certified_rungs = {int(n): rung_certified(read_as_the_draw_reads(metric_list, blind))["certified"] is True
                            for n, metric_list in by_n.items()}
         for n, (_seeds, block) in rung_starts.of_measurements(canonical_measurements, starts, blind).items():
+            if n in summaries:
+                summaries[n] = {**summaries[n], **block}
+        for n, (_seeds, block) in rung_run.of_measurements(canonical_measurements).items():
             if n in summaries:
                 summaries[n] = {**summaries[n], **block}
         try:

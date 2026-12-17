@@ -13,6 +13,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.operations import by_hand as BH
 from graph_scale_dynamics.operations import focus_regions as R
 from graph_scale_dynamics.operations import law_code as LC
 from graph_scale_dynamics.scheduling.work_groups import BEHIND
@@ -143,7 +144,8 @@ def graph_number(repo, campaign_id: str, law: str) -> int | None:
 def _of_chosen_starts(repo, body: dict) -> bool:
     from graph_scale_dynamics.operations import chosen_starts, push_ladder
     state = load(repo) or {}
-    camp = (state.get("campaigns") or {}).get(push_ladder.PUSH) or body.get("campaign")
+    camp = ((state.get("campaigns") or {}).get(push_ladder.PUSH) or body.get("campaign")
+            or next(iter(own_campaigns(repo, str(state.get("study")))), None))
     full = chosen_starts.names_of(((repo.campaign(str(camp)) if camp else None) or {}).get("spec"))
     return chosen_starts.chosen_of(full, body.get("starts")) is not None
 
@@ -191,7 +193,7 @@ def recoded(repo, state: dict) -> int:
     return changed
 
 
-HOME_ORDER = {"blind": 0, "seed": 1, "map": 2, "perturb": 2, NEIGHBOURS: 3, SEEDS: 4, DEPTH: 5}
+HOME_ORDER = {"blind": 0, "listed": 0, "seed": 1, "map": 2, "perturb": 2, NEIGHBOURS: 3, SEEDS: 4, DEPTH: 5}
 
 
 def home_campaign(repo, campaigns) -> str | None:
@@ -308,6 +310,9 @@ def stopped_words(row: dict | None) -> str:
     if row is None or not row.get("rule"):
         return "stopped"
     return f"stopped: {row['rule']}" if row.get("at_n") is None else f"stopped: {row['rule']} at {int(row['at_n']):,}"
+
+
+by_hand = BH.kept
 
 
 def draws_none(tree, study: str) -> bool:
@@ -691,7 +696,7 @@ def zone_entry(repo, state: dict, zone: dict) -> dict:
 
 def _chosen(repo, state: dict, law: str | None, ranked: list | None = None) -> dict | None:
     from graph_scale_dynamics.operations import dex_check
-    if not law and dex_check.waiting(state):
+    if not law and (by_hand(state) or dex_check.waiting(state)):
         return None
     zone = dex_check.taken(state) if not law else None
     if zone is not None:
@@ -1658,18 +1663,19 @@ def waits_words(state: dict, rows: list[dict], pushed: dict | None) -> str:
     if said:
         return "; ".join(said)
     if dex_check.waiting(state):
-        return "the dex read in is being checked: every law runs again before a zone is chosen"
+        return (BH.CHECKING if by_hand(state) else
+                "the dex read in is being checked: every law runs again before a zone is chosen")
     if dex_check.taken(state) is not None:
         return "a zone is chosen and begins at the focus's next step, within seconds"
     from graph_scale_dynamics.operations import modes
     why = modes.zone_work(state)
     if why is None:
-        return "no zone has work: the blind draw has every worker"
+        return BH.WORDS if by_hand(state) else "no zone has work: the blind draw has every worker"
     current = state.get("current") or {}
     open_needs = ([f"{need['what']} ({need['said']})" for need in needs(state, current) if not need["done"]]
                   if current and current.get("stage") not in ENDED and state.get("plan") else [])
     return (why + (f", waiting on {'; '.join(open_needs)}" if open_needs else "")
-            + "; the blind draw runs on every worker the zone leaves free")
+            + f"; {BH.beside(state)} runs on every worker the zone leaves free")
 
 
 def taken_as_outlier(current: dict | None) -> bool:
@@ -1896,6 +1902,8 @@ def _doing(state: dict) -> str:
             said += f"; its neighbours wait for its own kind at N={read_n:,}"
         return said + depth
     from graph_scale_dynamics.operations import dex_check
+    if by_hand(state):
+        return BH.said(state) + depth
     if state.get("aside"):
         return "no zone left to begin" + aside_words(state) + depth
     verifying = dex_check.words(state)

@@ -222,24 +222,77 @@
   function phaseShare(ph){return ph.of?Math.min(1,(+ph.done||0)/+ph.of):(ph.finished?1:0)}
   const PHASE_TITLE={read:'import: every law and zone of the dex taken into this folder, and how: as recorded (trusted, not run here), one reading a zone, or every law run again',verify:'re-run: the laws run here again and compared with the dex chain by chain: confirmed by recorded counters, denied, or unmatched; a law trusted as recorded is not run',class:'classify: each law classed by the condition of its eight starts at N=4,096, then read again at N=16,384 on the seeds the design asks: a class is the words that hold at both sizes; a class that keeps a lattice is parked',zone:'bounds: each candidate zone searched: the zones the dex recorded first, from their recorded edges, then the rest in the order of their classes',push:'the central law of each mapped zone pushed to its size: one law at a time, beside the zone search'};
   function stripNote(s,d){
+    if(s.kind==='list'){const to=Object.entries(s.read_to||{}).filter(([,c])=>+c).map(([n,c])=>`${esc(num(c))} at N=${esc(num(n))}`);return `${to.length?`laws read so far: ${to.join(', ')}`:'none read yet'}${+s.ended?`; ${esc(num(s.ended))} ended below N=65,536`:''}; they run on the workers the dex leaves free`}
     if(s.kind==='phase'){const ph=((d&&d.sync&&d.sync.timeline)||[]).find(p=>p.key===s.key);return ph?phaseWords(ph):''}
-    if(s.kind==='central')return `${esc(num(s.done||0))} of ${esc(num(s.of||0))} central laws hold it${(s.sizes||[]).length?` at N=${s.sizes.map(n=>esc(num(n))).join(', ')}`:''}${s.seeds?` on ${esc(num(s.seeds))} seeds`:''} · ${esc(num(s.owed||0))} seed readings owed${+s.under_way?`, <b class=live>${esc(num(s.under_way))}</b> under way`:''}${+s.waits?`, ${esc(num(s.waits))} waiting for their run`:''}`;
-    if(s.kind==='dex')return s.state==='under way'?'being written now':s.at?`last written ${esc(clockText(s.at))}${s.laws!=null?`, ${esc(num(s.laws))} laws`:''}`:'not written yet';
+    if(s.kind==='central')return `${esc(num(s.held!=null?s.held:(s.done||0)))} of ${esc(num(s.of||0))} central laws hold it${(s.sizes||[]).length?` at N=${s.sizes.map(n=>esc(num(n))).join(', ')}`:''}${s.seeds?` on ${esc(num(s.seeds))} seeds`:''} · ${esc(num(s.owed||0))} seed readings owed${+s.under_way?`, <b class=live>${esc(num(s.under_way))}</b> under way`:''}${+s.waits?`, ${esc(num(s.waits))} sizes waiting for the law's own seeds`:''}${+s.pushed?` (${esc(num(s.pushed))} laws put on the push list for them)`:''}${+s.settled?` · <span id=healSettled title="${esc((s.cannot||[]).map(c=>`${String(c.law||'').slice(0,12)} N=${num(c.n)}${c.seed!=null?` seed ${c.seed}`:''}: ${c.why}`).join('\n'))}">${esc(num(s.settled))} settled with a reading that cannot be made</span>`:''}`;
     return ''}
+  const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function dayClock(utc){const t=new Date(utc);if(Number.isNaN(t.getTime()))return '';const ahead=t-Date.now(),today=t.toDateString()===new Date().toDateString();if(ahead>2*3600000)t.setMinutes(10*Math.round(t.getMinutes()/10),0,0);return `${today?'':`${DAY[t.getDay()]}${ahead>6*86400000?` ${t.getDate()}.${t.getMonth()+1}.`:''} `}${clockText(t)}`}
+  const spanText=s=>SYS.duration(s,'long');
+  function turnLine(t){
+    if(!t||!(t.sizes||[]).length)return '';
+    const size=s=>{const n=`N=${esc(num(s.n))}`,about=s.ends_utc&&+s.seeds_left?`${s.guessed?'~':''}${esc(dayClock(s.ends_utc))}`:'';
+      const tip=[s.expected_seconds?`expected when it opened: ${spanText(s.expected_seconds)}`:'',s.took_seconds!=null?`it took ${spanText(s.took_seconds)}`:'',+s.seeds_left?`${num(s.seeds_left)} seeds left`:'',s.guessed?'its time is estimated: too few of its seeds have run here to time it':''].filter(Boolean).join('; ');
+      const said=s.state==='done'?`<span class=good>\u2713</span>${s.took_seconds!=null?` ${esc(spanText(s.took_seconds))}`:''}`:s.state==='now'?`<b>${esc(num(s.laws))} of ${esc(num(s.of))}</b> laws${about?`, done ${s.guessed?'':'about '}${about}`:''}${t.by==='its comparison with the dex'?`, ${esc(num(t.held))} being compared with the dex`:''}`:`<span class=muted>${about||'\u2014'}</span>`;
+      return `<span class="dex-size dex-size-${s.state}" title="${esc(tip)}">${n} ${said}</span>`};
+    return `<div class=dex-turn id=dexTurn title="${esc(t.words||'')}">${t.sizes.map(size).join('<span class=muted> \u00b7 </span>')}</div>${warnLine(t)}`}
+  function warnLine(t){
+    const now=(t.sizes||[]).find(s=>s.state==='now')||{},late=now.late,q=t.quiet,out=[];
+    if(late)out.push(`N=${esc(num(now.n))} is taking ${esc(late.times)} times as long as expected: ${esc(spanText(late.takes_seconds))} instead of ${esc(spanText(late.expected_seconds))}`);
+    if(q)out.push(`no seed has ended for ${esc(spanText(q.seconds))}${+q.usual_seconds?`, one usually takes ${esc(spanText(q.usual_seconds))}`:''}; ${+q.running?`${esc(num(q.running))} are running`:'none is running'}`);
+    return out.length?`<div class="dex-turn-warn warn" id=dexTurnWarn>${out.join('<br>')}</div>`:''}
+  function etaLine(e){
+    if(!e||!(e.dex_ends_utc||e.list_ends_utc))return '';
+    const left=s=>`${esc(hoursText(+s/Math.max(1,+e.workers||1)))} left`,guessed=(e.guessed||[]).map(num).join(', ');
+    const parts=[e.dex_ends_utc?`the dex done about <b>${esc(dayClock(e.dex_ends_utc))}</b> (${left(e.dex_seconds)})`:'',e.list_ends_utc?`${e.dex_ends_utc?'the listed laws after it':'the listed laws done'} about <b>${esc(dayClock(e.list_ends_utc))}</b>`:''].filter(Boolean);
+    return `<div class=dex-eta id=dexEta title="${esc(e.words||'')}">${parts.join(', ')} <span class=muted>on ${esc(num(e.workers))} workers${guessed?`; N=${esc(guessed)} still estimated, not timed here yet`:''}</span></div>`}
+  function soFarLine(s,of){
+    if(!s||!+s.laws)return '';
+    const sizes=Object.keys(s.to||{}).map(Number).sort((a,b)=>b-a),top=sizes[0],bad=(s.differ||[]).length;
+    return `<b>${esc(num(s.matching))}</b> laws match the dex so far${top?`, ${esc(num(s.to[top]))} of ${esc(num(of))} through N=${esc(num(top))}`:''}, ${bad?`<b class=bad>${esc(num(bad))} differ</b>: ${s.differ.slice(0,5).map(l=>lawLink(l)).join(', ')}`:'none differ'}`}
   function stripPanel(d){
     const x=d&&d.strip;
     if(!x)return '';
     if(x.error)return `<div class="empty warn">the steps could not be read: ${esc(x.error)}</div>`;
     const steps=x.steps||[],cur=steps.find(s=>s.step===x.current)||null;
-    const li=(s,i)=>`<li class="dex-step dex-step-${s.state==='done'?'done':s.state==='under way'?'now':'ahead'}${cur&&cur.step===s.step?' current':''}" title="${esc(s.what||'')}"><b>${esc(i+1)} \u00b7 ${esc(s.step)}</b><span class="dex-phase-bar${s.state==='under way'?' live':''}"><span style="width:${pct(s.share)}%"></span></span><span class=dex-step-count>${s.state==='not begun'?'<span class=muted>not begun</span>':s.kind==='dex'?(s.state==='done'?'<span class=good>written</span>':'writing'):`${esc(num(s.done||0))} of ${esc(num(s.of||0))}`}</span></li>`;
+    const eta=(d.sync&&d.sync.eta)||{},ends={verify:[eta.dex_ends_utc,eta.dex_seconds],listed:[eta.list_ends_utc,(+eta.dex_seconds||0)+(+eta.list_seconds||0)]};
+    const when=s=>{const [utc,left]=ends[s.key]||[];return utc&&s.state!=='done'?`<span class=dex-step-eta title="${esc(eta.words||'')}">done about <b>${esc(dayClock(utc))}</b>, ${esc(hoursText(+left/Math.max(1,+eta.workers||1)))} left</span>`:''};
+    const li=(s,i)=>`<li class="dex-step dex-step-${s.state==='done'?'done':s.state==='under way'?'now':'ahead'}${cur&&cur.step===s.step?' current':''}" title="${esc(s.what||'')}"><b>${esc(i+1)} \u00b7 ${esc(s.step)}</b><span class="dex-phase-bar${s.state==='under way'?' live':''}"><span style="width:${pct(s.share)}%"></span></span><span class=dex-step-count>${s.state==='not begun'?'<span class=muted>not begun</span>':ends[s.key]&&ends[s.key][0]&&s.state!=='done'?`${esc((100*(+s.share||0)).toFixed(s.share<0.1?1:0))}% of its work, ${esc(num(s.done||0))} of ${esc(num(s.of||0))} finished`:`${esc(num(s.done||0))} of ${esc(num(s.of||0))}`}</span>${when(s)}</li>`;
     const now=steps.filter(s=>s.state==='under way').map(s=>`<div class=dex-strip-now><b>${esc(s.step)} now</b>: ${stripNote(s,d)}</div>`).join('');
-    return `<ol class=dex-strip id=dexStrip>${steps.map(li).join('')}</ol>${now||(cur?'':'<div class="dex-strip-now good">every step done</div>')}`}
+    return `<ol class=dex-strip id=dexStrip>${steps.map(li).join('')}</ol>${turnLine(d.sync&&d.sync.in_turn)}${now||(cur?'':'<div class="dex-strip-now good">every step done</div>')}`}
+  const LIST_WORDS=['empty','kept','a line','another','dark','full'], CLASS_WORD={E:'empty',K:'kept',L:'a line',A:'another',D:'dark',F:'full',U:'unsettled'}, CLASSES_SHOWN=20;
+  const LIST_SAID={empty:'nothing left',kept:'the lattice it was given',"a line":'a chain or ring',another:'some other graph a probe reads',dark:'a graph no probe reads',full:'at the mean-degree cap'};
+  function classStrip(key){return `<span class=dex-conds>${String(key).split('').map((k,i)=>{const name=Object.keys(START_COLOR)[i]||'',w=CLASS_WORD[k]||'unread';return `<i class="dex-cond dex-cond-${esc(w.replace(/\s+/g,'-'))}"${COND_LIT[w]?` style="background:${START_COLOR[name]||'#8b949e'}"`:''} title="${esc(START_NAME[name]||name)} start: ${esc(w)}">${esc(COND_LETTER[w]||'?')}</i>`}).join('')}</span>`}
+  function classWords(key){return String(key||'').split('').map((k,i)=>{const name=Object.keys(START_COLOR)[i]||'';return `${START_NAME[name]||name}: ${CLASS_WORD[k]||'unread'}`}).join(', ')}
+  function ruleLine(r,plain,on){
+    if(!r||!+r.starts)return '<div class=muted id=listRule>the skip rule: no start read at 1,024, 4,096 and 65,536 yet</div>';
+    const share=100*(+r.share_wrong||0),held=share<=1;
+    const wrong=(r.exceptions||[]).map(x=>`<li>${lawLink(x.law,x.campaign,x.label)} from ${esc(START_NAME[x.start]||x.start)}: ${esc(x.word)} at 4,096, ${esc(x.end)} at 65,536</li>`).join('');
+    return `<div id=listRule title="${esc(r.said||'')}"><b>the skip rule</b>, from N=1,024 and 4,096 to 65,536: wrong on <b class="${held?'good':'warn'}">${esc(num(r.wrong))} of ${esc(num(r.starts))}</b> starts (${esc(share.toFixed(1))}%) so far, in ${esc(num(r.laws_wrong))} of ${esc(num(r.laws))} laws; the bar is 1%${+on?`, on the ${esc(num(on))} laws no study had read at 65,536 before`:''}${plain&&+plain.starts?` <span class=muted>\u00b7 without its two checks ${esc(num(plain.wrong))} of ${esc(num(plain.starts))}</span>`:''}</div>${wrong?`<details class=dex-fold id=listWrong><summary>the ${esc(num(r.wrong))} it got wrong</summary><ul>${wrong}</ul></details>`:''}`}
+  function behavioursBlock(d){
+    const b=d&&d.behaviours;
+    if(!b||!b.words)return '';
+    const sizes=Object.keys(b.words).map(Number).sort((x,y)=>x-y);
+    if(!sizes.length)return `<div class="map-behaviours empty" id=behaviourList>the list of behaviours: ${esc(num(b.laws||0))} laws, none read yet</div>`;
+    const head=`<th>N=</th>${sizes.map(n=>`<th>${esc(num(n))}</th>`).join('')}`;
+    const words=LIST_WORDS.map(w=>`<tr title="${esc(LIST_SAID[w])}"><td>${esc(w)}</td>${sizes.map(n=>{const c=+(b.words[n]||{})[w]||0;return `<td>${c?esc(num(c)):'<span class=muted>0</span>'}</td>`}).join('')}</tr>`).join('');
+    const others=Object.entries(b.other_words||{}), kept=new Map((b.kept||[]).map(k=>[+k.n,k]));
+    const same=(b.kept||[]).length?`<tr class=list-kept title="of the starts read at both sizes, the share whose word is the same at 65,536"><td>same at 65,536</td>${sizes.map(n=>{const k=kept.get(n);return `<td>${k?`<b>${esc((100*k.share).toFixed(0))}%</b> <small class=muted>of ${esc(num(k.starts))}</small>`:''}</td>`}).join('')}</tr>`:'';
+    const by=new Map();sizes.forEach(n=>(((b.classes||{})[n]||{}).named||[]).forEach(([key,c])=>{if(!by.has(key))by.set(key,{});by.get(key)[n]=c}));
+    const last=n=>(((b.classes||{})[n]||{}).laws)||0, rank=[...by.entries()].sort((x,y)=>sizes.slice().reverse().reduce((a,n)=>a||((y[1][n]||0)-(x[1][n]||0)),0));
+    const row=([key,c])=>`<tr><td>${classStrip(key)}</td>${sizes.map(n=>`<td>${c[n]?esc(num(c[n])):'<span class=muted>0</span>'}</td>`).join('')}</tr>`;
+    const table=rows=>`<table class="dex-groups list-classes"><thead><tr>${head.replace('N=','eight starts, N=')}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table>`;
+    const total=`<tr class=muted><td>classes</td>${sizes.map(n=>`<td>${esc(num((((b.classes||{})[n]||{}).classes)||0))} <small>in ${esc(num(last(n)))} laws</small></td>`).join('')}</tr>`;
+    return `<div class=map-behaviours id=behaviourList><div><b>the list of behaviours</b> <span class=muted>${esc(num(b.laws))} laws${(b.parts||[]).length>1?` (${b.parts.map(x=>`${esc(x.part)} ${esc(num(x.laws))}`).join(', ')})`:''}, what each start became by size; ${others.length?`<b class=warn>${others.map(([w,c])=>`${esc(w)} ${esc(num(c))}`).join(', ')}: not on the list</b>`:'no start did anything else'}</span></div>`
+      +`<table class="dex-groups list-words"><thead><tr>${head}</tr></thead><tbody>${words}${same}${total}</tbody></table>${ruleLine(b.main,b.plain,(b.parts||[]).length>1?b.judged_on:0)}`
+      +`${rank.length?`<details class=dex-fold id=listClasses><summary>the ${esc(num(rank.length))} classes, the most common at the largest size first</summary>${table(rank.slice(0,CLASSES_SHOWN))}${rank.length>CLASSES_SHOWN?`<details class=dex-fold id=listClassesMore><summary>and ${esc(num(rank.length-CLASSES_SHOWN))} rarer</summary>${table(rank.slice(CLASSES_SHOWN))}</details>`:''}</details>`:''}</div>`}
   function pct(share){return Math.floor(100*Math.max(0,Math.min(1,+share||0)))}
   function phaseEnds(p){return p.state!=='under way'||p.left_seconds==null?'':clockText(new Date(Date.now()-offsetMs+1000*(+p.left_seconds)))}
   function eachDex(p){const x=p.dexes||[];return x.length>1?`<div class=dex-phase-each>${x.map(e=>`<span class="dex-each dex-each-${esc(String(e.state).replace(/\s+/g,'-'))}"><code>${esc(e.bundle)}</code> ${esc(e.mode||'')}: ${esc(num(e.judged||0))} of ${esc(num(e.laws||0))} judged${e.ended_utc?`, done ${esc(clockText(e.ended_utc))}`:e.state==='under way'?', under way':''}</span>`).join(' \u00b7 ')}</div>`:''}
   function phaseNote(p){return phaseWords(p)+((p.key==='read'||p.key==='verify')?eachDex(p):'')}
   function phaseWords(p){
     if(p.key==='read')return p.state==='not begun'?'':`${p.mode?`${esc(p.mode)}: `:''}${esc(num(p.carried||0))} trusted as recorded, ${esc(num(p.run_here||0))} to run here${+p.cannot?`, <b class=warn>${esc(num(p.cannot))} cannot run here</b>`:''}`;
+    if(p.key==='verify'&&p.so_far)return [soFarLine(p.so_far,p.of),+p.denied?`<b class=bad>${esc(num(p.denied))} denied</b>`:'',+p.running?`<b class=live>${esc(num(p.running))}</b> running`:''].filter(Boolean).join(' \u00b7 ');
     if(p.key==='verify')return `${esc(num(p.confirmed||0))} confirmed by recorded counters${+p.read?`, ${esc(num(p.read))} read here beside an unverified prior record`:''}${+p.denied?`, <b class=bad>${esc(num(p.denied))} denied</b>`:''}${+p.unmatched?`, ${esc(num(p.unmatched))} unmatched`:''} · ${esc(num(p.trusted||0))} trusted, not run here${+p.running?` · <b class=live>${esc(num(p.running))}</b> running`:''}${+p.by_record?` · ${esc(num(p.by_record))} seeds priced from the dex's own timings`:''}${+p.again?` · ${esc(num(p.again))} zones being read again`:''}`;
     if(p.key==='class')return (p.steps||[]).map((x,i)=>`N=${esc(num(x.n))}${x.seeds?` on ${esc(num(x.seeds))} seed${+x.seeds===1?'':'s'}`:''}: ${i&&!x.chosen&&!+x.of?(p.state==='not begun'?'its laws chosen once the verify ends':'its laws being chosen'):`${esc(num(x.done||0))} of ${esc(num(x.of||0))}${!i&&p.state==='not begun'&&+x.of?' already classed from the readings in':''}`}`).join(' · ');
     if(p.key==='zone')return `dealt with: ${esc(num(p.searched||0))} searched (${esc(num(p.mapped||0))} mapped), ${esc(num(p.passed_over||0))} passed over \u00b7 ${esc(num(p.zones_left||0))} left${p.zones_an_hour?` · ${esc(p.zones_an_hour)} an hour`:''}${(p.searching||[]).length?` · searching now: ${p.searching.map(z=>`zone ${esc(z.zone)} (${esc(num(z.place))}${['th','st','nd','rd'][(+z.place%100>10&&+z.place%100<14)?0:Math.min(+z.place%10,4)%4]||'th'} of ${esc(num(z.of))} in the order)`).join(', ')}`:''}${p.in_no_zone&&+p.in_no_zone.laws?` · <span title="${esc(p.in_no_zone.words||'')}">${esc(num(p.in_no_zone.laws))} law${+p.in_no_zone.laws===1?'':'s'} in no zone: ${(p.in_no_zone.listed||[]).map(x=>`<code>${esc(x)}</code>`).join(', ')}</span>`:''}`;
@@ -263,13 +316,16 @@
     const c=check.counts||{},cannot=+check.cannot||0,shown=Object.assign({},c,{unmatched:Math.max(0,(+c.unmatched||0)-cannot)});
     const named=(check.cannot_laws||[]).map(x=>`${SYS.lawName(x.law)}: ${x.why||''}`).join('; ');
     return `${chips(shown,['confirmed','read','denied','unmatched','carried'])}${cannot?`<span class="dex-chip warn" title="${esc(named)}">${esc(num(cannot))} cannot run here</span>`:''}`}
+  function matchedTo(check){
+    const m=check.matched_to||{},sizes=Object.keys(m).map(Number).sort((a,b)=>a-b);
+    return sizes.length?`<div class=muted id=dexMatchedTo title="the largest N at which a law's chains here matched the record's chain for chain, on the same seeds and the same run length; a size the record ran too short is run longer here and has nothing to match">matched up to ${sizes.map(n=>`N=${esc(num(n))}: <b>${esc(num(m[n]))}</b>`).join(', ')} laws</div>`:''}
   function syncCards(check,grouped,recorded,left,card,ledger){
     const parked=ledger&&ledger.by?+ledger.by.parked||0:(grouped&&grouped.parked?+grouped.parked.laws||0:0);
     const offered=ledger&&ledger.zones?+ledger.zones.offered||0:(grouped?+grouped.offered||0:0);
-    return `<div class="dex-sync-cards two">${check?card(check,`<div>${checkChips(check)}</div><div class=muted>${esc(hoursText(check.spent_seconds))} of workers' time spent${left>0?`, ${esc(hoursText(left))} left`:''} · ${esc(num(check.run_here||0))} of ${esc(num(check.of))} laws run here, ${esc(num(check.carried||0))} trusted as recorded</div>`):''}${grouped?card(grouped,`<div><span class="dex-chip good">${esc(num(grouped.zones||0))} candidate zones</span><span class=dex-chip>${esc(num(grouped.classes||0))} classes</span><span class="dex-chip muted">${esc(num(grouped.alone||0))} laws alone</span>${grouped.parked&&grouped.parked.laws?`<span class="dex-chip warn" title="a class that keeps a lattice, or of which no start reads: no zone drawn, no search, no central law, no push; counted as the zoning counts them, a central law or one that cannot run here under its own word">${esc(num(parked))} laws parked in ${esc(num(grouped.parked.classes||0))} classes</span><span class="dex-chip good">${esc(num(offered))} zones offered to the search</span>`:''}${grouped.unread?`<span class="dex-chip warn" title="stopped by a rule below N=4,096: no reading there to group it by">${esc(num(grouped.unread))} stopped below 4,096</span>`:''}${grouped.awaiting_probes?`<span class="dex-chip muted" title="a law is read only once the probes of every seed have ended: a reading taken from the seeds read so far is not its reading">${esc(num(grouped.awaiting_probes))} wait for their probes</span>`:''}${grouped.as_recorded?`<span class="dex-chip muted" title="taken as the dex recorded them: not run here">${esc(num(grouped.as_recorded))} as the dex recorded them</span>`:''}${grouped.differs?`<span class="dex-chip bad" title="every number of every start compared; beyond the probes' tolerance is what the instrument can tell apart">${esc(num(grouped.differs))} read otherwise than the dex recorded${grouped.differs_beyond!=null?`, ${esc(num(grouped.differs_beyond))} beyond the probes’ tolerance`:''}</span>`:''}</div><div class=muted>no run needed: read from ${recorded&&!grouped.compared?'what the dex recorded':'what the check measured'}${grouped.compared?`; ${esc(num(grouped.compared))} compared with the readings the dex recorded`:''}</div>`):''}</div>`}
+    return `<div class="dex-sync-cards two">${check?card(check,`<div>${checkChips(check)}</div><div class=muted>${esc(hoursText(check.spent_seconds))} of workers' time spent${left>0?`, ${esc(hoursText(left))} left`:''} · ${esc(num(check.run_here||0))} of ${esc(num(check.of))} laws run here, ${esc(num(check.carried||0))} trusted as recorded</div>${matchedTo(check)}`):''}${grouped?card(grouped,`<div><span class="dex-chip good">${esc(num(grouped.zones||0))} candidate zones</span><span class=dex-chip>${esc(num(grouped.classes||0))} classes</span><span class="dex-chip muted">${esc(num(grouped.alone||0))} laws alone</span>${grouped.parked&&grouped.parked.laws?`<span class="dex-chip warn" title="a class that keeps a lattice, or of which no start reads: no zone drawn, no search, no central law, no push; counted as the zoning counts them, a central law or one that cannot run here under its own word">${esc(num(parked))} laws parked in ${esc(num(grouped.parked.classes||0))} classes</span><span class="dex-chip good">${esc(num(offered))} zones offered to the search</span>`:''}${grouped.unread?`<span class="dex-chip warn" title="stopped by a rule below N=4,096: no reading there to group it by">${esc(num(grouped.unread))} stopped below 4,096</span>`:''}${grouped.awaiting_probes?`<span class="dex-chip muted" title="a law is read only once the probes of every seed have ended: a reading taken from the seeds read so far is not its reading">${esc(num(grouped.awaiting_probes))} wait for their probes</span>`:''}${grouped.as_recorded?`<span class="dex-chip muted" title="taken as the dex recorded them: not run here">${esc(num(grouped.as_recorded))} as the dex recorded them</span>`:''}${grouped.differs?`<span class="dex-chip bad" title="every number of every start compared; beyond the probes' tolerance is what the instrument can tell apart">${esc(num(grouped.differs))} read otherwise than the dex recorded${grouped.differs_beyond!=null?`, ${esc(num(grouped.differs_beyond))} beyond the probes’ tolerance`:''}</span>`:''}</div><div class=muted>no run needed: read from ${recorded&&!grouped.compared?'what the dex recorded':'what the check measured'}${grouped.compared?`; ${esc(num(grouped.compared))} compared with the readings the dex recorded`:''}</div>`):''}</div>`}
   function syncPanel(d){
     const y=d&&d.sync;
-    if(!y)return '<div class=empty>no dex read in: nothing to sync; put a dex in the import folder below</div>';
+    if(!y)return d&&d.behaviours?'<div class=empty>no dex read in yet: put the dex into the import folder below, and every law of it runs again here beside the list</div>':'<div class=empty>no dex read in: nothing to sync; put a dex in the import folder below</div>';
     if(y.error)return `<div class="empty warn">the sync could not be read: ${esc(y.error)}</div>`;
     const ph=y.phases||[],[check,grouped]=ph,recorded=((y.register&&y.register.reads)||(y.register&&y.register.mode?[y.register]:[])).some(x=>x.mode==='as recorded'||x.mode==='one reading a zone');
     const left=phaseLeft(check||{}), ledger=d.focus&&d.focus.zoning;
@@ -404,7 +460,7 @@
     const ratio=((im&&im.ratios)||{}).by_n||{},alone=[];let secs=0;
     for(const n of sizes){const r=+ratio[n];secs+=(+by[n]||0)*(r||1);if(!r)alone.push(n)}
     const workers=+(im&&im.workers)||0,hours=secs/3600;
-    const how=+b.prior?'every law run again':b.recorded!=null&&!+b.recorded?'every law run again: an older dex, it records no reading of its laws’ starts to carry':'at most, every law run again; read in as recorded, one reading a zone';
+    const how=+b.prior?'every law run again':im&&im.check==='every law'?'every law run again, as the study asks; a size the record never ran for a law is not priced':b.recorded!=null&&!+b.recorded?'every law run again: an older dex, it records no reading of its laws’ starts to carry':'at most, every law run again; read in as recorded, one reading a zone';
     const basis=alone.length===sizes.length?'by its record’s own chain seconds, which leave out a run’s work beside its chains':alone.length?`by its record’s seconds times a run’s whole time here against them, N=${alone.map(num).join(', ')} by its record’s seconds alone (no dex law run at that size here yet)`:'by its record’s seconds times a run’s whole time here against them';
     return ` <span class=muted title="${esc(p.said||'')}">· to read again here to N=${esc(num(Math.max(...sizes)))}: about ${esc(hours<10?hours.toFixed(1):Math.round(hours))} core-hours ${basis}${workers?`, ${esc((hours/workers).toFixed(1))} hours on ${esc(num(workers))} workers`:''} (${how})</span>`}
   function importRow(b,im){
@@ -422,19 +478,22 @@
   function inHandLine(im){const h=im&&im.in_hand;return h?`<div class="warn map-in-hand" id=mapInHand title="the dex check reads one dex at a time: a dex uploaded or put into the folder now waits there">a dex is in hand: ${say(h.why)}. A study bundle can still be uploaded.</div>`:''}
   function dexLine(d){
     const w=(d&&d.dex)||{},c=w.counts||{},k=w.kept||{};
+    const writeTook=Object.values(w.steps||{}).reduce((a,v)=>a+(+v||0),0);
+    const writeLeft=spent=>!writeTook?'':spent>2*writeTook+30?`, <b class=warn>${esc((spent/writeTook).toFixed(1))} times as long as the last one (${esc(SYS.duration(writeTook,'long'))})</b>`:`, about <b>${esc(SYS.duration(Math.max(1,writeTook-spent),'long'))}</b> left by the last one`;
     const zoned=c.zones!=null&&c.readings!=null;
     const tile=(value,label,sub)=>`<div class=dex-tile><b>${esc(num(value||0))}</b><span>${label}</span>${sub?`<small>${sub}</small>`:''}</div>`;
     const tiles=w.path?`<div class=dex-tiles id=mapDexTiles>${zoned?tile(c.zones,'zones',`${esc(num(c.mapped||0))} mapped, ${esc(num(c.not_mapped||0))} not mapped, ${esc(num(c.parked||0))} parked, ${esc(num(c.one_reading||0))} of one reading`):''}${tile(c.laws,'laws',c.differs?`<b class=warn>${esc(num(c.differs))} differ</b>`:'')}${zoned?tile(c.readings,'readings',`<span class=good>${esc(num(c.here||0))} run here</span>, ${esc(num(c.imported||0))} imported`)+tile(c.verified_zones,'zones verified here','')+(c.outcomes?tile(c.classes,'classes found',`${esc(num(c.outcomes))} outcomes`):''):''}</div>`:'';
     const heldBack=w.held_back&&(w.held_back.laws||w.held_back.differ_count)?`<div class=warn id=mapDexHeldBack title="${esc([w.held_back.why||'',...(w.held_back.held||[]).map(h=>`${h.code||String(h.law||'').slice(0,12)}: ${h.why||''}`)].filter(Boolean).join('\n'))}">${esc(num(w.held_back.laws||0))} law${+w.held_back.laws===1?'':'s'} read in held back until verified here${w.held_back.differ_count?`, <b class=warn>${esc(num(w.held_back.differ_count))} read here apart from the record</b>`:''}</div>`:'';
+    const cut=(w.held_back&&w.held_back.cut_short)||{},cutShort=+cut.replaced||+cut.marked?`<div class=muted id=mapDexCutShort title="${esc(cut.words||'')}">readings read in from runs cut short: <b>${esc(num(cut.replaced||0))}</b> replaced by this folder’s own, ${esc(num(cut.marked||0))} marked, not read here at that N yet</div>`:'';
     const last=w.path?`the last dex, a register of zones: <code>${esc(String(w.path).split('/').pop())}</code>, ${esc(SYS.clockLocal(w.utc,{date:true,seconds:true}))}${w.why?` (${say(w.why)})`:''}`:'no dex written yet: the first within a minute';
     const changes=(w.changes||[]).length?`<details class=map-dex-changes id=mapDexChanges${dexChangesOpen?' open':''}><summary>what this dex adds to the one read in</summary><ul>${w.changes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:'';
-    const g=w.writing, writing=g&&g.step?`<div class="study-camp study-live-camp map-dex-writing" id=mapDexWriting data-step="${esc(g.step)}"><b>writing</b><span class="study-bar running"><i style="width:${(100*(Math.max(0,(+g.index||1)-1)+(+g.parts_of?Math.min(1,(+g.parts_done||0)/(+g.parts_of)):0))/Math.max(1,+g.of||1)).toFixed(0)}%"></i></span><small>step ${esc(g.index)} of ${esc(g.of)}: ${say(g.words)}${+g.parts_of?` (part ${esc(num(Math.min(+g.parts_of,(+g.parts_done||0)+1)))} of ${esc(num(g.parts_of))})`:''}${g.part?`, now ${say(g.part)}`:''}${g.started?` &middot; ${esc(SYS.duration(Date.now()/1000-(+g.started),'live'))} so far`:''}${g.parts&&Object.keys(g.parts).length?` &middot; <span class=muted id=mapDexParts>${esc(Object.entries(g.parts).map(([k,v])=>`${k} ${SYS.duration(v,'live')}`).join(', '))}</span>`:''}${g.pid?` <span class=muted>(pid ${esc(g.pid)})</span>`:''}</small><button type=button class=gsd-control data-admin-write data-map-do=dex data-map-again=1 id=mapDexAgain title="stop this write and start the dex again from the beginning; a write that runs in the folder's controller cannot be stopped here">stop and write again</button></div>`:'';
+    const g=w.writing, writing=g&&g.step?`<div class="study-camp study-live-camp map-dex-writing" id=mapDexWriting data-step="${esc(g.step)}"><b>writing</b><span class="study-bar running"><i style="width:${(100*(Math.max(0,(+g.index||1)-1)+(+g.parts_of?Math.min(1,(+g.parts_done||0)/(+g.parts_of)):0))/Math.max(1,+g.of||1)).toFixed(0)}%"></i></span><small>step ${esc(g.index)} of ${esc(g.of)}: ${say(g.words)}${+g.parts_of?` (part ${esc(num(Math.min(+g.parts_of,(+g.parts_done||0)+1)))} of ${esc(num(g.parts_of))})`:''}${g.part?`, now ${say(g.part)}`:''}${g.started?` &middot; ${esc(SYS.duration(Date.now()/1000-(+g.started),'live'))} so far${writeLeft(Date.now()/1000-(+g.started))}`:''}${g.parts&&Object.keys(g.parts).length?` &middot; <span class=muted id=mapDexParts>${esc(Object.entries(g.parts).map(([k,v])=>`${k} ${SYS.duration(v,'live')}`).join(', '))}</span>`:''}${g.pid?` <span class=muted>(pid ${esc(g.pid)})</span>`:''}</small><button type=button class=gsd-control data-admin-write data-map-do=dex data-map-again=1 id=mapDexAgain title="stop this write and start the dex again from the beginning; a write that runs in the folder's controller cannot be stopped here">stop and write again</button></div>`:'';
     const failed=!writing&&w.failed&&w.failed.why&&(!w.at||+w.failed.at>+w.at)?`<div class=warn id=mapDexFailed>the last write of the dex failed: ${say(w.failed.why)}</div>`:'';
     const took=w.steps&&Object.keys(w.steps).length?` &middot; it took ${esc(Object.entries(w.steps).map(([k,v])=>`${k} ${SYS.duration(v,'live')}`).join(', '))}${w.parts&&Object.keys(w.parts).length?` <span id=mapDexTookParts>(own: ${esc(Object.entries(w.parts).map(([k,v])=>`${k} ${SYS.duration(v,'live')}`).join(', '))})</span>`:''}`:'';
     const grew=w.since?`<div class=muted id=mapDexGrew>since the dex before, ${esc(SYS.clockLocal(w.since.from_utc,{date:true,seconds:true}))}: ${['laws','readings','zones','classes','chains','verified'].map(k=>`${(+w.since[k]||0)>=0?'+':''}${esc(num(+w.since[k]||0))} ${k}`).join(', ')}</div>`:'';
     const order=(w.classes_in_order||[]).length?`<details class=map-dex-classes id=mapDexClasses><summary>the classes in the order they became known (${esc(num(w.classes_in_order.length))})</summary><ol>${w.classes_in_order.map(([c,utc,n])=>`<li>${esc(c)} <span class=muted>${esc(dateText(utc))}, ${esc(num(+n||0))} law${+n===1?'':'s'}</span></li>`).join('')}</ol></details>`:'';
     const how=w.path?`<details class="dex-fold map-dex-how" id=mapDexHow${dexHowOpen?' open':''}><summary>how it is written and kept</summary><div class=muted>a new one when it changes (a zone mapped, a push ended, a class added, a law or zone verified), at most every 10 minutes, and every hour when a seed was read since the last${k.hourly?`; kept: ${esc(k.hourly)} of the last day, ${esc(k.daily)} daily, ${esc(k.monthly)} monthly${w.pruned?`, ${esc(num(w.pruned))} older removed`:''}`:''}${took}${w.folder?` · in <code>${esc(w.folder)}</code>`:''}</div></details>`:'';
-    return `${tiles}${heldBack}<div class="toolbar map-dex"><span class=muted>${last}</span><button type=button class=gsd-control data-admin-write data-map-do=dex ${writing?'disabled ':''}title="write this folder's register now: every zone, each with its laws and every reading by its size, run here or imported, and every run again checked against the chains recorded for it">${writing?'writing the dex…':'write the dex now'}</button></div>${writing}${failed}${grew}${changes}${order}${how}`}
+    return `${tiles}${heldBack}${cutShort}<div class="toolbar map-dex"><span class=muted>${last}</span><button type=button class=gsd-control data-admin-write data-map-do=dex ${writing?'disabled ':''}title="write this folder's register now: every zone, each with its laws and every reading by its size, run here or imported, and every run again checked against the chains recorded for it">${writing?'writing the dex…':'write the dex now'}</button></div>${writing}${failed}${grew}${changes}${order}${how}`}
   function verdictText(v){return v==='confirmed'?'<span class=good>confirmed</span>':v==='denied'?'<b class=warn>denied</b>':v==='carried'?'<span class=muted title="taken as the dex recorded it: imported, not run here">as recorded</span>':'<span class=muted>unmatched</span>'}
   function zoneChoice(d){
     const c=d&&d.focus&&d.focus.dex_check;if(!c)return '';
@@ -591,7 +650,7 @@
     const view=unfold(data);
     if(!typing)put('mapControls',controls(view));
     const parts=groupsParts(view),f=(view&&view.focus)||{},check=f.dex_check||{};
-    put('mapStrip',stripPanel(view));put('mapDex',dexPanel(view));put('mapSeed',seeds(view));put('mapRunOn',runOn(view));put('mapSync',syncPanel(view));put('mapWorking',working(view));
+    put('mapStrip',stripPanel(view)+behavioursBlock(view));put('mapDex',dexPanel(view));put('mapSeed',seeds(view));put('mapRunOn',runOn(view));put('mapSync',syncPanel(view));put('mapWorking',working(view));
     put('mapCurrent',current(view));put('mapFocusList',listTable(view,'focus'));put('mapQueue',queue(view));put('mapDone',done(view));
     put('mapPushHead',pushHead(view));put('mapPush',pushList(view));put('mapPushEnded',pushEnded(view));
     put('mapRegister',registerClasses(view));
@@ -613,11 +672,13 @@
     if(what==='open_import')return {do:'open_import'};
     if(what==='dex')return button.getAttribute('data-map-again')?{do:'dex',again:true}:{do:'dex'};
     if(what==='verify_again')return {do:'verify_again'};
+    if(what==='bring_back')return {do:'bring_back',laws:law?[law]:'all'};
     if(what==='order')return {do:'order',list:button.getAttribute('data-map-list'),law:law||'',move:button.getAttribute('data-map-move')};
     if(what==='run_on_clear')return {do:'run_on',clear:true};
     return {do:'settings',settings:{radii:parseRings(value('mapRings')),confirm_share:+value('mapConfirm'),contenders:+value('mapContenders'),outward_most:+value('mapOutward'),inside_share:+value('mapInside'),mapped_per_type:+value('mapPerType')||3}}}
   function doneNote(body,d){
     if(body.do==='verify_again'&&d&&d.verify_again)return `${num(d.verify_again.released||0)} zone${+d.verify_again.released===1?'':'s'} of ${num(d.verify_again.zones||0)} set to run one reading again here`;
+    if(body.do==='bring_back')return body.laws==='all'?'every law kept as a record only is to run again':'the law is to run again';
     if(body.do==='dex'&&d&&d.writing)return d.already?'a dex is already being written: its steps show by the button':'writing the dex: its steps show by the button, and the page keeps reading';
     return `done: ${body.do}`}
   async function act(body){
@@ -625,7 +686,7 @@
     try{data=await SYS.postJson('/api/focus',body);note=doneNote(body,data)}
     catch(e){note=String((e&&e.message)||e)}
     finally{resource.resume()}
-    render(data)}
+    render(data);if(body.do==='bring_back'&&window.GSD_LAWS)window.GSD_LAWS.refresh(true)}
   function uploadDone(r){return `uploaded ${r.name} (${bytesText(r.bytes)}): ${r.kind||'a bundle'} of study ${r.study||'?'}${r.build!=null?`, build ${r.build}`:''}, ${num(r.laws||0)} laws${+r.prior?`, ${num(r.prior)} of them unverified prior, each run here again`:''}; ${r.kind==='dex'?'it is read in by itself within a minute or two':'it is read in by itself within a minute or two, all its laws run here again'}`}
   function showUpload(text){uploadNote=text;const el=document.getElementById('mapUploadNote');if(el)el.textContent=text}
   async function upload(file){
@@ -647,8 +708,8 @@
     root.addEventListener('toggle',()=>foldsOpen(),true);
     root.addEventListener('change',e=>{if(e.target&&e.target.id==='mapUploadFile'){const file=e.target.files&&e.target.files[0];e.target.value='';upload(file);return}})}
   const resource=SYS.liveResource({endpoint:'/api/focus',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
-  const refresh=resource.refresh;
-  window.GSD_MAP={refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,dexPanel,dexLine,doingRows,registerClasses,healBlock,compressionBlock,earlyGateBlock,groupsParts,zoneChoice,zonesDone,dexLaws,pushHead,doublingLine,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note}};
+  const refresh=force=>{if(window.GSD_LAWS)window.GSD_LAWS.refresh();if(window.GSD_LANDSCAPE)window.GSD_LANDSCAPE.refresh();return resource.refresh(force)};
+  window.GSD_MAP={classStrip,classWords,lawBar,startName:name=>START_NAME[name]||name,etaLine,turnLine,warnLine,soFarLine,refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,dexPanel,dexLine,doingRows,registerClasses,healBlock,compressionBlock,earlyGateBlock,groupsParts,zoneChoice,zonesDone,dexLaws,pushHead,doublingLine,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note}};
 })();
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP;
@@ -679,19 +740,19 @@
     {key:'box',label:'its box',title:'each coupling at the zone’s centre and how far the zone holds below and above it'}];
   const board={sort:'here',dir:-1,filter:{}};
   const reach=z=>Math.max(+z.here_to||0,+z.recorded_to||0);
-  function classRow(name,k,zones){
+  function classRow(name,k,zones,again){
     const central=k&&k.central&&zones.find(z=>+z.zone===+k.central.zone);
     const shown=central||zones.slice().sort((a,b)=>reach(b)-reach(a)||(+a.zone||0)-(+b.zone||0))[0];
     const at=k&&k.central&&central?k.central:{};
     return Object.assign({},shown,{name,classSaid:k?k.said||'':'',classParked:!!(k&&k.parked),classZones:zones.length,
       classLaws:k&&k.laws!=null?+k.laws:zones.reduce((s,z)=>s+(+z.laws||0),0),classCentral:!!central,
-      here_to:at.here_to!==undefined?at.here_to:shown.here_to,recorded_to:at.recorded_to!==undefined?at.recorded_to:shown.recorded_to,
-      verified:at.verified||shown.verified})}
+      runAgain:again||null,here_to:Math.max(+(at.here_to!==undefined?at.here_to:shown.here_to)||0,+(again&&again.matched_to)||0)||null,recorded_to:at.recorded_to!==undefined?at.recorded_to:shown.recorded_to,
+      verified:again&&again.matched_to?{here:true,how:'chain by chain'}:at.verified||shown.verified})}
   function boardRows(r){
     const out=[];
     if(r.classes){
-      (r.classes||[]).forEach(k=>{if((k.zones||[]).length)out.push(classRow(k.name,k,k.zones))});
-      if((r.unclassed||[]).length)out.push(classRow('not classed',null,r.unclassed));
+      (r.classes||[]).forEach(k=>{if((k.zones||[]).length)out.push(classRow(k.name,k,k.zones,k.run_again))});
+      if((r.unclassed||[]).length)out.push(classRow('not classed',null,r.unclassed,r.unclassed_run_again));
       return out}
     const by=new Map();
     (r.zones||[]).forEach(z=>{const key=z.found||'';if(!by.has(key))by.set(key,[]);by.get(key).push(z)});
@@ -708,6 +769,13 @@
     const kept=SYS.tableFilter(rows,TEXT,board.filter),col=BOARD.find(c=>c.key===board.sort)||BOARD[5];
     const tie=(a,b)=>(VALUE.here(b)||0)-(VALUE.here(a)||0)||(VALUE.dex(b)||0)-(VALUE.dex(a)||0)||String(a.name).localeCompare(String(b.name));
     return SYS.tableSort(kept,{value:(col.num&&VALUE[col.key])||TEXT[col.key]||(()=>''),numeric:!!(col.num&&VALUE[col.key]),direction:board.dir,missing:v=>v==null,tie,tieMissing:true,tieEquivalentText:false})}
+  function againCell(p){
+    if(!p)return '';
+    return `<div class="muted top-again" title="the class\u2019s laws run again here: how many have run every seed up to the largest size reached so far; the number above is the largest size a law\u2019s runs matched the dex\u2019s at">${p.n?`${esc(num(p.at))} of ${esc(num(p.laws))} law${+p.laws===1?'':'s'} at N=${esc(num(p.n))}`:`0 of ${esc(num(p.laws))} law${+p.laws===1?'':'s'} so far`}</div>${+p.differ?`<div class=bad>${esc(num(p.differ))} differ from the dex</div>`:''}`}
+  function againLine(x){
+    const a=x&&x.again;if(!a)return '';
+    const said=MAP.soFarLine(a.so_far,a.laws);
+    return `<div class="top-again-line" id=topAgain>${said||'the dex is read in: no law of it has run a whole size here yet'}${+a.ended?` \u00b7 ${esc(num(a.ended))} finished`:''}${MAP.etaLine(a.eta)}${MAP.warnLine(a.in_turn||{})}</div>`}
   function boardBody(shown,r){
     const grammar=window.GSD_TERMS;
     const verified=z=>{const o=z.otherwise||[];
@@ -715,7 +783,7 @@
       return (z.here_to&&z.verified&&z.verified.here?` <span class="good top-verified" title="read here as the dex has it, ${esc(z.verified.how||'')}">✓</span>`:'')+other};
     const box=z=>{const sides=Object.entries(z.box||{});return sides.length?sides.map(([param,side])=>`<div>${MAP.partHtml(param,z.terms)} ${esc(sig(side.from))} <span class=muted>−${esc(pct(side.down))} +${esc(pct(side.up))}</span></div>`).join('')+(z.edges&&z.edges.read!=null?`<div class=muted>${esc(num(z.edges.held||0))} of ${esc(num(z.edges.read))} edges held at N=${esc(num(z.edges.n))}</div>`:''):'<span class=muted>not searched</span>'};
     if(!shown.length)return `<tr><td colspan=${BOARD.length} class=muted>no class holds what the filters ask</td></tr>`;
-    return shown.map((z,i)=>`<tr class="top-class top-zone-${esc(String(z.status||'').replace(/\s+/g,'-'))}${z.classParked?' top-zone-parked':''}" data-key="class-${esc(z.name)}"><td class="muted top-rank">${esc(i+1)}</td><td class=top-class-name><b>${esc(z.name)}</b><div class=muted>${esc(num(z.classZones||0))} zone${+z.classZones===1?'':'s'}</div></td><td>${link(z.law,r.home,z.label)}<div class=muted>${esc(z.status||'')}${z.classCentral||z.central?', its central law':', its law that reached the largest size'} · ${esc(num(z.classLaws||0))} law${+z.classLaws===1?'':'s'}</div></td><td class=top-zone-class>${z.found?`<b>${esc(z.found)}</b>`:'<span class=muted>not classed</span>'}${z.classSaid?`<div class=muted>${esc(z.classSaid)}</div>`:''}${z.classParked?'<span class="dex-chip warn">parked</span>':''}</td><td><b>${esc(z.class||'not classed')}</b><div class=top-zone-terms>${grammar?grammar.html(z.terms||[]):''}</div><div class=muted>${esc(z.dynamics||'')}</div></td><td class=top-n>${z.recorded_to?reachLink(z.recorded_by||z.law,r.home,z.recorded_to,'the dex',num(z.recorded_to)):'<span class=muted>none</span>'}</td><td class=top-n>${z.here_to?`<b>${reachLink(z.here_by||z.law,r.home,z.here_to,'this folder',num(z.here_to))}</b>`:'<span class=muted>not run here</span>'}${verified(z)}</td><td class=top-zone-box>${box(z)}</td></tr>`).join('')}
+    return shown.map((z,i)=>`<tr class="top-class top-zone-${esc(String(z.status||'').replace(/\s+/g,'-'))}${z.classParked?' top-zone-parked':''}" data-key="class-${esc(z.name)}"><td class="muted top-rank">${esc(i+1)}</td><td class=top-class-name><b>${esc(z.name)}</b><div class=muted>${esc(num(z.classZones||0))} zone${+z.classZones===1?'':'s'}</div></td><td>${link(z.law,r.home,z.label)}<div class=muted>${esc(z.status||'')}${z.classCentral||z.central?', its central law':', its law that reached the largest size'} · ${esc(num(z.classLaws||0))} law${+z.classLaws===1?'':'s'}</div></td><td class=top-zone-class>${z.found?`<b>${esc(z.found)}</b>`:'<span class=muted>not classed</span>'}${z.classSaid?`<div class=muted>${esc(z.classSaid)}</div>`:''}${z.classParked?'<span class="dex-chip warn">parked</span>':''}</td><td><b>${esc(z.class||'not classed')}</b><div class=top-zone-terms>${grammar?grammar.html(z.terms||[]):''}</div><div class=muted>${esc(z.dynamics||'')}</div></td><td class=top-n>${z.recorded_to?reachLink(z.recorded_by||z.law,r.home,z.recorded_to,'the dex',num(z.recorded_to)):'<span class=muted>none</span>'}</td><td class=top-n>${z.here_to?`<b>${reachLink(z.here_by||z.law,r.home,z.here_to,'this folder',num(z.here_to))}</b>`:'<span class=muted>not run here</span>'}${verified(z)}${againCell(z.runAgain)}</td><td class=top-zone-box>${box(z)}</td></tr>`).join('')}
   function boardAgain(){
     const r=(data||{}).register;if(!r)return;
     const body=document.getElementById('topBoardBody');
@@ -724,11 +792,11 @@
   function render(d){
     data=d||data;const x=data||{};
     if(x.error||x.focus===false){put('topRegister',`<div class=empty>${esc(x.error||'no focus in this folder: start the study first')}</div>`);return}
-    put('topRegister',registerZones(x));wire()}
+    put('topRegister',againLine(x)+registerZones(x));wire()}
   function sortBy(key){
     const col=BOARD.find(c=>c.key===key);if(!col||col.sort===false)return;
     const next=SYS.tableNextSort({key:board.sort,dir:board.dir},key,col.num?-1:1);board.sort=next.key;board.dir=next.dir
-    if(data)put('topRegister',registerZones(data))}
+    if(data)put('topRegister',againLine(data)+registerZones(data))}
   function filterBy(key,value){board.filter[key]=String(value||'');boardAgain()}
   function wire(){
     if(wired)return;const root=document.getElementById('gsdTop');if(!root)return;wired=true;
@@ -737,4 +805,107 @@
   const resource=SYS.liveResource({endpoint:'/api/focus/top',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
   const refresh=resource.refresh;
   window.GSD_TOP={refresh,render,sortBy,filterBy,board,boardRows,boardShown,get data(){return data},set data(v){data=v}};
+})();
+(function(){
+  const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP, AGAIN_MS=30000;
+  let data=null, note='', wired=false;
+  const num=v=>v==null?'-':Number(v).toLocaleString('en-US');
+  const LAWS=[
+    {key:'name',label:'law',title:'a press opens the law with every plot the dex has of it'},
+    {key:'terms',label:'its terms',title:'what its energy counts'},
+    {key:'words',label:'its eight starts',title:'what each start became at the largest size the dex read it at from its starts: empty, random, square, triangular, cubic, bcc, fcc, 4D; filter by a start and its word, as in square: kept'},
+    {key:'at',label:'from its starts to N=',num:true,title:'the largest size the dex holds a reading of every start at'},
+    {key:'read_to',label:'read to N=',num:true,title:'the largest size the dex holds any reading at'},
+    {key:'here_to',label:'run here to N=',num:true,title:'the largest size this folder has read the law at itself'},
+    {key:'zone',label:'zone',num:true,title:'the zone of the dex it stands in'},
+    {key:'class',label:'its zone\u2019s class',title:'the class of its zone in words'}];
+  const board={sort:'at',dir:-1,filter:{}};
+  const nameOf=l=>l.name||SYS.lawName(l.law);
+  const TEXT={name:l=>`${nameOf(l)} ${l.law}`,terms:l=>(l.terms||[]).join(' '),words:l=>`${l.words||''} ${MAP.classWords(l.words)}`,at:l=>`${num(l.at)} ${l.at||''}`,read_to:l=>`${num(l.read_to)} ${l.read_to||''}`,
+    here_to:l=>l.here_to?`${num(l.here_to)} ${l.here_to}`:'not run here',zone:l=>l.zone==null?'':String(l.zone),class:l=>l.class||''};
+  function shown(){
+    const col=LAWS.find(c=>c.key===board.sort)||LAWS[3];
+    return SYS.tableSort(SYS.tableFilter((data&&data.laws)||[],TEXT,board.filter),{value:col.num?(l=>l[col.key]):TEXT[col.key],numeric:!!col.num,direction:board.dir,tie:(a,b)=>String(a.law).localeCompare(String(b.law))})}
+  const cell={name:l=>`<a class="candidate-link map-law" href="${esc(SYS.lawHref(l.law,data.campaign))}">${esc(nameOf(l))}</a>`,
+    terms:l=>(l.terms||[]).map(t=>window.GSD_TERMS?window.GSD_TERMS.label(t):t).map(esc).join(', '),
+    words:l=>l.words?MAP.classStrip(l.words):'<span class=muted>its chain from empty alone</span>',class:l=>esc(l.class||'')};
+  const body=rows=>rows.length?SYS.tableRows(rows,LAWS,(l,c)=>`<td>${(cell[c.key]||(x=>esc(c.num&&c.key!=='zone'?num(x[c.key]):x[c.key]==null?'-':x[c.key])))(l)}</td>`,l=>` data-key="${esc(l.law)}"`):`<tr><td colspan=${LAWS.length} class=muted>no law holds what the filters ask</td></tr>`;
+  function table(){
+    if(note&&!data)return `<div class=empty>${esc(note)}</div>`;
+    if(!data||!(data.laws||[]).length)return '<div class=empty>no dex read in or written here yet</div>';
+    const head=LAWS.map(c=>`<th title="${esc(c.title)}"><button type=button class=top-sort data-laws-sort="${c.key}">${esc(c.label)}<span class=top-sort-arrow>${SYS.tableArrow(c.key===board.sort,board.dir)}</span></button></th>`).join('');
+    const filters=LAWS.map(c=>`<th class=top-filter-cell><input type=search class=top-filter data-laws-filter="${c.key}" placeholder="filter" value="${esc(board.filter[c.key]||'')}" aria-label="filter ${esc(c.label)}"></th>`).join('');
+    return SYS.tableHtml({attributes:' class="top-register top-board map-laws" id=mapLawsTable',head,extraHead:`<tr class=top-filters>${filters}</tr>`,body:body(shown()),bodyAttributes:' id=mapLawsBody'})}
+  function counted(){const el=document.getElementById('mapLawsCount'),all=((data&&data.laws)||[]).length,now=all?shown().length:0;if(el)el.textContent=all?(now<all?`(${num(now)} of ${num(all)})`:`(${num(all)})`):''}
+  function ends(x){const by={};Object.entries(x.starts||{}).forEach(([start,end])=>{(by[end]=by[end]||[]).push(MAP.startName(start))});return Object.entries(by).map(([end,starts])=>`${end}: ${starts.length===8?'every start':starts.join(', ')}`).join('; ')}
+  const retired=()=>((data&&data.laws)||[]).filter(l=>l.retired);
+  function retiredPage(){
+    const rows=retired(),said=(data&&data.retired)||{};
+    if(!rows.length)return '<div class=empty>no law is kept as a record only yet</div>';
+    const waiting=rows.filter(l=>!l.retired.again).length;
+    return `<p class=muted>${esc(said.said||'')}</p>${waiting>1?`<div class=toolbar><button type=button class=gsd-control data-admin-write data-map-do=bring_back title="their records stay as they are; each runs again from its starts, and is judged anew when its new reading is in">run all ${num(waiting)} again</button></div>`:''}`
+      +SYS.tableHtml({attributes:' class="top-register map-laws" id=mapRetiredTable',head:`<th>law</th><th>its terms</th><th>what its starts ended as at N=${num(said.n)}</th><th></th>`,
+        body:rows.map(l=>`<tr data-key="retired-${esc(l.law)}"><td>${cell.name(l)}</td><td>${cell.terms(l)}</td><td>${esc(ends(l.retired))}</td><td>${l.retired.again?`<span class=muted>to run again, asked ${esc(SYS.clockLocal(l.retired.again))}</span>`:`<button type=button class=chip data-admin-write data-map-do=bring_back data-map-law="${esc(l.law)}" title="its record stays as it is; it runs again from its starts, and is judged anew when its new reading is in">run again</button>`}</td></tr>`).join('')})}
+  function renderRetired(){const el=document.getElementById('mapRetired');if(!el)return;SYS.patchHtml(el,retiredPage());const count=document.getElementById('mapRetiredCount'),n=retired().length;if(count)count.textContent=n?`(${num(n)} of ${num(data.laws.length)})`:''}
+  function render(){const el=document.getElementById('mapLaws');if(!el)return;SYS.patchHtml(el,table());counted();renderRetired();wire()}
+  function sortBy(key){const col=LAWS.find(c=>c.key===key);if(!col)return;const next=SYS.tableNextSort({key:board.sort,dir:board.dir},key,col.num?-1:1);board.sort=next.key;board.dir=next.dir;render()}
+  function filterBy(key,value){board.filter[key]=String(value||'');const el=document.getElementById('mapLawsBody');if(el)SYS.patchHtml(el,body(shown()));counted()}
+  function wire(){
+    if(wired)return;const root=document.getElementById('mapLaws');if(!root)return;wired=true;
+    root.addEventListener('input',e=>{const key=e.target&&e.target.getAttribute&&e.target.getAttribute('data-laws-filter');if(key)filterBy(key,e.target.value)});
+    root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-laws-sort]');if(b)sortBy(b.getAttribute('data-laws-sort'))})}
+  const resource=SYS.liveResource({endpoint:'/api/focus/dex-laws',current:()=>data,accept:v=>{data=v;note=''},onError:v=>note=v,hasNote:()=>false,render});
+  let asked=-Infinity;
+  function refresh(force=false){const now=Date.now(),empty=!((data&&data.laws)||[]).length,open=['dexFoldLaws','dexFoldRetired'].some(id=>(document.getElementById(id)||{}).open);if(!force&&!empty&&(now-asked<AGAIN_MS||!open))return Promise.resolve();asked=now;return resource.refresh(force)}
+  window.GSD_LAWS={refresh,render,sortBy,filterBy,shown,board,get data(){return data},set data(v){data=v}};
+})();
+(function(){
+  const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP, AGAIN_MS=30000;
+  let data=null, note='', wired=false, asked=-Infinity;
+  const pick={before:'',after:''};
+  const num=v=>v==null?'-':Number(v).toLocaleString('en-US');
+  const MOST=8, SHORT={nothing:'nothing changed',changed:'it changed',few:'too early to say',broken:'stop: the old runs do not come out the same'};
+  const of=(k,n)=>`${num(k)} of ${num(n)}`;
+  const link=law=>`<a class="candidate-link map-law" href="${esc(SYS.lawHref(law,null))}">${esc((data.names||{})[law]||SYS.lawName(law))}</a>`;
+  const word=w=>w==null?'at rest':esc(w);
+  const table=(id,heads,rows)=>rows.length?SYS.tableHtml({attributes:` class="top-register land-table" id=${id}`,head:heads.map(([said,title])=>`<th title="${esc(title||'')}">${esc(said)}</th>`).join(''),body:rows.join('')}):'';
+  function choices(){
+    const one=(side,said)=>`<label>${said} <select data-land-side="${side}">${(data.dexes||[]).map(name=>`<option value="${esc(name)}"${name===data[side]?' selected':''}>${esc(name)}</option>`).join('')}</select></label>`;
+    return (data.dexes||[]).length>1?`<div class="toolbar land-choice">${one('before','before')} ${one('after','after')}</div>`:''}
+  function waiting(){
+    if(data.state==='running')return `<div class=land-wait>comparing the two dexes${data.what?`: ${esc(data.what)}`:''} ${MAP.lawBar({planned:100,done:100*(+data.share||0)},'how far the comparison is, by the time the last one took')} ${esc(Math.round(100*(+data.share||0)))}%, about ${esc(SYS.duration(Math.max(1,Math.round(+data.left||0)),'budget'))} left</div>`;
+    if(data.state==='failed')return `<div class="empty warn">not compared: ${esc(data.why||'')}</div>`;
+    return `<div class=empty>${esc(data.why||'two dexes are needed')}</div>`}
+  function sizes(m){return table('landSizes',[['N'],['laws read both ways','laws both dexes hold a reading of at this size, from runs of like length'],['of them moved','at least one start ends in another word'],['new seeds alone move','laws read twice under the same rules, on wholly other seeds: how many moved by chance'],['starts'],['of them moved'],['left out','one of the two runs was at least twice as long as the other, which moves words by itself']],
+    Object.entries(m.by_n||{}).map(([n,at])=>`<tr${+n===+m.at?' class=land-lead title="the size the answer is read at: where chance moves the fewest laws"':''}><td>${num(n)}</td><td>${num(at.words.laws)}</td><td>${num(at.words.laws_moved)}</td><td>${of(at.words.chance.laws_moved,at.words.chance.laws)}</td><td>${num(at.words.starts)}</td><td>${num(at.words.starts_moved)}</td><td>${num(at.longer.laws)}</td></tr>`))}
+  function fresh(m){
+    const c=m.combinations||{},d=m.dimensions||{};
+    return table('landFresh',[['not in the earlier dex: what the eight starts end as'],['laws']],(c.fresh||[]).map(x=>`<tr><td>${MAP.classStrip(x.words)} <span class=muted>${esc(MAP.classWords(x.words))}</span></td><td>${x.laws.slice(0,MOST).map(link).join(', ')}${x.laws.length>MOST?` and ${num(x.laws.length-MOST)} more`:''}${x.first?' <span class=muted>first read in the later dex</span>':''}</td></tr>`))
+      +table('landDimensions',[['a dimension far from every earlier one'],['start'],['d_s'],['d_V']],(d.found||[]).map(x=>`<tr><td>${link(x.law)}${x.first?' <span class=muted>first read in the later dex</span>':''}</td><td>${esc(MAP.startName(x.start))}</td><td>${x.d_s==null?'-':esc(Number(x.d_s).toFixed(2))}</td><td>${x.d_V==null?'-':esc(Number(x.d_V).toFixed(2))}</td></tr>`))
+      +table('landGone',[['seen before and not after, in the laws read both ways'],['laws before']],(c.gone||[]).map(x=>`<tr><td>${MAP.classStrip(x.words)} <span class=muted>${esc(MAP.classWords(x.words))}</span></td><td>${num(x.laws)}</td></tr>`))}
+  function moved(m){
+    const term=x=>(x.added||[]).map(t=>`${esc(t.op)} ${esc(t.c0)}`).join(', ');
+    return table('landWays',[['from'],['to'],['starts'],['laws']],(m.ways||[]).map(x=>`<tr><td>${word(x.from)}</td><td>${word(x.to)}</td><td>${num(x.starts)}</td><td>${num(x.laws)}</td></tr>`))
+      +table('landMoved',[['law'],['N'],['its starts that moved'],...(m.moved||[]).some(x=>(x.added||[]).length)?[['the new term']]:[]],(m.moved||[]).map(x=>`<tr data-key="${esc(x.law)}-${esc(x.n)}"><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${x.starts.map(([s,a,b])=>`${esc(MAP.startName(s))}: ${word(a)} \u2192 ${word(b)}`).join(', ')}</td>${term(x)?`<td>${term(x)}</td>`:''}</tr>`))}
+  function longer(m){return table('landLonger',[['moved, one of its two runs at least twice as long: not counted above'],['N'],['moves a node, before and after'],['its starts that moved']],(m.longer||[]).map(x=>`<tr data-key="longer-${esc(x.law)}-${esc(x.n)}"><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${num((x.ran||[])[0])}, ${num((x.ran||[])[1])}</td><td>${x.starts.map(([s,a,b])=>`${esc(MAP.startName(s))}: ${word(a)} \u2192 ${word(b)}`).join(', ')}</td></tr>`))}
+  function differ(m){return table('landDiffer',[['a run that does not repeat'],['N'],['seed'],['start'],['what differs: before, after']],((m.zero||{}).differ||[]).map(x=>`<tr><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${esc(x.seed)}</td><td>${esc(MAP.startName(x.start))}</td><td>${Object.entries(x.what||{}).map(([k,v])=>`${esc(k.replace(/_/g,' '))} ${esc(v[0])}, ${esc(v[1])}`).join('; ')}</td></tr>`))}
+  function page(){
+    if(note&&!data)return `<div class=empty>${esc(note)}</div>`;
+    if(!data)return '<div class=empty>the comparison arrives with the page</div>';
+    const m=data.state==='ready'?data.made:null;
+    if(!m)return choices()+waiting();
+    const state=(m.verdict||{}).state;
+    return `${choices()}<p class="land-said land-${esc(state)}">${esc(m.headline)}</p><ul class=land-lines>${(m.lines||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${state==='broken'?differ(m):fresh(m)+sizes(m)+moved(m)+longer(m)}`}
+  function summary(){
+    const el=document.getElementById('mapLandscapeSaid');if(!el)return;
+    el.textContent=!data?'':data.state==='ready'?`(${SHORT[((data.made||{}).verdict||{}).state]||''}: ${data.before} and ${data.after})`:data.state==='running'?'(comparing\u2026)':''}
+  function render(){const el=document.getElementById('mapLandscape');if(!el)return;SYS.patchHtml(el,page());summary();wire()}
+  function choose(side,name){pick.before=side==='before'?name:(data&&data.before)||'';pick.after=side==='after'?name:(data&&data.after)||'';return refresh(true)}
+  function wire(){
+    if(wired)return;const root=document.getElementById('mapLandscape');if(!root)return;wired=true;
+    root.addEventListener('change',e=>{const side=e.target&&e.target.getAttribute&&e.target.getAttribute('data-land-side');if(side)choose(side,e.target.value)})}
+  const endpoint=()=>`/api/focus/landscape${pick.before||pick.after?`?before=${encodeURIComponent(pick.before)}&after=${encodeURIComponent(pick.after)}`:''}`;
+  const resource=SYS.liveResource({endpoint,current:()=>data,accept:v=>{data=v;note=''},onError:v=>note=v,hasNote:()=>false,render});
+  function refresh(force=false){const now=Date.now(),going=data&&(data.state==='running'||data.state==='waiting');if(!force&&data&&!going&&now-asked<AGAIN_MS)return Promise.resolve();asked=now;return resource.refresh(force)}
+  window.GSD_LANDSCAPE={refresh,render,choose,endpoint,get data(){return data},set data(v){data=v}};
 })();

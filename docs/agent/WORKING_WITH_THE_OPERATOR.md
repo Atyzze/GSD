@@ -39,6 +39,9 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
   answer. The question goes into `docs/ROADMAP.md`, "Questions for the operator", in the same turn and leaves it when
   answered; an answer that keeps constraining the work goes into `docs/HISTORY.md`, "The operator's standing
   decisions", with its date and their words, and into the next build's spec in `docs/agent/NEXT_BUILD.md`.
+* **A question is looked up before it is asked**: in `docs/agent/HANDOFF.md`, "Settled", in `docs/HISTORY.md`, and in the design of the last
+  study that met it. They answered it once (2026-12-17 19:10: "when will things ever be settled omg").
+* **A build does what was asked** and says what else it touches (2026-12-16 19:42: "you have changed so many things, that werent even asked").
 * **A recommendation states its measured cost before its gain.** They weigh clean, comparable measurements above
   throughput.
 * **Is the data enough before a rule acts?** Answer from what the rule rests on; where the live data has not tested a
@@ -150,7 +153,7 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
 * **Extensible and portable, everywhere it means something** ("a design approach we want to keep everywhere
   feasible/meaningful"): one type of a thing, its defaults fixed as references, anyone's own added beside them.
 * **Ideas come with the work, for later.** Disputes, transitions, a random stream of π, directed edges, a proof in
-  Lean: record each in their words where the next context finds it (`docs/agent/PLAN_990.md`), answer honestly where
+  Lean: record each in their words where the next context finds it (`docs/agent/past/PLAN_990.md`), answer honestly where
   a claim needs care, and keep building what is planned.
 * **Never wait on one gate** (16:51): two at once, four later (`docs/agent/ENVIRONMENT.md`, section 9).
 

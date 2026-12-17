@@ -232,6 +232,10 @@ def beside(centre: dict | None, other: dict | None) -> dict:
                           else name["judge"])}
 
 
+def edges_read(state: dict | None) -> bool:
+    return bool(planned(state, "edges", True))
+
+
 def kinetic_lines(state: dict | None) -> bool:
     return bool((((state or {}).get("plan") or {}).get("search") or {}).get("kinetic_lines", True))
 
@@ -351,7 +355,7 @@ def begin(repo, state: dict, current: dict, spec: dict) -> dict:
         found = N.distance(spec, other) if other else None
         members[law] = {"campaign": current["of"], "distance": None if found is None else round(float(found), 6),
                         "near": law in near, "verdict": None, "why": None}
-    lines = lines_for(spec, kinetic=kinetic_lines(state))
+    lines = lines_for(spec, kinetic=kinetic_lines(state)) if edges_read(state) else {}
     for key, prior in (zone.get("prior") or {}).items():
         if key in lines and not lines[key].get("kinetic"):
             lines[key]["prior"] = {"lo": float(prior.get("lo") or 0.0),
@@ -1602,7 +1606,7 @@ def summary(current: dict) -> dict | None:
                       for k, v in search["lines"].items()}}
 
 
-__all__ = ["VERIFY", "on_the_record_s_seeds", "verify_campaign", "AHEAD_DEPTH", "AHEAD_RUNS", "ALIKE", "ASIDE", "read_again_in", "CONFIRM_TO", "CONTRACT", "SIDE_BY_SIDE", "ahead_depth", "aside", "awaited",
+__all__ = ["edges_read", "VERIFY", "on_the_record_s_seeds", "verify_campaign", "AHEAD_DEPTH", "AHEAD_RUNS", "ALIKE", "ASIDE", "read_again_in", "CONFIRM_TO", "CONTRACT", "SIDE_BY_SIDE", "ahead_depth", "aside", "awaited",
            "confirm_to", "first_steps", "followed", "forecasts", "may_step_aside", "moved_to", "planned", "side_by_side",
            "step_aside", "steps_run", "surprise_to", "told_after", "told_before", "waits_on", "INWARD", "OUTWARD", "SURPRISE_TO", "EDGES", "JUDGE_N", "KINETIC_PARAMETERS", "OTHER", "ZONE_CONTRACT", "advance",
            "ahead", "begin", "beside", "by_conditions", "by_curves", "class_of_centre", "judges", "kinetic_lines",

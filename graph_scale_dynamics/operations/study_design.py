@@ -12,6 +12,7 @@ DESIGN_CONTRACT = "gsd-study-design-1"
 STARTS_READING_KEYS = ("hold_structure", "lattice_chains_meet")
 DESIGNS = Path("graph_scale_dynamics") / "resources" / "readings"
 BLIND, AROUND, PERTURB, MAP, SEED = "blind", "around", "perturb", "map", "seed"
+LISTED = "listed"
 DEX = "dex"
 DRAW_ENGINE = "draw_engine"
 DEX_READINGS = "dex_readings"
@@ -77,8 +78,17 @@ def design_for(tree: Path | None, study_id: str) -> dict | None:
 
 @functools.lru_cache(maxsize=64)
 def dex_seeds_at_least(study_id: str) -> int:
+    return _dex_reading(study_id, "seeds_at_least")
+
+
+@functools.lru_cache(maxsize=64)
+def dex_floor_from(study_id: str) -> int:
+    return _dex_reading(study_id, "floor_from")
+
+
+def _dex_reading(study_id: str, key: str) -> int:
     design = design_for(None, str(study_id)) if str(study_id).isdigit() else None
-    return int(((design or {}).get(DEX_READINGS) or {}).get("seeds_at_least") or 0)
+    return int(((design or {}).get(DEX_READINGS) or {}).get(key) or 0)
 
 
 def _stream(*parts) -> random.Random:
@@ -148,6 +158,17 @@ def perturb_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
     return laws
 
 
+def listed_laws(design: dict, tree: Path) -> list[dict]:
+    from graph_scale_dynamics.dsl.dsl import fingerprint
+    from graph_scale_dynamics.resources import committed
+    source = json.loads(committed.resolve(design[LISTED]["source"], tree).read_text(encoding="utf-8"))
+    laws = [dict(law) for law in source["laws"]]
+    wrong = next((law for law in laws if fingerprint(law["spec"]) != law["candidate_id"]), None)
+    if wrong is not None:
+        raise ValueError(f"the list's law {wrong.get('label')} is not the law {wrong['candidate_id'][:12]} it names")
+    return laws
+
+
 def map_holders(design: dict, tree: Path) -> list[dict]:
     from graph_scale_dynamics.resources import committed
     source = json.loads(committed.resolve(design["map"]["source"], tree).read_text(encoding="utf-8"))
@@ -166,6 +187,8 @@ def fixed_laws(design: dict, entry: dict, survey: dict, tree: Path) -> list[dict
         return perturb_laws(design, survey, tree)
     if entry["kind"] == MAP:
         return map_laws(design, survey, tree)
+    if entry["kind"] == LISTED:
+        return listed_laws(design, tree)
     return []
 
 
@@ -250,7 +273,7 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
         spec["study_design"]["arm"] = str(entry["arm"])
     if entry.get("group"):
         spec["study_design"]["group"] = str(entry["group"])
-    if entry["kind"] in (AROUND, PERTURB, MAP, SEED):
+    if entry["kind"] in (AROUND, PERTURB, MAP, SEED, LISTED):
         spec["proposer"] = {"pool_min": 1}
         spec["search_policy"] = {"contract": "gsd-hand-1", "kind": "hand"}
     return spec
@@ -275,6 +298,9 @@ def entry_of(design: dict, index: int) -> dict:
 
 def around_the_draw(entry: dict) -> dict:
     return {key: value for key, value in dict(entry).items() if key != DRAW_ENGINE}
+
+
+NO_DRAW = "study {study}'s design draws no law blind (its law budget is 0): the blind campaign is paused at its start"
 
 
 def dex_entry(design: dict | None) -> dict | None:
@@ -344,6 +370,16 @@ def seed_of(design: dict, index: int, search_seed=None) -> int | None:
     return None if search_seed is None else int(search_seed) + index
 
 
+def lengths_agree(design: dict) -> None:
+    parts = (design, *(design.get("campaigns") or []))
+    down = {int(n) for part in parts if (n := (part.get("engine") or {}).get("one_length_from"))}
+    up = {int(n) for part in parts if (n := (part.get("limits") or {}).get("run_length_floor_from"))}
+    if down and (not up or max(up) > min(down)):
+        raise ValueError(f"study {design.get('study')}'s design gives a law's smaller sizes the length of its larger ones from "
+                         f"N={min(down):,} (engine.one_length_from): its larger ones take the length of its smaller ones from that size "
+                         f"or a smaller one (limits.run_length_floor_from), and here from {f'N={max(up):,}' if up else 'none'}")
+
+
 def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=None, budget: int | None = None,
           log=print, made: dict | None = None) -> str:
     import secrets
@@ -357,6 +393,7 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
     if not fresh(design):
         raise ValueError(f"study {design['study']}'s design does not run on the let-through rule: every "
                          "design learns its gates from its own laws alone (engine.let_through_rule)")
+    lengths_agree(design)
     spec = without_terms(design, spec, log=log)
     planned = []
     for index, entry in enumerate(design["campaigns"]):
@@ -386,13 +423,17 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
         laws_budget = int(budget if budget is not None else design["law_budget"])
         if entry["kind"] == BLIND and laws_budget:
             budget_once(repo, campaign_id, laws_budget, reason=f"study {design['study']}'s law budget")
+        if entry["kind"] == BLIND and not laws_budget:
+            from graph_scale_dynamics.operations import campaign_control
+            campaign_control.pause(repo, campaign_id, reason=NO_DRAW.format(study=design["study"]))
         if entry["kind"] == MAP:
             from graph_scale_dynamics.operations import study_map
             study_map.begin(repo, str(design["study"]), campaign_id, design["map"], map_holders(design, tree), campaign)
         if index in (made or {}):
             continue
         log(f"created Campaign {campaign_id} ({entry['label']}), study {design['study']}: "
-            + (f"{len(laws):,} laws around the design's holders" if laws else
+            + (f"the {len(laws):,} laws the design lists" if entry["kind"] == LISTED else
+               f"{len(laws):,} laws around the design's holders" if laws else
                "empty until a bundle seeds it (the Map page)" if entry["kind"] == SEED else
                f"drawn blind, law budget {laws_budget:,}")
             + f"; {', '.join(f'{k} {v}' for k, v in design['axes'].items())}; to N={campaign['budgets']['max_n']:,}; "

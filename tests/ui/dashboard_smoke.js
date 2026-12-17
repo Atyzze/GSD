@@ -4074,6 +4074,12 @@ check('1006: a law the dex has classed leaves the Top 100, and the blind map lea
     if (!/the blind draw/.test(getElementById('ladderScope').textContent || '')) {
       throw new Error('1011: the fleet ladder does not say it reads the blind draw');
     }
+    app.studyNowData = { campaigns: [{ campaign_id: '1', design_kind: 'listed', group: 'A' }, { campaign_id: '4', design_kind: 'seed', group: 'A' }] };
+    app.paintBlindScope();
+    const listed = getElementById('ladderScope').textContent;
+    app.studyNowData = null;
+    app.paintBlindScope();
+    if (listed !== 'the dex and the listed laws' || getElementById('ladderScope').textContent !== 'the blind draw') throw new Error(`1094: a study that draws no law blind says what Home reads: ${listed}`);
     const said = getElementById('topScope').textContent;
     app.chooseTopClassed(true);
     if (top() !== 'a' || getElementById('topScope').textContent !== said) {
@@ -4477,6 +4483,7 @@ check('1026: the Dex page uploads a dex into the import folder and prices readin
   }
   const carried = map.priceText(Object.assign({}, recorded, { recorded: 106 }), { level: 16384, workers: 16 });
   if (!carried.includes('at most, every law run again; read in as recorded, one reading a zone')) throw new Error(`a dex whose laws carry their readings is priced at most: ${carried}`);
+  if (!map.priceText(Object.assign({}, recorded, { recorded: 106 }), { level: 65536, check: 'every law' }).includes('(every law run again, as the study asks; a size the record never ran for a law is not priced)')) throw new Error('1093: a study that runs every law of a dex again says so where it prices it');
   if (seedHtml.includes('N=65,536: about')) throw new Error('a dex is priced to the size its read-in reads to, not past it');
   const timed = map.priceText(prior, { level: 16384, workers: 16, ratios: { by_n: { 64: 4.7, 256: 7.94, 1024: 2.61, 4096: 2.18, 16384: 2.12 } } });
   if (!timed.includes('about 158 core-hours by its record\u2019s seconds times a run\u2019s whole time here against them') || !timed.includes('9.9 hours on 16 workers')) {
@@ -4618,6 +4625,72 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
   if (html.indexOf(nm('77'.repeat(32))) > html.indexOf(nm('02'.repeat(32)))) throw new Error('the zones stand in the order the register gave: deepest first');
   top.render({ contract: 'gsd-push-1', focus: true, laws_read: 0, top: [], law: null, pushed: [], slot: { running: [] }, mode: { mode: 'blind', why: '' }, register: null });
   if (!getElementById('topRegister').innerHTML.includes('no register yet')) throw new Error('a folder that has written no dex says so');
+});
+
+check('1095: the Dex page lists every law of the dexes read in, each opening its page, sorted on a press and filtered as typed', () => {
+  const laws = sandbox.GSD_LAWS;
+  laws.render();
+  if (!getElementById('mapLaws').innerHTML.includes('no dex read in or written here yet')) throw new Error('a folder with no dex lists nothing');
+  laws.data = { contract: 'gsd-dex-laws-1', campaign: '4', dex: ['dex_193'], laws: [
+    { law: 'a1'.repeat(32), name: 'S193-C4-G1', terms: ['edge_count'], words: 'EKLADFKE', at: 65536, read_to: 1048576, here_to: 64, zone: 12, class: 'keeps square' },
+    { law: 'b2'.repeat(32), name: 'S193-C4-G2', terms: ['triangle_count'], words: null, at: null, read_to: 64, here_to: null, zone: 9, class: null }] };
+  laws.render();
+  const html = () => getElementById('mapLaws').innerHTML;
+  for (const want of ['S193-C4-G1', `candidate=${'a1'.repeat(32)}`, 'campaign=4', '>65,536<', '>1,048,576<', 'square start: kept'.replace('kept', 'a line'), 'its chain from empty alone', 'data-laws-sort="zone"', 'data-laws-filter="words"']) {
+    if (!html().includes(want)) throw new Error(`the list of the dex's laws lacks "${want}": ${html().slice(0, 1800)}`);
+  }
+  if (getElementById('mapLawsCount').textContent !== '(2)') throw new Error('the laws are not counted');
+  laws.sortBy('zone'); laws.sortBy('zone');
+  if (laws.shown().map((l) => l.zone).join() !== '9,12') throw new Error('a second press does not turn the order');
+  laws.filterBy('name', 'g1');
+  if (laws.shown().length !== 1 || getElementById('mapLawsCount').textContent !== '(1 of 2)') throw new Error('the filter keeps the laws that hold the text');
+  laws.filterBy('name', '');
+});
+
+check('1097: the Dex page lists the laws kept as a record only, what each start ended as, and a press runs one or all of them again', () => {
+  const laws = sandbox.GSD_LAWS, html = () => getElementById('mapRetired').innerHTML, count = () => getElementById('mapRetiredCount').textContent;
+  const law = (id, name, starts, again) => ({ law: id.repeat(32), name, terms: ['edge_count'], words: null, at: 4096, read_to: 4096, here_to: null, zone: 1, class: null, ...(starts ? { retired: { starts, why: 'nothing left to read', again: again || null } } : {}) });
+  const eight = Object.fromEntries(['empty', 'given', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'].map((s) => [s, 'empty']));
+  laws.data = { campaign: '4', dex: ['dex_194'], retired: { said: 'their records stay in the dex', n: 4096, laws: 3 }, laws: [law('a1', 'S194-C4-G1'), law('b2', 'S194-C4-G2', eight),
+    law('c3', 'S187-C3-G7627', { empty: 'in pieces', given: 'full' }), law('d4', 'S194-C4-G4', eight, '2026-12-17T16:34:32Z')] };
+  laws.render();
+  for (const want of ['their records stay in the dex', '>run all 2 again<', 'at N=4,096', 'empty: every start', 'in pieces: empty; full: random', `data-map-do=bring_back data-map-law="${'c3'.repeat(32)}"`, 'to run again, asked ', 'data-admin-write']) {
+    if (!html().includes(want)) throw new Error(`the laws kept as a record only lack "${want}": ${html().slice(0, 2400)}`);
+  }
+  if (html().includes('S194-C4-G1<') || count() !== '(3 of 4)') throw new Error(`only the laws kept as a record only are listed and counted: ${count()}`);
+  const pressed = (attributes) => JSON.stringify(sandbox.GSD_MAP.bodyFor({ getAttribute: (key) => attributes[key] ?? null }));
+  if (pressed({ 'data-map-do': 'bring_back', 'data-map-law': 'c3' }) !== '{"do":"bring_back","laws":["c3"]}') throw new Error('a press names its law');
+  if (pressed({ 'data-map-do': 'bring_back' }) !== '{"do":"bring_back","laws":"all"}') throw new Error('the press for all of them names them all');
+  laws.data = { campaign: '4', dex: [], laws: [law('a1', 'S194-C4-G1')] };
+  laws.render();
+  if (!html().includes('no law is kept as a record only yet') || count() !== '') throw new Error('with none it says so');
+});
+
+check('1096: the Dex page says whether the landscape changed between two dexes, with the laws that moved, and how far a comparison under way is', () => {
+  const land = sandbox.GSD_LANDSCAPE, law = 'c3'.repeat(32), html = () => getElementById('mapLandscape').innerHTML, said = () => getElementById('mapLandscapeSaid').textContent;
+  land.data = { state: 'running', share: 0.4, left: 14.2, what: 'reading how each start ends', dexes: ['dex_193', 'dex_194'], before: 'dex_193', after: 'dex_194' };
+  land.render();
+  for (const want of ['reading how each start ends', 'width:40.0%', '40%, about 14s left', 'data-land-side="before"', '<option value="dex_194" selected>']) {
+    if (!html().includes(want)) throw new Error(`a comparison under way lacks "${want}": ${html().slice(0, 1200)}`);
+  }
+  if (!said().includes('comparing')) throw new Error('the closed fold does not say a comparison is under way');
+  const at = (laws, moved) => ({ words: { laws, laws_moved: moved, starts: 8 * laws, starts_moved: 8 * moved, chance: { laws: 197, laws_moved: 3 } }, longer: { laws: 60 } });
+  const made = { verdict: { state: 'changed', why: ['words'] }, headline: 'The landscape changed: 12 of 40 laws', lines: ['In the later dex and in no law of the earlier one: the term twist.'], at: 4096, by_n: { 1024: at(41, 1), 4096: at(40, 12) },
+    ways: [{ from: 'empty', to: 'a line', starts: 96, laws: 12 }], moved: [{ law, base: law, n: 4096, added: [{ op: 'twist', c0: 0.7 }], starts: [['given', 'empty', 'a line'], ['bcc', null, 'not at rest']] }],
+    combinations: { fresh: [{ words: 'LLLLLLLL', laws: [law] }], gone: [{ words: 'EEEEEEEE', laws: 2 }] }, dimensions: { found: [{ law, start: 'bcc', d_s: 3.456, d_V: null }] }, zero: { differ: [] },
+    longer: [{ law, base: law, n: 65536, ran: [240, 1920], starts: [['bcc', 'dark', 'a line']] }] };
+  land.data = { state: 'ready', dexes: ['dex_193', 'dex_194'], before: 'dex_193', after: 'dex_194', names: { [law]: 'S195-C1-G7' }, made };
+  land.render();
+  for (const want of ['land-said land-changed">The landscape changed', 'the term twist', '3 of 197', 'random: empty \u2192 a line, bcc: at rest \u2192 not at rest', 'twist 0.7', '>S195-C1-G7</a>', '3.46', 'class=land-lead', 'id=landGone', '>240, 1,920</td><td>bcc: dark \u2192 a line']) {
+    if (!html().includes(want)) throw new Error(`the comparison lacks "${want}": ${html().slice(0, 4000)}`);
+  }
+  if (said() !== '(it changed: dex_193 and dex_194)') throw new Error(`the closed fold does not say the answer: ${said()}`);
+  if (html().indexOf('id=landFresh') > html().indexOf('id=landSizes')) throw new Error('what was never seen before comes first');
+  land.data = Object.assign({}, land.data, { made: Object.assign({}, made, { verdict: { state: 'broken', why: ['zero'] }, headline: 'Stop here', zero: { differ: [{ law, n: 64, seed: 3, start: 'empty', what: { final_edges: ['10', '11'] } }] } }) });
+  land.render();
+  if (!html().includes('final edges 10, 11') || html().includes('id=landSizes')) throw new Error('a code that does not repeat the old runs stops the page there');
+  land.choose('after', 'dex_193');
+  if (land.endpoint() !== '/api/focus/landscape?before=dex_193&after=dex_193') throw new Error(`two dexes chosen are asked for: ${land.endpoint()}`);
 });
 
 check('1012: the Top page lists the classes in one table, a leaderboard by the largest size its central law reached here then in the dex, each column sorted on a press and filtered as typed', () => {
@@ -4835,7 +4908,7 @@ check('929: the Dex page lists every phase from the read in to the push, each a 
   }
 });
 
-check('1075: the Dex page opens on one strip of steps from the import to the dex written, the step at work lit, the phases folded under it', () => {
+check('1075, 1081: the Dex page opens on one strip of six steps from the import to the heal, the step at work lit, the phases folded under it, the dex\u2019s writing no step', () => {
   const map = sandbox.GSD_MAP;
   const timeline = [
     { key: 'read', name: 'import', state: 'done', share: 1, done: 614, of: 614, elapsed_seconds: 0 },
@@ -4844,27 +4917,29 @@ check('1075: the Dex page opens on one strip of steps from the import to the dex
       steps: [{ n: 4096, done: 352, of: 352 }, { n: 16384, done: 40, of: 100, seeds: 3, chosen: true }] },
     { key: 'zone', name: 'bounds', state: 'not begun', share: 0, done: 0, of: 0 },
     { key: 'push', name: 'push', state: 'not begun', share: 0, done: 0, of: 0 }];
-  const strip = { contract: 'gsd-dex-strip-1', current: 'classify', now: ['classify', 'heal'], steps: [
+  const strip = { contract: 'gsd-dex-strip-2', current: 'classify', now: ['classify', 'heal'], steps: [
     { step: 'import', key: 'read', kind: 'phase', state: 'done', share: 1, done: 614, of: 614, what: 'the dex taken in' },
     { step: 're-run', key: 'verify', kind: 'phase', state: 'done', share: 1, done: 299, of: 299, what: 'the laws run again' },
     { step: 'classify', key: 'class', kind: 'phase', state: 'under way', share: 0.4, done: 40, of: 100, what: 'each law classed at 4,096 and 16,384' },
     { step: 'bounds', key: 'zone', kind: 'phase', state: 'not begun', share: 0, done: 0, of: 0, what: 'each zone searched' },
     { step: 'push', key: 'push', kind: 'phase', state: 'not begun', share: 0, done: 0, of: 0, what: 'the central laws pushed' },
-    { step: 'heal', key: "healing of the law's own space", kind: 'central', state: 'under way', share: 0.64, done: 45, of: 70, owed: 120, under_way: 6, waits: 3,
-      sizes: [1024, 4096, 16384], seeds: 6, unit: 'central laws', what: "healing of the law's own space: a law's own end state and a damaged copy" },
-    { step: 'dex written', key: 'dex', kind: 'dex', state: 'done', share: 1, done: 1, of: 1, at: '2026-12-12T20:50:22Z', laws: 614, what: 'the folder’s dex written out' }] };
+    { step: 'heal', key: "healing of the law's own space", kind: 'central', state: 'under way', share: 0.67, done: 47, held: 45, settled: 2, pushed: 4, of: 70, owed: 120, under_way: 6, waits: 3,
+      cannot: [{ law: 'ab12cd34ef56aa', n: 16384, seed: 20, why: 'its replay failed for good: exception:ValueError' }],
+      sizes: [1024, 4096, 16384], seeds: 6, unit: 'central laws', what: "healing of the law's own space: a law's own end state and a damaged copy" }] };
   const page = (s) => Object.assign({}, FOCUS_PAGE, { strip: s, sync: { contract: 'gsd-dex-groups-4', level: 16384, seeds: 3, running: 0, phases: [], timeline } });
   map.render(page(strip));
   const html = getElementById('mapStrip').innerHTML;
   const names = [...html.matchAll(/<b>(\d) · ([^<]+)<\/b>/g)].map((m) => m[2]);
-  if (names.join('|') !== 'import|re-run|classify|bounds|push|heal|dex written') throw new Error(`the strip's steps are out of order: ${names.join('|')}`);
-  for (const want of ['class="dex-step dex-step-now current" title="each law classed at 4,096 and 16,384"', '40 of 100', '45 of 70', '<span class=good>written</span>',
+  if (names.join('|') !== 'import|re-run|classify|bounds|push|heal') throw new Error(`the strip's steps are out of order: ${names.join('|')}`);
+  if (/dex written|being written now|<span class=good>written<\/span>/.test(html)) throw new Error('1081: the strip still draws the writing of the dex as a step');
+  for (const want of ['class="dex-step dex-step-now current" title="each law classed at 4,096 and 16,384"', '40 of 100', '45 of 70',
                       'class="dex-step dex-step-ahead" title="each zone searched"', '<span class=muted>not begun</span>',
                       '<b>classify now</b>: N=4,096: 352 of 352 · N=16,384 on 3 seeds: 40 of 100',
-                      '<b>heal now</b>: 45 of 70 central laws hold it at N=1,024, 4,096, 16,384 on 6 seeds · 120 seed readings owed, <b class=live>6</b> under way, 3 waiting for their run']) {
+                      '<b>heal now</b>: 45 of 70 central laws hold it at N=1,024, 4,096, 16,384 on 6 seeds · 120 seed readings owed, <b class=live>6</b> under way, 3 sizes waiting for the law\'s own seeds (4 laws put on the push list for them)',
+                      '2 settled with a reading that cannot be made', 'ab12cd34ef56 N=16,384 seed 20: its replay failed for good: exception:ValueError']) {
     if (!html.includes(want)) throw new Error(`the strip lacks "${want}": ${html.slice(0, 2400)}`);
   }
-  if ((html.match(/class="dex-step /g) || []).length !== 7) throw new Error('one step a box of the strip');
+  if ((html.match(/class="dex-step /g) || []).length !== 6) throw new Error('one step a box of the strip');
   const synced = getElementById('mapSync').innerHTML;
   if (!synced.includes('<details class=dex-fold id=dexPhasesFold><summary') || !synced.includes('<b>2 · classify</b>')) {
     throw new Error(`the phases wait folded under the strip: ${synced.slice(0, 800)}`);
@@ -4877,6 +4952,93 @@ check('1075: the Dex page opens on one strip of steps from the import to the dex
   if (!getElementById('mapStrip').innerHTML.includes('every step done')) throw new Error('a strip with every step done says so');
   map.render(page({ error: 'KeyError: entries' }));
   if (!getElementById('mapStrip').innerHTML.includes('the steps could not be read: KeyError: entries')) throw new Error('a strip that could not be read says why');
+});
+
+check('1094: the Dex page says when the dex and the listed laws are done and how far the run again matches, and Top shows it by class', () => {
+  const map = sandbox.GSD_MAP, top = sandbox.GSD_TOP, at = (hours) => new Date(Date.now() + hours * 3600000).toISOString();
+  const eta = { dex_ends_utc: at(40), list_ends_utc: at(60), dex_seconds: 40 * 3600 * 16, list_seconds: 20 * 3600 * 16, workers: 16, guessed: [16384, 65536], words: 'each size timed from its own seeds' };
+  const soFar = { laws: 7, matching: 6, differ: ['ab12cd34ef56aa'.padEnd(64, '0')], to: { 64: 7, 4096: 5 } };
+  const steps = [{ step: 're-run', key: 'verify', kind: 'phase', state: 'under way', share: 0.2, done: 1, of: 710, what: 'the laws run again' },
+    { step: 'the listed laws', key: 'listed', kind: 'list', state: 'under way', share: 0.04, done: 2, of: 350, read_to: { 64: 40 }, ended: 0, what: 'the laws the design lists' }];
+  const inTurn = { n: 256, held: 3, by: 'its comparison with the dex', words: 'every law of the dex runs a size', quiet: { seconds: 1500, usual_seconds: 300, running: 16 }, sizes: [
+    { n: 64, state: 'done', laws: 710, of: 710, seeds_left: 0, took_seconds: 190, expected_seconds: 240 },
+    { n: 256, state: 'now', laws: 410, of: 710, seeds_left: 900, ends_utc: at(0.5), left_seconds: 1800, expected_seconds: 1200, began: at(-0.3), late: { takes_seconds: 2880, expected_seconds: 1200, times: 2.4 } },
+    { n: 1024, state: 'ahead', laws: 0, of: 710, seeds_left: 2130, guessed: true, ends_utc: at(30), left_seconds: 5400 }] };
+  const sync = { contract: 'gsd-dex-groups-4', level: 4096, seeds: 3, running: 16, phases: [], eta, so_far: soFar, in_turn: inTurn,
+                 timeline: [{ key: 'verify', name: 're-run', state: 'under way', share: 0.2, done: 1, of: 710, running: 16, so_far: soFar }] };
+  map.render(Object.assign({}, FOCUS_PAGE, { sync, strip: { contract: 'gsd-dex-strip-2', current: 're-run', now: ['re-run'], steps } }));
+  const html = getElementById('mapStrip').innerHTML, plain = html.replace(/<[^>]+>/g, '');
+  if (!/1 · re-run20% of its work, 1 of 710 finisheddone about (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d:\d\d, 40 h left2 · the listed laws4.0% of its work, 2 of 350 finisheddone about (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d:\d\d, 60 h left/.test(plain)) {
+    throw new Error(`each step of the strip does not say when it is done: ${plain}`);
+  }
+  if (!/N=64 ✓ 3 min · N=256 410 of 710 laws, done about ((Sun|Mon|Tue|Wed|Thu|Fri|Sat) )?\d\d:\d\d, 3 being compared with the dex · N=1,024 ~(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d:\d\d/.test(plain)) {
+    throw new Error(`the sizes are not one line, the one open now with its laws and its end: ${plain}`);
+  }
+  for (const want of ['N=256 is taking 2.4 times as long as expected: 48 min instead of 20 min', 'no seed has ended for 25 min, one usually takes 5 min; 16 are running']) {
+    if (!plain.includes(want)) throw new Error(`a size past its expected time is not said: ${plain}`);
+  }
+  if (map.turnLine(null) !== '' || map.warnLine({ sizes: [inTurn.sizes[0]], quiet: null }) !== '') throw new Error('a study within its expected times says nothing of it');
+  for (const want of ['6 laws match the dex so far, 5 of 710 through N=4,096, 1 differ:', '16 running']) {
+    if (!plain.includes(want)) throw new Error(`the run again lacks "${want}": ${plain}`);
+  }
+  const write = (spent, steps) => map.dexLine({ dex: { path: '/x/dex_194.tar.zst', counts: {}, steps, writing: { step: 'own', index: 1, of: 3, words: 'the dex', started: Date.now() / 1000 - spent } } }).replace(/<[^>]+>/g, '');
+  if (!/so far, about 30 s left by the last one/.test(write(10, { own: 38, archive: 2 })) || !/so far, 5\.\d times as long as the last one \(40 s\)/.test(write(203, { own: 38, archive: 2 })) || /left by|times as long/.test(write(10, undefined))) {
+    throw new Error(`a dex being written does not say how long it still takes: ${write(10, { own: 38, archive: 2 }).slice(0, 600)}`);
+  }
+  if (map.etaLine(null) !== '' || map.etaLine({}) !== '' || map.soFarLine({ laws: 0 }, 5) !== '') throw new Error('with nothing to say, nothing is drawn');
+  if (!/about (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d+\.\d+\. \d\d:\d\d/.test(map.etaLine(Object.assign({}, eta, { dex_ends_utc: at(24 * 9) })).replace(/<[^>]+>/g, ''))) throw new Error('an end more than six days off carries its date');
+  const zone = { zone: 3, law: 'cd'.repeat(32), status: 'member', laws: 4, recorded_to: 1048576, here_to: null, terms: [] };
+  const page = (again) => ({ focus: true, again: { laws: 710, ended: 1, so_far: soFar, eta, in_turn: inTurn },
+    register: { zones: [], classes: [{ name: 'ELLLLLLL', laws: 4, central: null, zones: [zone], run_again: again }], unclassed: [], unclassed_run_again: null } });
+  const held = top.data;
+  top.render(page({ laws: 4, n: 4096, at: 3, ended: 0, matched_to: 4096, differ: 1 }));
+  const board = getElementById('topRegister').innerHTML, words = board.replace(/<[^>]+>/g, ' ');
+  for (const want of ['3 of 4 laws at N=4,096', '1 differ from the dex', '5 of 710 through N=4,096', '40 h left', 'on 16 workers', '2.4 times as long as expected']) if (!words.includes(want)) throw new Error(`Top lacks "${want}": ${words.slice(0, 900)}`);
+  if (board.indexOf('id=topAgain') < 0 || board.indexOf('id=topAgain') > board.indexOf('<table')) throw new Error('the run again is said above the classes');
+  if (+top.boardRows(page({ laws: 4, n: 4096, at: 3, ended: 0, matched_to: 4096, differ: 0 }).register)[0].here_to !== 4096) throw new Error('a class is verified up to the size its runs matched at');
+  top.render(page({ laws: 4, n: null, at: 0, ended: 0, matched_to: null, differ: 0 }));
+  if (!getElementById('topRegister').innerHTML.includes('0 of 4 laws so far')) throw new Error('a class none of whose laws has run says so');
+  if (held) top.render(held);
+});
+
+check('1092: a study that lists its laws shows, size by size, what their starts became, the skip rule so far and the classes; 1093: the laws of its dex beside them', () => {
+  const map = sandbox.GSD_MAP;
+  const behaviours = { contract: 'gsd-behaviour-list-1', laws: 4, other_words: {},
+    words: { 1024: { empty: 8, 'a line': 16, dark: 8 }, 4096: { empty: 8, 'a line': 12, dark: 4 }, 65536: { empty: 8, 'a line': 7, dark: 1 } },
+    kept: [{ n: 1024, to: 65536, same: 15, starts: 16, share: 0.9375 }, { n: 4096, to: 65536, same: 15, starts: 16, share: 0.9375 }],
+    classes: { 1024: { laws: 4, classes: 3, once: 2, named: [['LLLLLLLL', 2], ['EEEEEEEE', 1], ['DDDDDDDD', 1]] }, 4096: { laws: 3, classes: 3, named: [['LLLLLLLL', 1], ['EEEEEEEE', 1], ['LLLLDDDD', 1]] }, 65536: { laws: 3, classes: 2, named: [['LLLLLLLD', 2], ['EEEEEEEE', 1]] } },
+    main: { rule: 'sharp', starts: 16, wrong: 1, laws: 2, laws_wrong: 1, share_wrong: 0.0625, said: 'a line only where its reach more than doubled', exceptions: [{ law: 'ab12cd34ef56aa', campaign: '1', label: 'S194-C1-G7', start: 'tesseract', word: 'a line', end: 'dark' }] },
+    plain: { rule: 'plain', starts: 16, wrong: 1 } };
+  const steps = [{ step: 'the listed laws', key: 'listed', kind: 'list', done: 3, ended: 1, of: 4, share: 0.6, state: 'under way', read_to: { 1024: 4, 4096: 3, 65536: 2 }, what: 'the laws the design lists' }];
+  const page = Object.assign({}, FOCUS_PAGE, { strip: { contract: 'gsd-dex-strip-2', steps, current: 'the listed laws', now: ['the listed laws'] }, behaviours, sync: null });
+  map.render(page);
+  const html = getElementById('mapStrip').innerHTML, text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const want of ['1 \u00b7 the listed laws', '3 of 4', 'the listed laws now : laws read so far: 4 at N=1,024, 3 at N=4,096, 2 at N=65,536; 1 ended below N=65,536', 'the list of behaviours', 'no start did anything else', 'same at 65,536 94% of 16', 'wrong on 1 of 16 starts (6.3%) so far',
+                      'the 1 it got wrong', 'a line at 4,096, dark at 65,536', 'the 5 classes', '2 in 3 laws']) {
+    if (!text.includes(want)) throw new Error(`1092: the list lacks "${want}": ${text.slice(0, 2600)}`);
+  }
+  if (!/<a class="candidate-link map-law" href="[^"]*ab12cd34ef56aa/.test(html)) throw new Error('1092: a wrong call links to its law');
+  const first = html.slice(html.indexOf('id=listClasses')).match(/title="[a-z0-9]+ start: [a-z ]+"/g).slice(0, 8);
+  if (first[0] !== 'title="empty start: a line"' || first[1] !== 'title="random start: a line"' || first[7] !== 'title="tesseract start: dark"') throw new Error(`1092: a class is its eight starts in their order, the most common at the largest size first: ${first}`);
+  if (!getElementById('mapSync').innerHTML.includes('no dex read in yet') || !getElementById('mapSync').innerHTML.includes('every law of it runs again here beside the list')) throw new Error('1093: a study that lists its laws says what a dex put into its import folder is for');
+  if (text.includes('no study had read at 65,536')) throw new Error('1093: a list alone is judged whole, so nothing is said of which laws');
+  const withDex = Object.assign({}, behaviours, { laws: 714, judged_on: 492, parts: [{ part: 'the list', laws: 4 }, { part: 'the dex', laws: 710 }] });
+  const check = { key: 'check', title: 'every law run again to N=65,536', done: 5, of: 710, run_here: 710, carried: 0, cannot: 0, counts: { confirmed: 4, unmatched: 1 }, matched_to: { 4096: 3, 65536: 1 }, by_n: [] };
+  const import_ = { step: 'import', key: 'read', kind: 'phase', done: 710, of: 710, share: 1, state: 'done', what: 'taken in' };
+  map.render(Object.assign({}, page, { strip: { contract: 'gsd-dex-strip-2', steps: [import_, ...steps], current: 'the listed laws', now: [] }, behaviours: withDex, sync: { phases: [check], timeline: [], register: null } }));
+  const both = getElementById('mapStrip').innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const want of ['1 \u00b7 import', '2 \u00b7 the listed laws', '714 laws (the list 4, the dex 710)', 'the bar is 1%, on the 492 laws no study had read at 65,536 before']) {
+    if (!both.includes(want)) throw new Error(`1093: the list beside a dex lacks "${want}": ${both.slice(0, 1600)}`);
+  }
+  if ((getElementById('mapStrip').innerHTML.match(/class="dex-step /g) || []).length !== 2) throw new Error('1094: a bar a step, none a size');
+  const matched = getElementById('mapSync').innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  if (!matched.includes('matched up to N=4,096: 3 , N=65,536: 1 laws')) throw new Error(`1093: a confirmed law says up to which N: ${matched.slice(0, 900)}`);
+  if (getElementById('mapSync').innerHTML.includes('candidate zones')) throw new Error('1093: no zones are counted where the study takes none');
+  map.render(Object.assign({}, page, { behaviours: Object.assign({}, behaviours, { other_words: { 'a torus': 2 }, main: { starts: 0 } }) }));
+  const later = getElementById('mapStrip').innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  if (!later.includes('a torus 2: not on the list') || !later.includes('no start read at 1,024, 4,096 and 65,536 yet')) throw new Error(`1092: a word outside the six is said, and a rule with nothing to judge says so: ${later.slice(0, 900)}`);
+  map.render(Object.assign({}, FOCUS_PAGE, { behaviours: null }));
+  if (getElementById('mapStrip').innerHTML.includes('the list of behaviours')) throw new Error('1092: a study with no list draws none');
 });
 
 checkAsync('1076: a fold of the Dex page is read when it opens: the payload carries its count, its rows come from /api/focus/fold', async () => {

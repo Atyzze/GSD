@@ -365,7 +365,7 @@ function rungLadderRow(){
   const util=(last&&last.compute_utilization)||{};
   const analysis=Number(util.analysis_busy||0);
   const backlog=Number((last&&last.analysis_backlog)||0);
-  const stalled=queued&&!live
+  const stalled=queued&&!live&&!analysis&&!rows.some(r=>+r.analysing)
     ? '<div class=muted><b>nothing is running</b>: every queued chain is waiting on an admission</div>'
     : (!queued&&!live&&(analysis||backlog)
        ? '<div class=muted><b>no chain is evolving</b>: the fleet is working the analysis backlog</div>'
@@ -715,7 +715,7 @@ function liveMakeLease(lease, animate){
                      cells.typicalEl, cells.budgetEl]) el.appendChild(cell);
   return Object.assign({el, bornAt:Date.now(), animate}, cells);
 }
-const LAW_GROUPS={A:['A','blind','the blind draw: a law drawn at random by the study\u2019s blind campaigns (group A)'],N:['N','zone','the zone worker: a neighbour of the law in focus, or the law with one term switched off, read to see whether its kind holds around it (group N)'],
+const LAW_GROUPS={L:['L','list','a law the study\u2019s design lists, run from its eight starts'],A:['A','blind','the blind draw: a law drawn at random by the study\u2019s blind campaigns (group A)'],N:['N','zone','the zone worker: a neighbour of the law in focus, or the law with one term switched off, read to see whether its kind holds around it (group N)'],
   S:['S','zone seeds','the zone worker: the law in focus run again on more seeds, a lucky hit told from a law that holds (group N)'],D:['D','depth','a depth campaign of a folder begun before 967; no study makes one now: the push runs its laws in its own campaign (group D)'],
   P:['P','pushed','the N-push: the first law of the Top page\u2019s push list, its ladder again from N=64, 3 seeds a rung, the next size bought once a run below it finishes, to N=1,048,576 or until not one seed of the next size fits the host\u2019s memory'],
   E:['E','zone edges','the zone\u2019s search: a step along one parameter from the zone\u2019s centre, read to N=4,096 to find where the zone ends'],
@@ -732,11 +732,11 @@ function campaignRoleHtml(row){
   return `${word?`<div class="muted campaign-role" title="${esc(`${g[2]}${name?`; its name: ${name}`:''}`)}">${esc(word)}${batch?`, ${esc(batch.replace('batch ',''))}`:''}</div>`:''}${empty?`<div class="muted campaign-empty" title="${esc(empty)}">empty</div>`:''}`;}
 function lawGroup(cid){return lawGroupOf((studyNow||{}).campaigns||[],cid)}
 function lawGroupOf(rows,cid){const r=(rows||[]).find(x=>String(x.campaign_id)===String(cid));if(!r)return LAW_GROUPS['?'];
-  if(isStandingControls(r))return LAW_GROUPS.C;if(r.design_kind==='seed')return LAW_GROUPS.X;
+  if(isStandingControls(r))return LAW_GROUPS.C;if(r.design_kind==='seed')return LAW_GROUPS.X;if(r.design_kind==='listed')return LAW_GROUPS.L;
   if(r.focus_part&&LAW_GROUPS[r.focus_part])return LAW_GROUPS[r.focus_part];if(isBlind(r))return LAW_GROUPS.A;
   return LAW_GROUPS[r.group]||LAW_GROUPS['?']}
 const MODE_NAMES={push:'the N-push',zone:'the zone search',blind:'the blind ladder'};
-function paintLiveMode(m){const el=document.getElementById('liveMode');if(!el)return;el.className='live-mode'+(m&&m.mode?` live-mode-${m.mode}`:'');el.title=m?`the N-push while the Top page\u2019s push list holds a law, its seeds first and the zone search or the blind ladder beside it on what it leaves free (903); else the zone search while a zone is in hand; the blind ladder runs on every worker the push and the zone leave free (998)${m.why?`; now: ${SYS.renameText(m.why)}`:''}`:'';el.innerHTML=m&&MODE_NAMES[m.mode]?`<b>${esc(MODE_NAMES[m.mode])}</b>${m.beside&&MODE_NAMES[m.beside]?` + ${esc(MODE_NAMES[m.beside])}`:''}`:''}
+function paintLiveMode(m){const el=document.getElementById('liveMode');if(!el)return;el.className='live-mode'+(m&&m.mode?` live-mode-${m.mode}`:'');el.title=m?`the N-push while the Top page\u2019s push list holds a law, its seeds first and the zone search or the blind ladder beside it on what it leaves free (903); else the zone search while a zone is in hand; the blind ladder runs on every worker the push and the zone leave free (998)${m.why?`; now: ${SYS.renameText(m.why)}`:''}`:'';const names=Object.assign({},MODE_NAMES,(m&&m.names)||{});el.innerHTML=m&&names[m.mode]?`<b>${esc(names[m.mode])}</b>${m.beside&&names[m.beside]?` + ${esc(names[m.beside])}`:''}`:''}
 function paintLiveGroups(counts){const el=document.getElementById('liveGroups');if(!el)return;
   const parts=Object.keys(LAW_GROUPS).filter(k=>counts[k]).map(k=>`<span class="live-group live-group-${esc(k)}" title="${esc(LAW_GROUPS[k][2])}">${esc(LAW_GROUPS[k][1])}</span> ${esc(counts[k])}`);
   el.innerHTML=parts.length?parts.join(' \u00b7 '):''}
@@ -1218,7 +1218,7 @@ function paintCampaignScope(){const id=campaign==null?'':String(campaign),all=id
   const others=document.getElementById('explorerScopeOthers');if(others){const ids=liveCampaignRows().map(r=>String(r.campaign_id)).filter(x=>x!==id).sort((a,b)=>NATSORT.compare(a,b));others.innerHTML=ids.map(x=>`<option value="c:${esc(x)}">campaign ${esc(x)}</option>`).join('');others.hidden=!ids.length}}
 let studyNow=null,studyNowAt=0,studyHours=null,studyNowAsking=false,studyNowError=null;
 const STUDY_NOW_EVERY_MS=15000,STUDY_NOW_RETRY_MS=4000;
-async function refreshStudyNow(force=false){if(studyNowAsking)return;if(!force&&Date.now()-studyNowAt<(studyNow?STUDY_NOW_EVERY_MS:STUDY_NOW_RETRY_MS)){renderStudyNow(studyNow);return}studyNowAt=Date.now();studyNowAsking=true;try{studyNow=await get('/api/campaigns/overview');studyNowError=null}catch(e){studyNowError=String((e&&e.message)||e);renderStudyNowWaiting();return}finally{studyNowAsking=false}try{studyHours=await get('/api/study-hours/study')}catch(e){}renderStudyNow(studyNow)}
+async function refreshStudyNow(force=false){if(studyNowAsking)return;if(!force&&Date.now()-studyNowAt<(studyNow?STUDY_NOW_EVERY_MS:STUDY_NOW_RETRY_MS)){renderStudyNow(studyNow);return}studyNowAt=Date.now();studyNowAsking=true;try{studyNow=await get('/api/campaigns/overview');studyNowError=null;paintBlindScope()}catch(e){studyNowError=String((e&&e.message)||e);renderStudyNowWaiting();return}finally{studyNowAsking=false}try{studyHours=await get('/api/study-hours/study')}catch(e){}renderStudyNow(studyNow)}
 function renderStudyNowWaiting(){const root=document.getElementById('studyNow');if(!root||studyNow)return;root.innerHTML=`<div class=empty>every campaign of the study, loading… the last ask did not answer (${esc(studyNowError||'no answer')}); asking again in a few seconds</div>`}
 function hoursShare(h,parts){if(!h||!h.core_hours)return null;const all=['A','N','D','system'].reduce((t,k)=>t+(+h.core_hours[k]||0),0),mine=parts.reduce((t,k)=>t+(+h.core_hours[k]||0),0);return `${Math.round(mine).toLocaleString('en-US')} core-h, ${all>0?Math.round(100*mine/all):0}%`}
 function notPriced(rungs){const ns=[...new Set((rungs||[]).map(Number).filter(n=>n>0))].sort((a,b)=>a-b);return ` · time left not known yet${ns.length?` (no seed at N=${ns.map(n=>fmt(n)).join(', ')} has ended here)`:''}`}
@@ -1259,8 +1259,10 @@ function blindScope(p){if(!blindScopeOn())return true;const g=p&&p.group;if(g!=n
 function blindScopeOn(){return String(campaign)==='study'}
 function paintBlindScope(){if(String(campaign)!=='study')return;
   for(const key of ['landScope','topScope','ladderScope']){const el=document.getElementById(key);if(!el)continue;
-    el.textContent='the blind draw';
-    el.title='the laws the blind campaigns drew; the zone worker\u2019s, the push\u2019s and the laws read in are on the Dex and Top pages'}}
+    const drawn=studyDrawsBlind();
+    el.textContent=drawn?'the blind draw':'the dex and the listed laws';
+    el.title=drawn?'the laws the blind campaigns drew; the zone worker\u2019s, the push\u2019s and the laws read in are on the Dex and Top pages':'this study draws no law blind: the laws of the dex read in, run again here, and the laws its design lists'}}
+function studyDrawsBlind(){const rows=((studyNow||{}).campaigns||[]).filter(r=>!r.archived),listed=rows.some(r=>r.design_kind==='listed');return !listed||rows.some(isBlind)}
 function knownTypeText(p){const t=p&&p.known_type;if(!t)return '';return t.type?` \u00b7 a ${esc(t.type)}`:` \u00b7 near no known type`}
 function knownTypeTitle(p){const t=p&&p.known_type;if(!t)return 'no known type read yet';return t.type?`nearest known type at N=${(+t.n).toLocaleString()}: ${t.type}, ${t.spreads} of its own spreads away`:`near no known type at N=${(+t.n).toLocaleString()}: the nearest, ${t.nearest}, is ${t.spreads} of its spreads away, past the lexicon's line: the sign of a new zone`}
 function lawNumber(text){const m=/(\d+)\s*$/.exec(String(text??''));return m?+m[1]:Infinity}

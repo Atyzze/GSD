@@ -6,6 +6,7 @@ from graph_scale_dynamics.observability import kappa_seconds, score_board
 from graph_scale_dynamics.decisions.engine import STOP, Decision
 from graph_scale_dynamics.domain.model import CandidateState
 from graph_scale_dynamics.dsl import dsl
+from graph_scale_dynamics.operations import bottom_up
 from graph_scale_dynamics.scheduling.campaign import law_limits
 from graph_scale_dynamics.scheduling.admission import (
     laws_in_their_base_block, note_waiting_to_learn, waiting_to_learn, without_the_waiting,
@@ -34,6 +35,7 @@ def admit_proposed(repo, log, campaign: dict, store: DecisionStore) -> int:
     max_active = int(spec.get("max_active_candidates", 6))
     live = without_the_waiting(repo.live_laws_latest_decision(campaign_id), waiting_to_learn(repo, campaign_id))
     active = laws_in_their_base_block(live, store.policy.base_sizes[-1])
+    max_active = bottom_up.admits(repo, campaign_id, max_active, active)
     capacity = max(0, max_active - active)
     if capacity == 0:
         return 0

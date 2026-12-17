@@ -37,6 +37,69 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From 1081
+
+* **The one part of a step that is not tried apart is the part that stops the machine** (1081): 927 guarded each
+  zone's search, the push's ladder stayed outside, and a missing key in it failed 193's every step for seventeen
+  hours, the fleet idle once the blind draw's last law was read. Where a loop saves nothing until it passes, every
+  thing it loops over is tried apart, named when it fails and let go after a few tries.
+* **A page that says a thing has failed 931 times is read first** (1081): the Dex page said it, with the file and
+  the line; the request beside it was about a table's layout. The data in hand is read whole before the work asked.
+* **A fix that asks for the same thing again is no fix** (1081): the short size asked for the design's first three
+  seeds, which it had, so each step found it short again. What is owed is named by what is missing.
+* **A number read once is kept by what it was read from** (1081): a dex write read every law's probes and every
+  run's evidence again each time, 75 of its 99 seconds; kept under the artifact and the measurement they came from,
+  the next write reads only what is new.
+
+* **The gate reads every page of the build as the build stands** (1082, refused twice): the next build's page named
+  a tool the next build would make; a page names a tool only once it exists ("to be named" until then).
+* **Nothing else runs while the gate runs** (1082): a study started in the sandbox beside the release made two
+  timing tests of the calibration fail; alone they passed. Two cores are the gate's.
+* **A number that means "none" to a design can mean "no limit" to the code** (1088): 194's law budget of 0 drew 80
+  laws blind at its first start in the sandbox; starting the design once is what showed it.
+
+* **A step that waits behind a list inherits the list's slowest law** (1091): the heal step's 64 laws were put last on a
+  push list of two slots, one held for days by a law at a million nodes, and the operator read a working study as
+  stuck. Work a step needs is given room of its own, or the step does not ask for it.
+* **A plot that stops says why where it stops** (1091): four quantities ended at 64k because the dex never kept them
+  above, and the page drew the end as if the law had.
+* **A time missing from a page is looked up before it is called missing** (1091): "no time" stood on runs whose own
+  measurement held every second of them.
+* **A bar is set wider than what it measures varies by itself** (1092): the dashboard's database work was held to 5% over
+  one viewer's, and one viewer's minute varies by 12%; the gate refused a whole release on it.
+* **A rule's wrong calls are read before the rule is frozen** (1092): 19 of the 24 starts the skip rule got wrong were lines,
+  16 of them on three laws at a mean degree near 2.02 whose reach grew less than twice between 1,024 and 4,096: rings with
+  shortcuts. One check on the reach took the wrong calls from 24 to 4; on imported laws it was never shown, from 71 to 30.
+* **A study that runs another way is looked at on every page before it is sent** (1094): 1093 ran 194 in the sandbox and read
+  its tables, and opened neither Home, Top nor a law's page under it. Home read campaign 1 alone, which waits there, and stood
+  empty; the operator found it within the hour.
+* **An order that ends nothing cannot be timed** (1094): six sizes advanced together over 710 laws and no size was ever done, so
+  no time left could be read and no delay seen. One size at a time gives the same runs and a size that ends.
+* **A size hidden says whose fault it is** (1094): one start not at rest on one seed hid all eight on the law's page while the
+  engine let seven go on; the page and the engine read the same rule now.
+* **A question is looked up before it is asked** (1097): the reply to 1097 asked whether a new law that shows nothing should stop at 4,096 with a tenth let
+  through. The blind draw has done that since 170; only 194, whose gates note and hold nothing, does not. What a design of one study does is not how the blind
+  draw works: the last blind study's design and `docs/HISTORY.md` are read before a question about gates goes out.
+* **A page that only grows stops being read** (1098): the roadmap had 255 lines of questions, nearly all answered, above 650 lines of builds already made; the handoff
+  said study 193 was running a day after it closed. A new context that reads such a page asks what was answered. What is done leaves the page in the build that does it.
+* **What is let in is judged at the door** (1097): the dex took a law in on a score or on a place in a list and never looked at it again, so 139 of
+  1,060 laws had nothing left to read and were due to run in every study. A list that is run again needs one test for staying, made at every write.
+* **A count on one study's rows is said so** (1097): 38 laws to retire, counted on 194 alone, were 32 once 191 to 193 were read beside it: six had kept
+  a lattice there.
+* **Two readings are compared at like length or not at all** (1096): dex 193 against dex 194, under the same rules, seemed to say 11 of 80
+  laws had moved at N=65,536. Ten of them had run 2 to 32 times shorter before; at like
+  length 1 of 43 moved. Anything that compares two studies leaves out what one of them ran twice as long, and says how many.
+* **A run is stopped and taken up at every length it can reach** (1096): the floor (1069) took runs past their ceiling, and no test stopped
+  one there; in 194 each such run failed for good when its slot was taken. A change to how long a run goes is tested stopped and resumed.
+* **At rest at one length is not at rest for good** (1096): in the sandbox `644e9d86` held three lattices without a move for 960
+  moves a node at N=1,024, passed twice, and filled up to the cap before 3,840. A larger size that needs a longer run says so first.
+* **What a study leaves out is asked, not decided alone** (1093): 1092's design for 194 left the dex out to keep the new
+  study from getting stuck, said so in one clause and asked nothing; the operator wanted the dex mended and tested again.
+* **"Confirmed" says up to where** (1093): 418 laws of dex 193 stood as confirmed, 181 of them on N=64 alone, since one
+  start not at rest had refused the size for all eight and stopped 272 of the 321 laws run again.
+* **A claim read on the laws that lasted is said of those laws** (1091): "every line-maker prefers degree 2" was read on
+  the dex; over all blind laws more than half do not, and fade.
+
 ## From the session of 1074 to 1080
 
 * **A bar is a count of exceptions or the operator's own number, never a guess** (1076; the operator, 2026-12-13
@@ -707,7 +770,7 @@ its case:
   bought, could not be read from any bundle: 910's steps kept no time, and its search's campaign makes no decisions
   to time them by (found at 911, an hour after 181 started). Before a criterion is committed, write the function that
   reads each prediction from a bundle's files and run it on the newest bundle there is; a prediction it cannot read
-  is not one. 182's criterion says so in its `read_on`; `tools/study_181_reading.py` is such a reader.
+  is not one. 182's criterion says so in its `read_on`; `study_181_reading.py` was such a reader (last in GSD1097).
 * **A claim about a study that is running is read from its data first.** 910's notes and its delivery said study
   180's confirmation would stand for hours as 179's had. The cause found for 179 was real (its confirmation ran as
   leftovers behind 908's pass) but 909 had removed that pass, and in the zone search the blind draw does not run:

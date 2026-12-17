@@ -115,8 +115,15 @@ def test_the_record_is_kept_in_the_folder_s_log_and_read_back_whole(tmp_path, mo
     record.keep("web", [{"process": "web", "routes": {}, "rss_mb": 50.0}])
     rows = R.read_rows(tmp_path / "log" / R.FILE)
     assert [row["process"] for row in rows] == ["api", "web"]
-    for _ in range(40):
+    path = R.file_of(tmp_path)
+    cut, last = False, path.stat().st_size
+    for _ in range(2000):
         record.roll(record._began + 1.0)
+        size = path.stat().st_size
+        cut, last = cut or size < last, size
+        if cut:
+            break
+    assert cut, "1087: rolled until the file passed its size and was cut back, whatever a row's length"
     kept = R.read_rows(R.file_of(tmp_path))
     assert R.file_of(tmp_path).stat().st_size <= 4096 and kept and all(row["process"] == "api" for row in kept), (
         "past its size the file keeps its newest half, whole rows only")

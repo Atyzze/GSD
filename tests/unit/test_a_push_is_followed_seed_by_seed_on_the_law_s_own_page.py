@@ -58,3 +58,14 @@ def test_a_seed_run_in_two_campaigns_shows_its_furthest_state_and_a_law_all_whol
                                           "climbing": [], "push_campaign": None}
     unpriced = push.runs([_job(1048576, 0, "queued")], {}, now=NOW)["sizes"][0]
     assert unpriced["typical_seconds"] is None and unpriced["left_seconds"] is None and unpriced["typical_from"] is None
+
+
+def test_a_seed_that_ended_and_runs_on_shows_its_run_beside_its_reading():
+    rows = [dict(_job(16384, seed, "done", tried=1, spent=900.0), job_id=f"first{seed}") for seed in (0, 1, 2)]
+    rows += [dict(_job(16384, 0, "leased", tried=1, spent=100.0, started="2026-12-02T09:55:00Z"), job_id="on0"),
+             dict(_job(16384, 1, "queued"), job_id="on1"), dict(_job(16384, 2, "leased", started="2026-12-02T09:50:00Z", campaign="12"), job_id="x2")]
+    found = push.runs(rows, {}, now=NOW)
+    size = found["sizes"][0]
+    assert size["counts"] == {push.WHOLE: 3} and size["whole"] and found["live"], "the three readings stand while a seed runs on"
+    assert [(one["seed"], one["state"], one["seconds"], one["again"]) for one in size["again"]] == [(0, push.RUNNING, 400.0, True), (1, push.WAITING, 0.0, True)]
+    assert "again" not in push.runs(rows[:3], {}, now=NOW)["sizes"][0] and not push.runs(rows[:3], {}, now=NOW)["live"]

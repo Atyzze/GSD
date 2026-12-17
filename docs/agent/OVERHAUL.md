@@ -92,7 +92,7 @@ one outcome, the class block recomputed whenever a dex is written, scheme 916 th
 before any law is read: every lattice family of the table anchors at its dimension from 4,096, and no random graph,
 tree or hyperbolic family anchors at any. `universality.found` reads its outcomes from it and still acts on nothing.
 
-## The map of 944's inventory (`docs/agent/INVENTORY.md`)
+## The map of 944's inventory (`docs/agent/past/INVENTORY.md`)
 
 | at 944 | from 946 to 953 |
 |---|---|

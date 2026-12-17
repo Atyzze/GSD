@@ -56,9 +56,15 @@ def chosen(state: dict | None) -> list[dict]:
     return out
 
 
+def to_of(state: dict | None) -> int | None:
+    from graph_scale_dynamics.operations import zone_search
+    found = zone_search.planned(state, "class_push_to", None)
+    return int(found) if found else None
+
+
 def keep(state: dict) -> int:
-    from graph_scale_dynamics.operations import push, zoning
-    if not ((state.get(zoning.KEY) or {}).get("done")):
+    from graph_scale_dynamics.operations import focus, push, zoning
+    if focus.by_hand(state) or not ((state.get(zoning.KEY) or {}).get("done")):
         return 0
     kept = state.setdefault(KEY, {"contract": CONTRACT, "said": SAID, "classes": {}})
     added = 0
@@ -67,12 +73,15 @@ def keep(state: dict) -> int:
             continue
         by = BY.format(name=entry["class"])
         listed = next((held for held in state.get(push.KEY) or [] if held.get("law") == entry["law"]), None)
+        until = to_of(state)
         if listed is not None:
             listed.pop("until", None)
+            if until:
+                listed["until"] = until
             listed["by"] = by
         else:
             state["pushed_done"] = [done for done in state.get("pushed_done") or [] if done.get("law") != entry["law"]]
-            push.add(state, entry["law"], str(entry.get("of")), entry.get("label"), by=by)
+            push.add(state, entry["law"], str(entry.get("of")), entry.get("label"), by=by, until=until)
         kept["classes"][entry["class"]] = {"law": entry["law"], "label": entry.get("label"), "zone": entry["zone"],
                                            "from_n": entry["reached"] or None, "at": utc_now()}
         added += 1
@@ -82,4 +91,4 @@ def keep(state: dict) -> int:
     return added
 
 
-__all__ = ["BY", "CONTRACT", "KEY", "SAID", "WAITS", "chosen", "is_class_push", "keep", "waiting"]
+__all__ = ["BY", "CONTRACT", "KEY", "SAID", "WAITS", "chosen", "is_class_push", "keep", "to_of", "waiting"]

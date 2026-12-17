@@ -258,7 +258,7 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         for wrong in (0, 4, True, "3"):
             with pytest.raises(ValueError, match="seeds"):
                 focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": ran, "count": wrong})
-        with pytest.raises(ValueError, match="has not run for this law"):
+        with pytest.raises(ValueError, match="has no whole seed of this law yet"):
             focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": 4194304})
         ranges = {row["param"]: row for row in place["zones"][0]["ranges"]}
         assert set(ranges) == {"term 1 c0", "term 2 c0", "term 3 c0", "beta"}

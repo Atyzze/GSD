@@ -9,7 +9,6 @@ CONTRACT = "gsd-seed-spread-1"
 DIGITS = 4
 INTENSIVE = ("d_s", "d_V", "d_B", "d_w", "d_v", "d_b", "mean_degree", "final_mean_degree", "giant_fraction",
              "reach")
-EXTENSIVE = ("half_volume_radius", "final_edges", "peak_edges", "max_degree", "accepted_moves", "work_units")
 TREND_SIZES = 3
 LAST_SIZES = 4
 FALLS_BELOW = -0.1
@@ -108,5 +107,5 @@ def read_on(readout: str) -> str:
     return "s" if readout in INTENSIVE else "r"
 
 
-__all__ = ["CONTRACT", "DIGITS", "EXTENSIVE", "FALLS_BELOW", "INTENSIVE", "LAST_SIZES", "TREND_SIZES", "in_errors",
+__all__ = ["CONTRACT", "DIGITS", "FALLS_BELOW", "INTENSIVE", "LAST_SIZES", "TREND_SIZES", "in_errors",
            "TINY", "of_cell", "of_dex_reading", "of_summary", "read_on", "seeds_apart", "spread", "trend"]

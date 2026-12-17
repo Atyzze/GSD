@@ -17,7 +17,7 @@ are the run at half its moves and at its end. No chain needs running again to ha
 whether what the dex reports moved against the spread of its seeds. On the bundle of 2026-12-11T23:40:06Z: 890
 certified cells off the cap with an exact last doubling on record; 230 frozen; in 472 every seed moved the same way;
 455 moved by more than twice their seeds' error; 96 of the 135 with the doubling before on record moved the same way
-in it too (`docs/agent/STUDY_193_DESIGN.md`).
+in it too (`docs/agent/past/STUDY_193_DESIGN.md`).
 
 **What the record does not yet hold**: the course is of the empty and the random start alone, from 4,096, and is in
 the bundle's chain rows, not in the dex; the probes along a run are read at both ends of a doubling on about 130

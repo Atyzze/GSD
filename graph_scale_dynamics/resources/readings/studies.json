@@ -207,7 +207,15 @@
    "design": "graph_scale_dynamics/resources/readings/study_193_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_193_criterion.json",
    "laws": 10000,
-   "status": "designed at 1066 from 192's bundle (23:40:06Z) and dex 192, its criterion committed before any start; starts when the operator says, in a folder of its own, 192 then stopped"
+   "status": "closed at 1092 on its dex of 2026-12-16T09:14:54Z and its bundle of 09:26:26Z (the operator, 2026-12-16 10:36 and 12:18): the blind draw whole, its heal steps and 64 laws of its push list not run"
+  },
+  {
+   "id": "194",
+   "notes": "the list of behaviours, the dex run again and the skip rule, committed a third time at 1093: every law of dex_193_2026-12-16T09-14-54Z (710) run again on its record's seeds and compared, beside 350 laws the design lists (200 drawn from 193's blind draw, 150 of its classes at 1,024) on three new seeds, every law to 65,536 under the floor, no gate holding, each start on its own certified seeds, no zone, no push and no healing by itself; read by tools/study_194_reading.py, S1 to S7",
+   "design": "graph_scale_dynamics/resources/readings/study_194_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_194_criterion.json",
+   "laws": 1060,
+   "status": "committed at 1086, at 1092 and at 1093 before any start on the host; starts on the host when the operator starts it, dex_193_2026-12-16T09-14-54Z.tar.zst alone in its import folder"
   }
  ]
 }

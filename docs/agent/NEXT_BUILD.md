@@ -1,42 +1,52 @@
-# The next build is 1081
+# The next build is 1099
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1081, 193's second bundle
+## Where to begin
 
-**Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1080, first" and "In five minutes"), this page,
-**`docs/agent/PLAN_1081.md` whole**, `docs/build_notes/BUILD1074_NOTES.md` to `BUILD1080_NOTES.md`,
-`docs/agent/STUDY_193_DESIGN.md`, `docs/agent/STUDY_194_DESIGN.md`, `docs/LESSONS.md` ("From the session of 1074 to
-1080"), and `CLAUDE.md`'s rules for a shared repository. **Start from `main`, or the newest `build-<N>` branch while
-its pull requests stand open**: an archive lacks what `main` holds.
+**Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order: `docs/agent/HANDOFF.md` (where things stand, what
+the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
+operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on were made; nothing under `docs/agent/past/` need be read first.
 
-**What is running** (the host as of 2026-12-13 15:42 Amsterdam): study 193 on 1073, its first bundle read at 1076;
-1074 to 1080 wait to be applied in one restart, 1077 changing what it runs.
+**What the operator will send**: study 194's bundle (`study_194_<utc>.tar.zst`) and its dex (`dex_194_<utc>.tar.zst`), when its list of laws is done; the end
+was expected in the night of 2026-12-17.
 
-**1081** reads 193's second bundle by "Reading a study's bundle" below and the plan's row: R1 first, with its split
-(`tools/study_193_reading.py`: on 1077 no chain should be "missed" or "later in its campaign"), then 193 in one
-sentence and each bar; the dex's gates (`tools/early_gate.py <bundle> <its dex> --leave-out <dex 192>`); the edges and
-the readings that move (`tools/range_edges_reading.py <bundle>`). Done when 193 is said in one sentence and bar by bar.
+## When 194 is done: 1099
 
-## The plan from 1081
+1. Copy both out of the uploads, each into a new folder ("Reading a study's bundle", below). Say first whether both campaigns are done, and on which build it ran.
+2. `python3 tools/study_194_reading.py <bundle>`: its seven predictions, S1 to S7, against the criterion committed before it started, which is not changed.
+   **S6 first** (a law of the dex that differs from its record at the same seed and length: looked at before anything else; 0 of 413 so far). Then **S7**: which
+   laws ended below 65,536. Then **S1**, the rule that spares the large sizes: judged on the 350 listed laws and the dex's laws not read there before, its bar 1
+   wrong start in 100. Every wrong start is named and looked at: the two laws that made 13 of 22 wrong starts so far were a run cut short (`522fe51d`) and a
+   mean degree still rising with N (`61db4dbc`).
+3. `python3 tools/behaviour_reading.py read <bundle>`: the list of behaviours. Does any start do something outside the five (S3); how many listed laws read
+   their class again on new seeds (S4).
+4. `python3 tools/landscape.py <dex 193> <dex 194>`: what changed beyond chance (nothing at the dex of 11:58Z on the 17th).
+5. `python3 tools/stopped_by_empty.py <bundle>`: the laws 195 begins with (19 at the first bundle).
+6. Tell the operator in one plain sentence how 194 stands, then the list of behaviours as one table, then whether the rule holds. `docs/WHERE_WE_ARE.md`,
+   `docs/agent/HANDOFF.md` and the paper's skeleton take the numbers.
 
-`docs/agent/PLAN_1081.md`, proposed at 1080. `docs/agent/PLAN_1074.md`: 1074 to 1080, made.
+**Where S1 holds**, 195 arms it: a start it calls does not run 16,384 or 65,536, but for a share let through that keeps it checked. **Where it fails**, what its wrong
+starts share is read first and nothing is armed.
 
-## The plan from 1074, made
+## Study 195, its design
 
-`docs/agent/PLAN_1074.md`, proposed and taken up at 1074. `docs/agent/PLAN_1068.md`: 1068 to 1073, made.
+Sent to the operator as **one finished piece**, a page with its numbers, before it is committed; no question before it that "Settled" in the handoff answers.
 
-| build | what | done when |
-|---|---|---|
-| 1074 | the dex's gates committed for 193 before it is read; the report pointer's race; the power line a status | made |
-| 1075 | the Dex page's strip, the phases folded under it, named as steps; the Explorer kept | made |
-| 1076 | 193's first bundle read, R1 first; the dex's gates committed again and read; `/api/focus` made small on its focus | made (192's close waits for its last bundle) |
-| 1077 | the floor by its order: a size waits for its smaller sizes in its campaign, a run reads its floor at its start, R1 says why | made |
-| 1078 | the compute of the classes' edges: a cut of a quarter or none; a reading that moves as a coefficient is stepped, watched | made: no edge map saves 40%, 27 of 38 lines move before the word |
-| 1079 | progress and times per law, start and seed, projected over N; 194's design from 193's result | made: the law's page with every seed and start; 194 proposed, not committed |
-| 1080 | the handover, with a consolidation | made |
+| part | what is decided |
+|---|---|
+| what it runs | the dex, and first the laws 194 stopped because empty was not at rest; **no blind draw** (the operator, 2026-12-17 19:10) |
+| its rules, off in every study before it | `engine.any_start_climbs` (1095), `engine.one_length_from: 1024` (1096), `engine.no_longer_past_budget` (1097), with `limits.run_length_floor_from: 256` |
+| laws that are records only | not run, by themselves, in every study that reads a dex in (1097) |
+| open until 194 is read | whether the rule of S1 is armed, and its share let through |
+
+Its design, its criterion and its law list are committed before its first start and not touched after. It is started once in the sandbox before it is sent
+(`docs/agent/ENVIRONMENT.md`, section 9); a trial's files are removed, never committed.
+
+**After 195**, and what else is planned: `docs/ROADMAP.md`, "Planned builds, in order".
+
+## What every build keeps
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only
 where its notes name it and why; a change to a science source (the engines included, since the operator lifted the
@@ -60,15 +70,15 @@ The readers, in this order, each taking the `.tar.zst` or its folder; copy the b
 empty folder, and check its first bytes (`28 b5 2f fd` for zstd: a file sent through a mention can arrive as text,
 as the dex of 189 of 2026-12-08 did). A campaign that is
 not **done** or **at its law budget** is said first: the reading is then a progress reading, its predictions reported
-and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). 171's numbers are in 838's notes and 172's
-in 839's, 173's predictions in `study_173_criterion.json`; no bundle is in the tree.
+and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bundle is in the tree.
 
-    python3 tools/study_192_reading.py <bundle> --dex <its dex> --uploaded dex_191_2026-12-10T22-17-49Z.tar.zst   # 192's criterion, E1 to E7
-    python3 tools/study_193_reading.py <bundle> --before <dex 192> --before-bundle <192's bundle>  # 193's, R1 to R7
-    python3 tools/early_gate.py <bundle> <its dex> --leave-out <dex 192>       # 193's dex gates, G1 to G3 (1074)
+    python3 tools/study_194_reading.py <bundle> --json <file>              # 194's criterion, S1 to S7
+    python3 tools/behaviour_reading.py read <bundle> --json <file>          # every start's word by size, the rules, the classes
+    python3 tools/landscape.py <dex before> <dex after> --json <file>       # did anything change, beyond chance (1096)
+    python3 tools/stopped_by_empty.py <bundle> --json <file>                # 194's laws stopped with other starts at rest
+    python3 tools/study_193_reading.py <bundle> --before <dex 192> --before-bundle <192's bundle>  # 193's, R1 to R7 (its split of the floor serves S5)
     python3 tools/doubling_reading.py <bundle, or a dex from 1063>          # the last doubling of every cell
     python3 tools/repeat_reading.py <dex>                                  # which repeat readings are repeats (1065)
-    python3 tools/compression_prediction.py read <its dex>                  # 1045's behaviours' rules, C1 and C2
     python3 tools/twin_split_reading.py <bundle>                            # how often the twin split alone refuses a seed (1017)
     python3 tools/start_table.py <bundle> --measure all                     # each start of the blind draw, size by size
     python3 tools/dex.py classes <bundle> --top 30 --json <dir>/classes.json   # every law classed (13 s at 835 laws)
@@ -77,7 +87,7 @@ in 839's, 173's predictions in `study_173_criterion.json`; no bundle is in the t
     python3 tools/catalogue_reading.py <bundle> --md <dir>/kinds.md        # every law's kind, the score in force
     python3 tools/replay_bundle.py <bundle>                                 # every decision replayed (13 s)
 
-The readers of the older studies (172 to 190, the counters, the costs, the gates' variants, the growth): `docs/TOOLS.md`.
+The readers of the older studies (172 and 188 to 192, the counters, the costs, the gates' variants, the growth): `docs/TOOLS.md`.
 From 951 a bundle's `tables/` also holds the rows (`readings`, `rung_readings`, `zones`, `zone_edges`, `classes`,
 `law_class`, `outcomes`; `tables/README.json` names each), read as rows with no nested JSON to undo.
 
@@ -101,11 +111,7 @@ saying why; the lock holds: no file of the table's key changes without the opera
 (`docs/agent/HANDOFF.md`, "The instrument on known answers"). The fleet ladder carries a mouse-over on its headers only,
 one fixed line each (787); a new number goes into a cell or a header's line.
 
-## The road from here
-
-The plan above; what each part of the tree does, `docs/ARCHITECTURE.md`; the overhaul's design and what it left,
-`docs/agent/OVERHAUL.md`; the zone map's protocol, `docs/agent/ZONE_MAP.md`; the older plan's steps, `docs/ROADMAP.md`,
-"Planned builds, in order".
+## What cost a release
 
 * **What went wrong, so it is not repeated** (`docs/LESSONS.md`, "What not to do, in short" and the sessions'
   sections). The ones that cost a release: a thing said of the code before the code was read; a turn ended on a
@@ -167,7 +173,7 @@ call.
    it: a fact goes to its home (`docs/agent/HANDOFF.md`, "Where everything else lives"), a list to the file that holds
    it, not into the pages read first.
 5. **Rewrite this file for the build after**, its first line exactly `# The next build is <N>`.
-6. Commit, then run the gate **detached** (22 to 24 minutes on two cores, the PostgreSQL lane beside the rest; a
+6. Commit, then run the gate **detached** (39 to 43 minutes on two cores, nothing else beside it; a
    foreground call is cut off). The gate prints only each lane's tail: `PYTEST_ADDOPTS="-rf --tb=line"` in the lane's or
    the release's script puts every failure's name in that tail. A small fix may take the fast lane, `package_release.py
    --fast`: the tests that touch what changed since the last build's record of its files
@@ -194,7 +200,7 @@ setsid nohup python3 tools/package_release.py --output <dir> > release.log 2>&1 
 hand. If the gate will not run, fix what stops it. Before the gate, every file you created is owned by the user that
 runs it (a file owned by another user fails at `stamp_gate_result`, after the whole lane).
 
-**Then open a pull request with what the gate passed** against `main` of `github.com/Atyzze/GSD`, which is public
+**Then open a pull request with what the gate passed** (from 1081 to 1097 none was, the repository not being attached to the session: attach it first) against `main` of `github.com/Atyzze/GSD`, which is public
 (the operator, 2026-11-24 19:22: "create a pull request, and test it too, and when all approved, let me click the
 final merge button myself"; `CLAUDE.md`, "Several workers, one repository"): the released commit on a branch of your
 own, one commit `Build <N>`, its description the notes' opening, what moved and what the operator decides. Fetch

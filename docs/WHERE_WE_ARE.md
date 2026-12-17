@@ -1,4 +1,4 @@
-# Where we are, at build 1080
+# Where we are, at build 1098
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,23 +35,23 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-**Study 192, the clean study, is the baseline** (your word of the 10th at 23:06), stopped on the 12th, its bundle of 16:22Z and dex of 16:42Z read at 1072: of 212 blind laws bought 65,536, 151 were let past a gate, 10 of them scoring, and they took 79% of the hours there; 1,540 of its dex's readings stand on fewer than three seeds, 1,327 carried from 191 and 190. **Study 193 runs** since the 12th at about 21:25Z, on 1073, the final dex of 192 (20:50Z: 614 laws, 352 classed, none growing more than a line from empty or random, its classes read at 16,384 on one seed) alone in its import folder, read again on three seeds before its blind draw takes a worker; 192 stopped, its folder kept. **Its first bundle** (09:39Z on the 13th, read at 1076, 1,897 of 10,000 blind laws, so not judged): the floor cut the sizes run shorter than a smaller one from 30% to 4% but did not close them (R1 fails: 463 of 10,491); 192's large-N rings were its run length (R2 holds); the blind draw rises as 192's (R7 holds); R3 holds on few cells; 13% of the fleet's hours went to runs that gave up their slot (R6 fails). The twin key of dex 192, committed again at your word with no guessed bar, held no law of 193's: dark twins at 1,024 grew by 4,096 in 26 of 636 blind laws. A gate must save about a quarter of the compute to be added (your word of the 13th); the edges of the classes' ranges take 40% of it, and 69 of 105 of them moved one size up. **Study 191 closed** (its final bundle of 20:25:03Z read at 1042): its dex holds every law of dex 190 and dex 187 but one your design could not run (S176-C15-G7, held back with its spec), 529 laws, 290 classed in 57 classes, 33 behaviours, its runs repeated here to the bit. **Study 190 stopped** on the 9th at 09:28, all ten predictions held (1026's notes). **Study 189, on 998**, read at its bundle of 06:00:18Z on the 8th (`docs/agent/STUDY_189_READING.md`). **Study 188 stopped working at 10:15:27Z on the 7th** (998 fixed why), and study 187 at 21:47:08Z on the 6th; its folder kept.
-**Its record is pinned (991)**, the base a new study is read against: dex 187 of 21:41Z holds 376 laws, 352 read, 170 zones, 39 classes under scheme 916 (`study_187_record.json`). How much of it the rule of 989 lets through, from each law's latest record in the bundle of 21:35Z (4,070 laws): at zero temperature 87% of sizes are certified at N=64, 74% at 4,096, 55% at 65,536; in equilibrium 44%, 32% and 16% (`study_187_certified_census.json`). The P0 read "near a quarter" in equilibrium because it counted completed seeds only; a frozen seed also certifies. Of 352 classed laws, 23 ran both class sizes in these records and 6 are certified at both. Every reading of 187, and of every study before it, is unverified prior data since 989: kept as a test corpus and the baseline a heal is read against, never as truth.
-**The checks audited (992)**: a law whose answer is known exactly was certified in 8 runs of 54 though every run reached it, its samples counted over the run's last chunk alone. Counted over the late run (gsd-certified-2), 37 of 54; each early certification of 187's laws held its structure to four times the length. The rest test's refusals were real (slow coarsening), and the longer chain of 991 certifies most of them (`docs/readings/certificate_audit_1_judged.md`). Since 993 the twin starts are told apart only beyond their own spread along the run (gsd-certified-3): 47 of 54, none refused for structure, and each run's course carries the + and - sides of its energy.
+**Study 194, on your host**, since 2026-12-16 about 19:08; expected to end in the night of the 17th. It does two things: every law of 193's dex is run again to N=65,536 on the
+same seeds and compared, and 350 listed laws are run on new seeds. It draws nothing blind. It is there to mend the dex, to finish the list of behaviours, and to
+judge one rule on laws the rule was not made on: whether N=1,024 and N=4,096 already say what N=65,536 will say.
+
+**So far** (its bundle of 12:00Z on the 17th, while it ran, so nothing judged): 413 laws of the dex compared, none differs from its record. The rule was wrong on 3 of 1,282 starts
+(0.23%; your bar is 1%) and would have spared 74% of the hours at 65,536.
 
 ## What they show
 
-Most blind laws empty the graph (3,202), fill it to the cap (996) or melt the lattices (2,889). Of the 83 that score,
-54 now score 1, their best chain a lattice the law barely changed: what settles is mostly a start remembered. Ten laws
-settle a probe from empty or random, all one dimensional: five open strings, four loops with a few shortcuts, one
-chain of small cliques. Two laws whose starts agree, H31 and fdc563a72c98, are small worlds: their reach stays within
-twice a random graph's of their degree and their d rises with N, so not a space of d 4. **189 (read at 1007)** says the
-same at 4,742 blind laws: 855 of its 866 finds score on a start they kept (a frozen chain or a lattice), seven grow
-anything from empty or random, all lines (d 1.0 to 1.3), and two hold fcc while every other lattice melts. **Read again at 860**: those
-counts count every seed; the folder's score counts only seeds that stopped changing: 46 laws on 174's bundle of 23:19Z,
-59 on 06:26Z's (four rings at 19, a lattice at 18), and five of 176's first ten score 0.
+**No law makes a space.** Of 10,000 blind laws of study 193, every one that grows anything from empty or random grows a line. Most laws empty the graph, fill it
+to the cap or melt the lattices; some keep a lattice they were given. The dex says the same of its 1,060 laws.
 
-**What the dex is (913 to 945).** Of its laws none makes a space: most only keep a lattice they were given, the rest wear one down or make a line. The keepers are parked (913); since 918 the dex is zones only, each law with every reading by its size. Since 945 a law's class is its eight words that hold at two sizes: 117 classes of dex 185's 315 laws, scheme 916's 37 their projection; a law's terms predict four of its words in five before it runs.
+**The list of behaviours is short.** A start empties, keeps its lattice, makes a line, does something else, or fills; no sixth was seen. Over the eight starts together, ten combinations
+hold 97.2% of 6,553 blind laws.
+
+**Small sizes say most of it.** A start's word at N=1,024 is its word at 65,536 in 93.6%, at 4,096 in 96.0%. What changed its mind was mostly a run cut short: ten laws the older studies
+read as dark at 65,536, on runs 2 to 32 times shorter, are lines. Healing took 22% of 193's hours and said nothing of higher sizes.
 
 **The trap from empty** (an outside review, and 854's own run): P1, whose lowest energy is the square lattice, gets
 68% to 81% of the way there from empty, worse as N grows. **The planted control (923)** says the moves are not what
@@ -59,27 +59,22 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-1. **Made, 1068 to 1075** (`docs/agent/PLAN_1068.md`, then `PLAN_1074.md`): your push first (1068); the floor read
-   where a run ends (1069); the import folder reads itself (1070); 193 committed again (1071) and a third time (1072);
-   the handover (1073); **the dex's gates committed before 193 is read** (1074): the twins at 1024 and a rule on paper
-   for triangular keepers, measured only, their bars G1 to G3 judged on laws dex 192 does not hold; the report
-   pointer's race in your log mended; **the Dex page opens on one strip of steps** (1075), import to dex written, the
-   heal step drawn from the register, the phases folded under it, the Explorer kept; **193's first bundle read**
-   (1076), the dex's gates committed again with no guessed bar and read, `/api/focus` 180 kB of its 1.7 MB; **the
-   floor by its order** (1077): a size waits for its smaller sizes in its campaign; **what the edge search buys**
-   (1078): no edge map would save 40%; **each start's time over N**, every seed's bar, 194 proposed (1079); 1080.
-2. **Next, proposed** (`docs/agent/PLAN_1081.md`): 193's second bundle (1081); each class's response (1082); 194
-   committed (1083); resumable probes on your word (1084); the words and the clean (1085); 194 started (1086); the
-   handover (1087). What 800 to 1048 made: `docs/HISTORY.md`.
+1. **194 is read whole** when its bundle and its dex are here: the rule judged, the list of behaviours as one table, what changed against 193's dex.
+2. **Study 195, the dex alone, no blind draw**, its design sent to you as one finished piece. Already decided by you: every start counts the same; every size of a law runs as long as the
+   longest any of them needed; no longer run where the budget ended the seeds; laws with nothing left to read stay as records and are not run. It begins with the laws 194 stopped
+   because their start from empty was not at rest. If the rule held, 195 uses it and spares most of the hours at 65,536.
+3. **After 195: directed graphs with a complex number on every edge**, beginning with graphs whose answer is known, the spectral dimension among what is read. The comparison
+   of the landscape before and after runs by itself since 1096.
+4. **The paper**, its figures first (`docs/paper/SKELETON.md`).
+
+The order with its reasons: `docs/ROADMAP.md`. What each build made: its notes, and `docs/HISTORY.md`.
 
 ## The decision in front of you
 
-1. **Yours now**: merge 1076 to 1080 and apply 1074 to 1080 to 193's folder in one restart (from then a size of a law
-   waits for its smaller sizes in its campaign); the plan from 1081 and its four decisions (`docs/agent/PLAN_1081.md`),
-   first whether 194 drops the edge map for each class's response (about 40% saved). 192 is set aside.
-2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
-3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
-4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.
+**None now.** When 194's list is done, send its bundle and its dex.
+
+Open, at no hurry, each at a default that stands until you say otherwise (`docs/ROADMAP.md`, "Questions for the operator"): a small test of the trap from empty (offered on the 16th);
+a new, longer passphrase above your studies (advised).
 
 ## Words you will see
 

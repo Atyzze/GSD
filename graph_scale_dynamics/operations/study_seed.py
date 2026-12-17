@@ -34,9 +34,9 @@ def name_of(path) -> str:
     return Path(str(path)).name.removesuffix(".tar.zst").removesuffix("_tar.zst")
 
 
-def read(path) -> dict:
+def read(path, *, at_the_door: bool = True) -> dict:
     from graph_scale_dynamics.operations import dex, prior, recorded_seeds
-    found = dex.files(path, dex.SEEDING_FILES + (dex.CHAINS,))
+    found = dex.files(path, dex.SEEDING_FILES + (dex.CHAINS,) + ((dex.READINGS, dex.RUNGS) if at_the_door else ()))
     if dex.is_dex(found):
         part = dex.part_of_dex(found, name_of(path))
         return dict(dex.seeding(prior.kept_apart(part)), seeds=recorded_seeds.of_chains(part.get("chains")))
@@ -302,7 +302,7 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
                             if plan["mismatched"] else ""))
     if campaign is None:
         campaign = seeded_campaign(repo, state["study"], make=True, level=bundle.get("verify_to"))
-    from graph_scale_dynamics.operations import register, zone_search
+    from graph_scale_dynamics.operations import register, retired, zone_search
     taken, held, thin = None, set(), set()
     if state.get("dex_first") and bundle.get("kind") == "dex":
         from graph_scale_dynamics.operations import dex_check
@@ -316,12 +316,17 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
             held = set(recorded) - thin
         else:
             thin = set()
+        only_recorded = {law: why for law, why in (bundle.get("retired") or {}).items() if law in plan["insert"]}
+        retired.note(state, only_recorded, bundle["name"])
+        taken, held, thin = dict(taken, why=taken["why"] + retired.beside(len(only_recorded))), held | set(only_recorded), thin - set(only_recorded)
     if bundle.get("seeds"):
         from graph_scale_dynamics.operations import recorded_seeds
         recorded_seeds.note(repo, {law: bundle["seeds"][law] for law in plan["insert"] if law in bundle["seeds"]})
     for law in (reading_order(plan["insert"], [e["law"] for e in bundle["scoring"]] + list(bundle.get("laws_only") or []))
                 if state.get("dex_first") else list(plan["insert"])):
-        if law in held:
+        if law in retired.here(state):
+            retired.hold(repo, campaign, plan["insert"][law])
+        elif law in held:
             register.hold(repo, campaign, plan["insert"][law])
         else:
             focus._insert(repo, campaign, plan["insert"][law])
@@ -380,7 +385,8 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
                 check["laws"][law] = register.carried_verdict(bundle, law)
     state["events"].append({"at": utc_now(), "seeded": bundle["name"], "laws": len(plan["insert"]),
                             "regions": len(names), **({"read_again": True} if earlier is not None else {}),
-                            **({"check": taken["mode"], "held": len(held), "one_seed": len(thin)}
+                            **({"check": taken["mode"], "held": len(held), "one_seed": len(thin),
+                                "retired": len(retired.here(state))}
                                if taken is not None else {}),
                             **({"prior": len(bundle.get("prior_laws") or [])} if bundle.get("prior_laws") else {})})
     focus.save(repo, state)

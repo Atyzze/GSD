@@ -117,6 +117,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         spent_seconds = max(0.0, float(resume.get("seconds_spent") or 0.0))
         attempts_before = max(1, int(resume.get("attempts") or 1))
         checkpoint = resume["checkpoint"]
+        cap = cap_of_the_resumed(cap, floor, resume)
         multiplier = max(1, min(cap, int(resume["multiplier"])))
         consecutive = int(resume.get("consecutive") or 0)
         history = [dict(row) for row in resume.get("history") or []]
@@ -165,7 +166,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                 on_chunk({"contract": RESUME_CONTRACT, "checkpoint": chunk["sampling_checkpoint"],
                           "multiplier": multiplier, "consecutive": consecutive, "history": history,
                           "seconds_spent": clock() - t0 + spent_seconds, "attempts": attempts_before + 1,
-                          "in_chunk": True, **({"predicted": predicted} if predicted is not None else {}),
+                          "in_chunk": True, "cap": cap, **({"predicted": predicted} if predicted is not None else {}),
                           **({"rooms": dict(rooms)} if rooms else {}),
                           **({"whole": {"checkpoint": envelope["sampling_checkpoint"],
                                         "envelope": without_its_checkpoint(envelope)}}
@@ -269,7 +270,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         multiplier = following
         units_at_the_last_save = int(history[-1]["work_units"])
         if on_chunk is not None:
-            on_chunk({"contract": RESUME_CONTRACT, "checkpoint": checkpoint, "multiplier": multiplier,
+            on_chunk({"contract": RESUME_CONTRACT, "checkpoint": checkpoint, "multiplier": multiplier, "cap": cap,
                       "consecutive": consecutive, "history": history, "predicted": predicted,
                       "seconds_spent": clock() - t0 + spent_seconds, "attempts": attempts_before + 1,
                       "whole_envelope": without_its_checkpoint(envelope),
@@ -328,6 +329,13 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
 WORK_UNIT_CONTRACT = "gsd-work-unit-1"
 WORK_RECORD_CONTRACT = "gsd-seed-work-1"
 WORK_PARTS = ("moves", "evaluations", "changes", "lists", "entries", "tests")
+
+
+def cap_of_the_resumed(cap: int, floor: int, resume: dict) -> int:
+    if isinstance(resume.get("cap"), int):
+        return max(int(cap), int(resume["cap"]))
+    at = int(resume["multiplier"])
+    return int(cap) if at <= int(cap) else max(at, int(floor))
 
 
 def work_weights(one_shot: dict) -> dict:

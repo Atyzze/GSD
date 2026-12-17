@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import math
 
-CONTRACT = "gsd-start-costs-2"
+CONTRACT = "gsd-start-costs-3"
 EMPTY = "empty"
 TIME_LEAST, TIME_MOST = 1.0, 3.0
 EDGES_LEAST, EDGES_MOST = 1.0, 1.0
@@ -11,8 +11,12 @@ FIT_FROM = 1024
 MEMORY_SAFETY = 1.1
 SAID = ("each start's own cost, read from its chains: every chain records its own seconds and the most edges its graph "
         "held, so a start's time a seed is its chain's, from the fastest seed to the slowest, beside the chain from "
-        "empty's, which every seed runs; a size not run is priced from the start's own growth between the last two "
-        "sizes it ran, held between N and N cubed. A seed's memory is the process's, one number for all its chains, "
+        "empty's, which every seed runs; a chain's time is its whole run's, every stretch of a seed that was stopped and "
+        "went on counted, as its measurement sums them; a run two campaigns hold is one run; a seed run more than once "
+        "at a size, as one whose longer chain followed a refusal, is one seed, timed by the run that went furthest, and "
+        "a chain with no time recorded is counted apart and left out of the times; a size not run is priced from the start's own growth between the "
+        "last two sizes it ran, held between N and N cubed. A seed's memory is the process's, one number for all its "
+        "chains, "
         "so it is fitted once a law, over its seeds from N=1,024, as a base and a price an edge held (the most bytes "
         "the system saw a seed hold against the edges of all its chains together); a start alone at a size is that "
         "fit at the edges of its chain and the chain from empty, a tenth more kept in hand, and its reach the largest "
@@ -21,9 +25,9 @@ SAID = ("each start's own cost, read from its chains: every chain records its ow
 
 TREND_SAID = ("each start's time a seed over N: a straight line through the logarithms of its median seconds at the sizes "
               "it ran from N=1,024 (its last two below that where it ran no more), its power held between 1 and 3, "
-              "anchored at the largest size it ran, and so priced at every size of the ladder; beside it, while the "
-              "seeds of a size ran, how much of the host's CPU the rest of the machine took, from the telemetry's "
-              "own samples, the median over those seeds")
+              "anchored at the largest size it ran, and so priced at every size of the ladder; its memory over N is "
+              "the fit's price of a seed of it and the chain from empty alone, at the edges its chain held where it "
+              "ran and at its edges grown as N where it did not")
 
 
 def _chains(raw) -> list[dict]:
@@ -42,27 +46,82 @@ def _edges(chain: dict) -> int | None:
     return None
 
 
+_TOTALS: dict[str, dict[str, float]] = {}
+TOTALS_KEPT = 20_000
+
+
+def whole_seconds(repo, law: str, artifacts) -> dict[str, dict[str, float]]:
+    from graph_scale_dynamics.reporting.study_tables import summed_seconds
+    wanted = sorted({str(each) for each in artifacts if each})
+    owed = [each for each in wanted if each not in _TOTALS]
+    if owed:
+        for row in repo.conn.execute(
+                "SELECT m.input_artifact AS artifact, m.metrics_json::jsonb #>> '{chain_mixing,chain_seconds}' AS said "
+                f"FROM measurements m WHERE m.candidate_id=? AND m.input_artifact IN ({','.join('?' for _ in owed)})",
+                (str(law), *owed)).fetchall():
+            found = {start: value for start, value in summed_seconds(row["said"]).items() if value > 0}
+            if found:
+                _TOTALS[str(row["artifact"])] = found
+        while len(_TOTALS) > TOTALS_KEPT:
+            _TOTALS.pop(next(iter(_TOTALS)))
+    return {each: _TOTALS[each] for each in wanted if each in _TOTALS}
+
+
 def seeds_of(repo, law: str) -> list[dict]:
     from graph_scale_dynamics.operations.chosen_starts import CAMPAIGNS_SQL, lists_of
     chosen = {str(row["campaign_id"]) for row in repo.conn.execute(CAMPAIGNS_SQL).fetchall()}
     partial_jobs = {job for jobs in lists_of(repo, law).values() for job in jobs}
-    out = []
-    for row in repo.conn.execute(
+    rows = [dict(row) for row in repo.conn.execute(
             "SELECT s.n AS n, s.seed AS seed, s.campaign_id AS campaign_id, s.job_id AS job_id, "
-            "s.chains_json AS chains_json, "
-            "(SELECT MAX(a.peak_rss_bytes) FROM attempts a WHERE a.job_id=s.job_id AND a.exit_code=0) AS peak, "
-            "(SELECT MIN(a.started_utc) FROM attempts a WHERE a.job_id=s.job_id AND a.exit_code=0) AS began, "
-            "(SELECT MAX(a.finished_utc) FROM attempts a WHERE a.job_id=s.job_id AND a.exit_code=0) AS ended "
-            "FROM seed_chains s WHERE s.candidate_id=? ORDER BY s.n, s.seed", (str(law),)).fetchall():
-        chains = _chains(row["chains_json"])
-        if not chains:
+            "s.chains_json AS chains_json, s.result_artifact AS artifact, "
+            "(SELECT MAX(a.peak_rss_bytes) FROM attempts a WHERE a.job_id=s.job_id AND a.exit_code=0) AS peak "
+            "FROM seed_chains s WHERE s.candidate_id=? ORDER BY s.n, s.seed", (str(law),)).fetchall()]
+    totals = whole_seconds(repo, law, [row.get("artifact") for row in rows])
+    out, seen = [], set()
+    for row in rows:
+        chains, artifact = _chains(row["chains_json"]), row.get("artifact")
+        if not chains or (artifact and artifact in seen):
             continue
-        out.append({"n": int(row["n"]), "seed": int(row["seed"]), "partial": str(row["campaign_id"]) in chosen or str(row["job_id"]) in partial_jobs,
+        seen.add(artifact)
+        whole = totals.get(str(artifact)) or {}
+        out.append({"n": int(row["n"]), "seed": int(row["seed"]), "runs": 1,
+                    "partial": str(row["campaign_id"]) in chosen or str(row["job_id"]) in partial_jobs,
                     "peak": int(row["peak"]) if row["peak"] else None,
-                    "began": dict(row).get("began"), "ended": dict(row).get("ended"),
-                    "chains": {str(c["start"]): {"seconds": float(c.get("seconds") or 0.0), "edges": _edges(c)}
-                               for c in chains}})
-    return out
+                    "chains": {str(c["start"]): {"seconds": float(c.get("seconds") or 0.0), "edges": _edges(c),
+                                                 "whole": whole.get(str(c["start"]))} for c in chains}})
+    return one_a_seed(out)
+
+
+def _timed(chain: dict) -> None:
+    if chain.get("whole"):
+        chain["seconds"] = float(chain["whole"])
+    else:
+        chain.pop("whole", None)
+
+
+def one_a_seed(runs: list[dict]) -> list[dict]:
+    found: dict[tuple[int, int, bool], dict] = {}
+    for run in runs:
+        key = (int(run["n"]), int(run["seed"]), bool(run["partial"]))
+        held = found.get(key)
+        if held is None:
+            found[key] = {**run, "chains": {start: dict(chain) for start, chain in run["chains"].items()}}
+            for chain in found[key]["chains"].values():
+                _timed(chain)
+            continue
+        held["runs"] += int(run.get("runs") or 1)
+        if run["peak"] is not None:
+            held["peak"] = run["peak"] if held["peak"] is None else max(held["peak"], run["peak"])
+        for start, chain in run["chains"].items():
+            mine = held["chains"].setdefault(start, {"seconds": 0.0, "edges": None})
+            longest = max((each for each in (mine.get("whole"), chain.get("whole")) if each), default=None)
+            mine["seconds"] = round(float(mine["seconds"]) + float(chain["seconds"]), 6)
+            if longest is not None:
+                mine["whole"] = longest
+            _timed(mine)
+            if chain["edges"] is not None:
+                mine["edges"] = chain["edges"] if mine["edges"] is None else max(mine["edges"], chain["edges"])
+    return [found[key] for key in sorted(found)]
 
 
 def _median(values: list[float]) -> float:
@@ -80,10 +139,15 @@ def by_start(seeds: list[dict]) -> dict[str, dict[int, dict]]:
     out: dict[str, dict[int, dict]] = {}
     for seed in seeds:
         for start, chain in seed["chains"].items():
-            held = out.setdefault(start, {}).setdefault(seed["n"], {"seconds": [], "edges": []})
-            held["seconds"].append(chain["seconds"])
+            held = out.setdefault(start, {}).setdefault(seed["n"], {"seconds": [], "edges": [], "peaks": [], "seeds": 0, "runs": 0})
+            held["seeds"] += 1
+            held["runs"] += int(seed.get("runs") or 1)
+            if chain["seconds"] > 0:
+                held["seconds"].append(chain["seconds"])
             if chain["edges"] is not None:
                 held["edges"].append(chain["edges"])
+            if seed.get("peak"):
+                held["peaks"].append(int(seed["peak"]))
     return out
 
 
@@ -105,11 +169,13 @@ def memory_fit(seeds: list[dict]) -> dict | None:
 
 
 def _grow(sizes: dict[int, float], n: int, least: float, most: float) -> float | None:
-    ran = sorted(m for m in sizes if sizes[m] > 0)
-    if not ran:
+    if not sizes:
         return None
     if n in sizes:
         return sizes[n]
+    ran = sorted(m for m in sizes if sizes[m] > 0)
+    if not ran:
+        return 0.0
     last = ran[-1]
     power = _exponent((ran[-2], sizes[ran[-2]]), (last, sizes[last])) if len(ran) > 1 else None
     power = least if power is None else min(most, max(least, power))
@@ -139,28 +205,6 @@ def along(fitted: dict | None, n: int) -> float | None:
     return float(fitted["anchor_seconds"]) * (float(n) / float(fitted["anchor"])) ** float(fitted["power"])
 
 
-def load_of(repo, seeds: list[dict]) -> dict:
-    windows = [(str(seed["began"]), str(seed["ended"]), seed["n"]) for seed in seeds
-               if seed.get("began") and seed.get("ended") and not seed["partial"]]
-    if not windows or not hasattr(repo, "conn"):
-        return {}
-    try:
-        samples = [(str(row["sampled_utc"]), float(row["external_cpu_percent_estimate"]))
-                   for row in repo.conn.execute(
-                       "SELECT sampled_utc, external_cpu_percent_estimate FROM resource_telemetry "
-                       "WHERE sampled_utc>=? AND sampled_utc<=? AND external_cpu_percent_estimate IS NOT NULL "
-                       "ORDER BY sampled_utc", (min(w[0] for w in windows), max(w[1] for w in windows))).fetchall()]
-    except Exception:  # noqa: BLE001
-        return {}
-    by_n: dict[int, list[float]] = {}
-    for began, ended, n in windows:
-        inside = [value for at, value in samples if began <= at <= ended]
-        if inside:
-            by_n.setdefault(int(n), []).append(sum(inside) / len(inside))
-    return {str(n): {"rest_of_machine": round(_median(values), 1), "seeds": len(values)}
-            for n, values in sorted(by_n.items())}
-
-
 def asks(fit: dict | None, edges: float | None) -> int | None:
     if fit is None or edges is None:
         return None
@@ -186,13 +230,16 @@ def reading(repo, law: str, *, room_bytes: int | None, ladder) -> dict:
             beside = 0.0 if start == EMPTY else _grow(empty_edges, n, EDGES_LEAST, EDGES_MOST)
             alone = asks(fit, None if own is None or beside is None else own + beside)
             held = sizes.get(n)
+            timed = (held or {}).get("seconds") or []
             rows.append({"n": n, "ran": held is not None,
-                         "seconds": None if held is None else [round(min(held["seconds"]), 2),
-                                                               round(_median(held["seconds"]), 2),
-                                                               round(max(held["seconds"]), 2)],
-                         "seeds": 0 if held is None else len(held["seconds"]),
+                         "seconds": [round(min(timed), 2), round(_median(timed), 2), round(max(timed), 2)] if timed
+                         else None,
+                         "seeds": 0 if held is None else int(held["seeds"]),
+                         "runs": 0 if held is None else int(held["runs"]),
+                         "untimed": 0 if held is None else int(held["seeds"]) - len(timed),
                          "priced_seconds": None if time is None else round(time, 2),
                          "edges": None if own is None else int(own), "alone_bytes": alone,
+                         "held_bytes": int(_median(held["peaks"])) if held and held["peaks"] else None,
                          "fits": None if alone is None or room_bytes is None else alone <= room_bytes})
         fitted = trend(seconds)
         for row in rows:
@@ -209,8 +256,8 @@ def reading(repo, law: str, *, room_bytes: int | None, ladder) -> dict:
     order = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
     out.sort(key=lambda row: (order.index(row["start"]) if row["start"] in order else len(order), row["start"]))
     return {"contract": CONTRACT, "said": SAID, "starts": out, "fit": fit, "room_bytes": room_bytes,
-            "load": load_of(repo, seeds), "trend_said": TREND_SAID}
+            "trend_said": TREND_SAID}
 
 
-__all__ = ["CONTRACT", "MEMORY_SAFETY", "SAID", "TREND_SAID", "along", "asks", "by_start", "load_of", "memory_fit",
-           "reading", "seeds_of", "trend"]
+__all__ = ["CONTRACT", "MEMORY_SAFETY", "SAID", "TREND_SAID", "along", "asks", "by_start", "memory_fit", "one_a_seed",
+           "reading", "seeds_of", "trend", "whole_seconds"]

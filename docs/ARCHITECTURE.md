@@ -483,7 +483,8 @@ seed at a larger size a floor, the most multiplier the law's seeds reached at a 
 measured runs; the one-shot loop does not end a passed run below it, a frozen chain still ends, and the terminal record
 says `floor` and `under_its_floor`. A design that names no size runs as before. Since 1066 the size is read from the
 campaign's `limits` (`limits.run_length_floor_from`), where a design's `limits` land in every campaign it makes; 1064
-read it from a `policy` no design writes, so it armed nothing until 193.
+read it from a `policy` no design writes, so it armed nothing until 193. The other way, a larger size's length given back to the
+smaller ones, is the rule `one_length` (1096, `docs/DECISIONS.md`).
 **Since 1069 the floor is read where a run ends** (`gsd-run-length-floor-2`). 1066's start of 193 in the sandbox found
 the floor armed in every campaign and on no job: it was read when a job was made, from the analysis, and the blind
 draw makes its base block, 64 to 4,096, at once. Now a job of an armed campaign carries only the size the floor is
@@ -737,7 +738,12 @@ records (`dex`: `of every reading`, `of central laws` with its `step`, or `not o
 record with its version and requirement (`measurement_register.dex_gaps` holds that an entry a dex carries a value of
 is never said outside it); the Dex page's steps are `measurement_register.steps`, the entries of central laws placed
 after push, and a central job's stage carries its requirement and version (`central_work.enqueue`,
-`gsd-central-work-2`), so two requirements on one seed are two jobs.
+`gsd-central-work-2`), so two requirements on one seed are two jobs. **Since 1082** (`gsd-central-work-3`) a size
+where a central law ran fewer seeds than the entry asks waits (`SHORT`), each law that waits is put once on the push
+list to the entry's largest size (`push_owed`, `HEAL_BY`, a central law there by `push_ladder.central_laws`), as is a
+law the last dex holds back (`HELD_BACK_BY`); a replay that failed for good, a heal push that ended short and a law
+no campaign holds are named (`FAILED`, `ENDED_SHORT`, `NOT_HERE`) and settle the law (`settled_laws`), so the strip's
+heal step ends.
 
 - **The store** (`artifact_store/central_store.py`, `gsd-central-store-1`), the blob root's sibling `central/`: one
   file a requirement, version, law, size and seed, written once (a part file hard-linked into place), holding the
@@ -887,14 +893,24 @@ decision. The view `rung_readings` (947) reads them, so the law page's "each sta
 `rung_readings` table hold rows. `two_chains.py` is frozen and is not edited; the module beside it reads it.
 
 **The dex's readings carry each start** (`reporting/study_tables.rung_row`, `per_start`: start to quantity to
-[mean, standard error] for d_s, d_V, d_B, d_w, mean degree, giant fraction and reach). The register's reading rows
+[mean, standard error] for d_s, d_V, d_B, d_w, mean degree, giant fraction and reach, and since 1091 the curvature
+`kappa`, the energy, the triangles and the squares a node; a dex written before holds the first seven). The register's reading rows
 (`register.reading_rows`) give a reading of the record this folder's numbers when it is the same reading
 (`register.same_reading`: the same seeds, recorded on both, and every field the same but where it was made, its chain
 count, and `per_start`), and nothing when its seeds were not recorded; a reading carrying its own keeps them, so a
-dex read in passes them on. The law page's dex tab (`dex_law.of_law`, `gsd-dex-law-2`, `starts_to_n`; `candidate.html`,
+dex read in passes them on. **Since 1095 a size keeps its run too** (`observability/rung_run.py`, `rung-run-1`, the field
+`over_run`): for each seed the sweeps from which each start stayed at rest, every check as the share of its descent the
+start that fell most was still falling, and how the seed ended; and the seeds' median of the widest energy gap between
+the start from empty and any other, at 37 points on log(1 + sweeps). It is written as `per_start` is (the analyzer at a
+rebuild, `fill_rung_starts` under its own contract for sizes measured before), and an imported reading that lacks a
+number takes it from the same reading made here, its own kept (`register.shared`, `lacks`). The law page's dex tab (`dex_law.of_law`, `gsd-dex-law-3`, `starts_to_n`; `candidate.html`,
 `dexChart`, `dexStartTables`) draws a line a start, this folder solid and the dex dashed, at each size the reading
 with the most seeds, the chain from empty from its own fields where no start is kept, to the deepest size the dex
-holds. The Top page's links open it there (`?tab=dex`).
+holds. The Top page's links open it there (`?tab=dex`). **Since 1081 the page has no dex tab**: the dex's readings this
+folder did not run are dotted lines among the chains over N, where its own are solid (`tcDexLines`, `tcAcross`), their
+tables folded under the plots (`dexFold`, `#lawDex`); `?tab=dex` opens the chains with that fold open. A law never run
+here keeps the dex's own view (`dexOnlyView`). **Since 1095 all sixteen plots draw from a dex**, the run's three too
+(`tcDexRuns`), with no seed run here; the share of its start a chain keeps is read from its reach (`dex_law.kept_shares`).
 
 **No law is named by a hash.** `register.hashed_only` is a law whose every code is a campaign and a hash (a law
 whose origin campaign gave it no graph number); `dex.own_part` gives it the code this folder gave it where it ran it,
@@ -999,7 +1015,8 @@ the analyzer reads the rung's chain from empty so (`analyzer.read_as_the_draw_re
 it (`rung_starts.of_measurements(..., alone=True)`), the decision store reads the chain from empty's state so, and
 each other start's cell is built from its own seeds read alone with its own state (`every_chain.chain_cells`,
 `own_state`). A start refused at N has no cell at N or above, takes no part in its law's decision there, and the law
-climbs on its chain from empty. The twin split names both twins, so it still refuses both. Class work, the push and
+climbs on its chain from empty, or, where its design sets `any_start_climbs` (1095) and empty is refused after its longer run,
+on the first start at rest. The twin split names both twins, so it still refuses both. Class work, the push and
 the dex check read as before: a rung only where every seed is certified. A bundle's report 28
 carries no seed's class, so a tool that scores a bundle again counts every seed. **Scale** (848, `scale_at`,
 `scale_kept`): a step from a to b settles only where the graph's reach grows as the dimension the probes read at b,
@@ -1218,8 +1235,14 @@ every such failure for good, so a bundle shows one that came and went. A part th
 database being away is not a part's failure and passes through to the controller. A zone that ends is saved at
 once (`_checkpoint`), before the next is chosen. A search that fails on every step for the plan's `wait_hours` is
 ended as unconfirmed with the reason (`_end_failing`); a zone or a law that cannot be started in three tries is
-passed over (`dex_check.not_begun`, or `skipped` with its reason). Outside the parts (the depth's renewal, the
-ranking, the contenders, `zone_first`) a failure is the whole step's, as before. The parts failing are also kept
+passed over (`dex_check.not_begun`, or `skipped` with its reason). **Since 1081 each law of the push is a part too**
+(`push_ladder._stepped`, `the push of <label>`): until then one law's error in the push's ladder was the whole
+step's, and on 2026-12-14 16:48 a KeyError there failed 193's every step, the fleet idle from the blind draw's last
+law at 04:48 the next morning. A law whose push fails three times is ended as failed with the error (`_let_go`), the
+next law leads, and the folder's own push leaves it standing; the operator's push asks for it again. **A size short of
+the design's six** (`push_ladder.owed`) is owed the design's seeds it has not run there, its own and those kept in
+another campaign counted, never the seeds it ran again and never a seventh for one that failed. Outside the parts (the
+depth's renewal, the ranking, the contenders, `zone_first`) a failure is the whole step's, as before. The parts failing are also kept
 in the flag `study_focus_parts_failing`, which the overview reads for the alert `FOCUS_STEP_FAILING`
 (`lifecycle_recovery.focus_failing_alerts`, drawn above every other alert on Home); a bundle's `focus.json`
 carries `failing`, `failed_before`, `parts_failing` and `parts_failed`.
@@ -1415,7 +1438,9 @@ active and with workers, its law not in an end state, its next attempt due, and 
 192 gave 42,326 blind slots back in eight hours, a median 2.8 s after each began, the freed worker taking the blind
 draw again each time (`docs/build_notes/BUILD1065_NOTES.md`).
 **Since 1068 the operator's push makes room as a press does** (`pressed.pushed_waiting`, `modes.pressed_push`,
-`gsd-pressed-2`, `gsd-fleet-mode-4`; the operator, 2026-12-12 10:24). While the law first on the push list is one the
+`gsd-pressed-3`, `gsd-fleet-mode-4`; the operator, 2026-12-12 10:24). **Since 1081 a central law's reading keeps its
+slot against the mode** (`pressed.one_unit`: a job asked by `central_work.BY`): its replay is one unit of work that
+starts over when it is cut, so the mode's yield leaves it running, and a press takes its slot last. While the law first on the push list is one the
 operator pushed (its list entry `by` the operator), the mode carries `pressed`: the law and how many of its seeds fit
 at once (`at_once`, kept on the push's `depth_now` when its ladder queues a rung, the plan's count by memory, three at
 most). Its queued seeds in the push's campaign, three seconds old and as many as fit beside its running ones, are
@@ -1459,7 +1484,7 @@ While a dex is checked its laws run only to the level it is verified at (`dex_ch
 `dex_verifying_to`, `work_groups.verifying`); since 908 the bound is lifted once every chain is compared, for the
 claims below.
 
-**Every claim says where it can be read again** (908, 909, `operations/dex_claims.py`, `gsd-dex-claims-2`). A law's score
+**Every claim says where it can be read again** (908, 909, `operations/dex_claims.py`, `gsd-dex-claims-3`). A law's score
 is a claim about the sizes it was read at, and the score's first pair is 4,096 and 16,384 (`law_score.pairs`), so a dex
 read to 4,096 can confirm every chain and reproduce no score. `dex.merge` gives every law its `claim`
 (`dex_claims.claim_of`): `n`, the smallest size a score above zero was recorded at under the dex's science, the
@@ -1803,7 +1828,7 @@ matched and how many are new. Every class row of a dex's table now holds its `ce
 (`dex.class_groups`, `CENTRE_RULE`): its laws by signature, in each the zone choice's centre over the focus plan's
 confirm radius, the laws near it, the mean and widest distance, and each parameter's least and greatest; the class's
 centre is its largest group's. Merging dex 190 with 187 healed in study 191's folder is this command until 1028 makes one
-merge rule (`docs/agent/PLAN_1026.md`); it classes a prior record's laws on their readings, which a folder never does.
+merge rule (`docs/agent/past/PLAN_1026.md`); it classes a prior record's laws on their readings, which a folder never does.
 
 **The dex's contracts, one home** (1020, `operations/dex_contracts.py`): `gsd-dex-1` (its laws first) and
 `gsd-dex-2` (one document of laws, zones and chain runs, `operations/dex.py`), `gsd-dex-3` (a folder of tables) and
@@ -1955,10 +1980,54 @@ settings, and only `tools/early_gate.py` reads them, against `study_193_dex_gate
 `gate_rows` gives the laws a key holds and those its let-through runs on, `held_rows` its first part; `twin_patterns`
 and `kept_stays_kept` count a key's patterns and a dex's kept lattices, and `dex_verdicts` reads the second
 commitment's kinds (`count`, `none_grew`, `paper` with `otherwise_at_most_laws`, `kept_stays_kept`) beside the first's.
-**A start's time over N** (1079, `operations/start_costs.py`, `gsd-start-costs-2`): each start's median seconds a
-seed by size, a line through their logarithms from 1,024 pricing every size of the ladder (`trend`, `along`), and the
-rest of the machine's CPU while each size's seeds ran (`load_of`, from `resource_telemetry`); drawn on the law's
-page (`candidate.html`, `startTrendBlock`). **What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign
+**A start's time over N** (1079, `operations/start_costs.py`, `gsd-start-costs-3` since 1081): each start's median
+seconds a seed by size, a seed run more than once counted once with its seconds summed (`one_a_seed`), a chain with no
+time recorded said so (`untimed`), and a line through their logarithms from 1,024 pricing every size of the ladder
+(`trend`, `along`). Since 1091 a chain's time is its whole run's, every stretch of it summed (`whole_seconds`, from the
+measurement's `chain_mixing.chain_seconds`, kept a run in memory), where a run started again after a stop gave its last
+stretch or nothing, and one run two campaigns both hold is counted once. **The law's page draws one table**
+(`candidate.html`, `#sizeTable`; a block a whole seed and a block a start beside it from 1081 to 1090): a row a size,
+its columns N, the seeds of every start read (`seedsCell`), one a start, then progress (1092; progress stood second, with
+the count and a **+** of its own, at 1091), the trend its last row. A start's cell (`startCell`) holds its time a seed,
+the seeds read in brackets with any of its own under way, the memory it would hold alone, and a **+**: one more seed of
+that start, to one size past the deepest the law ran whole or that start ran on its own seeds
+(`chosen_starts.not_run_below`). Progress (`rungProgress`) holds one bar a seed of every start not yet read, a seed of some starts having its bar in each of their columns (1094), its clock and bar moving every second (`pushTick`); the whole seed's time and memory are in its
+mouse-over. No press on the page asks for a seed of every start; `do: more_seeds` with no starts still does. Under the table the time and the memory over N as two charts
+(`sizesCharts`). The machine's other load is no longer read (`load_of` removed).
+**A study that lists its laws** (1092; `study_design.LISTED`, a campaign of kind `listed`): its laws are read from the
+file its design names (`listed.source`, each law's fingerprint and the list's hash checked), no proposer, all put in at
+the start. In group A each start climbs on its own certified seeds, as in the blind draw. `focus_plan.search.by_hand`
+(`focus.by_hand`) keeps the focus to what is pressed: no zone taken (`focus._chosen`), no class push
+(`class_pushes.keep`), no scout and no lucky hit (`scouts.plan_of`), no central law's reading (`central_work.tick`);
+presses run as ever. **The list of behaviours** (`operations/behaviour_list.py`, the controller's tick, every two
+minutes, flag `behaviour_list`) reads the listed campaign's rungs through `research/behaviours.py`: the Dex page
+shows the words by size, the skip rule's calls and its wrong
+ones, and the classes under it (`behavioursBlock`). A listed law is a law of the dex the folder writes (`dex.own_part`).
+**A dex beside the list** (1093): such a design may carry a `dex` entry too. `focus_plan.search.check: "every law"` takes
+none of its laws as recorded (`register.mode_for`); its campaign in group A with the list's gates lets each start climb on
+its own certified seeds, where one start not at rest refused a size for all eight (a start not certified still has no
+reading). Under `by_hand` the check ends in no zone (`dex_check.keep`, `CHECK_ENDED`): no zone's sample, no reading one
+size up (`dex_groups.keep`), no second run on the record's longest chain, and the fleet's mode goes to the list. `dex_check.matched_to` counts the confirmed laws by the
+largest size whose chains matched, shown on the check's card. The list of behaviours takes the dex's laws in
+(`behaviour_list.dex_laws`) and judges the skip rule only on laws not read at 65,536 before (`new_in_the_dex`, from the
+list's file). **A reading cut short**
+(`dex_readings.floor_from`, `register.on_the_floor`): a reading read in whose run was shorter, in moves a node, than the
+shortest run certified for the same start at a smaller size gives way where this folder read the law at that size itself on a run at least as long,
+and is kept and marked `cut_short` where it did not; the law's page names the sizes.
+**The dex from the smallest size up** (1094, `operations/bottom_up.py`, flag `dex_bottom_up`, every pass of the
+controller while `by_hand` holds and the dex's check is open): `turn` finds the smallest size that still holds a law, by a run
+queued, under way or being probed at it or below, by a comparison owed (ten minutes at most) or by a next size not bought yet
+(two), and writes it to `work_groups.VERIFYING_FLAG`, which bounds every claim of the dex's campaign and leaves the rest of
+the workers to the listed laws. `admits` opens all its laws, where the campaign's `max_active_candidates` would open 48.
+`dex_check.compare_so_far` compares each law at each size it finishes. `shown` gives the page each size's laws, end and the
+time expected of it when it opened; `late` and `quiet` are the two warnings. **The time left** (`operations/eta.py`): seeds left
+a size, times a seed's time here once 15 have run there. **A start drawn on its own seeds** (`observability/start_by_start.py`):
+in group A the law page's chains take, at a size one start refused, every start certified on its own
+(`certified.chain_alone`); the score, the class and the starts' reading still ask for every start. The strip of a listed study is
+`behaviour_list.strip`: the import, the re-run, the listed laws.
+**A dex write keeps what it read** (1081, `operations/dex_kept.py`, `gsd-dex-kept-1`): each law's probes' first sizes,
+each run's evidence rows and each job's seconds, in `var/dex_kept/kept.json.gz` under the build and the science, so the
+next write reads only what changed (`dex.kept_by_the_last_write`; the manifest's `took.kept` says how much it spared). **What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign
 serves and by size, and each choice about the edge search priced against all of them; read by
 `tools/range_edges_reading.py`, acting nowhere. **The floor by its order** (1077): `repo_jobs.SMALLER_SIZES_ENDED` is a clause of every claim, so a job whose design
 arms the floor from N is not taken while a job of its law, kind and campaign at a size from N up to its own is queued
@@ -2063,7 +2132,8 @@ folder's wall time over the record's at that size, from five laws on, else one),
 own median, then to a guess it marks. Since 1075 the phases are named as the Dex page's steps (import, re-run,
 classify, bounds, push; their keys `read`, `verify`, `class`, `zone`, `push` kept), and `operations/dex_strip.py` draws
 them with a step for each register entry of central laws (`central_work.held_laws`, what each tick finds held) and
-dex written into one strip (`/api/focus`'s `strip`). Since 929 `dex_groups.timeline` gives the Dex page five phases, every one from
+dex written into one strip (`/api/focus`'s `strip`; since 1081, `gsd-dex-strip-2`, the strip ends at the last register
+entry: a dex written is no step of the progress, and the page says when the last was written beside its button). Since 929 `dex_groups.timeline` gives the Dex page five phases, every one from
 the first minute, in order (`PHASES`): **read in** (every law of the dex taken, with the mode and how many are
 trusted as recorded, to run here and cannot run here), **verify** (the laws run here again and judged, from the
 check's start to the last of them; a law trusted as recorded is not run and not counted as verified; a law the
@@ -2112,7 +2182,10 @@ size's typical time (a probe's from the law's own seeds, else every law's at the
 below, `push.probe_prices`); each seed carries what is left of its run and its probe, and the size the most left and
 an end (`ends_utc`). **Three more seeds** (939, `push.more_seeds`, `do: more_seeds` on `/api/focus`): a size the law
 ran gets three new seeds, numbered after every seed it has there, refused where one would not fit the host with both
-reserves kept and where the size has not run (a push, which climbs every rung below, is the way there). **Since 944 a
+reserves kept and where the size has not run (a push, which climbs every rung below, is the way there). Since 1091 the
+law's page asks for one seed a press (`count: 1`), and a press may name the size one past the deepest the law ran whole
+(`push.opened_at`, `push.next_seeds`: the seeds already done at the size below come first, so a seed climbs rather than a
+new one starting in the middle); a size further up is refused with the deepest one named. **Since 944 a
 press runs first** (`scheduling/pressed.py`): its seeds go to the push's campaign when it runs the same chains as the
 law's own (`push.press_campaign`; else to the law's own, refused there if the law has ended in it), marked
 `requested_by` "on the operator's press"; any worker takes them before anything else, whatever the fleet's mode, and
@@ -2134,7 +2207,8 @@ drawn with the page's own styles in an SVG image and painted on a canvas). **Sin
 identity card (its long words on its name, for a pointer resting there), and the table is the **controls**, a panel of
 its own that folds (`#lawControls`): N, time a seed, its growth, memory a seed, its growth, seeds (read, queued, paused
 with their state saved), progress (a bar only for a seed evolving or probed now, at most three sharing the width, each
-with a clock of its time so far that ticks every second, `pushTick`) and one button. The picture button stands beside
+with a clock of its time so far that ticks every second, `pushTick`) and one button. (since 1091 one table with
+the starts': "A start's time over N" above.) The picture button stands beside
 the repro buttons and copies the PNG to the clipboard and saves it at once (`pictureLaw`; the clipboard takes a
 picture only on https or the machine itself). The legend gives each start its dimension and mean degree at the start,
 the random start its own draw for the law (`startGeometry`), ordered by dimension and then degree.
@@ -2142,7 +2216,8 @@ the random start its own draw for the law (`startGeometry`), ordered by dimensio
 **The law page's tabs** (921, regrouped at 938). Above the tabs, on every one, the law: its code, terms, dynamics,
 class, zone and push table. Then seven tabs, each a mode, what each holds on its button's title (a line under the bar until 944):
 *the chains over N* (sixteen plots across N, four rows of four, the table of every value they draw, the starts read
-against each other, the explanation folded last); *trends, flow and score* (sixteen trends, the flow of every start,
+against each other, the explanation folded last; since 1091 every one spans the dex's sizes, and a
+quantity the dex never kept above this folder's sizes is shaded and said so, `tcDexLacks`); *trends, flow and score* (sixteen trends, the flow of every start,
 the score); *the probes' curves* (the four curves the probes fitted at one size, the largest first, any size on a
 press or every size stacked, the largest on top; only the sizes shown are asked for, `renderCurves`); *over the run*
 (one size inside its run, `renderRunTab`: sixteen plots in four rows of four, `RUN_ROWS`: the course of each chain
@@ -2304,8 +2379,11 @@ afterwards into a root of its own off the page, its reads (the law, its chains, 
 dex) awaited, then patched in: the root is never rebuilt and the scroll never set (`GSD_LAW_LIVE` counts it). Its
 chains, trends, flow, score and graphs are each marked by their answer's `ETag`, so a plot is drawn again only when
 its data changed; the place box asks on its own four seconds while its law runs and is patched, never cleared.
-**A law's readings in the dex** (930, `operations/dex_law.py`, `/api/focus/dex-law?law=`): the folder's newest
-dex (`dex.written`) read once while it stands (`readings.ndjson.gz` and `dex.json`), its rows of the law grouped by
+**A law's readings in the dex** (930, `operations/dex_law.py`, `/api/focus/dex-law?law=`): since 1095 the dexes read in
+(`imports_of`, the files in `import/` themselves, every row of them not run here) beside the folder's newest, whose
+own rows stand first (`joined`), each file read ahead of the first question and again when it changes
+(`keep_reading_ahead`), its rows kept packed by law, every law listed on the Dex page (`listing`, `/api/focus/dex-laws`); before, only the folder's newest
+dex (`dex.written`), which holds no law until it has run again here. A dex is read once while it stands (`readings.ndjson.gz` and `dex.json`), its rows of the law grouped by
 the folder or bundle that ran them and the campaign, this folder's first; the law page's last tab, *in the dex*,
 draws them over N, eight plots a line a source (this folder solid, each imported source dashed), then lists them. A
 law this folder never ran opens on a page of its own (`dexOnlyView`): named by `register.shown_name` (the reading's
@@ -2317,6 +2395,44 @@ D) takes no law since 893; its readings are kept. **A pushed law keeps the code 
 `push.home_of`): the Top page, Home's live rows (`overview._pushed_as`, `pushed_as`) and the push campaign's law page
 (`law_elsewhere.pushed_as`) name it and link it by the label and campaign it was pushed from, not by its code in the
 push campaign.
+
+**A record only** (1097, `operations/retired.py`, `gsd-retired-1`; the operator, 2026-12-17 15:47, 16:35 and 17:00). One test, `of_law`,
+on a law's own rows of a dex: the readings at N=4,096 on three seeds or more, those of runs at least half as long as the longest. It is a record
+only where none of them, and no reading at a larger size, shows more from a start at rest than `empty`, `full` or pieces under half the graph
+(`ended`; the words are `research/landscape.readings_of`'s), and one of them accounts for all eight starts: each ended so, or left out below
+4,096 (`NOT_RECORDED`). A start still moving, at its ceiling or not run keeps the law in; an older study's start still moving does
+not, once a later one read it whole. The test is made:
+* **where a dex is written** (`dex._assembled`, `dex_press.press`): `mark` puts `retired` (its starts, why, how many readings it was judged on) on the
+  law's entry, so every law that enters is judged at its first write, by a score, a listed campaign or another dex alike;
+* **where a dex is read in** (`study_seed.read`, `dex.seeding`), from the rows and not from the mark, so a dex of an earlier build is judged too:
+  `study_seed.seed` puts such a law into the campaign `STOPPED`, its verdict `carried`, and the rest runs as the mode says. It is no zone's holder,
+  no sample, no central law to push, and no law of the second size; `dex_export.verified_laws` writes its record on.
+A press (`POST /api/focus`, `bring_back` with its laws or `all`) proposes it in the study under way and leaves `brought_back` on it, with the number
+of readings it had: until there is one more at 4,096 no write and no reading in judges it. The Dex page's fold and `/api/focus/dex-laws` list
+them (`retired.shown`: the folder's newest dex, the dexes read in, this study's own state), `/api/focus/law` says it on the law's page.
+
+**Did anything change in the landscape?** (1096, `research/landscape.py`, `gsd-landscape-1`; the operator, 2026-12-17 11:16, 13:10
+and 14:47.) Two dexes in, one answer out. A law of the later dex is set against the law of the earlier one with the same id, or,
+where its recipe holds a term or a setting the earlier dex knows nothing of, against the law left when those are taken off
+(`without_the_new`). In order:
+* **the runs made again** (`zero_check`): every run of the later dex with a twin in the earlier one (the same law, or the law with the
+  new term at zero; size, seed, start, moves) must have the same counters (`dex.RUN_AGAIN`); one that does not stops the page there;
+* **the same laws both ways** (`pair`): at each size the word of each start before and after, read from each study's own rows with
+  the smaller sizes beside it; the pair of readings of like length with the most seeds, and where one of the two ran at least twice
+  as long the law is left out and counted (`longer`), as a longer run moves words by itself; a start not at rest is counted apart;
+* **chance** (`chance_pairs`): laws either dex read twice under the same rules on wholly other seeds, three or more each, of like length; as many moved
+  laws as that is no change (`fisher`, one-sided, laws as the units, 0.01 over the sizes judged). The answer is read at the size where
+  it is surest, else where chance moves the fewest laws;
+* **what no law showed before**: a word, a combination of the eight words (`combinations`, against what chance pairs give), a
+  dimension at least 0.25 and three errors from every earlier reading at that size (`dimensions`, against the earlier dex's own laws
+  held out one at a time); then the combinations gone. Only laws read both ways count here, and for a word also laws with a new term:
+  a law read for the first time under the same rules adds to the list and says nothing of the rules (`first`).
+The verdict is `broken`, `changed`, `nothing` or, under 30 laws read both ways, `few`. `operations/landscape_page.py` runs it in a
+program of its own (nice 10, one at a time, `var/log/landscape.log`), keeps the last 12 under `var/landscape/` by the two files'
+names, times and sizes, and the dashboard makes the usual pair, the dex read in and the last one written, by itself
+(`keep_ready`); `/api/focus/landscape?before=&after=` answers with it or with its share and time left; `tools/landscape.py` is the same at a
+prompt. **What a later build that adds a term has to keep for this to work**: a new key stands in a recipe only where it is not at its
+old value, so an old law keeps its id, and with the term at zero a run draws the same random numbers in the same order as before.
 
 **The law page reads every campaign of its law** (893, 894, `services/api/law_elsewhere.py`): each size is drawn
 from the campaign of the law with the most seeds there (`measurements` for the chains and the curves at a size,

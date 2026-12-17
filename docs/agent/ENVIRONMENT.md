@@ -144,7 +144,8 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
 
 ## 10 A cold start, in order
 
-**From the repository**, the usual start since builds became pull requests (855), and how 859 was made. The
+**From the archive the operator sends** ("First the tree", below) or **from the repository**, whichever holds the higher `BUILD_NUMBER`: from 1081 to 1097 only
+the archives were current, since 1098 both are. An archive carries no git history; its first commit is the tree as distributed. For the repository the
 session needs `Atyzze/GSD` attached with push access (its tool for adding a repository; at 856 it was refused until the
 operator had asked for pull requests). Then, as root:
 
@@ -242,7 +243,7 @@ Then, by hand:
 11. **The full lane**, detached, from a script (`/home/claude/lane.sh`: `. /home/claude/prefix.sh`, then `python3
     tools/gate.py full > /home/claude/lane.log 2>&1; echo "EXIT $?" >> /home/claude/lane.log`), started from root as
     `su claude -s /bin/bash -c "setsid nohup bash /home/claude/lane.sh > /dev/null 2>&1 < /dev/null &"` and waited for
-    in calls of `sleep 540`: 22 to 24 minutes on two cores (the PostgreSQL lane beside a lane a CPU, split by the last
+    in calls of `sleep 540`: 39 to 43 minutes on two cores at 1097, nothing else running (the PostgreSQL lane beside a lane a CPU, split by the last
     run's times in `var/test_durations.json`), its count the one the newest notes' `## Verification` gives. The fast
     lane, for a small fix, is `python3 tools/gate.py fast`.
 12. **Where to edit**: the tree runs the lanes and the release. Edits go in the tree itself (`chown` it before each
@@ -251,10 +252,11 @@ Then, by hand:
     no:cacheprovider <files>`, pytest's `pythonpath = ["."]` putting the clone first; PostgreSQL's tests run in the
     tree, as the user), its commits taken by the tree with `git fetch /home/claude/work build<N+1>` and `git merge
     --ff-only FETCH_HEAD`, or `git checkout -b build<N+1> FETCH_HEAD` where it cannot fast-forward (a push into the
-    tree's checked-out branch is refused).
+    tree's checked-out branch is refused). **The clone has no `calibration/probe_calibration.json`**: words, scores and a few bundle tests
+    read otherwise there, so anything read from a bundle or a dex is read in the tree (1097).
 13. **The release**: `/home/claude/release<N+1>.sh` (`. /home/claude/prefix.sh`, then `python3
     tools/package_release.py --output /home/claude/release > /home/claude/release<N+1>.log 2>&1; echo "EXIT $?" >>
-    /home/claude/release<N+1>.log`), started as the lane is and waited for the same way, about 30 minutes; done when the
+    /home/claude/release<N+1>.log`), started as the lane is and waited for the same way, about 45 minutes; done when the
     log ends `build <N+1>: /home/claude/release/GSD<N+1>.tar.zst` and `EXIT 0`. It leaves `BUILD_NUMBER`, the notes'
     `GATE_RESULT` line, the version pins and the freeze baseline modified: commit them as root, signed, as "Build <N+1>
     as released", before the next build's first change.

@@ -9,7 +9,6 @@ from graph_scale_dynamics.observability import schemes as S
 from graph_scale_dynamics.operations import dex_groups, focus, push, push_ladder, scouts, universality, zoning
 from graph_scale_dynamics.operations import study_design as SD
 from graph_scale_dynamics.operations import zone_search as Z
-from tools import study_183_reading as R
 
 ROOT = Path(__file__).resolve().parents[2]
 READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
@@ -42,63 +41,11 @@ def test_study_183_is_182_s_draw_on_new_seeds_with_its_own_plan_and_its_reader_b
     criterion = json.loads((READINGS / "study_183_criterion.json").read_text(encoding="utf-8"))
     raw = (READINGS / "study_183_design.json").read_bytes()
     assert criterion["design_sha256"] == hashlib.sha256(raw).hexdigest()
-    assert tuple(criterion["predictions"]) == R.PREDICTED
+    assert tuple(criterion["predictions"]) == ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8")
     assert "a bundle's own files only" in criterion["read_on"] and "tools/study_183_reading.py" in criterion["read_on"]
     studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
     listed = next(entry for entry in studies if entry["id"] == "183")
     assert listed["criterion"].endswith("study_183_criterion.json")
-
-
-def test_the_reader_s_bands_are_the_criterion_s():
-    said = json.loads((READINGS / "study_183_criterion.json").read_text(encoding="utf-8"))["predictions"]
-    assert f"at least {R.READ_SHARE:.0%} are read at N=16,384" in said["P1"]
-    assert said["P2"].startswith(f"{R.OFFERED_FROM} to {R.OFFERED_TO} zones are offered")
-    assert f"{R.UNSETTLED_FROM:.0%} to {R.UNSETTLED_TO:.0%} change their word" in said["P3"]
-    assert f"at least {R.HELD_SHARE:.0%} of the edges" in said["P4"] and "judged from ten edges" in said["P4"]
-    assert R.EDGES_AT_LEAST == 10 and f"within {R.ZONING_HOURS:g} hours" in said["P5"]
-    assert f"at most {R.GAVE_UP_AT_MOST} searches gave a wait up" in said["P5"]
-    assert f"at least {R.SIDE_BY_SIDE} laws were pushed side by side" in said["P6"]
-    assert "five or more central laws" in said["P7"] and R.CENTRALS_AT_LEAST == 5
-    assert "lucky hit and pushed one size deeper" in said["P8"]
-
-
-def _focus_183():
-    edge = {"held": True}
-    moved = {"held": False, "at_confirm": {"n": 16384, "lo": 0.3, "hi": 0.4, "why": "it moved outward"}}
-    return {"study": "183",
-            "dex_groups": {"offered": 22, "offered_first": 49, "parked": {"laws": 200},
-                           "second": {"n": 16384, "wanted": 120, "read": 116, "waiting": 0, "gave_up": {"x": "why"},
-                                      "since_utc": "2026-12-02T10:00:00Z", "done_utc": "2026-12-02T13:00:00Z",
-                                      "starts_read": 900, "starts_unsettled": 150}},
-            "dex_check": {"done_utc": "2026-12-02T13:00:00Z"},
-            "zones": [{"edges": {str(k): dict(edge) for k in range(6)}}, {"edges": {str(k): dict(moved) for k in range(5)}}],
-            "done": [{"search": {"gave_up": {"why": "not read"}}}, {"search": {}}],
-            "zoning": {"done": True, "done_utc": "2026-12-02T21:30:00Z", "said": "the zoning is done"},
-            "scouts": {"looked": 40}, "push_most": 2,
-            "universality": {"laws": 9, "classes": [{"term_sets": ["a", "b"]}, {"term_sets": ["c"]}]},
-            "hits": [{"label": "S183-Z3-G7", "n": 16384, "by": "a law a zone search ran", "pushed_to": 65536}]}
-
-
-def test_the_reader_judges_each_prediction_from_the_focus_s_own_state():
-    found = _focus_183()
-    study = {"campaigns": [{"study_design": {"kind": "blind"}, "graphs": 480}]}
-    judged = {"P1": R.p1(found), "P2": R.p2(found), "P3": R.p3(found), "P4": R.p4(found),
-              "P5": R.p5(found, "2026-12-03T00:00:00Z"), "P6": R.p6(found, study), "P7": R.p7(found), "P8": R.p8(found)}
-    assert all(entry["holds"] is True for entry in judged.values()), {k: v["read"] for k, v in judged.items() if not v["holds"]}
-    assert "116 of 120" in judged["P1"]["read"] and "97%" in judged["P1"]["read"]
-    assert "6 of 11 edges" in judged["P4"]["read"] and "5 say where they are" in judged["P4"]["read"]
-    assert "11.5 hours" in judged["P5"]["read"] and "1 searches gave a wait up" in judged["P5"]["read"]
-    waiting = dict(found, dex_groups=dict(found["dex_groups"], second=dict(found["dex_groups"]["second"], waiting=3)))
-    assert R.p1(waiting)["holds"] is None, "a law still waited for: not judged yet"
-    many = dict(found, dex_groups=dict(found["dex_groups"], offered=49))
-    assert R.p2(many)["holds"] is False, "as many zones as the words of 4,096 gave: the class reduced nothing"
-    silent = dict(found, zones=[{"edges": {str(k): {"held": False} for k in range(12)}}])
-    assert R.p4(silent)["holds"] is False and "12 say nothing" in R.p4(silent)["read"]
-    late = dict(found, zoning={"done": False, "said": "3 zones left"})
-    assert R.p5(late, "2026-12-03T02:00:00Z")["holds"] is False and R.p5(late, "2026-12-02T12:00:00Z")["holds"] is None
-    assert R.p6(dict(found, push_most=1), study)["holds"] is False and R.p6(late, study)["holds"] is None
-    assert R.p7(dict(found, universality={"laws": 3, "classes": []}))["holds"] is None
-    assert R.p8(dict(found, hits=[]))["holds"] is False and R.p8(dict(late, hits=[]))["holds"] is None
 
 
 def test_a_class_is_only_the_words_that_hold_at_the_size_above():

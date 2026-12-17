@@ -116,3 +116,19 @@ def test_a_law_with_too_little_to_fit_says_so_and_a_law_never_run_reads_nothing(
     assert all(row["reach_alone"] is None for row in read["starts"])
     assert S.reading(_Repo([]), "law", room_bytes=None, ladder=(1024,)) == {
         "contract": S.CONTRACT, "said": S.SAID, "starts": [], "fit": None}
+
+
+def test_a_start_whose_chain_holds_no_edge_is_priced_and_a_law_with_no_fit_says_what_its_seeds_held():
+    bare = dict(STARTS, empty=(0.10, 0.0))
+    read = S.reading(_Repo([_seed(n, seed, starts=bare) for n in (1024, 4096) for seed in range(3)]), "law",
+                     room_bytes=68 * GIB, ladder=(65536,))
+    by = {row["start"]: row for row in read["starts"]}
+    assert all(size["alone_bytes"] for row in read["starts"] for size in row["sizes"]), "a graph with no edge still holds its sites"
+    assert by["empty"]["sizes"][-1]["edges"] == 0 and by["empty"]["sizes"][-1]["alone_bytes"] < by["fcc"]["sizes"][-1]["alone_bytes"]
+    one = S.reading(_Repo([_seed(1024, seed, peak=(5 + seed) * 1024 ** 2) for seed in range(3)]), "law", room_bytes=68 * GIB, ladder=(4096,))
+    assert one["fit"] is None or one["fit"]["bytes_an_edge"] > 0
+    flat = S.reading(_Repo([_seed(n, seed, peak=9 * 1024 ** 2) for n in (1024, 4096) for seed in range(3)]), "law",
+                     room_bytes=68 * GIB, ladder=(65536,))
+    assert flat["fit"] is None, "a peak that does not grow with the edges has no price an edge"
+    cells = {size["n"]: size for size in flat["starts"][0]["sizes"]}
+    assert cells[1024]["alone_bytes"] is None and cells[1024]["held_bytes"] == 9 * 1024 ** 2 and cells[65536]["held_bytes"] is None

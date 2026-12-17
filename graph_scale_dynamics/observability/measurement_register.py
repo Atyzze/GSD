@@ -11,7 +11,6 @@ CONTRACT = "gsd-measurement-register-4"
 EVERY, CENTRAL, NONE = "of every reading", "of central laws", "not of a dex record"
 SCOPES = (EVERY, CENTRAL, NONE)
 FIRST_STEPS = ("import", "re-run", "classify", "bounds", "push")
-LAST_STEP = "dex written"
 KINDS = ("metric", "probe", "experiment")
 NESTED = ("per_start", "work_parts", "along")
 
@@ -63,7 +62,7 @@ def steps(register: dict | None = None) -> list[dict]:
     register = load() if register is None else register
     asked = [{"step": str(e["dex"].get("step") or e["name"]), "entry": str(e["name"]), "version": e["dex"]["version"]}
              for e in register["entries"] if (e.get("dex") or {}).get("scope") == CENTRAL]
-    return ([{"step": step} for step in FIRST_STEPS] + asked + [{"step": LAST_STEP}])
+    return [{"step": step} for step in FIRST_STEPS] + asked
 
 
 def dex_gaps(register: dict, dex_columns: set[str]) -> list[str]:
@@ -159,6 +158,6 @@ def page(register: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-__all__ = ["CENTRAL", "CONTRACT", "EVERY", "FIRST_STEPS", "KINDS", "LAST_STEP", "NESTED", "NONE", "PAGE", "PATH",
+__all__ = ["CENTRAL", "CONTRACT", "EVERY", "FIRST_STEPS", "KINDS", "NESTED", "NONE", "PAGE", "PATH",
            "SCOPES", "columns_of", "defined", "dex_gaps", "load", "missing_references", "owners", "page", "readers",
            "steps", "unnamed"]

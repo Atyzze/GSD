@@ -7,7 +7,8 @@ from graph_scale_dynamics.observability import two_chains
 
 CONTRACT = "rung-starts-1"
 KEPT_CELL = ("mean", "se", "seeds")
-PER_START = ("d_s", "d_V", "d_B", "d_w", "mean_degree", "giant_fraction", "reach")
+PER_START = ("d_s", "d_V", "d_B", "d_w", "mean_degree", "giant_fraction", "reach", "kappa", "energy_per_node",
+             "triangles_per_node", "squares_per_node")
 
 
 def _short(value: float | None, digits: int = 6) -> float | None:

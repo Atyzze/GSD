@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 CONTROLS_NAME = 'campaign-standing-controls'
 FOCUS_KINDS = ('focus', 'seed')
+LISTED_KIND = 'listed'
 
 
 def campaign_spec(row) -> dict:
@@ -83,8 +84,9 @@ class StudyMembership:
 
     def live_population(self, *, include_controls=False):
         active = [c for c in self.campaigns if not c.archived]
-        budgeted = {c.campaign_id for c in active if c.has_budget}
-        studies = {c.study for c in active if c.has_budget and c.study is not None}
+        own = [c for c in active if c.has_budget or c.kind == LISTED_KIND]
+        budgeted = {c.campaign_id for c in own}
+        studies = {c.study for c in own if c.study is not None}
         found = [c.campaign_id for c in active if c.campaign_id in budgeted or
                  (c.kind in FOCUS_KINDS and c.study in studies) or
                  (include_controls and studies and c.standing_control)]

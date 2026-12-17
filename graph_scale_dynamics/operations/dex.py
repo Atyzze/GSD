@@ -88,7 +88,7 @@ def _root_of(path: Path) -> Path:
     return inner[0]
 
 
-def _from_archive(path: Path, wanted) -> dict[str, bytes]:
+def _read_archive(path: Path, wanted) -> tuple[dict[str, bytes], dict[str, bytes]]:
     from graph_scale_dynamics.operations import dex3
     zstd = shutil.which("zstd")
     if not zstd:
@@ -116,9 +116,26 @@ def _from_archive(path: Path, wanted) -> dict[str, bytes]:
                     break
         unzip.stdout.close()
         unzip.kill()
+    return found, third
+
+
+def _from_archive(path: Path, wanted) -> dict[str, bytes]:
+    from graph_scale_dynamics.operations import dex3
+    found, third = _read_archive(path, wanted)
     if dex3.MANIFEST in third and NAME not in found and dex3.is_manifest(third[dex3.MANIFEST]):
         return dex3.unpack(third, wanted)
     return found
+
+
+def tables_of(path) -> dict[str, bytes] | None:
+    from graph_scale_dynamics.operations import dex3
+    path = Path(path)
+    if path.is_dir():
+        root = _root_of(path)
+        return ({name: (root / name).read_bytes() for name in dex3.MEMBERS if (root / name).is_file()}
+                if dex3.is_folder(root) and not (root / NAME).is_file() else None)
+    found, third = _read_archive(path, (NAME,))
+    return third if NAME not in found and dex3.is_manifest(third.get(dex3.MANIFEST)) else None
 
 
 def files(path, wanted=DEX_FILES + BUNDLE_FILES) -> dict[str, bytes]:
@@ -353,6 +370,7 @@ def ranked(laws: dict[str, dict], science: str | None) -> list[str]:
 
 def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) -> dict:
     from graph_scale_dynamics.operations import law_code as LC
+    from graph_scale_dynamics.operations import retired
     sha = science.get("sha256")
     laws: dict[str, dict] = {}
     chains: dict[tuple, dict] = {}
@@ -387,6 +405,8 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
             for check in entry.get("verified") or []:
                 if check not in held["verified"]:
                     held["verified"].append(check)
+            if isinstance(entry.get(retired.BACK), dict):
+                held[retired.BACK] = entry[retired.BACK]
             for one in entry.get("classes") or []:
                 if isinstance(one, dict) and one not in held.setdefault("classes", []):
                     held["classes"].append(dict(one))
@@ -539,6 +559,7 @@ def document(dex: dict) -> dict:
                   fingerprints=sum(1 for e in laws if e.get("fingerprint")),
                   conditions=sum(1 for e in laws if e.get("conditions")),
                   made=sum(1 for e in laws if ((e.get("scores") or {}).get("makes") or {}).get("score")),
+                  retired=sum(1 for e in laws if e.get("retired")),
                   hosts=len(dex.get("hosts") or {}), outcomes=int(found.get("outcomes") or 0),
                   classes=int(found.get("classes") or 0))
     kept = {key: value for key, value in dex.items()
@@ -583,7 +604,12 @@ def readme() -> dict:
                    "many chains, the hosts they ran on, and what the probes read over the rung with their standard "
                    "errors, the chain from empty's in its own fields and every start's in `per_start` (start to "
                    "quantity to [mean, standard error], read over the seeds as the class reads them); an imported "
-                   "row has `per_start` where this folder read the same seeds to the same numbers; a row with "
+                   "row has `per_start` where this folder read the same seeds to the same numbers; `over_run` what the "
+                   "law page draws of the run: for each seed the sweeps from which each start stayed at rest (`at`, "
+                   "null where it never did), every check with the share of its whole descent the start that fell most "
+                   "was still falling, how the seed ended, and `gap`, the widest energy gap a node between the start "
+                   "from empty and any other, the seeds' median at 37 points evenly spaced on log(1 + sweeps) up to "
+                   "`to`; a row with "
                    "`summary` false has chains and no rung summary"),
         EXECUTIONS: ("one row per way a run was made, by its key: the job's execution (its one-shot policy with its "
                      "budget, given starts and work weights, its sweeps multiplier and proposal locality), its record "
@@ -730,7 +756,7 @@ def converted(path, folder: Path, *, contract: str, table: bytes | None = None) 
 
 def seeding(part: dict) -> dict:
     from graph_scale_dynamics.operations import law_code as LC
-    from graph_scale_dynamics.operations import register
+    from graph_scale_dynamics.operations import register, retired
     sha = (part.get("science") or {}).get("sha256")
     order = ranked(part["laws"], sha)
     specs = {law: part["laws"][law]["spec"] for law in order}
@@ -756,6 +782,7 @@ def seeding(part: dict) -> dict:
             **({"hand_fed": True} if part.get("hand_fed") else {}),
             "recorded": [law for law in order if register.has_reading(part["laws"][law])],
             "one_seed": [law for law in order if register.one_seed(part["laws"][law])],
+            "retired": retired.of_part(part),
             "prior_laws": list(part.get("prior_laws") or []), "prior": part.get("prior"),
             "sha256": dex_sha256({"laws": list(part["laws"].values())})}
 
@@ -781,6 +808,8 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
     laws: dict[str, dict] = {}
     specs: dict[str, dict] = {}
     own_codes: dict[str, tuple[str, str]] = {}
+    from graph_scale_dynamics.operations import behaviour_list
+    listed = set(behaviour_list.campaigns(repo))
     for row in T.law_rows(repo, campaigns, points):
         law, spec = str(row["candidate_id"]), _dict(row.get("spec"))
         if spec:
@@ -788,7 +817,7 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
         if row.get("graph") is not None and row.get("code"):
             own_codes.setdefault(law, (str(row["code"]), str(row.get("campaign_id"))))
         score = int(_dict(row.get("law_score")).get("score") or 0)
-        if score > 0 and spec:
+        if spec and (score > 0 or str(row.get("campaign_id")) in listed):
             entry = laws.setdefault(law, _entry(law, spec))
             _add_seen(entry, _seen(name, study, row.get("code"), score, row.get("top_n"), sha, row.get("campaign_id")))
     for record in study_seed.records(state):
@@ -831,6 +860,7 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
         from graph_scale_dynamics.operations import zone_bench
         runs, executions = zone_bench.executions_of(repo, read, set(laws))
     part(f"the evidence of the runs of {len(laws)} laws read")
+    kept = kept_by_the_last_write(science)
     if blobs is not None and Path(blobs).is_dir() and laws:
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         from graph_scale_dynamics.operations.graph_keep import names_of
@@ -840,13 +870,21 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
                        **({"run": runs[str(row.get("job_id"))]} if str(row.get("job_id")) in runs else {}),
                        **({"final_graph": named[(str(row.get("job_id")), str(row.get("chain")))]}
                           if (str(row.get("job_id")), str(row.get("chain"))) in named else {}))
-                  for row in T.chain_rows(repo, read, BlobStore(Path(blobs)), laws=set(laws))
+                  for row in T.chain_rows(repo, read, BlobStore(Path(blobs)), laws=set(laws),
+                                          **({"kept": kept} if kept is not None else {}))
                   if row.get("candidate_id") is not None]
+        if kept is not None:
+            kept.only({str(row.get("job_id")) for row in chains})
     part(f"what the probes read of {len(laws)} laws")
     from graph_scale_dynamics.operations import dex_claims
     filled = dex_claims.FILLED[0]
+    if kept is not None:
+        kept.restored(dex_claims.restore(repo, kept.probes))
     for law, found in _probes_from(repo, campaigns, set(laws)).items():
         laws[law]["claim"] = {"probes_from": found}
+    if kept is not None:
+        kept.probes = dex_claims.kept_of(repo)
+        kept.save()
     if dex_claims.FILLED[0] != filled:
         rung_rows = list(T.rung_rows(repo, read, {}))
     part(f"each of {len(laws)} laws' class")
@@ -884,6 +922,16 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
             "executions": executions,
             "sources": [{"name": name, "kind": OWN, "study": study, "made_utc": utc_now(), "science": sha,
                          "laws": len(laws)}]}
+
+
+def kept_by_the_last_write(science: dict | None):
+    root = getattr(_PARTS, "root", None)
+    if root is None:
+        return None
+    from graph_scale_dynamics.operations import dex_kept
+    found = dex_kept.opened(root, build=getattr(_PARTS, "build", None), science=(science or {}).get("sha256"))
+    _PARTS.kept = found
+    return found
 
 
 def folder_id(repo) -> str | None:
@@ -998,6 +1046,9 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     under = (exported.get("register") or {}).get("under_seeds")
     if under:
         gone["under_seeds"] = under
+    cut = (exported.get("register") or {}).get("cut_short")
+    if cut:
+        gone["cut_short"] = cut
     exported["held_back"] = gone
     if heals:
         exported["heals"] = heals
@@ -1077,8 +1128,9 @@ def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: 
                       "central": {key: central.get(key) for key in ("contract", "said", "classes", "laws", "at")
                                   if central.get(key) is not None} or None}
     from graph_scale_dynamics.observability import schemes as S
-    from graph_scale_dynamics.operations import names
+    from graph_scale_dynamics.operations import names, retired
     dex[names.KEY] = names.load(repo)
+    dex["changes"]["words"] = [*dex["changes"]["words"], *retired.words(retired.mark(dex, state), parts)]
     with_trails(dex)
     with_decisions(dex, state)
     dex["register"] = register.of(dex, state, dex.get("zones_read_in"))
@@ -1464,11 +1516,13 @@ def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str |
     step("own")
     _PARTS.say = said
     _PARTS.read = {}
+    _PARTS.root, _PARTS.build, _PARTS.kept = root, build, None
     try:
         return _write_folder(repo, root, blobs=blobs, build=build, why=why, step=step, done=done, took=parts["took"])
     finally:
         _PARTS.say = None
         _PARTS.read = None
+        _PARTS.root, _PARTS.build, _PARTS.kept = None, None, None
         _writing(repo, None, started, done)
 
 
@@ -1478,7 +1532,8 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done, took: dict
     full, dex = of_folder_and_export(repo, blobs=blobs, import_folder=root / imports.FOLDER, build=build)
     step("archive", "own")
     took = dict(took or {})
-    dex["took"] = {"own": done.get("own"), "parts": took}
+    held = getattr(_PARTS, "kept", None)
+    dex["took"] = {"own": done.get("own"), "parts": took, **({"kept": held.said()} if held is not None else {})}
     path = write(dex, root / FOLDER, str(dex["made_by"]["study"]))
     step("kept", "archive")
     from graph_scale_dynamics.operations import names
@@ -1676,6 +1731,9 @@ def keep(repo, root: Path, *, blobs: Path | None, now: float | None = None, buil
             why = (f"{len(long)} seed{'' if len(long) == 1 else 's'} of an hour or more certified at rest and probed "
                    f"since the last (the longest {first['law'][:8]} at N={first['n']:,}, "
                    f"{first['seconds'] / 3600:.1f} h)")
+    from graph_scale_dynamics.operations import register
+    if why is None and focus.by_hand(state) and register.top_written_before(repo):
+        why = "the Top page's rows were written by an earlier build, without each class's laws"
     if why is None and since >= EVERY_SECONDS:
         more = seeds_read(repo) - int(last.get("seeds") or 0)
         why = f"an hour since the last, {more} seed{'' if more == 1 else 's'} read since" if more > 0 else None

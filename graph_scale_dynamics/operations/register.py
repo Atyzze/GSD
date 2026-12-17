@@ -28,8 +28,8 @@ HELD_STATE = "DONE"
 CENTRE, CENTRAL, MEMBER = "centre", "central", "member"
 GROUPED, CARRIED_ZONE, REGION, ALONE = "this folder's grouping", "the register read in", "its mapped region", "alone"
 LAW_KEPT = ("spec", "codes", "seen", "verified", "claim", "fingerprint", "conditions", "scores", "score", "rank",
-            "sizes", "trail", "classes")
-READING_ADDED = ("zone", "here", "hosts", "seed_list", "starts", "chains", "summary")
+            "sizes", "trail", "classes", "retired", "brought_back")
+READING_ADDED = ("zone", "here", "hosts", "seed_list", "starts", "chains", "summary", "cut_short")
 
 
 def host_here() -> str:
@@ -124,17 +124,6 @@ def sampled(state: dict | None) -> bool:
     return any(mode in SAMPLED for mode in modes(state).values())
 
 
-def read_of_law(state: dict | None, law: str) -> dict:
-    from graph_scale_dynamics.operations import study_seed
-    by_bundle = {str(read.get("bundle")): read for read in reads(state)}
-    for record in study_seed.records(state):
-        if not study_seed.selected(record):
-            continue
-        if str(law) in (record.get("laws") or {}) or str(law) in (record.get("laws_only") or {}):
-            return by_bundle.get(str(record.get("bundle"))) or {}
-    return {}
-
-
 def central_laws(state: dict | None) -> set[str]:
     from graph_scale_dynamics.operations import zone_search
     taken = modes(state)
@@ -226,10 +215,10 @@ def carried_verdict(bundle: dict, law: str) -> dict:
 
 
 def one_of_each(state: dict) -> dict[str, int]:
-    from graph_scale_dynamics.operations import dex_check, dex_groups
+    from graph_scale_dynamics.operations import dex_check, dex_groups, retired
     from graph_scale_dynamics.operations import zone_choice as Z
     judged = ((state.get(dex_check.STATE) or {}).get("laws") or {})
-    cannot = dex_check.cannot(state)
+    cannot = {**dex_check.cannot(state), **retired.here(state)}
     out: dict[str, int] = {}
     for zone in (state.get(dex_groups.STATE) or {}).get("zones") or []:
         ours = [str(law) for law in zone.get("laws") or []]
@@ -496,8 +485,8 @@ def reading_rows(dex: dict, zone_of_law: dict[str, int], own: str | None, own_id
     return out
 
 
-READING_APART = ("campaign_id", "folder", "here", "hosts", "science", "source", "study", "via", "zone", "per_start",
-                 "chains")
+READING_APART = ("cut_short", "campaign_id", "folder", "here", "hosts", "science", "source", "study", "via", "zone", "per_start",
+                 "chains", "over_run")
 
 
 def _alike(a, b) -> bool:
@@ -526,14 +515,22 @@ def shared(rows: list[dict]) -> int:
             mine.setdefault((str(row.get("law")), row.get("n")), []).append(row)
     taken = 0
     for row in rows:
-        if row.get("here") or row.get("per_start"):
-            continue
-        twin = next((other for other in mine.get((str(row.get("law")), row.get("n"))) or []
-                     if same_reading(row, other)), None)
+        twins = [] if row.get("here") else mine.get((str(row.get("law")), row.get("n"))) or []
+        twin = next((other for other in twins if lacks(row, other) and same_reading(row, other)), None)
         if twin is not None:
-            row["per_start"] = twin["per_start"]
+            own = row.get("per_start") or {}
+            row["per_start"] = {start: {**cells, **(own.get(start) or {})}
+                                for start, cells in {**own, **twin["per_start"]}.items()}
+            if twin.get("over_run") and not row.get("over_run"):
+                row["over_run"] = twin["over_run"]
             taken += 1
     return taken
+
+
+def lacks(row: dict, other: dict) -> bool:
+    own = row.get("per_start") or {}
+    return bool(other.get("over_run") and not row.get("over_run")) or any(
+        set(cells) - set(own.get(start) or {}) for start, cells in (other.get("per_start") or {}).items())
 
 
 def sizes_of(rows: list[dict]) -> dict[str, dict]:
@@ -611,6 +608,7 @@ def of(dex: dict, state: dict | None = None, carried: list[dict] | None = None) 
     numbers = numbers_of(found_plans, dex.get(N.KEY) if isinstance(dex.get(N.KEY), dict) else None)
     zone_of_law = {law: numbers[index] for index, plan in enumerate(found_plans) for law in plan["laws"]}
     rows, under = at_least_seeds(reading_rows(dex, zone_of_law, own, own_id), seeds_at_least(dex, state))
+    rows, cut = on_the_floor(rows, dex.get("chains"), floor_from(dex, state))
     by_zone: dict[int, list[dict]] = {}
     for row in rows:
         if row.get("zone"):
@@ -667,15 +665,80 @@ def of(dex: dict, state: dict | None = None, carried: list[dict] | None = None) 
               "regions_alone": len(orphaned)}
     return {"contract": CONTRACT, "zones": zones, "regions_alone": [entry["region"] for entry in orphaned],
             "readings": rows, "zone_of_law": zone_of_law, "counts": counts,
-            "check": check_of(state), **({"under_seeds": under} if under else {})}
+            "check": check_of(state), **({"under_seeds": under} if under else {}), **({"cut_short": cut} if cut else {})}
+
+
+def _study_of(dex: dict, state: dict | None) -> str | None:
+    study = str((state or {}).get("study") or (dex.get("made_by") or {}).get("study") or "")
+    return study if study.isdigit() else None
 
 
 def seeds_at_least(dex: dict, state: dict | None) -> int:
-    study = str((state or {}).get("study") or (dex.get("made_by") or {}).get("study") or "")
-    if not study.isdigit():
-        return 0
     from graph_scale_dynamics.operations import study_design
-    return study_design.dex_seeds_at_least(study)
+    study = _study_of(dex, state)
+    return study_design.dex_seeds_at_least(study) if study else 0
+
+
+def floor_from(dex: dict, state: dict | None) -> int:
+    from graph_scale_dynamics.operations import study_design
+    study = _study_of(dex, state)
+    return study_design.dex_floor_from(study) if study else 0
+
+
+ENDS_BY_ITS_RULE = ("budget", "frozen")
+
+
+def _runs_of(row: dict):
+    for run in [row] + list(row.get("again") or []):
+        yield str(row.get("law")), int(row["n"]), run.get("source"), run.get("campaign_id"), run.get("folder")
+
+
+def cut_short(chains: list[dict] | None, start: int) -> tuple[set[tuple], dict[tuple, float]]:
+    ran = [(row, float(row["moves"]) / int(row["n"])) for row in chains or []
+           if row.get("ran", True) and row.get("moves") and int(row.get("n") or 0) >= int(start)
+           and not row.get("ended_at_cap") and row.get("termination") != "mean_degree_cap"]
+    needed: dict[tuple, dict[int, float]] = {}
+    longest: dict[tuple, float] = {}
+    for row, moves in ran:
+        if row.get("certified") and str(row.get("seed_ended")) not in ENDS_BY_ITS_RULE:
+            sizes = needed.setdefault((str(row.get("law")), str(row.get("chain"))), {})
+            sizes[int(row["n"])] = min(sizes.get(int(row["n"]), moves), moves)
+        for run in _runs_of(row):
+            longest[run] = max(longest.get(run, 0.0), moves)
+    short: set[tuple] = set()
+    for row, moves in ran:
+        below = max((found for size, found in (needed.get((str(row.get("law")), str(row.get("chain")))) or {}).items()
+                     if size < int(row["n"])), default=0.0)
+        if str(row.get("seed_ended")) not in ENDS_BY_ITS_RULE and moves < below * (1 - 1e-9):
+            short.update(_runs_of(row))
+    return short, longest
+
+
+def on_the_floor(rows: list[dict], chains: list[dict] | None, start: int) -> tuple[list[dict], dict | None]:
+    if not start:
+        return rows, None
+    short, longest = cut_short(chains, start)
+    key = lambda row: (str(row.get("law")), int(row.get("n") or 0), row.get("source"), row.get("campaign_id"), row.get("folder"))
+    here: dict[tuple, float] = {}
+    for row in rows:
+        if row.get("here") and row.get("per_start"):
+            here[key(row)[:2]] = max(here.get(key(row)[:2], 0.0), longest.get(key(row), 0.0))
+    kept, left, marked = [], 0, 0
+    for row in rows:
+        if row.get("here") or key(row) not in short:
+            kept.append(row)
+        elif here.get(key(row)[:2], 0.0) >= longest[key(row)] * (1 - 1e-9):
+            left += 1
+        else:
+            marked += 1
+            kept.append(dict(row, cut_short=True))
+    return kept, {"from_n": int(start), "replaced": left, "marked": marked, "words": CUT_SHORT_WORDS}
+
+
+CUT_SHORT_WORDS = ("a reading read in whose run was shorter, in moves a node, than the shortest run certified for the same start "
+                   "at a smaller size (dex_readings.floor_from): where this folder read the law at that size itself on a run at least as long, its "
+                   "own reading stands and the one read in stays in the dex it came from; where it did not, the reading is kept "
+                   "and marked cut_short. No chain is left out and nothing measured is rewritten")
 
 
 def seeds_of_row(row: dict) -> int:
@@ -736,7 +799,7 @@ def rung_of(row: dict) -> dict:
     return {key: value for key, value in row.items() if key not in READING_ADDED}
 
 
-TOP_CONTRACT, TOP_FLAG, TOP_ZONES = "gsd-register-top-2", "dex_register_top", 40
+TOP_CONTRACT, TOP_FLAG, TOP_ZONES = "gsd-register-top-3", "dex_register_top", 40
 
 
 def _reach(sizes: dict, key: str) -> int | None:
@@ -771,6 +834,53 @@ def shown_name(law, label, codes, names_here: dict | None = None):
     return next((code for code in codes or [] if whole_code(code)), None) or label or next(iter(codes or []), None)
 
 
+TOP_READ_TOO = ("gsd-register-top-2",)
+MEMBER_LENGTH = 16
+
+
+def run_again(state: dict | None) -> dict[str, dict]:
+    from graph_scale_dynamics.operations import dex_check, focus
+    check = (state or {}).get(dex_check.STATE) or {}
+    if not focus.by_hand(state) or not check:
+        return {}
+    out = {str(law)[:MEMBER_LENGTH]: {"n": None, "to": None, "differ": 0} for record in dex_check.records(state)
+           for law in [*(record.get("laws") or {}), *(record.get("laws_only") or {})]}
+    for law, entry in (check.get(dex_check.SO_FAR) or {}).items():
+        out[str(law)[:MEMBER_LENGTH]] = dict(entry)
+    for law, entry in (check.get("laws") or {}).items():
+        to = max((int(n) for n in entry.get("sizes") or []), default=None)
+        out[str(law)[:MEMBER_LENGTH]] = {"n": to, "to": to, "differ": int(entry.get("differ") or 0), "ended": True}
+    return out
+
+
+def progress_among(members, again: dict[str, dict]) -> dict | None:
+    ours = [again[law] for law in members if law in again]
+    if not ours:
+        return None
+    deepest = max((int(one["n"]) for one in ours if one.get("n")), default=None)
+    matched = max((int(one["to"]) for one in ours if one.get("to") and not one.get("differ")), default=None)
+    return {"laws": len(ours), "n": deepest, "at": sum(1 for one in ours if deepest and int(one.get("n") or 0) == deepest),
+            "ended": sum(1 for one in ours if one.get("ended")), "matched_to": matched,
+            "differ": sum(1 for one in ours if one.get("differ"))}
+
+
+def with_progress(found: dict | None, state: dict | None) -> dict | None:
+    if not found:
+        return found
+    again = run_again(state)
+
+    def members(rows) -> list[str]:
+        return [law for row in rows for law in row.get("members") or []]
+
+    for entry in found.get("classes") or []:
+        entry["run_again"] = progress_among(members(entry.get("zones") or []), again)
+    found["unclassed_run_again"] = progress_among(members(found.get("unclassed") or []), again)
+    rows = (found.get("zones") or []) + (found.get("unclassed") or [])
+    for row in rows + [row for entry in found.get("classes") or [] for row in entry.get("zones") or []]:
+        row.pop("members", None)
+    return found
+
+
 def top(document: dict, state: dict | None = None, home: str | None = None, limit: int = TOP_ZONES) -> dict:
     from graph_scale_dynamics.operations import law_place
     noted = held(state).get("verified") or {}
@@ -793,6 +903,7 @@ def top(document: dict, state: dict | None = None, home: str | None = None, limi
                                               entry.get("codes"), names_here),
             "codes": list(entry.get("codes") or []),
             "central": bool(central.get("law")) and shown == central.get("law"), "laws": len(laws),
+            "members": sorted(str(law)[:MEMBER_LENGTH] for law in laws),
             "deepest": zone.get("deepest"), "recorded_to": _reach(zone.get("sizes"), "imported"),
             "here_to": _reach(zone.get("sizes"), "here"), "readings": zone.get("readings"),
             "recorded_by": ((zone.get("reached") or {}).get("imported") or {}).get("law"),
@@ -886,7 +997,11 @@ def top_of(repo) -> dict | None:
         found = json.loads(repo.get_flag(TOP_FLAG, "") or "null")
     except (TypeError, ValueError):
         return None
-    return found if isinstance(found, dict) and found.get("contract") == TOP_CONTRACT else None
+    return found if isinstance(found, dict) and found.get("contract") in (TOP_CONTRACT, *TOP_READ_TOO) else None
+
+
+def top_written_before(repo) -> bool:
+    return (top_of(repo) or {}).get("contract") in TOP_READ_TOO
 
 
 def progress_of(state: dict | None, bundle: str) -> dict:
@@ -933,12 +1048,12 @@ def reading(state: dict | None) -> dict | None:
 
 __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GROUPED", "HELD_STATE", "KEY", "MAPPED",
            "MODES", "MODE_WORDS", "DRAWN_WHY", "PRIOR", "READS", "READ_FIELDS", "RUNS_EVERY_LAW", "SAMPLED",
-           "check_of", "latest", "modes", "progress_of", "read_of_law", "reads", "sampled", "runs_every_law", "by_class", "central_of", "key_of", "numbers_of", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
+           "check_of", "latest", "modes", "progress_of", "reads", "sampled", "runs_every_law", "by_class", "central_of", "key_of", "numbers_of", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
            "REGION", "STATUSES", "STATUS_WORDS", "TO_THE_BIT", "WITHIN_TOLERANCE", "begin", "carried_verdict",
            "central_laws", "with_their_central_laws",
            "bought_again", "edges_by_size", "has_reading", "held", "here_by", "hold", "host_here", "is_held", "mode_for",
-           "note", "note_top", "of", "one_seed", "top", "top_of", "TOP_CONTRACT", "TOP_FLAG",
+           "note", "note_top", "of", "one_seed", "top", "top_of", "top_written_before", "TOP_READ_TOO", "TOP_CONTRACT", "TOP_FLAG",
            "one_of_each", "part_of", "plans", "ran_here", "reading", "reading_rows", "reads_as", "rung_of",
            "sizes_of", "named_now", "shown_name", "whole_code", "hashed", "hashed_only", "first_named", "same_reading",
-           "shared", "READING_APART",
+           "shared", "progress_among", "run_again", "with_progress", "READING_APART", "CUT_SHORT_WORDS", "cut_short", "floor_from", "on_the_floor",
            "verdict_of", "verified_of", "verify_again", "verifying"]

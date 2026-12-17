@@ -1,7 +1,7 @@
 # The zone map: where the project is heading
 
 The heading the operator set on 2026-11-26, 19:06 to 19:59, and what the data and the code already say about it.
-Builds from 887 follow it; `docs/agent/NEXT_BUILD.md` says the next step, `docs/ROADMAP.md` ("From 886") the order.
+Builds from 887 follow it; `docs/agent/NEXT_BUILD.md` says the next step, `docs/ROADMAP.md` the order.
 
 ## The aim
 

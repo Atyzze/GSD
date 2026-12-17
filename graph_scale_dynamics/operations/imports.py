@@ -88,7 +88,7 @@ def price_of(path: Path) -> dict | None:
 def read_one(path: Path) -> dict:
     from graph_scale_dynamics.operations import hand_fed, study_seed
     try:
-        bundle = study_seed.read(path)
+        bundle = study_seed.read(path, at_the_door=False)
     except Exception as exc:  # noqa: BLE001
         return {"readable": False, "why": f"{type(exc).__name__}: {exc}"[:300]}
     kind = hand_fed.WORDS if bundle.get("hand_fed") else bundle.get("kind") or "study bundle"

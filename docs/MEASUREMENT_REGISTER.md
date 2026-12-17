@@ -4,7 +4,7 @@ Written by `tools/measurement_register.py page --write` from `graph_scale_dynami
 
 **Read on one graph**: an entry's reader of one graph alone: the function called as reader(N, edges[, seed, name]) on a final graph from the graph archive (`tools/graph_archive.py read`), and the keys of its answer that are the entry's; none where the entry reads the run, the law or many runs, not an end state.
 
-## Metrics (23)
+## Metrics (24)
 
 An exact value computed from a graph, a run's record or a set of seeds; its definition is the whole story.
 
@@ -33,6 +33,7 @@ An exact value computed from a graph, a run's record or a set of seeds; its defi
 | seed spread | for a readout X read on k seeds of a law at size N: s, the standard deviation over the seeds (k - 1 in the denominator), and r = s / \|mean\|; a rung row carries each start's [s, r, k] (`spread`), the dex only the k that differ from the rung's seeds (`spread_seeds`, s being its se times the root of k); for a probe also s over the root mean square of the seeds' own errors; the check reads the slope of log s (log r for a count that grows with N) on log N over a law's last sizes, a slope at zero or above a red flag to research, not a verdict | `graph_scale_dynamics/observability/seed_spread.py::spread`, `graph_scale_dynamics/observability/seed_spread.py::of_summary`, `graph_scale_dynamics/observability/seed_spread.py::trend`, `graph_scale_dynamics/observability/seed_spread.py::in_errors` | `spread`, `spread_seeds` | none | carries over unchanged |  | built, 1052 |
 | the course of a run | the cheap metrics of the twin starts' graphs (empty and given) read at each chunk's end, the run's length having doubled or more: edges, the largest degree, components, the largest component's share and cycle rank, the assortativity, and to 16,384 nodes the diameter's bounds; past 65,536 nodes the edges alone. Carried in the run's compact evidence, in the bundle's chain rows from 4,096 nodes, and since 1063 in the dex's chain rows; a resumed run keeps the points it had read | `graph_scale_dynamics/observability/course.py::at_the_chunk`, `graph_scale_dynamics/observability/course.py::metrics_of`, `graph_scale_dynamics/observability/course.py::of_chain` | `course` | none | needs a directed version | `course.py::metrics_of`: `edges`, `max_degree`, `components`, `giant`, `cycle_rank`, `assortativity` | built, 1053 |
 | the last doubling of a run | for each cell, a law at a size from one start over three seeds or more, each certified and off the cap, whose course ends on an exact doubling at the chain's end: frozen where not one edge changed in any seed over the last doubling, the same way where every seed's mean degree moved up or every seed's down, past its seeds where the mean move is more than twice the standard error of the seeds' mean degree at the end; and each probe read at both ends of the doubling from 1,024 nodes. Read from a bundle or a dex; the dex's write counts it by size | `graph_scale_dynamics/observability/doubling.py::reading`, `graph_scale_dynamics/observability/doubling.py::of_dex`, `tools/doubling_reading.py::main` | `doubling` | none | needs a directed version |  | built, 1063 |
+| when the starts came to rest | for each seed of a law at a size: the sweeps from which each start stayed at rest to its run's end (none where it never did), every check with the share of its whole descent the start that fell most was still falling, and how the seed ended; and the widest energy gap a node between the start from empty and any other, the seeds' median at 37 points evenly spaced on log(1 + sweeps). What the law page draws of a run, kept on every reading so a dex read in draws it too | `graph_scale_dynamics/observability/rung_run.py::of_seed`, `graph_scale_dynamics/observability/rung_run.py::gap_of`, `graph_scale_dynamics/observability/rung_run.py::of_rows` | `over_run` | none | carries over unchanged |  | built, 1095 |
 
 ## Probes (7)
 
@@ -48,7 +49,7 @@ An estimator whose reading means something only once checked against graphs whos
 | the four probes along the run | the four probes read at the checks before the last, while their cost stays within a quarter of the run's work, with the stretches where they agree | `graph_scale_dynamics/observability/along.py::along_of`, `graph_scale_dynamics/observability/along.py::agree` | `along`, `multiplier`, `sweeps` | none | undirected only |  | built, 995 |
 | q_alpha, q_decay | a continuous-time quantum walk on the largest component from four starts: the exponent of its mean squared distance and of its return probability | `graph_scale_dynamics/probes/quantum_walk.py::GROUP`, `graph_scale_dynamics/probes/quantum_walk.py::CHANNELS` |  | none | undirected only | `quantum_walk.py::measure`: `channels.q_alpha`, `channels.q_decay` | built |
 
-## Experiments (8)
+## Experiments (9)
 
 A measurement that runs the law again under conditions it sets, read with metrics and probes.
 
@@ -61,6 +62,7 @@ A measurement that runs the law again under conditions it sets, read with metric
 | healing screen | every zone's central law at all six lattices, whole and damaged 1 in 256 and 1 in 16, at 4,096, 250 sweeps, three seeds | `graph_scale_dynamics/research/healing_screen.py::run_law`, `graph_scale_dynamics/research/healing_screen.py::judged` |  | none | undirected only |  | built, 940 |
 | healing, longer and larger | the pairs that cleared, at larger sizes and to ten times the sweeps | `graph_scale_dynamics/research/healing_longer.py::judged` |  | none | undirected only |  | built, 941 |
 | healing of the law's own space | a law's own end state and a damaged copy of it (scattered: 1 in 256 or 1 in 16 of its edges rewired; local: the edges inside a ball holding 1 in 256 or 1 in 16 of the nodes taken out) each run on by the law on the same seed's streams, 250 sweeps and on to 2,500; ten readouts (the probes and the half-volume radius at the long arm's end, from 1057) against the undamaged run in units of the two runs' pooled seed spread, the largest over the readouts read; the operator's five words (restores, eases, frozen, spreads, collapses) per law, start, size and damage, and by which length it restored. Recorded, no vote | `graph_scale_dynamics/research/own_space_healing.py::run_start`, `graph_scale_dynamics/research/own_space_healing.py::word_of`, `graph_scale_dynamics/research/own_space_healing.py::damaged`, `graph_scale_dynamics/research/own_space_healing.py::price`, `graph_scale_dynamics/research/own_space_screen.py::run`, `graph_scale_dynamics/research/own_space_screen.py::shares` |  | none | needs a directed version |  | built, 1054 |
+| healing of the law's own space, ten times longer | the healing of the law's own space run on from 2,500 sweeps to 25,000 on the same seed's streams, the probes read at 2,500 and at 25,000, at 1,024 and 4,096 on three seeds of each central law: whether a start that eases at 2,500 restores given ten times longer, so that a share restoring that falls with N is told apart as slower or as stopped; the operator's five words per law, start, size, damage and length. Recorded, no vote | `graph_scale_dynamics/research/own_space_healing.py::run_start`, `graph_scale_dynamics/research/own_space_healing.py::continued`, `graph_scale_dynamics/research/own_space_screen.py::of_longer_envelope`, `graph_scale_dynamics/research/own_space_screen.py::longer_summary_of` |  | none | needs a directed version |  | built, 1085 |
 | replay with dense recording | a finished chain replayed to the bit, every metric read often and the probes on a schedule chosen knowing where the run ends |  |  | none | carries over unchanged |  | proposed |
 
 ## What every class's central law must hold
@@ -70,6 +72,7 @@ What every class's central law must hold (1058, the operator, 2026-12-11 17:49):
 | Name | Sizes | Seeds | Version | From |
 | --- | --- | --- | --- | --- |
 | healing of the law's own space | 1,024, 4,096, 16,384 | 6 | `gsd-own-space-healing-1+own_space_healing_criterion_3` | every start whose end state the law made (an accepted move) and certified, its final graph from the graph archive, or its run again to the bit where the archive does not hold it |
+| healing of the law's own space, ten times longer | 1,024, 4,096 | 3 | `gsd-own-space-healing-1+own_space_healing_criterion_3+25000` | every start whose end state the law made (an accepted move) and certified, its final graph from the graph archive, or its run again to the bit where the archive does not hold it |
 
 ## How each entry stands to a dex's records
 
@@ -106,6 +109,7 @@ How an entry stands to a dex's records (1070, the operator, 2026-12-12 10:24: "G
 | the four probes along the run | of every reading | `gsd-along-1` | 3 |  |
 | the course of a run | of every reading | `gsd-course-1` | 3 |  |
 | the last doubling of a run | of every reading | `gsd-doubling-1` | 3 |  |
+| when the starts came to rest | of every reading | `rung-run-1` | 3 |  |
 | q_alpha, q_decay | not of a dex record |  |  | a probe of its own runs, outside the dex |
 | neighbour rings | not of a dex record |  |  | a decision's experiment: the laws it adds are run as laws |
 | seeds read alone | not of a dex record |  |  | a decision's experiment: its seeds are runs as any other |
@@ -114,9 +118,10 @@ How an entry stands to a dex's records (1070, the operator, 2026-12-12 10:24: "G
 | healing screen | not of a dex record |  |  | an experiment of its own laws, outside the dex |
 | healing, longer and larger | not of a dex record |  |  | an experiment of its own laws, outside the dex |
 | healing of the law's own space | of central laws | `gsd-own-space-healing-1+own_space_healing_criterion_3` | 6 |  |
+| healing of the law's own space, ten times longer | of central laws | `gsd-own-space-healing-1+own_space_healing_criterion_3+25000` | 3 |  |
 | replay with dense recording | not of a dex record |  |  | proposed, not built |
 
-The Dex page's steps, drawn from this file: import → re-run → classify → bounds → push → heal → dex written.
+The Dex page's steps, drawn from this file: import → re-run → classify → bounds → push → heal → heal longer.
 
 ## The rules that read the register
 

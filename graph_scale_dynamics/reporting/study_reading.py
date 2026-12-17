@@ -302,7 +302,7 @@ def _longer_chains(decisions: list[dict]) -> dict:
             if d.get("rule") != "longer_chain":
                 continue
             bought += 1
-            later = next((e for e in law_rows[i + 1:] if e.get("rule") not in ("longer_chain", "complete_rung")), None)
+            later = next((e for e in law_rows[i + 1:] if e.get("rule") not in ("longer_chain", "complete_rung", "one_length")), None)
             outcome["not decided yet" if later is None else "parked: still no reading" if later.get("rule") == "no_reading"
                     else f"read, then {later.get('action') or 'decided'}: {later.get('rule') or 'unrecorded'}"] += 1
     return {"bought": bought, "next": dict(outcome)} if bought else {}

@@ -81,7 +81,7 @@ def _ran(repo, law: str) -> dict[int, set[int]]:
     return found
 
 
-def _whole_below(repo, law: str, n: int) -> int | None:
+def whole_below(repo, law: str, n: int) -> int | None:
     from graph_scale_dynamics.operations import push
     below = [size for size in push.RUNGS if size < int(n)]
     if not below:
@@ -90,6 +90,22 @@ def _whole_below(repo, law: str, n: int) -> int | None:
         "SELECT DISTINCT n FROM jobs WHERE candidate_id=? AND kind='simulate' AND status='done' "
         f"AND {whole_job()}", (str(law),)).fetchall()}
     return None if max(below) in done else max(below)
+
+
+def not_run_below(repo, law: str, n: int, chosen: list[str]) -> int | None:
+    import json
+    from graph_scale_dynamics.operations import push
+    from graph_scale_dynamics.scheduling.job_creation import OF_STARTS
+    missing = whole_below(repo, law, n)
+    if missing is None:
+        return None
+    for row in repo.conn.execute(
+            f"SELECT spec_json FROM jobs WHERE candidate_id=? AND n=? AND kind='simulate' AND status='done' AND {PARTIAL_JOB}",
+            (str(law), int(missing))).fetchall():
+        ran = ((json.loads(row["spec_json"] or "{}").get("execution") or {}).get(OF_STARTS)) or []
+        if set(chosen) <= set(ran):
+            return None
+    return max(size for size in push.RUNGS if size < int(n))
 
 
 @study_mutation
@@ -109,10 +125,10 @@ def press(repo, law: str, n: int, starts: list[str], *, campaign: str | None = N
     chosen = chosen_of(full, list(starts or []))
     if chosen is None:
         raise ValueError("every start is ticked: press for whole seeds")
-    missing = _whole_below(repo, law, int(n))
+    missing = not_run_below(repo, law, int(n), chosen)
     if missing is not None:
-        raise ValueError(f"N={missing:,} has no whole seed of this law yet: a seed of chosen starts goes one size past "
-                         f"the deepest the law ran whole, never further")
+        raise ValueError(f"N={missing:,} has no seed of {', '.join(chosen)} of this law yet: a seed of chosen starts goes "
+                         f"one size past the deepest those starts ran, never further")
     if count is None:
         count = push.MORE_SEEDS
     if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= push.MORE_SEEDS:
@@ -158,7 +174,8 @@ def partial(repo, state: dict | None, law: str) -> list[dict]:
             continue
         found = push.runs(rows, prefer=None)
         out.append({"campaign": camp, "starts": [EMPTY, *key.split("+")],
-                    "sizes": [{"n": size["n"], "seeds": size["seeds"], "counts": size["counts"]}
+                    "sizes": [{"n": size["n"], "seeds": size["seeds"], "counts": size["counts"],
+                               **({"again": size["again"]} if size.get("again") else {})}
                               for size in found["sizes"]]})
     return out
 
@@ -174,5 +191,5 @@ def curves(repo, state: dict | None, law: str) -> list[dict]:
 
 
 __all__ = ["CAMPAIGNS_SQL", "CONTRACT", "EMPTY", "KEY", "MARK", "PARTIAL_JOB", "SAID", "SPEC_KEY", "campaigns",
-           "choosable", "chosen_of", "curves", "held", "is_chosen", "keys_of", "lists_of", "names_of", "partial",
-           "press", "whole_job", "whole_produced"]
+           "choosable", "chosen_of", "curves", "held", "is_chosen", "keys_of", "lists_of", "names_of", "not_run_below", "partial",
+           "press", "whole_below", "whole_job", "whole_produced"]

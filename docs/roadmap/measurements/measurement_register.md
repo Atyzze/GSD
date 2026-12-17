@@ -1,6 +1,6 @@
 # GSD measurement register: metrics, probes and experiments
 
-Status: in part. Since 1070 (contract 4) every entry says how it stands to a dex's records, `of every reading`, `of central laws` or `not of a dex record` with why, and every entry of a record names its version and its requirement; the Dex page's steps after push are drawn from the entries of central laws. The register as one list is built at 1050 (`graph_scale_dynamics/resources/register/measurement_register.json`, its page `docs/MEASUREMENT_REGISTER.md`); the roadmap tree at 1050; the graph archive, the seed spread, the readings along a run and healing are planned at 1051 to 1056 (`docs/agent/PLAN_1049.md`). The operator's file of 2026-12-11, as written.
+Status: in part. Since 1070 (contract 4) every entry says how it stands to a dex's records, `of every reading`, `of central laws` or `not of a dex record` with why, and every entry of a record names its version and its requirement; the Dex page's steps after push are drawn from the entries of central laws. The register as one list is built at 1050 (`graph_scale_dynamics/resources/register/measurement_register.json`, its page `docs/MEASUREMENT_REGISTER.md`); the roadmap tree at 1050; the graph archive, the seed spread, the readings along a run and healing are planned at 1051 to 1056 (`docs/agent/past/PLAN_1049.md`). The operator's file of 2026-12-11, as written.
 
 Dec 11, 2026 · @Someone
 
@@ -250,7 +250,7 @@ docs/roadmap/
 
 ## Where it stands, and what the next agent does
 
-At build 1048, only kind 2 has a registry: the ledger's probe groups, `geometry` and the appended `quantum_walk`. The metrics live in the census, the analysis and the engine with no list; the experiments are campaigns of the focus and research tools; the seed spread and the healing of a law's own space are not written. The plan from 1049 (`docs/agent/PLAN_1048.md`) does not include this work yet: the operator hands it to the next build agent with this document, the first file of the roadmap tree.
+At build 1048, only kind 2 has a registry: the ledger's probe groups, `geometry` and the appended `quantum_walk`. The metrics live in the census, the analysis and the engine with no list; the experiments are campaigns of the focus and research tools; the seed spread and the healing of a law's own space are not written. The plan from 1049 (`docs/agent/past/PLAN_1048.md`) does not include this work yet: the operator hands it to the next build agent with this document, the first file of the roadmap tree.
 
 The order for the next agent:
 

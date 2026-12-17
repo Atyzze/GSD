@@ -1,7 +1,7 @@
 # Runs queued where the fleet's mode serves no run
 
 Status: the push's wait mended at 1061; the queues served at 1062 (`docs/build_notes/BUILD1062_NOTES.md`); the slot
-thrash it found is build 1065 of `docs/agent/PLAN_1061.md`
+thrash it found is build 1065 of `docs/agent/past/PLAN_1061.md`
 
 **What the bundle of 2026-12-11T23:40:06Z shows.** The fleet's mode names the campaigns a worker may take a run from
 (`operations/modes.py`, `compute`): in the push's mode the push's campaign and the blind ones, and the zone campaigns

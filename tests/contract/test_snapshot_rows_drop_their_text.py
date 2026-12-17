@@ -53,6 +53,7 @@ MAY_NAME_UNREAD_SECTIONS = {
     "scaleflow/one_shot.py": "a job's one shot writes them into its metrics",
     "research/what_happened.py": "a law's story, read from database rows (`services/api/readings_route.py`)",
     "observability/two_chains.py": "both chains of a law, read from database rows (`services/api/readings_route.py`)",
+    "observability/rung_run.py": "a size's run for the law page and the dex, read from database rows (the analyzer and the dex's write)",
     "services/analyzer/child.py": "the analysis writes the chains' courses into a seed's metrics",
     "research/snapshot_rows.py": "names them to let them go",
 }

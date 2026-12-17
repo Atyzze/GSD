@@ -17,6 +17,7 @@ CANNOT = "cannot_run"
 AFTER_ZONES, BY_SCORE = "after_zones", "score"
 NOT_BEGUN = "could not be begun"
 EVERY_SECONDS = 60.0
+IN_TURN_SECONDS = 15.0
 KEPT = ("law", "n", "seed", "replicate", "chain", "init", "moves", "ran", "science", "source", "seconds",
         "sweeps_multiplier", "certified", "certified_under")
 SECONDS_FLAG = "dex_seconds"
@@ -386,6 +387,82 @@ def buy_longer(repo, campaign_id: str, law: str, n: int, sweeps: int, seeds: lis
                                        named=[int(seed) for seed in seeds], by=by) or 0)
 
 
+SO_FAR = "so_far"
+SO_FAR_AT_ONCE = 20
+SO_FAR_SECONDS = 6.0
+
+
+def whole_to(cells: dict[int, dict[str, int]], sizes: list[int], seeds: int) -> int | None:
+    reached = None
+    for n in sizes:
+        cell = cells.get(int(n)) or {}
+        if cell.get("done", 0) < int(seeds) or cell.get("queued") or cell.get("leased"):
+            break
+        reached = int(n)
+    return reached
+
+
+def reached_of(repo, campaign_id: str | None) -> dict[str, int]:
+    if campaign_id is None:
+        return {}
+    sizes, _level, seeds = level_of((repo.campaign(str(campaign_id)) or {}).get("spec"))
+    by_law: dict[str, dict[int, dict[str, int]]] = {}
+    for row in repo.conn.execute("SELECT candidate_id, n, status, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND "
+                                 "kind='simulate' GROUP BY candidate_id, n, status", (str(campaign_id),)).fetchall():
+        by_law.setdefault(str(row["candidate_id"]), {}).setdefault(int(row["n"]), {})[str(row["status"])] = int(row["c"])
+    found = {law: whole_to(cells, sizes, seeds) for law, cells in by_law.items()}
+    return {law: n for law, n in found.items() if n is not None}
+
+
+def compare_so_far(repo, state: dict, check: dict, left: list[str], root: Path | None, blobs: Path | None, science: str | None
+                   ) -> int:
+    from graph_scale_dynamics.operations import dex_groups, imports
+    campaign_id = check.get("campaign")
+    held = check.setdefault(SO_FAR, {})
+    for law in [law for law in held if law not in set(left)]:
+        del held[law]
+    reached = reached_of(repo, campaign_id)
+    due = [law for law in left if reached.get(law) is not None and (held.get(law) or {}).get("n") != reached[law]]
+    if not due:
+        return 0
+    busy = dex_groups.busy(repo, campaign_id, due)
+    due = sorted((law for law in due if law not in busy), key=lambda law: (reached[law], law))
+    if not due:
+        return 0
+    folder = None if root is None else Path(root) / imports.FOLDER
+    paths = [path_of(folder, str(record["bundle"])) for record in records(state)]
+    began, done = time.monotonic(), 0
+    while due and (not done or time.monotonic() - began < SO_FAR_SECONDS):
+        part, due = due[:SO_FAR_AT_ONCE], due[SO_FAR_AT_ONCE:]
+        rows = [row for path in paths if path is not None for law in part for row in recorded(path).get(law) or []]
+        own = chains_here(repo, str(campaign_id), blobs, set(part), study=str(state["study"]), science=science)
+        for law, entry in judged(rows, own, part, by=by_of(str(state["study"])), science=science).items():
+            held[law] = {"n": reached[law], "to": max((int(n) for n in entry["sizes"]), default=None), "differ": entry["differ"]}
+        done += len(part)
+    return done
+
+
+def run_so_far(check: dict | None) -> dict:
+    held = (check or {}).get(SO_FAR) or {}
+    sizes = sorted({int(entry["n"]) for entry in held.values()})
+    return {"laws": len(held), "matching": sum(1 for entry in held.values() if entry.get("to") and not entry.get("differ")),
+            "differ": sorted(law for law, entry in held.items() if entry.get("differ")),
+            "to": {str(n): sum(1 for entry in held.values() if int(entry["n"]) >= n) for n in sizes}}
+
+
+CHECK_ENDED = ("every law of the dex has run again here as far as its starts go and is compared with its record; this study "
+               "takes no zone from it by itself")
+
+
+def matched_to(judged: dict[str, dict]) -> dict[str, int]:
+    found: dict[str, int] = {}
+    for entry in judged.values():
+        sizes = [int(n) for n in entry.get("sizes") or []]
+        if entry.get("verdict") == Z.CONFIRMED and sizes:
+            found[str(max(sizes))] = found.get(str(max(sizes)), 0) + 1
+    return dict(sorted(found.items(), key=lambda item: int(item[0])))
+
+
 def verdict_of(check: dict | None) -> str:
     from graph_scale_dynamics.operations import register
     if check and int(check.get("differ") or 0):
@@ -472,8 +549,9 @@ def choose(repo, state: dict, without: set[str] | None = None) -> dict:
     radius = float(state["plan"]["neighbourhood"]["confirm_radius"])
     known, held, off = _codes(state), controls(), study_seed.let_go(state)
     resting = dex_groups.parked(state)
-    from graph_scale_dynamics.operations import register
-    without = set(without or ()) | set(resting) | register.central_laws(state) | set(cannot_run(repo, state))
+    from graph_scale_dynamics.operations import register, retired
+    without = (set(without or ()) | set(resting) | register.central_laws(state) | set(cannot_run(repo, state))
+               | set(retired.here(state)))
     laws = {}
     for law, check in ((state.get(STATE) or {}).get("laws") or {}).items():
         if law in off or law in (without or ()):
@@ -650,7 +728,8 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
         return None
     chosen_before = bool(state.get(ZONE))
     clock = time.monotonic() if now is None else float(now)
-    if not force and clock - _LAST.get(str(state["study"]), -1e18) < EVERY_SECONDS:
+    every = IN_TURN_SECONDS if focus.by_hand(state) and not chosen_before else EVERY_SECONDS
+    if not force and clock - _LAST.get(str(state["study"]), -1e18) < every:
         return None
     _LAST[str(state["study"])] = clock
     if chosen_before and not register.verifying(state) and not register.sample_owed(state) \
@@ -684,8 +763,9 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
         own = chains_here(repo, campaign_id, blobs, set(ready), study=str(state["study"]), science=science)
         held_back = set()
         verdicted = [row for row in rows if not prior.prior_chain(row)]
-        for law, sizes in sorted(longer_owed(verdicted, own, ready, int(check.get("verify_to") or 0),
-                                             check.get(LONGER)).items()):
+        longer = {} if focus.by_hand(state) else longer_owed(verdicted, own, ready, int(check.get("verify_to") or 0),
+                                                             check.get(LONGER))
+        for law, sizes in sorted(longer.items()):
             for n, wanted in sorted(sizes.items()):
                 made = buy_longer(repo, str(campaign_id), law, n, wanted["sweeps"], wanted["seeds"])
                 check.setdefault(LONGER, {}).setdefault(law, {})[str(n)] = dict(wanted, jobs=made, at=utc_now())
@@ -706,6 +786,7 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
             added += 1
     left = len(pending) + len(register.verifying(state)) - len(ready)
     check["counts"] = dict(Z.counts(check["laws"]), owed=left, held=len(laws_held(repo, campaign_id)))
+    check["matched_to"] = matched_to(check["laws"])
     if chosen_before:
         released = sample_first(repo, state, root) if not left else 0
         if added or released:
@@ -714,6 +795,17 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
         focus.save(repo, state)
         return {"checked": added, "owed": left + released, "chosen": None, "none": False}
     chosen = None
+    if focus.by_hand(state):
+        compare_so_far(repo, state, check, [law for law in pending if law not in set(ready)], root, blobs, science)
+        if not left:
+            dex_groups.group(repo, state, root)
+            state[ZONE] = {"chosen": None, "why": CHECK_ENDED, "at": utc_now()}
+            check["done_utc"] = utc_now()
+            state["events"].append({"at": utc_now(), "dex_check_ended": len(check["laws"])})
+        elif added:
+            state["events"].append({"at": utc_now(), "dex_checked": added, "owed": left})
+        focus.save(repo, state)
+        return {"checked": added, "owed": left, "chosen": None, "none": not left}
     released = sample_first(repo, state, root)
     if released:
         check["counts"]["owed"] = left + released
@@ -769,7 +861,7 @@ def taken_words(taken: dict[str, str]) -> str:
 
 
 def words(state: dict) -> str | None:
-    from graph_scale_dynamics.operations import register
+    from graph_scale_dynamics.operations import focus, register
     if not first(state):
         return None
     check = (state or {}).get(STATE) or {}
@@ -805,7 +897,9 @@ def words(state: dict) -> str | None:
     if zone is None:
         return (f"verifying the dex first: {len(check.get('laws') or {}):,} of {held:,} laws read "
                 f"again ({said})" + (f"; {longer:,} run once more on the longer chain their record ran" if longer
-                                     else "") + "; no law is taken into focus before every law has read")
+                                     else "") + ("; the laws of the design's list run on every worker it leaves free"
+                                                 if focus.by_hand(state) else
+                                                 "; no law is taken into focus before every law has read"))
     if zone.get("chosen") is None:
         return f"{taken} ({said}); {zone['why']}"
     return None
@@ -830,9 +924,9 @@ def reading(state: dict | None) -> dict | None:
 
 __all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "LONGER", "LONGER_RULE", "NEXT_DEX", "NOT_BEGUN", "SCORES_FLAG",
            "STATE", "ZONE", "beside_hand_fed", "beside_prior", "buy_longer", "by_of", "cannot", "cannot_run", "chains_here", "choose", "controls", "decided",
-           "first", "in_hand", "judged", "longer_owed", "unjudged",
+           "first", "in_hand", "judged", "longer_owed", "matched_to", "unjudged",
            "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "not_begun", "owed", "path_of",
-           "prior_laws",
+           "prior_laws", "SO_FAR", "compare_so_far", "reached_of", "run_so_far", "whole_to",
            "problems_here", "read_behind", "read_to_level", "reading", "recorded",
            "records", "note_scores", "note_seconds", "scores_of", "scores_recorded", "searched", "seconds_of",
            "seconds_recorded", "taken", "taken_words", "to_judge", "verdict_of", "waiting", "words", "zones_only"]

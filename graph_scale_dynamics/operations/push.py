@@ -541,6 +541,24 @@ def press_campaign(repo, state: dict, law: str, home: str, n: int) -> str:
     return str(home)
 
 
+def opened_at(repo, state: dict, law: str, home: str) -> str:
+    from graph_scale_dynamics.operations import focus, push_ladder
+    camp = str(push_ladder.campaign(repo, state))
+    push_ladder._held(repo, camp, str(law), focus._spec_of(repo, str(home), str(law)), operator=True)
+    return camp
+
+
+def next_seeds(repo, law: str, n: int, ran: list[int], count: int) -> list[int]:
+    from graph_scale_dynamics.operations.chosen_starts import whole_job
+    below = max((size for size in RUNGS if size < int(n)), default=None)
+    carried = [] if ran or below is None else sorted(int(row["seed"]) for row in repo.conn.execute(
+        "SELECT DISTINCT seed FROM jobs WHERE candidate_id=? AND kind='simulate' AND n=? AND seed IS NOT NULL "
+        f"AND status='done' AND {whole_job()}", (str(law), int(below))).fetchall())
+    chosen = carried[:int(count)]
+    first = max([*ran, *chosen], default=-1) + 1
+    return chosen + list(range(first, first + int(count) - len(chosen)))
+
+
 @study_mutation
 def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: int | None = None,
                may_pause: bool = False) -> dict:
@@ -549,17 +567,22 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     state = focus._loaded(repo)
     if not str(law or "").strip():
         raise ValueError("name the law to give more seeds")
-    from graph_scale_dynamics.operations.chosen_starts import whole_job
+    from graph_scale_dynamics.operations.chosen_starts import whole_below, whole_job
     law, home = _found(repo, state, str(law).strip(), campaign)
     ran = sorted(int(row["seed"]) for row in repo.conn.execute(
         "SELECT DISTINCT seed FROM jobs WHERE candidate_id=? AND kind='simulate' AND n=? AND seed IS NOT NULL "
         "AND status<>'cancelled'", (str(law), int(n))).fetchall())
-    if not any(True for _ in repo.conn.execute(
-            "SELECT 1 FROM jobs WHERE candidate_id=? AND kind='simulate' AND n=? AND status<>'cancelled' "
-            f"AND {whole_job()} LIMIT 1", (str(law), int(n))).fetchall()):
-        raise ValueError(f"N={int(n):,} has not run for this law, not whole: push it there, which runs every rung below "
-                         f"it first")
-    campaign = press_campaign(repo, state, str(law), str(home), int(n))
+    began = any(True for _ in repo.conn.execute(
+        "SELECT 1 FROM jobs WHERE candidate_id=? AND kind='simulate' AND n=? AND status<>'cancelled' "
+        f"AND {whole_job()} LIMIT 1", (str(law), int(n))).fetchall())
+    if not began:
+        if int(n) not in RUNGS:
+            raise ValueError(f"N={int(n):,} is no rung of the ladder")
+        missing = whole_below(repo, str(law), int(n))
+        if missing is not None:
+            raise ValueError(f"N={missing:,} has no whole seed of this law yet: a seed goes one size past the deepest "
+                             f"the law ran whole, never further")
+    campaign = press_campaign(repo, state, str(law), str(home), int(n)) if began else opened_at(repo, state, law, home)
     reach = push_reach.reading(repo, law, seed_sizes(repo, law, state), [int(n)])
     refused = push_reach.judge(reach, int(n), push_reach.BOTH)
     if refused is not None:
@@ -574,7 +597,7 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     store = push_ladder._store(repo, str(campaign))
     if repo.candidate(str(law), str(campaign)) is None:
         raise ValueError(f"campaign {campaign} does not hold this law")
-    seeds = list(range(max(ran) + 1, max(ran) + 1 + int(count)))
+    seeds = next_seeds(repo, str(law), int(n), ran, int(count))
     made = int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(seeds), queue_order=0, named=seeds,
                                    by=pressed.BY + (f"; {pressed.MAY_PAUSE}" if may_pause else "")) or 0)
     blocked = None if may_pause else pressed.blocked_by_the_push(repo)
@@ -651,6 +674,27 @@ def counted(rows: list[dict], *, prefer: str | None = None, kept: dict | None = 
     return [best[key][1] for key in sorted(best)]
 
 
+GOING = (RUNNING, UNFREEZING, STORED, WAITING, PROBING, TO_PROBE)
+
+
+def running_on(rows: list[dict], chosen: list[dict], clock) -> dict[int, list[dict]]:
+    ended = {(int(row["n"]), int(row["seed"])): row for row in chosen if _state_now(row, clock)[0] == WHOLE}
+    found: dict[int, list[dict]] = {}
+    for row in sorted(rows, key=lambda row: (int(row["n"]), int(row["seed"]))):
+        key = (int(row["n"]), int(row["seed"]))
+        state, since = _state_now(row, clock)
+        whole = ended.get(key)
+        if whole is None or state not in GOING or str(row["campaign_id"]) != str(whole["campaign_id"]) \
+                or row.get("job_id") == whole.get("job_id"):
+            continue
+        spent = float(row.get("spent") or 0.0)
+        found.setdefault(key[0], []).append({
+            "seed": key[1], "state": state, "campaign": str(row["campaign_id"]), "again": True,
+            "seconds": round(spent + (since if state in (RUNNING, UNFREEZING) and since is not None else 0.0), 1),
+            "before": round(spent, 1) if state in (RUNNING, UNFREEZING, STORED) and spent else None})
+    return found
+
+
 def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, prefer: str | None = None,
          kept: dict | None = None, probes: dict[int, float] | None = None,
          windows: dict[int, dict] | None = None) -> dict:
@@ -675,6 +719,7 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
                               round(probing, 1) if state == PROBING and probing is not None else None),
             "error": (str(row.get("error") or "")[:200] or None) if state == FAILED else None}
     out = []
+    on = running_on(rows, chosen, clock)
     ended = (WHOLE, PROBING, TO_PROBE)
     for n in sorted({key[0] for key in best}):
         seeds = [best[key] for key in sorted(best) if key[0] == n]
@@ -713,9 +758,9 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
                     "low_seconds": whole[0] if whole else None, "high_seconds": whole[-1] if whole else None,
                     "left_seconds": left,
                     "ends_utc": None if left is None else (clock + timedelta(seconds=left)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "whole": bool(seeds) and all(seed["state"] == WHOLE for seed in seeds)})
-    live = any(seed["state"] in (RUNNING, UNFREEZING, STORED, WAITING, PROBING, TO_PROBE)
-               for size in out for seed in size["seeds"])
+                    "whole": bool(seeds) and all(seed["state"] == WHOLE for seed in seeds),
+                    **({"again": on[n]} if n in on else {})})
+    live = bool(on) or any(seed["state"] in GOING for size in out for seed in size["seeds"])
     return {"contract": RUNS_CONTRACT, "sizes": out, "live": live, "words": dict(RUN_WORDS),
             "climbing": sorted(climbing), "push_campaign": None if prefer is None else str(prefer)}
 

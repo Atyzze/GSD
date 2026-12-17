@@ -1,0 +1,137 @@
+{
+ "contract": "gsd-blind-census-1",
+ "said": "the blind draw of a study bundle, its laws counted by regime: how far each was read (`top_n`, its largest size), how many score and in which band, the chain each scorer scores best on (a twin, empty or random, or a lattice it was given) and the dimension that chain reads; read from the bundle's `tables/laws.ndjson.gz` and the blind campaigns its `study.json` names, nothing run again",
+ "campaigns": [
+  "1"
+ ],
+ "laws": 10000,
+ "regimes": {
+  "equilibrium": {
+   "laws": 4905,
+   "reach": {
+    "64": 1164,
+    "256": 228,
+    "1024": 2167,
+    "4096": 1314,
+    "16384": 27,
+    "65536+": 5
+   },
+   "scoring": 3,
+   "bands": {
+    "1-4": 3
+   },
+   "by_chain": {
+    "bcc": 2,
+    "triangular": 1
+   },
+   "twins_scoring": 0,
+   "twins_d": null,
+   "best": [
+    {
+     "code": "S193-C1-G38734",
+     "law": "9a7c82dc10ee",
+     "score": 1,
+     "chain": "bcc",
+     "d": 2.94,
+     "to_n": 65536
+    },
+    {
+     "code": "S193-C1-G70060",
+     "law": "1ba011f7ca2c",
+     "score": 1,
+     "chain": "bcc",
+     "d": 2.94,
+     "to_n": 65536
+    },
+    {
+     "code": "S193-C1-G71494",
+     "law": "7c124d1ed8ba",
+     "score": 1,
+     "chain": "triangular",
+     "d": 2.0,
+     "to_n": 65536
+    }
+   ]
+  },
+  "zero_temperature": {
+   "laws": 5095,
+   "reach": {
+    "64": 45,
+    "256": 65,
+    "1024": 3319,
+    "4096": 1462,
+    "16384": 40,
+    "65536+": 164
+   },
+   "scoring": 82,
+   "bands": {
+    "1-4": 59,
+    "31+": 5,
+    "5-10": 2,
+    "19-30": 12,
+    "11-18": 4
+   },
+   "by_chain": {
+    "triangular": 31,
+    "bcc": 29,
+    "empty": 15,
+    "fcc": 3,
+    "square": 2,
+    "random": 2
+   },
+   "twins_scoring": 17,
+   "twins_d": [
+    1.0,
+    1.21
+   ],
+   "best": [
+    {
+     "code": "S193-C1-G100126",
+     "law": "eeac14804e16",
+     "score": 38,
+     "chain": "empty",
+     "d": 1.02,
+     "to_n": 65536
+    },
+    {
+     "code": "S193-C1-G22111",
+     "law": "0a968042f873",
+     "score": 38,
+     "chain": "empty",
+     "d": 1.0,
+     "to_n": 65536
+    },
+    {
+     "code": "S193-C1-G66589",
+     "law": "6d241682cf9c",
+     "score": 38,
+     "chain": "empty",
+     "d": 1.01,
+     "to_n": 65536
+    },
+    {
+     "code": "S193-C1-G78178",
+     "law": "a12b5321978f",
+     "score": 38,
+     "chain": "empty",
+     "d": 1.02,
+     "to_n": 65536
+    },
+    {
+     "code": "S193-C1-G23041",
+     "law": "aa94b67db33d",
+     "score": 34,
+     "chain": "triangular",
+     "d": 2.12,
+     "to_n": 65536
+    }
+   ]
+  }
+ },
+ "scoring": 85,
+ "twins_scoring": 17,
+ "twins_most_d": 1.21,
+ "study": "193",
+ "built_utc": "2026-12-15T09:26:03Z",
+ "bundle": "study_193_2026-12-15T09-26-03Z"
+}

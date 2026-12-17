@@ -1,0 +1,377 @@
+{
+ "contract": "gsd-low-n-1",
+ "said": "what a start's reading at N says of the same law and start at 4N, in one folder's readings: whether a start no probe reads stays so, and whether a probe's reading holds within 0.1; each rule grown on the readings a dex imported from other studies, frozen with its counts, then judged on the readings run in the dex's own folder by its count of exceptions, each named; a rule holds where it has none",
+ "dex": "dex_193_2026-12-15T09-20-58Z",
+ "dex_sha256": "5381f27fe8817d968001827628a217e37bd0774a299b460718b68c5565d1acf9",
+ "own": "study 193's folder",
+ "grown_on": {
+  "study 190's folder": 1992,
+  "study 191's folder": 4894,
+  "study 192's folder": 3329
+ },
+ "verdict": "a rule holds on the folder's own readings where it has no exception; else it fails, its exceptions counted and named",
+ "rules": [
+  {
+   "rule": "a start that no probe reads at N reads none at 4N",
+   "key": "dark|lattice|1024",
+   "family": "lattice",
+   "n": 1024,
+   "pairs": 2201,
+   "exceptions": 102,
+   "laws": 63,
+   "named": [
+    "134b0cdd1462 tesseract N=1,024: reads d_V, d_s",
+    "134b0cdd1462 tesseract N=1,024: reads d_V, d_s",
+    "b2f1a720e6af tesseract N=1,024: reads d_V, d_s",
+    "c18cbba2e105 tesseract N=1,024: reads d_V, d_s",
+    "c18cbba2e105 tesseract N=1,024: reads d_V, d_s",
+    "c863e7bbcd5e tesseract N=1,024: reads d_V, d_s",
+    "cc653b72652c tesseract N=1,024: reads d_V, d_s",
+    "1b027e165789 bcc N=1,024: reads d_V, d_s",
+    "1b027e165789 bcc N=1,024: reads d_V, d_s",
+    "1b027e165789 bcc N=1,024: reads d_V, d_s",
+    "1d9a8fff1fe8 bcc N=1,024: reads d_V, d_s",
+    "1d9a8fff1fe8 bcc N=1,024: reads d_V, d_s"
+   ]
+  },
+  {
+   "rule": "a start that no probe reads at N reads none at 4N",
+   "key": "dark|lattice|4096",
+   "family": "lattice",
+   "n": 4096,
+   "pairs": 2144,
+   "exceptions": 28,
+   "laws": 10,
+   "named": [
+    "26a3ee8888c2 triangular N=4,096: reads d_B, d_V, d_s, d_w",
+    "f4d2f36edab4 triangular N=4,096: reads d_B, d_V, d_s, d_w",
+    "fdc563a72c98 bcc N=4,096: reads d_V, d_s",
+    "fdc563a72c98 cubic N=4,096: reads d_V, d_s",
+    "fdc563a72c98 bcc N=4,096: reads d_V, d_s",
+    "fdc563a72c98 cubic N=4,096: reads d_V, d_s",
+    "02c582c1a423 triangular N=4,096: reads d_V, d_s",
+    "4704de2748e8 tesseract N=4,096: reads d_V, d_s",
+    "4704de2748e8 tesseract N=4,096: reads d_V, d_s",
+    "61db4dbc53a7 cubic N=4,096: reads d_V, d_s",
+    "61db4dbc53a7 square N=4,096: reads d_V, d_s, d_w",
+    "61db4dbc53a7 tesseract N=4,096: reads d_V, d_s, d_w"
+   ]
+  },
+  {
+   "rule": "a start that no probe reads at N reads none at 4N",
+   "key": "dark|lattice|16384",
+   "family": "lattice",
+   "n": 16384,
+   "pairs": 406,
+   "exceptions": 2,
+   "laws": 2,
+   "named": [
+    "9d69d011c85e fcc N=16,384: reads d_B, d_V, d_s, d_w",
+    "2d87fd916fbd bcc N=16,384: reads d_V, d_s, d_w"
+   ]
+  },
+  {
+   "rule": "a start that no probe reads at N reads none at 4N",
+   "key": "dark|twin|1024",
+   "family": "twin",
+   "n": 1024,
+   "pairs": 1090,
+   "exceptions": 3,
+   "laws": 3,
+   "named": [
+    "ad9d710c885f given N=1,024: reads d_V, d_s, d_w",
+    "3a9cfc1d3d3e empty N=1,024: reads d_B, d_V, d_s, d_w",
+    "61e86ef48428 empty N=1,024: reads d_B, d_V, d_s, d_w"
+   ]
+  },
+  {
+   "rule": "a start that no probe reads at N reads none at 4N",
+   "key": "dark|twin|4096",
+   "family": "twin",
+   "n": 4096,
+   "pairs": 998,
+   "exceptions": 6,
+   "laws": 2,
+   "named": [
+    "61db4dbc53a7 empty N=4,096: reads d_V, d_s, d_w",
+    "61db4dbc53a7 given N=4,096: reads d_V",
+    "522fe51d9ad6 empty N=4,096: reads d_B, d_V, d_s",
+    "522fe51d9ad6 given N=4,096: reads d_B, d_V, d_s",
+    "522fe51d9ad6 empty N=4,096: reads d_B, d_V, d_s",
+    "522fe51d9ad6 given N=4,096: reads d_B, d_V, d_s"
+   ]
+  },
+  {
+   "rule": "a start that no probe reads at N reads none at 4N",
+   "key": "dark|twin|16384",
+   "family": "twin",
+   "n": 16384,
+   "pairs": 198,
+   "exceptions": 0,
+   "laws": 0,
+   "named": []
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_B|1024",
+   "probe": "d_B",
+   "n": 1024,
+   "pairs": 773,
+   "exceptions": 25,
+   "laws": 7,
+   "named": [
+    "81adee1c11b6 tesseract N=1,024: d_B 0.90 to 1.01",
+    "4f24a38b0e59 bcc N=1,024: d_B 1.00 to 1.13",
+    "4f24a38b0e59 bcc N=1,024: d_B 1.00 to 1.13",
+    "4f24a38b0e59 bcc N=1,024: d_B 1.00 to 1.13",
+    "9470fda42d0a cubic N=1,024: d_B 1.01 to 1.15",
+    "9470fda42d0a fcc N=1,024: d_B 1.03 to 1.15",
+    "9470fda42d0a given N=1,024: d_B 1.07 to 1.20",
+    "9470fda42d0a cubic N=1,024: d_B 1.01 to 1.15",
+    "9470fda42d0a fcc N=1,024: d_B 1.03 to 1.15",
+    "9470fda42d0a given N=1,024: d_B 1.07 to 1.20",
+    "499b3aa2be7e cubic N=1,024: d_B 1.02 to 1.23",
+    "499b3aa2be7e empty N=1,024: d_B 1.03 to 1.23"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_B|4096",
+   "probe": "d_B",
+   "n": 4096,
+   "pairs": 741,
+   "exceptions": 3,
+   "laws": 2,
+   "named": [
+    "81adee1c11b6 tesseract N=4,096: d_B 0.91 to 1.03",
+    "499b3aa2be7e tesseract N=4,096: d_B 1.24 to 1.35",
+    "499b3aa2be7e tesseract N=4,096: d_B 1.24 to 1.35"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_B|16384",
+   "probe": "d_B",
+   "n": 16384,
+   "pairs": 236,
+   "exceptions": 49,
+   "laws": 11,
+   "named": [
+    "0077bf71eeb7 bcc N=16,384: d_B 0.99 to 1.18",
+    "0077bf71eeb7 cubic N=16,384: d_B 0.99 to 1.16",
+    "0077bf71eeb7 empty N=16,384: d_B 0.99 to 1.17",
+    "0077bf71eeb7 fcc N=16,384: d_B 1.00 to 1.20",
+    "0077bf71eeb7 given N=16,384: d_B 1.00 to 1.26",
+    "0077bf71eeb7 square N=16,384: d_B 0.99 to 1.15",
+    "0077bf71eeb7 tesseract N=16,384: d_B 0.99 to 1.20",
+    "0077bf71eeb7 triangular N=16,384: d_B 0.99 to 1.15",
+    "e983637bc1de cubic N=16,384: d_B 0.99 to 1.22",
+    "e983637bc1de empty N=16,384: d_B 0.99 to 1.20",
+    "e983637bc1de fcc N=16,384: d_B 0.99 to 1.28",
+    "e983637bc1de square N=16,384: d_B 0.99 to 1.22"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_V|1024",
+   "probe": "d_V",
+   "n": 1024,
+   "pairs": 1420,
+   "exceptions": 292,
+   "laws": 74,
+   "named": [
+    "56bd65494ecd fcc N=1,024: d_V 3.61 to 4.24",
+    "1b027e165789 cubic N=1,024: d_V 3.87 to 4.23",
+    "1b027e165789 square N=1,024: d_V 2.71 to 3.08",
+    "1b027e165789 cubic N=1,024: d_V 3.87 to 4.23",
+    "1b027e165789 square N=1,024: d_V 2.71 to 3.08",
+    "1b027e165789 cubic N=1,024: d_V 3.90 to 4.15",
+    "1b027e165789 square N=1,024: d_V 2.60 to 3.04",
+    "1d9a8fff1fe8 cubic N=1,024: d_V 3.88 to 4.19",
+    "1d9a8fff1fe8 square N=1,024: d_V 2.57 to 3.16",
+    "1d9a8fff1fe8 cubic N=1,024: d_V 3.88 to 4.19",
+    "1d9a8fff1fe8 square N=1,024: d_V 2.57 to 3.16",
+    "3dc6c017073d cubic N=1,024: d_V 3.91 to 4.19"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_V|4096",
+   "probe": "d_V",
+   "n": 4096,
+   "pairs": 1170,
+   "exceptions": 134,
+   "laws": 44,
+   "named": [
+    "1b027e165789 bcc N=4,096: d_V 4.49 to 5.03",
+    "1b027e165789 cubic N=4,096: d_V 4.23 to 4.81",
+    "1b027e165789 bcc N=4,096: d_V 4.49 to 5.03",
+    "1b027e165789 cubic N=4,096: d_V 4.23 to 4.81",
+    "1b027e165789 bcc N=4,096: d_V 4.52 to 5.06",
+    "1b027e165789 cubic N=4,096: d_V 4.15 to 4.80",
+    "1d9a8fff1fe8 bcc N=4,096: d_V 4.46 to 5.12",
+    "1d9a8fff1fe8 cubic N=4,096: d_V 4.19 to 4.83",
+    "1d9a8fff1fe8 bcc N=4,096: d_V 4.46 to 5.12",
+    "1d9a8fff1fe8 cubic N=4,096: d_V 4.19 to 4.83",
+    "3dc6c017073d bcc N=4,096: d_V 4.50 to 5.03",
+    "3dc6c017073d cubic N=4,096: d_V 4.19 to 4.80"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_V|16384",
+   "probe": "d_V",
+   "n": 16384,
+   "pairs": 247,
+   "exceptions": 81,
+   "laws": 19,
+   "named": [
+    "0077bf71eeb7 bcc N=16,384: d_V 1.07 to 1.40",
+    "0077bf71eeb7 cubic N=16,384: d_V 1.04 to 1.33",
+    "0077bf71eeb7 empty N=16,384: d_V 1.06 to 1.34",
+    "0077bf71eeb7 fcc N=16,384: d_V 1.05 to 1.47",
+    "0077bf71eeb7 given N=16,384: d_V 1.09 to 1.43",
+    "0077bf71eeb7 square N=16,384: d_V 1.07 to 1.33",
+    "0077bf71eeb7 tesseract N=16,384: d_V 1.08 to 1.42",
+    "0077bf71eeb7 triangular N=16,384: d_V 1.07 to 1.37",
+    "48f6e06ce9a1 cubic N=16,384: d_V 1.03 to 1.14",
+    "48f6e06ce9a1 fcc N=16,384: d_V 1.03 to 1.17",
+    "48f6e06ce9a1 given N=16,384: d_V 1.00 to 1.15",
+    "48f6e06ce9a1 square N=16,384: d_V 1.01 to 1.14"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_s|1024",
+   "probe": "d_s",
+   "n": 1024,
+   "pairs": 1411,
+   "exceptions": 321,
+   "laws": 92,
+   "named": [
+    "1b027e165789 cubic N=1,024: d_s 3.75 to 3.63",
+    "1b027e165789 square N=1,024: d_s 2.26 to 2.44",
+    "1b027e165789 cubic N=1,024: d_s 3.75 to 3.63",
+    "1b027e165789 square N=1,024: d_s 2.26 to 2.44",
+    "1b027e165789 cubic N=1,024: d_s 3.76 to 3.51",
+    "1b027e165789 square N=1,024: d_s 2.22 to 2.42",
+    "1d9a8fff1fe8 cubic N=1,024: d_s 3.78 to 3.61",
+    "1d9a8fff1fe8 square N=1,024: d_s 2.17 to 2.45",
+    "1d9a8fff1fe8 cubic N=1,024: d_s 3.78 to 3.61",
+    "1d9a8fff1fe8 square N=1,024: d_s 2.17 to 2.45",
+    "3dc6c017073d cubic N=1,024: d_s 3.81 to 3.60",
+    "3dc6c017073d square N=1,024: d_s 2.27 to 2.40"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_s|4096",
+   "probe": "d_s",
+   "n": 4096,
+   "pairs": 1170,
+   "exceptions": 188,
+   "laws": 102,
+   "named": [
+    "134b0cdd1462 tesseract N=4,096: d_s 4.32 to 3.99",
+    "134b0cdd1462 tesseract N=4,096: d_s 4.32 to 3.99",
+    "b2f1a720e6af tesseract N=4,096: d_s 4.36 to 4.03",
+    "c18cbba2e105 tesseract N=4,096: d_s 4.33 to 4.03",
+    "c18cbba2e105 tesseract N=4,096: d_s 4.28 to 4.09",
+    "c863e7bbcd5e tesseract N=4,096: d_s 4.29 to 4.02",
+    "cc653b72652c tesseract N=4,096: d_s 4.33 to 4.05",
+    "1b027e165789 bcc N=4,096: d_s 3.72 to 3.85",
+    "1b027e165789 cubic N=4,096: d_s 3.51 to 3.69",
+    "1d9a8fff1fe8 bcc N=4,096: d_s 3.60 to 3.78",
+    "1d9a8fff1fe8 bcc N=4,096: d_s 3.60 to 3.78",
+    "4e298916d4d6 bcc N=4,096: d_s 3.65 to 3.77"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_s|16384",
+   "probe": "d_s",
+   "n": 16384,
+   "pairs": 246,
+   "exceptions": 28,
+   "laws": 18,
+   "named": [
+    "0077bf71eeb7 given N=16,384: d_s 1.01 to 1.14",
+    "e983637bc1de bcc N=16,384: d_s 1.01 to 1.14",
+    "e983637bc1de cubic N=16,384: d_s 1.01 to 1.12",
+    "e983637bc1de empty N=16,384: d_s 1.01 to 1.12",
+    "e983637bc1de fcc N=16,384: d_s 1.01 to 1.14",
+    "e983637bc1de square N=16,384: d_s 1.02 to 1.12",
+    "e983637bc1de tesseract N=16,384: d_s 1.01 to 1.13",
+    "e983637bc1de triangular N=16,384: d_s 1.02 to 1.12",
+    "89287dd61c71 bcc N=16,384: d_s 3.06 to 2.96",
+    "25ba80313b9c bcc N=16,384: d_s 2.91 to 3.07",
+    "16cb148b8c29 bcc N=16,384: d_s 2.91 to 3.07",
+    "6aefd116d535 bcc N=16,384: d_s 2.91 to 3.07"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_w|1024",
+   "probe": "d_w",
+   "n": 1024,
+   "pairs": 708,
+   "exceptions": 20,
+   "laws": 14,
+   "named": [
+    "67c26bfc7517 triangular N=1,024: d_w 2.18 to 2.36",
+    "81adee1c11b6 square N=1,024: d_w 2.06 to 1.96",
+    "81adee1c11b6 tesseract N=1,024: d_w 1.94 to 2.08",
+    "9624489934b2 bcc N=1,024: d_w 2.11 to 1.99",
+    "ad9d710c885f fcc N=1,024: d_w 1.95 to 2.05",
+    "3f66ebb299bc given N=1,024: d_w 1.94 to 2.05",
+    "a114bee2cc31 bcc N=1,024: d_w 1.97 to 2.21",
+    "a114bee2cc31 bcc N=1,024: d_w 1.97 to 2.21",
+    "721a54ce1908 tesseract N=1,024: d_w 1.95 to 2.07",
+    "721a54ce1908 tesseract N=1,024: d_w 1.95 to 2.07",
+    "a8dc676b688b given N=1,024: d_w 1.87 to 2.03",
+    "3a9cfc1d3d3e cubic N=1,024: d_w 2.16 to 1.99"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_w|4096",
+   "probe": "d_w",
+   "n": 4096,
+   "pairs": 651,
+   "exceptions": 15,
+   "laws": 9,
+   "named": [
+    "a0f9b5d89f2d triangular N=4,096: d_w 2.40 to 2.26",
+    "81adee1c11b6 fcc N=4,096: d_w 1.92 to 2.05",
+    "093da18862aa square N=4,096: d_w 2.08 to 1.96",
+    "a114bee2cc31 bcc N=4,096: d_w 2.21 to 2.05",
+    "a114bee2cc31 fcc N=4,096: d_w 1.96 to 2.07",
+    "a114bee2cc31 bcc N=4,096: d_w 2.21 to 2.05",
+    "a114bee2cc31 fcc N=4,096: d_w 1.96 to 2.07",
+    "73823127e80f empty N=4,096: d_w 1.97 to 2.12",
+    "73823127e80f square N=4,096: d_w 2.03 to 2.17",
+    "73823127e80f empty N=4,096: d_w 1.97 to 2.12",
+    "73823127e80f square N=4,096: d_w 2.03 to 2.17",
+    "96113f2b08f1 given N=4,096: d_w 2.11 to 1.98"
+   ]
+  },
+  {
+   "rule": "a probe read at N and at 4N reads within 0.1 at 4N",
+   "key": "holds|d_w|16384",
+   "probe": "d_w",
+   "n": 16384,
+   "pairs": 171,
+   "exceptions": 7,
+   "laws": 6,
+   "named": [
+    "ad276c49d94e tesseract N=16,384: d_w 2.02 to 1.90",
+    "61db4dbc53a7 empty N=16,384: d_w 2.19 to 2.08",
+    "61db4dbc53a7 square N=16,384: d_w 2.19 to 2.03",
+    "3a9cfc1d3d3e bcc N=16,384: d_w 2.02 to 1.90",
+    "1819cbbd3c55 triangular N=16,384: d_w 2.46 to 2.15",
+    "a4b2777f7e66 triangular N=16,384: d_w 3.15 to 2.93",
+    "efd9828c2d90 empty N=16,384: d_w 2.06 to 1.96"
+   ]
+  }
+ ]
+}
