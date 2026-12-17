@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections import Counter
 import hashlib
 import json
 import math
@@ -8,7 +7,6 @@ import math
 from graph_scale_dynamics.research.proposal_intelligence import proposal_coordinates
 
 SEARCH_MEASURE_VERSION = "search-measure-1"
-DEFAULT_BIN_WIDTH = 0.25
 
 
 def _encoded(value: object) -> str:
@@ -47,22 +45,6 @@ def exposure_record(spec: dict, *, source: str, lineage_parent: str | None,
         "dependence_unit_id": unit_id,
         "dependence_unit_label": unit_label,
         "coordinates": coordinates,
-    }
-
-
-def exposure_summary(events: list[dict]) -> dict:
-    opportunities = [row for row in events if row.get("version") == SEARCH_MEASURE_VERSION]
-    selected = [row for row in opportunities if row.get("selected")]
-    units = Counter(str(row.get("dependence_unit_id") or "unknown") for row in opportunities)
-    sources = Counter(str(row.get("source") or "unknown") for row in opportunities)
-    return {
-        "version": SEARCH_MEASURE_VERSION,
-        "opportunities": len(opportunities),
-        "selected": len(selected),
-        "selection_rate": (len(selected) / len(opportunities) if opportunities else None),
-        "dependence_units": len(units),
-        "unit_exposure": dict(units),
-        "sources": dict(sources),
     }
 
 

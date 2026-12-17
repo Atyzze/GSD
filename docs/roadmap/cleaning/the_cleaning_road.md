@@ -1,6 +1,6 @@
 # The cleaning road, after the numbers are locked
 
-Status: not built; waits on study 192's numbers being locked (`docs/agent/PLAN_1049.md`, decision 5); not built; moved from `docs/ROADMAP.md` at 1050
+Status: not built; waits on study 192's numbers being locked (`docs/agent/past/PLAN_1049.md`, decision 5); not built; moved from `docs/ROADMAP.md` at 1050
 
 The operator, 2026-12-10 17:58: "Ill want to do a deep deep extreme clean later on, but not before we've locked in
 all the science numbers on our latest dex in a clean study, only then, can we start to optimize/clean the hell out of

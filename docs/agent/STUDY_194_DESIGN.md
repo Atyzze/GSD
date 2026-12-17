@@ -2,7 +2,7 @@
 
 Proposed, not committed: the operator says whether the edge map goes (below, decision 1), and 193's later bundles
 come before any bar is set on them. Nothing here acts until a design and its criterion are committed on their
-hashes, as 193's were (`docs/agent/STUDY_193_DESIGN.md`).
+hashes, as 193's were (`docs/agent/past/STUDY_193_DESIGN.md`).
 
 ## Where 193 stands
 

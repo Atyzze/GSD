@@ -3,7 +3,7 @@
 The operator's first priority since 2026-12-06 19:14. They sent a document, "Handover: refuse uncertified readings (P0
 before all other work)", written from GSD969's source, from `dex_187_2026-12-06T16-12-21Z` and from study 187's
 bundle of 17:41Z. This page keeps what it says, so that the archive needs no other file. It also records what 989
-made of it and what is left, in order. The plan of the builds is `docs/agent/PLAN_990.md`.
+made of it and what is left, in order. The plan of the builds is `docs/agent/past/PLAN_990.md`.
 
 ## The ask
 
@@ -99,13 +99,13 @@ seeds ran past the mean-degree cap still reads `full`: the cap is what was measu
 
 ## Where it stands at 1040
 
-Read against the tree at 1039 (the operator, 2026-12-10 17:42; `docs/agent/PLAN_1040.md`): C1 to C8 and C10 made, R5
+Read against the tree at 1039 (the operator, 2026-12-10 17:42; `docs/agent/past/PLAN_1040.md`): C1 to C8 and C10 made, R5
 audited, T2 to T9 done, the heal of dex 187 through 191 (1031), dex v4 written (1031). Left: T1 (a press on the host),
 C9, and of dex v4 the whole end-of-run record per seed and the sizing path, the rule in its manifest, the heal words
 of this page (the tree says verified, healed, differs, refused, unread), and the raw values of refused seeds apart
 from the per-seed readings table. The table below is as it was planned at 991.
 
-## Left, in order (the plan: `docs/agent/PLAN_991.md`)
+## Left, in order (the plan: `docs/agent/past/PLAN_991.md`)
 
 | # | change | done when |
 |---|---|---|

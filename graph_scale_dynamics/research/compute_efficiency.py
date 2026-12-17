@@ -12,7 +12,6 @@ from graph_scale_dynamics.scheduling.base_block import DEFAULT_BASE_SIZES, snaps
 from graph_scale_dynamics.research.phenotype_symbols import symbolize_phenotype
 from graph_scale_dynamics.research.proposal_intelligence import proposal_coordinates
 
-FOUR_CYCLE_OPS = frozenset({"square_count", "induced_square_count", "square_edge_overlap"})
 
 
 def _number(value: Any) -> float | None:

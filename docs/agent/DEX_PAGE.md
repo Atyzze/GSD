@@ -100,7 +100,7 @@ width the pages are read at.
   register's 67 classes of eight words; which of the two a page should name is the operator's question of 929, still
   open (`docs/ROADMAP.md`).
 - **Working now and Home's Now researching** both list the runs under way; one of them could read the other.
-- **The Top page and the Explorer** are as they were (`docs/agent/PLAN_1061.md`, 1067).
+- **The Top page and the Explorer** are as they were (`docs/agent/past/PLAN_1061.md`, 1067).
 
 ## Seeing it without a host
 

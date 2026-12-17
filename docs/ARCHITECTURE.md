@@ -1828,7 +1828,7 @@ matched and how many are new. Every class row of a dex's table now holds its `ce
 (`dex.class_groups`, `CENTRE_RULE`): its laws by signature, in each the zone choice's centre over the focus plan's
 confirm radius, the laws near it, the mean and widest distance, and each parameter's least and greatest; the class's
 centre is its largest group's. Merging dex 190 with 187 healed in study 191's folder is this command until 1028 makes one
-merge rule (`docs/agent/PLAN_1026.md`); it classes a prior record's laws on their readings, which a folder never does.
+merge rule (`docs/agent/past/PLAN_1026.md`); it classes a prior record's laws on their readings, which a folder never does.
 
 **The dex's contracts, one home** (1020, `operations/dex_contracts.py`): `gsd-dex-1` (its laws first) and
 `gsd-dex-2` (one document of laws, zones and chain runs, `operations/dex.py`), `gsd-dex-3` (a folder of tables) and

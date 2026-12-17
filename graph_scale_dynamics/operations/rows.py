@@ -52,8 +52,6 @@ def seeds(repo, *, law: str | None = None) -> list[dict]:
         values).fetchall()]
 
 
-RUN_COLUMNS = ("job_id", "campaign_id", "candidate_id", "n", "seed", "status", "requested_by", "created_utc", "number",
-               "started_utc", "finished_utc", "wall_seconds", "user_cpu_seconds", "error_class")
 
 
 def runs(repo, *, since: str | None = None) -> list[dict]:

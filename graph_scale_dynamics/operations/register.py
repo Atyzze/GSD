@@ -124,17 +124,6 @@ def sampled(state: dict | None) -> bool:
     return any(mode in SAMPLED for mode in modes(state).values())
 
 
-def read_of_law(state: dict | None, law: str) -> dict:
-    from graph_scale_dynamics.operations import study_seed
-    by_bundle = {str(read.get("bundle")): read for read in reads(state)}
-    for record in study_seed.records(state):
-        if not study_seed.selected(record):
-            continue
-        if str(law) in (record.get("laws") or {}) or str(law) in (record.get("laws_only") or {}):
-            return by_bundle.get(str(record.get("bundle"))) or {}
-    return {}
-
-
 def central_laws(state: dict | None) -> set[str]:
     from graph_scale_dynamics.operations import zone_search
     taken = modes(state)
@@ -1059,7 +1048,7 @@ def reading(state: dict | None) -> dict | None:
 
 __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GROUPED", "HELD_STATE", "KEY", "MAPPED",
            "MODES", "MODE_WORDS", "DRAWN_WHY", "PRIOR", "READS", "READ_FIELDS", "RUNS_EVERY_LAW", "SAMPLED",
-           "check_of", "latest", "modes", "progress_of", "read_of_law", "reads", "sampled", "runs_every_law", "by_class", "central_of", "key_of", "numbers_of", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
+           "check_of", "latest", "modes", "progress_of", "reads", "sampled", "runs_every_law", "by_class", "central_of", "key_of", "numbers_of", "sample_owed", "sample_why", "to_read_again", "NOTHING_BESIDE", "NOT_MAPPED", "ONE_A_ZONE", "ONE_READING", "OTHERWISE", "PARKED",
            "REGION", "STATUSES", "STATUS_WORDS", "TO_THE_BIT", "WITHIN_TOLERANCE", "begin", "carried_verdict",
            "central_laws", "with_their_central_laws",
            "bought_again", "edges_by_size", "has_reading", "held", "here_by", "hold", "host_here", "is_held", "mode_for",

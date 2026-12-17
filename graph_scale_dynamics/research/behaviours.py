@@ -185,11 +185,6 @@ def reading(by_law: dict, held: dict, *, laws=None, seconds=None, judged_on=None
             "other_words": other_words({law: held[law] for law in (held if laws is None else laws) if law in held})}
 
 
-def main_rule(found: dict) -> dict | None:
-    rule, pair = MAIN
-    return next((one for one in found.get("rules") or [] if one["rule"] == rule and tuple(one["from"]) == pair), None)
-
-
 def drawn(laws, salt: str) -> list[str]:
     return sorted((str(law) for law in laws), key=lambda law: hashlib.sha256(f"{salt}:{law}".encode("utf-8")).hexdigest())
 
@@ -207,5 +202,5 @@ def chosen(blind: dict, *, used: set[str], salt: str, draw: int, each: int) -> d
 
 
 __all__ = ["CONTRACT", "KNOWN", "MAIN", "PAIRS", "PLAIN", "SAID", "SHARP", "SIZES", "TO_N", "calls", "chosen",
-           "class_key", "classes_at", "counted", "deepest_rows", "drawn", "goes_on", "judged", "kept", "listed", "main_rule",
+           "class_key", "classes_at", "counted", "deepest_rows", "drawn", "goes_on", "judged", "kept", "listed",
            "order", "other_words", "read", "read_to", "reading", "words"]

@@ -313,7 +313,6 @@ def judged(runs: dict, criterion: dict) -> dict:
     return found
 
 
-PRICED_FROM = "a move costs at a size the law did not run what it cost at the largest size it ran"
 
 
 def laws_to_price(path, *, sizes=(4096, 16384)) -> list[dict]:
@@ -371,5 +370,5 @@ __all__ = ["LONGEST", "THREE", "AT_START", "BAND", "COLLAPSES", "CONTRACT", "CRI
            "THIRD_CRITERION", "VERSION", "EASES", "FROZEN", "LENGTHS", "LOCAL",
            "LONG", "NONE", "OWN", "READOUTS", "RESTORES", "SCATTERED", "SPREADS", "SWEEPS", "WORDS", "continued",
            "damage_name", "damaged", "gas", "graph_of", "holed", "judged", "known_answers", "law_of", "laws_to_price",
-           "PRICED_FROM", "pooled", "price",
+           "pooled", "price",
            "readouts", "run_start", "word_of", "words"]

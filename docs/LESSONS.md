@@ -77,6 +77,11 @@ And:
   no time left could be read and no delay seen. One size at a time gives the same runs and a size that ends.
 * **A size hidden says whose fault it is** (1094): one start not at rest on one seed hid all eight on the law's page while the
   engine let seven go on; the page and the engine read the same rule now.
+* **A question is looked up before it is asked** (1097): the reply to 1097 asked whether a new law that shows nothing should stop at 4,096 with a tenth let
+  through. The blind draw has done that since 170; only 194, whose gates note and hold nothing, does not. What a design of one study does is not how the blind
+  draw works: the last blind study's design and `docs/HISTORY.md` are read before a question about gates goes out.
+* **A page that only grows stops being read** (1098): the roadmap had 255 lines of questions, nearly all answered, above 650 lines of builds already made; the handoff
+  said study 193 was running a day after it closed. A new context that reads such a page asks what was answered. What is done leaves the page in the build that does it.
 * **What is let in is judged at the door** (1097): the dex took a law in on a score or on a place in a list and never looked at it again, so 139 of
   1,060 laws had nothing left to read and were due to run in every study. A list that is run again needs one test for staying, made at every write.
 * **A count on one study's rows is said so** (1097): 38 laws to retire, counted on 194 alone, were 32 once 191 to 193 were read beside it: six had kept
@@ -765,7 +770,7 @@ its case:
   bought, could not be read from any bundle: 910's steps kept no time, and its search's campaign makes no decisions
   to time them by (found at 911, an hour after 181 started). Before a criterion is committed, write the function that
   reads each prediction from a bundle's files and run it on the newest bundle there is; a prediction it cannot read
-  is not one. 182's criterion says so in its `read_on`; `tools/study_181_reading.py` is such a reader.
+  is not one. 182's criterion says so in its `read_on`; `study_181_reading.py` was such a reader (last in GSD1097).
 * **A claim about a study that is running is read from its data first.** 910's notes and its delivery said study
   180's confirmation would stand for hours as 179's had. The cause found for 179 was real (its confirmation ran as
   leftovers behind 908's pass) but 909 had removed that pass, and in the zone search the blind draw does not run:

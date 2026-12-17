@@ -176,6 +176,11 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **Answered once is settled** (2026-12-17 19:10, to my question whether 195 should stop a blind law that shows nothing at 4,096: "why are we back to this ... when
+  will things ever be settled omg, are we working on the blind draw or on the dex here??"): the dex; the question had been settled since 170 and 171. Since
+  1098 `docs/agent/HANDOFF.md`, "Settled", holds what is not asked again, and a question is looked up there and here first.
+* **A cleanup and a handover while a study runs** (2026-12-17 20:12: "so while we're waiting for 194 to finish ... perhaps we can do cleanup work meanwhile? or a
+  handover build for the next clean/cold agent context"): both, as 1098.
 * **A law with nothing left to read is a record only, by one test at the door of the dex and inside** (2026-12-17 16:35: "Yes", to "Shall I
   build retiring laws and that budget rule in 1097, for study 195?"; 17:00: "though when retiring a law, one has to ask, how did it even
   make it in in the first place, it shouldnt have ..."): built at 1097. Its record stays, it is not run again unless it is pressed. The budget rule: no
@@ -243,22 +248,22 @@ made; a time without a Z is the operator's local time.
   laws/classes cleaning up / reduced and maximally absorbed/turned into new gates for the blind draw"; 22:30: "do you
   have enough work for the night to build?"): 193, started at about 21:25Z with that dex alone in its import folder,
   already reads the dex first; 1074 commits the gates the dex suggests as predictions judged on 193's own laws
-  (`docs/agent/PLAN_1074.md`, decision 7). And 22:09: the Explorer stays ("maybe we just want to keep the xplorer as is
+  (`docs/agent/past/PLAN_1074.md`, decision 7). And 22:09: the Explorer stays ("maybe we just want to keep the xplorer as is
   ... no reason to remove something that isnt broken or in the way").
 * **193's blind draw is one campaign of 10,000 laws** (2026-12-12 12:27: "also minor change to fold into the next
   study, lets make the blind draw just 1 campaign instead of 4, and set it to 10k laws, it feels cleaner"): in place
   of four batches of 2,500 on four search seeds, one campaign on one new search seed; folded into 193's design when
-  it is committed again at 1071 (`docs/agent/PLAN_1068.md`, decision 9).
+  it is committed again at 1071 (`docs/agent/past/PLAN_1068.md`, decision 9).
 * **The plan from 1068 adjusted by another reader's comparison** (2026-12-12 12:07: "can we adjust our planned build
   roadmap to incorporate these latest updates?"; 12:19, to the adjusted roadmap: "yes approved"):
-  `docs/agent/PLAN_1068.md`, "The adjustment of 12:19". 193 starts at 1071, on the newest dex and bundle, once its
+  `docs/agent/past/PLAN_1068.md`, "The adjustment of 12:19". 193 starts at 1071, on the newest dex and bundle, once its
   rehearsal reads clean; 1069 adds to the floor the push's three mends (a refusal stands against every push but the
   operator's own, a seed held for memory asks no slot, a queued twin elsewhere makes room); R3 judged through 16,384
   with each missing doubling scheduled, the replay to 65,536 an extension; E7 scored in observation; every file in
   the import folder processed whole, 193 starting with only the dex, the 63 finds outside it a validation list.
 * **The plan from 1068, confirmed with five changes** (2026-12-12 10:24: "PLAN_1068 confirmed, with these changes";
   11:09, to the roadmap from 1068 to 1080 and its eight decisions: "agree with all recommendations, start building
-  :)"): `docs/agent/PLAN_1068.md`, where the five points are quoted whole. In short: the operator's push first (below);
+  :)"): `docs/agent/past/PLAN_1068.md`, where the five points are quoted whole. In short: the operator's push first (below);
   the floor read where a run ends; the import folder by itself, with no tick or button ("Taking a file out of the
   folder lets it go, keeping the readings already taken"); no reading on fewer than three seeds, six on every class's
   central law, 193's decision 4 as advised and its design committed again before it starts; the Dex page as a strip
@@ -267,7 +272,7 @@ made; a time without a Z is the operator's local time.
 * **193 as soon as it can be, informed by 192's last word** (2026-12-12 10:24: "goal: be able to start 193 asap so
   we can start on a clean slate, 192 has gone through enough builds and 193 should be as best as possible informed by
   192 its latest study bundle and dex"): the builds that change what 193 runs or records come first, the page builds
-  after it starts (`docs/agent/PLAN_1068.md`, decision 8).
+  after it starts (`docs/agent/past/PLAN_1068.md`, decision 8).
 * **The operator's push takes a slot within seconds** (2026-12-12 10:24: "an operator's push is priority 1, above the
   dex work. Its seeds take a slot within seconds, the way a press does (the newest runs of any other work give theirs
   up, their seeds saved). One manual push at a time, as now"): 1068. It makes real the decision of 2026-12-11 10:28
@@ -276,7 +281,7 @@ made; a time without a Z is the operator's local time.
   another model: "no idea yet if its claims are true or make sense / Ill let you be the judge of that"): every number
   of it recomputed from the bundle and the dex before any is repeated (1068's notes).
 * **A roadmap is confirmed before its first build** (2026-12-12 02:58: "thought I would have wanted confirmation of the
-  proposed road map before beginning, for in the future round"; and, of `docs/agent/PLAN_1061.md`: "keep going until
+  proposed road map before beginning, for in the future round"; and, of `docs/agent/past/PLAN_1061.md`: "keep going until
   you reach the handover built i guess"): a new plan of builds is put to the operator and begins only at their word;
   1061 to 1070 go on at this one.
 * **The Dex page is twice Home's boxes** (2026-12-12 00:56: "the dex page needs to be simplified, it is way too many
@@ -284,7 +289,7 @@ made; a time without a Z is the operator's local time.
   complexity yes but not whatever bloated mess it has become now"): 1061, ten boxes (`docs/agent/DEX_PAGE.md`).
 * **Ten builds to a handover at 1070, and study 193** (2026-12-12 00:56: "it is time to design study 193 as well, 192
   has seen enough builds to warrant it"; "a roadmap for the coming next 10 builds with the last one 1070 being the
-  handover build for the next agent cold context"): `docs/agent/PLAN_1061.md`, `docs/agent/STUDY_193_DESIGN.md`.
+  handover build for the next agent cold context"): `docs/agent/past/PLAN_1061.md`, `docs/agent/past/STUDY_193_DESIGN.md`.
 * **A page says what is so of a seed** (2026-12-12 01:04, of a pushed law: "this says the seeds are under way but if I
   look on the homepage, no theyre not ... this issue should be resolved in the first build or two"): 1061, queued and
   running said apart, and the two ways a pushed law's seeds stood unserved mended.
@@ -293,7 +298,7 @@ made; a time without a Z is the operator's local time.
   good in the future? the dex data alone should be able to confirm that"): the reading at 1061
   (`tools/doubling_reading.py`), the verdict in the dex at 1063, its test R3 of study 193.
 * **The plan from 1049, all as advised** (2026-12-11 11:26: "all as advised, now make the builds please :)"): the six
-  decisions of `docs/agent/PLAN_1049.md`; 1049 to 1060 made in order, the transfers at 1052 and 1056.
+  decisions of `docs/agent/past/PLAN_1049.md`; 1049 to 1060 made in order, the transfers at 1052 and 1056.
 * **Every page shows times in the browser's zone** (2026-12-11 10:28: "only the CLI/backend uses UTC/Zulu, the GUI
   always relies on the time zone of the browser environment itself"): 1049, one helper for every page.
 * **The operator's push comes first** (2026-12-11 10:28: "manual pushes of the operator always get the highest
@@ -304,7 +309,7 @@ made; a time without a Z is the operator's local time.
   the bundle.
 * **The register and healing next** (2026-12-11 10:28: "personally I feel the proper extendable register + healing
   probe are whats most important in the near term"; "compressing the dex as much as possible feels very important"):
-  `docs/agent/PLAN_1049.md`, 1050 to 1057.
+  `docs/agent/past/PLAN_1049.md`, 1050 to 1057.
 * **1073 on GitHub** (2026-12-12, by the same rule): `build-1073`, as #112, on `main` if #110 and #111 are merged by
   then, else on `build-1072`; its released tree with `import/README.md` beside it.
 * **1072 on GitHub** (2026-12-12, by the same rule): `build-1072`, as #111, on `main` if #110 is merged by then, else
@@ -336,8 +341,8 @@ made; a time without a Z is the operator's local time.
   general set of measurements that are asked/required/stored of every single central law of every class, and when a
   new test/metric/probe is added that hasnt been filled in the dex yet it needs to automatically detect missing
   measurements or outdated ones and start revalidating it from wherever is needed"; 1054 applied and running; "ill let
-  you fold it into the rest of the build map"): 1057 to 1059 (`docs/agent/PLAN_1049.md`, "The operator's word of
-  17:49"), the handover at 1060, the road after it `docs/agent/PLAN_1060.md`.
+  you fold it into the rest of the build map"): 1057 to 1059 (`docs/agent/past/PLAN_1049.md`, "The operator's word of
+  17:49"), the handover at 1060, the road after it `docs/agent/past/PLAN_1060.md`.
 * **No reliance on old data** (2026-12-11 16:30, asked for dex 191 to read E4 and E5: "I rather stop neediong to
   rely on old data ...."): 192's E4 and E5, read against dex 191, are left out; dex 191 had gone into the import
   folder, "not a 100% sure", so E1 and E2 are not judged.
@@ -2054,7 +2059,7 @@ made; a time without a Z is the operator's local time.
   it"; "only for confirming the zone itself will we bother with pushing the N"; the baseline, "4k minimum with 16k
   as our second line to confirm, and a sparse 3rd at 64k"; 18:49 and 19:19 before it, the high scorers first and a
   second score, both set aside by this): 909. It replaces 908's reading of every score again where it was recorded,
-  and the order of `docs/ROADMAP.md`, "Next, in order".
+  and the order of `docs/agent/past/ROADMAP_BEFORE_1098.md`, "Next, in order".
 * **Consolidate before running; a zone is laws whose four probes read alike** (2026-11-28 19:48: "those 230 how many
   of them fit in 1 region? perhaps its time to instead of re-validating all their high-N scores, consolidate it into
   as few regions as possible first"; 20:04: "fast map first, so first consolidate as much/best as possible [...]
@@ -2432,7 +2437,7 @@ made; a time without a Z is the operator's local time.
   prep it for 186 with the new data/cleaned fundamentals and then the new agent can get to town on that in a new clean
   fresh context while 185 can continue to function as a our last stable reference point". 944: the push keeps the
   seeds its law ran, a press runs first and asks before it pauses the push, the law page's controls stand apart from
-  its class; the overhaul's brief and its inventory (`docs/agent/NEXT_BUILD.md`, `docs/agent/INVENTORY.md`).
+  its class; the overhaul's brief and its inventory (`docs/agent/NEXT_BUILD.md`, `docs/agent/past/INVENTORY.md`).
 * **A budget is a ceiling, from the first chunk** (2026-12-03 12:04, on that question: "I think yes, what do you
   think? what gives the most clear/sensible code practices? to me, setting a budget that then doesnt get respect or
   went over feels like a bug"; 12:42: "Why 2? Why not look over 3 rungs as well? but yes agreed with the general
@@ -2587,7 +2592,7 @@ made; a time without a Z is the operator's local time.
   clutter and shouldnt matter". Of 187: "'done' with the zoning/classing and all thats left is random draws and
   pushes, I will leave it running as is until we have 'study' 188 ready to go". And: "new roadmap please + with 8
   planned builds and a 9th handover build". Told what each point's cause is and sent the plan:
-  `docs/agent/PLAN_985_993.md`.
+  `docs/agent/past/PLAN_985_993.md`.
 * **The handover first; the login kept simple; 188 perhaps nothing; a zone's table** (2026-12-06 14:25, with 186's
   last bundle, the dex of 186 of 00:16Z and a picture of S187-Z13-G0's page). Of the login: "can we keep it simple tho
   ... I dont want complex logic ...or, make the browser keep the admin token so it cant be lost and doesnt need to be
@@ -2741,7 +2746,7 @@ made; a time without a Z is the operator's local time.
   amount of terms combined"; and "did we forget/note about that option to want to see the term visaulized in its two
   energetic +- groups? to see which terms are being pitched against each other in terms of energetic balance that
   will self eqalize over time according to the hamiltionian?" Answered at 991: the P0's gate made at 989, the rest
-  and the packing handover in the order of `docs/agent/PLAN_991.md`; the + and - sides at 993 and 1006.
+  and the packing handover in the order of `docs/agent/past/PLAN_991.md`; the + and - sides at 993 and 1006.
 * **Clean data, the run over time, the record for the record** (22:44, with study 187's last bundle and dex): "in
   2-4 builds I want to be able to start a new study with the new clean data set without the thermalization
   inaccuracy flaw in it, and better tracking all the data of the probes/values over a certain time grid so we can say
@@ -2767,14 +2772,14 @@ made; a time without a Z is the operator's local time.
   other on going changes being applied, a map/graph of our entire code base starting from main.py as the entry
   point/root-tree of connections to then regions in a big tree in terms of functionality and how many cross
   long-links there are between all the leaves/zones ... its 'dimensionality' xd but a static frozen state one".
-  Recorded in `docs/agent/PLAN_991.md` and `docs/ROADMAP.md` ("The project's own map").
+  Recorded in `docs/agent/past/PLAN_991.md` and `docs/ROADMAP.md` ("The project's own map").
 * **Do not stop while there is work** (2026-12-07 03:45, after 992 was delivered and the session paused): "why did you
   stop building? isnt there plenty of work left to be done?" Answered: there was; the pause was a mistake, and the
   work went on with 993 at once.
 * **Four builds here, the fourth the handover that starts 188 blind** (03:50): "plan and make 4 more builds here, the
   4th one being the hand over for the new clean agent context, ideally, its also the build that lets us start study
   188 from scratch/blind (and then later on we import the dex to test/verify its healing/mergin/verify capabilities)".
-  993 to 996 (`docs/agent/PLAN_991.md`); the dex's import, heal and merge are the next context's.
+  993 to 996 (`docs/agent/past/PLAN_991.md`); the dex's import, heal and merge are the next context's.
 * **A verification does not expire** (2026-12-07 04:24, of 994's plan, "Each reading carries its UTC time and a
   verified-until date (30 days)"): "I dont like this, why would it eventually lose verification after 30 days? once
   verified, ... it remains verified". The expiry of 19:39 is withdrawn: a reading keeps when it was verified, by which
@@ -2801,7 +2806,7 @@ made; a time without a Z is the operator's local time.
   said they were gone; #100 corrected them.
 * **Eight builds, the ninth a handover** (2026-12-07 09:27, with the archive of 996): "next builds please and before
   you start building, give me a roadmap of the coming 8 builds, aim for the 9th build to be a handover to the next
-  clean agent context". The roadmap went first; 997 to 1004, 1005 the handover (`docs/agent/PLAN_997.md`).
+  clean agent context". The roadmap went first; 997 to 1004, 1005 the handover (`docs/agent/past/PLAN_997.md`).
 * **Points on 188's first minutes, and how the builds are made** (09:55, with dex 187 of 21:43:59Z and 187's bundle
   of 21:35:43Z, and four screenshots of Home): "still seeing old S-C-G law names [...] where is my new Cx
   ffff~ffffffff~ffff hex/hash string/name instead? the url/link can then be hash bashed and doesnt even encode the
@@ -2829,7 +2834,7 @@ made; a time without a Z is the operator's local time.
 * **The blind mapping confirmed before the old dex** (11:49, of 189 reading dex 188 in by default): "we will be testing
   the blind mapping again first to see whether or not this really is confirmed and only oce that is confirmed to be
   solidly building a new dex from scratch, will we after importing testing our old dex again". 189 is designed blind
-  (`study_189_design.json`); the heal and the merge wait for 189 (`docs/agent/PLAN_997.md`, revised at 998).
+  (`study_189_design.json`); the heal and the merge wait for 189 (`docs/agent/past/PLAN_997.md`, revised at 998).
 * **189 running, the rest of the work meanwhile** (2026-12-07 13:39): "998 is up and running, no major issues reported
   so far, how soon would we be able to tell definitely whether or not the issue has resolved? how long did it take
   last time? and also, we can thus meanwhile continue with the rest of the work as we continue to monitor the process
@@ -2864,13 +2869,13 @@ made; a time without a Z is the operator's local time.
   for blind map"; "dex is for classification & consolidation, import & export, checkpointing, backups"; "it needs self
   healing capabilities in case of a dispute"; a paused-seeds column on Top, the Explorer folded in or dropped, 100 to
   10,000 rows a page; "not classed is a valid class, the default starting class"; the table per start on Home as the
-  controls. Planned: `docs/agent/PLAN_1002.md`, 1002 to 1010.
+  controls. Planned: `docs/agent/past/PLAN_1002.md`, 1002 to 1010.
 * **The handover at 1007, and a study is a number** (2026-12-08 07:10, with study 189's bundle of 06:00:18Z and a
   dex that arrived as text): "I have just started 190 on build 1006"; "perhaps this context has grown big enough and
   with the new build having started from scratch, a hand over built now is in order, it comes with an analysis and
   guidance from our latest study data". 07:17, on the heal written as 187h: "a study is supposed to be just a number
-  yes, suddenly having a letter in there is not desired". Made: the handover at 1007 (`docs/agent/PLAN_1007.md`,
-  `docs/agent/STUDY_189_READING.md`), the heal of dex 187 study 191, a study id with a letter refused.
+  yes, suddenly having a letter in there is not desired". Made: the handover at 1007 (`docs/agent/past/PLAN_1007.md`,
+  `docs/agent/past/STUDY_189_READING.md`), the heal of dex 187 study 191, a study id with a letter refused.
 * **The two handovers read against the tree; Home's controls out; a budget is a maximum** (2026-12-08 09:16 to
   09:52, with study 190's bundle of 08:04:07Z, its dex, and the two handovers of 2026-12-06 as PDFs): 09:16, "can
   you check whether or not the two attached pdfs their raised issues/items have been properly addressed already yes
@@ -2884,7 +2889,7 @@ made; a time without a Z is the operator's local time.
   in that map yourself, thus you may start with building straight away, if i want to steer/adjust ill let you
   know". 09:52, of the three rows: "the explorer overview was to be retired anyway". Answered: the three rows are
   one law in three campaigns, with two faults under them (seeds run twice, a state left running); the budget held
-  whole from 1009 unless they say otherwise. Made: 1008 (Home), the plan from 1009 (`docs/agent/PLAN_1008.md`).
+  whole from 1009 unless they say otherwise. Made: 1008 (Home), the plan from 1009 (`docs/agent/past/PLAN_1008.md`).
 * **The budget by phase; each start its own; the duplicates** (2026-12-08 10:15 to 10:42, with dex 187 of
   2026-12-06 21:43:59Z sent at 10:42 as the reference register). 10:15, of `gsd-dex-4` taken by another format: "that
   requires a deeper cleanup ... I feel like theres loads of redundant multiple implementations of the same underlying
@@ -2896,7 +2901,7 @@ made; a time without a Z is the operator's local time.
   starts are merely neighbors to help inform"; of the blind draw, "we can always do a specific selection on those that
   were aborted before they finalized (underthermalized/uncertified) and run those specifically deeper"; and "how are
   we currently determining when a chain has properly thermalized? and what specficially makes it certificate pass?",
-  answered from the code (`docs/agent/PLAN_1009.md`, "The certificate as it stands"). Made: 1009 (the budget by
+  answered from the code (`docs/agent/past/PLAN_1009.md`, "The certificate as it stands"). Made: 1009 (the budget by
   phase, one budget computed once, the push held to C7); planned: each start its own (1010), per-start budgets from
   predicted work (1011), the dex formats cleaned (1012), the duplicates met listed in the plan.
 * **997 to 1016 on GitHub** (2026-12-09 07:34: "Can you update the github too, make the needed pull requests and
@@ -2961,7 +2966,7 @@ made; a time without a Z is the operator's local time.
   especially if it can simplify some of our design patterns"; the pool, "good ol psycopg, ...ill need guidance";
   the CPU, "a 2% target seems too strict"; one mode for the law pages, "if it can be done cleanly, then yes ideally,
   we dont need the distinction at all ... I still want to be able to serve it to a few dozen people so I can demo it
-  in a room". Then "make the acutal buiilds please". Planned: 1035 to 1038 (`docs/agent/PLAN_DASHBOARD.md`); made: 1035.
+  in a room". Then "make the acutal buiilds please". Planned: 1035 to 1038 (`docs/agent/past/PLAN_DASHBOARD.md`); made: 1035.
 * **191 judged, the dex in v4, compression and a study from empty** (2026-12-09 20:03, 20:08 and 21:16). 20:03,
   with 191's bundle of 18:56:03Z and its dex of 18:49:34Z: "the two most important things are :1 verifying all the
   data is healed/properly-recorded, export it as the new proper dex export format, v4 or w/e, :2 building the
@@ -2975,7 +2980,7 @@ made; a time without a Z is the operator's local time.
   want to see that 481 law count go down, as low as possible, to 1 even ... whats the smallest possible descriptor
   for all the observed behavior and how can we compress all of it down to the least amount of different rules,
   ideally, less than the amount of terms at play". 21:16, to the plan of four builds and its four decisions:
-  "Continue as recommended. The 4 builds as described here." (`docs/agent/PLAN_1031.md`): 191 stopped, 187's unread
+  "Continue as recommended. The 4 builds as described here." (`docs/agent/past/PLAN_1031.md`): 191 stopped, 187's unread
   seeds left as unverified prior, the dynamic gate on in 192 if its replay misses nothing, 191's dex in v4 added to
   192. Planned: 1031 to 1034.
 * **A class's push waits for a dex's check** (2026-12-09 16:31 and 16:34). 16:31, on 1027, with S191-Z117-G0's
@@ -3004,7 +3009,7 @@ made; a time without a Z is the operator's local time.
   read again to 16,384; the heal at every write from 1027; class numbers in the order found, 190's first; 190 stopped,
   its last bundle its final reading and the blind mapping confirmed; contract 3 until 191's first bundle; 192 in a
   fresh folder at moment 2; 1027 applied to 191's folder only if a fault stops it. Made: 1026; planned:
-  `docs/agent/PLAN_1026.md`.
+  `docs/agent/past/PLAN_1026.md`.
 * **Each start judged on its own history** (2026-12-08 16:59 and 17:11), after the per-start ladder was moved past
   the handover (the session's message of 15:45): "its indeed a ton of work to suddenly consider each start as being
   worthy of being its own full chain that can pass the gates on its own history instead of being grouped together,
@@ -3034,7 +3039,7 @@ made; a time without a Z is the operator's local time.
   that updates many edges at once being a different chain: "Yes indeed, thus, perhaps worthy of generalizing to
   both so we can compare their outcomes and timings? Definitely not something for the near time frame. Continue
   with the builds for all the other open standing issues/requests. Don't stop unless you meet a clear blocker or I
-  send the stop/pause signal myself of course."). Recorded in `docs/ROADMAP.md`, "Next, in order", after the
+  send the stop/pause signal myself of course."). Recorded in `docs/agent/past/ROADMAP_BEFORE_1098.md`, "Next, in order", after the
   reference engines: a second sampler beside the serial chain, compared by outcome and by time.
 * **Every build pushed to GitHub when finished** (2026-11-29 12:56: "and push them to github too when finished a
   build, so that I can merge it"): a branch and a pull request a build, each on the one before; 913's (#50) carries
@@ -3086,4 +3091,4 @@ zones; a dex of your host and science read in with no law run again; a law read 
 919 to 937: the pages follow the push and the dex; the planted control and the damaged tori; a push's room; the Dex page one story; every page updated in place; the class the unit of the result; option C on the push; the zoning as a benchmark on three engines; 186 designed as 185's control; the classes compressed; two handovers. 938 to 944: your points on 185's pages (the header clock, the push table a line a rung with a bar a seed, the Top page one leaderboard, the law page in tabs with its controls apart), the clearers run longer and larger, a seed's budget a ceiling from its first chunk, a push that counts the seeds its law already ran, your press first; the handover. 945, the overhaul's first build, reads before it builds: what a class is for (a law's class is its eight words that hold at two sizes, scheme 916 its projection; its terms predict four words in five before it runs; every start adds to the others), whether the moves can reach a lattice (no), the design of 946 to 953 (`docs/agent/OVERHAUL.md`), 185's record, and the header's GSD B945. 946: the dex of contract 3, rows with the calibration table inside (dex 185, 5.2 MB without its table, is 4.0 MB with it, the same in every field), a fresh folder that takes the dex's table with no cell measured, and a bundle that keeps each evidence file once (94 MB of 185's 312). 947: schema 3, every seed's chains, each start's readings and each start over its seeds as rows, in a new folder. 948: each start its own island where a design asks (on 60 of 185's seeds whose lattice chains were skipped at the cap, every recorded chain the same and all 360 skipped ones run), and the registry of starts (ring, ladder, honeycomb, diamond on from 187). 949: the class reader, a law's class its eight settled words with 916 its projection, each start's outcome named by the lattice it reads like, the dex classed whenever it is written. 950: the study's state as rows, the flag keeping the steering (86 KB of 185's 1.6 MB), the zones, edges and classes as views. 951: a law's page says its class by its words first, each start beside its control; the Top page's classes; the rows in the bundle. 952: study 186 the proof run (185 again on its own seeds, every law of dex 185 run again), its criterion and `tools/study_compare.py`; 935's 186 is 187; laws of dex 185 rehearsed from the dex alone: every run 185 made itself, 106 of 106, comes again on 952 to the bit. 953: the overhaul's handover (`docs/agent/OVERHAUL.md`, "What was made"). 954: your points on 186's pages: a seed's time one window, its run and its probes together, on the law and Top pages, the time left inside it; Now researching longest first; blue while a seed evolves and green while it is probed, everywhere; the Dex page's sync its table; each campaign's part said; a fresh study's landscape in seconds (13 batches: 51.6 s on 953, 5.6 s). 955: 186 read so far (no science moved; P3's 8 laws read on shorter chains than the record); a read-in runs the record's longer chains first. 956: your points of 15:30 (the Top page the register alone, every law by a code, each start drawn to the dex's deepest size) and the ladder and ring beside 186's read-in. 957: 186 on track so far; the recompute a press; 187 read against 186. 958: the handover, the plan for 959 to 966; the proposer's count off Home; why no 3D law is in the Einstein band yet (it needs 65,536); each difference of 186's numbers given its cause. 959: 186 judged whole, each difference named by the reading behind it; a longer chain rebuilt as its folder ran it; the scouts read no control as a hit (three were on 186's push list). 960: your points of the 5th: every column of a push row reads the same seeds, the push's own and those it keeps, and a seed's time and memory are both written lowest to highest on every row, never "about"; a law's graph counted for triangles, cliques and squares to N=1,048,576, as the calibration counts it (the census module itself untouched, so the dex's science stays); the new starts read; the plan turned to a cleaning round before 187. 961: your decisions of the 5th at 12:17; one reading of a law at a size, each seed from its longest run in the study, for the classes, the dex, the zones, the scouts and the push alike, and a longer run no longer bought where the study holds one; a start with no band in the dimension rule no longer stops its law, and an error the code makes stops its law in a minute, not an hour. 962: the cleaning's first half: the ladder and ring campaign, the recompute press and the landscape's exposure count gone (501 lines out); the push and the standing controls named where they run (no "pushing and leftovers"; campaign 9 on Home); the law page on the one reading; the controls to N=1,048,576. 963: a seed's memory has one price for the push table, the line under it and the ladder that buys a size (the column's highest, a tenth more where the size has not run; on 186's last bundle no push would have gone otherwise); the Dex page draws the push list where it drew the depth worker's two panels; zone where the pages said region. 964: 40 names that nothing calls taken out (183 lines), the science identity the same to the bit. 965: the bundle's per-seed table carries the chain from empty's dimensions (none of 186's 52,224 such rows did); the per-start rung table's missing rows were summaries written before 956, so a fresh folder has them all. 966, the housekeeping: two tables no code names dropped, two tools out, the roadmap's older list moved to its own page; the rest read and left with its reason. 967: no depth campaign is made (it took no law; the push has its own), the push's step and words say push, and the pages say campaign where they said batch.
 985 to 991, your eight builds and the P0: the admin link kept, a box a start, your controls by start, the dex as the root, a reading only where its seeds are certified (989), the handover (990), and the run length (991): zero temperature doubles, a refused rung runs on from its own saved state, 187's record pinned.
 
-1026 to 1048, as the page said it at 1048: 1. **1026 to 1031, the merge done**: the upload and each dex's own read-in; a dex read in later keeps its workers; the heal at every write; one merge rule; the Dex page as the register with a merge button; a seed run once whichever campaign asks; every dex written in contract 4, the dex of each start, and the heal said whole on the Dex page, each unread seed with why. 2. **1032, how few rules tell the classes**: in dex 190 each start's word is told for 90% of the laws by 3 to 7 rules over its 13 terms, and for 81 to 89% of laws held out; the eight-word class does not compress so (each class seen once needs a rule of its own), and 191's 265 classed laws come from 86 zones, 35 classes of them, 25 seen once: how many behaviours there are is not settled yet. **1033, the early gate**: holding at N=1,024 a law whose early words 50 laws before it had shown 98% alike at 4,096 would have spared 39% of 190's hours there and missed 43 of the 1,303 laws held, 9 behaviours never seen; a finer pattern holds less and misses as often; what missed nothing on 190 and 191 spares 1%, so 192 measures it and holds nothing. **1034, the handover**: study 192 from empty, its criterion and reader; read as 192 will read it, 190's own campaigns had found 9 of dex 191's 50 classes, holding 54% of its classed laws, by 12 hours, and 14 and 59% by 24: the common classes in hours, the rare ones not in a day. **1035 to 1038, the dashboard for a room** (your word of the 10th, `docs/agent/PLAN_DASHBOARD.md`): three tabs froze it and the study bundle answered 503, because each tab held a stream and four database slots served every reader and your own buttons. 1035: one stream a browser, hidden tabs silent, your actions on a lane of their own, one scan of the study; ten Chrome tabs now answer in milliseconds. 1036: a viewer reads snapshots, never the database, and the batches' rebuilds leave a slot free for your pages (on 1035 they held all four, as your screenshot of 12:39 showed). 1037: your study's 366 campaigns, each rebuilt every tick on 1036, now only while they have work (an idle one every 10 minutes); one event stream for every browser; a full server says so at once. 1038: the campaigns of a class the focus has left, once its laws are decided and nothing is queued, rest and stop costing the controller a pass, and wake when work is put into them (most of your 366 were such). 1039: the dex written in a process of its own, a hung write no longer holding the next; one set of campaigns a class; the dashboard measuring itself. 1040: the handover. 1041: 191's dex out again: the write of 17:04 on 1038 left a claim naming no process, which held every write on 1039 and 1040 until four hours old; such a claim now holds nothing, and the Dex page's progress row keeps its label and button in place. 1042: dex 191 validated (every law of 187 and 190 kept but one your design could not run, held back with its spec; its runs again to the bit), 191 closed, and a held law carried whole. 1043: your 57 classes are 33 behaviours once an unread start counts as unknown; held out by whole zones, rules tell 69% of the behaviours and 43% of the classes (random folds said 78% and 64%: they let a zone's near copies teach the rules). 1044: the dex write's bar moves through the eleven parts of its first step and keeps each part's time, so 192's first dex says where the minutes go; the study's large pages go compressed. 1045: the 18 rules that tell dex 191's behaviours are committed before 192 is read; counted one zone once (so a searched zone's 53 near copies do not decide it), they told 38% to 50% of the zones held out on 191, against 0% to 16% for guessing the commonest; on 192 they must reach 35% and beat the guess by 15 points. 1046: your question of 1035, whether the early gate may defer laws: replayed on 191, deferring would queue 2% of its hours last and read the rest 0.9% sooner, so it is not worth changing the fleet's order. 1047: the names many modules repeated (the probes, the starts, the lattices) now live in one place; nothing you see moves. **Then** (`docs/agent/PLAN_1048.md`, each build put to you first): 192 read when you send its first bundle and dex (1049), the behaviours' rules judged on it (1050), the blind draw and the dex's place in the fleet's order said once (1051), Top takes the Explorer (1052), the branches that tell most probed finer (1053), a handover (1054); then, once 192's numbers are locked, the clean you asked for on the 10th. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.
+1026 to 1048, as the page said it at 1048: 1. **1026 to 1031, the merge done**: the upload and each dex's own read-in; a dex read in later keeps its workers; the heal at every write; one merge rule; the Dex page as the register with a merge button; a seed run once whichever campaign asks; every dex written in contract 4, the dex of each start, and the heal said whole on the Dex page, each unread seed with why. 2. **1032, how few rules tell the classes**: in dex 190 each start's word is told for 90% of the laws by 3 to 7 rules over its 13 terms, and for 81 to 89% of laws held out; the eight-word class does not compress so (each class seen once needs a rule of its own), and 191's 265 classed laws come from 86 zones, 35 classes of them, 25 seen once: how many behaviours there are is not settled yet. **1033, the early gate**: holding at N=1,024 a law whose early words 50 laws before it had shown 98% alike at 4,096 would have spared 39% of 190's hours there and missed 43 of the 1,303 laws held, 9 behaviours never seen; a finer pattern holds less and misses as often; what missed nothing on 190 and 191 spares 1%, so 192 measures it and holds nothing. **1034, the handover**: study 192 from empty, its criterion and reader; read as 192 will read it, 190's own campaigns had found 9 of dex 191's 50 classes, holding 54% of its classed laws, by 12 hours, and 14 and 59% by 24: the common classes in hours, the rare ones not in a day. **1035 to 1038, the dashboard for a room** (your word of the 10th, `docs/agent/past/PLAN_DASHBOARD.md`): three tabs froze it and the study bundle answered 503, because each tab held a stream and four database slots served every reader and your own buttons. 1035: one stream a browser, hidden tabs silent, your actions on a lane of their own, one scan of the study; ten Chrome tabs now answer in milliseconds. 1036: a viewer reads snapshots, never the database, and the batches' rebuilds leave a slot free for your pages (on 1035 they held all four, as your screenshot of 12:39 showed). 1037: your study's 366 campaigns, each rebuilt every tick on 1036, now only while they have work (an idle one every 10 minutes); one event stream for every browser; a full server says so at once. 1038: the campaigns of a class the focus has left, once its laws are decided and nothing is queued, rest and stop costing the controller a pass, and wake when work is put into them (most of your 366 were such). 1039: the dex written in a process of its own, a hung write no longer holding the next; one set of campaigns a class; the dashboard measuring itself. 1040: the handover. 1041: 191's dex out again: the write of 17:04 on 1038 left a claim naming no process, which held every write on 1039 and 1040 until four hours old; such a claim now holds nothing, and the Dex page's progress row keeps its label and button in place. 1042: dex 191 validated (every law of 187 and 190 kept but one your design could not run, held back with its spec; its runs again to the bit), 191 closed, and a held law carried whole. 1043: your 57 classes are 33 behaviours once an unread start counts as unknown; held out by whole zones, rules tell 69% of the behaviours and 43% of the classes (random folds said 78% and 64%: they let a zone's near copies teach the rules). 1044: the dex write's bar moves through the eleven parts of its first step and keeps each part's time, so 192's first dex says where the minutes go; the study's large pages go compressed. 1045: the 18 rules that tell dex 191's behaviours are committed before 192 is read; counted one zone once (so a searched zone's 53 near copies do not decide it), they told 38% to 50% of the zones held out on 191, against 0% to 16% for guessing the commonest; on 192 they must reach 35% and beat the guess by 15 points. 1046: your question of 1035, whether the early gate may defer laws: replayed on 191, deferring would queue 2% of its hours last and read the rest 0.9% sooner, so it is not worth changing the fleet's order. 1047: the names many modules repeated (the probes, the starts, the lattices) now live in one place; nothing you see moves. **Then** (`docs/agent/past/PLAN_1048.md`, each build put to you first): 192 read when you send its first bundle and dex (1049), the behaviours' rules judged on it (1050), the blind draw and the dex's place in the fleet's order said once (1051), Top takes the Explorer (1052), the branches that tell most probed finer (1053), a handover (1054); then, once 192's numbers are locked, the clean you asked for on the 10th. Since 998 a law is named `C<n> ffff~ffffffff~ffff`.

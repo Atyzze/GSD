@@ -1,7 +1,7 @@
 # The Dex page in ten boxes
 
 Status: built at 1061 (`docs/agent/DEX_PAGE.md`); its answer made as small as its boxes not built, build 1067 of
-`docs/agent/PLAN_1061.md`
+`docs/agent/past/PLAN_1061.md`
 
 The operator, 2026-12-12 00:56: the page "needs to be simplified, it is way too many long tables, bring it back down
 to home-page in terms of boxes and then double it to visually allow for extra complexity yes but not whatever bloated

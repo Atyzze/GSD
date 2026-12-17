@@ -28,3 +28,132 @@ triangle edge overlap) and `curvature` (Ollivier), grown from the eight starts o
 the rows it measured before and after the diet.
 
     python3 tools/engine_diet.py --law anchor --law overlaps --law curvature --n 65536 [--engine rust --engine c] [--seed 0] [--json <file>]
+
+## Left at 1098 (last in GSD1097)
+
+The readers of seven finished studies, each judged once on its own criterion. What they read is prior data since 989; their designs,
+criteria and judged readings stay in `graph_scale_dynamics/resources/readings/`.
+
+### tools/study_173_reading.py
+
+Study 173's criterion read on a bundle (842, contract `gsd-study-173-reading-1`,
+`resources/readings/study_173_criterion.json`): P1 to P12, each held, missed or not read, with what it read. P1 is
+`tools/counters_reading.py`'s C1 and C2; P2 report 23's unresolved zero-temperature rungs; P3 the gates ledger's held
+counts (only the six; a gate that only records holds nothing, and a law its budget stopped while it stood against the
+law is named apart, 843), no fact gate before 1,024, and `cut`'s verdict on every decision that bought a larger size or a
+longer chain for a law with a seed cut at that size; P4 the decisions at 1,024 and 4,096 replayed with the six gates
+closed, the laws they would stop and how many of those went on, and the six's shares at the last decision; P5 and P6
+the latest decisions' stops at 1,024 and 4,096; P7 the laws table's top sizes; P8 the over_budget stops; P9 the laws
+with a seed cut at a size and decided a size up; P10 the scoring share of cut laws against the rest (the score's list
+from report 28, the controls apart); P11 the scoring laws a judgment gate's tenth let on, each decision replayed with
+the three closed; P12 the core-hours by size from the evidence. A study not done is read as a progress reading and
+says so; a bundle of another study is a dry run (on 172's last bundle: 46 s, about 150 MB).
+
+    python3 tools/study_173_reading.py <bundle or its folder> [--json <out>]
+
+### tools/study_181_reading.py
+
+Study 181's criterion read on a bundle (912, contract `gsd-study-181-reading-2` since 913 reads the two judges of a
+910 bundle from each finished search's benchmark, where 912's said "0 of 0";
+`graph_scale_dynamics/resources/readings/study_181_criterion.json`, P1 to P6), each prediction with whether it holds,
+what was read and how: directly, by proxy, or not in a bundle. P1 the sync's minutes and the grouping after it
+(`focus.json`, the check's laws and the grouping's time); P2 the candidate zones, the classes and the largest zone of
+each of the three largest term sets; P3 a step's minutes from its purchase to its reading: directly where steps keep
+`put_utc` and `read_utc` or a zone its `pace` (911), and on a bundle of 910, whose steps keep no time, by proxy, the
+time from a search's start to its edges found over its longest line's steps; P4 the first search's steps and its
+edges after them; P5 no decision in the search's campaign, no chain run twice there, no law either side of an edge in
+the zone campaign (the decisions, chains and laws tables); P6 reported: where the fingerprint agrees with the curves,
+the zones mapped, each search's candidate zone. It also says, for study 182's P1 and P2, at which places the laws of
+the dex's top score were judged and which seeds the focus's seeds campaign ran. On study 180's bundle (909's loop) P1
+and P2 hold and P3 to P5 fail, as they should: 40 minutes of steps, 313 decisions in the search's campaign, 8 of 8
+edge laws in the zone campaign.
+
+    python3 tools/study_181_reading.py <bundle or its .tar.zst> [--json <out>]
+
+### tools/study_182_reading.py
+
+Study 182's criterion read on a bundle (913, contract `gsd-study-182-reading-1`;
+`graph_scale_dynamics/resources/readings/study_182_criterion.json`, P1 to P7), written and tested before the study
+was designed, each prediction with whether it holds, fails or cannot be said yet. P1 the share of the dex's laws in
+a class that keeps a lattice; P2 the zones offered to the search; P3 no zone stepped or mapped around a centre of a
+parked class and no parked law on the push list (a centre read, classed and parked with no step is listed, not
+failed); P4 the share of edges held at 16,384, judged from ten; P5 both judges' verdicts on the steps, and how often
+the curves say alike where a start's condition differs; P6 the hours from the check's end to no zone left, and the
+blind draw's graphs after (`focus.json`, `study.json`); P7, from report 28's values and the chains table through
+`tools/conditions_reading.py`, any law that reads above a line from empty or random at 4,096 and still does at
+16,384, each named. A bundle of a build before 913 carries no classes: P1 to P3 read "not yet".
+
+### tools/study_183_reading.py
+
+Study 183's criterion read on a bundle (916, contract `gsd-study-183-reading-1`;
+`graph_scale_dynamics/resources/readings/study_183_criterion.json`, P1 to P8), each prediction with whether it
+holds, fails or cannot be said yet, all from `focus.json` and, for the blind draw's graphs, `study.json`. P1 the
+share of the laws not parked at 4,096 that are read at 16,384 before the first zone; P2 the zones offered once the
+second size is read, against those the words of 4,096 alone gave; P3 the share of starts that change their word
+between the two sizes; P4 the share of edges held at 16,384, judged from ten, and that every edge not held says
+where it is or that its reading was given up; P5 the hours from the second size's start to the zoning saying it is
+done, and the waits given up; P6 after the zones, the blind draw's graphs, the blind laws the scouts looked at and
+the most laws pushed at once; P7 the universality classes against the central laws, and a class shared by two term
+sets; P8 a lucky hit listed and pushed one size deeper. On a bundle of study 182 it reads P4 and P5 as failing, as
+182 did.
+
+    python3 tools/study_182_reading.py <bundle or its .tar.zst> [--json <out>]
+
+### tools/study_184_reading.py
+
+Study 184's criterion read on a bundle (927, contract `gsd-study-184-reading-1`;
+`graph_scale_dynamics/resources/readings/study_184_criterion.json`, P1 to P9), written, tested and run on study
+183's last bundle before the study was designed. From `focus.json`: P1 the dex's laws confirmed chain by chain
+against the record, none denied, the laws the folder cannot run counted apart; P2 the laws read at 16,384; P3 the
+zones offered; P4 the edges held at 16,384; P5 the hours to the zoning saying it is done, the waits given up and the
+searches given up for failing; P6 whether the focus's step, or a part of it, ever failed, with the place (a bundle
+written before 927 does not carry this and reads "not yet"); P9 what follows the zones. From `study.json` and each
+campaign's `evidence/system.json`: P7 the share of the workers' time the fleet computed, P8 the share of its
+core-hours in interrupted attempts. Beside them, not predicted: the central laws' classes, the lucky hits, the laws
+it cannot run. On study 183's bundle of 2026-12-02T04:05Z it reads P5 and P8 as failing (the zoning not done after
+14.3 hours; 33.3 of 200.1 core-hours interrupted) and P1 to P4 as holding.
+
+    python3 tools/study_184_reading.py <bundle or its .tar.zst> [--json <out>]
+
+### tools/study_185_reading.py
+
+Study 185's criterion read on a bundle (931, contract `gsd-study-185-reading-1`;
+`graph_scale_dynamics/resources/readings/study_185_criterion.json`, P1 to P9), 184's reader with its own P1 and P3.
+P1 from `focus.json`: every zone of the dex the folder can run (`dex_groups.zones`) had one reading run here and
+compared with the record (`register.verified`, or a law the check confirmed) before the first zone was chosen
+(`dex_check.done_utc`), none read otherwise (each named with its zone and where), at least 95% to the bit; P3 the
+zones offered, 18 to 30 (23 in study 184). P2 and P4 to P9 are 184's. Beside them, not predicted: what the
+controller's other ticks failed, from the bundle's `ticks`.
+
+    python3 tools/study_185_reading.py <bundle or its .tar.zst> [--json <out>]
+
+### tools/study_187_reading.py
+
+Study 187's criterion read on a bundle (contract `gsd-study-187-reading-2`;
+`graph_scale_dynamics/resources/readings/study_187_criterion_4.json`, committed at 969: S1 to S3, then P1 to P11),
+185's reader with the stabilization readings before it and three predictions of its own. Said first, from the dex
+the folder writes (`--dex`) against the dex it read in (`--recorded`): **S1**, every chain run again under the same
+execution the same to the bit (`study_compare.chains`); **S2**, each rung reading of chains the record also holds a
+reading of the same to 12 digits as one the record holds (`rung_readings`: any reading of those very chains, since
+a dex can list a reading of a campaign's longer runs under its shorter runs' chains); **S3**, every law read at 4,096
+on the record's own numbers has the record's eight words, judged from ten laws, a law on other numbers counted as one
+of the one reading's 19 (named in the criterion) or as another and not judged, a law held as recorded not read.
+**P3**, the zones offered, 26 to 43 (33 in 186). **P10** from the bundle's `tables/chains.ndjson.gz`, `focus.json`
+and `study.json`: every chain of a campaign of the study ran on a seed from 3, but in the two that verify the record
+on its own seeds below 3 (`dex_check.campaign` and the verify campaign, `campaigns.V`); the standing controls'
+campaign, known by its name, is said with its seeds and not judged. **P11** from `focus.json`'s zones against the zones of the study it is read against
+(`--control`, 186's last bundle): of the edges 186 found itself at 4,096 and read again here, in the zones that read
+the same class in both, at least 50% are the law's (`operations/seed_edges.py`), judged from twenty edges; a zone of
+another class is said apart, and the edges the dex records are read beside, judging nothing (a dex keeps a zone's
+first mapping). Without `--dex` and `--recorded` S1 to S3 are not judged; without `--control`, P11.
+
+    python3 tools/study_187_reading.py <bundle or its .tar.zst> --recorded <186's dex> --dex <187's dex> \
+        --control <186's last bundle> [--json <out>] [--judged <out>]
+
+`--judged` (969) writes the judged reading (contract `gsd-study-187-judged-1`: the four files' names, the verdict,
+every prediction as read) and refuses without all four files. The files, what is not a fault and what to do when a
+prediction fails: `docs/agent/past/STUDY_187_READING.md`.
+
+The dry run of 968, 186's last bundle read as if it were 187's (dex 185 its record, 185's bundle its control): S1
+38,156 of 38,156 chains, S2 1,720 of 1,720 rung readings, S3 293 of 293 laws (22 on other numbers, not judged), P11
+73 of 73 edges, beside it 39 of 71 of the dex's; P10 fails, as it must on seeds 0 to 2.

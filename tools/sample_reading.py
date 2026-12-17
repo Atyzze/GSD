@@ -23,7 +23,6 @@ import law_rows as L  # noqa: E402
 CONTRACT = "gsd-sample-reading-1"
 Z95 = 1.959964
 ONE_SAMPLE_P = 0.002
-CURVE_SIZES = (1000, 2000, 5000, 10000, 20000)
 SCAN_OUTCOMES = 10
 POWER = 0.8
 ALPHA = 0.05

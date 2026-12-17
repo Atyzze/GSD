@@ -22,7 +22,7 @@ HEADER_ROUTES = ("/api/overview/study", "/api/reports/status/*", "/api/landscape
 PRESS = "/api/reports/trigger"
 TARGET = {"hours": 4.0, "cores": 1.0, "p99_ms": 300.0, "press_ms": 2000.0, "memory_share": 0.05}
 READING = ("the dashboard's own record over its latest stretch without a restart (no gap of more than three minutes "
-           "in the API's rows), judged against the target of docs/agent/PLAN_DASHBOARD.md: at most one core for the "
+           "in the API's rows), judged against the target of docs/agent/past/PLAN_DASHBOARD.md: at most one core for the "
            "API and the web together in every minute; the header's routes under 300 ms at the 99th percentile in "
            "every minute; no answer a server error; the press answered within 2 s; each process's memory within 5% "
            "from the stretch's first minute to its last, judged only over a stretch of four hours or more. A "

@@ -1,6 +1,6 @@
 # The paper's skeleton, drawn from the dex
 
-Made at 1089 (`docs/agent/PLAN_1081.md`, row 1089, decision 6: the skeleton now, the prose after 194's first bundle).
+Made at 1089 (`docs/agent/past/PLAN_1081.md`, row 1089, decision 6: the skeleton now, the prose after 194's first bundle).
 Each claim names the reader that prints its numbers, the committed reading they come from, its table and its figure.
 No sentence here is prose for the paper; each is a claim and where it stands. A number below is copied from its
 reading; the reading, not this page, is the source.
