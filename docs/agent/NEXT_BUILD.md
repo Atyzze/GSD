@@ -1,32 +1,30 @@
-# The next build is 1076
+# The next build is 1077
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1076, 193's first bundle
+## Where to begin: 1077, R3 and the operator's word on R1's floor
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1075, first" and "In five minutes"), this page,
-**`docs/agent/PLAN_1074.md` whole**, `docs/build_notes/BUILD1068_NOTES.md` to `BUILD1075_NOTES.md`,
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1076, first" and "In five minutes"), this page,
+**`docs/agent/PLAN_1074.md` whole**, `docs/build_notes/BUILD1068_NOTES.md` to `BUILD1076_NOTES.md`,
 `docs/agent/STUDY_193_DESIGN.md`, `docs/LESSONS.md` ("From the session of 1068 to 1073"), and `CLAUDE.md`'s rules for
 a shared repository. **Start from `main`, or the newest `build-<N>` branch while its pull requests stand open**: an
 archive lacks what `main` holds.
 
-**What is running** (the host as of 2026-12-12 22:30): study 193, since about 21:25Z, the final dex of 192 alone in its
-import folder; 192 stopped. 1074 and 1075 change nothing it runs or records, and are applied in one restart once its
-first bundle is made.
+**What is running** (the host as of 2026-12-13 11:08 Amsterdam): study 193 on 1073, its first bundle of 09:39Z read
+at 1076 (`docs/build_notes/BUILD1076_NOTES.md`: R1 and R6 fail, R2, R3 and R7 hold, a progress reading at 1,897 of
+10,000 blind laws). 1074 to 1076 change nothing it runs or records, and are applied in one restart.
 
-**1076** reads 193's first bundle and its folder's dex (the morning of the 13th) by "Reading a study's bundle" below:
-R1 first, then how 193 stands in one sentence; then what 1072 changed, on real laws for the first time (every blind
-law that read nothing through 4,096 stopped there, no law let past the same gate two sizes running, the dex with no
-reading under three seeds and its `held_back.under_seeds`, the zone row ended and the class pushes begun, R2's law
-pushed, six seeds on central and pushed laws); the dex's gates G1 to G3 as progress (`tools/early_gate.py ...
---leave-out` the dex of 192); R7, R2 and R3 as progress. Then 192 closed: its last pair read once more by its committed
-readers, its numbers put to the operator to lock in one committed file. And `/api/focus` made small, measured on the
-bundle's `focus.json` (`docs/agent/DEX_PAGE.md`, "Seeing it without a host"): what the ten boxes and the strip show, a
-fold's rows fetched when it opens, under 210 kB of its 2.1 MB; new routes through `readings_route.py`, since
-`build_handler` has 10 lines under its ceiling. Done when 193 is said in one sentence and then bar by bar, 192's
-numbers are in one file, and `/api/focus` is under its bound.
+**1077** schedules R3's missing doublings, as 193's criterion names it (`study_193_criterion.json`, R3: "R3's missing
+doublings are scheduled at 1077"), and reads R3's two groups with their coverage on the next bundle. **R1's floor
+waits for the operator** (1076's notes, "What the operator does"): if they say so, its own misses are mended, the 66
+runs that passed below a floor already recorded in their campaign and the 112 of the push whose ladder ran every size
+at once (`scheduling/run_length_floor.py`, `floor_now`), checked first with the PostgreSQL tests that drive a floor
+(1022) and started once in the sandbox; the 868 chains that never passed their certificate are named in R1's reading
+and left to the floor's rule. **192 closed** once its last bundle is in hand (its last pair read by its committed
+readers, its numbers put to the operator to lock in one committed file); R4 reads it too. The dex's gates are read on
+each bundle by `tools/early_gate.py <bundle> <its dex> --leave-out <dex 192>` (G1 to G4, the twin patterns).
 
 ## The plan from 1074
 
@@ -36,7 +34,7 @@ numbers are in one file, and `/api/focus` is under its bound.
 |---|---|---|
 | 1074 | the dex's gates committed for 193 before it is read; the report pointer's race; the power line a status | made |
 | 1075 | the Dex page's strip, the phases folded under it, named as steps; the Explorer kept | made |
-| 1076 | 193's first bundle read, R1 first; 192 closed; `/api/focus` made small on its focus | 193 in one sentence, then each bar; `/api/focus` under 210 kB |
+| 1076 | 193's first bundle read, R1 first; the dex's gates committed again and read; `/api/focus` made small on its focus | made (192's close waits for its last bundle) |
 | 1077 | R3: the missing doublings scheduled, as 193's criterion names it | R3's two groups with their coverage |
 | 1078 | healing told; R2 to R7 | the size trend told or said undecided |
 | 1079 | 194's design from 193's result | committed, not started |

@@ -47,7 +47,7 @@ def main(argv=None) -> int:
     parser.add_argument("read", nargs="+", help="a study bundle's folder (every law's words) or a dex")
     parser.add_argument("--json", help="write every reading to this file")
     parser.add_argument("--criterion", default=str(CRITERION),
-                        help="the committed bars of the dex's keys (study_193_dex_gates_criterion.json)")
+                        help="the committed bars of the dex's keys (study_193_dex_gates_criterion.json, G1 to G4)")
     parser.add_argument("--leave-out", default=None,
                         help="a dex whose laws the dex's keys are not judged on (the dex they were found on)")
     args = parser.parse_args(argv)
@@ -81,11 +81,20 @@ def main(argv=None) -> int:
         for one in dex_keys["settings"]:
             print(f"  {one['key']:>20} {one['hits']:>3} laws {one['agree']:.0%} alike: held {one['held']:>5,} "
                   f"({one['held_share']:.0%}), {one['spared']:.0%} of the hours spared, {one['misses']:>3} missed, "
-                  f"{one['grew']:>3} grew")
+                  f"{one['grew']:>3} grew; let on {one['let_on']:>4,}, {one['stopped_grew']:>3} of the "
+                  f"{one['stopped']:,} it stops grew")
+        print("  the twins at 1,024, each pattern: laws, quiet at 4,096, grew, the first grower's place, hours")
+        for one in dex_keys["patterns"]:
+            print(f"  {'|'.join(one['twins']):>20} {one['laws']:>5,} {one['quiet']:>5,} {one['grew']:>4,} "
+                  f"{one['first_grower'] or '-':>5} {one['hours_share']:>6.1%}")
         paper = dex_keys.get("paper")
         if paper:
             print(f"  on paper: {paper['kept']} of {paper['penalised']} classed laws that penalise induced squares keep "
                   f"the triangular lattice; they are {paper['found']} of its {paper['keepers']} keepers")
+        kept = dex_keys.get("kept")
+        if kept:
+            print(f"  kept lattices: {kept['kept_at_1024']} starts on {kept['laws']} laws kept at 1,024; "
+                  + "; ".join(f"{seen['kept']} of {seen['read']} kept at {int(size):,}" for size, seen in kept["sizes"].items()))
         for name, verdict in (dex_keys.get("verdicts") or {}).items():
             print(f"  {name} {verdict['verdict']}: {verdict['said']}")
     if args.json:

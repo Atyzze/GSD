@@ -719,10 +719,15 @@ and for a dex the rule on paper that a law penalising induced squares keeps the 
 `--criterion` (by default `study_193_dex_gates_criterion.json`) it says G1 to G3, and `--leave-out <dex>` judges them
 only on laws that dex does not hold. On the final dex of 192: of 341 laws, the twin key at 50 laws and 98% would hold
 116 and spare 55% of the hours at 4,096 and above, none of them grown; 120 of 122 laws that penalise induced squares
-keep triangular.
+keep triangular. Since 1076 the default criterion is the second commitment (`gsd-dex-gates-criterion-2`, the first
+kept as `study_193_dex_gates_criterion_1.json`): G1 a count, G2 every law the key stops, held or let through
+(`gate_rows`, `held_grew`'s `stopped_grew`), G3 and G4 (a lattice start kept at 1,024 still kept at each size read
+above, `kept_stays_kept`) failing at their first exception; and it prints each pair of twin words at 1,024 with its
+laws, those quiet at 4,096, its growers and the first grower's place (`twin_patterns`). On 193's first bundle (965
+laws, dex 192's left out) the key at 50 laws all alike held none; dark|dark grew in 24 of 458, empty|empty in 0 of 134.
 
     python3 tools/early_gate.py <bundle folder or dex>... [--json <file>]   # minutes on 190's bundle (2,936 laws), 12 s on dex 191
-    python3 tools/early_gate.py <193's bundle> <its dex> --leave-out <dex 192>   # 193's dex gates, G1 to G3
+    python3 tools/early_gate.py <193's bundle> <its dex> --leave-out <dex 192>   # 193's dex gates, G1 to G4 (41 s)
 
 ## tools/class_reading.py
 
