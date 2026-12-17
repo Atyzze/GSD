@@ -104,6 +104,7 @@ class Policy:
     blind_draw: bool = False
     any_start_climbs: bool = False
     one_length_from: int = 0
+    no_longer_past_budget: bool = False
     spec_decides: str = ""
 
     @classmethod
@@ -294,7 +295,8 @@ def in_today_s_fields(block: dict) -> dict:
 SET_FIELDS = (("fact_sizes_in_a_row", 0), ("one_die", False), ("nothing_read_piece_share", 0.0),
               ("cut_gate", False), ("longer_chain_budget_scale", 1.0), ("ledger_counts_priced", False),
               ("one_shot_cap", 64), ("blind_draw", False), ("let_through_once", False),
-              ("any_start_climbs", False), ("one_length_from", 0))
+              ("any_start_climbs", False), ("one_length_from", 0),
+              ("no_longer_past_budget", False))
 SPEC_DECIDES_WHEN = ("hold_structure", "lattice_chains_meet")
 SPEC_DECIDES_SAMPLING = ("required_consecutive_passes", "max_sweeps_multiplier", "given_starts", "given_start",
                          "given_start_by_law", "given_start_rule", "one_shot", "hold_structure",
@@ -479,7 +481,7 @@ def _growth(sizes: list[tuple[int, float]]) -> float:
 REFUSED = "refused"
 LONGER_CHAIN = "longer_chain"
 LONGER_CHAIN_CAP_FACTOR = 4
-DEGREE_CAP = "DEGREE_CAP"
+DEGREE_CAP, CUT = "DEGREE_CAP", "BUDGET"
 
 
 def every_seed_at_the_cap(rung: Rung) -> bool:
@@ -526,6 +528,12 @@ def longer_chain_scale(rung: Rung | None, policy: Policy) -> float:
     return float(longer_chain_needs(rung, policy)["budget_scale"])
 
 
+def ended_by_the_budget(rung: Rung) -> int:
+    block = rung.refused or {}
+    cut = sum(1 for seed in rung.seeds if seed.termination == BUDGET_TERMINATION)
+    return max(int((block.get("ends") or {}).get(CUT) or 0), cut - int(block.get("certified") or 0), 0)
+
+
 def at_a_refused_rung(law: str, rungs, policy: Policy, notes=()) -> "Decision | None":
     rung = refused_rung(rungs)
     if rung is None:
@@ -545,6 +553,12 @@ def at_a_refused_rung(law: str, rungs, policy: Policy, notes=()) -> "Decision | 
     if rung.longer_chain:
         return stop(f"N={n:,} {words}, and its longer chain did not come to rest either: parked with everything it "
                     f"measured kept, each seed's last state kept for a longer branch of the same run")
+    cut = ended_by_the_budget(rung) if policy.no_longer_past_budget and policy.blind_draw else 0
+    if cut:
+        facts["cut"] = {"seeds": cut, "of": int(block.get("of") or len(rung.seeds))}
+        return stop(f"N={n:,} {words}: {cut} of its seeds {'was' if cut == 1 else 'were'} ended by the size's budget in work and not by "
+                    f"{'its' if cut == 1 else 'their'} length, so a longer run would end at the same budget: parked with everything it "
+                    f"measured kept")
     needs = longer_chain_needs(rung, policy)
     return Decision(law=law, action=RUN_NEXT, rule=LONGER_CHAIN,
                     reason=(f"N={n:,} {words}: the same seeds once more as a longer chain, each from its last saved "

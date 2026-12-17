@@ -865,6 +865,8 @@ written on the way holds part of them: keep 193's. Priced from 193's own runs: a
 (193 took 625).
 Since 1096 the fold "did anything change in the landscape?" on the Dex page sets the dex read in against the folder's last one by
 itself, about half a minute after each is written; any two dexes of the folder can be chosen there.
+Since 1097 the fold "kept as a record only, not run again" lists the laws a study reading the dex does not run, each with what its starts
+ended as at N=4,096 and "run again", for one or for all; the same stands on the law's own page. After a change of the rules, press all.
 `python3 tools/study_194_reading.py <bundle>` reads S1 to S7, committed before any start; a bundle is enough, at any time,
 and it is judged once every law is read at 65,536 or has ended.
 

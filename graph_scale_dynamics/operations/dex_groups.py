@@ -445,7 +445,7 @@ def longer_first(repo, state: dict, held: dict, campaign: str, law: str, n: int,
 
 def second_size(repo, state: dict, *, keepers: bool = False, root: Path | None = None) -> dict | None:
     from graph_scale_dynamics.observability import schemes as S
-    from graph_scale_dynamics.operations import focus, study_seed, zone_search
+    from graph_scale_dynamics.operations import focus, retired, study_seed, zone_search
     plan = second_plan(state)
     if plan is None or not state.get(STATE):
         return None
@@ -458,7 +458,7 @@ def second_size(repo, state: dict, *, keepers: bool = False, root: Path | None =
     home = study_seed.campaign_of(state)
     campaign = zone_search.edges_campaign(repo, state)
     plain = {law: S.class_of(name, dict(conds[law], above=None))[0] in C.PARKED_WHOLE for law in conds}
-    first = sorted(law for law in conds if not plain[law])
+    first = sorted(law for law in conds if not plain[law] and law not in retired.here(state))
     owed = [law for law in first if not conds[law].get("above")]
     wave = owed
     if keepers and not owed and plan["keepers"]:

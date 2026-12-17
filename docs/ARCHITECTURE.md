@@ -2396,6 +2396,21 @@ D) takes no law since 893; its readings are kept. **A pushed law keeps the code 
 (`law_elsewhere.pushed_as`) name it and link it by the label and campaign it was pushed from, not by its code in the
 push campaign.
 
+**A record only** (1097, `operations/retired.py`, `gsd-retired-1`; the operator, 2026-12-17 15:47, 16:35 and 17:00). One test, `of_law`,
+on a law's own rows of a dex: the readings at N=4,096 on three seeds or more, those of runs at least half as long as the longest. It is a record
+only where none of them, and no reading at a larger size, shows more from a start at rest than `empty`, `full` or pieces under half the graph
+(`ended`; the words are `research/landscape.readings_of`'s), and one of them accounts for all eight starts: each ended so, or left out below
+4,096 (`NOT_RECORDED`). A start still moving, at its ceiling or not run keeps the law in; an older study's start still moving does
+not, once a later one read it whole. The test is made:
+* **where a dex is written** (`dex._assembled`, `dex_press.press`): `mark` puts `retired` (its starts, why, how many readings it was judged on) on the
+  law's entry, so every law that enters is judged at its first write, by a score, a listed campaign or another dex alike;
+* **where a dex is read in** (`study_seed.read`, `dex.seeding`), from the rows and not from the mark, so a dex of an earlier build is judged too:
+  `study_seed.seed` puts such a law into the campaign `STOPPED`, its verdict `carried`, and the rest runs as the mode says. It is no zone's holder,
+  no sample, no central law to push, and no law of the second size; `dex_export.verified_laws` writes its record on.
+A press (`POST /api/focus`, `bring_back` with its laws or `all`) proposes it in the study under way and leaves `brought_back` on it, with the number
+of readings it had: until there is one more at 4,096 no write and no reading in judges it. The Dex page's fold and `/api/focus/dex-laws` list
+them (`retired.shown`: the folder's newest dex, the dexes read in, this study's own state), `/api/focus/law` says it on the law's page.
+
 **Did anything change in the landscape?** (1096, `research/landscape.py`, `gsd-landscape-1`; the operator, 2026-12-17 11:16, 13:10
 and 14:47.) Two dexes in, one answer out. A law of the later dex is set against the law of the earlier one with the same id, or,
 where its recipe holds a term or a setting the earlier dex knows nothing of, against the law left when those are taken off

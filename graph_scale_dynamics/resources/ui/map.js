@@ -672,11 +672,13 @@
     if(what==='open_import')return {do:'open_import'};
     if(what==='dex')return button.getAttribute('data-map-again')?{do:'dex',again:true}:{do:'dex'};
     if(what==='verify_again')return {do:'verify_again'};
+    if(what==='bring_back')return {do:'bring_back',laws:law?[law]:'all'};
     if(what==='order')return {do:'order',list:button.getAttribute('data-map-list'),law:law||'',move:button.getAttribute('data-map-move')};
     if(what==='run_on_clear')return {do:'run_on',clear:true};
     return {do:'settings',settings:{radii:parseRings(value('mapRings')),confirm_share:+value('mapConfirm'),contenders:+value('mapContenders'),outward_most:+value('mapOutward'),inside_share:+value('mapInside'),mapped_per_type:+value('mapPerType')||3}}}
   function doneNote(body,d){
     if(body.do==='verify_again'&&d&&d.verify_again)return `${num(d.verify_again.released||0)} zone${+d.verify_again.released===1?'':'s'} of ${num(d.verify_again.zones||0)} set to run one reading again here`;
+    if(body.do==='bring_back')return body.laws==='all'?'every law kept as a record only is to run again':'the law is to run again';
     if(body.do==='dex'&&d&&d.writing)return d.already?'a dex is already being written: its steps show by the button':'writing the dex: its steps show by the button, and the page keeps reading';
     return `done: ${body.do}`}
   async function act(body){
@@ -684,7 +686,7 @@
     try{data=await SYS.postJson('/api/focus',body);note=doneNote(body,data)}
     catch(e){note=String((e&&e.message)||e)}
     finally{resource.resume()}
-    render(data)}
+    render(data);if(body.do==='bring_back'&&window.GSD_LAWS)window.GSD_LAWS.refresh(true)}
   function uploadDone(r){return `uploaded ${r.name} (${bytesText(r.bytes)}): ${r.kind||'a bundle'} of study ${r.study||'?'}${r.build!=null?`, build ${r.build}`:''}, ${num(r.laws||0)} laws${+r.prior?`, ${num(r.prior)} of them unverified prior, each run here again`:''}; ${r.kind==='dex'?'it is read in by itself within a minute or two':'it is read in by itself within a minute or two, all its laws run here again'}`}
   function showUpload(text){uploadNote=text;const el=document.getElementById('mapUploadNote');if(el)el.textContent=text}
   async function upload(file){
@@ -835,7 +837,17 @@
     const filters=LAWS.map(c=>`<th class=top-filter-cell><input type=search class=top-filter data-laws-filter="${c.key}" placeholder="filter" value="${esc(board.filter[c.key]||'')}" aria-label="filter ${esc(c.label)}"></th>`).join('');
     return SYS.tableHtml({attributes:' class="top-register top-board map-laws" id=mapLawsTable',head,extraHead:`<tr class=top-filters>${filters}</tr>`,body:body(shown()),bodyAttributes:' id=mapLawsBody'})}
   function counted(){const el=document.getElementById('mapLawsCount'),all=((data&&data.laws)||[]).length,now=all?shown().length:0;if(el)el.textContent=all?(now<all?`(${num(now)} of ${num(all)})`:`(${num(all)})`):''}
-  function render(){const el=document.getElementById('mapLaws');if(!el)return;SYS.patchHtml(el,table());counted();wire()}
+  function ends(x){const by={};Object.entries(x.starts||{}).forEach(([start,end])=>{(by[end]=by[end]||[]).push(MAP.startName(start))});return Object.entries(by).map(([end,starts])=>`${end}: ${starts.length===8?'every start':starts.join(', ')}`).join('; ')}
+  const retired=()=>((data&&data.laws)||[]).filter(l=>l.retired);
+  function retiredPage(){
+    const rows=retired(),said=(data&&data.retired)||{};
+    if(!rows.length)return '<div class=empty>no law is kept as a record only yet</div>';
+    const waiting=rows.filter(l=>!l.retired.again).length;
+    return `<p class=muted>${esc(said.said||'')}</p>${waiting>1?`<div class=toolbar><button type=button class=gsd-control data-admin-write data-map-do=bring_back title="their records stay as they are; each runs again from its starts, and is judged anew when its new reading is in">run all ${num(waiting)} again</button></div>`:''}`
+      +SYS.tableHtml({attributes:' class="top-register map-laws" id=mapRetiredTable',head:`<th>law</th><th>its terms</th><th>what its starts ended as at N=${num(said.n)}</th><th></th>`,
+        body:rows.map(l=>`<tr data-key="retired-${esc(l.law)}"><td>${cell.name(l)}</td><td>${cell.terms(l)}</td><td>${esc(ends(l.retired))}</td><td>${l.retired.again?`<span class=muted>to run again, asked ${esc(SYS.clockLocal(l.retired.again))}</span>`:`<button type=button class=chip data-admin-write data-map-do=bring_back data-map-law="${esc(l.law)}" title="its record stays as it is; it runs again from its starts, and is judged anew when its new reading is in">run again</button>`}</td></tr>`).join('')})}
+  function renderRetired(){const el=document.getElementById('mapRetired');if(!el)return;SYS.patchHtml(el,retiredPage());const count=document.getElementById('mapRetiredCount'),n=retired().length;if(count)count.textContent=n?`(${num(n)} of ${num(data.laws.length)})`:''}
+  function render(){const el=document.getElementById('mapLaws');if(!el)return;SYS.patchHtml(el,table());counted();renderRetired();wire()}
   function sortBy(key){const col=LAWS.find(c=>c.key===key);if(!col)return;const next=SYS.tableNextSort({key:board.sort,dir:board.dir},key,col.num?-1:1);board.sort=next.key;board.dir=next.dir;render()}
   function filterBy(key,value){board.filter[key]=String(value||'');const el=document.getElementById('mapLawsBody');if(el)SYS.patchHtml(el,body(shown()));counted()}
   function wire(){
@@ -844,7 +856,7 @@
     root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-laws-sort]');if(b)sortBy(b.getAttribute('data-laws-sort'))})}
   const resource=SYS.liveResource({endpoint:'/api/focus/dex-laws',current:()=>data,accept:v=>{data=v;note=''},onError:v=>note=v,hasNote:()=>false,render});
   let asked=-Infinity;
-  function refresh(force=false){const now=Date.now(),empty=!((data&&data.laws)||[]).length,fold=document.getElementById('dexFoldLaws');if(!force&&!empty&&(now-asked<AGAIN_MS||!(fold&&fold.open)))return Promise.resolve();asked=now;return resource.refresh(force)}
+  function refresh(force=false){const now=Date.now(),empty=!((data&&data.laws)||[]).length,open=['dexFoldLaws','dexFoldRetired'].some(id=>(document.getElementById(id)||{}).open);if(!force&&!empty&&(now-asked<AGAIN_MS||!open))return Promise.resolve();asked=now;return resource.refresh(force)}
   window.GSD_LAWS={refresh,render,sortBy,filterBy,shown,board,get data(){return data},set data(v){data=v}};
 })();
 (function(){

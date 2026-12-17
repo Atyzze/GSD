@@ -33,7 +33,8 @@ def _laws_of(document: dict) -> dict[str, dict]:
         for law, entry in (zone.get("laws") or {}).items():
             out[str(law)] = {"zone": zone.get("zone"), "role": entry.get("role"), "codes": list(entry.get("codes") or []),
                              "spec": entry.get("spec"), "central": str(law) == str(central or ""),
-                             "class": (zone.get("class") or {}).get("name"), "status": zone.get("status")}
+                             "class": (zone.get("class") or {}).get("name"), "status": zone.get("status"),
+                             "retired": entry.get("retired")}
     return out
 
 
@@ -125,8 +126,13 @@ def listed(own: dict | None, imports: list[dict]) -> list[dict]:
     return sorted(out.values(), key=lambda row: (-(row["at"] or 0), -(row["read_to"] or 0), row["law"]))
 
 
+def marked(repo, folder=None) -> dict[str, dict]:
+    from graph_scale_dynamics.operations import retired
+    return retired.marks(_written(repo), imports_of(repo, folder))
+
+
 def listing(repo, folder=None) -> dict:
-    from graph_scale_dynamics.operations import focus, register, study_seed
+    from graph_scale_dynamics.operations import focus, register, retired, study_seed
     state = focus.load(repo)
     own, imports = _written(repo), imports_of(repo, folder)
     rows = listed(own, imports)
@@ -134,10 +140,14 @@ def listing(repo, folder=None) -> dict:
     here = {} if home is None or not rows else {str(row["candidate_id"]): int(row["n"]) for row in repo.conn.execute(
         "SELECT candidate_id, MAX(n) AS n FROM rung_summaries WHERE campaign_id=? GROUP BY candidate_id", (str(home),)).fetchall()}
     names = (state or {}).get("names") or {}
+    kept = retired.shown(state, retired.marks(own, imports))
     for row in rows:
         row["name"] = register.shown_name(row["law"], None, row.pop("codes"), names)
         row["here_to"] = here.get(row["law"])
-    return {"contract": LISTING, "campaign": home, "dex": [part["name"] for part in ([own] if own else []) + imports], "laws": rows}
+        if row["law"] in kept:
+            row["retired"] = {key: kept[row["law"]].get(key) for key in ("starts", "why", "again")}
+    return {"contract": LISTING, "campaign": home, "dex": [part["name"] for part in ([own] if own else []) + imports],
+            "retired": {"said": retired.SAID, "n": retired.AT_N, "laws": sum(1 for row in rows if row.get("retired"))}, "laws": rows}
 
 
 def ahead_of(folder) -> list[Path]:

@@ -1,22 +1,22 @@
-# The next build is 1097
+# The next build is 1098
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1097, 194 read whole
+## Where to begin: 1098, 194 read whole
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1096, first" and "In five minutes"), this page,
-`docs/build_notes/BUILD1096_NOTES.md` and `docs/build_notes/BUILD1095_NOTES.md` whole, `docs/paper/SKELETON.md`,
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1097, first" and "In five minutes"), this page,
+`docs/build_notes/BUILD1097_NOTES.md` and `docs/build_notes/BUILD1096_NOTES.md` whole, `docs/paper/SKELETON.md`,
 `docs/LESSONS.md` ("From 1081"), and `CLAUDE.md`.
 
 **What is running**: study 194 on the host, started on 1093 on 2026-12-16 at about 19:08 with dex 193 of 09:14Z in its
-`import/`, 16 workers; 1095 or 1096 is unpacked over its folder when the operator does it. The dex is expected done on Thursday
+`import/`, 16 workers; 1096 or 1097 is unpacked over its folder when the operator does it. The dex is expected done on Thursday
 evening, the listed laws on Friday (as told on the 16th at 19:45, before 1094's order).
 
 **Its second bundle, of 14:40Z** (2026-12-17), is read for `eb08` and the fault of 1096's part 3 alone.
 
-**1097** reads 194's next bundle, its dex or its list done: `python3 tools/study_194_reading.py <bundle>` (S1 to S7; a progress reading while any
+**1098** reads 194's next bundle, its dex or its list done: `python3 tools/study_194_reading.py <bundle>` (S1 to S7; a progress reading while any
 law is still going) and `tools/behaviour_reading.py read`. The dex first: S6 (a law that differs is looked at before
 anything else), up to which N its laws matched, and which laws S7 names as ended below 65,536, the start from empty not at
 rest among them (below). Then S1 said, its wrong starts named and looked at, and the classes read again on new seeds
@@ -33,20 +33,16 @@ short and no behaviour; `61db4dbc`, its degree still rising with N. **S5**'s fou
 to 3%; its other 413 were refused and never read. Tried and dropped: the growth of reach from 1,024 to 4,096 does not tell which
 dark start reads at 65,536. `tools/stopped_by_empty.py` names 19 laws for 195 so far.
 
-**Study 195** (the operator, 2026-12-17 10:44 and 14:47) runs on the rules of 1095 and 1096: its design sets
-`engine.any_start_climbs` and `engine.one_length_from: 1024`, with `limits.run_length_floor_from: 256`, and it
+**Study 195** (the operator, 2026-12-17 10:44, 14:47 and 16:35) runs on the rules of 1095 to 1097: its design sets
+`engine.any_start_climbs`, `engine.one_length_from: 1024` and `engine.no_longer_past_budget`, with `limits.run_length_floor_from: 256`, and it
 begins with the laws 194 stopped because their start from empty was not at rest (`python3 tools/stopped_by_empty.py
 <194's bundle> --json <file>`). 194 finishes under the rule it started with. What else 195 asks follows from 194's reading
 and is proposed to the operator before it is committed.
 
-**Proposed at 15:47 on 2026-12-17, waiting for the operator's word: a law can retire** (of `eb08`: "its almost as if we're missing a
-mechanism to remove a law from the dex? ... probably something to address in study 195 instead perhaps or?"). Nothing takes a law
-out: one that is in is run again by every study. `eb082bac` came in with 187 on a score of 1 read before only runs at rest counted;
-191 to 193 found no start of it at rest and carried it. The proposal: its record stays, it is not run again once every start at
-N=4,096 is empty, full or in pieces under half the graph, listed with its reason, one press brings it back; and no longer run is
-bought in the blind rule where the budget, not the length, ended every seed (193: 53 seeds tried, 1 at rest). Measured on 194's bundle of
-14:40Z: 50 of 632 laws of the dex read at 4,096 are so; 3 showed anything higher, each a larger piece from random; they took 22 of
-the 222 hours above 4,096. 1097 builds it if the answer is yes.
+**A law can be a record only** since 1097 (`docs/ARCHITECTURE.md`), by itself in every study that reads a dex in: of 194's dex of 14:47Z 139 laws are
+not run. 78 more laws of it have no start at rest at 4,096, most stopped at 64 to 1,024 because empty was not: they stay in, and
+`any_start_climbs` is what gives them another go. Within a study such a law still climbs: whether 195 stops it at 4,096 is the gate
+`nothing_read`'s share in its design (194 only notes it), to be proposed with the rest.
 
 **The landscape before and after a change of the rules** stands since 1096 (`docs/ARCHITECTURE.md`, "Did anything change in the
 landscape?"). For a new term or directed graphs what is left: the term itself, off at zero with the same random numbers

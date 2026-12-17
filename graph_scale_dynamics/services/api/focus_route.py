@@ -184,6 +184,9 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
             found = register.verify_again(repo, state)
             focus.save(repo, state)
             return {"ok": True, "did": do, "verify_again": found}
+    if do == "bring_back":
+        from graph_scale_dynamics.operations import retired
+        return {"ok": True, "did": do, **retired.pressed(repo, body.get("laws"), import_folder())}
     if do == "dex":
         root = folder_root()
         if root is None:
@@ -226,12 +229,16 @@ def classes_of(repo) -> dict | None:
 
 
 def law(repo, query: dict) -> dict:
-    from graph_scale_dynamics.operations import law_place
+    from graph_scale_dynamics.operations import dex_law as D
+    from graph_scale_dynamics.operations import law_place, retired
     given = str((query.get("law") or [""])[0]).strip()
     campaign = str((query.get("campaign") or [""])[0]).strip() or None
     if not given:
         raise ValueError("name the law: /api/focus/law?law=<id>&campaign=<campaign>")
-    return law_place.reading(repo, focus.load(repo), given, campaign)
+    state = focus.load(repo)
+    kept = retired.shown(state, D.marked(repo, import_folder())).get(given)
+    return dict(law_place.reading(repo, state, given, campaign),
+                **({"retired": {key: kept.get(key) for key in ("why", "again")}} if kept else {}))
 
 
 def dex_law(repo, query: dict) -> dict:

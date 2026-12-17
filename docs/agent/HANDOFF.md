@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1096
+# Handoff: the state of GSD at build 1097
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-16 11:26
 Amsterdam, by 193's bundle of 09:26Z and dex of 09:14Z, and what the operator showed of 194 that evening: study 193 on
@@ -7,6 +7,17 @@ is `docs/agent/NEXT_BUILD.md`).
 Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
+
+## At 1097, first
+
+- **What 1097 made** (`docs/build_notes/BUILD1097_NOTES.md`): one test for staying in the dex (`operations/retired.py`), made each time a dex is
+  written and each time one is read in: a law whose every start that came to N=4,096 ended empty, full or in pieces, on three seeds, with nothing
+  more read anywhere, is a record only. It is not run, stays in every later dex, and one press runs it again. 139 of the 1,060 laws of 194's dex
+  of 14:47Z, `eb08` among them.
+- **And**: where a design says `no_longer_past_budget`, no longer run is bought in the blind draw for seeds the budget ended; 194's does not,
+  195's will (the operator, 2026-12-17 16:35).
+- **What runs**: study 194 on the host; 1097 changes none of its decisions. Advised at 17:15: pause its campaign 4 (the dex, whose laws left at
+  65,536 say little that is new) so that the listed laws get every worker, then close it.
 
 ## At 1096, first
 
@@ -17,7 +28,6 @@ is fixed in the same build.
   (`decisions/one_length.py`); 194's does not, 195's will, from 1,024, with the floor from 256 (the operator, 2026-12-17 14:47).
 - **Two faults 194 meets, mended**: a run its floor took past x64 failed for good once it was stopped (one law so far; given
   back at the next start), and a seed that had ended hid its second run on its law's page.
-- **What runs**: study 194 on the host; 1096 changes none of its decisions.
 
 ## At 1095, first
 

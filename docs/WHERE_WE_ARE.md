@@ -1,4 +1,4 @@
-# Where we are, at build 1096
+# Where we are, at build 1097
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -69,14 +69,14 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
    step ending by itself (1082); 193's census and record (1083); what N=1,024 says (1084); healing by size and
    length, ten times longer (1085); 194 committed (1086), started in the sandbox (1088); the clean (1087); the paper's
    skeleton (1089); the handover (1090). **Made, 1091**: the law's page one
-   table, one seed a press. **Made, 1092**: 193 closed, 194 committed again. **Made, 1093**: 194 takes the dex in. **Made, 1094**: the dex one size at a time, its end on every page. **Made, 1095**: a dex read in shows every plot at once; every start counts the same, for 195. **Made, 1096**: did anything change in the landscape, answered from two dexes; one run length for every size of a law, for 195. **Next**
-   (`docs/agent/NEXT_BUILD.md`): 194 read whole (1097); then the rule armed, or what its wrong starts share. What 800 to 1048 made:
+   table, one seed a press. **Made, 1092**: 193 closed, 194 committed again. **Made, 1093**: 194 takes the dex in. **Made, 1094**: the dex one size at a time, its end on every page. **Made, 1095**: a dex read in shows every plot at once; every start counts the same, for 195. **Made, 1096**: did anything change in the landscape, answered from two dexes; one run length for every size of a law, for 195. **Made, 1097**: a law with nothing left to read stays in the dex as a record and is not run again. **Next**
+   (`docs/agent/NEXT_BUILD.md`): 194 read whole (1098); then the rule armed, or what its wrong starts share. What 800 to 1048 made:
    `docs/HISTORY.md`.
 
 ## The decision in front of you
 
-1. **Yours now**: unpack 1096 over 194's folder (its decisions stay; runs past x64 no longer fail when stopped; the Dex page compares its dex with 193's by itself); say whether a law of the dex may retire in 195 (asked on the 17th, after eb08); send 194's bundle when the dex is done.
-   **Answered** (17th, 10:44 and 14:47): from 195 a law goes on while any of its starts is at rest, and all its sizes get the longest run any of them needed; 194 finishes under its own rules.
+1. **Yours now**: unpack 1097 over 194's folder (its decisions stay; the dex it writes says which laws are records only); pause its campaign 4, the dex, so the listed laws get every worker; send its bundle and its dex when the list is done.
+   **Answered** (17th, 10:44, 14:47, 16:35 and 17:00): from 195 a law goes on while any of its starts is at rest, all its sizes get the longest run any of them needed, no longer run is bought where the budget ended the seeds, and a law with nothing left to read is a record only, by the same test at the door; 194 finishes under its own rules.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
 4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.

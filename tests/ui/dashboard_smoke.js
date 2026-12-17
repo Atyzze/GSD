@@ -4647,6 +4647,25 @@ check('1095: the Dex page lists every law of the dexes read in, each opening its
   laws.filterBy('name', '');
 });
 
+check('1097: the Dex page lists the laws kept as a record only, what each start ended as, and a press runs one or all of them again', () => {
+  const laws = sandbox.GSD_LAWS, html = () => getElementById('mapRetired').innerHTML, count = () => getElementById('mapRetiredCount').textContent;
+  const law = (id, name, starts, again) => ({ law: id.repeat(32), name, terms: ['edge_count'], words: null, at: 4096, read_to: 4096, here_to: null, zone: 1, class: null, ...(starts ? { retired: { starts, why: 'nothing left to read', again: again || null } } : {}) });
+  const eight = Object.fromEntries(['empty', 'given', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'].map((s) => [s, 'empty']));
+  laws.data = { campaign: '4', dex: ['dex_194'], retired: { said: 'their records stay in the dex', n: 4096, laws: 3 }, laws: [law('a1', 'S194-C4-G1'), law('b2', 'S194-C4-G2', eight),
+    law('c3', 'S187-C3-G7627', { empty: 'in pieces', given: 'full' }), law('d4', 'S194-C4-G4', eight, '2026-12-17T16:34:32Z')] };
+  laws.render();
+  for (const want of ['their records stay in the dex', '>run all 2 again<', 'at N=4,096', 'empty: every start', 'in pieces: empty; full: random', `data-map-do=bring_back data-map-law="${'c3'.repeat(32)}"`, 'to run again, asked ', 'data-admin-write']) {
+    if (!html().includes(want)) throw new Error(`the laws kept as a record only lack "${want}": ${html().slice(0, 2400)}`);
+  }
+  if (html().includes('S194-C4-G1<') || count() !== '(3 of 4)') throw new Error(`only the laws kept as a record only are listed and counted: ${count()}`);
+  const pressed = (attributes) => JSON.stringify(sandbox.GSD_MAP.bodyFor({ getAttribute: (key) => attributes[key] ?? null }));
+  if (pressed({ 'data-map-do': 'bring_back', 'data-map-law': 'c3' }) !== '{"do":"bring_back","laws":["c3"]}') throw new Error('a press names its law');
+  if (pressed({ 'data-map-do': 'bring_back' }) !== '{"do":"bring_back","laws":"all"}') throw new Error('the press for all of them names them all');
+  laws.data = { campaign: '4', dex: [], laws: [law('a1', 'S194-C4-G1')] };
+  laws.render();
+  if (!html().includes('no law is kept as a record only yet') || count() !== '') throw new Error('with none it says so');
+});
+
 check('1096: the Dex page says whether the landscape changed between two dexes, with the laws that moved, and how far a comparison under way is', () => {
   const land = sandbox.GSD_LANDSCAPE, law = 'c3'.repeat(32), html = () => getElementById('mapLandscape').innerHTML, said = () => getElementById('mapLandscapeSaid').textContent;
   land.data = { state: 'running', share: 0.4, left: 14.2, what: 'reading how each start ends', dexes: ['dex_193', 'dex_194'], before: 'dex_193', after: 'dex_194' };

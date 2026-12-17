@@ -348,6 +348,10 @@ function placeBlock(law,campaign,again=false){
       if(k.parked) classLine.append(el('span',{class:'dex-chip warn',title:k.parked},'parked')); }
     else classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
     box.append(classLine);
+    if(p.retired){ const r=p.retired, line=el('div',{class:'candidate-place-line',id:'lawRetired'},el('b',{},'kept as a record only '),el('span',{class:'muted'},`${r.why}, so no study runs it again${r.again?`; to run again, asked ${clockOf(r.again)}`:''}`)); box.append(line);
+      if(!r.again){ const b=el('button',{type:'button','data-admin-write':'',title:'its record stays as it is; it runs again from its starts, and is judged anew when its new reading is in'},'run again'); b.disabled=!p.focus;
+        b.onclick=async()=>{ b.disabled=true; try{ await post({do:'bring_back',laws:[law]}); PRESS_REFUSED.delete('retired'); load(); } catch(e){ PRESS_REFUSED.set('retired',pressSaid(e)); b.disabled=false; if(last) draw(last); } };
+        line.append(' ',b); const why=pressWhy('retired'); if(why) line.append(why); } }
     if(settled&&settled.anchors&&Object.keys(settled.anchors).length) box.append(el('div',{class:'candidate-place-line place-outcomes'},el('b',{},'outcomes '),
       Object.entries(settled.anchors).map(([s,a])=>el('span',{class:'dex-chip',title:a?`reads like the calibration table's ${a} lattice within the instrument's margin`:'reads like no calibration lattice'},`${s==='given'?'random':s==='tesseract'?'4D':s} ${settled.words[s]}${a?' '+a:''}`))));
     if((p.curves&&Object.keys(p.curves).length)||((p.starts||{}).curves||[]).length) box.append(startCurves(p.curves||{},p.control,(p.starts||{}).curves||[]));

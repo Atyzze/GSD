@@ -176,6 +176,11 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **A law with nothing left to read is a record only, by one test at the door of the dex and inside** (2026-12-17 16:35: "Yes", to "Shall I
+  build retiring laws and that budget rule in 1097, for study 195?"; 17:00: "though when retiring a law, one has to ask, how did it even
+  make it in in the first place, it shouldnt have ..."): built at 1097. Its record stays, it is not run again unless it is pressed. The budget rule: no
+  longer run where the budget ended the seeds, for 195. Asked at 16:41, "is there much use to letting study 194 continue as is?": for its listed
+  laws yes, for the rest of its dex hardly.
 * **One run length for every size of a law, and the landscape compared** (2026-12-17 14:47: "yes", to "Shall I build 1096 with this fix
   and the landscape comparison?"; the fix answers 14:37: "Are you saying theres still a problem with proper automatic
   thermalization?"; the comparison's shape was agreed at 13:10: "yes, you got the general gist/idea right", of two dexes in, the

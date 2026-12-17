@@ -10,7 +10,7 @@ def _laws_of(rows) -> set[str]:
 
 
 def verified_laws(full: dict, state: dict | None, checks: dict[str, dict]) -> set[str]:
-    from graph_scale_dynamics.operations import dex, register
+    from graph_scale_dynamics.operations import dex, register, retired
     held = dex.registered(full)
     out = {str(law) for zone in held.get("zones") or [] if (zone.get("verified") or {}).get("here")
            for law in zone.get("laws") or {}}
@@ -18,6 +18,7 @@ def verified_laws(full: dict, state: dict | None, checks: dict[str, dict]) -> se
     out |= {str(law) for law, found in (((state or {}).get("dex_check") or {}).get("laws") or {}).items()
             if isinstance(found, dict) and found.get("verdict") == "confirmed"}
     out |= {str(law) for law, check in (checks or {}).items() if register.counter_agreement(check)}
+    out |= set(retired.here(state))
     return out
 
 

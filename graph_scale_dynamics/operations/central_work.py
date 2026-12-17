@@ -184,7 +184,7 @@ def settled_by_the_push(state: dict, waits: list[dict]) -> tuple[list[dict], lis
 
 
 def push_owed(repo, state: dict, waits: list[dict], needs: list[dict], held_back: list[dict], camp: str | None) -> list[str]:
-    from graph_scale_dynamics.operations import focus, push
+    from graph_scale_dynamics.operations import focus, push, retired
     top = max((max(int(n) for n in need.get("sizes") or [0]) for need in needs), default=0)
     if not top:
         return []
@@ -196,8 +196,9 @@ def push_owed(repo, state: dict, waits: list[dict], needs: list[dict], held_back
     for law, by in asked_for:
         wanted.setdefault(law, by)
     out = []
+    kept = retired.here(state)
     for law, by in wanted.items():
-        if law in listed or law in pushed:
+        if law in listed or law in pushed or law in kept:
             continue
         home = home_of(repo, law, besides=[camp])
         if home is None:

@@ -28,7 +28,7 @@ HELD_STATE = "DONE"
 CENTRE, CENTRAL, MEMBER = "centre", "central", "member"
 GROUPED, CARRIED_ZONE, REGION, ALONE = "this folder's grouping", "the register read in", "its mapped region", "alone"
 LAW_KEPT = ("spec", "codes", "seen", "verified", "claim", "fingerprint", "conditions", "scores", "score", "rank",
-            "sizes", "trail", "classes")
+            "sizes", "trail", "classes", "retired", "brought_back")
 READING_ADDED = ("zone", "here", "hosts", "seed_list", "starts", "chains", "summary", "cut_short")
 
 
@@ -226,10 +226,10 @@ def carried_verdict(bundle: dict, law: str) -> dict:
 
 
 def one_of_each(state: dict) -> dict[str, int]:
-    from graph_scale_dynamics.operations import dex_check, dex_groups
+    from graph_scale_dynamics.operations import dex_check, dex_groups, retired
     from graph_scale_dynamics.operations import zone_choice as Z
     judged = ((state.get(dex_check.STATE) or {}).get("laws") or {})
-    cannot = dex_check.cannot(state)
+    cannot = {**dex_check.cannot(state), **retired.here(state)}
     out: dict[str, int] = {}
     for zone in (state.get(dex_groups.STATE) or {}).get("zones") or []:
         ours = [str(law) for law in zone.get("laws") or []]

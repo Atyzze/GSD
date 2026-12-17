@@ -549,8 +549,9 @@ def choose(repo, state: dict, without: set[str] | None = None) -> dict:
     radius = float(state["plan"]["neighbourhood"]["confirm_radius"])
     known, held, off = _codes(state), controls(), study_seed.let_go(state)
     resting = dex_groups.parked(state)
-    from graph_scale_dynamics.operations import register
-    without = set(without or ()) | set(resting) | register.central_laws(state) | set(cannot_run(repo, state))
+    from graph_scale_dynamics.operations import register, retired
+    without = (set(without or ()) | set(resting) | register.central_laws(state) | set(cannot_run(repo, state))
+               | set(retired.here(state)))
     laws = {}
     for law, check in ((state.get(STATE) or {}).get("laws") or {}).items():
         if law in off or law in (without or ()):

@@ -370,6 +370,7 @@ def ranked(laws: dict[str, dict], science: str | None) -> list[str]:
 
 def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) -> dict:
     from graph_scale_dynamics.operations import law_code as LC
+    from graph_scale_dynamics.operations import retired
     sha = science.get("sha256")
     laws: dict[str, dict] = {}
     chains: dict[tuple, dict] = {}
@@ -404,6 +405,8 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
             for check in entry.get("verified") or []:
                 if check not in held["verified"]:
                     held["verified"].append(check)
+            if isinstance(entry.get(retired.BACK), dict):
+                held[retired.BACK] = entry[retired.BACK]
             for one in entry.get("classes") or []:
                 if isinstance(one, dict) and one not in held.setdefault("classes", []):
                     held["classes"].append(dict(one))
@@ -556,6 +559,7 @@ def document(dex: dict) -> dict:
                   fingerprints=sum(1 for e in laws if e.get("fingerprint")),
                   conditions=sum(1 for e in laws if e.get("conditions")),
                   made=sum(1 for e in laws if ((e.get("scores") or {}).get("makes") or {}).get("score")),
+                  retired=sum(1 for e in laws if e.get("retired")),
                   hosts=len(dex.get("hosts") or {}), outcomes=int(found.get("outcomes") or 0),
                   classes=int(found.get("classes") or 0))
     kept = {key: value for key, value in dex.items()
@@ -752,7 +756,7 @@ def converted(path, folder: Path, *, contract: str, table: bytes | None = None) 
 
 def seeding(part: dict) -> dict:
     from graph_scale_dynamics.operations import law_code as LC
-    from graph_scale_dynamics.operations import register
+    from graph_scale_dynamics.operations import register, retired
     sha = (part.get("science") or {}).get("sha256")
     order = ranked(part["laws"], sha)
     specs = {law: part["laws"][law]["spec"] for law in order}
@@ -778,6 +782,7 @@ def seeding(part: dict) -> dict:
             **({"hand_fed": True} if part.get("hand_fed") else {}),
             "recorded": [law for law in order if register.has_reading(part["laws"][law])],
             "one_seed": [law for law in order if register.one_seed(part["laws"][law])],
+            "retired": retired.of_part(part),
             "prior_laws": list(part.get("prior_laws") or []), "prior": part.get("prior"),
             "sha256": dex_sha256({"laws": list(part["laws"].values())})}
 
@@ -1123,8 +1128,9 @@ def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: 
                       "central": {key: central.get(key) for key in ("contract", "said", "classes", "laws", "at")
                                   if central.get(key) is not None} or None}
     from graph_scale_dynamics.observability import schemes as S
-    from graph_scale_dynamics.operations import names
+    from graph_scale_dynamics.operations import names, retired
     dex[names.KEY] = names.load(repo)
+    dex["changes"]["words"] = [*dex["changes"]["words"], *retired.words(retired.mark(dex, state), parts)]
     with_trails(dex)
     with_decisions(dex, state)
     dex["register"] = register.of(dex, state, dex.get("zones_read_in"))

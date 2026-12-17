@@ -315,6 +315,9 @@ law above a line; R1 and R6 fail; G2 fails on one law in 175; healing's restorin
 after it: the heal step finishing by itself (1082), 193 closed (1083), what N=1,024 says (1084), healing as a
 finite-size reading (1085), 194 committed (1086), the clean (1087), 194 started (1088), the paper's skeleton (1089),
 the handover (1090).
+**Made, 1097: a law can leave the running**: one test, at every write and every reading in of a dex, keeps a law with nothing left to
+read as a record only (139 of the 1,060 laws of 194's dex of 14:47Z); one press runs it again. And for 195 no longer run is bought where
+the budget ended the seeds (75 so in 193 and 194, none read).
 **Made, 1096: did anything change in the landscape?** answered from two dexes, on the Dex page by itself and at a prompt; and one run
 length for every size of a law, where a study's design asks (195). Its first reading, 193 against 194: nothing changed at runs of
 like length, and ten laws read as dark at 65,536 by studies 190 to 192 are lines once run as long as the rule asks now.

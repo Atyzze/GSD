@@ -162,7 +162,7 @@ def _seeds(row: dict) -> int:
     return len(row.get("seed_list") or []) or int(row.get("seeds") or 0)
 
 
-def readings_of(rows: list[dict], spec: dict | None, others: list[dict] = (), ran: dict | None = None, filled=()) -> list[dict]:
+def readings_of(rows: list[dict], spec: dict | None, others: list[dict] = (), ran: dict | None = None, filled=(), only=None) -> list[dict]:
     from graph_scale_dynamics.observability import conditions
     from graph_scale_dynamics.research import behaviours
     by_source: dict[tuple, dict[int, dict]] = collections.defaultdict(dict)
@@ -176,6 +176,8 @@ def readings_of(rows: list[dict], spec: dict | None, others: list[dict] = (), ra
     out = []
     for source, sizes in by_source.items():
         for n, row in sizes.items():
+            if only is not None and not only(n):
+                continue
             below = {size: sizes[size]["per_start"] if size in sizes else best[size] for size in {*sizes, *best} if size < n}
             words = dict(behaviours.words({**below, n: row["per_start"]}, spec).get(n) or {})
             words = {start: word for start, word in words.items() if word != behaviours.UNREAD}

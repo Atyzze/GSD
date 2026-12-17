@@ -77,6 +77,10 @@ And:
   no time left could be read and no delay seen. One size at a time gives the same runs and a size that ends.
 * **A size hidden says whose fault it is** (1094): one start not at rest on one seed hid all eight on the law's page while the
   engine let seven go on; the page and the engine read the same rule now.
+* **What is let in is judged at the door** (1097): the dex took a law in on a score or on a place in a list and never looked at it again, so 139 of
+  1,060 laws had nothing left to read and were due to run in every study. A list that is run again needs one test for staying, made at every write.
+* **A count on one study's rows is said so** (1097): 38 laws to retire, counted on 194 alone, were 32 once 191 to 193 were read beside it: six had kept
+  a lattice there.
 * **Two readings are compared at like length or not at all** (1096): dex 193 against dex 194, under the same rules, seemed to say 11 of 80
   laws had moved at N=65,536. Ten of them had run 2 to 32 times shorter before; at like
   length 1 of 43 moved. Anything that compares two studies leaves out what one of them ran twice as long, and says how many.
