@@ -860,12 +860,14 @@ bundle's blind draw, its classes and a dex's, leaving out every law either holds
 
 ## tools/study_194_reading.py
 
-Study 194's five bars (`study_194_criterion.json`, committed again at 1092) on its bundle: how many of its listed laws
-are read at 65,536, ended below it and why, or still going (a progress reading while any is); **S1** the skip rule
+Study 194's seven bars (`study_194_criterion.json`, committed a third time at 1093) on its bundle: how many of the listed
+laws and of the dex's are read at 65,536, ended below it and why, or still going (a progress reading while any is); **S1** the skip rule
 (`research/behaviours.py`, the sharp rule from 1,024 and 4,096: at most 1 in 100 of its calls wrong, at least a quarter
-of the hours at 65,536 spared), by the part of the list too, every wrong call named; **S2** the same rule without its two
+of the hours at 65,536 spared) on the listed laws and the dex's laws not read at 65,536 before, by part too, every wrong
+call named; **S2** the same rule without its two
 checks, scored; **S3** no word outside the six; **S4** the classes read again on new seeds, scored; **S5** the floor by its
-order (`tools/study_193_reading.py`'s split).
+order (`tools/study_193_reading.py`'s split); **S6** no law of the dex differing from its record on a chain of one seed and
+one length, with the laws by the largest size that matched; **S7** at least 3 in 4 of the dex's laws read at 65,536 here.
 
     python3 tools/study_194_reading.py <bundle folder | .tar.zst> [--json <file>]
 

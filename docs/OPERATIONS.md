@@ -848,14 +848,20 @@ and every merge, is now the dex of each start (contract 4); a dex of an older co
 `tools/dex.py convert --to 4` converts one by hand. Study 191 is stopped on the operator's word of 21:16, its
 folder kept.
 
-**Study 194, the list of behaviours and the skip rule** (committed again at 1092): in a new folder on 1092 or later,
-`uv run python main.py run --allow-host <host> --study 194`, its `import/` left empty. 193 may be stopped first (its
-folder kept). It runs the 429 laws its design lists (`study_194_laws.json`) from their eight starts on three new seeds to
-N=65,536, every gate recording and none holding, and nothing else: no blind draw, no zone, no push and no healing by
-itself; a press on a law's page runs first. The Dex page shows what the starts became, size by size, the skip rule's wrong
-calls and the classes. Priced from 193's own runs, about 195 worker hours. `python3 tools/study_194_reading.py <bundle>`
-reads S1 to S5, committed before any start; a bundle is enough, at any time, and it is judged once every law is read at
-65,536 or has ended.
+**Study 194, the dex run again, the list of behaviours and the skip rule** (committed a third time at 1093): in a new
+folder on 1093 or later, with 193's last dex (`dex_193_2026-12-16T09-14-54Z.tar.zst`) alone in its `import/` before the
+first start: `uv run python main.py run --allow-host <host> --study 194`. 193 may be stopped first (its folder kept). Every
+one of the dex's 710 laws runs again on its record's own seeds to N=65,536 under the run-length floor and is compared with
+its record chain by chain; beside them, on the workers they leave free, the 350 laws the design lists
+(`study_194_laws.json`) on three new seeds. Every gate records and none holds, each start climbs on its own certified
+seeds, and nothing else runs: no blind draw, no zone, no push and no healing by itself; a press on a law's page runs first.
+The Dex page's strip is the import, the re-run and a step a size; under it what the starts became, the skip rule's wrong
+calls and the classes; the check's card says up to which N the laws' chains matched. A law of the dex read in stays out of
+the dexes this folder writes until it is compared, which is once it has read 65,536 or ended, so a dex written on the way
+holds few of them: keep 193's. Priced from 193's own runs: about 450 worker hours for the dex, 160 to 270 for the list
+(193 took 625).
+`python3 tools/study_194_reading.py <bundle>` reads S1 to S7, committed before any start; a bundle is enough, at any time,
+and it is judged once every law is read at 65,536 or has ended.
 
 **Study 193, 192's draw at a run length that does not fall** (1066, committed again at 1071 and a third time at
 1072, `docs/agent/STUDY_193_DESIGN.md`). Start it on 1072 or later, in a new folder, with 192's newest dex

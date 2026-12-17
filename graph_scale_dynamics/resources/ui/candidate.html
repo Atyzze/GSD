@@ -914,7 +914,7 @@ function tcAcross(rungs,q,names,dex=null){
   theirs.forEach(l=>{ const ci=TC_CHAINS.indexOf(l.ch), dx=TC_CHAINS.length>2?(ci-(TC_CHAINS.length-1)/2)*2.5:(ci?2.5:-2.5), who=names[l.ch.key]||l.ch.key;
     s+=`<g class="tc-dex" data-start="${tcEsc(l.ch.key)}">`;
     if(l.pts.length>1) s+=`<polyline class="dex-line" data-start="${tcEsc(l.ch.key)}" data-here="0" points="${l.pts.map(p=>`${(X(p.n)+dx).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${l.ch.color};stroke-width:1.3;opacity:.8;stroke-dasharray:1 4;stroke-linecap:round"/>`;
-    l.pts.forEach(p=>{ const x=X(p.n)+dx, value=tcFmt(p.y,q.digits||3)+(+p.se>0?' ± '+tcFmt(p.se,q.digits||3):''), from=`the dex: ${dexSourceName(p.g)}, ${p.seeds} seed${p.seeds===1?'':'s'}`;
+    l.pts.forEach(p=>{ const x=X(p.n)+dx, value=tcFmt(p.y,q.digits||3)+(+p.se>0?' ± '+tcFmt(p.se,q.digits||3):''), from=`the dex: ${dexSourceName(p.g)}, ${p.seeds} seed${p.seeds===1?'':'s'}${p.cut?', its run cut short of a smaller size\u2019s':''}`;
       s+=`<g class="tc-dex-dot">${tcMarker(l.ch.mark,x,Y(p.y),l.ch.color,true,3)}<title>${tcEsc(who)}, N=${tcNFull(p.n)}: ${tcEsc(value)} (${tcEsc(from)}; not verified here)</title></g>`;
       tips.push({x,y:Y(p.y),color:l.ch.color,chain:l.ch.key,n:p.n,value,head:who,lines:[`N=${tcNFull(p.n)}: ${value}`,from,'not verified here']}); });
     s+='</g>'; });
@@ -2047,7 +2047,7 @@ function dexSeries(sources,start,key,top,here){
   const best=new Map();
   sources.filter(g=>!!g.here===here).forEach(g=>(g.rows||[]).forEach(r=>{ const v=dexStartValue(r,start,key,top);
     if(!v||v[0]===null||v[0]===undefined||!isFinite(+v[0])||!(+r.n>0)) return;
-    const was=best.get(+r.n); if(!was||(+r.seeds||0)>was.seeds) best.set(+r.n,{n:+r.n,y:+v[0],se:v[1],seeds:+r.seeds||0,g}); }));
+    const was=best.get(+r.n); if(!was||(+r.seeds||0)>was.seeds) best.set(+r.n,{n:+r.n,y:+v[0],se:v[1],seeds:+r.seeds||0,g,cut:!!r.cut_short}); }));
   return [...best.values()].sort((a,b)=>a.n-b.n); }
 function dexChart(key,label,about,top,sources,starts){
   const W=360,H=220,L=50,R=12,T=26,B=30;
@@ -2098,6 +2098,8 @@ function renderDexReadings(host,p,asked,{charts=true}={}){
   host.append(el('p',{class:'muted dex-law-reach'},`the dex\u2019s readings to N=${placeNumber(deepest(theirs)||null)}${mine.length?`, this folder\u2019s own seeds to N=${placeNumber(deepest(mine))} beside them`:', none of this folder\u2019s own yet'}: ${charts?'a line a start over N, this folder solid, the dex dashed and hollow, not verified here':'drawn in the plots above, this folder solid, the dex dotted and hollow, not verified here'}`));
   if(p.starts_to_n&&p.to_n&&+p.to_n>+p.starts_to_n) host.append(el('p',{class:'muted dex-starts-reach'},`each start is read to N=${placeNumber(p.starts_to_n)}; above it, to N=${placeNumber(p.to_n)}, the dex holds the chain from empty alone, and each start is read there once it is run again here`));
   else if(!p.starts_to_n) host.append(el('p',{class:'muted dex-starts-reach'},`the dex holds the chain from empty alone for this law: each start is read once it is run again here`));
+  const cut=[...new Set(theirs.flatMap(g=>(g.rows||[]).filter(r=>r.cut_short).map(r=>+r.n)))].sort((a,b)=>a-b);
+  if(cut.length) host.append(el('p',{class:'warn dex-law-cut'},`at N=${cut.map(placeNumber).join(', ')} the dex\u2019s run was shorter than the same start needed at a smaller size, so a start there may not have come to rest: its own run here takes its place`));
   const key=el('div',{class:'tc-key dex-key'},...starts.map((s,i)=>{ const st=dexStyle(s,i); return el('span',{class:'tc-key-item','data-start':s},el('span',{class:'tc-swatch',style:`border-top:2px solid ${st.color}`}),DEX_CALLED[s]||s); }),
     el('span',{class:'tc-key-item'},el('span',{class:'tc-swatch',style:'border-top:2px solid var(--text)'}),'this folder'),
     el('span',{class:'tc-key-item'},el('span',{class:'tc-swatch',style:'border-top:2px dashed var(--muted)'}),'the dex, not verified here'));
@@ -2112,7 +2114,7 @@ function renderDexReadings(host,p,asked,{charts=true}={}){
       ...DEX_VALUES.map(([key,label,about])=>el('th',{title:about},label)),el('th',{title:'the starts its chains ran from'},'starts'))));
     const body=el('tbody',{});
     g.rows.forEach(r=>body.append(el('tr',{class:r.n===asked?'dex-asked':'','data-dex-n':String(r.n),id:`dex-${slug}-${r.n}`},
-      el('td',{},placeNumber(r.n)),el('td',{title:`${r.chains} chains`},String(r.seeds)),
+      el('td',r.cut_short?{title:'its run was shorter, in moves a node, than the same start needed at a smaller size: it may not have come to rest'}:{},placeNumber(r.n),r.cut_short?el('small',{class:'warn dex-cut-short'},' cut short'):null),el('td',{title:`${r.chains} chains`},String(r.seeds)),
       ...DEX_VALUES.map(([key])=>el('td',{},dexValue(r,key))),el('td',{class:'muted'},String((r.starts||[]).length)))));
     t.append(body); host.append(t); }); }
 function dexPane(host,law,relabel){

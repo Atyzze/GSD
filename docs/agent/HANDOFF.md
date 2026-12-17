@@ -1,21 +1,29 @@
-# Handoff: the state of GSD at build 1092
+# Handoff: the state of GSD at build 1093
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-16 11:26
 Amsterdam, by 193's bundle of 09:26Z and dex of 09:14Z: study 193 on 1090, closed at 1092 at the operator's word and free
-to be stopped; 194 committed again and waiting to be started in a new folder; what follows is `docs/agent/NEXT_BUILD.md`).
+to be stopped; 194 committed a third time at 1093 and waiting to be started in a new folder; what follows is
+`docs/agent/NEXT_BUILD.md`).
 Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## At 1092, first
+## At 1093, first
 
 - **What runs**: study 193 on 1090, closed: nothing more is read from it. Its last dex (2026-12-16 09:14Z) reads every
   class as its pinned record does, no law new and no word moved.
-- **What waits**: 194 on 1092 in a new folder, `import/` empty (`docs/OPERATIONS.md`, "Study 194").
+- **What waits**: 194 on 1093 in a new folder, that dex alone in its `import/` (`docs/OPERATIONS.md`, "Study 194"). Not on
+  1092, whose 194 refuses a dex.
+- **What 1093 made** (`docs/build_notes/BUILD1093_NOTES.md`): 194 runs every law of dex 193 again to 65,536 on its
+  record's seeds, each start on its own certified seeds, and compares them; a confirmed law says up to which N; a reading
+  cut short gives way to the folder's own; S6 and S7.
+- **What waits on the operator**: stopping 193, starting 194, sending its bundle.
+
+## At 1092, first
+
 - **What 1092 made** (`docs/build_notes/BUILD1092_NOTES.md`): 194 as a list of 429 laws with no gate holding and a focus
   that starts nothing by itself; the skip rule with its two checks, its criterion S1 to S5; the list of behaviours live on
   the Dex page; the law page's table N, seeds, the starts, progress.
-- **What waits on the operator**: stopping 193, starting 194, sending its bundle.
 
 ## At 1091, first
 

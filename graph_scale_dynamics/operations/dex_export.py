@@ -121,6 +121,11 @@ def words(found: dict | None) -> list[str]:
                    f"{under['seeds_at_least']} seeds left out ({under.get('imported') or 0} read in, "
                    f"{under.get('here') or 0} run here): their chains kept, each reading in the dex or bundle it "
                    "came from")
+    cut = found.get("cut_short") or {}
+    if cut.get("replaced") or cut.get("marked"):
+        out.append(f"{cut['replaced']} reading{'' if cut['replaced'] == 1 else 's'} read in from runs cut short of a smaller "
+                   f"size's run left out for this folder's own at the same size, {cut['marked']} kept and marked, not run "
+                   "here yet")
     if found.get("differ_count"):
         out.append(f"{found['differ_count']} law{'' if found['differ_count'] == 1 else 's'} read here apart from "
                    f"the record: this folder's reading written, the record's held back")

@@ -1,17 +1,17 @@
 {
  "contract": "gsd-study-design-1",
  "study": "194",
- "name": "study 194, the list of behaviours and the skip rule, on build 1092: 429 laws the design lists, each run from its eight starts on three new seeds to N=65,536 under the floor, every gate recording and none holding; the focus takes no zone, pushes no law and reads no central law (focus_plan.search.by_hand)",
- "question": "What does a start of a law become, and can it be said before the large sizes run? Study 194 lists what every start of its laws becomes from N=64 to 65,536, and judges, on laws no rule was found or checked on, whether the word a start has at 1,024 and 4,096 is its word at 65,536 (the operator, 2026-12-16 10:36: \"to optimally classify/index/identify all the observed behavior and to see if we can find anything reliable to help predict higher N behavior faster/earlier\").",
+ "name": "study 194, the list of behaviours, the dex run again and the skip rule, on build 1093: every law of dex_193_2026-12-16T09-14-54Z run again on its record's own seeds to N=65,536 and compared with it, beside the 350 laws the design lists on three new seeds, all from their eight starts under the floor, every gate recording and none holding, each start climbing on its own certified seeds; the focus takes no zone, pushes no law and reads no central law (focus_plan.search.by_hand)",
+ "question": "What does a start of a law become, and can it be said before the large sizes run? Study 194 runs the whole dex again and lists what every start of its laws and of the listed laws becomes from N=64 to 65,536, and judges, on laws no rule was found or checked on, whether the word a start has at 1,024 and 4,096 is its word at 65,536 (the operator, 2026-12-16 10:36: \"to optimally classify/index/identify all the observed behavior and to see if we can find anything reliable to help predict higher N behavior faster/earlier\"; 15:15: \"dont we want to fix the dex and test importing/verifying it again in study 194?\").",
  "decided": {
   "why_now": "the operator, 2026-12-16 10:36: \"I think it's time to abandon study 193\", and 12:18, to the proposal of 1091's reply (193 closed on its dex of 2026-12-16T09:14:54Z; 194 the list of behaviours and a fair test of the skip rule, no healing, no automatic push past 65,536, the rule fixed before it runs): \"yes\".",
-  "laws": "200 drawn by hash from 193's blind draw of 10,000; at most three of each of the classes of eight words that draw read at 1,024 (150); at most three of each class the dex's laws read at 4,096 (79); none of the 309 laws read at 65,536 in 193 or in what it imported (study_194_laws.json, tools/behaviour_reading.py choose).",
-  "seeds": "three a size, 18 to 20, which no study has used: a class seen once at 1,024 is read again on new seeds.",
-  "gates": "every gate records its verdict and holds no law (gate_shares at 1 from the first size that acts); each start climbs on its own certified seeds, as in the blind draw (group A).",
+  "laws": "200 drawn by hash from 193's blind draw of 10,000 and at most three of each of the classes of eight words that draw read at 1,024 (150), none of them a law of the dex; and every law of the dex (710), 488 of them read at 65,536 by neither 193 nor what it imported (study_194_laws.json, tools/behaviour_reading.py choose).",
+  "seeds": "the list: three a size, 18 to 20, which no study has used. The dex's laws: the seeds their record ran them on, size by size, so a chain here meets the record's chain.",
+  "gates": "every gate records its verdict and holds no law (gate_shares at 1 from the first size that acts); each start climbs on its own certified seeds, as in the blind draw (group A), the dex's laws too: in 193's check of dex 192 one start not at rest refused the size for all eight and stopped 272 of 321 laws, 240 of them at N=64 or 256. A start whose seeds are not all certified still has no reading there (the operator, 2026-12-08 10:16).",
   "healing": "none: it took 140 of 193's 625 worker hours and says nothing of larger sizes (build 1091's notes).",
   "push": "none by itself: no class push, no scout, no lucky hit pushed on; a press on a law's page runs first, as ever.",
-  "dex": "none read in: the import folder stays empty; the laws of the list are the laws of the dex this study writes.",
-  "when": "committed at 1092, started in the sandbox the same build, on the host when the operator starts it; 193 may be stopped first."
+  "dex": "dex_193_2026-12-16T09-14-54Z.tar.zst read in from the import folder, every law run again (focus_plan.search.check), none taken as recorded. 1092 had left it out; the operator, 2026-12-16 15:15: \"but dont we want to fix the dex and test importing/verifying it again in study 194? why are we not using the dex?\". Where this folder has read a law at a size itself, a reading read in whose run was cut short of a smaller size's gives way to it; elsewhere it is kept and marked (dex_readings.floor_from).",
+  "when": "committed at 1093, started in the sandbox the same build on laws of that dex, on the host when the operator starts it; 193 may be stopped first."
  },
  "axes": {
   "zero_temperature": "drawn",
@@ -57,7 +57,7 @@
   ],
   "first_seed": 18
  },
- "law_budget": 429,
+ "law_budget": 350,
  "starts": [
   {
    "name": "random",
@@ -220,7 +220,7 @@
  "focus": true,
  "campaigns": [
   {
-   "label": "the 429 laws of the list, each to N=65,536",
+   "label": "the 350 laws of the list, each to N=65,536",
    "kind": "listed",
    "group": "A",
    "draw_engine": {
@@ -316,7 +316,8 @@
   }
  ],
  "dex_readings": {
-  "seeds_at_least": 3
+  "seeds_at_least": 3,
+  "floor_from": 1024
  },
  "focus_plan": {
   "search": {
@@ -325,12 +326,110 @@
    "edges": false,
    "second_n": 16384,
    "second_seeds": 3,
-   "known_first": []
+   "known_first": [],
+   "check": "every law"
   }
  },
  "listed": {
   "source": "graph_scale_dynamics/resources/readings/study_194_laws.json",
-  "laws": 429,
-  "laws_sha256": "bada828491a596063bb5c564a9675f16a208ce5f3acc2983239cf28a2df0ced8"
+  "laws": 350,
+  "laws_sha256": "3430333802f376ab4fc2539cda312bafeaf252787d08192eb6a7cac0caa19f7b"
+ },
+ "dex": {
+  "label": "the 710 laws of dex_193_2026-12-16T09-14-54Z, each run again on its record's own seeds to N=65,536",
+  "kind": "seed",
+  "group": "A",
+  "draw_engine": {
+   "gate_from": [],
+   "gate_shares": [
+    [
+     "cut",
+     1.0
+    ],
+    [
+     "disconnected",
+     1.0
+    ],
+    [
+     "empty",
+     1.0
+    ],
+    [
+     "kept_shape",
+     1.0
+    ],
+    [
+     "no_finite_dimension",
+     1.0
+    ],
+    [
+     "no_giant_component",
+     1.0
+    ],
+    [
+     "no_plateau",
+     1.0
+    ],
+    [
+     "no_reading",
+     1.0
+    ],
+    [
+     "no_second_rung",
+     1.0
+    ],
+    [
+     "no_steady_chain",
+     1.0
+    ],
+    [
+     "not_promising",
+     1.0
+    ],
+    [
+     "nothing_read",
+     1.0
+    ],
+    [
+     "reading_lost",
+     1.0
+    ],
+    [
+     "repeats_a_known_result",
+     1.0
+    ],
+    [
+     "starts_alike",
+     1.0
+    ],
+    [
+     "starts_apart_by_history",
+     1.0
+    ],
+    [
+     "starts_apart_twice",
+     1.0
+    ],
+    [
+     "starts_shape_unread",
+     1.0
+    ],
+    [
+     "too_dense",
+     1.0
+    ],
+    [
+     "unsettled",
+     1.0
+    ],
+    [
+     "unsettled_twice",
+     1.0
+    ]
+   ],
+   "let_through_once": false
+  },
+  "verified_first": true,
+  "verify_to": 65536
  }
 }

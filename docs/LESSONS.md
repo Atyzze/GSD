@@ -70,6 +70,10 @@ And:
 * **A rule's wrong calls are read before the rule is frozen** (1092): 19 of the 24 starts the skip rule got wrong were lines,
   16 of them on three laws at a mean degree near 2.02 whose reach grew less than twice between 1,024 and 4,096: rings with
   shortcuts. One check on the reach took the wrong calls from 24 to 4; on imported laws it was never shown, from 71 to 30.
+* **What a study leaves out is asked, not decided alone** (1093): 1092's design for 194 left the dex out to keep the new
+  study from getting stuck, said so in one clause and asked nothing; the operator wanted the dex mended and tested again.
+* **"Confirmed" says up to where** (1093): 418 laws of dex 193 stood as confirmed, 181 of them on N=64 alone, since one
+  start not at rest had refused the size for all eight and stopped 272 of the 321 laws run again.
 * **A claim read on the laws that lasted is said of those laws** (1091): "every line-maker prefers degree 2" was read on
   the dex; over all blind laws more than half do not, and fade.
 

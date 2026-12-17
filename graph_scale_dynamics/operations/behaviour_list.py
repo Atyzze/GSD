@@ -11,8 +11,9 @@ FLAG = "behaviour_list"
 EVERY_SECONDS = 120.0
 SHOWN = 60
 NOT_BEGUN, UNDER_WAY, DONE = "not begun", "under way", "done"
-WHAT = ("the laws of the design's list read at N={n:,} on its seeds; a law ended below this size, its seeds not certified or "
-        "past their budget, is counted as ended and not as read")
+WHAT = ("the laws of the design's list and of the dex read in, read here at N={n:,}; a law ended below this size, its seeds "
+        "not certified or past their budget, is counted as ended and not as read")
+LIST, DEX = "the list", "the dex"
 _LAST: dict[str, float] = {}
 
 
@@ -32,6 +33,30 @@ def laws_of(design: dict, tree=None) -> list[dict]:
     from graph_scale_dynamics.operations import study_design as SD
     root = PROJECT_ROOT if tree is None else tree
     return SD.listed_laws(SD.design_for(root, str(design["study"])), root)
+
+
+def new_in_the_dex(design: dict, tree=None) -> set[str] | None:
+    from graph_scale_dynamics import PROJECT_ROOT
+    from graph_scale_dynamics.operations import study_design as SD
+    from graph_scale_dynamics.resources import committed
+    root = PROJECT_ROOT if tree is None else tree
+    source = SD.design_for(root, str(design["study"]))[SD.LISTED]["source"]
+    dex = json.loads(committed.resolve(source, root).read_text(encoding="utf-8")).get("dex")
+    return None if dex is None else {str(law) for law in dex["not_read_at_65536"]}
+
+
+def dex_laws(repo) -> tuple[str | None, dict[str, dict]]:
+    from graph_scale_dynamics.operations import focus, study_seed
+    state = focus.load(repo)
+    home = study_seed.campaign_of(state)
+    if home is None:
+        return None, {}
+    gone = study_seed.let_go(state)
+    out = {}
+    for row in repo.candidates(str(home)):
+        if str(row["candidate_id"]) not in gone and row.get("spec"):
+            out[str(row["candidate_id"])] = row["spec"]
+    return str(home), out
 
 
 def ended_of(repo, campaign_id: str) -> dict[str, str]:
@@ -66,21 +91,36 @@ def compute(repo, *, tree=None) -> dict | None:
     home: dict[str, str] = {}
     ended: dict[str, str] = {}
     found = campaigns(repo)
+    read = list(found)
     for campaign_id, design in found.items():
         for law in laws_of(design, tree):
             specs[law["candidate_id"]], home[law["candidate_id"]] = law["spec"], campaign_id
         ended.update(ended_of(repo, campaign_id))
     if not specs:
         return None
-    by_law = B.deepest_rows(T.rung_rows(repo, list(found)), keep=lambda row: str(row.get("candidate_id")) in specs)
+    of = {LIST: sorted(specs), DEX: []}
+    judged_on = set(specs)
+    dex_home, taken_in = dex_laws(repo)
+    if dex_home is not None:
+        read.append(dex_home)
+        of[DEX] = sorted(law for law in taken_in if law not in specs)
+        new = new_in_the_dex(next(iter(found.values())), tree)
+        judged_on |= set(of[DEX]) if new is None else set(of[DEX]) & new
+        ended.update({law: why for law, why in ended_of(repo, dex_home).items() if law in taken_in})
+        for law in of[DEX]:
+            specs[law], home[law] = taken_in[law], dex_home
+    by_law = B.deepest_rows(T.rung_rows(repo, read), keep=lambda row: home.get(str(row.get("candidate_id"))) == str(row.get("campaign_id")))
     held = B.read(by_law, specs)
-    out = B.reading(by_law, held, laws=sorted(specs))
+    out = B.reading(by_law, held, laws=sorted(specs), judged_on=sorted(judged_on))
     deepest = {law: max(sizes, default=0) for law, sizes in held.items()}
     low, high = B.MAIN[1]
     pair = {one["rule"]: one for one in out.pop("rules") if one["from"] == [low, high]}
     for one in pair.values():
         one["exceptions"] = exceptions_of(repo, one, home)
-    return dict(out, contract=CONTRACT, at=utc_now(), steps=steps(out["read_to"], deepest, ended, len(specs)),
+    parts = [{"part": part, "laws": len(laws), "read_to": B.read_to(held, laws),
+              "ended": sum(1 for law in laws if law in ended and deepest.get(law, 0) < B.TO_N)} for part, laws in of.items() if laws]
+    return dict(out, contract=CONTRACT, at=utc_now(), parts=parts, judged_on=len(judged_on),
+                steps=steps(out["read_to"], deepest, ended, len(specs)),
                 main=dict(pair[B.SHARP], said=B.SAID[B.SHARP].format(to=B.TO_N)), plain=pair[B.PLAIN])
 
 
@@ -102,12 +142,13 @@ def said(repo) -> dict | None:
     return ControlDocument(repo, FLAG, default={}).read() or None
 
 
-def strip(found: dict | None) -> dict:
+def strip(found: dict | None, timeline: list[dict] | None = None) -> dict:
     from graph_scale_dynamics.operations import dex_strip
-    rows = (found or {}).get("steps") or []
+    rows = (dex_strip.checked(timeline) if timeline else []) + ((found or {}).get("steps") or [])
     return {"contract": dex_strip.CONTRACT, "steps": rows, "current": next((s["step"] for s in rows if s["state"] != DONE), None),
             "now": [s["step"] for s in rows if s["state"] == UNDER_WAY]}
 
 
-__all__ = ["CONTRACT", "EVERY_SECONDS", "FLAG", "campaigns", "compute", "ended_of", "laws_of", "said", "steps", "strip",
+__all__ = ["CONTRACT", "DEX", "EVERY_SECONDS", "FLAG", "LIST", "campaigns", "compute", "dex_laws", "ended_of", "laws_of",
+           "new_in_the_dex", "said", "steps", "strip",
            "tick"]

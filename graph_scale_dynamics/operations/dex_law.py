@@ -61,6 +61,8 @@ def _reading(row: dict) -> dict:
         out[key] = row.get(key)
         if f"{key}_se" in row:
             out[f"{key}_se"] = row.get(f"{key}_se")
+    if row.get("cut_short"):
+        out["cut_short"] = True
     if isinstance(row.get("per_start"), dict):
         out["per_start"] = row["per_start"]
     return out

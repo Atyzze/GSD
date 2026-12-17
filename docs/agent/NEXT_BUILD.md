@@ -1,23 +1,30 @@
-# The next build is 1093
+# The next build is 1094
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1093, 194's first bundle read
+## Where to begin: 1094, 194's first bundle read
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1092, first" and "In five minutes"), this page,
-`docs/build_notes/BUILD1092_NOTES.md` whole, `docs/build_notes/BUILD1091_NOTES.md`, `docs/paper/SKELETON.md`,
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1093, first" and "In five minutes"), this page,
+`docs/build_notes/BUILD1093_NOTES.md` and `docs/build_notes/BUILD1092_NOTES.md` whole, `docs/paper/SKELETON.md`,
 `docs/LESSONS.md` ("From 1081"), and `CLAUDE.md`.
 
 **What is running** (the host as of 2026-12-16 11:26 Amsterdam, the last bundle read): study 193 on 1090, closed at 1092
-and free to be stopped. 194 waits for the operator to start it in a new folder.
+and free to be stopped. 194 waits for the operator to start it in a new folder on 1093 with dex 193 of 09:14Z in its
+`import/`.
 
-**1093** reads 194's first bundle: `python3 tools/study_194_reading.py <bundle>` (S1 to S5; a progress reading while any
-law is still going) and `tools/behaviour_reading.py read`. Done when S1 is said, its wrong starts are named and looked
-at, and the classes read again on new seeds are counted. Where S1 holds, the build after arms the rule: a start it calls
-does not run 16,384 or 65,536, but for a share let through that keeps it checked; where it fails, what its wrong starts
-have in common is read first, and nothing is armed.
+**1094** reads 194's first bundle: `python3 tools/study_194_reading.py <bundle>` (S1 to S7; a progress reading while any
+law is still going) and `tools/behaviour_reading.py read`. The dex first: S6 (a law that differs is looked at before
+anything else), up to which N its laws matched, and which laws S7 names as ended below 65,536, the start from empty not at
+rest among them (below). Then S1 said, its wrong starts named and looked at, and the classes read again on new seeds
+counted. Where S1 holds, the build after arms the rule: a start it calls does not run 16,384 or 65,536, but for a share
+let through that keeps it checked; where it fails, what its wrong starts have in common is read first, and nothing is
+armed.
+
+**Known and left as it is**: where the start from empty itself is not at rest, its law still stops whatever its other
+starts do (`every_chain._decide_every_chain` climbs on the chain from empty). That was 85 of the 272 laws 193's check
+stopped. 194 names them; letting the other starts climb without it is a change to the engine and the operator's to ask for.
 
 **After it** (`docs/agent/PLAN_1091.md`): the skeleton's figures in the tree, the clean's second part, the claims as
 prose, directed graphs' known answers, each on the operator's word.

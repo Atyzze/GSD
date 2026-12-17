@@ -1,32 +1,36 @@
 {
  "contract": "gsd-study-criterion-1",
  "study": "194",
- "committed_utc": "2026-12-16T11:31:00Z",
+ "committed_utc": "2026-12-16T15:40:00Z",
  "committed_before": "study 194's first start, in the sandbox or in its own folder",
  "design": "graph_scale_dynamics/resources/readings/study_194_design.json",
- "design_sha256": "dda41c1e807fdce9c8c852e1d26d87b4d6edf88b3b7fa159b555e248fe6f4a7f",
+ "design_sha256": "553bcd0865b303fd5716c7cbdbfeb5f5c0197fb1a5d48db82ee36a4aa56077ef",
  "laws": "graph_scale_dynamics/resources/readings/study_194_laws.json",
- "laws_sha256": "1b605628291f6cb566a4cef8319c6593d6c1568ad2664ecf92cb1c2089285e2b",
- "question": "What does a start of a law become, and can it be said before the large sizes run? Study 194 lists what every start of its laws becomes from N=64 to 65,536, and judges, on laws no rule was found or checked on, whether the word a start has at 1,024 and 4,096 is its word at 65,536 (the operator, 2026-12-16 10:36: \"to optimally classify/index/identify all the observed behavior and to see if we can find anything reliable to help predict higher N behavior faster/earlier\").",
- "read_on": "a bundle of 194's folder, by tools/study_194_reading.py <bundle>; judged once every law of the list is read at 65,536 or has ended below it, a progress reading before",
+ "laws_sha256": "4b8223ba0b1b33a53f9aaaf7e51b55d9838cfbd47da1cfa5f64caedaab2fe542",
+ "question": "What does a start of a law become, and can it be said before the large sizes run? Study 194 runs the whole dex again and lists what every start of its laws and of the listed laws becomes from N=64 to 65,536, and judges, on laws no rule was found or checked on, whether the word a start has at 1,024 and 4,096 is its word at 65,536 (the operator, 2026-12-16 10:36: \"to optimally classify/index/identify all the observed behavior and to see if we can find anything reliable to help predict higher N behavior faster/earlier\"; 15:15: \"dont we want to fix the dex and test importing/verifying it again in study 194?\").",
+ "read_on": "a bundle of 194's folder, by tools/study_194_reading.py <bundle>; judged once every law of the list and of the dex is read at 65,536 or has ended below it, a progress reading before",
  "words": "a start's word at a size by scheme 916's conditions on its certified seeds (graph_scale_dynamics/research/behaviours.py): empty, kept, a line, another, dark, full; a start refused has none",
  "found_on": {
   "plain": "193's own runs, 180 laws read at 65,536: wrong on 24 of 1,171 starts (2.05%), 10 of 179 laws",
   "sharp": "the same runs: wrong on 4 of 1,118 starts (0.36%), 4 of 174 laws; on 129 imported laws it was not found on, run without the floor, 30 of 794 (3.8%), the plain rule 71 of 854 (8.3%)"
  },
  "predictions": {
-  "S1": "the skip rule: a start with one word at 1,024 and 4,096, other than another, has it at 65,536; a line counts only where its reach more than doubled between the two, a dark start only where its mean degree did not fall by more than half. Holds where at most 1 in 100 of the starts it calls are wrong and the starts it calls took at least a quarter of the hours at 65,536; every wrong one named",
+  "S1": "the skip rule, on the 350 laws of the list and the 488 laws of the dex not read at 65,536 before: a start with one word at 1,024 and 4,096, other than another, has it at 65,536; a line counts only where its reach more than doubled between the two, a dark start only where its mean degree did not fall by more than half. Holds where at most 1 in 100 of the starts it calls are wrong and the starts it calls took at least a quarter of the hours at 65,536; every wrong one named",
   "S2": "the same rule without its two checks: scored, not judged, beside S1",
   "S3": "the list of words is whole: no start at any size reads a word outside the six; judged at its first exception",
   "S4": "the classes: of the laws listed for a class, how many read it again on new seeds at the size they were listed at, those of a class seen once apart; and how many classes stand at each size. Scored, not judged",
-  "S5": "the floor by its order: no chain under its floor in its own campaign after the longer run of the smaller size was recorded (tools/study_193_reading.py's split, its last two at zero)"
+  "S5": "the floor by its order: no chain under its floor in its own campaign after the longer run of the smaller size was recorded (tools/study_193_reading.py's split, its last two at zero)",
+  "S6": "the dex holds: of its laws run again here on their record's seeds, none differs from its record in a chain of the same seed and the same length; beside it, how many laws matched up to each size. Holds at no law that differs",
+  "S7": "the dex is read up its whole ladder: at least 3 in 4 of its 710 laws read here at 65,536 from at least one start; the laws that end below it are named. Before: 222 of them in any study, and 47 of the 321 that 193 ran again reached 16,384"
  },
- "bars_from": "1 in 100: the share the operator set for a gate once enough points confirm it (2026-12-13 11:08: \"lock it in at 1%\"); a quarter: what a gate must spare to be added (2026-12-13 13:44)",
+ "bars_from": "1 in 100: the share the operator set for a gate once enough points confirm it (2026-12-13 11:08: \"lock it in at 1%\"); a quarter: what a gate must spare to be added (2026-12-13 13:44); S7's 3 in 4 is the builder's: in 193's check the start from empty itself was refused in 85 of 272 stopped laws, and those still stop",
  "what_follows": "where S1 holds, the next study arms the rule: a start it calls does not run 16,384 or 65,536, but for a share let through to keep it checked. Where it fails, the starts it got wrong say what it lacks, and nothing is armed",
  "replaces": {
-  "criterion": "graph_scale_dynamics/resources/readings/study_194_criterion_1.json",
-  "design": "graph_scale_dynamics/resources/readings/study_194_design_1.json",
-  "design_sha256": "098db5361dbd98ac7e08f1327595ed770f098e0dddabcb0fdd8322b846c5a67e",
-  "why": "the operator, 2026-12-16 12:18, before any start on the host: the study committed at 1086 waited on the same two-slot push list as 193 and carried the healing steps; its C1 compared 4,096 and 16,384 alone and failed at one law newly read"
+  "criterion": "graph_scale_dynamics/resources/readings/study_194_criterion_2.json",
+  "design": "graph_scale_dynamics/resources/readings/study_194_design_2.json",
+  "design_sha256": "dda41c1e807fdce9c8c852e1d26d87b4d6edf88b3b7fa159b555e248fe6f4a7f",
+  "laws": "graph_scale_dynamics/resources/readings/study_194_laws_2.json",
+  "laws_sha256": "1b605628291f6cb566a4cef8319c6593d6c1568ad2664ecf92cb1c2089285e2b",
+  "why": "the operator, 2026-12-16 15:15, before any start on the host: 1092's design left the dex out; it is read in and run again whole, so the 79 laws the list had taken from it leave the list"
  }
 }

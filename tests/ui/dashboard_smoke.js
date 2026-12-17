@@ -4477,6 +4477,7 @@ check('1026: the Dex page uploads a dex into the import folder and prices readin
   }
   const carried = map.priceText(Object.assign({}, recorded, { recorded: 106 }), { level: 16384, workers: 16 });
   if (!carried.includes('at most, every law run again; read in as recorded, one reading a zone')) throw new Error(`a dex whose laws carry their readings is priced at most: ${carried}`);
+  if (!map.priceText(Object.assign({}, recorded, { recorded: 106 }), { level: 65536, check: 'every law' }).includes('(every law run again, as the study asks; a size the record never ran for a law is not priced)')) throw new Error('1093: a study that runs every law of a dex again says so where it prices it');
   if (seedHtml.includes('N=65,536: about')) throw new Error('a dex is priced to the size its read-in reads to, not past it');
   const timed = map.priceText(prior, { level: 16384, workers: 16, ratios: { by_n: { 64: 4.7, 256: 7.94, 1024: 2.61, 4096: 2.18, 16384: 2.12 } } });
   if (!timed.includes('about 158 core-hours by its record\u2019s seconds times a run\u2019s whole time here against them') || !timed.includes('9.9 hours on 16 workers')) {
@@ -4881,7 +4882,7 @@ check('1075, 1081: the Dex page opens on one strip of six steps from the import 
   if (!getElementById('mapStrip').innerHTML.includes('the steps could not be read: KeyError: entries')) throw new Error('a strip that could not be read says why');
 });
 
-check('1092: a study that lists its laws shows, size by size, what their starts became, the skip rule so far and the classes; no dex is asked for', () => {
+check('1092: a study that lists its laws shows, size by size, what their starts became, the skip rule so far and the classes; 1093: the laws of its dex beside them', () => {
   const map = sandbox.GSD_MAP;
   const step = (n, read, ended, state) => ({ step: `N=${n.toLocaleString('en-US')}`, key: String(n), kind: 'list', n, done: read + ended, read, ended, of: 4, share: (read + ended) / 4, state, what: `read at ${n}` });
   const behaviours = { contract: 'gsd-behaviour-list-1', laws: 4, other_words: {},
@@ -4901,7 +4902,20 @@ check('1092: a study that lists its laws shows, size by size, what their starts 
   if (!/<a class="candidate-link map-law" href="[^"]*ab12cd34ef56aa/.test(html)) throw new Error('1092: a wrong call links to its law');
   const first = html.slice(html.indexOf('id=listClasses')).match(/title="[a-z0-9]+ start: [a-z ]+"/g).slice(0, 8);
   if (first[0] !== 'title="empty start: a line"' || first[1] !== 'title="random start: a line"' || first[7] !== 'title="tesseract start: dark"') throw new Error(`1092: a class is its eight starts in their order, the most common at the largest size first: ${first}`);
-  if (!getElementById('mapSync').innerHTML.includes('no dex is read in') || getElementById('mapSync').innerHTML.includes('put a dex in the import folder')) throw new Error('1092: a study that lists its laws asks for no dex');
+  if (!getElementById('mapSync').innerHTML.includes('no dex read in yet') || !getElementById('mapSync').innerHTML.includes('every law of it runs again here beside the list')) throw new Error('1093: a study that lists its laws says what a dex put into its import folder is for');
+  if (text.includes('no study had read at 65,536')) throw new Error('1093: a list alone is judged whole, so nothing is said of which laws');
+  const withDex = Object.assign({}, behaviours, { laws: 714, judged_on: 492, parts: [{ part: 'the list', laws: 4 }, { part: 'the dex', laws: 710 }] });
+  const check = { key: 'check', title: 'every law run again to N=65,536', done: 5, of: 710, run_here: 710, carried: 0, cannot: 0, counts: { confirmed: 4, unmatched: 1 }, matched_to: { 4096: 3, 65536: 1 }, by_n: [] };
+  const import_ = { step: 'import', key: 'read', kind: 'phase', done: 710, of: 710, share: 1, state: 'done', what: 'taken in' };
+  map.render(Object.assign({}, page, { strip: { contract: 'gsd-dex-strip-2', steps: [import_, ...steps], current: 'N=65,536', now: [] }, behaviours: withDex, sync: { phases: [check], timeline: [], register: null } }));
+  const both = getElementById('mapStrip').innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const want of ['1 \u00b7 import', '2 \u00b7 N=1,024', '714 laws (the list 4, the dex 710)', 'the bar is 1%, on the 492 laws no study had read at 65,536 before']) {
+    if (!both.includes(want)) throw new Error(`1093: the list beside a dex lacks "${want}": ${both.slice(0, 1600)}`);
+  }
+  if (both.includes('N=1,024 now')) throw new Error('1093: a size with no law ended below it is said by its box alone');
+  const matched = getElementById('mapSync').innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  if (!matched.includes('matched up to N=4,096: 3 , N=65,536: 1 laws')) throw new Error(`1093: a confirmed law says up to which N: ${matched.slice(0, 900)}`);
+  if (getElementById('mapSync').innerHTML.includes('candidate zones')) throw new Error('1093: no zones are counted where the study takes none');
   map.render(Object.assign({}, page, { behaviours: Object.assign({}, behaviours, { other_words: { 'a torus': 2 }, main: { starts: 0 } }) }));
   const later = getElementById('mapStrip').innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   if (!later.includes('a torus 2: not on the list') || !later.includes('no start read at 1,024, 4,096 and 65,536 yet')) throw new Error(`1092: a word outside the six is said, and a rule with nothing to judge says so: ${later.slice(0, 900)}`);

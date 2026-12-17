@@ -51,6 +51,14 @@ def _central_step(step: dict, said: dict | None, entry: dict | None) -> dict:
             "what": f"{name}: {str(entry.get('definition') or '').split('. ')[0]}" if entry.get("definition") else name}
 
 
+CHECKED = ("import", "re-run")
+
+
+def checked(timeline: list[dict] | None) -> list[dict]:
+    by_key = {str(phase.get("key")): phase for phase in timeline or []}
+    return [_phase_step(name, by_key.get(PHASE_OF[name])) for name in CHECKED]
+
+
 def of(timeline: list[dict] | None, *, register: dict | None = None, central: dict | None = None) -> dict:
     from graph_scale_dynamics.observability import measurement_register as R
     register = R.load() if register is None else register
@@ -68,4 +76,4 @@ def of(timeline: list[dict] | None, *, register: dict | None = None, central: di
             "now": [one["step"] for one in steps if one["state"] == UNDER_WAY]}
 
 
-__all__ = ["CONTRACT", "DONE", "NOT_BEGUN", "PHASE_OF", "UNDER_WAY", "WHAT", "of"]
+__all__ = ["CHECKED", "CONTRACT", "DONE", "NOT_BEGUN", "PHASE_OF", "UNDER_WAY", "WHAT", "checked", "of"]

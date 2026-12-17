@@ -13,6 +13,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.operations import by_hand as BH
 from graph_scale_dynamics.operations import focus_regions as R
 from graph_scale_dynamics.operations import law_code as LC
 from graph_scale_dynamics.scheduling.work_groups import BEHIND
@@ -192,9 +193,6 @@ def recoded(repo, state: dict) -> int:
     return changed
 
 
-BY_HAND = "by_hand"
-BY_HAND_WORDS = ("this study runs the laws its design lists: it takes no zone, pushes no law and reads no central law by "
-                 "itself; a press on a law's page runs first")
 HOME_ORDER = {"blind": 0, "listed": 0, "seed": 1, "map": 2, "perturb": 2, NEIGHBOURS: 3, SEEDS: 4, DEPTH: 5}
 
 
@@ -314,9 +312,7 @@ def stopped_words(row: dict | None) -> str:
     return f"stopped: {row['rule']}" if row.get("at_n") is None else f"stopped: {row['rule']} at {int(row['at_n']):,}"
 
 
-def by_hand(state: dict | None) -> bool:
-    from graph_scale_dynamics.operations import zone_search
-    return bool(zone_search.planned(state, BY_HAND, False))
+by_hand = BH.kept
 
 
 def draws_none(tree, study: str) -> bool:
@@ -1667,18 +1663,19 @@ def waits_words(state: dict, rows: list[dict], pushed: dict | None) -> str:
     if said:
         return "; ".join(said)
     if dex_check.waiting(state):
-        return "the dex read in is being checked: every law runs again before a zone is chosen"
+        return (BH.CHECKING if by_hand(state) else
+                "the dex read in is being checked: every law runs again before a zone is chosen")
     if dex_check.taken(state) is not None:
         return "a zone is chosen and begins at the focus's next step, within seconds"
     from graph_scale_dynamics.operations import modes
     why = modes.zone_work(state)
     if why is None:
-        return BY_HAND_WORDS if by_hand(state) else "no zone has work: the blind draw has every worker"
+        return BH.WORDS if by_hand(state) else "no zone has work: the blind draw has every worker"
     current = state.get("current") or {}
     open_needs = ([f"{need['what']} ({need['said']})" for need in needs(state, current) if not need["done"]]
                   if current and current.get("stage") not in ENDED and state.get("plan") else [])
     return (why + (f", waiting on {'; '.join(open_needs)}" if open_needs else "")
-            + "; the blind draw runs on every worker the zone leaves free")
+            + f"; {BH.beside(state)} runs on every worker the zone leaves free")
 
 
 def taken_as_outlier(current: dict | None) -> bool:
@@ -1906,7 +1903,7 @@ def _doing(state: dict) -> str:
         return said + depth
     from graph_scale_dynamics.operations import dex_check
     if by_hand(state):
-        return BY_HAND_WORDS + depth
+        return BH.said(state) + depth
     if state.get("aside"):
         return "no zone left to begin" + aside_words(state) + depth
     verifying = dex_check.words(state)

@@ -34,14 +34,17 @@ def opened(path: Path) -> dict:
     kinds = {str(c.get("campaign_id")): str((c.get("study_design") or {}).get("kind")) for c in study.get("campaigns") or []}
     specs: dict[str, dict] = {}
     blind: dict[str, str | None] = {}
+    seeded: set[str] = set()
     for row in lines_of(found["tables/laws.ndjson.gz"]):
         law = str(row["candidate_id"])
         if row.get("spec"):
             specs.setdefault(law, row["spec"])
         if kinds.get(str(row.get("campaign_id"))) == "blind":
             blind[law] = row.get("code")
+        elif kinds.get(str(row.get("campaign_id"))) == "seed":
+            seeded.add(law)
     by_law = B.deepest_rows(lines_of(found["tables/rungs.ndjson.gz"]))
-    return {"study": str(study.get("study_id")), "name": Path(path).name, "specs": specs, "blind": blind, "by_law": by_law,
+    return {"study": str(study.get("study_id")), "name": Path(path).name, "specs": specs, "blind": blind, "seeded": seeded, "by_law": by_law,
             "held": B.read(by_law, specs), "seconds": seconds_of(lines_of(found["tables/chains.ndjson.gz"]))}
 
 
@@ -82,26 +85,26 @@ def said(found: dict) -> list[str]:
     return out
 
 
-def was_of(law: str, part: str, blind: dict, dex: dict) -> dict | None:
-    n, held = (4096, dex) if part == "dex" else (1024, blind)
-    key = B.class_key((held.get(law) or {}).get(n))
-    return {"n": n, "class": key} if key else None
+def was_of(law: str, blind: dict) -> dict | None:
+    key = B.class_key((blind.get(law) or {}).get(1024))
+    return {"n": 1024, "class": key} if key else None
 
 
 def laws_file(bundle: dict, dex: dict, *, study: str, draw: int, each: int, sources: dict) -> dict:
     used = {law for source in (bundle, dex) for law, held in source["held"].items() if B.TO_N in held}
-    blind = {law: bundle["held"].get(law) or {} for law in bundle["blind"]}
-    others = {law: bundle["held"].get(law) if 4096 in (bundle["held"].get(law) or {}) else dex["held"].get(law) or {}
-              for law in dex["specs"]}
-    parts = B.chosen(blind, others, used=used, salt=f"study {study}", draw=draw, each=each)
-    specs = dict(dex["specs"], **bundle["specs"])
-    laws = [{"candidate_id": law, "label": law[:12], "part": part, "was": was_of(law, part, blind, others), "spec": specs[law]}
+    blind = {law: bundle["held"].get(law) or {} for law in bundle["blind"] if law not in dex["specs"]}
+    parts = B.chosen(blind, used=used, salt=f"study {study}", draw=draw, each=each)
+    laws = [{"candidate_id": law, "label": law[:12], "part": part, "was": was_of(law, blind), "spec": bundle["specs"][law]}
             for law, part in sorted(parts.items())]
+    new = sorted(law for law in dex["specs"] if law not in used)
     return {"contract": LAWS_CONTRACT, "study": study, "from": sources,
             "said": (f"{draw} laws drawn by hash from the blind draw, then at most {each} of every class of eight words the blind "
-                     f"draw read at 1,024 and at most {each} of every class the dex's laws read at 4,096, drawn by hash; no "
-                     "law the folder or its dex had read at 65,536, where the rule was found and checked"),
-            "left_out": len(used), "parts": dict(collections.Counter(law["part"] for law in laws)), "laws": laws}
+                     f"draw read at 1,024, drawn by hash; no law of the dex, whose laws all run again beside the list, and no law "
+                     "the folder or its dex had read at 65,536, where the rule was found and checked"),
+            "left_out": len(used), "parts": dict(collections.Counter(law["part"] for law in laws)),
+            "dex": {"name": sources["dex"], "laws": len(dex["specs"]), "read_at_65536": len(dex["specs"]) - len(new),
+                    "said": "the laws of the dex neither the folder nor the dex had read at 65,536: judged beside the list",
+                    "not_read_at_65536": new}, "laws": laws}
 
 
 def sha_of(path: Path) -> str | None:

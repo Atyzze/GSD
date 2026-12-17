@@ -78,8 +78,17 @@ def design_for(tree: Path | None, study_id: str) -> dict | None:
 
 @functools.lru_cache(maxsize=64)
 def dex_seeds_at_least(study_id: str) -> int:
+    return _dex_reading(study_id, "seeds_at_least")
+
+
+@functools.lru_cache(maxsize=64)
+def dex_floor_from(study_id: str) -> int:
+    return _dex_reading(study_id, "floor_from")
+
+
+def _dex_reading(study_id: str, key: str) -> int:
     design = design_for(None, str(study_id)) if str(study_id).isdigit() else None
-    return int(((design or {}).get(DEX_READINGS) or {}).get("seeds_at_least") or 0)
+    return int(((design or {}).get(DEX_READINGS) or {}).get(key) or 0)
 
 
 def _stream(*parts) -> random.Random:

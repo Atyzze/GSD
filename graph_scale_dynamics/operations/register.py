@@ -29,7 +29,7 @@ CENTRE, CENTRAL, MEMBER = "centre", "central", "member"
 GROUPED, CARRIED_ZONE, REGION, ALONE = "this folder's grouping", "the register read in", "its mapped region", "alone"
 LAW_KEPT = ("spec", "codes", "seen", "verified", "claim", "fingerprint", "conditions", "scores", "score", "rank",
             "sizes", "trail", "classes")
-READING_ADDED = ("zone", "here", "hosts", "seed_list", "starts", "chains", "summary")
+READING_ADDED = ("zone", "here", "hosts", "seed_list", "starts", "chains", "summary", "cut_short")
 
 
 def host_here() -> str:
@@ -496,7 +496,7 @@ def reading_rows(dex: dict, zone_of_law: dict[str, int], own: str | None, own_id
     return out
 
 
-READING_APART = ("campaign_id", "folder", "here", "hosts", "science", "source", "study", "via", "zone", "per_start",
+READING_APART = ("cut_short", "campaign_id", "folder", "here", "hosts", "science", "source", "study", "via", "zone", "per_start",
                  "chains")
 
 
@@ -611,6 +611,7 @@ def of(dex: dict, state: dict | None = None, carried: list[dict] | None = None) 
     numbers = numbers_of(found_plans, dex.get(N.KEY) if isinstance(dex.get(N.KEY), dict) else None)
     zone_of_law = {law: numbers[index] for index, plan in enumerate(found_plans) for law in plan["laws"]}
     rows, under = at_least_seeds(reading_rows(dex, zone_of_law, own, own_id), seeds_at_least(dex, state))
+    rows, cut = on_the_floor(rows, dex.get("chains"), floor_from(dex, state))
     by_zone: dict[int, list[dict]] = {}
     for row in rows:
         if row.get("zone"):
@@ -667,15 +668,80 @@ def of(dex: dict, state: dict | None = None, carried: list[dict] | None = None) 
               "regions_alone": len(orphaned)}
     return {"contract": CONTRACT, "zones": zones, "regions_alone": [entry["region"] for entry in orphaned],
             "readings": rows, "zone_of_law": zone_of_law, "counts": counts,
-            "check": check_of(state), **({"under_seeds": under} if under else {})}
+            "check": check_of(state), **({"under_seeds": under} if under else {}), **({"cut_short": cut} if cut else {})}
+
+
+def _study_of(dex: dict, state: dict | None) -> str | None:
+    study = str((state or {}).get("study") or (dex.get("made_by") or {}).get("study") or "")
+    return study if study.isdigit() else None
 
 
 def seeds_at_least(dex: dict, state: dict | None) -> int:
-    study = str((state or {}).get("study") or (dex.get("made_by") or {}).get("study") or "")
-    if not study.isdigit():
-        return 0
     from graph_scale_dynamics.operations import study_design
-    return study_design.dex_seeds_at_least(study)
+    study = _study_of(dex, state)
+    return study_design.dex_seeds_at_least(study) if study else 0
+
+
+def floor_from(dex: dict, state: dict | None) -> int:
+    from graph_scale_dynamics.operations import study_design
+    study = _study_of(dex, state)
+    return study_design.dex_floor_from(study) if study else 0
+
+
+ENDS_BY_ITS_RULE = ("budget", "frozen")
+
+
+def _runs_of(row: dict):
+    for run in [row] + list(row.get("again") or []):
+        yield str(row.get("law")), int(row["n"]), run.get("source"), run.get("campaign_id"), run.get("folder")
+
+
+def cut_short(chains: list[dict] | None, start: int) -> tuple[set[tuple], dict[tuple, float]]:
+    ran = [(row, float(row["moves"]) / int(row["n"])) for row in chains or []
+           if row.get("ran", True) and row.get("moves") and int(row.get("n") or 0) >= int(start)
+           and not row.get("ended_at_cap") and row.get("termination") != "mean_degree_cap"]
+    needed: dict[tuple, dict[int, float]] = {}
+    longest: dict[tuple, float] = {}
+    for row, moves in ran:
+        if row.get("certified") and str(row.get("seed_ended")) not in ENDS_BY_ITS_RULE:
+            sizes = needed.setdefault((str(row.get("law")), str(row.get("chain"))), {})
+            sizes[int(row["n"])] = min(sizes.get(int(row["n"]), moves), moves)
+        for run in _runs_of(row):
+            longest[run] = max(longest.get(run, 0.0), moves)
+    short: set[tuple] = set()
+    for row, moves in ran:
+        below = max((found for size, found in (needed.get((str(row.get("law")), str(row.get("chain")))) or {}).items()
+                     if size < int(row["n"])), default=0.0)
+        if str(row.get("seed_ended")) not in ENDS_BY_ITS_RULE and moves < below * (1 - 1e-9):
+            short.update(_runs_of(row))
+    return short, longest
+
+
+def on_the_floor(rows: list[dict], chains: list[dict] | None, start: int) -> tuple[list[dict], dict | None]:
+    if not start:
+        return rows, None
+    short, longest = cut_short(chains, start)
+    key = lambda row: (str(row.get("law")), int(row.get("n") or 0), row.get("source"), row.get("campaign_id"), row.get("folder"))
+    here: dict[tuple, float] = {}
+    for row in rows:
+        if row.get("here") and row.get("per_start"):
+            here[key(row)[:2]] = max(here.get(key(row)[:2], 0.0), longest.get(key(row), 0.0))
+    kept, left, marked = [], 0, 0
+    for row in rows:
+        if row.get("here") or key(row) not in short:
+            kept.append(row)
+        elif here.get(key(row)[:2], 0.0) >= longest[key(row)] * (1 - 1e-9):
+            left += 1
+        else:
+            marked += 1
+            kept.append(dict(row, cut_short=True))
+    return kept, {"from_n": int(start), "replaced": left, "marked": marked, "words": CUT_SHORT_WORDS}
+
+
+CUT_SHORT_WORDS = ("a reading read in whose run was shorter, in moves a node, than the shortest run certified for the same start "
+                   "at a smaller size (dex_readings.floor_from): where this folder read the law at that size itself on a run at least as long, its "
+                   "own reading stands and the one read in stays in the dex it came from; where it did not, the reading is kept "
+                   "and marked cut_short. No chain is left out and nothing measured is rewritten")
 
 
 def seeds_of_row(row: dict) -> int:
@@ -940,5 +1006,5 @@ __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GRO
            "note", "note_top", "of", "one_seed", "top", "top_of", "TOP_CONTRACT", "TOP_FLAG",
            "one_of_each", "part_of", "plans", "ran_here", "reading", "reading_rows", "reads_as", "rung_of",
            "sizes_of", "named_now", "shown_name", "whole_code", "hashed", "hashed_only", "first_named", "same_reading",
-           "shared", "READING_APART",
+           "shared", "READING_APART", "CUT_SHORT_WORDS", "cut_short", "floor_from", "on_the_floor",
            "verdict_of", "verified_of", "verify_again", "verifying"]

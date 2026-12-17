@@ -1996,6 +1996,17 @@ presses run as ever. **The list of behaviours** (`operations/behaviour_list.py`,
 minutes, flag `behaviour_list`) reads the listed campaign's rungs through `research/behaviours.py`: the Dex page's strip
 is then a step a size (laws read there, laws ended below it), with the words by size, the skip rule's calls and its wrong
 ones, and the classes under it (`behavioursBlock`). A listed law is a law of the dex the folder writes (`dex.own_part`).
+**A dex beside the list** (1093): such a design may carry a `dex` entry too. `focus_plan.search.check: "every law"` takes
+none of its laws as recorded (`register.mode_for`); its campaign in group A with the list's gates lets each start climb on
+its own certified seeds, where one start not at rest refused a size for all eight (a start not certified still has no
+reading). Under `by_hand` the check ends in no zone (`dex_check.keep`, `CHECK_ENDED`): no zone's sample, no reading one
+size up (`dex_groups.keep`), no second run on the record's longest chain, and the fleet's mode goes to the list. `dex_check.matched_to` counts the confirmed laws by the
+largest size whose chains matched, shown on the check's card. The list of behaviours takes the dex's laws in
+(`behaviour_list.dex_laws`) and judges the skip rule only on laws not read at 65,536 before (`new_in_the_dex`, from the
+list's file); the strip puts the import and the re-run before the sizes (`dex_strip.checked`). **A reading cut short**
+(`dex_readings.floor_from`, `register.on_the_floor`): a reading read in whose run was shorter, in moves a node, than the
+shortest run certified for the same start at a smaller size gives way where this folder read the law at that size itself on a run at least as long,
+and is kept and marked `cut_short` where it did not; the law's page names the sizes.
 **A dex write keeps what it read** (1081, `operations/dex_kept.py`, `gsd-dex-kept-1`): each law's probes' first sizes,
 each run's evidence rows and each job's seconds, in `var/dex_kept/kept.json.gz` under the build and the science, so the
 next write reads only what changed (`dex.kept_by_the_last_write`; the manifest's `took.kept` says how much it spared). **What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign

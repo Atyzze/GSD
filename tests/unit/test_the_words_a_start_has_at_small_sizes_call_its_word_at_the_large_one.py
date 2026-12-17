@@ -57,7 +57,7 @@ def test_a_list_is_drawn_by_hash_leaves_out_what_was_read_and_holds_each_class_t
     words = [dict.fromkeys(B.order(), word) for word in ("empty", "dark")]
     laws = {f"{i:064x}": {1024: words[i % 2], 4096: words[i % 2]} for i in range(60)}
     used = {f"{0:064x}", f"{1:064x}"}
-    one = B.chosen(laws, {}, used=used, salt="s", draw=10, each=3)
-    assert one == B.chosen(dict(reversed(laws.items())), {}, used=used, salt="s", draw=10, each=3), "the order read in changes nothing"
-    assert one != B.chosen(laws, {}, used=used, salt="t", draw=10, each=3) and not used & set(one)
+    one = B.chosen(laws, used=used, salt="s", draw=10, each=3)
+    assert one == B.chosen(dict(reversed(laws.items())), used=used, salt="s", draw=10, each=3), "the order read in changes nothing"
+    assert one != B.chosen(laws, used=used, salt="t", draw=10, each=3) and not used & set(one)
     assert sum(part == "draw" for part in one.values()) == 10 and sum(part == "classes" for part in one.values()) <= 6

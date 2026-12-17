@@ -1019,6 +1019,9 @@ def of_folder_and_export(repo, *, blobs: Path | None, import_folder: Path | None
     under = (exported.get("register") or {}).get("under_seeds")
     if under:
         gone["under_seeds"] = under
+    cut = (exported.get("register") or {}).get("cut_short")
+    if cut:
+        gone["cut_short"] = cut
     exported["held_back"] = gone
     if heals:
         exported["heals"] = heals

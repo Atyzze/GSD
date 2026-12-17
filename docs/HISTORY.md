@@ -176,6 +176,9 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **194 takes the dex in** (2026-12-16 15:15: "leave import empty?? but dont we want to fix the dex and test
+  importing/verifying it again in study 194? why are we not using the dex? without a dex it'll just do another 10k blind
+  draws ..."): every law of dex 193 runs again to 65,536 and is compared, beside the list; 194 draws nothing blind; 1093.
 * **193 closed, 194 the list and the skip rule** (2026-12-16 12:18, to 1091's proposal: "yes and also for the controls
   overview have the progress bars be on the right and get rid of the + button in the progress colum and make sure the
   current finished seed count is its own colum which goes second after the N"): no healing, no automatic push past 65,536,

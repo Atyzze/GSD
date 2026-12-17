@@ -63,7 +63,7 @@ def workers_of(repo) -> int | None:
 
 
 def answer(repo) -> dict:
-    from graph_scale_dynamics.operations import imports, run_on, zone_live
+    from graph_scale_dynamics.operations import imports, run_on, zone_live, zone_search
     from graph_scale_dynamics.scheduling import work_groups
     state = focus.load(repo)
     synced = sync_of(repo, state)
@@ -73,7 +73,7 @@ def answer(repo) -> dict:
             "workload": work_groups.reading(repo), "defaults": focus.settings_of(focus.plan()),
             "run_on": run_on.reading(repo), "run_on_lists": run_on.lists(focus.studies(repo)),
             "imports": dict(imports.listing(import_folder(), seeded=(state or {}).get("seeded")),
-                            level=read_in_level(state), workers=workers_of(repo), in_hand=in_hand_of(repo, state),
+                            level=read_in_level(state), check=zone_search.planned(state, "check", None), workers=workers_of(repo), in_hand=in_hand_of(repo, state),
                             ratios=run_ratios_of(repo, state)),
             "sync": synced, "strip": strip_of(repo, synced, state), "behaviours": behaviours_of(repo), "groups": groups_of(state), "push": push_of(state)}
 
@@ -99,10 +99,10 @@ def behaviours_of(repo) -> dict | None:
 def strip_of(repo, synced, state=None) -> dict | None:
     from graph_scale_dynamics.operations import behaviour_list, central_work, dex_strip
     try:
+        timeline = (synced or {}).get("timeline") if isinstance(synced, dict) else None
         if focus.by_hand(state):
-            return behaviour_list.strip(behaviour_list.said(repo))
-        return dex_strip.of((synced or {}).get("timeline") if isinstance(synced, dict) else None,
-                            central=central_work.said(repo))
+            return behaviour_list.strip(behaviour_list.said(repo), timeline)
+        return dex_strip.of(timeline, central=central_work.said(repo))
     except Exception as exc:  # noqa: BLE001
         return {"error": f"{type(exc).__name__}: {exc}"[:300]}
 

@@ -211,11 +211,11 @@
   },
   {
    "id": "194",
-   "notes": "the list of behaviours and the skip rule, committed again at 1092: 429 laws the design lists (200 drawn from 193's blind draw, 150 of its classes at 1,024, 79 of its dex's classes at 4,096, none read at 65,536 before), three new seeds a size, every law to 65,536 under the floor, no gate holding, no zone, no push and no healing by itself; read by tools/study_194_reading.py, S1 to S5",
+   "notes": "the list of behaviours, the dex run again and the skip rule, committed a third time at 1093: every law of dex_193_2026-12-16T09-14-54Z (710) run again on its record's seeds and compared, beside 350 laws the design lists (200 drawn from 193's blind draw, 150 of its classes at 1,024) on three new seeds, every law to 65,536 under the floor, no gate holding, each start on its own certified seeds, no zone, no push and no healing by itself; read by tools/study_194_reading.py, S1 to S7",
    "design": "graph_scale_dynamics/resources/readings/study_194_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_194_criterion.json",
-   "laws": 429,
-   "status": "committed at 1086 and again at 1092 before any start on the host; starts on the host when the operator starts it, its import folder empty"
+   "laws": 1060,
+   "status": "committed at 1086, at 1092 and at 1093 before any start on the host; starts on the host when the operator starts it, dex_193_2026-12-16T09-14-54Z.tar.zst alone in its import folder"
   }
  ]
 }

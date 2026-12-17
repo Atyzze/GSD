@@ -1790,6 +1790,13 @@ async function pageChecks() {
       || nodesWhere(dexFold, (n) => n.tagName === 'H2').length !== 0) {
     throw new Error('1081: the fold keeps the dex’s tables, source by source, and none of its plots: they are the chains’ own now');
   }
+  if (nodesWhere(dexFold, (n) => hasClass(n, 'dex-law-cut')).length) throw new Error('1093: a law whose readings ran in full is told of none cut short');
+  dexPayload.sources[0].rows[1].cut_short = true; dexPayload.sources[0].rows[2].cut_short = true;
+  const cutFold = nodesWhere(await draw(), (n) => n.tagName === 'DETAILS' && n.attributes.id === 'lawDex')[0];
+  const cutSaid = nodesWhere(cutFold, (n) => hasClass(n, 'dex-law-cut'))[0];
+  if (!cutSaid || !String(cutSaid.textContent).includes('at N=65,536, 1,048,576 the dex\u2019s run was shorter') || nodesWhere(cutFold, (n) => hasClass(n, 'dex-cut-short')).length !== 2) throw new Error(`1093: the law\u2019s page names the sizes whose run was cut short: ${cutSaid && cutSaid.textContent}`);
+  const cutChart = nodesWhere(nodesWhere(await draw(), (n) => n.attributes && n.attributes.id === 'twoChains')[0], (n) => hasClass(n, 'tc-chart') && n.attributes['data-quantity'] === 'd_s')[0];
+  if ((String(cutChart.innerHTML).match(/its run cut short of a smaller size\u2019s/g) || []).length !== 6) throw new Error('1093: a point whose run was cut short says so, three starts at two sizes');
   if (nodesWhere(dexed, (n) => n.tagName === 'BUTTON' && n.attributes['data-law-tab-button'] === 'dex').length) throw new Error('1081: the law page still has a tab "in the dex"');
   dexPayload = null;
   const plain = await draw();

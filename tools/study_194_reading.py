@@ -15,8 +15,9 @@ from graph_scale_dynamics.research import behaviours as B  # noqa: E402
 from graph_scale_dynamics.resources import committed  # noqa: E402
 
 STUDY = "194"
-BARS = ("S1", "S2", "S3", "S4", "S5")
-WRONG_AT_MOST, SPARED_AT_LEAST = 0.01, 0.25
+BARS = ("S1", "S2", "S3", "S4", "S5", "S6", "S7")
+WRONG_AT_MOST, SPARED_AT_LEAST, DEX_READ_AT_LEAST = 0.01, 0.25, 0.75
+DEX, READ_BEFORE = "dex", "dex, read at 65,536 before"
 
 
 def _verdict(holds, read: str, **more) -> dict:
@@ -25,7 +26,12 @@ def _verdict(holds, read: str, **more) -> dict:
 
 def listed() -> dict[str, dict]:
     found = json.loads(committed.path(f"study_{STUDY}_laws.json").read_text(encoding="utf-8"))
-    return {str(law["candidate_id"]): law for law in found["laws"]}
+    out = {str(law["candidate_id"]): law for law in found["laws"]}
+    return out | {str(law): {"candidate_id": str(law), "part": DEX} for law in found["dex"]["not_read_at_65536"]}
+
+
+def with_the_dex(laws: dict[str, dict], seeded) -> dict[str, dict]:
+    return laws | {str(law): {"candidate_id": str(law), "part": READ_BEFORE} for law in seeded or () if str(law) not in laws}
 
 
 def rule_said(rule: dict) -> str:
@@ -83,6 +89,36 @@ def s5(chains: list[dict]) -> dict:
     return _verdict(missed == 0 if split else None, str(found.get("read")), split=split, later_or_missed=missed)
 
 
+def s6(check: dict) -> dict:
+    laws = check.get("laws") or {}
+    if not laws:
+        return _verdict(None, "no law of the dex compared with its record yet", differ=[])
+    differ = sorted(law for law, one in laws.items() if one.get("verdict") == "denied")
+    to = collections.Counter(max(int(n) for n in one["sizes"]) for one in laws.values()
+                             if one.get("verdict") == "confirmed" and one.get("sizes"))
+    none = sum(1 for one in laws.values() if one.get("verdict") == "unmatched")
+    said = ", ".join(f"{n:,}: {count}" for n, count in sorted(to.items()))
+    return _verdict(not differ, f"{len(differ)} of {len(laws)} laws differ from their record on a chain of the same seed and length; "
+                    f"laws by the largest size matched: {said or 'none'}; {none} with no chain of one length to compare",
+                    differ=differ, matched_to={str(n): count for n, count in sorted(to.items())}, unmatched=none)
+
+
+def s7(held: dict) -> dict:
+    laws = sorted(held.get("seeded") or ())
+    if not laws:
+        return _verdict(None, "no dex read in yet")
+    read = {law for law in laws if any(word != B.UNREAD for word in ((held["held"].get(law) or {}).get(B.TO_N) or {}).values())}
+    return _verdict(len(read) >= DEX_READ_AT_LEAST * len(laws),
+                    f"{len(read)} of the dex's {len(laws)} laws read here at N=65,536 from at least one start", laws_read=len(read),
+                    laws=len(laws), missing=sorted(set(laws) - read))
+
+
+def check_of(bundle: Path) -> dict:
+    from graph_scale_dynamics.operations import dex as D
+    raw = D.files(Path(bundle), ("focus.json",)).get("focus.json")
+    return (json.loads(raw) if raw else {}).get("dex_check") or {}
+
+
 def table(bundle: Path, name: str):
     from graph_scale_dynamics.operations import dex as D
     from tools.behaviour_reading import lines_of
@@ -110,8 +146,10 @@ def ended(bundle: Path, laws: dict[str, dict], held: dict) -> dict:
 def reading(bundle: Path) -> dict:
     from tools import behaviour_reading as T
     held, laws = T.opened(Path(bundle)), listed()
-    out = {"study": STUDY, "bundle": Path(bundle).name, "progress": ended(Path(bundle), laws, held)}
-    out.update(S1=s1(held, laws), S2=s2(held, laws), S3=s3(held, laws), S4=s4(held, laws), S5=s5(list(table(Path(bundle), "chains"))))
+    every = with_the_dex(laws, held.get("seeded"))
+    out = {"study": STUDY, "bundle": Path(bundle).name, "progress": ended(Path(bundle), every, held)}
+    out.update(S1=s1(held, laws), S2=s2(held, laws), S3=s3(held, every), S4=s4(held, every),
+               S5=s5(list(table(Path(bundle), "chains"))), S6=s6(check_of(Path(bundle))), S7=s7(held))
     return out
 
 

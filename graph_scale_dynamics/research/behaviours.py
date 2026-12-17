@@ -175,10 +175,11 @@ def read_to(held: dict, laws=None) -> dict[int, int]:
     return {n: sum(1 for law in (held if laws is None else laws) if n in (held.get(law) or {})) for n in SIZES}
 
 
-def reading(by_law: dict, held: dict, *, laws=None, seconds=None) -> dict:
+def reading(by_law: dict, held: dict, *, laws=None, seconds=None, judged_on=None) -> dict:
+    ruled = laws if judged_on is None else judged_on
     return {"contract": CONTRACT, "laws": len(held if laws is None else list(laws)), "read_to": read_to(held, laws),
             "words": counted(held, laws), "kept": kept(held, laws=laws),
-            "rules": [judged(by_law, held, rule, low, high, laws=laws, seconds=seconds)
+            "rules": [judged(by_law, held, rule, low, high, laws=ruled, seconds=seconds)
                       for low, high in PAIRS for rule in (PLAIN, SHARP)],
             "classes": {n: listed(classes_at(held, n, laws=laws).values()) for n in SIZES if classes_at(held, n, laws=laws)},
             "other_words": other_words({law: held[law] for law in (held if laws is None else laws) if law in held})}
@@ -193,16 +194,15 @@ def drawn(laws, salt: str) -> list[str]:
     return sorted((str(law) for law in laws), key=lambda law: hashlib.sha256(f"{salt}:{law}".encode("utf-8")).hexdigest())
 
 
-def chosen(blind: dict, dex: dict, *, used: set[str], salt: str, draw: int, each: int) -> dict[str, str]:
+def chosen(blind: dict, *, used: set[str], salt: str, draw: int, each: int) -> dict[str, str]:
     out: dict[str, str] = {law: "draw" for law in drawn([law for law in blind if law not in used], f"{salt}:draw")[:draw]}
-    for part, held, n in (("classes", blind, 1024), ("dex", dex, 4096)):
-        by_class: dict[str, list[str]] = collections.defaultdict(list)
-        for law, key in classes_at(held, n).items():
-            if law not in used:
-                by_class[key].append(law)
-        for key in sorted(by_class):
-            for law in drawn(by_class[key], f"{salt}:{part}")[:each]:
-                out.setdefault(law, part)
+    by_class: dict[str, list[str]] = collections.defaultdict(list)
+    for law, key in classes_at(blind, 1024).items():
+        if law not in used:
+            by_class[key].append(law)
+    for key in sorted(by_class):
+        for law in drawn(by_class[key], f"{salt}:classes")[:each]:
+            out.setdefault(law, "classes")
     return out
 
 
