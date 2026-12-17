@@ -90,3 +90,37 @@ def test_a_chain_with_no_time_recorded_is_counted_apart_and_left_out_of_the_time
         "two chains carried at 0 s made the median 0 s: a start's time reads the chains that were timed")
     assert rows[16384]["ran"] and rows[16384]["seconds"] is None and rows[16384]["untimed"] == 1
     assert rows[65536]["priced_seconds"] == 30.0 * 16, "priced from the last size it was timed at"
+
+
+class _Measured(_Conn):
+    def __init__(self, seeds, said):
+        super().__init__(seeds)
+        self.said = said
+
+    def execute(self, sql, given=()):
+        if "FROM measurements" in sql:
+            self.asked.append(sql)
+            return _Rows([{"artifact": key, "said": json.dumps(self.said[key])} for key in given[1:] if key in self.said])
+        return super().execute(sql, given)
+
+
+def test_a_chain_s_time_is_its_whole_run_s_and_a_run_two_campaigns_hold_is_one():
+    stopped = dict(seed(65536, 15, 0.0, bcc=130.0), artifact="run-15")
+    copied = dict(seed(65536, 15, 0.0, bcc=130.0, job="-copy"), artifact="run-15")
+    short = dict(seed(65536, 16, 20.0, bcc=40.0), artifact="run-16")
+    longer = dict(seed(65536, 16, 20.0, bcc=40.0, job="-longer"), artifact="run-16-longer")
+    said = {"run-15": {"empty_chain_seconds": 133.0, "given_chain_seconds": 140.0, "more_given_chain_seconds": {"bcc": 284.0}},
+            "run-16": {"empty_chain_seconds": 20.0, "more_given_chain_seconds": {"bcc": 40.0}},
+            "run-16-longer": {"empty_chain_seconds": 40.0, "more_given_chain_seconds": {"bcc": 80.0}}}
+    S._TOTALS.clear()
+    conn = _Measured([stopped, copied, short, longer], said)
+    found = S.reading(_Repo(conn), "b" * 64, room_bytes=None, ladder=(65536,))
+    cell = {row["start"]: row["sizes"][0] for row in found["starts"]}
+    assert (cell["empty"]["seeds"], cell["empty"]["untimed"]) == (2, 0), (
+        "193's 23b6e2e4 at 65,536: six starts of eight said no time, their chains ended before the seed was last stopped")
+    assert cell["empty"]["seconds"] == [40.0, 133.0, 133.0], "a longer chain's time holds the run it went on from"
+    assert cell["bcc"]["seconds"] == [80.0, 284.0, 284.0], "not the last stretch alone, and not the copy added to the run"
+    asked = len(conn.asked)
+    S.reading(_Repo(conn), "b" * 64, room_bytes=None, ladder=(65536,))
+    assert not any("FROM measurements" in sql for sql in conn.asked[asked:]), "a run's time does not change: it is read once"
+    S._TOTALS.clear()

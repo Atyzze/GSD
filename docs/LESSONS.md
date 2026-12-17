@@ -58,6 +58,16 @@ And:
 * **A number that means "none" to a design can mean "no limit" to the code** (1088): 194's law budget of 0 drew 80
   laws blind at its first start in the sandbox; starting the design once is what showed it.
 
+* **A step that waits behind a list inherits the list's slowest law** (1091): the heal step's 64 laws were put last on a
+  push list of two slots, one held for days by a law at a million nodes, and the operator read a working study as
+  stuck. Work a step needs is given room of its own, or the step does not ask for it.
+* **A plot that stops says why where it stops** (1091): four quantities ended at 64k because the dex never kept them
+  above, and the page drew the end as if the law had.
+* **A time missing from a page is looked up before it is called missing** (1091): "no time" stood on runs whose own
+  measurement held every second of them.
+* **A claim read on the laws that lasted is said of those laws** (1091): "every line-maker prefers degree 2" was read on
+  the dex; over all blind laws more than half do not, and fade.
+
 ## From the session of 1074 to 1080
 
 * **A bar is a count of exceptions or the operator's own number, never a guess** (1076; the operator, 2026-12-13

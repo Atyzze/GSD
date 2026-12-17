@@ -42,7 +42,7 @@ def test_each_start_s_numbers_ride_with_the_rung_row_the_dex_and_the_bundle_keep
     per_start = rung_starts.per_start_of(summary)
     assert sorted(per_start) == ["bcc", "empty", "given", "tesseract"]
     assert per_start["tesseract"]["d_s"] == [4.45, 0.03] and per_start["given"]["mean_degree"] == [6.98, 0.01]
-    assert sorted(per_start["bcc"]) == ["d_s", "giant_fraction", "mean_degree", "reach"], "only what the law page draws"
+    assert sorted(per_start["bcc"]) == ["d_s", "giant_fraction", "kappa", "mean_degree", "reach"], "what the law page draws"
     row = study_tables.rung_row("8", "a" * 64, 4096, "analysis-5.3.0", json.loads(json.dumps(summary)))
     assert row["per_start"] == per_start and row["mean_degree"] == 0.0
     assert "per_start" not in study_tables.rung_row("8", "a" * 64, 4096, "analysis-5.3.0", {"seeds": 3}), \

@@ -11,9 +11,10 @@ FIT_FROM = 1024
 MEMORY_SAFETY = 1.1
 SAID = ("each start's own cost, read from its chains: every chain records its own seconds and the most edges its graph "
         "held, so a start's time a seed is its chain's, from the fastest seed to the slowest, beside the chain from "
-        "empty's, which every seed runs; a seed run more than once at a size, as one whose longer chain followed a "
-        "refusal, is one seed, its chain's seconds summed over its runs, and a chain with no time recorded is "
-        "counted apart and left out of the times; a size not run is priced from the start's own growth between the "
+        "empty's, which every seed runs; a chain's time is its whole run's, every stretch of a seed that was stopped and "
+        "went on counted, as its measurement sums them; a run two campaigns hold is one run; a seed run more than once "
+        "at a size, as one whose longer chain followed a refusal, is one seed, timed by the run that went furthest, and "
+        "a chain with no time recorded is counted apart and left out of the times; a size not run is priced from the start's own growth between the "
         "last two sizes it ran, held between N and N cubed. A seed's memory is the process's, one number for all its "
         "chains, "
         "so it is fitted once a law, over its seeds from N=1,024, as a base and a price an edge held (the most bytes "
@@ -45,25 +46,57 @@ def _edges(chain: dict) -> int | None:
     return None
 
 
+_TOTALS: dict[str, dict[str, float]] = {}
+TOTALS_KEPT = 20_000
+
+
+def whole_seconds(repo, law: str, artifacts) -> dict[str, dict[str, float]]:
+    from graph_scale_dynamics.reporting.study_tables import summed_seconds
+    wanted = sorted({str(each) for each in artifacts if each})
+    owed = [each for each in wanted if each not in _TOTALS]
+    if owed:
+        for row in repo.conn.execute(
+                "SELECT m.input_artifact AS artifact, m.metrics_json::jsonb #>> '{chain_mixing,chain_seconds}' AS said "
+                f"FROM measurements m WHERE m.candidate_id=? AND m.input_artifact IN ({','.join('?' for _ in owed)})",
+                (str(law), *owed)).fetchall():
+            found = {start: value for start, value in summed_seconds(row["said"]).items() if value > 0}
+            if found:
+                _TOTALS[str(row["artifact"])] = found
+        while len(_TOTALS) > TOTALS_KEPT:
+            _TOTALS.pop(next(iter(_TOTALS)))
+    return {each: _TOTALS[each] for each in wanted if each in _TOTALS}
+
+
 def seeds_of(repo, law: str) -> list[dict]:
     from graph_scale_dynamics.operations.chosen_starts import CAMPAIGNS_SQL, lists_of
     chosen = {str(row["campaign_id"]) for row in repo.conn.execute(CAMPAIGNS_SQL).fetchall()}
     partial_jobs = {job for jobs in lists_of(repo, law).values() for job in jobs}
-    out = []
-    for row in repo.conn.execute(
+    rows = [dict(row) for row in repo.conn.execute(
             "SELECT s.n AS n, s.seed AS seed, s.campaign_id AS campaign_id, s.job_id AS job_id, "
-            "s.chains_json AS chains_json, "
+            "s.chains_json AS chains_json, s.result_artifact AS artifact, "
             "(SELECT MAX(a.peak_rss_bytes) FROM attempts a WHERE a.job_id=s.job_id AND a.exit_code=0) AS peak "
-            "FROM seed_chains s WHERE s.candidate_id=? ORDER BY s.n, s.seed", (str(law),)).fetchall():
-        chains = _chains(row["chains_json"])
-        if not chains:
+            "FROM seed_chains s WHERE s.candidate_id=? ORDER BY s.n, s.seed", (str(law),)).fetchall()]
+    totals = whole_seconds(repo, law, [row.get("artifact") for row in rows])
+    out, seen = [], set()
+    for row in rows:
+        chains, artifact = _chains(row["chains_json"]), row.get("artifact")
+        if not chains or (artifact and artifact in seen):
             continue
+        seen.add(artifact)
+        whole = totals.get(str(artifact)) or {}
         out.append({"n": int(row["n"]), "seed": int(row["seed"]), "runs": 1,
                     "partial": str(row["campaign_id"]) in chosen or str(row["job_id"]) in partial_jobs,
                     "peak": int(row["peak"]) if row["peak"] else None,
-                    "chains": {str(c["start"]): {"seconds": float(c.get("seconds") or 0.0), "edges": _edges(c)}
-                               for c in chains}})
+                    "chains": {str(c["start"]): {"seconds": float(c.get("seconds") or 0.0), "edges": _edges(c),
+                                                 "whole": whole.get(str(c["start"]))} for c in chains}})
     return one_a_seed(out)
+
+
+def _timed(chain: dict) -> None:
+    if chain.get("whole"):
+        chain["seconds"] = float(chain["whole"])
+    else:
+        chain.pop("whole", None)
 
 
 def one_a_seed(runs: list[dict]) -> list[dict]:
@@ -73,13 +106,19 @@ def one_a_seed(runs: list[dict]) -> list[dict]:
         held = found.get(key)
         if held is None:
             found[key] = {**run, "chains": {start: dict(chain) for start, chain in run["chains"].items()}}
+            for chain in found[key]["chains"].values():
+                _timed(chain)
             continue
         held["runs"] += int(run.get("runs") or 1)
         if run["peak"] is not None:
             held["peak"] = run["peak"] if held["peak"] is None else max(held["peak"], run["peak"])
         for start, chain in run["chains"].items():
             mine = held["chains"].setdefault(start, {"seconds": 0.0, "edges": None})
+            longest = max((each for each in (mine.get("whole"), chain.get("whole")) if each), default=None)
             mine["seconds"] = round(float(mine["seconds"]) + float(chain["seconds"]), 6)
+            if longest is not None:
+                mine["whole"] = longest
+            _timed(mine)
             if chain["edges"] is not None:
                 mine["edges"] = chain["edges"] if mine["edges"] is None else max(mine["edges"], chain["edges"])
     return [found[key] for key in sorted(found)]
@@ -216,4 +255,4 @@ def reading(repo, law: str, *, room_bytes: int | None, ladder) -> dict:
 
 
 __all__ = ["CONTRACT", "MEMORY_SAFETY", "SAID", "TREND_SAID", "along", "asks", "by_start", "memory_fit", "one_a_seed",
-           "reading", "seeds_of", "trend"]
+           "reading", "seeds_of", "trend", "whole_seconds"]

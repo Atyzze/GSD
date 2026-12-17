@@ -81,7 +81,7 @@ def _ran(repo, law: str) -> dict[int, set[int]]:
     return found
 
 
-def _whole_below(repo, law: str, n: int) -> int | None:
+def whole_below(repo, law: str, n: int) -> int | None:
     from graph_scale_dynamics.operations import push
     below = [size for size in push.RUNGS if size < int(n)]
     if not below:
@@ -109,7 +109,7 @@ def press(repo, law: str, n: int, starts: list[str], *, campaign: str | None = N
     chosen = chosen_of(full, list(starts or []))
     if chosen is None:
         raise ValueError("every start is ticked: press for whole seeds")
-    missing = _whole_below(repo, law, int(n))
+    missing = whole_below(repo, law, int(n))
     if missing is not None:
         raise ValueError(f"N={missing:,} has no whole seed of this law yet: a seed of chosen starts goes one size past "
                          f"the deepest the law ran whole, never further")
@@ -175,4 +175,4 @@ def curves(repo, state: dict | None, law: str) -> list[dict]:
 
 __all__ = ["CAMPAIGNS_SQL", "CONTRACT", "EMPTY", "KEY", "MARK", "PARTIAL_JOB", "SAID", "SPEC_KEY", "campaigns",
            "choosable", "chosen_of", "curves", "held", "is_chosen", "keys_of", "lists_of", "names_of", "partial",
-           "press", "whole_job", "whole_produced"]
+           "press", "whole_below", "whole_job", "whole_produced"]

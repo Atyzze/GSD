@@ -1,27 +1,29 @@
-# Handoff: the state of GSD at build 1090
+# Handoff: the state of GSD at build 1091
 
-What is true now, for a context that has just opened this archive (the host's state as of 2026-12-15 10:26
-Amsterdam, by 193's bundle of 09:26Z: study 193 on 1080, its fleet idle behind the step 1081 mends; 1081 to 1090
-made and waiting to be applied in one restart; the road from 1091 is `docs/agent/PLAN_1091.md`, proposed at 1090).
+What is true now, for a context that has just opened this archive (the host's state as of 2026-12-16 11:26
+Amsterdam, by 193's bundle of 09:26Z and dex of 09:14Z: study 193 on 1090, its push list running, its heal steps waiting
+on the list's last 64 laws; the operator thinks it time to abandon it; what follows is `docs/agent/NEXT_BUILD.md`).
 Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
+## At 1091, first
+
+- **What runs**: study 193 on 1090 (its bundle of 2026-12-16 09:26Z the last read). Its heal steps need 64 laws' own six
+  seeds; all 64 are last of the 107 still waiting on a push list with two slots, none had run, and one slot held a law at a million nodes.
+- **What 1091 made** (`docs/build_notes/BUILD1091_NOTES.md`): the law's page one table, one seed a press on a + in each
+  place, its progress moving; a chain's time its whole run's; every plot on one range, what the dex never kept said.
+- **What 193 says on the 16th** (the same notes): healing took 22% of the hours and says nothing of higher sizes; a
+  start's word at 1,024 is its word at 65,536 in 93.6%, at 4,096 in 96.0%; five words a start and no sixth, ten classes
+  holding 97.2% of 6,553 blind laws at 1,024.
+- **What waits on the operator**: 1091 with a restart; whether 193 closes and 194 is committed again without healing
+  (`docs/agent/NEXT_BUILD.md`, "Where to begin").
+- **What the next session does first**: 1092, once the operator says so.
+
 ## At 1090, first
 
-- **What runs**: study 193 on 1080 (its bundle of 2026-12-15 09:26Z the last read), its fleet idle since 04:48Z that
-  day behind the push's failing step. Nothing of 1081 to 1090 is applied yet.
-- **What waits to be applied, in one restart**: 1081 to 1090. Four change what a folder runs: 1081 (each law of the
-  push a guarded part; a short size owed only the seeds it has not run; a central law's reading keeps its slot),
-  1082 (the heal step puts its laws on the push list for their own seeds and settles what cannot be made), 1085 (the
-  healing read ten times longer at 1,024 and 4,096), 1088 (a design that draws no law blind starts its blind campaign
-  paused; the push names owed seeds it could not queue and lets the law go). The rest add readers, readings and pages.
-- **What the session of 1081 to 1090 made**: the readers of the census, of what N=1,024 says and of healing by size
-  and length, with 193's readings committed; 193's record; 194 committed and started in the sandbox; the paper's
-  skeleton (`docs/paper/SKELETON.md`). Each build's notes say what it found.
-- **What waits on the operator**: apply 1081 to 1090; the plan from 1091 and its three decisions
-  (`docs/agent/PLAN_1091.md`), first when 194 starts on the host.
-- **What the next session does first**: 1091, 193's newest bundle and dex (`docs/agent/NEXT_BUILD.md`).
+- **The handover** (`docs/build_notes/BUILD1090_NOTES.md`): 1081 to 1090 applied to 193 on 2026-12-15 in one restart;
+  the plan from 1091 proposed (`docs/agent/PLAN_1091.md`).
 
 ## At 1089, first
 

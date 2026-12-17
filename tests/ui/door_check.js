@@ -117,7 +117,7 @@ function dexLaw(id) {
     const free = await control(tab, 16384);
     expect(free && free.marked && !free.disabled && free.pointer !== 'none' && free.opacity === '1', `its control can be pressed: ${JSON.stringify(free)}`);
     const drawn = await tab.evaluate(() => (document.getElementById('candidatePlace') || {}).textContent || '');
-    expect(drawn.includes('push') && !/null|undefined/.test(drawn), `the controls draw nothing that is not there: ${drawn.slice(0, 400)}`);
+    expect(drawn.includes('progress') && !/null|undefined/.test(drawn), `the controls draw nothing that is not there: ${drawn.slice(0, 400)}`);
     const [pressed] = await Promise.all([
       tab.waitForResponse((r) => r.url().endsWith('/api/focus') && r.request().method() === 'POST'),
       tab.click('button[data-more="16384"]')]);
@@ -139,7 +139,7 @@ function dexLaw(id) {
     const ticks = await tab.evaluate(() => ({
       boxes: [...document.querySelectorAll('.tc-key input[data-start-tick]')].map((b) => `${b.getAttribute('data-start-tick')}:${b.checked}`),
       inControls: document.querySelectorAll('#lawControls input[data-start-tick]').length,
-      partial: [...document.querySelectorAll('#sizeTable td.size-start-cell[data-start="given"][data-n="16384"] .start-seed')].map((b) => `${b.getAttribute('data-seed')}:${b.getAttribute('title') || ''}`).join(' | '),
+      partial: [...document.querySelectorAll('#sizeTable tr[data-size-row="16384"] .rung-seed')].filter((b) => b.querySelector('.seed-start[data-start="given"]')).map((b) => `${b.getAttribute('data-seed')}:${b.getAttribute('title') || ''}`).join(' | '),
       curve: [...document.querySelectorAll('.start-curves[data-start="given"] .start-curve-partial td')].map((td) => td.textContent).join('|'),
       shown: [...document.querySelectorAll('.two-chains [data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length }));
     expect(ticks.boxes.length >= 2 && ticks.boxes.includes('given:true') && ticks.boxes.every((b) => b.endsWith(':true')) && ticks.inControls === 0,
@@ -165,7 +165,7 @@ function dexLaw(id) {
     expect(costs.charts.join(' ') === 'time memory', `1081: the time and the memory are each a chart under the table: ${costs.charts}`);
     expect(costsSaid.includes('fitted on 9 whole seeds from N=1,024') && costsSaid.includes('N=65,536 seed 3 priced') && costsSaid.includes('runs first'),
       `987: the memory fit said, and checked against a seed of chosen starts: ${costsSaid}`);
-    expect(ticks.partial.startsWith('3:') && ticks.partial.includes('random'), `1081: a seed of chosen starts is a bar in its start's cell at its size: ${ticks.partial}`);
+    expect(ticks.partial.startsWith('3:') && ticks.partial.includes('random'), `1091: a seed of one start is a bar in its size's progress, under the start's name: ${ticks.partial}`);
     expect(ticks.curve.startsWith('partial|1,048,576|1.42') && ticks.curve.endsWith('0.831'), `986: each start over N shows the partial reading, its largest component beside it: ${ticks.curve}`);
     expect(ticks.shown > 0, `the random start's lines are drawn while it is ticked: ${ticks.shown}`);
     await tab.click('.tc-key input[data-start-tick="given"]');
@@ -175,13 +175,10 @@ function dexLaw(id) {
       rows: [...document.querySelectorAll('.start-curves[data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length,
       kept: localStorage.getItem('gsd-law-starts-off'),
       key: (document.querySelector('.tc-key input[data-start-tick="given"]') || {}).checked,
-      pushTo: [...document.querySelectorAll('button.push-to')].map((b) => `${b.textContent}:${b.disabled}`).join(','),
       said: (document.getElementById('lawStarts') || {}).textContent || '' }));
     expect(off.shown === 0 && off.rows === 0 && off.key === false, `unticked in the key, the random start leaves the plots and the table: ${JSON.stringify(off)}`);
     expect(off.kept === '["given"]', `the choice is kept for the next visit: ${off.kept}`);
     expect(off.said.includes('hidden in the plots: random') && off.said.includes('runs empty and square alone'), `987: the controls say what is hidden and what a press would run: ${off.said}`);
-    expect(off.pushTo === 'run the ticked starts at 262,144:false',
-      `986: a push names the ticked starts and is not held back by the whole seed's price: ${off.pushTo}`);
     await tab.click('button[data-more="16384"]');
     await tab.waitForSelector('.ask-box', { timeout: 15000 }).catch(() => null);
     const asked = await tab.evaluate(() => ({ text: (document.querySelector('.ask-box p') || {}).textContent || '',

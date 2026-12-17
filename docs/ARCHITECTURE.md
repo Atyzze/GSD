@@ -892,7 +892,8 @@ decision. The view `rung_readings` (947) reads them, so the law page's "each sta
 `rung_readings` table hold rows. `two_chains.py` is frozen and is not edited; the module beside it reads it.
 
 **The dex's readings carry each start** (`reporting/study_tables.rung_row`, `per_start`: start to quantity to
-[mean, standard error] for d_s, d_V, d_B, d_w, mean degree, giant fraction and reach). The register's reading rows
+[mean, standard error] for d_s, d_V, d_B, d_w, mean degree, giant fraction and reach, and since 1091 the curvature
+`kappa`, the energy, the triangles and the squares a node; a dex written before holds the first seven). The register's reading rows
 (`register.reading_rows`) give a reading of the record this folder's numbers when it is the same reading
 (`register.same_reading`: the same seeds, recorded on both, and every field the same but where it was made, its chain
 count, and `per_start`), and nothing when its seeds were not recorded; a reading carrying its own keeps them, so a
@@ -1974,10 +1975,16 @@ commitment's kinds (`count`, `none_grew`, `paper` with `otherwise_at_most_laws`,
 **A start's time over N** (1079, `operations/start_costs.py`, `gsd-start-costs-3` since 1081): each start's median
 seconds a seed by size, a seed run more than once counted once with its seconds summed (`one_a_seed`), a chain with no
 time recorded said so (`untimed`), and a line through their logarithms from 1,024 pricing every size of the ladder
-(`trend`, `along`). **Since 1081 the law's page draws one table** (`candidate.html`, `#sizeTable`): a row a size, the
-whole seed's time, memory, seeds, progress and push, then a cell a start (`startCell`: its time a seed, the memory it
-would hold alone, its own seeds as bars, a press for more of them), the trend its last row; under it the time and the
-memory over N as two charts (`sizesCharts`). The machine's other load is no longer read (`load_of` removed).
+(`trend`, `along`). Since 1091 a chain's time is its whole run's, every stretch of it summed (`whole_seconds`, from the
+measurement's `chain_mixing.chain_seconds`, kept a run in memory), where a run started again after a stop gave its last
+stretch or nothing, and one run two campaigns both hold is counted once. **The law's page draws one table**
+(`candidate.html`, `#sizeTable`; a block a whole seed and a block a start beside it from 1081 to 1090): a row a size,
+its columns N, progress, then one a start, the trend its last row. A start's cell (`startCell`) holds its time a seed,
+the seeds read in brackets with any of its own under way, the memory it would hold alone, and a **+**: one more seed of
+that start. Progress (`rungProgress`) holds the seeds read, a **+** for one more seed of every start, and one bar a seed
+not yet read, named with its starts when it runs only some, its clock and bar moving every second (`pushTick`); the
+whole seed's time and memory are in its mouse-over. Under the table the time and the memory over N as two charts
+(`sizesCharts`). The machine's other load is no longer read (`load_of` removed).
 **A dex write keeps what it read** (1081, `operations/dex_kept.py`, `gsd-dex-kept-1`): each law's probes' first sizes,
 each run's evidence rows and each job's seconds, in `var/dex_kept/kept.json.gz` under the build and the science, so the
 next write reads only what changed (`dex.kept_by_the_last_write`; the manifest's `took.kept` says how much it spared). **What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign
@@ -2135,7 +2142,10 @@ size's typical time (a probe's from the law's own seeds, else every law's at the
 below, `push.probe_prices`); each seed carries what is left of its run and its probe, and the size the most left and
 an end (`ends_utc`). **Three more seeds** (939, `push.more_seeds`, `do: more_seeds` on `/api/focus`): a size the law
 ran gets three new seeds, numbered after every seed it has there, refused where one would not fit the host with both
-reserves kept and where the size has not run (a push, which climbs every rung below, is the way there). **Since 944 a
+reserves kept and where the size has not run (a push, which climbs every rung below, is the way there). Since 1091 the
+law's page asks for one seed a press (`count: 1`), and a press may name the size one past the deepest the law ran whole
+(`push.opened_at`, `push.next_seeds`: the seeds already done at the size below come first, so a seed climbs rather than a
+new one starting in the middle); a size further up is refused with the deepest one named. **Since 944 a
 press runs first** (`scheduling/pressed.py`): its seeds go to the push's campaign when it runs the same chains as the
 law's own (`push.press_campaign`; else to the law's own, refused there if the law has ended in it), marked
 `requested_by` "on the operator's press"; any worker takes them before anything else, whatever the fleet's mode, and
@@ -2157,7 +2167,8 @@ drawn with the page's own styles in an SVG image and painted on a canvas). **Sin
 identity card (its long words on its name, for a pointer resting there), and the table is the **controls**, a panel of
 its own that folds (`#lawControls`): N, time a seed, its growth, memory a seed, its growth, seeds (read, queued, paused
 with their state saved), progress (a bar only for a seed evolving or probed now, at most three sharing the width, each
-with a clock of its time so far that ticks every second, `pushTick`) and one button. The picture button stands beside
+with a clock of its time so far that ticks every second, `pushTick`) and one button. (1091 makes it one table with
+the starts', one **+** a place: "A start's time over N" above.) The picture button stands beside
 the repro buttons and copies the PNG to the clipboard and saves it at once (`pictureLaw`; the clipboard takes a
 picture only on https or the machine itself). The legend gives each start its dimension and mean degree at the start,
 the random start its own draw for the law (`startGeometry`), ordered by dimension and then degree.
@@ -2165,7 +2176,8 @@ the random start its own draw for the law (`startGeometry`), ordered by dimensio
 **The law page's tabs** (921, regrouped at 938). Above the tabs, on every one, the law: its code, terms, dynamics,
 class, zone and push table. Then seven tabs, each a mode, what each holds on its button's title (a line under the bar until 944):
 *the chains over N* (sixteen plots across N, four rows of four, the table of every value they draw, the starts read
-against each other, the explanation folded last); *trends, flow and score* (sixteen trends, the flow of every start,
+against each other, the explanation folded last; since 1091 every one spans the dex's sizes, and a
+quantity the dex never kept above this folder's sizes is shaded and said so, `tcDexLacks`); *trends, flow and score* (sixteen trends, the flow of every start,
 the score); *the probes' curves* (the four curves the probes fitted at one size, the largest first, any size on a
 press or every size stacked, the largest on top; only the sizes shown are asked for, `renderCurves`); *over the run*
 (one size inside its run, `renderRunTab`: sixteen plots in four rows of four, `RUN_ROWS`: the course of each chain

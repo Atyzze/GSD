@@ -52,7 +52,7 @@ def dashboard(monkeypatch, tmp_path: Path):
         acted.append(dict(body))
         if body.get("do") == "more_seeds" and int(body.get("n") or 0) == 4096:
             raise ValueError(ENDED)
-        return {"ok": True, "did": body.get("do"), "said": "3 seeds queued at N=16,384"}
+        return {"ok": True, "did": body.get("do"), "said": "1 seed queued at N=16,384"}
 
     monkeypatch.setattr(api_main, "Repo", _Repo)
     monkeypatch.setattr(focus_route, "Repo", _Repo)
@@ -95,7 +95,7 @@ def test_the_admin_link_opened_once_a_press_in_a_new_tab_a_passphrase_for_its_ta
         pytest.skip(result.stdout.strip())
     assert result.returncode == 0 and result.stdout.startswith("OK the door"), result.stdout[-6000:] + result.stderr[-2000:]
     presses = [(each.get("do"), each.get("n"), each.get("count"), each.get("starts")) for each in acted]
-    assert presses == [("more_seeds", 16384, 3, None), ("more_seeds", 4096, 3, None),
-                       ("more_seeds", 16384, 3, ["square"])], (
+    assert presses == [("more_seeds", 16384, 1, None), ("more_seeds", 4096, 1, None),
+                       ("more_seeds", 16384, 1, ["square"])], (
         "the server acted on the presses that carried the browser's token, and on nothing a viewer sent", acted)
     assert all(each.get("campaign") == "1" and each.get("law") for each in acted)

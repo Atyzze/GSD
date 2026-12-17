@@ -1,22 +1,30 @@
-# The next build is 1091
+# The next build is 1092
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1091, 193's last bundle and dex read
+## Where to begin: 1092, 193 closed and 194 committed again, once the operator says so
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1090, first" and "In five minutes"), this page,
-**`docs/agent/PLAN_1091.md` whole**, `docs/build_notes/BUILD1081_NOTES.md` to `BUILD1090_NOTES.md`,
-`docs/paper/SKELETON.md`, `docs/LESSONS.md` ("From 1081"), and `CLAUDE.md`.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1091, first" and "In five minutes"), this page,
+`docs/build_notes/BUILD1091_NOTES.md` whole, `docs/agent/PLAN_1091.md`, `docs/paper/SKELETON.md`, `docs/LESSONS.md`
+("From 1081"), and `CLAUDE.md`.
 
-**What is running** (the host as of 2026-12-15 10:26 Amsterdam, the last bundle read): study 193 on 1080, its fleet
-idle behind the step 1081 mends; 1081 to 1090 wait to be applied in one restart. 194 is committed and waits.
+**What is running** (the host as of 2026-12-16 11:26 Amsterdam, the last bundle read): study 193 on 1090, its push list
+with 39 laws done and 107 waiting, the 64 its heal steps wait on last. 194 is committed and waits.
 
-**1091** reads 193's newest bundle and dex once the operator sends them: whether the step passes (`focus.json`, no
-`failing`), the heal step's held and settled laws (`central_work`'s flag in the bundle), `tools/healing_scaling.py`
-and `tools/low_n_reading.py read` on the dex, `tools/blind_census.py` on the bundle. Done when each class is said
-slower, stopped or open.
+**1092, advised and waiting on the operator's word**:
+
+1. **193 closed** on its dex of 2026-12-16 09:14Z; its record pinned again from it.
+2. **194 committed again**, the one of 1086 set aside before any run: the list of behaviours and a test of what low
+   sizes say. Healing off; no push past 65,536 but the operator's own presses; each law of the dex to 65,536 on the
+   floor. Its rule frozen before it runs: a start with one word at 1,024 and 4,096, not "another", keeps it at 65,536
+   (2.0% wrong on 193's own runs), judged on laws read new, its exceptions counted and named.
+3. **Its reader in the tree**: the share of starts whose word holds from each size up, by word; the classes seen, the
+   share of laws in each, the chance that the next law is new.
+
+Bar C1 of 1086's 194 compares 4,096 and 16,384 alone, one newly read law fails it, and 359 of the 710 laws have no
+words in the record it is read against: a fault to leave behind.
 
 **Before a release** (1082 was refused twice): a page of the build may name only tools that exist at it; nothing else
 runs on the two cores while the gate runs.

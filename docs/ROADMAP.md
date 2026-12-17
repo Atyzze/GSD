@@ -315,6 +315,8 @@ law above a line; R1 and R6 fail; G2 fails on one law in 175; healing's restorin
 after it: the heal step finishing by itself (1082), 193 closed (1083), what N=1,024 says (1084), healing as a
 finite-size reading (1085), 194 committed (1086), the clean (1087), 194 started (1088), the paper's skeleton (1089),
 the handover (1090).
+**Made, 1091: the law's page one table** (a + a place, one seed a press, progress moving; a chain's time its whole
+run's; every plot on one range), 193's dex of the 16th read: healing says nothing of higher sizes, low sizes do.
 **Made, 1090: the handover**, the plan from 1091 proposed (`docs/agent/PLAN_1091.md`): 193's last bundle read, 194
 started on the host and read, the skeleton's figures, what 194 says of the classes, the clean's second part, the
 claims as prose, directed graphs' known answers first, the handover at 1100.
