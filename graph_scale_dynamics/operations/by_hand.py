@@ -6,6 +6,8 @@ WORDS = ("this study runs the laws its design lists and every law of the dex rea
          "reads no central law by itself; a press on a law's page runs first")
 CHECKING = "the dex read in is being checked: every law of it runs again, the laws of the design's list beside it"
 
+MODE_NAMES = {"zone": "the dex run again", "blind": "the listed laws"}
+
 
 def kept(state: dict | None) -> bool:
     from graph_scale_dynamics.operations import zone_search
@@ -21,4 +23,4 @@ def beside(state: dict | None) -> str:
     return "the list of the design" if kept(state) else "the blind draw"
 
 
-__all__ = ["CHECKING", "CONTRACT", "KEY", "WORDS", "beside", "kept", "said"]
+__all__ = ["CHECKING", "CONTRACT", "KEY", "MODE_NAMES", "WORDS", "beside", "kept", "said"]

@@ -101,6 +101,7 @@ console.log(JSON.stringify(draw({dex: {path: '/x/export/dex_192.tar.zst', utc: '
         "the bar moves through the first step's parts: four of eleven done of the first of three steps")
     assert "(own: the rungs of 9 campaigns 41 s, the laws 12 s)" in own, "the last write's parts said with their times"
     assert 'id=mapDexWriting data-step="archive"' in html and "step 2 of 3: the archive written and compressed" in html
+    assert "300 s so far, about <b>121 s</b> left by the last one" in own, "a write says what is left by what the last one took"
     assert "70 s so far" in html and "writing the dex…" in html and "disabled" in html
     assert "it took own 62 s, archive 3 s, kept 0 s" in html
     assert "every hour when a seed was read since the last" in html

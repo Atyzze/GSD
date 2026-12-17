@@ -101,7 +101,7 @@ def strip_of(repo, synced, state=None) -> dict | None:
     try:
         timeline = (synced or {}).get("timeline") if isinstance(synced, dict) else None
         if focus.by_hand(state):
-            return behaviour_list.strip(behaviour_list.said(repo), timeline)
+            return behaviour_list.strip(behaviour_list.said(repo), timeline, ((synced or {}).get("eta") or {}).get("list_share"))
         return dex_strip.of(timeline, central=central_work.said(repo))
     except Exception as exc:  # noqa: BLE001
         return {"error": f"{type(exc).__name__}: {exc}"[:300]}
@@ -201,7 +201,16 @@ def top(repo) -> dict:
     from graph_scale_dynamics.operations import push, register
     state = focus.load(repo)
     return dict(push.reading(repo, state), focus=state is not None,
-                register=register.named_now(register.top_of(repo), state), classes=classes_of(repo))
+                register=register.with_progress(register.named_now(register.top_of(repo), state), state),
+                again=run_again_of(repo, state), classes=classes_of(repo))
+
+
+def run_again_of(repo, state) -> dict | None:
+    if not focus.by_hand(state):
+        return None
+    synced = sync_of(repo, state) or {}
+    return {"laws": ((synced.get("phases") or [{}])[0]).get("of"), "ended": ((synced.get("phases") or [{}])[0]).get("done"),
+            "so_far": synced.get("so_far"), "eta": synced.get("eta"), "in_turn": synced.get("in_turn")} if synced.get("phases") else None
 
 
 def classes_of(repo) -> dict | None:

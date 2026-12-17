@@ -1703,6 +1703,9 @@ def keep(repo, root: Path, *, blobs: Path | None, now: float | None = None, buil
             why = (f"{len(long)} seed{'' if len(long) == 1 else 's'} of an hour or more certified at rest and probed "
                    f"since the last (the longest {first['law'][:8]} at N={first['n']:,}, "
                    f"{first['seconds'] / 3600:.1f} h)")
+    from graph_scale_dynamics.operations import register
+    if why is None and focus.by_hand(state) and register.top_written_before(repo):
+        why = "the Top page's rows were written by an earlier build, without each class's laws"
     if why is None and since >= EVERY_SECONDS:
         more = seeds_read(repo) - int(last.get("seeds") or 0)
         why = f"an hour since the last, {more} seed{'' if more == 1 else 's'} read since" if more > 0 else None

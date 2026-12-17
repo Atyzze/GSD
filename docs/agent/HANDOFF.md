@@ -1,23 +1,27 @@
-# Handoff: the state of GSD at build 1093
+# Handoff: the state of GSD at build 1094
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-16 11:26
-Amsterdam, by 193's bundle of 09:26Z and dex of 09:14Z: study 193 on 1090, closed at 1092 at the operator's word and free
-to be stopped; 194 committed a third time at 1093 and waiting to be started in a new folder; what follows is
-`docs/agent/NEXT_BUILD.md`).
+Amsterdam, by 193's bundle of 09:26Z and dex of 09:14Z, and what the operator showed of 194 that evening: study 193 on
+1090, closed at 1092; 194 started on 1093 at about 19:08 on the 16th, dex 193 in its `import/`, 16 workers; what follows
+is `docs/agent/NEXT_BUILD.md`).
 Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
+## At 1094, first
+
+- **What runs**: study 194 on the host, on 1093 until the operator unpacks 1094 over its folder; no bundle of it read yet.
+- **What 1094 made** (`docs/build_notes/BUILD1094_NOTES.md`): the dex's laws run one size at a time from N=64 up, each size
+  compared before the next opens, the listed laws in the gaps (`operations/bottom_up.py`); the strip is steps, each with a
+  bar and when it ends; a size past its expected time is said; Home, Top and a law's page show 194's laws.
+- **Asked and not answered**: whether a law goes on when its start from empty is not at rest and another is (19:08 on the
+  16th). Not built.
+
 ## At 1093, first
 
-- **What runs**: study 193 on 1090, closed: nothing more is read from it. Its last dex (2026-12-16 09:14Z) reads every
-  class as its pinned record does, no law new and no word moved.
-- **What waits**: 194 on 1093 in a new folder, that dex alone in its `import/` (`docs/OPERATIONS.md`, "Study 194"). Not on
-  1092, whose 194 refuses a dex.
 - **What 1093 made** (`docs/build_notes/BUILD1093_NOTES.md`): 194 runs every law of dex 193 again to 65,536 on its
   record's seeds, each start on its own certified seeds, and compares them; a confirmed law says up to which N; a reading
   cut short gives way to the folder's own; S6 and S7.
-- **What waits on the operator**: stopping 193, starting 194, sending its bundle.
 
 ## At 1092, first
 

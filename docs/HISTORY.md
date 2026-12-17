@@ -176,6 +176,18 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **From the bottom up; a bar and a time wherever one waits** (2026-12-16 20:08: "when verifying the dex, doesnt it make most
+  sense to work from the bottom up ... dont start the N256 ones until the N64 ones are confirmed, and then so on, for whatever
+  gives us the best etas, etas work as safety valves in a way, built in logic-checks, signals within the code and actual
+  execution, is everything working within expected ranges? good, if not, we wanne know, thus anywhere we have to wait more
+  than our regular 4s interval, we want a progress bar + an eta :)"; one bar a size "feels ... off, the previous one felt more
+  informative"): 1094 runs the dex so and gives its steps, its sizes and the dex's writing their times; the waits still
+  without one are in `docs/agent/NEXT_BUILD.md`.
+* **What is shown, not what was not asked** (2026-12-16 19:42: "you have changed so many things, that werent even asked ... and
+  there isnt even an ETA provided as to how long the dex will take to sync , the top page doesnt even show the progress, and
+  the home page also doesnt show anything in the now researching box anymore"; 19:55, on three laws' pages: no + under empty, no
+  memory, plots ending at 1,024 with 4,096 finished, the starts' names repeated in the progress column, "perhaps we should
+  instead put the progress bar in that specific start colum"): 1094.
 * **194 takes the dex in** (2026-12-16 15:15: "leave import empty?? but dont we want to fix the dex and test
   importing/verifying it again in study 194? why are we not using the dex? without a dex it'll just do another 10k blind
   draws ..."): every law of dex 193 runs again to 65,536 and is compared, beside the list; 194 draws nothing blind; 1093.

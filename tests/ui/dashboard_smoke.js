@@ -4074,6 +4074,12 @@ check('1006: a law the dex has classed leaves the Top 100, and the blind map lea
     if (!/the blind draw/.test(getElementById('ladderScope').textContent || '')) {
       throw new Error('1011: the fleet ladder does not say it reads the blind draw');
     }
+    app.studyNowData = { campaigns: [{ campaign_id: '1', design_kind: 'listed', group: 'A' }, { campaign_id: '4', design_kind: 'seed', group: 'A' }] };
+    app.paintBlindScope();
+    const listed = getElementById('ladderScope').textContent;
+    app.studyNowData = null;
+    app.paintBlindScope();
+    if (listed !== 'the dex and the listed laws' || getElementById('ladderScope').textContent !== 'the blind draw') throw new Error(`1094: a study that draws no law blind says what Home reads: ${listed}`);
     const said = getElementById('topScope').textContent;
     app.chooseTopClassed(true);
     if (top() !== 'a' || getElementById('topScope').textContent !== said) {
@@ -4882,20 +4888,66 @@ check('1075, 1081: the Dex page opens on one strip of six steps from the import 
   if (!getElementById('mapStrip').innerHTML.includes('the steps could not be read: KeyError: entries')) throw new Error('a strip that could not be read says why');
 });
 
+check('1094: the Dex page says when the dex and the listed laws are done and how far the run again matches, and Top shows it by class', () => {
+  const map = sandbox.GSD_MAP, top = sandbox.GSD_TOP, at = (hours) => new Date(Date.now() + hours * 3600000).toISOString();
+  const eta = { dex_ends_utc: at(40), list_ends_utc: at(60), dex_seconds: 40 * 3600 * 16, list_seconds: 20 * 3600 * 16, workers: 16, guessed: [16384, 65536], words: 'each size timed from its own seeds' };
+  const soFar = { laws: 7, matching: 6, differ: ['ab12cd34ef56aa'.padEnd(64, '0')], to: { 64: 7, 4096: 5 } };
+  const steps = [{ step: 're-run', key: 'verify', kind: 'phase', state: 'under way', share: 0.2, done: 1, of: 710, what: 'the laws run again' },
+    { step: 'the listed laws', key: 'listed', kind: 'list', state: 'under way', share: 0.04, done: 2, of: 350, read_to: { 64: 40 }, ended: 0, what: 'the laws the design lists' }];
+  const inTurn = { n: 256, held: 3, by: 'its comparison with the dex', words: 'every law of the dex runs a size', quiet: { seconds: 1500, usual_seconds: 300, running: 16 }, sizes: [
+    { n: 64, state: 'done', laws: 710, of: 710, seeds_left: 0, took_seconds: 190, expected_seconds: 240 },
+    { n: 256, state: 'now', laws: 410, of: 710, seeds_left: 900, ends_utc: at(0.5), left_seconds: 1800, expected_seconds: 1200, began: at(-0.3), late: { takes_seconds: 2880, expected_seconds: 1200, times: 2.4 } },
+    { n: 1024, state: 'ahead', laws: 0, of: 710, seeds_left: 2130, guessed: true, ends_utc: at(30), left_seconds: 5400 }] };
+  const sync = { contract: 'gsd-dex-groups-4', level: 4096, seeds: 3, running: 16, phases: [], eta, so_far: soFar, in_turn: inTurn,
+                 timeline: [{ key: 'verify', name: 're-run', state: 'under way', share: 0.2, done: 1, of: 710, running: 16, so_far: soFar }] };
+  map.render(Object.assign({}, FOCUS_PAGE, { sync, strip: { contract: 'gsd-dex-strip-2', current: 're-run', now: ['re-run'], steps } }));
+  const html = getElementById('mapStrip').innerHTML, plain = html.replace(/<[^>]+>/g, '');
+  if (!/1 · re-run20% of its work, 1 of 710 finisheddone about (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d:\d\d, 40 h left2 · the listed laws4.0% of its work, 2 of 350 finisheddone about (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d:\d\d, 60 h left/.test(plain)) {
+    throw new Error(`each step of the strip does not say when it is done: ${plain}`);
+  }
+  if (!/N=64 ✓ 3 min · N=256 410 of 710 laws, done about ((Sun|Mon|Tue|Wed|Thu|Fri|Sat) )?\d\d:\d\d, 3 being compared with the dex · N=1,024 ~(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d:\d\d/.test(plain)) {
+    throw new Error(`the sizes are not one line, the one open now with its laws and its end: ${plain}`);
+  }
+  for (const want of ['N=256 is taking 2.4 times as long as expected: 48 min instead of 20 min', 'no seed has ended for 25 min, one usually takes 5 min; 16 are running']) {
+    if (!plain.includes(want)) throw new Error(`a size past its expected time is not said: ${plain}`);
+  }
+  if (map.turnLine(null) !== '' || map.warnLine({ sizes: [inTurn.sizes[0]], quiet: null }) !== '') throw new Error('a study within its expected times says nothing of it');
+  for (const want of ['6 laws match the dex so far, 5 of 710 through N=4,096, 1 differ:', '16 running']) {
+    if (!plain.includes(want)) throw new Error(`the run again lacks "${want}": ${plain}`);
+  }
+  const write = (spent, steps) => map.dexLine({ dex: { path: '/x/dex_194.tar.zst', counts: {}, steps, writing: { step: 'own', index: 1, of: 3, words: 'the dex', started: Date.now() / 1000 - spent } } }).replace(/<[^>]+>/g, '');
+  if (!/so far, about 30 s left by the last one/.test(write(10, { own: 38, archive: 2 })) || !/so far, 5\.\d times as long as the last one \(40 s\)/.test(write(203, { own: 38, archive: 2 })) || /left by|times as long/.test(write(10, undefined))) {
+    throw new Error(`a dex being written does not say how long it still takes: ${write(10, { own: 38, archive: 2 }).slice(0, 600)}`);
+  }
+  if (map.etaLine(null) !== '' || map.etaLine({}) !== '' || map.soFarLine({ laws: 0 }, 5) !== '') throw new Error('with nothing to say, nothing is drawn');
+  if (!/about (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d+\.\d+\. \d\d:\d\d/.test(map.etaLine(Object.assign({}, eta, { dex_ends_utc: at(24 * 9) })).replace(/<[^>]+>/g, ''))) throw new Error('an end more than six days off carries its date');
+  const zone = { zone: 3, law: 'cd'.repeat(32), status: 'member', laws: 4, recorded_to: 1048576, here_to: null, terms: [] };
+  const page = (again) => ({ focus: true, again: { laws: 710, ended: 1, so_far: soFar, eta, in_turn: inTurn },
+    register: { zones: [], classes: [{ name: 'ELLLLLLL', laws: 4, central: null, zones: [zone], run_again: again }], unclassed: [], unclassed_run_again: null } });
+  const held = top.data;
+  top.render(page({ laws: 4, n: 4096, at: 3, ended: 0, matched_to: 4096, differ: 1 }));
+  const board = getElementById('topRegister').innerHTML, words = board.replace(/<[^>]+>/g, ' ');
+  for (const want of ['3 of 4 laws at N=4,096', '1 differ from the dex', '5 of 710 through N=4,096', '40 h left', 'on 16 workers', '2.4 times as long as expected']) if (!words.includes(want)) throw new Error(`Top lacks "${want}": ${words.slice(0, 900)}`);
+  if (board.indexOf('id=topAgain') < 0 || board.indexOf('id=topAgain') > board.indexOf('<table')) throw new Error('the run again is said above the classes');
+  if (+top.boardRows(page({ laws: 4, n: 4096, at: 3, ended: 0, matched_to: 4096, differ: 0 }).register)[0].here_to !== 4096) throw new Error('a class is verified up to the size its runs matched at');
+  top.render(page({ laws: 4, n: null, at: 0, ended: 0, matched_to: null, differ: 0 }));
+  if (!getElementById('topRegister').innerHTML.includes('0 of 4 laws so far')) throw new Error('a class none of whose laws has run says so');
+  if (held) top.render(held);
+});
+
 check('1092: a study that lists its laws shows, size by size, what their starts became, the skip rule so far and the classes; 1093: the laws of its dex beside them', () => {
   const map = sandbox.GSD_MAP;
-  const step = (n, read, ended, state) => ({ step: `N=${n.toLocaleString('en-US')}`, key: String(n), kind: 'list', n, done: read + ended, read, ended, of: 4, share: (read + ended) / 4, state, what: `read at ${n}` });
   const behaviours = { contract: 'gsd-behaviour-list-1', laws: 4, other_words: {},
     words: { 1024: { empty: 8, 'a line': 16, dark: 8 }, 4096: { empty: 8, 'a line': 12, dark: 4 }, 65536: { empty: 8, 'a line': 7, dark: 1 } },
     kept: [{ n: 1024, to: 65536, same: 15, starts: 16, share: 0.9375 }, { n: 4096, to: 65536, same: 15, starts: 16, share: 0.9375 }],
     classes: { 1024: { laws: 4, classes: 3, once: 2, named: [['LLLLLLLL', 2], ['EEEEEEEE', 1], ['DDDDDDDD', 1]] }, 4096: { laws: 3, classes: 3, named: [['LLLLLLLL', 1], ['EEEEEEEE', 1], ['LLLLDDDD', 1]] }, 65536: { laws: 3, classes: 2, named: [['LLLLLLLD', 2], ['EEEEEEEE', 1]] } },
     main: { rule: 'sharp', starts: 16, wrong: 1, laws: 2, laws_wrong: 1, share_wrong: 0.0625, said: 'a line only where its reach more than doubled', exceptions: [{ law: 'ab12cd34ef56aa', campaign: '1', label: 'S194-C1-G7', start: 'tesseract', word: 'a line', end: 'dark' }] },
     plain: { rule: 'plain', starts: 16, wrong: 1 } };
-  const steps = [step(1024, 4, 0, 'done'), step(4096, 3, 1, 'done'), step(65536, 2, 1, 'under way')];
-  const page = Object.assign({}, FOCUS_PAGE, { strip: { contract: 'gsd-dex-strip-2', steps, current: 'N=65,536', now: ['N=65,536'] }, behaviours, sync: null });
+  const steps = [{ step: 'the listed laws', key: 'listed', kind: 'list', done: 3, ended: 1, of: 4, share: 0.6, state: 'under way', read_to: { 1024: 4, 4096: 3, 65536: 2 }, what: 'the laws the design lists' }];
+  const page = Object.assign({}, FOCUS_PAGE, { strip: { contract: 'gsd-dex-strip-2', steps, current: 'the listed laws', now: ['the listed laws'] }, behaviours, sync: null });
   map.render(page);
   const html = getElementById('mapStrip').innerHTML, text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  for (const want of ['N=65,536', '2 of 4 laws read there, 1 ended below it', 'the list of behaviours', 'no start did anything else', 'same at 65,536 94% of 16', 'wrong on 1 of 16 starts (6.3%) so far',
+  for (const want of ['1 \u00b7 the listed laws', '3 of 4', 'the listed laws now : laws read so far: 4 at N=1,024, 3 at N=4,096, 2 at N=65,536; 1 ended below N=65,536', 'the list of behaviours', 'no start did anything else', 'same at 65,536 94% of 16', 'wrong on 1 of 16 starts (6.3%) so far',
                       'the 1 it got wrong', 'a line at 4,096, dark at 65,536', 'the 5 classes', '2 in 3 laws']) {
     if (!text.includes(want)) throw new Error(`1092: the list lacks "${want}": ${text.slice(0, 2600)}`);
   }
@@ -4907,12 +4959,12 @@ check('1092: a study that lists its laws shows, size by size, what their starts 
   const withDex = Object.assign({}, behaviours, { laws: 714, judged_on: 492, parts: [{ part: 'the list', laws: 4 }, { part: 'the dex', laws: 710 }] });
   const check = { key: 'check', title: 'every law run again to N=65,536', done: 5, of: 710, run_here: 710, carried: 0, cannot: 0, counts: { confirmed: 4, unmatched: 1 }, matched_to: { 4096: 3, 65536: 1 }, by_n: [] };
   const import_ = { step: 'import', key: 'read', kind: 'phase', done: 710, of: 710, share: 1, state: 'done', what: 'taken in' };
-  map.render(Object.assign({}, page, { strip: { contract: 'gsd-dex-strip-2', steps: [import_, ...steps], current: 'N=65,536', now: [] }, behaviours: withDex, sync: { phases: [check], timeline: [], register: null } }));
+  map.render(Object.assign({}, page, { strip: { contract: 'gsd-dex-strip-2', steps: [import_, ...steps], current: 'the listed laws', now: [] }, behaviours: withDex, sync: { phases: [check], timeline: [], register: null } }));
   const both = getElementById('mapStrip').innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  for (const want of ['1 \u00b7 import', '2 \u00b7 N=1,024', '714 laws (the list 4, the dex 710)', 'the bar is 1%, on the 492 laws no study had read at 65,536 before']) {
+  for (const want of ['1 \u00b7 import', '2 \u00b7 the listed laws', '714 laws (the list 4, the dex 710)', 'the bar is 1%, on the 492 laws no study had read at 65,536 before']) {
     if (!both.includes(want)) throw new Error(`1093: the list beside a dex lacks "${want}": ${both.slice(0, 1600)}`);
   }
-  if (both.includes('N=1,024 now')) throw new Error('1093: a size with no law ended below it is said by its box alone');
+  if ((getElementById('mapStrip').innerHTML.match(/class="dex-step /g) || []).length !== 2) throw new Error('1094: a bar a step, none a size');
   const matched = getElementById('mapSync').innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   if (!matched.includes('matched up to N=4,096: 3 , N=65,536: 1 laws')) throw new Error(`1093: a confirmed law says up to which N: ${matched.slice(0, 900)}`);
   if (getElementById('mapSync').innerHTML.includes('candidate zones')) throw new Error('1093: no zones are counted where the study takes none');

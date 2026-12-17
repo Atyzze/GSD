@@ -802,7 +802,7 @@ def rung_of(row: dict) -> dict:
     return {key: value for key, value in row.items() if key not in READING_ADDED}
 
 
-TOP_CONTRACT, TOP_FLAG, TOP_ZONES = "gsd-register-top-2", "dex_register_top", 40
+TOP_CONTRACT, TOP_FLAG, TOP_ZONES = "gsd-register-top-3", "dex_register_top", 40
 
 
 def _reach(sizes: dict, key: str) -> int | None:
@@ -837,6 +837,53 @@ def shown_name(law, label, codes, names_here: dict | None = None):
     return next((code for code in codes or [] if whole_code(code)), None) or label or next(iter(codes or []), None)
 
 
+TOP_READ_TOO = ("gsd-register-top-2",)
+MEMBER_LENGTH = 16
+
+
+def run_again(state: dict | None) -> dict[str, dict]:
+    from graph_scale_dynamics.operations import dex_check, focus
+    check = (state or {}).get(dex_check.STATE) or {}
+    if not focus.by_hand(state) or not check:
+        return {}
+    out = {str(law)[:MEMBER_LENGTH]: {"n": None, "to": None, "differ": 0} for record in dex_check.records(state)
+           for law in [*(record.get("laws") or {}), *(record.get("laws_only") or {})]}
+    for law, entry in (check.get(dex_check.SO_FAR) or {}).items():
+        out[str(law)[:MEMBER_LENGTH]] = dict(entry)
+    for law, entry in (check.get("laws") or {}).items():
+        to = max((int(n) for n in entry.get("sizes") or []), default=None)
+        out[str(law)[:MEMBER_LENGTH]] = {"n": to, "to": to, "differ": int(entry.get("differ") or 0), "ended": True}
+    return out
+
+
+def progress_among(members, again: dict[str, dict]) -> dict | None:
+    ours = [again[law] for law in members if law in again]
+    if not ours:
+        return None
+    deepest = max((int(one["n"]) for one in ours if one.get("n")), default=None)
+    matched = max((int(one["to"]) for one in ours if one.get("to") and not one.get("differ")), default=None)
+    return {"laws": len(ours), "n": deepest, "at": sum(1 for one in ours if deepest and int(one.get("n") or 0) == deepest),
+            "ended": sum(1 for one in ours if one.get("ended")), "matched_to": matched,
+            "differ": sum(1 for one in ours if one.get("differ"))}
+
+
+def with_progress(found: dict | None, state: dict | None) -> dict | None:
+    if not found:
+        return found
+    again = run_again(state)
+
+    def members(rows) -> list[str]:
+        return [law for row in rows for law in row.get("members") or []]
+
+    for entry in found.get("classes") or []:
+        entry["run_again"] = progress_among(members(entry.get("zones") or []), again)
+    found["unclassed_run_again"] = progress_among(members(found.get("unclassed") or []), again)
+    rows = (found.get("zones") or []) + (found.get("unclassed") or [])
+    for row in rows + [row for entry in found.get("classes") or [] for row in entry.get("zones") or []]:
+        row.pop("members", None)
+    return found
+
+
 def top(document: dict, state: dict | None = None, home: str | None = None, limit: int = TOP_ZONES) -> dict:
     from graph_scale_dynamics.operations import law_place
     noted = held(state).get("verified") or {}
@@ -859,6 +906,7 @@ def top(document: dict, state: dict | None = None, home: str | None = None, limi
                                               entry.get("codes"), names_here),
             "codes": list(entry.get("codes") or []),
             "central": bool(central.get("law")) and shown == central.get("law"), "laws": len(laws),
+            "members": sorted(str(law)[:MEMBER_LENGTH] for law in laws),
             "deepest": zone.get("deepest"), "recorded_to": _reach(zone.get("sizes"), "imported"),
             "here_to": _reach(zone.get("sizes"), "here"), "readings": zone.get("readings"),
             "recorded_by": ((zone.get("reached") or {}).get("imported") or {}).get("law"),
@@ -952,7 +1000,11 @@ def top_of(repo) -> dict | None:
         found = json.loads(repo.get_flag(TOP_FLAG, "") or "null")
     except (TypeError, ValueError):
         return None
-    return found if isinstance(found, dict) and found.get("contract") == TOP_CONTRACT else None
+    return found if isinstance(found, dict) and found.get("contract") in (TOP_CONTRACT, *TOP_READ_TOO) else None
+
+
+def top_written_before(repo) -> bool:
+    return (top_of(repo) or {}).get("contract") in TOP_READ_TOO
 
 
 def progress_of(state: dict | None, bundle: str) -> dict:
@@ -1003,8 +1055,8 @@ __all__ = ["ALONE", "AS_RECORDED", "CARRIED_ZONE", "CONTRACT", "EVERY_LAW", "GRO
            "REGION", "STATUSES", "STATUS_WORDS", "TO_THE_BIT", "WITHIN_TOLERANCE", "begin", "carried_verdict",
            "central_laws", "with_their_central_laws",
            "bought_again", "edges_by_size", "has_reading", "held", "here_by", "hold", "host_here", "is_held", "mode_for",
-           "note", "note_top", "of", "one_seed", "top", "top_of", "TOP_CONTRACT", "TOP_FLAG",
+           "note", "note_top", "of", "one_seed", "top", "top_of", "top_written_before", "TOP_READ_TOO", "TOP_CONTRACT", "TOP_FLAG",
            "one_of_each", "part_of", "plans", "ran_here", "reading", "reading_rows", "reads_as", "rung_of",
            "sizes_of", "named_now", "shown_name", "whole_code", "hashed", "hashed_only", "first_named", "same_reading",
-           "shared", "READING_APART", "CUT_SHORT_WORDS", "cut_short", "floor_from", "on_the_floor",
+           "shared", "progress_among", "run_again", "with_progress", "READING_APART", "CUT_SHORT_WORDS", "cut_short", "floor_from", "on_the_floor",
            "verdict_of", "verified_of", "verify_again", "verifying"]

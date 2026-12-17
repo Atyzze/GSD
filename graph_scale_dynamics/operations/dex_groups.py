@@ -1003,8 +1003,13 @@ def check_title(mode: str | None, level: int, again: int) -> str:
     return f"every law run again to N={int(level):,} and compared, chain by chain"
 
 
+def work_share(spent: float, left: float) -> float:
+    whole = float(spent) + float(left)
+    return round(min(0.999, float(spent) / whole), 4) if whole > 0 else 0.0
+
+
 def sync(repo, state: dict | None) -> dict | None:
-    from graph_scale_dynamics.operations import dex_check, focus, register, study_seed
+    from graph_scale_dynamics.operations import behaviour_list, bottom_up, dex_check, eta, focus, register, study_seed
     from graph_scale_dynamics.operations import zone_choice as Z
     if not dex_check.first(state) or not (dex_check.records(state) or (state or {}).get(dex_check.ZONE)):
         return None
@@ -1020,8 +1025,13 @@ def sync(repo, state: dict | None) -> dict | None:
                 and ((judged.get(law) or {}).get("verdict") != Z.CARRIED or law in again)]
     carried = [law for law in held if (judged.get(law) or {}).get("verdict") == Z.CARRIED and law not in again]
     spent, typical = _spent_and_typical(repo, home)
-    by_n = _by_size(run_here, list(sizes), _cells_where_each_ran(repo, home, judged, again), typical, seeds,
-                    dex_check.seconds_recorded(repo), _walls(repo, home))
+    cells, recorded_seconds = _cells_where_each_ran(repo, home, judged, again), dex_check.seconds_recorded(repo)
+    by_n = _by_size(run_here, list(sizes), cells, typical, seeds, recorded_seconds, _walls(repo, home))
+    ends = (eta.read(repo, home=home, laws=run_here, sizes=sizes, seeds=seeds, cells=cells, recorded=recorded_seconds,
+                     listed=list(behaviour_list.campaigns(repo))) if focus.by_hand(state) else None)
+    for row in by_n if ends else []:
+        n = str(row["n"])
+        row.update(left_seconds=ends["left"][n] * ends["each"][n], rough=int(n) in ends["guessed"], by_record=0)
     tally = check.get("counts") or {}
     read = sum(1 for law in judged if law not in again)
     denied = sum(1 for entry in judged.values() if entry.get("verdict") == "denied")
@@ -1058,7 +1068,13 @@ def sync(repo, state: dict | None) -> dict | None:
     found["timeline"] = timeline(state, found["phases"][0])
     if focus.by_hand(state):
         found["phases"] = found["phases"][:1]
-        found["timeline"] = [phase for phase in found["timeline"] if phase["key"] in BY_HAND_PHASES]
+        found["eta"] = ends
+        found["so_far"] = dex_check.run_so_far(check)
+        found["in_turn"] = bottom_up.shown(repo, ends, len(run_here))
+        found["timeline"] = [phase if phase["key"] != "verify" or phase["state"] == PHASE_DONE else
+                             dict(phase, left_seconds=round(ends["dex_seconds"] / ends["workers"], 1), so_far=found["so_far"],
+                                  share=work_share(ends["dex_spent"], ends["dex_seconds"]))
+                             for phase in found["timeline"] if phase["key"] in BY_HAND_PHASES]
     found["now"] = (phase_now(found["timeline"]) or {}).get("key")
     found["phases"][0].pop("run_here_laws", None)
     return found
@@ -1068,4 +1084,4 @@ __all__ = ["ALIKE_SECONDS", "BASIS", "BY_HAND_PHASES", "FROM_READINGS", "ONE_REA
            "readings_by_law", "alike", "at_own_pairs", "bases", "dexes_of", "rows_of", "stale", "starts_of", "CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
            "TAKEN", "WAITING", "WHOLE", "centres_of", "check_title_of", "mode_label", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
-           "phase_now", "sync", "timeline", "wall_ratio", "wall_ratios", "wanted_of", "zone_of", "zone_pushes"]
+           "phase_now", "sync", "timeline", "wall_ratio", "wall_ratios", "wanted_of", "work_share", "zone_of", "zone_pushes"]

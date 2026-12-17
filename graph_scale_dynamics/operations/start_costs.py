@@ -139,13 +139,15 @@ def by_start(seeds: list[dict]) -> dict[str, dict[int, dict]]:
     out: dict[str, dict[int, dict]] = {}
     for seed in seeds:
         for start, chain in seed["chains"].items():
-            held = out.setdefault(start, {}).setdefault(seed["n"], {"seconds": [], "edges": [], "seeds": 0, "runs": 0})
+            held = out.setdefault(start, {}).setdefault(seed["n"], {"seconds": [], "edges": [], "peaks": [], "seeds": 0, "runs": 0})
             held["seeds"] += 1
             held["runs"] += int(seed.get("runs") or 1)
             if chain["seconds"] > 0:
                 held["seconds"].append(chain["seconds"])
             if chain["edges"] is not None:
                 held["edges"].append(chain["edges"])
+            if seed.get("peak"):
+                held["peaks"].append(int(seed["peak"]))
     return out
 
 
@@ -167,11 +169,13 @@ def memory_fit(seeds: list[dict]) -> dict | None:
 
 
 def _grow(sizes: dict[int, float], n: int, least: float, most: float) -> float | None:
-    ran = sorted(m for m in sizes if sizes[m] > 0)
-    if not ran:
+    if not sizes:
         return None
     if n in sizes:
         return sizes[n]
+    ran = sorted(m for m in sizes if sizes[m] > 0)
+    if not ran:
+        return 0.0
     last = ran[-1]
     power = _exponent((ran[-2], sizes[ran[-2]]), (last, sizes[last])) if len(ran) > 1 else None
     power = least if power is None else min(most, max(least, power))
@@ -235,6 +239,7 @@ def reading(repo, law: str, *, room_bytes: int | None, ladder) -> dict:
                          "untimed": 0 if held is None else int(held["seeds"]) - len(timed),
                          "priced_seconds": None if time is None else round(time, 2),
                          "edges": None if own is None else int(own), "alone_bytes": alone,
+                         "held_bytes": int(_median(held["peaks"])) if held and held["peaks"] else None,
                          "fits": None if alone is None or room_bytes is None else alone <= room_bytes})
         fitted = trend(seconds)
         for row in rows:

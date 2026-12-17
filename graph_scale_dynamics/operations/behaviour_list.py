@@ -14,6 +14,10 @@ NOT_BEGUN, UNDER_WAY, DONE = "not begun", "under way", "done"
 WHAT = ("the laws of the design's list and of the dex read in, read here at N={n:,}; a law ended below this size, its seeds "
         "not certified or past their budget, is counted as ended and not as read")
 LIST, DEX = "the list", "the dex"
+TO_N = 65536
+STEP = "the listed laws"
+STEP_WHAT = ("the {laws:,} laws the design lists, each run from its eight starts to N={n:,}: they take every worker the dex "
+             "leaves free, and all of them once it is done")
 _LAST: dict[str, float] = {}
 
 
@@ -142,13 +146,27 @@ def said(repo) -> dict | None:
     return ControlDocument(repo, FLAG, default={}).read() or None
 
 
-def strip(found: dict | None, timeline: list[dict] | None = None) -> dict:
+def listed_step(found: dict | None, share: float | None = None) -> dict | None:
+    part = next((one for one in (found or {}).get("parts") or [] if one["part"] == LIST), None)
+    if part is None:
+        return None
+    laws = int(part["laws"])
+    done = min(laws, int((part["read_to"] or {}).get(str(TO_N)) or 0) + int(part["ended"]))
+    begun = any((part["read_to"] or {}).values()) or done
+    state = DONE if laws and done >= laws else UNDER_WAY if begun else NOT_BEGUN
+    return {"step": STEP, "key": "listed", "kind": "list", "done": done, "of": laws, "unit": "laws", "state": state,
+            "share": 1.0 if state == DONE else min(0.999, float(done / laws if laws and share is None else share or 0.0)),
+            "read_to": dict(part["read_to"] or {}), "ended": int(part["ended"]), "what": STEP_WHAT.format(laws=laws, n=TO_N)}
+
+
+def strip(found: dict | None, timeline: list[dict] | None = None, share: float | None = None) -> dict:
     from graph_scale_dynamics.operations import dex_strip
-    rows = (dex_strip.checked(timeline) if timeline else []) + ((found or {}).get("steps") or [])
+    listed = listed_step(found, share)
+    rows = (dex_strip.checked(timeline) if timeline else []) + ([listed] if listed else [])
     return {"contract": dex_strip.CONTRACT, "steps": rows, "current": next((s["step"] for s in rows if s["state"] != DONE), None),
             "now": [s["step"] for s in rows if s["state"] == UNDER_WAY]}
 
 
 __all__ = ["CONTRACT", "DEX", "EVERY_SECONDS", "FLAG", "LIST", "campaigns", "compute", "dex_laws", "ended_of", "laws_of",
-           "new_in_the_dex", "said", "steps", "strip",
+           "STEP", "TO_N", "listed_step", "new_in_the_dex", "said", "steps", "strip",
            "tick"]

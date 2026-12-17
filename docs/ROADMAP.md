@@ -315,6 +315,9 @@ law above a line; R1 and R6 fail; G2 fails on one law in 175; healing's restorin
 after it: the heal step finishing by itself (1082), 193 closed (1083), what N=1,024 says (1084), healing as a
 finite-size reading (1085), 194 committed (1086), the clean (1087), 194 started (1088), the paper's skeleton (1089),
 the handover (1090).
+**Made, 1094: the dex runs from the smallest size up** and says when it is done: no law starts a size before every law has run
+and matched the one below, the listed laws in the gaps; each step of the Dex page with a bar and its end, a size past its
+expected time said; Home, Top and a law's page shown under a study with no blind draw.
 **Made, 1093: 194 takes dex 193 in**: every law of it run again to 65,536 on its record's seeds, each start on its own,
 compared, and said up to which N it matched; a reading whose run was cut short gives way to the folder's own; S6 and S7.
 **Made, 1092: 193 closed, 194 committed again** as a list of 429 laws run to 65,536 with nothing else beside it, the skip

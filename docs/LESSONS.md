@@ -70,6 +70,13 @@ And:
 * **A rule's wrong calls are read before the rule is frozen** (1092): 19 of the 24 starts the skip rule got wrong were lines,
   16 of them on three laws at a mean degree near 2.02 whose reach grew less than twice between 1,024 and 4,096: rings with
   shortcuts. One check on the reach took the wrong calls from 24 to 4; on imported laws it was never shown, from 71 to 30.
+* **A study that runs another way is looked at on every page before it is sent** (1094): 1093 ran 194 in the sandbox and read
+  its tables, and opened neither Home, Top nor a law's page under it. Home read campaign 1 alone, which waits there, and stood
+  empty; the operator found it within the hour.
+* **An order that ends nothing cannot be timed** (1094): six sizes advanced together over 710 laws and no size was ever done, so
+  no time left could be read and no delay seen. One size at a time gives the same runs and a size that ends.
+* **A size hidden says whose fault it is** (1094): one start not at rest on one seed hid all eight on the law's page while the
+  engine let seven go on; the page and the engine read the same rule now.
 * **What a study leaves out is asked, not decided alone** (1093): 1092's design for 194 left the dex out to keep the new
   study from getting stuck, said so in one clause and asked nothing; the operator wanted the dex mended and tested again.
 * **"Confirmed" says up to where** (1093): 418 laws of dex 193 stood as confirmed, 181 of them on N=64 alone, since one

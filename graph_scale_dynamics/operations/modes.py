@@ -55,6 +55,12 @@ def waiting_in(repo) -> set[str]:
 
 
 def compute(repo, state: dict | None) -> dict | None:
+    from graph_scale_dynamics.operations import by_hand
+    found = _compute(repo, state)
+    return dict(found, names=by_hand.MODE_NAMES) if found is not None and by_hand.kept(state) else found
+
+
+def _compute(repo, state: dict | None) -> dict | None:
     from graph_scale_dynamics.operations import push, push_ladder, push_reach
     if not state or state.get("stopped"):
         return None
@@ -143,7 +149,7 @@ def keep(repo, state: dict | None) -> dict | None:
         return None
     same = was is not None and all(was.get(k) == found.get(k)
                                    for k in ("mode", "campaigns", "first", "laws", "beside", "side_to", "room",
-                                             "pressed"))
+                                             "pressed", "names"))
     found["since"] = was["since"] if same and was.get("since") else utc_now()
     if not same or was.get("why") != found["why"]:
         setter(FLAG, json.dumps(found, sort_keys=True))

@@ -1983,8 +1983,7 @@ its columns N, the seeds of every start read (`seedsCell`), one a start, then pr
 the count and a **+** of its own, at 1091), the trend its last row. A start's cell (`startCell`) holds its time a seed,
 the seeds read in brackets with any of its own under way, the memory it would hold alone, and a **+**: one more seed of
 that start, to one size past the deepest the law ran whole or that start ran on its own seeds
-(`chosen_starts.not_run_below`). Progress (`rungProgress`) holds one bar a seed not yet read, named with its starts when
-it runs only some, its clock and bar moving every second (`pushTick`); the whole seed's time and memory are in its
+(`chosen_starts.not_run_below`). Progress (`rungProgress`) holds one bar a seed of every start not yet read, a seed of some starts having its bar in each of their columns (1094), its clock and bar moving every second (`pushTick`); the whole seed's time and memory are in its
 mouse-over. No press on the page asks for a seed of every start; `do: more_seeds` with no starts still does. Under the table the time and the memory over N as two charts
 (`sizesCharts`). The machine's other load is no longer read (`load_of` removed).
 **A study that lists its laws** (1092; `study_design.LISTED`, a campaign of kind `listed`): its laws are read from the
@@ -1993,8 +1992,8 @@ the start. In group A each start climbs on its own certified seeds, as in the bl
 (`focus.by_hand`) keeps the focus to what is pressed: no zone taken (`focus._chosen`), no class push
 (`class_pushes.keep`), no scout and no lucky hit (`scouts.plan_of`), no central law's reading (`central_work.tick`);
 presses run as ever. **The list of behaviours** (`operations/behaviour_list.py`, the controller's tick, every two
-minutes, flag `behaviour_list`) reads the listed campaign's rungs through `research/behaviours.py`: the Dex page's strip
-is then a step a size (laws read there, laws ended below it), with the words by size, the skip rule's calls and its wrong
+minutes, flag `behaviour_list`) reads the listed campaign's rungs through `research/behaviours.py`: the Dex page
+shows the words by size, the skip rule's calls and its wrong
 ones, and the classes under it (`behavioursBlock`). A listed law is a law of the dex the folder writes (`dex.own_part`).
 **A dex beside the list** (1093): such a design may carry a `dex` entry too. `focus_plan.search.check: "every law"` takes
 none of its laws as recorded (`register.mode_for`); its campaign in group A with the list's gates lets each start climb on
@@ -2003,10 +2002,21 @@ reading). Under `by_hand` the check ends in no zone (`dex_check.keep`, `CHECK_EN
 size up (`dex_groups.keep`), no second run on the record's longest chain, and the fleet's mode goes to the list. `dex_check.matched_to` counts the confirmed laws by the
 largest size whose chains matched, shown on the check's card. The list of behaviours takes the dex's laws in
 (`behaviour_list.dex_laws`) and judges the skip rule only on laws not read at 65,536 before (`new_in_the_dex`, from the
-list's file); the strip puts the import and the re-run before the sizes (`dex_strip.checked`). **A reading cut short**
+list's file). **A reading cut short**
 (`dex_readings.floor_from`, `register.on_the_floor`): a reading read in whose run was shorter, in moves a node, than the
 shortest run certified for the same start at a smaller size gives way where this folder read the law at that size itself on a run at least as long,
 and is kept and marked `cut_short` where it did not; the law's page names the sizes.
+**The dex from the smallest size up** (1094, `operations/bottom_up.py`, flag `dex_bottom_up`, every pass of the
+controller while `by_hand` holds and the dex's check is open): `turn` finds the smallest size that still holds a law, by a run
+queued, under way or being probed at it or below, by a comparison owed (ten minutes at most) or by a next size not bought yet
+(two), and writes it to `work_groups.VERIFYING_FLAG`, which bounds every claim of the dex's campaign and leaves the rest of
+the workers to the listed laws. `admits` opens all its laws, where the campaign's `max_active_candidates` would open 48.
+`dex_check.compare_so_far` compares each law at each size it finishes. `shown` gives the page each size's laws, end and the
+time expected of it when it opened; `late` and `quiet` are the two warnings. **The time left** (`operations/eta.py`): seeds left
+a size, times a seed's time here once 15 have run there. **A start drawn on its own seeds** (`observability/start_by_start.py`):
+in group A the law page's chains take, at a size one start refused, every start certified on its own
+(`certified.chain_alone`); the score, the class and the starts' reading still ask for every start. The strip of a listed study is
+`behaviour_list.strip`: the import, the re-run, the listed laws.
 **A dex write keeps what it read** (1081, `operations/dex_kept.py`, `gsd-dex-kept-1`): each law's probes' first sizes,
 each run's evidence rows and each job's seconds, in `var/dex_kept/kept.json.gz` under the build and the science, so the
 next write reads only what changed (`dex.kept_by_the_last_write`; the manifest's `took.kept` says how much it spared). **What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign

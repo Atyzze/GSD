@@ -139,7 +139,7 @@ function dexLaw(id) {
     const ticks = await tab.evaluate(() => ({
       boxes: [...document.querySelectorAll('.tc-key input[data-start-tick]')].map((b) => `${b.getAttribute('data-start-tick')}:${b.checked}`),
       inControls: document.querySelectorAll('#lawControls input[data-start-tick]').length,
-      partial: [...document.querySelectorAll('#sizeTable tr[data-size-row="16384"] .rung-seed')].filter((b) => b.querySelector('.seed-start[data-start="given"]')).map((b) => `${b.getAttribute('data-seed')}:${b.getAttribute('title') || ''}`).join(' | '),
+      partial: [...document.querySelectorAll('#sizeTable tr[data-size-row="16384"] .size-start-cell[data-start="given"] .rung-seed')].map((b) => `${b.getAttribute('data-seed')}:${b.getAttribute('title') || ''}`).join(' | '),
       curve: [...document.querySelectorAll('.start-curves[data-start="given"] .start-curve-partial td')].map((td) => td.textContent).join('|'),
       shown: [...document.querySelectorAll('.two-chains [data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length }));
     expect(ticks.boxes.length >= 2 && ticks.boxes.includes('given:true') && ticks.boxes.every((b) => b.endsWith(':true')) && ticks.inControls === 0,
@@ -165,7 +165,7 @@ function dexLaw(id) {
     expect(costs.charts.join(' ') === 'time memory', `1081: the time and the memory are each a chart under the table: ${costs.charts}`);
     expect(costsSaid.includes('fitted on 9 whole seeds from N=1,024') && costsSaid.includes('N=65,536 seed 3 priced') && costsSaid.includes('runs first'),
       `987: the memory fit said, and checked against a seed of chosen starts: ${costsSaid}`);
-    expect(ticks.partial.startsWith('3:') && ticks.partial.includes('random'), `1091: a seed of one start is a bar in its size's progress, under the start's name: ${ticks.partial}`);
+    expect(ticks.partial.startsWith('3:') && ticks.partial.includes('random'), `1094: a seed of one start is a bar in the column of each start it runs: ${ticks.partial}`);
     expect(ticks.curve.startsWith('partial|1,048,576|1.42') && ticks.curve.endsWith('0.831'), `986: each start over N shows the partial reading, its largest component beside it: ${ticks.curve}`);
     expect(ticks.shown > 0, `the random start's lines are drawn while it is ticked: ${ticks.shown}`);
     await tab.click('.tc-key input[data-start-tick="given"]');
