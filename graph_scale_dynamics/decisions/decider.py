@@ -12,6 +12,7 @@ from graph_scale_dynamics.decisions.engine import (
     Decision, Policy, Seed, decide, policy_fingerprint, rules_revision)
 from graph_scale_dynamics.domain.model import RUNNING_CANDIDATE_STATES, CandidateState
 from graph_scale_dynamics.decisions.every_chain import EMPTY, chain_structure, decide_every_chain
+from graph_scale_dynamics.decisions.one_length import ONE_LENGTH
 from graph_scale_dynamics.decisions.rungs import rung_from_entry
 
 QUEUE_ORDER = {"base": 10, 1: 20, 2: 30, 3: 40, "held": 90}
@@ -132,6 +133,8 @@ def apply(store: Store, campaign_id: str, decision: Decision, policy: Policy, *,
     if decision.action == RUN_NEXT:
         order = QUEUE_ORDER["held"] if released else _queue_order(decision, policy)
         longer = {"longer": True} if decision.rule == "longer_chain" else {}
+        if decision.rule == ONE_LENGTH:
+            longer = {"longer": True, "to_length": int(decision.facts["one_length"]["length"])}
         from graph_scale_dynamics.decisions.depth import budget_scale
         scale = 1.0 if released else budget_scale(decision, policy)
         longer.update({"budget_scale": scale} if scale != 1.0 else {})

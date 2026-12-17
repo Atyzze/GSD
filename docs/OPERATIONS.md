@@ -863,6 +863,8 @@ the starts became, the skip rule's wrong calls and the classes; the check's card
 A law of the dex read in is written into the folder's own dex at the next write once its runs here match the record, so a dex
 written on the way holds part of them: keep 193's. Priced from 193's own runs: about 450 worker hours for the dex, 160 to 270 for the list
 (193 took 625).
+Since 1096 the fold "did anything change in the landscape?" on the Dex page sets the dex read in against the folder's last one by
+itself, about half a minute after each is written; any two dexes of the folder can be chosen there.
 `python3 tools/study_194_reading.py <bundle>` reads S1 to S7, committed before any start; a bundle is enough, at any time,
 and it is judged once every law is read at 65,536 or has ended.
 

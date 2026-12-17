@@ -270,7 +270,7 @@
       const started=generation;
       pending=(async()=>{
         let changed=true;
-        try{const got=await getFresh(endpoint); if(started!==generation)return; changed=got.changed||current()==null;accept(got.data)}
+        try{const got=await getFresh(typeof endpoint==='function'?endpoint():endpoint); if(started!==generation)return; changed=got.changed||current()==null;accept(got.data)}
         catch(e){if(started===generation)onError(String((e&&e.message)||e))}
         finally{pending=null;const draw=forceDraw;forceDraw=false;if(started===generation&&(changed||draw||hasNote()))render()}
       })();

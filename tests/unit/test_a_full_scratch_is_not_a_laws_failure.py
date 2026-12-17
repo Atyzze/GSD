@@ -339,3 +339,11 @@ def test_the_worker_that_grew_a_seed_probes_it_before_it_takes_new_work(monkeypa
     blobs = type("Blobs", (), {"volatile_root": tmp_path})()
     assert executor._run_simulation_once(object(), blobs, NullLog(), "executor-1") is True
     assert asked == ["j" * 64], "the seed grown is probed by the same worker, at once, one unit of work"
+
+
+def test_a_seed_stopped_past_its_usual_ceiling_and_failed_on_its_return_is_given_back():
+    from graph_scale_dynamics.operations.failure_repair import RESUMED_PAST_ITS_CAP_TEXT, seed_is_the_fleets
+    classes = ["preempted_fleet_mode"] + ["exception:ValueError"] * 3
+    said = f"child Python exception at simulation_child: ValueError: {RESUMED_PAST_ITS_CAP_TEXT}; returncode=1 [stopped: 4 attempts, third failure with reason 'exception:ValueError']"
+    assert seed_is_the_fleets("failed", said, classes), "until 1096 a run its floor took past x64 could not go on once stopped"
+    assert not seed_is_the_fleets("failed", said.replace(RESUMED_PAST_ITS_CAP_TEXT, "another value"), classes)

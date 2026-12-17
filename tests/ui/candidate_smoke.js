@@ -1753,6 +1753,11 @@ async function pageChecks() {
   const climbed = nodesWhere(nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0], (n) => n.tagName === 'BUTTON' && n.attributes['data-start-more']).map((n) => n.attributes['data-start-more']);
   START_PAGE.starts.partial.pop();
   if (!['bcc', 'given', 'empty'].every((start) => climbed.includes(`${start}:262144`))) throw new Error(`1094: every start a seed was read of at a size climbs one further: ${climbed.join(' ')}`);
+  START_PAGE.starts.partial.push({ starts: ['empty', 'bcc'], campaign: '9', sizes: [{ n: 16384, seeds: [{ seed: 4, state: 'whole' }], counts: { whole: 1 }, again: [{ seed: 4, state: 'running', seconds: 400, again: true }] }] });
+  const runsOn = nodesWhere(await draw(), (n) => n.tagName === 'TD' && n.attributes['data-start'] === 'empty' && n.attributes['data-n'] === '16384')[0];
+  START_PAGE.starts.partial.pop();
+  const onBars = nodesWhere(runsOn, (n) => hasClass(n, 'rung-seed'));
+  if (onBars.length !== 1 || onBars[0].attributes['data-seed'] !== '4' || !String(onBars[0].attributes.title).includes('its run here taken further')) throw new Error(`1096: a seed read here that runs on hides its run: ${runsOn && runsOn.textContent}`);
   const chartBoxes = nodesWhere(uPlace, (n) => (n.attributes || {})['data-size-chart']);
   if (chartBoxes.map((n) => n.attributes['data-size-chart']).join(' ') !== 'time memory') throw new Error('1081: the controls end on the time chart and the memory chart, side by side');
   delete placePayload.start_costs;

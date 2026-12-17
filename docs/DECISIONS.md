@@ -162,6 +162,16 @@ empty; in classing a rung is read only where every seed is certified, as before.
 **Any start at rest goes on** (1095, `engine.policy.any_start_climbs`, off unless a design sets it; from study 195): where the
 chain from empty is refused at N after its longer run, the law is decided on its other starts at rest there, and stops only
 where none is, or none short of the degree cap (`every_chain.without_empty`).
+**One run length for every size of a law** (1096, `decisions/one_length.py`, `engine.policy.one_length_from`, off unless a design
+sets it; from study 195; the operator, 2026-12-17 14:37 and 14:47). Before a law buys a larger size, is done or stops, its sizes
+from the one the design names are held against the longest run any of its certified seeds there needed. A size with a seed that was
+called at rest on less than three quarters of that length is owed: rule `one_length`, the smallest size first, its seeds short of the
+length run on from their saved states to it (`longer_n<N>_x<M>` jobs, the length their floor, one pass ends them there since they
+passed twice before), and only then does the rule that waited (`facts.then`) speak. A size whose price at the length is over its
+budget is left and said (`facts.one_length.over_budget`); a refused size, a seed ended by its budget and a frozen chain say nothing
+of the length and are not run on; a size read in from another folder is run whole, so its seeds stay in one place; a size refused
+after it has had its longer run. The other way, from smaller sizes to larger, is the run-length floor (`docs/ARCHITECTURE.md`, "A
+size's floor"), which such a design arms from the same size or a smaller one (`study_design.lengths_agree`).
 A seed resumed from its last saved chunk counts the work before that save once, as its accounting is cumulative.
 Every decision records how much of its budget each seed used (`facts.budget_use`; `facts.budget_ended`, which seeds
 ended at it), and report 28 bands the seeds (under 1%, 1-10%, 10-50%, 50-100%, reached) by where the engine lands each
@@ -363,6 +373,7 @@ tested. The code and records keep the older word salt (`salted`, `salt_spent`, `
 | 6 | `no_plateau`, `deep_lane_full` | into 262,144 or deeper (`plateau_from_n`): the step before settled too; a lane rung needs room (1,048,576: 4 laws, `deep_lane_widths`) | HOLD, with what was missing |
 | 5 | `reading_lost` | d_s lost at the top after a settled step | PARKED |
 | 5 | `longer_chain` | no d_s at the top two rungs, the top one refused by the sampling (chains disagreed, no effective sample, never at rest), not yet rerun: every seed again from twice its longest chain to four times the cap (`longer_n<N>_x<M>` jobs), its window unchanged; a base-block rerun waits at the base block's rank | the same N, priority 2 |
+| 5 | `one_length` | 1096, where a design sets `one_length_from`: a size was called at rest on less than three quarters of the run another size of the law needed, and the length fits its budget | the same N, its seeds on to that length, priority 2 |
 | 5 | `no_reading` | no d_s at the top two rungs: after the longer chain where the sampling refused, at once where the graph or the search limits did (`facts.d_s_refusal`) | PARKED |
 | 5 | `unsettled_twice` | d_s unsettled at two rungs in a row from the base block's top (a pair across a refused rung counts once; a rung with no step counts as a look) | PARKED |
 | 5 | `second_rung` | unsettled once (or the top rung one reading short of a step), the next rung below 262,144 | next rung, priority 2 |

@@ -176,12 +176,18 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **One run length for every size of a law, and the landscape compared** (2026-12-17 14:47: "yes", to "Shall I build 1096 with this fix
+  and the landscape comparison?"; the fix answers 14:37: "Are you saying theres still a problem with proper automatic
+  thermalization?"; the comparison's shape was agreed at 13:10: "yes, you got the general gist/idea right", of two dexes in, the
+  new code with the new term at zero giving the old runs first, the same laws both ways, against chance, what no law showed before
+  on top): built at 1096, the fix for 195, 194 left as it is. Of the spectral dimension on directed graphs, same message: "all the
+  more reason to eventually include it anyway somehow, but thats for later".
 * **The dex keeps every plot and shows it on import** (2026-12-17 11:16: "we want the dex to be able to store/recover the full
   first 16 plots, like that triangle and square count that was lacking etc? Let's fill in the blanks shall we? So that on import
   of dex, within seconds, we should be able to browse all the candidates"; inside GSD and no page of its own, since "I'd want to
   be able to extend it and append/add new data points"): built at 1095. What it is for: "later when we run new terms onn directed
   graphs with a complex number on every edge... We can see whether or not anything changed in the landscape at all. And the goal
-  is to be able to get automatically to that comprehensive answer": the comparison is proposed, not built.
+  is to be able to get automatically to that comprehensive answer": the comparison is 1096's.
 * **Every start counts the same, from 195** (2026-12-17 10:44: "Yes.", to a change of the engine after 194: the starts at rest go
   on, the law stops only when none is, 194 finishes under its own rule and 195 begins with the laws it dropped): built at 1095.
 * **From the bottom up; a bar and a time wherever one waits** (2026-12-16 20:08: "when verifying the dex, doesnt it make most

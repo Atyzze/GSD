@@ -370,6 +370,16 @@ def seed_of(design: dict, index: int, search_seed=None) -> int | None:
     return None if search_seed is None else int(search_seed) + index
 
 
+def lengths_agree(design: dict) -> None:
+    parts = (design, *(design.get("campaigns") or []))
+    down = {int(n) for part in parts if (n := (part.get("engine") or {}).get("one_length_from"))}
+    up = {int(n) for part in parts if (n := (part.get("limits") or {}).get("run_length_floor_from"))}
+    if down and (not up or max(up) > min(down)):
+        raise ValueError(f"study {design.get('study')}'s design gives a law's smaller sizes the length of its larger ones from "
+                         f"N={min(down):,} (engine.one_length_from): its larger ones take the length of its smaller ones from that size "
+                         f"or a smaller one (limits.run_length_floor_from), and here from {f'N={max(up):,}' if up else 'none'}")
+
+
 def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=None, budget: int | None = None,
           log=print, made: dict | None = None) -> str:
     import secrets
@@ -383,6 +393,7 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
     if not fresh(design):
         raise ValueError(f"study {design['study']}'s design does not run on the let-through rule: every "
                          "design learns its gates from its own laws alone (engine.let_through_rule)")
+    lengths_agree(design)
     spec = without_terms(design, spec, log=log)
     planned = []
     for index, entry in enumerate(design["campaigns"]):

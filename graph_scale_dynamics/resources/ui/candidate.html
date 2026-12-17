@@ -96,7 +96,7 @@ function cellTime(s){ const v=+s; if(s==null||!isFinite(v)) return '?'; if(v<0.0
 function startKeys(p){ const named=new Map((((p||{}).starts||{}).choosable||[]).map(s=>[String(s.name),String(s.key)])); return name=>named.get(String(name))||String(name); }
 function startNames(p){ const keyed=new Map((((p||{}).starts||{}).choosable||[]).map(s=>[String(s.key),String(s.name)])); return key=>keyed.get(String(key))||String(key); }
 function startSeeds(p,start,n){ const key=startKeys(p); return partialAt(p,n).filter(g=>(g.starts||[]).map(key).includes(start))
-  .flatMap(g=>(g.seeds||[]).map(seed=>Object.assign({starts:g.starts,campaign:g.campaign},seed))); }
+  .flatMap(g=>[...(g.seeds||[]),...(g.again||[])].map(seed=>Object.assign({starts:g.starts,campaign:g.campaign},seed))); }
 function aloneSeconds(p,starts,n){ const by=startRows((p||{}).start_costs), key=startKeys(p);
   const each=(starts||[]).map(s=>{ const x=(by.get(key(s))||new Map()).get(+n)||{}; return +(x.seconds?x.seconds[1]:x.trend_seconds!=null?x.trend_seconds:x.priced_seconds)||0; });
   return each.length&&each.every(v=>v>0)?each.reduce((a,b)=>a+b,0):null; }
@@ -197,7 +197,7 @@ function seedShare(spent,of){ return of?Math.max(0.03,Math.min(0.99,(+spent||0)/
 function seedBar(seed,words,typical,probe,starts){
   const st=String(seed.state||''), live=PUSH_LIVE.includes(st), probing=st==='probing', spent=probing?(+seed.probe_seconds||0):(+seed.seconds||0), of=+(probing?probe:typical)||0;
   const share=PUSH_FULL.includes(st)?1:live?seedShare(spent,of):0, span=seed.window_left?placeLeft(seed.window_left):null, from=String(Date.now()-1000*spent);
-  const said=`seed ${seed.seed}${starts?` of ${starts.map(sizeName).join(', ')}`:', every start'}: ${(words||{})[st]||st}${seed.before?`; ${placeTime(seed.before)} of it before it was stopped`:''}${span?`; ${span} until its probes have read it`:''}${seed.error?`: ${seed.error}`:''}`;
+  const said=`seed ${seed.seed}${starts?` of ${starts.map(sizeName).join(', ')}`:', every start'}${seed.again?', its run here taken further':''}: ${(words||{})[st]||st}${seed.before?`; ${placeTime(seed.before)} of it before it was stopped`:''}${span?`; ${span} until its probes have read it`:''}${seed.error?`: ${seed.error}`:''}`;
   const one=el('span',{class:'rung-seed','data-seed':String(seed.seed),title:said});
   one.append(el('span',{class:`push-seed push-seed-${st.replace(/\s+/g,'-')}`},el('span',Object.assign({class:'push-seed-fill',style:`width:${Math.round(100*share)}%`},live&&of?{'data-from':from,'data-of':String(of)}:{}))));
   if(live) one.append(el('span',{class:'push-clock','data-from':from,title:probing?'its probes so far':'evolving so far'},placeClock(spent)));
@@ -205,7 +205,7 @@ function seedBar(seed,words,typical,probe,starts){
 function seedsCell(size,n,ran){ const c=pushCounted(size,ran);
   return el('td',{class:'seeds-read','data-n':String(n),title:`${c.whole} seed${c.whole===1?'':'s'} of every start evolved and read at N=${placeNumber(n)}: the count goes up as a seed’s probes finish, and the plots below gain it then`},String(c.whole)); }
 function rungProgress(p,size,n,said){
-  const words=(size&&size.words)||((p||{}).runs||{}).words||{}, going=((size&&size.seeds)||[]).filter(seed=>seed.state!=='whole');
+  const words=(size&&size.words)||((p||{}).runs||{}).words||{}, going=[...((size&&size.seeds)||[]).filter(seed=>seed.state!=='whole'),...((size&&size.again)||[])];
   const line=el('div',{class:'rung-line'},...going.map(seed=>seedBar(seed,words,size.typical_seconds,size.probe_seconds,null)));
   const ends=size&&size.ends_window_utc, left=size&&size.left_window?placeLeft(size.left_window):null;
   if(left) line.append(el('span',{class:'push-seeds-said',title:`${ends?`read between ${clockOf(ends[0])} and ${clockOf(ends[1])}: `:''}the time a seed takes here less what each has run`},left));

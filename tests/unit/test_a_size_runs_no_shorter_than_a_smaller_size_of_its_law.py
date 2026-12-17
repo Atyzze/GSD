@@ -130,3 +130,22 @@ def test_a_run_reads_its_floor_before_its_first_chunk_and_holds_to_it_when_a_lat
     if terminal["reason"] == "completed":
         assert int(terminal["final_multiplier"]) >= 4 * ended and terminal["under_its_floor"] is False
     assert terminal["floor_read"]["asked"] >= 2
+
+
+@pytest.mark.parametrize("older", [False, True])
+def test_a_run_stopped_past_its_usual_ceiling_goes_on_from_where_it_was_and_ends_the_same(law, policy, older):
+    capped = dict(policy, max_sweeps_multiplier=8, min_sweeps_multiplier=1)
+
+    def floor_now():
+        return {"floor": 32, "waiting": 0}
+    kept = []
+    whole = run_one_shot(law, 64, 1, one_shot=capped, initial_multiplier=4, record_points=120, floor_now=floor_now,
+                         on_chunk=lambda state: kept.append(json.loads(json.dumps(state))))
+    assert int(whole["rung_terminal"]["final_multiplier"]) == 32
+    past = [state for state in kept if int(state["multiplier"]) > 8]
+    assert past and all(state["cap"] == 32 for state in past)
+    for state in past:
+        state = {key: value for key, value in state.items() if not older or key != "cap"}
+        again = run_one_shot(law, 64, 1, one_shot=capped, initial_multiplier=4, record_points=120, floor_now=floor_now, resume=state)
+        assert again["rung_terminal"]["final_multiplier"] == 32 and again["rung_terminal"]["reason"] == whole["rung_terminal"]["reason"]
+        assert [row["work_units"] for row in again["sampling_checkpoints"]] == [row["work_units"] for row in whole["sampling_checkpoints"]]

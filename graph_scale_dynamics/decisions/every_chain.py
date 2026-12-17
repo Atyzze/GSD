@@ -147,7 +147,7 @@ def gone_on_without_empty(law: str, chains: dict, going: dict, held: Decision, p
         return replace(held, at_n=top, facts=dict(held.facts, empty_out_at=out_at, chains=left),
                        reason=f"N={top:,}: no start is at rest short of the degree cap, the start from empty since N={out_at:,}: "
                               f"parked with everything it measured kept")
-    found = decide_every_chain(law, going, policy, **context)
+    found = _with_every_start(law, going, policy, **context)
     lead = next(iter(going))
     facts = dict(found.facts or {}, empty_out_at=out_at, chains={**left, **((found.facts or {}).get("chains") or {})})
     facts.setdefault("earned_by", lead)
@@ -157,8 +157,13 @@ def gone_on_without_empty(law: str, chains: dict, going: dict, held: Decision, p
     return replace(found, facts=facts, reason=f"{said}; the start from empty is out since N={out_at:,}, not at rest there")
 
 
-def decide_every_chain(law: str, chains: dict, policy, *, starts_reading: dict | None = None,
-                       stronger_first: bool = True, last_rung_completes: bool = True, **context) -> Decision:
+def decide_every_chain(law: str, chains: dict, policy, **context) -> Decision:
+    from graph_scale_dynamics.decisions import one_length
+    return one_length.gate(law, _with_every_start(law, chains, policy, **context), chains, policy)
+
+
+def _with_every_start(law: str, chains: dict, policy, *, starts_reading: dict | None = None,
+                      stronger_first: bool = True, last_rung_completes: bool = True, **context) -> Decision:
     from graph_scale_dynamics.decisions import nothing_read
     from graph_scale_dynamics.decisions import known_result
     from graph_scale_dynamics.decisions import steady_chain

@@ -1,5 +1,5 @@
 {
- "baseline_build": 1095,
+ "baseline_build": 1096,
  "contract": "gsd-science-freeze-1",
  "files": {
   "engine_rs/src/accounting.rs": "7d634e295021c1338b4b3077877218eb6df9484621bde53ea3c89aa08e88d78a",
@@ -12,16 +12,17 @@
   "graph_scale_dynamics/decisions/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "graph_scale_dynamics/decisions/by_word.py": "a24e0dbde886823f33b20f456a6cccf74be17e58a1389f3d23e5ba0dd0c7b0fe",
   "graph_scale_dynamics/decisions/cut.py": "2058f11f4f8c6f5c72b294f6fc455345ea87c12b4e5c9571be5c1910a64e57f8",
-  "graph_scale_dynamics/decisions/decider.py": "6dbb9740e9ac694c46273a2f5de487438239254e8d493d36394a3e059eb90bc7",
+  "graph_scale_dynamics/decisions/decider.py": "b565bbc501e33d0d2c5cb4b3e61c2172a8eb1a26b1d317bb6271e4eb9e5e0997",
   "graph_scale_dynamics/decisions/depth.py": "6fb16c996fd821906db515f4dd67ee5a4f69a1791b2d91ebbe9a24970aebdaa1",
-  "graph_scale_dynamics/decisions/engine.py": "5d02f7da9466fdfb347871862b76de840fdd9b3b4b8c9a821b2e4821dc88d02d",
-  "graph_scale_dynamics/decisions/every_chain.py": "d303bc2bedf27276c1edfcf6714622528648dd39d50fcf420cdb390e7958a8f7",
+  "graph_scale_dynamics/decisions/engine.py": "7a85b400f527b8357c758f87fbd8d01bddb744fe0ca0aab2cc208cdd464ef6d0",
+  "graph_scale_dynamics/decisions/every_chain.py": "43abf08984cff2d4646afc8cc9187c8ac2cfe55aec11a85cda691d263bfc9517",
   "graph_scale_dynamics/decisions/evidence.py": "fb36d00b74c5780b995bfda8593e535757f80e3811e63f3e5c97ecfd64aa75d0",
-  "graph_scale_dynamics/decisions/gates.py": "115831e53aa11878974cb3fcc3ae8d55fe90875905ad01ce7d0b1512ccfa1fda",
+  "graph_scale_dynamics/decisions/gates.py": "1f383307d612b6dc03bf8b599a234756372b059b33cec653ee4533e80fb12d2b",
   "graph_scale_dynamics/decisions/known_result.py": "d4fc64ffeb1e0e4f760a1280da14e41243ab373bdea333e4d30dc489640a78d8",
-  "graph_scale_dynamics/decisions/let_through.py": "870101ea9b3c5cd77ca81c891910230e50b1b3b3348196efbe124faa56aacaba",
+  "graph_scale_dynamics/decisions/let_through.py": "6e290d231d34b8c546575cc69a5016f951a9917c8536777e8f8d8ce501cdbb0c",
   "graph_scale_dynamics/decisions/memory_ceiling.py": "dee7451453fb5222a3721edecbcd98887e18fcb77afe83b1875d6c40bcb63c43",
   "graph_scale_dynamics/decisions/nothing_read.py": "f8608dd9d24524bc453873da0b4f9d611cdbbb7160e7e00de50622bfdb7c3616",
+  "graph_scale_dynamics/decisions/one_length.py": "e23892069ce76510927468cd70ea2f5bb2fde8eb1b7a87ad2c4bcf7bb9418e87",
   "graph_scale_dynamics/decisions/replay.py": "3a23204472a7d78802af9827d455df96d18569a84350d8a738bc2ba4e8d0fd06",
   "graph_scale_dynamics/decisions/rungs.py": "c0919a5477820e85070bee8cc0ea9cd5585608da17b4c94f4a1d498d1d04e835",
   "graph_scale_dynamics/decisions/starts_rule.py": "273192f13e099e090f5f98abdbef4d8471fa4c4cdc0e835a479f603316245891",
@@ -79,7 +80,7 @@
   "graph_scale_dynamics/scaleflow/flow.py": "a3f8375526ff5635db3a6927484889d6bfe7168cdc32ba294fc4aac6b7a07862",
   "graph_scale_dynamics/scaleflow/ladder.py": "c54f069f8c5cdd2b3312fcfb2634c68da70a3bb23fcdd9df795bd0ffd84e97b7",
   "graph_scale_dynamics/scaleflow/observables.py": "701fd1680e350b6bd4c60881e2398432d63c7576e1d05fdd9ecafa6dd676de8e",
-  "graph_scale_dynamics/scaleflow/one_shot.py": "9e71773e7fc4ed71c205c5323ed7786d32df987f805b15f9cd6e22e0c4c9e75c",
+  "graph_scale_dynamics/scaleflow/one_shot.py": "826a11b769447e62ace89eb7434b3d0f7ce90f4cc2e34c06c16488cd450b85f2",
   "graph_scale_dynamics/scaleflow/probes.py": "255e8a0f94ec8524f97e597763d7a7b8b5458978d53192ca6a0c6996573ae1ee"
  },
  "note": "Re-anchored whenever science sources change deliberately."

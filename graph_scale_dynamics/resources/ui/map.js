@@ -706,8 +706,8 @@
     root.addEventListener('toggle',()=>foldsOpen(),true);
     root.addEventListener('change',e=>{if(e.target&&e.target.id==='mapUploadFile'){const file=e.target.files&&e.target.files[0];e.target.value='';upload(file);return}})}
   const resource=SYS.liveResource({endpoint:'/api/focus',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
-  const refresh=force=>{if(window.GSD_LAWS)window.GSD_LAWS.refresh();return resource.refresh(force)};
-  window.GSD_MAP={classStrip,classWords,etaLine,turnLine,warnLine,soFarLine,refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,dexPanel,dexLine,doingRows,registerClasses,healBlock,compressionBlock,earlyGateBlock,groupsParts,zoneChoice,zonesDone,dexLaws,pushHead,doublingLine,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note}};
+  const refresh=force=>{if(window.GSD_LAWS)window.GSD_LAWS.refresh();if(window.GSD_LANDSCAPE)window.GSD_LANDSCAPE.refresh();return resource.refresh(force)};
+  window.GSD_MAP={classStrip,classWords,lawBar,startName:name=>START_NAME[name]||name,etaLine,turnLine,warnLine,soFarLine,refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,dexPanel,dexLine,doingRows,registerClasses,healBlock,compressionBlock,earlyGateBlock,groupsParts,zoneChoice,zonesDone,dexLaws,pushHead,doublingLine,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note}};
 })();
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP;
@@ -846,4 +846,54 @@
   let asked=-Infinity;
   function refresh(force=false){const now=Date.now(),empty=!((data&&data.laws)||[]).length,fold=document.getElementById('dexFoldLaws');if(!force&&!empty&&(now-asked<AGAIN_MS||!(fold&&fold.open)))return Promise.resolve();asked=now;return resource.refresh(force)}
   window.GSD_LAWS={refresh,render,sortBy,filterBy,shown,board,get data(){return data},set data(v){data=v}};
+})();
+(function(){
+  const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP, AGAIN_MS=30000;
+  let data=null, note='', wired=false, asked=-Infinity;
+  const pick={before:'',after:''};
+  const num=v=>v==null?'-':Number(v).toLocaleString('en-US');
+  const MOST=8, SHORT={nothing:'nothing changed',changed:'it changed',few:'too early to say',broken:'stop: the old runs do not come out the same'};
+  const of=(k,n)=>`${num(k)} of ${num(n)}`;
+  const link=law=>`<a class="candidate-link map-law" href="${esc(SYS.lawHref(law,null))}">${esc((data.names||{})[law]||SYS.lawName(law))}</a>`;
+  const word=w=>w==null?'at rest':esc(w);
+  const table=(id,heads,rows)=>rows.length?SYS.tableHtml({attributes:` class="top-register land-table" id=${id}`,head:heads.map(([said,title])=>`<th title="${esc(title||'')}">${esc(said)}</th>`).join(''),body:rows.join('')}):'';
+  function choices(){
+    const one=(side,said)=>`<label>${said} <select data-land-side="${side}">${(data.dexes||[]).map(name=>`<option value="${esc(name)}"${name===data[side]?' selected':''}>${esc(name)}</option>`).join('')}</select></label>`;
+    return (data.dexes||[]).length>1?`<div class="toolbar land-choice">${one('before','before')} ${one('after','after')}</div>`:''}
+  function waiting(){
+    if(data.state==='running')return `<div class=land-wait>comparing the two dexes${data.what?`: ${esc(data.what)}`:''} ${MAP.lawBar({planned:100,done:100*(+data.share||0)},'how far the comparison is, by the time the last one took')} ${esc(Math.round(100*(+data.share||0)))}%, about ${esc(SYS.duration(Math.max(1,Math.round(+data.left||0)),'budget'))} left</div>`;
+    if(data.state==='failed')return `<div class="empty warn">not compared: ${esc(data.why||'')}</div>`;
+    return `<div class=empty>${esc(data.why||'two dexes are needed')}</div>`}
+  function sizes(m){return table('landSizes',[['N'],['laws read both ways','laws both dexes hold a reading of at this size, from runs of like length'],['of them moved','at least one start ends in another word'],['new seeds alone move','laws read twice under the same rules, on wholly other seeds: how many moved by chance'],['starts'],['of them moved'],['left out','one of the two runs was at least twice as long as the other, which moves words by itself']],
+    Object.entries(m.by_n||{}).map(([n,at])=>`<tr${+n===+m.at?' class=land-lead title="the size the answer is read at: where chance moves the fewest laws"':''}><td>${num(n)}</td><td>${num(at.words.laws)}</td><td>${num(at.words.laws_moved)}</td><td>${of(at.words.chance.laws_moved,at.words.chance.laws)}</td><td>${num(at.words.starts)}</td><td>${num(at.words.starts_moved)}</td><td>${num(at.longer.laws)}</td></tr>`))}
+  function fresh(m){
+    const c=m.combinations||{},d=m.dimensions||{};
+    return table('landFresh',[['not in the earlier dex: what the eight starts end as'],['laws']],(c.fresh||[]).map(x=>`<tr><td>${MAP.classStrip(x.words)} <span class=muted>${esc(MAP.classWords(x.words))}</span></td><td>${x.laws.slice(0,MOST).map(link).join(', ')}${x.laws.length>MOST?` and ${num(x.laws.length-MOST)} more`:''}${x.first?' <span class=muted>first read in the later dex</span>':''}</td></tr>`))
+      +table('landDimensions',[['a dimension far from every earlier one'],['start'],['d_s'],['d_V']],(d.found||[]).map(x=>`<tr><td>${link(x.law)}${x.first?' <span class=muted>first read in the later dex</span>':''}</td><td>${esc(MAP.startName(x.start))}</td><td>${x.d_s==null?'-':esc(Number(x.d_s).toFixed(2))}</td><td>${x.d_V==null?'-':esc(Number(x.d_V).toFixed(2))}</td></tr>`))
+      +table('landGone',[['seen before and not after, in the laws read both ways'],['laws before']],(c.gone||[]).map(x=>`<tr><td>${MAP.classStrip(x.words)} <span class=muted>${esc(MAP.classWords(x.words))}</span></td><td>${num(x.laws)}</td></tr>`))}
+  function moved(m){
+    const term=x=>(x.added||[]).map(t=>`${esc(t.op)} ${esc(t.c0)}`).join(', ');
+    return table('landWays',[['from'],['to'],['starts'],['laws']],(m.ways||[]).map(x=>`<tr><td>${word(x.from)}</td><td>${word(x.to)}</td><td>${num(x.starts)}</td><td>${num(x.laws)}</td></tr>`))
+      +table('landMoved',[['law'],['N'],['its starts that moved'],...(m.moved||[]).some(x=>(x.added||[]).length)?[['the new term']]:[]],(m.moved||[]).map(x=>`<tr data-key="${esc(x.law)}-${esc(x.n)}"><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${x.starts.map(([s,a,b])=>`${esc(MAP.startName(s))}: ${word(a)} \u2192 ${word(b)}`).join(', ')}</td>${term(x)?`<td>${term(x)}</td>`:''}</tr>`))}
+  function longer(m){return table('landLonger',[['moved, one of its two runs at least twice as long: not counted above'],['N'],['moves a node, before and after'],['its starts that moved']],(m.longer||[]).map(x=>`<tr data-key="longer-${esc(x.law)}-${esc(x.n)}"><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${num((x.ran||[])[0])}, ${num((x.ran||[])[1])}</td><td>${x.starts.map(([s,a,b])=>`${esc(MAP.startName(s))}: ${word(a)} \u2192 ${word(b)}`).join(', ')}</td></tr>`))}
+  function differ(m){return table('landDiffer',[['a run that does not repeat'],['N'],['seed'],['start'],['what differs: before, after']],((m.zero||{}).differ||[]).map(x=>`<tr><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${esc(x.seed)}</td><td>${esc(MAP.startName(x.start))}</td><td>${Object.entries(x.what||{}).map(([k,v])=>`${esc(k.replace(/_/g,' '))} ${esc(v[0])}, ${esc(v[1])}`).join('; ')}</td></tr>`))}
+  function page(){
+    if(note&&!data)return `<div class=empty>${esc(note)}</div>`;
+    if(!data)return '<div class=empty>the comparison arrives with the page</div>';
+    const m=data.state==='ready'?data.made:null;
+    if(!m)return choices()+waiting();
+    const state=(m.verdict||{}).state;
+    return `${choices()}<p class="land-said land-${esc(state)}">${esc(m.headline)}</p><ul class=land-lines>${(m.lines||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${state==='broken'?differ(m):fresh(m)+sizes(m)+moved(m)+longer(m)}`}
+  function summary(){
+    const el=document.getElementById('mapLandscapeSaid');if(!el)return;
+    el.textContent=!data?'':data.state==='ready'?`(${SHORT[((data.made||{}).verdict||{}).state]||''}: ${data.before} and ${data.after})`:data.state==='running'?'(comparing\u2026)':''}
+  function render(){const el=document.getElementById('mapLandscape');if(!el)return;SYS.patchHtml(el,page());summary();wire()}
+  function choose(side,name){pick.before=side==='before'?name:(data&&data.before)||'';pick.after=side==='after'?name:(data&&data.after)||'';return refresh(true)}
+  function wire(){
+    if(wired)return;const root=document.getElementById('mapLandscape');if(!root)return;wired=true;
+    root.addEventListener('change',e=>{const side=e.target&&e.target.getAttribute&&e.target.getAttribute('data-land-side');if(side)choose(side,e.target.value)})}
+  const endpoint=()=>`/api/focus/landscape${pick.before||pick.after?`?before=${encodeURIComponent(pick.before)}&after=${encodeURIComponent(pick.after)}`:''}`;
+  const resource=SYS.liveResource({endpoint,current:()=>data,accept:v=>{data=v;note=''},onError:v=>note=v,hasNote:()=>false,render});
+  function refresh(force=false){const now=Date.now(),going=data&&(data.state==='running'||data.state==='waiting');if(!force&&data&&!going&&now-asked<AGAIN_MS)return Promise.resolve();asked=now;return resource.refresh(force)}
+  window.GSD_LANDSCAPE={refresh,render,choose,endpoint,get data(){return data},set data(v){data=v}};
 })();

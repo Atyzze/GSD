@@ -174,7 +174,8 @@ def partial(repo, state: dict | None, law: str) -> list[dict]:
             continue
         found = push.runs(rows, prefer=None)
         out.append({"campaign": camp, "starts": [EMPTY, *key.split("+")],
-                    "sizes": [{"n": size["n"], "seeds": size["seeds"], "counts": size["counts"]}
+                    "sizes": [{"n": size["n"], "seeds": size["seeds"], "counts": size["counts"],
+                               **({"again": size["again"]} if size.get("again") else {})}
                               for size in found["sizes"]]})
     return out
 

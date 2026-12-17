@@ -4647,6 +4647,33 @@ check('1095: the Dex page lists every law of the dexes read in, each opening its
   laws.filterBy('name', '');
 });
 
+check('1096: the Dex page says whether the landscape changed between two dexes, with the laws that moved, and how far a comparison under way is', () => {
+  const land = sandbox.GSD_LANDSCAPE, law = 'c3'.repeat(32), html = () => getElementById('mapLandscape').innerHTML, said = () => getElementById('mapLandscapeSaid').textContent;
+  land.data = { state: 'running', share: 0.4, left: 14.2, what: 'reading how each start ends', dexes: ['dex_193', 'dex_194'], before: 'dex_193', after: 'dex_194' };
+  land.render();
+  for (const want of ['reading how each start ends', 'width:40.0%', '40%, about 14s left', 'data-land-side="before"', '<option value="dex_194" selected>']) {
+    if (!html().includes(want)) throw new Error(`a comparison under way lacks "${want}": ${html().slice(0, 1200)}`);
+  }
+  if (!said().includes('comparing')) throw new Error('the closed fold does not say a comparison is under way');
+  const at = (laws, moved) => ({ words: { laws, laws_moved: moved, starts: 8 * laws, starts_moved: 8 * moved, chance: { laws: 197, laws_moved: 3 } }, longer: { laws: 60 } });
+  const made = { verdict: { state: 'changed', why: ['words'] }, headline: 'The landscape changed: 12 of 40 laws', lines: ['In the later dex and in no law of the earlier one: the term twist.'], at: 4096, by_n: { 1024: at(41, 1), 4096: at(40, 12) },
+    ways: [{ from: 'empty', to: 'a line', starts: 96, laws: 12 }], moved: [{ law, base: law, n: 4096, added: [{ op: 'twist', c0: 0.7 }], starts: [['given', 'empty', 'a line'], ['bcc', null, 'not at rest']] }],
+    combinations: { fresh: [{ words: 'LLLLLLLL', laws: [law] }], gone: [{ words: 'EEEEEEEE', laws: 2 }] }, dimensions: { found: [{ law, start: 'bcc', d_s: 3.456, d_V: null }] }, zero: { differ: [] },
+    longer: [{ law, base: law, n: 65536, ran: [240, 1920], starts: [['bcc', 'dark', 'a line']] }] };
+  land.data = { state: 'ready', dexes: ['dex_193', 'dex_194'], before: 'dex_193', after: 'dex_194', names: { [law]: 'S195-C1-G7' }, made };
+  land.render();
+  for (const want of ['land-said land-changed">The landscape changed', 'the term twist', '3 of 197', 'random: empty \u2192 a line, bcc: at rest \u2192 not at rest', 'twist 0.7', '>S195-C1-G7</a>', '3.46', 'class=land-lead', 'id=landGone', '>240, 1,920</td><td>bcc: dark \u2192 a line']) {
+    if (!html().includes(want)) throw new Error(`the comparison lacks "${want}": ${html().slice(0, 4000)}`);
+  }
+  if (said() !== '(it changed: dex_193 and dex_194)') throw new Error(`the closed fold does not say the answer: ${said()}`);
+  if (html().indexOf('id=landFresh') > html().indexOf('id=landSizes')) throw new Error('what was never seen before comes first');
+  land.data = Object.assign({}, land.data, { made: Object.assign({}, made, { verdict: { state: 'broken', why: ['zero'] }, headline: 'Stop here', zero: { differ: [{ law, n: 64, seed: 3, start: 'empty', what: { final_edges: ['10', '11'] } }] } }) });
+  land.render();
+  if (!html().includes('final edges 10, 11') || html().includes('id=landSizes')) throw new Error('a code that does not repeat the old runs stops the page there');
+  land.choose('after', 'dex_193');
+  if (land.endpoint() !== '/api/focus/landscape?before=dex_193&after=dex_193') throw new Error(`two dexes chosen are asked for: ${land.endpoint()}`);
+});
+
 check('1012: the Top page lists the classes in one table, a leaderboard by the largest size its central law reached here then in the dex, each column sorted on a press and filtered as typed', () => {
   const top = sandbox.GSD_TOP;
   const zone = (more) => Object.assign({ zone: 9, status: 'mapped', class: 'keeps bcc; the rest another dimension', found: 'K3f9a1c', dynamics: 'zero temperature',

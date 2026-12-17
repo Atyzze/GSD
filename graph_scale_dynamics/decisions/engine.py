@@ -103,6 +103,7 @@ class Policy:
     one_shot_cap: int = 64
     blind_draw: bool = False
     any_start_climbs: bool = False
+    one_length_from: int = 0
     spec_decides: str = ""
 
     @classmethod
@@ -293,7 +294,7 @@ def in_today_s_fields(block: dict) -> dict:
 SET_FIELDS = (("fact_sizes_in_a_row", 0), ("one_die", False), ("nothing_read_piece_share", 0.0),
               ("cut_gate", False), ("longer_chain_budget_scale", 1.0), ("ledger_counts_priced", False),
               ("one_shot_cap", 64), ("blind_draw", False), ("let_through_once", False),
-              ("any_start_climbs", False))
+              ("any_start_climbs", False), ("one_length_from", 0))
 SPEC_DECIDES_WHEN = ("hold_structure", "lattice_chains_meet")
 SPEC_DECIDES_SAMPLING = ("required_consecutive_passes", "max_sweeps_multiplier", "given_starts", "given_start",
                          "given_start_by_law", "given_start_rule", "one_shot", "hold_structure",

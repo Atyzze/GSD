@@ -674,6 +674,27 @@ def counted(rows: list[dict], *, prefer: str | None = None, kept: dict | None = 
     return [best[key][1] for key in sorted(best)]
 
 
+GOING = (RUNNING, UNFREEZING, STORED, WAITING, PROBING, TO_PROBE)
+
+
+def running_on(rows: list[dict], chosen: list[dict], clock) -> dict[int, list[dict]]:
+    ended = {(int(row["n"]), int(row["seed"])): row for row in chosen if _state_now(row, clock)[0] == WHOLE}
+    found: dict[int, list[dict]] = {}
+    for row in sorted(rows, key=lambda row: (int(row["n"]), int(row["seed"]))):
+        key = (int(row["n"]), int(row["seed"]))
+        state, since = _state_now(row, clock)
+        whole = ended.get(key)
+        if whole is None or state not in GOING or str(row["campaign_id"]) != str(whole["campaign_id"]) \
+                or row.get("job_id") == whole.get("job_id"):
+            continue
+        spent = float(row.get("spent") or 0.0)
+        found.setdefault(key[0], []).append({
+            "seed": key[1], "state": state, "campaign": str(row["campaign_id"]), "again": True,
+            "seconds": round(spent + (since if state in (RUNNING, UNFREEZING) and since is not None else 0.0), 1),
+            "before": round(spent, 1) if state in (RUNNING, UNFREEZING, STORED) and spent else None})
+    return found
+
+
 def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, prefer: str | None = None,
          kept: dict | None = None, probes: dict[int, float] | None = None,
          windows: dict[int, dict] | None = None) -> dict:
@@ -698,6 +719,7 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
                               round(probing, 1) if state == PROBING and probing is not None else None),
             "error": (str(row.get("error") or "")[:200] or None) if state == FAILED else None}
     out = []
+    on = running_on(rows, chosen, clock)
     ended = (WHOLE, PROBING, TO_PROBE)
     for n in sorted({key[0] for key in best}):
         seeds = [best[key] for key in sorted(best) if key[0] == n]
@@ -736,9 +758,9 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
                     "low_seconds": whole[0] if whole else None, "high_seconds": whole[-1] if whole else None,
                     "left_seconds": left,
                     "ends_utc": None if left is None else (clock + timedelta(seconds=left)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "whole": bool(seeds) and all(seed["state"] == WHOLE for seed in seeds)})
-    live = any(seed["state"] in (RUNNING, UNFREEZING, STORED, WAITING, PROBING, TO_PROBE)
-               for size in out for seed in size["seeds"])
+                    "whole": bool(seeds) and all(seed["state"] == WHOLE for seed in seeds),
+                    **({"again": on[n]} if n in on else {})})
+    live = bool(on) or any(seed["state"] in GOING for size in out for seed in size["seeds"])
     return {"contract": RUNS_CONTRACT, "sizes": out, "live": live, "words": dict(RUN_WORDS),
             "climbing": sorted(climbing), "push_campaign": None if prefer is None else str(prefer)}
 

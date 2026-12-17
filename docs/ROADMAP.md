@@ -315,10 +315,12 @@ law above a line; R1 and R6 fail; G2 fails on one law in 175; healing's restorin
 after it: the heal step finishing by itself (1082), 193 closed (1083), what N=1,024 says (1084), healing as a
 finite-size reading (1085), 194 committed (1086), the clean (1087), 194 started (1088), the paper's skeleton (1089),
 the handover (1090).
+**Made, 1096: did anything change in the landscape?** answered from two dexes, on the Dex page by itself and at a prompt; and one run
+length for every size of a law, where a study's design asks (195). Its first reading, 193 against 194: nothing changed at runs of
+like length, and ten laws read as dark at 65,536 by studies 190 to 192 are lines once run as long as the rule asks now.
 **Made, 1095: the dex keeps all sixteen plots of a law's page** and a law read in draws them at once, from the file itself; the
 run's plots kept from here on, older blanks filled as 194 runs each law again. **And every start counts the same**: where a
-study's design says so, a law goes on while any of its starts is at rest; for 195, 194 left as it is. **Proposed, not built**: the
-landscape read before and after a change of the rules (`docs/agent/NEXT_BUILD.md`).
+study's design says so, a law goes on while any of its starts is at rest; for 195, 194 left as it is.
 **Made, 1094: the dex runs from the smallest size up** and says when it is done: no law starts a size before every law has run
 and matched the one below, the listed laws in the gaps; each step of the Dex page with a bar and its end, a size past its
 expected time said; Home, Top and a law's page shown under a study with no blind draw.

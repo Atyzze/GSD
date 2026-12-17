@@ -247,9 +247,9 @@ def dex_law(repo, query: dict) -> dict:
 
 def get(handler, db_path: str, parts: list[str]) -> None:
     if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "dex-law"],
-                     ["api", "focus", "dex-laws"], ["api", "focus", "fold"]):
+                     ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/dex-law, "
-                                       "/api/focus/dex-laws or /api/focus/fold"}, 404)
+                                       "/api/focus/dex-laws, /api/focus/landscape or /api/focus/fold"}, 404)
     try:
         with Repo(db_path) as repo:
             if parts[-1] == "fold":
@@ -261,6 +261,11 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             if parts[-1] == "dex-laws":
                 from graph_scale_dynamics.operations import dex_law as listing
                 return handler._json(listing.listing(repo, import_folder()))
+            if parts[-1] == "landscape":
+                from urllib.parse import parse_qs, urlparse
+
+                from graph_scale_dynamics.operations import landscape_page
+                return handler._json(landscape_page.answer(repo, import_folder(), folder_root(), parse_qs(urlparse(handler.path).query)))
             if parts[-1] == "law":
                 from urllib.parse import parse_qs, urlparse
                 return handler._json(law(repo, parse_qs(urlparse(handler.path).query)))

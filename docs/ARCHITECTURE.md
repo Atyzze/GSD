@@ -483,7 +483,8 @@ seed at a larger size a floor, the most multiplier the law's seeds reached at a 
 measured runs; the one-shot loop does not end a passed run below it, a frozen chain still ends, and the terminal record
 says `floor` and `under_its_floor`. A design that names no size runs as before. Since 1066 the size is read from the
 campaign's `limits` (`limits.run_length_floor_from`), where a design's `limits` land in every campaign it makes; 1064
-read it from a `policy` no design writes, so it armed nothing until 193.
+read it from a `policy` no design writes, so it armed nothing until 193. The other way, a larger size's length given back to the
+smaller ones, is the rule `one_length` (1096, `docs/DECISIONS.md`).
 **Since 1069 the floor is read where a run ends** (`gsd-run-length-floor-2`). 1066's start of 193 in the sandbox found
 the floor armed in every campaign and on no job: it was read when a job was made, from the analysis, and the blind
 draw makes its base block, 64 to 4,096, at once. Now a job of an armed campaign carries only the size the floor is
@@ -2394,6 +2395,29 @@ D) takes no law since 893; its readings are kept. **A pushed law keeps the code 
 `push.home_of`): the Top page, Home's live rows (`overview._pushed_as`, `pushed_as`) and the push campaign's law page
 (`law_elsewhere.pushed_as`) name it and link it by the label and campaign it was pushed from, not by its code in the
 push campaign.
+
+**Did anything change in the landscape?** (1096, `research/landscape.py`, `gsd-landscape-1`; the operator, 2026-12-17 11:16, 13:10
+and 14:47.) Two dexes in, one answer out. A law of the later dex is set against the law of the earlier one with the same id, or,
+where its recipe holds a term or a setting the earlier dex knows nothing of, against the law left when those are taken off
+(`without_the_new`). In order:
+* **the runs made again** (`zero_check`): every run of the later dex with a twin in the earlier one (the same law, or the law with the
+  new term at zero; size, seed, start, moves) must have the same counters (`dex.RUN_AGAIN`); one that does not stops the page there;
+* **the same laws both ways** (`pair`): at each size the word of each start before and after, read from each study's own rows with
+  the smaller sizes beside it; the pair of readings of like length with the most seeds, and where one of the two ran at least twice
+  as long the law is left out and counted (`longer`), as a longer run moves words by itself; a start not at rest is counted apart;
+* **chance** (`chance_pairs`): laws either dex read twice under the same rules on wholly other seeds, three or more each, of like length; as many moved
+  laws as that is no change (`fisher`, one-sided, laws as the units, 0.01 over the sizes judged). The answer is read at the size where
+  it is surest, else where chance moves the fewest laws;
+* **what no law showed before**: a word, a combination of the eight words (`combinations`, against what chance pairs give), a
+  dimension at least 0.25 and three errors from every earlier reading at that size (`dimensions`, against the earlier dex's own laws
+  held out one at a time); then the combinations gone. Only laws read both ways count here, and for a word also laws with a new term:
+  a law read for the first time under the same rules adds to the list and says nothing of the rules (`first`).
+The verdict is `broken`, `changed`, `nothing` or, under 30 laws read both ways, `few`. `operations/landscape_page.py` runs it in a
+program of its own (nice 10, one at a time, `var/log/landscape.log`), keeps the last 12 under `var/landscape/` by the two files'
+names, times and sizes, and the dashboard makes the usual pair, the dex read in and the last one written, by itself
+(`keep_ready`); `/api/focus/landscape?before=&after=` answers with it or with its share and time left; `tools/landscape.py` is the same at a
+prompt. **What a later build that adds a term has to keep for this to work**: a new key stands in a recipe only where it is not at its
+old value, so an old law keeps its id, and with the term at zero a run draws the same random numbers in the same order as before.
 
 **The law page reads every campaign of its law** (893, 894, `services/api/law_elsewhere.py`): each size is drawn
 from the campaign of the law with the most seeds there (`measurements` for the chains and the curves at a size,

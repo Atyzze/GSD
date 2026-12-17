@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1095
+# Handoff: the state of GSD at build 1096
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-16 11:26
 Amsterdam, by 193's bundle of 09:26Z and dex of 09:14Z, and what the operator showed of 194 that evening: study 193 on
@@ -8,6 +8,17 @@ Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
+## At 1096, first
+
+- **What 1096 made** (`docs/build_notes/BUILD1096_NOTES.md`): two dexes compared, "did anything change in the landscape?"
+  (`research/landscape.py`, the fold on the Dex page, `tools/landscape.py`): the runs made again, the same laws both ways at like length,
+  chance, what no law showed before. It is what a new term or directed graphs will be read by.
+- **And**: where a design says `one_length_from`, a law's sizes are read at the longest run any of them needed
+  (`decisions/one_length.py`); 194's does not, 195's will, from 1,024, with the floor from 256 (the operator, 2026-12-17 14:47).
+- **Two faults 194 meets, mended**: a run its floor took past x64 failed for good once it was stopped (one law so far; given
+  back at the next start), and a seed that had ended hid its second run on its law's page.
+- **What runs**: study 194 on the host; 1096 changes none of its decisions.
+
 ## At 1095, first
 
 - **What 1095 made** (`docs/build_notes/BUILD1095_NOTES.md`): a law goes on while any of its starts is at rest, where its
@@ -16,8 +27,7 @@ is fixed in the same build.
 - **And**: a law read in from a dex draws all sixteen plots of its page at once (`dex_law.imports_of`); every size keeps its run
   (`over_run`), so a dex written on 1095 gives all sixteen on the next import. Dex 193 lacks triangles, squares, curvature,
   energy and the run: 194's runs fill them, for which its host wants 1095.
-- **What runs**: study 194 on the host, on 1093 at its first bundle (2026-12-17 12:00Z, read in part: `docs/agent/NEXT_BUILD.md`);
-  1095 changes none of its decisions.
+- 194's first bundle (2026-12-17 12:00Z, on 1093) is read in part: `docs/agent/NEXT_BUILD.md`.
 
 ## At 1094, first
 

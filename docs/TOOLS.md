@@ -871,6 +871,15 @@ one length, with the laws by the largest size that matched; **S7** at least 3 in
 
     python3 tools/study_194_reading.py <bundle folder | .tar.zst> [--json <file>]
 
+## tools/landscape.py
+
+Did anything change in the landscape between two dexes, one from before and one from after a change of the rules (1096)? The first
+line is the answer; then whether the new code still gives the old runs, how many laws moved at each size beside how many new seeds
+alone move, and each law that moved, from what to what. Exit 3 where the old runs do not come out the same. The Dex page shows the
+same under "did anything change in the landscape?". `docs/ARCHITECTURE.md` says how it is judged.
+
+    python3 tools/landscape.py <dex before> <dex after> [--json <file>]
+
 ## tools/stopped_by_empty.py
 
 The laws of a bundle's study that stopped at a size their start from empty was not at rest at while another start was, each

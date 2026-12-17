@@ -77,6 +77,13 @@ And:
   no time left could be read and no delay seen. One size at a time gives the same runs and a size that ends.
 * **A size hidden says whose fault it is** (1094): one start not at rest on one seed hid all eight on the law's page while the
   engine let seven go on; the page and the engine read the same rule now.
+* **Two readings are compared at like length or not at all** (1096): dex 193 against dex 194, under the same rules, seemed to say 11 of 80
+  laws had moved at N=65,536. Ten of them had run 2 to 32 times shorter before; at like
+  length 1 of 43 moved. Anything that compares two studies leaves out what one of them ran twice as long, and says how many.
+* **A run is stopped and taken up at every length it can reach** (1096): the floor (1069) took runs past their ceiling, and no test stopped
+  one there; in 194 each such run failed for good when its slot was taken. A change to how long a run goes is tested stopped and resumed.
+* **At rest at one length is not at rest for good** (1096): in the sandbox `644e9d86` held three lattices without a move for 960
+  moves a node at N=1,024, passed twice, and filled up to the cap before 3,840. A larger size that needs a longer run says so first.
 * **What a study leaves out is asked, not decided alone** (1093): 1092's design for 194 left the dex out to keep the new
   study from getting stuck, said so in one clause and asked nothing; the operator wanted the dex mended and tested again.
 * **"Confirmed" says up to where** (1093): 418 laws of dex 193 stood as confirmed, 181 of them on N=64 alone, since one

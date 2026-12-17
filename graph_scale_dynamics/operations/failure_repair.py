@@ -12,6 +12,7 @@ RESCUE_CONTRACT = "gsd-failure-repair-2"
 REPLAY_CONTRACT = "gsd-failure-repair-3"
 COUNTED_STOP_TEXT = "third failure with reason"
 REFUSED_TEXT = "memory admission refused permanently"
+RESUMED_PAST_ITS_CAP_TEXT = "sampling checkpoint already exceeds requested cumulative target"
 STORAGE_ANALYSIS_MARKERS = ("OSError", "staging_io", "no_space_left", "missing_success_receipt",
                             "missing_failure_receipt", "invalid_terminal_receipt")
 ANALYSIS_LEASE_EXPIRED = "lease_expired"
@@ -37,6 +38,8 @@ def seed_is_the_fleets(status: str, error: str | None, classes: list[str]) -> bo
         return same_reason_exhausted(classes) is None
     if status != "failed":
         return False
+    if RESUMED_PAST_ITS_CAP_TEXT in text:
+        return True
     return the_fleets(classes) or (COUNTED_STOP_TEXT in text and same_reason_exhausted(classes) is None)
 
 
