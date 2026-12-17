@@ -73,8 +73,8 @@ The order with its reasons: `docs/ROADMAP.md`. What each build made: its notes, 
 
 **None now.** When 194's list is done, send its bundle and its dex.
 
-Open, at no hurry, each at a default that stands until you say otherwise (`docs/ROADMAP.md`, "Questions for the operator"): a small test of the trap from empty (offered on the 16th); the
-pull request that would bring GitHub, at 1075, up to this build; a new passphrase above your studies, the old one having been typed where logs keep it.
+Open, at no hurry, each at a default that stands until you say otherwise (`docs/ROADMAP.md`, "Questions for the operator"): a small test of the trap from empty (offered on the 16th);
+a new, longer passphrase above your studies (advised).
 
 ## Words you will see
 
