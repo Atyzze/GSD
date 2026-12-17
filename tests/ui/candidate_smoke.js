@@ -1817,6 +1817,36 @@ async function pageChecks() {
     throw new Error('1081: a law the dex records nothing of draws its chains as before, with no dotted line and no second key');
   }
 
+  const unrun = makeElement('div');
+  const runOf = (rest) => ({ at_rest: true, limit: 0.01, gap: { to: 480, energy: Array.from({ length: 37 }, (_v, j) => 2 - j / 20), seeds: 2 },
+    seeds: [5, 6].map((seed) => ({ seed, ended: 'completed', last: 480, at: { empty: 240, given: 120, cubic: rest }, checks: [[120, 0.3], [240, 0.02], [480, 0.004]] })) });
+  const everyCell = (start) => Object.assign({ mean_degree: [4, 0.1], giant_fraction: [1, 0], reach: [9, 0.1], kappa: [-0.1, 0.01], energy_per_node: [-2, 0.1],
+    triangles_per_node: [0.2, 0.01], squares_per_node: [1.1, 0.1], d_s: [2, 0.1], d_V: [2, 0.1], d_B: [2, 0.1], d_w: [2, 0.1] }, start === 'cubic' ? { kept: [0.8, null] } : {});
+  const cellsOf = () => Object.fromEntries(['empty', 'given', 'cubic'].map((start) => [start, everyCell(start)]));
+  const readIn = { dex: { name: 'dex_194' }, sources: [{ here: false, source: "study 194's folder", campaign_id: '4', rows: [
+    { n: 1024, seeds: 2, per_start: cellsOf(), over_run: runOf(240) }, { n: 4096, seeds: 2, per_start: cellsOf(), over_run: runOf(null) }] }] };
+  const threeStarts = { zero_temperature: false, rungs: [], every_chain: [{ key: 'empty', name: 'empty' }, { key: 'given', name: 'random' }, { key: 'cubic', name: 'cubic' }] };
+  sandbox.renderTwoChains(unrun, { chains: threeStarts }, readIn);
+  const sixteen = nodesWhere(unrun, (n) => hasClass(n, 'tc-chart') && n.attributes['data-quantity']);
+  const bareOnes = sixteen.filter((c) => !String(c.innerHTML).includes('<svg') || !/not verified here/.test(String(c.innerHTML))).map((c) => c.attributes['data-quantity']);
+  if (sixteen.length !== 16 || bareOnes.length) throw new Error(`1095: a law no seed of which ran here draws all sixteen plots from the dex: ${sixteen.length} drawn, bare: ${bareOnes.join(' ')}`);
+  if (nodesWhere(unrun, (n) => hasClass(n, 'tc-run-lacks')).length || nodesWhere(unrun, (n) => hasClass(n, 'tc-empty')).length) throw new Error('1095: a dex that keeps every value is told of none missing');
+  const drawnOf = (key) => String(sixteen.find((c) => c.attributes['data-quantity'] === key).innerHTML);
+  if ((drawnOf('met_from').match(/tc-met-dot/g) || []).length !== 5 || (drawnOf('met_from').match(/tc-unmet-dot/g) || []).length !== 1) throw new Error('1095: five starts at rest on every seed are filled and the one that never came to rest is hollow');
+  if (!drawnOf('met_from').includes('sweeps until each chain was at rest')) throw new Error('1095: runs read for their rest are said so, with no run here to say it');
+  if ((drawnOf('energy_gap').match(/tc-size-line/g) || []).length !== 2 || !drawnOf('energy_gap').includes('stroke-dasharray:1 4')) throw new Error('1095: the gap is one dotted line a size');
+  if ((drawnOf('checks').match(/tc-check-dot/g) || []).length !== 12 || !drawnOf('checks').includes('1%: at rest below')) throw new Error('1095: every check of every seed is a dot against the line of rest');
+  dexPayload = Object.assign({ contract: 'gsd-dex-law-3', law: id, readings: 2, imported: 2, here: 0, to_n: 4096, starts_to_n: 4096 }, readIn);
+  const alone = makeElement('div');
+  await sandbox.dexPane(alone, id, null);
+  const aloneDrawn = nodesWhere(alone, (n) => hasClass(n, 'tc-chart') && n.attributes['data-quantity']);
+  if (aloneDrawn.length !== 16 || aloneDrawn.some((c) => !String(c.innerHTML).includes('<svg')) || nodesWhere(alone, (n) => n.tagName === 'TABLE' && hasClass(n, 'dex-law-table')).length !== 1) throw new Error(`1095: a law this folder never took in draws the same sixteen plots over its tables: ${aloneDrawn.length}`);
+  dexPayload = null;
+  delete readIn.sources[0].rows[1].over_run;
+  const half = makeElement('div');
+  sandbox.renderTwoChains(half, { chains: threeStarts }, readIn);
+  if (nodesWhere(half, (n) => hasClass(n, 'tc-run-lacks')).map((n) => String(n.textContent)).join('|') !== Array(3).fill('N=4,096: not in the dex').join('|')) throw new Error('1095: a size whose run an earlier dex did not keep is named on the three plots that lack it');
+
   structureStatus = 404;
   const bare = await draw();
   const bareRows = nodesWhere(bare, (n) => n.tagName === 'TR' && hasClass(n, 'rung-chain'));

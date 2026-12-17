@@ -88,22 +88,25 @@ def probes_of_law(repo, campaign_id: str, law: str) -> dict[str, dict]:
     found = probes_from(chains)
     own = tuple(row for row in reading.rows if str(row.get("campaign_id", campaign_id)) == str(campaign_id))
     own_chains = chains if len(own) == len(reading.rows) else (LawReading(own, reading.starts).chains() if own else {})
-    if not filled_starts(repo, campaign_id, law, own_chains):
+    if not filled_starts(repo, campaign_id, law, own_chains, list(own)):
         return found
     _PROBES_FROM[key] = (held, found)
     return found
 
 
-def filled_starts(repo, campaign_id: str, law: str, chains: dict) -> bool:
+def filled_starts(repo, campaign_id: str, law: str, chains: dict, rows: list[dict] | None = None) -> bool:
     from graph_scale_dynamics.db.connection import DatabaseOperationalError
     from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
-    from graph_scale_dynamics.observability import rung_starts
+    from graph_scale_dynamics.observability import rung_run, rung_starts
     fill = getattr(repo, "fill_rung_starts", None)
     blocks = rung_starts.blocks(chains)
     if not callable(fill) or not blocks:
         return True
     try:
         FILLED[0] += int(fill(str(campaign_id), str(law), ANALYSIS_VERSION, blocks) or 0)
+        runs = rung_run.of_measurements(rows or [])
+        if runs:
+            FILLED[0] += int(fill(str(campaign_id), str(law), ANALYSIS_VERSION, runs, "over_run_contract") or 0)
     except DatabaseOperationalError:
         return False
     return True

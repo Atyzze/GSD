@@ -497,7 +497,7 @@ def reading_rows(dex: dict, zone_of_law: dict[str, int], own: str | None, own_id
 
 
 READING_APART = ("cut_short", "campaign_id", "folder", "here", "hosts", "science", "source", "study", "via", "zone", "per_start",
-                 "chains")
+                 "chains", "over_run")
 
 
 def _alike(a, b) -> bool:
@@ -526,14 +526,22 @@ def shared(rows: list[dict]) -> int:
             mine.setdefault((str(row.get("law")), row.get("n")), []).append(row)
     taken = 0
     for row in rows:
-        if row.get("here") or row.get("per_start"):
-            continue
-        twin = next((other for other in mine.get((str(row.get("law")), row.get("n"))) or []
-                     if same_reading(row, other)), None)
+        twins = [] if row.get("here") else mine.get((str(row.get("law")), row.get("n"))) or []
+        twin = next((other for other in twins if lacks(row, other) and same_reading(row, other)), None)
         if twin is not None:
-            row["per_start"] = twin["per_start"]
+            own = row.get("per_start") or {}
+            row["per_start"] = {start: {**cells, **(own.get(start) or {})}
+                                for start, cells in {**own, **twin["per_start"]}.items()}
+            if twin.get("over_run") and not row.get("over_run"):
+                row["over_run"] = twin["over_run"]
             taken += 1
     return taken
+
+
+def lacks(row: dict, other: dict) -> bool:
+    own = row.get("per_start") or {}
+    return bool(other.get("over_run") and not row.get("over_run")) or any(
+        set(cells) - set(own.get(start) or {}) for start, cells in (other.get("per_start") or {}).items())
 
 
 def sizes_of(rows: list[dict]) -> dict[str, dict]:

@@ -1277,11 +1277,17 @@ def main(argv=None) -> int:
 
     signal.signal(signal.SIGTERM, _interrupt)
     signal.signal(signal.SIGINT, _interrupt)
+    from graph_scale_dynamics.operations import dex_law
+    from graph_scale_dynamics.services.api import focus_route
+    closing = threading.Event()
+    threading.Thread(target=dex_law.keep_reading_ahead, args=(focus_route.import_folder, closing),
+                     name="gsd-dex-read-ahead", daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        closing.set()
         _stop_btop_sidecar()
         server.server_close()
         signal.signal(signal.SIGTERM, previous_sigterm)

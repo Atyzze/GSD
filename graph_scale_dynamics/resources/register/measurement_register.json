@@ -1072,6 +1072,40 @@
    }
   },
   {
+   "name": "when the starts came to rest",
+   "kind": "metric",
+   "definition": "for each seed of a law at a size: the sweeps from which each start stayed at rest to its run's end (none where it never did), every check with the share of its whole descent the start that fell most was still falling, and how the seed ended; and the widest energy gap a node between the start from empty and any other, the seeds' median at 37 points evenly spaced on log(1 + sweeps). What the law page draws of a run, kept on every reading so a dex read in draws it too",
+   "reference": [
+    "graph_scale_dynamics/observability/rung_run.py::of_seed",
+    "graph_scale_dynamics/observability/rung_run.py::gap_of",
+    "graph_scale_dynamics/observability/rung_run.py::of_rows"
+   ],
+   "values": [
+    "over_run"
+   ],
+   "version": "rung-run-1",
+   "calibration": null,
+   "criterion": null,
+   "vote": "none",
+   "cost": "no run: read from the checks and the course every seed already carries",
+   "since": 1095,
+   "status": "built",
+   "directed": "carries over unchanged",
+   "on_a_graph": null,
+   "lands": {},
+   "of_central_laws": null,
+   "dex": {
+    "scope": "of every reading",
+    "version": "rung-run-1",
+    "requirement": {
+     "seeds": 3,
+     "seeds_from": 1071,
+     "sizes": "every size a law is read at",
+     "valid": "its certified seeds, each a seed of its own"
+    }
+   }
+  },
+  {
    "name": "q_alpha, q_decay",
    "kind": "probe",
    "definition": "a continuous-time quantum walk on the largest component from four starts: the exponent of its mean squared distance and of its return probability",

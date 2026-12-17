@@ -186,9 +186,10 @@ function answersAt(dump, minute) {
                inView: !!r && r.top >= 0 && r.bottom <= window.innerHeight, said: (document.querySelector('.dex-law-said') || {}).textContent || '',
                heading: (document.querySelector('.hdr') || {}).textContent || '',
                name: (document.querySelector('.hdr .ensemble-code') || {}).textContent || '',
-               plots: document.querySelectorAll('#lawDex .dex-chart svg').length,
-               lines: document.querySelectorAll('#lawDex .dex-chart polyline.dex-line').length,
-               starts: [...document.querySelectorAll('#lawDex .dex-chart[data-quantity=dex_d_s] polyline.dex-line')].map((l) => l.getAttribute('data-start') + ':' + l.getAttribute('data-here')).join(','),
+               plots: document.querySelectorAll('#twoChains .tc-chart').length, drawn: [...document.querySelectorAll('#twoChains .tc-chart')].filter((c) => c.querySelector('svg')).map((c) => c.getAttribute('data-quantity')).join(','),
+               none: [...document.querySelectorAll('#twoChains .tc-chart')].filter((c) => /not in the dex at N=64, 256, 1,024, 4,096/.test(c.textContent)).map((c) => c.getAttribute('data-quantity')).join(','),
+               lacks: [...document.querySelectorAll('#twoChains .tc-run-lacks')].map((c) => c.textContent).join('|'),
+               starts: [...document.querySelectorAll('#twoChains .tc-chart[data-quantity=d_s] polyline.dex-line')].map((l) => l.getAttribute('data-start') + ':' + l.getAttribute('data-here')).join(','),
                reach: (document.querySelector('#lawDex .dex-starts-reach') || {}).textContent || '',
                tables: [...document.querySelectorAll('#lawDex .dex-start-table')].map((t) => t.getAttribute('data-start') + ':' + t.querySelectorAll('tbody tr').length).join(','),
                place: !!document.querySelector('#candidateIdentity .candidate-place') };
@@ -197,8 +198,10 @@ function answersAt(dump, minute) {
     expect(opened.inView, 'the reading asked for is in view');
     expect(opened.said.includes('9 imported from 2 sources') && opened.heading.includes('not run in this folder: read in the dex to N=1,048,576'), `the page says where its readings come from: ${opened.said} | ${opened.heading}`);
     expect(opened.name === 'S182-C5-7d3517ab' && opened.heading.includes('zone 9'), `938: a law held only in the dex is named by its code and its zone, not its hash: ${opened.name} | ${opened.heading}`);
-    expect(opened.plots === 5 && opened.lines === 11 && opened.place, `956: a law held only in the dex draws every start over N, beside its class, zone and push: ${JSON.stringify(opened)}`);
+    expect(opened.plots === 16 && opened.drawn === 'mean_degree,giant_fraction,d_s,d_V,d_w,einstein' && opened.place, `1095: a law held only in the dex draws the sixteen plots of a law, those its readings fill, beside its class, zone and push: ${JSON.stringify(opened)}`);
     expect(opened.starts === 'empty:0,given:0,square:0', `956: each start a dashed line where the dex has it: ${opened.starts}`);
+    expect(opened.none === 'triangles_per_node,squares_per_node,kappa,energy_per_node', `1095: a number the dex does not hold is said to be missing from the dex, not unmeasured: ${opened.none}`);
+    expect(opened.lacks === Array(3).fill('N=64, 256, 1,024, 4,096: not in the dex').join('|'), `1095: the sizes whose run this dex did not keep are named: ${opened.lacks}`);
     expect(opened.reach.includes('each start is read to N=4,096; above it, to N=1,048,576, the dex holds the chain from empty alone'), `956: the page says where each start's numbers end: ${opened.reach}`);
     expect(opened.tables === 'empty:8,given:4,square:4', `956: a table a start, to its deepest reading: ${opened.tables}`);
 

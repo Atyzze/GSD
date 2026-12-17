@@ -150,7 +150,7 @@ class AnalysisStore:
         return len(touched)
 
     def fill_rung_starts(self, campaign_id: str, candidate_id: str, analysis_version: str,
-                         blocks: dict[int, tuple[int, dict]]) -> int:
+                         blocks: dict[int, tuple[int, dict]], contract: str = "starts_contract") -> int:
         filled = 0
         for row in self.conn.execute(
                 "SELECT n,summary_json AS body FROM rung_summaries WHERE campaign_id=? AND candidate_id=? "
@@ -163,7 +163,7 @@ class AnalysisStore:
             except (TypeError, ValueError):
                 continue
             seeds, block = blocks[n]
-            if (not isinstance(summary, dict) or summary.get("starts_contract") == block.get("starts_contract")
+            if (not isinstance(summary, dict) or summary.get(contract) == block.get(contract)
                     or summary.get("seeds") != int(seeds)):
                 continue
             if self._write(

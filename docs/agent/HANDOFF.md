@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1094
+# Handoff: the state of GSD at build 1095
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-16 11:26
 Amsterdam, by 193's bundle of 09:26Z and dex of 09:14Z, and what the operator showed of 194 that evening: study 193 on
@@ -8,14 +8,22 @@ Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
+## At 1095, first
+
+- **What 1095 made** (`docs/build_notes/BUILD1095_NOTES.md`): a law goes on while any of its starts is at rest, where its
+  study's design says `any_start_climbs`; 194's does not, 195's will (the operator, 2026-12-17 10:44).
+  `tools/stopped_by_empty.py` names the laws 195 begins with.
+- **And**: a law read in from a dex draws all sixteen plots of its page at once (`dex_law.imports_of`); every size keeps its run
+  (`over_run`), so a dex written on 1095 gives all sixteen on the next import. Dex 193 lacks triangles, squares, curvature,
+  energy and the run: 194's runs fill them, for which its host wants 1095.
+- **What runs**: study 194 on the host, on 1093 at its first bundle (2026-12-17 12:00Z, read in part: `docs/agent/NEXT_BUILD.md`);
+  1095 changes none of its decisions.
+
 ## At 1094, first
 
-- **What runs**: study 194 on the host, on 1093 until the operator unpacks 1094 over its folder; no bundle of it read yet.
 - **What 1094 made** (`docs/build_notes/BUILD1094_NOTES.md`): the dex's laws run one size at a time from N=64 up, each size
   compared before the next opens, the listed laws in the gaps (`operations/bottom_up.py`); the strip is steps, each with a
   bar and when it ends; a size past its expected time is said; Home, Top and a law's page show 194's laws.
-- **Asked and not answered**: whether a law goes on when its start from empty is not at rest and another is (19:08 on the
-  16th). Not built.
 
 ## At 1093, first
 
@@ -44,50 +52,7 @@ is fixed in the same build.
 - **The paper's skeleton** (`docs/paper/SKELETON.md`): four claims, each with its reader, reading, table, figure and
   what it lacks; no prose before 194's first bundle.
 
-## At 1088, first
-
-- **194 started in the sandbox** (`docs/build_notes/BUILD1088_NOTES.md`): its first start drew 80 laws blind though
-  its law budget is 0; mended, a design that draws no law blind starts its blind campaign paused. On the mended tree
-  dex 193 was read in, the 35 design pushes listed, the heal step asked for its laws' seeds, and nothing failed.
-
-## At 1087, first
-
-- **The clean, measured first** (`docs/build_notes/BUILD1087_NOTES.md`): the record test that failed once now holds
-  whatever a row's length; the cleaning road carries 193's numbers (the small sizes' overhead 5.2% of the hours, 26
-  empty campaigns, three `_alive` helpers that differ).
-
-## At 1086, first
-
-- **194 committed, not started** (`docs/build_notes/BUILD1086_NOTES.md`, `study_194_design.json`,
-  `study_194_criterion.json`, `tools/study_194_reading.py`): the classes' finite-size study, no blind draw and no
-  edge map, dex 193 read again to 65,536, the line and another classes to 262,144, the healing at three lengths; five
-  bars, each a count. It starts on the host at the operator's go, once 193 has run its push list and heal step.
-
-## At 1085, first
-
-- **Healing as a finite-size reading** (`docs/build_notes/BUILD1085_NOTES.md`, `tools/healing_scaling.py`): 193's
-  restoring share falls with N (56%, 44%, 31% at 2,500 sweeps); a second requirement reads the central laws at 1,024
-  and 4,096 ten times longer (25,000 sweeps) so slower is told from stopped. Applied with a restart.
-
-## At 1084, first
-
-- **What N=1,024 says** (`docs/build_notes/BUILD1084_NOTES.md`, `tools/low_n_reading.py`): rules grown on studies
-  190 to 192 and judged on 193's own readings. A start dark at 16,384 stays dark at 65,536 (no exception); from 1,024
-  and 4,096 a dark start reads one size up on a few laws, each named; no probe holds within 0.1 on every law, d_V least.
-
-## At 1083, first
-
-- **193 recorded** (`docs/build_notes/BUILD1083_NOTES.md`): its blind draw's census (`study_193_blind_census.json`,
-  `tools/blind_census.py`) and its record from the dex of the 15th (`study_193_record.json`), the base 194 is read
-  against. 193 runs on to finish its push list and heal step; nothing is stopped.
-
-## At 1082, first
-
-- **1082 made the heal step finish by itself** (`docs/build_notes/BUILD1082_NOTES.md`): a central law short of its
-  own six seeds, or never run here (28 laws carried from dex 192), is put once on the push list to 16,384; a replay
-  that failed for good and a push that ended short are named and settle the law; the strip counts held and settled
-  apart. Applied with 1081 in one restart.
-- **What waits on the operator**: apply 1081 and 1082; nothing else until 1086 (194 committed).
+What 1082 to 1088 made is in their own notes (`docs/build_notes/`).
 
 ## At 1081, first
 

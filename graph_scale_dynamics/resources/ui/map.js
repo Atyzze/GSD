@@ -263,6 +263,7 @@
   const LIST_WORDS=['empty','kept','a line','another','dark','full'], CLASS_WORD={E:'empty',K:'kept',L:'a line',A:'another',D:'dark',F:'full',U:'unsettled'}, CLASSES_SHOWN=20;
   const LIST_SAID={empty:'nothing left',kept:'the lattice it was given',"a line":'a chain or ring',another:'some other graph a probe reads',dark:'a graph no probe reads',full:'at the mean-degree cap'};
   function classStrip(key){return `<span class=dex-conds>${String(key).split('').map((k,i)=>{const name=Object.keys(START_COLOR)[i]||'',w=CLASS_WORD[k]||'unread';return `<i class="dex-cond dex-cond-${esc(w.replace(/\s+/g,'-'))}"${COND_LIT[w]?` style="background:${START_COLOR[name]||'#8b949e'}"`:''} title="${esc(START_NAME[name]||name)} start: ${esc(w)}">${esc(COND_LETTER[w]||'?')}</i>`}).join('')}</span>`}
+  function classWords(key){return String(key||'').split('').map((k,i)=>{const name=Object.keys(START_COLOR)[i]||'';return `${START_NAME[name]||name}: ${CLASS_WORD[k]||'unread'}`}).join(', ')}
   function ruleLine(r,plain,on){
     if(!r||!+r.starts)return '<div class=muted id=listRule>the skip rule: no start read at 1,024, 4,096 and 65,536 yet</div>';
     const share=100*(+r.share_wrong||0),held=share<=1;
@@ -705,8 +706,8 @@
     root.addEventListener('toggle',()=>foldsOpen(),true);
     root.addEventListener('change',e=>{if(e.target&&e.target.id==='mapUploadFile'){const file=e.target.files&&e.target.files[0];e.target.value='';upload(file);return}})}
   const resource=SYS.liveResource({endpoint:'/api/focus',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
-  const refresh=resource.refresh;
-  window.GSD_MAP={etaLine,turnLine,warnLine,soFarLine,refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,dexPanel,dexLine,doingRows,registerClasses,healBlock,compressionBlock,earlyGateBlock,groupsParts,zoneChoice,zonesDone,dexLaws,pushHead,doublingLine,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note}};
+  const refresh=force=>{if(window.GSD_LAWS)window.GSD_LAWS.refresh();return resource.refresh(force)};
+  window.GSD_MAP={classStrip,classWords,etaLine,turnLine,warnLine,soFarLine,refresh,render,act,upload,uploadDone,priceText,importRow,inHandLine,bodyFor,dexPanel,dexLine,doingRows,registerClasses,healBlock,compressionBlock,earlyGateBlock,groupsParts,zoneChoice,zonesDone,dexLaws,pushHead,doublingLine,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note}};
 })();
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP;
@@ -802,4 +803,47 @@
   const resource=SYS.liveResource({endpoint:'/api/focus/top',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
   const refresh=resource.refresh;
   window.GSD_TOP={refresh,render,sortBy,filterBy,board,boardRows,boardShown,get data(){return data},set data(v){data=v}};
+})();
+(function(){
+  const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP, AGAIN_MS=30000;
+  let data=null, note='', wired=false;
+  const num=v=>v==null?'-':Number(v).toLocaleString('en-US');
+  const LAWS=[
+    {key:'name',label:'law',title:'a press opens the law with every plot the dex has of it'},
+    {key:'terms',label:'its terms',title:'what its energy counts'},
+    {key:'words',label:'its eight starts',title:'what each start became at the largest size the dex read it at from its starts: empty, random, square, triangular, cubic, bcc, fcc, 4D; filter by a start and its word, as in square: kept'},
+    {key:'at',label:'from its starts to N=',num:true,title:'the largest size the dex holds a reading of every start at'},
+    {key:'read_to',label:'read to N=',num:true,title:'the largest size the dex holds any reading at'},
+    {key:'here_to',label:'run here to N=',num:true,title:'the largest size this folder has read the law at itself'},
+    {key:'zone',label:'zone',num:true,title:'the zone of the dex it stands in'},
+    {key:'class',label:'its zone\u2019s class',title:'the class of its zone in words'}];
+  const board={sort:'at',dir:-1,filter:{}};
+  const nameOf=l=>l.name||SYS.lawName(l.law);
+  const TEXT={name:l=>`${nameOf(l)} ${l.law}`,terms:l=>(l.terms||[]).join(' '),words:l=>`${l.words||''} ${MAP.classWords(l.words)}`,at:l=>`${num(l.at)} ${l.at||''}`,read_to:l=>`${num(l.read_to)} ${l.read_to||''}`,
+    here_to:l=>l.here_to?`${num(l.here_to)} ${l.here_to}`:'not run here',zone:l=>l.zone==null?'':String(l.zone),class:l=>l.class||''};
+  function shown(){
+    const col=LAWS.find(c=>c.key===board.sort)||LAWS[3];
+    return SYS.tableSort(SYS.tableFilter((data&&data.laws)||[],TEXT,board.filter),{value:col.num?(l=>l[col.key]):TEXT[col.key],numeric:!!col.num,direction:board.dir,tie:(a,b)=>String(a.law).localeCompare(String(b.law))})}
+  const cell={name:l=>`<a class="candidate-link map-law" href="${esc(SYS.lawHref(l.law,data.campaign))}">${esc(nameOf(l))}</a>`,
+    terms:l=>(l.terms||[]).map(t=>window.GSD_TERMS?window.GSD_TERMS.label(t):t).map(esc).join(', '),
+    words:l=>l.words?MAP.classStrip(l.words):'<span class=muted>its chain from empty alone</span>',class:l=>esc(l.class||'')};
+  const body=rows=>rows.length?SYS.tableRows(rows,LAWS,(l,c)=>`<td>${(cell[c.key]||(x=>esc(c.num&&c.key!=='zone'?num(x[c.key]):x[c.key]==null?'-':x[c.key])))(l)}</td>`,l=>` data-key="${esc(l.law)}"`):`<tr><td colspan=${LAWS.length} class=muted>no law holds what the filters ask</td></tr>`;
+  function table(){
+    if(note&&!data)return `<div class=empty>${esc(note)}</div>`;
+    if(!data||!(data.laws||[]).length)return '<div class=empty>no dex read in or written here yet</div>';
+    const head=LAWS.map(c=>`<th title="${esc(c.title)}"><button type=button class=top-sort data-laws-sort="${c.key}">${esc(c.label)}<span class=top-sort-arrow>${SYS.tableArrow(c.key===board.sort,board.dir)}</span></button></th>`).join('');
+    const filters=LAWS.map(c=>`<th class=top-filter-cell><input type=search class=top-filter data-laws-filter="${c.key}" placeholder="filter" value="${esc(board.filter[c.key]||'')}" aria-label="filter ${esc(c.label)}"></th>`).join('');
+    return SYS.tableHtml({attributes:' class="top-register top-board map-laws" id=mapLawsTable',head,extraHead:`<tr class=top-filters>${filters}</tr>`,body:body(shown()),bodyAttributes:' id=mapLawsBody'})}
+  function counted(){const el=document.getElementById('mapLawsCount'),all=((data&&data.laws)||[]).length,now=all?shown().length:0;if(el)el.textContent=all?(now<all?`(${num(now)} of ${num(all)})`:`(${num(all)})`):''}
+  function render(){const el=document.getElementById('mapLaws');if(!el)return;SYS.patchHtml(el,table());counted();wire()}
+  function sortBy(key){const col=LAWS.find(c=>c.key===key);if(!col)return;const next=SYS.tableNextSort({key:board.sort,dir:board.dir},key,col.num?-1:1);board.sort=next.key;board.dir=next.dir;render()}
+  function filterBy(key,value){board.filter[key]=String(value||'');const el=document.getElementById('mapLawsBody');if(el)SYS.patchHtml(el,body(shown()));counted()}
+  function wire(){
+    if(wired)return;const root=document.getElementById('mapLaws');if(!root)return;wired=true;
+    root.addEventListener('input',e=>{const key=e.target&&e.target.getAttribute&&e.target.getAttribute('data-laws-filter');if(key)filterBy(key,e.target.value)});
+    root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-laws-sort]');if(b)sortBy(b.getAttribute('data-laws-sort'))})}
+  const resource=SYS.liveResource({endpoint:'/api/focus/dex-laws',current:()=>data,accept:v=>{data=v;note=''},onError:v=>note=v,hasNote:()=>false,render});
+  let asked=-Infinity;
+  function refresh(force=false){const now=Date.now(),empty=!((data&&data.laws)||[]).length,fold=document.getElementById('dexFoldLaws');if(!force&&!empty&&(now-asked<AGAIN_MS||!(fold&&fold.open)))return Promise.resolve();asked=now;return resource.refresh(force)}
+  window.GSD_LAWS={refresh,render,sortBy,filterBy,shown,board,get data(){return data},set data(v){data=v}};
 })();

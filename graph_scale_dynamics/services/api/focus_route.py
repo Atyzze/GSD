@@ -240,16 +240,16 @@ def dex_law(repo, query: dict) -> dict:
     given = str((query.get("law") or [""])[0]).strip()
     if not given:
         raise ValueError("name the law: /api/focus/dex-law?law=<id>")
-    found = D.reading(repo, given)
+    found = D.reading(repo, given, import_folder())
     names = (focus.load(repo) or {}).get("names") or {}
     return dict(found, name=register.shown_name(found.get("law"), None, found.get("codes"), names))
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:
     if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "dex-law"],
-                     ["api", "focus", "fold"]):
-        return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/dex-law or "
-                                       "/api/focus/fold"}, 404)
+                     ["api", "focus", "dex-laws"], ["api", "focus", "fold"]):
+        return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/dex-law, "
+                                       "/api/focus/dex-laws or /api/focus/fold"}, 404)
     try:
         with Repo(db_path) as repo:
             if parts[-1] == "fold":
@@ -258,6 +258,9 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             if parts[-1] == "dex-law":
                 from urllib.parse import parse_qs, urlparse
                 return handler._json(dex_law(repo, parse_qs(urlparse(handler.path).query)))
+            if parts[-1] == "dex-laws":
+                from graph_scale_dynamics.operations import dex_law as listing
+                return handler._json(listing.listing(repo, import_folder()))
             if parts[-1] == "law":
                 from urllib.parse import parse_qs, urlparse
                 return handler._json(law(repo, parse_qs(urlparse(handler.path).query)))

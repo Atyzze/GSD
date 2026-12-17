@@ -1,4 +1,4 @@
-# Where we are, at build 1094
+# Where we are, at build 1095
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -69,14 +69,14 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
    step ending by itself (1082); 193's census and record (1083); what N=1,024 says (1084); healing by size and
    length, ten times longer (1085); 194 committed (1086), started in the sandbox (1088); the clean (1087); the paper's
    skeleton (1089); the handover (1090). **Made, 1091**: the law's page one
-   table, one seed a press. **Made, 1092**: 193 closed, 194 committed again. **Made, 1093**: 194 takes the dex in. **Made, 1094**: the dex one size at a time, its end on every page. **Next**
-   (`docs/agent/NEXT_BUILD.md`): 194's first bundle read (1095); then the rule armed, or what its wrong starts share. What 800 to 1048 made:
+   table, one seed a press. **Made, 1092**: 193 closed, 194 committed again. **Made, 1093**: 194 takes the dex in. **Made, 1094**: the dex one size at a time, its end on every page. **Made, 1095**: a dex read in shows every plot at once; every start counts the same, for 195. **Next**
+   (`docs/agent/NEXT_BUILD.md`): 194's first bundle read (1096); then the rule armed, or what its wrong starts share. What 800 to 1048 made:
    `docs/HISTORY.md`.
 
 ## The decision in front of you
 
-1. **Yours now**: unpack 1094 over 194's folder (stop, unpack, start with the same command), and send its bundle when its Dex page says the dex is done.
-   **Asked, not answered**: whether a law goes on when its start from empty is not at rest and another start is.
+1. **Yours now**: unpack 1095 over 194's folder so its dex keeps every plot (its decisions stay); send its bundle when the dex is done.
+   **Answered** (17th, 10:44): from 195 a law goes on while any of its starts is at rest; 194 finishes under its own rule.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
 4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.

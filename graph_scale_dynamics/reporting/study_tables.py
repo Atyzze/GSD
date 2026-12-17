@@ -51,6 +51,10 @@ def rung_row(campaign_id: str, candidate_id: str, n: int, version: str, summary:
     per_start = rung_starts.per_start_of(summary)
     if per_start:
         row["per_start"] = per_start
+    from graph_scale_dynamics.observability import rung_run
+    run = rung_run.of_summary(summary)
+    if run:
+        row[rung_run.KEY] = run
     from graph_scale_dynamics.observability import seed_spread
     spread = seed_spread.of_summary(summary)
     if spread:

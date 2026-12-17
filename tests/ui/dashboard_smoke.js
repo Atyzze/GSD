@@ -4627,6 +4627,26 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
   if (!getElementById('topRegister').innerHTML.includes('no register yet')) throw new Error('a folder that has written no dex says so');
 });
 
+check('1095: the Dex page lists every law of the dexes read in, each opening its page, sorted on a press and filtered as typed', () => {
+  const laws = sandbox.GSD_LAWS;
+  laws.render();
+  if (!getElementById('mapLaws').innerHTML.includes('no dex read in or written here yet')) throw new Error('a folder with no dex lists nothing');
+  laws.data = { contract: 'gsd-dex-laws-1', campaign: '4', dex: ['dex_193'], laws: [
+    { law: 'a1'.repeat(32), name: 'S193-C4-G1', terms: ['edge_count'], words: 'EKLADFKE', at: 65536, read_to: 1048576, here_to: 64, zone: 12, class: 'keeps square' },
+    { law: 'b2'.repeat(32), name: 'S193-C4-G2', terms: ['triangle_count'], words: null, at: null, read_to: 64, here_to: null, zone: 9, class: null }] };
+  laws.render();
+  const html = () => getElementById('mapLaws').innerHTML;
+  for (const want of ['S193-C4-G1', `candidate=${'a1'.repeat(32)}`, 'campaign=4', '>65,536<', '>1,048,576<', 'square start: kept'.replace('kept', 'a line'), 'its chain from empty alone', 'data-laws-sort="zone"', 'data-laws-filter="words"']) {
+    if (!html().includes(want)) throw new Error(`the list of the dex's laws lacks "${want}": ${html().slice(0, 1800)}`);
+  }
+  if (getElementById('mapLawsCount').textContent !== '(2)') throw new Error('the laws are not counted');
+  laws.sortBy('zone'); laws.sortBy('zone');
+  if (laws.shown().map((l) => l.zone).join() !== '9,12') throw new Error('a second press does not turn the order');
+  laws.filterBy('name', 'g1');
+  if (laws.shown().length !== 1 || getElementById('mapLawsCount').textContent !== '(1 of 2)') throw new Error('the filter keeps the laws that hold the text');
+  laws.filterBy('name', '');
+});
+
 check('1012: the Top page lists the classes in one table, a leaderboard by the largest size its central law reached here then in the dex, each column sorted on a press and filtered as typed', () => {
   const top = sandbox.GSD_TOP;
   const zone = (more) => Object.assign({ zone: 9, status: 'mapped', class: 'keeps bcc; the rest another dimension', found: 'K3f9a1c', dynamics: 'zero temperature',

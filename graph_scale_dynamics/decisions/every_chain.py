@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 from graph_scale_dynamics.decisions.engine import (
-    AUDIT_RULES, DONE, FINAL_VERDICTS, HOLD, RUN_NEXT, STOP, Decision, Rung, decide, is_audit_traffic)
+    AUDIT_RULES, DONE, FINAL_VERDICTS, HOLD, LONGER_CHAIN, REFUSED, RUN_NEXT, STOP, Decision, Rung, decide,
+    held_at_a_refused_rung, is_audit_traffic)
 
 EMPTY = "empty"
 LADDER_COMPLETE = "ladder_complete"
@@ -117,14 +120,54 @@ def _no_rung_below(rungs, policy) -> bool:
     return len(rungs) == 1 and int(rungs[0].n) >= int(policy.base_sizes[-1])
 
 
+def full(rungs, policy) -> bool:
+    degree = max(rungs, key=lambda rung: rung.n).mean_degree
+    return degree is not None and float(degree) >= float(policy.dense_cap)
+
+
+def without_empty(law: str, chains: dict, policy, **context) -> tuple[dict, Decision] | None:
+    names = list(chains)
+    if not (getattr(policy, "any_start_climbs", False) and getattr(policy, "blind_draw", False)) or names[:1] != [EMPTY]:
+        return None
+    held = decide(law, list(chains[EMPTY] or []), policy, **context, whole_law=False)
+    if held.action != STOP or held.rule != REFUSED or not held_at_a_refused_rung(held):
+        return None
+    top = _top(chains[EMPTY])
+    going = [name for name in names[1:] if chains[name] and _top(chains[name]) == top]
+    lead = next((name for name in going if not full(chains[name], policy)), None)
+    if lead is None:
+        return None if top == int(held.at_n) else ({}, held)
+    return {name: chains[name] for name in [lead] + [name for name in names[1:] if name != lead]}, held
+
+
+def gone_on_without_empty(law: str, chains: dict, going: dict, held: Decision, policy, **context) -> Decision:
+    out_at, top = int(held.at_n), int(_top(chains[EMPTY]))
+    left = {EMPTY: {"action": held.action, "rule": held.rule, "next_n": held.next_n}}
+    if not going:
+        return replace(held, at_n=top, facts=dict(held.facts, empty_out_at=out_at, chains=left),
+                       reason=f"N={top:,}: no start is at rest short of the degree cap, the start from empty since N={out_at:,}: "
+                              f"parked with everything it measured kept")
+    found = decide_every_chain(law, going, policy, **context)
+    lead = next(iter(going))
+    facts = dict(found.facts or {}, empty_out_at=out_at, chains={**left, **((found.facts or {}).get("chains") or {})})
+    facts.setdefault("earned_by", lead)
+    if found.action == RUN_NEXT and found.rule != LONGER_CHAIN and int(found.next_n) > top:
+        facts["starts"] = [name for name in chains if name in going and going[name] and _top(going[name]) == top]
+    said = found.reason if found.reason.startswith("the chain from ") else f"the chain from {lead}: {found.reason}"
+    return replace(found, facts=facts, reason=f"{said}; the start from empty is out since N={out_at:,}, not at rest there")
+
+
 def decide_every_chain(law: str, chains: dict, policy, *, starts_reading: dict | None = None,
                        stronger_first: bool = True, last_rung_completes: bool = True, **context) -> Decision:
     from graph_scale_dynamics.decisions import nothing_read
     from graph_scale_dynamics.decisions import known_result
     from graph_scale_dynamics.decisions import steady_chain
+    out = without_empty(law, chains, policy, **context)
+    if out is not None:
+        return gone_on_without_empty(law, chains, *out, policy, starts_reading=starts_reading, stronger_first=stronger_first,
+                                     last_rung_completes=last_rung_completes, **context)
     decided = _decide_every_chain(law, chains, policy, starts_reading=starts_reading, stronger_first=stronger_first,
                                   last_rung_completes=last_rung_completes, **context)
-    from graph_scale_dynamics.decisions.engine import held_at_a_refused_rung
     if held_at_a_refused_rung(decided):
         return decided
     from graph_scale_dynamics.decisions import depth
@@ -171,7 +214,6 @@ def _decide_every_chain(law: str, chains: dict, policy, *, starts_reading: dict 
         if name != names[0] and (not rungs or _top(rungs) != _top(from_empty) or _no_rung_below(rungs, policy)):
             continue
         own[name] = decide(law, rungs, policy, **context, whole_law=False)
-    from graph_scale_dynamics.decisions.engine import held_at_a_refused_rung
     if names[0] in own and held_at_a_refused_rung(own[names[0]]):
         held = own[names[0]]
         return Decision(law=law, action=held.action, rule=held.rule, reason=held.reason, at_n=held.at_n,
@@ -247,4 +289,4 @@ def rungs_of(rows: list) -> list:
 
 
 __all__ = ["EMPTY", "Rung", "chain_cells", "chain_metrics", "chain_names", "chain_structure", "decide_every_chain",
-           "rungs_of", "given_sources"]
+           "full", "gone_on_without_empty", "rungs_of", "given_sources", "without_empty"]

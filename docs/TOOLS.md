@@ -871,6 +871,14 @@ one length, with the laws by the largest size that matched; **S7** at least 3 in
 
     python3 tools/study_194_reading.py <bundle folder | .tar.zst> [--json <file>]
 
+## tools/stopped_by_empty.py
+
+The laws of a bundle's study that stopped at a size their start from empty was not at rest at while another start was, each
+with the size and those starts (1095). A start is at rest where no seed of its longest run there was refused on its own
+(`refused_alone`) and none filled up to the degree cap. Study 195 begins with 194's.
+
+    python3 tools/stopped_by_empty.py <bundle folder | .tar.zst> [--json <file>]
+
 ## tools/certificate_audit.py
 
 The certificate audited on known answers (`research/certificate_audit.py`, `research/certificate_judged.py`,

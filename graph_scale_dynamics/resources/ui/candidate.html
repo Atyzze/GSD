@@ -883,9 +883,10 @@ function tcSeriesOf(rungs,q){
     if(s.mean!==null&&s.mean!==undefined&&isFinite(+s.mean)) series[ch.key].push({n:+r.n,y:+s.mean,se:(s.se!==null&&s.se!==undefined&&isFinite(+s.se))?+s.se:0,s});
     else if(s.withheld&&s.withheld.mean!==null&&s.withheld.mean!==undefined&&isFinite(+s.withheld.mean)) hollow[ch.key].push({n:+r.n,y:+s.withheld.mean,s}); }));
   return {series,hollow}; }
-const TC_DEX={mean_degree:['mean_degree','mean_degree'],giant_fraction:['giant_fraction','connected_fraction'],d_s:['d_s','d_s'],d_V:['d_V','d_V'],d_B:['d_B','d_B'],d_w:['d_w','d_w'],reach:['reach','half_volume_radius'],kappa:['kappa','kappa'],energy_per_node:['energy_per_node','energy_per_node'],triangles_per_node:['triangles_per_node','triangles_per_node'],squares_per_node:['squares_per_node','squares_per_node'],einstein:null};
+const TC_DEX={mean_degree:['mean_degree','mean_degree'],giant_fraction:['giant_fraction','connected_fraction'],d_s:['d_s','d_s'],d_V:['d_V','d_V'],d_B:['d_B','d_B'],d_w:['d_w','d_w'],reach:['reach','half_volume_radius'],kappa:['kappa','kappa'],energy_per_node:['energy_per_node','energy_per_node'],triangles_per_node:['triangles_per_node','triangles_per_node'],squares_per_node:['squares_per_node','squares_per_node'],kept:['kept','kept'],einstein:null};
+const TC_DEX_LATER=['kappa','energy_per_node','triangles_per_node','squares_per_node'];
 function tcDexSizes(dex){ return [...new Set(((dex&&dex.sources)||[]).filter(g=>!g.here).flatMap(g=>(g.rows||[]).filter(r=>r.per_start&&Object.keys(r.per_start).length).map(r=>+r.n)))].filter(n=>n>0).sort((a,b)=>a-b); }
-function tcDexLacks(dex,q,theirs,own){ if(!(q.key in TC_DEX)) return null; const sizes=tcDexSizes(dex), drawn=new Set(theirs.flatMap(l=>l.pts.map(p=>+p.n)).concat(own));
+function tcDexLacks(dex,q,theirs,own){ if(!TC_DEX_LATER.includes(q.key)) return null; const top=q.counted?CENSUS_LIMITS.counts_to:q.maxN, sizes=tcDexSizes(dex).filter(n=>!top||n<=top), drawn=new Set(theirs.flatMap(l=>l.pts.map(p=>+p.n)).concat(own));
   const lacks=sizes.filter(n=>!drawn.has(n)); return lacks.length?lacks:null; }
 function tcDexStart(ch){ const short=TC_SHORT[ch.key]; return ch.key==='empty'||ch.key==='given'||START_STYLE[ch.key]?ch.key:(START_STYLE[short]?short:ch.key); }
 function tcDexEinstein(sources,start){ const by=k=>new Map(dexSeries(sources,start,k,k,false).map(p=>[p.n,p])), s=by('d_s'), v=by('d_V'), w=by('d_w');
@@ -893,12 +894,20 @@ function tcDexEinstein(sources,start){ const by=k=>new Map(dexSeries(sources,sta
 function tcDexLines(dex,q){ if(!dex||!(dex.sources||[]).length||!(q.key in TC_DEX)) return [];
   return TC_CHAINS.map(ch=>{ const start=tcDexStart(ch), pair=TC_DEX[q.key];
     return {ch,pts:pair?dexSeries(dex.sources,start,pair[0],pair[1],false):tcDexEinstein(dex.sources,start)}; }).filter(l=>l.pts.length); }
+const TC_DEX_STEPS=36;
+function tcDexRuns(dex,held){ const best=new Map(), mine=new Set(held||[]);
+  ((dex&&dex.sources)||[]).filter(g=>!g.here).forEach(g=>(g.rows||[]).forEach(row=>{ const n=+row.n, was=best.get(n);
+    if(row.over_run&&n>0&&!mine.has(n)&&(!was||(+row.seeds||0)>was.seeds)) best.set(n,{n,run:row.over_run,starts:Object.keys(row.per_start||{}),seeds:+row.seeds||0,from:`the dex: ${dexSourceName(g)}; not verified here`}); }));
+  return [...best.values()].sort((a,b)=>a.n-b.n); }
+function tcRunHeld(rungs,has){ return (rungs||[]).filter(r=>(r.per_seed||[]).some(has)).map(r=>+r.n); }
+function tcRunLacks(dex,found,rungs){ if(!dex||!(dex.sources||[]).length) return null; const have=new Set(found.map(Number).concat((rungs||[]).map(r=>+r.n))), lacks=tcDexSizes(dex).filter(n=>!have.has(n));
+  return lacks.length?el('div',{class:'tc-missing muted tc-run-lacks',title:'a dex keeps what this plot draws from build 1095 on; a run here draws it, and the next dex written here keeps it'},`N=${lacks.map(tcNFull).join(', ')}: not in the dex`):null; }
 function tcAcross(rungs,q,names,dex=null){
   const W=TC_W,H=TC_H,L=46,R=8,T=26,B=30,FS=11;
   const {series,hollow}=tcSeriesOf(rungs,q), solid=dex!==null, theirs=tcDexLines(dex,q);
   const box=el('div',{class:'tc-chart','data-quantity':q.key,'data-about':q.about||''});
   const points=TC_CHAINS.flatMap(ch=>series[ch.key].concat(hollow[ch.key])).concat(theirs.flatMap(l=>l.pts));
-  if(!points.length){ box.append(el('div',{class:'tc-chart-title'},q.label),el('p',{class:'muted tc-none'},'not measured on any rung')); return tcInfo(box,q.key); }
+  if(!points.length){ const none=tcDexLacks(dex,q,[],[]); box.append(el('div',{class:'tc-chart-title'},q.label),el('p',{class:'muted tc-none'},none?`not in the dex at N=${none.map(tcNFull).join(', ')}: read before a dex kept it, and drawn once the law has run here`:'not measured on any rung')); return tcInfo(box,q.key); }
   const ns=[...new Set((rungs||[]).map(r=>+r.n).concat(q.key in TC_DEX?tcDexSizes(dex):[],theirs.flatMap(l=>l.pts.map(p=>+p.n))).filter(n=>n>0))].sort((a,b)=>a-b);
   const lacks=tcDexLacks(dex,q,theirs,TC_CHAINS.flatMap(ch=>series[ch.key].map(p=>+p.n)));
   const x0=Math.log(ns[0]), x1=Math.log(ns[ns.length-1]);
@@ -965,23 +974,29 @@ function tcMissing(rungs,q,series,hollow){
 function tcRefusedOf(r){ const sides=TC_CHAINS.map(ch=>(r||{})[ch.key]).filter(Boolean), found=sides.find(s=>s.refused_rung);
   return found&&sides.every(s=>s.refused_rung||!(+((s.mean_degree||s.d_s||{}).seeds)))?found.refused_rung:null; }
 function tcRefusedWhy(block){ return (block.why||[]).map(w=>w&&(w.detail||w.code)||'').filter(Boolean).join('; '); }
-function tcMeetMarks(rungs,chains){
-  const zeroT=!!chains.zero_temperature, rule=chains.rule||{}, limit=zeroT?(rule.rest_share??0.01):(rule.split_z??3), marks=[];
+function tcMeetMarks(rungs,chains,dex=null){
+  const theirs=tcDexRuns(dex,tcRunHeld(rungs,sd=>(sd.checks||[]).length)).filter(x=>(x.run.seeds||[]).length);
+  const zeroT=!!chains.zero_temperature||(!rungs.length&&theirs.some(x=>x.run.at_rest)), rule=chains.rule||{}, limit=zeroT?(rule.rest_share??0.01):(rule.split_z??3), marks=[];
   rungs.forEach(r=>TC_CHAINS.forEach(ch=>{ const seeds=(r.per_seed||[]).map(sd=>({seed:sd.seed,ended:TC_ENDS[(sd.stop||{}).reason]||(sd.stop||{}).reason||'ended',
       ...tcChainSettled(sd,ch.key,zeroT,limit)})).filter(x=>x.at!==null&&x.at!==undefined);
     if(!seeds.length) return;
     const reached=seeds.filter(x=>x.settled), all=reached.length===seeds.length;
     marks.push({n:+r.n,ch,y:tcMedian((reached.length?reached:seeds).map(x=>x.at)),settled:all,seeds}); }));
+  theirs.forEach(x=>TC_CHAINS.forEach(ch=>{ const start=tcDexStart(ch);
+    const seeds=!x.starts.includes(start)?[]:x.run.seeds.map(sd=>({seed:sd.seed,ended:TC_ENDS[sd.ended]||sd.ended||'ended',at:(sd.at||{})[start]??sd.last,settled:((sd.at||{})[start]??null)!==null,last:sd.last}));
+    if(!seeds.length) return;
+    const reached=seeds.filter(sd=>sd.settled);
+    marks.push({n:x.n,ch,y:tcMedian((reached.length?reached:seeds).map(sd=>sd.at)),settled:reached.length===seeds.length,seeds,from:x.from}); }));
   return {marks,zeroT,limit}; }
 function tcMeetText(m){ return (m.settled?'':'◌ ')+tcNFull(Math.round(m.y)); }
-function tcMeetAcross(rungs,chains,names){
+function tcMeetAcross(rungs,chains,names,dex=null){
   const W=TC_W,H=TC_H,L=46,R=8,T=40,B=30,FS=11;
-  const {marks,zeroT,limit}=tcMeetMarks(rungs,chains);
+  const {marks,zeroT,limit}=tcMeetMarks(rungs,chains,dex), lacks=tcRunLacks(dex,marks.map(m=>m.n),rungs);
   const label=zeroT?'sweeps until each chain was at rest':'sweeps until each chain met the one from empty';
   const sub=zeroT?'filled: at rest on every seed; hollow: not':`filled: within split z ≤ ${limit} on every seed; hollow: not`;
-  const ns=[...new Set(rungs.map(r=>+r.n))].sort((a,b)=>a-b);
+  const ns=[...new Set(rungs.map(r=>+r.n).concat(marks.map(m=>m.n)))].sort((a,b)=>a-b);
   const box=el('div',{class:'tc-chart tc-run-across','data-quantity':'met_from'});
-  if(!marks.length){ box.append(el('div',{class:'tc-chart-title'},label),el('p',{class:'muted tc-none'},'no check recorded')); return tcInfo(box,'met_from'); }
+  if(!marks.length){ box.append(el('div',{class:'tc-chart-title'},label),el('p',{class:'muted tc-none'},'no check recorded')); if(lacks) box.append(lacks); return tcInfo(box,'met_from'); }
   const x0=Math.log(ns[0]), x1=Math.log(ns[ns.length-1]);
   const X=n=>L+9+(ns.length>1?(Math.log(n)-x0)/(x1-x0):0.5)*(W-L-R-18);
   const ys=marks.map(p=>Math.max(1,p.y)), axis=tcAxis(Math.max(1,Math.min(...ys)/2),Math.max(...ys)*2,true,T,H-B,L,W-R,FS), Y=axis.Y, tips=[], lines=[];
@@ -991,16 +1006,16 @@ function tcMeetAcross(rungs,chains,names){
   TC_CHAINS.forEach((ch,ci)=>{ const dx=TC_CHAINS.length>2?(ci-(TC_CHAINS.length-1)/2)*2.5:(ci?2.5:-2.5);
     const pp=marks.filter(m=>m.ch.key===ch.key).sort((a,b)=>a.n-b.n);
     s+=`<g data-start="${tcEsc(ch.key)}">`;
-    if(pp.length>1) s+=`<polyline points="${pp.map(p=>`${(X(p.n)+dx).toFixed(1)},${Y(Math.max(1,p.y)).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${ch.color};stroke-width:1.2;opacity:.6${ch.dash?';stroke-dasharray:'+ch.dash:''}"/>`;
+    [pp.filter(p=>!p.from),pp.filter(p=>p.from)].forEach((part,k)=>{ if(part.length>1) s+=`<polyline ${k?'class="dex-line" ':''}points="${part.map(p=>`${(X(p.n)+dx).toFixed(1)},${Y(Math.max(1,p.y)).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${ch.color};stroke-width:1.2;opacity:${k?.8:.6}${k?';stroke-dasharray:1 4;stroke-linecap:round':ch.dash?';stroke-dasharray:'+ch.dash:''}"/>`; });
     lines.push({color:ch.color,head:names[ch.key]||ch.key,pts:pp.map(p=>({x:X(p.n)+dx,y:Y(Math.max(1,p.y)),n:p.n,text:tcMeetText(p)}))});
     pp.forEach(p=>{ const each=p.seeds.map(x=>`seed ${x.seed}: ${x.settled?(zeroT?'at rest':'met')+' from '+tcNFull(x.at)+' sweeps':'not by the end of its run, '+x.ended+' at '+tcNFull(x.last)+' sweeps'}`);
       s+=`<g class="${p.settled?'tc-met-dot':'tc-unmet-dot'}">${tcMarker(ch.mark,X(p.n)+dx,Y(Math.max(1,p.y)),ch.color,!p.settled)}`
-        +`<title>${tcEsc(names[ch.key]||ch.key)}, N=${tcNFull(p.n)}: ${tcEsc(each.join('; '))}</title></g>`;
-      tips.push({x:X(p.n)+dx,y:Y(Math.max(1,p.y)),color:ch.color,chain:ch.key,n:p.n,value:tcMeetText(p),head:names[ch.key]||ch.key,lines:[`N=${tcNFull(p.n)}: ${tcMeetText(p)} sweeps, the seeds’ median`,...each]}); });
+        +`<title>${tcEsc(names[ch.key]||ch.key)}, N=${tcNFull(p.n)}: ${tcEsc(each.concat(p.from||[]).join('; '))}</title></g>`;
+      tips.push({x:X(p.n)+dx,y:Y(Math.max(1,p.y)),color:ch.color,chain:ch.key,n:p.n,value:tcMeetText(p),head:names[ch.key]||ch.key,lines:[`N=${tcNFull(p.n)}: ${tcMeetText(p)} sweeps, the seeds’ median`,...each].concat(p.from||[])}); });
     s+='</g>'; });
-  box.innerHTML=s+'</svg>';
+  box.innerHTML=s+'</svg>'; if(lacks) box.append(lacks);
   return tcInfo(tcHover(box,W,H,tips,tcSegments(lines,null,p=>`N=${tcNFull(p.n)}: ${p.text} sweeps`)),'met_from'); }
-function tcGapSeries(rungs){
+function tcGapSeries(rungs,dex=null){
   const series=[];
   const rowsOf=(c,k)=>(((c[k]||{}).course)||[]).filter(x=>Array.isArray(x)&&x[1]!==null);
   rungs.forEach(r=>{ const seeds=(r.per_seed||[]).map(sd=>{ const c=sd.course||{};
@@ -1014,56 +1029,63 @@ function tcGapSeries(rungs){
         return ea===null||!each.length?null:Math.max(...each); }).filter(v=>v!==null);
       if(gaps.length) pts.push({x:sw,y:tcMedian(gaps),seeds:gaps.length}); }
     if(pts.length) series.push({n:+r.n,pts}); });
-  return series; }
+  tcDexRuns(dex,series.map(sr=>sr.n)).forEach(x=>{ const gap=x.run.gap; if(!gap) return;
+    const pts=(gap.energy||[]).map((y,j)=>({x:Math.expm1(Math.log1p(gap.to)*j/TC_DEX_STEPS),y,seeds:Array.isArray(gap.seeds)?gap.seeds[j]:gap.seeds})).filter(p=>p.y!==null);
+    if(pts.length) series.push({n:x.n,pts,from:x.from}); });
+  return series.sort((a,b)=>a.n-b.n); }
 function tcGapText(p){ return tcFmt(p.y,4); }
-function tcGapFamily(rungs,chains){
+function tcGapFamily(rungs,chains,dex=null){
   const W=TC_RUN_W,H=TC_RUN_H,L=58,R=14,T=44,B=34,FS=TC_RUN_FS;
   const every=TC_CHAINS.length>2;
   const label=every?'widest energy gap, empty against another':'energy gap between the chains over the run', sub='per node, the seeds’ median; a line a size';
-  const ns=[...new Set(rungs.map(r=>+r.n))].sort((a,b)=>a-b), series=tcGapSeries(rungs);
+  const series=tcGapSeries(rungs,dex), ns=[...new Set(rungs.map(r=>+r.n).concat(series.map(sr=>sr.n)))].sort((a,b)=>a-b), lacks=tcRunLacks(dex,series.map(sr=>sr.n),rungs);
   const box=el('div',{class:'tc-chart tc-run-across','data-quantity':'energy_gap'});
-  if(!series.length){ box.append(el('div',{class:'tc-chart-title'},label),el('p',{class:'muted tc-none'},'these seeds carry no course of each chain over the run. The checks beside it are from every run.')); return tcInfo(box,'energy_gap'); }
+  if(!series.length){ box.append(el('div',{class:'tc-chart-title'},label),el('p',{class:'muted tc-none'},'these seeds carry no course of each chain over the run. The checks beside it are from every run.')); if(lacks) box.append(lacks); return tcInfo(box,'energy_gap'); }
   const floor=1e-5, all=series.flatMap(sr=>sr.pts.map(p=>Math.max(floor,p.y)));
   const xmax=Math.max(1,...series.flatMap(sr=>sr.pts.map(p=>p.x)));
   const ax=tcSweepAxis(xmax,L,W-R,H-B), X=ax.X, axis=tcAxis(Math.max(floor,Math.min(...all)/2),Math.max(...all)*2,true,T,H-B,L,W-R,FS), Y=axis.Y, tips=[];
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tcEsc(label)}, every N">`+axis.svg+ax.svg+tcRunTitle(label,sub);
   series.forEach(sr=>{ const ink=tcSizeInk(ns.indexOf(sr.n),ns.length), last=sr.pts[sr.pts.length-1];
     s+=`<g class="tc-size-line"><polyline points="${sr.pts.map(p=>`${X(p.x).toFixed(1)},${Y(Math.max(floor,p.y)).toFixed(1)}`).join(' ')}" `
-      +`style="fill:none;stroke:${ink.color};stroke-width:${ink.width}"/><title>N=${tcNFull(sr.n)}: the gap ${tcFmt(sr.pts[0].y,4)} at the start, `
+      +`style="fill:none;stroke:${ink.color};stroke-width:${ink.width}${sr.from?';stroke-dasharray:1 4;stroke-linecap:round':''}"/><title>${sr.from?tcEsc(sr.from)+'. ':''}N=${tcNFull(sr.n)}: the gap ${tcFmt(sr.pts[0].y,4)} at the start, `
       +`${tcGapText(last)} at ${tcNFull(Math.round(last.x))} sweeps (median of ${last.seeds} seed${last.seeds>1?'s':''})</title></g>`;
     sr.pts.forEach(p=>tips.push({x:X(p.x),y:Y(Math.max(floor,p.y)),color:ink.color,ink:true,n:sr.n,value:p===last?tcGapText(p):undefined,head:'N='+tcNFull(sr.n),
-      lines:[`${tcNFull(Math.round(p.x))} sweeps: ${tcGapText(p)} a node`,`the median of ${p.seeds} seed${p.seeds>1?'s':''}`]})); });
+      lines:[`${tcNFull(Math.round(p.x))} sweeps: ${tcGapText(p)} a node`,`the median of ${p.seeds} seed${p.seeds>1?'s':''}`].concat(sr.from||[])})); });
   s+=tcEndLabels(series.map(sr=>{ const end=sr.pts[sr.pts.length-1];
     return {x:X(end.x),y:Y(Math.max(floor,end.y)),text:tcN(sr.n),color:tcSizeInk(ns.indexOf(sr.n),ns.length).color}; }),T,H-B,W-R-18,FS);
   s+=tcSizeKey(ns.filter(n=>series.some(sr=>sr.n===n)),L+4,T-6);
-  box.innerHTML=s+'</svg>';
+  box.innerHTML=s+'</svg>'; if(lacks) box.append(lacks);
   return tcInfo(tcHover(box,W,H,tips),'energy_gap'); }
-function tcCheckSeries(rungs,chains){
-  const zeroT=!!chains.zero_temperature, rule=chains.rule||{}, limit=zeroT?(rule.rest_share??0.01):(rule.split_z??3), lines=[], medians=[];
+function tcCheckSeries(rungs,chains,dex=null){
+  const theirs=tcDexRuns(dex,tcRunHeld(rungs,sd=>(sd.checks||[]).length)).filter(x=>(x.run.seeds||[]).some(sd=>(sd.checks||[]).length));
+  const zeroT=!!chains.zero_temperature||(!rungs.length&&theirs.some(x=>x.run.at_rest)), rule=chains.rule||{}, limit=zeroT?(rule.rest_share??0.01):(rule.split_z??3), lines=[], medians=[];
+  const middle=(n,own,from)=>{
+    const lo=Math.min(...own.map(p=>p[0].x)), hi=Math.max(...own.map(p=>p[p.length-1].x)), pts=[];
+    const steps=hi>lo?36:0;
+    for(let j=0;j<=steps;j++){ const sw=steps?Math.exp(Math.log(lo)+(Math.log(hi)-Math.log(lo))*j/steps):lo;
+      const at=own.map(p=>tcCourseAt(p.map(q=>[q.x,q.raw]),sw)).filter(v=>v!==null&&isFinite(v));
+      if(at.length) pts.push({x:sw,raw:tcMedian(at),seeds:at.length}); }
+    if(pts.length) medians.push({n,pts,from}); };
+  theirs.forEach(x=>{ const own=x.run.seeds.map(sd=>({seed:sd.seed,pts:(sd.checks||[]).map(([at,raw])=>({x:+at,raw:+raw}))})).filter(l=>l.pts.length);
+    own.forEach(l=>lines.push({n:x.n,seed:l.seed,pts:l.pts,from:x.from})); middle(x.n,own.map(l=>l.pts),x.from); });
   rungs.forEach(r=>{ const own=[];
     (r.per_seed||[]).forEach(sd=>{ const pts=(sd.checks||[]).filter(c=>c.sweeps!==null&&c.sweeps!==undefined).map(c=>{
         const v=zeroT?(c.rest?Math.max(...Object.values(c.rest).filter(x=>x!==null&&x!==undefined).map(Number)):null)
           :Math.max(...Object.values(c.z_every||c.z||{}).filter(x=>x!==null&&x!==undefined&&isFinite(+x)).map(Number));
         return v===null||!isFinite(v)?null:{x:+c.sweeps,raw:v}; }).filter(Boolean).sort((a,b)=>a.x-b.x);
       if(pts.length){ lines.push({n:+r.n,seed:sd.seed,pts}); own.push(pts); } });
-    if(!own.length) return;
-    const lo=Math.min(...own.map(p=>p[0].x)), hi=Math.max(...own.map(p=>p[p.length-1].x)), pts=[];
-    const steps=hi>lo?36:0;
-    for(let j=0;j<=steps;j++){ const sw=steps?Math.exp(Math.log(lo)+(Math.log(hi)-Math.log(lo))*j/steps):lo;
-      const at=own.map(p=>tcCourseAt(p.map(q=>[q.x,q.raw]),sw)).filter(v=>v!==null&&isFinite(v));
-      if(at.length) pts.push({x:sw,raw:tcMedian(at),seeds:at.length}); }
-    if(pts.length) medians.push({n:+r.n,pts}); });
-  return {lines,medians,zeroT,limit}; }
+    if(own.length) middle(+r.n,own); });
+  return {lines,medians:medians.sort((a,b)=>a.n-b.n),zeroT,limit}; }
 function tcCheckText(v,zeroT){ return zeroT?(100*v).toFixed(2)+'%':'z = '+tcFmt(v,3); }
-function tcCheckFamily(rungs,chains){
+function tcCheckFamily(rungs,chains,dex=null){
   const W=TC_RUN_W,H=TC_RUN_H,L=58,R=14,T=44,B=34,FS=TC_RUN_FS;
-  const {lines,medians,zeroT,limit}=tcCheckSeries(rungs,chains);
+  const {lines,medians,zeroT,limit}=tcCheckSeries(rungs,chains,dex), lacks=tcRunLacks(dex,medians.map(m=>m.n),rungs);
   const label=zeroT?'how far each chain still fell, at each check':'the gap in noise units, at each check';
   const sub=(zeroT?'late descent share':'split z')+': the seeds’ median a line, each check a dot';
   const floor=zeroT?1e-5:1e-2, cap=1e4, clip=v=>Math.min(cap,Math.max(floor,v));
-  const ns=[...new Set(rungs.map(r=>+r.n))].sort((a,b)=>a-b);
+  const ns=[...new Set(rungs.map(r=>+r.n).concat(medians.map(m=>m.n)))].sort((a,b)=>a-b);
   const box=el('div',{class:'tc-chart tc-run-across','data-quantity':'checks'});
-  if(!lines.length){ box.append(el('div',{class:'tc-chart-title'},label),el('p',{class:'muted tc-none'},'no check recorded')); return tcInfo(box,'checks'); }
+  if(!lines.length){ box.append(el('div',{class:'tc-chart-title'},label),el('p',{class:'muted tc-none'},'no check recorded')); if(lacks) box.append(lacks); return tcInfo(box,'checks'); }
   const xs=lines.flatMap(l=>l.pts.map(p=>p.x)), ys=lines.flatMap(l=>l.pts.map(p=>clip(p.raw))).concat([limit]);
   const xmax=Math.max(1,...xs), xmin=Math.max(1,Math.min(...xs));
   const ax=tcLogXAxis(xmin/1.6,xmax*1.25,L+6,W-R-6,H-B,FS), X=ax.X, axis=tcAxis(Math.max(floor,Math.min(...ys)/2),Math.min(cap*2,Math.max(...ys)*2),true,T,H-B,L,W-R,FS), Y=axis.Y, tips=[];
@@ -1073,18 +1095,18 @@ function tcCheckFamily(rungs,chains){
   lines.forEach(l=>{ const ink=tcSizeInk(ns.indexOf(l.n),ns.length);
     l.pts.forEach(p=>{ s+=`<g class="tc-check-dot"><circle cx="${X(p.x).toFixed(1)}" cy="${Y(clip(p.raw)).toFixed(1)}" r="2.2" style="fill:${ink.color};opacity:.45"/>`
       +`<title>N=${tcNFull(l.n)}, seed ${tcEsc(l.seed)}, at ${tcNFull(p.x)} sweeps: ${zeroT?(100*p.raw).toFixed(2)+'% of its whole descent in its late window':'z = '+tcFmt(p.raw,3)}`
-      +`${p.raw>cap?' (drawn at the top: past '+cap+')':''}</title></g>`;
+      +`${p.raw>cap?' (drawn at the top: past '+cap+')':''}${l.from?'; '+tcEsc(l.from):''}</title></g>`;
       tips.push({x:X(p.x),y:Y(clip(p.raw)),color:ink.color,ink:true,head:`N=${tcNFull(l.n)}, seed ${l.seed}`,
         lines:[`check at ${tcNFull(p.x)} sweeps: ${tcCheckText(p.raw,zeroT)}`,zeroT?'of its whole descent, in its late window, the chain that fell more'
-          :TC_CHAINS.length>2?'the largest of any chain against the chain from empty':'the larger of energy and degree',p.raw>cap?`drawn at the top: past ${cap}`:''].filter(Boolean)}); }); });
+          :TC_CHAINS.length>2?'the largest of any chain against the chain from empty':'the larger of energy and degree',p.raw>cap?`drawn at the top: past ${cap}`:'',l.from||''].filter(Boolean)}); }); });
   medians.forEach(m=>{ const ink=tcSizeInk(ns.indexOf(m.n),ns.length);
-    if(m.pts.length>1) s+=`<polyline class="tc-check-median" points="${m.pts.map(p=>`${X(p.x).toFixed(1)},${Y(clip(p.raw)).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${ink.color};stroke-width:${ink.width}"/>`;
+    if(m.pts.length>1) s+=`<polyline class="tc-check-median" points="${m.pts.map(p=>`${X(p.x).toFixed(1)},${Y(clip(p.raw)).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${ink.color};stroke-width:${ink.width}${m.from?';stroke-dasharray:1 4;stroke-linecap:round':''}"/>`;
     m.pts.forEach((p,i)=>tips.push({x:X(p.x),y:Y(clip(p.raw)),color:ink.color,ink:true,n:m.n,value:i===m.pts.length-1?tcCheckText(p.raw,zeroT):undefined,head:'N='+tcNFull(m.n),
-      lines:[`${tcNFull(Math.round(p.x))} sweeps: ${tcCheckText(p.raw,zeroT)}`,`the median of ${p.seeds} seed${p.seeds>1?'s':''}`]})); });
+      lines:[`${tcNFull(Math.round(p.x))} sweeps: ${tcCheckText(p.raw,zeroT)}`,`the median of ${p.seeds} seed${p.seeds>1?'s':''}`].concat(m.from||[])})); });
   s+=tcEndLabels(medians.map(m=>{ const end=m.pts[m.pts.length-1];
     return {x:X(end.x),y:Y(clip(end.raw)),text:tcN(m.n),color:tcSizeInk(ns.indexOf(m.n),ns.length).color}; }),T,H-B,W-R-18,FS);
   s+=tcSizeKey(ns.filter(n=>lines.some(l=>l.n===n)),L+4,T-6);
-  box.innerHTML=s+'</svg>';
+  box.innerHTML=s+'</svg>'; if(lacks) box.append(lacks);
   return tcInfo(tcHover(box,W,H,tips),'checks'); }
 const TC_RUN_W=TC_W,TC_RUN_H=TC_H,TC_RUN_FS=11;
 function tcSizeInk(i,k){ const t=k>1?i/(k-1):1;
@@ -1643,7 +1665,7 @@ function renderTwoChains(app,payload,dex=null){
       +'within three steps and it takes none it could not undo, so it cannot cut its graph in two or join two pieces. Where the '
       +'law\u2019s own equilibrium is in pieces, the two chains differ for that reason too.')
     :el('p',{class:'muted tc-kernel'},`The chain from the given start moves by its own kernel (${start.kernel}).`));
-  if(!rungs.length){ app.append(el('p',{class:'muted tc-empty'},'no measured seed to read yet'),explain); return; }
+  if(!rungs.length&&!tcDexSizes(dex).length){ app.append(el('p',{class:'muted tc-empty'},'no measured seed to read yet'),explain); return; }
   const rows=el('div',{class:'tc-rows'});
   app.append(rows);
   tcDerive(rungs,payload&&(payload.starts_reading_every||payload.starts_reading));
@@ -1651,12 +1673,12 @@ function renderTwoChains(app,payload,dex=null){
     row.keys.forEach(k=>grid.append(tcAcross(rungs,TC_QUANTITIES.find(q=>q.key===k),names,dex)));
     rows.append(el('h3',{class:'tc-row-title'},row.title),grid); });
   rows.append(el('h3',{class:'tc-row-title'},'the run'),
-    el('div',{class:'tc-grid','data-row':'the run'},tcMeetAcross(rungs,chains,names),tcGapFamily(rungs,chains),
-      tcCheckFamily(rungs,chains),tcAcross(rungs,TC_QUANTITIES.find(q=>q.key==='kept'),names,dex)));
+    el('div',{class:'tc-grid','data-row':'the run'},tcMeetAcross(rungs,chains,names,dex),tcGapFamily(rungs,chains,dex),
+      tcCheckFamily(rungs,chains,dex),tcAcross(rungs,TC_QUANTITIES.find(q=>q.key==='kept'),names,dex)));
   const refusedNote=tcRefusedNote(rungs,names); if(refusedNote) rows.append(refusedNote);
-  if(!chains.given_probes_read) app.append(el('p',{class:'muted tc-note'},'the probes read a chain from a given start only where that start is a '
+  if(rungs.length&&!chains.given_probes_read) app.append(el('p',{class:'muted tc-note'},'the probes read a chain from a given start only where that start is a '
     +'declared shape; this law’s given chain is compared with the one from empty, not read, so the four probes show one chain'));
-  app.append(el('h3',{class:'tc-row-title tc-all-title'},'every value the plots above draw, the largest size first'),tcTable(rungs,chains,names,every,payload));
+  if(rungs.length) app.append(el('h3',{class:'tc-row-title tc-all-title'},'every value the plots above draw, the largest size first'),tcTable(rungs,chains,names,every,payload));
   if(payload&&payload.starts_reading) app.append(renderStartsReading(payload.starts_reading,explain));
   if(payload&&payload.space_score) ssExplain(payload.space_score,explain);
   explain.append(el('p',{class:'muted tc-rule'},tcRuleText(chains)));
@@ -2126,7 +2148,10 @@ function dexPane(host,law,relabel){
   host.setAttribute('class','law-dex'); host.setAttribute('id','lawDex');
   host.append(el('h2',{'data-tone':'teal'},'in the dex'),el('p',{class:'muted'},'reading the dex…'));
   return jTag('/api/focus/dex-law?law='+encodeURIComponent(law)).then(read=>{ if(read.tag) host.setAttribute('data-drawn',read.tag);
-      host.textContent=''; renderDexReadings(host,read.data,DEX_ASKED); if(relabel) relabel(); return read.data; })
+      host.textContent=''; const p=read.data||{}, sources=p.sources||[], unrun=sources.length>0&&!!p.starts_to_n&&!sources.some(g=>g.here);
+      if(unrun){ const plots=el('div',{class:'two-chains',id:'twoChains'}); host.append(plots);
+        renderTwoChains(plots,{chains:{rungs:[],every_chain:dexStartsOf(sources).map(s=>({key:s,name:DEX_CALLED[s]||s}))}},p); }
+      renderDexReadings(host,read.data,DEX_ASKED,{charts:!unrun}); if(relabel) relabel(); return read.data; })
     .catch(e=>{ host.textContent=''; host.append(el('h2',{'data-tone':'teal'},'in the dex'),el('p',{class:'muted'},'the dex could not be read: '+(e&&e.message))); return null; }); }
 function dexFold(host,p){
   host.textContent='';

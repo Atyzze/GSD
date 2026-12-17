@@ -88,7 +88,7 @@ def _root_of(path: Path) -> Path:
     return inner[0]
 
 
-def _from_archive(path: Path, wanted) -> dict[str, bytes]:
+def _read_archive(path: Path, wanted) -> tuple[dict[str, bytes], dict[str, bytes]]:
     from graph_scale_dynamics.operations import dex3
     zstd = shutil.which("zstd")
     if not zstd:
@@ -116,9 +116,26 @@ def _from_archive(path: Path, wanted) -> dict[str, bytes]:
                     break
         unzip.stdout.close()
         unzip.kill()
+    return found, third
+
+
+def _from_archive(path: Path, wanted) -> dict[str, bytes]:
+    from graph_scale_dynamics.operations import dex3
+    found, third = _read_archive(path, wanted)
     if dex3.MANIFEST in third and NAME not in found and dex3.is_manifest(third[dex3.MANIFEST]):
         return dex3.unpack(third, wanted)
     return found
+
+
+def tables_of(path) -> dict[str, bytes] | None:
+    from graph_scale_dynamics.operations import dex3
+    path = Path(path)
+    if path.is_dir():
+        root = _root_of(path)
+        return ({name: (root / name).read_bytes() for name in dex3.MEMBERS if (root / name).is_file()}
+                if dex3.is_folder(root) and not (root / NAME).is_file() else None)
+    found, third = _read_archive(path, (NAME,))
+    return third if NAME not in found and dex3.is_manifest(third.get(dex3.MANIFEST)) else None
 
 
 def files(path, wanted=DEX_FILES + BUNDLE_FILES) -> dict[str, bytes]:
@@ -583,7 +600,12 @@ def readme() -> dict:
                    "many chains, the hosts they ran on, and what the probes read over the rung with their standard "
                    "errors, the chain from empty's in its own fields and every start's in `per_start` (start to "
                    "quantity to [mean, standard error], read over the seeds as the class reads them); an imported "
-                   "row has `per_start` where this folder read the same seeds to the same numbers; a row with "
+                   "row has `per_start` where this folder read the same seeds to the same numbers; `over_run` what the "
+                   "law page draws of the run: for each seed the sweeps from which each start stayed at rest (`at`, "
+                   "null where it never did), every check with the share of its whole descent the start that fell most "
+                   "was still falling, how the seed ended, and `gap`, the widest energy gap a node between the start "
+                   "from empty and any other, the seeds' median at 37 points evenly spaced on log(1 + sweeps) up to "
+                   "`to`; a row with "
                    "`summary` false has chains and no rung summary"),
         EXECUTIONS: ("one row per way a run was made, by its key: the job's execution (its one-shot policy with its "
                      "budget, given starts and work weights, its sweeps multiplier and proposal locality), its record "

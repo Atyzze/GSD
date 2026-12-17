@@ -176,6 +176,14 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **The dex keeps every plot and shows it on import** (2026-12-17 11:16: "we want the dex to be able to store/recover the full
+  first 16 plots, like that triangle and square count that was lacking etc? Let's fill in the blanks shall we? So that on import
+  of dex, within seconds, we should be able to browse all the candidates"; inside GSD and no page of its own, since "I'd want to
+  be able to extend it and append/add new data points"): built at 1095. What it is for: "later when we run new terms onn directed
+  graphs with a complex number on every edge... We can see whether or not anything changed in the landscape at all. And the goal
+  is to be able to get automatically to that comprehensive answer": the comparison is proposed, not built.
+* **Every start counts the same, from 195** (2026-12-17 10:44: "Yes.", to a change of the engine after 194: the starts at rest go
+  on, the law stops only when none is, 194 finishes under its own rule and 195 begins with the laws it dropped): built at 1095.
 * **From the bottom up; a bar and a time wherever one waits** (2026-12-16 20:08: "when verifying the dex, doesnt it make most
   sense to work from the bottom up ... dont start the N256 ones until the N64 ones are confirmed, and then so on, for whatever
   gives us the best etas, etas work as safety valves in a way, built in logic-checks, signals within the code and actual

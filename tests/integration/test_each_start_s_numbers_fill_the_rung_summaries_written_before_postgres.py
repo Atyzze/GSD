@@ -33,7 +33,7 @@ def _rung(n: int, seeds: int) -> dict:
 def test_a_rung_summary_written_before_its_starts_were_kept_is_filled_once_and_keeps_what_it_held(
         isolated_postgres_schema, tmp_path):
     from graph_scale_dynamics.db.repo import Repo, init_db
-    from graph_scale_dynamics.observability import rung_starts
+    from graph_scale_dynamics.observability import rung_run, rung_starts
     from graph_scale_dynamics.operations import dex_claims, rows
     init_db(isolated_postgres_schema.dsn)
     with Repo(isolated_postgres_schema.dsn) as repo:
@@ -59,3 +59,10 @@ def test_a_rung_summary_written_before_its_starts_were_kept_is_filled_once_and_k
         assert held["starts_contract"] == rung_starts.CONTRACT
         assert repo.fill_rung_starts(campaign, LAW, version, {64: (3, rung_starts.block(_rung(64, 3)))}) == 0, \
             "a summary is filled once"
+        kept = {"seeds": [{"seed": 0, "ended": "completed", "last": 480.0, "at": {"empty": 240.0}, "checks": [[240.0, 0.004]]}]}
+        ran = {64: (3, {"over_run_contract": rung_run.CONTRACT, "over_run": kept}), 256: (3, {"over_run_contract": rung_run.CONTRACT, "over_run": kept})}
+        assert repo.fill_rung_starts(campaign, LAW, version, ran, "over_run_contract") == 1, "the run beside the starts, on the same seeds only"
+        assert repo.fill_rung_starts(campaign, LAW, version, ran, "over_run_contract") == 0
+        held = json.loads(repo.conn.execute("SELECT summary_json FROM rung_summaries WHERE candidate_id=? AND n=64",
+                                            (LAW,)).fetchone()["summary_json"])
+        assert rung_run.of_summary(held) == kept and held["starts_contract"] == rung_starts.CONTRACT

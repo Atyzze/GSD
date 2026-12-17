@@ -159,6 +159,9 @@ it at the price its own seeds give (`engine.longer_chain_scale`), counted apart 
 its own in every seed (`certified.read_alone`), each other start likewise with its own state, and a start refused
 at N has no cell at N or above, so it takes no part in the decision there and the law climbs on its chain from
 empty; in classing a rung is read only where every seed is certified, as before.
+**Any start at rest goes on** (1095, `engine.policy.any_start_climbs`, off unless a design sets it; from study 195): where the
+chain from empty is refused at N after its longer run, the law is decided on its other starts at rest there, and stops only
+where none is, or none short of the degree cap (`every_chain.without_empty`).
 A seed resumed from its last saved chunk counts the work before that save once, as its accounting is cumulative.
 Every decision records how much of its budget each seed used (`facts.budget_use`; `facts.budget_ended`, which seeds
 ended at it), and report 28 bands the seeds (under 1%, 1-10%, 10-50%, 50-100%, reached) by where the engine lands each

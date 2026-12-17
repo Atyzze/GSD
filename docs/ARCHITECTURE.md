@@ -897,13 +897,19 @@ decision. The view `rung_readings` (947) reads them, so the law page's "each sta
 (`register.reading_rows`) give a reading of the record this folder's numbers when it is the same reading
 (`register.same_reading`: the same seeds, recorded on both, and every field the same but where it was made, its chain
 count, and `per_start`), and nothing when its seeds were not recorded; a reading carrying its own keeps them, so a
-dex read in passes them on. The law page's dex tab (`dex_law.of_law`, `gsd-dex-law-2`, `starts_to_n`; `candidate.html`,
+dex read in passes them on. **Since 1095 a size keeps its run too** (`observability/rung_run.py`, `rung-run-1`, the field
+`over_run`): for each seed the sweeps from which each start stayed at rest, every check as the share of its descent the
+start that fell most was still falling, and how the seed ended; and the seeds' median of the widest energy gap between
+the start from empty and any other, at 37 points on log(1 + sweeps). It is written as `per_start` is (the analyzer at a
+rebuild, `fill_rung_starts` under its own contract for sizes measured before), and an imported reading that lacks a
+number takes it from the same reading made here, its own kept (`register.shared`, `lacks`). The law page's dex tab (`dex_law.of_law`, `gsd-dex-law-3`, `starts_to_n`; `candidate.html`,
 `dexChart`, `dexStartTables`) draws a line a start, this folder solid and the dex dashed, at each size the reading
 with the most seeds, the chain from empty from its own fields where no start is kept, to the deepest size the dex
 holds. The Top page's links open it there (`?tab=dex`). **Since 1081 the page has no dex tab**: the dex's readings this
 folder did not run are dotted lines among the chains over N, where its own are solid (`tcDexLines`, `tcAcross`), their
 tables folded under the plots (`dexFold`, `#lawDex`); `?tab=dex` opens the chains with that fold open. A law never run
-here keeps the dex's own view (`dexOnlyView`).
+here keeps the dex's own view (`dexOnlyView`). **Since 1095 all sixteen plots draw from a dex**, the run's three too
+(`tcDexRuns`), with no seed run here; the share of its start a chain keeps is read from its reach (`dex_law.kept_shares`).
 
 **No law is named by a hash.** `register.hashed_only` is a law whose every code is a campaign and a hash (a law
 whose origin campaign gave it no graph number); `dex.own_part` gives it the code this folder gave it where it ran it,
@@ -1008,7 +1014,8 @@ the analyzer reads the rung's chain from empty so (`analyzer.read_as_the_draw_re
 it (`rung_starts.of_measurements(..., alone=True)`), the decision store reads the chain from empty's state so, and
 each other start's cell is built from its own seeds read alone with its own state (`every_chain.chain_cells`,
 `own_state`). A start refused at N has no cell at N or above, takes no part in its law's decision there, and the law
-climbs on its chain from empty. The twin split names both twins, so it still refuses both. Class work, the push and
+climbs on its chain from empty, or, where its design sets `any_start_climbs` (1095) and empty is refused after its longer run,
+on the first start at rest. The twin split names both twins, so it still refuses both. Class work, the push and
 the dex check read as before: a rung only where every seed is certified. A bundle's report 28
 carries no seed's class, so a tool that scores a bundle again counts every seed. **Scale** (848, `scale_at`,
 `scale_kept`): a step from a to b settles only where the graph's reach grows as the dimension the probes read at b,
@@ -2371,8 +2378,11 @@ afterwards into a root of its own off the page, its reads (the law, its chains, 
 dex) awaited, then patched in: the root is never rebuilt and the scroll never set (`GSD_LAW_LIVE` counts it). Its
 chains, trends, flow, score and graphs are each marked by their answer's `ETag`, so a plot is drawn again only when
 its data changed; the place box asks on its own four seconds while its law runs and is patched, never cleared.
-**A law's readings in the dex** (930, `operations/dex_law.py`, `/api/focus/dex-law?law=`): the folder's newest
-dex (`dex.written`) read once while it stands (`readings.ndjson.gz` and `dex.json`), its rows of the law grouped by
+**A law's readings in the dex** (930, `operations/dex_law.py`, `/api/focus/dex-law?law=`): since 1095 the dexes read in
+(`imports_of`, the files in `import/` themselves, every row of them not run here) beside the folder's newest, whose
+own rows stand first (`joined`), each file read ahead of the first question and again when it changes
+(`keep_reading_ahead`), its rows kept packed by law, every law listed on the Dex page (`listing`, `/api/focus/dex-laws`); before, only the folder's newest
+dex (`dex.written`), which holds no law until it has run again here. A dex is read once while it stands (`readings.ndjson.gz` and `dex.json`), its rows of the law grouped by
 the folder or bundle that ran them and the campaign, this folder's first; the law page's last tab, *in the dex*,
 draws them over N, eight plots a line a source (this folder solid, each imported source dashed), then lists them. A
 law this folder never ran opens on a page of its own (`dexOnlyView`): named by `register.shown_name` (the reading's

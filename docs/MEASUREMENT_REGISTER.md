@@ -4,7 +4,7 @@ Written by `tools/measurement_register.py page --write` from `graph_scale_dynami
 
 **Read on one graph**: an entry's reader of one graph alone: the function called as reader(N, edges[, seed, name]) on a final graph from the graph archive (`tools/graph_archive.py read`), and the keys of its answer that are the entry's; none where the entry reads the run, the law or many runs, not an end state.
 
-## Metrics (23)
+## Metrics (24)
 
 An exact value computed from a graph, a run's record or a set of seeds; its definition is the whole story.
 
@@ -33,6 +33,7 @@ An exact value computed from a graph, a run's record or a set of seeds; its defi
 | seed spread | for a readout X read on k seeds of a law at size N: s, the standard deviation over the seeds (k - 1 in the denominator), and r = s / \|mean\|; a rung row carries each start's [s, r, k] (`spread`), the dex only the k that differ from the rung's seeds (`spread_seeds`, s being its se times the root of k); for a probe also s over the root mean square of the seeds' own errors; the check reads the slope of log s (log r for a count that grows with N) on log N over a law's last sizes, a slope at zero or above a red flag to research, not a verdict | `graph_scale_dynamics/observability/seed_spread.py::spread`, `graph_scale_dynamics/observability/seed_spread.py::of_summary`, `graph_scale_dynamics/observability/seed_spread.py::trend`, `graph_scale_dynamics/observability/seed_spread.py::in_errors` | `spread`, `spread_seeds` | none | carries over unchanged |  | built, 1052 |
 | the course of a run | the cheap metrics of the twin starts' graphs (empty and given) read at each chunk's end, the run's length having doubled or more: edges, the largest degree, components, the largest component's share and cycle rank, the assortativity, and to 16,384 nodes the diameter's bounds; past 65,536 nodes the edges alone. Carried in the run's compact evidence, in the bundle's chain rows from 4,096 nodes, and since 1063 in the dex's chain rows; a resumed run keeps the points it had read | `graph_scale_dynamics/observability/course.py::at_the_chunk`, `graph_scale_dynamics/observability/course.py::metrics_of`, `graph_scale_dynamics/observability/course.py::of_chain` | `course` | none | needs a directed version | `course.py::metrics_of`: `edges`, `max_degree`, `components`, `giant`, `cycle_rank`, `assortativity` | built, 1053 |
 | the last doubling of a run | for each cell, a law at a size from one start over three seeds or more, each certified and off the cap, whose course ends on an exact doubling at the chain's end: frozen where not one edge changed in any seed over the last doubling, the same way where every seed's mean degree moved up or every seed's down, past its seeds where the mean move is more than twice the standard error of the seeds' mean degree at the end; and each probe read at both ends of the doubling from 1,024 nodes. Read from a bundle or a dex; the dex's write counts it by size | `graph_scale_dynamics/observability/doubling.py::reading`, `graph_scale_dynamics/observability/doubling.py::of_dex`, `tools/doubling_reading.py::main` | `doubling` | none | needs a directed version |  | built, 1063 |
+| when the starts came to rest | for each seed of a law at a size: the sweeps from which each start stayed at rest to its run's end (none where it never did), every check with the share of its whole descent the start that fell most was still falling, and how the seed ended; and the widest energy gap a node between the start from empty and any other, the seeds' median at 37 points evenly spaced on log(1 + sweeps). What the law page draws of a run, kept on every reading so a dex read in draws it too | `graph_scale_dynamics/observability/rung_run.py::of_seed`, `graph_scale_dynamics/observability/rung_run.py::gap_of`, `graph_scale_dynamics/observability/rung_run.py::of_rows` | `over_run` | none | carries over unchanged |  | built, 1095 |
 
 ## Probes (7)
 
@@ -108,6 +109,7 @@ How an entry stands to a dex's records (1070, the operator, 2026-12-12 10:24: "G
 | the four probes along the run | of every reading | `gsd-along-1` | 3 |  |
 | the course of a run | of every reading | `gsd-course-1` | 3 |  |
 | the last doubling of a run | of every reading | `gsd-doubling-1` | 3 |  |
+| when the starts came to rest | of every reading | `rung-run-1` | 3 |  |
 | q_alpha, q_decay | not of a dex record |  |  | a probe of its own runs, outside the dex |
 | neighbour rings | not of a dex record |  |  | a decision's experiment: the laws it adds are run as laws |
 | seeds read alone | not of a dex record |  |  | a decision's experiment: its seeds are runs as any other |

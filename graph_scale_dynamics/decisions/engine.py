@@ -102,6 +102,7 @@ class Policy:
     first_multipliers: tuple = ()
     one_shot_cap: int = 64
     blind_draw: bool = False
+    any_start_climbs: bool = False
     spec_decides: str = ""
 
     @classmethod
@@ -291,7 +292,8 @@ def in_today_s_fields(block: dict) -> dict:
     return {FORMER_FIELDS.get(key, key): value for key, value in dict(block or {}).items()}
 SET_FIELDS = (("fact_sizes_in_a_row", 0), ("one_die", False), ("nothing_read_piece_share", 0.0),
               ("cut_gate", False), ("longer_chain_budget_scale", 1.0), ("ledger_counts_priced", False),
-              ("one_shot_cap", 64), ("blind_draw", False), ("let_through_once", False))
+              ("one_shot_cap", 64), ("blind_draw", False), ("let_through_once", False),
+              ("any_start_climbs", False))
 SPEC_DECIDES_WHEN = ("hold_structure", "lattice_chains_meet")
 SPEC_DECIDES_SAMPLING = ("required_consecutive_passes", "max_sweeps_multiplier", "given_starts", "given_start",
                          "given_start_by_law", "given_start_rule", "one_shot", "hold_structure",
