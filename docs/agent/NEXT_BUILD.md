@@ -1,26 +1,23 @@
-# The next build is 1079
+# The next build is 1080
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1079, progress and times per law, start and seed, and 194's design
+## Where to begin: 1080, the handover with a consolidation
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1078, first" and "In five minutes"), this page,
-**`docs/agent/PLAN_1074.md` whole**, `docs/build_notes/BUILD1068_NOTES.md` to `BUILD1078_NOTES.md`,
-`docs/agent/STUDY_193_DESIGN.md`, `docs/LESSONS.md` ("From the session of 1068 to 1073"), and `CLAUDE.md`'s rules for
-a shared repository. **Start from `main`, or the newest `build-<N>` branch while its pull requests stand open**: an
-archive lacks what `main` holds.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1079, first" and "In five minutes"), this page,
+**`docs/agent/PLAN_1074.md` whole**, `docs/build_notes/BUILD1068_NOTES.md` to `BUILD1079_NOTES.md`,
+`docs/agent/STUDY_193_DESIGN.md`, `docs/agent/STUDY_194_DESIGN.md`, `docs/LESSONS.md` ("From the session of 1068 to
+1073"), and `CLAUDE.md`'s rules for a shared repository. **Start from `main`, or the newest `build-<N>` branch while its
+pull requests stand open**: an archive lacks what `main` holds.
 
 **What is running** (the host as of 2026-12-13 15:42 Amsterdam): study 193 on 1073, its first bundle read at 1076;
-1077 changes what it runs once applied; 1078 adds a reader and the Dex page's words.
+1077 changes what it runs once applied; 1078 and 1079 add readers and pages.
 
-**1079** gives the law's page every seed and every start with its own bar (the operator, 2026-12-13 13:57: "we only see
-'3 seeds' and not all seeds and all starts their progress bar"), the time each start took at each size, and the time
-of its next size projected from its own trend over N, with the host's load beside it (the telemetry's own and the rest
-of the machine's CPU, already recorded). And it commits 194's design from what 193 and 1078 say, not started: the
-blind draw, the floor by its order (1077), the dex's gates only where a gate saves a quarter of the compute, and the
-edge map dropped for each class's response if the operator says so (1078's notes, "What follows").
+**1080** is pages only: the handover's "In five minutes" made true at 1080, the session of 1074 to 1080 in
+`docs/LESSONS.md`, the plan after 1080 proposed, in a page of its own, PLAN_1081, and the pages a cold context reads first
+checked against the code they name.
 
 ## The plan from 1074
 
@@ -33,7 +30,7 @@ edge map dropped for each class's response if the operator says so (1078's notes
 | 1076 | 193's first bundle read, R1 first; the dex's gates committed again and read; `/api/focus` made small on its focus | made (192's close waits for its last bundle) |
 | 1077 | the floor by its order: a size waits for its smaller sizes in its campaign, a run reads its floor at its start, R1 says why | made |
 | 1078 | the compute of the classes' edges: a cut of a quarter or none; a reading that moves as a coefficient is stepped, watched | made: no edge map saves 40%, 27 of 38 lines move before the word |
-| 1079 | progress and times per law, start and seed, projected over N; 194's design from 193's result | the law's page with every seed and start; 194 committed, not started |
+| 1079 | progress and times per law, start and seed, projected over N; 194's design from 193's result | made: the law's page with every seed and start; 194 proposed, not committed |
 | 1080 | the handover, with a consolidation | a context with only the repository can start |
 
 **Acceptance, every build**: what it says is done is shown by a test or by a run here; an output of a law moves only

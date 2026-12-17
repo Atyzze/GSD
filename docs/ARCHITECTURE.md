@@ -1955,7 +1955,10 @@ settings, and only `tools/early_gate.py` reads them, against `study_193_dex_gate
 `gate_rows` gives the laws a key holds and those its let-through runs on, `held_rows` its first part; `twin_patterns`
 and `kept_stays_kept` count a key's patterns and a dex's kept lattices, and `dex_verdicts` reads the second
 commitment's kinds (`count`, `none_grew`, `paper` with `otherwise_at_most_laws`, `kept_stays_kept`) beside the first's.
-**What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign
+**A start's time over N** (1079, `operations/start_costs.py`, `gsd-start-costs-2`): each start's median seconds a
+seed by size, a line through their logarithms from 1,024 pricing every size of the ladder (`trend`, `along`), and the
+rest of the machine's CPU while each size's seeds ran (`load_of`, from `resource_telemetry`); drawn on the law's
+page (`candidate.html`, `startTrendBlock`). **What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign
 serves and by size, and each choice about the edge search priced against all of them; read by
 `tools/range_edges_reading.py`, acting nowhere. **The floor by its order** (1077): `repo_jobs.SMALLER_SIZES_ENDED` is a clause of every claim, so a job whose design
 arms the floor from N is not taken while a job of its law, kind and campaign at a size from N up to its own is queued

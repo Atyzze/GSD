@@ -303,8 +303,8 @@ G4, the twin key holding no law of 193's), and `/api/focus` carrying what the bo
 opens (180 kB of 1.7 MB on 193's focus); 192 set aside. **Made, 1077: the floor held by its order** (a size of a
 law waits for its smaller sizes in its campaign, a run reads its floor at its start, R1 says why each chain ran under
 it). **Made, 1078: what the edge search buys** (no edge map saves 40%; readings move along steps before any word
-does), the Dex page's box "Class ranges". Next: progress and times per law and start, and 194's design (1079); the
-handover with a consolidation (1080); the frozen move and the clean after it.
+does), the Dex page's box "Class ranges". **Made, 1079: each start's time over N** on the law's page, every seed's
+bar, and 194 proposed. Next: the handover with a consolidation (1080); the frozen move and the clean after it.
 
 **The plan from 1068: `docs/agent/PLAN_1068.md`** (confirmed 2026-12-12 11:09, its eight decisions as recommended;
 adjusted 12:19, "yes approved"): 1068 to 1073 made, its later rows taken into `docs/agent/PLAN_1074.md`. **Made, 1068: the operator's push first, and a second push

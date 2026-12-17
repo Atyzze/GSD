@@ -1,4 +1,4 @@
-# Where we are, at build 1078
+# Where we are, at build 1079
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -68,15 +68,15 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
    heal step drawn from the register, the phases folded under it, the Explorer kept; **193's first bundle read**
    (1076), the dex's gates committed again with no guessed bar and read, `/api/focus` 180 kB of its 1.7 MB; **the
    floor by its order** (1077): a size waits for its smaller sizes in its campaign; **what the edge search buys**
-   (1078): no edge map would save 40%, and along 27 of 38 step lines a probe moved before any word did.
-2. **Next, in order** (`docs/agent/PLAN_1074.md`): progress and times per law and start, and 194's design (1079); the handover
+   (1078): no edge map would save 40%; **each start's time over N** and every seed's bar, 194 proposed (1079).
+2. **Next, in order** (`docs/agent/PLAN_1074.md`): the handover
    with a consolidation (1080); the frozen move and the clean after it. What 800 to 1048 made: `docs/HISTORY.md`.
 
 ## The decision in front of you
 
 1. **Yours now**: merge 1076 to 1078 and apply 1074 to 1078 to 193's folder in one restart: from then a size of a
    law waits for its smaller sizes in its campaign. Whether 194 drops the edge map for each class's response (saves
-   about 40%). 192 is set aside, so R4 stays unread.
+   about 40%, `docs/agent/STUDY_194_DESIGN.md`). 192 is set aside, so R4 stays unread.
 2. **Standing at their defaults until you say otherwise**: the probes' share along a run, a quarter of the work it has done (not of its budget, a ceiling a quarter of which could cost several times the run: 995's notes); 188's law budget, 2,500 laws in four batches. Answered at 04:24: a verified reading stays verified; it keeps when, and under which rule.
 3. **Your values, recorded** (23:14): correctness, reliability and transparency first, educational and scientific value as their side result. The project's own map (the code as a graph from `main.py`, its regions and long links) is on the roadmap, with builds made side by side where regions do not touch.
 4. **Still open from before**: whether a dex records a zone's latest search beside its first (advised: both, the latest shown); a new, longer passphrase in one file above your studies (the old one was typed where logs keep it); whether a passphrase login should also end after a time; merge 928 to 970, then 983, then 984, in that order.
