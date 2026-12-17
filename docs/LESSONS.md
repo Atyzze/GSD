@@ -37,6 +37,34 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From the session of 1074 to 1080
+
+* **A bar is a count of exceptions or the operator's own number, never a guess** (1076; the operator, 2026-12-13
+  11:08: "why guess percentages when we can just let the data speak for itself?"): the dex's first gates set 20%, 1%
+  and 85% by eye below the dex's own figures; committed again with G2 to G4 failing at their first exception and G1 a
+  count. A threshold a reader would have to defend is a sign the bar should be a count.
+* **A rule found on a dex is tested on laws it was not built from** (1076): on dex 192, no law with dark twins at
+  1,024 grew (0 of 227); on 193's own blind laws, 26 of 636 did. The dex holds laws that survived gates and searches;
+  the blind draw does not. The saving the dex promised, half the hours, was 4% on the laws it would meet.
+* **A check at the end of a run leaks by every path that ends a run** (1076, 1077): the floor, read where a run passed
+  its certificate, missed the runs that never passed, the runs that ended before a longer smaller one existed, the
+  push's ladder run all at once, and 66 of its own. Held by the order in which sizes are taken, within a campaign, it
+  showed none in the sandbox. A fleet mode takes from its own campaigns only, so an order across campaigns would
+  stall it.
+* **Price a choice against all the hours, part by part** (1078; the operator, 13:44: a gate saves a quarter or is not
+  added): the edge search was 40% of 193's first bundle, 24% of it reading edges again at 16,384, where two in three
+  moved. The cheapest-looking cut (stop reading them again) saved under a quarter and left the map wrong.
+* **A reading that moves is a result, not noise before an edge** (1078; the operator, 14:31): along 27 of 38 lines of
+  steps judged alike, a probe moved past three errors before any start's word changed. The word is coarse; the
+  numbers under it answer "which way does this coupling move this reading".
+* **The release's own refusals cost a lane each** (1076, 1078): a pin moved without its file named in the notes, the
+  notes without the bare `GATE_RESULT` token, and `docs/WHERE_WE_ARE.md` one line over its 90 each stopped a release
+  after or before its 33 minutes. Run `tests/contract`, `test_where_we_are_is_current.py`, `test_next_build_is_named.py`
+  and the read-first budget before the gate, and name every pin and frozen file the build moved.
+* **A worktree lacks what git ignores** (1077): `tools/outputs_of_a_law.py` on a fresh worktree of the build before
+  named two outputs moved, both from the calibration table it lacked; with the table copied in, none. Copy
+  `calibration/probe_calibration.json` into any clone that reads the instrument.
+
 ## From the session of 1068 to 1073
 
 * **The operator's command comes from the Operations page, never from the sandbox's recipe** (1071 and 1072; corrected

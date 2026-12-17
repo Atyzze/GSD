@@ -1,45 +1,36 @@
-# Handoff: the state of GSD at build 1079
+# Handoff: the state of GSD at build 1080
 
 What is true now, for a context that has just opened this archive (the host's state as of 2026-12-13 14:31
 Amsterdam: study 193 running on 1073 since 2026-12-12 at about 21:25Z with `dex_192_2026-12-12T20-50-24Z` read in; its
-first bundle read at 1076; 192 stopped and set aside; 1074 to 1079 made, 1077 changing what 193 runs once applied;
-the road to 1080 is `docs/agent/PLAN_1074.md`, its rows from 1078 changed at the operator's word).
+first bundle read at 1076; 192 stopped and set aside; 1074 to 1080 made, 1077 changing what 193 runs once applied;
+the road from 1081 is `docs/agent/PLAN_1081.md`, proposed at 1080).
 Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
 
-## At 1079, first
+## At 1080, first
 
-- **What runs**: study 193 on 1073, since about 21:25Z on 2026-12-12, the final dex of 192 read in; 1,897 of its
-  10,000 blind laws drawn by its first bundle (09:39Z on the 13th, read at 1076: R1 and R6 fail, R2, R3 and R7 hold,
-  a progress reading). 192 stopped; nothing more is read from it (the operator, 2026-12-13 13:44), so R4 stays unread.
-- **What 1077 makes** (`docs/build_notes/BUILD1077_NOTES.md`; it changes what 193 runs, applied with a restart at the
-  operator's word of 13:44): a size of a law is taken only once its smaller sizes from the floor's start have ended in
-  its campaign (`repo_jobs.SMALLER_SIZES_ENDED`); a run reads its floor before its first chunk; the bundle's chains
-  table keeps the floor each run read; R1's reader says why each chain ran under its floor (868 never passed, 287
-  before a longer run elsewhere, 112 before one in its campaign, 66 the floor's own misses on the first bundle).
-- **The operator's rule for gates** (13:44): a gate saves about 25% of the compute or more, or it is not added; the
-  twin key (4%) is not carried into 194. Where the first bundle spent its engine hours: the edges of the classes'
-  ranges 40%, the blind draw 21%, the push 20%, the dex read again 17%; of 105 edges read again at 16,384, 69 moved.
-- **The word "zone"** is too generic for the operator (14:31); the classes make sense. A zone is a class's range in
-  one term set, its edges where a nudge of a coefficient changes a start's word. They also asked that a reading which
-  moves as a coefficient is nudged be watched as a result of its own, and perhaps steered by, not only the point where
-  it disappears.
-- **What 1078 makes** (`docs/build_notes/BUILD1078_NOTES.md`): `tools/range_edges_reading.py` says where a study's
-  hours go by the part of the focus and by size, what the edge search buys and what three choices save: on 193's first
-  bundle no edge map saves 40.4%, the edges not read again at 16,384 23.8%, every step read there too costs 53.9%;
-  along 27 of 38 lines of steps judged alike a probe moved past three errors before any word changed. Advised for
-  194: no edge map, each class's response to a step of each coupling in its place; the operator's to say. The Dex
-  page's box is "Class ranges".
-- **What 1079 makes** (`docs/build_notes/BUILD1079_NOTES.md`): the law's page draws each start's time a seed over N,
-  its trend from 1,024 pricing every size of the ladder, and the rest of the machine's CPU under each size; every seed
-  of a size draws its bar. Study 194 is proposed, not committed (`docs/agent/STUDY_194_DESIGN.md`): each class's
-  response in place of its edge map, the operator's to say.
-- **What the next session does first**: 1080, the handover with a consolidation (`docs/agent/NEXT_BUILD.md`).
-- **On GitHub**: 1074 and 1075 merged (#113, #114); 1076 (#115), 1077 (#116), 1078 and 1079 pull requests, each on
-  the one before.
+- **What runs**: study 193 on 1073, since about 21:25Z on 2026-12-12, the final dex of 192 read in; its first bundle
+  (09:39Z on the 13th, 1,897 of 10,000 blind laws) read at 1076, a progress reading: R1 and R6 fail, R2, R3 and R7
+  hold. 192 stopped; nothing more is read from it (the operator, 2026-12-13 13:44), so R4 stays unread.
+- **What waits to be applied**: 1074 to 1080, in one restart of 193's folder (pull requests #113 and #114 merged;
+  #115 to #118 and 1080's after them, each on the one before). 1077 changes what 193 runs: a size of a law is taken
+  only once its smaller sizes from the floor's start have ended in its campaign, and a run reads its floor at its
+  start. The rest add readers and pages.
+- **What the session of 1074 to 1080 found** (each build's notes): the dex's gates committed again with no guessed
+  bar, the twin key holding no law of 193's (dark twins at 1,024 grew by 4,096 in 26 of 636 blind laws); R1's 1,333
+  chains under the floor, four ways around one check (868 never passed, 287 before a longer run elsewhere, 112 in the
+  push's ladder, 66 the floor's own); the edge search 40% of the hours, two of three edges it reads again at 16,384
+  moving, and readings moving under unchanged words along 27 of 38 step lines; analysis keeping up with every run.
+- **The operator's rules of the session**: a gate saves about a quarter of the compute or is not added (13:44); no
+  guessed bar, a count of exceptions or their own number (11:08); a size depends on its lower rungs being filled
+  (13:57); classes, not zones (14:31).
+- **What waits on the operator**: the plan from 1081 and its four decisions (`docs/agent/PLAN_1081.md`), first whether
+  194 drops the edge map for each class's response (`docs/agent/STUDY_194_DESIGN.md`, about 40% of the hours less);
+  whether probes are made resumable (the frozen measurement code).
+- **What the next session does first**: 1081, 193's second bundle (`docs/agent/NEXT_BUILD.md`).
 
-## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, 1025, 1034, 1040, 1048, 1060, 1067 and 1073, the next handovers)
+## In five minutes (written at 1007, the handover, for a context that opens this archive cold; kept true at 1016, 1025, 1034, 1040, 1048, 1060, 1067, 1073 and 1080, the next handovers)
 
 **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that
 can be told before a law runs (`docs/WHERE_WE_ARE.md`). A law is a few weighted terms of a graph's local structure
@@ -47,18 +38,20 @@ under Metropolis moves, run from eight starts (empty, random and six lattices) a
 probes. Since 2026-12-07 16:57 the foundations come first: a dex that can import, review, heal, append and share its
 readings, and classes in place of zones; since 2026-12-08 each start is its own pattern, judged on its own history
 (made, 1017 to 1024, `docs/agent/PLAN_1016.md`); from 1026, two dexes merged in study 191 (made, 1026 to 1031); from 1031, the classes compressed to the fewest rules
-that predict them, a dynamic gate on them, and study 192 started empty (`docs/agent/PLAN_1031.md`).
+that predict them, a dynamic gate on them, and study 192 started empty (`docs/agent/PLAN_1031.md`). Since 2026-12-13 the dex
+is trimmed and compressed first, a gate is added only where it saves about a quarter of the compute, and a law's
+neighbourhood is read as its class's response to a step of each coupling rather than an edge map, if the operator
+says so (`docs/agent/PLAN_1081.md`).
 
-**What the data says now** (`docs/agent/STUDY_189_READING.md`, 189's bundle of 2026-12-08T06:00:18Z, 17.4 hours on
-998): the fleet never stalled; half its engine time went to mapping the neighbourhoods of frozen laws, which 1004
-parks; no law grows 2, 3 or 4 dimensions from nothing (855 of 866 finds score on a start they kept, seven make lines);
-835 laws in 27 classes, every class's words held as the data grew, its number not from one reading of a bundle to the
-next (1012). 190's last bundle of 2026-12-09T07:21:32Z (1026's notes), its final reading: all ten predictions
-hold; 124 finds, 118 a lattice start kept and six lines; 106 laws in 19 classes; 1,077 runs of 677 seeds ran again
-in another campaign (4.3%, 1030's work). Dex 190 (106 laws, every run with its verdict, seeds 6 to 8) and dex 187
-(376 laws, none with a verdict) are the two dexes study 191 merges.
+**What the data says now** (the final dex of 192 and 193's first bundle, read at 1074 and 1076): dex 192 holds 614
+laws in 407 zones, 352 classed in 70 classes, 551 at zero temperature; none grows more than a line from empty or
+random, most only keep a lattice they were given, and every lattice start kept at 1,024 was still kept at 4,096 and,
+where read, at 16,384 (232 and 182 of them). 193 reads that dex again at a run length that does not fall with size:
+its first bundle says 192's large-N rings were their run length, that the blind draw rises as 192's did, and that
+the floor holds for all but 4% of sizes, the rest explained (`docs/build_notes/BUILD1076_NOTES.md`). Where the hours go
+and what the edge search buys: `docs/build_notes/BUILD1078_NOTES.md`.
 
-**The rules that hold** (each build's notes say how): the list as the handoff kept it to 1073 is `docs/agent/HANDOFF_STORY.md`, "The rules that hold, newest last". Since: the report pointer is kept by one writer at a time, and the dex's gates are read measured only, apart from the early gate the dex writes, their bars for 193 committed before any of its bundles was read (1074). The Dex page opens on one strip of steps drawn from the register, the phases named as its steps, their stored keys kept (1075). A criterion committed again names the one it replaces and keeps it under its hash; `/api/focus` leaves a fold's rows out and keeps its count, the rows read when it opens (1076). A size of a law is taken only once its smaller sizes from the floor's start have ended in its campaign, and a run reads its floor before its first chunk (1077). What a choice saves is priced against all the study's hours, by part and size (1078). A start's time a seed is priced from its trend over N, the host's load beside it (1079).
+**The rules that hold** (each build's notes say how): the list as the handoff kept it to 1073 is `docs/agent/HANDOFF_STORY.md`, "The rules that hold, newest last". Since: the report pointer is kept by one writer at a time, and the dex's gates are read measured only, apart from the early gate the dex writes, their bars for 193 committed before any of its bundles was read (1074). The Dex page opens on one strip of steps drawn from the register, the phases named as its steps, their stored keys kept (1075). A criterion committed again names the one it replaces and keeps it under its hash; `/api/focus` leaves a fold's rows out and keeps its count, the rows read when it opens (1076). A size of a law is taken only once its smaller sizes from the floor's start have ended in its campaign, and a run reads its floor before its first chunk (1077). What a choice saves is priced against all the study's hours, by part and size (1078). A start's time a seed is priced from its trend over N, the host's load beside it (1079). The plan from 1081 is proposed with its decisions, nothing of it acting before the operator says so (1080).
 
 **What runs** (the host as of 2026-12-12): study 192 started empty on 1041 in a new folder (`docs/OPERATIONS.md`,
 "Study 192"), dex `dex_191_2026-12-10T22-17-49Z` read into it on the 11th, on 1068 since the 12th. Read at
@@ -67,11 +60,10 @@ E6 fails (12.7%), E7 misses 2; 37 of 69 central laws hold healing at all three s
 bundle `study_191_2026-12-10T20-25-03Z` read at 1042, its folder kept only until the operator removes it. 190, 188 and
 187 stopped (187's folder kept); 189 on 998.
 
-**The plan from here: `docs/agent/PLAN_1074.md`**, proposed at 1073 and taken up at 1074, its decision 7 as advised
-(the dex's gates first): the Dex page's strip, the Explorer kept (1075, made), 193's first bundle read and
-`/api/focus` made small (1076, made; 192 set aside), the floor by its order (1077, made), then the edges' compute,
-R3 after the floor, healing told and R2 to R7 (1078), 194's design (1079), the
-handover with a consolidation (1080); the frozen move and the clean after it. `docs/agent/PLAN_1068.md`: 1068 to 1073
+**The plan from here: `docs/agent/PLAN_1081.md`**, proposed at 1080, nothing of it acting before the operator says
+so: 193's second bundle (1081), each class's response (1082), 194 committed (1083), resumable probes on the operator's
+word (1084), the words and the clean (1085), 194 started (1086), the handover (1087). `docs/agent/PLAN_1074.md`: 1074
+to 1080, made, its rows from 1077 changed at the operator's word. `docs/agent/PLAN_1068.md`: 1068 to 1073
 made, its later rows taken into `PLAN_1074.md`. `docs/agent/PLAN_1061.md`: 1061 to 1067, made. The plans before it, as made: `docs/agent/PLAN_1060.md`,
 `docs/agent/PLAN_1049.md` (1049 to 1060), `docs/agent/PLAN_1048.md`, `docs/agent/PLAN_1042.md` (1042 to 1048),
 `PLAN_1040.md`, `PLAN_1035.md`, `PLAN_DASHBOARD.md` (1035 to 1039), `PLAN_1031.md`, `PLAN_1026.md`, `PLAN_1016.md`.
@@ -88,7 +80,7 @@ come to rest. How the work came here, 871 to 989: `docs/agent/HANDOFF_STORY.md`.
 before it is read (the dex of 2026-12-08 arrived as text).
 
 **The first message of a new session**: one sentence on where things stand (193 running since the 12th at about
-21:25Z, its first bundle read at 1076; 1074 to 1077 made, 1077 to be applied), then the next build of `docs/agent/PLAN_1074.md` (`docs/agent/NEXT_BUILD.md`).
+21:25Z, its first bundle read at 1076; 1074 to 1080 made, to be applied in one restart), then the next build of `docs/agent/PLAN_1074.md` (`docs/agent/NEXT_BUILD.md`).
 
 ## The loop in detail: the fleet, a zone's choice, a zone's judge
 
@@ -300,11 +292,11 @@ again after the paper's three studies, on the final probes, with a criterion wri
 ## What waits on the operator
 
 * **Study 193**: running since the 12th at about 21:25Z with the final dex of 192 read in; its first bundle read at
-  1076; 1074 to 1077 applied to its folder in one restart (`docs/build_notes/BUILD1077_NOTES.md`): from then a size
+  1076; 1074 to 1080 applied to its folder in one restart (`docs/build_notes/BUILD1077_NOTES.md`): from then a size
   of a law waits for its smaller sizes in its campaign. When
   191's folder is removed. **T1**, S187-Z13-G0 to 262,144, pressed once its law reads again.
-* **The plan to 1080** (`docs/agent/PLAN_1074.md`): its decisions 1 to 6 as advised until the operator says otherwise;
-  decision 7 taken as advised at 1074.
+* **The plan from 1081** (`docs/agent/PLAN_1081.md`): its four decisions, first whether 194 drops the edge map;
+  whether probes are made resumable.
 * **Whether a law that only keeps a lattice it was given may be held**: answered by the data at the operator's word
   (2026-12-13 10:47, "let the data speak for itself"): G4 of `study_193_dex_gates_criterion.json`.
 * **189**: whether it runs on.
