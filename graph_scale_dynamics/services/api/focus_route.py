@@ -92,10 +92,10 @@ def fold_of(repo, query: dict) -> dict:
 
 
 def strip_of(repo, synced) -> dict | None:
-    from graph_scale_dynamics.operations import central_work, dex, dex_strip
+    from graph_scale_dynamics.operations import central_work, dex_strip
     try:
         return dex_strip.of((synced or {}).get("timeline") if isinstance(synced, dict) else None,
-                            central=central_work.said(repo), written=dex.written(repo), writing=dex.writing_now(repo))
+                            central=central_work.said(repo))
     except Exception as exc:  # noqa: BLE001
         return {"error": f"{type(exc).__name__}: {exc}"[:300]}
 

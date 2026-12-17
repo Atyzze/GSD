@@ -132,6 +132,10 @@ function answersAt(dump, minute) {
       activeNow: !!document.querySelector('#app') && document.getElementById('app').textContent.includes('1 queued/running operations'),
       plotSame: window.__plot === document.querySelector('.two-chains .tc-chart'),
       dexRows: document.querySelectorAll('#lawDex .dex-law-table tbody tr').length,
+      dexLines: document.querySelectorAll('.two-chains polyline.dex-line').length,
+      ownLines: document.querySelectorAll('.two-chains polyline.tc-here').length,
+      dexFold: !!document.querySelector('details#lawDex.law-dex-fold'),
+      dexTab: [...document.querySelectorAll('button, a')].filter((b) => (b.textContent || '').trim() === 'in the dex').length,
       place: (document.getElementById('candidatePlace') || {}).textContent || '' }));
     expect(end.live.rootBuilt === 1, `the root was built ${end.live.rootBuilt} times in ${MINUTES} minutes`);
     expect(end.sameRoot, 'the page root is the element the page was opened with');
@@ -143,7 +147,9 @@ function answersAt(dump, minute) {
     expect(!end.plotSame, 'a plot whose data changed was drawn again');
     expect(end.text.includes('a seed ran again at minute six'), 'the structure read at minute six is on the page');
     expect(!end.activeNow, 'the work that ended at minute six is gone from the page');
-    expect(end.dexRows === 9, `the dex tab holds the law's 9 imported readings: ${end.dexRows}`);
+    expect(end.dexRows === 9 && end.dexFold, `1081: the law's 9 imported readings are folded under the chains: ${end.dexRows}`);
+    expect(end.dexLines > 0 && end.ownLines > 0 && end.dexTab === 0,
+      `1081: the dex's readings not run here are dotted lines among the chains' own solid ones, and no tab holds them: ${end.dexLines} dotted, ${end.ownLines} solid, ${end.dexTab} tab`);
     expect(end.place.includes('pushed') || end.place.includes('push'), 'the place box is still drawn');
     expect(errors.length === 0, `the page threw: ${errors.slice(0, 3).join(' | ')}`);
     const inks = await page.evaluate(() => {

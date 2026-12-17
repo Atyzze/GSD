@@ -4835,7 +4835,7 @@ check('929: the Dex page lists every phase from the read in to the push, each a 
   }
 });
 
-check('1075: the Dex page opens on one strip of steps from the import to the dex written, the step at work lit, the phases folded under it', () => {
+check('1075, 1081: the Dex page opens on one strip of six steps from the import to the heal, the step at work lit, the phases folded under it, the dex\u2019s writing no step', () => {
   const map = sandbox.GSD_MAP;
   const timeline = [
     { key: 'read', name: 'import', state: 'done', share: 1, done: 614, of: 614, elapsed_seconds: 0 },
@@ -4844,27 +4844,29 @@ check('1075: the Dex page opens on one strip of steps from the import to the dex
       steps: [{ n: 4096, done: 352, of: 352 }, { n: 16384, done: 40, of: 100, seeds: 3, chosen: true }] },
     { key: 'zone', name: 'bounds', state: 'not begun', share: 0, done: 0, of: 0 },
     { key: 'push', name: 'push', state: 'not begun', share: 0, done: 0, of: 0 }];
-  const strip = { contract: 'gsd-dex-strip-1', current: 'classify', now: ['classify', 'heal'], steps: [
+  const strip = { contract: 'gsd-dex-strip-2', current: 'classify', now: ['classify', 'heal'], steps: [
     { step: 'import', key: 'read', kind: 'phase', state: 'done', share: 1, done: 614, of: 614, what: 'the dex taken in' },
     { step: 're-run', key: 'verify', kind: 'phase', state: 'done', share: 1, done: 299, of: 299, what: 'the laws run again' },
     { step: 'classify', key: 'class', kind: 'phase', state: 'under way', share: 0.4, done: 40, of: 100, what: 'each law classed at 4,096 and 16,384' },
     { step: 'bounds', key: 'zone', kind: 'phase', state: 'not begun', share: 0, done: 0, of: 0, what: 'each zone searched' },
     { step: 'push', key: 'push', kind: 'phase', state: 'not begun', share: 0, done: 0, of: 0, what: 'the central laws pushed' },
-    { step: 'heal', key: "healing of the law's own space", kind: 'central', state: 'under way', share: 0.64, done: 45, of: 70, owed: 120, under_way: 6, waits: 3,
-      sizes: [1024, 4096, 16384], seeds: 6, unit: 'central laws', what: "healing of the law's own space: a law's own end state and a damaged copy" },
-    { step: 'dex written', key: 'dex', kind: 'dex', state: 'done', share: 1, done: 1, of: 1, at: '2026-12-12T20:50:22Z', laws: 614, what: 'the folder’s dex written out' }] };
+    { step: 'heal', key: "healing of the law's own space", kind: 'central', state: 'under way', share: 0.67, done: 47, held: 45, settled: 2, pushed: 4, of: 70, owed: 120, under_way: 6, waits: 3,
+      cannot: [{ law: 'ab12cd34ef56aa', n: 16384, seed: 20, why: 'its replay failed for good: exception:ValueError' }],
+      sizes: [1024, 4096, 16384], seeds: 6, unit: 'central laws', what: "healing of the law's own space: a law's own end state and a damaged copy" }] };
   const page = (s) => Object.assign({}, FOCUS_PAGE, { strip: s, sync: { contract: 'gsd-dex-groups-4', level: 16384, seeds: 3, running: 0, phases: [], timeline } });
   map.render(page(strip));
   const html = getElementById('mapStrip').innerHTML;
   const names = [...html.matchAll(/<b>(\d) · ([^<]+)<\/b>/g)].map((m) => m[2]);
-  if (names.join('|') !== 'import|re-run|classify|bounds|push|heal|dex written') throw new Error(`the strip's steps are out of order: ${names.join('|')}`);
-  for (const want of ['class="dex-step dex-step-now current" title="each law classed at 4,096 and 16,384"', '40 of 100', '45 of 70', '<span class=good>written</span>',
+  if (names.join('|') !== 'import|re-run|classify|bounds|push|heal') throw new Error(`the strip's steps are out of order: ${names.join('|')}`);
+  if (/dex written|being written now|<span class=good>written<\/span>/.test(html)) throw new Error('1081: the strip still draws the writing of the dex as a step');
+  for (const want of ['class="dex-step dex-step-now current" title="each law classed at 4,096 and 16,384"', '40 of 100', '45 of 70',
                       'class="dex-step dex-step-ahead" title="each zone searched"', '<span class=muted>not begun</span>',
                       '<b>classify now</b>: N=4,096: 352 of 352 · N=16,384 on 3 seeds: 40 of 100',
-                      '<b>heal now</b>: 45 of 70 central laws hold it at N=1,024, 4,096, 16,384 on 6 seeds · 120 seed readings owed, <b class=live>6</b> under way, 3 waiting for their run']) {
+                      '<b>heal now</b>: 45 of 70 central laws hold it at N=1,024, 4,096, 16,384 on 6 seeds · 120 seed readings owed, <b class=live>6</b> under way, 3 sizes waiting for the law\'s own seeds (4 laws put on the push list for them)',
+                      '2 settled with a reading that cannot be made', 'ab12cd34ef56 N=16,384 seed 20: its replay failed for good: exception:ValueError']) {
     if (!html.includes(want)) throw new Error(`the strip lacks "${want}": ${html.slice(0, 2400)}`);
   }
-  if ((html.match(/class="dex-step /g) || []).length !== 7) throw new Error('one step a box of the strip');
+  if ((html.match(/class="dex-step /g) || []).length !== 6) throw new Error('one step a box of the strip');
   const synced = getElementById('mapSync').innerHTML;
   if (!synced.includes('<details class=dex-fold id=dexPhasesFold><summary') || !synced.includes('<b>2 · classify</b>')) {
     throw new Error(`the phases wait folded under the strip: ${synced.slice(0, 800)}`);

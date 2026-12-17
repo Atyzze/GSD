@@ -108,8 +108,9 @@ def test_a_dex_read_in_carries_its_central_readings_and_they_count_where_their_v
 
 def test_the_register_asks_healing_of_every_central_law_at_the_version_in_force():
     register = R.load()
-    [need] = CH.required(register)
+    need, longer = CH.required(register)
     assert need["name"] == "healing of the law's own space" and need["version"] == H.VERSION
+    assert longer["name"] == "healing of the law's own space, ten times longer" and longer["version"] == H.VERSION + "+25000"
     assert need["sizes"] == sorted(need["sizes"]) and need["seeds"] == 6
     assert H.CRITERION == H.THIRD_CRITERION, "criterion 3 is in force"
     assert CH.function_of(need["reads"]) and CH.function_of(need["said"])

@@ -831,6 +831,7 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
         from graph_scale_dynamics.operations import zone_bench
         runs, executions = zone_bench.executions_of(repo, read, set(laws))
     part(f"the evidence of the runs of {len(laws)} laws read")
+    kept = kept_by_the_last_write(science)
     if blobs is not None and Path(blobs).is_dir() and laws:
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         from graph_scale_dynamics.operations.graph_keep import names_of
@@ -840,13 +841,21 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
                        **({"run": runs[str(row.get("job_id"))]} if str(row.get("job_id")) in runs else {}),
                        **({"final_graph": named[(str(row.get("job_id")), str(row.get("chain")))]}
                           if (str(row.get("job_id")), str(row.get("chain"))) in named else {}))
-                  for row in T.chain_rows(repo, read, BlobStore(Path(blobs)), laws=set(laws))
+                  for row in T.chain_rows(repo, read, BlobStore(Path(blobs)), laws=set(laws),
+                                          **({"kept": kept} if kept is not None else {}))
                   if row.get("candidate_id") is not None]
+        if kept is not None:
+            kept.only({str(row.get("job_id")) for row in chains})
     part(f"what the probes read of {len(laws)} laws")
     from graph_scale_dynamics.operations import dex_claims
     filled = dex_claims.FILLED[0]
+    if kept is not None:
+        kept.restored(dex_claims.restore(repo, kept.probes))
     for law, found in _probes_from(repo, campaigns, set(laws)).items():
         laws[law]["claim"] = {"probes_from": found}
+    if kept is not None:
+        kept.probes = dex_claims.kept_of(repo)
+        kept.save()
     if dex_claims.FILLED[0] != filled:
         rung_rows = list(T.rung_rows(repo, read, {}))
     part(f"each of {len(laws)} laws' class")
@@ -884,6 +893,16 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
             "executions": executions,
             "sources": [{"name": name, "kind": OWN, "study": study, "made_utc": utc_now(), "science": sha,
                          "laws": len(laws)}]}
+
+
+def kept_by_the_last_write(science: dict | None):
+    root = getattr(_PARTS, "root", None)
+    if root is None:
+        return None
+    from graph_scale_dynamics.operations import dex_kept
+    found = dex_kept.opened(root, build=getattr(_PARTS, "build", None), science=(science or {}).get("sha256"))
+    _PARTS.kept = found
+    return found
 
 
 def folder_id(repo) -> str | None:
@@ -1464,11 +1483,13 @@ def write_folder(repo, root: Path, *, blobs: Path | None, build=None, why: str |
     step("own")
     _PARTS.say = said
     _PARTS.read = {}
+    _PARTS.root, _PARTS.build, _PARTS.kept = root, build, None
     try:
         return _write_folder(repo, root, blobs=blobs, build=build, why=why, step=step, done=done, took=parts["took"])
     finally:
         _PARTS.say = None
         _PARTS.read = None
+        _PARTS.root, _PARTS.build, _PARTS.kept = None, None, None
         _writing(repo, None, started, done)
 
 
@@ -1478,7 +1499,8 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done, took: dict
     full, dex = of_folder_and_export(repo, blobs=blobs, import_folder=root / imports.FOLDER, build=build)
     step("archive", "own")
     took = dict(took or {})
-    dex["took"] = {"own": done.get("own"), "parts": took}
+    held = getattr(_PARTS, "kept", None)
+    dex["took"] = {"own": done.get("own"), "parts": took, **({"kept": held.said()} if held is not None else {})}
     path = write(dex, root / FOLDER, str(dex["made_by"]["study"]))
     step("kept", "archive")
     from graph_scale_dynamics.operations import names

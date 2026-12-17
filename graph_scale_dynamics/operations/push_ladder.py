@@ -90,9 +90,9 @@ SIX = "six"
 
 
 def central_laws(state: dict | None) -> set[str]:
-    from graph_scale_dynamics.operations import class_pushes
+    from graph_scale_dynamics.operations import central_work, class_pushes
     return {str(entry.get("law")) for entry in (((state or {}).get(class_pushes.KEY) or {}).get("classes") or {})
-            .values() if entry.get("law")}
+            .values() if entry.get("law")} | {str(law) for law in ((state or {}).get(central_work.PUSHED) or {})}
 
 
 def seeds_at(state: dict | None, law: str, n: int | None) -> int:
@@ -354,13 +354,28 @@ def holders(kept: dict[int, list[dict]] | None) -> dict[int, str]:
     return out
 
 
-def _queue(repo, campaign_id: str, law: str, n: int, seeds: int, *, besides=()) -> int:
-    from graph_scale_dynamics.scheduling.job_creation import seeds_of
+def _queue(repo, campaign_id: str, law: str, n: int, seeds: int, *, named=None) -> int:
     store = _store(repo, campaign_id)
-    taken = {int(seed) for seed in besides}
-    named = [seed for seed in seeds_of(store.spec, int(seeds) + len(taken)) if seed not in taken][:int(seeds)]
     return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=int(seeds), queue_order=0,
-                                   **({"named": named} if taken else {})) or 0)
+                                   **({"named": [int(seed) for seed in named]} if named else {})) or 0)
+
+
+def own_seeds(repo, campaign_id: str, law: str, n: int) -> set[int]:
+    return {int(row["seed"]) for row in repo.conn.execute(
+        "SELECT seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' "
+        "AND status<>'cancelled' AND seed IS NOT NULL", (str(campaign_id), str(law), int(n))).fetchall()}
+
+
+def owed(repo, state: dict | None, campaign_id: str, law: str, found: dict[int, dict], n: int) -> list[int]:
+    from graph_scale_dynamics.scheduling.job_creation import seeds_of
+    row, wanted = found.get(int(n)), seeds_at(state, law, n)
+    if row is None or not (row.get("kept") or wanted > SEEDS):
+        return []
+    missing = wanted - row["done"] - row["queued"] - row["leased"]
+    if missing <= 0:
+        return []
+    have = {int(seed) for seed in row.get("kept_seeds") or ()} | own_seeds(repo, campaign_id, law, n)
+    return [seed for seed in seeds_of(_store(repo, campaign_id).spec, wanted) if seed not in have][:missing]
 
 
 ENDED_BY_THE_PUSH = "decision engine: the push: "
@@ -427,11 +442,40 @@ def step(repo, state: dict) -> dict | None:
         return None
     state[SIDE] = laws[1:]
     state["push_most"] = max(int(state.get("push_most") or 0), len(laws))
-    found = _step_law(repo, state, laws[0], True)
+    found = _stepped(repo, state, laws[0], True)
     for law in laws[1:]:
         if law in push.laws(state):
-            _step_law(repo, state, law, False)
+            _stepped(repo, state, law, False)
     return found
+
+
+PART = "the push of"
+NOT_QUEUED = "its seeds {seeds} owed at N={n:,} could not be queued in campaign {campaign}"
+LET_GO = "its step {said}; let go after {tries} tries, and only the operator's own push asks for it again"
+
+
+def part_of(state: dict | None, law: str) -> str:
+    entry = ((state or {}).get("contenders") or {}).get(str(law)) or {}
+    return f"{PART} {entry.get('label') or str(law)[:12]}"
+
+
+def _stepped(repo, state: dict, law: str, lead: bool) -> dict | None:
+    from graph_scale_dynamics.operations import step_parts
+    part = part_of(state, law)
+    found = step_parts.guarded(repo, state, part, lambda: _step_law(repo, state, law, lead))
+    entry = step_parts.failing(state).get(part)
+    if entry is None or int(entry.get("times") or 0) < step_parts.GIVEN_UP_AFTER:
+        return found
+    return step_parts.guarded(repo, state, f"the letting go of {part}", lambda: _let_go(repo, state, law, part, entry))
+
+
+def _let_go(repo, state: dict, law: str, part: str, entry: dict) -> dict:
+    from graph_scale_dynamics.operations import step_parts
+    why = LET_GO.format(said=step_parts.said(entry), tries=step_parts.GIVEN_UP_AFTER)
+    held = (state.get("contenders") or {}).get(str(law)) or {}
+    done = _end(state, law, held, "failed", None, why, repo=repo, campaign_id=campaign(repo, state))
+    step_parts.clear(state, part)
+    return done
 
 
 def waits_of(state: dict | None, law: str) -> str | None:
@@ -511,17 +555,16 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     ceiling = push.ceiling_of(state, first)
     ladder = [n for n in whole if n <= ceiling]
     top = max(found) if found else None
-    short = next((n for n in ladder if top is not None and n <= top
-                  and (found.get(n, {}).get("kept") or seeds_at(state, first, n) > SEEDS)
-                  and found.get(n) is not None
-                  and found[n]["done"] + found[n]["queued"] + found[n]["leased"] < seeds_at(state, first, n)), None)
+    short = next((n for n in ladder if top is not None and n <= top and owed(repo, state, camp, first, found, n)), None)
     if short is not None:
         below = sorted(size for size, r in found.items() if size < short and (r["queued"] or r["leased"]))
         if below:
             return _waits(state, first, seeds_said(found, below, kept, f"below N={short:,}"))
-        missing = seeds_at(state, first, short) - found[short]["done"] - found[short]["queued"] - found[short]["leased"]
-        _queue(repo, camp, first, short, missing, besides=found[short].get("kept_seeds") or ())
-        return _going(state, first, {"law": first, "queued": short, "seeds": missing, "kept": found[short]["kept"]})
+        named = owed(repo, state, camp, first, found, short)
+        if not _queue(repo, camp, first, short, len(named), named=named):
+            raise ValueError(NOT_QUEUED.format(n=short, seeds=", ".join(str(seed) for seed in named), campaign=camp))
+        return _going(state, first, {"law": first, "queued": short, "seeds": len(named),
+                                     "kept": int(found[short].get("kept") or 0)})
     if top is None:
         chosen = plan(None, room_of(repo, state, first, lead), workers(repo), seeds_at(state, first, ladder[0]))
         _queue(repo, camp, first, ladder[0], chosen["seeds"])
@@ -937,5 +980,5 @@ def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
 
 __all__ = ["BY_DESIGN", "CEILING_RULE", "CONTRACT", "DESIGNED", "ENDED_BY_THE_PUSH", "FIRST", "design_pushes", "EVERY_SECONDS", "LET_STAND", "MEMORY_WAIT", "NOW", "REOPENED", "STOPPED_BEFORE", "ended_by_the_push", "memory_wait", "PUSH", "PUSHED_SLACK", "SEEDS", "asked", "campaign",
            "at_once", "beside", "central_laws", "claim_bytes", "claim_ceiling", "deeper_where_surprised", "forecast", "holders", "is_push", "plan", "price", "pushed", "pushed_ask",
-           "reach", "room_of", "rungs", "running", "SCORED", "SIX", "seeds_at", "score_pushed", "side_to", "step", "surprise", "tick", "trim",
+           "LET_GO", "NOT_QUEUED", "PART", "owed", "own_seeds", "part_of", "reach", "room_of", "rungs", "running", "SCORED", "SIX", "seeds_at", "score_pushed", "side_to", "step", "surprise", "tick", "trim",
            "waits_of", "WAITS", "workers"]

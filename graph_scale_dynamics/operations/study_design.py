@@ -277,6 +277,9 @@ def around_the_draw(entry: dict) -> dict:
     return {key: value for key, value in dict(entry).items() if key != DRAW_ENGINE}
 
 
+NO_DRAW = "study {study}'s design draws no law blind (its law budget is 0): the blind campaign is paused at its start"
+
+
 def dex_entry(design: dict | None) -> dict | None:
     found = (design or {}).get(DEX)
     return dict(found) if isinstance(found, dict) and found.get("kind") == SEED else None
@@ -386,6 +389,9 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
         laws_budget = int(budget if budget is not None else design["law_budget"])
         if entry["kind"] == BLIND and laws_budget:
             budget_once(repo, campaign_id, laws_budget, reason=f"study {design['study']}'s law budget")
+        if entry["kind"] == BLIND and not laws_budget:
+            from graph_scale_dynamics.operations import campaign_control
+            campaign_control.pause(repo, campaign_id, reason=NO_DRAW.format(study=design["study"]))
         if entry["kind"] == MAP:
             from graph_scale_dynamics.operations import study_map
             study_map.begin(repo, str(design["study"]), campaign_id, design["map"], map_holders(design, tree), campaign)

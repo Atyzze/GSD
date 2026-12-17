@@ -1,28 +1,30 @@
-# The next build is 1081
+# The next build is 1091
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
-## Where to begin: 1081, 193's second bundle
+## Where to begin: 1091, 193's last bundle and dex read
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order:
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1080, first" and "In five minutes"), this page,
-**`docs/agent/PLAN_1081.md` whole**, `docs/build_notes/BUILD1074_NOTES.md` to `BUILD1080_NOTES.md`,
-`docs/agent/STUDY_193_DESIGN.md`, `docs/agent/STUDY_194_DESIGN.md`, `docs/LESSONS.md` ("From the session of 1074 to
-1080"), and `CLAUDE.md`'s rules for a shared repository. **Start from `main`, or the newest `build-<N>` branch while
-its pull requests stand open**: an archive lacks what `main` holds.
+`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md` ("At 1090, first" and "In five minutes"), this page,
+**`docs/agent/PLAN_1091.md` whole**, `docs/build_notes/BUILD1081_NOTES.md` to `BUILD1090_NOTES.md`,
+`docs/paper/SKELETON.md`, `docs/LESSONS.md` ("From 1081"), and `CLAUDE.md`.
 
-**What is running** (the host as of 2026-12-13 15:42 Amsterdam): study 193 on 1073, its first bundle read at 1076;
-1074 to 1080 wait to be applied in one restart, 1077 changing what it runs.
+**What is running** (the host as of 2026-12-15 10:26 Amsterdam, the last bundle read): study 193 on 1080, its fleet
+idle behind the step 1081 mends; 1081 to 1090 wait to be applied in one restart. 194 is committed and waits.
 
-**1081** reads 193's second bundle by "Reading a study's bundle" below and the plan's row: R1 first, with its split
-(`tools/study_193_reading.py`: on 1077 no chain should be "missed" or "later in its campaign"), then 193 in one
-sentence and each bar; the dex's gates (`tools/early_gate.py <bundle> <its dex> --leave-out <dex 192>`); the edges and
-the readings that move (`tools/range_edges_reading.py <bundle>`). Done when 193 is said in one sentence and bar by bar.
+**1091** reads 193's newest bundle and dex once the operator sends them: whether the step passes (`focus.json`, no
+`failing`), the heal step's held and settled laws (`central_work`'s flag in the bundle), `tools/healing_scaling.py`
+and `tools/low_n_reading.py read` on the dex, `tools/blind_census.py` on the bundle. Done when each class is said
+slower, stopped or open.
+
+**Before a release** (1082 was refused twice): a page of the build may name only tools that exist at it; nothing else
+runs on the two cores while the gate runs.
 
 ## The plan from 1081
 
-`docs/agent/PLAN_1081.md`, proposed at 1080. `docs/agent/PLAN_1074.md`: 1074 to 1080, made.
+`docs/agent/PLAN_1081.md`, proposed at 1081: 1081 to 1090, the handover at 1090. It replaces the plan proposed at
+1080. `docs/agent/PLAN_1074.md`: 1074 to 1080, made.
 
 ## The plan from 1074, made
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 from graph_scale_dynamics.domain.names import PROBES
 
-CONTRACT = "gsd-dex-claims-2"
+CONTRACT = "gsd-dex-claims-3"
 _PROBES_FROM: dict[tuple, tuple[int, dict]] = {}
 FILLED = [0]
 
@@ -47,6 +47,28 @@ def probes_from(chains: dict) -> dict[str, dict]:
     return {probe: out[probe] for probe in PROBES if probe in out}
 
 
+def _target(repo) -> str:
+    return str(getattr(repo, "db_target", "") or id(repo))
+
+
+def restore(repo, held: dict | None) -> int:
+    target, taken = _target(repo), 0
+    for key, value in (held or {}).items():
+        campaign, _, law = str(key).partition("|")
+        if not law or not isinstance(value, list) or len(value) != 2 or not isinstance(value[1], dict):
+            continue
+        if (target, campaign, law) not in _PROBES_FROM:
+            _PROBES_FROM[(target, campaign, law)] = (int(value[0]), value[1])
+            taken += 1
+    return taken
+
+
+def kept_of(repo) -> dict[str, list]:
+    target = _target(repo)
+    return {f"{campaign}|{law}": [int(held), found] for (at, campaign, law), (held, found) in _PROBES_FROM.items()
+            if at == target}
+
+
 def probes_of_law(repo, campaign_id: str, law: str) -> dict[str, dict]:
     from graph_scale_dynamics.operations.law_reading import LawReading
     from graph_scale_dynamics.operations import dex_groups
@@ -57,7 +79,7 @@ def probes_of_law(repo, campaign_id: str, law: str) -> dict[str, dict]:
         held = int((count or {})["c"] or 0) if count else 0
     else:
         held = int(basis.get(str(law)) or 0)
-    key = (str(getattr(repo, "db_target", "") or id(repo)), str(campaign_id), str(law))
+    key = (_target(repo), str(campaign_id), str(law))
     kept = _PROBES_FROM.get(key)
     if kept is not None and kept[0] == held:
         return kept[1]
@@ -87,4 +109,5 @@ def filled_starts(repo, campaign_id: str, law: str, chains: dict) -> bool:
     return True
 
 
-__all__ = ["CONTRACT", "FILLED", "claim_of", "filled_starts", "merged_probes", "probes_from", "probes_of_law"]
+__all__ = ["CONTRACT", "FILLED", "claim_of", "filled_starts", "kept_of", "merged_probes", "probes_from", "probes_of_law",
+           "restore"]

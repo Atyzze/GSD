@@ -48,7 +48,7 @@ An estimator whose reading means something only once checked against graphs whos
 | the four probes along the run | the four probes read at the checks before the last, while their cost stays within a quarter of the run's work, with the stretches where they agree | `graph_scale_dynamics/observability/along.py::along_of`, `graph_scale_dynamics/observability/along.py::agree` | `along`, `multiplier`, `sweeps` | none | undirected only |  | built, 995 |
 | q_alpha, q_decay | a continuous-time quantum walk on the largest component from four starts: the exponent of its mean squared distance and of its return probability | `graph_scale_dynamics/probes/quantum_walk.py::GROUP`, `graph_scale_dynamics/probes/quantum_walk.py::CHANNELS` |  | none | undirected only | `quantum_walk.py::measure`: `channels.q_alpha`, `channels.q_decay` | built |
 
-## Experiments (8)
+## Experiments (9)
 
 A measurement that runs the law again under conditions it sets, read with metrics and probes.
 
@@ -61,6 +61,7 @@ A measurement that runs the law again under conditions it sets, read with metric
 | healing screen | every zone's central law at all six lattices, whole and damaged 1 in 256 and 1 in 16, at 4,096, 250 sweeps, three seeds | `graph_scale_dynamics/research/healing_screen.py::run_law`, `graph_scale_dynamics/research/healing_screen.py::judged` |  | none | undirected only |  | built, 940 |
 | healing, longer and larger | the pairs that cleared, at larger sizes and to ten times the sweeps | `graph_scale_dynamics/research/healing_longer.py::judged` |  | none | undirected only |  | built, 941 |
 | healing of the law's own space | a law's own end state and a damaged copy of it (scattered: 1 in 256 or 1 in 16 of its edges rewired; local: the edges inside a ball holding 1 in 256 or 1 in 16 of the nodes taken out) each run on by the law on the same seed's streams, 250 sweeps and on to 2,500; ten readouts (the probes and the half-volume radius at the long arm's end, from 1057) against the undamaged run in units of the two runs' pooled seed spread, the largest over the readouts read; the operator's five words (restores, eases, frozen, spreads, collapses) per law, start, size and damage, and by which length it restored. Recorded, no vote | `graph_scale_dynamics/research/own_space_healing.py::run_start`, `graph_scale_dynamics/research/own_space_healing.py::word_of`, `graph_scale_dynamics/research/own_space_healing.py::damaged`, `graph_scale_dynamics/research/own_space_healing.py::price`, `graph_scale_dynamics/research/own_space_screen.py::run`, `graph_scale_dynamics/research/own_space_screen.py::shares` |  | none | needs a directed version |  | built, 1054 |
+| healing of the law's own space, ten times longer | the healing of the law's own space run on from 2,500 sweeps to 25,000 on the same seed's streams, the probes read at 2,500 and at 25,000, at 1,024 and 4,096 on three seeds of each central law: whether a start that eases at 2,500 restores given ten times longer, so that a share restoring that falls with N is told apart as slower or as stopped; the operator's five words per law, start, size, damage and length. Recorded, no vote | `graph_scale_dynamics/research/own_space_healing.py::run_start`, `graph_scale_dynamics/research/own_space_healing.py::continued`, `graph_scale_dynamics/research/own_space_screen.py::of_longer_envelope`, `graph_scale_dynamics/research/own_space_screen.py::longer_summary_of` |  | none | needs a directed version |  | built, 1085 |
 | replay with dense recording | a finished chain replayed to the bit, every metric read often and the probes on a schedule chosen knowing where the run ends |  |  | none | carries over unchanged |  | proposed |
 
 ## What every class's central law must hold
@@ -70,6 +71,7 @@ What every class's central law must hold (1058, the operator, 2026-12-11 17:49):
 | Name | Sizes | Seeds | Version | From |
 | --- | --- | --- | --- | --- |
 | healing of the law's own space | 1,024, 4,096, 16,384 | 6 | `gsd-own-space-healing-1+own_space_healing_criterion_3` | every start whose end state the law made (an accepted move) and certified, its final graph from the graph archive, or its run again to the bit where the archive does not hold it |
+| healing of the law's own space, ten times longer | 1,024, 4,096 | 3 | `gsd-own-space-healing-1+own_space_healing_criterion_3+25000` | every start whose end state the law made (an accepted move) and certified, its final graph from the graph archive, or its run again to the bit where the archive does not hold it |
 
 ## How each entry stands to a dex's records
 
@@ -114,9 +116,10 @@ How an entry stands to a dex's records (1070, the operator, 2026-12-12 10:24: "G
 | healing screen | not of a dex record |  |  | an experiment of its own laws, outside the dex |
 | healing, longer and larger | not of a dex record |  |  | an experiment of its own laws, outside the dex |
 | healing of the law's own space | of central laws | `gsd-own-space-healing-1+own_space_healing_criterion_3` | 6 |  |
+| healing of the law's own space, ten times longer | of central laws | `gsd-own-space-healing-1+own_space_healing_criterion_3+25000` | 3 |  |
 | replay with dense recording | not of a dex record |  |  | proposed, not built |
 
-The Dex page's steps, drawn from this file: import → re-run → classify → bounds → push → heal → dex written.
+The Dex page's steps, drawn from this file: import → re-run → classify → bounds → push → heal → heal longer.
 
 ## The rules that read the register
 

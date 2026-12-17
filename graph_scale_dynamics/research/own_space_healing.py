@@ -14,8 +14,9 @@ THIRD_CRITERION = "own_space_healing_criterion_3.json"
 VERSION = f"{CONTRACT}+{CRITERION.removesuffix('.json')}"
 SCATTERED, LOCAL, NONE = "scattered", "local", "none"
 DAMAGES = ((SCATTERED, 256), (SCATTERED, 16), (LOCAL, 256), (LOCAL, 16))
-SWEEPS, LONG = 250, 2500
+SWEEPS, LONG, LONGEST = 250, 2500, 25000
 LENGTHS = (SWEEPS, LONG)
+THREE = (SWEEPS, LONG, LONGEST)
 BAND = 2.0
 AT_START = "at_start"
 OWN = "own"
@@ -97,16 +98,18 @@ def readouts(n: int, edges, seed: int, name: str, *, probes: bool = True) -> dic
     return out
 
 
-def continued(spec: dict, n: int, seed: int, edges, *, simulate, label: str) -> dict:
+def continued(spec: dict, n: int, seed: int, edges, *, simulate, label: str, lengths=LENGTHS) -> dict:
     law = S.law_at(spec, SWEEPS)
     start = {"name": OWN, "family": f"own_space_{label}", "edges": _pairs(edges)}
     limits = dict(S.job_limits(int(n)), work_rooms={S.EMPTY: 0})
     began = time.monotonic()
-    short = simulate(law, int(n), int(seed), given_start=start, **limits)
-    held = short["sampling_checkpoint"]
-    longer = simulate(law, int(n), int(seed), given_start=start, resume_checkpoint=held, target_sweeps=LONG, **limits)
+    runs = [(SWEEPS, simulate(law, int(n), int(seed), given_start=start, **limits))]
+    for length in lengths[1:]:
+        runs.append((int(length), simulate(law, int(n), int(seed), given_start=start,
+                                           resume_checkpoint=runs[-1][1]["sampling_checkpoint"],
+                                           target_sweeps=int(length), **limits)))
     out = {"seconds": round(time.monotonic() - began, 3)}
-    for length, ran in ((SWEEPS, short), (LONG, longer)):
+    for length, ran in runs:
         block = next(b for b in ran["sampling_checkpoint"]["chains"] if b["start"] == S.GIVEN)
         out[length] = {"edges": _pairs(block["edge_list"]), "energy": float(block["energy"]),
                        "moves": ((block.get("accounting") or {}).get("parts") or {}).get("moves"),
@@ -115,28 +118,30 @@ def continued(spec: dict, n: int, seed: int, edges, *, simulate, label: str) -> 
 
 
 def run_start(spec: dict, n: int, seed: int, start: str, edges, *, simulate, engine: str | None = None,
-              damages=DAMAGES, read=readouts, probes_at: int | None = None) -> dict:
+              damages=DAMAGES, read=readouts, probes_at=None, lengths=LENGTHS) -> dict:
     began = time.monotonic()
     own = _pairs(edges)
+    probed = None if probes_at is None else {probes_at} if isinstance(probes_at, (int, str)) else set(probes_at)
 
     def reading(graph, at):
-        if probes_at is None or at == probes_at:
+        if probed is None or at in probed:
             return read(n, graph, seed, OWN)
         return read(n, graph, seed, OWN, probes=False)
 
-    whole = continued(spec, n, seed, own, simulate=simulate, label=f"{start}_whole")
+    whole = continued(spec, n, seed, own, simulate=simulate, label=f"{start}_whole", lengths=lengths)
     record = {"contract": CONTRACT, "start": start, "n": int(n), "seed": int(seed), "engine": engine,
               "edges": len(own), "probes_at": probes_at, "whole": {AT_START: reading(own, AT_START)}, "damages": {}}
-    for length in LENGTHS:
+    for length in lengths:
         record["whole"][str(length)] = reading(whole[length]["edges"], length)
     for kind, one_in in damages:
         hurt = damaged(own, n, kind, one_in, seed, start)
-        ran = continued(spec, n, seed, hurt["edges"], simulate=simulate, label=f"{start}_{damage_name(kind, one_in)}")
+        ran = continued(spec, n, seed, hurt["edges"], simulate=simulate, label=f"{start}_{damage_name(kind, one_in)}",
+                        lengths=lengths)
         put = set(hurt["edges"])
         found = {"kind": kind, "one_in": int(one_in), "removed": len(hurt["removed"]), "added": len(hurt["added"]),
                  "radius": hurt.get("radius"), "ball": hurt.get("ball"), AT_START: reading(hurt["edges"], AT_START),
                  "unchanged": {}, "seconds": ran["seconds"]}
-        for length in LENGTHS:
+        for length in lengths:
             found[str(length)] = reading(ran[length]["edges"], length)
             found["unchanged"][str(length)] = set(ran[length]["edges"]) == put
         record["damages"][damage_name(kind, one_in)] = found
@@ -226,11 +231,11 @@ def word_of(records: list[dict], damage: str, length: int) -> dict:
             "distances": {k: {part: round(min(v, 1e9), 4) for part, v in d.items()} for k, d in distances.items()}}
 
 
-def words(records: list[dict], damages=DAMAGES) -> list[dict]:
+def words(records: list[dict], damages=DAMAGES, lengths=LENGTHS) -> list[dict]:
     out = []
     for kind, one_in in damages:
         name = damage_name(kind, one_in)
-        cells = [word_of(records, name, length) for length in LENGTHS]
+        cells = [word_of(records, name, length) for length in lengths]
         recovered = next((cell["length"] for cell in cells if cell["word"] == RESTORES), None)
         out.extend(dict(cell, recovered_by=recovered) for cell in cells)
     return out
@@ -362,7 +367,7 @@ def price(rows: list[dict], *, sizes=(4096, 16384), seeds: int = 3, read_seconds
             "lengths": list(LENGTHS), "probes_at": probes_at}
 
 
-__all__ = ["AT_START", "BAND", "COLLAPSES", "CONTRACT", "CRITERION", "DAMAGES", "FIRST_CRITERION", "SECOND_CRITERION",
+__all__ = ["LONGEST", "THREE", "AT_START", "BAND", "COLLAPSES", "CONTRACT", "CRITERION", "DAMAGES", "FIRST_CRITERION", "SECOND_CRITERION",
            "THIRD_CRITERION", "VERSION", "EASES", "FROZEN", "LENGTHS", "LOCAL",
            "LONG", "NONE", "OWN", "READOUTS", "RESTORES", "SCATTERED", "SPREADS", "SWEEPS", "WORDS", "continued",
            "damage_name", "damaged", "gas", "graph_of", "holed", "judged", "known_answers", "law_of", "laws_to_price",

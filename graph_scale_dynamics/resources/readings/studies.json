@@ -208,6 +208,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_193_criterion.json",
    "laws": 10000,
    "status": "designed at 1066 from 192's bundle (23:40:06Z) and dex 192, its criterion committed before any start; starts when the operator says, in a folder of its own, 192 then stopped"
+  },
+  {
+   "id": "194",
+   "notes": "the classes' finite-size study, committed at 1086: no blind draw (law_budget 0) and no edge map (focus_plan.search.edges false); dex 193 in the import folder at the start, every law of it read again under the floor by its order to N=65,536; each class's central law pushed to 65,536, the 35 whose class reads a line or another on some start to 262,144; the healing at three lengths; read by tools/study_194_reading.py, C1 to C5",
+   "design": "graph_scale_dynamics/resources/readings/study_194_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_194_criterion.json",
+   "laws": 0,
+   "status": "designed at 1086 from 193's dex of 2026-12-15T09:20:58Z and its record, its criterion committed before any start; started in the sandbox at 1088; starts on the host when the operator says, once 193 has run its push list and heal step"
   }
  ]
 }

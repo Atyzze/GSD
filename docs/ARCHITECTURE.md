@@ -737,7 +737,12 @@ records (`dex`: `of every reading`, `of central laws` with its `step`, or `not o
 record with its version and requirement (`measurement_register.dex_gaps` holds that an entry a dex carries a value of
 is never said outside it); the Dex page's steps are `measurement_register.steps`, the entries of central laws placed
 after push, and a central job's stage carries its requirement and version (`central_work.enqueue`,
-`gsd-central-work-2`), so two requirements on one seed are two jobs.
+`gsd-central-work-2`), so two requirements on one seed are two jobs. **Since 1082** (`gsd-central-work-3`) a size
+where a central law ran fewer seeds than the entry asks waits (`SHORT`), each law that waits is put once on the push
+list to the entry's largest size (`push_owed`, `HEAL_BY`, a central law there by `push_ladder.central_laws`), as is a
+law the last dex holds back (`HELD_BACK_BY`); a replay that failed for good, a heal push that ended short and a law
+no campaign holds are named (`FAILED`, `ENDED_SHORT`, `NOT_HERE`) and settle the law (`settled_laws`), so the strip's
+heal step ends.
 
 - **The store** (`artifact_store/central_store.py`, `gsd-central-store-1`), the blob root's sibling `central/`: one
   file a requirement, version, law, size and seed, written once (a part file hard-linked into place), holding the
@@ -894,7 +899,10 @@ count, and `per_start`), and nothing when its seeds were not recorded; a reading
 dex read in passes them on. The law page's dex tab (`dex_law.of_law`, `gsd-dex-law-2`, `starts_to_n`; `candidate.html`,
 `dexChart`, `dexStartTables`) draws a line a start, this folder solid and the dex dashed, at each size the reading
 with the most seeds, the chain from empty from its own fields where no start is kept, to the deepest size the dex
-holds. The Top page's links open it there (`?tab=dex`).
+holds. The Top page's links open it there (`?tab=dex`). **Since 1081 the page has no dex tab**: the dex's readings this
+folder did not run are dotted lines among the chains over N, where its own are solid (`tcDexLines`, `tcAcross`), their
+tables folded under the plots (`dexFold`, `#lawDex`); `?tab=dex` opens the chains with that fold open. A law never run
+here keeps the dex's own view (`dexOnlyView`).
 
 **No law is named by a hash.** `register.hashed_only` is a law whose every code is a campaign and a hash (a law
 whose origin campaign gave it no graph number); `dex.own_part` gives it the code this folder gave it where it ran it,
@@ -1218,8 +1226,14 @@ every such failure for good, so a bundle shows one that came and went. A part th
 database being away is not a part's failure and passes through to the controller. A zone that ends is saved at
 once (`_checkpoint`), before the next is chosen. A search that fails on every step for the plan's `wait_hours` is
 ended as unconfirmed with the reason (`_end_failing`); a zone or a law that cannot be started in three tries is
-passed over (`dex_check.not_begun`, or `skipped` with its reason). Outside the parts (the depth's renewal, the
-ranking, the contenders, `zone_first`) a failure is the whole step's, as before. The parts failing are also kept
+passed over (`dex_check.not_begun`, or `skipped` with its reason). **Since 1081 each law of the push is a part too**
+(`push_ladder._stepped`, `the push of <label>`): until then one law's error in the push's ladder was the whole
+step's, and on 2026-12-14 16:48 a KeyError there failed 193's every step, the fleet idle from the blind draw's last
+law at 04:48 the next morning. A law whose push fails three times is ended as failed with the error (`_let_go`), the
+next law leads, and the folder's own push leaves it standing; the operator's push asks for it again. **A size short of
+the design's six** (`push_ladder.owed`) is owed the design's seeds it has not run there, its own and those kept in
+another campaign counted, never the seeds it ran again and never a seventh for one that failed. Outside the parts (the
+depth's renewal, the ranking, the contenders, `zone_first`) a failure is the whole step's, as before. The parts failing are also kept
 in the flag `study_focus_parts_failing`, which the overview reads for the alert `FOCUS_STEP_FAILING`
 (`lifecycle_recovery.focus_failing_alerts`, drawn above every other alert on Home); a bundle's `focus.json`
 carries `failing`, `failed_before`, `parts_failing` and `parts_failed`.
@@ -1415,7 +1429,9 @@ active and with workers, its law not in an end state, its next attempt due, and 
 192 gave 42,326 blind slots back in eight hours, a median 2.8 s after each began, the freed worker taking the blind
 draw again each time (`docs/build_notes/BUILD1065_NOTES.md`).
 **Since 1068 the operator's push makes room as a press does** (`pressed.pushed_waiting`, `modes.pressed_push`,
-`gsd-pressed-2`, `gsd-fleet-mode-4`; the operator, 2026-12-12 10:24). While the law first on the push list is one the
+`gsd-pressed-3`, `gsd-fleet-mode-4`; the operator, 2026-12-12 10:24). **Since 1081 a central law's reading keeps its
+slot against the mode** (`pressed.one_unit`: a job asked by `central_work.BY`): its replay is one unit of work that
+starts over when it is cut, so the mode's yield leaves it running, and a press takes its slot last. While the law first on the push list is one the
 operator pushed (its list entry `by` the operator), the mode carries `pressed`: the law and how many of its seeds fit
 at once (`at_once`, kept on the push's `depth_now` when its ladder queues a rung, the plan's count by memory, three at
 most). Its queued seeds in the push's campaign, three seconds old and as many as fit beside its running ones, are
@@ -1459,7 +1475,7 @@ While a dex is checked its laws run only to the level it is verified at (`dex_ch
 `dex_verifying_to`, `work_groups.verifying`); since 908 the bound is lifted once every chain is compared, for the
 claims below.
 
-**Every claim says where it can be read again** (908, 909, `operations/dex_claims.py`, `gsd-dex-claims-2`). A law's score
+**Every claim says where it can be read again** (908, 909, `operations/dex_claims.py`, `gsd-dex-claims-3`). A law's score
 is a claim about the sizes it was read at, and the score's first pair is 4,096 and 16,384 (`law_score.pairs`), so a dex
 read to 4,096 can confirm every chain and reproduce no score. `dex.merge` gives every law its `claim`
 (`dex_claims.claim_of`): `n`, the smallest size a score above zero was recorded at under the dex's science, the
@@ -1955,10 +1971,16 @@ settings, and only `tools/early_gate.py` reads them, against `study_193_dex_gate
 `gate_rows` gives the laws a key holds and those its let-through runs on, `held_rows` its first part; `twin_patterns`
 and `kept_stays_kept` count a key's patterns and a dex's kept lattices, and `dex_verdicts` reads the second
 commitment's kinds (`count`, `none_grew`, `paper` with `otherwise_at_most_laws`, `kept_stays_kept`) beside the first's.
-**A start's time over N** (1079, `operations/start_costs.py`, `gsd-start-costs-2`): each start's median seconds a
-seed by size, a line through their logarithms from 1,024 pricing every size of the ladder (`trend`, `along`), and the
-rest of the machine's CPU while each size's seeds ran (`load_of`, from `resource_telemetry`); drawn on the law's
-page (`candidate.html`, `startTrendBlock`). **What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign
+**A start's time over N** (1079, `operations/start_costs.py`, `gsd-start-costs-3` since 1081): each start's median
+seconds a seed by size, a seed run more than once counted once with its seconds summed (`one_a_seed`), a chain with no
+time recorded said so (`untimed`), and a line through their logarithms from 1,024 pricing every size of the ladder
+(`trend`, `along`). **Since 1081 the law's page draws one table** (`candidate.html`, `#sizeTable`): a row a size, the
+whole seed's time, memory, seeds, progress and push, then a cell a start (`startCell`: its time a seed, the memory it
+would hold alone, its own seeds as bars, a press for more of them), the trend its last row; under it the time and the
+memory over N as two charts (`sizesCharts`). The machine's other load is no longer read (`load_of` removed).
+**A dex write keeps what it read** (1081, `operations/dex_kept.py`, `gsd-dex-kept-1`): each law's probes' first sizes,
+each run's evidence rows and each job's seconds, in `var/dex_kept/kept.json.gz` under the build and the science, so the
+next write reads only what changed (`dex.kept_by_the_last_write`; the manifest's `took.kept` says how much it spared). **What a choice saves** (1078, `research/range_edges.py`): a study's hours split by the part of the focus a campaign
 serves and by size, and each choice about the edge search priced against all of them; read by
 `tools/range_edges_reading.py`, acting nowhere. **The floor by its order** (1077): `repo_jobs.SMALLER_SIZES_ENDED` is a clause of every claim, so a job whose design
 arms the floor from N is not taken while a job of its law, kind and campaign at a size from N up to its own is queued
@@ -2063,7 +2085,8 @@ folder's wall time over the record's at that size, from five laws on, else one),
 own median, then to a guess it marks. Since 1075 the phases are named as the Dex page's steps (import, re-run,
 classify, bounds, push; their keys `read`, `verify`, `class`, `zone`, `push` kept), and `operations/dex_strip.py` draws
 them with a step for each register entry of central laws (`central_work.held_laws`, what each tick finds held) and
-dex written into one strip (`/api/focus`'s `strip`). Since 929 `dex_groups.timeline` gives the Dex page five phases, every one from
+dex written into one strip (`/api/focus`'s `strip`; since 1081, `gsd-dex-strip-2`, the strip ends at the last register
+entry: a dex written is no step of the progress, and the page says when the last was written beside its button). Since 929 `dex_groups.timeline` gives the Dex page five phases, every one from
 the first minute, in order (`PHASES`): **read in** (every law of the dex taken, with the mode and how many are
 trusted as recorded, to run here and cannot run here), **verify** (the laws run here again and judged, from the
 check's start to the last of them; a law trusted as recorded is not run and not counted as verified; a law the

@@ -809,6 +809,49 @@ dex 187, is the base a study started on 991 or later is read against).
 
     python3 tools/study_record.py <dex.json | dex folder | dex .tar.zst> --study <id> [--write] [--against <record.json>]
 
+## tools/blind_census.py
+
+The blind draw of a study bundle counted (`research/blind_census.py`, contract `gsd-blind-census-1`): its blind laws
+by regime, how far each was read (its largest size), how many score and in which band, the chain each scorer scores
+best on and the dimension a twin reads where a twin scores. Read from the bundle's `tables/laws.ndjson.gz` and the
+blind campaigns its `study.json` names; nothing is run again. 193's, from its bundle of 2026-12-15 09:26Z, is
+committed as `study_193_blind_census.json`.
+
+    python3 tools/blind_census.py <bundle folder | bundle .tar.zst> [--json <file>]
+
+## tools/low_n_reading.py
+
+What a start's reading at N says of the same law and start at 4N (`research/low_n.py`, contract `gsd-low-n-1`): for N
+of 1,024, 4,096 and 16,384, whether a start no probe reads stays so (twins and lattices apart), and whether each
+probe read at both sizes reads within 0.1. `freeze` grows the rules on the readings a dex imported from other studies
+and, with `--write`, writes `low_n_criterion_1.json` into the tree; `read` judges the frozen rules on the readings run
+in the dex's own folder, each rule holding where it has no exception there, its exceptions counted and named, and the
+hours its dark starts' chains took at 4N said. 193's reading is committed as `study_193_low_n_reading.json`.
+
+    python3 tools/low_n_reading.py freeze <dex folder | dex .tar.zst> [--write]
+    python3 tools/low_n_reading.py read <dex folder | dex .tar.zst> [--criterion <file>] [--json <file>]
+
+## tools/healing_scaling.py
+
+The healing in a dex's central section read as a finite-size reading (`research/healing_scaling.py`, contract
+`gsd-healing-scaling-1`): each cell (a central law, a size, a start and a damage that took an edge out) by its word at
+each length; the share of each word by size and length; cells matched across sizes; the restoring share by the word
+the start holds in its law's class; and, once the healing ten times longer is read, each class said as slower,
+stopped or open by the counts of its cells that ease at 2,500 sweeps and restore at 25,000. 193's, from its dex of
+2026-12-15 09:20Z, is committed as `study_193_healing_scaling.json`.
+
+    python3 tools/healing_scaling.py <dex folder | dex .tar.zst> [--json <file>]
+
+## tools/study_194_reading.py
+
+Study 194's five bars (`study_194_criterion.json`), from the readers already in the tree: C1 the classes unchanged
+against `study_193_record.json` (`research/study_record.py`), C2 the frozen rules of `low_n_criterion_1.json` on the
+study's own readings (`research/low_n.py`), C3 each class's healing slower, stopped or open
+(`research/healing_scaling.py`), C4 the floor by its order (`tools/study_193_reading.py`'s split), C5 the hours of the
+edge search and of a blind draw (`research/range_edges.py`). The dex gives C1 to C3, the bundle C4 and C5.
+
+    python3 tools/study_194_reading.py [--bundle <bundle folder | .tar.zst>] [--dex <dex folder | .tar.zst>] [--json <file>]
+
 ## tools/certificate_audit.py
 
 The certificate audited on known answers (`research/certificate_audit.py`, `research/certificate_judged.py`,

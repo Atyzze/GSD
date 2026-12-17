@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-pressed-2"
+CONTRACT = "gsd-pressed-3"
 BY = "more seeds, on the operator's press"
 MARK = "on the operator's press"
 MAY_PAUSE = "may pause the push"
@@ -19,7 +19,9 @@ SAID = ("a seed the operator presses for runs before any other: the first free w
         "way: "
         "the blind ladder runs on every worker the zone leaves free, and gives its newest runs back, seeds saved, when "
         "a zone's run waits and no worker is free; a run its zone set behind, of a law it left, is no zone's run: it "
-        "waits after the blind draw and takes no slot from it")
+        "waits after the blind draw and takes no slot from it. A reading of a class's central law keeps its slot "
+        "against the mode: its replay and what is read on its end state are one unit of work, nothing of it saved "
+        "when it stops, so it gives its slot only to a seed the operator pressed for, and then after every other run")
 PRESSED_SQL = f"requested_by LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 NOT_PRESSED_SQL = f"COALESCE(requested_by,'') NOT LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 
@@ -110,6 +112,11 @@ def free_workers(repo, busy: int) -> int:
     return max(0, push_ladder.workers(repo) - int(busy))
 
 
+def one_unit(job: dict | None) -> bool:
+    from graph_scale_dynamics.operations.central_work import BY as CENTRAL_READINGS
+    return str((job or {}).get("requested_by") or "") == CENTRAL_READINGS
+
+
 def makes_room(repo, *, may_pause_the_push: bool = False) -> list[dict]:
     from graph_scale_dynamics.domain.model import MODE_YIELD_REASON
     from graph_scale_dynamics.operations import modes
@@ -130,10 +137,12 @@ def makes_room(repo, *, may_pause_the_push: bool = False) -> list[dict]:
 
     youngest = sorted((row for row in now if not is_pressed(row) and (pause_push or not pushed(row))),
                       key=lambda row: str(row.get("started") or ""), reverse=True)
-    gives = [dict(row, reason=YIELD_REASON) for row in sorted(youngest, key=pushed)[:max(0, len(asked) - free)]]
+    last = sorted(youngest, key=lambda row: 2 if pushed(row) else 1 if one_unit(row) else 0)
+    gives = [dict(row, reason=YIELD_REASON) for row in last[:max(0, len(asked) - free)]]
     given = {str(row["job_id"]) for row in gives}
     ahead = set(first) | {str(campaign)}
-    after = [row for row in youngest if str(row["job_id"]) not in given and str(row["campaign_id"]) not in ahead]
+    after = [row for row in youngest if str(row["job_id"]) not in given and str(row["campaign_id"]) not in ahead
+             and not one_unit(row)]
     need = len(owed) - max(0, free - len(asked))
     return gives + [dict(row, reason=MODE_YIELD_REASON) for row in after[:max(0, need)]]
 
@@ -160,5 +169,6 @@ def blocked_by_the_push(repo) -> dict | None:
 
 
 __all__ = ["BY", "CONTRACT", "MARK", "MAY_PAUSE", "SAID", "WAIT_SECONDS", "YIELD_REASON", "blocked_by_the_push", "claim",
-           "first_pushed", "free_workers", "is_pressed", "makes_room", "pushed_waiting", "room_reason", "running",
+           "first_pushed", "free_workers", "is_pressed", "makes_room", "one_unit", "pushed_waiting", "room_reason",
+           "running",
            "waiting"]

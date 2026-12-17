@@ -323,16 +323,57 @@ def summed_seconds(raw) -> dict:
             if isinstance(value, (int, float)) and not isinstance(value, bool)}
 
 
-def chain_seconds(chain: dict, summed: dict):
-    if chain.get("skipped"):
+OWN_SECONDS = "own_seconds"
+
+
+def evidence_rows(compact: dict, n: int, weights: dict | None) -> list[dict]:
+    verdict = dict(seed_verdict(compact), **floor_of(compact.get("rung_terminal")))
+    found = []
+    for chain in compact.get("chains") or []:
+        final = chain.get("final") if isinstance(chain.get("final"), dict) else {}
+        found.append({**verdict, **chain_verdict(compact, chain.get("start")),
+                      "refused_alone": start_refused(compact, chain.get("start")),
+                      "along": along_of_chain(compact, chain.get("start")),
+                      "course": course_of_chain(compact, chain.get("start")),
+                      "chain": chain.get("start"), "init": chain.get("init"),
+                      "ran": not chain.get("skipped"), "ended_at_cap": CL.ended_at_cap(chain),
+                      "termination": _termination(chain.get("termination")),
+                      "final_edges": final.get("edge_count"),
+                      "final_mean_degree": _degree(final.get("edge_count"), n),
+                      "peak_edges": final.get("peak_edge_count"),
+                      "peak_mean_degree": _degree(final.get("peak_edge_count"), n),
+                      "max_degree": final.get("max_degree"), **chain_work(chain, weights),
+                      OWN_SECONDS: chain.get("seconds") if isinstance(chain.get("seconds"), (int, float)) else None})
+    return found
+
+
+def seconds_of(row: dict, summed: dict):
+    if not row.get("ran"):
         return None
-    total = summed.get(str(chain.get("start")))
-    if total is not None:
-        return round(total, 3)
-    return chain.get("seconds") if isinstance(chain.get("seconds"), (int, float)) else None
+    total = summed.get(str(row.get("chain")))
+    return round(total, 3) if total is not None else row.get(OWN_SECONDS)
 
 
-def chain_rows(repo, campaign_ids, store, laws=None):
+LATEST_MEASUREMENT = "FROM measurements m WHERE m.input_artifact=j.result_artifact ORDER BY m.created_utc DESC LIMIT 1"
+SECONDS_SQL = f"(SELECT m.metrics_json::jsonb #>> '{{chain_mixing,chain_seconds}}' {LATEST_MEASUREMENT})"
+MEASURED_SQL = f"(SELECT m.analysis_id || '@' || m.created_utc {LATEST_MEASUREMENT})"
+
+
+def kept_seconds(repo, rows, kept) -> dict[str, object]:
+    owed = [str(row["job_id"]) for row in rows
+            if row["measured"] is not None and not kept.has_seconds(str(row["job_id"]), str(row["measured"]))]
+    if owed:
+        read = {str(found["job_id"]): found["chain_seconds"] for found in repo.conn.execute(
+            f"SELECT j.job_id, {SECONDS_SQL} AS chain_seconds FROM jobs j WHERE j.job_id IN "
+            f"({','.join('?' for _ in owed)})", tuple(owed)).fetchall()}
+        for row in rows:
+            if str(row["job_id"]) in read:
+                kept.keep_seconds(str(row["job_id"]), str(row["measured"]), read[str(row["job_id"])])
+    return {str(row["job_id"]): kept.seconds_of(str(row["job_id"]), str(row["measured"]))
+            for row in rows if row["measured"] is not None}
+
+
+def chain_rows(repo, campaign_ids, store, laws=None, kept=None):
     from graph_scale_dynamics.artifact_store.retention import COMPACT_SCHEMAS
     from graph_scale_dynamics.domain.model import INTERRUPTED_ATTEMPT_CLASSES
     interrupted = ",".join(f"'{name}'" for name in INTERRUPTED_ATTEMPT_CLASSES)
@@ -351,24 +392,29 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                 "(SELECT COALESCE(a.peak_pss_bytes,a.peak_uss_bytes,a.peak_rss_bytes) FROM attempts a "
                 f"WHERE a.job_id=j.job_id AND a.wall_seconds IS NOT NULL AND (a.error_class IS NULL OR a.error_class "
                 f"NOT IN ({interrupted})) ORDER BY a.finished_utc DESC LIMIT 1) AS memory,"
-                "(SELECT m.metrics_json::jsonb #>> '{chain_mixing,chain_seconds}' FROM measurements m "
-                "WHERE m.input_artifact=j.result_artifact ORDER BY m.created_utc DESC LIMIT 1) AS chain_seconds "
+                + (f"{SECONDS_SQL} AS chain_seconds " if kept is None else f"{MEASURED_SQL} AS measured ") +
                 "FROM jobs j LEFT JOIN artifact_retention ar ON ar.artifact_hash=j.result_artifact "
                 "WHERE j.campaign_id=? AND j.kind='simulate' AND j.status='done' AND j.job_id>? " + among +
                 "ORDER BY j.job_id LIMIT ?", (cid, after, *(only or ()), PAGE)).fetchall()
             if not rows:
                 break
+            seconds = None if kept is None else kept_seconds(repo, rows, kept)
             for row in rows:
                 n = int(row["n"])
                 job = {"campaign_id": cid, "candidate_id": str(row["candidate_id"]), "job_id": str(row["job_id"]),
                        "n": n, "seed": row["seed"], "replicate": row["replicate"],
                        "sweeps_multiplier": row["multiplier"], "audit": bool(row["audit"]),
                        "seed_peak_memory_bytes": row["memory"], "recorded_utc": row["done_utc"]}
-                summed = summed_seconds(dict(row).get("chain_seconds"))
-                compact, why = None, None
-                if not row["compact_artifact"]:
+                summed = summed_seconds(dict(row).get("chain_seconds") if seconds is None
+                                        else seconds.get(str(row["job_id"])))
+                artifact = (f"{row['compact_artifact']}|{json.dumps(weights, sort_keys=True)}"
+                            if row["compact_artifact"] else None)
+                found = None if kept is None else kept.evidence_of(job["job_id"], artifact)
+                why = None
+                if found is None and not row["compact_artifact"]:
                     why = "no compact evidence is recorded for this run"
-                else:
+                elif found is None:
+                    compact = None
                     try:
                         compact = store.get_json(str(row["compact_artifact"]), verify=True)
                     except (OSError, ValueError) as exc:
@@ -376,26 +422,16 @@ def chain_rows(repo, campaign_ids, store, laws=None):
                     if compact is not None and (str(compact.get("schema")) not in COMPACT_SCHEMAS
                                                 or int(compact.get("n", -1)) != n):
                         compact, why = None, "its compact evidence is not this run's"
-                if compact is None:
+                    if compact is not None:
+                        found = evidence_rows(compact, n, weights)
+                        if kept is not None:
+                            kept.keep_evidence(job["job_id"], artifact, found)
+                if found is None:
                     yield {**{key: None for key in CHAIN_FIELDS}, **job, "evidence": why}
                     continue
-                verdict = dict(seed_verdict(compact), **floor_of(compact.get("rung_terminal")))
-                for chain in compact.get("chains") or []:
-                    final = chain.get("final") if isinstance(chain.get("final"), dict) else {}
-                    yield {**job, **verdict, **chain_verdict(compact, chain.get("start")),
-                           "refused_alone": start_refused(compact, chain.get("start")),
-                           "along": along_of_chain(compact, chain.get("start")),
-                           "course": course_of_chain(compact, chain.get("start")),
-                           "chain": chain.get("start"), "init": chain.get("init"),
-                           "ran": not chain.get("skipped"), "ended_at_cap": CL.ended_at_cap(chain),
-                           "termination": _termination(chain.get("termination")),
-                           "final_edges": final.get("edge_count"),
-                           "final_mean_degree": _degree(final.get("edge_count"), n),
-                           "peak_edges": final.get("peak_edge_count"),
-                           "peak_mean_degree": _degree(final.get("peak_edge_count"), n),
-                           "max_degree": final.get("max_degree"), **chain_work(chain, weights),
-                           "seconds": chain_seconds(chain, summed),
-                           "evidence": "compact"}
+                for held in found:
+                    yield {**job, **{key: value for key, value in held.items() if key != OWN_SECONDS},
+                           "seconds": seconds_of(held, summed), "evidence": "compact"}
             after = str(rows[-1]["job_id"])
 
 

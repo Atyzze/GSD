@@ -37,6 +37,27 @@ And:
 * Do not report agreement where nothing was compared (929), or a limit passed without reading the limit the record
   was held to (929).
 
+## From 1081
+
+* **The one part of a step that is not tried apart is the part that stops the machine** (1081): 927 guarded each
+  zone's search, the push's ladder stayed outside, and a missing key in it failed 193's every step for seventeen
+  hours, the fleet idle once the blind draw's last law was read. Where a loop saves nothing until it passes, every
+  thing it loops over is tried apart, named when it fails and let go after a few tries.
+* **A page that says a thing has failed 931 times is read first** (1081): the Dex page said it, with the file and
+  the line; the request beside it was about a table's layout. The data in hand is read whole before the work asked.
+* **A fix that asks for the same thing again is no fix** (1081): the short size asked for the design's first three
+  seeds, which it had, so each step found it short again. What is owed is named by what is missing.
+* **A number read once is kept by what it was read from** (1081): a dex write read every law's probes and every
+  run's evidence again each time, 75 of its 99 seconds; kept under the artifact and the measurement they came from,
+  the next write reads only what is new.
+
+* **The gate reads every page of the build as the build stands** (1082, refused twice): the next build's page named
+  a tool the next build would make; a page names a tool only once it exists ("to be named" until then).
+* **Nothing else runs while the gate runs** (1082): a study started in the sandbox beside the release made two
+  timing tests of the calibration fail; alone they passed. Two cores are the gate's.
+* **A number that means "none" to a design can mean "no limit" to the code** (1088): 194's law budget of 0 drew 80
+  laws blind at its first start in the sandbox; starting the design once is what showed it.
+
 ## From the session of 1074 to 1080
 
 * **A bar is a count of exceptions or the operator's own number, never a guess** (1076; the operator, 2026-12-13

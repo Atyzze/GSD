@@ -91,7 +91,7 @@ def run(archive, entries: list[dict], accepted: dict[tuple, int], engine: str, *
 
 
 def of_envelope(envelope: dict, law: str, spec: dict, simulate, engine: str, *, name: str | None = None,
-                probes_at: int | None = H.LONG, damages=H.DAMAGES) -> list[dict]:
+                probes_at=H.LONG, damages=H.DAMAGES, lengths=H.LENGTHS) -> list[dict]:
     from graph_scale_dynamics.artifact_store.retention import kept_terminal
     from graph_scale_dynamics.domain import chain_list as CL
     from graph_scale_dynamics.reporting import study_tables as T
@@ -114,12 +114,18 @@ def of_envelope(envelope: dict, law: str, spec: dict, simulate, engine: str, *, 
             continue
         began = time.monotonic()
         record = H.run_start(spec, n, seed, chain["start"], edges[chain["start"]], simulate=simulate, engine=engine,
-                             damages=damages, probes_at=probes_at)
+                             damages=damages, probes_at=probes_at, lengths=lengths)
         out.append(dict(record, **said, wall=round(time.monotonic() - began, 3)))
     return out
 
 
-def words_of(records: list[dict], damages=H.DAMAGES) -> list[dict]:
+def of_longer_envelope(envelope: dict, law: str, spec: dict, simulate, engine: str, *,
+                       name: str | None = None) -> list[dict]:
+    return of_envelope(envelope, law, spec, simulate, engine, name=name, probes_at=(H.LONG, H.LONGEST),
+                       lengths=H.THREE)
+
+
+def words_of(records: list[dict], damages=H.DAMAGES, lengths=H.LENGTHS) -> list[dict]:
     groups: dict[tuple, list[dict]] = {}
     for record in records:
         if record.get("left"):
@@ -127,7 +133,7 @@ def words_of(records: list[dict], damages=H.DAMAGES) -> list[dict]:
         groups.setdefault((record["law"], int(record["n"]), record["start"]), []).append(record)
     out = []
     for (law, n, start), held in sorted(groups.items()):
-        for cell in H.words(held, damages):
+        for cell in H.words(held, damages, lengths):
             out.append(dict(cell, law=law, n=n, start=start))
     return out
 
@@ -135,20 +141,24 @@ def words_of(records: list[dict], damages=H.DAMAGES) -> list[dict]:
 KEPT = ("put", "worst", "absolute", "spread", "giant", "removed", "added")
 
 
-def summary_of(records: list[dict], damages=H.DAMAGES) -> list[dict]:
+def summary_of(records: list[dict], damages=H.DAMAGES, lengths=H.LENGTHS) -> list[dict]:
     out: dict[str, dict] = {}
-    for cell in words_of(records, damages):
+    for cell in words_of(records, damages, lengths):
         held = out.setdefault(str(cell["start"]), {"start": str(cell["start"]), "seeds": int(cell["seeds"]),
                                                     "words": {}, "end": {}, "kept": {}})
-        at = H.LENGTHS.index(int(cell["length"]))
+        at = tuple(lengths).index(int(cell["length"]))
         end = cell.get("end")
-        held["words"].setdefault(cell["damage"], [None] * len(H.LENGTHS))[at] = cell["word"]
-        held["end"].setdefault(cell["damage"], [None] * len(H.LENGTHS))[at] = (
+        held["words"].setdefault(cell["damage"], [None] * len(lengths))[at] = cell["word"]
+        held["end"].setdefault(cell["damage"], [None] * len(lengths))[at] = (
             None if end is None else float(f"{float(end):.3g}"))
-        held["kept"].setdefault(cell["damage"], [None] * len(H.LENGTHS))[at] = {
+        held["kept"].setdefault(cell["damage"], [None] * len(lengths))[at] = {
             key: cell.get(key) for key in KEPT if cell.get(key) is not None}
     left = sorted({(str(r["start"]), str(r["left"])) for r in records if r.get("left")})
     return list(out.values()) + [{"start": start, "left": why} for start, why in left if start not in out]
+
+
+def longer_summary_of(records: list[dict], damages=H.DAMAGES) -> list[dict]:
+    return summary_of(records, damages, H.THREE)
 
 
 def shares(words: list[dict], chosen: list[dict], length: int = H.LONG) -> list[dict]:
@@ -170,5 +180,5 @@ def shares(words: list[dict], chosen: list[dict], length: int = H.LONG) -> list[
     return out
 
 
-__all__ = ["CONTRACT", "KEPT", "MADE", "NOT_CERTIFIED", "NOT_KEPT", "NOT_MADE", "SAID", "SEEDS", "SIZE", "centres", "classed",
+__all__ = ["longer_summary_of", "of_longer_envelope", "CONTRACT", "KEPT", "MADE", "NOT_CERTIFIED", "NOT_KEPT", "NOT_MADE", "SAID", "SEEDS", "SIZE", "centres", "classed",
            "eligible", "moved", "of_envelope", "plan", "run", "shares", "summary_of", "words_of"]

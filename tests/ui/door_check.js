@@ -139,18 +139,33 @@ function dexLaw(id) {
     const ticks = await tab.evaluate(() => ({
       boxes: [...document.querySelectorAll('.tc-key input[data-start-tick]')].map((b) => `${b.getAttribute('data-start-tick')}:${b.checked}`),
       inControls: document.querySelectorAll('#lawControls input[data-start-tick]').length,
-      partial: (document.querySelector('.push-partial[data-partial="empty+random"]') || {}).textContent || '',
+      partial: [...document.querySelectorAll('#sizeTable td.size-start-cell[data-start="given"][data-n="16384"] .start-seed')].map((b) => `${b.getAttribute('data-seed')}:${b.getAttribute('title') || ''}`).join(' | '),
       curve: [...document.querySelectorAll('.start-curves[data-start="given"] .start-curve-partial td')].map((td) => td.textContent).join('|'),
       shown: [...document.querySelectorAll('.two-chains [data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length }));
     expect(ticks.boxes.length >= 2 && ticks.boxes.includes('given:true') && ticks.boxes.every((b) => b.endsWith(':true')) && ticks.inControls === 0,
       `987: a box a start in the chains' key, beside its colour and its <d>, none in the controls: ${ticks.boxes} | ${ticks.inControls}`);
-    const costs = await tab.evaluate(() => [...document.querySelectorAll('#startCosts tbody tr')].map((r) => [...r.querySelectorAll('td')].map((td) => td.textContent.trim()).join(' | ')));
-    const costsSaid = await tab.evaluate(() => ((document.querySelector('.start-costs-line .push-reach') || {}).textContent || ''));
-    expect(costs.length === 3 && costs[0].startsWith('empty |') && costs[0].endsWith('runs with every seed') && costs[2].startsWith('fcc |') && costs[2].includes('N^1.60') && costs[2].endsWith('3.3 GiB (does not fit) | N=65,536') && costs[1].endsWith('N=262,144, the largest size priced'),
-      `987: each start its own time, growth, next size alone and reach alone: ${JSON.stringify(costs)}`);
+    const costs = await tab.evaluate(() => {
+      const said = (start, n) => { const td = document.querySelector(`#sizeTable td.size-start-cell[data-start="${start}"][data-n="${n}"]`);
+        return td ? { text: td.textContent.trim(), title: td.getAttribute('title') || '' } : { text: '', title: '' }; };
+      return { heads: [...document.querySelectorAll('#sizeTable th.size-start-head')].map((th) => th.getAttribute('data-start')),
+        ran: said('fcc', 65536), ahead: said('fcc', 262144), random: said('given', 65536),
+        trend: [...document.querySelectorAll('#sizeTrendRow td.size-start-trend')].map((td) => td.getAttribute('title') || ''),
+        old: document.querySelectorAll('#startCosts, #startTrend, table.start-costs').length,
+        tables: document.querySelectorAll('table.push-rungs').length,
+        charts: [...document.querySelectorAll('#sizesBelow [data-size-chart]')].map((n) => n.getAttribute('data-size-chart')) }; });
+    const costsSaid = await tab.evaluate(() => ((document.getElementById('startCostsSaid') || {}).textContent || ''));
+    expect(costs.heads.join(' ') === 'empty given fcc' && costs.old === 0 && costs.tables === 1,
+      `1081: the sizes, every start and their seeds are one table, a column a start: ${JSON.stringify([costs.heads, costs.old, costs.tables])}`);
+    expect(costs.ran.text.includes('(3)') && costs.ran.text.includes('GiB') && costs.ran.title.startsWith('fcc at N=65,536: its chain’s time a seed'),
+      `1081: a start's cell says its time a seed, its seeds and the memory it would hold: ${JSON.stringify(costs.ran)}`);
+    expect(costs.ahead.text.startsWith('~') && costs.ahead.title.includes('does not fit the push’s room') && costs.random.title.includes('seed 3 of chosen starts: priced'),
+      `1081: a size not run is priced, one that does not fit says so, a seed of chosen starts is checked against its price: ${JSON.stringify([costs.ahead, costs.random.title])}`);
+    expect(costs.trend.length === 3 && costs.trend[0].includes('runs with every seed') && costs.trend[2].includes('fits the push’s room to N=65,536'),
+      `1081: the last row is each start's trend and its reach alone: ${JSON.stringify(costs.trend)}`);
+    expect(costs.charts.join(' ') === 'time memory', `1081: the time and the memory are each a chart under the table: ${costs.charts}`);
     expect(costsSaid.includes('fitted on 9 whole seeds from N=1,024') && costsSaid.includes('N=65,536 seed 3 priced') && costsSaid.includes('runs first'),
       `987: the memory fit said, and checked against a seed of chosen starts: ${costsSaid}`);
-    expect(ticks.partial.includes('+1 partial (random'), `986: the seeds column shows a seed of chosen starts as partial: ${ticks.partial}`);
+    expect(ticks.partial.startsWith('3:') && ticks.partial.includes('random'), `1081: a seed of chosen starts is a bar in its start's cell at its size: ${ticks.partial}`);
     expect(ticks.curve.startsWith('partial|1,048,576|1.42') && ticks.curve.endsWith('0.831'), `986: each start over N shows the partial reading, its largest component beside it: ${ticks.curve}`);
     expect(ticks.shown > 0, `the random start's lines are drawn while it is ticked: ${ticks.shown}`);
     await tab.click('.tc-key input[data-start-tick="given"]');

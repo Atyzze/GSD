@@ -306,6 +306,35 @@ it). **Made, 1078: what the edge search buys** (no edge map saves 40%; readings 
 does), the Dex page's box "Class ranges". **Made, 1079: each start's time over N** on the law's page, every seed's
 bar, and 194 proposed. **Made, 1080: the handover**, the plan from 1081 proposed.
 
+**The plan from 1081 to 1090: `docs/agent/PLAN_1081.md`** (proposed at 1081; it replaces the plan proposed at 1080).
+**Made, 1081: 193's failing step mended** (a size short of the design's six raised in the push's ladder from
+2026-12-14 16:48Z, the fleet idle from 04:48Z on the 15th), each law of the push a guarded part, a central law's
+reading keeping its slot, the dex write keeping what it read, the strip six steps, the law's page one table with a
+memory chart and the dex's readings dotted among its chains; 193's bundle of the 15th read (the blind draw done, no
+law above a line; R1 and R6 fail; G2 fails on one law in 175; healing's restoring share falling with N). Proposed
+after it: the heal step finishing by itself (1082), 193 closed (1083), what N=1,024 says (1084), healing as a
+finite-size reading (1085), 194 committed (1086), the clean (1087), 194 started (1088), the paper's skeleton (1089),
+the handover (1090).
+**Made, 1090: the handover**, the plan from 1091 proposed (`docs/agent/PLAN_1091.md`): 193's last bundle read, 194
+started on the host and read, the skeleton's figures, what 194 says of the classes, the clean's second part, the
+claims as prose, directed graphs' known answers first, the handover at 1100.
+**Made, 1089: the paper's skeleton** (`docs/paper/SKELETON.md`): four claims, each with its reader and committed
+reading, what it lacks said; no prose before 194's first bundle.
+**Made, 1088: 194 started in the sandbox**: a law budget of 0 drew laws blind; mended, the blind campaign starts
+paused; dex 193 read in, the design's pushes and the heal step under way, nothing failed in 35 minutes.
+**Made, 1087: the clean, measured first**: the record test made to hold whatever a row's length; the cleaning road
+measured on 193's bundle, nothing renamed or removed before it is measured.
+**Made, 1086: 194 committed** (`study_194_design.json`, its criterion C1 to C5, `tools/study_194_reading.py` run dry on
+193): no blind draw, no edge map, dex 193 read again to 65,536, the line and another classes to 262,144.
+**Made, 1085: healing as a finite-size reading** (`tools/healing_scaling.py`) and the healing run ten times longer
+as a requirement of its own at 1,024 and 4,096, the first two lengths unchanged to the bit.
+**Made, 1084: what N=1,024 says** (`tools/low_n_reading.py`, its criterion grown on studies 190 to 192, judged on
+193's own readings): a start dark at 16,384 stays dark at 65,536; from 1,024 and 4,096 not always, each exception named.
+**Made, 1083: 193 recorded**: the blind draw's census as one table (`tools/blind_census.py`, 10,000 laws, 85 scoring,
+17 on a twin, all lines) and 193's record pinned from its dex of the 15th, the base 194 is read against.
+**Made, 1082: the heal step finishes by itself**: a central law short of its own seeds is pushed for them once, what
+cannot be made is named and settles the law, the strip counts held and settled apart.
+
 **The plan from 1081: `docs/agent/PLAN_1081.md`** (proposed at 1080, nothing acting before the operator says so):
 193's second bundle (1081); each class's response (1082); 194 committed (1083); resumable probes on the operator's word
 (1084); the words and the clean (1085); 194 started (1086); the handover (1087); the frozen move and the clean after

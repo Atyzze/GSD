@@ -1,12 +1,100 @@
-# Handoff: the state of GSD at build 1080
+# Handoff: the state of GSD at build 1090
 
-What is true now, for a context that has just opened this archive (the host's state as of 2026-12-13 14:31
-Amsterdam: study 193 running on 1073 since 2026-12-12 at about 21:25Z with `dex_192_2026-12-12T20-50-24Z` read in; its
-first bundle read at 1076; 192 stopped and set aside; 1074 to 1080 made, 1077 changing what 193 runs once applied;
-the road from 1081 is `docs/agent/PLAN_1081.md`, proposed at 1080).
+What is true now, for a context that has just opened this archive (the host's state as of 2026-12-15 10:26
+Amsterdam, by 193's bundle of 09:26Z: study 193 on 1080, its fleet idle behind the step 1081 mends; 1081 to 1090
+made and waiting to be applied in one restart; the road from 1091 is `docs/agent/PLAN_1091.md`, proposed at 1090).
 Each fact has one home; the last section says where.
 **Think from the data, not from this page**: where the data and a document disagree, the data wins and the document
 is fixed in the same build.
+
+## At 1090, first
+
+- **What runs**: study 193 on 1080 (its bundle of 2026-12-15 09:26Z the last read), its fleet idle since 04:48Z that
+  day behind the push's failing step. Nothing of 1081 to 1090 is applied yet.
+- **What waits to be applied, in one restart**: 1081 to 1090. Four change what a folder runs: 1081 (each law of the
+  push a guarded part; a short size owed only the seeds it has not run; a central law's reading keeps its slot),
+  1082 (the heal step puts its laws on the push list for their own seeds and settles what cannot be made), 1085 (the
+  healing read ten times longer at 1,024 and 4,096), 1088 (a design that draws no law blind starts its blind campaign
+  paused; the push names owed seeds it could not queue and lets the law go). The rest add readers, readings and pages.
+- **What the session of 1081 to 1090 made**: the readers of the census, of what N=1,024 says and of healing by size
+  and length, with 193's readings committed; 193's record; 194 committed and started in the sandbox; the paper's
+  skeleton (`docs/paper/SKELETON.md`). Each build's notes say what it found.
+- **What waits on the operator**: apply 1081 to 1090; the plan from 1091 and its three decisions
+  (`docs/agent/PLAN_1091.md`), first when 194 starts on the host.
+- **What the next session does first**: 1091, 193's newest bundle and dex (`docs/agent/NEXT_BUILD.md`).
+
+## At 1089, first
+
+- **The paper's skeleton** (`docs/paper/SKELETON.md`): four claims, each with its reader, reading, table, figure and
+  what it lacks; no prose before 194's first bundle.
+
+## At 1088, first
+
+- **194 started in the sandbox** (`docs/build_notes/BUILD1088_NOTES.md`): its first start drew 80 laws blind though
+  its law budget is 0; mended, a design that draws no law blind starts its blind campaign paused. On the mended tree
+  dex 193 was read in, the 35 design pushes listed, the heal step asked for its laws' seeds, and nothing failed.
+
+## At 1087, first
+
+- **The clean, measured first** (`docs/build_notes/BUILD1087_NOTES.md`): the record test that failed once now holds
+  whatever a row's length; the cleaning road carries 193's numbers (the small sizes' overhead 5.2% of the hours, 26
+  empty campaigns, three `_alive` helpers that differ).
+
+## At 1086, first
+
+- **194 committed, not started** (`docs/build_notes/BUILD1086_NOTES.md`, `study_194_design.json`,
+  `study_194_criterion.json`, `tools/study_194_reading.py`): the classes' finite-size study, no blind draw and no
+  edge map, dex 193 read again to 65,536, the line and another classes to 262,144, the healing at three lengths; five
+  bars, each a count. It starts on the host at the operator's go, once 193 has run its push list and heal step.
+
+## At 1085, first
+
+- **Healing as a finite-size reading** (`docs/build_notes/BUILD1085_NOTES.md`, `tools/healing_scaling.py`): 193's
+  restoring share falls with N (56%, 44%, 31% at 2,500 sweeps); a second requirement reads the central laws at 1,024
+  and 4,096 ten times longer (25,000 sweeps) so slower is told from stopped. Applied with a restart.
+
+## At 1084, first
+
+- **What N=1,024 says** (`docs/build_notes/BUILD1084_NOTES.md`, `tools/low_n_reading.py`): rules grown on studies
+  190 to 192 and judged on 193's own readings. A start dark at 16,384 stays dark at 65,536 (no exception); from 1,024
+  and 4,096 a dark start reads one size up on a few laws, each named; no probe holds within 0.1 on every law, d_V least.
+
+## At 1083, first
+
+- **193 recorded** (`docs/build_notes/BUILD1083_NOTES.md`): its blind draw's census (`study_193_blind_census.json`,
+  `tools/blind_census.py`) and its record from the dex of the 15th (`study_193_record.json`), the base 194 is read
+  against. 193 runs on to finish its push list and heal step; nothing is stopped.
+
+## At 1082, first
+
+- **1082 made the heal step finish by itself** (`docs/build_notes/BUILD1082_NOTES.md`): a central law short of its
+  own six seeds, or never run here (28 laws carried from dex 192), is put once on the push list to 16,384; a replay
+  that failed for good and a push that ended short are named and settle the law; the strip counts held and settled
+  apart. Applied with 1081 in one restart.
+- **What waits on the operator**: apply 1081 and 1082; nothing else until 1086 (194 committed).
+
+## At 1081, first
+
+- **What runs**: study 193 on 1080, and from 04:48Z on the 15th nothing. The focus's step failed at every try from
+  2026-12-14 16:48Z (`KeyError: 'kept'`, `operations/push_ladder.py`): a pushed law that became its class's central
+  law owed three more seeds at N=1,024, no other campaign kept one, and the line that reports the kept runs raised.
+  A failing step saves nothing, so the push's lead never ended and nothing was chosen once the blind draw's last law
+  was read. **1081 mends it and makes each law of the push a guarded part**; applied with a restart, the push list (6
+  central laws, 39 scouts) and the heal step take the fleet.
+- **What 1081 made** (`docs/build_notes/BUILD1081_NOTES.md`): that; a size short of the design's six owed the seeds
+  it has not run (`push_ladder.owed`); a central law's reading keeps its slot against the mode (`pressed.one_unit`);
+  a dex write keeps what it read (`operations/dex_kept.py`: the second write of an unchanged store 0.4 s where it took
+  3.7 s in the sandbox's measure, 75 of the host's 99 s the two parts it spares); the Dex page's strip six steps; the
+  law's page one table of sizes, starts and seeds with a memory chart beside the time's; the dex's readings dotted
+  among the chains, the dex tab gone.
+- **What 193 says on the 15th** (`docs/agent/PLAN_1081.md`, "Where it starts"): the blind draw done, nothing above a
+  line from empty or random; R1 and R6 fail, R2 and R7 hold; G2 fails now on one law in 175; healing read on 52 of 80
+  central laws, 13 whole, the restoring share falling with N (56%, 44%, 31%) and a kept start not healing (5 of 120).
+- **What waits on the operator**: apply 1081 with a restart; the plan to 1090 and its eight decisions, first whether
+  193 runs its push list and heal step out and closes at 1083, and whether 194 is the classes' finite-size study.
+- **What the next session does first**: 1082, the heal step finishing by itself (`docs/agent/NEXT_BUILD.md`).
+- **Seen once, not explained**: `tests/unit/test_the_dashboard_measures_itself.py`, the record's file kept a row
+  that was not the api's, in one full lane on the untouched 1080 tree; three runs alone pass. 1087's row.
 
 ## At 1080, first
 
