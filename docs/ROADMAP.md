@@ -28,9 +28,7 @@ one settled since 170). Those asked before 1098, with their defaults, which stan
   empty reaches it. Running the same law at several temperatures that trade places (tempering) is the standard remedy; a script on P1 alone, a few hours
   here, would say whether what the studies call "nothing grows" is the laws or the way they are run. Advised: yes, while the host is busy with 194.
 * **When do directed graphs come?** "thats for later" (2026-12-17 13:10). What has to be there first is below, "After 195".
-* **Shall the repository be brought up to date?** `main` on GitHub stands at 1075 (2026-12-13); 1076 to 1098 are in the archives alone. One pull request would bring it up; default:
-  none is opened until they say so.
-* **A new, longer passphrase** in one file above the studies' folders, the old one having been typed where logs keep it. Default: the old one stays.
+* **A new, longer passphrase** in one file above the studies' folders. Advised: yes, soon. Default: the one in force stays.
 * **Does the score credit a start a law only kept?** It does (855 of 866 of 189's finds). Default: as it is; a score changes on their word alone. Nothing of 194 or 195 rests on it.
 * **Does the score's dimension take the walk dimension in its median?** It does (`law_score._d_at`), where the words take the space probes alone (the outside review of
   2026-12-18). Default: as it is; a score changes on their word alone.

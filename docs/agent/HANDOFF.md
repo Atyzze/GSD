@@ -83,8 +83,9 @@ The operator's answers that a new context is most likely to ask about again, as 
 
 Every build is made from the archive before it, sometimes with the operator's words typed above it; `docs/agent/NEXT_BUILD.md` is the page to work from.
 
-1. **Unpack the archive and make one commit of it as distributed** ("Baseline: Build <N> as distributed"; it carries no `.git` and no `var/`). The
-   archive is the newest tree: `main` on GitHub stands at 1075 (2026-12-13), since no pull request was asked for after it. Bring the environment up by
+1. **Take the newest tree**: the operator's newest archive, made one commit as distributed ("Baseline: Build <N> as distributed"; it carries no `.git` and no
+   `var/`), or a clone of `github.com/Atyzze/GSD`: `main`, or the newest `build-<N>` branch while its pull request stands open (1106's since 2026-12-19). Whichever
+   `BUILD_NUMBER` is higher is the newer. Bring the environment up by
    `docs/agent/ENVIRONMENT.md`, section 10, and run the full lane once on the untouched tree, detached (about 40 minutes on two cores, nothing else beside
    it): its count is the newest notes'.
 2. **Read what the operator sent** first (`docs/OPERATIONS.md`, "Reading what the operator sends"); answer in one plain

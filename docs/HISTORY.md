@@ -178,7 +178,13 @@ made; a time without a Z is the operator's local time.
 
 * **1099 to 1106 built in one run, until 195 can start** (2026-12-19 01:15: "keep building until 1106 where we can start study 195
   with it, dont stop until that build is ready to go"): the roadmap of 01:09, each build released by the gate, 1106 the one to apply.
-
+* **1099 to 1106 on GitHub** (2026-12-19 12:51: "And now also update the github to finish that conversation"). One pull request, `build-1106` on `main` at
+  1098: one commit, 1106's released tree as distributed with `import/README.md` beside it, and one with the pages' account of GitHub mended on top, carrying
+  what `main` had mended after 1098's archive was made.
+* **1081 to 1098 on GitHub** (2026-12-17 22:02: "Yes, go ahead", to bringing GitHub up to date with one pull request). None had been pushed: they were made from
+  archives in sessions without the repository, while `main` held 1075 and #115 to #119 (1076 to 1080) stood open. They went up as `build-1098` on `build-1080`,
+  against `main`: one commit for 1081 to 1090 (1090's archive as distributed), one a build from 1091, each the build's released tree with `import/README.md`
+  beside it, and the pages' account of GitHub mended on top. It holds all that #115 to #119 hold.
 * **Answered once is settled** (2026-12-17 19:10, to my question whether 195 should stop a blind law that shows nothing at 4,096: "why are we back to this ... when
   will things ever be settled omg, are we working on the blind draw or on the dex here??"): the dex; the question had been settled since 170 and 171. Since
   1098 `docs/agent/HANDOFF.md`, "Settled", holds what is not asked again, and a question is looked up there and here first.

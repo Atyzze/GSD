@@ -188,7 +188,7 @@ setsid nohup python3 tools/package_release.py --output <dir> > release.log 2>&1 
 hand. If the gate will not run, fix what stops it. Before the gate, every file you created is owned by the user that
 runs it (a file owned by another user fails at `stamp_gate_result`, after the whole lane).
 
-**A pull request, when they ask for one again** (none since 1075; `docs/ROADMAP.md`, "Questions for the operator"), holds what the gate passed, against `main` of `github.com/Atyzze/GSD`, which is public
+**Then open a pull request with what the gate passed** (from 1081 to 1097 none was, the repository not being attached to the session: attach it first) against `main` of `github.com/Atyzze/GSD`, which is public
 (the operator, 2026-11-24 19:22: "create a pull request, and test it too, and when all approved, let me click the
 final merge button myself"; `CLAUDE.md`, "Several workers, one repository"): the released commit on a branch of your
 own, one commit `Build <N>`, its description the notes' opening, what moved and what the operator decides. Fetch

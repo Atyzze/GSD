@@ -77,8 +77,8 @@ no seventh word, and as many members read at 65,536 and by a space probe as in 1
 **Start study 195 on 1106**: `dex_194_2026-12-18T23-20-51Z.tar.zst` alone in a new folder's `import/`, then `uv run python main.py run --allow-host
 <host> --study 195` (`docs/OPERATIONS.md`, "Study 195"). A bundle is read at any time, as a progress reading until every member has ended.
 
-Open, at no hurry, each at a default that stands until you say otherwise (`docs/ROADMAP.md`, "Questions for the operator"): a small test of the trap from empty (offered on the 16th); the
-pull request that would bring GitHub, at 1075, up to this build.
+Open, at no hurry, each at a default that stands until you say otherwise (`docs/ROADMAP.md`, "Questions for the operator"): a small test of the trap from empty (offered on the 16th);
+a new, longer passphrase above your studies (advised).
 
 ## Words you will see
 
