@@ -1,5 +1,5 @@
 {
- "baseline_build": 1098,
+ "baseline_build": 1106,
  "contract": "gsd-science-freeze-1",
  "files": {
   "engine_rs/src/accounting.rs": "7d634e295021c1338b4b3077877218eb6df9484621bde53ea3c89aa08e88d78a",
@@ -80,8 +80,19 @@
   "graph_scale_dynamics/scaleflow/flow.py": "a3f8375526ff5635db3a6927484889d6bfe7168cdc32ba294fc4aac6b7a07862",
   "graph_scale_dynamics/scaleflow/ladder.py": "c54f069f8c5cdd2b3312fcfb2634c68da70a3bb23fcdd9df795bd0ffd84e97b7",
   "graph_scale_dynamics/scaleflow/observables.py": "701fd1680e350b6bd4c60881e2398432d63c7576e1d05fdd9ecafa6dd676de8e",
-  "graph_scale_dynamics/scaleflow/one_shot.py": "826a11b769447e62ace89eb7434b3d0f7ce90f4cc2e34c06c16488cd450b85f2",
+  "graph_scale_dynamics/scaleflow/one_shot.py": "1f4bed857e9657bae2e0faa9bbe2dbcad72ab9634a29c20cec3ff0813667f3c2",
   "graph_scale_dynamics/scaleflow/probes.py": "255e8a0f94ec8524f97e597763d7a7b8b5458978d53192ca6a0c6996573ae1ee"
  },
- "note": "Re-anchored whenever science sources change deliberately."
+ "note": "Re-anchored whenever science sources change deliberately.",
+ "readers": {
+  "graph_scale_dynamics/observability/conditions.py": "6a81e9a8f1c7a7672f14019f5546c6fcc308e04bd46fa13d4ab58818fef04d3d",
+  "graph_scale_dynamics/observability/rung_starts.py": "ecfc43334e00a70119bceb9453b861bc24be80e4fc0bb5bc6885ed442272467b",
+  "graph_scale_dynamics/operations/retired.py": "1bffbe7cd6ddac028263526d245d4800f903e7cf77f3836b5a7f76eaa5823489",
+  "graph_scale_dynamics/research/behaviours.py": "45b408ca51f2cc6144225889fa6d0fc05ef554d3b09768a436339ca023b3d3ce",
+  "graph_scale_dynamics/research/landscape.py": "b83e32511d4aa33aab578ece7b917b44ea3f8dfe51a474ae79e4a6698dd54db7",
+  "graph_scale_dynamics/scheduling/run_length_floor.py": "809dd1658e41b202c231c3d4c3848ebc999f5d437481d79cb4e2da42b4df02de",
+  "tools/floor_audit.py": "2e1eb342eccc537155be8cfcd6b5add9cf194b454a99ed2d37623f4020f86893",
+  "tools/study_194_reading.py": "803ac71f6ef192b42d9cd262e9fce9f924fbfaf7f53d4efa75bb12b6b2490006",
+  "tools/study_195_reading.py": "bb9ccf34ae7d6f8ed62b151af8aab31c350d2fac92ec4880f4188f03f6e29504"
+ }
 }

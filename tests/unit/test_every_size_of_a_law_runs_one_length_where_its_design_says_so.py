@@ -104,3 +104,18 @@ def test_194_is_not_asked_and_a_design_that_asks_holds_its_larger_sizes_to_the_s
     for entry in design["campaigns"]:
         as_it_runs, now = (Policy.from_spec(study_design.campaign_spec(d, control.shipped_spec(), entry, 0)) for d in (design, both))
         assert (as_it_runs.one_length_from, now.one_length_from) == (0, 1024)
+
+
+def test_a_floor_one_campaign_names_is_the_floor_its_campaign_runs():
+    from graph_scale_dynamics.operations import campaign_control as control
+    from graph_scale_dynamics.scheduling import run_length_floor
+    design = study_design.design_for(Path(__file__).resolve().parents[2], "194")
+    limits = {key: value for key, value in design["limits"].items() if key != "run_length_floor_from"}
+    entry = dict(design["campaigns"][0], limits={"run_length_floor_from": 256})
+    named = dict(design, limits=limits, engine=dict(design["engine"], one_length_from=1024), campaigns=[entry])
+    study_design.lengths_agree(named)
+    spec = study_design.campaign_spec(named, control.shipped_spec(), entry, 0)
+    assert run_length_floor.armed_from(spec) == 256, (
+        "the outside review's check 17: at 1098 a campaign's floor passed lengths_agree and was dropped from its spec")
+    plain = study_design.campaign_spec(design, control.shipped_spec(), design["campaigns"][0], 0)
+    assert run_length_floor.armed_from(plain) == 1024, "a design's own floor runs as it ran"

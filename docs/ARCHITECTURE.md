@@ -898,7 +898,11 @@ decision. The view `rung_readings` (947) reads them, so the law page's "each sta
 (`register.reading_rows`) give a reading of the record this folder's numbers when it is the same reading
 (`register.same_reading`: the same seeds, recorded on both, and every field the same but where it was made, its chain
 count, and `per_start`), and nothing when its seeds were not recorded; a reading carrying its own keeps them, so a
-dex read in passes them on. **Since 1095 a size keeps its run too** (`observability/rung_run.py`, `rung-run-1`, the field
+dex read in passes them on. **Since 1102 each start's end is kept beside its cells** (`rung_starts.ends_of`, the field
+`start_ends`, a shadow beside `per_start`, which is as it was): `at_cap` its seeds that ended at the mean-degree cap and of how many,
+`moved` its accepted moves an edge (none for a refused start: its end is counted, never measured), `refused` why. A start whose every seed
+ended at the cap had no cells, or cells at the cap that scheme 916 reads dark; `behaviours.shadow_words` reads it full. Nothing reads the
+shadow to decide anything; 195's reader reports both (1106), and the words change only on the operator's word. **Since 1095 a size keeps its run too** (`observability/rung_run.py`, `rung-run-1`, the field
 `over_run`): for each seed the sweeps from which each start stayed at rest, every check as the share of its descent the
 start that fell most was still falling, and how the seed ended; and the seeds' median of the widest energy gap between
 the start from empty and any other, at 37 points on log(1 + sweeps). It is written as `per_start` is (the analyzer at a
@@ -2411,7 +2415,7 @@ A press (`POST /api/focus`, `bring_back` with its laws or `all`) proposes it in 
 of readings it had: until there is one more at 4,096 no write and no reading in judges it. The Dex page's fold and `/api/focus/dex-laws` list
 them (`retired.shown`: the folder's newest dex, the dexes read in, this study's own state), `/api/focus/law` says it on the law's page.
 
-**Did anything change in the landscape?** (1096, `research/landscape.py`, `gsd-landscape-1`; the operator, 2026-12-17 11:16, 13:10
+**Did anything change in the landscape?** (1096, `research/landscape.py`, `gsd-landscape-2` since 1101; the operator, 2026-12-17 11:16, 13:10
 and 14:47.) Two dexes in, one answer out. A law of the later dex is set against the law of the earlier one with the same id, or,
 where its recipe holds a term or a setting the earlier dex knows nothing of, against the law left when those are taken off
 (`without_the_new`). In order:
@@ -2427,7 +2431,11 @@ where its recipe holds a term or a setting the earlier dex knows nothing of, aga
   dimension at least 0.25 and three errors from every earlier reading at that size (`dimensions`, against the earlier dex's own laws
   held out one at a time); then the combinations gone. Only laws read both ways count here, and for a word also laws with a new term:
   a law read for the first time under the same rules adds to the list and says nothing of the rules (`first`).
-The verdict is `broken`, `changed`, `nothing` or, under 30 laws read both ways, `few`. `operations/landscape_page.py` runs it in a
+The verdict is `broken`, `changed`, `nothing` or, under 30 laws read both ways, `few`.
+**Every difference, law by law** (1101, `difference`; the operator, 2026-12-18 10:04 and 2026-12-19 00:57): beside the verdict and judged against
+nothing, every law in one dex and not the other (with the earlier one's reason where the later dex archived it), every law read to a larger size,
+every law of another class, at every size both read every start whose word moved, and every probe value (d_s, d_V, the mean degree) of a start that
+ends in the same word moved by more than three of its errors, or at all where it has none. No list is cut; the Dex page shows each as a table. `operations/landscape_page.py` runs it in a
 program of its own (nice 10, one at a time, `var/log/landscape.log`), keeps the last 12 under `var/landscape/` by the two files'
 names, times and sizes, and the dashboard makes the usual pair, the dex read in and the last one written, by itself
 (`keep_ready`); `/api/focus/landscape?before=&after=` answers with it or with its share and time left; `tools/landscape.py` is the same at a

@@ -486,7 +486,7 @@ def reading_rows(dex: dict, zone_of_law: dict[str, int], own: str | None, own_id
 
 
 READING_APART = ("cut_short", "campaign_id", "folder", "here", "hosts", "science", "source", "study", "via", "zone", "per_start",
-                 "chains", "over_run")
+                 "chains", "over_run", "start_ends")
 
 
 def _alike(a, b) -> bool:
@@ -523,13 +523,15 @@ def shared(rows: list[dict]) -> int:
                                 for start, cells in {**own, **twin["per_start"]}.items()}
             if twin.get("over_run") and not row.get("over_run"):
                 row["over_run"] = twin["over_run"]
+            if twin.get("start_ends") and not row.get("start_ends"):
+                row["start_ends"] = twin["start_ends"]
             taken += 1
     return taken
 
 
 def lacks(row: dict, other: dict) -> bool:
     own = row.get("per_start") or {}
-    return bool(other.get("over_run") and not row.get("over_run")) or any(
+    return bool(other.get("over_run") and not row.get("over_run")) or bool(other.get("start_ends") and not row.get("start_ends")) or any(
         set(cells) - set(own.get(start) or {}) for start, cells in (other.get("per_start") or {}).items())
 
 

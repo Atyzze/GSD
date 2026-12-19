@@ -27,6 +27,17 @@ FROZEN_FILES = (
 )
 
 FROZEN_SUFFIXES = (".py", ".json", ".rs", ".toml")
+READER_FILES = (
+    "graph_scale_dynamics/research/behaviours.py",
+    "graph_scale_dynamics/observability/conditions.py",
+    "graph_scale_dynamics/observability/rung_starts.py",
+    "graph_scale_dynamics/research/landscape.py",
+    "graph_scale_dynamics/operations/retired.py",
+    "graph_scale_dynamics/scheduling/run_length_floor.py",
+    "tools/study_194_reading.py",
+    "tools/study_195_reading.py",
+    "tools/floor_audit.py",
+)
 
 
 def frozen_paths() -> list[str]:
@@ -45,6 +56,10 @@ def frozen_paths() -> list[str]:
         if (ROOT / name).is_file():
             paths.add(name)
     return sorted(paths)
+
+
+def reader_paths() -> list[str]:
+    return sorted(name for name in READER_FILES if (ROOT / name).is_file())
 
 
 def digest(relative: str) -> str:

@@ -111,3 +111,45 @@ def test_the_newest_dex_says_whether_a_law_is_a_record_only_and_a_press_is_shown
     assert retired.shown(state, {LAW: marked})[LAW]["again"] == "2026-12-17T17:00:00Z"
     assert retired.shown(state, {LAW: dict(marked, readings=2)})[LAW]["again"] is None
     assert dex_law._laws_of({"zones": [{"zone": 1, "laws": {LAW: {"spec": LAW_SPEC, "retired": marked}}}]})[LAW]["retired"] == marked
+
+
+def test_a_law_no_space_probe_reads_at_4096_or_above_goes_to_the_archive_and_is_not_run():
+    shown = _row(_all(EMPTY, fcc=LINE))
+    assert retired.unread({LAW: {}}, [shown]) == {}, "a probe read from one start keeps a law in the dex"
+    assert retired.unread({LAW: {}}, [_row(_all(EMPTY, fcc=LINE), n=1024)]) == {}, "a law not read at 4,096 yet is not judged: it runs"
+    assert retired.unread({LAW: {}}, [_row(_all(EMPTY, given=DARK), n=1024), _row(_all(EMPTY, fcc=LINE), n=1024)]) == {}
+    dark = _row(_all(EMPTY, given=DARK))
+    found = retired.kept_apart({LAW: {}}, [dark], [])
+    assert found[LAW]["kind"] == retired.ARCHIVE and found[LAW]["why"] == retired.UNREAD.format(n=retired.AT_N)
+    assert retired.kept_apart({LAW: {}}, [_row(_all(EMPTY))], [])[LAW]["why"].startswith("nothing left to read"), (
+        "a law with nothing left to read keeps that reason")
+    again = {retired.BACK: {"at": "2026-12-19T01:00:00Z", "readings": 1}}
+    assert retired.unread({LAW: again}, [dark]) == {}, "a law pressed to run again runs until it is read again"
+    assert retired.unread({LAW: {}}, []) == {} and retired.space_read([]) is False, "a law with no reading is not judged"
+    thin = dict(dark, seeds=2)
+    assert retired.unread({LAW: {}}, [thin]) == {} and not retired.judged([thin]), "a reading on fewer than three seeds judges nothing"
+    assert retired.unread({LAW: {}}, [dict(dark, n=16384)])[LAW]["kind"] == retired.ARCHIVE, "read above 4,096 and nothing read: archived"
+    part = _part([dark])
+    assert set(dex.seeding(part)["retired"]) == {LAW}, "a dex read in holds it: it is not run"
+    made = dex.merge([part], science={"sha256": "s"}, made_by={"study": "195"})
+    assert set(retired.mark(made, None)) == {LAW} and retired.archived(made["laws"][0])
+    assert retired.words(retired.mark(made, None), [part]) == [
+        "1 law in the dex's archive, not in the dex: no space probe read them at N=4,096 or above, 0 of them with nothing left to "
+        "read too: kept as a record only and not run"]
+    nothing = retired.kept_apart({LAW: {}}, [_row(_all(EMPTY))], [])[LAW]
+    assert nothing["read"] is False and retired.archived({retired.KEY: nothing}), "nothing left to read and nothing read: archived"
+    assert not retired.archived({retired.KEY: dict(nothing, read=True)}) and retired.runs(dict(nothing, read=True)), (
+        "a law a probe read stays in the dex, and runs (1106)")
+    assert not retired.runs(nothing) and not retired.runs({"why": "nothing left"}), "a mark of before 1104 keeps its law a record only"
+    assert retired.words({LAW: dict(nothing, read=True)}, []) == [
+        "1 law with nothing left to read at N=4,096 that a space probe read above it: in the dex, and run as its other laws are"]
+
+
+def test_the_import_says_how_many_laws_its_archive_holds_by_both_reasons():
+    from graph_scale_dynamics.operations import retired as R
+    unread, left = {"kind": R.ARCHIVE}, {"read": False}
+    assert R.beside({}) == ""
+    assert R.beside({"a": unread, "b": unread, "c": left}) == (
+        "; 2 laws no space probe read at N=4,096 or above and 1 law with nothing left to read there are in the dex's archive, kept as a "
+        "record only and not run")
+    assert R.beside({"c": left}).startswith("; 1 law with nothing left to read there is in the dex's archive")

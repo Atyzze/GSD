@@ -27,6 +27,7 @@ def _rows(raw: bytes | None) -> list[dict]:
 
 
 def _laws_of(document: dict) -> dict[str, dict]:
+    from graph_scale_dynamics.operations import retired
     out: dict[str, dict] = {}
     for zone in document.get("zones") or []:
         central = (zone.get("central") or {}).get("law")
@@ -34,7 +35,7 @@ def _laws_of(document: dict) -> dict[str, dict]:
             out[str(law)] = {"zone": zone.get("zone"), "role": entry.get("role"), "codes": list(entry.get("codes") or []),
                              "spec": entry.get("spec"), "central": str(law) == str(central or ""),
                              "class": (zone.get("class") or {}).get("name"), "status": zone.get("status"),
-                             "retired": entry.get("retired")}
+                             "retired": None if retired.runs(entry.get("retired")) else entry.get("retired")}
     return out
 
 
@@ -144,10 +145,12 @@ def listing(repo, folder=None) -> dict:
     for row in rows:
         row["name"] = register.shown_name(row["law"], None, row.pop("codes"), names)
         row["here_to"] = here.get(row["law"])
-        if row["law"] in kept:
-            row["retired"] = {key: kept[row["law"]].get(key) for key in ("starts", "why", "again")}
+        if row["law"] in kept and not retired.runs(kept[row["law"]]):
+            row["retired"] = {key: kept[row["law"]].get(key) for key in ("starts", "why", "again", "kind", "read")}
     return {"contract": LISTING, "campaign": home, "dex": [part["name"] for part in ([own] if own else []) + imports],
-            "retired": {"said": retired.SAID, "n": retired.AT_N, "laws": sum(1 for row in rows if row.get("retired"))}, "laws": rows}
+            "retired": {"said": f"{retired.SAID}. {retired.ARCHIVE_SAID}", "n": retired.AT_N,
+                        "laws": sum(1 for row in rows if row.get("retired")),
+                        "archived": sum(1 for row in rows if retired.archived({retired.KEY: row.get("retired")}))}, "laws": rows}
 
 
 def ahead_of(folder) -> list[Path]:

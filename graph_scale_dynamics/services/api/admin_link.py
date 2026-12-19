@@ -16,7 +16,8 @@ CURRENT, STALE, NONE, BUSY = "current", "stale", "none", "busy"
 STATES = (CURRENT, STALE, NONE, BUSY)
 BY_LINK, BY_PASSPHRASE = "link", "passphrase"
 ADMIN_RULE = ("the admin token (the admin link's #admin=..., which the browser keeps once this run has accepted it), "
-              "or the passphrase (?snek=... in any page's address, kept for that tab; the first line of the file "
+              "or the passphrase (#snek=... after any page's address, which the browser never sends, kept for that "
+              "tab; ?snek=... still taken, which the first request carries to the server; the first line of the file "
               ".admin-passphrase in this folder or the nearest folder above it), from any device, through the "
               "dashboard")
 PASSPHRASE_FILE = ".admin-passphrase"

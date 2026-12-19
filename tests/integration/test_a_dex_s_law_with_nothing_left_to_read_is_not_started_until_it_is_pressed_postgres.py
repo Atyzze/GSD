@@ -25,11 +25,13 @@ def _law(beta: float) -> tuple[str, dict]:
     return dsl.fingerprint(spec), spec
 
 
-def _dex(folder: Path, ends: dict[str, dict], specs: dict[str, dict], science: dict) -> Path:
+def _dex(folder: Path, ends: dict[str, dict], specs: dict[str, dict], science: dict, deeper=()) -> Path:
     from graph_scale_dynamics.operations import dex as D
     at = {"source": "study 177's folder", "campaign_id": "4", "folder": "177", "study": "177", "science": science["sha256"]}
     rows = [{"law": law, "n": n, "seeds": 3, "seed_list": [1, 2, 3], "per_start": {start: ended for start in behaviours.order()},
              "mean_degree": 2.0, "chains": 24, **at} for law, ended in ends.items() for n in (64, 256, 1024, 4096)]
+    rows += [{"law": law, "n": 16384, "seeds": 2, "seed_list": [1, 2], "per_start": dict.fromkeys(behaviours.order(), EMPTY) | {"square": LINE},
+              "mean_degree": 2.0, "chains": 24, **at} for law in deeper]
     runs = [{"law": law, "n": 4096, "seed": seed, "replicate": 0, "chain": start, "init": start, "moves": 1920 * 4096, "ran": True, "accepted_moves": 9,
              "final_edges": 0, "peak_edges": 9, "max_degree": 1, "work_units": 99, "termination": "certified", "seed_ended": "completed", "certified": True,
              "certified_under": "gsd-certified-3", **at} for law in specs for start in behaviours.order() for seed in (1, 2, 3)]
@@ -66,7 +68,7 @@ def test_the_law_waits_as_a_record_is_written_into_the_next_dex_and_starts_at_a_
         assert set(retired.here(state)) == {nothing} and dex_check.to_judge(repo, state) == [shown]
         assert state["dex_check"]["laws"][nothing]["verdict"] == "carried"
         read = state["register"]["reads"][D.name_of(path)]
-        assert "1 law with nothing left to read at N=4,096 is kept as a record only and not run" in read["why"]
+        assert "1 law with nothing left to read there is in the dex's archive, kept as a record only and not run" in read["why"]
         full, written = D.of_folder_and_export(repo, blobs=None, import_folder=folder)
         kept = {entry["law"]: entry for entry in written["laws"]}
         assert set(kept) == {nothing} and kept[nothing][retired.KEY]["starts"] == {start: "empty" for start in behaviours.order()}, (
@@ -93,3 +95,23 @@ def test_the_law_waits_as_a_record_is_written_into_the_next_dex_and_starts_at_a_
         assert store.set_law_state(home, nothing, "BASE_BLOCK_RUNNING", rule="started", next_n=64) == 0, "only the engine admits a proposed law"
         repo.conn.execute("UPDATE campaign_candidates SET state='BASE_BLOCK_RUNNING' WHERE campaign_id=? AND candidate_id=?", (home, nothing))
         assert store.set_law_state(home, nothing, "PROPOSED", rule="again", next_n=None, done_ok=True, stopped_ok=True) == 0, "a law under way is not proposed anew"
+
+
+def test_a_law_a_space_probe_reads_above_4096_is_a_member_and_runs_though_every_start_ended_empty_there(isolated_postgres_schema, tmp_path):
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.operations import dex as D
+    from graph_scale_dynamics.operations import focus, study, study_seed
+    from graph_scale_dynamics.reporting import science_contract
+    init_db(isolated_postgres_schema.dsn)
+    var = tmp_path / "178" / "main" / "var"
+    folder = study.make_import_folder(var)
+    (nothing, deeper), specs = (_law(1.0)[0], _law(1.1)[0]), dict([_law(1.0), _law(1.1)])
+    path = _dex(folder, {nothing: EMPTY, deeper: EMPTY}, specs, science_contract.science()[0], deeper=(deeper,))
+    marks = {law: entry.get(retired.KEY) for law, entry in D.read_part(path)["laws"].items()}
+    assert marks[deeper]["read"] is True and not retired.archived({retired.KEY: marks[deeper]}), "1104: a space probe read it at 16,384, on two seeds"
+    assert retired.archived({retired.KEY: marks[nothing]})
+    with Repo(isolated_postgres_schema.dsn) as repo:
+        study.start_study(repo, json.loads(json.dumps(SURVEY)), var=var, tree=ROOT, study="178", log=lambda *_a: None)
+        home = study_seed.seeded_campaign(repo, "178")
+        assert _states(repo, home) == {nothing: "STOPPED", deeper: "PROPOSED"}, "only an archived law is held at the import"
+        assert set(retired.here(focus.load(repo))) == {nothing}

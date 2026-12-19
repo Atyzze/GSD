@@ -44,8 +44,9 @@ def opened(path: Path) -> dict:
         elif kinds.get(str(row.get("campaign_id"))) == "seed":
             seeded.add(law)
     by_law = B.deepest_rows(lines_of(found["tables/rungs.ndjson.gz"]))
+    ends = B.deepest_rows(lines_of(found["tables/rungs.ndjson.gz"]), field="start_ends")
     return {"study": str(study.get("study_id")), "name": Path(path).name, "specs": specs, "blind": blind, "seeded": seeded, "by_law": by_law,
-            "held": B.read(by_law, specs), "seconds": seconds_of(lines_of(found["tables/chains.ndjson.gz"]))}
+            "held": B.read(by_law, specs), "ends": ends, "seconds": seconds_of(lines_of(found["tables/chains.ndjson.gz"]))}
 
 
 def seconds_of(rows) -> dict[tuple[str, int, str], float]:

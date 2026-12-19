@@ -201,3 +201,50 @@ def test_laws_read_for_the_first_time_add_to_the_list_and_are_no_change_of_the_l
     assert found["fresh"][0]["first"] is True and made["dimensions"]["laws_found"] == 0
     assert made["new_words"] and not any(one["judged"] for one in made["new_words"])
     assert made["verdict"] == {"state": L.NOTHING, "why": []} and any("more laws seen, which says nothing of the rules" in line for line in made["lines"])
+
+
+def test_every_difference_between_two_dexes_is_listed_law_by_law_none_cut():
+    specs, rows = _world(laws=70)
+    laws = list(specs)
+    gone, came = laws[0], dsl.fingerprint(_spec(99))
+    before_specs = {law: spec for law, spec in specs.items()}
+    after_specs = {law: spec for law, spec in specs.items() if law != gone} | {came: _spec(99)}
+    deeper = [_row(law, {start: _empty() for start in STARTS}, study="3", n=16384) for law in laws[1:66]]
+    words = [_row(laws[66], {**{start: _empty() for start in STARTS}, "bcc": _line()}, study="3", seeds=(7, 8, 9, 10))]
+    rows = rows + [_row(laws[67], {**{start: _empty() for start in STARTS}, "bcc": _dark(5.0)}, study="2", seeds=(7, 8, 9, 10))]
+    numbers = [_row(laws[67], {**{start: _empty() for start in STARTS}, "bcc": _dark(6.0)}, study="3", seeds=(7, 8, 9, 10, 11))]
+    after_rows = [row for row in rows if row["law"] != gone] + deeper + words + numbers + [
+        _row(came, {start: _empty() for start in STARTS}, study="3")]
+    after = _dex("after", after_specs, after_rows)
+    after["laws"][came]["codes"] = ["S195-C1-G1"]
+    after["archived"] = {gone: {"why": "no space probe reads it at N=4,096 or above"}}
+    made = _compared(_dex("before", before_specs, rows), after)
+    found = made["difference"]
+    assert [one["law"] for one in found["laws_in"]] == [came] and found["laws_in"][0]["from"] == "S195-C1-G1"
+    assert [(one["law"], one["why"]) for one in found["laws_out"]] == [(gone, "no space probe reads it at N=4,096 or above")]
+    assert len(found["deeper"]) == 65 and {one["to"] for one in found["deeper"]} == {16384}, "no list is cut"
+    moved = [(one["law"], one["n"], one["start"], one["was"], one["now"]) for one in found["words"]]
+    assert (laws[66], N, "bcc", behaviours.EMPTY, behaviours.LINE) in moved
+    assert [(one["law"], one["start"], one["probe"]) for one in found["numbers"]] == [(laws[67], "bcc", "d_s")]
+    assert found["counts"] == {"laws_in": 1, "laws_out": 1, "deeper": 65, "classes": 0, "words": len(found["words"]), "numbers": 1}
+    assert made["lines"][-1].startswith("Between the two: 1 law in the later dex alone, 1 law in the earlier alone, 65 laws read to")
+    assert {came, gone, laws[66], laws[67]} <= L.shown(made), "every law listed is named on the page"
+
+
+def test_a_value_moves_by_its_errors_and_an_exact_one_by_any_change():
+    assert L.moved_by((5.0, 0.1), (5.5, 0.1)) and not L.moved_by((5.0, 0.1), (5.2, 0.1))
+    assert L.moved_by((4.0, 0.0), (4.001, 0.0)) and not L.moved_by((4.0, 0.0), (4.0, 0.0))
+    assert not L.moved_by(None, (4.0, 0.0))
+    assert L.why_out({}, None) == L.NOT_IN_THE_LATER and L.why_out({"archived": {"why": "x"}}, None) == "x"
+
+
+def test_a_law_the_later_dex_archived_is_out_with_its_reason_and_one_it_took_back_is_in():
+    from graph_scale_dynamics.operations import retired
+    specs, rows = _world(laws=40)
+    laws = list(specs)
+    before, after = _dex("before", specs, rows), _dex("after", specs, rows)
+    before["laws"][laws[1]][retired.KEY] = {"kind": retired.ARCHIVE, "why": "kept apart before"}
+    after["laws"][laws[0]][retired.KEY] = {"kind": retired.ARCHIVE, "why": retired.UNREAD.format(n=retired.AT_N)}
+    found = _compared(before, after)["difference"]
+    assert [(one["law"], one["why"]) for one in found["laws_out"]] == [(laws[0], retired.UNREAD.format(n=retired.AT_N))]
+    assert [one["law"] for one in found["laws_in"]] == [laws[1]], "a law the earlier dex kept apart and the later one holds is in"

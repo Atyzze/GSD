@@ -176,10 +176,9 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
-* **1081 to 1098 on GitHub** (2026-12-17 22:02: "Yes, go ahead", to bringing GitHub up to date with one pull request). None had been pushed: they were made from
-  archives in sessions without the repository, while `main` held 1075 and #115 to #119 (1076 to 1080) stood open. They went up as `build-1098` on `build-1080`,
-  against `main`: one commit for 1081 to 1090 (1090's archive as distributed), one a build from 1091, each the build's released tree with `import/README.md`
-  beside it, and the pages' account of GitHub mended on top. It holds all that #115 to #119 hold.
+* **1099 to 1106 built in one run, until 195 can start** (2026-12-19 01:15: "keep building until 1106 where we can start study 195
+  with it, dont stop until that build is ready to go"): the roadmap of 01:09, each build released by the gate, 1106 the one to apply.
+
 * **Answered once is settled** (2026-12-17 19:10, to my question whether 195 should stop a blind law that shows nothing at 4,096: "why are we back to this ... when
   will things ever be settled omg, are we working on the blind draw or on the dex here??"): the dex; the question had been settled since 170 and 171. Since
   1098 `docs/agent/HANDOFF.md`, "Settled", holds what is not asked again, and a question is looked up there and here first.
@@ -665,6 +664,28 @@ made; a time without a Z is the operator's local time.
   commits: "seems like an obvious yes we should"; done at 733).
 
 **Studies**
+
+* **The dex is verified in full and gated nowhere; a gate of the blind draw makes no wrong call** (2026-12-19 00:57: "for the dex
+  itself ... we dont want to save compute, we just want to verify the numbers and discard faulty/bad laws, the compute saving is for
+  the blind draw, there we rely heavily on gates, we're not supposed to use or rely on that for the dex which is about
+  selecting/finding all the patterns in the blind draw laws where some of the probes return values"; of 194's skip rule, wrong on
+  2.92%: "thats too much , ... this 1% bar? wtf? no we want 0%"): no skip rule and no gate on a study of the dex, from 195; a gate of
+  the blind draw is added only where a test committed before it finds no wrong call. 194's criterion had taken its 1% from 2026-12-13
+  11:08 ("keep to 10% let through, once enough data points to confirm lock it in at 1%"), which is the share a confirmed gate lets
+  through, not a share of wrong calls it may make.
+* **Who is in the dex, and an archive for the rest** (2026-12-19 00:57: "this means the dex just keeps growing and now holds multiple
+  sets of data? when do laws ever leave?"; "How did empty laws even make it into the dex??"; 01:10: "agree with the
+  recommendations"): a law is in the dex where a space probe (d_s, d_V or d_B) reads at N=4,096 or above from at least one of its
+  starts; a law read there on three seeds that no space probe read goes to the dex's archive with its reason and is never run, and a law
+  not read at 4,096 yet stays and runs. On dex 194 that is 754 in (82 of them not read at 4,096 yet) and 306 out, 243 of them 194's
+  sample laws, which a dex had taken in because its folder ran them. Built at 1104.
+* **Two dexes compared on a page, every row listed** (2026-12-18 10:04: "I do think there should be a page that lets you compare two
+  DEXs and then tells you the difference between them to see if it made any difference at all"; 2026-12-19 00:57: "I still would
+  like to be able to see the difference"; 01:10: the page, built before 195): built at 1101.
+* **194 for the dex, not for a rule** (2026-12-18 10:04: "why are we creating skip rules when we're just trying to audit the existing
+  set of candidates in the decks, classify it as best as we can, see if there's any new predictions that can be made from the new
+  data, potentially turn it into new gates, and then just finish it up and finish the DEX comparison"): campaign 4 resumed and
+  finished; 194 read at 1099 on those five aims, S1 recorded as failed and armed nowhere.
 
 * **The baseline is two bundles and the calibration table** (2026-11-24 16:34: "all other data references other than
   the known neighbor papers can go out of the study, as these two are now are new baseline together with the

@@ -316,9 +316,10 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
             held = set(recorded) - thin
         else:
             thin = set()
-        only_recorded = {law: why for law, why in (bundle.get("retired") or {}).items() if law in plan["insert"]}
+        only_recorded = {law: why for law, why in (bundle.get("retired") or {}).items()
+                         if law in plan["insert"] and not retired.runs(why)}
         retired.note(state, only_recorded, bundle["name"])
-        taken, held, thin = dict(taken, why=taken["why"] + retired.beside(len(only_recorded))), held | set(only_recorded), thin - set(only_recorded)
+        taken, held, thin = dict(taken, why=taken["why"] + retired.beside(only_recorded)), held | set(only_recorded), thin - set(only_recorded)
     if bundle.get("seeds"):
         from graph_scale_dynamics.operations import recorded_seeds
         recorded_seeds.note(repo, {law: bundle["seeds"][law] for law in plan["insert"] if law in bundle["seeds"]})

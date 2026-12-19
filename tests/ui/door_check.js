@@ -211,11 +211,14 @@ function dexLaw(id) {
     const typedIn = await browser.newContext();
     await serve(typedIn);
     const typed = await typedIn.newPage(); watch(typed);
-    await typed.goto(`${law}&snek=${phrase}`);
+    const asked = [];
+    typed.on('request', (request) => asked.push(request.url()));
+    await typed.goto(`${law}#snek=${phrase}`);
     await lawReady(typed);
     await settled(typed, 'current');
     const byPhrase = await door(typed);
     expect(byPhrase.at === law, `the passphrase has left the address: ${byPhrase.at}`);
+    expect(!asked.some((url) => url.includes(phrase)), `a passphrase after # never reaches the server (1103): ${asked.filter((url) => url.includes(phrase))}`);
     expect(byPhrase.badge === 'admin, this tab' && byPhrase.tab === phrase && byPhrase.browser === null,
       `a passphrase login is the tab's, and the browser keeps nothing: ${JSON.stringify(byPhrase)}`);
     await typed.reload();

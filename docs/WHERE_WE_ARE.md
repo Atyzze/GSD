@@ -1,4 +1,4 @@
-# Where we are, at build 1098
+# Where we are, at build 1106
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,23 +35,26 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-**Study 194, on your host**, since 2026-12-16 about 19:08; expected to end in the night of the 17th. It does two things: every law of 193's dex is run again to N=65,536 on the
-same seeds and compared, and 350 listed laws are run on new seeds. It draws nothing blind. It is there to mend the dex, to finish the list of behaviours, and to
-judge one rule on laws the rule was not made on: whether N=1,024 and N=4,096 already say what N=65,536 will say.
-
-**So far** (its bundle of 12:00Z on the 17th, while it ran, so nothing judged): 413 laws of the dex compared, none differs from its record. The rule was wrong on 3 of 1,282 starts
-(0.23%; your bar is 1%) and would have spared 74% of the hours at 65,536.
+**Nothing.** Study 194 ended on the 18th at about 23:20Z and was read whole at 1099 (`study_194_reading.json`). Study 195 is committed on
+build 1106 and starts when you start it (`docs/OPERATIONS.md`, "Study 195").
 
 ## What they show
 
+**The dex holds.** Every one of its 710 laws was run again on its record's own seeds and compared chain by chain: none differs.
+620 of them are now read at N=65,536, where 222 were before.
+
 **No law makes a space.** Of 10,000 blind laws of study 193, every one that grows anything from empty or random grows a line. Most laws empty the graph, fill it
-to the cap or melt the lattices; some keep a lattice they were given. The dex says the same of its 1,060 laws.
+to the cap or melt the lattices; some keep a lattice they were given. 194 says the same.
 
-**The list of behaviours is short.** A start empties, keeps its lattice, makes a line, does something else, or fills; no sixth was seen. Over the eight starts together, ten combinations
-hold 97.2% of 6,553 blind laws.
+**The list of behaviours is short.** A start empties, keeps its lattice, makes a line, does something else, or fills; no sixth was seen (194's S3). Over the
+eight starts together, ten combinations hold 97.2% of 6,553 blind laws.
 
-**Small sizes say most of it.** A start's word at N=1,024 is its word at 65,536 in 93.6%, at 4,096 in 96.0%. What changed its mind was mostly a run cut short: ten laws the older studies
-read as dark at 65,536, on runs 2 to 32 times shorter, are lines. Healing took 22% of 193's hours and said nothing of higher sizes.
+**The skip rule failed, and nothing uses it.** It called a start's word at 65,536 from 1,024 and 4,096 and was wrong on 112 of 3,836 starts (2.92%): on 26 of
+3,346 at zero temperature, on 86 of 490 at a finite one, where the mean degree keeps rising with N. You want no wrong call, so the dex is run whole and
+gated nowhere, and a gate of the blind draw is added only where a test committed first finds none.
+
+**Some laws can be told on paper.** A law whose energy depends on degrees alone, at a finite temperature, has its mean degree given by the tree's degree
+predictor at any size: 152 of 152 readings from 1,024 to 65,536, the worst 0.04 off.
 
 **The trap from empty** (an outside review, and 854's own run): P1, whose lowest energy is the square lattice, gets
 68% to 81% of the way there from empty, worse as N grows. **The planted control (923)** says the moves are not what
@@ -59,22 +62,23 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-1. **194 is read whole** when its bundle and its dex are here: the rule judged, the list of behaviours as one table, what changed against 193's dex.
-2. **Study 195, the dex alone, no blind draw**, its design sent to you as one finished piece. Already decided by you: every start counts the same; every size of a law runs as long as the
-   longest any of them needed; no longer run where the budget ended the seeds; laws with nothing left to read stay as records and are not run. It begins with the laws 194 stopped
-   because their start from empty was not at rest. If the rule held, 195 uses it and spares most of the hours at 65,536.
-3. **After 195: directed graphs with a complex number on every edge**, beginning with graphs whose answer is known, the spectral dimension among what is read. The comparison
-   of the landscape before and after runs by itself since 1096.
-4. **The paper**, its figures first (`docs/paper/SKELETON.md`).
+The builds before 195 are made (`docs/ROADMAP.md`): **1100** a run ends only once its floor is met; **1101** a page that compares two dexes, every law in or out
+and every reading that moved; **1102** a record of each start that keeps the cap, its moves and a refusal, beside the old one; **1103** an archive that unpacks
+past its ceiling refused, the passphrase after #, the readers held by the freeze; **1104** a law read at 4,096 that no space probe reads goes to the dex's
+archive and is not run; **1105** the words and classes read again beside the old ones, every class that would change listed; **1106** study 195's design,
+committed and tried here.
 
-The order with its reasons: `docs/ROADMAP.md`. What each build made: its notes, and `docs/HISTORY.md`.
+**Study 195** runs the 754 members of dex 194 again on their record's seeds, all eight starts, to 65,536; its 306 archived laws are not run; no blind
+draw, no gate, no skip rule; about 370 to 410 worker hours. Its bars (T1 to T6): no member differs from its record, no archived law runs, the floor holds,
+no seventh word, and as many members read at 65,536 and by a space probe as in 194. After it: directed graphs, then the paper from the dex.
 
 ## The decision in front of you
 
-**None now.** When 194's list is done, send its bundle and its dex.
+**Start study 195 on 1106**: `dex_194_2026-12-18T23-20-51Z.tar.zst` alone in a new folder's `import/`, then `uv run python main.py run --allow-host
+<host> --study 195` (`docs/OPERATIONS.md`, "Study 195"). A bundle is read at any time, as a progress reading until every member has ended.
 
-Open, at no hurry, each at a default that stands until you say otherwise (`docs/ROADMAP.md`, "Questions for the operator"): a small test of the trap from empty (offered on the 16th);
-a new, longer passphrase above your studies (advised).
+Open, at no hurry, each at a default that stands until you say otherwise (`docs/ROADMAP.md`, "Questions for the operator"): a small test of the trap from empty (offered on the 16th); the
+pull request that would bring GitHub, at 1075, up to this build.
 
 ## Words you will see
 

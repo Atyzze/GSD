@@ -18,6 +18,8 @@ STUDY = "194"
 BARS = ("S1", "S2", "S3", "S4", "S5", "S6", "S7")
 WRONG_AT_MOST, SPARED_AT_LEAST, DEX_READ_AT_LEAST = 0.01, 0.25, 0.75
 DEX, READ_BEFORE = "dex", "dex, read at 65,536 before"
+ZERO, FINITE, NO_SPEC = "zero temperature", "finite temperature", "no spec"
+PREDICTED_FROM, PREDICTED_WITHIN = 1024, 0.05
 
 
 def _verdict(holds, read: str, **more) -> dict:
@@ -42,15 +44,27 @@ def rule_said(rule: dict) -> str:
             f"{rule['laws_wrong']} of {rule['laws']} laws{spared}")
 
 
+def regime(spec: dict | None) -> str:
+    if not spec:
+        return NO_SPEC
+    return ZERO if (spec.get("dynamics") or {}).get("zero_temperature") else FINITE
+
+
 def s1(held: dict, laws: dict[str, dict]) -> dict:
     rule, (low, high) = B.MAIN
     found = B.judged(held["by_law"], held["held"], rule, low, high, laws=laws, seconds=held.get("seconds"))
     by_part = {part: B.judged(held["by_law"], held["held"], rule, low, high, laws=[law for law in laws if laws[law]["part"] == part])
                for part in sorted({law["part"] for law in laws.values()})}
+    specs = held.get("specs") or {}
+    kinds = {law: regime(specs.get(law)) for law in laws}
+    by_regime = {kind: B.judged(held["by_law"], held["held"], rule, low, high, laws=[law for law in laws if kinds[law] == kind],
+                                seconds=held.get("seconds"))
+                 for kind in (ZERO, FINITE, NO_SPEC) if kind in set(kinds.values())}
     holds = (None if not found["starts"] else
              found["share_wrong"] <= WRONG_AT_MOST and (found.get("share_spared") or 0.0) >= SPARED_AT_LEAST)
     parts = "; ".join(f"{part} {one['wrong']} of {one['starts']}" for part, one in by_part.items())
-    return _verdict(holds, f"{rule_said(found)}; {parts}", rule=found, parts=by_part)
+    regimes = "; ".join(f"{kind} {one['wrong']} of {one['starts']}" for kind, one in by_regime.items())
+    return _verdict(holds, f"{rule_said(found)}; {parts}; {regimes}", rule=found, parts=by_part, regimes=by_regime)
 
 
 def s2(held: dict, laws: dict[str, dict]) -> dict:
@@ -113,6 +127,29 @@ def s7(held: dict) -> dict:
                     laws=len(laws), missing=sorted(set(laws) - read))
 
 
+def degree_predictor(held: dict) -> dict:
+    from graph_scale_dynamics.research import degree_prediction as DP
+    from graph_scale_dynamics.scheduling import limits
+    within = of = 0
+    worst = 0.0
+    laws = set()
+    for law, spec in sorted((held.get("specs") or {}).items()):
+        if regime(spec) != FINITE or DP.law_kind(spec) != DP.KIND_DEGREES:
+            continue
+        cap = limits.mean_degree_window(spec)[1]
+        for n in (size for size in B.SIZES if size >= PREDICTED_FROM):
+            measured = B.number((held.get("by_law") or {}).get(law) or {}, n, B.EMPTY, "mean_degree")
+            predicted = DP.predicted_mean_degree(spec, n, cap)
+            if measured is None or not predicted or predicted.get("too_dense"):
+                continue
+            miss = abs(float(predicted["mean_degree"]) - measured)
+            within, of, worst = within + (miss <= PREDICTED_WITHIN), of + 1, max(worst, miss)
+            laws.add(law)
+    read = (f"{within} of {of} readings from empty of {len(laws)} laws within {PREDICTED_WITHIN} of the degree predictor, "
+            f"the worst {worst:.3f} off" if of else "no law of degrees alone at a finite temperature read from 1,024")
+    return {"holds": None, "read": read, "within": within, "of": of, "laws": len(laws), "worst": round(worst, 4)}
+
+
 def check_of(bundle: Path) -> dict:
     from graph_scale_dynamics.operations import dex as D
     raw = D.files(Path(bundle), ("focus.json",)).get("focus.json")
@@ -149,7 +186,8 @@ def reading(bundle: Path) -> dict:
     every = with_the_dex(laws, held.get("seeded"))
     out = {"study": STUDY, "bundle": Path(bundle).name, "progress": ended(Path(bundle), every, held)}
     out.update(S1=s1(held, laws), S2=s2(held, laws), S3=s3(held, every), S4=s4(held, every),
-               S5=s5(list(table(Path(bundle), "chains"))), S6=s6(check_of(Path(bundle))), S7=s7(held))
+               S5=s5(list(table(Path(bundle), "chains"))), S6=s6(check_of(Path(bundle))), S7=s7(held),
+               degrees=degree_predictor(held))
     return out
 
 
@@ -164,6 +202,8 @@ def lines(found: dict) -> list[str]:
            f"going" + ("" if at["whole"] else ": a progress reading, not judged")]
     out += [f"  {count} ended: {why}" for why, count in at["ended_below"].items()]
     out += [f"{bar} {word(found[bar], at['whole'])}: {found[bar]['read']}" for bar in BARS if bar in found]
+    if "degrees" in found:
+        out.append(f"the degree predictor, scored: {found['degrees']['read']}")
     out += [f"  {one['law'][:12]} from {one['start']}: {one['word']} at 4,096, {one['end']} at 65,536"
             for one in found["S1"]["rule"]["exceptions"]]
     return out

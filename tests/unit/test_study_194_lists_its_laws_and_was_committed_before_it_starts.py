@@ -158,3 +158,34 @@ def test_a_bundle_is_a_progress_reading_while_a_law_is_still_going_and_is_judged
     assert (found["read"], found["ended_below"], found["open"], found["whole"]) == (1, {"decision engine: refused": 1}, 1, False)
     rows[2]["decision"]["action"] = "stop"
     assert T.ended(Path("x"), laws, held)["whole"] is True
+
+
+def test_the_skip_rule_is_reported_by_regime_beside_its_one_verdict():
+    from tools import study_194_reading as T
+    start = {"reach": [30.0, 0.1], "mean_degree": [2.0, 0.0]}
+    laws = {"z" * 64: {"part": "draw"}, "f" * 64: {"part": "draw"}}
+    by_law = {law: {n: {"empty": start} for n in (1024, 4096, 65536)} for law in laws}
+    held = {"by_law": by_law, "held": {law: {n: {"empty": "dark"} for n in (1024, 4096, 65536)} for law in laws},
+            "specs": {"z" * 64: {"dynamics": {"zero_temperature": True}}, "f" * 64: {"dynamics": {"beta": 1.0}}}}
+    held["held"]["f" * 64][65536]["empty"] = "a line"
+    found = T.s1(held, laws)
+    assert found["holds"] is False and found["rule"]["wrong"] == 1
+    assert {kind: (one["wrong"], one["starts"]) for kind, one in found["regimes"].items()} == {
+        T.ZERO: (0, 1), T.FINITE: (1, 1)}
+    assert "zero temperature 0 of 1; finite temperature 1 of 1" in found["read"]
+    assert T.regime(None) == T.NO_SPEC
+
+
+def test_the_degree_predictor_is_scored_on_laws_of_degrees_alone_at_a_finite_temperature():
+    from graph_scale_dynamics.research import degree_prediction as DP
+    from tools import study_194_reading as T
+    spec = {"dynamics": {"beta": 1.0}, "terms": [{"op": "degree_square_sum", "coeff": {"c0": 0.5, "scale": "one"}, "params": {}}]}
+    zero = dict(spec, dynamics={"zero_temperature": True})
+    other = dict(spec, terms=[{"op": "triangle_count", "coeff": {"c0": 1.0, "scale": "one"}, "params": {}}])
+    at = {n: DP.predicted_mean_degree(spec, n, 32.0)["mean_degree"] for n in (1024, 4096)}
+    by_law = {law: {n: {"empty": {"mean_degree": [at[n], 0.0]}} for n in at} for law in "abc"}
+    by_law["a"][4096]["empty"]["mean_degree"] = [at[4096] + 0.2, 0.0]
+    found = T.degree_predictor({"specs": {"a": spec, "b": zero, "c": other}, "by_law": by_law})
+    assert (found["within"], found["of"], found["laws"]) == (1, 2, 1) and found["holds"] is None
+    assert abs(found["worst"] - 0.2) < 1e-6
+    assert T.degree_predictor({"specs": {}, "by_law": {}})["of"] == 0

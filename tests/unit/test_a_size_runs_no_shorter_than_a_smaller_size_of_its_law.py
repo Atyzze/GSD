@@ -109,7 +109,7 @@ def test_the_floor_is_armed_by_the_design_carried_in_a_job_s_policy_and_read_fro
     assert F.armed_from({"limits": {F.KEY: True}}) is None and F.asked_from({F.KEY: 1024}) == 1024
     job_file = tmp_path / "job.json"
     ask = F.asker(F.file_for(job_file))
-    assert ask() == {"floor": None, "waiting": 0, "unread": True}
+    assert ask() == {"floor": None, "waiting": 1, "unread": True}, "a floor that cannot be read is unknown: the run waits"
     F.write(F.file_for(job_file), {"floor": 32, "waiting": 0, "moves_a_node": 960.0})
     assert ask() == {"floor": 32, "waiting": 0}
     assert F.moves_a_node(json.dumps([{"parts": {"moves": 1920 * 1024}}, {"parts": {"moves": 960 * 1024}}]), 1024) == 1920
@@ -149,3 +149,55 @@ def test_a_run_stopped_past_its_usual_ceiling_goes_on_from_where_it_was_and_ends
         again = run_one_shot(law, 64, 1, one_shot=capped, initial_multiplier=4, record_points=120, floor_now=floor_now, resume=state)
         assert again["rung_terminal"]["final_multiplier"] == 32 and again["rung_terminal"]["reason"] == whole["rung_terminal"]["reason"]
         assert [row["work_units"] for row in again["sampling_checkpoints"]] == [row["work_units"] for row in whole["sampling_checkpoints"]]
+
+
+def test_a_run_that_passes_at_its_ceiling_while_a_smaller_size_still_runs_doubles_past_it(law, policy):
+    capped = dict(policy, required_consecutive_passes=99)
+    free = run_one_shot(law, 64, 1, one_shot=capped, initial_multiplier=4, record_points=120)
+    ceiling = int(free["rung_terminal"]["final_multiplier"])
+    assert free["rung_terminal"]["reason"] == "completed"
+    answers = [{"floor": None, "waiting": 1}, {"floor": None, "waiting": 1}]
+    read = run_one_shot(law, 64, 1, one_shot=capped, initial_multiplier=4, record_points=120,
+                        floor_now=lambda: answers.pop(0) if answers else {"floor": None, "waiting": 0})
+    terminal = read["rung_terminal"]
+    assert terminal["floor_read"]["waited"] == 2 and int(terminal["final_multiplier"]) > ceiling, (
+        "the outside review's check 15: at 1098 a run ended completed at its ceiling while its floor still said wait")
+    assert terminal["reason"] == "completed"
+
+
+def test_a_run_whose_smaller_size_never_ends_ends_at_its_budget_and_never_completed(law, policy):
+    capped = dict(policy, required_consecutive_passes=99)
+    free = run_one_shot(law, 64, 1, one_shot=capped, initial_multiplier=4, record_points=120)
+    budget = 4 * int(free["sampling_checkpoints"][-1]["work_units"])
+    read = run_one_shot(law, 64, 1, one_shot=dict(capped, work_budget=budget), initial_multiplier=4, record_points=120,
+                        floor_now=lambda: {"floor": None, "waiting": 1})
+    terminal = read["rung_terminal"]
+    assert terminal["reason"] in ("budget", "frozen") and terminal["floor_read"]["waited"] == terminal["floor_read"]["asked"]
+
+
+def test_the_audit_holds_a_seed_s_longest_chain_to_the_most_its_law_ran_smaller():
+    row = lambda n, seed, chain, moves, at, **more: dict({"candidate_id": "a" * 64, "campaign_id": "1", "n": n, "seed": seed,
+                                                           "chain": chain, "moves": moves * n, "ran": True, "certified": True,
+                                                           "seed_ended": "completed", "recorded_utc": at}, **more)
+    rows = [row(1024, 1, "empty", 100, "2026-12-17T10:00:00Z"), row(1024, 1, "bcc", 40, "2026-12-17T10:00:00Z"),
+            row(4096, 1, "empty", 100, "2026-12-17T11:00:00Z"), row(4096, 1, "bcc", 60, "2026-12-17T11:00:00Z")]
+    found = F.audit(rows, 1024)
+    assert found["seeds"] == 1 and sum(found["under"].values()) == 0, "a chain that stops before its seed's longest is no miss"
+    rows.append(row(4096, 2, "empty", 80, "2026-12-17T12:00:00Z"))
+    assert F.audit(rows, 1024)["under"][F.AUDIT[3]] == 1 and F.audit(rows, 1024)["missed"][0]["seed"] == "2"
+    rows[-1]["seed_ended"] = "budget"
+    assert F.audit(rows, 1024)["under"] == {F.AUDIT[0]: 1, F.AUDIT[1]: 0, F.AUDIT[2]: 0, F.AUDIT[3]: 0}
+    rows[-1].update(seed_ended="completed", recorded_utc="2026-12-17T09:00:00Z")
+    assert F.audit(rows, 1024)["under"][F.AUDIT[2]] == 1, "a seed that ended before the longer run was recorded could not ask it"
+    rows[-1]["certified"] = False
+    assert F.audit(rows, 1024)["under"][F.AUDIT[1]] == 1
+    assert F.audit(rows, 4096)["seeds"] == 0, "from the size the design names"
+
+
+def test_the_audit_tool_says_each_kind_and_names_every_miss():
+    from tools import floor_audit
+    found = {"from": 1024, "seeds": 9, "under": {why: 1 for why in F.AUDIT},
+             "missed": [{"law": "b" * 64, "n": 4096, "campaign_id": "1", "seed": "2", "moves_a_node": 80.0, "floor": 100.0}]}
+    said = floor_audit.said(found)
+    assert said[0].startswith("4 of 9 seeds of a law from N=1,024") and len(said) == 1 + len(F.AUDIT) + 1
+    assert "bbbbbbbbbbbb at N=4,096, campaign 1, seed 2: 80.0 moves a node against 100.0" in said[-1]

@@ -237,8 +237,8 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
                               policy={**((spec.get("engine") or {}).get("policy") or {}),
                                       **(design.get("engine") or {}), **(entry.get("engine") or {}),
                                       **(entry.get(DRAW_ENGINE) or {})})
-    if design.get("limits"):
-        spec["limits"] = dict(spec.get("limits") or {}, **design["limits"])
+    if design.get("limits") or entry.get("limits"):
+        spec["limits"] = dict(spec.get("limits") or {}, **(design.get("limits") or {}), **(entry.get("limits") or {}))
     policy = Policy.from_spec(spec)
     base_sizes, deep_sizes = [int(n) for n in design["ladder"]["base"]], [int(n) for n in design["ladder"]["deep"]]
     budgets = {int(n): int(units) for n, units in design["ladder"].get("budgets") or []}

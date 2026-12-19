@@ -8,6 +8,10 @@ SIZES = (64, 256, 1024, 4096, 16384, 65536)
 TO_N = 65536
 SCHEME = "916"
 EMPTY, DARK, LINE, ANOTHER = "empty", "dark", "a line", "another"
+FULL = "full"
+KEPT = "kept"
+AT_CLASS = 4096
+OFF_ITS_DEGREE = ("thinned", "thickened", "breaking", "in pieces")
 UNREAD = "refused"
 KNOWN = ("empty", "kept", "a line", "another", "dark", "full")
 GROWN, HELD = 2.0, 0.5
@@ -21,7 +25,7 @@ SAID = {
 }
 
 
-def words(by_n: dict[int, dict], spec: dict | None) -> dict[int, dict[str, str]]:
+def cells(by_n: dict[int, dict], spec: dict | None) -> dict[int, dict[str, dict]]:
     from graph_scale_dynamics.observability import conditions as C
     from graph_scale_dynamics.observability import rung_starts
     from graph_scale_dynamics.observability import schemes as S
@@ -30,22 +34,84 @@ def words(by_n: dict[int, dict], spec: dict | None) -> dict[int, dict[str, str]]
     out = {}
     for n in by_n:
         found = S.conditions(SCHEME, chains, int(n), wanted=wanted) or {}
-        held = {name: cell["state"] for name, cell in (found.get("starts") or {}).items()}
+        held = {name: dict(cell) for name, cell in (found.get("starts") or {}).items()}
         if held:
             out[int(n)] = held
     return out
 
 
-def deepest_rows(rows, *, keep=lambda row: True) -> dict[str, dict[int, dict]]:
+def words(by_n: dict[int, dict], spec: dict | None) -> dict[int, dict[str, str]]:
+    return {n: {name: cell["state"] for name, cell in held.items()} for n, held in cells(by_n, spec).items()}
+
+
+def shadow_state(cell: dict) -> str:
+    from graph_scale_dynamics.observability import conditions as C
+    state, did = cell.get("state"), cell.get("did")
+    if state == LINE and did == C.IN_PIECES:
+        return DARK
+    if state == KEPT and did in OFF_ITS_DEGREE:
+        return ANOTHER
+    return state
+
+
+def capped(ends: dict | None) -> set[str]:
+    from graph_scale_dynamics.observability import rung_starts
+    out = set()
+    for start, end in (ends or {}).items():
+        at = (end or {}).get(rung_starts.AT_CAP) if isinstance(end, dict) else None
+        if isinstance(at, (list, tuple)) and len(at) == 2 and int(at[1]) > 0 and int(at[0]) == int(at[1]):
+            out.add(str(start))
+    return out
+
+
+def with_ends(words_at: dict[str, str] | None, ends: dict | None) -> dict[str, str]:
+    out = dict(words_at or {})
+    out.update({start: FULL for start in capped(ends)})
+    return out
+
+
+def shadow_words(by_n: dict[int, dict], ends_by_n: dict[int, dict], spec: dict | None) -> dict[int, dict[str, str]]:
+    found = cells(by_n, spec) if by_n else {}
+    shadow = {n: {name: shadow_state(cell) for name, cell in held.items()} for n, held in found.items()}
+    return {n: said for n in sorted({*shadow, *ends_by_n}) if (said := with_ends(shadow.get(n), ends_by_n.get(n)))}
+
+
+def class_at_the_largest(by_n_words: dict[int, dict[str, str]]) -> tuple[int, str] | None:
+    for n in sorted(by_n_words, reverse=True):
+        key = class_key(by_n_words[n])
+        if key is not None:
+            return int(n), key
+    return None
+
+
+def shadow_classes(held: dict, by_law: dict, ends: dict, specs: dict, *, laws=None, at: int = AT_CLASS) -> dict:
+    rows, moved = [], collections.Counter()
+    for law in sorted(held if laws is None else laws):
+        now = class_key((held.get(law) or {}).get(int(at)))
+        shadow = class_at_the_largest(shadow_words(by_law.get(law) or {}, ends.get(law) or {}, specs.get(law)))
+        then = (shadow or (None, None))[1]
+        if now == then:
+            continue
+        words_alone = class_key(shadow_words(by_law.get(law) or {}, ends.get(law) or {}, specs.get(law)).get(int(at)))
+        size_alone = (class_at_the_largest(held.get(law) or {}) or (None, None))[1]
+        rows.append({"law": law, "now": now, "at": int(at), "shadow": then, "shadow_at": (shadow or (None, None))[0],
+                     "by_the_words": words_alone != now, "by_the_size": size_alone != now})
+        moved[("read" if now else "unread", "read" if then else "unread")] += 1
+    return {"laws": len(list(held if laws is None else laws)), "changed": len(rows), "rows": rows,
+            "by_kind": {f"{a} to {b}": count for (a, b), count in sorted(moved.items())},
+            "by_the_words": sum(1 for one in rows if one["by_the_words"]), "by_the_size": sum(1 for one in rows if one["by_the_size"])}
+
+
+def deepest_rows(rows, *, keep=lambda row: True, field: str = "per_start") -> dict[str, dict[int, dict]]:
     out: dict[str, dict[int, dict]] = collections.defaultdict(dict)
     seeds: dict[tuple[str, int], int] = {}
     for row in rows:
         law, n = str(row.get("candidate_id") or row.get("law") or ""), int(row.get("n") or 0)
-        if not law or not row.get("per_start") or not keep(row):
+        if not law or not row.get(field) or not keep(row):
             continue
         ran = int(row.get("seeds") or 0)
         if ran >= seeds.get((law, n), 0):
-            out[law][n], seeds[(law, n)] = row["per_start"], ran
+            out[law][n], seeds[(law, n)] = row[field], ran
     return dict(out)
 
 
@@ -201,6 +267,8 @@ def chosen(blind: dict, *, used: set[str], salt: str, draw: int, each: int) -> d
     return out
 
 
-__all__ = ["CONTRACT", "KNOWN", "MAIN", "PAIRS", "PLAIN", "SAID", "SHARP", "SIZES", "TO_N", "calls", "chosen",
-           "class_key", "classes_at", "counted", "deepest_rows", "drawn", "goes_on", "judged", "kept", "listed",
-           "order", "other_words", "read", "read_to", "reading", "words"]
+__all__ = ["AT_CLASS", "CONTRACT", "FULL", "KEPT", "KNOWN", "MAIN", "OFF_ITS_DEGREE", "PAIRS", "PLAIN", "SAID",
+           "SHARP", "SIZES", "TO_N", "calls", "capped", "cells", "chosen", "class_at_the_largest", "class_key",
+           "classes_at", "counted", "deepest_rows", "drawn", "goes_on", "judged", "kept", "listed", "order",
+           "other_words", "read", "read_to", "reading", "shadow_classes", "shadow_state", "shadow_words",
+           "with_ends", "words"]

@@ -1,0 +1,429 @@
+{
+ "contract": "gsd-study-design-1",
+ "study": "195",
+ "name": "study 195, the dex made right, on build 1106: the 754 members of dex_194_2026-12-18T23-20-51Z (672 laws a space probe (d_s, d_V or d_B) reads at N=4,096 or above from some start, 82 not read at 4,096 on three seeds yet), each run again on its record's own seeds to N=65,536 from its eight starts, one length a law from N=1,024 under the floor from 256, a law going on while any start is at rest; its 306 other laws, read at 4,096 and by no space probe, held in the dex's archive and never run; no law drawn blind, no gate holding and no skip rule; the focus takes no zone, pushes no law and reads no central law (focus_plan.search.by_hand)",
+ "question": "Are the dex's numbers right, and which of its laws are not laws of the dex? Study 195 runs every member of dex 194 again on its record's seeds, every start to N=65,536 on runs long enough, compares each with its record, and lets a law leave the dex where no space probe reads it at N=4,096 or above any more (the operator, 2026-12-19 00:57: \"for the dex itself ... we dont want to save compute, we just want to verify the numbers and discard faulty/bad laws\"; \"when do laws ever leave?\").",
+ "decided": {
+  "why_now": "the operator, 2026-12-19 01:10, agreeing to the roadmap of 01:09 (who is in the dex, the compare page before 195), and 01:15: \"keep building until 1106 where we can start study 195 with it\".",
+  "laws": "the 754 members of dex_194_2026-12-18T23-20-51Z, the dex 194's folder wrote at its close: a law a space probe (d_s, d_V or d_B) reads at N=4,096 or above from some start (672), or a law not read at 4,096 on three seeds yet (82; built at 1104). Its 306 other laws, read at 4,096 or above on three seeds and by no space probe there (121 with something left, 185 with nothing left to read), are archived by the import itself and never run (study_195_laws.json lists both, each archived law with its reason).",
+  "seeds": "the seeds of each law's record, size by size, so a chain here meets the record's chain; no seed is drawn new.",
+  "gates": "none holds a law: every gate records its verdict and lets every law through (gate_shares at 1, no gate_from), in the dex and in the blind campaign alike (2026-12-19 00:57: no gate and no skip rule on the dex). A start whose seeds are not all certified still has no reading there (the operator, 2026-12-08 10:16).",
+  "rules": "three rules no study ran on before, each built for this: a law goes on while any start is at rest, the start from empty no longer refusing the size for the seven others (engine.any_start_climbs, 1095); from N=1,024 every size of a law runs the length of its longest (engine.one_length_from, 1096) and from N=256 no size runs shorter than a smaller one reached (limits.run_length_floor_from); a seed ended by its size's budget in work is not bought a longer run that would end at the same budget (engine.no_longer_past_budget, 1097).",
+  "blind": "none: the blind campaign every design has is made with a law budget of 0 and paused at its start (study_design.NO_DRAW); 195 is a study of the dex (the operator, 2026-12-17 19:10: \"are we working on the blind draw or on the dex here??\").",
+  "healing": "none.",
+  "push": "none by itself: no class push, no scout, no lucky hit pushed on; a press on a law's page runs first, as ever.",
+  "dex": "dex_194_2026-12-18T23-20-51Z.tar.zst read in from the import folder, every member run again (focus_plan.search.check), none taken as recorded; its archived laws held at import (operations/retired.py). Where this folder has read a law at a size itself, a reading read in whose run was cut short of a smaller size's gives way to it from N=256 (dex_readings.floor_from).",
+  "when": "committed at 1106 with its criterion and law list, started once in the sandbox the same build, on the host when the operator starts it."
+ },
+ "axes": {
+  "zero_temperature": "drawn",
+  "dense_cap": 32.0
+ },
+ "ladder": {
+  "base": [
+   64,
+   256,
+   1024,
+   4096
+  ],
+  "deep": [
+   16384,
+   65536
+  ],
+  "seeds": 3,
+  "budgets": [
+   [
+    64,
+    100000000000
+   ],
+   [
+    256,
+    180000000000
+   ],
+   [
+    1024,
+    900000000000
+   ],
+   [
+    4096,
+    1800000000000
+   ],
+   [
+    16384,
+    13000000000000
+   ],
+   [
+    65536,
+    24000000000000
+   ]
+  ]
+ },
+ "law_budget": 0,
+ "starts": [
+  {
+   "name": "random",
+   "family": "random_at_drawn_degree"
+  },
+  {
+   "name": "square",
+   "family": "periodic_square_lattice"
+  },
+  {
+   "name": "triangular",
+   "family": "periodic_triangular_lattice"
+  },
+  {
+   "name": "cubic",
+   "family": "periodic_cubic_quotient"
+  },
+  {
+   "name": "bcc",
+   "family": "periodic_body_centred_cubic_lattice"
+  },
+  {
+   "name": "fcc",
+   "family": "periodic_face_centred_cubic_lattice"
+  },
+  {
+   "name": "tesseract",
+   "family": "periodic_tesseract_quotient"
+  }
+ ],
+ "engine": {
+  "every_chain": true,
+  "dimension_extends": true,
+  "let_through_rule": "gsd-let-through-1",
+  "let_through_from": 256,
+  "fact_sizes_in_a_row": 3,
+  "one_die": true,
+  "confirm_after": 100,
+  "known_result_after": 100,
+  "known_result_from": 256,
+  "kept_shape_park": true,
+  "steady_chain_gate": true,
+  "gate_shares": [
+   [
+    "cut",
+    1.0
+   ],
+   [
+    "disconnected",
+    1.0
+   ],
+   [
+    "empty",
+    1.0
+   ],
+   [
+    "kept_shape",
+    1.0
+   ],
+   [
+    "no_finite_dimension",
+    1.0
+   ],
+   [
+    "no_giant_component",
+    1.0
+   ],
+   [
+    "no_plateau",
+    1.0
+   ],
+   [
+    "no_reading",
+    1.0
+   ],
+   [
+    "no_second_rung",
+    1.0
+   ],
+   [
+    "no_steady_chain",
+    1.0
+   ],
+   [
+    "not_promising",
+    1.0
+   ],
+   [
+    "nothing_read",
+    1.0
+   ],
+   [
+    "reading_lost",
+    1.0
+   ],
+   [
+    "repeats_a_known_result",
+    1.0
+   ],
+   [
+    "starts_alike",
+    1.0
+   ],
+   [
+    "starts_apart_by_history",
+    1.0
+   ],
+   [
+    "starts_apart_twice",
+    1.0
+   ],
+   [
+    "starts_shape_unread",
+    1.0
+   ],
+   [
+    "too_dense",
+    1.0
+   ],
+   [
+    "unsettled",
+    1.0
+   ],
+   [
+    "unsettled_twice",
+    1.0
+   ]
+  ],
+  "cut_gate": true,
+  "nothing_read_piece_share": 0.9,
+  "longer_chain_budget_scale": 2.0,
+  "ledger_counts_priced": true,
+  "gate_from": [],
+  "any_start_climbs": true,
+  "one_length_from": 1024,
+  "no_longer_past_budget": true
+ },
+ "limits": {
+  "mean_degree_cap_armed_from_n": 64,
+  "run_length_floor_from": 256
+ },
+ "starts_reading": {
+  "hold_structure": true,
+  "lattice_chains_meet": false
+ },
+ "finds": true,
+ "terms_left_out": [
+  "ollivier_curvature"
+ ],
+ "search_seeds": [
+  5810789194188144936
+ ],
+ "groups": {
+  "A": 2,
+  "N": 1,
+  "D": 1
+ },
+ "focus": true,
+ "campaigns": [
+  {
+   "label": "no law drawn blind: a law budget of 0, paused at its start",
+   "kind": "blind",
+   "group": "A",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   }
+  }
+ ],
+ "dex_readings": {
+  "seeds_at_least": 3,
+  "floor_from": 256
+ },
+ "focus_plan": {
+  "search": {
+   "scheme": "916",
+   "by_hand": true,
+   "edges": false,
+   "second_n": 16384,
+   "second_seeds": 3,
+   "known_first": [],
+   "check": "every law"
+  }
+ },
+ "dex": {
+  "label": "the 754 members of dex_194_2026-12-18T23-20-51Z, each run again on its record's own seeds to N=65,536",
+  "kind": "seed",
+  "group": "A",
+  "draw_engine": {
+   "gate_from": [],
+   "gate_shares": [
+    [
+     "cut",
+     1.0
+    ],
+    [
+     "disconnected",
+     1.0
+    ],
+    [
+     "empty",
+     1.0
+    ],
+    [
+     "kept_shape",
+     1.0
+    ],
+    [
+     "no_finite_dimension",
+     1.0
+    ],
+    [
+     "no_giant_component",
+     1.0
+    ],
+    [
+     "no_plateau",
+     1.0
+    ],
+    [
+     "no_reading",
+     1.0
+    ],
+    [
+     "no_second_rung",
+     1.0
+    ],
+    [
+     "no_steady_chain",
+     1.0
+    ],
+    [
+     "not_promising",
+     1.0
+    ],
+    [
+     "nothing_read",
+     1.0
+    ],
+    [
+     "reading_lost",
+     1.0
+    ],
+    [
+     "repeats_a_known_result",
+     1.0
+    ],
+    [
+     "starts_alike",
+     1.0
+    ],
+    [
+     "starts_apart_by_history",
+     1.0
+    ],
+    [
+     "starts_apart_twice",
+     1.0
+    ],
+    [
+     "starts_shape_unread",
+     1.0
+    ],
+    [
+     "too_dense",
+     1.0
+    ],
+    [
+     "unsettled",
+     1.0
+    ],
+    [
+     "unsettled_twice",
+     1.0
+    ]
+   ],
+   "let_through_once": false
+  },
+  "verified_first": true,
+  "verify_to": 65536
+ }
+}

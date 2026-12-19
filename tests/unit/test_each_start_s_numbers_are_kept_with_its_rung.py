@@ -108,8 +108,9 @@ def test_the_analyzer_writes_each_start_s_numbers_into_every_rung_summary_it_reb
     documents = json.loads((root / "tests/fixtures/metrics_documents.json").read_text())["documents"]
     refused = two_chains.chains_per_rung([{"n": 256, "seed": 0, "metrics": documents[0]}])["rungs"][0]
     kept = rung_starts.block(refused)["empty"]
-    assert set(kept) == {"refused"} and kept["refused"]["refused"] == "AT_CEILING" and kept["refused"]["seeds"] == "0 of 1", (
+    assert set(kept) <= {"refused", rung_starts.ENDS} and kept["refused"]["refused"] == "AT_CEILING" and kept["refused"]["seeds"] == "0 of 1", (
         "a run stopped at the ceiling keeps its refusal with the rung, never a value")
+    assert rung_starts.MOVED not in (kept.get(rung_starts.ENDS) or {}), "its end is counted, never measured (1102)"
     assert "STARTS_DISAGREED" in {f["code"] for f in kept["refused"]["why"]}
     for doc in documents:
         doc["health"]["rung_terminal"] = dict(doc["health"]["rung_terminal"], reason="completed")

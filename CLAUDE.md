@@ -57,9 +57,9 @@ with full hash in the shared datablob", with others validating it against their 
   says what they must be.
 - **Agreement is filed, not assumed**: another host re-measures a cell and files an attestation (`tools/ledger.py
   attest`); two views are compared by their roots (`tools/ledger.py snapshot`).
-- **The reference set is four implementations of the engine**: Python and Rust today, C and x86-64 assembly to come,
-  and more appendable, each registered by its source hash and admitted by the conformance vectors it reproduces to the
-  bit. The plan, build by build: `docs/agent/APPEND_ONLY_PLAN.md`.
+- **The reference set is four implementations of the engine**: Python and Rust today, C and x86-64 assembly registered beside them
+  (`engine_c/`, `engine_asm/`, not yet references), and more appendable, each registered by its source hash and admitted
+  by the conformance vectors it reproduces to the bit. The plan, build by build: `docs/agent/APPEND_ONLY_PLAN.md`.
 
 ## How code is written here
 

@@ -144,8 +144,10 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
 
 ## 10 A cold start, in order
 
-**From the archive the operator sends** ("First the tree", below) or **from the repository**, whichever holds the higher `BUILD_NUMBER`: from 1081 to 1097 only
-the archives were current, since 1098 both are. An archive carries no git history; its first commit is the tree as distributed. For the repository the
+**From the archive the operator sends** is the start since 1076: `main` on GitHub stands at 1075, so the newest tree is the newest `GSD<N>.tar.zst`
+("First the tree", below). An archive carries no git history; the first commit is the tree as distributed.
+
+**From the repository**, once it is up to date again, as builds were made from 855 to 1075. The
 session needs `Atyzze/GSD` attached with push access (its tool for adding a repository; at 856 it was refused until the
 operator had asked for pull requests). Then, as root:
 
@@ -260,7 +262,8 @@ Then, by hand:
     log ends `build <N+1>: /home/claude/release/GSD<N+1>.tar.zst` and `EXIT 0`. It leaves `BUILD_NUMBER`, the notes'
     `GATE_RESULT` line, the version pins and the freeze baseline modified: commit them as root, signed, as "Build <N+1>
     as released", before the next build's first change.
-14. **The delivery** is a pull request (`CLAUDE.md`, "Several workers, one repository"), the archive beside it. From
+14. **The delivery** is the archive, sent with the session's file-sending tool. A pull request beside it (`CLAUDE.md`, "Several workers, one
+    repository") was the way from 855 to 1075 and is opened when the operator asks for it again (`docs/ROADMAP.md`). From
     the clone, as root: `git fetch origin main`; a branch `build-<N>` holding the released tree as one commit on
     `origin/main` (`git reset --soft origin/main` once "Build <N> as released" is committed, then `git commit -m "Build
     <N>"`); `git push origin build-<N>`. `gh pr create` is refused here (its GraphQL call answers 403 through the

@@ -6,6 +6,12 @@ AT_N, SEEDS, WHOLE, AS_LONG = 4096, 3, 0.5, 2.0
 PIECES = "in pieces"
 NOTHING = ("empty", "full", PIECES)
 LEFT_BELOW = "NOT_RECORDED"
+ARCHIVE, SPACE = "archive", ("d_s", "d_V", "d_B")
+ARCHIVE_SAID = ("A law read at N=4,096 or above on three seeds that no space probe (d_s, d_V or d_B) read there, from any start, is not in "
+                "the dex: it is in its archive, a record only, and no study runs it unless you press. A law not read at 4,096 yet stays in "
+                "the dex and runs")
+UNREAD = ("not in the dex: no space probe (d_s, d_V or d_B) read it at N={n:,} or above, from any start; kept in the dex's "
+          "archive as a record only")
 WHY = "nothing left to read: at N={n:,} every start that came so far ended {said}"
 SAID = ("On three seeds at N=4,096, every start of these laws that came so far ended at rest with nothing left to read: an empty "
         "graph, a graph filled up to the degree cap, or pieces smaller than half the graph. No study has read more from them, "
@@ -73,18 +79,37 @@ def _laws(many: int) -> str:
     return f"{many:,} law{'' if many == 1 else 's'}"
 
 
-def beside(many: int) -> str:
-    return f"; {_laws(many)} with nothing left to read at N={AT_N:,} {'is' if many == 1 else 'are'} kept as a record only and not run" if many else ""
+def beside(found: dict[str, dict]) -> str:
+    left = sum(1 for why in found.values() if (why or {}).get("kind") != ARCHIVE)
+    parts = [f"{_laws(len(found) - left)} no space probe read at N={AT_N:,} or above" if len(found) > left else "",
+             f"{_laws(left)} with nothing left to read there" if left else ""]
+    return (f"; {' and '.join(part for part in parts if part)} {'is' if len(found) == 1 else 'are'} in the dex's archive, kept as a record only "
+            "and not run") if found else ""
 
 
 def words(found: dict[str, dict], parts: list[dict]) -> list[str]:
     if not found:
         return []
     before = {str(law) for part in parts for law, entry in (part.get("laws") or {}).items() if (entry or {}).get(KEY)}
-    new = len(set(found) - before)
-    return [f"{_laws(len(found))} kept as a record only, nothing left to read at N={AT_N:,}"
-            + (f" ({new:,} of them since the dex read in)" if before and new else "")
-            + ": a study that reads this dex does not run them"]
+    unread_here = {law for law, why in found.items() if archived({KEY: why or {}})}
+    left = {law for law, why in found.items() if (why or {}).get("kind") != ARCHIVE and not runs(why)}
+    read = sorted(law for law, why in found.items() if runs(why))
+    out = []
+    if read:
+        out.append(f"{_laws(len(read))} with nothing left to read at N={AT_N:,} that a space probe read above it: in the dex, and run as "
+                   "its other laws are")
+    if left:
+        new = len(left - before)
+        out.append(f"{_laws(len(left))} kept as a record only, nothing left to read at N={AT_N:,}"
+                   + (f" ({new:,} of them since the dex read in)" if before and new else "")
+                   + ": a study that reads this dex does not run them")
+    if unread_here:
+        new = len(unread_here - before)
+        out.append(f"{_laws(len(unread_here))} in the dex's archive, not in the dex: no space probe read them at N={AT_N:,} or above, "
+                   f"{len(unread_here & left):,} of them with nothing left to read too"
+                   + (f" ({new:,} of them since the dex read in)" if before and new else "")
+                   + ": kept as a record only and not run")
+    return out
 
 
 def waits(entry: dict | None, rows: list[dict]) -> bool:
@@ -105,8 +130,53 @@ def of_rows(laws: dict[str, dict], rungs: list[dict], chains: list[dict]) -> dic
     return {law: why for law, why in found if why is not None}
 
 
+def space_read(rows: list[dict], at: int = AT_N) -> bool:
+    for row in rows:
+        if int(row.get("n") or 0) < at:
+            continue
+        for cells in (row.get("per_start") or {}).values():
+            if any(isinstance(found := (cells or {}).get(probe), (list, tuple)) and found and found[0] is not None
+                   for probe in SPACE):
+                return True
+    return False
+
+
+def judged(rows: list[dict], at: int = AT_N) -> bool:
+    return any(int(row.get("n") or 0) >= at and int(row.get("seeds") or 0) >= SEEDS for row in rows)
+
+
+def unread(laws: dict[str, dict], rungs: list[dict]) -> dict[str, dict]:
+    by_law: dict[str, list[dict]] = {}
+    for row in rungs:
+        by_law.setdefault(str(row.get("law")), []).append(row)
+    out = {}
+    for law, entry in sorted(laws.items()):
+        rows = by_law.get(law) or []
+        if space_read(rows) or waits(entry, rows) or not judged(rows):
+            continue
+        out[law] = {"contract": CONTRACT, "n": AT_N, "kind": ARCHIVE, "readings": len(whole_at(rows)), "why": UNREAD.format(n=AT_N)}
+    return out
+
+
+def kept_apart(laws: dict[str, dict], rungs: list[dict], chains: list[dict]) -> dict[str, dict]:
+    by_law: dict[str, list[dict]] = {}
+    for row in rungs:
+        by_law.setdefault(str(row.get("law")), []).append(row)
+    left = {law: dict(why, read=space_read(by_law.get(law) or [])) for law, why in of_rows(laws, rungs, chains).items()}
+    return {**unread(laws, rungs), **left}
+
+
+def runs(why: dict | None) -> bool:
+    return isinstance(why, dict) and why.get("read") is True
+
+
+def archived(entry: dict | None) -> bool:
+    mark = (entry or {}).get(KEY)
+    return isinstance(mark, dict) and (mark.get("kind") == ARCHIVE or mark.get("read") is False)
+
+
 def of_part(part: dict) -> dict[str, dict]:
-    return {} if part.get("hand_fed") else of_rows(part.get("laws") or {}, part.get("rungs") or [], part.get("chains") or [])
+    return {} if part.get("hand_fed") else kept_apart(part.get("laws") or {}, part.get("rungs") or [], part.get("chains") or [])
 
 
 def held(state: dict | None) -> dict:
@@ -127,7 +197,7 @@ def mark(dex: dict, state: dict | None) -> dict[str, dict]:
     for law, again in back(state).items():
         if law in laws:
             laws[law][BACK] = dict(again)
-    found = of_rows(laws, dex.get("rungs") or [], dex.get("chains") or [])
+    found = kept_apart(laws, dex.get("rungs") or [], dex.get("chains") or [])
     for law, entry in laws.items():
         entry.pop(KEY, None)
         if law in found:
@@ -210,5 +280,6 @@ def pressed(repo, laws, folder=None) -> dict:
     return found
 
 
-__all__ = ["ALL", "AT_N", "BACK", "CONTRACT", "KEY", "SAID", "STATE", "back", "beside", "bring_back", "ended", "held", "here", "hold", "mark",
-           "marks", "note", "of_law", "of_part", "of_rows", "pressed", "shown", "whole_at", "words"]
+__all__ = ["ALL", "ARCHIVE", "ARCHIVE_SAID", "AT_N", "BACK", "CONTRACT", "KEY", "SAID", "SPACE", "STATE", "UNREAD", "archived", "back", "beside",
+           "bring_back", "ended", "held", "here", "hold", "kept_apart", "mark", "marks", "note", "of_law", "of_part", "of_rows",
+           "pressed", "shown", "space_read", "unread", "whole_at", "words"]
