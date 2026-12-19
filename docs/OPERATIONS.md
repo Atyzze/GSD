@@ -150,10 +150,10 @@ file is taken as before. `GSD_DASHBOARD_ADMIN_PASSPHRASE_FILE` names one file in
 is ignored by git and never put in an archive, as `.env.postgres` is, so a build neither ships nor deletes it, and no
 doc or test names it; take the file away to stop it. **System, "Who may change the fleet"**, tells an admin whether a
 passphrase is in force and from which file, never its text, and how many wrong tokens this run has answered. Add
-`?snek=<passphrase>` to any page's address, on the host or at the public address: the page takes it out of the address
-at once and, once the run has accepted it, keeps it for that tab only (its session storage), until the tab is closed
-or signed out; a new tab is a viewer. That first request carries it in its address to the web process and to any
-proxy before it, whose logs may keep it.
+`#snek=<passphrase>` after any page's address, on the host or at the public address (since 1103: the part after `#` never leaves the
+browser): the page takes it out of the address at once and, once the run has accepted it, keeps it for that tab only (its session
+storage), until the tab is closed or signed out; a new tab is a viewer. `?snek=<passphrase>` is still taken, for links made before,
+but that first request carries it in its address to the web process and to any proxy before it, whose logs may keep it.
 
 **A wrong token waits** (985). A token that is neither this run's link nor the passphrase is answered after one
 second, and only one waits at a time: while it does, nothing but this run's admin link is judged, and any other token
@@ -678,6 +678,17 @@ Since 1097 the fold "kept as a record only, not run again" lists the laws a stud
 ended as at N=4,096 and "run again", for one or for all; the same stands on the law's own page. After a change of the rules, press all.
 `python3 tools/study_194_reading.py <bundle>` reads S1 to S7, committed before any start; a bundle is enough, at any time,
 and it is judged once every law is read at 65,536 or has ended.
+
+**Study 195, the dex made right** (committed at 1106): in a new folder on 1106, with 194's last dex (`dex_194_2026-12-18T23-20-51Z.tar.zst`) alone in
+its `import/` before the first start: `uv run python main.py run --allow-host <host> --study 195`. 194's folder may be stopped first and kept. The dex's
+754 members (672 laws a space probe reads at N=4,096 or above, 82 not read at 4,096 yet) run again on their record's own seeds, all eight starts, to
+N=65,536, and are compared with their record chain by chain; its 306 other laws, read at 4,096 and by no space probe, are held at the import, each with
+its reason, and never run. A law goes on while any of its starts is at rest;
+from N=1,024 every size of a law runs the length of its longest, and from 256 none runs shorter than a smaller one; a seed ended by its size's budget is not
+bought a longer run. No law is drawn blind, no gate holds, nothing is pushed or zoned by itself; a press on a law's page runs first. Priced from 194's own
+runs of the same laws: about 370 worker hours, up to 410. `python3 tools/study_195_reading.py <bundle>` reads T1 to T6, committed before any start, on a bundle at
+any time; T1 (no member differs from its record) and T2 (no archived law runs) fail at their first exception, the rest are judged once every member is read
+at 65,536 or has ended. Who left the dex, and every number that moved: the Dex page's fold "two dexes compared", dex 194 against the folder's last.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at

@@ -8,6 +8,8 @@ from pathlib import Path
 CONTRACT = "gsd-run-length-floor-2"
 KEY = "run_length_floor_from"
 FILE_NAME = "floor.json"
+ENDED_BELOW_IT = ("budget", "frozen", "mean_degree_cap")
+AUDIT = ("ended as the floor allows", "never certified", "ran before its floor was recorded", "missed")
 EVERY_SECONDS = 15.0
 RULE = ("from the size a design names, a seed of a law ends no lower in its moves a node than the most any of the "
         "law's seeds ran at a smaller size from that size on, read where the run ends: when its certificate passes, "
@@ -76,6 +78,54 @@ def floor_now(repo, law: str, n: int, start: int, declared_sweeps: int) -> dict:
             "waiting": int((waiting or {"c": 0})["c"] or 0)}
 
 
+def _a_node(row: dict) -> float | None:
+    try:
+        moves, n = float(row.get("moves") or 0.0), int(row.get("n") or 0)
+    except (TypeError, ValueError):
+        return None
+    return moves / n if row.get("ran", True) and moves > 0 and n > 0 else None
+
+
+def audit(chains, start: int) -> dict:
+    seeds: dict[tuple, dict] = {}
+    for row in chains:
+        moves, n = _a_node(row), int(row.get("n") or 0)
+        if moves is None or n < int(start):
+            continue
+        key = (str(row["candidate_id"]), n, str(row.get("campaign_id")), str(row.get("seed")))
+        held = seeds.setdefault(key, {"moves": 0.0, "at_cap": False, "ended": row.get("seed_ended"),
+                                      "certified": row.get("certified"), "recorded_utc": str(row.get("recorded_utc") or "")})
+        held["moves"] = max(held["moves"], moves)
+        held["at_cap"] = held["at_cap"] or bool(row.get("ended_at_cap"))
+    most: dict[str, dict[int, tuple[float, str]]] = {}
+    for (law, n, _campaign, _seed), held in seeds.items():
+        if held["moves"] > most.setdefault(law, {}).get(n, (0.0, ""))[0]:
+            most[law][n] = (held["moves"], held["recorded_utc"])
+    found = {why: 0 for why in AUDIT}
+    steps, under = 0, []
+    for (law, n, campaign, seed), held in sorted(seeds.items()):
+        smaller = [(moves, at) for size, (moves, at) in (most.get(law) or {}).items() if int(start) <= size < n]
+        if not smaller:
+            continue
+        steps += 1
+        floor, floor_at = max(smaller)
+        if held["moves"] >= floor:
+            continue
+        if held["at_cap"] or str(held["ended"]) in ENDED_BELOW_IT:
+            why = AUDIT[0]
+        elif not held["certified"]:
+            why = AUDIT[1]
+        elif floor_at > held["recorded_utc"]:
+            why = AUDIT[2]
+        else:
+            why = AUDIT[3]
+        found[why] += 1
+        if why == AUDIT[3]:
+            under.append({"law": law, "n": n, "campaign_id": campaign, "seed": seed,
+                          "moves_a_node": round(held["moves"], 3), "floor": round(floor, 3)})
+    return {"from": int(start), "seeds": steps, "under": found, "missed": under}
+
+
 def file_for(job_file) -> Path:
     return Path(job_file).parent / FILE_NAME
 
@@ -110,10 +160,10 @@ def asker(path):
     def ask() -> dict | None:
         found = read(path)
         if found is None:
-            return {"floor": None, "waiting": 0, "unread": True}
+            return {"floor": None, "waiting": 1, "unread": True}
         return {"floor": found.get("floor"), "waiting": int(found.get("waiting") or 0)}
     return ask
 
 
-__all__ = ["CONTRACT", "EVERY_SECONDS", "FILE_NAME", "KEY", "RULE", "armed_from", "asked_from", "asker", "file_for",
-           "floor_now", "floored", "keep", "moves_a_node", "of_policy", "read", "write"]
+__all__ = ["AUDIT", "CONTRACT", "ENDED_BELOW_IT", "EVERY_SECONDS", "FILE_NAME", "KEY", "RULE", "armed_from", "asked_from",
+           "asker", "audit", "file_for", "floor_now", "floored", "keep", "moves_a_node", "of_policy", "read", "write"]

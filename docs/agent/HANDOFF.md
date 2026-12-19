@@ -1,32 +1,40 @@
-# Handoff: the state of GSD at build 1098
+# Handoff: the state of GSD at build 1106
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
 `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
 
-## Where things stand (2026-12-17, evening)
+## Where things stand (2026-12-19, night)
 
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law
   is a few weighted terms of a graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and
   read by four probes. The operator's own words for now (2026-12-16 10:36): "to optimally classify/index/identify all the observed behavior and to see if we can
   find anything reliable to help predict higher N behavior faster/earlier ... or instead simply arrive at a complete description/list of all observed behavior".
-- **What runs**: **study 194** on the operator's host (16 workers), since 2026-12-16 about 19:08, expected to end in the night of the 17th. Two campaigns: **4**, every
-  law of dex 193 run again to 65,536 on its record's own seeds and compared; **1**, 350 listed laws on new seeds. It draws nothing blind, pushes nothing and
-  maps no zone by itself (`operations/by_hand.py`), and its gates only note what they would do. It finishes under the rules it started with.
-- **What comes next**: its bundle and its dex arrive, then `docs/agent/NEXT_BUILD.md`, "When 194 is done". Then study 195 is designed.
-- **What waits on the operator**: nothing. They were told on the 17th to unpack 1097 and pause campaign 4 so that the listed laws get every worker; 1098 needs no
-  applying.
+- **What runs**: nothing; study 195 is committed at 1106 and not started. **Study 194** ended on 2026-12-18 at about 23:20Z, both campaigns done; it was read whole at 1099 on its bundle of 23:22:45Z and its dex of
+  23:20:51Z (`graph_scale_dynamics/resources/readings/study_194_reading.json`).
+- **What comes next**: **study 195**, committed at 1106 (`study_195_design.json`, `study_195_criterion.json`, `study_195_laws.json`; read by
+  `tools/study_195_reading.py`, T1 to T6): the 754 members of dex 194 run again on their record's seeds to 65,536, its 306 archived laws held at import.
+  1100 to 1106 were made in one run on the operator's word (2026-12-19 01:15: "keep building until 1106 where we can start study 195 with it"). After
+  195: `docs/ROADMAP.md`, "Planned builds, in order".
+- **What waits on the operator**: starting 195 on 1106 (`docs/OPERATIONS.md`, "Study 195"); then its bundles, as it runs.
 
 ## What the data says
 
+- **The dex holds.** 194 ran every one of dex 193's 710 laws again on its record's seeds and compared them chain by chain: 0 differ (S6). 620 are read at
+  N=65,536 (S7, where 222 were); 72 were refused below it and 18 went over budget.
 - **No law makes a space.** Of 10,000 blind laws of study 193, every one that grows anything from empty or random grows a line; most empty the graph, fill it to the
   cap or melt the lattices; a lattice start is sometimes kept.
-- **A start ends in one of five ways**: it empties, keeps its lattice, makes a line, does something else, or fills. No sixth was seen. Ten combinations of the eight
-  starts hold 97.2% of 6,553 blind laws.
-- **Small sizes say what large ones do.** A start's word at N=1,024 is its word at 65,536 in 93.6%, at 4,096 in 96.0%. Where both agree and two checks pass: wrong on 3 of 1,282
-  starts in 194's first bundle (0.23%; its bar is 1%). If that holds on the whole of 194, it spares about three quarters of the hours at 65,536.
-- **Run length is the trap behind most changes of mind**: ten laws read as dark at 65,536 on short runs are lines on runs 2 to 32 times longer (1096).
-- **The dex** (194's of 14:47Z on the 17th): 1,060 laws, 139 of them records only: every start that came to 4,096 ended empty, full or in small pieces (1097).
+- **A start ends in one of five ways**: it empties, keeps its lattice, makes a line, does something else, or fills. No sixth was seen (194's S3). The reader's words
+  read a start that ended at the mean-degree cap as dark, or drop it: 257 starts in 88 laws at 65,536 (1102 keeps what they need).
+- **The skip rule fails** (S1): wrong on 112 of 3,836 starts (2.92%), on 26 of 3,346 at zero temperature and 86 of 490 at a finite one, where the mean degree rises
+  with N and the words flip as it climbs. Armed nowhere; the operator wants no wrong call (2026-12-19 00:57).
+- **The degree predictor holds to 65,536** (`research/degree_prediction.py`, the Gibbs saddle point): a law of degrees alone at a finite temperature, read from
+  empty, 152 of 152 readings of 40 laws from 1,024 to 65,536 within 0.05, the worst 0.040 off. It says what such a law's mean degree is without a run, and why it climbs.
+- **The floor** (S5): 306 of 17,825 sizes ran a chain shorter than a smaller size of it, 17 "missed". None was a miss of the floor, which holds a seed's
+  longest chain: read as it holds (`tools/floor_audit.py`, 1100), 0 of 8,322 seeds from 1,024 missed it.
+- **The dex** (dex 194 of 23:20:51Z on the 18th): 1,060 laws, 350 of them 194's sample laws; a space probe reads 672 at N=4,096 or above from some start, 306 were read
+  there and not by one, and 82 were not read at 4,096 on three seeds. From 1104 the 754 are the dex; the 306 go to its archive. From 1106 every member runs, the two every start of which ended empty at 4,096 that a
+  probe read above it among them, which 1104 had held.
 - **The trap from empty** stays open: no run from empty reaches the square lattice though it is the lowest energy of law P1 (854, 923 to 945), so "nothing grows" is said of
   these laws *under these moves* (`docs/WHERE_WE_ARE.md`, "What they show").
 
@@ -38,6 +46,10 @@ The operator's answers that a new context is most likely to ask about again, as 
 |---|---|
 | A blind law that shows nothing | stopped by the gates `empty`, `disconnected`, `too_dense`, from 170 and 171 on; in 193 they ended 6,114 of 10,000 laws by N=4,096 |
 | How much a gate lets through | a tenth; a hundredth once enough laws have confirmed the gate (2026-11-22 15:55; 2026-12-13 11:08) |
+| How many wrong calls a gate may make | none: a gate of the blind draw is added only where a test committed first finds no wrong call (2026-12-19 00:57: "no we want 0%") |
+| Gates and skip rules on the dex | none: the dex is run whole to verify its numbers; saving compute is the blind draw's (2026-12-19 00:57) |
+| Who is in the dex | a law a space probe reads at N=4,096 or above from some start; the rest to the archive, never run (2026-12-19 00:57, 01:10) |
+| Comparing two dexes | a page, every row listed, from 1101 (2026-12-18 10:04; 2026-12-19 01:10) |
 | When a gate is added | only where it saves about a quarter of the compute; no guessed bar, a count of exceptions (2026-12-13 10:47, 11:08, 13:44) |
 | Blind draw or dex | the dex first (2026-12-12 22:09; 2026-12-17 19:10: "are we working on the blind draw or on the dex here??"); 195 draws nothing blind |
 | Which starts count | all eight the same; a law goes on while any of them is at rest, from 195 (2026-12-17 10:44) |
@@ -56,21 +68,23 @@ The operator's answers that a new context is most likely to ask about again, as 
 
 **Before asking anything**: look here, in `docs/HISTORY.md`, and in the design of the last study that met it. Ask only where the answer changes what is built.
 
-## The session of 1091 to 1098, what it cost
+## The session of 1099 to 1106, what it cost
 
-The lessons are in `docs/LESSONS.md`, "From 1081". Four that would be paid for again:
-
-- **They see every change nobody asked for** (2026-12-16 19:42). A build does what was asked and says what else it touches.
-- **A first count is said with what it was counted on.** 50 laws to retire became 38, then 32, each after they had been told.
-- **A study that runs another way is opened on every page before it is sent** (1094): Home stood empty for a study that ran.
-- **A trial in the sandbox finds what tests do not** (1092, 1096, 1097): `docs/agent/ENVIRONMENT.md`, section 9, "Starting a study here".
+- **A rule tested on the dex became the study's aim.** 194 was built to audit the dex and finish its list; its criterion also judged a skip rule, and the reading
+  led with it. The operator (2026-12-18 10:04): "why are we creating skip rules when we're just trying to audit the existing set of candidates". A study of the dex
+  reads the dex first.
+- **A share set for one thing was read as a bar for another.** The 1% of 2026-12-13 11:08 is what a confirmed gate lets through; 194's S1 used it as the wrong calls
+  a rule may make. A bar is quoted with what it was set for.
+- **A dex took in every law its folder ran**, 194's 350 sample laws with it, 104 of them graphs that empty. 1104 gives the dex one rule for who is in it.
+- **What the tree already has is looked for first.** The degree formula found again in the review of 1098 is `research/degree_prediction.py`, in the tree since
+  before 886.
 
 ## Start here, in a fresh context
 
 Every build is made from the archive before it, sometimes with the operator's words typed above it; `docs/agent/NEXT_BUILD.md` is the page to work from.
 
 1. **Take the newest tree**: the operator's newest archive, made one commit as distributed ("Baseline: Build <N> as distributed"; it carries no `.git` and no
-   `var/`), or a clone of `github.com/Atyzze/GSD`: `main`, or the newest `build-<N>` branch while its pull request stands open (1098's since 2026-12-17). Whichever
+   `var/`), or a clone of `github.com/Atyzze/GSD`: `main`, or the newest `build-<N>` branch while its pull request stands open (1106's since 2026-12-19). Whichever
    `BUILD_NUMBER` is higher is the newer. Bring the environment up by
    `docs/agent/ENVIRONMENT.md`, section 10, and run the full lane once on the untouched tree, detached (about 40 minutes on two cores, nothing else beside
    it): its count is the newest notes'.

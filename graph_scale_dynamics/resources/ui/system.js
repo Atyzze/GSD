@@ -31,8 +31,8 @@
       return !!held.token;
     };
     const typed = address((here, hash) => {
-      const snek = here.searchParams.get('snek'), linked = hash.get('admin');
-      here.searchParams.delete('snek');
+      const snek = hash.get('snek') || here.searchParams.get('snek'), linked = hash.get('admin');
+      hash.delete('snek'); here.searchParams.delete('snek');
       return linked ? [LINK, linked] : snek ? [PASSPHRASE, snek] : null;
     });
     if (typed) Object.assign(held, {how: typed[0], token: typed[1]});

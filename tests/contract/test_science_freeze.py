@@ -62,3 +62,16 @@ def test_freeze_covers_every_current_science_source():
         "science sources were added or removed without re-freezing; "
         "re-run `python tools/science_freeze.py --write`"
     )
+
+
+def test_the_readers_that_judge_a_study_are_held_as_the_science_is():
+    from graph_scale_dynamics.domain.science_identity import READER_FILES, reader_paths, science_fingerprint
+    readers = json.loads(MANIFEST.read_text(encoding="utf-8")).get("readers") or {}
+    assert set(readers) == set(reader_paths()) == {name for name in READER_FILES if (ROOT / name).is_file()}, (
+        "a reader that judges a study is held by the freeze from 1103: run `python tools/science_freeze.py --write`")
+    moved = [name for name, value in readers.items() if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != value]
+    assert not moved, (f"these readers changed since the freeze: {moved}; a study is read on the reader its criterion was "
+                       "committed with, so a change is deliberate: `python tools/science_freeze.py --write`, and said in the notes")
+    assert not set(readers) & set(json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]), (
+        "a reader is not a science source: it moves no study's science fingerprint")
+    assert science_fingerprint() != "unavailable"

@@ -248,7 +248,9 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         if eq.frozen_twice(history):
             terminal_reason = "frozen"
             break
-        if multiplier >= cap:
+        if multiplier >= cap and passed and waits:
+            cap = 2 * int(multiplier)
+        elif multiplier >= cap:
             terminal_reason = "completed" if passed else "ceiling"
             break
         cert = health.get("equilibration") or {}

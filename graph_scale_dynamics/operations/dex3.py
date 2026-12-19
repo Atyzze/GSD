@@ -8,6 +8,7 @@ import json
 from graph_scale_dynamics.operations import dex_contracts as DC
 
 CONTRACT = DC.COLUMNS
+INFLATED_FLOOR, INFLATED_TIMES = 64 * 2**20, 200
 ROOTED = DC.ROOTED
 CONTRACTS = DC.FOLDERS
 EACH_START = DC.EACH_START
@@ -47,6 +48,20 @@ def is_folder(path) -> bool:
 
 def line(row: dict) -> bytes:
     return json.dumps(row, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8") + b"\n"
+
+
+def inflated(raw: bytes) -> bytes:
+    import zlib
+    ceiling = max(INFLATED_FLOOR, INFLATED_TIMES * len(raw))
+    out, rest = bytearray(), bytes(raw)
+    while rest:
+        unpack = zlib.decompressobj(wbits=31)
+        out += unpack.decompress(rest, max(1, ceiling + 1 - len(out)))
+        if len(out) > ceiling or unpack.unconsumed_tail:
+            raise ValueError(f"a table of the dex inflates past {ceiling:,} bytes, {INFLATED_TIMES} times its {len(raw):,}: not read")
+        out += unpack.flush()
+        rest = unpack.unused_data
+    return bytes(out)
 
 
 def gzipped(raw: bytes) -> bytes:
@@ -109,7 +124,7 @@ def rows_of(raw: bytes | None, *, count: int | None = None, by_column: bool = Fa
             columns: list[str] | None = None) -> list[dict]:
     if not raw:
         raise ValueError("missing dex table")
-    decoded = gzip.decompress(raw)
+    decoded = inflated(raw)
     if columns is None:
         parsed = [json.loads(text) for text in decoded.decode("utf-8").splitlines() if text.strip()]
         columns = sorted(row['column'] for row in parsed) if by_column else sorted({k for row in parsed for k in row})
@@ -293,7 +308,7 @@ def checked(files3: dict[str, bytes]) -> dict:
     for member, entry in manifest["tables"].items():
         if member not in files3:
             raise ValueError(f"missing dex table: {member}")
-        raw = gzip.decompress(files3[member])
+        raw = inflated(files3[member])
         if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
             raise ValueError(f"the dex's {member} is not the table its manifest names (sha256 differs)")
         _decoded(raw, entry)
@@ -309,7 +324,7 @@ def table_of(files3: dict[str, bytes]) -> bytes | None:
         return None
     if not entry or raw is None or entry.get("member") != TABLE:
         raise ValueError("dex calibration member does not match manifest")
-    table = gzip.decompress(raw)
+    table = inflated(raw)
     if len(table) != entry.get("bytes") or hashlib.sha256(table).hexdigest() != entry.get("sha256"):
         raise ValueError("the dex's calibration table is not the one its manifest names (sha256 differs)")
     return table
@@ -323,7 +338,7 @@ def table_rows(files3: dict[str, bytes], manifest: dict, member: str) -> list[di
 def readings_of(files3: dict[str, bytes]) -> tuple[dict, list[dict]]:
     manifest = checked_manifest(json.loads(files3[MANIFEST]))
     for member in (ZONES, LAWS, READINGS, READING_ROWS):
-        if member not in files3 or hashlib.sha256(gzip.decompress(files3[member])).hexdigest() != manifest["tables"][member]["sha256"]:
+        if member not in files3 or hashlib.sha256(inflated(files3[member])).hexdigest() != manifest["tables"][member]["sha256"]:
             raise ValueError(f"the dex's {member} is not the table its manifest names")
     return (joined_document(manifest["document"], table_rows(files3, manifest, ZONES), table_rows(files3, manifest, LAWS)),
             joined_readings(table_rows(files3, manifest, READINGS), table_rows(files3, manifest, READING_ROWS)))

@@ -4666,6 +4666,30 @@ check('1097: the Dex page lists the laws kept as a record only, what each start 
   if (!html().includes('no law is kept as a record only yet') || count() !== '') throw new Error('with none it says so');
 });
 
+check('1101: the Dex page lists every difference between two dexes, law by law, none cut', () => {
+  const land = sandbox.GSD_LANDSCAPE, law = 'd4'.repeat(32), html = () => getElementById('mapLandscape').innerHTML;
+  const many = Array.from({ length: 75 }, (_, i) => ({ law, from: 64 * (i + 1), to: 65536 }));
+  const difference = { laws_in: [{ law, from: 'S194-C1-G7', class: 'C3', read_to: 65536 }],
+    laws_out: [{ law, from: 'S193-C2-G9', class: null, read_to: 4096, why: 'no space probe reads it at N=4,096 or above' }],
+    deeper: many, classes: [{ law, was: 'C14', now: 'C26' }],
+    words: [{ law, n: 4096, start: 'bcc', was: 'dark', now: 'a line' }, { law, n: 1024, start: 'given', was: null, now: 'empty' }],
+    numbers: [{ law, n: 65536, start: 'empty', probe: 'mean_degree', was: [5.003, 0.0002], now: [5.002, 0.0001] }],
+    counts: { laws_in: 1, laws_out: 1, deeper: 75, classes: 1, words: 2, numbers: 1 }, laws_words: 1, laws_numbers: 1 };
+  const made = { verdict: { state: 'nothing', why: [] }, headline: 'Nothing changed.', lines: [], zero: { ok: true, differ: [] }, by_n: {}, ways: [], moved: [], longer: [],
+    combinations: { fresh: [], gone: [] }, dimensions: { found: [] }, difference };
+  land.data = { state: 'ready', dexes: ['dex_194_a', 'dex_194_b'], before: 'dex_194_a', after: 'dex_194_b', names: { [law]: 'S194-C1-G7' }, made };
+  land.render();
+  for (const want of ['every difference, law by law', 'id=landIn', 'id=landOut', 'no space probe reads it at N=4,096 or above', 'id=landDeeper', 'C14', 'C26',
+    'id=landWords', 'not read', 'a line', 'id=landNumbers', 'mean_degree', '5.003']) {
+    if (!html().includes(want)) throw new Error(`the difference lacks "${want}": ${html().slice(0, 3000)}`);
+  }
+  const rows = (html().split('id=landDeeper')[1] || '').split('</table>')[0].split('<tr').length - 2;
+  if (rows !== 75) throw new Error(`every law read deeper is listed, none cut: ${rows} of 75`);
+  land.data = Object.assign({}, land.data, { made: Object.assign({}, made, { difference: undefined }) });
+  land.render();
+  if (html().includes('every difference')) throw new Error('a comparison made before 1101 shows no empty difference');
+});
+
 check('1096: the Dex page says whether the landscape changed between two dexes, with the laws that moved, and how far a comparison under way is', () => {
   const land = sandbox.GSD_LANDSCAPE, law = 'c3'.repeat(32), html = () => getElementById('mapLandscape').innerHTML, said = () => getElementById('mapLandscapeSaid').textContent;
   land.data = { state: 'running', share: 0.4, left: 14.2, what: 'reading how each start ends', dexes: ['dex_193', 'dex_194'], before: 'dex_193', after: 'dex_194' };

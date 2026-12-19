@@ -21,6 +21,23 @@ def table(made: dict) -> list[str]:
     return out if made["by_n"] else []
 
 
+def difference_lines(made: dict) -> list[str]:
+    found = made.get("difference")
+    if not found:
+        return []
+    code = lambda law: (made.get("codes", {}).get(law) or [law[:12]])[0]
+    out = [""]
+    out += [f"  in the later dex alone: {one['from'] or one['law'][:12]}, read to N={one['read_to'] or 0:,}, class {one['class']}"
+            for one in found["laws_in"]]
+    out += [f"  in the earlier dex alone: {one['from'] or one['law'][:12]}, {one['why']}" for one in found["laws_out"]]
+    out += [f"  read deeper: {code(one['law'])}, N={one['from'] or 0:,} to N={one['to']:,}" for one in found["deeper"]]
+    out += [f"  another class: {code(one['law'])}, {one['was']} to {one['now']}" for one in found["classes"]]
+    out += [f"  ends otherwise: {code(one['law'])} at N={one['n']:,} from {one['start']}: {one['was']} to {one['now']}" for one in found["words"]]
+    out += [f"  moved: {code(one['law'])} at N={one['n']:,} from {one['start']}, {one['probe']} {one['was'][0]:.4g} ({one['was'][1]:.2g}) "
+            f"to {one['now'][0]:.4g} ({one['now'][1]:.2g})" for one in found["numbers"]]
+    return out if len(out) > 1 else []
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Did anything change in the landscape between two dexes, before and after a change of the rules?")
     parser.add_argument("before", type=Path)
@@ -38,6 +55,8 @@ def main(argv=None) -> int:
         starts = ", ".join(f"{start}: {was} to {now}" for start, was, now in one["starts"])
         print(f"  not counted, {one['ran'][0]:,} and {one['ran'][1]:,} moves a node: "
               f"{(made['codes'].get(one['law']) or [one['law'][:12]])[0]} at N={one['n']:,}: {starts}")
+    for line in difference_lines(made):
+        print(line)
     if args.json:
         args.json.write_text(json.dumps(made, indent=1, default=str), encoding="utf-8")
     return 3 if made["verdict"]["state"] == landscape.BROKEN else 0

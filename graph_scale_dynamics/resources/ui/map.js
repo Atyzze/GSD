@@ -844,8 +844,8 @@
     if(!rows.length)return '<div class=empty>no law is kept as a record only yet</div>';
     const waiting=rows.filter(l=>!l.retired.again).length;
     return `<p class=muted>${esc(said.said||'')}</p>${waiting>1?`<div class=toolbar><button type=button class=gsd-control data-admin-write data-map-do=bring_back title="their records stay as they are; each runs again from its starts, and is judged anew when its new reading is in">run all ${num(waiting)} again</button></div>`:''}`
-      +SYS.tableHtml({attributes:' class="top-register map-laws" id=mapRetiredTable',head:`<th>law</th><th>its terms</th><th>what its starts ended as at N=${num(said.n)}</th><th></th>`,
-        body:rows.map(l=>`<tr data-key="retired-${esc(l.law)}"><td>${cell.name(l)}</td><td>${cell.terms(l)}</td><td>${esc(ends(l.retired))}</td><td>${l.retired.again?`<span class=muted>to run again, asked ${esc(SYS.clockLocal(l.retired.again))}</span>`:`<button type=button class=chip data-admin-write data-map-do=bring_back data-map-law="${esc(l.law)}" title="its record stays as it is; it runs again from its starts, and is judged anew when its new reading is in">run again</button>`}</td></tr>`).join('')})}
+      +SYS.tableHtml({attributes:' class="top-register map-laws" id=mapRetiredTable',head:`<th>law</th><th>its terms</th><th title="the archive: no space probe read it at N=${num(said.n)} or above; a record only: every start that came to N=${num(said.n)} ended with nothing left to read">why it is not run</th><th></th>`,
+        body:rows.map(l=>`<tr data-key="retired-${esc(l.law)}"><td>${cell.name(l)}</td><td>${cell.terms(l)}</td><td>${l.retired.kind==='archive'||l.retired.read===false?'<b>archive</b>: ':''}${esc(ends(l.retired)||l.retired.why||'')}</td><td>${l.retired.again?`<span class=muted>to run again, asked ${esc(SYS.clockLocal(l.retired.again))}</span>`:`<button type=button class=chip data-admin-write data-map-do=bring_back data-map-law="${esc(l.law)}" title="its record stays as it is; it runs again from its starts, and is judged anew when its new reading is in">run again</button>`}</td></tr>`).join('')})}
   function renderRetired(){const el=document.getElementById('mapRetired');if(!el)return;SYS.patchHtml(el,retiredPage());const count=document.getElementById('mapRetiredCount'),n=retired().length;if(count)count.textContent=n?`(${num(n)} of ${num(data.laws.length)})`:''}
   function render(){const el=document.getElementById('mapLaws');if(!el)return;SYS.patchHtml(el,table());counted();renderRetired();wire()}
   function sortBy(key){const col=LAWS.find(c=>c.key===key);if(!col)return;const next=SYS.tableNextSort({key:board.sort,dir:board.dir},key,col.num?-1:1);board.sort=next.key;board.dir=next.dir;render()}
@@ -889,13 +889,26 @@
       +table('landMoved',[['law'],['N'],['its starts that moved'],...(m.moved||[]).some(x=>(x.added||[]).length)?[['the new term']]:[]],(m.moved||[]).map(x=>`<tr data-key="${esc(x.law)}-${esc(x.n)}"><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${x.starts.map(([s,a,b])=>`${esc(MAP.startName(s))}: ${word(a)} \u2192 ${word(b)}`).join(', ')}</td>${term(x)?`<td>${term(x)}</td>`:''}</tr>`))}
   function longer(m){return table('landLonger',[['moved, one of its two runs at least twice as long: not counted above'],['N'],['moves a node, before and after'],['its starts that moved']],(m.longer||[]).map(x=>`<tr data-key="longer-${esc(x.law)}-${esc(x.n)}"><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${num((x.ran||[])[0])}, ${num((x.ran||[])[1])}</td><td>${x.starts.map(([s,a,b])=>`${esc(MAP.startName(s))}: ${word(a)} \u2192 ${word(b)}`).join(', ')}</td></tr>`))}
   function differ(m){return table('landDiffer',[['a run that does not repeat'],['N'],['seed'],['start'],['what differs: before, after']],((m.zero||{}).differ||[]).map(x=>`<tr><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${esc(x.seed)}</td><td>${esc(MAP.startName(x.start))}</td><td>${Object.entries(x.what||{}).map(([k,v])=>`${esc(k.replace(/_/g,' '))} ${esc(v[0])}, ${esc(v[1])}`).join('; ')}</td></tr>`))}
+  function difference(m){
+    const d=m.difference;if(!d)return '';
+    const drawn=x=>x.from?esc(x.from):'<span class=muted>-</span>';
+    const kind=c=>c==null?'<span class=muted>no class</span>':esc(c);
+    const said=w=>w==null?'<span class=muted>not read</span>':esc(w);
+    const cell=c=>c?`${esc(Number(c[0]).toPrecision(4))} <span class=muted>&plusmn; ${esc(Number(c[1]).toPrecision(2))}</span>`:'-';
+    return `<h3 class=land-diff title="every law, start and probe value that differs between the two dexes, each listed; nothing here is judged against chance">every difference, law by law</h3>`
+      +table('landIn',[['in the later dex alone'],['drawn as','the law\'s first code: the study and campaign that drew it'],['read to N'],['class']],(d.laws_in||[]).map(x=>`<tr><td>${link(x.law)}</td><td>${drawn(x)}</td><td>${num(x.read_to)}</td><td>${kind(x.class)}</td></tr>`))
+      +table('landOut',[['in the earlier dex alone'],['drawn as'],['read to N'],['why it is not in the later one']],(d.laws_out||[]).map(x=>`<tr><td>${link(x.law)}</td><td>${drawn(x)}</td><td>${num(x.read_to)}</td><td>${esc(x.why)}</td></tr>`))
+      +table('landDeeper',[['read to a larger size'],['from N'],['to N']],(d.deeper||[]).map(x=>`<tr><td>${link(x.law)}</td><td>${num(x.from)}</td><td>${num(x.to)}</td></tr>`))
+      +table('landClasses',[['of another class'],['before'],['after']],(d.classes||[]).map(x=>`<tr><td>${link(x.law)}</td><td>${kind(x.was)}</td><td>${kind(x.now)}</td></tr>`))
+      +table('landWords',[['a start that ends otherwise','at a size both dexes read'],['N'],['start'],['before'],['after']],(d.words||[]).map(x=>`<tr><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${esc(MAP.startName(x.start))}</td><td>${said(x.was)}</td><td>${said(x.now)}</td></tr>`))
+      +table('landNumbers',[['a probe value that moved','by more than three of its errors, the start ending in the same word'],['N'],['start'],['probe'],['before'],['after']],(d.numbers||[]).map(x=>`<tr><td>${link(x.law)}</td><td>${num(x.n)}</td><td>${esc(MAP.startName(x.start))}</td><td>${esc(x.probe)}</td><td>${cell(x.was)}</td><td>${cell(x.now)}</td></tr>`))}
   function page(){
     if(note&&!data)return `<div class=empty>${esc(note)}</div>`;
     if(!data)return '<div class=empty>the comparison arrives with the page</div>';
     const m=data.state==='ready'?data.made:null;
     if(!m)return choices()+waiting();
     const state=(m.verdict||{}).state;
-    return `${choices()}<p class="land-said land-${esc(state)}">${esc(m.headline)}</p><ul class=land-lines>${(m.lines||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${state==='broken'?differ(m):fresh(m)+sizes(m)+moved(m)+longer(m)}`}
+    return `${choices()}<p class="land-said land-${esc(state)}">${esc(m.headline)}</p><ul class=land-lines>${(m.lines||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${state==='broken'?differ(m):fresh(m)+sizes(m)+moved(m)+longer(m)+difference(m)}`}
   function summary(){
     const el=document.getElementById('mapLandscapeSaid');if(!el)return;
     el.textContent=!data?'':data.state==='ready'?`(${SHORT[((data.made||{}).verdict||{}).state]||''}: ${data.before} and ${data.after})`:data.state==='running'?'(comparing\u2026)':''}

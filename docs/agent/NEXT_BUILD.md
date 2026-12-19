@@ -1,4 +1,4 @@
-# The next build is 1099
+# The next build is 1107
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -9,40 +9,27 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
 operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on were made; nothing under `docs/agent/past/` need be read first.
 
-**What the operator will send**: study 194's bundle (`study_194_<utc>.tar.zst`) and its dex (`dex_194_<utc>.tar.zst`), when its list of laws is done; the end
-was expected in the night of 2026-12-17.
+**What the operator will send**: study 195's bundles as it runs, and the dexes its folder writes. Read a bundle by `tools/study_195_reading.py` first
+("Reading a study's bundle" below): a progress reading until every member is read at 65,536 or has ended, then T1 to T6 judged on the criterion
+committed at 1106, and nothing else. Who left the dex and what moved: the compare page, or `tools/landscape.py` on dex 194 and the dex sent.
 
-## When 194 is done: 1099
+## 1107: the landscape's statistics, and 195's first bundle
 
-1. Copy both out of the uploads, each into a new folder ("Reading a study's bundle", below). Say first whether both campaigns are done, and on which build it ran.
-2. `python3 tools/study_194_reading.py <bundle>`: its seven predictions, S1 to S7, against the criterion committed before it started, which is not changed.
-   **S6 first** (a law of the dex that differs from its record at the same seed and length: looked at before anything else; 0 of 413 so far). Then **S7**: which
-   laws ended below 65,536. Then **S1**, the rule that spares the large sizes: judged on the 350 listed laws and the dex's laws not read there before, its bar 1
-   wrong start in 100. Every wrong start is named and looked at: the two laws that made 13 of 22 wrong starts so far were a run cut short (`522fe51d`) and a
-   mean degree still rising with N (`61db4dbc`).
-3. `python3 tools/behaviour_reading.py read <bundle>`: the list of behaviours. Does any start do something outside the five (S3); how many listed laws read
-   their class again on new seeds (S4).
-4. `python3 tools/landscape.py <dex 193> <dex 194>`: what changed beyond chance (nothing at the dex of 11:58Z on the 17th).
-5. `python3 tools/stopped_by_empty.py <bundle>`: the laws 195 begins with (19 at the first bundle).
-6. Tell the operator in one plain sentence how 194 stands, then the list of behaviours as one table, then whether the rule holds. `docs/WHERE_WE_ARE.md`,
-   `docs/agent/HANDOFF.md` and the paper's skeleton take the numbers.
+Waits on nothing and touches nothing a running study reads: the landscape's statistics before they judge a change (`research/landscape.py`, the outside
+review of 2026-12-18): a p-value of zero from an expectation of zero, and a verdict of nothing where no chance pairs were drawn. When a bundle of 195
+comes, it is read first; a member that differs from its record (T1) or an archived law that ran (T2) is said at once, with its name. Nothing changes
+what 195's folder runs while it runs.
 
-**Where S1 holds**, 195 arms it: a start it calls does not run 16,384 or 65,536, but for a share let through that keeps it checked. **Where it fails**, what its wrong
-starts share is read first and nothing is armed.
+## Study 195, committed at 1106
 
-## Study 195, its design
-
-Sent to the operator as **one finished piece**, a page with its numbers, before it is committed; no question before it that "Settled" in the handoff answers.
-
-| part | what is decided |
+| part | where |
 |---|---|
-| what it runs | the dex, and first the laws 194 stopped because empty was not at rest; **no blind draw** (the operator, 2026-12-17 19:10) |
-| its rules, off in every study before it | `engine.any_start_climbs` (1095), `engine.one_length_from: 1024` (1096), `engine.no_longer_past_budget` (1097), with `limits.run_length_floor_from: 256` |
-| laws that are records only | not run, by themselves, in every study that reads a dex in (1097) |
-| open until 194 is read | whether the rule of S1 is armed, and its share let through |
+| design | `study_195_design.json`: the 754 members of `dex_194_2026-12-18T23-20-51Z`, their record's seeds, all eight starts, to 65,536; the blind campaign at a law budget of 0, paused; every gate at a share of 1; `engine.any_start_climbs`, `engine.one_length_from: 1024`, `engine.no_longer_past_budget`, `limits.run_length_floor_from: 256` |
+| law list | `study_195_laws.json`: the 754 members and the 306 archived laws, each with its reason |
+| criterion | `study_195_criterion.json`: T1 no member differs from its record; T2 no archived law runs; T3 the floor from 256, none missed; T4 no seventh word; T5 at least 619 members read at 65,536 from some start and 402 from all eight; T6 at least 616 read again by a space probe at 4,096 or above |
+| reader | `tools/study_195_reading.py`, held by the freeze |
 
-Its design, its criterion and its law list are committed before its first start and not touched after. It is started once in the sandbox before it is sent
-(`docs/agent/ENVIRONMENT.md`, section 9); a trial's files are removed, never committed.
+Tried here at 1106 (its notes): the dex read in, 306 laws held, 754 owed, the blind campaign paused and empty, the first members matching their record.
 
 **After 195**, and what else is planned: `docs/ROADMAP.md`, "Planned builds, in order".
 
@@ -72,6 +59,7 @@ as the dex of 189 of 2026-12-08 did). A campaign that is
 not **done** or **at its law budget** is said first: the reading is then a progress reading, its predictions reported
 and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bundle is in the tree.
 
+    python3 tools/study_195_reading.py <bundle> --json <file>              # 195's criterion, T1 to T6
     python3 tools/study_194_reading.py <bundle> --json <file>              # 194's criterion, S1 to S7
     python3 tools/behaviour_reading.py read <bundle> --json <file>          # every start's word by size, the rules, the classes
     python3 tools/landscape.py <dex before> <dex after> --json <file>       # did anything change, beyond chance (1096)

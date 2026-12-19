@@ -867,16 +867,50 @@ of the hours at 65,536 spared) on the listed laws and the dex's laws not read at
 call named; **S2** the same rule without its two
 checks, scored; **S3** no word outside the six; **S4** the classes read again on new seeds, scored; **S5** the floor by its
 order (`tools/study_193_reading.py`'s split); **S6** no law of the dex differing from its record on a chain of one seed and
-one length, with the laws by the largest size that matched; **S7** at least 3 in 4 of the dex's laws read at 65,536 here.
+one length, with the laws by the largest size that matched; **S7** at least 3 in 4 of the dex's laws read at 65,536 here. Beside S1, its
+calls by temperature, zero and finite (1099); and, scored, the degree predictor (`research/degree_prediction.py`) on every law of degrees alone at a
+finite temperature, read from empty from 1,024 (1099). Its reading of 194's last bundle is `study_194_reading.json`.
 
     python3 tools/study_194_reading.py <bundle folder | .tar.zst> [--json <file>]
+
+## tools/study_195_reading.py
+
+Study 195's six bars (`study_195_criterion.json`, committed at 1106) on its bundle, over the 754 members of dex 194 its law list names
+(`study_195_laws.json`): how many are read at 65,536, ended below it and why, or still going (a progress reading while any is); **T1** no member
+differing from its record on a chain of one seed and one length (as 194's S6); **T2** no chain of any of the 306 archived laws; **T3** the floor
+audited seed by seed from 256 (`tools/floor_audit.py`), none missed; **T4** no word outside the six; **T5** at least 619 members read at 65,536
+from some start and 402 from all eight, as many as 194 read, every member not read there named with how it ended; **T6** at least 616 members read
+again by a space probe at 4,096 or above, every other one named. T1 and T2 fail at their first exception, T1 on the check's running comparisons too (a member that differs at
+N=256 fails it before its law ends); T5 and T6 are counted and judged once every member is read or ended. Scored beside them: the shadow's classes (`research/behaviours.py`, 1105) and the degree predictor. Who leaves the dex and what
+moved is `tools/landscape.py` on dex 194 and the dex 195's folder writes.
+
+    python3 tools/study_195_reading.py <bundle folder | .tar.zst> [--json <file>]
+
+## tools/floor_audit.py
+
+Did every seed of a law run as long as the floor asks (1100)? The floor (`scheduling/run_length_floor.py`) holds a seed's longest chain to the most any
+seed of its law ran at a smaller size, from the size the design names (`limits.run_length_floor_from`); the audit reads a bundle's chains table the same
+way and splits every seed short of it four ways: ended as the floor allows (its budget, frozen, at the cap), never certified, ran before its floor was
+recorded, and missed, each miss named. Exit 3 where one is missed.
+
+    python3 tools/floor_audit.py <bundle folder | .tar.zst> [--from N] [--json <file>]
+
+## tools/shadow_classes.py
+
+Which classes would change if the words were read the shadow's way (1105)? For every law of a bundle a space probe reads at N=4,096 or above:
+its class by scheme 916 at N=4,096 beside the shadow's at the largest size where all eight starts read (`research/behaviours.shadow_words`:
+a line read on a piece under half the graph is dark, a lattice kept off its own degree is another, a start whose every seed ended at the cap
+is full, from the starts' ends 1102 records). Each law that would change is named, with how many change by the words alone and by the size alone.
+
+    python3 tools/shadow_classes.py <bundle folder | .tar.zst> [--json <file>]
 
 ## tools/landscape.py
 
 Did anything change in the landscape between two dexes, one from before and one from after a change of the rules (1096)? The first
 line is the answer; then whether the new code still gives the old runs, how many laws moved at each size beside how many new seeds
 alone move, and each law that moved, from what to what. Exit 3 where the old runs do not come out the same. The Dex page shows the
-same under "did anything change in the landscape?". `docs/ARCHITECTURE.md` says how it is judged.
+same under "two dexes compared". Then (1101) every difference, law by law, none cut: laws in one dex and not the other and why, read deeper,
+another class, a start ending otherwise, a probe value moved; `--json` keeps every row. `docs/ARCHITECTURE.md` says how it is judged.
 
     python3 tools/landscape.py <dex before> <dex after> [--json <file>]
 

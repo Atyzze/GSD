@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, str(ROOT))
 
 from graph_scale_dynamics.domain.science_identity import (
-    digest, frozen_paths,
+    digest, frozen_paths, reader_paths,
 )
 
 
@@ -22,6 +22,7 @@ def current_manifest(build_number: int) -> dict:
         "contract": "gsd-science-freeze-1",
         "note": "Re-anchored whenever science sources change deliberately.",
         "files": {relative: digest(relative) for relative in frozen_paths()},
+        "readers": {relative: digest(relative) for relative in reader_paths()},
     }
 
 
@@ -47,7 +48,9 @@ def main(argv: list[str] | None = None) -> int:
         name for name, value in stored["files"].items()
         if not (ROOT / name).is_file() or digest(name) != value
     ]
-    added = sorted(set(fresh["files"]) - set(stored["files"]))
+    drift += [name for name, value in (stored.get("readers") or {}).items()
+              if not (ROOT / name).is_file() or digest(name) != value]
+    added = sorted((set(fresh["files"]) - set(stored["files"])) | (set(fresh["readers"]) - set(stored.get("readers") or {})))
     for name in drift:
         print(f"CHANGED {name}")
     for name in added:

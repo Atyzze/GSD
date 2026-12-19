@@ -215,7 +215,18 @@
    "design": "graph_scale_dynamics/resources/readings/study_194_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_194_criterion.json",
    "laws": 1060,
-   "status": "committed at 1086, at 1092 and at 1093 before any start on the host; starts on the host when the operator starts it, dex_193_2026-12-16T09-14-54Z.tar.zst alone in its import folder"
+   "status": "closed at 1099 on its bundle of 2026-12-18T23:22:45Z and its dex of 23:20:51Z, every law read at 65,536 or ended below it: S1 fails (112 of 3,836 starts wrong, 2.92%), S3, S6 and S7 hold, S5 fails on 17 sizes; the skip rule is armed nowhere",
+   "readings": [
+    "graph_scale_dynamics/resources/readings/study_194_reading.json"
+   ]
+  },
+  {
+   "id": "195",
+   "notes": "the dex made right, committed at 1106: the 754 members of dex_194_2026-12-18T23-20-51Z (a law a space probe reads at N=4,096 or above from some start, or not read at 4,096 yet) run again on their record's seeds from their eight starts to 65,536, its 306 archived laws held at import and never run; a law going on while any start is at rest, one length a law from 1,024, the floor from 256, no longer run past the budget; no law drawn blind, no gate holding, no skip rule, no zone, no push and no healing by itself; read by tools/study_195_reading.py, T1 to T6",
+   "design": "graph_scale_dynamics/resources/readings/study_195_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_195_criterion.json",
+   "laws": 754,
+   "status": "committed at 1106, not started"
   }
  ]
 }

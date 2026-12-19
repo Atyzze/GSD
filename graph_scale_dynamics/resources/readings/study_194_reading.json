@@ -1,0 +1,5520 @@
+{
+ "contract": "gsd-study-reading-1",
+ "study": "194",
+ "read_by": "tools/study_194_reading.py",
+ "read_at_build": 1099,
+ "bundle": "study_194_2026-12-18T23-22-45Z.tar.zst",
+ "bundle_sha256": "ad244f523890418d1213af7d3d9533a8ef1976f7d87bda3d23e9a5ac9dee33a2",
+ "dex": "dex_194_2026-12-18T23-20-51Z.tar.zst",
+ "dex_sha256": "3b4b08f37249bd7a4d2aeab1c4e787f30fdf6b2df5c64dfe49bd6e4a35bf9018",
+ "ran_on_build": 1097,
+ "criterion": "graph_scale_dynamics/resources/readings/study_194_criterion.json",
+ "criterion_sha256": "90404f332874b6cc7f83a94a003070aaa338cd2e1d38b7b197f66e4cf3e238bf",
+ "whole": true,
+ "verdicts": {
+  "S1": "fails",
+  "S2": "scored",
+  "S3": "holds",
+  "S4": "scored",
+  "S5": "fails",
+  "S6": "holds",
+  "S7": "holds"
+ },
+ "what_follows": "S1 fails, so nothing is armed: the skip rule runs in no study of the dex, and a gate of the blind draw is added only with no wrong call on a test committed before it (the operator, 2026-12-19 00:57)",
+ "reading": {
+  "study": "194",
+  "bundle": "study_194_2026-12-18T23-22-45Z",
+  "progress": {
+   "laws": 1060,
+   "read": 893,
+   "ended_below": {
+    "decision engine: refused": 123,
+    "decision engine: over_budget": 28,
+    "decision engine: ladder_complete": 16
+   },
+   "open": 0,
+   "whole": true
+  },
+  "S1": {
+   "holds": false,
+   "read": "wrong on 112 of 3836 starts (2.92%), 35 of 656 laws, 76% of the hours at 65,536 spared; classes 65 of 662; dex 13 of 2182; draw 34 of 992; zero temperature 26 of 3346; finite temperature 86 of 490",
+   "rule": {
+    "rule": "sharp",
+    "from": [
+     1024,
+     4096
+    ],
+    "to": 65536,
+    "starts": 3836,
+    "laws": 656,
+    "wrong": 112,
+    "laws_wrong": 35,
+    "share_wrong": 0.0292,
+    "by_word": {
+     "a line": [
+      67,
+      263
+     ],
+     "dark": [
+      33,
+      2013
+     ],
+     "empty": [
+      12,
+      1297
+     ],
+     "kept": [
+      0,
+      263
+     ]
+    },
+    "exceptions": [
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "bcc",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "cubic",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "empty",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "fcc",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "given",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "square",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "triangular",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "08db1ae72a6277b51b2bd6ae309b4b111a5458ce930f2a28767c21bebb754bb3",
+      "start": "cubic",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "08db1ae72a6277b51b2bd6ae309b4b111a5458ce930f2a28767c21bebb754bb3",
+      "start": "square",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+      "start": "empty",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+      "start": "square",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+      "start": "triangular",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "1f13b405e891e25e43d04a0db1b3dd2ae8aa114046175fba72f459d1861bfa5b",
+      "start": "square",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+      "start": "cubic",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+      "start": "empty",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+      "start": "fcc",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+      "start": "given",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+      "start": "square",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "312c992e336769433199f342856c4608a5b967c6de323c308e2f9cdaefbf46ef",
+      "start": "triangular",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "4027a96cd00c85e46454b072bee4d07434197719f1f5ed89f76b0804562aefb3",
+      "start": "fcc",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "4027a96cd00c85e46454b072bee4d07434197719f1f5ed89f76b0804562aefb3",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "4704de2748e8019ebd6c6bf004078bf9e4d5d32dc3496707475f116bdb66e6cd",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "another"
+     },
+     {
+      "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "77730abffd59d586477adc3d6bec1caf4189dbf8e3a04d24fa7d4fb6fd31eaf2",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "another"
+     },
+     {
+      "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+      "start": "bcc",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+      "start": "triangular",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "bcc",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "cubic",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "empty",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "fcc",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "square",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "triangular",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+      "start": "given",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+      "start": "square",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "bcc",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "cubic",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "empty",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "fcc",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "given",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "square",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "tesseract",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "triangular",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "9624489934b208e2675b4dc9db36f6f6da99628c2dcc02ea39d022fa4007bc83",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "9624489934b208e2675b4dc9db36f6f6da99628c2dcc02ea39d022fa4007bc83",
+      "start": "fcc",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+      "start": "square",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "a1ec7b64beac59844c232aa84724eb09442c3e2c83c6e563b391d6c94ae181e9",
+      "start": "triangular",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "ad9d710c885fc549c3d537057b76efc6987eab2c75c688dbc6244931bd651a4d",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "c3f8e973f3ca5ef25af8652158361c1c4af615ebae20e95979977b2abb5cc513",
+      "start": "square",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "cf6aa3a90160fb53a3952224c2539c3f38c0e0484e2f24479885bbb79b1bfc73",
+      "start": "triangular",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "e11eede8d7c61623962616d38a1ad1a2af438e458f5ca1808348bafd2151d21b",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e2103539edec6ed72ee512765ce0793f18ebfe57d96ed81802f8a529f7341607",
+      "start": "triangular",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "e2b8ec21794ac3139dd255f29824fa2b86e4a5e66a44ca4f3c0bd0eba6baf4b1",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "e2b8ec21794ac3139dd255f29824fa2b86e4a5e66a44ca4f3c0bd0eba6baf4b1",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "e47321e87b65edb583e7a9d8722246d2cc64b63371896b56d5da6dfcf1d40068",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e8ee74c1e9460a3fad04d13f6ca705be616470cda67f3ccf8c486eb51df7df7c",
+      "start": "triangular",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "ea0c660ccf38432852b1026f07324048461158a1d742dfb858690d0bdd5421ea",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "ea0c660ccf38432852b1026f07324048461158a1d742dfb858690d0bdd5421ea",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     }
+    ],
+    "hours": 257.8,
+    "hours_spared": 195.7,
+    "share_spared": 0.7591
+   },
+   "parts": {
+    "classes": {
+     "rule": "sharp",
+     "from": [
+      1024,
+      4096
+     ],
+     "to": 65536,
+     "starts": 662,
+     "laws": 125,
+     "wrong": 65,
+     "laws_wrong": 19,
+     "share_wrong": 0.09819,
+     "by_word": {
+      "a line": [
+       58,
+       106
+      ],
+      "dark": [
+       7,
+       217
+      ],
+      "empty": [
+       0,
+       339
+      ]
+     },
+     "exceptions": [
+      {
+       "law": "08db1ae72a6277b51b2bd6ae309b4b111a5458ce930f2a28767c21bebb754bb3",
+       "start": "cubic",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "08db1ae72a6277b51b2bd6ae309b4b111a5458ce930f2a28767c21bebb754bb3",
+       "start": "square",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "1f13b405e891e25e43d04a0db1b3dd2ae8aa114046175fba72f459d1861bfa5b",
+       "start": "square",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+       "start": "bcc",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+       "start": "triangular",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "a1ec7b64beac59844c232aa84724eb09442c3e2c83c6e563b391d6c94ae181e9",
+       "start": "triangular",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "c3f8e973f3ca5ef25af8652158361c1c4af615ebae20e95979977b2abb5cc513",
+       "start": "square",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "e11eede8d7c61623962616d38a1ad1a2af438e458f5ca1808348bafd2151d21b",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e2b8ec21794ac3139dd255f29824fa2b86e4a5e66a44ca4f3c0bd0eba6baf4b1",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "e2b8ec21794ac3139dd255f29824fa2b86e4a5e66a44ca4f3c0bd0eba6baf4b1",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "e47321e87b65edb583e7a9d8722246d2cc64b63371896b56d5da6dfcf1d40068",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e8ee74c1e9460a3fad04d13f6ca705be616470cda67f3ccf8c486eb51df7df7c",
+       "start": "triangular",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "ea0c660ccf38432852b1026f07324048461158a1d742dfb858690d0bdd5421ea",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "ea0c660ccf38432852b1026f07324048461158a1d742dfb858690d0bdd5421ea",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      }
+     ]
+    },
+    "dex": {
+     "rule": "sharp",
+     "from": [
+      1024,
+      4096
+     ],
+     "to": 65536,
+     "starts": 2182,
+     "laws": 398,
+     "wrong": 13,
+     "laws_wrong": 9,
+     "share_wrong": 0.00596,
+     "by_word": {
+      "a line": [
+       9,
+       149
+      ],
+      "dark": [
+       4,
+       1435
+      ],
+      "empty": [
+       0,
+       335
+      ],
+      "kept": [
+       0,
+       263
+      ]
+     },
+     "exceptions": [
+      {
+       "law": "312c992e336769433199f342856c4608a5b967c6de323c308e2f9cdaefbf46ef",
+       "start": "triangular",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "4704de2748e8019ebd6c6bf004078bf9e4d5d32dc3496707475f116bdb66e6cd",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "another"
+      },
+      {
+       "law": "77730abffd59d586477adc3d6bec1caf4189dbf8e3a04d24fa7d4fb6fd31eaf2",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "another"
+      },
+      {
+       "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+       "start": "given",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+       "start": "square",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "9624489934b208e2675b4dc9db36f6f6da99628c2dcc02ea39d022fa4007bc83",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "9624489934b208e2675b4dc9db36f6f6da99628c2dcc02ea39d022fa4007bc83",
+       "start": "fcc",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+       "start": "square",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "ad9d710c885fc549c3d537057b76efc6987eab2c75c688dbc6244931bd651a4d",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "e2103539edec6ed72ee512765ce0793f18ebfe57d96ed81802f8a529f7341607",
+       "start": "triangular",
+       "word": "dark",
+       "end": "empty"
+      }
+     ]
+    },
+    "draw": {
+     "rule": "sharp",
+     "from": [
+      1024,
+      4096
+     ],
+     "to": 65536,
+     "starts": 992,
+     "laws": 133,
+     "wrong": 34,
+     "laws_wrong": 7,
+     "share_wrong": 0.03427,
+     "by_word": {
+      "a line": [
+       0,
+       8
+      ],
+      "dark": [
+       22,
+       361
+      ],
+      "empty": [
+       12,
+       623
+      ]
+     },
+     "exceptions": [
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "bcc",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "cubic",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "empty",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "fcc",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "given",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "square",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "triangular",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+       "start": "empty",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+       "start": "square",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+       "start": "triangular",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+       "start": "cubic",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+       "start": "empty",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+       "start": "fcc",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+       "start": "given",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+       "start": "square",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "4027a96cd00c85e46454b072bee4d07434197719f1f5ed89f76b0804562aefb3",
+       "start": "fcc",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "4027a96cd00c85e46454b072bee4d07434197719f1f5ed89f76b0804562aefb3",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "bcc",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "cubic",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "empty",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "fcc",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "square",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "triangular",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "bcc",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "cubic",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "empty",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "fcc",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "given",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "square",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "tesseract",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "triangular",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "cf6aa3a90160fb53a3952224c2539c3f38c0e0484e2f24479885bbb79b1bfc73",
+       "start": "triangular",
+       "word": "dark",
+       "end": "a line"
+      }
+     ]
+    }
+   },
+   "regimes": {
+    "zero temperature": {
+     "rule": "sharp",
+     "from": [
+      1024,
+      4096
+     ],
+     "to": 65536,
+     "starts": 3346,
+     "laws": 559,
+     "wrong": 26,
+     "laws_wrong": 17,
+     "share_wrong": 0.00777,
+     "by_word": {
+      "a line": [
+       14,
+       186
+      ],
+      "dark": [
+       11,
+       1775
+      ],
+      "empty": [
+       1,
+       1124
+      ],
+      "kept": [
+       0,
+       261
+      ]
+     },
+     "exceptions": [
+      {
+       "law": "08db1ae72a6277b51b2bd6ae309b4b111a5458ce930f2a28767c21bebb754bb3",
+       "start": "cubic",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "08db1ae72a6277b51b2bd6ae309b4b111a5458ce930f2a28767c21bebb754bb3",
+       "start": "square",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "1f13b405e891e25e43d04a0db1b3dd2ae8aa114046175fba72f459d1861bfa5b",
+       "start": "square",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "312c992e336769433199f342856c4608a5b967c6de323c308e2f9cdaefbf46ef",
+       "start": "triangular",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "4027a96cd00c85e46454b072bee4d07434197719f1f5ed89f76b0804562aefb3",
+       "start": "fcc",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "4027a96cd00c85e46454b072bee4d07434197719f1f5ed89f76b0804562aefb3",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "4704de2748e8019ebd6c6bf004078bf9e4d5d32dc3496707475f116bdb66e6cd",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "another"
+      },
+      {
+       "law": "77730abffd59d586477adc3d6bec1caf4189dbf8e3a04d24fa7d4fb6fd31eaf2",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "another"
+      },
+      {
+       "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+       "start": "bcc",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+       "start": "triangular",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+       "start": "given",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+       "start": "square",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "9624489934b208e2675b4dc9db36f6f6da99628c2dcc02ea39d022fa4007bc83",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "9624489934b208e2675b4dc9db36f6f6da99628c2dcc02ea39d022fa4007bc83",
+       "start": "fcc",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+       "start": "square",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "ad9d710c885fc549c3d537057b76efc6987eab2c75c688dbc6244931bd651a4d",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "c3f8e973f3ca5ef25af8652158361c1c4af615ebae20e95979977b2abb5cc513",
+       "start": "square",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "e2103539edec6ed72ee512765ce0793f18ebfe57d96ed81802f8a529f7341607",
+       "start": "triangular",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "e2b8ec21794ac3139dd255f29824fa2b86e4a5e66a44ca4f3c0bd0eba6baf4b1",
+       "start": "cubic",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "e2b8ec21794ac3139dd255f29824fa2b86e4a5e66a44ca4f3c0bd0eba6baf4b1",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "empty"
+      },
+      {
+       "law": "e47321e87b65edb583e7a9d8722246d2cc64b63371896b56d5da6dfcf1d40068",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "empty"
+      },
+      {
+       "law": "e8ee74c1e9460a3fad04d13f6ca705be616470cda67f3ccf8c486eb51df7df7c",
+       "start": "triangular",
+       "word": "dark",
+       "end": "empty"
+      }
+     ],
+     "hours": 184.7,
+     "hours_spared": 153.8,
+     "share_spared": 0.8327
+    },
+    "finite temperature": {
+     "rule": "sharp",
+     "from": [
+      1024,
+      4096
+     ],
+     "to": 65536,
+     "starts": 490,
+     "laws": 97,
+     "wrong": 86,
+     "laws_wrong": 18,
+     "share_wrong": 0.17551,
+     "by_word": {
+      "a line": [
+       53,
+       77
+      ],
+      "dark": [
+       22,
+       238
+      ],
+      "empty": [
+       11,
+       173
+      ],
+      "kept": [
+       0,
+       2
+      ]
+     },
+     "exceptions": [
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "bcc",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "cubic",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "empty",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "fcc",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "given",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "square",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+       "start": "triangular",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+       "start": "empty",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+       "start": "square",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+       "start": "triangular",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+       "start": "cubic",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+       "start": "empty",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+       "start": "fcc",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+       "start": "given",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+       "start": "square",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "bcc",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "cubic",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "empty",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "fcc",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "square",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "tesseract",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+       "start": "triangular",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "bcc",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "cubic",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "empty",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "fcc",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "given",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "square",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "tesseract",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+       "start": "triangular",
+       "word": "empty",
+       "end": "dark"
+      },
+      {
+       "law": "a1ec7b64beac59844c232aa84724eb09442c3e2c83c6e563b391d6c94ae181e9",
+       "start": "triangular",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "cf6aa3a90160fb53a3952224c2539c3f38c0e0484e2f24479885bbb79b1bfc73",
+       "start": "triangular",
+       "word": "dark",
+       "end": "a line"
+      },
+      {
+       "law": "e11eede8d7c61623962616d38a1ad1a2af438e458f5ca1808348bafd2151d21b",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "empty",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "ea0c660ccf38432852b1026f07324048461158a1d742dfb858690d0bdd5421ea",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "ea0c660ccf38432852b1026f07324048461158a1d742dfb858690d0bdd5421ea",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "bcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "cubic",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "fcc",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "given",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "square",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "tesseract",
+       "word": "a line",
+       "end": "dark"
+      },
+      {
+       "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+       "start": "triangular",
+       "word": "a line",
+       "end": "dark"
+      }
+     ],
+     "hours": 73.1,
+     "hours_spared": 41.9,
+     "share_spared": 0.5735
+    }
+   }
+  },
+  "S2": {
+   "holds": null,
+   "read": "wrong on 168 of 3940 starts (4.26%), 75 of 661 laws, 79% of the hours at 65,536 spared",
+   "rule": {
+    "rule": "plain",
+    "from": [
+     1024,
+     4096
+    ],
+    "to": 65536,
+    "starts": 3940,
+    "laws": 661,
+    "wrong": 168,
+    "laws_wrong": 75,
+    "share_wrong": 0.04264,
+    "by_word": {
+     "a line": [
+      83,
+      323
+     ],
+     "dark": [
+      73,
+      2057
+     ],
+     "empty": [
+      12,
+      1297
+     ],
+     "kept": [
+      0,
+      263
+     ]
+    },
+    "exceptions": [
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "bcc",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "cubic",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "empty",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "fcc",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "given",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "square",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "027e854abb2fde2d55e4ccd2f1ee2adb820d82aa1a5e37f8324adc61e6adb235",
+      "start": "triangular",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "08db1ae72a6277b51b2bd6ae309b4b111a5458ce930f2a28767c21bebb754bb3",
+      "start": "cubic",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "08db1ae72a6277b51b2bd6ae309b4b111a5458ce930f2a28767c21bebb754bb3",
+      "start": "square",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "0b484b03c1218bac06e1b3e470db853a5dd5a6be96d32c311e778388037fa920",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "0e952411baf4b855810467fc039d03fd5a53d75eaaecbc3dc3063b377dfcde72",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "13244119d73357e43e1a4e5b2612c86aeb99f7cdc893675b369a6a24ce37d2f3",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+      "start": "empty",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+      "start": "square",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "196cc577f00e2129c9dc8107b109f450bfd747f16d7eaed67953c75ec372df89",
+      "start": "triangular",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "1ee5f6a519386c4e7ba685aa26081ae1a6e0fcc27da99bd66f538126c7376715",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "1f13b405e891e25e43d04a0db1b3dd2ae8aa114046175fba72f459d1861bfa5b",
+      "start": "square",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "2181ce116090ae5d082f4ea7613f145c9401cd33dc9375182e11c0f01ec33bc0",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "21f0c4c9b032259c21eeff91025f6f10533be7fdded4e5ddc10cc1b3131ee545",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+      "start": "cubic",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+      "start": "empty",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+      "start": "fcc",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+      "start": "given",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "240076b6965494faf3e9d5692db51b178108f06fa51d4b780c6d917e0f1394e9",
+      "start": "square",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "281ccb15ca8327864ceb5416fd2d55313521c65bc5b94e35d57edcf6cdfd4ef1",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "28f1bec615ad9cb268045b8a73a296729728979a1fc884bbb5d20f8c0f005c67",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "312c992e336769433199f342856c4608a5b967c6de323c308e2f9cdaefbf46ef",
+      "start": "triangular",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "33e936e576a8150a184285dbd406ef16f1879020b277b2ddd43a31568f5d625c",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "3460495840ae6389302a7db7d7246b14b58170788af3636d30c45bcc80a98187",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "38e37bb1a230489635811d32b01e87f5252d18c7f01058b546a125d170c3c7c4",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "3af960b29fd7ecd5adb0192fb22c8df27258f4343299201df6aa0ba3e0a3135a",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "3e76f5e8e2f53b53496761e1cb2c6fd5e48981141156ad3f99d96fa51ae5e8ad",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "4027a96cd00c85e46454b072bee4d07434197719f1f5ed89f76b0804562aefb3",
+      "start": "fcc",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "4027a96cd00c85e46454b072bee4d07434197719f1f5ed89f76b0804562aefb3",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "442f6fd0ddf479f25d97503063484892c6eef6901aa4feca877fe25d69650e12",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "447a05c09de4a18428fd7be5b162321248bd3a9f2952f7769521f98411e221dd",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "4704de2748e8019ebd6c6bf004078bf9e4d5d32dc3496707475f116bdb66e6cd",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "another"
+     },
+     {
+      "law": "4803254d74b1e82529342a5c6a4642c1c9004ad8dfb79414da955e870d95bd6b",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "48b2f216c0eaafeea4dd124adc96bb15688ca0c3b768e6b3bfadcaf709854850",
+      "start": "cubic",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "48b2f216c0eaafeea4dd124adc96bb15688ca0c3b768e6b3bfadcaf709854850",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "4fdb87282e8d026d1a577b5b0a9910bbe612ca4bee4cd84f5c71499e024a6b44",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "50a4d2d9774269c4d47c2cea0c2f29164ac4af5f5cad43e424ef2a48e770fad5",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "51a39c037afe87d0e9e4e6b040a7f189f651ad204740fd2a55529bbef3edfd42",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "568643c6ab6824a22920c168ea6ae139d687dd47426d9dd35e4bc956b2a04f1a",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "57de73a101ad85060cfe8884b0cbbc26eaf3aa3d8f8058f7f57caa5d30786465",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "58119d924805179426eabec1ae6003492785f66a5c18a3780117346b22118f8c",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "5f3871b0cf421e9fe8ed3b17b772287dc487bcdbf43db25092fb4d65d78c0a70",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "64692591b3130f5433667846bd7317fd068767ed74ac8a49abc3010a820c5375",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "6aabca10afadb2b9b84a90f313f8d852bc3fd1427bdeda68be2f08ab7260fee1",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "6b1138cb6c847738e6dbae8872d79ffa15c3fb81b21139797b7cac44b53c563f",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "77730abffd59d586477adc3d6bec1caf4189dbf8e3a04d24fa7d4fb6fd31eaf2",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "another"
+     },
+     {
+      "law": "7969b5d563ed50fe3dbce6069c9c2d2286d65f0eb707fcdbd1ff41fc0a0c7246",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+      "start": "bcc",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+      "start": "square",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "7bb31d7c6a19e09a97235f6db3483750bbca2bc455c0d05859d37fbcd4a75147",
+      "start": "triangular",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "bcc",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "cubic",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "empty",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "fcc",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "square",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "80b30a78e1fb595df72f68f9b58047e705f896f8d7a1417eaf4d1f94c342fa0d",
+      "start": "triangular",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+      "start": "fcc",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+      "start": "given",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+      "start": "square",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "81adee1c11b6ac4b3d5ab50b6afdb04457db3e2a03b9802c484831ef71513542",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "bcc",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "cubic",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "empty",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "fcc",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "given",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "square",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "tesseract",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "8ab2c8ce206de090539f354c8a166d4eab7a91177f255d52a8f71692b66ce304",
+      "start": "triangular",
+      "word": "empty",
+      "end": "dark"
+     },
+     {
+      "law": "94a0c1f9a4dad6258d713d7b7796f78cd586be9edb38f0543c4764c78e072195",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "94ec1d35a221e8e24691ffc45e5ab21d93f82a81fc288022bdd34c6d610f73bc",
+      "start": "fcc",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "9624489934b208e2675b4dc9db36f6f6da99628c2dcc02ea39d022fa4007bc83",
+      "start": "bcc",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "9624489934b208e2675b4dc9db36f6f6da99628c2dcc02ea39d022fa4007bc83",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "9624489934b208e2675b4dc9db36f6f6da99628c2dcc02ea39d022fa4007bc83",
+      "start": "fcc",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "9b2f6c9061207b9b132518ba096bdda1e7d3bd12763eeea0152f8a4d2f0f8d3d",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+      "start": "bcc",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+      "start": "fcc",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+      "start": "square",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "9de2bfbc2ccfcbd954f415b7491ab42f8be66c6d52ad64386233dd9467c22e4d",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+      "start": "bcc",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+      "start": "fcc",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+      "start": "square",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "a114bee2cc31cc8385cb6085a39217c6f0ede1a101d8aac6bb85db1b788ef68f",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "a1ec7b64beac59844c232aa84724eb09442c3e2c83c6e563b391d6c94ae181e9",
+      "start": "triangular",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "a85cdf76e5f60718597e456d2e361cece7e9085f283080921f951dc58c7b4b96",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "a95c2e02ffdedb5cad51a8bf1ea46880b9885904d68531671cedadba73281076",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "a97317625125aff7a1e13082adb3b074deb4d630c1461a9234473e51e95dc581",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "ad9d710c885fc549c3d537057b76efc6987eab2c75c688dbc6244931bd651a4d",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "ad9d710c885fc549c3d537057b76efc6987eab2c75c688dbc6244931bd651a4d",
+      "start": "square",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "ad9d710c885fc549c3d537057b76efc6987eab2c75c688dbc6244931bd651a4d",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "b9ba979bcf92ecf04b0f8276d5b0d6c5433d003714455b417233074a62ebdea9",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "bebb8a3814198a2c5410fbbcb8aaf1b303aba4ad751c15da44ec91acf3ada937",
+      "start": "given",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "c10f3406e400308e7ad68923c8f4a490c1c289aa3d06751df712ac3a489058b1",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "c3f8e973f3ca5ef25af8652158361c1c4af615ebae20e95979977b2abb5cc513",
+      "start": "square",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "c4cc12c9ad3f9fd01f114aec400978a80cf154667cb42f32fb7d33b53611c5f0",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "c590443bccea45c9c64a76f28e99cf8572bd80371d78a96f2ff23388487a5bcf",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "ceede8a07f90bb5b44aa5f8b127dfceca77330dfdcbeaaeb12519e48161487a2",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "cf6aa3a90160fb53a3952224c2539c3f38c0e0484e2f24479885bbb79b1bfc73",
+      "start": "triangular",
+      "word": "dark",
+      "end": "a line"
+     },
+     {
+      "law": "d0754a22f0b7072b12dc477aa465afdec0c06d1e40f251ed4b95e635ad1aaced",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "d12b4343a8e072a4926bd7bf5a5ca91b05399d07e55036afe37ccf1288c74377",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "de7ab4a8519823d4bb504712f30880d822bf83e561bad818af6e4a56449f12a5",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "e11eede8d7c61623962616d38a1ad1a2af438e458f5ca1808348bafd2151d21b",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e2103539edec6ed72ee512765ce0793f18ebfe57d96ed81802f8a529f7341607",
+      "start": "triangular",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "e2b8ec21794ac3139dd255f29824fa2b86e4a5e66a44ca4f3c0bd0eba6baf4b1",
+      "start": "cubic",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "e2b8ec21794ac3139dd255f29824fa2b86e4a5e66a44ca4f3c0bd0eba6baf4b1",
+      "start": "given",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "e2b8ec21794ac3139dd255f29824fa2b86e4a5e66a44ca4f3c0bd0eba6baf4b1",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "empty"
+     },
+     {
+      "law": "e47321e87b65edb583e7a9d8722246d2cc64b63371896b56d5da6dfcf1d40068",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "e66fd56b14513e4af983ce5c777a1643fc63b94b3075d22328e880f9481d4efe",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "empty",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e74cb6a79e9541f168502d7e97da172280544960d381a75f59b80b7e0d37a399",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "e8ee74c1e9460a3fad04d13f6ca705be616470cda67f3ccf8c486eb51df7df7c",
+      "start": "tesseract",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "e8ee74c1e9460a3fad04d13f6ca705be616470cda67f3ccf8c486eb51df7df7c",
+      "start": "triangular",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "ea0c660ccf38432852b1026f07324048461158a1d742dfb858690d0bdd5421ea",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "ea0c660ccf38432852b1026f07324048461158a1d742dfb858690d0bdd5421ea",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f0281c739aa6fe629f5446b9b19db3beb78b12314aa04a73d6f47936362ffa3a",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "f3a4568d184cef31578cd009c78fb895195e1d175198a9bc76f2170a58d3cf11",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "bcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "cubic",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "fcc",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "given",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "square",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "tesseract",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "f3b865ba7e5d99efbbfc7d06eb873a3446b83cf58ed2d3f15c55378895099a9a",
+      "start": "triangular",
+      "word": "a line",
+      "end": "dark"
+     },
+     {
+      "law": "ff6acf87823f12774b36ca190642bc5bff00c8ddae4a7fa50149d1b9a314aac1",
+      "start": "given",
+      "word": "dark",
+      "end": "empty"
+     }
+    ],
+    "hours": 257.8,
+    "hours_spared": 204.5,
+    "share_spared": 0.7932
+   }
+  },
+  "S3": {
+   "holds": true,
+   "read": "words outside the six: none",
+   "words": {}
+  },
+  "S4": {
+   "holds": null,
+   "read": "one of two or more listed: 33 of 70 read their class again; the only one listed of its class: 5 of 60 read their class again; classes at 64: 78 in 745 laws, 256: 101 in 668 laws, 1,024: 136 in 638 laws, 4,096: 67 in 608 laws, 16,384: 63 in 588 laws, 65,536: 56 in 576 laws",
+   "again": {
+    "the only one listed of its class": [
+     5,
+     60
+    ],
+    "one of two or more listed": [
+     33,
+     70
+    ]
+   },
+   "classes": {
+    "64": {
+     "laws": 745,
+     "classes": 78,
+     "once": 51,
+     "next_new": 0.0685,
+     "top_ten": 0.8752,
+     "named": [
+      [
+       "DDDDDDDD",
+       293
+      ],
+      [
+       "EDDDDDDD",
+       136
+      ],
+      [
+       "EEEEEEEE",
+       90
+      ],
+      [
+       "LLLLLLLL",
+       57
+      ],
+      [
+       "EEEDEEEE",
+       34
+      ],
+      [
+       "EDEEEDDD",
+       16
+      ],
+      [
+       "EDEDDDDD",
+       8
+      ],
+      [
+       "LLLDLLLL",
+       8
+      ],
+      [
+       "DDEDDDDD",
+       6
+      ],
+      [
+       "EDEEDDDD",
+       4
+      ],
+      [
+       "DDDDDDED",
+       4
+      ],
+      [
+       "EEEEEDDD",
+       4
+      ],
+      [
+       "EEDDDDDD",
+       3
+      ],
+      [
+       "DEDDDDDD",
+       3
+      ],
+      [
+       "DDDDDDDE",
+       3
+      ],
+      [
+       "ELLLLLLL",
+       3
+      ],
+      [
+       "EDDDDDEE",
+       2
+      ],
+      [
+       "EDEEEEEE",
+       2
+      ],
+      [
+       "DDDDDEDD",
+       2
+      ],
+      [
+       "DDDDAADD",
+       2
+      ],
+      [
+       "EDEDEDDD",
+       2
+      ],
+      [
+       "DEDDEDDD",
+       2
+      ],
+      [
+       "EDEDEEDE",
+       2
+      ],
+      [
+       "DDDDEDDD",
+       2
+      ],
+      [
+       "DDDDEDDE",
+       2
+      ],
+      [
+       "LLLLLDDD",
+       2
+      ],
+      [
+       "EEEEEDED",
+       2
+      ],
+      [
+       "DDDDDLDD",
+       1
+      ],
+      [
+       "EEEDDDDD",
+       1
+      ],
+      [
+       "AAAKAAAA",
+       1
+      ],
+      [
+       "EDDDEDDD",
+       1
+      ],
+      [
+       "EEDDEEED",
+       1
+      ],
+      [
+       "EDEEEEDE",
+       1
+      ],
+      [
+       "AAAAAAAA",
+       1
+      ],
+      [
+       "ADKKAAAA",
+       1
+      ],
+      [
+       "DDDEDDED",
+       1
+      ],
+      [
+       "EEDDDEDD",
+       1
+      ],
+      [
+       "DLDDLDDD",
+       1
+      ],
+      [
+       "DDDEDDDD",
+       1
+      ],
+      [
+       "AAKAAAAA",
+       1
+      ],
+      [
+       "DDDLDDDD",
+       1
+      ],
+      [
+       "EEEEEEDD",
+       1
+      ],
+      [
+       "ELLDDLLL",
+       1
+      ],
+      [
+       "DAKDADDA",
+       1
+      ],
+      [
+       "AAKKDADA",
+       1
+      ],
+      [
+       "LDLDDDLL",
+       1
+      ],
+      [
+       "LDDDDDLD",
+       1
+      ],
+      [
+       "DDEDDEDD",
+       1
+      ],
+      [
+       "DDDDEDEE",
+       1
+      ],
+      [
+       "EDLDLLDD",
+       1
+      ],
+      [
+       "DAKKAADD",
+       1
+      ],
+      [
+       "DDDDDEDE",
+       1
+      ],
+      [
+       "DDDLDDDL",
+       1
+      ],
+      [
+       "EDLLLLDL",
+       1
+      ],
+      [
+       "EDDDDDED",
+       1
+      ],
+      [
+       "ELDKDDAD",
+       1
+      ],
+      [
+       "DDLDDDDD",
+       1
+      ],
+      [
+       "EDKDDDAD",
+       1
+      ],
+      [
+       "EEEEEDEE",
+       1
+      ],
+      [
+       "ELLDLDLD",
+       1
+      ],
+      [
+       "EDDDLLDD",
+       1
+      ],
+      [
+       "EDLDLDLL",
+       1
+      ],
+      [
+       "ADDDDADD",
+       1
+      ],
+      [
+       "ELDDLLLL",
+       1
+      ],
+      [
+       "DDEDEDDD",
+       1
+      ],
+      [
+       "LDLLLDDD",
+       1
+      ],
+      [
+       "EDDEDDDD",
+       1
+      ],
+      [
+       "EEEEDDDD",
+       1
+      ],
+      [
+       "LDLDDDDD",
+       1
+      ],
+      [
+       "LLDLLDDD",
+       1
+      ],
+      [
+       "DDDDDDAD",
+       1
+      ],
+      [
+       "EEEDEDDD",
+       1
+      ],
+      [
+       "DDEDDDDE",
+       1
+      ],
+      [
+       "DDDDALAD",
+       1
+      ],
+      [
+       "EADDDADA",
+       1
+      ],
+      [
+       "ADDDDDDA",
+       1
+      ],
+      [
+       "LLDDDDDD",
+       1
+      ],
+      [
+       "ADDDDDDD",
+       1
+      ]
+     ]
+    },
+    "256": {
+     "laws": 668,
+     "classes": 101,
+     "once": 66,
+     "next_new": 0.0988,
+     "top_ten": 0.7979,
+     "named": [
+      [
+       "DDDDDDDD",
+       160
+      ],
+      [
+       "EEEEEEEE",
+       87
+      ],
+      [
+       "DDDKDDDD",
+       79
+      ],
+      [
+       "LLLLLLLL",
+       69
+      ],
+      [
+       "EDDDDDDD",
+       59
+      ],
+      [
+       "EEEKEEDE",
+       20
+      ],
+      [
+       "EDAADDDD",
+       19
+      ],
+      [
+       "EEEEEDDE",
+       16
+      ],
+      [
+       "EEEKEEEE",
+       15
+      ],
+      [
+       "EDEEEDDE",
+       9
+      ],
+      [
+       "EDDKDDDD",
+       8
+      ],
+      [
+       "LLLKLLLL",
+       5
+      ],
+      [
+       "ELLLLLLL",
+       4
+      ],
+      [
+       "ELLKLLLL",
+       4
+      ],
+      [
+       "EDEDDDDD",
+       3
+      ],
+      [
+       "EEDDDDDD",
+       3
+      ],
+      [
+       "EDEDEDDD",
+       3
+      ],
+      [
+       "LLLLLDDL",
+       3
+      ],
+      [
+       "EDAKDDDD",
+       3
+      ],
+      [
+       "EDKKDDDD",
+       3
+      ],
+      [
+       "EEDEEEED",
+       2
+      ],
+      [
+       "EDEEEEEE",
+       2
+      ],
+      [
+       "DDDDLDDD",
+       2
+      ],
+      [
+       "EDEEEEDE",
+       2
+      ],
+      [
+       "EEEDEDDE",
+       2
+      ],
+      [
+       "DDDDEDED",
+       2
+      ],
+      [
+       "EEEEEEDE",
+       2
+      ],
+      [
+       "EEEDEEDE",
+       2
+      ],
+      [
+       "EEDDDDED",
+       2
+      ],
+      [
+       "EDDDDEDE",
+       2
+      ],
+      [
+       "EDDKEEDE",
+       2
+      ],
+      [
+       "DEEKDDDE",
+       2
+      ],
+      [
+       "EEEEEDEE",
+       2
+      ],
+      [
+       "DDAKDDDD",
+       2
+      ],
+      [
+       "EEDKDDDD",
+       2
+      ],
+      [
+       "EDDEDEEE",
+       1
+      ],
+      [
+       "EEEDEDDD",
+       1
+      ],
+      [
+       "EEDDEDDD",
+       1
+      ],
+      [
+       "EEDDDEDD",
+       1
+      ],
+      [
+       "DEDEEDED",
+       1
+      ],
+      [
+       "EEEDEEEE",
+       1
+      ],
+      [
+       "EDEEEDDD",
+       1
+      ],
+      [
+       "EDDEDDDD",
+       1
+      ],
+      [
+       "EDEEEDEE",
+       1
+      ],
+      [
+       "DLDLLLLD",
+       1
+      ],
+      [
+       "EDEEDEDD",
+       1
+      ],
+      [
+       "EEEDDEEE",
+       1
+      ],
+      [
+       "ELELEEDL",
+       1
+      ],
+      [
+       "DDDLDDDD",
+       1
+      ],
+      [
+       "EDEEEEED",
+       1
+      ],
+      [
+       "EEEDEEED",
+       1
+      ],
+      [
+       "DDEEEDDE",
+       1
+      ],
+      [
+       "DEDEEEDD",
+       1
+      ],
+      [
+       "EEDDEEED",
+       1
+      ],
+      [
+       "DDDDDEDE",
+       1
+      ],
+      [
+       "EEDDEEEE",
+       1
+      ],
+      [
+       "DEDEEEEE",
+       1
+      ],
+      [
+       "LDLLDLLD",
+       1
+      ],
+      [
+       "EDEDDEEE",
+       1
+      ],
+      [
+       "DEEDDDDE",
+       1
+      ],
+      [
+       "EEDEEEDE",
+       1
+      ],
+      [
+       "EDDLDDDD",
+       1
+      ],
+      [
+       "EEEDEDEE",
+       1
+      ],
+      [
+       "DDDEDDDD",
+       1
+      ],
+      [
+       "ELLLLLDL",
+       1
+      ],
+      [
+       "DDEEEEDE",
+       1
+      ],
+      [
+       "LLLLDLLD",
+       1
+      ],
+      [
+       "EDDLDDEL",
+       1
+      ],
+      [
+       "EDEDEEDE",
+       1
+      ],
+      [
+       "DDEDEEDE",
+       1
+      ],
+      [
+       "EDDDEEDE",
+       1
+      ],
+      [
+       "EEEEEDED",
+       1
+      ],
+      [
+       "DEEKDEED",
+       1
+      ],
+      [
+       "EAKKDAAA",
+       1
+      ],
+      [
+       "EAKKDDDA",
+       1
+      ],
+      [
+       "DDDADDDD",
+       1
+      ],
+      [
+       "EAKKAAAA",
+       1
+      ],
+      [
+       "DDDDLDDL",
+       1
+      ],
+      [
+       "LDDDDDDL",
+       1
+      ],
+      [
+       "DEDEEDDD",
+       1
+      ],
+      [
+       "LDLLLDDL",
+       1
+      ],
+      [
+       "EDEEDDED",
+       1
+      ],
+      [
+       "LLDDLLDD",
+       1
+      ],
+      [
+       "EEDKDDDE",
+       1
+      ],
+      [
+       "DEEKDEDE",
+       1
+      ],
+      [
+       "DDDDEDDE",
+       1
+      ],
+      [
+       "DDLDDDDD",
+       1
+      ],
+      [
+       "EEEEDDDE",
+       1
+      ],
+      [
+       "DDEKDDDD",
+       1
+      ],
+      [
+       "EEEKEDDD",
+       1
+      ],
+      [
+       "EDDKDDDE",
+       1
+      ],
+      [
+       "DDDKEDDD",
+       1
+      ],
+      [
+       "DDDKADDD",
+       1
+      ],
+      [
+       "EDKDDDDD",
+       1
+      ],
+      [
+       "DDEEDDEE",
+       1
+      ],
+      [
+       "DEEKDEDD",
+       1
+      ],
+      [
+       "EAAADDDD",
+       1
+      ],
+      [
+       "DDDKEDDE",
+       1
+      ],
+      [
+       "DDDKDDAA",
+       1
+      ],
+      [
+       "LLDDDDDD",
+       1
+      ],
+      [
+       "DDKADDDD",
+       1
+      ]
+     ]
+    },
+    "1024": {
+     "laws": 638,
+     "classes": 136,
+     "once": 89,
+     "next_new": 0.1395,
+     "top_ten": 0.6489,
+     "named": [
+      [
+       "EEEEEEEE",
+       91
+      ],
+      [
+       "DDDKDDDD",
+       75
+      ],
+      [
+       "LLLLLLLL",
+       61
+      ],
+      [
+       "DDDDDDDD",
+       45
+      ],
+      [
+       "EDDDDKDD",
+       33
+      ],
+      [
+       "EEEKEEDE",
+       23
+      ],
+      [
+       "DDDDDDKD",
+       22
+      ],
+      [
+       "EEEEEKDE",
+       22
+      ],
+      [
+       "DDAADDKD",
+       21
+      ],
+      [
+       "EEEKEEEE",
+       21
+      ],
+      [
+       "EDAAADAD",
+       21
+      ],
+      [
+       "EDDDDDDD",
+       13
+      ],
+      [
+       "DDDDDKDD",
+       11
+      ],
+      [
+       "DDDADDKD",
+       5
+      ],
+      [
+       "EEEEEKEE",
+       5
+      ],
+      [
+       "EDDKDDDD",
+       5
+      ],
+      [
+       "DDDDDDAD",
+       4
+      ],
+      [
+       "ELLLLLLL",
+       4
+      ],
+      [
+       "ADAADDKD",
+       4
+      ],
+      [
+       "LLLKLLLL",
+       4
+      ],
+      [
+       "EEEEEDDE",
+       3
+      ],
+      [
+       "EEEDEDDE",
+       3
+      ],
+      [
+       "EEDDDDDD",
+       3
+      ],
+      [
+       "EEEDEEDE",
+       3
+      ],
+      [
+       "EEEEEKKE",
+       3
+      ],
+      [
+       "EEDDDDED",
+       2
+      ],
+      [
+       "DDDLDDDD",
+       2
+      ],
+      [
+       "EDEEEEEE",
+       2
+      ],
+      [
+       "LDDDDDLD",
+       2
+      ],
+      [
+       "DLDDLLLL",
+       2
+      ],
+      [
+       "EEEEEEDE",
+       2
+      ],
+      [
+       "LLLDLLLL",
+       2
+      ],
+      [
+       "EEEDEEEE",
+       2
+      ],
+      [
+       "EDEEEDDD",
+       2
+      ],
+      [
+       "LLDDDDDD",
+       2
+      ],
+      [
+       "EDEDDDDD",
+       2
+      ],
+      [
+       "DDLLDDDD",
+       2
+      ],
+      [
+       "EEDEEEEE",
+       2
+      ],
+      [
+       "LLLLLKDL",
+       2
+      ],
+      [
+       "EEEKEEED",
+       2
+      ],
+      [
+       "EDAADDAD",
+       2
+      ],
+      [
+       "EDDADDAD",
+       2
+      ],
+      [
+       "ELLKLLLL",
+       2
+      ],
+      [
+       "DDDDDAAD",
+       2
+      ],
+      [
+       "EEDDDKDD",
+       2
+      ],
+      [
+       "EDDADDDD",
+       2
+      ],
+      [
+       "EDAKAAAD",
+       2
+      ],
+      [
+       "AAADDADD",
+       1
+      ],
+      [
+       "DEDEDEED",
+       1
+      ],
+      [
+       "LDLLDDDD",
+       1
+      ],
+      [
+       "DEEDEEEE",
+       1
+      ],
+      [
+       "LLLLLDLD",
+       1
+      ],
+      [
+       "DLDDDDDD",
+       1
+      ],
+      [
+       "DEEEEEEE",
+       1
+      ],
+      [
+       "DDDDDLDD",
+       1
+      ],
+      [
+       "EEDEEDDE",
+       1
+      ],
+      [
+       "LDLDLDDL",
+       1
+      ],
+      [
+       "DDEEEDEE",
+       1
+      ],
+      [
+       "LDLLDLDD",
+       1
+      ],
+      [
+       "DDDLLLDL",
+       1
+      ],
+      [
+       "EDEEEEDE",
+       1
+      ],
+      [
+       "DDDDLLDL",
+       1
+      ],
+      [
+       "EDEEEDEE",
+       1
+      ],
+      [
+       "DDDEDDDD",
+       1
+      ],
+      [
+       "DLDDLDDD",
+       1
+      ],
+      [
+       "ELLEEEEE",
+       1
+      ],
+      [
+       "DDDLLLDD",
+       1
+      ],
+      [
+       "DLLLDDLL",
+       1
+      ],
+      [
+       "EDEEDDDD",
+       1
+      ],
+      [
+       "LDDLDLLL",
+       1
+      ],
+      [
+       "EDEDEDDD",
+       1
+      ],
+      [
+       "EEDEDEEE",
+       1
+      ],
+      [
+       "DDEEEEDD",
+       1
+      ],
+      [
+       "DDDDDDDA",
+       1
+      ],
+      [
+       "LDAAAADD",
+       1
+      ],
+      [
+       "AAALALLA",
+       1
+      ],
+      [
+       "DEDDDEDD",
+       1
+      ],
+      [
+       "DLLLDLLL",
+       1
+      ],
+      [
+       "DDEEDDED",
+       1
+      ],
+      [
+       "EEEDDDDD",
+       1
+      ],
+      [
+       "ADADDALA",
+       1
+      ],
+      [
+       "DDDDAADD",
+       1
+      ],
+      [
+       "EDEDEDDE",
+       1
+      ],
+      [
+       "ALLALLLL",
+       1
+      ],
+      [
+       "LDDLDLDD",
+       1
+      ],
+      [
+       "EEDDEDDE",
+       1
+      ],
+      [
+       "LLLLDALL",
+       1
+      ],
+      [
+       "ADADDLDD",
+       1
+      ],
+      [
+       "EEEEEDEE",
+       1
+      ],
+      [
+       "DDDLDLDD",
+       1
+      ],
+      [
+       "EDEEDDDE",
+       1
+      ],
+      [
+       "EEDDEEEE",
+       1
+      ],
+      [
+       "DEEDDDDD",
+       1
+      ],
+      [
+       "DADAALLA",
+       1
+      ],
+      [
+       "LDDDDDDL",
+       1
+      ],
+      [
+       "EDEEEDDE",
+       1
+      ],
+      [
+       "EELELELL",
+       1
+      ],
+      [
+       "DDDDLDDD",
+       1
+      ],
+      [
+       "EDEDEEDE",
+       1
+      ],
+      [
+       "EDDDEDDD",
+       1
+      ],
+      [
+       "DDDDDLDL",
+       1
+      ],
+      [
+       "LDLLDDLD",
+       1
+      ],
+      [
+       "LDDDLDDD",
+       1
+      ],
+      [
+       "EDDDDDED",
+       1
+      ],
+      [
+       "LLLLLLDL",
+       1
+      ],
+      [
+       "ELDDEEED",
+       1
+      ],
+      [
+       "EDEDEEED",
+       1
+      ],
+      [
+       "DDLDDLDD",
+       1
+      ],
+      [
+       "DLLLAALL",
+       1
+      ],
+      [
+       "LLLDDDDD",
+       1
+      ],
+      [
+       "DLLLLLLL",
+       1
+      ],
+      [
+       "EEEEEEED",
+       1
+      ],
+      [
+       "DDDDDADD",
+       1
+      ],
+      [
+       "EEEEEEKE",
+       1
+      ],
+      [
+       "EEDDDKED",
+       1
+      ],
+      [
+       "EELKLLLL",
+       1
+      ],
+      [
+       "EDAAADDD",
+       1
+      ],
+      [
+       "LLLLLDDL",
+       1
+      ],
+      [
+       "EDEDEKDE",
+       1
+      ],
+      [
+       "DLLDLKDL",
+       1
+      ],
+      [
+       "EEEKDDAA",
+       1
+      ],
+      [
+       "EDDDDDAD",
+       1
+      ],
+      [
+       "DDLKDDDD",
+       1
+      ],
+      [
+       "DDDDDKDK",
+       1
+      ],
+      [
+       "EDDEDKDD",
+       1
+      ],
+      [
+       "DDLDDDDD",
+       1
+      ],
+      [
+       "EDKDDDDD",
+       1
+      ],
+      [
+       "EAAAADAD",
+       1
+      ],
+      [
+       "DDAAAKAK",
+       1
+      ],
+      [
+       "EDLKDDAD",
+       1
+      ],
+      [
+       "EEEKDEEE",
+       1
+      ],
+      [
+       "EEDKEEEE",
+       1
+      ],
+      [
+       "EEDDDKDE",
+       1
+      ],
+      [
+       "EDAKDDDD",
+       1
+      ],
+      [
+       "DDAKLAAL",
+       1
+      ],
+      [
+       "DDKDDDDD",
+       1
+      ]
+     ]
+    },
+    "4096": {
+     "laws": 608,
+     "classes": 67,
+     "once": 27,
+     "next_new": 0.0444,
+     "top_ten": 0.7599,
+     "named": [
+      [
+       "EEEEEEEE",
+       97
+      ],
+      [
+       "LLLLLLLL",
+       82
+      ],
+      [
+       "DDDKDDDD",
+       74
+      ],
+      [
+       "DDDDDDDD",
+       60
+      ],
+      [
+       "DDDDDDKD",
+       32
+      ],
+      [
+       "EDDDDKDA",
+       31
+      ],
+      [
+       "EEEKEEEE",
+       26
+      ],
+      [
+       "EEEKEEDE",
+       22
+      ],
+      [
+       "EEEEEKDE",
+       21
+      ],
+      [
+       "EDADAADD",
+       17
+      ],
+      [
+       "DDAADDKD",
+       14
+      ],
+      [
+       "DDDDDKDD",
+       12
+      ],
+      [
+       "EDDDDDDD",
+       9
+      ],
+      [
+       "DDDADDKD",
+       7
+      ],
+      [
+       "EDDKDDDD",
+       7
+      ],
+      [
+       "EDDADDAD",
+       6
+      ],
+      [
+       "EEEEEDDE",
+       4
+      ],
+      [
+       "EEEDEEDE",
+       4
+      ],
+      [
+       "EDEEEEEE",
+       4
+      ],
+      [
+       "LLLKLLLL",
+       4
+      ],
+      [
+       "EEEEEKEE",
+       4
+      ],
+      [
+       "ELLLLLLL",
+       3
+      ],
+      [
+       "EEDDDKED",
+       3
+      ],
+      [
+       "EEEEEKKE",
+       3
+      ],
+      [
+       "EDAAAADD",
+       3
+      ],
+      [
+       "ELLKLLLL",
+       3
+      ],
+      [
+       "EDAKAAAD",
+       3
+      ],
+      [
+       "EEEDEEEE",
+       2
+      ],
+      [
+       "EDEDEDDE",
+       2
+      ],
+      [
+       "EDEDDDDD",
+       2
+      ],
+      [
+       "EEEDEDDE",
+       2
+      ],
+      [
+       "EEDDDDDD",
+       2
+      ],
+      [
+       "LLLDLLLL",
+       2
+      ],
+      [
+       "DDDDDDAD",
+       2
+      ],
+      [
+       "EDADAAAD",
+       2
+      ],
+      [
+       "DDDDDAAD",
+       2
+      ],
+      [
+       "EEDEDKED",
+       2
+      ],
+      [
+       "LLLLLKDL",
+       2
+      ],
+      [
+       "EDDADDDD",
+       2
+      ],
+      [
+       "EEDDDKDD",
+       2
+      ],
+      [
+       "EEDDDEEE",
+       1
+      ],
+      [
+       "EEDEEEEE",
+       1
+      ],
+      [
+       "EEEEEDDD",
+       1
+      ],
+      [
+       "EDEEEEDE",
+       1
+      ],
+      [
+       "EEDDDDED",
+       1
+      ],
+      [
+       "DDDADAAD",
+       1
+      ],
+      [
+       "EEEEEEDE",
+       1
+      ],
+      [
+       "LLDLLLLL",
+       1
+      ],
+      [
+       "DLDLDLLD",
+       1
+      ],
+      [
+       "ELEELEEL",
+       1
+      ],
+      [
+       "EEDEDDED",
+       1
+      ],
+      [
+       "EEDDEEED",
+       1
+      ],
+      [
+       "DDAAAAKD",
+       1
+      ],
+      [
+       "ADAAAKAK",
+       1
+      ],
+      [
+       "EEEKLLLE",
+       1
+      ],
+      [
+       "EELKLLLL",
+       1
+      ],
+      [
+       "EDAAAAAD",
+       1
+      ],
+      [
+       "DDDADDAD",
+       1
+      ],
+      [
+       "EEEDEKDE",
+       1
+      ],
+      [
+       "EEEKDDAD",
+       1
+      ],
+      [
+       "DDDDDKDK",
+       1
+      ],
+      [
+       "EDKDDDDD",
+       1
+      ],
+      [
+       "DDDDAKAK",
+       1
+      ],
+      [
+       "EDLADDAD",
+       1
+      ],
+      [
+       "LLLLDLLD",
+       1
+      ],
+      [
+       "DDAALAAL",
+       1
+      ],
+      [
+       "DDKDDDDD",
+       1
+      ]
+     ]
+    },
+    "16384": {
+     "laws": 588,
+     "classes": 63,
+     "once": 32,
+     "next_new": 0.0544,
+     "top_ten": 0.8095,
+     "named": [
+      [
+       "EEEEEEEE",
+       95
+      ],
+      [
+       "DDDKDDDD",
+       75
+      ],
+      [
+       "LLLLLLLL",
+       71
+      ],
+      [
+       "DDDDDDDD",
+       61
+      ],
+      [
+       "DDDDDDKD",
+       52
+      ],
+      [
+       "EDDDDKDK",
+       31
+      ],
+      [
+       "EEEKEEEE",
+       26
+      ],
+      [
+       "EEEKEEDE",
+       23
+      ],
+      [
+       "EEEEEKDE",
+       22
+      ],
+      [
+       "EDDDAADD",
+       20
+      ],
+      [
+       "DDDDDKDD",
+       12
+      ],
+      [
+       "EDDDDDDD",
+       8
+      ],
+      [
+       "EDDKDDDD",
+       7
+      ],
+      [
+       "EEEEEKEE",
+       5
+      ],
+      [
+       "EEEDEEDE",
+       4
+      ],
+      [
+       "ELLLLLLL",
+       4
+      ],
+      [
+       "EEDEDKED",
+       4
+      ],
+      [
+       "EDDADDAD",
+       4
+      ],
+      [
+       "EEEDEEEE",
+       3
+      ],
+      [
+       "EDEEEEEE",
+       3
+      ],
+      [
+       "EEEDEDDE",
+       3
+      ],
+      [
+       "EEEEEKKE",
+       3
+      ],
+      [
+       "ELLKLLLL",
+       3
+      ],
+      [
+       "DDDDDDAD",
+       3
+      ],
+      [
+       "EDEDDDDD",
+       2
+      ],
+      [
+       "EEDDDDDD",
+       2
+      ],
+      [
+       "EDADAADD",
+       2
+      ],
+      [
+       "LLLKLLLL",
+       2
+      ],
+      [
+       "EDDKAAAD",
+       2
+      ],
+      [
+       "EDDADDDD",
+       2
+      ],
+      [
+       "EEDDDKDD",
+       2
+      ],
+      [
+       "EDEEEEDE",
+       1
+      ],
+      [
+       "EEDDDDEE",
+       1
+      ],
+      [
+       "LDLDLLLL",
+       1
+      ],
+      [
+       "EDEDEDDE",
+       1
+      ],
+      [
+       "EEEEEEDE",
+       1
+      ],
+      [
+       "EEEEEDDE",
+       1
+      ],
+      [
+       "DDDDDDLL",
+       1
+      ],
+      [
+       "LALLLLLA",
+       1
+      ],
+      [
+       "EEELEEEE",
+       1
+      ],
+      [
+       "EEDEDDED",
+       1
+      ],
+      [
+       "EEDEEEEE",
+       1
+      ],
+      [
+       "EDDKDDAD",
+       1
+      ],
+      [
+       "EEDDDKED",
+       1
+      ],
+      [
+       "EEEKLELL",
+       1
+      ],
+      [
+       "EDDDADDD",
+       1
+      ],
+      [
+       "EEEKLLEL",
+       1
+      ],
+      [
+       "DDDDAAAD",
+       1
+      ],
+      [
+       "EEEDEKDE",
+       1
+      ],
+      [
+       "LLLLLKDL",
+       1
+      ],
+      [
+       "EEEKDDDD",
+       1
+      ],
+      [
+       "EDDLDLAD",
+       1
+      ],
+      [
+       "DDDDDKDK",
+       1
+      ],
+      [
+       "EDKADDDD",
+       1
+      ],
+      [
+       "DDDDDKAK",
+       1
+      ],
+      [
+       "LDLLLLLL",
+       1
+      ],
+      [
+       "EDLKDDAD",
+       1
+      ],
+      [
+       "LDLDDDDD",
+       1
+      ],
+      [
+       "EDAKDDAD",
+       1
+      ],
+      [
+       "DLAAAAAL",
+       1
+      ],
+      [
+       "LLDDDDDD",
+       1
+      ],
+      [
+       "DDKDDDDD",
+       1
+      ],
+      [
+       "DDDADDKD",
+       1
+      ]
+     ]
+    },
+    "65536": {
+     "laws": 576,
+     "classes": 56,
+     "once": 28,
+     "next_new": 0.0486,
+     "top_ten": 0.8351,
+     "named": [
+      [
+       "EEEEEEEE",
+       96
+      ],
+      [
+       "DDDKDDDD",
+       73
+      ],
+      [
+       "DDDDDDDD",
+       67
+      ],
+      [
+       "LLLLLLLL",
+       59
+      ],
+      [
+       "DDDDDDKD",
+       52
+      ],
+      [
+       "EDDDDDDD",
+       31
+      ],
+      [
+       "EDDDDKDK",
+       31
+      ],
+      [
+       "EEEKEEEE",
+       26
+      ],
+      [
+       "EEEKEEDE",
+       24
+      ],
+      [
+       "EEEEEKDE",
+       22
+      ],
+      [
+       "DDDDDKDD",
+       11
+      ],
+      [
+       "EDDKDDDD",
+       7
+      ],
+      [
+       "EDDKDDAD",
+       5
+      ],
+      [
+       "EEEEEKEE",
+       5
+      ],
+      [
+       "EEEDEEDE",
+       4
+      ],
+      [
+       "EEDEDKED",
+       4
+      ],
+      [
+       "EEEDEEEE",
+       3
+      ],
+      [
+       "EEEDEDDE",
+       3
+      ],
+      [
+       "LLLLLKDL",
+       3
+      ],
+      [
+       "LLLKLLLL",
+       3
+      ],
+      [
+       "EEEEEKKE",
+       3
+      ],
+      [
+       "LDLLLLLL",
+       3
+      ],
+      [
+       "ELLLLLLL",
+       3
+      ],
+      [
+       "EDEDDDDD",
+       2
+      ],
+      [
+       "EEDDDDDD",
+       2
+      ],
+      [
+       "DDDDDDAD",
+       2
+      ],
+      [
+       "DDDDDKDK",
+       2
+      ],
+      [
+       "EEDDDKDD",
+       2
+      ],
+      [
+       "LLLDLDLD",
+       1
+      ],
+      [
+       "EDEEEEDE",
+       1
+      ],
+      [
+       "EDEEEEEE",
+       1
+      ],
+      [
+       "EEDDDDDE",
+       1
+      ],
+      [
+       "EDEDEDDE",
+       1
+      ],
+      [
+       "EEEEEEDE",
+       1
+      ],
+      [
+       "EEEEEELL",
+       1
+      ],
+      [
+       "EEEEEDDE",
+       1
+      ],
+      [
+       "DDDLDDLD",
+       1
+      ],
+      [
+       "EEDEDDEE",
+       1
+      ],
+      [
+       "EEDEEEEE",
+       1
+      ],
+      [
+       "DDDDDKDA",
+       1
+      ],
+      [
+       "EEDDDKED",
+       1
+      ],
+      [
+       "EDDADDAD",
+       1
+      ],
+      [
+       "EEEKELEE",
+       1
+      ],
+      [
+       "ELEKEEEE",
+       1
+      ],
+      [
+       "EEEKELLE",
+       1
+      ],
+      [
+       "EEEDEKDE",
+       1
+      ],
+      [
+       "EEEKDDDD",
+       1
+      ],
+      [
+       "EDDADLAD",
+       1
+      ],
+      [
+       "EDKLDDDD",
+       1
+      ],
+      [
+       "EDLKDDAD",
+       1
+      ],
+      [
+       "EDDKAAAD",
+       1
+      ],
+      [
+       "EDDADLDD",
+       1
+      ],
+      [
+       "DADAAAAL",
+       1
+      ],
+      [
+       "LLDDDDDD",
+       1
+      ],
+      [
+       "DDKDDDDD",
+       1
+      ],
+      [
+       "DDDADDKD",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  "S5": {
+   "holds": false,
+   "read": "306 of 17,825 sizes of a law and start from 1,024 ran a chain fewer moves a node than a smaller size of it (2,576 chains ended by their budget or frozen, as the floor allows, left out)",
+   "split": {
+    "never passed": 762,
+    "later elsewhere": 0,
+    "later in its campaign": 0,
+    "missed": 17
+   },
+   "later_or_missed": 17
+  },
+  "S6": {
+   "holds": true,
+   "read": "0 of 710 laws differ from their record on a chain of the same seed and length; laws by the largest size matched: 64: 138, 256: 46, 1,024: 22, 4,096: 62, 16,384: 303, 65,536: 139; 0 with no chain of one length to compare",
+   "differ": [],
+   "matched_to": {
+    "64": 138,
+    "256": 46,
+    "1024": 22,
+    "4096": 62,
+    "16384": 303,
+    "65536": 139
+   },
+   "unmatched": 0
+  },
+  "S7": {
+   "holds": true,
+   "read": "620 of the dex's 710 laws read here at N=65,536 from at least one start",
+   "laws_read": 620,
+   "laws": 710,
+   "missing": [
+    "05506a0ce7c1ff442b43e84414a68104f20031428fc171fbc32d8851af172c77",
+    "077d982a1cc58a442f631c61fbf02c4abcba1f3fbcb66cab8375f95cdf761a9b",
+    "08fa2a6132732addb02fb97fd70c06927876a0a3eb965478d6d24f4a9a3d039a",
+    "0c25389c6a7ef15da7aef8ad0f579e2a0fd6ae9035bd2c58f43130173377a213",
+    "0d00f5d1006ec0ce5b590db114b3f7ce6686936a1937f5152651cb9b235a9e4c",
+    "133b0aaa4d53c226642dfd63ce00707256c71af4c69b8d0fb32203af30daf73a",
+    "140a84df4b259cecc6e6355fc98429622d13354d91c4cd9b0ec92a9631652ad3",
+    "17ad2e62bfad6f1f5c24bbb9650cdf4aa93203fc1b815078c84a16a9e876e258",
+    "1cf460899ba5a4478fcc63d27390d3fb11247b38e2794c2ff690e8ea00e8c332",
+    "20a19e012f8e2289dc2f5be968a8d6cdcc0a149e5f1b0335841ef22427663538",
+    "2415353d298bc3ebe8874afd3940311924a7c466fffd2bab93b1e40d87614de9",
+    "263532b2ce81379d52c72472674098f515c086770a77d7a710345fb79ef8a839",
+    "290f3df0825d5f9d6d3386b1a7f31fa100fb06d9b58f3d1c8f9af2e457b358fe",
+    "291cbce9107f16c5c754b3df4fd9b1d465c8c4fd23b622b32de6ed9319e30a79",
+    "2afdb7d23df8e2655465c70c4bf9a339a06a28993814f8995dd200f971bade2c",
+    "2d037c0d3e92cd33832a9cdb54c0b98af58f223f5c79e5ad23570e313faac410",
+    "351b848c8eb04bfac5ad1003be0c98b57e59de3277fd8cef64808e780d8fd0f9",
+    "381cef059a0866c342bc6d9127a87d3e5ca741e070b977b39054d16bd62a9a82",
+    "3a9cfc1d3d3e60ad8fdf04e1099faa9aa5b8b4ff98b1ddc41d91d0f60ee6300a",
+    "3ae042faf61cb46e07f5300da590bc588ab0bf7a94c51277991b9c048614531c",
+    "40912708614d3d2fcfe491c96210d8e1e79f5706455c7f88d71764f3a38e4b3f",
+    "412818b5d231fdee626b3a85e181bc4dcd50bd41abd2bc0d5f39a6c9a9fbdf24",
+    "42c59245c11773ec9ebb6027d58eb86ce33f38c6df048d5ec070740e39bc0141",
+    "42ce8dde6d117d887b79d848c8ef5fcfbb1fbdfb62667a037cda77c53e88a13a",
+    "4324c3e14bb0c4a61919047d343ae5cd2d8495845da1f59056a0bb45336c2637",
+    "4bbd13aa662cd313c236e17174fabaad6b187ee77f5dd028071e9e3350c3ec2a",
+    "527dba088e1b567b143da3d026b9026c3d94780a3815ea18f52a0c313694ce98",
+    "64efbff393047ed3f3e2c5133343f65cf5fa6f1522cb79727821191ae8851180",
+    "679b013f2996ca79310af1a2ef635d005ae11016e97866fa126288de51a157e4",
+    "687928e75c6a8ac580d4e762cc6033a0cc0f55be0cbddc968a2927afbaa74ad8",
+    "6c3cc392cc6a3adc7589d8d7382375fa3be0c9f3647ed7ee4e970f8a66a5be0d",
+    "6f364db7b709f3a9ec8de91a7304b2d8c977c492eb166122f6a3fa2957773320",
+    "78e970cd67aadd5509166f779fc8053d10d4219f3f27da9ed02219a668576141",
+    "79cf50c5101c71b7d05efe620d42e6924b9c5a5a0eabdadd6349876a4e6cfcff",
+    "7adb7f5eb38ed8b1ecadc1bc5a1a78a48c92a706b3dd9c94f07d83196563deb9",
+    "82fbe3c98f78246761946ee57b1db1d71020b41c5237a07be6be5b99ebe657de",
+    "8a7750335e1ec543e358cfb3ebac1a1362cb316672ab15bd2f457b7c67385761",
+    "8adc7e8301a33d6ffa57228f8396b270ca20c98c15f21216cb03b42fd23a9067",
+    "8d10c456469e5172ff7abec13e51793b87bc3898a7963aaad01e3cd1748ceeac",
+    "8dd03436568dc48e864a588846bc00baa083b5e0e673428bfa2f75ba39a67f1d",
+    "8f83d37fa7abc45d141484bbe9d5bdc6717930b1dc56724793b26159e8f0de8c",
+    "924ae94de595ea7a65fcda84c13b580cf0a7b28ef9d4e5c4d859f8590d271cce",
+    "92f3648dfa8bf54d2b8b8199ab5a2e18d19e7299d5e2c47679628f683ca6160d",
+    "93caa976479c6b1c26f12d128134712b6f9ff4849841d6754880bf6163bfd0e8",
+    "93fb8559d15613cb753c4d8b03403f8bba07563a5df6fdb5854dea2b27b8fcc3",
+    "95a442a11abf7c81f7c4815256999f4f7a24db808f7e37c2ac08f470e3227e55",
+    "98199ddbc9ba0ea7cf7d818e0ad4c91ca6ab2fd027f89ed6a03e00091c01102d",
+    "99036dd43cccb1948eb8da984ace25732f02f5a77b4c5a65fa7560c178a2a32d",
+    "99e25674e37a2d364a37f786b67f1897594bbe6fa80269c6aecb8d9e254e2d45",
+    "9a53ce240b579bfff57a83239665c1b99f20cfbab1f28ab7c361bdad4519382b",
+    "9c1160fb882769157cbfcec4b619a46c800e45b9a00b0674c6d895a75daa82ae",
+    "9d628cdf2e184c63f8589f14842f63c626023e3381c6afa21428c2fb03d64fb0",
+    "9e431398e3c72c1fba1e0c614536869039810d611ea6263e59a4b834ade2b34a",
+    "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe",
+    "a3d5bd316ced5aec302cdec4c16614d8e6b776e08c23e5dc7c6a9b02b66bfb0b",
+    "a552522d325ae8e0bf9126c34f458daf5b3d4442e622d6db28e7973618055c41",
+    "ab962f94f7b2fe2fa0f7acdd3d816b77c178429daf0c1b9a669a53c584956520",
+    "b1dd4678ba21ff04beeff7e6c40f86cf07af670a7f9c10ae4f8c1b1dd2f8db59",
+    "b5d2458816fe7f13100cb56438d06a6f111e34f27586a9d4122bcbf9d1a75bbc",
+    "b6bef832cc530ae9115a64742f731bf19887bd948b10eb4465dee020d9ca0cff",
+    "b6f4b3996132238692047aefe3f3803d42ad56e8da2721e0b5dc43da17e8cd39",
+    "b75a79df79ca2d7d1ce945f1e569d99df24d4b5585b72d8aeca5ca67e7c857aa",
+    "bc9418e1960d9f1c50c4f6585d05fe55731c903fc010db5b991bcb383815a99b",
+    "c28b5dfd08e4c69bc02b14b3aef4f8b919c84c20981b2eab9badf571af2c2b1e",
+    "c79a2b4c4dd0c2aaa4d5b3e6cbb4e4eec367b361ad2ff1d4f03bcd455428ff22",
+    "c810c6cdf77c92ac63aeda9e88c03a8a6feabab1281946ebc6687a665a427061",
+    "ca1a66226d6323f6a4e5b6b4c45f0d5aa4bc86911bced61698e2a9b0d7e91ad7",
+    "d1a5a53616ca80660060dee95afd5935b5338fc9f473f8b1d43ca80897e0ec2e",
+    "d36eb9f18a8fd98bb1cafc70e8c0c793a172e861f33a183ab9d9390d7762ec2e",
+    "dab50c59aadcc031c6b6b2b4e2eaae015deaf69c1cc9b4a717c615f60ea9c480",
+    "db06984de6e9feea4acca72a961bb66921ae994ec842c66264db4969cbd7029e",
+    "e084e0e7382b56010268516e1e52f8e18a4565d145249b9c916c2380bbf4e699",
+    "e0d1f825333ac7be1779494690bd6fc62c781a70cb2408cb447bcf94144bb0d5",
+    "e104201f3e0202f839e3bc9d2f0db7db1cfd42ebaaf3fb386b28baa36464d1c6",
+    "e14c362f372e252a8472eb1997233410b63516d4dd956ffc3c264509cb3611e6",
+    "e3d105156c03c5ee167696a4e96e8d47dfe6073902568b5e6c8364570f1a5a2b",
+    "eb082bac2c813ef06962edda52d7f0f27d559f7b0c80ad56a03ed079de1a1512",
+    "eddc16a68b0a4abed4bfb775194b28ab045e3965fe43546d56901e3532d0d522",
+    "f78b90b8a7ce18e3c0fffc230ad238c96afd81b735420fcbf7e2ea0ea3cb0ace",
+    "f8aa00700ff5274c0e3581c404c6cc4d5b8638f64e9117f3a3951cd57513d90f",
+    "f8c1e6e50afbc09b20258fa004a72c070da0ddc0fa88bf35b10c4ac0fc80eb28",
+    "f8f26f0cf509d4e3438f87cd7786c2076ce356a1705548a80d8529a4818f175e",
+    "f973375aae85421e653cb7f87277b9bded656a88c4afec0bfd141a5a4ecb24fe",
+    "f99fdacf107ead41a9dfe5f347e64aa66e6b5ffec112eca078aa9794ee2ca1e8",
+    "fa1d601cf272452670cfbcaefadcb8457169cfd46fb9fcba1b1d8540b5bec6bf",
+    "fac3b9aefe684fedecdf4d20b54a4fc88afd34b3a2a691434d8c35d699589e37",
+    "fd4763d8704cb6d2436ca5586f67a8c40f0cda79d3194d743b0e51c7caa8c9ee",
+    "fd988b8dc9a63ddd55e53eee9304a6d815abae21e7d69f93dc425357d902e36e",
+    "fda16a0ef9a84b7b5d983395b2dc37263e870423d8de51d8d3dc39bb42923833",
+    "ff5f2a29de5e8286b732ae1eeb1a67dc73a8f368c915459a60b816dbee6128d9"
+   ]
+  },
+  "degrees": {
+   "holds": null,
+   "read": "152 of 152 readings from empty of 40 laws within 0.05 of the degree predictor, the worst 0.040 off",
+   "within": 152,
+   "of": 152,
+   "laws": 40,
+   "worst": 0.0401
+  }
+ }
+}

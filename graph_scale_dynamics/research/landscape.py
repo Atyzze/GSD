@@ -4,7 +4,7 @@ import collections
 import math
 from pathlib import Path
 
-CONTRACT = "gsd-landscape-1"
+CONTRACT = "gsd-landscape-2"
 SIZES = (64, 256, 1024, 4096, 16384, 65536, 262144, 1048576)
 SEEDS, ENOUGH, SURE = 3, 30, 0.01
 FROM_N = 1024
@@ -16,6 +16,9 @@ NUMBERS = ("d_s", "d_V", "mean_degree")
 DIMENSIONS = ("d_s", "d_V")
 SHOWN = 60
 BROKEN, CHANGED, NOTHING, FEW = "broken", "changed", "nothing", "few"
+EXACT = 1e-9
+NOT_IN_THE_LATER = "not in the later dex"
+DIFFERENCE = ("laws_in", "laws_out", "deeper", "classes", "words", "numbers")
 
 
 def _told(report, share: float, what: str) -> None:
@@ -487,9 +490,78 @@ def compared(before: dict, after: dict, before_runs: list[dict], after_runs: lis
                 if one["moved"]][:SHOWN],
         combinations=combinations(old, fresh, where, base, chance[where]) if where else None,
         dimensions=dimensions(old, fresh, where, base) if where else None)
+    _told(report, JUDGED, "listing every difference")
+    whole = {law: readings_of(rows_of(after, law), (after["laws"].get(law) or {}).get("spec"), ran=ran_after, filled=filled_after)
+             for law in after["readings"]}
+    made["difference"] = difference(before, after, old, whole)
     made["verdict"] = verdict(made)
     _told(report, 1.0, "done")
     return made
+
+
+def _read_to(readings: list[dict]) -> int | None:
+    return max((int(one["n"]) for one in readings), default=None)
+
+
+def _class(entry: dict | None) -> str | None:
+    from graph_scale_dynamics.operations import dex_changes
+    return dex_changes.class_of(entry or {})
+
+
+def _from(entry: dict | None) -> str | None:
+    codes = list((entry or {}).get("codes") or [])
+    return str(codes[0]) if codes else None
+
+
+def moved_by(was: tuple[float, float] | None, now: tuple[float, float] | None) -> bool:
+    if was is None or now is None:
+        return False
+    error = math.hypot(was[1], now[1])
+    return abs(now[0] - was[0]) > (ERRORS * error if error > 0 else EXACT)
+
+
+def why_out(entry: dict | None, archived: dict | None) -> str:
+    reason = ((archived or {}).get("why") if isinstance(archived, dict) else None) or ((entry or {}).get("archived") or {}).get("why")
+    return str(reason) if reason else NOT_IN_THE_LATER
+
+
+def members(laws: dict[str, dict]) -> dict[str, dict]:
+    from graph_scale_dynamics.operations import retired
+    return {law: entry for law, entry in laws.items() if not retired.archived(entry)}
+
+
+def difference(before: dict, after: dict, old: dict[str, list[dict]], new: dict[str, list[dict]]) -> dict:
+    from graph_scale_dynamics.operations import retired
+    was, now = members(before["laws"]), members(after["laws"])
+    archived = after.get("archived") or {}
+    laws_in = [{"law": law, "from": _from(now[law]), "class": _class(now[law]), "read_to": _read_to(new.get(law) or [])}
+               for law in sorted(now) if law not in was]
+    laws_out = [{"law": law, "from": _from(was[law]), "class": _class(was[law]), "read_to": _read_to(old.get(law) or []),
+                 "why": why_out(None, (after["laws"].get(law) or {}).get(retired.KEY) or archived.get(law))}
+                for law in sorted(was) if law not in now]
+    deeper, classes, words, numbers = [], [], [], []
+    for law in sorted(set(was) & set(now)):
+        one, two = old.get(law) or [], new.get(law) or []
+        to = (_read_to(one), _read_to(two))
+        if (to[1] or 0) > (to[0] or 0):
+            deeper.append({"law": law, "from": to[0], "to": to[1]})
+        kinds = (_class(was[law]), _class(now[law]))
+        if kinds[0] != kinds[1]:
+            classes.append({"law": law, "was": kinds[0], "now": kinds[1]})
+        for n in sorted({one_["n"] for one_ in one} & {two_["n"] for two_ in two}):
+            first, second = _best(one, n), _best(two, n)
+            for start in sorted(set(first["words"]) | set(second["words"])):
+                said = (first["words"].get(start), second["words"].get(start))
+                if said[0] != said[1]:
+                    words.append({"law": law, "n": n, "start": start, "was": said[0], "now": said[1]})
+                    continue
+                for key in NUMBERS:
+                    cells = (_cell(first["numbers"], start, key), _cell(second["numbers"], start, key))
+                    if moved_by(*cells):
+                        numbers.append({"law": law, "n": n, "start": start, "probe": key, "was": list(cells[0]), "now": list(cells[1])})
+    found = {"laws_in": laws_in, "laws_out": laws_out, "deeper": deeper, "classes": classes, "words": words, "numbers": numbers}
+    return dict(found, counts={key: len(rows) for key, rows in found.items()},
+                laws_words=len({row["law"] for row in words}), laws_numbers=len({row["law"] for row in numbers}))
 
 
 def read(before, after, *, report=None) -> dict:
@@ -511,6 +583,7 @@ def read(before, after, *, report=None) -> dict:
 def shown(made: dict) -> set[str]:
     laws = {one["law"] for one in (made.get("moved") or []) + (made.get("longer") or []) + made["zero"]["differ"]}
     laws |= {law for one in (made.get("combinations") or {}).get("fresh") or [] for law in one["laws"]}
+    laws |= {one["law"] for key in DIFFERENCE for one in (made.get("difference") or {}).get(key) or []}
     return laws | {one["law"] for one in (made.get("dimensions") or {}).get("found") or []}
 
 
@@ -598,13 +671,25 @@ def lines(made: dict) -> list[str]:
         out.append(f"{_count(len(found['gone']), 'combination')} of the laws read both ways showed up before and not after.")
     if made.get("gone_words"):
         out.append("No start ends any more as: " + ", ".join(made["gone_words"]) + ".")
+    if made.get("difference"):
+        out.append(difference_said(made["difference"]))
     return out
+
+
+def difference_said(found: dict) -> str:
+    counts = found["counts"]
+    return (f"Between the two: {_count(counts['laws_in'], 'law')} in the later dex alone, {_count(counts['laws_out'], 'law')} in the earlier "
+            f"alone, {_count(counts['deeper'], 'law')} read to a larger size, {_count(counts['classes'], 'law')} of another class, "
+            f"{_count(counts['words'], 'start')} of {_count(found['laws_words'], 'law')} ending otherwise at a size both read, and "
+            f"{_count(counts['numbers'], 'probe value')} of {_count(found['laws_numbers'], 'law')} moved by more than {ERRORS:g} errors; "
+            "every one listed.")
 
 
 def said(made: dict) -> dict:
     return dict(made, headline=headline(made), lines=lines(made))
 
 
-__all__ = ["BROKEN", "CHANGED", "CONTRACT", "FEW", "NOTHING", "NOT_AT_REST", "bases_of", "chance_pairs", "combinations", "compared",
-           "dimensions", "fisher", "headline", "known_of", "lengths_of", "lines", "matched", "pair", "poisson_tail", "read", "readings_of", "said", "verdict",
-           "without_the_new", "words_seen", "zero_check"]
+__all__ = ["BROKEN", "CHANGED", "CONTRACT", "DIFFERENCE", "FEW", "NOTHING", "NOT_AT_REST", "NOT_IN_THE_LATER",
+           "bases_of", "chance_pairs", "combinations", "compared", "difference", "difference_said", "dimensions", "fisher", "headline",
+           "known_of", "lengths_of", "lines", "matched", "pair", "poisson_tail", "read", "readings_of", "said",
+           "verdict", "without_the_new", "words_seen", "zero_check"]

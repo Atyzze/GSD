@@ -9,7 +9,8 @@ What is open, in order; how builds are paced; and the constraints every build ke
 anything reliable to help predict higher N behavior faster/earlier ... or instead simply arrive at a complete description/list of all observed behavior" (the
 operator, 2026-12-16 10:36). Three steps:
 
-1. **The dex made right**: every law of it read at every size from every start, on runs long enough (194, then 195).
+1. **The dex made right**: every law of it read at every size from every start, on runs long enough (194, read at 1099; then 195, on 1106), and only the laws
+   a probe reads kept in it (1104).
 2. **The same landscape with something new in it, compared by itself** (2026-12-17 11:16: "We can see whether or not anything changed in the landscape at all"): a
    directed graph with a complex number on every edge; the curvature term, kept out of the draw since 2026-11-15, they asked about again on 2026-12-15.
 3. **The paper from the dex**: its claims, their readers and what each lacks are `docs/paper/SKELETON.md` (1089).
@@ -29,20 +30,24 @@ one settled since 170). Those asked before 1098, with their defaults, which stan
 * **When do directed graphs come?** "thats for later" (2026-12-17 13:10). What has to be there first is below, "After 195".
 * **A new, longer passphrase** in one file above the studies' folders. Advised: yes, soon. Default: the one in force stays.
 * **Does the score credit a start a law only kept?** It does (855 of 866 of 189's finds). Default: as it is; a score changes on their word alone. Nothing of 194 or 195 rests on it.
+* **Does the score's dimension take the walk dimension in its median?** It does (`law_score._d_at`), where the words take the space probes alone (the outside review of
+  2026-12-18). Default: as it is; a score changes on their word alone.
 
 ## Planned builds, in order
 
-1. **1099: study 194 read whole**, on its bundle and dex (`docs/agent/NEXT_BUILD.md`).
-2. **Study 195's design**, sent to the operator as one finished piece before it is committed: the dex alone, no blind draw; the rules of 1095 to 1097 on; the
-   laws 194 stopped because empty was not at rest first (`tools/stopped_by_empty.py`); and, where 194 shows that a start's word at 1,024 and 4,096 is
-   its word at 65,536, no run there for a start so called, but for a share that keeps the rule checked.
-3. **After 195, directed graphs with a complex number on every edge** (the operator, 2026-12-17 11:16): known answers for the probes on directed
+1099 to 1106 were made in one run on the operator's word (2026-12-19 01:15: "keep building until 1106 where we can start study 195 with it"), the roadmap of
+01:09 agreed at 01:10; study 195 runs on 1106. What follows:
+No gate and no skip rule on the dex in any of them (2026-12-19 00:57).
+
+1. **After 195, directed graphs with a complex number on every edge** (the operator, 2026-12-17 11:16): known answers for the probes on directed
    graphs first, the spectral dimension among them (13:10: "all the more reason to eventually include it anyway somehow"); then the eight starts; then the
    term itself, off at zero with the same random numbers drawn in the same order, so that the landscape before and after is compared by itself (1096).
-4. **Waits still without a bar or a time** (the operator, 2026-12-16 20:08): the folder's start in the terminal with its calibration and the reading of a
+2. **The landscape's statistics** before they judge a change: a p-value of zero from an expectation of zero, and a verdict of nothing where no chance pairs were
+   drawn (the outside review of 2026-12-18).
+3. **Waits still without a bar or a time** (the operator, 2026-12-16 20:08): the folder's start in the terminal with its calibration and the reading of a
    dex in `import/`; a study bundle being made; a page that takes longer than four seconds to load.
-5. **The paper**: the skeleton's figures drawn in the tree (`docs/paper/SKELETON.md`), then its claims as prose, once 194 is read.
-6. **The host's hours around a run** (measured at 1087, `docs/roadmap/cleaning/the_cleaning_road.md`): at N=64 and 256 a job spends more of its time around its chains than
+4. **The paper**: the skeleton's figures drawn in the tree (`docs/paper/SKELETON.md`), then its claims as prose, once 194 is read.
+5. **The host's hours around a run** (measured at 1087, `docs/roadmap/cleaning/the_cleaning_road.md`): at N=64 and 256 a job spends more of its time around its chains than
    in them, 5% of all core hours. It changes what a fleet runs, so never under a running study.
 
 What every build from 885 made: its own notes; as one list, `docs/agent/past/ROADMAP_MADE.md` (885 to 960) and `docs/agent/past/ROADMAP_BEFORE_1098.md` (961 to 1097).

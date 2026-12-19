@@ -9,6 +9,7 @@ from graph_scale_dynamics.domain import chain_list as CL
 from graph_scale_dynamics.domain.names import PROBES
 
 TABLES_CONTRACT = "gsd-study-tables-1"
+START_ENDS = "start_ends"
 RUNG_MEANS = ("mean_degree", "connected_fraction", "two_core_fraction", "clustering", "half_volume_radius",
               "effective_samples")
 PAGE = 2000
@@ -51,6 +52,9 @@ def rung_row(campaign_id: str, candidate_id: str, n: int, version: str, summary:
     per_start = rung_starts.per_start_of(summary)
     if per_start:
         row["per_start"] = per_start
+    ends = rung_starts.start_ends_of(summary)
+    if ends:
+        row[START_ENDS] = ends
     from graph_scale_dynamics.observability import rung_run
     run = rung_run.of_summary(summary)
     if run:
@@ -459,7 +463,10 @@ def tables(repo, campaign_ids, blobs=None) -> dict:
               "tables": {"rungs.ndjson.gz": {"rows": rung_count, "one_row_per": "law and rung",
                                              "source": "rung_summaries, under each campaign's analysis contract; "
                                                        "`refused_starts` each start refused at the rung, with its "
-                                                       "seeds certified and why"},
+                                                       "seeds certified and why; `start_ends` each start's end beside "
+                                                       "`per_start`, from 1102: `at_cap` its seeds that ended at the "
+                                                       "mean-degree cap and of how many, `moved` its accepted moves an "
+                                                       "edge, `refused` why it was refused"},
                          "laws.ndjson.gz": {"rows": law_count, "one_row_per": "law",
                                             "source": "campaign_candidates, engine_decisions_latest and the rung "
                                                       "rows (the landscape's point: each probe's reading at the "

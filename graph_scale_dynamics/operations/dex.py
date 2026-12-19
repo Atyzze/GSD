@@ -18,6 +18,7 @@ from graph_scale_dynamics.operations import dex_contracts as DC
 from graph_scale_dynamics.domain.names import ARCHIVE_ENDINGS
 
 CONTRACT = DC.ZONED
+UNPACKED_FLOOR, UNPACKED_TIMES = 64 * 2**20, 100
 LAWS_FIRST = DC.LAWS_FIRST
 CONTRACTS = DC.DOCUMENTS
 NAME, CHAINS, RUNGS, README = "dex.json", "chains.ndjson.gz", "rungs.ndjson.gz", "README.json"
@@ -88,17 +89,27 @@ def _root_of(path: Path) -> Path:
     return inner[0]
 
 
+def unpacked_at_most(size: int) -> int:
+    return max(UNPACKED_FLOOR, UNPACKED_TIMES * int(size))
+
+
 def _read_archive(path: Path, wanted) -> tuple[dict[str, bytes], dict[str, bytes]]:
     from graph_scale_dynamics.operations import dex3
     zstd = shutil.which("zstd")
     if not zstd:
         raise ValueError("reading a .tar.zst needs the zstd executable; give the unpacked folder instead")
     wanted, found, third = set(wanted), {}, {}
+    ceiling, unpacked = unpacked_at_most(Path(path).stat().st_size), 0
     with subprocess.Popen([zstd, "-dc", str(path)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as unzip:
         with tarfile.open(fileobj=unzip.stdout, mode="r|") as archive:
             for member in archive:
                 if not member.isfile():
                     continue
+                unpacked += int(member.size)
+                if unpacked > ceiling:
+                    unzip.kill()
+                    raise ValueError(f"{Path(path).name} unpacks to more than {ceiling:,} bytes, {UNPACKED_TIMES} times its own "
+                                     f"{Path(path).stat().st_size:,}: not read (a dex or a bundle unpacks to a few times its size)")
                 parts = member.name.split("/", 1)
                 name = parts[1] if len(parts) == 2 else parts[0]
                 if (name in wanted and name not in found) or (name in dex3.MEMBERS and name not in third):
@@ -545,6 +556,7 @@ def registered(dex: dict) -> dict:
 
 
 def document(dex: dict) -> dict:
+    from graph_scale_dynamics.operations import retired
     held = registered(dex)
     laws = dex["laws"]
     found = ((dex.get("classes") or {}).get("found") or {}).get("counts") or {}
@@ -559,7 +571,9 @@ def document(dex: dict) -> dict:
                   fingerprints=sum(1 for e in laws if e.get("fingerprint")),
                   conditions=sum(1 for e in laws if e.get("conditions")),
                   made=sum(1 for e in laws if ((e.get("scores") or {}).get("makes") or {}).get("score")),
-                  retired=sum(1 for e in laws if e.get("retired")),
+                  retired=sum(1 for e in laws if e.get("retired") and not retired.runs(e["retired"])),
+                  archived=sum(1 for e in laws if retired.archived(e)),
+                  members=sum(1 for e in laws if not retired.archived(e)),
                   hosts=len(dex.get("hosts") or {}), outcomes=int(found.get("outcomes") or 0),
                   classes=int(found.get("classes") or 0))
     kept = {key: value for key, value in dex.items()

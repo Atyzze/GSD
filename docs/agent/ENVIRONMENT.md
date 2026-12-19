@@ -144,8 +144,8 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
 
 ## 10 A cold start, in order
 
-**From the archive the operator sends** ("First the tree", below) or **from the repository**, whichever holds the higher `BUILD_NUMBER`: from 1081 to 1097 only
-the archives were current, since 1098 both are. An archive carries no git history; its first commit is the tree as distributed. For the repository the
+**From the archive the operator sends** ("First the tree", below) or **from the repository**, whichever holds the higher `BUILD_NUMBER`: from 1081 to 1097 and from
+1099 to 1105 only the archives were current; at 1098 and from 1106 both are. An archive carries no git history; its first commit is the tree as distributed. For the repository the
 session needs `Atyzze/GSD` attached with push access (its tool for adding a repository; at 856 it was refused until the
 operator had asked for pull requests). Then, as root:
 
