@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1117
+# Handoff: the state of GSD at build 1118
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
@@ -29,7 +29,10 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **1117 makes the film queued work** (`operations/films.py`, `docs/ARCHITECTURE.md`, "Films as queued work"): asked for one law, size, start and seed
   of the folder's own runs, priced from that seed's own record and the layout's measured 89 bytes a pair of nodes, refused over the host's room
   with the largest N that fits, queued in `auxiliary_attempts` (no schema change), made by one simulation slot at a time on the fleet's engine,
-  the film and its JSON in the blob store. A film runs no job and writes no chain or reading, so 195 reads as it did. No page asks for one yet.
+  the film and its JSON in the blob store. A film runs no job and writes no chain or reading, so 195 reads as it did.
+- **1118 puts the film on the law page**: a button (▸) beside each start's "+" asks for the film of that start and size on its longest seed,
+  its mouse-over saying what it would make or why it cannot; every film of the law is listed under the size table and plays there once made,
+  served from the blob store by `GET /api/focus/film`.
 - **The builds of this session** (each in its notes): 1107 every chain counts its own start's edges; 1108 their first reader, in shadow; 1109 each seed's
   probe values and census on the dex's rows, the host's clock on every name, bars by name, the stall record, a Dex page that uploads nothing; 1110 what a
   bundle catches in flight set apart, the floor read as a run could ask it, the richer words in shadow; 1111 those words beside each class in the dex
@@ -39,9 +42,9 @@ page**: where the two disagree the data wins, and the page is mended in the same
   ideas of theirs: the film of a run, the fewest edges a space needs, the first laws read again.
 - **1115 makes the film a tool of the tree and is the handover** (their word of 16:40: "since the video we've approved was made here, lets
   make the build 1115 here still to reproduce/match that and also turn that into the handover"): `tools/film.py` films one chain of a law
-  from a dex, its seed run again from its start as the fleet builds it, refused where its end is not its record's. **After 1117**: the
-  button beside each start's "+" (1118), then the home page (1119); each build delivered as its archive and a pull request (`main` stood
-  at 1106: 1116's carries 1107 to 1116).
+  from a dex, its seed run again from its start as the fleet builds it, refused where its end is not its record's. **After 1118**: the
+  films on the home page's "Now researching" (1119); each build delivered as its archive and a pull request (`main` stood at 1106: 1116's
+  carries 1107 to 1116).
 - **1114 makes the film's standard procedural** (their words of 15:47 and 15:49): the two scripts beside the film's file make the third cut
   from any law's spec, size, seed and start, at one pace throughout; documents only.
 - **1113 hands over** (their word of 14:41: "a last final handover built that primes the next agent for the next series of builds already

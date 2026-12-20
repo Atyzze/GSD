@@ -67,7 +67,8 @@ def needed_bytes(n: int, peak_edges: int, stages: int, seed_bytes: int | None) -
 
 def room_bytes(repo) -> int:
     from graph_scale_dynamics.scheduling import memory
-    return int(memory.admission_headroom(repo.conn)["ceiling_bytes"])
+    total = max(1, int(memory.system_memory().total))
+    return max(0, total - int(memory.host_available_floor_bytes(total)))
 
 
 def largest_fitting(room: int, mean_degree: float, stages: int) -> int | None:
@@ -173,6 +174,16 @@ def ask(repo, *, law: str, n: int, start: str, seed: int | None = None, stages: 
         "started_utc=NULL,finished_utc=NULL,wall_seconds=NULL,process_cpu_seconds=NULL",
         (attempt, str(record["campaign_id"]), str(law), WORK_KIND, SUBMITTED, now, json.dumps(meta, sort_keys=True)))
     return {"asked": True, "attempt": attempt, "status": SUBMITTED, "price": found}
+
+
+def pressed(repo, body: dict) -> dict:
+    seed = body.get("seed")
+    if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
+        raise ValueError("seed is a whole number")
+    found = ask(repo, law=str(body.get("law") or ""), n=int(body.get("n") or 0), start=str(body.get("start") or ""), seed=seed)
+    if found.get("refused"):
+        raise ValueError(found["refused"])
+    return found
 
 
 def _alive(pid) -> bool:
@@ -310,6 +321,58 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
     return {"status": DONE, "film": film_hash, "json": json_hash}
 
 
+def offers(repo, law: str) -> dict:
+    from graph_scale_dynamics.operations import rows
+    from graph_scale_dynamics.research import film as F
+    best: dict[tuple[str, int], dict] = {}
+    for row in rows.chain_runs(repo, law=str(law)):
+        if row.get("ran") is False or row.get("start") is None:
+            continue
+        key = (str(row["start"]), int(row["n"]))
+        held = best.get(key)
+        if held is None or (int(row.get("moves") or 0), -int(row["seed"])) > (int(held.get("moves") or 0), -int(held["seed"])):
+            best[key] = row
+    jobs = sorted({str(row["job_id"]) for row in best.values()})
+    peaks = {}
+    if jobs:
+        marks = ",".join("?" for _ in jobs)
+        peaks = {str(row["job_id"]): int(row["b"]) for row in repo.conn.execute(
+            f"SELECT job_id, MAX(COALESCE(peak_pss_bytes, peak_uss_bytes, peak_rss_bytes)) AS b FROM attempts WHERE job_id IN ({marks}) "
+            "GROUP BY job_id", tuple(jobs)).fetchall() if row["b"] is not None}
+    room = room_bytes(repo)
+    made = {(film["start"], int(film["n"] or 0), int(film["seed"] or 0)): film for film in films_of(repo, law)}
+    out = []
+    for (start, n), record in sorted(best.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        sweeps = int(record.get("moves") or 0) // max(1, n)
+        stages = len(F.marks(sweeps)) if sweeps >= 1 else F.STAGES
+        need = needed_bytes(n, int(record.get("peak_edges") or record.get("final_edges") or 0), stages,
+                            peaks.get(str(record["job_id"])))
+        refused = F.refusal(record, n) or (None if need <= room else refused_by_room(
+            {"n": n, "bytes": need, "room_bytes": room, "fits": False,
+             "largest_n": largest_fitting(room, 2.0 * int(record.get("peak_edges") or 0) / max(1, n), stages)}))
+        film = made.get((start, n, int(record["seed"])))
+        out.append({"start": start, "n": n, "seed": int(record["seed"]), "stages": stages, "bytes": need, "refused": refused,
+                    "status": None if film is None else film["status"], "attempt": attempt_id(law, n, start, int(record["seed"]))})
+    return {"contract": CONTRACT, "said": SAID, "at_once": AT_ONCE, "room_bytes": room, "offers": out, "films": films_of(repo, law)}
+
+
+PARTS = {"film": ("film", "video/mp4"), "json": ("json", "application/json; charset=utf-8")}
+
+
+def served(repo, attempt: str, part: str) -> tuple[str, str, str]:
+    if part not in PARTS:
+        raise ValueError(f"a film's part is {' or '.join(PARTS)}")
+    film = row_of(repo, str(attempt))
+    if film is None:
+        raise ValueError(f"no film {attempt!r} in this folder")
+    key, content_type = PARTS[part]
+    held = film.get(key) or {}
+    if film["status"] != DONE or not held.get("artifact"):
+        raise ValueError(f"the film {attempt!r} is {film['status']}, not made")
+    name = str((film.get("film") or {}).get("file") or f"{attempt}.mp4")
+    return str(held["artifact"]), content_type, name if part == "film" else name[:-4] + ".json"
+
+
 def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build: int | None = None, heartbeat=None,
                  engine=None) -> dict | None:
     row = claim(repo, owner, build=build)
@@ -321,5 +384,6 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
 
 __all__ = ["AT_ONCE", "CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "films_of", "finish", "give_back",
-           "largest_fitting", "made_here", "make", "needed_bytes", "one_if_asked", "other_seconds", "price", "record_of", "recover",
-           "refused_by_room", "replay_seconds", "room_bytes", "row_of", "seed_peak_bytes", "shown", "tell"]
+           "largest_fitting", "made_here", "make", "needed_bytes", "offers", "one_if_asked", "other_seconds", "PARTS", "pressed", "price",
+           "record_of", "recover", "refused_by_room", "replay_seconds", "room_bytes", "row_of", "seed_peak_bytes", "served", "shown",
+           "tell"]

@@ -250,16 +250,31 @@ def dex_law(repo, query: dict) -> dict:
     return dict(found, name=register.shown_name(found.get("law"), None, found.get("codes"), names))
 
 
+def film(handler, repo, query: dict) -> bool:
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    from graph_scale_dynamics.operations import films
+    digest, content_type, _name = films.served(repo, str((query.get("attempt") or [""])[0]), str((query.get("part") or ["film"])[0]))
+    from graph_scale_dynamics.services.api import readings_route
+    root = getattr(readings_route, "BLOBS_ROOT", None) or blobs_of(folder_root())
+    path = BlobStore.reader(root).path_of(digest) if root is not None else None
+    if path is None or not path.is_file():
+        return handler._json({"error": "the film's file is not in this folder's blob store"}, 404)
+    return handler._send_file(path, content_type)
+
+
 def get(handler, db_path: str, parts: list[str]) -> None:
     if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "dex-law"],
-                     ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"]):
+                     ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/dex-law, "
-                                       "/api/focus/dex-laws, /api/focus/landscape or /api/focus/fold"}, 404)
+                                       "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film or /api/focus/fold"}, 404)
     try:
         with Repo(db_path) as repo:
             if parts[-1] == "fold":
                 from urllib.parse import parse_qs, urlparse
                 return handler._json(fold_of(repo, parse_qs(urlparse(handler.path).query)))
+            if parts[-1] == "film":
+                from urllib.parse import parse_qs, urlparse
+                return film(handler, repo, parse_qs(urlparse(handler.path).query))
             if parts[-1] == "dex-law":
                 from urllib.parse import parse_qs, urlparse
                 return handler._json(dex_law(repo, parse_qs(urlparse(handler.path).query)))

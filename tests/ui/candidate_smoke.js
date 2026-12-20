@@ -1749,6 +1749,44 @@ async function pageChecks() {
       || JSON.stringify(posted[1].starts) !== '["random"]' || posted[1].n !== 4096) {
     throw new Error(`1081: a press in a start’s cell asks for seeds of that start at that size, by the study’s name for it: ${JSON.stringify(posted)}`);
   }
+  placePayload.films = { contract: 'gsd-films-1', said: 'a film is a chain\u2019s seed run again', at_once: 1, room_bytes: 80 * GIB,
+    offers: [{ start: 'bcc', n: 4096, seed: 8, stages: 150, bytes: 1.4 * GIB, refused: null, status: null, attempt: 'film-a-bcc-n4096-s8' },
+      { start: 'given', n: 4096, seed: 9, stages: 150, bytes: 1.5 * GIB, refused: null, status: 'running', attempt: 'film-a-given-n4096-s9' },
+      { start: 'empty', n: 4096, seed: 8, stages: 150, bytes: 1.4 * GIB, refused: null, status: 'done', attempt: 'film-a-empty-n4096-s8' },
+      { start: 'bcc', n: 65536, seed: 1, stages: 220, bytes: 356 * GIB, refused: 'a film at N=65,536 needs 356.0 GiB and the host\u2019s room is 80.0 GiB: the largest N that fits is 16,384', status: null, attempt: 'film-a-bcc-n65536-s1' }],
+    films: [{ attempt: 'film-a-empty-n4096-s8', status: 'done', name: 'C3 abcd~12345678~ef01', start: 'empty', n: 4096, seed: 8, stages: 150, frames: 1282,
+      wall_seconds: 610, film: { artifact: 'f'.repeat(64), file: 'C3_abcd-12345678-ef01_empty_N4096_seed8.mp4' }, json: { artifact: 'e'.repeat(64) } },
+    { attempt: 'film-a-given-n4096-s9', status: 'running', name: 'C3 abcd~12345678~ef01', start: 'given', n: 4096, seed: 9, progress: { phase: 'layout', done: 75, of: 150 } }] };
+  const filmed = nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0];
+  const filmButtons = nodesWhere(filmed, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-more']);
+  const filmAt = (key) => filmButtons.find((n) => n.attributes['data-film-more'] === key);
+  if (filmButtons.map((n) => n.attributes['data-film-more']).sort().join(' ') !== 'film:bcc:4096 film:bcc:65536 film:empty:4096 film:given:4096') {
+    throw new Error(`1118: a film button stands beside the + of each start and size the folder ran, and nowhere else: ${filmButtons.map((n) => n.attributes['data-film-more']).join(' ')}`);
+  }
+  if (filmAt('film:bcc:4096').disabled || !String(filmAt('film:bcc:4096').attributes.title).startsWith('a film of bcc at N=4,096 on seed 8, its longest run here')
+      || !filmAt('film:bcc:65536').disabled || !String(filmAt('film:bcc:65536').attributes.title).includes('the largest N that fits is 16,384')
+      || !filmAt('film:given:4096').disabled || !String(filmAt('film:given:4096').attributes.title).includes('is being made')
+      || !filmAt('film:empty:4096').disabled || !String(filmAt('film:empty:4096').attributes.title).includes('is made: it plays under this table')) {
+    throw new Error('1118: the film button says what it would make, or why it cannot, as the + says its own');
+  }
+  await filmAt('film:bcc:4096').onclick();
+  await settle();
+  const filmAsked = posted[posted.length - 1];
+  if (filmAsked.do !== 'film' || filmAsked.law !== id || filmAsked.n !== 4096 || filmAsked.start !== 'bcc' || filmAsked.seed !== undefined) {
+    throw new Error(`1118: the film button asks for the film of that law, size and start: ${JSON.stringify(filmAsked)}`);
+  }
+  const filmsBox = nodesWhere(filmed, (n) => (n.attributes || {}).id === 'lawFilms')[0];
+  const filmRows = nodesWhere(filmsBox, (n) => (n.attributes || {})['data-film']);
+  const video = nodesWhere(filmsBox, (n) => n.tagName === 'VIDEO')[0];
+  if (filmRows.length !== 2 || !video || video.attributes['data-keep'] === undefined || video.attributes.id !== 'film-video-film-a-empty-n4096-s8'
+      || !String(video.attributes.src).endsWith('/api/focus/film?attempt=film-a-empty-n4096-s8&part=film')) {
+    throw new Error('1118: every film of the law is listed under the table, a made one played from the blob store and kept across a redraw');
+  }
+  const bar = nodesWhere(filmRows.find((n) => n.attributes['data-film'] === 'film-a-given-n4096-s9'), (n) => hasClass(n, 'film-bar-fill'))[0];
+  if (!bar || !String(bar.attributes.style).includes('width:50.0%') || !String(filmsBox.textContent).includes('being made: layout 75 of 150')) {
+    throw new Error('1118: a film being made shows its phase and a bar');
+  }
+  delete placePayload.films;
   START_PAGE.starts.partial.push({ starts: ['empty', 'random', 'bcc'], campaign: '9', sizes: [{ n: 65536, seeds: [{ seed: 0, state: 'whole' }], counts: { whole: 1 } }] });
   const climbed = nodesWhere(nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0], (n) => n.tagName === 'BUTTON' && n.attributes['data-start-more']).map((n) => n.attributes['data-start-more']);
   START_PAGE.starts.partial.pop();

@@ -1,4 +1,4 @@
-# Where we are, at build 1117
+# Where we are, at build 1118
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -65,8 +65,9 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 law ran late seeds at 16,384, and the dex's open size barred every claim above it (431 s once, 1.33 slot-hours in 5.3 hours). From 1116 the open size
 leads and never leaves a slot idle: seeds at or below it first, then everything else, then the smallest size above it. **1117** makes the film
 queued work: asked for a law, size, start and seed of your folder's runs, priced from that seed's record (about 1.4 GiB at 4,096, 22 GiB at 16,384;
-65,536 does not fit your host), made by one slot at a time beside the study, the film kept and no graph. **1118** the button beside each start's
-"+" on the law page; **1119** the films on the home page's "Now researching". Each build comes as its archive and a pull request. **Study 195** goes on: the 754 members of dex 194 on their record's seeds, all eight starts, to 65,536.
+65,536 does not fit your host), made by one slot at a time beside the study, the film kept and no graph. **1118** puts a button (▸) beside each
+start's "+" on the law page, and lists the law's films under the table, each playing there once made. **1119** the films on the home page's "Now
+researching". Each build comes as its archive and a pull request. **Study 195** goes on: the 754 members of dex 194 on their record's seeds, all eight starts, to 65,536.
 
 ## The decision in front of you
 

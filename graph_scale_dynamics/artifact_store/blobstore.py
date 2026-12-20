@@ -63,6 +63,9 @@ class BlobStore:
         digest = self._validate_digest(digest)
         return self.transient_root / digest[:2] / digest[2:4] / digest
 
+    def path_of(self, digest: str) -> Path:
+        return self._resolved_path(digest)
+
     def _resolved_path(self, digest: str) -> Path:
         digest = self._validate_digest(digest)
         durable = self._path(digest)

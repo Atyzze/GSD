@@ -1,7 +1,7 @@
 # The film of a run
 
 Status: the tool built at 1115 (`research/film.py`, `tools/film.py`); the film as queued work at 1117 (`operations/films.py`); its button
-and the home page planned as 1118 and 1119 (`docs/agent/NEXT_BUILD.md`); raised by the operator on 2026-12-20 at 12:54, the first films made
+on the law page at 1118; the home page planned as 1119 (`docs/agent/NEXT_BUILD.md`); raised by the operator on 2026-12-20 at 12:54, the first films made
 at 1112 outside the tree.
 
 **What they asked** (2026-12-20 12:54): "a roadmap item im perhaps more interested in is completing the pipeline and being able to

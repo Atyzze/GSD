@@ -876,6 +876,17 @@ process, saying its phase and stage every 2 s (`films.tell`, in the row's metada
 at the fleet's stop and given back whole; the film and its JSON are committed to the blob store, their digests in the row, and no graph
 is written. A film runs no job and writes no chain, reading or attempt, so a study's tables and its reader are as they were.
 
+**The law page asks for one and plays it** (1118). The page's payload carries `films` (`films.offers`, read in `law_place.reading`):
+for every start and size the folder ran, the seed with the longest run there, its stages, the memory it needs and why it would be refused
+(the record, or the room with the largest N that fits), with the state of its film if asked; and every film of the law (`films.films_of`).
+Beside each start's "+" in the size table stands a button (▸, `data-film-more`) that posts `{do: 'film', law, n, start}` to
+`/api/focus` (`focus.act`, `films.ask`; a refusal comes back as the press's error and stays beside the button, as the "+"'s does); its
+mouse-over says what it would make, or why it cannot, or that the film is queued, being made or made. Under the table, every film of
+the law: its name, start, size and seed, its state, a bar with its phase while it is made, and once made the film itself in a `<video>`
+kept across the page's redraws (`data-keep`, keyed by the film), with links to the file and its stages' JSON. The film is served by
+`GET /api/focus/film?attempt=<id>&part=film|json` (`focus_route.film`, `films.served`): only a film this folder made, by its digest in the
+blob store (`BlobStore.path_of`), never a path a request names.
+
 ## Slots standing free while seeds wait (`observability/fleet_stalls.py`, 1109, `gsd-fleet-stalls-3` from 1116)
 
 The operator heard the fan slow for 10 to 20 s at a time during 195 on 1108 and saw the CPU near 15%. From the bundle

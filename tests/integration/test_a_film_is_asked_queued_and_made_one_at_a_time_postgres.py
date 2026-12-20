@@ -132,3 +132,59 @@ def test_a_film_that_cannot_be_its_record_s_end_or_fit_the_room_is_refused_and_a
         assert films.ask(repo, law=law, n=N, start="empty", stages=10)["status"] == films.SUBMITTED, "a refused film may be asked again"
     finally:
         repo.close()
+
+
+class _Answer:
+    def __init__(self):
+        self.sent, self.json = None, None
+
+    def _send_file(self, path, content_type, code=200):
+        self.sent = (Path(path), content_type, code)
+        return True
+
+    def _json(self, payload, code=200):
+        self.json = (payload, code)
+        return True
+
+
+def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_plays_it_from_the_blob_store(isolated_postgres_schema, tmp_path,
+                                                                                          monkeypatch):
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    from graph_scale_dynamics.operations import films, focus
+    from graph_scale_dynamics.research import film as F
+    from graph_scale_dynamics.services.api import focus_route, readings_route
+    repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
+    try:
+        with pytest.raises(ValueError, match="no run of this law from the square start"):
+            focus.act(repo, {"do": "film", "law": law, "n": N, "start": "square"})
+        with pytest.raises(ValueError, match="seed is a whole number"):
+            focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty", "seed": "5"})
+        offered = films.offers(repo, law)
+        cells = {(o["start"], o["n"]): o for o in offered["offers"]}
+        assert set(cells) == {("empty", N), ("given", N)} and cells[("empty", N)]["seed"] == SEED and cells[("empty", N)]["status"] is None
+        assert cells[("empty", N)]["refused"] is None and cells[("empty", N)]["stages"] == len(F.marks(SWEEPS))
+        said = focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty"})
+        assert said["ok"] and said["did"] == "film" and said["asked"] and said["status"] == films.SUBMITTED
+        assert focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty"})["asked"] is False
+        assert {(o["start"], o["status"]) for o in films.offers(repo, law)["offers"]} == {("empty", films.SUBMITTED), ("given", None)}
+
+        answer = _Answer()
+        with pytest.raises(ValueError, match="is submitted, not made"):
+            focus_route.film(answer, repo, {"attempt": [said["attempt"]], "part": ["film"]})
+        blobs = BlobStore(tmp_path / "blobs")
+        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=(metadata_json::jsonb || '{\"stages\": 10}'::jsonb)::text")
+        made = films.one_if_asked(repo, blobs, "executor-8-1")
+        assert made["status"] == films.DONE, made
+        monkeypatch.setattr(readings_route, "BLOBS_ROOT", tmp_path / "blobs")
+        assert focus_route.film(answer, repo, {"attempt": [said["attempt"]], "part": ["film"]})
+        path, content_type, code = answer.sent
+        assert content_type == "video/mp4" and code == 200 and path.read_bytes()[4:8] == b"ftyp", "an mp4 from the blob store"
+        focus_route.film(answer, repo, {"attempt": [said["attempt"]], "part": ["json"]})
+        assert answer.sent[1].startswith("application/json") and json.loads(answer.sent[0].read_text())["n"] == N
+        with pytest.raises(ValueError, match="a film's part is film or json"):
+            focus_route.film(answer, repo, {"attempt": [said["attempt"]], "part": ["graph"]})
+        listed = films.offers(repo, law)
+        assert listed["films"][0]["status"] == films.DONE and listed["films"][0]["film"]["file"].endswith(f"_empty_N{N}_seed{SEED}.mp4")
+        assert {(o["start"], o["status"]) for o in listed["offers"]} == {("empty", films.DONE), ("given", None)}
+    finally:
+        repo.close()
