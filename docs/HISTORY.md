@@ -176,6 +176,71 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **The plan of 2026-12-20 evening, every recommendation taken** (2026-12-20 21:45: "agree with all recommendations, start
+  building please", to the plan of 21:11): 1116 makes the dex's open size lead its claims and never bar an idle worker (195's
+  bundle of 20:49, on 1115, named what held the free slots: one law's late seeds at a smaller size held every seed above it,
+  1.33 slot-hours in 5.3 hours), before the films; then the film as queued work (1117), its button beside each start's "+"
+  (1118) and the films on the home page's "Now researching" (1119). **One film is made at a time**, beside the study's own
+  work. **Each build is delivered as its archive and as a pull request** against `main` of `github.com/Atyzze/GSD`; `main`
+  stood at 1106, so the first pull request carries 1107 to 1116.
+* **The roadmap of 2026-12-19 evening, every recommendation taken** (2026-12-19 20:14: "Agree with all recommendations, continue
+  building", to the roadmap of 19:42): 1109 the exports 1107 owed (each seed's probe values with their refusal codes and
+  the small-world flag, each end graph's census and the late window's totals, on the bundle's and the dex's chain rows)
+  with the local clock and the bars' names; 1110 the readers 1108 was to hold, each in shadow; 1111 the richer words to the
+  classes on 195's dex and their word; then directed graphs, the waits without a bar, the paper, the host's hours around a
+  run. Dropped: the end graphs of the build map's decision 6, against the standing decision of 2026-11-11 below, which
+  they recalled at 19:42 ("didnt we already settle long ago to not store the end graphs? it takes way too much space"),
+  and the seed list for 195, which started on 1108 at 19:32 their time.
+* **What a person reads is on the local clock, what is stored is UTC** (2026-12-19 19:42: "UTC time is what we keep internally
+  in the code/database of course ... but the display/export, all of it, should just take the local system time zone
+  instead so its easy to cross reference things"; 20:14, as advised: the clock with its offset). It widens the rule of
+  2026-12-11 10:28 below, which kept the terminal on UTC: from 1109 every log line, console line and export's name is on
+  the host's clock with its offset (`domain/clock.py`), and every time stored in the database or inside a data file
+  stays UTC.
+* **Names, not letters** (2026-12-19 19:42: "whenever you mention "T"8 or whatever other digit .... please use proper names,
+  my memory is crap"): a bar is said by its name; from 1109 study 195's reader prints the name beside each letter.
+* **A dex or a study bundle comes in by the import folder alone; the Dex page says less** (2026-12-19 20:56: "dont let the
+  webinterface upload, just mention where to add the files yes, why in the hell where we even allowing uploading a study bundle???";
+  of the import step's bar, "complely redundant since we never saw it progress ... get rid of it, let the re-run take up the full
+  width instead"; "theres still too much text on this page, too much explaining, and 'open the folder' or 'copy the path' are
+  buttons wasting space"; "fold it into the builds/plan please"): all in 1109. The upload of 1026 is gone end to end.
+* **1115, the film's tool, is made here and is the handover** (2026-12-20 16:40: "since the video we've approved was made here, lets make the
+  build 1115 here still to reproduce/match that and also turn that into the handover, yes?").
+* **One standard for every film, at one pace** (2026-12-20 15:47, of the third cut: "the last one is MUCH better, makes the previous one look
+  like a joke :P", "it also makes the final x10 slow down not needed"; 15:49: "standerize it so that later I request the same but now from a
+  different law and different start and different size and perhaps different move mix, it generates the same video procedurally"): 1114.
+* **The film of a run is bolted on next, and 1113 hands over to a new context** (2026-12-20 14:41: "let the video use the same naming
+  convention please"; "we basically want to have an additional button next to the additional seed for this start button, we want to be able
+  to generate this video for that specific law/rung/config/start and then it queues that work and shows it on the home page, and the home
+  page should imo definitely have its 'now researching' include this worker"; "for now lets bolt on this last additional thing to this project
+  and being able to generate this video for every law/start/rung (we know full well that beyond certain system sizes it will take an
+  unreasonble amount but we still want to push it as far as the hardware currently allows)"; "thus a last final handover built that primes
+  the next agent for the next series of builds already planned out?"). Earlier the same afternoon, of the first film (13:55): "my main wish
+  there is to slow it down further! especially the last 10% of the frames/time should be slowed down x10", "can we make the full hamiltonian
+  composition visible in the top left as well?". Planned as 1115 to 1118 (`docs/agent/NEXT_BUILD.md`).
+* **1112 is the handover build, and the roadmap is looked at again** (2026-12-20 12:54: "make 1112 and also make it the handover build because it
+  seems like until all dex results are in, there isnt much left to do, so might as well focus on doing a clean proper handover at the same
+  time"; "perhaps consider this a moment for reflection, of scoping, of revisiting the roadmap and deciding what to keep and what to throw away
+  or at least neatly put it into categories"). 1112 records why seeds wait while slots stand free (the decision of 11:48's reading, its first
+  option, taken by "make 1112"), puts the roadmap in six groups and writes down three ideas of theirs, each waiting for their word: a film of a
+  run "from the first move to the last one" (`docs/roadmap/pictures/the_film_of_a_run.md`); building graphs by hand "to see what the minimum
+  degree needed for 3d space is" (`docs/roadmap/science/the_fewest_edges_a_space_needs.md`); what today's instrument says of the first law that
+  drew them in (`docs/roadmap/science/the_first_laws_read_again.md`; the Relational Reality archive sent at 13:09, its engine kept in
+  `docs/origins/`). Of directed graphs: "im having conflicting thoughts about doing directed graphs afterwards" (asked, not settled).
+* **Build on to 1111 overnight; they apply it in the morning, then make the bundle and the dex** (2026-12-20 00:23: "please keep building
+  until 1111 and tomorrow when I wake up, I'll apply 1111, and then generate the study bundle and final dex").
+* **The fleet's dips are looked into** (2026-12-19 20:56: the fan slows, the CPU near 15%, "it doesnt have to be a problem perse,
+  but it isnt efficient and calls for investigation to resolve"; "these slow downs only seem to last 10-20s"): 1109 records what
+  holds the claims at each such moment; the fix follows the reading of the first bundle that carries the record.
+* **1107 and 1108 made on the build map of 2026-12-19, every recommendation taken** (2026-12-19 14:23: "alright now make the builds please :)"; 14:24:
+  "and agree with all recommendations", to the map "Study 195: build map and final design proposal" of that afternoon, made on their question of 12:55
+  what else to record while 195 records new data, and what would most benefit the class words). Its eight decisions, each as recommended: 1 a start's
+  edges are counted in the worker after every chunk and at the end, no engine source changed; 2 two builds, 1107 records and 1108 reads, 1109 waiting
+  for 195's dex and their word; 3 a lattice start is frozen, flickering or rebuilt (thinned, thickened or rewired), the barrier at 2% on two shares,
+  used at a size only where no start lies between 1% and 4%, read on every lattice start whatever its word; 4 dark is split by its reason and a line
+  into on pieces and on a giant, in shadow; 5 each seed's probe values reach the dex on the chain's row, each reading naming its run; 6 the end graphs
+  of the kept lattice starts that moved at N=4,096 are kept; 7 two more zero bars for 195, T7 and T8; 8 the richer words reach the classes at 1109 as
+  tags beside the class of six words. What of it 1107 holds, and what it does otherwise: its notes.
 * **1099 to 1106 built in one run, until 195 can start** (2026-12-19 01:15: "keep building until 1106 where we can start study 195
   with it, dont stop until that build is ready to go"): the roadmap of 01:09, each build released by the gate, 1106 the one to apply.
 * **1099 to 1106 on GitHub** (2026-12-19 12:51: "And now also update the github to finish that conversation"). One pull request, `build-1106` on `main` at
@@ -309,7 +374,8 @@ made; a time without a Z is the operator's local time.
 * **The plan from 1049, all as advised** (2026-12-11 11:26: "all as advised, now make the builds please :)"): the six
   decisions of `docs/agent/past/PLAN_1049.md`; 1049 to 1060 made in order, the transfers at 1052 and 1056.
 * **Every page shows times in the browser's zone** (2026-12-11 10:28: "only the CLI/backend uses UTC/Zulu, the GUI
-  always relies on the time zone of the browser environment itself"): 1049, one helper for every page.
+  always relies on the time zone of the browser environment itself"): 1049, one helper for every page. Widened on
+  2026-12-19 (above): the terminal and the exports' names follow the host's clock too.
 * **The operator's push comes first** (2026-12-11 10:28: "manual pushes of the operator always get the highest
   priority of 'this work now!' and other existing work gets paused as a result to make space"): the fleet's order
   since 1005; 1049 mends the push's reading that had kept it from climbing.

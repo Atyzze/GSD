@@ -520,15 +520,17 @@
   {
    "name": "the run's digest",
    "kind": "metric",
-   "definition": "how the run ended, its moves and accepted moves, its work in the engine's unit and the six counts that unit weighs, and whether it ended at the degree cap",
+   "definition": "how the run ended, its moves and accepted moves, from 1107 its accepted moves by kind (adds, deletes and double swaps), its work in the engine's unit and the six counts that unit weighs, and whether it ended at the degree cap",
    "reference": [
     "graph_scale_dynamics/domain/names.py::DIGEST",
-    "graph_scale_dynamics/operations/dex.py::RUN_AGAIN"
+    "graph_scale_dynamics/operations/dex.py::RUN_AGAIN",
+    "graph_scale_dynamics/reporting/study_tables.py::accepted_by_kind"
    ],
    "values": [
     "termination",
     "moves",
     "accepted_moves",
+    "accepted_by_kind",
     "work_units",
     "work_parts",
     "changes",
@@ -996,20 +998,25 @@
   {
    "name": "the course of a run",
    "kind": "metric",
-   "definition": "the cheap metrics of the twin starts' graphs (empty and given) read at each chunk's end, the run's length having doubled or more: edges, the largest degree, components, the largest component's share and cycle rank, the assortativity, and to 16,384 nodes the diameter's bounds; past 65,536 nodes the edges alone. Carried in the run's compact evidence, in the bundle's chain rows from 4,096 nodes, and since 1063 in the dex's chain rows; a resumed run keeps the points it had read",
+   "definition": "the cheap metrics of every start's graph (the twin starts' alone before 1107) read at each chunk's end, the run's length having doubled or more: edges, the largest degree, components, the largest component's share, cycle rank, leaves and largest degree, the assortativity, and to 16,384 nodes the diameter's bounds; from 1107 also how many of the start's own edges the graph still holds, the nodes its lost and its new edges touch and the most at one node, the moves accepted so far, and at the run's end the largest component's degree histogram and the start's edges the late window lost and gave back; a graph is read again only where its chain accepted a move since the last point; past 65,536 nodes the edges alone. Carried in the run's compact evidence, in the bundle's chain rows from 4,096 nodes, and since 1063 in the dex's chain rows; a chain's start counts and its largest piece at every size to 65,536 from 1107; a resumed run keeps the points it had read",
    "reference": [
     "graph_scale_dynamics/observability/course.py::at_the_chunk",
     "graph_scale_dynamics/observability/course.py::metrics_of",
-    "graph_scale_dynamics/observability/course.py::of_chain"
+    "graph_scale_dynamics/observability/course.py::start_counts",
+    "graph_scale_dynamics/observability/course.py::of_chain",
+    "graph_scale_dynamics/observability/course.py::start_of_chain",
+    "graph_scale_dynamics/observability/course.py::largest_piece_of_chain"
    ],
    "values": [
-    "course"
+    "course",
+    "start_counts",
+    "largest_piece"
    ],
    "version": null,
    "calibration": null,
    "criterion": null,
    "vote": "none",
-   "cost": "a seed's points cost 2% to 5% of its engine seconds from 4,096 to 65,536 nodes (two starts, four chunks, a random graph of mean degree 6, against study 192's median engine seconds a seed), nothing past 65,536",
+   "cost": "at 1107, every start read: 0.45 to 0.61 s a seed at 4,096 nodes, 0.80 to 3.0 s at 16,384 and 10.4 s at 65,536, on eight seeds of dex 194 run in the sandbox on 1106 and 1107 side by side; 0.28 to 9.5 s more than 1106 read of the twin starts alone, 0.24% to 2.7% of the seed's own process seconds, its compact evidence 5.1% to 6.9% larger; nothing past 65,536",
    "since": 1053,
    "status": "built",
    "directed": "needs a directed version",
@@ -1021,14 +1028,16 @@
      "components",
      "giant",
      "cycle_rank",
-     "assortativity"
+     "assortativity",
+     "giant_leaves",
+     "giant_max_degree"
     ]
    },
    "lands": {},
    "of_central_laws": null,
    "dex": {
     "scope": "of every reading",
-    "version": "gsd-course-1",
+    "version": "gsd-course-2",
     "requirement": {
      "seeds": 3,
      "seeds_from": 1071,
@@ -1519,6 +1528,46 @@
     "graph_scale_dynamics/research/early_gate.py::replay"
    ],
    "values": []
+  },
+  {
+   "name": "each seed's probe values on its chain row",
+   "reads": [
+    "d_s",
+    "d_V",
+    "d_B",
+    "d_w",
+    "half-volume radius",
+    "ball growth"
+   ],
+   "effect": "carries to each chain row of the bundle and the dex, from 1109, the seed's own reading of that start from its newest measurement: each of the four probes' value and error where it read, its refusal's code where it did not, the half-volume radius as its reach, the small-world flag and the analysis version; kept by the dex's writer under the measurement it came from, so a measurement is parsed once",
+   "reference": [
+    "graph_scale_dynamics/reporting/study_tables.py::seed_probes_of",
+    "graph_scale_dynamics/reporting/study_tables.py::seed_values"
+   ],
+   "values": [
+    "probes"
+   ]
+  },
+  {
+   "name": "each end graph's census on its chain row",
+   "reads": [
+    "nodes and edges",
+    "components, largest component",
+    "degree histogram, assortativity",
+    "degeneracy, k-core",
+    "cycle rank",
+    "triangles, squares, cliques",
+    "diameter",
+    "spectral gap"
+   ],
+   "effect": "carries to each chain row of the bundle and the dex, from 1109, the structure census of that chain's end graph as the seed's newest measurement holds it, without its settings and timings: edges, the degree histogram, the pieces and their sizes, the assortativity, the largest piece's size, cycle rank, diameter's bounds and spectral gap, the k-core profile, the cliques and the squares",
+   "reference": [
+    "graph_scale_dynamics/reporting/study_tables.py::census_of_chain",
+    "graph_scale_dynamics/measurements/structure_census.py::census"
+   ],
+   "values": [
+    "census"
+   ]
   }
  ],
  "keys": {
@@ -1554,7 +1603,7 @@
    ]
   },
   "which run": {
-   "what": "the size, the start, the seed and the job or run of a reading",
+   "what": "the size, the start, the seed and the job or run of a reading, from 1107 the run's artifact a reading names, and from 1109 the run a dex row's counts and values were filled from when it reproduced the row to the bit",
    "names": [
     "n",
     "start",
@@ -1567,7 +1616,10 @@
     "replicate",
     "job_id",
     "run",
+    "artifact",
+    "input_artifact",
     "again",
+    "filled_from",
     "ran",
     "audit",
     "execution",

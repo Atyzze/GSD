@@ -10,6 +10,8 @@ import threading
 import time
 from pathlib import Path
 
+from graph_scale_dynamics.domain import clock
+
 MODULE = "graph_scale_dynamics.operations.dex_writer"
 LOG = "dex_writer.log"
 STOPPED = "stopped on the Dex page, to write again"
@@ -123,10 +125,10 @@ def main(argv: list[str] | None = None) -> int:
                                    build=BUILD_NUMBER, why=args.why)
         except Exception as exc:  # noqa: BLE001
             repo.set_flag(dex.WRITE_FAILED, json.dumps({"at": time.time(), "why": f"{type(exc).__name__}: {exc}"[:300]}))
-            print(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} dex writer failed: {type(exc).__name__}: {exc}",
+            print(f"{clock.line_stamp()} dex writer failed: {type(exc).__name__}: {exc}",
                   flush=True)
             return 1
-    print(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} dex written: {path}", flush=True)
+    print(f"{clock.line_stamp()} dex written: {path}", flush=True)
     return 0
 
 

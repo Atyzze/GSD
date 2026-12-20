@@ -10,6 +10,7 @@ from graph_scale_dynamics.observability.child_diagnostics import is_no_space
 from graph_scale_dynamics.operations.scratch_relief import room as scratch_room
 
 from graph_scale_dynamics.domain.cadence import ticks
+from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.services.analyzer import main as analyzer
 from graph_scale_dynamics.services.worker import main as worker
 from graph_scale_dynamics.artifact_store.blobstore import BlobStore
@@ -43,17 +44,27 @@ def _scratch_short(log: Log, kind: str, reason: str | None) -> None:
         log.write("scratch_short", kind=kind, reason=str(reason or "")[:200])
 
 
-def _run_simulation_once(repo: Repo, blobs: BlobStore, log: Log, owner: str) -> bool:
+def _tried(detail: dict | None, what: str) -> None:
+    if detail is not None:
+        detail["tried"] = {"what": str(what)[:200], "at": utc_now()}
+
+
+def _run_simulation_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: dict | None = None) -> bool:
     fits, reason = scratch_room(blobs.volatile_root, kind="simulation")
     if not fits:
         _scratch_short(log, "simulation", reason)
+        _tried(detail, f"nothing: the scratch is short ({reason})")
         return False
-    job = worker.claim_simulation_for_owner(repo, owner)
+    why: dict = {}
+    job = worker.claim_simulation_for_owner(repo, owner, why)
     if job is None:
+        _tried(detail, why.get("claim") or "nothing claimed")
         return False
     if _STOP_REQUESTED.is_set():
         repo.release_job(job["job_id"], owner, int(job["lease_generation"]))
+        _tried(detail, "nothing: the slot is stopping")
         return False
+    _tried(detail, why.get("claim") or "a seed")
     try:
         worker.run_one(repo, blobs, log, owner, job, stop_requested=_STOP_REQUESTED.is_set)
     except OSError as exc:
@@ -143,9 +154,9 @@ def main(argv=None) -> int:
                 if role == "analysis":
                     did_work = _analysis_once(repo, blobs, log, owner)
                     if not did_work and int(snapshot.get("queued_simulations", 0)) > 0:
-                        did_work = _run_simulation_once(repo, blobs, log, owner)
+                        did_work = _run_simulation_once(repo, blobs, log, owner, detail)
                 elif role == "simulation":
-                    did_work = _run_simulation_once(repo, blobs, log, owner)
+                    did_work = _run_simulation_once(repo, blobs, log, owner, detail)
                     if not did_work and int(snapshot.get("analysis_backlog", 0)) > 0:
                         did_work = _analysis_once(repo, blobs, log, owner)
 

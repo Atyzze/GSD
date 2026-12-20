@@ -1,4 +1,4 @@
-# Where we are, at build 1106
+# Where we are, at build 1116
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,8 +35,8 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-**Nothing.** Study 194 ended on the 18th at about 23:20Z and was read whole at 1099 (`study_194_reading.json`). Study 195 is committed on
-build 1106 and starts when you start it (`docs/OPERATIONS.md`, "Study 195").
+**Study 195**, on your host since the 19th at 19:32, on build 1115 since the 20th at 20:37. At its bundle of 20:49, 346 of the 754
+members were read at 65,536 (221 from all eight starts) and every bar held so far. Study 194 ended on the 18th and was read whole at 1099 (`study_194_reading.json`).
 
 ## What they show
 
@@ -56,29 +56,22 @@ gated nowhere, and a gate of the blind draw is added only where a test committed
 **Some laws can be told on paper.** A law whose energy depends on degrees alone, at a finite temperature, has its mean degree given by the tree's degree
 predictor at any size: 152 of 152 readings from 1,024 to 65,536, the worst 0.04 off.
 
-**The trap from empty** (an outside review, and 854's own run): P1, whose lowest energy is the square lattice, gets
-68% to 81% of the way there from empty, worse as N grows. **The planted control (923)** says the moves are not what
+**The trap from empty** (an outside review, and 854's own run): P1, whose lowest energy is the square lattice, gets 68% to 81% of the way there from empty, worse as N grows. **The planted control (923)** says the moves are not what
 stops it at small sizes: told each edge of a known graph by the energy, the chain from empty rebuilt it edge for edge on 53 of 53 runs, in the moves counting gives, inside the budget to 1,024. By that count it would take 16 budgets at 4,096 and 2,306 at a million: above 1,024 only a law's own slope can lead a graph to a geometry. **And P1's slope does not (924)**: it keeps a torus it is given whole from beta 2 to zero, melts it at beta 1, and mends none: of 320 chains started with 1 in 256 to 1 in 4 of the edges rewired, none came back to the torus's energy, by its own moves or the local walk; with a quarter rewired it ends where the chain from empty ends. **Nor does any keeper of the dex (926)**: of 150 parked keepers on 175 lattices, with 1 edge in 256 rewired, none mends, 3 clear the damage, 84 spread it and 77 lose more than half of the lattice to it: a keeper keeps what is perfect. **Nor does any zone's central law (940)**: 45 laws of 185's dex at all six lattices, 1 edge in 256 and 1 in 16 rewired, ranked by what they heal: none mends; S184-Z21-G0 clears the square and the bcc lattice of the light damage, the probes reading both whole, and two laws keep all six lattices whole and heal none. Run ten times longer and at 16,384 (941), none mends either: most of what cleared at 250 sweeps stops clearing, and S184-Z21-G0 on bcc is the one pair that clears a light damage at every size and length with the probes reading it whole. **Nor do longer runs or a slow cooling (945)**: a hundred times the sweeps brings P1 from empty to 0.78 of the torus's energy at 1,024 and 0.75 at 4,096; cooled from beta 0.5 to 8, 0.83, 0.79 and 0.73 at 16,384; its ends are a glass of squares (d_s 3.7 to 5.1, the torus 2.0). So the survey's negatives are bounded by its dynamics, and the paper must say so.
 
 ## What comes next
 
-The builds before 195 are made (`docs/ROADMAP.md`): **1100** a run ends only once its floor is met; **1101** a page that compares two dexes, every law in or out
-and every reading that moved; **1102** a record of each start that keeps the cap, its moves and a refusal, beside the old one; **1103** an archive that unpacks
-past its ceiling refused, the passphrase after #, the readers held by the freeze; **1104** a law read at 4,096 that no space probe reads goes to the dex's
-archive and is not run; **1105** the words and classes read again beside the old ones, every class that would change listed; **1106** study 195's design,
-committed and tried here.
-
-**Study 195** runs the 754 members of dex 194 again on their record's seeds, all eight starts, to 65,536; its 306 archived laws are not run; no blind
-draw, no gate, no skip rule; about 370 to 410 worker hours. Its bars (T1 to T6): no member differs from its record, no archived law runs, the floor holds,
-no seventh word, and as many members read at 65,536 and by a space probe as in 194. After it: directed graphs, then the paper from the dex.
+**1116** mends the slots that stood free while seeds waited, on your word of 21:45: in 195's bundle of 20:49 every waiting seed was at 65,536 while one
+law ran late seeds at 16,384, and the dex's open size barred every claim above it (431 s once, 1.33 slot-hours in 5.3 hours). From 1116 the open size
+leads and never leaves a slot idle: seeds at or below it first, then everything else, then the smallest size above it. **1117 to 1119**: the film as
+queued work, one at a time; a button beside each start's "+" on the law page; the films on the home page's "Now researching". Each build comes as its
+archive and a pull request. **Study 195** goes on: the 754 members of dex 194 on their record's seeds, all eight starts, to 65,536.
 
 ## The decision in front of you
 
-**Start study 195 on 1106**: `dex_194_2026-12-18T23-20-51Z.tar.zst` alone in a new folder's `import/`, then `uv run python main.py run --allow-host
-<host> --study 195` (`docs/OPERATIONS.md`, "Study 195"). A bundle is read at any time, as a progress reading until every member has ended.
-
-Open, at no hurry, each at a default that stands until you say otherwise (`docs/ROADMAP.md`, "Questions for the operator"): a small test of the trap from empty (offered on the 16th);
-a new, longer passphrase above your studies (advised).
+**Put 1116 over 195's folder when you choose** (stop it, unpack over it, start it again with the same command): the next bundle should show no stretch
+of free slots but the restarts. Then: which group comes after 195 (advised: the known answers of sparse spaces, then the paper), whether directed
+graphs stay, and which parked ideas close (`docs/ROADMAP.md`, "Questions for the operator").
 
 ## Words you will see
 

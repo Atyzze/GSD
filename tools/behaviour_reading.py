@@ -24,12 +24,39 @@ def lines_of(raw: bytes):
     return (json.loads(line) for line in gzip.decompress(raw).decode("utf-8").splitlines() if line.strip())
 
 
+NO_TABLE = ("this tree has no calibration table in force ({where} is missing or of another suite): a lattice start would be "
+            "read against its whole dimension, and kept and another would be other words than the folder's; install "
+            "the table {name} carries, or the tree's calibration/seed_table.json, and read again")
+ANOTHER_TABLE = ("this tree's calibration table is not the one {name} was read on (cells {here} here, {there} there): its "
+                 "words would be read on other references; install the table {name} carries and read again")
+
+
+def table_refusal(name: str, raw_there: bytes | None, root: Path | None = None) -> str | None:
+    from graph_scale_dynamics import calibration
+    from graph_scale_dynamics.reporting import science_contract
+    held = Path(calibration.durable_artifact_path(root))
+    if calibration.table_in_force(root) is None:
+        return NO_TABLE.format(where=held.name, name=name)
+    here, there = science_contract.cells_sha256(held.read_bytes()), science_contract.cells_sha256(raw_there)
+    if there is not None and there != here:
+        return ANOTHER_TABLE.format(name=name, here=here[:12], there=there[:12])
+    return None
+
+
+def on_its_table(name: str, raw_there: bytes | None) -> None:
+    why = table_refusal(name, raw_there)
+    if why:
+        raise ValueError(why)
+
+
 def opened(path: Path) -> dict:
     from graph_scale_dynamics.operations import dex as D
+    from graph_scale_dynamics.reporting.science_contract import TABLE_IN_BUNDLE
     found = D.files(Path(path), TABLES)
     missing = [name for name in TABLES if name not in found]
     if missing:
         raise ValueError(f"{path} is no study bundle with tables: {', '.join(missing)} missing")
+    on_its_table(Path(path).name, D.files(Path(path), (TABLE_IN_BUNDLE,)).get(TABLE_IN_BUNDLE))
     study = json.loads(found["study.json"])
     kinds = {str(c.get("campaign_id")): str((c.get("study_design") or {}).get("kind")) for c in study.get("campaigns") or []}
     specs: dict[str, dict] = {}
@@ -60,6 +87,7 @@ def seconds_of(rows) -> dict[tuple[str, int, str], float]:
 
 def of_dex(path: Path) -> dict:
     from graph_scale_dynamics.operations import dex as D
+    on_its_table(Path(path).name, D.table_in(Path(path)))
     part = D.read_in(Path(path))
     specs = {str(law): entry.get("spec") for zone in part.get("zones") or [] for law, entry in (zone.get("laws") or {}).items()}
     by_law = B.deepest_rows(part.get("rungs") or [])

@@ -54,7 +54,10 @@ def test_its_criterion_was_committed_on_its_design_and_list_and_names_its_reader
     criterion = json.loads((READINGS / "study_195_criterion.json").read_text(encoding="utf-8"))
     for key in ("design", "laws"):
         assert criterion[f"{key}_sha256"] == hashlib.sha256((ROOT / criterion[key]).read_bytes()).hexdigest()
-    assert set(criterion["predictions"]) == {"T1", "T2", "T3", "T4", "T5", "T6"} and set(criterion["bars"]) == {"T5", "T6"}
+    assert set(criterion["predictions"]) == {"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"} and set(criterion["bars"]) == {"T5", "T6"}
+    from tools import study_195_reading as T
+    assert set(criterion["predictions"]) == set(T.BARS)
+    assert "decided.collect" in criterion["committed_before"] and "collect" in SD.design_for(ROOT, "195")["decided"]
     assert "tools/study_195_reading.py" in criterion["read_on"] and "tools/study_195_reading.py" in READER_FILES
     studies = {entry["id"]: entry for entry in json.loads((READINGS / "studies.json").read_text())["studies"]}
     assert studies["195"]["laws"] == 754 and studies["195"]["criterion"].endswith("study_195_criterion.json")

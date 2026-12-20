@@ -892,8 +892,9 @@ def main(argv: list[str] | None = None) -> int:
     tasks = [t for t in tasks if (args.max_n is None or t["n"] <= args.max_n)
              and (args.min_n is None or t["n"] >= args.min_n)]
     tasks = sorted(tasks, key=lambda t: ((-1 if args.largest_first else 1) * cost(t), t["model"], t["seed"]))
+    from graph_scale_dynamics.domain.clock import name_stamp
     stamp = time.strftime("%Y-%m-%dT%H-%M-%SZ", time.gmtime())
-    output = Path(args.output) if args.output else ROOT / "var" / "readings" / f"replication_ktb_{stamp}.json"
+    output = Path(args.output) if args.output else ROOT / "var" / "readings" / f"replication_ktb_{name_stamp()}.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     kept, resumed = [], []
     if output.exists():

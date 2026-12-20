@@ -40,15 +40,20 @@ def test_a_law_that_never_goes_on_or_is_never_compared_holds_the_others_for_a_wh
     assert _turn(held, ["a"], now=NOW + timedelta(seconds=bottom_up.COMPARE_SECONDS), **unread)["n"] == 256
 
 
-def test_workers_take_the_dex_up_to_the_open_size_and_the_listed_laws_after_it():
+def test_workers_take_the_dex_up_to_the_open_size_then_the_listed_laws_then_the_dex_above_it():
     from graph_scale_dynamics.services.worker.main import offers
     rows = [{"campaign_id": "4", "design_kind": "seed", "work_group": "A", "focus_part": None, "workers_target": None, "leased": 0, "queued": 9, "behind": 0},
             {"campaign_id": "2", "design_kind": "focus", "work_group": "N", "focus_part": "N", "workers_target": None, "leased": 0, "queued": 0, "behind": 0},
             {"campaign_id": "1", "design_kind": "listed", "work_group": "A", "focus_part": None, "workers_target": None, "leased": 0, "queued": 5, "behind": 0}]
     found = offers(rows, {}, 256)
     assert found[0][0] == ("4",) and found[0][2] == {"order": work_groups.BY_LAW, "max_n": 256}
-    assert found[1][0] == ("1",) and all("4" not in campaigns for campaigns, _under, _bounds in found[1:]), (
-        "nothing of the dex above the open size, whatever else is free")
+    assert found[1][0] == ("1",) and all("4" not in campaigns for campaigns, _under, _bounds in found[1:-1]), (
+        "nothing of the dex above the open size while anything else is free")
+    assert found[-1] == (("4",), None, {"order": work_groups.SMALLEST_FIRST, "min_n": 257}), (
+        "a slot with nothing else to take runs the dex's smallest size above the open one: the open size leads, it never "
+        "bars (195's bundle of 2026-12-20 20:49: 1,014 seeds at 65,536 waited 431 s on one law's two seeds at 16,384)")
+    assert all(bounds.get("order") != work_groups.SMALLEST_FIRST for _c, _u, bounds in offers(rows, {}, None)), (
+        "with no size open there is no bound to lead")
 
 
 def test_every_law_of_the_dex_is_opened_at_once_and_no_other_campaign_s():
@@ -76,7 +81,7 @@ def test_a_size_well_past_its_expected_time_is_said():
 def test_the_strip_has_one_step_for_the_listed_laws_with_the_share_of_their_work():
     found = {"parts": [{"part": "the list", "laws": 350, "read_to": {"64": 40, "65536": 2}, "ended": 5}, {"part": "the dex", "laws": 710}]}
     steps = behaviour_list.strip(found, [{"key": "read", "state": "done", "done": 710, "of": 710, "share": 1}], 0.04)["steps"]
-    assert [step["step"] for step in steps] == ["import", "re-run", "the listed laws"], "one bar a step, none a size"
+    assert [step["step"] for step in steps] == ["re-run", "the listed laws"], "one bar a step, none a size, and no bar for the import, which ends in seconds"
     assert (steps[-1]["done"], steps[-1]["of"], steps[-1]["share"], steps[-1]["state"]) == (7, 350, 0.04, "under way")
     assert behaviour_list.strip(None, None)["steps"] == []
     assert eta.through(["a", "b", "c"], [64, 256], 3, {("a", 64): {"done": 3}, ("b", 64): {"done": 2}}, {"c"}) == {"64": 2, "256": 1}

@@ -368,10 +368,12 @@ def _collect_snapshot_rows(repo, campaign_id: str, *, progress=None) -> dict:
             deferral_latest = row["created_utc"]
     queued_claimability: dict = {
         "by_reason": {}, "total_queued": 0,
-        "reading": ("candidate_terminal: the law is in a terminal state the executor will not "
-                    "claim for (PARKED laws are exempt for extension-staged jobs); "
-                    "next_attempt_future: a memory backoff; claimable: the executors should "
-                    "be taking it, so an idle fleet with claimable>0 is an executor fault")}
+        "reading": ("each clause of the claim in its order: campaign_inactive; workers_target_zero: its campaign "
+                    "is given no workers; candidate_terminal: the law is in a terminal state the executor will not "
+                    "claim for; next_attempt_future: a memory backoff; smaller_size_open: a smaller size of the "
+                    "law from its run-length floor is still queued or running; claimable: the executors should "
+                    "be taking it, so an idle fleet with claimable>0 is an executor fault (from 1112 the last two "
+                    "are told apart; before, claimable held both)")}
     try:
         reader = getattr(repo, "queued_simulation_claimability", None)
         for entry in (reader(campaign_id) if callable(reader) else []):

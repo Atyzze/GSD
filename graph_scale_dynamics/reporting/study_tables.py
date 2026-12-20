@@ -229,12 +229,98 @@ CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate
                 "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves", "work_units",
                 "work_parts", "seconds", "seed_peak_memory_bytes", "evidence", "recorded_utc", "seed_ended",
                 "certified", "refused", "certified_under", "along", "held_back", "held_by", "refused_alone", "course",
-                "floor", "under_its_floor", "floor_asked", "floor_waited")
+                "floor", "under_its_floor", "floor_asked", "floor_waited", "accepted_by_kind", "start_counts",
+                "largest_piece", "artifact", "probes", "census")
+SEED_PROBES = (("d_s", "d_s"), ("d_V", "d_V_window"), ("d_B", "d_B"), ("d_w", "d_w"))
+CENSUS_DROPPED = ("limits", "n", "seconds")
+BELOW_DROPPED = {"cliques": ("work",), "largest_component": ()}
+GAP_DROPPED = ("seconds",)
 
 
 def course_of_chain(compact: dict, chain: str | None) -> list | None:
     from graph_scale_dynamics.observability import course
     return course.of_chain(compact, chain)
+
+
+def start_counts_of_chain(compact: dict, chain: str | None) -> dict | None:
+    from graph_scale_dynamics.observability import course
+    return course.start_of_chain(compact, chain)
+
+
+def largest_piece_of_chain(compact: dict, chain: str | None) -> dict | None:
+    from graph_scale_dynamics.observability import course
+    return course.largest_piece_of_chain(compact, chain)
+
+
+def probe_values(block: dict | None) -> dict | None:
+    if not isinstance(block, dict):
+        return None
+    out = {}
+    for name, before in SEED_PROBES:
+        found = block.get(name) if isinstance(block.get(name), dict) else {}
+        value = found.get("value") if found.get("value") is not None else found.get(before)
+        out[name] = {key: held for key, held in (("value", value), ("se", found.get("se")), ("refusal", found.get("refusal")))
+                     if held is not None}
+    flag = block.get("small_world")
+    out["reach"] = block.get("half_volume_radius")
+    out["small_world"] = flag.get("flag") if isinstance(flag, dict) else flag if isinstance(flag, bool) else None
+    return out
+
+
+def seed_probes_of(measured: dict | None, chain: str | None) -> dict | None:
+    if not isinstance(measured, dict) or chain is None:
+        return None
+    block = measured.get("empty") if str(chain) == CL.FROM_EMPTY else (measured.get("chains") or {}).get(str(chain))
+    found = probe_values(block)
+    return None if found is None else dict(found, analysis_version=measured.get("version"))
+
+
+def census_of_chain(measured: dict | None, chain: str | None) -> dict | None:
+    found = ((measured or {}).get("census") or {}).get(str(chain)) if chain is not None else None
+    if not isinstance(found, dict):
+        return None
+    out = {key: value for key, value in found.items() if key not in CENSUS_DROPPED}
+    for key, dropped in BELOW_DROPPED.items():
+        if isinstance(out.get(key), dict):
+            out[key] = {inner: value for inner, value in out[key].items() if inner not in dropped}
+    piece = out.get("largest_component")
+    if isinstance(piece, dict) and isinstance(piece.get("spectral_gap"), dict):
+        piece["spectral_gap"] = {key: value for key, value in piece["spectral_gap"].items() if key not in GAP_DROPPED}
+    return out
+
+
+def _probe_fields(path: str) -> str:
+    return ("jsonb_build_object(" + ", ".join(f"'{name}', {path} -> '{name}'" for name, _before in SEED_PROBES)
+            + f", 'half_volume_radius', {path} -> 'half_volume_radius', 'small_world', {path} -> 'small_world')")
+
+
+SEED_VALUES_SQL = ("SELECT DISTINCT ON (m.input_artifact) m.input_artifact, m.analysis_version, mj.j -> 'census' AS census, "
+                   f"{_probe_fields('mj.j')} AS empty, "
+                   f"(SELECT jsonb_object_agg(c.key, {_probe_fields('c.value')}) "
+                   "FROM jsonb_each(COALESCE(mj.j -> 'chain_probes', '{{}}'::jsonb)) c) AS chains "
+                   "FROM measurements m, LATERAL (SELECT m.metrics_json::jsonb AS j) mj "
+                   "WHERE m.input_artifact IN ({marks}) ORDER BY m.input_artifact, m.created_utc DESC")
+
+
+def _json(value):
+    return json.loads(value) if isinstance(value, str) else value
+
+
+def seed_values(repo, artifacts) -> dict[str, dict]:
+    wanted = sorted({str(artifact) for artifact in artifacts if artifact})
+    if not wanted:
+        return {}
+    rows = repo.conn.execute(SEED_VALUES_SQL.format(marks=",".join("?" for _ in wanted)), tuple(wanted)).fetchall()
+    return {str(row["input_artifact"]): {"version": row["analysis_version"], "census": _json(row["census"]) or {},
+                                         "empty": _json(row["empty"]), "chains": _json(row["chains"]) or {}}
+            for row in rows}
+
+
+def accepted_by_kind(chain: dict) -> dict | None:
+    found = (chain.get("acceptance") or {}).get("accepted")
+    if chain.get("skipped") or not isinstance(found, dict):
+        return None
+    return {str(kind): int(count) for kind, count in sorted(found.items())}
 
 
 def along_of_chain(compact: dict, chain: str | None) -> list | None:
@@ -343,6 +429,9 @@ def evidence_rows(compact: dict, n: int, weights: dict | None) -> list[dict]:
                       "refused_alone": start_refused(compact, chain.get("start")),
                       "along": along_of_chain(compact, chain.get("start")),
                       "course": course_of_chain(compact, chain.get("start")),
+                      "accepted_by_kind": accepted_by_kind(chain),
+                      "start_counts": start_counts_of_chain(compact, chain.get("start")),
+                      "largest_piece": largest_piece_of_chain(compact, chain.get("start")),
                       "chain": chain.get("start"), "init": chain.get("init"),
                       "ran": not chain.get("skipped"), "ended_at_cap": CL.ended_at_cap(chain),
                       "termination": _termination(chain.get("termination")),
@@ -381,6 +470,25 @@ def kept_seconds(repo, rows, kept) -> dict[str, object]:
             for row in rows if row["measured"] is not None}
 
 
+def kept_values(repo, rows, kept) -> dict[str, dict | None]:
+    from graph_scale_dynamics.operations.dex_kept import VALUES
+    owed = [row for row in rows
+            if row["measured"] is not None and not kept.has_measured(VALUES, str(row["job_id"]), str(row["measured"]))]
+    if owed:
+        read = seed_values(repo, [row["artifact"] for row in owed])
+        for row in owed:
+            kept.keep_measured(VALUES, str(row["job_id"]), str(row["measured"]), read.get(str(row["artifact"])))
+    return {str(row["job_id"]): kept.measured_of(VALUES, str(row["job_id"]), str(row["measured"]))
+            for row in rows if row["measured"] is not None}
+
+
+def values_by_job(repo, rows, kept) -> dict[str, dict | None]:
+    if kept is not None:
+        return kept_values(repo, rows, kept)
+    read = seed_values(repo, [row["artifact"] for row in rows])
+    return {str(row["job_id"]): read.get(str(row["artifact"])) for row in rows}
+
+
 def chain_rows(repo, campaign_ids, store, laws=None, kept=None):
     from graph_scale_dynamics.artifact_store.retention import COMPACT_SCHEMAS
     from graph_scale_dynamics.domain.model import INTERRUPTED_ATTEMPT_CLASSES
@@ -395,7 +503,7 @@ def chain_rows(repo, campaign_ids, store, laws=None, kept=None):
         while True:
             rows = repo.conn.execute(
                 "SELECT j.job_id,j.candidate_id,j.n,j.seed,j.replicate,j.exec_sweeps_multiplier AS multiplier,"
-                "j.updated_utc AS done_utc,"
+                "j.updated_utc AS done_utc,j.result_artifact AS artifact,"
                 "j.exec_sampler_audit AS audit,ar.compact_artifact,"
                 "(SELECT COALESCE(a.peak_pss_bytes,a.peak_uss_bytes,a.peak_rss_bytes) FROM attempts a "
                 f"WHERE a.job_id=j.job_id AND a.wall_seconds IS NOT NULL AND (a.error_class IS NULL OR a.error_class "
@@ -407,12 +515,14 @@ def chain_rows(repo, campaign_ids, store, laws=None, kept=None):
             if not rows:
                 break
             seconds = None if kept is None else kept_seconds(repo, rows, kept)
+            measured = values_by_job(repo, rows, kept)
             for row in rows:
                 n = int(row["n"])
                 job = {"campaign_id": cid, "candidate_id": str(row["candidate_id"]), "job_id": str(row["job_id"]),
                        "n": n, "seed": row["seed"], "replicate": row["replicate"],
                        "sweeps_multiplier": row["multiplier"], "audit": bool(row["audit"]),
-                       "seed_peak_memory_bytes": row["memory"], "recorded_utc": row["done_utc"]}
+                       "seed_peak_memory_bytes": row["memory"], "recorded_utc": row["done_utc"],
+                       "artifact": row["artifact"]}
                 summed = summed_seconds(dict(row).get("chain_seconds") if seconds is None
                                         else seconds.get(str(row["job_id"])))
                 artifact = (f"{row['compact_artifact']}|{json.dumps(weights, sort_keys=True)}"
@@ -437,9 +547,11 @@ def chain_rows(repo, campaign_ids, store, laws=None, kept=None):
                 if found is None:
                     yield {**{key: None for key in CHAIN_FIELDS}, **job, "evidence": why}
                     continue
+                values = measured.get(str(row["job_id"]))
                 for held in found:
                     yield {**job, **{key: value for key, value in held.items() if key != OWN_SECONDS},
-                           "seconds": seconds_of(held, summed), "evidence": "compact"}
+                           "seconds": seconds_of(held, summed), "evidence": "compact",
+                           "probes": seed_probes_of(values, held.get("chain")), "census": census_of_chain(values, held.get("chain"))}
             after = str(rows[-1]["job_id"])
 
 
@@ -511,7 +623,18 @@ def tables(repo, campaign_ids, blobs=None) -> dict:
                     "seed's run-length floor held it to, `under_its_floor` whether it ended below it (by its budget "
                     "or frozen, as the floor allows), `floor_asked` how often the run read its floor and "
                     "`floor_waited` how often a smaller size of its law was still running then (null where the "
-                    "design arms no floor)")
+                    "design arms no floor); from 1107, `accepted_by_kind` its accepted moves as adds, deletes and "
+                    "double swaps; `start_counts` the edges of its own start (`edges`), how many of them its end "
+                    "graph still holds (`kept`) and the fewest any chunk's end held (`least`, at `least_sweeps`), "
+                    "the nodes its lost and its new edges touch and the most at one node, and the start's edges the "
+                    "late window lost and gave back, read at each chunk's end to N=65,536 "
+                    "(`observability/course.py`); `largest_piece` its share, cycle rank, leaves, largest degree and "
+                    "degree histogram at the end; `artifact` the run's own artifact, which a row of the readings "
+                    "names as `input_artifact`; `course` every start's from 4,096, each point with its `kept`; from "
+                    "1109, from the seed's newest measurement, `probes` its own reading of the start (each probe's "
+                    "`value` and `se` where it read, its `refusal` code where it did not, `reach`, `small_world`, "
+                    "`analysis_version`) and `census` its end graph's structure census without its settings and "
+                    "timings; `start_counts` also the late window's `late_from_move`, `late_added`, `late_removed`")
     if blobs is not None:
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         try:
@@ -570,7 +693,9 @@ def row_tables() -> dict:
     return {
         "readings.ndjson.gz": (_each_campaign(rows.readings), "seed and start",
                                "the view readings (947): each start's probes of each seed, the chain from empty from "
-                               "its measurement's own fields, every other start from its chain_probes"),
+                               "its measurement's own fields, every other start from its chain_probes; from 1107 "
+                               "`input_artifact` the run it was read from, the `artifact` of that run's rows in the "
+                               "chains, so a seed run at two lengths is two readings that can be told apart"),
         "rung_readings.ndjson.gz": (_each_campaign(rows.rung_readings), "law, rung and start",
                                     "the view rung_readings (947): each start over a rung's seeds, from rung_summaries"),
         "zones.ndjson.gz": (_once(rows.zones), "zone the study searched",

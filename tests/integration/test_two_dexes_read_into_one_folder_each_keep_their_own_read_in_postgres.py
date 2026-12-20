@@ -38,7 +38,6 @@ def test_a_dex_read_in_after_another_keeps_its_own_mode_and_neither_is_judged_by
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.operations import dex as D
     from graph_scale_dynamics.operations import dex_check, dex_groups, focus, register, study, study_seed, zone_choice
-    from graph_scale_dynamics.services.api import focus_route
     init_db(isolated_postgres_schema.dsn)
     var = tmp_path / "191" / "main" / "var"
     folder = study.make_import_folder(var)
@@ -52,11 +51,9 @@ def test_a_dex_read_in_after_another_keeps_its_own_mode_and_neither_is_judged_by
     with Repo(isolated_postgres_schema.dsn) as repo:
         study.start_study(repo, json.loads(json.dumps(T.SURVEY)), var=var, tree=ROOT, study="183", log=lambda *_a: None)
         shutil.copy(first, folder / first.name)
-        assert focus_route.note_upload(repo, {"name": first.name, "bytes": first.stat().st_size, "kind": "dex"})
         assert [one["bundle"] for one in D.absorb(repo, folder)] == [D.name_of(first)]
         state = focus.load(repo)
         assert register.modes(state) == {D.name_of(first): register.AS_RECORDED} and register.sample_owed(state)
-        assert any(event.get("uploaded") == first.name for event in state["events"]), "the upload is in the trail"
         state[dex_check.ZONE] = {"chosen": None, "why": "no zone to choose yet", "at": "2026-12-09T09:00:00Z"}
         focus.save(repo, state)
         shutil.copy(second, folder / second.name)

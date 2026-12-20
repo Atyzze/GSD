@@ -110,9 +110,10 @@ def _run(argv: list[str]) -> int:
     moves_before = chain_moves((resume or {}).get("checkpoint"))
     from graph_scale_dynamics.observability import course
     course_points = list((resume or {}).get("course") or [])
+    start_graphs = course.starts_of(one_shot, n, seed)
 
     def keep_state(state: dict) -> None:
-        found = course.at_the_chunk(state, n)
+        found = course.at_the_chunk(state, n, starts=start_graphs, before=course_points[-1] if course_points else None)
         if found is not None:
             course_points.append(found)
         state = dict(state, course=list(course_points))
@@ -139,7 +140,9 @@ def _run(argv: list[str]) -> int:
         )
     except StopRequested:
         return STOPPED_EXIT_CODE
-    envelope["course"] = course.course_of(course_points, course.at_the_end(envelope))
+    envelope["course"] = course.course_of(
+        course_points, course.at_the_end(envelope, starts=start_graphs, before=course_points[-1] if course_points else None),
+        starts=start_graphs, late=course.late_of(envelope, start_graphs))
     envelope["engine"] = {"name": engine_name, "implementation_fingerprint": engine_fingerprint}
     RUN_ENGINE.update(envelope["engine"])
     if resume is None and resume_note != "no saved state":

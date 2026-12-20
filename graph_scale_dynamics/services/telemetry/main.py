@@ -5,6 +5,7 @@ import os
 import time
 
 
+from graph_scale_dynamics.observability import fleet_stalls
 from graph_scale_dynamics.domain.cadence import ticks
 from graph_scale_dynamics.observability.ladder_history import LadderRecorder
 from graph_scale_dynamics.observability.host_resources import (cpu_percent_sampled, stop_btop_sidecar,
@@ -127,6 +128,14 @@ def main(argv=None) -> int:
             active_slot_raw = repo.get_flag("compute_active_slots")
             active_slot_limit = None if active_slot_raw in (None, "") else int(active_slot_raw)
             governor_phase = repo.get_flag("resource_governor_phase") or ("baseline" if phase == "baseline" else "unmanaged")
+            try:
+                fleet_stalls.observe(repo, args.var, limit=active_slot_limit, in_flight=simulations + analyses, at=utc_now())
+            except Exception as exc:
+                try:
+                    repo.conn.rollback_if_open()
+                except Exception:
+                    pass
+                log.write("fleet_stall_record_failed", error=f"{type(exc).__name__}: {exc}"[:200])
             calibration_raw = repo.get_flag("resource_calibration_id")
             calibration_id = None if calibration_raw in (None, "") else int(calibration_raw)
             durable_row = aggregator.add({

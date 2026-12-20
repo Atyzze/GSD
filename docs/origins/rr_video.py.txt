@@ -1,0 +1,208 @@
+import cv2
+import os
+import glob
+import re
+import numpy as np
+import threading
+import queue
+import time
+import datetime
+
+# --- CONFIGURATION ---
+IMAGE_FOLDER = "."
+# Grabs the current time and formats it as YYYYMMDD_HHMMSS
+current_time = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+OUTPUT_FILE = f"Relational_Reality_{current_time}.mp4"
+FPS = 20
+
+# --- MODE SETTINGS ---
+USE_FIXED_TIMING = True
+FIXED_DURATION_SEC = 0.5
+
+# Physics/Time-lapse settings
+STEPS_PER_SECOND = 500_000
+MAX_SECONDS_CAP = 3.0
+
+# --- TRANSITION SETTINGS ---
+ENABLE_TRANSITION = True
+TRANSITION_SEC = 0.5
+
+# --- PERFORMANCE ---
+FRAME_BUFFER_SIZE = 512
+
+def parse_step_count(filename):
+    match = re.search(r"i(\d{3})_(\d{3})_(\d{3})", filename)
+    if match:
+        millions, thousands, units = map(int, match.groups())
+        return millions * 1_000_000 + thousands * 1_000 + units
+    return 0
+
+def calculate_frame_counts(sorted_files):
+    """
+    Pre-calculates the exact number of frames the video will have.
+    """
+    print("Pre-calculating total frame count (Dry Run)...")
+    total_frames = 0
+    num_files = len(sorted_files)
+
+    for i in range(num_files):
+        current_step = sorted_files[i][0]
+
+        # Duration Logic (Same as generator)
+        if i == num_files - 1:
+            duration = 2.0
+        elif USE_FIXED_TIMING:
+            duration = FIXED_DURATION_SEC
+        else:
+            next_step = sorted_files[i+1][0]
+            delta = next_step - current_step
+            duration = delta / STEPS_PER_SECOND
+            if duration > MAX_SECONDS_CAP: duration = MAX_SECONDS_CAP
+            if duration < (1.0/FPS): duration = 1.0/FPS
+
+        frames = int(duration * FPS)
+        total_frames += frames
+
+    print(f"Total Video Frames to Render: {total_frames}")
+    return total_frames
+
+def frame_generator(sorted_files, frame_queue):
+    """
+    PRODUCER: Generates blended frames.
+    """
+    num_files = len(sorted_files)
+
+    for i in range(num_files):
+        _, current_file = sorted_files[i]
+
+        img_curr = cv2.imread(current_file)
+        if img_curr is None: continue
+        umat_curr = cv2.UMat(img_curr)
+
+        umat_next = None
+        if i < num_files - 1:
+            _, next_file = sorted_files[i+1]
+            img_next = cv2.imread(next_file)
+            if img_next is not None:
+                umat_next = cv2.UMat(img_next)
+
+        # Duration Calculation
+        if i == num_files - 1:
+            total_duration = 2.0
+        elif USE_FIXED_TIMING:
+            total_duration = FIXED_DURATION_SEC
+        else:
+            next_step = sorted_files[i+1][0]
+            step_delta = next_step - sorted_files[i][0]
+            total_duration = step_delta / STEPS_PER_SECOND
+            if total_duration > MAX_SECONDS_CAP: total_duration = MAX_SECONDS_CAP
+            if total_duration < (1.0 / FPS): total_duration = 1.0 / FPS
+
+        total_frames = int(total_duration * FPS)
+
+        # Transition Logic
+        if ENABLE_TRANSITION and umat_next is not None:
+            transition_frames = int(TRANSITION_SEC * FPS)
+            if transition_frames >= total_frames:
+                transition_frames = total_frames
+                static_frames = 0
+            else:
+                static_frames = total_frames - transition_frames
+        else:
+            transition_frames = 0
+            static_frames = total_frames
+
+        # 1. Static Frames
+        for _ in range(static_frames):
+            frame_queue.put(umat_curr)
+
+        # 2. Transition Frames
+        if transition_frames > 0 and umat_next is not None:
+            for t in range(transition_frames):
+                alpha = (t + 1) / transition_frames
+                blended = cv2.addWeighted(umat_curr, 1.0 - alpha, umat_next, alpha, 0)
+                frame_queue.put(blended)
+
+    frame_queue.put(None)
+
+def format_time(seconds):
+    return str(datetime.timedelta(seconds=int(seconds)))
+
+def create_video():
+    print("Scanning images across all subfolders...")
+    # --- NEW: Recursive glob search ---
+    # The '**' pattern alongside recursive=True searches all directories and subdirectories
+    search_pattern = os.path.join(IMAGE_FOLDER, "**", "*.png")
+    images = glob.glob(search_pattern, recursive=True)
+
+    sorted_files = []
+    for img in images:
+        step = parse_step_count(os.path.basename(img))
+        sorted_files.append((step, img))
+
+    # Sort FIRST by the directory path, THEN by the parsed step count
+    #sorted_files.sort(key=lambda x: (os.path.dirname(x[1]), x[0]))
+    # Sort FIRST by the directory path, THEN by the parsed step count (Reversed)
+    sorted_files.sort(key=lambda x: (os.path.dirname(x[1]), x[0]), reverse=False)
+
+    # --- Print the source count clearly ---
+    num_source_files = len(sorted_files)
+    if num_source_files == 0:
+        print("No images found in any subfolders.")
+        return
+    print(f"✅ Found {num_source_files} source images to process across all folders.")
+    # -------------------------------------------
+
+    # 1. DRY RUN for Total Frames
+    total_expected_frames = calculate_frame_counts(sorted_files)
+
+    # Show the multiplier logic to the user
+    print(f"   ↳ Math: {num_source_files} images -> {total_expected_frames} video frames (due to transitions/FPS)")
+
+    # 2. Setup Writer
+    first_img = cv2.imread(sorted_files[0][1])
+    height, width, _ = first_img.shape
+    out = cv2.VideoWriter(OUTPUT_FILE, cv2.VideoWriter_fourcc(*'mp4v'), FPS, (width, height))
+
+    # 3. Start Producer
+    frame_queue = queue.Queue(maxsize=FRAME_BUFFER_SIZE)
+    producer_thread = threading.Thread(target=frame_generator, args=(sorted_files, frame_queue))
+    producer_thread.start()
+
+    # 4. Consumer Loop with ETA
+    print(f"Starting Render. Output: {width}x{height} @ {FPS}fps")
+    start_time = time.time()
+    frame_count = 0
+
+    while True:
+        umat_frame = frame_queue.get()
+        if umat_frame is None:
+            break
+
+        frame = umat_frame.get()
+        out.write(frame)
+        frame_count += 1
+
+        # Update ETA every 10 frames
+        if frame_count % 10 == 0:
+            elapsed = time.time() - start_time
+            if elapsed > 0:
+                fps_current = frame_count / elapsed
+                remaining_frames = total_expected_frames - frame_count
+                eta_seconds = remaining_frames / fps_current if fps_current > 0 else 0
+
+                percent = (frame_count / total_expected_frames) * 100
+
+                # Progress Bar
+                bar_length = 30
+                filled_length = int(bar_length * frame_count // total_expected_frames)
+                bar = '█' * filled_length + '-' * (bar_length - filled_length)
+
+                print(f"\r|{bar}| {percent:.1f}% | {frame_count}/{total_expected_frames} | FPS: {fps_current:.1f} | ETA: {format_time(eta_seconds)}", end="")
+
+    producer_thread.join()
+    out.release()
+    print(f"\n\nDone! Saved to {OUTPUT_FILE}")
+
+if __name__ == "__main__":
+    create_video()

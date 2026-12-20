@@ -6,6 +6,8 @@ import sys
 import threading
 from pathlib import Path
 
+from graph_scale_dynamics.domain import clock
+
 
 def iso_utc_now() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
@@ -24,7 +26,7 @@ class TimestampedStream:
         with self._lock:
             for part in text.splitlines(keepends=True):
                 if self._line_start and part:
-                    self.raw.write(f"{iso_utc_now()} [{self.service}] ")
+                    self.raw.write(f"{clock.line_stamp()} [{self.service}] ")
                 self.raw.write(part)
                 self._line_start = part.endswith("\n") or part.endswith("\r")
             self.raw.flush()
@@ -105,7 +107,7 @@ def install_append_log(path: Path, *, argv: list[str] | None = None):
     sys.stderr = TeeStream(old[1], handle, lock)
     command = " ".join(argv or sys.argv)
     with lock:
-        handle.write(f"\n===== main session {iso_utc_now()} pid={os.getpid()} command={command} =====\n")
+        handle.write(f"\n===== main session {clock.line_stamp()} pid={os.getpid()} command={command} =====\n")
         handle.flush()
     return old, handle
 
@@ -116,7 +118,7 @@ def restore_append_log(state) -> None:
     old, handle = state
     try:
         with getattr(sys.stdout, "_lock", threading.RLock()):
-            handle.write(f"===== main session end {iso_utc_now()} pid={os.getpid()} =====\n")
+            handle.write(f"===== main session end {clock.line_stamp()} pid={os.getpid()} =====\n")
             handle.flush()
     except Exception:
         pass
@@ -128,4 +130,4 @@ def restore_append_log(state) -> None:
 
 
 def error(service: str, message: str) -> None:
-    print(f"{iso_utc_now()} [{service}] ERROR {message}", file=sys.stderr, flush=True)
+    print(f"{clock.line_stamp()} [{service}] ERROR {message}", file=sys.stderr, flush=True)

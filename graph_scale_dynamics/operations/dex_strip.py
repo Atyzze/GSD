@@ -51,7 +51,7 @@ def _central_step(step: dict, said: dict | None, entry: dict | None) -> dict:
             "what": f"{name}: {str(entry.get('definition') or '').split('. ')[0]}" if entry.get("definition") else name}
 
 
-CHECKED = ("import", "re-run")
+CHECKED = ("re-run",)
 
 
 def checked(timeline: list[dict] | None) -> list[dict]:

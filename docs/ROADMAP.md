@@ -9,10 +9,10 @@ What is open, in order; how builds are paced; and the constraints every build ke
 anything reliable to help predict higher N behavior faster/earlier ... or instead simply arrive at a complete description/list of all observed behavior" (the
 operator, 2026-12-16 10:36). Three steps:
 
-1. **The dex made right**: every law of it read at every size from every start, on runs long enough (194, read at 1099; then 195, on 1106), and only the laws
-   a probe reads kept in it (1104).
+1. **The dex made right**: every law of it read at every size from every start, on runs long enough (194, read at 1099; then 195, on 1107), and only the laws
+   a probe reads kept in it (1104). From 1107 every chain also says what its moves did to the start it was given.
 2. **The same landscape with something new in it, compared by itself** (2026-12-17 11:16: "We can see whether or not anything changed in the landscape at all"): a
-   directed graph with a complex number on every edge; the curvature term, kept out of the draw since 2026-11-15, they asked about again on 2026-12-15.
+   directed graph with a complex number on every edge; the curvature term, kept out of the draw since 2026-11-15, they asked about again on 2026-12-15. Since 2026-12-20 they are of two minds about directed graphs ("Questions for the operator").
 3. **The paper from the dex**: its claims, their readers and what each lacks are `docs/paper/SKELETON.md` (1089).
 
 November's plan for the paper (three studies A, B and C, A a blind draw of 100,000 laws) was not taken back, and has no date: the dex goes first since 2026-12-12, and 193's
@@ -24,10 +24,16 @@ Only what nobody but the operator can say, in plain words; a question leaves whe
 standing decisions". **Before a question is asked** it is looked up there, in `docs/agent/HANDOFF.md`, "Settled", and in the last design that met it (1097 asked
 one settled since 170). Those asked before 1098, with their defaults, which stand: `docs/agent/past/ROADMAP_BEFORE_1098.md`.
 
+* **Which group comes after 195** (asked at 1112)? The pictures come first, on their word of 14:41; after them, advised: the fewest edges a
+  space needs (known answers, no study), then the paper.
+* **Directed graphs: keep, park, or drop?** They had them next after 195 (2026-12-17 11:16, "thats for later" at 13:10) and are now of two
+  minds (2026-12-20 12:54: "im having conflicting thoughts about doing directed graphs afterwards"). Advised: park them behind the
+  pictures and the known answers of sparse spaces, which are cheaper and say more about the laws already in the dex. Default: parked,
+  not dropped.
+* **The parked ideas** (group F below): close each with its reason, or keep it parked. Default: kept parked.
 * **Is a small test of the trap from empty wanted?** (asked 2026-12-16 09:11, no answer yet.) The square lattice is the lowest energy of law P1 and no run from
   empty reaches it. Running the same law at several temperatures that trade places (tempering) is the standard remedy; a script on P1 alone, a few hours
-  here, would say whether what the studies call "nothing grows" is the laws or the way they are run. Advised: yes, while the host is busy with 194.
-* **When do directed graphs come?** "thats for later" (2026-12-17 13:10). What has to be there first is below, "After 195".
+  here, would say whether what the studies call "nothing grows" is the laws or the way they are run. Advised: yes.
 * **A new, longer passphrase** in one file above the studies' folders. Advised: yes, soon. Default: the one in force stays.
 * **Does the score credit a start a law only kept?** It does (855 of 866 of 189's finds). Default: as it is; a score changes on their word alone. Nothing of 194 or 195 rests on it.
 * **Does the score's dimension take the walk dimension in its median?** It does (`law_score._d_at`), where the words take the space probes alone (the outside review of
@@ -35,20 +41,66 @@ one settled since 170). Those asked before 1098, with their defaults, which stan
 
 ## Planned builds, in order
 
-1099 to 1106 were made in one run on the operator's word (2026-12-19 01:15: "keep building until 1106 where we can start study 195 with it"), the roadmap of
-01:09 agreed at 01:10; study 195 runs on 1106. What follows:
-No gate and no skip rule on the dex in any of them (2026-12-19 00:57).
+1099 to 1106 were made in one run on the operator's word (2026-12-19 01:15); 1107 and 1108 on their word of 14:23 that day; 1109 on the
+roadmap of 19:42, agreed at 20:14; 1110 and 1111 on their word of 2026-12-20 00:23. **1112 is the handover build** (12:54: "make 1112 and
+also make it the handover build because it seems like until all dex results are in, there isnt much left to do, so might as well focus
+on doing a clean proper handover at the same time"): it records why seeds wait while slots stand free, and puts the roadmap in groups.
+1113, on their word of 14:41, plans the film of a run; 1114 (15:49) makes its standard procedural; 1115 (16:40) makes it a tool of the tree and hands over.
+1116 to 1119 on their word of 21:45 ("agree with all recommendations, start building please"): the fix of the free slots first, then the films, one made
+at a time, each build delivered as its archive and a pull request.
+No gate and no skip rule on the dex in any of them (2026-12-19 00:57). The order inside group A is set; which group comes next waits for
+their word ("Questions for the operator").
 
-1. **After 195, directed graphs with a complex number on every edge** (the operator, 2026-12-17 11:16): known answers for the probes on directed
-   graphs first, the spectral dimension among them (13:10: "all the more reason to eventually include it anyway somehow"); then the eight starts; then the
-   term itself, off at zero with the same random numbers drawn in the same order, so that the landscape before and after is compared by itself (1096).
-2. **The landscape's statistics** before they judge a change: a p-value of zero from an expectation of zero, and a verdict of nothing where no chance pairs were
-   drawn (the outside review of 2026-12-18).
-3. **Waits still without a bar or a time** (the operator, 2026-12-16 20:08): the folder's start in the terminal with its calibration and the reading of a
-   dex in `import/`; a study bundle being made; a page that takes longer than four seconds to load.
-4. **The paper**: the skeleton's figures drawn in the tree (`docs/paper/SKELETON.md`), then its claims as prose, once 194 is read.
-5. **The host's hours around a run** (measured at 1087, `docs/roadmap/cleaning/the_cleaning_road.md`): at N=64 and 256 a job spends more of its time around its chains than
-   in them, 5% of all core hours. It changes what a fleet runs, so never under a running study.
+**A. Finishing study 195**, before anything else:
+
+1. **195's final reading**: once every member is read at 65,536 or has ended, T1 to T8 judged on the criterion committed at 1107, and nothing
+   else (`tools/study_195_reading.py`); the landscape against dex 194 (`tools/landscape.py`, the compare page).
+2. **The claims that stop while seeds wait**: named by 195's bundle of 2026-12-20 20:49 (the dex's open size barred every claim above it
+   while one law ran late seeds below it) and mended at **1116** (the open size leads, never bars). What is left: the next bundle after 1116
+   is applied should show no stretch of free slots but the restarts (`tools/fleet_reading.py`, "every claimable seed above the size the dex
+   was open to").
+3. **The readers 1110 did not hold**, each in shadow, judging nothing (the build map of 2026-12-19, decisions 3 to 5): each seed's own word
+   from its own probe values; the words read with each start's moves and ending, as the folder reads them; the law page pooling a run's
+   seeds with the dex's; each table at its own grain with one joined view.
+
+**B. Pictures**, next while 195 runs (the operator, 2026-12-20 14:41: "for now lets bolt on this last additional thing to this project"):
+the film of a run from its first move to its last, made by running the seed again, no graph stored
+(`docs/roadmap/pictures/the_film_of_a_run.md`). **1115** the film made by a tool, refused where its end is not its record's (built); **1117** the film
+as queued work, one made at a time beside the study's work; **1118** a button beside each start's "+" on the law page; **1119** the films on the home
+page's "Now researching" (`docs/agent/NEXT_BUILD.md`). Then all eight starts side by side, and the largest N the host allows (a compiled layout: today's
+holds N by N arrays, 34 GB each at 65,536).
+
+**C. Science after 195**, each a build or a study of its own:
+
+- **The fewest edges a space needs** (12:54): known answers of sparse lattices, a curve of the least mean degree each dimension is read at by
+  size (`docs/roadmap/science/the_fewest_edges_a_space_needs.md`). No study.
+- **The first laws read again** (12:54 and 13:09): E4D1's saved graphs read by the four probes, its graph half run as a GSD law
+  (`docs/roadmap/science/the_first_laws_read_again.md`); waits for E4D1's driver and engine or its data folder.
+- **The trap from empty**: a tempering test on P1 (asked 2026-12-16).
+- **Directed graphs with a complex number on every edge** (2026-12-17 11:16): known answers for the probes on directed graphs first, the
+  spectral dimension among them; then the eight starts; then the term, off at zero with the same random numbers drawn in the same order,
+  so that the landscape before and after is compared by itself (1096). Proposed at 1112 to park behind B and the known answers of
+  sparse spaces; their word decides (above).
+- **The curvature term** back in the draw (kept out since 2026-11-15, asked about again on 2026-12-15).
+
+**D. The paper**: the skeleton's figures drawn in the tree (`docs/paper/SKELETON.md`), then its claims as prose, from 195's final dex.
+
+**E. Upkeep**, none under a running study where it changes what a fleet runs:
+
+- **Waits still without a bar or a time** (2026-12-16 20:08): the folder's start in the terminal with its calibration and the reading of a dex
+  in `import/`; a study bundle being made; a page that takes longer than four seconds to load.
+- **The host's hours around a run** (measured at 1087, `docs/roadmap/cleaning/the_cleaning_road.md`): at N=64 and 256 a job spends more of its
+  time around its chains than in them, 5% of all core hours.
+- **A consolidation build**: the notes of 823 to 1112 (290 files) folded into `docs/HISTORY.md`'s eras ("Build cadence" below), on their word.
+
+**F. Parked**, each with its file in `docs/roadmap/`, to be closed with its reason or kept, on their word: the far road (the open network, a
+shared mapping effort, every folder its own seed); the C and assembly engines and a lean Rust engine; a release path for pages; the healing
+board and laws designed for healing (no keeper or central law mended a damaged lattice, 924 to 945); the quantum walk beside a reading;
+whether the probes see eight dimensions; the square lattice's hysteresis; the random start across sizes; the gates to tune, a lattice called
+before it runs and a law stopped empty (the dex runs gated nowhere, 2026-12-19 00:57); the cleaning road.
+
+Taken out on 2026-12-19: the web upload of a dex or a study bundle (20:56; the import folder is the one way in, 1109); the end graphs of the build map's decision 6 (no end graph is stored, 2026-11-11) and a seed list in 195's design
+(195 had started; its bundle shows which seeds each member ran).
 
 What every build from 885 made: its own notes; as one list, `docs/agent/past/ROADMAP_MADE.md` (885 to 960) and `docs/agent/past/ROADMAP_BEFORE_1098.md` (961 to 1097).
 
@@ -92,7 +144,7 @@ bundle on any machine. Each build's notes say in their first line whether it may
 Every idea or feature not yet in the code has a file of its own in `docs/roadmap/` (since 1050; how the tree works:
 `docs/roadmap/README.md`): the measurement register, healing, the readings along a run and the graph archive in
 `docs/roadmap/measurements/`, the instrument, the dashboard, the fleet, the science, the cleaning road and the far road
-each in its folder. This page keeps what a build being released owns: the thread, the operator's questions, the
+each in its folder, and from 1112 the pictures. This page keeps what a build being released owns: the thread, the operator's questions, the
 planned builds, the standing constraints and the cadence.
 
 ## Standing constraints

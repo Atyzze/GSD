@@ -966,7 +966,9 @@ def offers(allocation: list[dict], shares: dict | None = None,
     rest = tuple(str(row["campaign_id"]) for row in allocation
                  if work_groups.tier_of(row) != work_groups.DEPTH_TIER
                  and not (verifying_to and work_groups.tier_of(row) == work_groups.DEX_TIER))
-    return out + [(rest, None, {})]
+    above = tuple(str(row["campaign_id"]) for row in allocation
+                  if verifying_to and work_groups.tier_of(row) == work_groups.DEX_TIER)
+    return out + [(rest, None, {})] + ([(above, None, work_groups.above_the_open_size(verifying_to))] if above else [])
 
 
 def claim_depth_for_owner(repo: Repo, owner: str) -> dict | None:
@@ -1013,13 +1015,15 @@ def in_mode(offered: list, allowed: tuple[str, ...]) -> list:
             for campaigns, under, bounds in offered]
 
 
-def claim_simulation_for_owner(repo: Repo, owner: str) -> dict | None:
+def claim_simulation_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
     from graph_scale_dynamics.operations import modes
     from graph_scale_dynamics.scheduling import pressed
+    said = why if why is not None else {}
     if getattr(repo, "conn", None) is not None:
         job = pressed.claim(repo, owner, lambda jid: repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS,
                                                                     job_id=jid), lambda job: _admitted(repo, owner, job, None))
         if job is not None:
+            said["claim"] = "a pressed seed"
             return job
     mode = modes.here(repo)
     allowed = None if mode is None else tuple(str(c) for c in mode["campaigns"])
@@ -1030,20 +1034,24 @@ def claim_simulation_for_owner(repo: Repo, owner: str) -> dict | None:
     if mode is not None and mode["mode"] == modes.PUSH:
         job = claim_depth_for_owner(repo, owner)
         if job is not None:
+            said["claim"] = "a seed of the N-push"
             return job
         allowed = tuple(c for c in allowed if c != modes.push_campaign(mode))
         if not allowed:
+            said["claim"] = "nothing: the N-push leaves no other campaign"
             return None
     allocation = repo.worker_allocation(claimable=True)
     if allowed is not None:
         allocation = [row for row in allocation if str(row["campaign_id"]) in allowed]
         if not allocation:
+            said["claim"] = f"nothing: no active campaign in {modes.NAMES[mode['mode']]}"
             return None
     offered_in_order = offers(allocation, work_groups.shares(repo), work_groups.verifying(repo))
     if allowed is not None:
         offered_in_order = in_mode(offered_in_order, allowed)
     held = memory_hold.active(getattr(repo, "conn", None))
     below = None
+    deferred = 0
     while True:
         job = None
         if held is not None and below is None:
@@ -1053,12 +1061,18 @@ def claim_simulation_for_owner(repo: Repo, owner: str) -> dict | None:
                 job = (_claim(repo, owner, offered, below, under=under, **bounds) if bounds
                        else _claim_by_reserve(repo, owner, offered, below, under=under))
         if job is None:
+            said["claim"] = (f"nothing: no offer gave a seed ({len(offered_in_order)} offers, {len(allocation)} campaigns"
+                             + (", a memory hold" if held is not None else "")
+                             + (f", after {deferred} deferred for memory below N={below}" if below is not None else "") + ")")
             return None
         if below is not None and int(job["n"]) >= below:
             repo.release_job(job["job_id"], owner, int(job["lease_generation"]))
+            said["claim"] = f"nothing: {deferred} deferred for memory, none smaller than N={below}"
             return None
         if _admitted(repo, owner, job, held):
+            said["claim"] = "a seed"
             return job
+        deferred += 1
         below = int(job["n"])
 
 

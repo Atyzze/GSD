@@ -151,3 +151,25 @@ def test_the_dex_tool_reads_a_dex_s_classes(tmp_path):
     assert done.returncode == 0, done.stderr[-2000:]
     assert "2 laws, 2 classed into 2 classes, 0 not classed" in done.stdout and "triangular kept" in done.stdout
     assert json.loads(out.read_text())["contract"] == D.CLASS_TABLE_CONTRACT
+
+
+def test_each_law_carries_its_tags_beside_its_class_and_no_class_moves_by_them():
+    made, frozen, kept = _dex()
+    for row in made["rungs"]:
+        if row["law"] == kept and "giant_fraction" in (row["per_start"].get("triangular") or {}):
+            row["per_start"]["triangular"]["kappa"] = [0.333333, 0.0]
+    D.with_classes(D.with_trails(made))
+    table = made["classes"]["table"]
+    rows = {tuple(row["members"]): row for row in table["classes"]}
+    entries = {e["law"]: e for e in made["laws"]}
+    assert entries[kept][D.TAGS] == ["triangular: triangled"], "a kept lattice holds its shape beside its word; the empty starts nothing"
+    assert entries[frozen][D.TAGS] == [], "a law empty from every start carries no tag"
+    assert rows[(kept,)][D.TAGS] == {tag: 1 for tag in entries[kept][D.TAGS]}, "a class counts its members' tags"
+    assert table["tags_rule"] == D.TAGS_RULE and "never in its key" in D.TAGS_RULE
+    from graph_scale_dynamics.research import richer_words as W
+    conditions = D.conditions_of(made)
+    assert entries[kept][D.TAGS] == W.searchable(W.of_conditions(conditions[kept])), "the tags are the reader's of 1110"
+    assert rows[(kept,)]["words"]["triangular"] == "kept", "the class's words are as before"
+    shown = D.class_rows(made)
+    assert {row["name"]: row[D.TAGS] for row in shown["classes"]}[rows[(kept,)]["name"]] == rows[(kept,)][D.TAGS]
+    assert shown["tags_rule"] == D.TAGS_RULE

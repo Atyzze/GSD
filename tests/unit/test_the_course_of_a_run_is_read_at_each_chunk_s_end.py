@@ -21,7 +21,8 @@ def _torus(side: int) -> list[tuple[int, int]]:
 def test_a_point_reads_the_cheap_metrics_of_every_start_s_graph(monkeypatch):
     found = C.metrics_of(1024, _torus(32))
     assert found == {"edges": 2048, "max_degree": 4, "components": 1, "giant": 1.0, "cycle_rank": 1025,
-                     "diameter_lower": 32, "diameter_upper": found["diameter_upper"], "assortativity": None}
+                     "diameter_lower": 32, "diameter_upper": found["diameter_upper"], "assortativity": None,
+                     "giant_leaves": 0, "giant_max_degree": 4}
     assert found["diameter_upper"] >= 32
     from graph_scale_dynamics.measurements.structure_census import census
     whole = census(1024, _torus(32))
@@ -33,7 +34,8 @@ def test_a_point_reads_the_cheap_metrics_of_every_start_s_graph(monkeypatch):
     assert C.metrics_of(1024, _torus(32)) == {"edges": 2048}, "past its size, the edges alone, read for nothing"
     monkeypatch.undo()
     assert C.metrics_of(8, []) == {"edges": 0, "max_degree": 0, "components": 8, "giant": 0.125, "cycle_rank": 0,
-                                   "diameter_lower": 0, "diameter_upper": 0, "assortativity": None}
+                                   "diameter_lower": 0, "diameter_upper": 0, "assortativity": None,
+                                   "giant_leaves": 0, "giant_max_degree": 0}
 
 
 def test_a_chunk_s_end_is_a_point_and_a_save_inside_a_chunk_is_none():
@@ -43,7 +45,8 @@ def test_a_chunk_s_end_is_a_point_and_a_save_inside_a_chunk_is_none():
     state = {"checkpoint": checkpoint, "history": [{"work_units": 10}, {"work_units": 30}]}
     found = C.at_the_chunk(state, 4)
     assert (found["sweeps"], found["moves"], found["units"]) == (60, 6000, 30)
-    assert found["chains"]["empty"]["edges"] == 2 and "square" not in found["chains"], "the twin starts' course"
+    assert found["chains"]["empty"]["edges"] == 2 and sorted(found["chains"]) == ["empty", "given", "square"], (
+        "every start's course, from 1107")
     assert C.at_the_chunk(dict(state, in_chunk=True), 4) is None
     assert C.at_the_chunk({"history": []}, 4) is None
     whole = C.course_of([found], dict(found, seconds=0.0))
@@ -103,9 +106,9 @@ def test_the_child_reads_the_course_and_the_run_s_bytes_are_the_run_without_it(t
     compact = store.get_json(manifest["compact_digest"])
     points = compact["course"]["points"]
     assert len(points) >= 2 and [p["sweeps"] for p in points] == sorted(p["sweeps"] for p in points)
-    assert all(sorted(p["chains"]) == ["empty", "given"] for p in points), "the twin starts, at every chunk's end"
     record = read_record(store, manifest["record_digest"])
-    finals = {chain["start"]: chain["graph"]["edges"] for chain in record["chains"] if chain["start"] in C.STARTS}
+    finals = {chain["start"]: chain["graph"]["edges"] for chain in record["chains"]}
+    assert all(sorted(p["chains"]) == sorted(finals) for p in points), "every start, at every chunk's end"
     assert {start: found["edges"] for start, found in points[-1]["chains"].items()} == finals
     alone = B.run_again(job["candidate_spec"], B.execution_of(job), N, SEED, "python")
     assert {chain["start"]: chain["graph"]["sha256"] for chain in record["chains"]} == G.digests_of(alone), (

@@ -556,8 +556,8 @@ def _print_campaign_provenance(repo: Repo, campaign_id: str, var: Path, output: 
         if not path.is_absolute():
             path = ROOT / path
     else:
-        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-        path = var / "reports" / f"campaign-provenance_campaign-{campaign_id}_{stamp}.json"
+        from graph_scale_dynamics.domain.clock import name_stamp
+        path = var / "reports" / f"campaign-provenance_campaign-{campaign_id}_{name_stamp()}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(rendered, encoding="utf-8")
     print(f"provenance JSON: {path}")

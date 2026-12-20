@@ -171,8 +171,6 @@ def merge_dexes(repo, root, body: dict, *, open_repo=None) -> dict:
 def act(repo, body: dict, *, open_repo=None) -> dict:
     from graph_scale_dynamics.operations import imports
     do = str(body.get("do") or "")
-    if do == "open_import":
-        return {"ok": True, "did": do, **imports.open_folder(import_folder())}
     if do == "seed" and "bundles" in body:
         return {"ok": True, "did": do, **imports.seed(repo, import_folder(), body.get("bundles") or [])}
     if do == "verify_again":
@@ -281,63 +279,6 @@ def get(handler, db_path: str, parts: list[str]) -> None:
         handler._json({"error": str(exc)}, 400)
     except Exception as exc:  # noqa: BLE001
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
-
-
-UPLOAD = ["api", "focus", "upload"]
-UPLOAD_TYPE = "application/octet-stream"
-UPLOAD_NOTE_TRIES = 20
-
-
-UPLOADS = "uploads"
-
-
-def note_upload(repo, found: dict) -> bool:
-    import time
-
-    from graph_scale_dynamics.domain.model import utc_now
-    for _attempt in range(UPLOAD_NOTE_TRIES):
-        try:
-            with mutation_lock(repo, focus.FLAG):
-                state = focus.load(repo)
-                if state is None:
-                    return False
-                noted = {"at": utc_now(), "uploaded": found["name"], "bytes": found["bytes"], "kind": found.get("kind")}
-                state.setdefault("events", []).append(noted)
-                state.setdefault(UPLOADS, []).append(noted)
-                focus.save(repo, state)
-                return True
-        except StudyBusy:
-            time.sleep(0.5)
-    return False
-
-
-def upload(handler, db_path: str, max_bytes: int) -> None:
-    from urllib.parse import parse_qs, urlparse
-
-    from graph_scale_dynamics.operations import imports
-    try:
-        length = int(handler.headers.get("Content-Length", -1))
-    except ValueError:
-        length = -1
-    if length < 0:
-        handler.close_connection = True
-        return handler._json({"error": "an upload carries its Content-Length"}, 411)
-    if length > max_bytes:
-        handler.close_connection = True
-        return handler._json({"error": f"an upload is at most {max_bytes:,} bytes"}, 413)
-    name = str((parse_qs(urlparse(handler.path).query).get("name") or [""])[0])
-    try:
-        found = imports.receive(import_folder(), name, handler.rfile, length)
-    except ValueError as exc:
-        handler.close_connection = True
-        return handler._json({"error": str(exc)}, 400)
-    with Repo(db_path) as repo:
-        busy = in_hand_of(repo, focus.load(repo)) if found.get("kind") == "dex" else None
-        if busy:
-            (Path(found["folder"]) / found["name"]).unlink(missing_ok=True)
-            return handler._json({"error": f"not taken: {busy['why']}", "in_hand": busy}, 409)
-        noted = note_upload(repo, found)
-    handler._json(dict(found, ok=True, did="upload", noted=noted))
 
 
 RATIOS_EVERY = 60.0

@@ -383,7 +383,9 @@ def readme(contract: str = CONTRACT) -> dict:
         CHAIN_RUNS: ("one row a chain run from every source: what a run again on the same science reproduces to the "
                      "bit; `certified`, `refused` and `seed_ended` are the seed's verdict, the same on every chain of "
                      "the seed, and `held_back` and `held_by` the chain's own (false where the chain passed its own "
-                     "tests)"),
+                     "tests); from a run of build 1107 on its accepted moves by kind, its start counts and its "
+                     "largest piece, to N=65,536, and the `artifact` its readings name; from 1109 its seed's own "
+                     "probe values (`probes`) and its end graph's census (`census`)"),
         EXECUTIONS: "one row per way a run was made, by its key",
         TABLE: ("the calibration table every reading here was made on, gzipped byte for byte: a folder without a "
                 "table of its own installs it (calibration/suite.py)")},

@@ -5,8 +5,8 @@ import json
 CHAIN_COLUMNS = ("job_id", "campaign_id", "candidate_id", "n", "seed", "replicate", "sweeps_multiplier",
                  "execution_key", "start", "init", "ran", "ended_at_cap", "termination", "final_edges",
                  "peak_edges", "max_degree", "moves", "accepted_moves", "seconds", "work_parts")
-READING_COLUMNS = ("campaign_id", "candidate_id", "n", "seed", "analysis_version", "start", "d_s", "d_s_se", "d_v",
-                   "d_v_se", "d_b", "d_b_se", "d_w", "d_w_se", "half_volume_radius")
+READING_COLUMNS = ("campaign_id", "candidate_id", "n", "seed", "analysis_version", "input_artifact", "start", "d_s",
+                   "d_s_se", "d_v", "d_v_se", "d_b", "d_b_se", "d_w", "d_w_se", "half_volume_radius")
 RUNG_COLUMNS = ("campaign_id", "candidate_id", "n", "analysis_version", "start", "d_s", "d_s_se", "d_v", "d_v_se",
                 "d_b", "d_b_se", "d_w", "d_w_se", "mean_degree", "giant_fraction")
 

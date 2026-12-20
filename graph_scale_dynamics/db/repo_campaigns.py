@@ -583,28 +583,36 @@ class CampaignStore:
                 "auxiliary_compute_seconds": round(float(auxiliary_compute or 0), 1),
                 "candidates": candidates}
 
-    def queued_simulation_claimability(self, campaign_id: str) -> list[dict]:
+    def queued_simulation_claimability(self, campaign_id: str | None = None) -> list[dict]:
+        from graph_scale_dynamics.db.repo_jobs import SMALLER_SIZES_ENDED
         now = utc_now()
+        within = "" if campaign_id is None else "j.campaign_id=? AND "
         rows = self.conn.execute(
             "SELECT j.n,j.stage,cc.state,"
             "(j.next_attempt_utc IS NOT NULL AND j.next_attempt_utc>?) AS deferred,"
-            "(c.status='active') AS campaign_active,COUNT(*) AS c "
+            "(c.status='active') AS campaign_active,"
+            "(c.workers_target IS NOT DISTINCT FROM 0) AS no_workers,"
+            f"(NOT {SMALLER_SIZES_ENDED}) AS smaller_open,COUNT(*) AS c "
             "FROM jobs j JOIN campaigns c ON c.campaign_id=j.campaign_id "
             "JOIN campaign_candidates cc ON cc.campaign_id=j.campaign_id "
             "AND cc.candidate_id=j.candidate_id "
-            "WHERE j.campaign_id=? AND j.kind='simulate' AND j.status='queued' "
-            "GROUP BY j.n,j.stage,cc.state,deferred,campaign_active",
-            (now, str(campaign_id)),
+            f"WHERE {within}j.kind='simulate' AND j.status='queued' "
+            "GROUP BY j.n,j.stage,cc.state,deferred,campaign_active,no_workers,smaller_open",
+            (now,) if campaign_id is None else (now, str(campaign_id)),
         ).fetchall()
         out = []
         for row in rows:
             state = str(row["state"] or "")
             if not bool(row["campaign_active"]):
                 reason = "campaign_inactive"
+            elif bool(row["no_workers"]):
+                reason = "workers_target_zero"
             elif not candidate_may_run_job(state):
                 reason = "candidate_terminal"
             elif bool(row["deferred"]):
                 reason = "next_attempt_future"
+            elif bool(row["smaller_open"]):
+                reason = "smaller_size_open"
             else:
                 reason = "claimable"
             out.append({"n": int(row["n"]), "state": state, "stage": row["stage"],

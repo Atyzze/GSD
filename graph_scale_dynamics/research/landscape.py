@@ -16,6 +16,7 @@ NUMBERS = ("d_s", "d_V", "mean_degree")
 DIMENSIONS = ("d_s", "d_V")
 SHOWN = 60
 BROKEN, CHANGED, NOTHING, FEW = "broken", "changed", "nothing", "few"
+CHANCE = "chance"
 EXACT = 1e-9
 NOT_IN_THE_LATER = "not in the later dex"
 DIFFERENCE = ("laws_in", "laws_out", "deeper", "classes", "words", "numbers")
@@ -263,14 +264,6 @@ def fisher(k: int, n: int, other_k: int, other_n: int) -> float | None:
     return min(1.0, tail)
 
 
-def poisson_tail(k: int, expected: float) -> float:
-    if k <= 0:
-        return 1.0
-    if expected <= 0:
-        return 0.0
-    return max(0.0, 1.0 - sum(math.exp(-expected + i * math.log(expected) - math.lgamma(i + 1)) for i in range(k)))
-
-
 def at_most(k: int, n: int) -> float | None:
     if not n:
         return None
@@ -361,7 +354,7 @@ def combinations(before: dict[str, list[dict]], after: dict[str, list[dict]], n:
     first = {law for law in now if law not in both}
     return {"n": n, "before": {"laws": len(was), "kinds": len(set(was.values()))}, "after": {"laws": len(now), "kinds": len(set(now.values()))},
             "laws": len(both), "found": found, "expected": None if expected is None else round(expected, 2),
-            "p": None if expected is None else poisson_tail(found, expected),
+            "p": fisher(found, len(both), len(novel), len(twice)), "chance": {"laws": len(twice), "laws_found": len(novel)},
             "first": {"laws": len(first), "new_kinds": sum(1 for laws in fresh.values() if set(laws) <= first)},
             "fresh": [{"words": key, "laws": sorted(laws, key=lambda law: (law in first, law))[:SHOWN], "first": set(laws) <= first}
                       for key, laws in sorted(fresh.items(), key=lambda kv: (set(kv[1]) <= first, -len(kv[1]), kv[0]))][:SHOWN],
@@ -404,8 +397,12 @@ def verdict(made: dict) -> dict:
         why.insert(0, "new_words")
     if why:
         return {"state": CHANGED, "why": why}
-    read = (lead.get("words") or {}).get("laws") or 0
-    return {"state": NOTHING if read >= ENOUGH else FEW, "why": []}
+    words = lead.get("words") or {}
+    if (words.get("laws") or 0) < ENOUGH:
+        return {"state": FEW, "why": []}
+    if words.get("laws_moved") and ((words.get("chance") or {}).get("laws") or 0) < ENOUGH:
+        return {"state": FEW, "why": [CHANCE]}
+    return {"state": NOTHING, "why": []}
 
 
 def compared(before: dict, after: dict, before_runs: list[dict], after_runs: list[dict], *, rows_of=None, report=None) -> dict:
@@ -620,6 +617,10 @@ def headline(made: dict) -> str:
                     f"end as before; a change in {_percent(lead['at_most'])} of the laws or more would have shown.")
         return (f"Nothing changed beyond chance: {lead['laws_moved']} of {_count(lead['laws'], 'law')} read both ways at N={made['at']:,} moved, "
                 f"and new seeds alone move {lead['chance']['laws_moved']} of {lead['chance']['laws']:,}.")
+    if state == FEW and CHANCE in why:
+        return (f"Too early to say: {lead['laws_moved']} of {_count(lead['laws'], 'law')} read both ways at N={made['at']:,} moved, and "
+                f"new seeds were read twice for {_count(lead['chance']['laws'], 'law')} only, too few to say what chance alone moves "
+                f"(the answer needs at least {ENOUGH}).")
     if state == FEW:
         read = lead["laws"] if lead else 0
         return (f"Too early to say: {_count(read, 'law')} read both ways so far{f' at N={made["at"]:,}' if read else ''}, "
@@ -689,7 +690,7 @@ def said(made: dict) -> dict:
     return dict(made, headline=headline(made), lines=lines(made))
 
 
-__all__ = ["BROKEN", "CHANGED", "CONTRACT", "DIFFERENCE", "FEW", "NOTHING", "NOT_AT_REST", "NOT_IN_THE_LATER",
+__all__ = ["BROKEN", "CHANCE", "CHANGED", "CONTRACT", "DIFFERENCE", "FEW", "NOTHING", "NOT_AT_REST", "NOT_IN_THE_LATER",
            "bases_of", "chance_pairs", "combinations", "compared", "difference", "difference_said", "dimensions", "fisher", "headline",
-           "known_of", "lengths_of", "lines", "matched", "pair", "poisson_tail", "read", "readings_of", "said",
+           "known_of", "lengths_of", "lines", "matched", "pair", "read", "readings_of", "said",
            "verdict", "without_the_new", "words_seen", "zero_check"]

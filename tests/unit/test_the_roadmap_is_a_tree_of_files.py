@@ -21,7 +21,7 @@ def test_every_file_of_the_tree_says_at_its_top_whether_it_is_built():
 def test_every_area_is_listed_in_the_tree_s_own_page():
     index = (TREE / "README.md").read_text(encoding="utf-8")
     areas = sorted(p.name for p in TREE.iterdir() if p.is_dir())
-    assert areas == sorted(["cleaning", "dashboard", "far", "fleet", "instrument", "measurements", "science"])
+    assert areas == sorted(["cleaning", "dashboard", "far", "fleet", "instrument", "measurements", "pictures", "science"])
     for area in areas:
         assert f"`{area}/`" in index, area
 
