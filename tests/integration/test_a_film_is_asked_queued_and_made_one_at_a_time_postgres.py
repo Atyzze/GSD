@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
+
+ROOT = Path(__file__).resolve().parents[2]
+SURVEY = json.loads((ROOT / "graph_scale_dynamics/resources/configs/campaign_engine_survey.json").read_text())
+SPEC = {"dsl_version": 1, "init": "empty",
+        "dynamics": {"beta": 5.11008, "kind": "equilibrium", "locality": 0.813754, "sweeps": 30, "zero_temperature": True,
+                     "move_mix": {"add": 0.016128, "delete": 0.016128, "swap": 0.967744}},
+        "terms": [{"coeff": {"c0": 4.67761, "scale": "one"}, "op": "degree_anchor_abs", "params": {"k": 25}},
+                  {"coeff": {"c0": 0.353496, "scale": "one"}, "op": "degree_cube_sum", "params": {}}]}
+N, SEED, SWEEPS = 64, 5, 60
+
+
+def _ran():
+    from graph_scale_dynamics.dsl import dsl
+    from graph_scale_dynamics.engine import engine as E
+    from graph_scale_dynamics.research import film as F
+    out = E.run_simulation(dsl.normalize(json.loads(json.dumps(SPEC))), N, SEED, target_sweeps=SWEEPS, **F.work_of(N))
+    block = next(c for c in out["sampling_checkpoint"]["chains"] if c["start"] == "empty")
+    return np.array(block["edge_list"], dtype=np.int64).reshape(-1, 2)
+
+
+def _folder(dsn):
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.operations import study_design as SD
+    from graph_scale_dynamics.operations import study_map
+    from graph_scale_dynamics.research import film as F
+    init_db(dsn)
+    repo = Repo(dsn)
+    SD.start(repo, SD.design_for(ROOT, "177"), json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
+    campaign = sorted((str(c["campaign_id"]) for c in repo.all_campaigns()
+                       if c["spec"]["study_design"]["kind"] == "blind"), key=int)[0]
+    law = study_map._insert(repo, campaign, json.loads(json.dumps(SPEC)))
+    end = F.end_of(_ran(), N)
+    job = f"film-test-{law[:8]}"
+    chains = [{"start": "empty", "init": "empty", "termination": "certified", "seconds": 0.25, "accepted_moves": 100,
+               "final": {"edge_count": end["edges"], "peak_edge_count": end["edges"] + 2, "max_degree": end["max_degree"]},
+               "parts": {"moves": SWEEPS * N}},
+              {"start": "given", "init": "family_random_mean_degree_4.5", "termination": "certified", "seconds": 0.5,
+               "final": {"edge_count": 1, "peak_edge_count": 1, "max_degree": 1}, "parts": {"moves": SWEEPS * N}}]
+    repo.conn.execute("INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,replicate,sweeps_multiplier,execution_key,"
+                      "result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,0,1,'k','r',?,'2026-12-20T20:00:00Z')",
+                      (job, campaign, law, N, SEED, json.dumps(chains)))
+    return repo, campaign, law, job
+
+
+def _counts(repo):
+    return {table: int(repo.conn.execute(f"SELECT COUNT(*) AS c FROM {table}").fetchone()["c"])
+            for table in ("jobs", "seed_chains", "analysis_queue", "attempts")}
+
+
+def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_one_slot_at_a_time(isolated_postgres_schema, tmp_path,
+                                                                                             monkeypatch):
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    from graph_scale_dynamics.observability.log import Log
+    from graph_scale_dynamics.operations import films
+    from graph_scale_dynamics.research import film as F
+    from graph_scale_dynamics.services.executor import main as X
+    repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
+    try:
+        before = _counts(repo)
+        assert films.ask(repo, law=law, n=N, start="square")["refused"].startswith("no run of this law from the square start")
+        asked = films.ask(repo, law=law, n=N, start="empty", stages=10)
+        assert asked["asked"] and asked["status"] == films.SUBMITTED and asked["price"]["fits"]
+        assert asked["price"]["replay_seconds"] == 0.75, "the record's own chains that a replay runs: from empty and the random start"
+        assert asked["price"]["seconds"] is None and asked["price"]["rest"] is None, "no film made here yet: no time is said"
+        assert films.ask(repo, law=law, n=N, start="empty", stages=10)["asked"] is False, "asked once, queued once"
+
+        blobs = BlobStore(tmp_path / "blobs")
+        first = films.claim(repo, "executor-1-1")
+        assert first is not None and first["status"] == films.RUNNING
+        assert films.claim(repo, "executor-2-1") is None, "one film at a time"
+        films.give_back(repo, first["auxiliary_attempt_id"], "executor-1-1")
+
+        beats = []
+        monkeypatch.setattr(repo, "heartbeat", lambda owner, detail=None, **_kw: beats.append((owner, detail)) or True)
+        detail = {"slot": 3, "role": "simulation"}
+        assert X._film_once(repo, blobs, Log(tmp_path / "var", "executor-3-1"), "executor-3-1", detail)
+        made = films.films_of(repo, law)[0]
+        assert made["status"] == films.DONE and detail["tried"]["what"] == "a film: done", made.get("error")
+        assert blobs.exists(made["film"]["artifact"]) and blobs.stat(made["film"]["artifact"]).st_size > 0
+        kept = json.loads(blobs.get_bytes(made["json"]["artifact"]))
+        assert kept["end"]["edges"] == made["end"]["edges"] and kept["stages"] == made["stages"] == len(F.marks(SWEEPS, 10))
+        assert made["film"]["file"].endswith(f"_empty_N{N}_seed{SEED}.mp4") and set(made["seconds"]) == {"replay", "layout", "frames"}
+        assert beats and all(detail["role"] == "film" for _owner, detail in beats), "the slot says it works on a film"
+        assert _counts(repo) == before, "a film runs no job, writes no chain, reading or attempt: a study's tables stay as they were"
+        later = films.price(repo, films.record_of(repo, law, N, "empty"), stages=10)
+        assert later["rest"]["from"]["n"] == N and later["seconds"] is not None, "once one is made here, the next is timed from it"
+        assert films.ask(repo, law=law, n=N, start="empty", stages=10)["status"] == films.DONE
+    finally:
+        repo.close()
+
+
+def test_a_film_that_cannot_be_its_record_s_end_or_fit_the_room_is_refused_and_a_stopped_one_goes_back(
+        isolated_postgres_schema, tmp_path, monkeypatch):
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    from graph_scale_dynamics.operations import films
+    repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
+    try:
+        monkeypatch.setattr(films, "room_bytes", lambda _repo: 1024)
+        refused = films.ask(repo, law=law, n=N, start="empty", stages=10)
+        assert "the host's room is 0.0 GiB" in refused["refused"] and not films.films_of(repo)
+        monkeypatch.undo()
+
+        attempt = films.ask(repo, law=law, n=N, start="empty", stages=10)["attempt"]
+        blobs = BlobStore(tmp_path / "blobs")
+        row = films.claim(repo, "executor-4-1")
+        stopped = films.make(repo, blobs, "executor-4-1", row, stop_requested=lambda: True)
+        assert stopped == {"status": films.SUBMITTED, "given_back": True} and films.row_of(repo, attempt)["status"] == films.SUBMITTED
+        assert not list((tmp_path / "blobs").rglob("*.mp4")), "nothing of a stopped film is kept"
+
+        row = films.claim(repo, "executor-5-1", alive=lambda _pid: False)
+        assert row is not None
+        assert films.claim(repo, "executor-6-1", alive=lambda _pid: True) is None
+        assert films.recover(repo, alive=lambda _pid: False) == [attempt], "a film whose slot is gone goes back to the queue"
+
+        meta = json.loads(repo.conn.execute("SELECT metadata_json FROM auxiliary_attempts WHERE auxiliary_attempt_id=?",
+                                            (attempt,)).fetchone()["metadata_json"])
+        meta["record"]["final_edges"] += 1
+        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=? WHERE auxiliary_attempt_id=?", (json.dumps(meta), attempt))
+        row = films.claim(repo, "executor-7-1")
+        ended = films.make(repo, blobs, "executor-7-1", row)
+        assert ended["status"] == films.REFUSED and "not its record's end" in ended["error"]
+        assert films.row_of(repo, attempt)["status"] == films.REFUSED
+        assert films.ask(repo, law=law, n=N, start="empty", stages=10)["status"] == films.SUBMITTED, "a refused film may be asked again"
+    finally:
+        repo.close()

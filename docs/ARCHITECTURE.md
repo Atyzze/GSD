@@ -852,6 +852,30 @@ last stage, the other pieces packed on a ring and counted; `film.frames` moves t
 otherwise holds a stage and fades into the next. A law of degrees alone with swaps rewires itself almost wholly between stages (the first
 film kept 0% to 10% of its edges from one stage to the next), which is why the film says on each frame how much it kept.
 
+## Films as queued work (`operations/films.py`, 1117, `gsd-films-1`)
+
+A film is asked for one law, size, start and seed of the folder's own runs (`films.ask`); the record is the folder's chain row
+(`operations/rows.chain_runs`), the seed with the longest run there unless one is named. It is refused before anything runs where there
+is no such run, where `film.refusal` says the record cannot be filmed (moves not whole sweeps, ended at the cap), and where its price does
+not fit the host's room. **The price** (`films.price`): memory, the larger of the seed's own peak (its attempts' PSS, else USS, else RSS)
+and the layout's arrays, 89 bytes a pair of nodes (`LAYOUT_BYTES_PER_NODE_PAIR`, measured at 1117 by `tracemalloc` on `film.layouts` at
+512 to 2,048 nodes: eleven N by N arrays of eight bytes; 1.4 GiB at 4,096, 22 GiB at 16,384, 356 GiB at 65,536), plus every stage's
+edges held at once; the room is the host's ceiling as admission reads it (`memory.admission_headroom`, `ceiling_bytes`: its memory less
+its floor), and a refusal says the room it would need and the largest size of the ladder that fits. Time: the record's own seconds for
+the chains a replay runs (the chain from empty, the random start's and the asked one), and for the layout and the frames the folder's own
+largest film made so far, its seconds a stage scaled by the cube of the size (the layout's eigen-solve grows so: 8.8 s for two stages at
+1,024 here, 49 s at 2,048); before a film is made here no time is said. **The queue** is the tree's record of auxiliary work, the
+`auxiliary_attempts` table (`work_kind` `film`): asked is `submitted`, then `running`, then `done`, `refused` or `failed`; no schema
+change, and telemetry already lists a submitted or running row as active work. A film asked again is one row (`attempt_id`: law, start,
+size, seed); one refused or failed may be asked again. **The claim** (`films.claim`): a simulation slot of the executor takes a waiting
+film before a seed (`executor._film_once`), at most `AT_ONCE` (one, the operator's word of 2026-12-20 21:45) at a time, held by a
+transaction-scoped advisory lock so two slots cannot both pass the count; a running film whose slot's process is gone or that has said
+nothing for an hour goes back to the queue (`films.recover`). **The making** (`films.make`): `film.film` on the fleet's engine
+(`services/worker/engine_rs`, the same chain to the bit as the Python engine that made the record in the test), in the slot's own
+process, saying its phase and stage every 2 s (`films.tell`, in the row's metadata, and in the slot's heartbeat as role `film`), stopped
+at the fleet's stop and given back whole; the film and its JSON are committed to the blob store, their digests in the row, and no graph
+is written. A film runs no job and writes no chain, reading or attempt, so a study's tables and its reader are as they were.
+
 ## Slots standing free while seeds wait (`observability/fleet_stalls.py`, 1109, `gsd-fleet-stalls-3` from 1116)
 
 The operator heard the fan slow for 10 to 20 s at a time during 195 on 1108 and saw the CPU near 15%. From the bundle
