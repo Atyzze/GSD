@@ -156,7 +156,7 @@ function dexLaw(id) {
     const costsSaid = await tab.evaluate(() => ((document.getElementById('startCostsSaid') || {}).textContent || ''));
     expect(costs.heads.join(' ') === 'empty given fcc' && costs.old === 0 && costs.tables === 1,
       `1081: the sizes, every start and their seeds are one table, a column a start: ${JSON.stringify([costs.heads, costs.old, costs.tables])}`);
-    expect(costs.ran.text.includes('(3)') && costs.ran.text.includes('GiB') && costs.ran.title.startsWith('fcc at N=65,536: its chain’s time a seed'),
+    expect(costs.ran.text.includes('3 seeds') && costs.ran.text.includes('GiB') && costs.ran.title.startsWith('fcc at N=65,536: its chain’s time a seed'),
       `1081: a start's cell says its time a seed, its seeds and the memory it would hold: ${JSON.stringify(costs.ran)}`);
     expect(costs.ahead.text.startsWith('~') && costs.ahead.title.includes('does not fit the push’s room') && costs.random.title.includes('seed 3 of chosen starts: priced'),
       `1081: a size not run is priced, one that does not fit says so, a seed of chosen starts is checked against its price: ${JSON.stringify([costs.ahead, costs.random.title])}`);
@@ -174,10 +174,13 @@ function dexLaw(id) {
       shown: [...document.querySelectorAll('.two-chains [data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length,
       rows: [...document.querySelectorAll('.start-curves[data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length,
       kept: localStorage.getItem('gsd-law-starts-off'),
+      column: [...document.querySelectorAll('#sizeTable [data-start="given"]')].map((c) => getComputedStyle(c).display),
       key: (document.querySelector('.tc-key input[data-start-tick="given"]') || {}).checked,
       said: (document.getElementById('lawStarts') || {}).textContent || '' }));
     expect(off.shown === 0 && off.rows === 0 && off.key === false, `unticked in the key, the random start leaves the plots and the table: ${JSON.stringify(off)}`);
     expect(off.kept === '["given"]', `the choice is kept for the next visit: ${off.kept}`);
+    expect(off.column.length >= 3 && off.column.every((d) => d === 'table-cell'),
+      `1121: unticked in the key, a start leaves the plots and keeps its column in the size table: ${JSON.stringify(off.column)}`);
     expect(off.said.includes('hidden in the plots: random') && !off.said.includes('press'), `1092: the controls say what is hidden in the plots, which changes no press: ${off.said}`);
     await tab.click('.tc-key input[data-start-tick="given"]');
     expect(await tab.evaluate(() => localStorage.getItem('gsd-law-starts-off')) === '[]', 'ticked again, every start is drawn');

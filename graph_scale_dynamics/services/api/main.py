@@ -478,12 +478,14 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 return False
             return True
 
-        def _send_file(self, path: Path, content_type: str, code: int = 200) -> bool:
+        def _send_file(self, path: Path, content_type: str, code: int = 200, *, download: str | None = None) -> bool:
             try:
                 size = path.stat().st_size
                 self.send_response(code)
                 self.send_header("Content-Type", content_type)
                 self.send_header("Content-Length", str(size))
+                if download:
+                    self.send_header("Content-Disposition", f'attachment; filename="{download}"')
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 with path.open("rb") as handle:

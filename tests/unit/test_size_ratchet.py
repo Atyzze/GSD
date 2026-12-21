@@ -11,7 +11,7 @@ FILE_LIMIT_BYTES = 100 * 1024
 FUNCTION_LIMIT_LINES = 400
 
 SKIP_PARTS = frozenset({
-    ".git", "var", "instance", "build", "dist", "__pycache__",
+    ".git", "var", "instance", "video", "build", "dist", "__pycache__",
     ".pytest_cache", "gsd.egg-info", "node_modules",
     ".venv", "venv", ".env", "site-packages", "target", ".cargo", ".rustup",
     ".mypy_cache", ".ruff_cache", ".uv-cache",

@@ -77,17 +77,29 @@ def _run_simulation_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, det
     return True
 
 
-def _film_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: dict | None = None) -> bool:
+def _film_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: dict | None = None, *, video=None) -> bool:
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
     from graph_scale_dynamics.operations import films
     beat = dict(detail or {}, role="film", worked=True)
     made = films.one_if_asked(repo, blobs, owner, stop_requested=_STOP_REQUESTED.is_set, build=int(BUILD_NUMBER),
-                              heartbeat=lambda said: repo.heartbeat(owner, beat | said))
+                              heartbeat=lambda said: repo.heartbeat(owner, beat | said), video=video)
     if made is None:
         return False
     _tried(detail, f"a film: {made['status']}")
     log.write("film", attempt=str(made["attempt"]), status=str(made["status"]))
     return True
+
+
+def _films_kept(repo: Repo, blobs: BlobStore, log: Log, video) -> list[str]:
+    from graph_scale_dynamics.operations import films
+    try:
+        written = films.keep_every_film(repo, blobs, video)
+    except Exception as exc:  # noqa: BLE001
+        log.write("films_not_kept", error=f"{type(exc).__name__}: {exc}"[:300])
+        return []
+    if written:
+        log.write("films_kept", video=str(video), files=len(written))
+    return written
 
 
 def _probe_what_it_grew(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict) -> int:
@@ -144,6 +156,9 @@ def main(argv=None) -> int:
     log = Log(args.var, owner)
     log.write("start", slot=args.slot, total_slots=args.total_slots,
               max_analyzers=args.max_analyzers, analysis_version=ANALYSIS_VERSION)
+    from graph_scale_dynamics.operations import films
+    video = films.video_of(args.var)
+    _films_kept(repo, blobs, log, video)
 
     unseen = False
     try:
@@ -169,7 +184,7 @@ def main(argv=None) -> int:
                     if not did_work and int(snapshot.get("queued_simulations", 0)) > 0:
                         did_work = _run_simulation_once(repo, blobs, log, owner, detail)
                 elif role == "simulation":
-                    did_work = _film_once(repo, blobs, log, owner, detail) or _run_simulation_once(repo, blobs, log, owner, detail)
+                    did_work = _film_once(repo, blobs, log, owner, detail, video=video) or _run_simulation_once(repo, blobs, log, owner, detail)
                     if not did_work and int(snapshot.get("analysis_backlog", 0)) > 0:
                         did_work = _analysis_once(repo, blobs, log, owner)
 

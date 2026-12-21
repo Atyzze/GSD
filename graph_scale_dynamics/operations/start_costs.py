@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import math
 
-CONTRACT = "gsd-start-costs-3"
+CONTRACT = "gsd-start-costs-4"
 EMPTY = "empty"
 TIME_LEAST, TIME_MOST = 1.0, 3.0
 EDGES_LEAST, EDGES_MOST = 1.0, 1.0
@@ -20,7 +20,9 @@ SAID = ("each start's own cost, read from its chains: every chain records its ow
         "so it is fitted once a law, over its seeds from N=1,024, as a base and a price an edge held (the most bytes "
         "the system saw a seed hold against the edges of all its chains together); a start alone at a size is that "
         "fit at the edges of its chain and the chain from empty, a tenth more kept in hand, and its reach the largest "
-        "size that fits the push's room. A seed of chosen starts, when one has run, is set beside what was priced")
+        "size that fits the push's room. A seed of chosen starts, when one has run, is set beside what was priced. "
+        "A size's seeds are every seed whose chains were kept there, one a seed whatever starts it ran: those of every "
+        "start and those of chosen starts, so the count a start's cell gives is never more than its size's")
 
 
 TREND_SAID = ("each start's time a seed over N: a straight line through the logarithms of its median seconds at the sizes "
@@ -214,7 +216,7 @@ def asks(fit: dict | None, edges: float | None) -> int | None:
 def reading(repo, law: str, *, room_bytes: int | None, ladder) -> dict:
     seeds = seeds_of(repo, law)
     if not seeds:
-        return {"contract": CONTRACT, "said": SAID, "starts": [], "fit": None}
+        return {"contract": CONTRACT, "said": SAID, "starts": [], "rungs": [], "fit": None}
     starts = by_start(seeds)
     fit = memory_fit([seed for seed in seeds if not seed["partial"]])
     empty_edges = {n: _median(held["edges"]) for n, held in (starts.get(EMPTY) or {}).items() if held["edges"]}
@@ -255,9 +257,18 @@ def reading(repo, law: str, *, room_bytes: int | None, ladder) -> dict:
                     "reach_alone": reach, "checked": checked})
     order = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
     out.sort(key=lambda row: (order.index(row["start"]) if row["start"] in order else len(order), row["start"]))
-    return {"contract": CONTRACT, "said": SAID, "starts": out, "fit": fit, "room_bytes": room_bytes,
+    return {"contract": CONTRACT, "said": SAID, "starts": out, "rungs": rungs(seeds), "fit": fit, "room_bytes": room_bytes,
             "trend_said": TREND_SAID}
 
 
+def rungs(seeds: list[dict]) -> list[dict]:
+    out: dict[int, dict] = {}
+    for seed in seeds:
+        held = out.setdefault(int(seed["n"]), {"n": int(seed["n"]), "seeds": 0, "of_every_start": 0, "of_chosen_starts": 0})
+        held["seeds"] += 1
+        held["of_chosen_starts" if seed["partial"] else "of_every_start"] += 1
+    return [out[n] for n in sorted(out)]
+
+
 __all__ = ["CONTRACT", "MEMORY_SAFETY", "SAID", "TREND_SAID", "along", "asks", "by_start", "memory_fit", "one_a_seed",
-           "reading", "seeds_of", "trend", "whole_seconds"]
+           "reading", "rungs", "seeds_of", "trend", "whole_seconds"]

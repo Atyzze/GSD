@@ -1,4 +1,4 @@
-# Where we are, at build 1120
+# Where we are, at build 1121
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -67,12 +67,16 @@ leads and never leaves a slot idle: seeds at or below it first, then everything 
 queued work: asked for a law, size, start and seed of your folder's runs, priced from that seed's record (about 1.4 GiB at 4,096, 22 GiB at 16,384;
 65,536 does not fit your host), made by one slot at a time beside the study, the film kept and no graph. **1118** puts a button (▸) beside each
 start's "+" on the law page, and lists the law's films under the table, each playing there once made. **1119** shows each film being made on the
-home page's "Now researching", with a bar and its time left, and the newest films. Each build comes as its archive and a pull request. **Study 195** goes on: the 754 members of dex 194 on their record's seeds, all eight starts, to 65,536.
+home page's "Now researching", with a bar and its time left, and the newest films. **1120** gave a slot to the films and the seeds you pressed for
+when the fleet's mode had nothing. **1121** sets the law page right on your word of 13:13: the empty column is back in the size table (unticking a
+start in the plots hid its column too), each start's cell counts its seeds in words and the seeds column counts every seed of its size once; a film
+is a download kept in your folder's `video/` as `<law id>_N<n>_<start>_seed<seed>.mp4`, and once one is made its button is ⤓, which asks first
+whether to download it or make a new one of another seed. Each build comes as its archive and a pull request. **Study 195** goes on: the 754 members of dex 194 on their record's seeds, all eight starts, to 65,536.
 
 ## The decision in front of you
 
-**Put 1120 over 195's folder** (stop it, unpack over it, start it again with the same command): the films and the seeds you pressed for start at
-once (1120 mends why they waited). **195 has ended**: its reader calls one law still going, parked at 64 for making no work; counted as ended,
+**Put 1121 over 195's folder** (stop it, unpack over it, start it again with the same command): the films made so far land in `video/`, and the
+law page shows every start's column. **195 has ended**: its reader calls one law still going, parked at 64 for making no work; counted as ended,
 every bar holds. Say whether it counts as ended (the reader is held by the science freeze); then the reading is committed. Then: which group comes after 195 (advised: the known answers of sparse spaces, then the paper), whether directed
 graphs stay, and which parked ideas close (`docs/ROADMAP.md`, "Questions for the operator").
 

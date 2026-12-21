@@ -1,4 +1,4 @@
-# The next build is 1121
+# The next build is 1122
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -14,7 +14,15 @@ Relational Reality line are in `docs/origins/`). Read a bundle by `tools/study_1
 ("Reading a study's bundle" below): a progress reading until every member is read at 65,536 or has ended, then T1 to T8 judged on the criterion
 committed at 1107, and nothing else. Who left the dex and what moved: the compare page, or `tools/landscape.py` on dex 194 and the dex sent.
 
-## 1121: on the operator's word; the series of the film is made (1116 to 1119) and mended (1120)
+## 1122: on the operator's word; the series of the film is made (1116 to 1119), mended (1120) and its law page set right (1121)
+
+**1121 set the law page right** (their word of 2026-12-21 13:13, with the page on 1120): the empty start's column was gone from the size table
+because the operator had unticked it in the plots and the style rule that hides an unticked start hid its column too (`.starts-off-<start>`, from
+987); it now leaves the plots alone. Each start's cell counts its seeds in words ("3 seeds", not "(3)"); the seeds column counts every seed kept
+at the size once, those of chosen starts with those of every start (`start_costs.rungs`, `gsd-start-costs-4`). A film is a download, no longer
+played on the page: kept in the folder's `video/` as `<law id>_N<n>_<start>_seed<seed>.mp4` (`films.video_name`, `films.keep_every_film` for
+those made before), and once one is made at a cell its button is ⤓, which first asks whether to download it or make a new one of another seed
+(`films.offers`, `gsd-films-2`: `made`, `making`, `seeds`).
 
 **1120 mended what did not start** (their word of 2026-12-21 11:30: "first lets make sure the existing functionality works as expected"): with the
 fleet's mode on a campaign that held nothing, the split of the slots counted no work, so two films and three pressed seeds waited with every slot
@@ -32,7 +40,7 @@ questions of this series: **one film is made at a time**, beside the study's own
 refuses or queues it in `auxiliary_attempts` (`work_kind` `film`) with its price; a simulation slot makes it (`executor._film_once`); `films.films_of`
 lists a law's films with their state, progress, digests and file name; `films.shown` is the row as a page shows it. **1118 put the button on the
 law page** (`films.offers` in its payload, `{do: 'film'}` through `focus.act`, `GET /api/focus/film` serving a made film from the blob store, the
-films listed under the size table and played there). **1119 put the films on the home page**: "Now researching" shows each film being made as
+films listed under the size table and played there; from 1121 a download, kept in `video/`). **1119 put the films on the home page**: "Now researching" shows each film being made as
 its own group with a bar and its time left, and the newest films (`films.now` in the overview's `films`). The series the operator asked for at
 14:41 is made; what comes next is theirs to choose (below, and `docs/ROADMAP.md`, "Questions for the operator").
 

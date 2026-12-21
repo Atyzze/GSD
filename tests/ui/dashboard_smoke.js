@@ -3305,7 +3305,7 @@ check('a paused fleet empties NOW RESEARCHING at once, pointer or no pointer', (
 check('1119: each film being made is its own group in NOW RESEARCHING, with a bar and its time left, and the newest films after it', () => {
   const root = getElementById('live');
   const law = 'f'.repeat(64);
-  sandbox.GSD_APP.renderLive({ paused: false, active: [], compute_utilization: {}, films: { contract: 'gsd-films-1', at_once: 1,
+  sandbox.GSD_APP.renderLive({ paused: false, active: [], compute_utilization: {}, films: { contract: 'gsd-films-2', at_once: 1,
     making: [{ attempt: 'film-ffff-square-n4096-s3', status: 'running', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'square', n: 4096, seed: 3,
       left: { phase: 'layout', done: 40, of: 150, share: 0.6, left_seconds: 754, said: 'layout: 40 of 150, about 554 s of it left' } },
     { attempt: 'film-ffff-given-n1024-s2', status: 'submitted', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'given', n: 1024, seed: 2, left: null }],
