@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1119
+# Handoff: the state of GSD at build 1120
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
@@ -10,8 +10,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
   is a few weighted terms of a graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and
   read by four probes. The operator's own words for now (2026-12-16 10:36): "to optimally classify/index/identify all the observed behavior and to see if we can
   find anything reliable to help predict higher N behavior faster/earlier ... or instead simply arrive at a complete description/list of all observed behavior".
-- **What runs: study 195**, on the host since 2026-12-19 at 19:32 their time, on 1115 since 2026-12-20 at 20:37 (their restart of 19:37Z): the 754 members of
-  dex 194 run again on their record's seeds, all eight starts, to 65,536; its 306 archived laws held at import; no blind draw, no gate, no skip rule. Its design,
+- **What ran: study 195**, on the host from 2026-12-19 at 19:32 their time to its last run's end on 2026-12-21 at 00:16Z, its folder on 1119 since 10:16Z
+  and kept up for films and pressed seeds: the 754 members of dex 194 run again on their record's seeds, all eight starts, to 65,536; its 306 archived laws held at import; no blind draw, no gate, no skip rule. Its design,
   criterion and law list: `study_195_design.json`, `study_195_criterion.json`, `study_195_laws.json`; its reader `tools/study_195_reading.py`, bars T1 to T8
   said by their names (`docs/agent/NEXT_BUILD.md`, "Study 195").
 - **Where 195 stood at its bundle of 2026-12-20 20:49** (a progress reading, on 1115, read at 1116): 346 of 754 members read at 65,536 (the bar is 619) and
@@ -35,6 +35,13 @@ page**: where the two disagree the data wins, and the page is mended in the same
   served from the blob store by `GET /api/focus/film`.
 - **1119 puts the films on the home page**: "Now researching" shows each film being made as its own group, with a bar and its time left at
   its own pace, and the newest films. **The series of the film the operator asked for at 14:41 is made** (1115 to 1119).
+- **1120 mends what did not start** (their word of 2026-12-21 11:30, with 195's bundle of 11:26 on 1119): two films and three seeds pressed for in
+  campaign 5 waited with all 16 slots resting, the fleet's mode the blind ladder on campaign 1 alone (from 06:46:58Z, 195's dex having no work left)
+  and the split of the slots counting the mode's campaigns only. The split now counts the pressed seeds beside the mode and the films
+  (`repo.work_beside_the_mode`).
+- **Study 195 has ended**: every one of its 754 members ended in campaign 4. Its reader still calls one law going (679b013f2996, parked at 64 for
+  making no work, its decision a hold); counted as ended, every bar holds on the bundle of 2026-12-21 11:26 (T1 to T8; 654 read at 65,536, 404
+  from all eight starts; 100 ended below it). The readers are held by the science freeze: the change waits for their word.
 - **The builds of this session** (each in its notes): 1107 every chain counts its own start's edges; 1108 their first reader, in shadow; 1109 each seed's
   probe values and census on the dex's rows, the host's clock on every name, bars by name, the stall record, a Dex page that uploads nothing; 1110 what a
   bundle catches in flight set apart, the floor read as a run could ask it, the richer words in shadow; 1111 those words beside each class in the dex
@@ -55,10 +62,10 @@ page**: where the two disagree the data wins, and the page is mended in the same
   page, then the home page's "Now researching" showing the films being made. The first film (law C9 334e~03cad673~cdca from empty at
   1,024, made at 1112 outside the tree) matched its record's end and showed that a law of degrees alone rewires itself between stages
   (`docs/roadmap/pictures/the_film_of_a_run.md`).
-- **What waits on the operator**: to put 1119 over 195's folder when they choose (stop it, unpack over it, start it again with the same command; no
-  schema change; it holds 1116 to 1118; the restart's dip, 17 s at the last one): it frees the slots the dex's open size held and gives each law's page
-  its film button; to merge the pull requests; then a bundle, whose `tools/fleet_reading.py` should show no stretch of free slots but the restarts.
-  Which group of the roadmap comes after 195, whether directed graphs stay, and the parked ideas (`docs/ROADMAP.md`, "Questions for the operator").
+- **What waits on the operator**: to put 1120 over 195's folder (stop it, unpack over it, start it again with the same command; no schema change):
+  the films and the seeds pressed for start at once; to merge the pull requests (#122 to #125 hold 1116 to 1119, 1120's follows); to say whether
+  a law parked for making no work counts as ended in 195's reader, which reads 195 whole and commits it with the landscape against dex 194. Which group of the roadmap comes after
+  195, whether directed graphs stay, and the parked ideas (`docs/ROADMAP.md`, "Questions for the operator").
 - **Study 194** ended on 2026-12-18 at about 23:20Z and was read whole at 1099 (`graph_scale_dynamics/resources/readings/study_194_reading.json`).
 - **What a chain records from 1107** (`observability/course.py`, `gsd-course-2`; 1107's notes): after each chunk and at the end, to N=65,536, every
   start's graph is read in the worker: how many of the start's own edges it still holds (`kept`), the nodes its lost and its new edges touch, the

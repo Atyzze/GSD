@@ -1,4 +1,4 @@
-# The next build is 1120
+# The next build is 1121
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -14,7 +14,16 @@ Relational Reality line are in `docs/origins/`). Read a bundle by `tools/study_1
 ("Reading a study's bundle" below): a progress reading until every member is read at 65,536 or has ended, then T1 to T8 judged on the criterion
 committed at 1107, and nothing else. Who left the dex and what moved: the compare page, or `tools/landscape.py` on dex 194 and the dex sent.
 
-## 1120: on the operator's word; the series of the film is made (1116 to 1119)
+## 1121: on the operator's word; the series of the film is made (1116 to 1119) and mended (1120)
+
+**1120 mended what did not start** (their word of 2026-12-21 11:30: "first lets make sure the existing functionality works as expected"): with the
+fleet's mode on a campaign that held nothing, the split of the slots counted no work, so two films and three pressed seeds waited with every slot
+resting; the split now counts the pressed seeds beside the mode and the films (`repo.work_beside_the_mode`). **195 has ended**, but its reader
+calls one law still going (679b013f2996, parked at 64 for making no work, its decision a hold); with that law counted as ended every bar holds on
+its bundle of 2026-12-21 11:26 (1120's notes). The readers are held by the science freeze, so the change waits for their word (`docs/ROADMAP.md`,
+"Questions for the operator"); on it, the next build applies it to `tools/study_194_reading.py` and `tools/study_195_reading.py`
+(`has_ended`: the decision's action stop or done, or a terminal state), writes the freeze, and commits the reading
+(`graph_scale_dynamics/resources/readings/study_195_reading.json`, as 194's at 1099) with the landscape against dex 194.
 
 **1116 mended the free slots first** (their word of 2026-12-20 21:45, "agree with all recommendations, start building please"): the dex's open
 size leads its claims and never bars an idle worker (`worker.offers`, `work_groups.above_the_open_size`; its notes). The same word settled the two
@@ -50,8 +59,8 @@ far as the hardware currently allows)".
    (`films.left_of`: the phase's own seconds a stage, then the later phases priced from the folder's own largest film), the newest films
    after it, each linking to its law's page.
 
-**Next, each on their word** (none is begun without it): 195's final reading when its last member ends (group A, item 1, first whatever else
-is chosen); one film of all eight starts side by side; films at the largest N the host allows (a compiled layout past about 16,384 nodes;
+**Next, each on their word** (none is begun without it): 195's final reading committed with the landscape against dex 194 (group A, item 1,
+first whatever else is chosen); one film of all eight starts side by side; films at the largest N the host allows (a compiled layout past about 16,384 nodes;
 today's layout holds N by N arrays, 0.13 GB each at 4,096, 2.1 GB at 16,384, 34 GB at 65,536); a film asked when the fleet has no other
 work (an executor runs only while a campaign is active or probes are owed); the known answers of sparse spaces (group C, advised next after
 the pictures). Every film is checked against 195's criterion: a film runs no job and writes no chain, reading or attempt.

@@ -24,6 +24,10 @@ Only what nobody but the operator can say, in plain words; a question leaves whe
 standing decisions". **Before a question is asked** it is looked up there, in `docs/agent/HANDOFF.md`, "Settled", and in the last design that met it (1097 asked
 one settled since 170). Those asked before 1098, with their defaults, which stand: `docs/agent/past/ROADMAP_BEFORE_1098.md`.
 
+* **Does a law parked because it made no work count as ended in 195's reader?** (asked at 1120.) Law 679b013f2996 was parked at 64, its seeds
+  there all run and nothing in flight, its last decision a hold; the readers count a law as ended only by a decision to stop or finish it, so 195
+  reads "1 still going" and is never judged. Advised: yes (a law ends where its decision stopped or finished it or its state is terminal): every
+  bar then holds, and the reading is committed with the landscape against dex 194. The readers are held by the science freeze, so it is their word.
 * **Which group comes after 195** (asked at 1112)? The pictures come first, on their word of 14:41; after them, advised: the fewest edges a
   space needs (known answers, no study), then the paper.
 * **Directed graphs: keep, park, or drop?** They had them next after 195 (2026-12-17 11:16, "thats for later" at 13:10) and are now of two
@@ -54,7 +58,8 @@ their word ("Questions for the operator").
 **A. Finishing study 195**, before anything else:
 
 1. **195's final reading**: once every member is read at 65,536 or has ended, T1 to T8 judged on the criterion committed at 1107, and nothing
-   else (`tools/study_195_reading.py`); the landscape against dex 194 (`tools/landscape.py`, the compare page).
+   else (`tools/study_195_reading.py`); the landscape against dex 194 (`tools/landscape.py`, the compare page). Read at 1120 on the bundle of
+   2026-12-21 11:26: every member ended; with a law parked for making no work counted as ended every bar holds; on their word (below).
 2. **The claims that stop while seeds wait**: named by 195's bundle of 2026-12-20 20:49 (the dex's open size barred every claim above it
    while one law ran late seeds below it) and mended at **1116** (the open size leads, never bars). What is left: the next bundle after 1116
    is applied should show no stretch of free slots but the restarts (`tools/fleet_reading.py`, "every claimable seed above the size the dex

@@ -192,3 +192,51 @@ def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_plays_it_from_the_bl
         assert home["making"] == [] and [f["attempt"] for f in home["newest"]] == [said["attempt"]], "the home page's newest films"
     finally:
         repo.close()
+
+
+def test_a_pressed_seed_and_a_film_get_slots_when_the_fleet_s_mode_offers_only_an_empty_campaign(isolated_postgres_schema,
+                                                                                                   tmp_path):
+    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
+    from graph_scale_dynamics.operations import films, modes
+    from graph_scale_dynamics.scheduling import pressed
+    from graph_scale_dynamics.services.executor import main as X
+    from graph_scale_dynamics.services.worker import main as W
+    repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
+    try:
+        repo.conn.execute("UPDATE jobs SET status='done' WHERE status IN ('queued','leased')")
+        repo.conn.execute("DELETE FROM analysis_queue")
+        empty = sorted(str(c["campaign_id"]) for c in repo.all_campaigns() if str(c["campaign_id"]) != campaign)[0]
+        repo.set_flag(modes.FLAG, json.dumps({"mode": modes.BLIND, "campaigns": [empty], "laws": [],
+                                              "why": "no law is pushed and no zone has work"}))
+
+        def slots():
+            repo._next_scheduler_publish_at = 0.0
+            repo.refresh_scheduler_state(analysis_version=ANALYSIS_VERSION, total_slots=16, max_analyzers=4)
+            snapshot = repo.scheduler_snapshot()
+            return snapshot, [X._role(snapshot, slot) for slot in range(16)]
+
+        snapshot, roles = slots()
+        assert snapshot["simulation_slots"] == 0 and set(roles) == {None}, "nothing asked: every slot rests"
+
+        asked = films.ask(repo, law=law, n=N, start="empty", stages=10)
+        assert asked["asked"]
+        snapshot, roles = slots()
+        assert snapshot["simulation_slots"] > 0 and "simulation" in roles, (
+            "a film asked while the mode offers only an empty campaign is work for a slot (195, 2026-12-21: two films "
+            "asked at 10:24Z waited with all 16 slots resting, the mode the blind ladder on campaign 1 alone)")
+        repo.conn.execute("UPDATE auxiliary_attempts SET status='done' WHERE auxiliary_attempt_id=?", (asked["attempt"],))
+        snapshot, roles = slots()
+        assert snapshot["simulation_slots"] == 0
+
+        repo.insert_job(job_id="pressed-64", campaign_id=campaign, candidate_id=law, kind="simulate", stage="base", n=N,
+                        seed=18, spec={}, priority=0, requested_by=pressed.BY + "; chosen starts: random")
+        repo.conn.execute("UPDATE jobs SET created_utc='2026-12-21T10:24:12Z' WHERE job_id='pressed-64'")
+        snapshot, roles = slots()
+        assert snapshot["simulation_slots"] > 0 and snapshot["queued_simulations"] == 1, (
+            "a seed pressed for in a campaign the mode does not offer is work for a slot: it runs before any other, whatever mode")
+        taken = W.claim_simulation_for_owner(repo, "executor-0-1", {})
+        assert taken is not None and taken["job_id"] == "pressed-64"
+        snapshot, roles = slots()
+        assert snapshot["leased_simulations"] == 1 and snapshot["simulation_slots"] > 0, "a pressed seed running keeps its slot"
+    finally:
+        repo.close()

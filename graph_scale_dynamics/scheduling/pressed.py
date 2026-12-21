@@ -92,6 +92,14 @@ def claim(repo, owner: str, take, admitted) -> dict | None:
     return None
 
 
+def beside(repo, campaigns: tuple[str, ...] | None) -> dict:
+    if campaigns is None or getattr(repo, "conn", None) is None:
+        return {"queued": 0, "leased": 0}
+    offered = {str(campaign) for campaign in campaigns}
+    return {"queued": sum(1 for row in waiting(repo) if str(row["campaign_id"]) not in offered),
+            "leased": sum(1 for row in running(repo) if is_pressed(row) and str(row["campaign_id"]) not in offered)}
+
+
 def first_pushed(repo) -> tuple[str | None, str | None]:
     from graph_scale_dynamics.operations import modes
     order = modes.pushing(repo)
@@ -168,7 +176,7 @@ def blocked_by_the_push(repo) -> dict | None:
     return {"campaign": campaign, "law": law, "running": len(now)}
 
 
-__all__ = ["BY", "CONTRACT", "MARK", "MAY_PAUSE", "SAID", "WAIT_SECONDS", "YIELD_REASON", "blocked_by_the_push", "claim",
+__all__ = ["BY", "CONTRACT", "MARK", "MAY_PAUSE", "SAID", "WAIT_SECONDS", "YIELD_REASON", "beside", "blocked_by_the_push", "claim",
            "first_pushed", "free_workers", "is_pressed", "makes_room", "one_unit", "pushed_waiting", "room_reason",
            "running",
            "waiting"]
