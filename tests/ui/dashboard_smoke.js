@@ -3305,17 +3305,19 @@ check('a paused fleet empties NOW RESEARCHING at once, pointer or no pointer', (
 check('1119: each film being made is its own group in NOW RESEARCHING, with a bar and its time left, and the newest films after it', () => {
   const root = getElementById('live');
   const law = 'f'.repeat(64);
-  sandbox.GSD_APP.renderLive({ paused: false, active: [], compute_utilization: {}, films: { contract: 'gsd-films-2', at_once: 1,
+  sandbox.GSD_APP.renderLive({ paused: false, active: [], compute_utilization: {}, films: { contract: 'gsd-films-3', left_seconds: 815,
+    history: [{ build: 1122, n: 1024, films: 3, seconds: 41, seconds_total: 125, replay_seconds: 2, layout_seconds: 24, frames_seconds: 15, bytes: 3260000, bytes_total: 9800000, frames: 1282 }],
     making: [{ attempt: 'film-ffff-square-n4096-s3', status: 'running', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'square', n: 4096, seed: 3,
       left: { phase: 'layout', done: 40, of: 150, share: 0.6, left_seconds: 754, said: 'layout: 40 of 150, about 554 s of it left' } },
-    { attempt: 'film-ffff-given-n1024-s2', status: 'submitted', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'given', n: 1024, seed: 2, left: null }],
+    { attempt: 'film-ffff-given-n1024-s2', status: 'submitted', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'given', n: 1024, seed: 2, left: null,
+      waits: { starts_in_seconds: 754, left_seconds: 815, said: 'waits for a free slot' }, expected: { total: 61, bytes: 3300000, timed_by: { build: 1122, films: 3 } } }],
     newest: [{ attempt: 'film-ffff-empty-n1024-s1', status: 'done', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'empty', n: 1024, seed: 1,
       finished_utc: '2026-12-20T22:00:00Z' }] } });
   const html = root.innerHTML;
   const films = (html.match(/class="live-film"/g) || []).length;
   if (films !== 2 || !/live-group-film/.test(html)) throw new Error(`each film being made is not its own group: ${html}`);
   if (!/width:60%/.test(html) || !/12:34 left|12m 34s left|left<\/span>/.test(html) || !/layout: 40 of 150/.test(html)) throw new Error(`a film being made has no bar or no time left: ${html}`);
-  if (!/queued: one film is made at a time/.test(html) || !/from random · N=1,024/.test(html)) throw new Error(`a queued film is not said as queued, by its start's name: ${html}`);
+  if (!/ready in 13m35.0s/.test(html) || !/queued: waits for a free slot/.test(html) || !/2 films, all ready in about 13m35.0s/.test(html) || !/what a film takes here: N=1,024 41.0s, 3.3 MB/.test(html) || !/from random · N=1,024/.test(html)) throw new Error(`a queued film is not said as queued, by its start's name: ${html}`);
   if (!/the newest films: .*C7 ffff~ffffffff~ffff from empty N=1,024/.test(html)) throw new Error(`the newest films are not listed: ${html}`);
   if (!/nothing is running|no chain and no probe/.test(html)) throw new Error('with no seed running the empty line still stands beside the films');
   sandbox.GSD_APP.renderLive({ paused: false, active: [], compute_utilization: {}, films: { making: [], newest: [] } });
@@ -3711,6 +3713,12 @@ check('a searched code finds its one law: C1-G917, G-917 and G917 alike', () => 
   }
   query.value = '';
 });
+check('1122: the Explorer opens on every campaign, one of them a choice', () => {
+  const scope = /<select id="explorerScope">([\s\S]*?)<\/select>/.exec(fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8'))[1];
+  const options = [...scope.matchAll(/<option value="([^"]*)"([^>]*)>/g)].map((m) => `${m[1]}${/\bselected\b/.test(m[2]) ? ' selected' : ''}`);
+  if (options.join('|') !== 'study selected|') throw new Error(`the first choice is not every campaign: ${options.join('|')}`);
+});
+
 check('the Explorer across the study finds a code in its own campaign and links it there', () => {
   sandbox.GSD_APP.campaign = '1';
   sandbox.GSD_APP.landscape = null;

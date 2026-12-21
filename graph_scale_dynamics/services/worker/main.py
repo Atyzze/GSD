@@ -1015,16 +1015,22 @@ def in_mode(offered: list, allowed: tuple[str, ...]) -> list:
             for campaigns, under, bounds in offered]
 
 
-def claim_simulation_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
-    from graph_scale_dynamics.operations import modes
+def claim_pressed_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
     from graph_scale_dynamics.scheduling import pressed
+    job = None if getattr(repo, "conn", None) is None else pressed.claim(
+        repo, owner, lambda jid: repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, job_id=jid),
+        lambda job: _admitted(repo, owner, job, None))
+    if job is not None and why is not None:
+        why["claim"] = "a pressed seed"
+    return job
+
+
+def claim_simulation_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
+    from graph_scale_dynamics.operations import films, modes
     said = why if why is not None else {}
-    if getattr(repo, "conn", None) is not None:
-        job = pressed.claim(repo, owner, lambda jid: repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS,
-                                                                    job_id=jid), lambda job: _admitted(repo, owner, job, None))
-        if job is not None:
-            said["claim"] = "a pressed seed"
-            return job
+    job = claim_pressed_for_owner(repo, owner, said)
+    if job is not None:
+        return job
     mode = modes.here(repo)
     allowed = None if mode is None else tuple(str(c) for c in mode["campaigns"])
     if allowed is not None:
@@ -1045,6 +1051,12 @@ def claim_simulation_for_owner(repo: Repo, owner: str, why: dict | None = None) 
         allocation = [row for row in allocation if str(row["campaign_id"]) in allowed]
         if not allocation:
             said["claim"] = f"nothing: no active campaign in {modes.NAMES[mode['mode']]}"
+            return None
+    if allocation and films.waiting(repo):
+        blind = modes.drawn_blind(repo)
+        allocation = [row for row in allocation if str(row["campaign_id"]) not in blind]
+        if not allocation:
+            said["claim"] = "nothing: the blind draw waits until no film does"
             return None
     offered_in_order = offers(allocation, work_groups.shares(repo), work_groups.verifying(repo))
     if allowed is not None:

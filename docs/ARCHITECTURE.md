@@ -837,53 +837,68 @@ operator's words in the order collapses, frozen (only where the damage took some
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
 
-## The film of a run (`research/film.py`, 1115, `gsd-film-1`)
+## The film of a run (`research/film.py`, 1115, `gsd-film-2` from 1122)
 
 No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
-it goes. `film.replay` calls the engine's `run_simulation` stage by stage, resuming each from the last checkpoint, and builds the chain's
+it goes. `film.Chain` holds one chain between its stages: `to(sweeps)` calls the engine's `run_simulation` from the last checkpoint; it builds the chain's
 start with the one-shot loop's own helpers (`given_start_of_the_chunk`, `starts_of_the_chunk`) from the family its record names (the
 record's `init` without `family_`); each chain draws from its own stream, so the others need not run. Checked at 1115 on law
 C9 334e~03cad673~cdca at N=1,024 on seed 15, 7,680 sweeps: the chains from empty, from the random start and from the square lattice ended
 with 1,029, 1,031 and 1,028 edges, their records' counts. `film.film` refuses a film whose last stage is not its record's end
 (`film.differs`: edges, largest degree, pieces by size), a record whose moves are not whole sweeps, and a record that ended at the
 mean-degree cap (the film does not pass the cap). `film.layouts` lays out the largest piece of each stage by classical MDS and 40 steps
-of stress majorisation on its graph distances (12 steps from the last positions where at least half the edges are kept), turned onto the
+of stress majorisation on its graph distances (from 1122 the two largest directions alone are sought, by Lanczos, and the
+majorisation works 256 rows at a time: a stage at 4,096 nodes takes 9 s on one core where it took 34 s, its dots the same to 1 part in 10^12; 12 steps from the last positions where at least half the edges are kept), turned onto the
 last stage, the other pieces packed on a ring and counted; `film.frames` moves the dots between stages that keep half their edges and
 otherwise holds a stage and fades into the next. A law of degrees alone with swaps rewires itself almost wholly between stages (the first
 film kept 0% to 10% of its edges from one stage to the next), which is why the film says on each frame how much it kept.
 
-## Films as queued work (`operations/films.py`, 1117, `gsd-films-2` from 1121)
+**After the run's end** (`film.carried_on`, 1122, the operator's word of 2026-12-21 16:55): where the edges changed over the last doubling of the
+sweeps by more than twice the square root of their number (`still_changing`), the same chain runs on by the same engine and random numbers, in the
+same spacing, until no edge is left (`empty`), until a doubling changes no more than that noise (`settled`), or to eight times the run's sweeps
+(`the limit`). The film is refused as before unless the stage at the record's last move is the record's end; what follows is shaded in the plot and said
+on the frame, kept as `carried_on` in the film's JSON and row, and read by nothing. **The bottom plot** draws the mean degree to its own highest value, the
+largest piece's share, and the share of proposed moves accepted since the stage before (16:57: "it might look frozen, but is it ... really
+frozen?"), on a logarithmic scale whose floor is a decade under the smallest share seen; a stage that accepted none lies on the bottom line.
+`film.Screen` draws what does not change once and restores it under every frame.
+
+## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122)
 
 A film is asked for one law, size, start and seed of the folder's own runs (`films.ask`); the record is the folder's chain row
 (`operations/rows.chain_runs`), the seed with the longest run there unless one is named. It is refused before anything runs where there
 is no such run, where `film.refusal` says the record cannot be filmed (moves not whole sweeps, ended at the cap), and where its price does
 not fit the host's room. **The price** (`films.price`): memory, the larger of the seed's own peak (its attempts' PSS, else USS, else RSS)
-and the layout's arrays, 89 bytes a pair of nodes (`LAYOUT_BYTES_PER_NODE_PAIR`, measured at 1117 by `tracemalloc` on `film.layouts` at
-512 to 2,048 nodes: eleven N by N arrays of eight bytes; 1.4 GiB at 4,096, 22 GiB at 16,384, 356 GiB at 65,536), plus every stage's
+and the layout's arrays, 40 bytes a pair of nodes (`LAYOUT_BYTES_PER_NODE_PAIR`, measured at 1122 as the process's own memory over
+`film.layouts`: 36 at 1,024 nodes, 27 at 4,096; 89 to 1121; 0.6 GiB at 4,096, 10 GiB at 16,384, 160 GiB at 65,536), plus every stage's
 edges held at once; the room is the host's ceiling as admission reads it (`memory.admission_headroom`, `ceiling_bytes`: its memory less
-its floor), and a refusal says the room it would need and the largest size of the ladder that fits. Time: the record's own seconds for
-the chains a replay runs (the chain from empty, the random start's and the asked one), and for the layout and the frames the folder's own
-largest film made so far, its seconds a stage scaled by the cube of the size (the layout's eigen-solve grows so: 8.8 s for two stages at
-1,024 here, 49 s at 2,048); before a film is made here no time is said. **The queue** is the tree's record of auxiliary work, the
+its floor), and a refusal says the room it would need and the largest size of the ladder that fits. **The time** (`films.expected`, 1122): the
+record's own seconds for the chains a replay runs (the chain from empty, the random start's and the asked one), and what a stage laid out and a
+frame drawn took at that size on the newest build that made films here (`films.costs`: medians; a size with no film grows as the two nearest did, the
+layout as N cubed where one size is all there is); before a film is made here no time is said. **The queue** is the tree's record of auxiliary work, the
 `auxiliary_attempts` table (`work_kind` `film`): asked is `submitted`, then `running`, then `done`, `refused` or `failed`; no schema
 change, and telemetry already lists a submitted or running row as active work. A film asked again is one row (`attempt_id`: law, start,
-size, seed); one refused or failed may be asked again. **The claim** (`films.claim`): a simulation slot of the executor takes a waiting
-film before a seed (`executor._film_once`), at most `AT_ONCE` (one, the operator's word of 2026-12-20 21:45) at a time, held by a
-transaction-scoped advisory lock so two slots cannot both pass the count; a running film whose slot's process is gone or that has said
-nothing for an hour goes back to the queue (`films.recover`). **The making** (`films.make`): `film.film` on the fleet's engine
+size, seed); one refused or failed may be asked again. **The claim** (`films.claim`, 1122, the operator's word of 2026-12-21 16:27: "movie generation should definitely be able to take up all the slots"):
+every slot that is free, whatever the split gave it, first asks for a seed pressed for and then for a film (`executor._asked_for_once`), under the lock
+that holds every memory claim; the first film in the order asked that fits the room admission has left (`next_that_fits`) is taken, and its price is held
+against every other claim while it is made (`memory.lease_memory_observations`). A film passed by for ten minutes lets no smaller one pass while
+seeds run; one that fits not even with nothing running is refused after a minute (`_set_aside`). While a film waits the blind draw starts nothing
+(`worker.claim_simulation_for_owner`, `modes.drawn_blind`), so the order is: pressed seeds, films, the pushes and zones, the blind draw. Where a
+pressed seed has waited 3 s with no slot free, the newest film goes back to the queue (`films.gives_way`). A running film whose slot's process is gone
+or that has said nothing for an hour goes back too (`films.recover`). **The making** (`films.make`): `film.film` on the fleet's engine
 (`services/worker/engine_rs`, the same chain to the bit as the Python engine that made the record in the test), in the slot's own
-process, saying its phase and stage every 2 s (`films.tell`, in the row's metadata, and in the slot's heartbeat as role `film`), stopped
+process, saying its phase and stage every second (`films.tell`, in the row's metadata, and in the slot's heartbeat as role `film`), stopped
 at the fleet's stop and given back whole; the film and its JSON are committed to the blob store, their digests in the row, and no graph
 is written. A film runs no job and writes no chain, reading or attempt, so a study's tables and its reader are as they were. **The
 film as a file** (1121, the operator's word of 2026-12-21 13:13): the slot that made it also writes it into the folder's `video/`, beside
-`var/` (`films.video_of(var)`), as `<law id>_N<n>_<start>_seed<seed>.mp4` (`films.video_name`, the start as the page names it: `random`
+`var/` (`films.video_of(var)`), as `f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4` (`film.file_name`: the law's short id, the start as the page names it: `random`
 for `given`, `4D` for `tesseract`), copied from the blob store under a name of its own and renamed into place, so a half-written file is
 never seen; the row keeps `film.video` (`video/<name>`), or `film.video_error` where the folder could not be written. Every slot, as it
-starts, puts each made film that is not in `video/` yet there (`films.keep_every_film`, `executor._films_kept`), so the films made before
+starts, puts each made film that is not in `video/` yet there and gives one kept under 1121's long name its short one (`films.keep_every_film`,
+`executor._films_kept`), so the films made before
 1121 land there once the folder runs 1121. `video/` is the folder's own (ignored by git, skipped by the size ratchet); `main.py reset`
 leaves it, and the blob store, which a backup carries, holds every film it lists.
 
-**The law page asks for one and offers it as a download** (1118, the download from 1121). The page's payload carries `films`
+**The law page asks for one, plays it and offers it as a download** (1118, the download from 1121, the window from 1122). The page's payload carries `films`
 (`films.offers`, read in `law_place.reading`): for every start and size the folder ran, a cell with the films made there (`made`: each
 film's seed, its file name and where `video/` keeps it), those queued or being made (`making`), the seeds with no film yet, the longest run
 first (`seeds`), and for the first of them its stages, the memory it needs and why it would be refused (the record, or the room with the
@@ -891,10 +906,10 @@ largest N that fits; "every seed of this start at this size has its film" where 
 (`films.films_of`). Beside each start's "+" in the size table stands a button (`data-film-more`): ▸ while no film is made there, which
 posts `{do: 'film', law, n, start}` to `/api/focus` (`focus.act`, `films.ask`; a refusal comes back as the press's error and stays beside
 the button, as the "+"'s does), disabled while one is queued or being made; once a film is made there it is ⤓, open to a viewer, and it
-first opens a box (`data-film-choice`, kept open across the page's redraws until it is closed) that offers the download of each film made
-there, or a new film of another seed, chosen among the seeds with none yet, longest run first (`{do: 'film', ..., seed}`, an
+first opens a box (`data-film-choice`, kept open across the page's redraws until it is closed) that offers, for each film made there, to play it in a
+window on the page (`filmPlay`, `#filmPlayer`: fetched whole, dragged, resized) and to download it, or a new film of another seed, chosen among the seeds with none yet, longest run first (`{do: 'film', ..., seed}`, an
 admin's), or cancel. Under the table, every film of the law: its name, start, size and seed, its state, a bar with its phase while it is
-made, and once made a link that downloads it, its stages' JSON and where `video/` keeps it; no film plays on the page. The film is served
+made, and once made its size, what it took by phase, the window, the download, its stages' JSON and where `video/` keeps it. The film is served
 by `GET /api/focus/film?attempt=<id>&part=film|json` (`focus_route.film`, `films.served`) as an attachment named as `video/` keeps it
 (`Content-Disposition`, which the web passes on with the ETag: `streaming.PASSED_HEADERS`): only a film this folder made, by its digest in
 the blob store (`BlobStore.path_of`), never a path a request names.
@@ -902,10 +917,10 @@ the blob store (`BlobStore.path_of`), never a path a request names.
 **The home page shows the films being made** (1119). The overview carries `films` (`films.now`, read in `overview._films_now`, kept apart
 where it fails): each film waiting or being made, the one running first, and the three newest made. "Now researching" draws each film being
 made as its own group above the laws (`app.liveFilmsHtml`, patched in place like the rest of the panel): the law's name linking to its page,
-its start, size and seed, a bar and its time left. The time left is the film's own pace (`films.left_of`): the current phase's seconds a stage
-so far (each phase's start kept in the row, `phases`) for the stages left in it, then the later phases from the folder's own largest film
-(`other_seconds`, the layout's share of its seconds kept); where no film was made here the later phases are said not timed yet and the bar is
-the phase's own share. A waiting film says it waits, one being made at a time.
+its start, size and seed, a bar and its time left (`films.timed`): for one being made, the current phase's seconds a stage so far for the stages left in it
+(each phase's start kept in the row, `phases`), then its later phases as priced; for one waiting, when a slot comes free after the films before it,
+and how long it takes then; under them when all are ready, and what a film took here. **What films took is kept to compare** (`films.history`): by
+build and size, how many, their seconds in all and by phase, their bytes, their frames and the most memory a slot held.
 
 ## Slots standing free while seeds wait (`observability/fleet_stalls.py`, 1109, `gsd-fleet-stalls-3` from 1116)
 
@@ -1569,12 +1584,9 @@ mode comes back. Within a mode the fleet's order (`work_groups.ordered`) still d
 and the executor's split of its slots between runs and probes reads the mode's own work (896,
 `repo.mode_campaigns`: `simulation_work_counts` and `analysis_backlog_tiers` take the mode's campaigns, so a waiting
 mode's queue does not take the probes' slots; in the N-push the push's tier is first, so the split follows its own
-runs and probes, `allocation.first_work`). From 1120 the split also counts, whatever the mode, the work a slot takes
-beside it (`repo.work_beside_the_mode`): a seed the operator pressed for in a campaign the mode does not offer
-(`pressed.beside`; the claim takes such a seed first and the mode's yield spares it), and a film a slot may take now
-(`films.counted`). Until 1120 neither was counted, so where the mode's own campaigns held nothing, every slot rested:
-on 195's folder on 2026-12-21, the blind ladder offering campaign 1 alone, three seeds pressed for in campaign 5 and two
-films waited with all 16 slots idle. Since 903 a run under way of the zone search goes on when a law is pushed,
+runs and probes, `allocation.first_work`). Beside the split, every slot not given to probes first takes what was asked for (`executor._takes_what_is_asked`, 1122): a seed pressed for in any
+campaign, then a film; so a slot the mode leaves resting is never idle while either waits (on 195's folder on 2026-12-21 three pressed seeds and two films
+waited with all 16 slots idle; 1120 counted them into the split, which 1122 no longer needs). Since 903 a run under way of the zone search goes on when a law is pushed,
 and the zone's look-ahead runs beside the push too (`modes.zone_beside`).
 **Since 998 (contract `gsd-fleet-mode-3`) a mode leads and no longer bars the blind ladder.** In the zone search, and
 in the N-push with the zone beside it, the mode's campaigns are the zone's (its `first`, `modes.first_campaigns`) and
@@ -2338,7 +2350,7 @@ gives each (size, seed) one state by `state_of` (done: whole; leased: running, o
 an attempt after an earlier one is under fifteen seconds old; queued after an attempt: stored; queued: waiting;
 failed or lost: failed), the furthest where a seed ran in two campaigns, its seconds so far, and for each size
 the median, least and most of its whole seeds, or the price `push.cost` gives, and what is left.
-`law_place.reading` carries it as `runs`; the page reads it again every four seconds while `live`. Since 938 a size
+`law_place.reading` carries it as `runs`; the page reads it again when the law's stamp moved (below, "The law's stamp"). Since 938 a size
 the law's push has reached in the push campaign shows that campaign's seeds alone (`push.runs(prefer=)`, `climbing`),
 so a climb is followed seed by seed through rungs its own campaign already ran. Since 939 a seed whose chains have
 ended is not whole until its probes have read it: `push.run_rows` reads each simulation's probe from
@@ -2533,11 +2545,11 @@ of the supervisor's log and the console (`2026-12-19T19:32:40.697+01:00 [supervi
 bundles, dexes and other exports (`study_195_2026-12-19T19-32-40+0100.tar.zst`); a name of before, ending in `Z`,
 reads as it did, and the dex keeps and prunes its files by the UTC moment either name gives. Every time stored in the
 database and inside a data file stays UTC. And
-the header's clock shows the server's time on its last answer (its `Date`), every four seconds, amber after twelve
+the header's clock shows the server's time on its last answer (its `Date`), every second, amber after twelve
 without one. *Working now* gives the second size's runs a role of their own (`zone_live.CLASSING`) and holds its
-columns at fixed widths. **The pages update in place** (930). One four-second tick in `system.js`
-(`GSD_SYSTEM.every(key, fn)`): each box joins it with a key whose hash spreads it over the four seconds, is skipped
-while the tab is hidden and while its last call runs; the header, the Dex and Top pages and the law page are boxes.
+columns at fixed widths. **The pages update in place** (930). One tick of a second in `system.js`
+(`GSD_SYSTEM.every(key, fn)`; four seconds to 1121): each box joins it with a key whose hash spreads it over the second, is skipped
+while the tab is hidden, while its last call runs and for four times what that call took (`REST_SHARE`); the header, the Dex and Top pages and the law page are boxes.
 Every JSON answer of the API carries an `ETag`, the hash of its body (`services/api/revisions.py`), and a read that
 sends it back as `If-None-Match` is answered 304 with no body; the web process passes both headers through
 (`web/main.py`, `web/streaming.relay`), and `GSD_SYSTEM.getFresh` keeps the last answer of each path. In place of
@@ -2549,7 +2561,11 @@ same; a fold's `open` and a field the viewer typed in stay theirs. The law page 
 afterwards into a root of its own off the page, its reads (the law, its chains, their curves, the place box, the
 dex) awaited, then patched in: the root is never rebuilt and the scroll never set (`GSD_LAW_LIVE` counts it). Its
 chains, trends, flow, score and graphs are each marked by their answer's `ETag`, so a plot is drawn again only when
-its data changed; the place box asks on its own four seconds while its law runs and is patched, never cleared.
+its data changed; the place box is patched, never cleared.
+**The law's stamp** (1122, `operations/law_now.py`, `/api/focus/law-now?law=`): a digest of the law's jobs, probes, summaries, states and films by their
+statuses, counts and newest times, and of the study's state rows by their own digests, in one short query (about 3 ms). The page asks for it every second
+and reads the law again only when it moved; the films being made come with it, so their bars move without a reading. The whole answer is kept for
+every page open on the law while its stamp stands, a minute at most, and never while a seed of it runs (`law_now.kept`).
 **A law's readings in the dex** (930, `operations/dex_law.py`, `/api/focus/dex-law?law=`): since 1095 the dexes read in
 (`imports_of`, the files in `import/` themselves, every row of them not run here) beside the folder's newest, whose
 own rows stand first (`joined`), each file read ahead of the first question and again when it changes
@@ -3212,7 +3228,8 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
   every asker meanwhile, the first too, is told at once that the study's counts are being gathered (503, retryable).
   **A viewer reads snapshots** (1036, `services/api/snapshots.py`): a `Shelf` keeps each product built by one
   producer at a time (the batch overviews, the Reports page's status), serves what it holds with its age however many
-  ask, starts one rebuild when an asker finds it older than its age (one tick for an overview, 2 s for the reports'
+  ask, starts one rebuild when an asker finds it older than its age (a second for an overview, or four times what the snapshots of the
+  campaigns at work took together where that is longer, 16 s at most: `freshness.rest_seconds`, 1122; 2 s for the reports'
   status, 15 s for the System page's memory ledger, 1037), each rebuild taking a viewer slot like any read, the overviews at most the slots less one at once
   (`turns`; a rebuild waits 60 s for its turn and one that waits longer is let go, not failed), so a page and the
   other shelves always find a slot, and keeps the last snapshot with its error when a rebuild
@@ -3276,7 +3293,7 @@ record of a write keeps them without their specs (`dex.held_said`). In the chain
   (`dashboard_limit.cached`, 1035), and the gate's own writes drop its answers at once; the rows they read are written all the time, so the answer
   is withdrawn on its own age rather than keyed by them.
 * **A landscape is built again only when what it reads was written** (829). Every page asks for the landscape's meta
-  every 4 s, and from 16 s old (`DASHBOARD_LANDSCAPE_TTL_SECONDS`) a batch's landscape is due; before it starts
+  every second, and from 16 s old (`DASHBOARD_LANDSCAPE_TTL_SECONDS`) a batch's landscape is due; before it starts
   `services/api/landscape_worker.py`, the API reads the landscape's inputs (`services/api/landscape_inputs.py`): the
   write counters PostgreSQL keeps for every table the landscape reads (`pg_stat_user_tables`, inserts, updates and
   deletes; `TABLES`) and a digest of the score boards in `control` (`law_scores:`), in one short query. The worker

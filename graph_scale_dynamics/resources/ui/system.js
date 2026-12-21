@@ -182,7 +182,7 @@
     el.textContent = clockLocal(HEARD.server, {date: true, seconds: true});
     if (el.classList) { if (quiet > STALE_AFTER_MS) el.classList.add('stale-reading'); else el.classList.remove('stale-reading'); }
   }
-  const TICK_MS = 4000, SEEN_MOST = 240;
+  const TICK_MS = 1000, REST_SHARE = 4, SEEN_MOST = 240;
   const GET_DEADLINE_MS = 35000, POST_DEADLINE_MS = 330000, BACKOFF_SECONDS = 4;
   const BACKOFF = {until: 0, said: 0};
   const pageHidden = () => typeof document !== 'undefined' && !!document.hidden;
@@ -343,15 +343,16 @@
   }
   function every(key, fn, {phase = null, now = true} = {}) {
     stopEvery(key);
-    const box = {key, busy: false, timer: null, runs: 0,
+    const box = {key, busy: false, timer: null, runs: 0, rests: 0,
                  phase: phase == null ? phaseOf(key) : Math.max(0, Math.min(TICK_MS - 1, Math.round(+phase)))};
     BOXES.set(key, box);
     const run = async () => {
       box.timer = null;
       if (BOXES.get(key) !== box) return;
-      if (!pageHidden() && !box.busy && Date.now() >= BACKOFF.until) {
+      if (!pageHidden() && !box.busy && Date.now() >= BACKOFF.until && Date.now() >= box.rests) {
         box.busy = true; box.runs += 1; LIVE.ticks += 1;
-        try { await fn(); } catch (_) {} finally { box.busy = false; }
+        const began = Date.now();
+        try { await fn(); } catch (_) {} finally { box.busy = false; box.rests = Date.now() + REST_SHARE * (Date.now() - began); }
       }
       if (BOXES.get(key) === box) box.timer = setTimeout(run, untilNext(box.phase));
     };
@@ -561,7 +562,7 @@
       + (bwZeros ? '\nEvery recent sample reads 0: a collector reading zeros has usually lost the AMD UMC counters '
         + 'to another perf session; `pgrep -af umc_mem_bandwidth` names every one.' : '');
     const bwNode=document.getElementById('gsdMembwHistory'); if(bwNode) bwNode.innerHTML=`${spark(bw.history_gbps)} ${bw.utilization_percent==null?'':Math.round(bw.utilization_percent)+'%'}`.trim();
-    const active = util.active_total ?? ((util.simulation_busy||0)+(util.analysis_busy||0));
+    const active = util.active_total ?? ((util.simulation_busy||0)+(util.film_busy||0)+(util.analysis_busy||0));
     const exposed = util.total_slots ?? util.scheduler_total_slots;
     const runnable = (util.queued_simulations||0) + (util.claimable_analyses||0);
     const bottleneck = d.operational_bottleneck || {};
@@ -575,12 +576,12 @@
         `${active} executor slots report busy while the scheduler snapshot is still settling, `
         + `so the cap is not quoted.\n${runnable} unit(s) of work runnable.`;
     } else {
-      const sim = Number(util.simulation_busy || 0), ana = Number(util.analysis_busy || 0);
+      const sim = Number(util.simulation_busy || 0), film = Number(util.film_busy || 0), ana = Number(util.analysis_busy || 0);
       setText('gsdCompute', `${active} active · cap ${exposed ?? '—'}`);
       const computeTile = document.getElementById('gsdCompute');
       if (computeTile) computeTile.title =
         `${active} of ${exposed ?? '—'} executor slots busy: ${sim} running a chain, `
-        + `${ana} running probes.\n`
+        + `${film ? `${film} making a film, ` : ''}${ana} running probes.\n`
         + `Capacity verdict: ${bottleneck.state || 'warming'}.`
         + (bottleneck.explanation ? `\n${bottleneck.explanation}` : '')
         + '\nThe full verdict and its storage attribution are on the System page.'

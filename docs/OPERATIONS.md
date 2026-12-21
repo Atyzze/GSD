@@ -908,12 +908,15 @@ to buy, from the share of laws that went on at each size. When something looks w
   dashboard in use (tabs open, a room) is the soak, read with `tools/dashboard_soak_reading.py`.
 - `failed` on Now Researching carries its reason on hover; `gap` is no result and no job.
 
-**A law's films** (1117 to 1121): the ▸ beside a start's **+** in the law page's size table asks for a film of that start
-at that size, on the seed with the longest run there; one film is made at a time beside the study's work. Once one is made
-the button is ⤓: it asks first whether to download the film made or make a new one of another seed. Every film made is a
-file in the folder's `video/`, beside `var/`, named `<law id>_N<n>_<start>_seed<seed>.mp4` (the random start as
-`random`, the 4D lattice as `4D`), with its stages' JSON a download beside it on the page. `main.py reset` leaves
-`video/`; the films are in the blob store too, and a slot that starts puts any made film missing from `video/` back.
+**A law's films** (1117 to 1122): the ▸ beside a start's **+** in the law page's size table asks for a film of that start
+at that size, on the seed with the longest run there. Every free slot makes films while any waits and its memory fits, after
+the seeds pressed for and before everything else; the blind draw starts nothing until the queue is empty. Each film shows its
+time left, here and on Home. Once one is made the button is ⤓: play it in a window on the page, download it, or make a new one of
+another seed. Every film made is a file in the folder's `video/`, beside `var/`, named by the law's short id, N, the start and
+the seed (`f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; the random start as `random`, the 4D lattice as `4D`), with its stages'
+JSON a download beside it on the page. Where a plot is shaded, the run had ended and the same chain was carried on for the
+picture. `main.py reset` leaves `video/`; the films are in the blob store too, and a slot that starts puts any made film missing
+from `video/` back.
 
 Home is the blind map (1006): in the study's view the landscape, its counts, the Top 100 and the fleet ladder's
 candidates are the blind campaigns' alone, and a law the dex has classed is out of the Top 100. A campaign chosen on

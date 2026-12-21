@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.domain.cadence import TICK_SECONDS
+from graph_scale_dynamics.domain.cadence import PAGE_SECONDS, TICK_SECONDS
 from graph_scale_dynamics.services.api import freshness as F
 from graph_scale_dynamics.services.api import study_scope as S
 
@@ -115,7 +115,7 @@ def _shown(responses):
     return json.loads(out.stdout)
 
 
-def _run(*, batches, build, minutes, stop_at=None, slots=4, ttl=TICK_SECONDS, shared=False):
+def _run(*, batches, build, minutes, stop_at=None, slots=4, ttl=PAGE_SECONDS, shared=False):
     api = _Api([str(i) for i in range(1, batches + 1)], build=build, slots=slots,
                slot_wait=F.REFRESH_SLOT_WAIT_SECONDS, ttl=ttl, shared=shared)
     scope = _scope(api, slots)
@@ -127,7 +127,7 @@ def _run(*, batches, build, minutes, stop_at=None, slots=4, ttl=TICK_SECONDS, sh
         if not response.get("pending"):
             responses.append(response)
             times.append(api.now)
-        api.advance(TICK_SECONDS)
+        api.advance(PAGE_SECONDS)
     return times, responses
 
 
@@ -170,7 +170,7 @@ def test_the_banner_comes_when_the_refreshes_stop_and_says_so_within_its_own_bou
 
 @pytest.mark.skipif(node is None, reason="node is not installed")
 def test_a_batch_whose_refresh_failed_is_named_in_the_study_s_answer():
-    api = _Api(["1", "2", "3"], build=0.5, slots=4, slot_wait=F.REFRESH_SLOT_WAIT_SECONDS, ttl=TICK_SECONDS)
+    api = _Api(["1", "2", "3"], build=0.5, slots=4, slot_wait=F.REFRESH_SLOT_WAIT_SECONDS, ttl=PAGE_SECONDS)
     scope = _scope(api, 4)
     api.poll(scope)
     api.advance(TICK_SECONDS)
@@ -182,12 +182,18 @@ def test_a_batch_whose_refresh_failed_is_named_in_the_study_s_answer():
 
 
 def test_one_campaign_keeps_its_bound_and_a_paused_one_its_longer_ttl():
-    assert F.stale_after_seconds(4.0, [0.8], 1) == pytest.approx(2.0 * (4.0 + TICK_SECONDS + 0.8))
-    assert F.stale_after_seconds(4.0, [None], 1) == pytest.approx(16.0), "no build time read: one round of the tick"
+    assert F.stale_after_seconds(1.0, [0.8], 1) == pytest.approx(12.0), "never under three ticks: a page read each second is not an alarm"
+    assert F.stale_after_seconds(1.0, [None], 1) == pytest.approx(12.0), "no build time read: the least"
     assert F.stale_after_seconds(16.0, [0.8], 1) == pytest.approx(48.0), "paused: three of its own ttl, as before"
-    assert F.stale_after_seconds(4.0, [2.0] * 11, 4) == pytest.approx(2.0 * (4.0 + TICK_SECONDS + 3 * 2.0))
-    assert F.stale_after_seconds(4.0, [9.0] * 11, 4) == F.MOST_STALE_AFTER_SECONDS == 60.0, "a minute at most"
+    assert F.stale_after_seconds(1.0, [2.0] * 11, 4) == pytest.approx(2.0 * (1.0 + PAGE_SECONDS + 3 * 2.0))
+    assert F.stale_after_seconds(1.0, [12.0] * 11, 4) == F.MOST_STALE_AFTER_SECONDS == 60.0, "a minute at most"
     assert F.build_seconds({"dashboard_response": {"build_ms": 877.1}}) == pytest.approx(0.8771)
     assert F.build_seconds({"dashboard_response": {}}) is None
-    reading = F.reading(4.0, [0.8, 2.0], 4)
-    assert reading["slowest_build_seconds"] == 2.0 and reading["stale_after_seconds"] == pytest.approx(20.0)
+    reading = F.reading(1.0, [4.0, 6.0], 4)
+    assert reading["slowest_build_seconds"] == 6.0 and reading["stale_after_seconds"] == pytest.approx(16.0)
+
+
+def test_a_snapshot_rests_four_times_what_it_took_so_reading_a_page_each_second_never_fills_a_core():
+    assert F.rest_seconds(1.0, [0.1]) == 1.0 and F.rest_seconds(1.0, [None]) == 1.0, "a quick build: every second"
+    assert F.rest_seconds(1.0, [0.5, 0.25]) == pytest.approx(3.0), "two batches at work rest four times what both took"
+    assert F.rest_seconds(1.0, [9.0] * 11) == F.MOST_REST_SECONDS == 16.0 and F.rest_seconds(48.0, [0.1]) == 48.0

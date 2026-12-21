@@ -7,12 +7,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from graph_scale_dynamics.operations import films
 from graph_scale_dynamics.operations.report_home import root_for
+from graph_scale_dynamics.research import film as F
 from graph_scale_dynamics.services.web import main as web
 
 LAW = "334ee9a54f99bd5f360c3da8dd0103cad67305aa066ddac825afe868c98ecdca"
-NAME = films.video_name(LAW, 256, "square", 15)
+NAME = F.file_name(LAW, 256, "square", 15)
 SMALL, LARGE = b"\x00\x00\x00\x18ftypisom" + b"x" * 4000, b"\x00\x00\x00\x18ftypisom" + b"y" * (6 << 20)
 
 
@@ -50,10 +50,10 @@ def port(tmp_path):
 
 
 def test_a_film_is_named_for_its_law_its_size_its_start_and_its_seed():
-    assert NAME == f"{LAW}_N256_square_seed15.mp4"
-    assert films.video_name(LAW, 4096, "given", 3) == f"{LAW}_N4096_random_seed3.mp4", "the random start as the page names it"
-    assert films.video_name(LAW, 64, "tesseract", 0) == f"{LAW}_N64_4D_seed0.mp4"
-    assert films.video_name(LAW, 64, "empty", 7) == f"{LAW}_N64_empty_seed7.mp4"
+    assert NAME == "334e~03cad673~cdca_N256_square_seed15.mp4", "the law by its short id, as every page writes it"
+    assert F.file_name(LAW, 4096, "given", 3) == "334e~03cad673~cdca_N4096_random_seed3.mp4", "the random start as the page names it"
+    assert F.file_name(LAW, 64, "tesseract", 0) == "334e~03cad673~cdca_N64_4D_seed0.mp4"
+    assert F.file_name(LAW, 64, "empty", 7) == "334e~03cad673~cdca_N64_empty_seed7.mp4"
 
 
 @pytest.mark.parametrize("path", ["/api/focus/film?attempt=a&part=film", "/api/focus/film?attempt=large&part=film"],

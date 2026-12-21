@@ -55,7 +55,7 @@ def test_a_chain_run_again_from_each_kind_of_start_ends_as_the_fleet_s_own_run_o
     fleet = _ran(n, seed, sweeps, given_start=given_start_of_the_chunk({"family": "random_mean_degree_4.5"}, None, n, seed),
                  more_given=starts_of_the_chunk([{"name": "square", "family": "periodic_square_lattice"}], None, n, seed))
     for start, label in (("empty", None), ("given", random_label), ("square", square_label)):
-        stages = F.replay(_spec(), n, seed, start, label, sweeps, 12)
+        stages = F.replay(F.Chain(_spec(), n, seed, start, label), sweeps, 12)
         assert stages[-1]["sweeps"] == sweeps and len(stages) == len(F.marks(sweeps, 12))
         assert sorted(map(tuple, stages[-1]["edges"].tolist())) == sorted(map(tuple, fleet[start].tolist())), start
 
@@ -68,8 +68,8 @@ def test_a_film_is_made_only_where_its_last_stage_is_its_record_s_end(tmp_path):
                   out=tmp_path / "film.mp4", stages=10)
     assert (tmp_path / "film.mp4").stat().st_size > 0 and said["end"]["edges"] == len(ended)
     kept = json.loads((tmp_path / "film.json").read_text(encoding="utf-8"))
-    assert kept["contract"] == F.CONTRACT and kept["stages"] == len(F.marks(sweeps, 10)) and kept["name"] == "C9 334e~03cad673~cdca"
-    cuts = sum(1 for share in kept["kept"][1:] if share < F.MORPH_KEPT)
+    assert kept["contract"] == F.CONTRACT and kept["course"]["sweeps"][:len(F.marks(sweeps, 10))] == F.marks(sweeps, 10) and kept["name"] == "C9 334e~03cad673~cdca"
+    cuts = sum(1 for share in kept["course"]["kept"][1:] if share < F.MORPH_KEPT)
     assert kept["frames"] == (kept["stages"] - 1) * F.STEPS + F.HOLD and 0 <= cuts <= kept["stages"] - 1
     with pytest.raises(ValueError, match="not its record's end"):
         F.film(law=LAW, class_number=9, spec=SPEC, start="empty", n=n, seed=seed,
@@ -95,4 +95,70 @@ def test_the_film_s_head_is_the_law_page_s_name_composition_rows_and_paper_scree
     assert "zero: a move is taken only if it does not raise the energy; the beta drawn with the law, 5.11008, is not used" in joined
     assert "81.4% of the moves are local" in joined and "add 1.6% \u00b7 delete 1.6% \u00b7 swap 96.8%" in joined
     assert "every node wants degree 2" in joined
-    assert F.file_name(head) == "C9_334e-03cad673-cdca_empty_N1024_seed15.mp4"
+
+
+def _course(**more):
+    return dict({"sweeps": 10, "mean_degree": 2.0, "h": 0.5, "junctions": 3, "accepted": 0.02, "largest": 0.9, "pieces": 4, "kept": 0.9,
+                 "degrees": np.array([1, 2, 2, 1]), "place": np.array([[0.0, 0.0], [0.4, 0.0], [0.4, 0.4], [0.0, 0.4]])}, **more)
+
+
+def _stage(sweeps, edges, proposed=100, accepted=10):
+    pairs = np.array([[i, i + 1] for i in range(edges)], dtype=np.int64).reshape(-1, 2)
+    return {"sweeps": sweeps, "edges": pairs, "energy": 0.0, "proposed": proposed, "accepted": accepted}
+
+
+class _Shrinking:
+
+    def __init__(self, edges_at):
+        self.edges_at, self.asked = edges_at, []
+
+    def to(self, sweeps):
+        self.asked.append(sweeps)
+        return _stage(sweeps, self.edges_at(sweeps))
+
+
+def test_a_chain_still_changing_at_its_end_is_carried_on_until_it_is_empty_settles_or_reaches_the_limit():
+    ran = [_stage(sweeps, 900 - 5 * sweeps) for sweeps in F.marks(100, 40)]
+    assert F.still_changing(ran) and not F.still_changing([_stage(50, 400), _stage(100, 420)]), "twenty edges of four hundred is noise"
+    empties = _Shrinking(lambda sweeps: max(0, 600 - 2 * sweeps))
+    run = list(ran)
+    assert F.carried_on(empties, run) == {"from": 100, "to": run[-1]["sweeps"], "ended": "empty", "edges": 0} and run[-1]["sweeps"] >= 300
+    settles = _Shrinking(lambda sweeps: 300)
+    run = list(ran)
+    found = F.carried_on(settles, run)
+    assert found["ended"] == "settled" and 200 <= found["to"] < 800 and [one["sweeps"] for one in run] == sorted({one["sweeps"] for one in run})
+    grows = _Shrinking(lambda sweeps: 400 + 10 * sweeps)
+    run = list(ran)
+    assert F.carried_on(grows, run)["ended"] == "the limit" and run[-1]["sweeps"] == F.CARRIED_TIMES * 100
+    rests = _Shrinking(lambda sweeps: 400)
+    assert F.carried_on(rests, [_stage(50, 400), _stage(100, 400)]) is None and rests.asked == [], "a chain at rest ends where its run did"
+
+
+def test_the_share_of_moves_accepted_is_that_of_the_moves_since_the_stage_before():
+    stages = [_stage(1, 20, 200, 100), _stage(2, 20, 400, 110), _stage(4, 20, 800, 110)]
+    assert [round(one["accepted"], 4) for one in F.layouts(stages, 32)] == [0.5, 0.05, 0.0], "a graph that looks still says whether it is"
+    assert [F.share_said(share) for share in (0.5, 0.0123, 0.000314, 0.00000271, 0.0)] == ["50.0%", "1.2%", "0.031%", "0.00027%", "none"]
+    assert F.decades_of([{"accepted": 0.5}, {"accepted": 0.00031}, {"accepted": 0.0}]) == 4 and F.decades_of([{"accepted": 0.0}]) == 1
+
+
+def test_a_frame_is_drawn_the_same_whatever_was_drawn_before_it_and_no_text_overlaps_or_leaves_the_picture():
+    head = dict(F.header(LAW, 200, _spec(), start="fcc", n=256, seed=15, ran_to=60), label="+1.23456 term " * 12)
+    course = [_course(sweeps=1, mean_degree=14.0), _course(sweeps=60, mean_degree=7.0), _course(sweeps=200, mean_degree=1.0, accepted=0.0)]
+    pairs = [(np.array([[0, 1], [1, 2], [2, 3]]), 0.55)]
+    screen = F.Screen(head, course)
+    first = screen.draw(course[0], course[0]["place"], pairs, 1)
+    screen.draw(course[2], course[2]["place"] * 1.5, [(np.array([[0, 2]]), 0.3)], 200)
+    assert np.array_equal(first, screen.draw(course[0], course[0]["place"], pairs, 1)) and first.shape == (F.HEIGHT, F.WIDTH, 3)
+    last = screen.draw(course[2], course[2]["place"], pairs, 200)
+    assert not np.array_equal(first, last)
+    from matplotlib.transforms import Bbox
+    renderer = screen.canvas.get_renderer()
+    boxes = [(text.get_text(), text.get_window_extent(renderer)) for text in screen.figure.texts if text.get_text().strip()]
+    for said, box in boxes:
+        assert box.x0 >= 0 and box.x1 <= F.WIDTH and box.y0 >= 0 and box.y1 <= F.HEIGHT, f"{said!r} leaves the picture: {box}"
+    for at, (one, box) in enumerate(boxes):
+        for other, beside in boxes[at + 1:]:
+            shared = Bbox.intersection(box, beside)
+            assert shared is None or shared.width * shared.height < 1, f"{one!r} overlaps {other!r}"
+    curves = {line.get_color(): max(line.get_ydata()) for line in screen.figure.axes[1].get_lines() if len(line.get_xdata()) == len(course)}
+    assert curves[F.DEGREE] == 1.0 and max(curves.values()) <= screen.figure.axes[1].get_ylim()[1], "the mean degree's own largest is the top"

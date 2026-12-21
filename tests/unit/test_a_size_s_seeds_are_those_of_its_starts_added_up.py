@@ -40,25 +40,24 @@ def seed(n: int, number: int, starts: tuple[str, ...], job: str) -> dict:
 EVERY = ("empty", "given", "square", "bcc")
 
 
-def test_a_size_counts_each_seed_once_those_of_every_start_and_those_of_chosen_starts_apart():
+def test_a_size_counts_the_seeds_of_every_start_added_up():
     seeds = [seed(64, 0, EVERY, "w0"), seed(64, 1, EVERY, "w1"), seed(64, 2, EVERY, "w2"),
              seed(64, 3, ("empty", "given"), "p3"), seed(64, 4, ("empty", "given"), "p4"),
              seed(64, 5, ("empty", "given", "square"), "p5"), seed(256, 0, EVERY, "w256")]
     chosen = {"p3": ["empty", "random"], "p4": ["empty", "random"], "p5": ["empty", "random", "square"]}
     found = S.reading(_Repo(_Conn(seeds, chosen)), "a" * 64, room_bytes=None, ladder=(64, 256, 1024))
-    assert found["contract"] == "gsd-start-costs-4"
-    assert found["rungs"] == [{"n": 64, "seeds": 6, "of_every_start": 3, "of_chosen_starts": 3},
-                              {"n": 256, "seeds": 1, "of_every_start": 1, "of_chosen_starts": 0}], found["rungs"]
+    assert found["contract"] == "gsd-start-costs-5"
+    assert found["rungs"] == [{"n": 64, "seeds": 19, "by_start": {"empty": 6, "given": 6, "square": 4, "bcc": 3}},
+                              {"n": 256, "seeds": 4, "by_start": {"empty": 1, "given": 1, "square": 1, "bcc": 1}}], found["rungs"]
     cells = {row["start"]: {size["n"]: size["seeds"] for size in row["sizes"]} for row in found["starts"]}
-    assert (cells["empty"][64], cells["given"][64], cells["square"][64], cells["bcc"][64]) == (6, 6, 4, 3), (
-        "each start's cell counts the seeds that ran it, and the size's count is every seed once, whatever it ran", cells)
-    assert all(cells[start][64] <= found["rungs"][0]["seeds"] for start in cells)
+    for rung in found["rungs"]:
+        assert rung["seeds"] == sum(cells[start].get(rung["n"], 0) for start in cells), "the first column is its row's cells added up"
 
 
-def test_a_seed_kept_by_two_campaigns_at_a_size_is_one_seed_there():
+def test_a_seed_kept_by_two_campaigns_at_a_size_is_one_seed_of_each_start_there():
     seeds = [seed(64, 0, EVERY, "w0"), dict(seed(64, 0, EVERY, "w0b"), campaign_id="1")]
     found = S.reading(_Repo(_Conn(seeds, {})), "b" * 64, room_bytes=None, ladder=(64,))
-    assert found["rungs"] == [{"n": 64, "seeds": 1, "of_every_start": 1, "of_chosen_starts": 0}]
+    assert found["rungs"] == [{"n": 64, "seeds": 4, "by_start": {"empty": 1, "given": 1, "square": 1, "bcc": 1}}]
 
 
 def test_a_law_with_no_seed_kept_has_no_rungs():

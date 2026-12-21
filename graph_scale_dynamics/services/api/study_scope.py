@@ -355,11 +355,13 @@ class Scope:
             return
         payloads, stale_any, refreshing_any, oldest, failed, waiting = [], False, False, 0.0, {}, []
         rebuilding, idle = self.overview_rebuilding(), 0
+        shelved = {cid: self.cached_overview((cid, False, False)) for cid in ids}
+        rest = freshness.rest_seconds(self.overview_ttl, [freshness.build_seconds(held[0]) for held in shelved.values() if busy(held[0])])
         for cid in ids:
             key = (cid, False, False)
-            cached, age, refreshing, error = self.cached_overview(key)
+            cached, age, refreshing, error = shelved[cid]
             lively = busy(cached)
-            stale = cached is None or age is None or age >= (self.overview_ttl if lively else IDLE_TTL_SECONDS)
+            stale = cached is None or age is None or age >= (rest if lively else IDLE_TTL_SECONDS)
             if stale and not refreshing and (lively or rebuilding < self.overview_slots):
                 self.schedule_overview(key)
                 refreshing, rebuilding = True, rebuilding + (0 if lively else 1)
@@ -389,7 +391,7 @@ class Scope:
         response.update({"pending": False, "stale": bool(stale_any or waiting), "refreshing": bool(refreshing_any),
                          "source_age_ms": round(oldest * 1000.0, 1), "batches": len(ids), "idle_batches": idle,
                          **({"waiting_for": waiting} if waiting else {}),
-                         **freshness.answer(self.overview_ttl, builds, self.overview_slots),
+                         **freshness.answer(rest, builds, self.overview_slots),
                          "retry_after_ms": 100 if stale_any else None, "incidents": self.incidents(handler),
                          "cache_contract": "gsd-dashboard-async-cache-2", **failures(failed, handler._privileged())})
         payload["dashboard_response"] = response

@@ -457,10 +457,12 @@ def probe_prices(repo, law: str) -> dict[int, float]:
             (str(law),)).fetchall():
         own.setdefault(int(row["n"]), []).append(float(row["wall_seconds"]))
     found = {n: sorted(v)[len(v) // 2] for n, v in own.items() if v}
+    missing = [n for n in RUNGS if n not in found]
     for row in repo.conn.execute(
             "SELECT n, AVG(wall_seconds) AS s FROM analysis_queue WHERE status='done' AND wall_seconds IS NOT NULL "
-            f"AND {whole_produced('campaign_id', 'producer_job')} GROUP BY n", ()).fetchall():
-        if int(row["n"]) not in found and row["s"] is not None:
+            f"AND n IN ({','.join('?' for _ in missing) or 'NULL'}) "
+            f"AND {whole_produced('campaign_id', 'producer_job')} GROUP BY n", tuple(missing)).fetchall():
+        if row["s"] is not None:
             found[int(row["n"])] = float(row["s"])
     known = [{"n": n, "seconds": seconds} for n, seconds in sorted(found.items())]
     for n in RUNGS:

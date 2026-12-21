@@ -165,9 +165,9 @@ async function busyServerIsLeftAlone() {
   tab.sys.every('probe', () => tab.sys.getJson('/api/overview/study').catch(() => null));
   await clock.advance(5000);
   const first = tab.asked.filter((url) => /overview/.test(url)).length;
-  await clock.advance(16000);
+  await clock.advance(14000);
   const during = tab.asked.filter((url) => /overview/.test(url)).length - first;
-  expect(first >= 1 && during === 0, `a 503 with Retry-After: 20 was asked again ${during} times within 16 s`);
+  expect(first === 1 && during === 0, `a 503 with Retry-After: 20 was asked ${first} times in 5 s and ${during} times more within 19 s`);
   busy = false;
   await clock.advance(30000);
   expect(tab.asked.filter((url) => /overview/.test(url)).length > first, 'the tab never asked again after the wait');

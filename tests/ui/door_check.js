@@ -116,8 +116,17 @@ function dexLaw(id) {
     expect(inTab.badge === 'admin', `and it is admin already: ${JSON.stringify(inTab)}`);
     const free = await control(tab, 16384);
     expect(free && free.marked && !free.disabled && free.pointer !== 'none' && free.opacity === '1', `its control can be pressed: ${JSON.stringify(free)}`);
+    const painted = (page) => page.evaluate(() => [...document.querySelectorAll('*')].filter((el) => {
+      const box = el.getBoundingClientRect(), back = getComputedStyle(el).backgroundColor;
+      return box.width * box.height > 20000 && back !== 'rgba(0, 0, 0, 0)' && back !== 'rgb(0, 0, 0)';
+    }).map((el) => `${el.tagName}.${el.className}#${el.id} ${getComputedStyle(el).backgroundColor}`).slice(0, 8));
+    for (const [name, page] of [['home', home], ['law', tab]]) {
+      const lit = await painted(page);
+      expect(lit.length === 0 && await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(0, 0, 0)',
+        `1122: every container of the ${name} page is painted black, no channel lit and nothing seen through: ${lit.join(' | ')}`);
+    }
     const drawn = await tab.evaluate(() => (document.getElementById('candidatePlace') || {}).textContent || '');
-    expect(drawn.includes('progress') && !/null|undefined/.test(drawn), `the controls draw nothing that is not there: ${drawn.slice(0, 400)}`);
+    expect(drawn.includes('hand fed P1 of campaign 8') && !/null|undefined/.test(drawn), `the controls draw nothing that is not there: ${drawn.slice(0, 400)}`);
     const [pressed] = await Promise.all([
       tab.waitForResponse((r) => r.url().endsWith('/api/focus') && r.request().method() === 'POST'),
       tab.click('button[data-start-more="given:16384"]')]);
@@ -187,10 +196,10 @@ function dexLaw(id) {
 
     const laid = await tab.evaluate(() => ({
       heads: [...document.querySelectorAll('#sizeTable thead th')].map((th) => th.getAttribute('data-start') || th.textContent.trim()),
-      last: [...document.querySelectorAll('#sizeTable tr[data-size-row]')].every((tr) => tr.lastElementChild.classList.contains('rung-progress') && tr.children[1].classList.contains('seeds-read')),
-      inProgress: document.querySelectorAll('#sizeTable .rung-progress button, #sizeTable .seeds-read button').length }));
-    expect(laid.heads.join(' ') === 'N seeds empty given fcc progress' && laid.last && laid.inProgress === 0,
-      `1092: N, the seeds read, a column a start, the bars last, and no press outside a start's cell: ${JSON.stringify(laid)}`);
+      last: [...document.querySelectorAll('#sizeTable tr[data-size-row]')].every((tr) => tr.lastElementChild.getAttribute('data-start') === 'fcc' && tr.children[1].classList.contains('seeds-read')),
+      inProgress: document.querySelectorAll('#sizeTable .rung-progress, #sizeTable .seeds-read button').length }));
+    expect(laid.heads.join(' ') === 'N seeds empty given fcc' && laid.last && laid.inProgress === 0,
+      `1122: N, the seeds, a column a start and nothing after them, and no press outside a start's cell: ${JSON.stringify(laid)}`);
     const says = await tab.evaluate(() => ({
       control: (document.getElementById('lawControlSaid') || {}).textContent || '',
       heads: [...document.querySelectorAll('.start-curves')].map((t) => `${t.getAttribute('data-start')}:${(t.querySelector('th') || {}).textContent}`),

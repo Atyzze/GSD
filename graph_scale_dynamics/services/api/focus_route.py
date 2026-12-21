@@ -228,15 +228,27 @@ def classes_of(repo) -> dict | None:
 
 def law(repo, query: dict) -> dict:
     from graph_scale_dynamics.operations import dex_law as D
-    from graph_scale_dynamics.operations import law_place, retired
+    from graph_scale_dynamics.operations import law_now, law_place, retired
     given = str((query.get("law") or [""])[0]).strip()
     campaign = str((query.get("campaign") or [""])[0]).strip() or None
     if not given:
         raise ValueError("name the law: /api/focus/law?law=<id>&campaign=<campaign>")
-    state = focus.load(repo)
-    kept = retired.shown(state, D.marked(repo, import_folder())).get(given)
-    return dict(law_place.reading(repo, state, given, campaign),
-                **({"retired": {key: kept.get(key) for key in ("why", "again")}} if kept else {}))
+
+    def read() -> dict:
+        state = focus.load(repo)
+        kept = retired.shown(state, D.marked(repo, import_folder(), state)).get(given)
+        return dict(law_place.reading(repo, state, given, campaign),
+                    **({"retired": {key: kept.get(key) for key in ("why", "again")}} if kept else {}))
+
+    return law_now.kept(repo, given, campaign, read)
+
+
+def law_as_it_stands(repo, query: dict) -> dict:
+    from graph_scale_dynamics.operations import law_now
+    given = str((query.get("law") or [""])[0]).strip()
+    if not given:
+        raise ValueError("name the law: /api/focus/law-now?law=<id>")
+    return law_now.reading(repo, given)
 
 
 def dex_law(repo, query: dict) -> dict:
@@ -263,9 +275,9 @@ def film(handler, repo, query: dict) -> bool:
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:
-    if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "dex-law"],
+    if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "law-now"], ["api", "focus", "dex-law"],
                      ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"]):
-        return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/dex-law, "
+        return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
                                        "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film or /api/focus/fold"}, 404)
     try:
         with Repo(db_path) as repo:
@@ -286,9 +298,10 @@ def get(handler, db_path: str, parts: list[str]) -> None:
 
                 from graph_scale_dynamics.operations import landscape_page
                 return handler._json(landscape_page.answer(repo, import_folder(), folder_root(), parse_qs(urlparse(handler.path).query)))
-            if parts[-1] == "law":
+            if parts[-1] in ("law", "law-now"):
                 from urllib.parse import parse_qs, urlparse
-                return handler._json(law(repo, parse_qs(urlparse(handler.path).query)))
+                read = law if parts[-1] == "law" else law_as_it_stands
+                return handler._json(read(repo, parse_qs(urlparse(handler.path).query)))
             handler._json(top(repo) if parts[-1] == "top" else slim_answer(repo))
     except ValueError as exc:
         handler._json({"error": str(exc)}, 400)

@@ -519,14 +519,16 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         "paused": paused,
     }
     total_slots = int(allocation.get("total_slots", 0) or 0)
-    simulation_busy = int(allocation.get("leased_simulations", 0) or 0)
+    at_work = repo.slots_at_work()
+    simulation_busy, film_busy = at_work["simulation"], at_work["film"]
     analysis_busy = 0 if paused else int(repo.active_analysis_claims() or 0)
-    active_slots = simulation_busy + analysis_busy
+    active_slots = simulation_busy + film_busy + analysis_busy
     physical_cores, logical_threads = cpu_topology()
     governor_capacity = _governor_capacity_snapshot(repo, campaign_id, total_slots)
     analysis_runnable = _analysis_runnable_snapshot(repo, campaign_id, version)
     compute_utilization = {
         "simulation_busy": simulation_busy,
+        "film_busy": film_busy,
         "simulation_eligible": int(allocation.get("simulation_slots", 0) or 0),
         "analysis_busy": analysis_busy,
         "analysis_eligible": int(allocation.get("analysis_slots", 0) or 0),
@@ -991,15 +993,18 @@ def build_overview(repo: Repo, campaign_id: str, *,
         "blocked_simulations": 0, "paused": paused,
     }
     total_slots = int(allocation["total_slots"])
-    simulation_busy = int(allocation.get("leased_simulations", 0))
+    at_work = repo.slots_at_work()
+    simulation_busy, film_busy = at_work["simulation"], at_work["film"]
     analysis_busy = repo.active_analysis_claims()
     physical_cores, logical_threads = cpu_topology()
     compute_utilization = {
         "simulation_busy": simulation_busy,
+        "film_busy": film_busy,
+        "active_total": simulation_busy + film_busy + analysis_busy,
         "simulation_eligible": int(allocation["simulation_slots"]),
         "analysis_busy": analysis_busy,
         "analysis_eligible": int(allocation["analysis_slots"]),
-        "idle_slots": max(0, total_slots - simulation_busy - analysis_busy),
+        "idle_slots": max(0, total_slots - simulation_busy - film_busy - analysis_busy),
         "blocked_simulations": int(allocation.get("blocked_simulations", 0)),
         "queued_simulations": int(allocation.get("queued_simulations", 0)),
         "total_slots": total_slots,

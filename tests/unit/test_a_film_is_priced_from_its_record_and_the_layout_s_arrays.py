@@ -13,7 +13,7 @@ def test_a_film_needs_the_layout_s_arrays_or_its_seed_s_own_peak_and_its_stages_
     assert films.needed_bytes(4096, 0, 220, None) == films.LAYOUT_BYTES_PER_NODE_PAIR * 4096 ** 2
     assert films.needed_bytes(4096, 10_000, 220, None) == films.LAYOUT_BYTES_PER_NODE_PAIR * 4096 ** 2 + 220 * 10_000 * films.EDGE_BYTES
     assert films.needed_bytes(64, 0, 10, 5 * GIB) == 5 * GIB, "a seed that took more than the layout prices the film by itself"
-    assert films.LAYOUT_BYTES_PER_NODE_PAIR * 65536 ** 2 > 350 * GIB > films.LAYOUT_BYTES_PER_NODE_PAIR * 16384 ** 2
+    assert films.LAYOUT_BYTES_PER_NODE_PAIR * 65536 ** 2 > 150 * GIB > 11 * GIB > films.LAYOUT_BYTES_PER_NODE_PAIR * 16384 ** 2
 
 
 def test_the_largest_size_that_fits_is_said_from_the_ladder():
@@ -27,12 +27,27 @@ def test_the_largest_size_that_fits_is_said_from_the_ladder():
     assert films.refused_by_room(dict(found, fits=True)) is None
 
 
-def test_the_time_beside_the_replay_is_scaled_from_the_folder_s_own_largest_film_and_not_guessed_before_one():
-    assert films.other_seconds([], 1024, 165) is None, "nothing made here: no time is said"
-    made = [{"n": 256, "stages": 150, "seconds": {"replay": 10.0, "layout": 60.0, "frames": 15.0}, "finished_utc": "a"},
-            {"n": 1024, "stages": 165, "seconds": {"replay": 40.0, "layout": 300.0, "frames": 30.0}, "finished_utc": "b"}]
-    found = films.other_seconds(made, 2048, 165)
-    assert found["from"] == {"n": 1024, "stages": 165, "seconds": 330.0} and found["seconds"] == pytest.approx(330.0 * 8, rel=1e-3)
+def _made(n, stages, frames, layout, drawn, size, build=1122, wall=None, peak=None):
+    return {"status": films.DONE, "n": n, "stages": stages, "frames": frames, "build": build, "wall_seconds": wall, "peak_bytes": peak,
+            "seconds": {"replay": 10.0, "layout": layout, "frames": drawn}, "film": {"bytes": size}, "finished_utc": "2026-12-21T20:00:00Z"}
+
+
+def test_a_film_is_timed_by_what_a_stage_and_a_frame_took_here_on_the_newest_build_that_made_one():
+    assert films.expected(films.costs([]), 1024, 165, 40.0) is None, "nothing made here: no time is said"
+    made = [_made(256, 150, 1000, 15.0, 100.0, 3_000_000, build=1121), _made(256, 150, 1000, 15.0, 50.0, 3_000_000),
+            _made(1024, 150, 1000, 240.0, 100.0, 4_000_000)]
+    model = films.costs(made)
+    assert model["build"] == 1122 and {n: size["films"] for n, size in model["sizes"].items()} == {256: 1, 1024: 1}, (
+        "a build that draws faster is not timed by the one before it")
+    same = films.expected(model, 1024, 150, 40.0)
+    frames = F.frames_of(150)
+    assert same["layout"] == 240.0 and same["frames"] == pytest.approx(0.1 * frames, abs=0.1) and same["replay"] == 40.0
+    assert same["bytes"] == pytest.approx(4000 * frames, rel=1e-6) and same["timed_by"] == {"build": 1122, "films": 2, "measured": True}
+    larger = films.expected(model, 4096, 150, 40.0)
+    assert larger["layout"] == pytest.approx(240.0 * 16, rel=1e-6), "a size not made here grows as the two nearest sizes did: here as N squared"
+    assert not larger["timed_by"]["measured"]
+    alone = films.expected(films.costs(made[2:]), 2048, 150, 0.0)
+    assert alone["layout"] == pytest.approx(240.0 * 2 ** films.LAYOUT_GROWS_AS, rel=1e-6), "one size made: the layout as N cubed"
 
 
 def test_the_film_s_refusals_come_before_any_run_and_its_progress_can_stop_it(tmp_path):
@@ -53,7 +68,7 @@ def test_the_film_s_refusals_come_before_any_run_and_its_progress_can_stop_it(tm
             "terms": [{"coeff": {"c0": 1.0, "scale": "one"}, "op": "degree_cube_sum", "params": {}}]}
     from graph_scale_dynamics.dsl import dsl
     with pytest.raises(films.Stopped):
-        F.replay(dsl.normalize(spec), 64, 1, "empty", None, 40, 8, progress=told)
+        F.replay(F.Chain(dsl.normalize(spec), 64, 1, "empty", None), 40, 8, progress=told)
     assert seen[0] == ("replay", 0, len(F.marks(40, 8))) and seen[-1][1] == 2
 
 
@@ -64,9 +79,8 @@ def test_a_film_s_row_is_read_back_as_the_page_will_show_it():
                             '"seconds": {"replay": 1.0}, "stages_made": 10, "frames": 117}'}
     found = films.shown(row)
     assert (found["n"], found["start"], found["seed"], found["film"], found["stages"], found["frames"]) == (
-        64, "empty", 3, {"artifact": "f"}, 10, 117)
+        64, "empty", 3, {"artifact": "f", "file": "abc_N64_empty_seed3.mp4"}, 10, 117)
     assert films.attempt_id("abc" * 10, 64, "square", 2) == "film-abcabcabcabcabca-square-n64-s2"
-    assert np.isclose(films.LAYOUT_BYTES_PER_NODE_PAIR, 89)
 
 
 def test_a_film_being_made_says_its_phase_its_share_and_its_time_left_at_its_own_pace():
@@ -74,11 +88,51 @@ def test_a_film_being_made_says_its_phase_its_share_and_its_time_left_at_its_own
     clock = calendar.timegm((2026, 12, 20, 22, 0, 0, 0, 0, 0))
     film = {"status": "running", "started_utc": "2026-12-20T21:50:00Z",
             "phases": {"replay": "2026-12-20T21:50:00Z", "layout": "2026-12-20T21:55:00Z"},
-            "progress": {"phase": "layout", "done": 50, "of": 150}, "price": {"rest": {"seconds": 900.0, "layout_share": 0.8}}}
-    left = films.left_of(film, clock)
+            "progress": {"phase": "layout", "done": 50, "of": 150}}
+    plan = {"replay": 300.0, "layout": 720.0, "frames": 180.0}
+    left = films.left_of(film, plan, clock)
     assert left["phase"] == "layout" and left["left_seconds"] == 780.0, "600 s more of the layout at its own pace, then the frames' 180 s"
-    assert left["share"] == round(600 / 1380, 4) and left["said"].startswith("layout: 50 of 150, about 600 s of it left")
-    unknown = films.left_of(dict(film, price={}), clock)
-    assert unknown["left_seconds"] is None and unknown["said"].endswith("not timed in this folder yet")
+    assert left["share"] == round(600 / 1380, 4) and left["said"] == "layout: 50 of 150" and left["elapsed_seconds"] == 600.0
+    unknown = films.left_of(film, None, clock)
+    assert unknown["left_seconds"] is None and unknown["said"].endswith(films.NOT_TIMED)
     assert unknown["share"] == round((1 + 50 / 150) / 3, 4), "with no time known the bar is the phase's own share"
-    assert films.left_of(dict(film, progress={"phase": "replay", "done": 0, "of": 165}), clock)["left_seconds"] is None
+    first = dict(film, progress={"phase": "replay", "done": 0, "of": 165}, phases={"replay": "2026-12-20T21:59:00Z"})
+    assert films.left_of(first, plan, clock)["left_seconds"] == 240.0 + 720.0 + 180.0, "before a stage is done, the time it was priced at"
+    drawing = dict(film, progress={"phase": "frames", "done": 100, "of": 400}, phases={"frames": "2026-12-20T21:59:40Z"})
+    assert films.left_of(drawing, None, clock)["left_seconds"] == 60.0, "the last phase needs no other film to say its time"
+
+
+def test_the_first_film_in_the_queue_that_fits_is_taken_and_a_large_one_is_not_passed_by_for_ever():
+    asked = "2026-12-21T15:00:00Z"
+    import calendar
+    clock = calendar.timegm((2026, 12, 21, 15, 1, 0, 0, 0, 0))
+    waiting = [{"attempt": "large", "bytes": 30 * GIB, "asked_utc": asked}, {"attempt": "small", "bytes": 1 * GIB, "asked_utc": asked}]
+    assert films.next_that_fits(waiting, 40 * GIB, True, clock) == "large"
+    assert films.next_that_fits(waiting, 5 * GIB, True, clock) == "small", "what fits beside the runs goes on"
+    late = clock + films.PASSED_BY_SECONDS
+    assert films.next_that_fits(waiting, 5 * GIB, True, late) is None, "passed by for ten minutes, it waits for the room the runs give back"
+    assert films.next_that_fits(waiting, 5 * GIB, False, late) == "small", "with nothing running no room will come: the queue goes on"
+    assert films.next_that_fits([], 5 * GIB, False, late) is None
+
+
+def test_what_films_took_and_weighed_is_kept_by_build_and_size(monkeypatch):
+    made = [_made(256, 150, 1000, 15.0, 100.0, 3_000_000, build=1121, wall=130.0), _made(256, 150, 1000, 15.0, 50.0, 5_000_000, wall=80.0, peak=7),
+            _made(256, 150, 1100, 15.0, 50.0, 7_000_000, wall=90.0, peak=9)]
+    monkeypatch.setattr(films, "films_of", lambda _repo, _law=None: made)
+    newest, before = films.history(None)
+    assert (newest["build"], newest["n"], newest["films"], newest["seconds"], newest["seconds_total"]) == (1122, 256, 2, 90.0, 170.0)
+    assert (newest["bytes"], newest["bytes_total"], newest["frames"], newest["peak_bytes"]) == (7_000_000, 12_000_000, 1100, 9)
+    assert (before["build"], before["seconds"], before["frames_seconds"], before["peak_bytes"]) == (1121, 130.0, 100.0, None)
+
+
+def test_the_layout_holds_no_more_than_its_price():
+    import tracemalloc
+    n = 600
+    ring = np.array([[at, at + 1] for at in range(n - 1)] + [[0, n - 1]] + [[at, at + 7] for at in range(n - 7)])
+    stages = [{"sweeps": sweeps, "edges": ring, "energy": 0.0, "proposed": n, "accepted": 0} for sweeps in (1, 2)]
+    F.layouts(stages[:1], n)
+    tracemalloc.start()
+    F.layouts(stages, n)
+    held = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert 24 * n * n < held < films.LAYOUT_BYTES_PER_NODE_PAIR * n * n, held / n / n

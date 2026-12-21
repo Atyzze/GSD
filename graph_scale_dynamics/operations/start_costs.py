@@ -3,7 +3,9 @@ from __future__ import annotations
 import json
 import math
 
-CONTRACT = "gsd-start-costs-4"
+from graph_scale_dynamics.research.range_edges import STARTS
+
+CONTRACT = "gsd-start-costs-5"
 EMPTY = "empty"
 TIME_LEAST, TIME_MOST = 1.0, 3.0
 EDGES_LEAST, EDGES_MOST = 1.0, 1.0
@@ -21,8 +23,7 @@ SAID = ("each start's own cost, read from its chains: every chain records its ow
         "the system saw a seed hold against the edges of all its chains together); a start alone at a size is that "
         "fit at the edges of its chain and the chain from empty, a tenth more kept in hand, and its reach the largest "
         "size that fits the push's room. A seed of chosen starts, when one has run, is set beside what was priced. "
-        "A size's seeds are every seed whose chains were kept there, one a seed whatever starts it ran: those of every "
-        "start and those of chosen starts, so the count a start's cell gives is never more than its size's")
+        "A size's seeds are those of its starts added up: a start's seed is one run of its own, whatever ran beside it")
 
 
 TREND_SAID = ("each start's time a seed over N: a straight line through the logarithms of its median seconds at the sizes "
@@ -213,6 +214,10 @@ def asks(fit: dict | None, edges: float | None) -> int | None:
     return int(math.ceil((fit["base_bytes"] + fit["bytes_an_edge"] * edges) * MEMORY_SAFETY * fit["worst_ratio"]))
 
 
+def placed(start: str) -> tuple[int, str]:
+    return (STARTS.index(start) if start in STARTS else len(STARTS), start)
+
+
 def reading(repo, law: str, *, room_bytes: int | None, ladder) -> dict:
     seeds = seeds_of(repo, law)
     if not seeds:
@@ -255,8 +260,7 @@ def reading(repo, law: str, *, room_bytes: int | None, ladder) -> dict:
         out.append({"start": start, "sizes": rows, "growth": None if growth is None else round(growth, 2),
                     "trend": fitted,
                     "reach_alone": reach, "checked": checked})
-    order = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
-    out.sort(key=lambda row: (order.index(row["start"]) if row["start"] in order else len(order), row["start"]))
+    out.sort(key=lambda row: placed(row["start"]))
     return {"contract": CONTRACT, "said": SAID, "starts": out, "rungs": rungs(seeds), "fit": fit, "room_bytes": room_bytes,
             "trend_said": TREND_SAID}
 
@@ -264,10 +268,12 @@ def reading(repo, law: str, *, room_bytes: int | None, ladder) -> dict:
 def rungs(seeds: list[dict]) -> list[dict]:
     out: dict[int, dict] = {}
     for seed in seeds:
-        held = out.setdefault(int(seed["n"]), {"n": int(seed["n"]), "seeds": 0, "of_every_start": 0, "of_chosen_starts": 0})
-        held["seeds"] += 1
-        held["of_chosen_starts" if seed["partial"] else "of_every_start"] += 1
-    return [out[n] for n in sorted(out)]
+        held = out.setdefault(int(seed["n"]), {"n": int(seed["n"]), "seeds": 0, "by_start": {}})
+        for start in seed["chains"]:
+            held["seeds"] += 1
+            held["by_start"][start] = held["by_start"].get(start, 0) + 1
+    return [dict(held, by_start=dict(sorted(held["by_start"].items(), key=lambda kv: placed(kv[0]))))
+            for _, held in sorted(out.items())]
 
 
 __all__ = ["CONTRACT", "MEMORY_SAFETY", "SAID", "TREND_SAID", "along", "asks", "by_start", "memory_fit", "one_a_seed",

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from graph_scale_dynamics.domain.cadence import TICK_SECONDS, ticks
+from graph_scale_dynamics.domain.cadence import PAGE_SECONDS, TICK_SECONDS, ticks
 from tests.support.engines import require_rust_engine
 from graph_scale_dynamics.services.api import fleet_snapshots as api_fleet_snapshots
 
@@ -58,7 +58,6 @@ def test_every_named_interval_is_a_whole_number_of_ticks():
         "the ramp's hold between steps": concurrency.STEP_HOLD_SECONDS,
         "a simulation lease": float(worker.SIM_LEASE_SECONDS),
         "a simulation lease's renewal": float(worker.SIM_LEASE_RENEW_SECONDS),
-        "the dashboard overview cache": api_main.DASHBOARD_OVERVIEW_TTL_SECONDS,
         "the paused dashboard overview cache": api_main.DASHBOARD_OVERVIEW_TTL_PAUSED_SECONDS,
         "the landscape cache": api_main.DASHBOARD_LANDSCAPE_TTL_SECONDS,
         "the heavy dashboard sections' cache": api_main.DASHBOARD_HEAVY_TTL_SECONDS,
@@ -78,6 +77,7 @@ def test_every_named_interval_is_a_whole_number_of_ticks():
     }
     off = {name: seconds for name, seconds in intervals.items() if seconds <= 0 or seconds % TICK_SECONDS}
     assert not off, f"not a whole number of {TICK_SECONDS:g} s ticks: {off}"
+    assert api_main.DASHBOARD_OVERVIEW_TTL_SECONDS == PAGE_SECONDS == 1.0, "what a page reads is a second old at most"
     assert resume_state.STOP_GRACE_SECONDS == ticks(30), (
         "a stopped seed is given the time its save takes: 19 s for the largest, densest state of 65,536 nodes, 38 s "
         "with its last whole chunk beside it, where the 8 s before 840 ended 5 of 14 seeds of study 172 unsaved")

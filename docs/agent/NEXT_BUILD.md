@@ -1,4 +1,4 @@
-# The next build is 1122
+# The next build is 1123
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -9,74 +9,34 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
 operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on were made; nothing under `docs/agent/past/` need be read first.
 
-**What the operator will send**: study 195's bundles as it runs, and the dexes its folder writes; sometimes their older code (the first models and the
-Relational Reality line are in `docs/origins/`). Read a bundle by `tools/study_195_reading.py` first
-("Reading a study's bundle" below): a progress reading until every member is read at 65,536 or has ended, then T1 to T8 judged on the criterion
-committed at 1107, and nothing else. Who left the dex and what moved: the compare page, or `tools/landscape.py` on dex 194 and the dex sent.
+**What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, later 196's bundles.
 
-## 1122: on the operator's word; the series of the film is made (1116 to 1119), mended (1120) and its law page set right (1121)
+## 1123: a job a start
 
-**1121 set the law page right** (their word of 2026-12-21 13:13, with the page on 1120): the empty start's column was gone from the size table
-because the operator had unticked it in the plots and the style rule that hides an unticked start hid its column too (`.starts-off-<start>`, from
-987); it now leaves the plots alone. Each start's cell counts its seeds in words ("3 seeds", not "(3)"); the seeds column counts every seed kept
-at the size once, those of chosen starts with those of every start (`start_costs.rungs`, `gsd-start-costs-4`). A film is a download, no longer
-played on the page: kept in the folder's `video/` as `<law id>_N<n>_<start>_seed<seed>.mp4` (`films.video_name`, `films.keep_every_film` for
-those made before), and once one is made at a cell its button is ⤓, which first asks whether to download it or make a new one of another seed
-(`films.offers`, `gsd-films-2`: `made`, `making`, `seeds`).
+Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, "Planned builds, in order", item 2): "each law, each start, each rung, is its own equal sim that is of
+course heavily collated/grouped together in terms of analysis but no in terms of run-time jobs". The frozen run rules may change for it ("Yes."). It may
+break the schema and the names, and gets a fresh folder with 1125; 195's folder stays on 1122.
 
-**1120 mended what did not start** (their word of 2026-12-21 11:30: "first lets make sure the existing functionality works as expected"): with the
-fleet's mode on a campaign that held nothing, the split of the slots counted no work, so two films and three pressed seeds waited with every slot
-resting; the split now counts the pressed seeds beside the mode and the films (`repo.work_beside_the_mode`). **195 has ended**, but its reader
-calls one law still going (679b013f2996, parked at 64 for making no work, its decision a hold); with that law counted as ended every bar holds on
-its bundle of 2026-12-21 11:26 (1120's notes). The readers are held by the science freeze, so the change waits for their word (`docs/ROADMAP.md`,
-"Questions for the operator"); on it, the next build applies it to `tools/study_194_reading.py` and `tools/study_195_reading.py`
-(`has_ended`: the decision's action stop or done, or a terminal state), writes the freeze, and commits the reading
-(`graph_scale_dynamics/resources/readings/study_195_reading.json`, as 194's at 1099) with the landscape against dex 194.
+**Where a seed's starts are tied together today**, each place to change:
 
-**1116 mended the free slots first** (their word of 2026-12-20 21:45, "agree with all recommendations, start building please"): the dex's open
-size leads its claims and never bars an idle worker (`worker.offers`, `work_groups.above_the_open_size`; its notes). The same word settled the two
-questions of this series: **one film is made at a time**, beside the study's own work, and **each build goes out as its archive and a pull request**.
-**1117 made the film queued work** (`operations/films.py`, `docs/ARCHITECTURE.md`, "Films as queued work"): `films.ask(repo, law=, n=, start=, seed=)`
-refuses or queues it in `auxiliary_attempts` (`work_kind` `film`) with its price; a simulation slot makes it (`executor._film_once`); `films.films_of`
-lists a law's films with their state, progress, digests and file name; `films.shown` is the row as a page shows it. **1118 put the button on the
-law page** (`films.offers` in its payload, `{do: 'film'}` through `focus.act`, `GET /api/focus/film` serving a made film from the blob store, the
-films listed under the size table and played there; from 1121 a download, kept in `video/`). **1119 put the films on the home page**: "Now researching" shows each film being made as
-its own group with a bar and its time left, and the newest films (`films.now` in the overview's `films`). The series the operator asked for at
-14:41 is made; what comes next is theirs to choose (below, and `docs/ROADMAP.md`, "Questions for the operator").
+| where | what it does |
+|---|---|
+| `scheduling/job_creation.py`, `start_list`; `scheduling/chosen_starts.py`, `chosen_of` | empty and random are always run (`index == 0 or name in ...`); a press under one start runs them too |
+| the job's id (`domain/model.py`, `job_id`) | names law, size, seed, not the start |
+| `artifact_store/envelope.py` | the first chain must be the one from empty |
+| `engine/chains.py`: `chain_list`, `every_twin_ended`, `ended_by`; `scaleflow/one_shot.py` | one run holds every chain; where empty and random both end at the cap the lattices are skipped (42 starts of 195) |
+| `scaleflow/equilibration.py`: `deciding_chains`, `meet` | a finite temperature passes only where empty and random agree: becomes a reading of its own |
+| the run-length floor and the budget | shared by a seed's chains; each start's own |
+| `jobs`, `seed_chains.chains_json` | one row a seed with eight chains in it; one row a start |
+| `start_costs`, `push.runs`, the law page's bars | take a seed apart into starts again |
 
-**1115 made the film a tool of the tree** (`research/film.py`, `tools/film.py`, the operator, 2026-12-20 16:40: "since the video we've
-approved was made here, lets make the build 1115 here still to reproduce/match that and also turn that into the handover"): a chain's
-seed run again from its start, built as the fleet builds it, to its record's moves, refused where its end is not its record's; the
-third cut's rules (one pace; each stage laid out until it settles; a cut with a short fade where less than half the edges are kept,
-said on the frame; the law page's name, composition, rows and paper screen). `docs/TOOLS.md`, "tools/film.py";
-`docs/ARCHITECTURE.md`, "The film of a run"; why and what the operator asked of it: `docs/roadmap/pictures/the_film_of_a_run.md`.
-What the operator asked for next (14:41): "an additional button next to the additional seed for this start button, we want to be able
-to generate this video for that specific law/rung/config/start and then it queues that work and shows it on the home page, and the
-home page should imo definitely have its 'now researching' include this worker ... being able to generate this video for every
-law/start/rung (we know full well that beyond certain system sizes it will take an unreasonble amount but we still want to push it as
-far as the hardware currently allows)".
+A chain draws from its own stream, so it is the same to the bit whatever runs beside it (checked on two laws at N=256, all eight starts). At N=64 about half a job's time is spent around its
+chains, so a worker may take several starts of one law one after another in one process, each still a job of its own.
 
-1. **1117: the film as queued work** (made). Read there: `jobs.kind` allows only `simulate` and `analyze`, and the central laws'
-   replays are `simulate` jobs whose runs the bundle and the dex must leave out by campaign; `auxiliary_attempts`, the tree's record of
-   auxiliary work, holds a film with no job, chain or reading, so a study's tables stay as they were. The record is the folder's own
-   chain row; the price is the seed's own memory and chains' seconds and the layout's measured 89 bytes a pair of nodes (its time grows
-   as N cubed, timed from the folder's own films); a film over the host's room is refused with the room it needs and the largest N that fits.
-2. **1118: the button** (made): beside each start's "+", its refusal in its mouse-over; every film of the law listed under the table,
-   a made one played there and kept across redraws.
-3. **1119: the home page** (made): each film being made its own group in "Now researching", its bar and its time left at its own pace
-   (`films.left_of`: the phase's own seconds a stage, then the later phases priced from the folder's own largest film), the newest films
-   after it, each linking to its law's page.
+**Acceptance**: a chain's edges, moves and certificates equal 1122's for the same law, size, start and seed (`tools/outputs_of_a_law.py`); a press under a start makes one job of that
+start; no start is skipped because of another; what moves (certificates at a finite temperature) is named in the notes.
 
-**Next, each on their word** (none is begun without it): 195's final reading committed with the landscape against dex 194 (group A, item 1,
-first whatever else is chosen); one film of all eight starts side by side; films at the largest N the host allows (a compiled layout past about 16,384 nodes;
-today's layout holds N by N arrays, 0.13 GB each at 4,096, 2.1 GB at 16,384, 34 GB at 65,536); a film asked when the fleet has no other
-work (an executor runs only while a campaign is active or probes are owed); the known answers of sparse spaces (group C, advised next after
-the pictures). Every film is checked against 195's criterion: a film runs no job and writes no chain, reading or attempt.
-
-**When a bundle of 195 comes**, it is read first ("Reading a study's bundle" below). On 1116 or later, `tools/fleet_reading.py`, "Slots
-standing free while seeds waited", should show no stretch but the restarts, and no moment in which every claimable seed lay above the size the
-dex was open to while slots stood free; if one shows, its cause is named to the operator and mended in a build of its own. 195's final bundle
-gets its final reading (T1 to T8 judged, nothing set apart) before any other film build goes on.
+**The builds after it** are items 3 to 10 there; **the running list** (`docs/roadmap/cleaning/the_running_list.md`), "With 1123", holds what this build can take away.
 
 ## Study 195, committed at 1106 and again at 1107
 
@@ -91,7 +51,6 @@ gets its final reading (T1 to T8 judged, nothing set apart) before any other fil
 Tried here at 1106 (its notes): the dex read in, 306 laws held, 754 owed, the blind campaign paused and empty, the first members matching their record.
 Tried twice more at 1107 (its notes): every chain with its counts, no identity broken, every reading naming its run, every stored mean its seeds'.
 
-**After 195**, and what else is planned: `docs/ROADMAP.md`, "Planned builds, in order".
 
 ## What every build keeps
 

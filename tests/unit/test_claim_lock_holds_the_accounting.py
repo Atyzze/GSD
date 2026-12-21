@@ -29,8 +29,8 @@ class _Cursor:
 
 
 class _Fleet:
-    def __init__(self, leases, peaks):
-        self.leases, self.peaks = leases, peaks
+    def __init__(self, leases, peaks, films=()):
+        self.leases, self.peaks, self.films = leases, peaks, films
         self.locked = False
         self.log: list[tuple[str, bool]] = []
 
@@ -49,6 +49,9 @@ class _Fleet:
             return _Cursor([], rowcount=1)
         if sql.startswith("SELECT value FROM control WHERE key"):
             return _Cursor([])
+        if "FROM auxiliary_attempts WHERE work_kind=? AND status=?" in sql:
+            return _Cursor([{"auxiliary_attempt_id": f"film-{i}", "child_pid": None, "started_utc": None, "bytes": held}
+                            for i, held in enumerate(self.films)])
         raise AssertionError(f"admission issued a statement this double does not know: {sql[:80]}")
 
 
@@ -101,6 +104,14 @@ def test_admission_reads_the_same_budget_from_prefetched_quantiles(roomy_host):
     prefetched = M.admission_headroom(conn, snapshot=mem, observations=rows, quantiles=quantiles)
     assert conn.log == [], "with its quantiles and its leases in hand, admission reads nothing"
     assert prefetched == reading_under_the_lock
+
+
+def test_a_film_being_made_holds_its_memory_in_the_admission(roomy_host):
+    mem = MemorySnapshot(total=HOST, available=60 * GIB)
+    alone = M.admission_headroom(_Fleet([], []), snapshot=mem, quantiles={})
+    beside = M.admission_headroom(_Fleet([], [], films=[10 * GIB]), snapshot=mem, quantiles={})
+    assert alone["headroom_bytes"] - beside["headroom_bytes"] == 10 * GIB, "a seed is not admitted into a film's room"
+    assert beside["leases"] == alone["leases"] + 1
 
 
 def test_a_rung_the_prefetch_did_not_see_counts_its_reservation():

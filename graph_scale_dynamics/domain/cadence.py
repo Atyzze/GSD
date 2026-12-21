@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 TICK_SECONDS = 4.0
+PAGE_SECONDS = 1.0
 
 
 def ticks(count: float) -> float:

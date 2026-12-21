@@ -24,7 +24,7 @@ from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.services import dashboard_record, door
 from graph_scale_dynamics.services.api.answer_cache import ANSWERS
 from graph_scale_dynamics.services.api import revisions
-from graph_scale_dynamics.domain.cadence import ticks
+from graph_scale_dynamics.domain.cadence import PAGE_SECONDS, ticks
 from graph_scale_dynamics.domain.model import POLICY_RULE_VERSION as RULE_VERSION, candidate_number_for
 from graph_scale_dynamics.infrastructure import request_policy
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, environment_fingerprint, runtime_fingerprint
@@ -67,10 +67,10 @@ MAX_REQUEST_BYTES = 1_000_000
 SOCKET_TIMEOUT_SECONDS = 60.0
 ANSWER_CHUNK_BYTES = 1 << 20
 
-DASHBOARD_OVERVIEW_TTL_SECONDS = ticks(1)
+DASHBOARD_OVERVIEW_TTL_SECONDS = PAGE_SECONDS
 LEDGER_SECONDS = 15.0
 API_DOOR_WAIT_SECONDS = 2.0
-DASHBOARD_OVERVIEW_TTL_PAUSED_SECONDS = ticks(4)
+DASHBOARD_OVERVIEW_TTL_PAUSED_SECONDS = ticks(1)
 DASHBOARD_LANDSCAPE_TTL_SECONDS = ticks(4)
 DASHBOARD_HEAVY_TTL_SECONDS = ticks(8)
 
@@ -417,7 +417,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                     "Content-Security-Policy",
                     "default-src 'self'; script-src 'self' 'unsafe-inline'; "
                     "style-src 'self' 'unsafe-inline'; connect-src 'self'; "
-                    "img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",
+                    "img-src 'self' data:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'",
                 )
                 self.end_headers()
                 for start in range(0, len(body), ANSWER_CHUNK_BYTES):
@@ -884,7 +884,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 overview_key = (parts[2], False, False)
                 cached, age, refreshing, refresh_error = overview_shelf.read(overview_key)
                 ttl = (overview_ttl_paused_seconds
-                       if (cached or {}).get("paused") else overview_ttl_seconds)
+                       if (cached or {}).get("paused") else freshness.rest_seconds(overview_ttl_seconds, [freshness.build_seconds(cached)]))
                 stale = cached is None or age is None or age >= ttl
                 if stale and not refreshing:
                     overview_shelf.schedule(overview_key)
