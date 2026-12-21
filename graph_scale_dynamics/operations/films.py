@@ -18,6 +18,8 @@ STALE_SECONDS = 3600.0
 TOLD_EVERY_SECONDS = 2.0
 LOCK_KEY = 1_117_001
 GIB = 1024 ** 3
+NEWEST = 3
+PHASES = ("replay", "layout", "frames")
 SAID = ("a film is a chain's seed run again by the fleet's engine, the graph read at stages spaced evenly in the logarithm of the "
         "sweeps, laid out, drawn and dropped; it is asked for one law, size, start and seed of this folder's own runs, priced from "
         "that seed's own record (its memory and its chains' seconds) and the layout's arrays (89 bytes a pair of nodes), refused "
@@ -85,9 +87,11 @@ def other_seconds(made: list[dict], n: int, stages: int) -> dict | None:
     if not made:
         return None
     nearest = max(made, key=lambda film: (int(film["n"]), film.get("finished_utc") or ""))
-    spent = float(nearest["seconds"].get("layout") or 0.0) + float(nearest["seconds"].get("frames") or 0.0)
+    layout = float(nearest["seconds"].get("layout") or 0.0)
+    spent = layout + float(nearest["seconds"].get("frames") or 0.0)
     each = spent / max(1, int(nearest.get("stages") or 1))
     return {"seconds": round(each * int(stages) * (int(n) / int(nearest["n"])) ** 3, 1),
+            "layout_share": round(layout / spent, 4) if spent > 0 else None,
             "from": {"n": int(nearest["n"]), "stages": int(nearest.get("stages") or 0), "seconds": round(spent, 1)}}
 
 
@@ -135,6 +139,7 @@ def shown(row: dict) -> dict:
             "finished_utc": row.get("finished_utc"), "worker": row.get("worker"), "price": meta.get("price"),
             "progress": meta.get("progress"), "film": meta.get("film"), "json": meta.get("json"),
             "stages": meta.get("stages_made"), "frames": meta.get("frames"), "seconds": meta.get("seconds"),
+            "phases": meta.get("phases"),
             "end": meta.get("end"), "error": meta.get("error"), "wall_seconds": row.get("wall_seconds")}
 
 
@@ -250,8 +255,11 @@ def _merged(repo, attempt: str, owner: str, more: dict, **columns) -> bool:
     return bool(getattr(changed, "rowcount", 1))
 
 
-def tell(repo, attempt: str, owner: str, phase: str, done: int, of: int) -> bool:
-    return _merged(repo, attempt, owner, {"progress": {"phase": str(phase), "done": int(done), "of": int(of), "at": utc_now()}})
+def tell(repo, attempt: str, owner: str, phase: str, done: int, of: int, *, phases: dict | None = None) -> bool:
+    more = {"progress": {"phase": str(phase), "done": int(done), "of": int(of), "at": utc_now()}}
+    if phases is not None:
+        more["phases"] = dict(phases)
+    return _merged(repo, attempt, owner, more)
 
 
 def give_back(repo, attempt: str, owner: str) -> bool:
@@ -274,15 +282,17 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
     meta = json.loads(row.get("metadata_json") or "{}")
     law, n, start, seed = str(row["candidate_id"]), int(meta["n"]), str(meta["start"]), int(meta["seed"])
     began, cpu = time.monotonic(), time.process_time()
-    last = [0.0]
+    last, phases = [0.0], {}
 
     def told(phase: str, done: int, of: int) -> None:
         if stop_requested():
             raise Stopped(phase)
         now = time.monotonic()
+        if phase not in phases:
+            phases[phase] = utc_now()
         if now - last[0] >= TOLD_EVERY_SECONDS or done == 0:
             last[0] = now
-            tell(repo, attempt, owner, phase, done, of)
+            tell(repo, attempt, owner, phase, done, of, phases=phases)
             if heartbeat is not None:
                 heartbeat({"film": attempt, "phase": phase, "done": int(done), "of": int(of)})
 
@@ -356,6 +366,48 @@ def offers(repo, law: str) -> dict:
     return {"contract": CONTRACT, "said": SAID, "at_once": AT_ONCE, "room_bytes": room, "offers": out, "films": films_of(repo, law)}
 
 
+def _seconds_since(stamp: str | None, now: float) -> float | None:
+    from datetime import datetime, timezone
+    if not stamp:
+        return None
+    try:
+        return max(0.0, now - datetime.strptime(str(stamp), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp())
+    except ValueError:
+        return None
+
+
+def left_of(film: dict, now: float | None = None) -> dict:
+    now = time.time() if now is None else float(now)
+    progress, price = film.get("progress") or {}, film.get("price") or {}
+    phase, done, of = str(progress.get("phase") or PHASES[0]), int(progress.get("done") or 0), int(progress.get("of") or 0)
+    place = PHASES.index(phase) if phase in PHASES else 0
+    spent = _seconds_since((film.get("phases") or {}).get(phase), now)
+    this = None if not done or spent is None or not of else spent / done * max(0, of - done)
+    rest = price.get("rest") or {}
+    share = rest.get("layout_share")
+    after = {"replay": rest.get("seconds"),
+             "layout": None if rest.get("seconds") is None or share is None else rest["seconds"] * (1 - share),
+             "frames": 0.0}[PHASES[place]]
+    left = None if this is None or after is None else round(this + after, 1)
+    fraction = (place + (done / of if of else 0.0)) / len(PHASES)
+    elapsed = _seconds_since(film.get("started_utc"), now)
+    if left is not None and elapsed is not None and elapsed + left > 0:
+        fraction = elapsed / (elapsed + left)
+    said = (f"{phase}: {done:,} of {of:,}" + (f", about {round(this):,} s of it left" if this is not None else "")
+            + ("" if after is not None else "; the layout and the frames are not timed in this folder yet"))
+    return {"phase": phase, "done": done, "of": of, "share": round(min(1.0, max(0.0, fraction)), 4), "elapsed_seconds": elapsed,
+            "left_seconds": left, "said": said}
+
+
+def now(repo, *, clock: float | None = None) -> dict:
+    every = films_of(repo)
+    making = [dict(film, left=left_of(film, clock) if film["status"] == RUNNING else None)
+              for film in sorted((f for f in every if f["status"] in OPEN), key=lambda f: (f["status"] != RUNNING, f["asked_utc"] or ""))]
+    newest = sorted((f for f in every if f["status"] == DONE), key=lambda f: f.get("finished_utc") or "", reverse=True)[:NEWEST]
+    return {"contract": CONTRACT, "at_once": AT_ONCE, "making": making, "newest": newest,
+            "said": "each film being made, with its phase, a bar and its time left; the newest films made, each played on its law's page"}
+
+
 PARTS = {"film": ("film", "video/mp4"), "json": ("json", "application/json; charset=utf-8")}
 
 
@@ -384,6 +436,7 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
 
 __all__ = ["AT_ONCE", "CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "films_of", "finish", "give_back",
-           "largest_fitting", "made_here", "make", "needed_bytes", "offers", "one_if_asked", "other_seconds", "PARTS", "pressed", "price",
+           "largest_fitting", "left_of", "made_here", "make", "needed_bytes", "NEWEST", "now", "offers", "one_if_asked", "PHASES",
+           "other_seconds", "PARTS", "pressed", "price",
            "record_of", "recover", "refused_by_room", "replay_seconds", "room_bytes", "row_of", "seed_peak_bytes", "served", "shown",
            "tell"]

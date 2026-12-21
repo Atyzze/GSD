@@ -887,6 +887,14 @@ kept across the page's redraws (`data-keep`, keyed by the film), with links to t
 `GET /api/focus/film?attempt=<id>&part=film|json` (`focus_route.film`, `films.served`): only a film this folder made, by its digest in the
 blob store (`BlobStore.path_of`), never a path a request names.
 
+**The home page shows the films being made** (1119). The overview carries `films` (`films.now`, read in `overview._films_now`, kept apart
+where it fails): each film waiting or being made, the one running first, and the three newest made. "Now researching" draws each film being
+made as its own group above the laws (`app.liveFilmsHtml`, patched in place like the rest of the panel): the law's name linking to its page,
+its start, size and seed, a bar and its time left. The time left is the film's own pace (`films.left_of`): the current phase's seconds a stage
+so far (each phase's start kept in the row, `phases`) for the stages left in it, then the later phases from the folder's own largest film
+(`other_seconds`, the layout's share of its seconds kept); where no film was made here the later phases are said not timed yet and the bar is
+the phase's own share. A waiting film says it waits, one being made at a time.
+
 ## Slots standing free while seeds wait (`observability/fleet_stalls.py`, 1109, `gsd-fleet-stalls-3` from 1116)
 
 The operator heard the fan slow for 10 to 20 s at a time during 195 on 1108 and saw the CPU near 15%. From the bundle
