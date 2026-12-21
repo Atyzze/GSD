@@ -11,7 +11,7 @@ from graph_scale_dynamics.operations import central_work as W
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIGS = ROOT / "graph_scale_dynamics" / "resources" / "configs"
-N, SEED = 64, 3
+N, SEED, START = 64, 3, "empty"
 NEED = {"name": "healing of the law's own space", "sizes": [N], "seeds": 1, "version": "test-1",
         "from": "its end state", "reads": "graph_scale_dynamics/research/own_space_screen.py::of_envelope",
         "said": "graph_scale_dynamics/research/own_space_screen.py::summary_of"}
@@ -22,9 +22,9 @@ def _law() -> dict:
 
 
 def _policy() -> dict:
-    from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
+    from graph_scale_dynamics.scheduling.job_creation import of_one_start, one_shot_policy
     campaign = json.loads((ROOT / "tests/fixtures/campaign_5rung_sparse_survey.json").read_text())
-    return dict(one_shot_policy(campaign), work_budget=10 ** 15, max_sweeps_multiplier=4, mean_degree_cap=16.0)
+    return dict(of_one_start(one_shot_policy(campaign), START), work_budget=10 ** 15, max_sweeps_multiplier=4, mean_degree_cap=16.0)
 
 
 def _job(blobs: Path, *, central: bool, expect: dict | None = None) -> dict:
@@ -37,7 +37,7 @@ def _job(blobs: Path, *, central: bool, expect: dict | None = None) -> dict:
         execution[W.KEY] = {"requirement": NEED["name"], "version": NEED["version"], "from": "d" * 64,
                             **({"expect": expect} if expect else {})}
     job = {"job_id": ("e" if central else "f") * 64, "candidate_spec": law, "candidate_id": fingerprint(law), "n": N,
-           "seed": SEED, "record_points": 60, "engine_version": ENGINE_VERSION, "publish_blob_root": str(blobs),
+           "seed": SEED, "start": START, "record_points": 60, "engine_version": ENGINE_VERSION, "publish_blob_root": str(blobs),
            "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),
                                     "environment_fingerprint": environment_fingerprint(), "build_number": 1059,
                                     "lease_generation": 1, "worker_owner": "test"},
@@ -63,14 +63,13 @@ def test_the_child_reads_what_the_register_asks_on_its_own_run_and_keeps_it_once
     assert said["new"] and said["requirement"] == NEED["name"] and said["version"] == NEED["version"], said
     assert said["reproduced"] is False and "empty" in said["apart"], "a replay apart from the study's run is said"
     store = CS.CentralStore(CS.root_of(blobs))
-    reading = store.get(NEED["name"], NEED["version"], job["candidate_id"], N, SEED)
+    reading = store.get(NEED["name"], NEED["version"], job["candidate_id"], N, SEED, START)
     assert reading["job_id"] == job["job_id"] and reading["source"] == "d" * 64 and reading["engine"] == "python"
-    starts = {r["start"] for r in reading["records"]}
-    assert starts and said["starts"] == len(starts)
+    assert [r["start"] for r in reading["records"]] == [START] and said["starts"] == 1
     healed = [r for r in reading["records"] if not r.get("left")]
     assert all(r["probes_at"] == 2500 and set(r["damages"]) == {"scattered_256", "scattered_16", "local_256",
                                                                  "local_16"} for r in healed)
-    assert store.held(NEED["name"], job["candidate_id"]) == {CS.slug(NEED["version"]): {N: [SEED]}}
+    assert store.held(NEED["name"], job["candidate_id"]) == {CS.slug(NEED["version"]): {N: {START: [SEED]}}}
 
 
 def test_the_run_beside_the_reading_is_the_run_without_it_to_the_bit(tmp_path, monkeypatch):
@@ -90,7 +89,7 @@ def test_the_run_beside_the_reading_is_the_run_without_it_to_the_bit(tmp_path, m
              for chain in read_record(BlobStore.reader(blobs), one["record_digest"])["chains"]}
     assert again == recorded and recorded, "the reading asked of a run changes nothing of the run"
     assert one["central"]["reproduced"] is True and one["central"]["apart"] == []
-    kept = CS.CentralStore(CS.root_of(blobs)).get(NEED["name"], NEED["version"], job["candidate_id"], N, SEED)
+    kept = CS.CentralStore(CS.root_of(blobs)).get(NEED["name"], NEED["version"], job["candidate_id"], N, SEED, START)
     assert kept["reproduced"] is True and kept["graphs"] == recorded
 
 

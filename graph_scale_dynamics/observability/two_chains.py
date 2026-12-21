@@ -6,7 +6,7 @@ import numpy as np
 
 from graph_scale_dynamics.domain import chain_list as CL
 
-CONTRACT = "two-chains-1"
+CONTRACT = "two-chains-2"
 PROBES = ("d_s", "d_V", "d_B", "d_w")
 QUANTITIES = ("mean_degree", "energy_per_node", "triangles_per_node", "squares_per_node", "giant_fraction",
               "kappa", "reach", *PROBES)
@@ -153,106 +153,69 @@ def ended_at_cap(seed_metrics: list[dict], chain: str, name: str | None = None) 
 
 
 def chunk_checks(metrics: dict) -> list[dict]:
+    from graph_scale_dynamics.scaleflow import certified
     out = []
-    for row in ((metrics.get("health") or {}).get("sampling_checkpoints")) or []:
-        if not isinstance(row, dict):
-            continue
+    for row in certified.checks_of(metrics):
         cert = row.get("certificate") or {}
-        split = cert.get("split") or {}
-        rest = ((cert.get("at_rest") or {}).get("chains")) or {}
-        thresholds = cert.get("structural_thresholds") or {}
-        structural = {}
-        for key, value in (cert.get("structural_split") or {}).items():
-            judged = thresholds.get(key) if isinstance(thresholds.get(key), dict) else {}
-            structural[key] = {"gap": _short(_number(value), 4), "limit": _short(_number(judged.get("threshold")), 4)}
+        rest = cert.get("at_rest") or {}
+        shares = {str(name): _short(_number((value or {}).get("late_descent_share")), 4)
+                  for name, value in (rest.get("chains") or {}).items()}
         check = {
-            "sweeps": _number(row.get("cumulative_sweeps")), "multiplier": row.get("multiplier"),
+            "start": row.get("start"), "sweeps": _number(row.get("cumulative_sweeps")), "multiplier": row.get("multiplier"),
             "passed": bool(row.get("passed")),
             "failures": [{"code": str(f.get("code")), "detail": f.get("detail")}
                          for f in row.get("failures") or [] if isinstance(f, dict)],
-            "z": _z(split),
-            "structural": structural,
             "effective_samples": _short(_number(cert.get("effective_samples", row.get("effective_samples"))), 4),
             "drift": _short(_number(cert.get("stationarity_drift")), 4),
-            "rest": {chain: _short(_number((rest.get(STORED_AS[chain]) or {}).get("late_descent_share")), 4)
-                     for chain in CHAINS if STORED_AS[chain] in rest} if rest else None,
-            "rest_limit": _number((cert.get("at_rest") or {}).get("limit_late_descent_share")),
+            "rest": shares or None, "rest_limit": _number(rest.get("limit_late_descent_share")),
             "mean_degree": _short(_number(row.get("mean_degree")), 5),
-            "wall_seconds": _short(_number(row.get("wall_seconds_so_far")), 4),
-            "ended": row.get("termination"), "given_ended": row.get("given_termination"),
+            "wall_seconds": _short(_number(row.get("wall_seconds_so_far")), 4), "ended": row.get("termination"),
         }
-        first = f"{CHAINS[0]}|{CHAINS[1]}"
-        pairs = cert.get("pairs") or {}
-        if first in pairs:
-            check["z"] = _z((pairs[first] or {}).get("split") or {})
-        more_z = {str(pair): _z((block or {}).get("split") or {})
-                  for pair, block in pairs.items() if pair != first and isinstance(block, dict)}
-        more_rest = {key: _short(_number((value or {}).get("late_descent_share")), 4)
-                     for key, value in rest.items() if key not in STORED_AS.values()}
-        if more_z:
-            check["more_z"] = more_z
-        if more_rest:
-            check["more_rest"] = more_rest
-        if cert.get("left_out"):
-            check["left_out"] = dict(cert["left_out"])
         own = {}
-        for name, row in (cert.get("chains") or {}).items():
-            activity = (row or {}).get("activity") or {}
-            own[str(name)] = {"effective_samples": _short(_number((row or {}).get("effective_samples")), 4),
-                              "drift": _short(_number((row or {}).get("stationarity_drift")), 4),
+        for name, chain in (cert.get("chains") or {}).items():
+            activity = (chain or {}).get("activity") or {}
+            own[str(name)] = {"effective_samples": _short(_number((chain or {}).get("effective_samples")), 4),
+                              "drift": _short(_number((chain or {}).get("stationarity_drift")), 4),
                               "late_changes": _short(_number(activity.get("accepted_topology_changes_per_node_late")), 4),
                               "overlap": _short(_number(activity.get("late_edge_jaccard")), 6)}
         if own:
             check["chains"] = own
-        if row.get("more_given_terminations"):
-            check["more_given_ended"] = row["more_given_terminations"]
         out.append(check)
     return out
 
 
-def _z(split: dict) -> dict:
-    return {"energy_per_node": _short(_number(split.get("energy_per_node_z")), 4),
-            "mean_degree": _short(_number(split.get("mean_degree_z")), 4)}
+def starts_ran(metrics: dict) -> list[str]:
+    return list((metrics.get("health") or {}).get("starts") or {CL.FROM_EMPTY: None})
 
 
-def met_from(checks: list[dict], z_limit: float) -> dict:
-    def stayed(ok) -> float | None:
-        at = None
-        for check in checks:
-            if ok(check):
-                at = check["sweeps"] if at is None else at
-            else:
-                at = None
-        return at
-
-    def gap_ok(check) -> bool:
-        blocks = [check.get("z") or {}, *(check.get("more_z") or {}).values()]
-        zs = [v for block in blocks for v in block.values() if v is not None]
-        return bool(zs) and max(zs) <= z_limit
-
-    def rest_ok(check) -> bool:
-        rest, limit = check.get("rest"), check.get("rest_limit")
-        shares = [*(rest or {}).values(), *(check.get("more_rest") or {}).values()]
-        return (bool(rest) and limit is not None and all(v is not None and v <= limit for v in shares))
-
-    return {"gap": stayed(gap_ok), "rest": stayed(rest_ok) if any(c.get("rest") for c in checks) else None}
+def settled_from(checks: list[dict]) -> dict[str, float | None]:
+    out: dict[str, float | None] = {}
+    for check in checks:
+        name = str(check.get("start") or CL.FROM_EMPTY)
+        out[name] = None if not check["passed"] else check["sweeps"] if out.get(name) is None else out[name]
+    return out
 
 
-def seed_stop(metrics: dict) -> dict:
-    terminal = ((metrics.get("health") or {}).get("rung_terminal")) or {}
-    readings = {str((pair or {}).get("reading")) for pair in (((terminal.get("at_rest") or {}).get("pairs")) or {}).values()
-                if (pair or {}).get("reading")}
-    given_chains = (None if not readings else "same_minimum" if readings == {"same_minimum"} else "different_minima")
+def seed_stop(metrics: dict, start: str | None = None) -> dict:
+    from graph_scale_dynamics.scaleflow import certified
+    terminal = certified.terminal_of(metrics, start)
     return {"reason": terminal.get("reason"), "classification": terminal.get("classification"),
             "chunks": terminal.get("chunks"), "final_multiplier": terminal.get("final_multiplier"),
             "wall_seconds": _short(_number(terminal.get("wall_seconds")), 4),
             "work_units": (terminal.get("work") or {}).get("units"),
             "work_budget": (terminal.get("work") or {}).get("budget"),
             "mean_degree_cap": _number(terminal.get("mean_degree_cap")),
-            "cap_chain": terminal.get("mean_degree_cap_chain"),
             "failures": [{"code": str(f.get("code")), "detail": f.get("detail")}
-                         for f in terminal.get("failures") or [] if isinstance(f, dict)],
-            "given_rest": given_chains}
+                         for f in terminal.get("failures") or [] if isinstance(f, dict)]}
+
+
+def ends_of(seeds: list[dict]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for metrics in seeds:
+        for start in starts_ran(metrics):
+            key = str(seed_stop(metrics, start)["reason"] or "not recorded")
+            out[key] = out.get(key, 0) + 1
+    return out
 
 
 def _seed_meeting(metrics: dict, values: dict, name: str | None = None) -> dict:
@@ -281,7 +244,6 @@ def stopping_numbers(campaign_spec: dict) -> dict:
             "max_sweeps_multiplier": int(sampling.get("max_sweeps_multiplier",
                                                       policy.get("max_sweeps_multiplier", 64))),
             "min_effective_samples": float(policy.get("min_effective_samples", 8)),
-            "equilibration_split_z": float(policy.get("equilibration_split_z", 3.0)),
             "stationarity_drift_max": float(policy.get("stationarity_drift_max", 3.0))}
 
 
@@ -385,11 +347,7 @@ def chains_per_rung(measurements: list[dict], starts: list | None = None, alone:
                 rung[chain] = summary
             else:
                 rung.setdefault("more_given", {})[chain] = summary
-        ends: dict = {}
-        for row in seeds:
-            key = str(seed_stop(row["metrics"])["reason"] or "not recorded")
-            ends[key] = ends.get(key, 0) + 1
-        rung["ends"] = ends
+        rung["ends"] = ends_of([row["metrics"] for row in seeds])
         rungs.append(rung)
     out = {"rungs": rungs}
     if names:
@@ -403,7 +361,6 @@ def two_chains(measurements: list[dict], *, given_start: str | None = None, poli
     from graph_scale_dynamics.observability.meeting_reading import rung_meeting_reading
 
     policy = policy or {}
-    z_limit = float(policy.get("equilibration_split_z", 3.0))
     rows = [m for m in measurements or [] if isinstance(m.get("metrics"), dict)
             and not ((((m.get("metrics") or {}).get("health") or {}).get("sampler") or {}).get("sampler_audit"))]
     by_n: dict[int, list] = {}
@@ -432,7 +389,8 @@ def two_chains(measurements: list[dict], *, given_start: str | None = None, poli
             course = metrics.get("chains_course")
             from graph_scale_dynamics.observability.along import along_of
             seed = {"seed": row.get("seed"), "meeting": _seed_meeting(metrics, value),
-                    "stop": seed_stop(metrics), "checks": checks, "met_from": met_from(checks, z_limit),
+                    "stops": {start: seed_stop(metrics, start) for start in starts_ran(metrics)}, "checks": checks,
+                    "settled_from": settled_from(checks),
                     "course": course if isinstance(course, dict) and not course.get("error") else None,
                     "along": along_of(metrics)}
             if names:
@@ -444,13 +402,9 @@ def two_chains(measurements: list[dict], *, given_start: str | None = None, poli
             side = seed["meeting"]["lower_energy"]
             if side:
                 lower[side] = lower.get(side, 0) + 1
-        ends: dict = {}
-        for seed in per_seed:
-            key = str(seed["stop"]["reason"] or "not recorded")
-            ends[key] = ends.get(key, 0) + 1
         rung = {"n": n, "seeds": total, "certified": certified_seeds(seeds), **{chain: chains[chain] for chain in CHAINS},
                 "reading": rung_meeting_reading([r["metrics"] for r in seeds]),
-                "lower_energy": lower, "ends": ends, "per_seed": per_seed,
+                "lower_energy": lower, "ends": ends_of([row["metrics"] for row in seeds]), "per_seed": per_seed,
                 "courses": sum(1 for s in per_seed if s["course"])}
         if names:
             rung["more_given"] = {name: chains[name] for name in names}
@@ -459,7 +413,7 @@ def two_chains(measurements: list[dict], *, given_start: str | None = None, poli
     rule = {"required_consecutive_passes": int(policy.get("required_consecutive_passes", 2)),
             "max_sweeps_multiplier": int(policy.get("max_sweeps_multiplier", 64)),
             "min_effective_samples": float(policy.get("min_effective_samples", 8)),
-            "split_z": z_limit, "drift": float(policy.get("stationarity_drift_max", 3.0))}
+            "drift": float(policy.get("stationarity_drift_max", 3.0))}
     from graph_scale_dynamics.scaleflow.equilibration import REST_LATE_DESCENT_SHARE
     rule["rest_share"] = float(policy.get("zero_temperature_rest_late_descent_share", REST_LATE_DESCENT_SHARE))
     out = {"contract": CONTRACT, "given_start": given_start, "zero_temperature": zero_temperature,

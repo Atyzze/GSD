@@ -749,7 +749,6 @@ def score_rung_rows(rows: list[dict], *, floors: dict[str, float | None],
             bucket = bucket_for_rung(
                 entry if (value is not None or codes) else None,
                 terminal_classification=row.get("terminal_classification"),
-                chains_verdict=row.get("chains_verdict"),
                 connectivity_floor_failed=floor_failed,
             )
             vectors[probe].append(value)

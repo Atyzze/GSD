@@ -21,7 +21,7 @@ def test_a_chain_s_probe_with_no_number_reaches_the_summary_uncoded():
     from graph_scale_dynamics.decisions.every_chain import chain_metrics
     from graph_scale_dynamics.scaleflow.flow import rung_summary
     metrics = {"chain_probes": {"square": {"d_s": {"valid": True, "value": None, "se": None, "refusal": None}}}}
-    summary = rung_summary([chain_metrics(metrics, 1, "square")])
+    summary = rung_summary([chain_metrics(metrics, "square")])
     assert summary["probe_refusals"]["d_s"] == {UNCODED_REFUSAL: 1}
 
 

@@ -16,6 +16,7 @@ def publish_envelope_artifacts(
     *,
     expected_n: int | None = None,
     expected_seed: int | None = None,
+    expected_start: str | None = None,
     expected_job_id: str | None = None,
     expected_candidate_id: str | None = None,
     keep_checkpoint: bool = True,
@@ -27,7 +28,7 @@ def publish_envelope_artifacts(
         histograms[name] = degree_histogram(n, edges, compact=True)
 
     validate_raw_envelope(
-        envelope, expected_n=expected_n, expected_seed=expected_seed,
+        envelope, expected_n=expected_n, expected_seed=expected_seed, expected_start=expected_start,
         expected_job_id=expected_job_id, expected_candidate_id=expected_candidate_id,
         edge_index=array_edge_index, on_chain_edges=remember_histogram,
     )

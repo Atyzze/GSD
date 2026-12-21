@@ -104,8 +104,7 @@ def _score_candidate(entry: dict, *, floors: dict, phenotype: dict | None = None
                   key=lambda r: int(r["n"]))
     scored = score_evidence(
         rows=[{"n": r["n"], "summary": r.get("summary") or {},
-          "terminal_classification": r.get("terminal_classification"),
-          "chains_verdict": r.get("chains_verdict")} for r in rows],
+          "terminal_classification": r.get("terminal_classification")} for r in rows],
         floors=floors, connectivity_floor=(CONNECTIVITY_FLOOR if connectivity_floor is None else connectivity_floor),
         floors_by_n=floors_by_n, control_reference=control_reference,
     )
@@ -394,10 +393,12 @@ def chain_point(cid: str, entry: dict, score: dict, meta: dict, law_score: dict 
 
 def chain_landscape(rows, spec: dict, by_id: dict, candidate_meta: dict, *, board, floors, base_rungs,
                     floors_by_n, connectivity_floor, control_reference) -> dict:
+    from graph_scale_dynamics.domain import chain_list as CL
+    from graph_scale_dynamics.domain.campaign import start_names
     from graph_scale_dynamics.observability import law_score as _law_score, score_board as _score_board
     seeds = _chains.chain_seeds(rows)
     names, points, counts = ["empty"], {}, {}
-    for key, shown in _chains.chain_names(spec):
+    for key, shown in [(key, shown) for key, shown in start_names(spec).items() if key != CL.FROM_EMPTY]:
         names.append(shown)
         drawn = []
         for cid in sorted(by_id):

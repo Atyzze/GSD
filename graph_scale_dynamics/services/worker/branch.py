@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.domain.chain_list import blocks
 from graph_scale_dynamics.domain.model import content_hash
 from graph_scale_dynamics.dsl.dsl import fingerprint
 
@@ -26,7 +27,7 @@ def execution_spec_hash_of(job: dict) -> str:
 
 
 def resume_from_of(job: dict) -> dict | None:
-    found = (((job.get("execution") or {}).get(RESUME_FROM) or {}).get(str(job.get("seed"))))
+    found = (job.get("execution") or {}).get(RESUME_FROM)
     return found if isinstance(found, dict) and found.get("artifact") and found.get("input") else None
 
 
@@ -46,9 +47,13 @@ def _whole(value) -> int | None:
     return int(value) if isinstance(value, int) and not isinstance(value, bool) else None
 
 
-def same_seed(payload: dict, job: dict) -> bool:
+def _starts_saved(payload: dict) -> list[str]:
+    return [str(block.get("start")) for block in blocks(payload)]
+
+
+def same_run(payload: dict, job: dict) -> bool:
     return (str(payload.get("candidate_id")) == str(job.get("candidate_id")) and _whole(payload.get("n")) == int(job["n"])
-            and _whole(payload.get("seed")) == int(job["seed"]) and isinstance(payload.get("sampling_checkpoint"), dict))
+            and _whole(payload.get("seed")) == int(job["seed"]) and _starts_saved(payload) == [str(job["start"])])
 
 
 def seed_the_branch(repo, blobs, job: dict) -> str | None:
@@ -67,8 +72,8 @@ def seed_the_branch(repo, blobs, job: dict) -> str | None:
         if held is None or str(held["body_state"]) not in LIVE_BODIES:
             return "its last saved state is no longer kept: the same branch run again from its start"
         payload = blobs.get_json(str(found["artifact"]))
-        if not same_seed(payload, job):
-            return "the saved state named is not this seed's: the same branch run again from its start"
+        if not same_run(payload, job):
+            return "the saved state named is not this run's: the same branch run again from its start"
         metrics = repo.metrics_of_run(str(found["input"]))
         multiplier = int((job.get("execution") or {}).get("sweeps_multiplier", 1))
         state = branch_state(payload, metrics, multiplier,
@@ -80,4 +85,4 @@ def seed_the_branch(repo, blobs, job: dict) -> str | None:
 
 
 __all__ = ["BRANCH_CONTRACT", "RESUME_FROM", "branch_state", "execution_spec_hash_of", "resume_from_of",
-           "same_seed", "seed_the_branch"]
+           "same_run", "seed_the_branch"]

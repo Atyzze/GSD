@@ -62,7 +62,7 @@ def test_the_configuration_model_gives_the_poisson_giant():
     assert SR.configuration_giant_fraction({1: 0.5, 2: 0.5}) == 0.0, "no giant below Molloy-Reed zero"
 
 
-def _seed(n, hist, giant, gap, diameter, *, accounting=None, failures=(), structural=None):
+def _seed(n, hist, giant, gap, diameter, *, accounting=None, failures=()):
     return {"n": n, "seed": 0, "metrics": {
         "census": {"empty": {"degree_histogram": hist,
                                "largest_component": {"size": giant, "cycle_rank": 5,
@@ -72,12 +72,9 @@ def _seed(n, hist, giant, gap, diameter, *, accounting=None, failures=(), struct
                                "largest_component": {"size": giant - 3, "cycle_rank": 5,
                                                      "spectral_gap": {"value": gap},
                                                      "diameter": {"lower_bound": diameter + 1}}}},
-        "health": {"rung_terminal": {"reason": "ceiling", "classification": "METASTABLE_OR_NONMIXING"},
+        "health": {"rung_terminal": {"reason": "ceiling", "classification": "RELAXING_AT_CEILING"},
                    "sampling_checkpoints": [{"multiplier": 64, "failures": [{"code": c} for c in failures],
-                                             "certificate": {"effective_samples": 3.0, "split": {"energy": 4.2},
-                                                             "structural_split": structural or {},
-                                                             "structural_limits": {"connected_fraction": 0.25},
-                                                             "stationarity_drift": 0.1}}]},
+                                             "certificate": {"effective_samples": 3.0, "stationarity_drift": 0.1}}]},
         "move_accounting": {"empty": accounting, "given": accounting},
         "d_s": {"valid": False, "refusal": "NO_DIFFUSIVE_WINDOW"}}}
 
@@ -97,14 +94,13 @@ def test_what_happened_says_every_clause_with_its_numbers():
     late = {"counts": {"add.local.neg.accepted": 10, "add.local.zero.accepted": 180,
                        "delete.local.pos.accepted": 10, "add.local.pos.rejected": 800}}
     rows = [_seed(1024, {"3": 1}, 1000, 0.01, 12, accounting={"late": late, "last_decrease_move": 90},
-                  failures=("EFFECTIVE_SAMPLES_BELOW_TARGET", "STARTS_DISAGREED"),
-                  structural={"connected_fraction": 0.3})]
+                  failures=("EFFECTIVE_SAMPLES_BELOW_TARGET", "STATIONARITY_DRIFT"))]
     story = law_story(rows, {"action": "hold", "rule": "unsettled", "at_n": 1024, "reason": "d_s moved"})
     text = {c["topic"]: c["text"] for c in story["clauses"]}
     assert story["rung"] == 1024
-    assert "METASTABLE_OR_NONMIXING" in text["how the seeds ended"]
+    assert "RELAXING_AT_CEILING" in text["how the seeds ended"]
     assert "EFFECTIVE_SAMPLES_BELOW_TARGET on 1 of 1" in text["the certificate on the last chunk"]
-    assert "connected fraction gap up to 0.300 against 0.25" in text["the certificate on the last chunk"]
+    assert "late drift up to 0.10" in text["the certificate on the last chunk"]
     assert "wandering on a plateau" in text["how the chains from the empty start moved"]
     assert "empty giant 0.977" in text["every chain's final graph"]
     assert "given giant 0.974" in text["every chain's final graph"], "each chain's own, none against another's"

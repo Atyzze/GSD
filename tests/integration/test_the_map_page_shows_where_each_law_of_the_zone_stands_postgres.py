@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.starts import EVERY
+
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,14 +20,17 @@ H12 = {"dsl_version": 1, "init": "empty",
                  {"coeff": {"c0": -1.76001, "scale": "one"}, "op": "square_edge_overlap", "params": {}}]}
 
 
+WHOLE = [(seed, start) for seed in range(3) for start in EVERY]
+
+
 def _stamp(at: datetime) -> str:
     return at.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _job(repo, campaign: str, law: str, n: int, seed: int, status: str) -> str:
-    job_id = f"zone-{campaign}-{law[:12]}-{n}-{seed}"
+def _job(repo, campaign: str, law: str, n: int, seed: int, status: str, start: str = "empty") -> str:
+    job_id = f"zone-{campaign}-{law[:12]}-{n}-{start}-{seed}"
     repo.insert_job(job_id=job_id, campaign_id=campaign, candidate_id=law, kind="simulate", stage="base", n=n,
-                    seed=seed, spec={"n": n})
+                    seed=seed, start=start, spec={"n": n})
     repo.conn.execute("UPDATE jobs SET status=? WHERE job_id=?", (status, job_id))
     return job_id
 
@@ -71,11 +76,11 @@ def test_the_map_page_says_where_each_law_of_the_zone_stands_who_runs_now_and_ho
         running, queued, between, held, untouched = rings[:5]
         now = datetime.now(timezone.utc).replace(microsecond=0)
         for law in (running, queued, between, held):
-            for seed in range(3):
-                _attempt(repo, _job(repo, zone, law, 64, seed, "done"), now - timedelta(minutes=20), 2.0)
+            for seed, start in WHOLE:
+                _attempt(repo, _job(repo, zone, law, 64, seed, "done", start), now - timedelta(minutes=20), 2.0)
         for n in (256, 1024):
-            for seed in range(3):
-                _attempt(repo, _job(repo, zone, running, n, seed, "done"), now - timedelta(minutes=10), 6.0)
+            for seed, start in WHOLE:
+                _attempt(repo, _job(repo, zone, running, n, seed, "done", start), now - timedelta(minutes=10), 6.0)
         _attempt(repo, _job(repo, zone, running, 4096, 0, "done"), now - timedelta(minutes=4), 30.0)
         _attempt(repo, _job(repo, zone, running, 4096, 1, "leased"), now - timedelta(seconds=40), None)
         _job(repo, zone, running, 4096, 2, "queued")

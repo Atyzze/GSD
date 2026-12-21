@@ -264,27 +264,28 @@ class RecordStore:
     def dashboard_live_candidate_timing(self, campaign_id: str, candidate_ids: list[str]) -> dict:
         ids = [str(candidate_id) for candidate_id in candidate_ids if candidate_id]
         if not ids:
-            return {"rung_spend": {}, "current_by_candidate": {}}
+            return {"rungs": {}, "seconds_a_seed": {}, "current_by_candidate": {}, "compute_by_candidate": {}}
         placeholders = ",".join("?" for _ in ids)
-        spend_rows = self.conn.execute(
-            f"SELECT j.candidate_id,j.n,COALESCE(SUM(a.wall_seconds),0) elapsed_seconds,"
-            f"COUNT(DISTINCT CASE WHEN a.wall_seconds > 0 THEN j.seed END) seeds "
-            f"FROM jobs j JOIN attempts a ON a.job_id=j.job_id "
-            f"WHERE j.campaign_id=? AND j.kind='simulate' AND j.candidate_id IN ({placeholders}) "
-            f"GROUP BY j.candidate_id,j.n",
-            (campaign_id, *ids),
-        ).fetchall()
-        rung_spend = {
-            (str(row["candidate_id"]), int(row["n"])): float(row["elapsed_seconds"] or 0.0)
-            for row in spend_rows
-        }
-        rung_seeds = {
-            (str(row["candidate_id"]), int(row["n"])): int(row["seeds"] or 0)
-            for row in spend_rows
-        }
+        rungs: dict[tuple[str, int], dict] = {}
+        seconds_a_seed: dict[tuple[str, str], dict[int, float]] = {}
+        compute_by_candidate: dict[str, float] = {}
+        for row in self.conn.execute(
+                f"SELECT j.candidate_id,j.start,j.n,COALESCE(SUM(a.wall_seconds),0) seconds,"
+                f"COUNT(DISTINCT CASE WHEN a.wall_seconds > 0 THEN j.seed END) seeds "
+                f"FROM jobs j JOIN attempts a ON a.job_id=j.job_id "
+                f"WHERE j.campaign_id=? AND j.kind='simulate' AND j.candidate_id IN ({placeholders}) "
+                f"GROUP BY j.candidate_id,j.start,j.n",
+                (campaign_id, *ids)).fetchall():
+            law, n, seconds, seeds = str(row["candidate_id"]), int(row["n"]), float(row["seconds"]), int(row["seeds"])
+            at = rungs.setdefault((law, n), {"seconds": 0.0, "runs": 0})
+            at["seconds"] += seconds
+            at["runs"] += seeds
+            compute_by_candidate[law] = compute_by_candidate.get(law, 0.0) + seconds
+            if seeds and seconds > 0:
+                seconds_a_seed.setdefault((law, str(row["start"])), {})[n] = seconds / seeds
         current_by_candidate: dict[str, list[dict]] = {}
         rows = self.conn.execute(
-            f"SELECT j.job_id,j.candidate_id,j.n,j.seed,j.sealed,j.status,j.lease_owner,j.updated_utc,j.spec_json,"
+            f"SELECT j.job_id,j.candidate_id,j.n,j.start,j.seed,j.sealed,j.status,j.lease_owner,j.updated_utc,j.spec_json,"
             f"(SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) AS started_utc "
             f"FROM jobs j WHERE j.campaign_id=? AND j.kind='simulate' "
             f"AND j.status IN ('queued','leased') AND j.candidate_id IN ({placeholders}) "
@@ -298,10 +299,7 @@ class RecordStore:
             except (TypeError, ValueError):
                 item["spec"] = {}
             current_by_candidate.setdefault(str(item["candidate_id"]), []).append(item)
-        compute_by_candidate: dict[str, float] = {}
-        for (candidate_id, _n), seconds in rung_spend.items():
-            compute_by_candidate[candidate_id] = compute_by_candidate.get(candidate_id, 0.0) + seconds
-        return {"rung_spend": rung_spend, "rung_seeds": rung_seeds, "current_by_candidate": current_by_candidate,
+        return {"rungs": rungs, "seconds_a_seed": seconds_a_seed, "current_by_candidate": current_by_candidate,
                 "compute_by_candidate": compute_by_candidate}
 
     def dashboard_job_snapshot(self, campaign_id: str) -> dict:
@@ -311,7 +309,7 @@ class RecordStore:
         ).fetchall()}
         current_by_candidate: dict[str, list[dict]] = {}
         for row in self.conn.execute(
-            "SELECT j.job_id,j.candidate_id,j.n,j.seed,j.sealed,j.status,j.lease_owner,j.updated_utc,"
+            "SELECT j.job_id,j.candidate_id,j.n,j.start,j.seed,j.sealed,j.status,j.lease_owner,j.updated_utc,"
             "(SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) AS started_utc "
             "FROM jobs j WHERE j.campaign_id=? AND j.status IN ('queued','leased') "
             "ORDER BY created_utc",
@@ -463,8 +461,7 @@ class RecordStore:
                                 "ORDER BY created_utc DESC LIMIT 1", (str(input_artifact),)).fetchone()
         return json.loads(row["metrics_json"]) if row is not None else None
 
-    def measurements(self, candidate_id: str, analysis_version: str,
-                     campaign_id: str | None = None) -> list[dict]:
+    def runs(self, candidate_id: str, analysis_version: str, campaign_id: str | None = None) -> list[dict]:
         resolved = self._resolve_campaign_for_candidate(candidate_id, campaign_id)
         if resolved is None:
             return []
@@ -473,6 +470,10 @@ class RecordStore:
             "ORDER BY n,seed", (resolved, candidate_id, analysis_version)
         )
         return [dict(r) | {"metrics": json.loads(r["metrics_json"])} for r in rows]
+
+    def measurements(self, candidate_id: str, analysis_version: str, campaign_id: str | None = None) -> list[dict]:
+        from graph_scale_dynamics.observability.seed_of_starts import joined
+        return joined(self.runs(candidate_id, analysis_version, campaign_id))
 
     def base_block_phenotype(self, candidate_id: str, analysis_version: str,
                             campaign_id: str | None = None) -> dict | None:

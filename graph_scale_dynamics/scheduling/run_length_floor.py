@@ -5,17 +5,17 @@ import math
 import os
 from pathlib import Path
 
-CONTRACT = "gsd-run-length-floor-2"
+CONTRACT = "gsd-run-length-floor-3"
 KEY = "run_length_floor_from"
 FILE_NAME = "floor.json"
 ENDED_BELOW_IT = ("budget", "frozen", "mean_degree_cap")
 AUDIT = ("ended as the floor allows", "never certified", "ran before its floor was recorded", "missed")
 EVERY_SECONDS = 15.0
-RULE = ("from the size a design names, a seed of a law ends no lower in its moves a node than the most any of the "
-        "law's seeds ran at a smaller size from that size on, read where the run ends: when its certificate passes, "
-        "the run asks the floor of the law's simulations that have ended (their chains' moves, recorded when each "
+RULE = ("from the size a design names, a seed of a start ends no lower in its moves a node than the most any seed of "
+        "that start of the law ran at a smaller size from that size on, read where the run ends: when its certificate "
+        "passes, the run asks the floor of that start's simulations that have ended (their moves, recorded when each "
         "run's result is committed, in any campaign), not of the analysis and not when its job is made. A run the "
-        "certificate passes below its floor runs its next doubling, and so does one while a smaller size of its law "
+        "certificate passes below its floor runs its next doubling, and so does one while a smaller size of its start "
         "from that size is still queued or running; a frozen chain still ends; a seed whose budget in work ends it "
         "below its floor ends at its budget, and says so. A design that names no size runs as before")
 
@@ -56,23 +56,23 @@ def moves_a_node(chains_json, n: int) -> float | None:
     return most / float(n) if most > 0 and int(n) > 0 else None
 
 
-def floor_now(repo, law: str, n: int, start: int, declared_sweeps: int) -> dict:
+def floor_now(repo, law: str, n: int, smallest: int, declared_sweeps: int, start: str) -> dict:
     conn = getattr(repo, "conn", None)
-    if conn is None or int(n) <= int(start):
+    if conn is None or int(n) <= int(smallest):
         return {"floor": None, "moves_a_node": None, "waiting": 0}
     most = None
-    for row in conn.execute("SELECT n, chains_json FROM seed_chains WHERE candidate_id=? AND n>=? AND n<?",
-                            (str(law), int(start), int(n))).fetchall():
+    for row in conn.execute("SELECT n, chains_json FROM seed_chains WHERE candidate_id=? AND start=? AND n>=? AND n<?",
+                            (str(law), str(start), int(smallest), int(n))).fetchall():
         found = moves_a_node(row["chains_json"], int(row["n"]))
         if found is not None and (most is None or found > most):
             most = found
     from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
     waiting = conn.execute(
         "SELECT COUNT(*) AS c FROM jobs j JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc "
-        "ON cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.candidate_id=? AND j.kind='simulate' "
+        "ON cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.candidate_id=? AND j.start=? AND j.kind='simulate' "
         "AND j.n>=? AND j.n<? AND (j.status='leased' OR (j.status='queued' AND c.status='active' "
         f"AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')}))",
-        (str(law), int(start), int(n), *TERMINAL_STATES)).fetchone()
+        (str(law), str(start), int(smallest), int(n), *TERMINAL_STATES)).fetchone()
     floor = None if most is None else max(1, int(math.ceil(most / max(1, int(declared_sweeps)) - 1e-9)))
     return {"floor": floor, "moves_a_node": None if most is None else round(most, 3),
             "waiting": int((waiting or {"c": 0})["c"] or 0)}
@@ -86,25 +86,26 @@ def _a_node(row: dict) -> float | None:
     return moves / n if row.get("ran", True) and moves > 0 and n > 0 else None
 
 
-def audit(chains, start: int) -> dict:
+def audit(chains, start: int, *, by_start: bool = True) -> dict:
     seeds: dict[tuple, dict] = {}
-    ran: dict[str, list[tuple[int, float, str]]] = {}
+    ran: dict[tuple[str, str], list[tuple[int, float, str]]] = {}
     for row in chains:
         moves, n = _a_node(row), int(row.get("n") or 0)
         if moves is None or n < int(start):
             continue
         law, at = str(row["candidate_id"]), str(row.get("recorded_utc") or "")
-        key = (law, n, str(row.get("campaign_id")), str(row.get("seed")))
+        chain = str(row.get("chain") or "empty") if by_start else "any"
+        key = (law, n, chain, str(row.get("campaign_id")), str(row.get("seed")))
         held = seeds.setdefault(key, {"moves": 0.0, "at_cap": False, "ended": row.get("seed_ended"),
                                       "certified": row.get("certified"), "recorded_utc": at})
         if moves > held["moves"]:
             held.update(moves=moves, ended=row.get("seed_ended"), certified=row.get("certified"), recorded_utc=at)
         held["at_cap"] = held["at_cap"] or bool(row.get("ended_at_cap"))
-        ran.setdefault(law, []).append((n, moves, at))
+        ran.setdefault((law, chain), []).append((n, moves, at))
     found = {why: 0 for why in AUDIT}
     steps, under = 0, []
-    for (law, n, campaign, seed), held in sorted(seeds.items()):
-        smaller = [(moves, at) for size, moves, at in ran.get(law) or () if int(start) <= size < n]
+    for (law, n, chain, campaign, seed), held in sorted(seeds.items()):
+        smaller = [(moves, at) for size, moves, at in ran.get((law, chain)) or () if int(start) <= size < n]
         if not smaller:
             continue
         steps += 1
@@ -122,7 +123,7 @@ def audit(chains, start: int) -> dict:
             why = AUDIT[3]
         found[why] += 1
         if why == AUDIT[3]:
-            under.append({"law": law, "n": n, "campaign_id": campaign, "seed": seed,
+            under.append({"law": law, "n": n, "start": chain, "campaign_id": campaign, "seed": seed,
                           "moves_a_node": round(held["moves"], 3), "floor": round(known, 3)})
     return {"from": int(start), "seeds": steps, "under": found, "missed": under}
 
@@ -148,11 +149,12 @@ def read(path) -> dict | None:
 
 def keep(repo, job: dict, job_file) -> dict | None:
     one_shot = ((job.get("spec") or {}).get("execution") or {}).get("one_shot") or {}
-    start = asked_from(one_shot)
-    if start is None:
+    smallest = asked_from(one_shot)
+    if smallest is None:
         return None
     sweeps = int((((job.get("spec") or {}).get("candidate_spec") or {}).get("dynamics") or {}).get("sweeps") or 1)
-    found = dict(floor_now(repo, str(job["candidate_id"]), int(job["n"]), start, sweeps), contract=CONTRACT, start=start)
+    found = dict(floor_now(repo, str(job["candidate_id"]), int(job["n"]), smallest, sweeps, str(job["start"])),
+                 contract=CONTRACT, smallest=smallest)
     write(file_for(job_file), found)
     return found
 

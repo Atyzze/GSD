@@ -98,8 +98,8 @@ How an entry stands to a dex's records (1070, the operator, 2026-12-12 10:24: "G
 | the final graph's name | of every reading | `chain-record-4` | 3 |  |
 | the run's cost | of every reading | `chain-record-4` | 3 |  |
 | moves by sign | not of a dex record |  |  | the engine's accounting, carried in a run's record, not in the dex |
-| moved, still | of every reading | `two-chains-1` | 3 |  |
-| effective samples | of every reading | `gsd-certified-3` | 3 |  |
+| moved, still | of every reading | `two-chains-2` | 3 |  |
+| effective samples | of every reading | `gsd-certified-4` | 3 |  |
 | seed spread | of every reading | `gsd-seed-spread-1` | 3 |  |
 | ball growth | of every reading | `analysis-5.3.0` | 3 |  |
 | d_V | of every reading | `analysis-5.3.0` | 3 |  |
@@ -109,7 +109,7 @@ How an entry stands to a dex's records (1070, the operator, 2026-12-12 10:24: "G
 | the four probes along the run | of every reading | `gsd-along-1` | 3 |  |
 | the course of a run | of every reading | `gsd-course-2` | 3 |  |
 | the last doubling of a run | of every reading | `gsd-doubling-1` | 3 |  |
-| when the starts came to rest | of every reading | `rung-run-1` | 3 |  |
+| when the starts came to rest | of every reading | `rung-run-2` | 3 |  |
 | q_alpha, q_decay | not of a dex record |  |  | a probe of its own runs, outside the dex |
 | neighbour rings | not of a dex record |  |  | a decision's experiment: the laws it adds are run as laws |
 | seeds read alone | not of a dex record |  |  | a decision's experiment: its seeds are runs as any other |

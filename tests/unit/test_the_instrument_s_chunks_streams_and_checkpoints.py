@@ -75,8 +75,7 @@ def test_the_health_block_carries_the_certificate():
     adj = E.build_adjacency(envelope["n"], CL.sorted_edges(envelope))
     component = E.largest_component(envelope["n"], adj)
     read = analysis.health_metrics(envelope, adj, component)["equilibration"]
-    assert read == dict(certificate.equilibration_certificate(envelope, CL.ran_names(envelope)),
-                        twin_chains=["empty", "given"], left_out={})
+    assert read == dict(certificate.equilibration_certificate(envelope, CL.ran_names(envelope)), left_out={})
     assert read["decide"] == ["empty", "given"], "every chain that ran, each read alike"
 
 
@@ -96,7 +95,7 @@ def test_the_chunk_loop_certifies_as_the_campaign_s_contract_does():
     from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
     envelope = _two_chunks()
     structure = envelope.get("final_structure")
-    keys = ("effective_samples", "tau_int_sweeps", "split")
+    keys = ("effective_samples", "tau_int_sweeps")
 
     def read(cert):
         return {key: cert[key] for key in keys}

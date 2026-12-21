@@ -175,14 +175,18 @@ def test_a_run_whose_smaller_size_never_ends_ends_at_its_budget_and_never_comple
     assert terminal["reason"] in ("budget", "frozen") and terminal["floor_read"]["waited"] == terminal["floor_read"]["asked"]
 
 
-def test_the_audit_holds_a_seed_s_longest_chain_to_the_most_its_law_ran_smaller():
+def test_the_audit_holds_a_seed_to_the_most_its_own_start_ran_smaller():
     row = lambda n, seed, chain, moves, at, **more: dict({"candidate_id": "a" * 64, "campaign_id": "1", "n": n, "seed": seed,
                                                            "chain": chain, "moves": moves * n, "ran": True, "certified": True,
                                                            "seed_ended": "completed", "recorded_utc": at}, **more)
     rows = [row(1024, 1, "empty", 100, "2026-12-17T10:00:00Z"), row(1024, 1, "bcc", 40, "2026-12-17T10:00:00Z"),
             row(4096, 1, "empty", 100, "2026-12-17T11:00:00Z"), row(4096, 1, "bcc", 60, "2026-12-17T11:00:00Z")]
     found = F.audit(rows, 1024)
-    assert found["seeds"] == 1 and sum(found["under"].values()) == 0, "a chain that stops before its seed's longest is no miss"
+    assert found["seeds"] == 2 and sum(found["under"].values()) == 0, "each start is held to its own longest run, not to empty's"
+    whole = [*rows, row(4096, 3, "bcc", 60, "2026-12-17T12:00:00Z")]
+    assert F.audit(whole, 1024)["seeds"] == 3 and F.audit(whole, 1024)["under"][F.AUDIT[3]] == 0
+    assert F.audit(whole, 1024, by_start=False)["seeds"] == 2 and F.audit(whole, 1024, by_start=False)["under"][F.AUDIT[3]] == 1, (
+        "a study run before 1123 is read by its own rule: a seed on its longest chain, whichever start, against its whole law's")
     rows.append(row(4096, 2, "empty", 80, "2026-12-17T12:00:00Z"))
     assert F.audit(rows, 1024)["under"][F.AUDIT[3]] == 1 and F.audit(rows, 1024)["missed"][0]["seed"] == "2"
     rows[-1]["seed_ended"] = "budget"
@@ -219,7 +223,9 @@ def test_the_audit_reads_each_seed_against_the_floor_its_run_could_ask_when_it_e
     late = [row(4096, 11, "empty", 1920, "2026-12-19T20:45:00Z")]
     found = F.audit(smaller + larger + late, 256)
     assert found["under"][F.AUDIT[3]] == 1 and found["missed"] == [
-        {"law": "b" * 64, "n": 4096, "campaign_id": "4", "seed": "11", "moves_a_node": 1920.0, "floor": 7680.0}], (
+        {"law": "b" * 64, "n": 4096, "start": "empty", "campaign_id": "4", "seed": "11", "moves_a_node": 1920.0, "floor": 7680.0}], (
         "one that ended after them, below them, missed the floor it could have asked")
+    assert F.audit(smaller + [row(4096, 11, "bcc", 1920, "2026-12-19T20:45:00Z")], 256)["seeds"] == 0, (
+        "a start is held to its own runs, never to another start's")
     same = [row(4096, 12, "empty", 1920, "2026-12-19T20:44:24Z")]
     assert F.audit(smaller + same, 256)["under"][F.AUDIT[3]] == 0, "a run recorded in the same second was not there to ask"

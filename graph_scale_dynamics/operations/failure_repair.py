@@ -23,7 +23,7 @@ _ACTIVE_JOB = "EXISTS (SELECT 1 FROM campaigns c WHERE c.campaign_id=j.campaign_
 _ACTIVE_ANALYSIS = "EXISTS (SELECT 1 FROM campaigns c WHERE c.campaign_id=q.campaign_id AND c.status='active')"
 _UNSUPERSEDED = ("NOT EXISTS (SELECT 1 FROM analysis_queue b WHERE b.campaign_id=q.campaign_id "
                  "AND b.candidate_id=q.candidate_id AND b.analysis_version=q.analysis_version AND b.n=q.n "
-                 "AND b.seed=q.seed AND b.status='done')")
+                 "AND b.start=q.start AND b.seed=q.seed AND b.status='done')")
 
 
 def the_fleets(classes: list[str]) -> bool:

@@ -210,6 +210,7 @@ def simulation_child_payload(job: dict, owner: str, generation: int) -> dict:
         "execution": job["spec"].get("execution", {}),
         "n": job["n"],
         "seed": job["seed"],
+        "start": job["start"],
         "record_points": job["spec"].get("record_points", 240),
         "execution_provenance": {
             "build_number": BUILD_NUMBER,

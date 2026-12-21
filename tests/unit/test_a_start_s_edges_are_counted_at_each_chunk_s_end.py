@@ -5,8 +5,10 @@ import random
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from graph_scale_dynamics.observability import course as C
+from tests.support.starts import EVERY as STARTS
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIGS = ROOT / "graph_scale_dynamics" / "resources" / "configs"
@@ -183,12 +185,14 @@ def _policy(law: dict, n: int) -> dict:
 
 
 def test_every_start_s_own_graph_is_built_again_from_its_family_size_and_seed():
+    from graph_scale_dynamics.scheduling.job_creation import of_one_start
     from graph_scale_dynamics.measurements.calibration import control_family_edges
     from graph_scale_dynamics.scaleflow.one_shot import edges_of_a_family
     policy = _policy(_law(), 256)
     found = C.starts_of(policy, 256, 5)
     names = ["given"] + [str(start["name"]) for start in policy["more_given"]]
-    assert sorted(found) == sorted(["empty", *names]) and found["empty"].size == 0
+    assert sorted(found) == sorted(["empty", *names]) == sorted(STARTS) and found["empty"].size == 0
+    assert [list(C.starts_of(of_one_start(policy, name), 256, 5)) for name in STARTS] == [[name] for name in STARTS]
     for start in policy["more_given"]:
         edges = edges_of_a_family(str(start["family"]), 256, 5, control_family_edges)
         assert found[str(start["name"])].size == len({tuple(sorted(edge)) for edge in edges})
@@ -196,20 +200,22 @@ def test_every_start_s_own_graph_is_built_again_from_its_family_size_and_seed():
     assert C.starts_of(policy, 2 * C.CENSUS_UP_TO, 5) == {} and C.starts_of(None, 256, 5) == {}
 
 
-def _job(blobs: Path, n: int, seed: int) -> dict:
+def _job(blobs: Path, n: int, seed: int, start: str) -> dict:
     from graph_scale_dynamics.domain.version import ROOT as PKG_ROOT, environment_fingerprint, source_fingerprint
     from graph_scale_dynamics.dsl.dsl import fingerprint
     from graph_scale_dynamics.engine.engine import ENGINE_VERSION
+    from graph_scale_dynamics.scheduling.job_creation import of_one_start
     law = _law()
-    return {"job_id": "e" * 64, "candidate_spec": law, "candidate_id": fingerprint(law), "n": n, "seed": seed,
+    return {"job_id": "e" * 64, "candidate_spec": law, "candidate_id": fingerprint(law), "n": n, "seed": seed, "start": start,
             "record_points": 60, "engine_version": ENGINE_VERSION, "publish_blob_root": str(blobs),
             "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),
                                      "environment_fingerprint": environment_fingerprint(), "build_number": 1107,
                                      "lease_generation": 1, "worker_owner": "test"},
-            "execution": {"sweeps_multiplier": 1, "one_shot": _policy(law, n), "engine": "python"}}
+            "execution": {"sweeps_multiplier": 1, "one_shot": of_one_start(_policy(law, n), start), "engine": "python"}}
 
 
-def test_a_run_s_counts_hold_the_six_identities_on_every_chain_and_leave_its_bytes_alone(tmp_path):
+@pytest.mark.parametrize("start", STARTS)
+def test_a_run_s_counts_hold_the_six_identities_from_every_start_and_leave_its_bytes_alone(tmp_path, start):
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.artifact_store.chain_record import read_record
     from graph_scale_dynamics.operations import graph_keep as G
@@ -218,24 +224,22 @@ def test_a_run_s_counts_hold_the_six_identities_on_every_chain_and_leave_its_byt
     from graph_scale_dynamics.services.worker import child
     from tools import study_195_reading as T
     n, seed = 256, 5
-    job = _job(tmp_path / "var" / "blobs", n, seed)
+    job = _job(tmp_path / "var" / "blobs", n, seed, start)
     (tmp_path / "job.json").write_text(json.dumps(job))
     assert child._run([str(tmp_path / "job.json"), str(tmp_path / "out.json")]) == 0
     manifest = json.loads((tmp_path / "out.json").read_text())
     store = BlobStore.reader(tmp_path / "var" / "blobs")
     compact = store.get_json(manifest["compact_digest"])
     course = compact["course"]
-    ran = [str(chain["start"]) for chain in compact["chains"] if not chain.get("skipped")]
-    assert len(ran) == 8 and sorted(course["starts"]) == sorted(ran)
-    assert all(sorted(point["chains"]) == sorted(ran) for point in course["points"]), "every start, at every chunk's end"
+    assert [str(chain["start"]) for chain in compact["chains"]] == [start] == sorted(course["starts"])
+    assert all(sorted(point["chains"]) == [start] for point in course["points"]), "at every chunk's end"
     assert all("kept" in found for point in course["points"] for found in point["chains"].values())
     record = read_record(store, manifest["record_digest"])
     finals = {chain["start"]: chain["graph"]["edges"] for chain in record["chains"]}
-    assert {start: found["edges"] for start, found in course["points"][-1]["chains"].items()} == finals
+    assert {name: found["edges"] for name, found in course["points"][-1]["chains"].items()} == finals
     rows = [dict(row, candidate_id=job["candidate_id"], n=n, seed=seed) for row in ST.evidence_rows(compact, n, None)]
-    assert [T.identities_broken(row) for row in rows] == [[] for _row in rows], "the six identities, on every chain"
-    moved = [row for row in rows if row["accepted_moves"]]
-    assert moved and all(sum(row["accepted_by_kind"].values()) == row["accepted_moves"] for row in rows)
+    assert [T.identities_broken(row) for row in rows] == [[]], "the six identities"
+    assert all(sum(row["accepted_by_kind"].values()) == row["accepted_moves"] > 0 for row in rows)
     alone = B.run_again(job["candidate_spec"], B.execution_of(job), n, seed, "python")
     assert {chain["start"]: chain["graph"]["sha256"] for chain in record["chains"]} == G.digests_of(alone), (
         "counting a start's edges reads the run; it does not change it")

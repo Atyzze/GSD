@@ -59,8 +59,8 @@ def _body(repo, store, campaign, law, index, storage_class, *, analysis=None, n=
                       "updated_utc) VALUES(?,?,?,?,?,?)", (digest, storage_class, "transient",
                                                           json.dumps({"storage_tier": "tmpfs"}), OLD, OLD))
     if analysis:
-        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                          "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                          "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?)",
                           (campaign, digest, ANALYSIS_VERSION, law, n, index, job, analysis, OLD, OLD))
     return digest, payload
 

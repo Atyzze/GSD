@@ -37,8 +37,8 @@ def _run(repo, store, campaign, job, summed):
                       "created_utc,updated_utc) VALUES(?,?,?,?,?,?)",
                       (raw, "raw_simulation", "transient", compact, WHEN, WHEN))
     if summed is not None:
-        repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,"
-                          "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
+        repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,"
+                          "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?)",
                           (campaign, "analysis-1", LAW, N, 1, "analysis-test", raw,
                            json.dumps({"chain_mixing": {"chain_seconds": summed}}), WHEN))
 

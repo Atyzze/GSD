@@ -3,13 +3,11 @@ from __future__ import annotations
 from graph_scale_dynamics.scaleflow.flow import rung_summary, transition_record
 
 
-def _seed(flag, *, split=None, withheld=None, census_diameter=10, gap=0.1):
+def _seed(flag, *, withheld=None, census_diameter=10, gap=0.1):
     metrics = {"log_diameter_flag": flag,
                "d_s": ({"valid": False, "refusal": "NO_DIFFUSIVE_WINDOW", "would_have_reported": withheld}
                        if withheld is not None else {"valid": True, "d_s": 2.0, "se": 0.1}),
-               "health": {"equilibration": {"structural_split": split or {"connected_fraction": 0.01}},
-                          "sampling_checkpoints": [{"certificate": {"structural_limits": {
-                              "connected_fraction": 0.25}}}]},
+               "health": {},
                "census": {"empty": {"largest_component": {"size": 100, "cycle_rank": 3,
                                                             "diameter": {"lower_bound": census_diameter,
                                                                          "upper_bound": 2 * census_diameter},
@@ -29,14 +27,6 @@ def test_withheld_values_are_kept_with_their_reason():
     summary = rung_summary([_seed(True, withheld=5.5), _seed(True, withheld=6.5), _seed(True)])
     assert summary["withheld"]["d_s"] == {"values": [5.5, 6.5], "mean": 6.0, "seeds": 2,
                                           "reasons": {"NO_DIFFUSIVE_WINDOW": 2}}
-
-
-def test_each_given_chain_observable_is_kept_per_seed_with_its_spread_and_limit():
-    summary = rung_summary([_seed(True, split={"connected_fraction": 0.02}),
-                            _seed(True, split={"connected_fraction": 0.04})])
-    record = summary["equilibration_structural_split"]["connected_fraction"]
-    assert record["per_seed"] == [0.02, 0.04] and record["max"] == 0.04 and record["limit"] == 0.25
-    assert abs(record["seed_sd"] - 0.014142) < 1e-5
 
 
 def test_the_census_is_summarised_and_the_couplings_carried():

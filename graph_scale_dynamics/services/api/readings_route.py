@@ -5,6 +5,7 @@ from graph_scale_dynamics.decisions.engine import blind_draw
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability import evidence_sources, law_score, law_status, start_by_start
 from graph_scale_dynamics.observability.starts_reading import hold_structure, law_reading as starts_reading
+from graph_scale_dynamics.observability.seed_of_starts import joined
 from graph_scale_dynamics.observability.space_score import space_score
 from graph_scale_dynamics.observability.two_chains import stopping_numbers, two_chains
 from graph_scale_dynamics.operations import focus
@@ -26,21 +27,22 @@ def _version(repo, campaign_id: str) -> str:
     return str(((repo.campaign(str(campaign_id)) or {}).get("spec") or {}).get("analysis_version") or ANALYSIS_VERSION)
 
 
-def _rows(repo, campaign_id: str, candidate_id: str) -> list[dict]:
+def _runs(repo, campaign_id: str, candidate_id: str) -> list[dict]:
     from graph_scale_dynamics.operations import dex_groups
     if _version(repo, campaign_id) == ANALYSIS_VERSION:
-        return dex_groups.rows_of(repo, str(campaign_id), str(candidate_id))
-    return repo.measurements(candidate_id, _version(repo, campaign_id), campaign_id)
+        return dex_groups.runs_of(repo, str(campaign_id), str(candidate_id))
+    return repo.runs(candidate_id, _version(repo, campaign_id), campaign_id)
 
 
 def structure(repo, campaign_id: str, candidate_id: str) -> dict | None:
-    rows = _rows(repo, campaign_id, candidate_id)
-    if not rows and repo.candidate(candidate_id, campaign_id) is None:
+    runs = _runs(repo, campaign_id, candidate_id)
+    if not runs and repo.candidate(candidate_id, campaign_id) is None:
         memberships = repo.candidate_campaign_ids(candidate_id)
         if len(memberships) != 1:
             return None
         campaign_id = str(memberships[0])
-        rows = _rows(repo, campaign_id, candidate_id)
+        runs = _runs(repo, campaign_id, candidate_id)
+    rows = joined(runs)
     decisions = repo.engine_decisions(campaign_id, candidate_id) or []
     latest = decisions[-1] if decisions else None
     from graph_scale_dynamics.observability.every_chain_graph import every_chain
@@ -49,7 +51,7 @@ def structure(repo, campaign_id: str, candidate_id: str) -> dict | None:
     starts = _starts(repo, campaign_id, candidate_id)
     policy = _stopping_policy(repo, campaign_id)
     chains = two_chains(rows, given_start=given_start, policy=policy, starts=starts)
-    every, elsewhere = law_elsewhere.measurements(repo, candidate_id, campaign_id, rows)
+    every, elsewhere = law_elsewhere.measurements(repo, candidate_id, campaign_id, runs)
     campaign_spec = (repo.campaign(str(campaign_id)) or {}).get("spec")
     shown = two_chains(every, given_start=given_start, policy=policy, starts=starts) if elsewhere else chains
     drawn = start_by_start.drawn(shown, every, starts) if blind_draw(campaign_spec) else shown
@@ -127,7 +129,7 @@ def curves(repo, campaign_id: str, candidate_id: str, n: int, blobs_root=None) -
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.observability import every_chain_graph
     from graph_scale_dynamics.services.api import law_elsewhere
-    rows = law_elsewhere.measurements(repo, candidate_id, campaign_id, _rows(repo, campaign_id, candidate_id))[0]
+    rows = law_elsewhere.measurements(repo, candidate_id, campaign_id, _runs(repo, campaign_id, candidate_id))[0]
     if not rows:
         return None
     starts = _starts(repo, campaign_id, candidate_id)

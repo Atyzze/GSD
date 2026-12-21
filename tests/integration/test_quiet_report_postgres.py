@@ -255,9 +255,9 @@ def test_the_quiet_phase_gives_back_an_analysis_stopped_at_the_memory_ceiling_be
         repo.conn.execute("UPDATE jobs SET status='done' WHERE job_id='job-camp-a'")
         repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                           "VALUES(?,?,?,?,?,?)", ("k" * 64, 1, "application/json", None, "{}", "2026-09-29T10:00:00Z"))
-        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
+        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
                           "producer_job,status,error,error_class,attempts,created_utc,updated_utc) "
-                          "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                          "VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?,?,?)",
                           ("camp-a", "k" * 64, repo.campaign_analysis_contract("camp-a"), "law-camp-a", 64, 0,
                            "job-camp-a", "failed",
                            "ceiling", M.MEMORY_CEILING_CLASS, 3, "2026-09-29T10:00:00Z", "2026-09-29T10:00:00Z"))

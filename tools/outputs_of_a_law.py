@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 from graph_scale_dynamics.services.worker.engine_registry import ENGINES  # noqa: E402
 
-CONTRACT = "gsd-outputs-of-a-law-1"
+CONTRACT = "gsd-outputs-of-a-law-2"
 LAW = "graph_scale_dynamics/resources/configs/candidate_sparse_anchor.json"
 DESIGN = "tests/fixtures/a_design_of_four_starts.json"
 WRITTEN_ON = ("study", "design")
@@ -88,21 +88,16 @@ def simulate_of(engine: str):
     return engine_door.simulate_of(engine)
 
 
-def seed_outputs(law: dict, spec: dict, engine: str, n: int, seed: int) -> dict:
+def run_outputs(law: dict, spec: dict, engine: str, n: int, seed: int, start: str) -> dict:
     from graph_scale_dynamics.artifact_store.chain_record import build_record
     from graph_scale_dynamics.dsl.dsl import fingerprint
-    from graph_scale_dynamics.observability.chain_mixing import seed_chain_moments
-    from graph_scale_dynamics.observability.chains_course import seed_chains_course
-    from graph_scale_dynamics.observability.meeting_reading import seed_meeting_reading, seed_more_meeting_readings
-    from graph_scale_dynamics.scaleflow.one_shot import analyze_one_shot_envelope, run_one_shot
-    from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
+    from graph_scale_dynamics.observability.seed_of_starts import metrics_of_run
+    from graph_scale_dynamics.scaleflow.one_shot import run_one_shot
+    from graph_scale_dynamics.scheduling.job_creation import of_one_start, one_shot_policy
     policy = dict(one_shot_policy(spec, n, fingerprint(law), law), max_sweeps_multiplier=MAX_SWEEPS_MULTIPLIER)
-    envelope = run_one_shot(law, n, seed, one_shot=policy, record_points=RECORD_POINTS, simulate=simulate_of(engine))
-    metrics, curves = analyze_one_shot_envelope(envelope, seed=seed)
-    metrics["chain_mixing"] = seed_chain_moments(envelope)
-    metrics["meeting_reading"] = seed_meeting_reading(envelope, metrics.get("census"))
-    metrics["more_meeting_readings"] = seed_more_meeting_readings(envelope, metrics.get("census"))
-    metrics["chains_course"] = seed_chains_course(envelope)
+    envelope = run_one_shot(law, n, seed, one_shot=of_one_start(policy, start), record_points=RECORD_POINTS,
+                            simulate=simulate_of(engine))
+    metrics, curves = metrics_of_run(envelope, seed=seed)
     return {"envelope": envelope, "metrics": metrics, "curves": curves, "record": build_record(envelope)}
 
 
@@ -160,19 +155,24 @@ def law_outputs(law: dict, spec: dict, rows: list[dict]) -> dict:
 
 
 def outputs(engines=RECORDED, sizes: dict | None = None) -> dict:
+    from graph_scale_dynamics.domain.campaign import starts_of
+    from graph_scale_dynamics.observability.seed_of_starts import joined
     law = json.loads((ROOT / LAW).read_text(encoding="utf-8"))
     spec = campaign_spec()
     out = {"contract": CONTRACT, "law": LAW, "design": DESIGN, "seeds": list(SEEDS), "engines": {}}
     for engine in engines:
-        seeds, rows = {}, []
+        runs, rows = {}, []
         for n in (sizes or SIZES)[engine]:
             for seed in SEEDS:
-                made = seed_outputs(law, spec, engine, int(n), int(seed))
-                rows.append({"n": int(n), "seed": int(seed), "metrics": json.loads(json.dumps(made["metrics"],
-                                                                                              default=_default))})
-                seeds[f"{n}/{seed}"] = made
-        out["engines"][engine] = {"sizes": [int(n) for n in (sizes or SIZES)[engine]], "seeds": seeds,
-                                  "law": law_outputs(law, spec, rows)}
+                for start in starts_of(spec):
+                    made = run_outputs(law, spec, engine, int(n), int(seed), start)
+                    rows.append({"candidate_id": LAW, "n": int(n), "seed": int(seed), "start": start,
+                                 "metrics": json.loads(json.dumps(made["metrics"], default=_default))})
+                    runs[f"{n}/{start}/{seed}"] = made
+        seeds = joined(rows)
+        out["engines"][engine] = {"sizes": [int(n) for n in (sizes or SIZES)[engine]], "runs": runs,
+                                  "seeds": {f"{row['n']}/{row['seed']}": row["metrics"] for row in seeds},
+                                  "law": law_outputs(law, spec, seeds)}
     return plain(out)
 
 
@@ -238,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.write is not None:
         write(args.write, document)
         print(f"{args.write}: {len(document['engines'])} engines, "
-              f"{sum(len(e['seeds']) for e in document['engines'].values())} seeds")
+              f"{sum(len(e['runs']) for e in document['engines'].values())} runs")
     if args.against is None:
         return 0
     earlier = read(args.against)

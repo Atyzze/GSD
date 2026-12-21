@@ -13,11 +13,12 @@ from graph_scale_dynamics.artifact_store.envelope import validate_raw_envelope
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.domain.model import content_hash, utc_now
 from graph_scale_dynamics.scaleflow.flow import rung_summary
-from graph_scale_dynamics.measurements.analysis import analyze_envelope, select_best_runs
+from graph_scale_dynamics.measurements.analysis import analyze_envelope
+from graph_scale_dynamics.observability.seed_of_starts import joined, metrics_of_run
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 
 CHAIN_RECORD_KEY = "chain_record_artifact"
-ARCHIVE_VERSION = "campaign-archive-v1"
+ARCHIVE_VERSION = "campaign-archive-v2"
 
 
 def _json(value) -> str:
@@ -104,8 +105,8 @@ def _archive_analysis_id(job_id: str, artifact_hash: str) -> str:
 
 def _archive_rung_summaries(repo: Repo, campaign_id: str) -> dict[str, list[dict]]:
     rows = repo.conn.execute(
-        "SELECT candidate_id,n,seed,metrics_json FROM campaign_archive_measurements "
-        "WHERE campaign_id=? AND verified=1 ORDER BY candidate_id,n,seed,analysis_id",
+        "SELECT candidate_id,n,seed,start,metrics_json FROM campaign_archive_measurements "
+        "WHERE campaign_id=? AND verified=1 ORDER BY candidate_id,n,seed,start,analysis_id",
         (campaign_id,),
     ).fetchall()
     grouped: dict[str, list[dict]] = defaultdict(list)
@@ -115,14 +116,14 @@ def _archive_rung_summaries(repo: Repo, campaign_id: str) -> dict[str, list[dict
         except (TypeError, json.JSONDecodeError):
             continue
         grouped[str(row["candidate_id"])].append({
-            "n": int(row["n"]), "seed": int(row["seed"]), "metrics": metrics,
+            "candidate_id": str(row["candidate_id"]), "n": int(row["n"]), "seed": int(row["seed"]), "start": str(row["start"]),
+            "metrics": metrics,
         })
 
     out: dict[str, list[dict]] = {}
     for candidate_id, measurements in grouped.items():
-        best = select_best_runs(measurements)
         by_n: dict[int, list[dict]] = defaultdict(list)
-        for item in best:
+        for item in joined(measurements):
             by_n[int(item["n"])].append(item["metrics"])
         out[candidate_id] = [
             {"n": int(n), "analysis_version": ANALYSIS_VERSION,
@@ -198,7 +199,7 @@ def archive_campaign(repo: Repo, store: BlobStore, campaign_id: str, *,
         ).fetchall()
     }
     run_rows = repo.conn.execute(
-        "SELECT j.job_id,j.candidate_id,j.n,j.seed,j.replicate,j.result_artifact,a.size_bytes,"
+        "SELECT j.job_id,j.candidate_id,j.n,j.seed,j.start,j.replicate,j.result_artifact,a.size_bytes,"
         "COALESCE(ar.body_state,'present') body_state,ar.compact_artifact,ar.record_artifact,"
         "ar.detail_json retention_detail,"
         "j.created_utc FROM jobs j LEFT JOIN artifacts a ON a.artifact_hash=j.result_artifact "
@@ -252,7 +253,7 @@ def archive_campaign(repo: Repo, store: BlobStore, campaign_id: str, *,
                     envelope = store.get_json(artifact_hash, verify=True)
                     validate_raw_envelope(
                         envelope, expected_n=int(row["n"]), expected_seed=int(row["seed"]),
-                        expected_job_id=job_id, expected_candidate_id=row["candidate_id"],
+                        expected_start=str(row["start"]), expected_job_id=job_id, expected_candidate_id=row["candidate_id"],
                     )
                 if needs_run_archive:
                     compact = compact_raw_envelope(envelope)
@@ -273,10 +274,10 @@ def archive_campaign(repo: Repo, store: BlobStore, campaign_id: str, *,
             compact = dict(compact or {}, **{CHAIN_RECORD_KEY: str(row["record_artifact"])})
         if needs_run_archive:
             repo._write(
-                "INSERT INTO campaign_archive_runs(campaign_id,job_id,candidate_id,n,seed,replicate,"
-                "source_artifact,source_size_bytes,verified,compact_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?) "
+                "INSERT INTO campaign_archive_runs(campaign_id,job_id,candidate_id,n,seed,start,replicate,"
+                "source_artifact,source_size_bytes,verified,compact_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) "
                 "ON CONFLICT(campaign_id,job_id) DO UPDATE SET verified=excluded.verified,compact_json=excluded.compact_json",
-                (campaign_id, job_id, row["candidate_id"], int(row["n"]), int(row["seed"]),
+                (campaign_id, job_id, row["candidate_id"], int(row["n"]), int(row["seed"]), str(row["start"]),
                  int(row["replicate"]), artifact_hash, int(source_size or 0), ok,
                  _json(_finite(compact or {})), row["created_utc"]),
             )
@@ -287,16 +288,16 @@ def archive_campaign(repo: Repo, store: BlobStore, campaign_id: str, *,
                     envelope = store.get_json(artifact_hash, verify=True)
                     validate_raw_envelope(
                         envelope, expected_n=int(row["n"]), expected_seed=int(row["seed"]),
-                        expected_job_id=job_id, expected_candidate_id=row["candidate_id"],
+                        expected_start=str(row["start"]), expected_job_id=job_id, expected_candidate_id=row["candidate_id"],
                     )
-                metrics, curves = analyze_envelope(envelope, seed=int(row["seed"]))
+                metrics, curves = metrics_of_run(envelope, seed=int(row["seed"]), analyzer=analyze_envelope)
                 repo._write(
-                    "INSERT INTO campaign_archive_measurements(campaign_id,analysis_id,candidate_id,n,seed,"
+                    "INSERT INTO campaign_archive_measurements(campaign_id,analysis_id,candidate_id,n,seed,start,"
                     "analysis_version,source_artifact,curves_source_artifact,verified,metrics_json,"
-                    "curve_summary_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) "
+                    "curve_summary_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) "
                     "ON CONFLICT(campaign_id,analysis_id) DO UPDATE SET verified=excluded.verified,"
                     "metrics_json=excluded.metrics_json,curve_summary_json=excluded.curve_summary_json",
-                    (campaign_id, synthetic_id, row["candidate_id"], int(row["n"]), int(row["seed"]),
+                    (campaign_id, synthetic_id, row["candidate_id"], int(row["n"]), int(row["seed"]), str(row["start"]),
                      ANALYSIS_VERSION, artifact_hash, None, 1, _json(_finite(metrics)),
                      _json(compact_curve_tree(curves)), utc_now()),
                 )
@@ -312,12 +313,12 @@ def archive_campaign(repo: Repo, store: BlobStore, campaign_id: str, *,
                         f"archive analysis failed for simulation artifact {artifact_hash[:16]}: {exc}"
                     ) from exc
                 repo._write(
-                    "INSERT INTO campaign_archive_measurements(campaign_id,analysis_id,candidate_id,n,seed,"
+                    "INSERT INTO campaign_archive_measurements(campaign_id,analysis_id,candidate_id,n,seed,start,"
                     "analysis_version,source_artifact,curves_source_artifact,verified,metrics_json,"
-                    "curve_summary_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) "
+                    "curve_summary_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) "
                     "ON CONFLICT(campaign_id,analysis_id) DO UPDATE SET verified=excluded.verified,"
                     "metrics_json=excluded.metrics_json,curve_summary_json=excluded.curve_summary_json",
-                    (campaign_id, synthetic_id, row["candidate_id"], int(row["n"]), int(row["seed"]),
+                    (campaign_id, synthetic_id, row["candidate_id"], int(row["n"]), int(row["seed"]), str(row["start"]),
                      ANALYSIS_VERSION, artifact_hash, None, 0,
                      _json({"archive_error": f"{type(exc).__name__}: {exc}"}), "{}", utc_now()),
                 )
@@ -359,12 +360,12 @@ def archive_campaign(repo: Repo, store: BlobStore, campaign_id: str, *,
                             (campaign_id,))
                 raise RuntimeError(f"archive stopped at measurement {row['analysis_id']}: {exc}") from exc
         repo._write(
-            "INSERT INTO campaign_archive_measurements(campaign_id,analysis_id,candidate_id,n,seed,"
+            "INSERT INTO campaign_archive_measurements(campaign_id,analysis_id,candidate_id,n,seed,start,"
             "analysis_version,source_artifact,curves_source_artifact,verified,metrics_json,"
-            "curve_summary_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) "
+            "curve_summary_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) "
             "ON CONFLICT(campaign_id,analysis_id) DO UPDATE SET verified=excluded.verified,"
             "metrics_json=excluded.metrics_json,curve_summary_json=excluded.curve_summary_json",
-            (campaign_id, row["analysis_id"], row["candidate_id"], int(row["n"]), int(row["seed"]),
+            (campaign_id, row["analysis_id"], row["candidate_id"], int(row["n"]), int(row["seed"]), str(row["start"]),
              row["analysis_version"], row["input_artifact"], row["curves_artifact"], ok,
              _json(metrics), _json(curve_summary), row["created_utc"]),
         )

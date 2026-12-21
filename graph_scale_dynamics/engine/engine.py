@@ -1371,7 +1371,7 @@ def run_simulation(candidate_spec: dict, n: int, seed: int, *, record_points: in
                    chain_runner=None, stop_file: str | None = None,
                    given_start: dict | None = None, more_given: list | None = None,
                    work_budget: int | None = None, work_weights=None, seed_policy: str | None = None,
-                   work_rooms: dict | None = None) -> dict:
+                   work_rooms: dict | None = None, only: str | None = None) -> dict:
     from graph_scale_dynamics.engine import chains as C
     if seed_policy not in SEED_POLICIES:
         raise ValueError(f"a seed's chains run {' or '.join(p for p in SEED_POLICIES if p)}, not {seed_policy!r}")
@@ -1403,7 +1403,7 @@ def run_simulation(candidate_spec: dict, n: int, seed: int, *, record_points: in
 
     node_terms, empty_energy, apply_edge = _energy_model(candidate_spec, n)
     spec_ops = {term["op"] for term in candidate_spec["terms"]}
-    chains = C.chain_list(given_start, more_given)
+    chains = C.chain_list(given_start, more_given, only)
 
     def _restore_graph(chain: dict) -> tuple[GraphState, float]:
         rebuild = getattr(runner, "rebuild", None)
@@ -1461,8 +1461,8 @@ def run_simulation(candidate_spec: dict, n: int, seed: int, *, record_points: in
     termination = ran["termination"]
     actual_moves = (int(termination["at_move"]) + 1) if termination else total_moves
     by_name = {block["start"]: block for block in ran["blocks"]}
-    from_empty = by_name[C.FROM_EMPTY]
-    first_given = by_name.get(C.GIVEN) or {}
+    first = by_name[chains[0]["name"]]
+    first_given = (by_name.get(C.GIVEN) or {}) if only is None else {}
     cumulative_sweeps = sweeps if termination is None else int(actual_moves // max(1, n))
     proposal_model = _proposal_model(candidate_spec, n, proposal_locality, (p_add, p_del, p_swap))
     return {
@@ -1482,7 +1482,7 @@ def run_simulation(candidate_spec: dict, n: int, seed: int, *, record_points: in
         "random_streams": {"version": STREAM_VERSION,
                            "given_initialization": stream_id(C.GIVEN_INITIALISATION_STREAM, *stream_context)},
         "chains": ran["records"],
-        "trajectory_diagnostics": trajectory_diagnostics(from_empty.get("trajectory") or [],
+        "trajectory_diagnostics": trajectory_diagnostics(first.get("trajectory") or [],
                                                          first_given.get("trajectory") or [], n),
         "trajectory_structure_stride": structure_point_stride(n),
         "sampling_checkpoint": dict(identity, cumulative_moves=actual_moves, cumulative_sweeps=cumulative_sweeps,

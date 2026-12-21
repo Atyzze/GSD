@@ -45,8 +45,8 @@ def test_the_store_reads_both_chains_from_the_measurement_rows(engine_campaign):
                                                         "diameter": {"lower_bound": 128}}}
             metrics = {"census": {"empty": census(from_empty_gap), "given": census(given_gap)},
                        "log_diameter_flag": False, "log_diameter": {"basis": "diameter lower bound above the threshold"}}
-            repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,"
-                              "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
+            repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,"
+                              "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?)",
                               (campaign_id, f"a{seed}", LAW, 16384, seed, ANALYSIS_VERSION, "artifact-1",
                                json.dumps(metrics), now))
         structure = _store(repo, campaign_id).law_structure(campaign_id, LAW)

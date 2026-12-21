@@ -558,7 +558,7 @@ def build_compute_efficiency_report(snapshot: dict) -> dict:
                 "simulation_attempts": len(sim),
                 "analysis_attempts": len(analysis),
                 "auxiliary_attempts": len(auxiliary),
-                "measurements": len(snapshot.get("measurements") or []),
+                "measurements": len(snapshot.get("runs") or []),
                 "rung_summaries": len(snapshot.get("rungs") if snapshot.get("rungs") is not None else (snapshot.get("rung_summaries") or [])),
                 "durable_phenotypes": len(snapshot.get("phenotypes") or []),
             },

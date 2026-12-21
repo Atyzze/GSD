@@ -79,9 +79,9 @@ def test_the_fleets_failures_are_given_back_once_per_rung_and_the_laws_own_are_n
     _job(repo, campaign, laws["analysis"], "e0", status="done")
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", ("e" * 64, 1, "application/json", None, "{}", OLD))
-    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
+    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
                       "producer_job,status,error,error_class,attempts,created_utc,updated_utc) "
-                      "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                      "VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?,?,?)",
                       (campaign, "e" * 64, ANALYSIS_VERSION, laws["analysis"], 65536, 0, "e0", "failed",
                        "child process failure", "child_process:missing_success_receipt", 3, OLD, OLD))
     _stop(repo, campaign, laws["analysis"], 65536)
@@ -140,9 +140,9 @@ def _failed_analysis(repo, campaign, law, artifact, version, error_class):
     _job(repo, campaign, law, f"{artifact[:4]}-job", status="done")
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", None, "{}", OLD))
-    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
+    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
                       "producer_job,status,error,error_class,attempts,created_utc,updated_utc) "
-                      "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                      "VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?,?,?)",
                       (campaign, artifact, version, law, 65536, 0, f"{artifact[:4]}-job", "failed", "failed",
                        error_class, 3, OLD, OLD))
     _stop(repo, campaign, law, 65536)
@@ -325,8 +325,8 @@ def test_a_simulation_given_back_keeps_its_room_when_it_is_run_again(world):
                       "WHERE input_artifact=?", (lost,))
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", (replay, 1, "application/json", None, "{}", OLD))
-    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                      "producer_job,status,attempts,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                      "producer_job,status,attempts,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?)",
                       (campaign, replay, ANALYSIS_VERSION, law, 65536, 0, f"{lost[:4]}-job", "queued", 0, OLD, OLD))
     repo.conn.execute("UPDATE campaigns SET status='active',workers_target=1 WHERE campaign_id=?", (campaign,))
     repo.conn.execute("UPDATE campaign_candidates SET state='EXTENDING' WHERE campaign_id=? AND candidate_id=?",
@@ -357,8 +357,8 @@ def test_a_simulation_given_back_keeps_its_room_when_it_is_run_again(world):
     _job(repo, campaign, law, "longer-job", status="done", stage="longer_n65536_x2")
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", (longer, 1, "application/json", None, "{}", OLD))
-    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                      "producer_job,status,attempts,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                      "producer_job,status,attempts,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?)",
                       (campaign, longer, ANALYSIS_VERSION, law, 65536, 0, "longer-job", "leased", 1, OLD, OLD))
     other = repo.conn.execute("SELECT * FROM jobs WHERE job_id='longer-job'").fetchone()
     assert not M.is_given_back(repo, dict(other), longer), "a longer chain of the same seed is not the lost job's"

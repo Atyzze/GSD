@@ -3,15 +3,10 @@ from __future__ import annotations
 import math
 from collections import Counter, defaultdict
 
+from graph_scale_dynamics.domain import chain_list as CL
+from graph_scale_dynamics.domain.campaign import start_names
+
 CONTRACT = "gsd-every-chain-report-1"
-
-
-def _first_given_name(rows: list[dict]) -> str | None:
-    for row in rows:
-        given_chains = ((((row.get("metrics") or {}).get("health") or {}).get("rung_terminal") or {}).get("given_chains")) or []
-        if given_chains and isinstance(given_chains[0], dict) and given_chains[0].get("name"):
-            return str(given_chains[0]["name"])
-    return None
 
 
 VALUE_COLUMNS = ("n", "d_s", "d_V", "d_B", "d_w", "reach", "mean_degree", "giant_fraction", "triangles_per_node",
@@ -47,7 +42,7 @@ def law_scores(measurements: list[dict], specs: dict | None = None, campaign_spe
         if row.get("n") is not None and isinstance(row.get("metrics"), dict):
             by_law[str(row.get("candidate_id"))].append(row)
     out = {}
-    starts = ((campaign_spec or {}).get("sampling_contract") or {}).get("given_starts")
+    starts, given = ((campaign_spec or {}).get("sampling_contract") or {}).get("given_starts"), start_names(campaign_spec)[CL.GIVEN]
     for law, rows in by_law.items():
         top = max(int(r["n"]) for r in rows)
         if top < FROM_N:
@@ -58,7 +53,6 @@ def law_scores(measurements: list[dict], specs: dict | None = None, campaign_spe
         for name, reading in (score.get("chains") or {}).items():
             scored[name] = {"d": reading.get("d"), "space": bool(reading.get("space")), "worst": reading.get("worst"),
                             "rungs": [[r["n"], r.get("distance"), r.get("worst")] for r in reading.get("rungs") or []]}
-        given = _first_given_name(rows)
         named = dict(chains, given_name=given)
         structure = starts_reading.hold_structure(campaign_spec)
         reading = starts_reading.law_reading(named, starts, structure=structure)

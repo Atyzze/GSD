@@ -158,9 +158,10 @@ def climbed_of(repo, state: dict | None, law: str) -> list[int]:
     if not camp:
         return []
     from graph_scale_dynamics.operations import kept_runs
+    whole = push_ladder.runs_a_rung(repo, str(camp))
     return sorted(n for n, rung in push_ladder.rungs(repo, str(camp), str(law),
                                                      kept=kept_runs.elsewhere(repo, str(camp), str(law))).items()
-                  if int(rung.get("done") or 0) >= push_ladder.SEEDS)
+                  if int(rung.get("done") or 0) >= whole)
 
 
 def census_limits() -> dict:
@@ -170,13 +171,15 @@ def census_limits() -> dict:
 
 
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
-    from graph_scale_dynamics.operations import (chosen_starts, dex_groups, films, focus, kept_runs, push, push_reach,
-                                                 standing_controls, start_costs)
+    from graph_scale_dynamics.domain.campaign import start_names
+    from graph_scale_dynamics.operations import (dex_groups, films, focus, kept_runs, push, push_reach, standing_controls,
+                                                 start_costs)
     law = str(law)
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
     found, source = conditions_of(repo, state, law, campaign)
     held = dex_groups.class_of(state, law) if state else None
     camp = push_campaign_of(state)
+    starts = start_names((repo.campaign(str(camp or campaign)) or {}).get("spec") if hasattr(repo, "campaign") else None)
     kept = kept_runs.elsewhere(repo, camp, law) if camp else {}
     rows, probes = push.run_rows(repo, law), push.probe_prices(repo, law)
     windows = push.seed_windows(push.counted(rows, prefer=camp, kept=kept), probes)
@@ -190,7 +193,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "dex": held, "place": focus.place_of(state, law) if state else None,
             "zones": zones_of(repo, state, law, spec) if state else [],
             "push": pushed_of(state, law),
-            "cost": (cost := push.cost(repo, law, climbed=climbed_of(repo, state, law), windows=windows)),
+            "cost": (cost := push.cost(repo, law, starts=len(starts), climbed=climbed_of(repo, state, law), windows=windows)),
             "ladder": list(push.LADDER), "base": list(push.BASE),
             "reach": reach,
             "start_costs": start_costs.reading(repo, law, room_bytes=(reach.get("rooms") or {}).get(push_reach.BOTH),
@@ -201,10 +204,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "census": census_limits(),
             "presses": push.presses_refused(repo, state, law, campaign, [row["n"] for row in rows]),
             "control": standing_controls.said_of(repo, campaign, law),
-            "starts": {"contract": chosen_starts.CONTRACT, "said": chosen_starts.SAID,
-                       "choosable": chosen_starts.choosable(repo, state, campaign),
-                       "partial": chosen_starts.partial(repo, state, law),
-                       "curves": chosen_starts.curves(repo, state, law)},
+            "starts": starts,
             "films": films.offers(repo, law) if hasattr(repo, "conn") else None,
             "focus": state is not None}
 

@@ -9,7 +9,7 @@ from copy import deepcopy
 from pathlib import Path
 
 DESIGN_CONTRACT = "gsd-study-design-1"
-STARTS_READING_KEYS = ("hold_structure", "lattice_chains_meet")
+STARTS_READING_KEYS = ("hold_structure",)
 DESIGNS = Path("graph_scale_dynamics") / "resources" / "readings"
 BLIND, AROUND, PERTURB, MAP, SEED = "blind", "around", "perturb", "map", "seed"
 LISTED = "listed"

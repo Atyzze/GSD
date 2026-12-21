@@ -194,12 +194,12 @@ def _campaign(root: Path) -> int:
     graphs = (report.get("graphs_by_rung") or {}).get("rungs") or []
     if graphs:
         print("\ngraphs by rung (542): grown / laws / by where their law went / median mean degree / median giant "
-              "share / d_s readable / given chain agrees")
+              "share / d_s readable")
         for r in graphs:
             branches = " ".join(f"{k} {v:,}" for k, v in (r.get("by_branch") or {}).items())
             print(f"  N={r['n']:>9,}: {r['graphs']:>7,} / {r['laws']:>6,} / {branches} / "
                   f"{r.get('median_mean_degree')} / {r.get('median_giant_share')} / "
-                  f"{r.get('d_s_readable_share')} / {r.get('given_agrees_share')}")
+                  f"{r.get('d_s_readable_share')}")
 
     tree = report.get("gate_tree") or {}
     if tree.get("gates"):

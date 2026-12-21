@@ -11,6 +11,7 @@ import math
 import json
 import statistics
 
+from graph_scale_dynamics.observability.seed_of_starts import joined
 from graph_scale_dynamics.research.record_report import collect_record_safely
 from graph_scale_dynamics.research.snapshot_peers import _replication_timing_summary
 from graph_scale_dynamics.research.snapshot_rows import (
@@ -267,18 +268,15 @@ def _collect_snapshot_rows(repo, campaign_id: str, *, progress=None) -> dict:
                   for row in rung_spend_rows]
 
     _snapshot_progress(progress, stage="measurements", current=4, total=8, detail="measurements, rung summaries and analysis queues", campaign_id=campaign_id)
-    measurements = parsed_rows(repo.conn,
-        "SELECT m.analysis_id,m.input_artifact,m.candidate_id,m.n,m.seed,m.metrics_json,m.created_utc,"
-        "m.probe_seconds_d_s,m.probe_seconds_d_v,m.probe_seconds_d_b,m.probe_seconds_d_w,"
-        "aq.producer_job FROM measurements m LEFT JOIN analysis_queue aq "
-        "ON aq.campaign_id=m.campaign_id AND aq.input_artifact=m.input_artifact "
-        "AND aq.analysis_version=m.analysis_version "
-        "WHERE m.campaign_id=? AND m.analysis_version=? ORDER BY m.candidate_id,m.n,m.seed,m.created_utc",
+    runs = parsed_rows(repo.conn,
+        "SELECT analysis_id,input_artifact,candidate_id,n,start,seed,metrics_json,created_utc,"
+        "probe_seconds_d_s,probe_seconds_d_v,probe_seconds_d_b,probe_seconds_d_w FROM measurements "
+        "WHERE campaign_id=? AND analysis_version=? ORDER BY candidate_id,n,seed,created_utc",
         (campaign_id, analysis_version), "metrics_json", "metrics", keep=metrics_read)
     rungs = parsed_rows(repo.conn, RUNG_ROWS_SQL, (campaign_id, analysis_version), "summary_json", "summary")
 
     analysis_rows = repo.conn.execute(
-        "SELECT candidate_id,n,seed,status,created_utc,updated_utc,next_attempt_utc,attempts,error,error_class,"
+        "SELECT candidate_id,n,start,seed,status,created_utc,updated_utc,next_attempt_utc,attempts,error,error_class,"
         "memory_reservation_bytes FROM analysis_queue "
         "WHERE campaign_id=? AND analysis_version=? ORDER BY candidate_id,n,created_utc",
         (campaign_id, analysis_version),
@@ -301,7 +299,7 @@ def _collect_snapshot_rows(repo, campaign_id: str, *, progress=None) -> dict:
 
     _snapshot_progress(progress, stage="attempts", current=6, total=8, detail="simulation, analysis and auxiliary attempt provenance", campaign_id=campaign_id)
     attempt_rows = repo.conn.execute(
-        "SELECT j.candidate_id,j.n,j.seed,j.job_id,j.kind,j.stage,j.requested_by,"
+        "SELECT j.candidate_id,j.n,j.start,j.seed,j.job_id,j.kind,j.stage,j.requested_by,"
         "j.created_utc job_created_utc,j.status job_status,"
         "a.attempt_id,a.started_utc,a.finished_utc,a.wall_seconds,a.exit_code,a.build_number,a.runtime_fingerprint,"
         "a.memory_reservation_bytes,"
@@ -317,7 +315,7 @@ def _collect_snapshot_rows(repo, campaign_id: str, *, progress=None) -> dict:
     analysis_attempt_rows = repo.conn.execute(
         "SELECT aa.analysis_attempt_id,aa.input_artifact,aa.attempt_number,aa.owner,aa.started_utc,"
         "aa.finished_utc,aa.exit_code,aa.wall_seconds,aa.peak_rss_bytes,aa.peak_uss_bytes,aa.peak_pss_bytes,"
-        "aa.error,aa.error_class,aa.resource_json,aa.memory_reservation_bytes,aq.candidate_id,aq.n,aq.seed,aq.producer_job "
+        "aa.error,aa.error_class,aa.resource_json,aa.memory_reservation_bytes,aq.candidate_id,aq.n,aq.start,aq.seed,aq.producer_job "
         "FROM analysis_attempts aa JOIN analysis_queue aq "
         "ON aq.campaign_id=aa.campaign_id AND aq.input_artifact=aa.input_artifact "
         "AND aq.analysis_version=aa.analysis_version WHERE aa.campaign_id=? AND aa.analysis_version=? "
@@ -530,7 +528,7 @@ def _collect_snapshot_rows(repo, campaign_id: str, *, progress=None) -> dict:
         "record": collect_record_safely(repo, campaign_id),
         "rung_spend": rung_spend,
         "fleet_ladder_hourly": repo.fleet_ladder_hourly(campaign_id),
-        "measurements": measurements, "analysis_work": analysis_work,
+        "runs": runs, "measurements": joined(runs), "analysis_work": analysis_work,
         "evidence_rebuilds": evidence_rebuilds,
         "state_history": state_history, "attempts": attempts,
         "analysis_attempts": analysis_attempts, "auxiliary_attempts": auxiliary_attempts,

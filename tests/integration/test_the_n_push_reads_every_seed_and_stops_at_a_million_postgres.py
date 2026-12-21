@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.starts import EVERY
+
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,6 +19,7 @@ H12 = {"dsl_version": 1, "init": "empty",
                  {"coeff": {"c0": -1.76001, "scale": "one"}, "op": "square_edge_overlap", "params": {}}]}
 GIB = 1024 ** 3
 MILLION = 1048576
+WHOLE = 3 * len(EVERY)
 
 
 def _law(beta: float) -> dict:
@@ -85,8 +88,8 @@ def _probes(repo, campaign: str, jobs: list[str], status: str = "queued") -> Non
     for job in jobs:
         row = repo.conn.execute("SELECT candidate_id, n, seed, result_artifact FROM jobs WHERE job_id=?", (job,)).fetchone()
         repo.conn.execute(
-            "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,producer_job,"
-            "status,error_class,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,producer_job,"
+            "status,error_class,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?)",
             (campaign, row["result_artifact"], ANALYSIS_VERSION, row["candidate_id"], int(row["n"]), int(row["seed"]), job,
              status, "superseded" if status == "cancelled" else None, "2026-11-27T13:30:00Z", "2026-11-27T13:30:00Z"))
 
@@ -111,12 +114,12 @@ def test_a_start_keeps_every_probe_the_n_push_bought_and_still_cancels_a_blind_r
                         stage="extend", n=64, seed=seed, spec={}, priority=64)
     assert ceiling < 16, "896 bought 16 seeds a rung, past the clean-up's ceiling for the push campaign's rung"
     runs = _finish(repo, pushed, laws["pushed"], 64, per_node=10_000)
-    assert len(runs) == 16
+    assert len(runs) == WHOLE + 13
     _probes(repo, pushed, runs[:8])
     _probes(repo, pushed, runs[8:], status="cancelled")
-    assert repo.ensure_analysis_queue(ANALYSIS_VERSION) == 8, "the start queues again the probes 896's start cancelled"
+    assert repo.ensure_analysis_queue(ANALYSIS_VERSION) == WHOLE + 5, "the start queues again the probes 896's start cancelled"
     assert repo.cancel_superseded_analysis_work(ANALYSIS_VERSION) == 0, "897: none of the push's own seeds is excess"
-    assert _status(repo, pushed) == {"queued": 16}
+    assert _status(repo, pushed) == {"queued": WHOLE + 13}
 
     blind = camps["blind"]
     over = max_seed_attempts_for_rung(repo.campaign(blind)["spec"], 64) + 2
@@ -126,7 +129,7 @@ def test_a_start_keeps_every_probe_the_n_push_bought_and_still_cancels_a_blind_r
     _probes(repo, blind, _complete(repo, [f"blind-{seed}" for seed in range(over)], 64, per_node=10_000))
     assert repo.cancel_superseded_analysis_work(ANALYSIS_VERSION) == 2, (
         "a blind campaign's seeds past its ceiling are still a crash's leftovers")
-    assert _status(repo, blind) == {"queued": over - 2, "cancelled": 2} and _status(repo, pushed) == {"queued": 16}
+    assert _status(repo, blind) == {"queued": over - 2, "cancelled": 2} and _status(repo, pushed) == {"queued": WHOLE + 13}
 
 
 def _climb(repo, focus, pushed: str, law: str, *, per_node: int, until: int | None = None) -> dict[int, int]:
@@ -196,14 +199,16 @@ def test_the_forecast_prices_a_seed_as_the_admission_asks_and_says_how_many_run_
     monkeypatch.setattr(push_ladder, "reach", lambda repo: 54 * GIB)
     monkeypatch.setattr(push_ladder, "asked", lambda repo, campaign_id, law, n: asks.get(int(n)))
     bought = push_ladder.step(repo, focus.load(repo))
-    assert bought["queued"] == MILLION and bought["asked_bytes"] == asks[MILLION] and bought["seeds"] == 3, (
-        "3 seeds a rung (900), all at once: one asks 10.06 GiB to start and each running one is held at 1.1 times its "
-        "peak, so up to seven would fit in 54 GiB")
-    assert bought["at_once"] == 3 and bought["passes"] == 1
+    assert bought["queued"] == MILLION and bought["asked_bytes"] == asks[MILLION] and bought["seeds"] == WHOLE, (
+        "3 seeds of every start a rung (900): one asks 10.06 GiB to start and each running one is held at 1.1 times its "
+        "peak, so seven fit in 54 GiB")
+    assert bought["at_once"] == 7 and bought["passes"] == 4
     for seed in range(3, 8):
         repo.insert_job(job_id=f"g73-{seed}", campaign_id=pushed, candidate_id=laws["pushed"], kind="simulate",
                         stage="extend", n=MILLION, seed=seed, spec={}, priority=1)
-    jobs = _jobs(repo, pushed, laws["pushed"], MILLION)
+    jobs = [str(r["job_id"]) for r in repo.conn.execute(
+        "SELECT job_id FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND start='empty' ORDER BY seed",
+        (pushed, laws["pushed"], MILLION)).fetchall()]
     assert len(jobs) == 8, "178's G73 at 1,048,576: 8 seeds bought by 896"
     for i, job in enumerate(jobs[2:5]):
         repo.conn.execute("UPDATE jobs SET status='leased', lease_owner=?, lease_expires_utc='2099-01-01T00:00:00Z', "
@@ -215,8 +220,9 @@ def test_the_forecast_prices_a_seed_as_the_admission_asks_and_says_how_many_run_
     push_ladder.step(repo, state := focus.load(repo))
     left = {str(r["job_id"]): str(r["status"]) for r in repo.conn.execute(
         "SELECT job_id, status FROM jobs WHERE campaign_id=? AND n=?", (pushed, MILLION)).fetchall()}
-    assert sorted(left.values()) == ["cancelled"] * 5 + ["leased"] * 3, (
-        "a rung keeps 3 seeds: the 3 running stay, the 5 queued are let go")
+    assert sorted(left[job] for job in jobs) == ["cancelled"] * 5 + ["leased"] * 3, (
+        "a start keeps 3 seeds: the 3 running stay, the 5 queued are let go")
+    assert sorted(left.values()) == ["cancelled"] * 5 + ["leased"] * 3 + ["queued"] * (WHOLE - 3), "every other start's stay"
     assert any(e.get("trimmed") == 5 for e in state["events"])
     focus.save(repo, state)
     state = focus.load(repo)
@@ -229,11 +235,11 @@ def test_the_forecast_prices_a_seed_as_the_admission_asks_and_says_how_many_run_
     assert seen["under_way"] == {"n": MILLION, "running": 3, "held_bytes": 3 * int(11.77 * GIB),
                                  "live_bytes": int(9.4 * GIB), "asked_bytes": asks[MILLION],
                                  "headroom_bytes": int(6.29 * GIB), "more": 0}
-    assert row["seeds"] == 3 and row["passes"] == 1 and row["hours"] == pytest.approx(row["seconds"] / 3600, abs=1e-3), (
-        "the three running, one pass: about 11 h where 8 seeds in passes read 33 h")
-    assert seen["marks"]["fewer"] is None and seen["marks"]["two_passes"] is None
+    assert row["seeds"] == WHOLE and row["passes"] == 1 + -(-(WHOLE - 3) // 5), (
+        "the three running, then five at a time: held at 1.1 times the 9.4 GiB the running ones reached")
+    assert row["hours"] == pytest.approx(row["passes"] * row["seconds"] / 3600, abs=1e-3)
     done = next(r for r in seen["rungs"] if r["n"] == 262144)
-    assert done["typical_bytes"] == per_node * 262144 and done["state"] == "done" and done["at_once"] == 3
+    assert done["typical_bytes"] == per_node * 262144 and done["state"] == "done" and done["at_once"] == WHOLE
     assert done["passes"] == 1 and done["starts_utc"] == "2026-11-27T10:00:00Z" and done["ends_utc"] == (
         "2026-11-27T10:01:00Z") and done["hours"] == pytest.approx(1 / 60, abs=1e-3), "what the rung took, and when"
     carried = push.for_the_bundle(repo, focus.load(repo))

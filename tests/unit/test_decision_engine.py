@@ -15,13 +15,13 @@ NOT_AUDITED = G.unsalted_law("law-", POLICY.audit_fraction)
 AUDITED = next(f"law-{i}" for i in range(5000) if G.salted(f"law-{i}", "disconnected", POLICY.audit_fraction))
 
 
-def rung(n, md=2.5, cf=1.0, d_s=None, se=0.05, given=False, seeds=3, others=(), seed_work=()):
+def rung(n, md=2.5, cf=1.0, d_s=None, se=0.05, seeds=3, others=(), seed_work=()):
     probes = {"d_s": (d_s, se)} if d_s is not None else {}
     probes.update({p: (1.0, 0.1) for p in others})
     budget = POLICY.work_budget(n)
     made = tuple(Seed(termination=w[0], work_units=int(w[1] * budget), work_budget=budget) if isinstance(w, tuple)
                  else Seed(termination="ceiling", work_units=int(w * budget), work_budget=budget) for w in seed_work)
-    return Rung(n=n, mean_degree=md, connected_fraction=cf, probes=probes, chains_disagreed=given,
+    return Rung(n=n, mean_degree=md, connected_fraction=cf, probes=probes,
                 seeds_measured=seeds, seeds=made)
 
 
@@ -36,20 +36,11 @@ def test_a_rung_short_of_seeds_is_completed_first():
 
 
 def test_the_g39928_pattern_is_bought_not_rejected():
-    rungs = [rung(64, md=1.917, d_s=1.20, se=1.245, given=True), rung(256, md=2.339, d_s=1.41, se=0.33),
+    rungs = [rung(64, md=1.917, d_s=1.20, se=1.245), rung(256, md=2.339, d_s=1.41, se=0.33),
              rung(1024, md=2.579, d_s=1.62, se=0.15), rung(4096, md=2.770, d_s=1.78, se=0.078)]
     d = decide(NOT_AUDITED, rungs)
     assert d.action == RUN_NEXT and d.next_n == 16384
     assert d.rule != "unhealthy"
-
-
-def test_given_chain_disagreement_is_recorded_and_never_stops_a_law():
-    rungs = [rung(n, d_s=1.5, given=True) for n in (64, 256, 1024, 4096)]
-    d = decide(NOT_AUDITED, rungs)
-    assert d.action != STOP
-    assert d.facts["chains_disagreed_at"] == [64, 256, 1024, 4096]
-    unread = decide(NOT_AUDITED, [rung(n, given=True) for n in (64, 256, 1024, 4096)])
-    assert (unread.action, unread.rule) == (STOP, "no_reading") and "given" not in unread.reason
 
 
 def test_too_dense_and_empty_stop_from_256():

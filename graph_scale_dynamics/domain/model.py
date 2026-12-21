@@ -118,9 +118,9 @@ def candidate_id(candidate_spec: dict) -> str:
 
 
 def job_id(campaign: str, candidate: str, kind: str, stage: str, n: int, seed: int,
-           replicate: int, engine_version: str) -> str:
+           replicate: int, engine_version: str, start: str = "empty") -> str:
     return content_hash({"kind": "job", "campaign": campaign, "candidate": candidate,
-                         "job_kind": kind, "stage": stage, "n": int(n), "seed": int(seed),
+                         "job_kind": kind, "stage": stage, "n": int(n), "seed": int(seed), "start": str(start),
                          "replicate": int(replicate), "engine_version": engine_version})
 
 

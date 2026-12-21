@@ -104,8 +104,8 @@ def test_a_given_chain_chain_carries_its_giant_s_edges_from_its_census():
     metrics = {"health": {"n": 1000},
                "census": {"given": {"n": 1000, "edges": 1300,
                                       "largest_component": {"size": 900, "edges": 1280}}}}
-    health = chain_metrics(metrics, 0, "given")["health"]
+    health = chain_metrics(metrics, "given")["health"]
     assert health["largest_component_edges"] == 1280 and health["connected_fraction"] == 0.9
-    summary = rung_summary([dict(chain_metrics(metrics, 0, "given"), d_s={"valid": False})])
+    summary = rung_summary([dict(chain_metrics(metrics, "given"), d_s={"valid": False})])
     assert summary["giant_mean_degree"]["mean"] == pytest.approx(2 * 1280 / 900)
     assert summary["mean_degree"]["mean"] == pytest.approx(2.6)

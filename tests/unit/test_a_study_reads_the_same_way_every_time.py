@@ -93,7 +93,7 @@ def _study(root: Path, study_id="252", built="2026-09-27T07:00:00Z", *, order=("
         "laws": 4, "gates": [_gate("empty", 1, 0), _gate("no_reading", 1, 1, rung=4096)],
         "rungs": [{"n": 4096, "finished": 2, "went_on": 1, "went_on_by": {"salted": 1}}]},
         laws=[], decisions=[_decision("x", 4096, "no_reading")], ranked=[], matched={},
-        trajectories=[_trajectory("d", Bucket.REFUSED_CHAINS_DISAGREED.value),
+        trajectories=[_trajectory("d", Bucket.REFUSED_NEVER_EQUILIBRATED.value),
                       _trajectory("e", Bucket.REFUSED_NEVER_EQUILIBRATED.value)])
     records = {"1": {"campaign_id": "1", "quadrant": T0_16, "bundle": t0.name},
                "2": {"campaign_id": "2", "quadrant": FINITE_32, "bundle": finite.name}}

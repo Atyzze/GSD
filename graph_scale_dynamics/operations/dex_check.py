@@ -329,10 +329,16 @@ def level_of(spec: dict | None) -> tuple[list[int], int, int]:
     return [n for n in ladder if n <= level], level, seeds
 
 
+def counted_of(spec: dict | None) -> tuple[list[int], int, int]:
+    from graph_scale_dynamics.domain.campaign import runs_a_size
+    sizes, level, seeds = level_of(spec)
+    return sizes, level, runs_a_size(spec, seeds)
+
+
 def read_to_level(repo, campaign_id: str | None, laws: list[str] | None = None) -> set[str]:
     if campaign_id is None:
         return set()
-    sizes, level, seeds = level_of((repo.campaign(str(campaign_id)) or {}).get("spec"))
+    sizes, level, seeds = counted_of((repo.campaign(str(campaign_id)) or {}).get("spec"))
     if not sizes:
         return set()
     cells: dict[str, dict[int, dict[str, int]]] = {}
@@ -350,27 +356,36 @@ def _sweeps(row: dict) -> int:
     return int(row.get("sweeps_multiplier") or 0)
 
 
-def longer_owed(recorded_rows: list[dict], own: list[dict], laws: list[str], level: int,
-                bought: dict | None = None) -> dict[str, dict[int, dict]]:
-    bought = bought or {}
-    out: dict[str, dict[int, dict]] = {}
-    for law in laws:
-        mine = [row for row in own if str(row["law"]) == str(law) and row.get("ran", True)]
-        theirs = [row for row in recorded_rows if str(row["law"]) == str(law) and row.get("ran", True)]
-        for n in sorted({int(row["n"]) for row in mine if int(row["n"]) <= int(level)}):
-            if str(n) in (bought.get(str(law)) or {}):
-                continue
-            here = max(_sweeps(row) for row in mine if int(row["n"]) == n)
-            longest = max((_sweeps(row) for row in theirs if int(row["n"]) == n), default=0)
-            ran = {int(row["seed"]) for row in mine if int(row["n"]) == n}
-            seeds = sorted({int(row["seed"]) for row in theirs if int(row["n"]) == n and _sweeps(row) == longest} & ran)
-            if longest > here and seeds:
-                out.setdefault(str(law), {})[n] = {"sweeps": longest, "seeds": seeds, "here": here}
+def _longest(rows: list[dict], level: int) -> dict[tuple[int, str], dict]:
+    out: dict[tuple[int, str], dict] = {}
+    for row in rows:
+        if not row.get("ran", True) or int(row["n"]) > int(level):
+            continue
+        held = out.setdefault((int(row["n"]), str(row["chain"])), {"ran": set(), "sweeps": 0, "seeds": set()})
+        held["ran"].add(int(row["seed"]))
+        if _sweeps(row) > held["sweeps"]:
+            held.update(sweeps=_sweeps(row), seeds=set())
+        if _sweeps(row) == held["sweeps"]:
+            held["seeds"].add(int(row["seed"]))
     return out
 
 
-def buy_longer(repo, campaign_id: str, law: str, n: int, sweeps: int, seeds: list[int], *,
-               by: str = "the dex check") -> int | None:
+def longer_owed(recorded_rows: list[dict], own: list[dict], laws: list[str], level: int,
+                bought: dict | None = None) -> dict[str, dict[int, dict[str, dict]]]:
+    out: dict[str, dict[int, dict[str, dict]]] = {}
+    for law in laws:
+        here, there = (_longest([row for row in rows if str(row["law"]) == str(law)], level) for rows in (own, recorded_rows))
+        for (n, start), ours in sorted(here.items()):
+            theirs = there.get((n, start))
+            if theirs is None or theirs["sweeps"] <= ours["sweeps"] or str(n) in ((bought or {}).get(str(law)) or {}):
+                continue
+            seeds = sorted(theirs["seeds"] & ours["ran"])
+            if seeds:
+                out.setdefault(str(law), {}).setdefault(n, {})[start] = {"sweeps": theirs["sweeps"], "seeds": seeds, "here": ours["sweeps"]}
+    return out
+
+
+def buy_longer(repo, campaign_id: str, law: str, n: int, owed: dict[str, dict], *, by: str = "the dex check") -> int | None:
     from graph_scale_dynamics.decisions.engine import Policy, longer_chain_scale
     from graph_scale_dynamics.domain.model import RUNNING_CANDIDATE_STATES, CandidateState
     from graph_scale_dynamics.operations import push_ladder
@@ -382,9 +397,10 @@ def buy_longer(repo, campaign_id: str, law: str, n: int, sweeps: int, seeds: lis
     with store.one_transaction():
         store.set_law_state(str(campaign_id), str(law), CandidateState.EXTENDING.value, rule=LONGER_RULE,
                             next_n=int(n), done_ok=True)
-        return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=len(seeds), queue_order=0,
-                                       longer=True, longer_to=int(sweeps), budget_scale=scale,
-                                       named=[int(seed) for seed in seeds], by=by) or 0)
+        return sum(int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=len(one["seeds"]), queue_order=0,
+                                           longer=True, longer_to=int(one["sweeps"]), budget_scale=scale,
+                                           named=list(one["seeds"]), starts=[start], by=by) or 0)
+                   for start, one in owed.items())
 
 
 SO_FAR = "so_far"
@@ -405,7 +421,7 @@ def whole_to(cells: dict[int, dict[str, int]], sizes: list[int], seeds: int) -> 
 def reached_of(repo, campaign_id: str | None) -> dict[str, int]:
     if campaign_id is None:
         return {}
-    sizes, _level, seeds = level_of((repo.campaign(str(campaign_id)) or {}).get("spec"))
+    sizes, _level, seeds = counted_of((repo.campaign(str(campaign_id)) or {}).get("spec"))
     by_law: dict[str, dict[int, dict[str, int]]] = {}
     for row in repo.conn.execute("SELECT candidate_id, n, status, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND "
                                  "kind='simulate' GROUP BY candidate_id, n, status", (str(campaign_id),)).fetchall():
@@ -767,8 +783,8 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
                                                              check.get(LONGER))
         for law, sizes in sorted(longer.items()):
             for n, wanted in sorted(sizes.items()):
-                made = buy_longer(repo, str(campaign_id), law, n, wanted["sweeps"], wanted["seeds"])
-                check.setdefault(LONGER, {}).setdefault(law, {})[str(n)] = dict(wanted, jobs=made, at=utc_now())
+                made = buy_longer(repo, str(campaign_id), law, n, wanted)
+                check.setdefault(LONGER, {}).setdefault(law, {})[str(n)] = {"starts": wanted, "jobs": made, "at": utc_now()}
                 if made:
                     held_back.add(law)
         ready = [law for law in ready if law not in held_back]
@@ -926,7 +942,7 @@ __all__ = ["AFTER_ZONES", "BY_SCORE", "CANNOT", "CONTRACT", "LONGER", "LONGER_RU
            "STATE", "ZONE", "beside_hand_fed", "beside_prior", "buy_longer", "by_of", "cannot", "cannot_run", "chains_here", "choose", "controls", "decided",
            "first", "in_hand", "judged", "longer_owed", "matched_to", "unjudged",
            "imported_first", "keep", "known_first", "laws_held", "level_of", "next_zone", "not_begun", "owed", "path_of",
-           "prior_laws", "SO_FAR", "compare_so_far", "reached_of", "run_so_far", "whole_to",
+           "prior_laws", "SO_FAR", "compare_so_far", "counted_of", "reached_of", "run_so_far", "whole_to",
            "problems_here", "read_behind", "read_to_level", "reading", "recorded",
            "records", "note_scores", "note_seconds", "scores_of", "scores_recorded", "searched", "seconds_of",
            "seconds_recorded", "taken", "taken_words", "to_judge", "verdict_of", "waiting", "words", "zones_only"]

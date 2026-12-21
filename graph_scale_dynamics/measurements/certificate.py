@@ -52,7 +52,6 @@ def batch_means_samples(late, batches: int = BATCH_MEANS_BATCHES) -> float | Non
 LATE_SHARE = 0.70
 FROZEN_LATE_CHANGES_PER_NODE = 0.05
 FROZEN_EDGES_KEPT = 0.999
-SPLIT_MIN_VALUES = 8
 
 
 LAST_CHUNK = "last_chunk"
@@ -178,124 +177,28 @@ def own_certificate(envelope: dict, name: str, window: str = LATE_RUN, widening:
             "stationarity": own_drift(envelope, name, widening), "activity": own_activity(envelope, name)}
 
 
-def pair_name(a: str, b: str) -> str:
-    return f"{a}|{b}"
-
-
-def pair_split(envelope: dict, a: str, b: str) -> dict | None:
-    n = envelope["n"]
-    sides = []
-    for name in (a, b):
-        whole = CL.trajectory(envelope, name)
-        sides.append(whole[-max(3, len(whole) // 3):])
-    split = {}
-    for key, extract in (("energy_per_node", lambda r: r["energy"] / n), ("mean_degree", lambda r: r["mean_degree"])):
-        first, second = (np.asarray([extract(r) for r in rows], dtype=float) for rows in sides)
-        if len(first) < SPLIT_MIN_VALUES or len(second) < SPLIT_MIN_VALUES:
-            continue
-        tau_a = integrated_autocorrelation_time(first) or 1.0
-        tau_b = integrated_autocorrelation_time(second) or 1.0
-        var_a = float(first.var(ddof=1)) if len(first) > 1 else 0.0
-        var_b = float(second.var(ddof=1)) if len(second) > 1 else 0.0
-        a, b = float(first.mean()), float(second.mean())
-        rounding = ROUNDING * max(1.0, abs(a), abs(b))
-        mean_se = max(math.sqrt(var_a / max(1.0, len(first) / tau_a) + var_b / max(1.0, len(second) / tau_b)), rounding)
-        split[f"{key}_z"] = (0.0 if within_rounding(a, b) else abs(a - b)) / mean_se
-    return split or None
-
-
-def pair_structure(envelope: dict, a: str, b: str) -> dict | None:
-    n = max(1, int(envelope["n"]))
-    first, second = (CL.record(envelope, name).get("final_structure") for name in (a, b))
-    if not isinstance(first, dict) or not isinstance(second, dict):
-        return None
-    out = {}
-    for key in ("connected_fraction", "two_core_fraction", "largest_component_cycle_rank_density"):
-        x, y = first.get(key), second.get(key)
-        if isinstance(x, (int, float)) and isinstance(y, (int, float)):
-            out[key] = abs(float(x) - float(y))
-    x, y = first.get("component_count"), second.get("component_count")
-    if isinstance(x, (int, float)) and isinstance(y, (int, float)):
-        out["component_count_per_node"] = abs(float(x) - float(y)) / n
-    return out
-
-
-def pair_certificate(envelope: dict, a: str, b: str) -> dict:
-    structural = pair_structure(envelope, a, b)
-    return {"chains": [a, b], "split": pair_split(envelope, a, b), "split_method": "correlated_mean_uncertainty",
-            "structural_split": structural,
-            "structural_noise": structural_noise(envelope, a, b) if structural else None}
-
-
-def _worst(rows, key: str, pick) -> dict | None:
-    found = [row.get(key) for row in rows if isinstance(row.get(key), dict)]
-    if not found:
-        return None
-    keys = sorted({k for block in found for k in block})
-    out = {}
-    for k in keys:
-        values = [float(block[k]) for block in found if isinstance(block.get(k), (int, float))]
-        out[k] = pick(values) if values else None
-    return out
-
-
-def equilibration_certificate(envelope: dict, decide: list[str] | None = None,
-                              meet: list[str] | None = None, window: str = LATE_RUN,
+def equilibration_certificate(envelope: dict, decide: list[str] | None = None, window: str = LATE_RUN,
                               widening: str = LAG_ONE) -> dict | None:
     decide = list(decide) if decide is not None else CL.ran_names(envelope)
-    meet = [name for name in (meet if meet is not None else decide) if name in decide]
     if len(CL.trajectory(envelope, decide[0] if decide else CL.FROM_EMPTY)) < 10:
         return None
     chains = {name: own_certificate(envelope, name, window, widening) for name in decide}
-    pairs = {pair_name(a, b): pair_certificate(envelope, a, b)
-             for index, a in enumerate(meet) for b in meet[index + 1:]}
     counted = [(chains[name]["effective_samples"], name) for name in decide
                if chains[name].get("effective_samples") is not None]
     fewest = min(counted)[1] if len(counted) == len(decide) and counted else None
     taus = [chains[name]["tau_int_sweeps"] for name in decide]
     least = chains[fewest] if fewest is not None else {}
-    return {"contract": EVERY_CHAIN_CERTIFICATE, "decide": list(decide), "meet": list(meet),
-            "chains": chains, "pairs": pairs,
+    return {"contract": EVERY_CHAIN_CERTIFICATE, "decide": list(decide), "chains": chains,
             "tau_int_sweeps": max(taus) if taus and all(t is not None for t in taus) else None,
             "effective_samples": least.get("effective_samples"),
             **({"effective_samples_counted": least["effective_samples_counted"]}
                if least.get("effective_samples_counted") else {}),
             "autocorrelation_observable": least.get("autocorrelation_observable"),
             "fewest_samples": fewest,
-            "split": _worst(list(pairs.values()), "split", max),
-            "split_method": "correlated_mean_uncertainty" if pairs else None,
-            "structural_split": _worst(list(pairs.values()), "structural_split", max),
-            "structural_noise": _worst(list(pairs.values()), "structural_noise", min),
             "sweeps": envelope.get("sweeps"),
             "sweeps_multiplier": envelope.get("sweeps_multiplier", 1),
             "window": window, **({"drift_widening": widening} if widening != LAG_ONE else {}),
             "screen_name": "thermalization_screen_v3"}
 
 
-EVERY_CHAIN_CERTIFICATE = "every-chain-certificate-3"
-
-
-STRUCTURAL_NOISE_MIN_DOF = 2
-_TRAJECTORY_STRUCTURE = {
-    "connected_fraction": lambda row, n: row["largest_component"] / n,
-    "component_count_per_node": lambda row, n: row["components"] / n,
-}
-
-
-def structural_noise(envelope: dict, a: str, b: str) -> dict:
-    n = max(1, int(envelope.get("n") or 1))
-    chains = [CL.trajectory(envelope, a), CL.trajectory(envelope, b)]
-    out: dict = {}
-    for key, extract in _TRAJECTORY_STRUCTURE.items():
-        squares, dof = 0.0, 0
-        for rows in chains:
-            late = rows[int(len(rows) * 0.4):]
-            values = [float(extract(row, n)) for row in late
-                      if isinstance(row.get("largest_component"), (int, float))
-                      and isinstance(row.get("components"), (int, float))]
-            if len(values) >= 2:
-                mean = sum(values) / len(values)
-                squares += sum((v - mean) ** 2 for v in values)
-                dof += len(values) - 1
-        out[key] = (math.sqrt(2.0 * squares / dof) if dof >= STRUCTURAL_NOISE_MIN_DOF else None)
-    return out
+EVERY_CHAIN_CERTIFICATE = "every-chain-certificate-4"

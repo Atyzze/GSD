@@ -22,14 +22,9 @@ def live_work_candidate_ids(repo, campaign_id: str, *, queued_limit: int = 96) -
     return ordered
 
 
-def chains_per_seed(spec: dict | None) -> int:
-    sampling = (spec or {}).get("sampling_contract") or {}
-    starts = sampling.get("given_starts")
-    if isinstance(starts, list) and starts:
-        return 1 + len(starts)
-    if any(sampling.get(key) for key in ("given_start", "given_start_by_law", "given_start_rule")):
-        return 2
-    return 1
+def starts_per_law(spec: dict | None) -> int:
+    from graph_scale_dynamics.domain.campaign import starts_of
+    return len(starts_of(spec))
 
 
 AT_THE_FALLBACK = 0.98
@@ -86,8 +81,7 @@ def rung_distribution_for(repo, campaign_id: str, duration_samples=None, spec: d
     by_n: dict[int, dict] = {}
     if spec is None:
         spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
-    chains = chains_per_seed(spec)
-    seeds = seeds_per_law(spec)
+    starts, seeds = starts_per_law(spec), seeds_per_law(spec)
     budget_of = rung_work_budget(spec)
     fallback_of = rung_fallback_reservation_bytes(spec)
     from graph_scale_dynamics.operations import standing_controls
@@ -98,7 +92,7 @@ def rung_distribution_for(repo, campaign_id: str, duration_samples=None, spec: d
                                 "analysing": 0, "queued_analyses": 0,
                                 "running_laws": 0, "queued_laws": 0, "analysing_laws": 0,
                                 "queued_analyses_laws": 0, "budget_ended_laws": 0,
-                                "graphs": 0, "chains": 0, "chains_per_seed": chains, "seeds_per_law": seeds,
+                                "graphs": 0, "starts_per_law": starts, "seeds_per_law": seeds,
                                 "completed": 0, "abandoned": 0,
                                 "simulations": 0,
                                 "interrupted": 0, "interrupted_seconds": 0.0, "budget_ended_seeds": 0,
@@ -158,12 +152,10 @@ def rung_distribution_for(repo, campaign_id: str, duration_samples=None, spec: d
         entry, age = bucket(row["n"]), age_seconds(row["started_utc"])
         entry["running_seconds"] = round(entry["running_seconds"] + age, 1)
         held = beating.get((str(row["lease_owner"] or ""), str(row["job_id"])))
+        entry["running_graphs"] = entry.get("running_graphs", 0) + 1
         if held:
-            entry["running_graphs"] = entry.get("running_graphs", 0) + chains
             entry["running_memory_bytes"] = int(entry.get("running_memory_bytes") or 0) + int(held.get("now") or 0)
             entry["running_peak_bytes"] = max(int(entry.get("running_peak_bytes") or 0), int(held.get("peak") or 0))
-        else:
-            entry["running_graphs"] = entry.get("running_graphs", 0) + chains
         unfinished(entry, age + max(float(resumed_seconds_of(row["job_id"], row["started_utc"]) or 0.0),
                                     interrupted_runs.get(str(row["job_id"]), 0.0)))
     for row in repo.conn.execute(
@@ -195,15 +187,14 @@ def rung_distribution_for(repo, campaign_id: str, duration_samples=None, spec: d
             "COUNT(*) FILTER (WHERE done) AS completed,"
             "COUNT(*) FILTER (WHERE bare AND NOT done) AS done_without_artifact,"
             "COUNT(*) FILTER (WHERE abandoned) AS abandoned "
-            "FROM (SELECT n,candidate_id,seed,COUNT(*) AS jobs,"
+            "FROM (SELECT n,candidate_id,start,seed,COUNT(*) AS jobs,"
             "bool_or(status='done' AND result_artifact IS NOT NULL) AS done,"
             "bool_or(status='done' AND result_artifact IS NULL) AS bare,"
             "bool_and(status IN ('cancelled','failed','lost')) AS abandoned "
-            "FROM jobs WHERE campaign_id=? AND kind='simulate' GROUP BY n,candidate_id,seed) AS graph "
+            "FROM jobs WHERE campaign_id=? AND kind='simulate' GROUP BY n,candidate_id,start,seed) AS graph "
             "GROUP BY n", (str(campaign_id),)):
         entry = bucket(row["n"])
         entry["graphs"] = int(row["graphs"] or 0)
-        entry["chains"] = entry["graphs"] * chains
         entry["simulations"] = int(row["simulations"] or 0)
         entry["completed"] = int(row["completed"] or 0)
         entry["done_without_artifact"] = int(row["done_without_artifact"] or 0)

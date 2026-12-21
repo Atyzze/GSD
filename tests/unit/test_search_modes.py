@@ -89,17 +89,6 @@ def test_the_banner_says_which_campaigns_stopped_proposing():
     assert "continuations and deeper rungs continue" in line
 
 
-def test_both_legs_of_the_given_chain_certificate_are_persisted():
-    from graph_scale_dynamics.decisions.evidence import _rung_cell
-    state = {"classification": "CONVERGED", "failures": [],
-             "history": [{"health": {"equilibration": {"split": {"d_s_z": 3.4},
-                                                       "structural_split": {"two_core_fraction": 0.21}}}}]}
-    cell = _rung_cell({}, 1024, {}, state)
-    assert cell["chains_split"] == {"d_s_z": 3.4}
-    assert cell["structural_split"] == {"two_core_fraction": 0.21}, (
-        "the structural leg of the certificate between the chains is still unrecorded")
-
-
 def test_the_engine_is_declared_so_uv_sync_cannot_delete_it():
     import tomllib
 

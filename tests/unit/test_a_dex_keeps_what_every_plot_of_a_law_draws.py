@@ -15,10 +15,9 @@ LAW = "a" * 64
 STARTS = ("empty", "given", "square", "tesseract")
 
 
-def _check(sweeps: float, shares: dict[str, float]) -> dict:
-    return {"cumulative_sweeps": sweeps, "multiplier": 4, "passed": False, "certificate": {"at_rest": {
-        "limit_late_descent_share": 0.01,
-        "chains": {name: {"late_descent_share": share} for name, share in shares.items()}}}}
+def _checks(sweeps: float, shares: dict[str, float]) -> list[dict]:
+    return [{"start": name, "cumulative_sweeps": sweeps, "multiplier": 4, "passed": share <= 0.01, "certificate": {"at_rest": {
+        "limit_late_descent_share": 0.01, "chains": {name: {"late_descent_share": share}}}}} for name, share in shares.items()]
 
 
 def _line(start: float, end: float, sweeps: float) -> dict:
@@ -30,7 +29,8 @@ def _seed(seed: int, n: int, shares: list[tuple[float, dict]], gap: float) -> di
     course = {"contract": "gsd-chains-course-1", "n": n, "fields": {"course": ["sweeps", "energy"]},
               "empty": _line(0.0, -1.0, last), "given": _line(gap, -1.0, last), "square": _line(gap / 2, -1.0, last)}
     return {"n": n, "seed": seed, "metrics": {"chains_course": course, "health": {
-        "sampling_checkpoints": [_check(at, found) for at, found in shares], "rung_terminal": {"reason": "completed"}}}}
+        "sampling_checkpoints": [check for at, found in shares for check in _checks(at, found)],
+        "starts": {name: {"rung_terminal": {"reason": "ceiling" if name == "square" else "completed"}} for name in shares[0][1]}}}}
 
 
 def test_a_size_keeps_when_each_start_came_to_rest_its_checks_and_the_widest_gap():
@@ -41,9 +41,11 @@ def test_a_size_keeps_when_each_start_came_to_rest_its_checks_and_the_widest_gap
     run = block[rung_run.KEY]
     assert seeds == 2 and block["over_run_contract"] == rung_run.CONTRACT and run["at_rest"] is True and run["limit"] == 0.01
     first = run["seeds"][0]
-    assert first["seed"] == 3 and first["ended"] == "completed" and first["last"] == 480.0
+    assert first["seed"] == 3 and first["last"] == 480.0
+    assert first["ended"] == {"empty": "completed", "given": "completed", "square": "ceiling"}, "each run's own ending"
     assert first["at"] == {"empty": 240.0, "given": 480.0, "square": None}, "moved again after a check at rest: from the later one"
-    assert first["checks"] == [[120.0, 0.4], [240.0, 0.3], [480.0, 0.05]], "the start that fell most, at every check"
+    assert first["checks"] == [[120.0, 0.4], [120.0, 0.005], [120.0, 0.2], [240.0, 0.009], [240.0, 0.02], [240.0, 0.3],
+                               [480.0, 0.001], [480.0, 0.002], [480.0, 0.05]], "every check of every run"
     gap = run["gap"]
     assert gap["to"] == 480.0 and gap["seeds"] == 2 and len(gap["energy"]) == rung_run.STEPS + 1
     assert gap["energy"][0] == 6.0 and gap["energy"][-1] == 0.0, "the seeds' median of the widest gap to the start from empty"
@@ -56,7 +58,7 @@ def test_a_size_keeps_when_each_start_came_to_rest_its_checks_and_the_widest_gap
 
 
 def test_the_run_rides_with_the_row_the_dex_and_the_bundle_keep():
-    run = {"seeds": [{"seed": 0, "ended": "completed", "last": 480.0, "at": {"empty": 240.0}, "checks": [[240.0, 0.01]]}]}
+    run = {"seeds": [{"seed": 0, "ended": {"empty": "completed"}, "last": 480.0, "at": {"empty": 240.0}, "checks": [[240.0, 0.01]]}]}
     row = study_tables.rung_row("1", LAW, 64, "analysis-5.3.0", {"seeds": 1, "over_run_contract": rung_run.CONTRACT, "over_run": run})
     assert row["over_run"] == run
     assert "over_run" not in study_tables.rung_row("1", LAW, 64, "analysis-5.3.0", {"seeds": 1, "over_run": run}), "only as it was written"
@@ -86,7 +88,7 @@ def test_an_imported_reading_takes_the_numbers_it_lacks_from_the_same_reading_ma
 
 EVERY = {"triangles_per_node": [0.0, 0.0], "squares_per_node": [1.0, 0.0], "kappa": [0.0, 0.0], "energy_per_node": [-2.0, 0.0],
          "d_s": [2.0, 0.1], "d_V": [2.0, 0.1], "d_B": [2.0, 0.1], "d_w": [2.0, 0.1]}
-RUN = {"seeds": [{"seed": 0, "ended": "completed", "last": 480.0, "at": dict.fromkeys(STARTS, 240.0), "checks": [[240.0, 0.01]]}],
+RUN = {"seeds": [{"seed": 0, "ended": {"empty": "completed"}, "last": 480.0, "at": dict.fromkeys(STARTS, 240.0), "checks": [[240.0, 0.01]]}],
        "at_rest": True, "limit": 0.01, "gap": {"to": 480.0, "energy": [1.0] * 37, "seeds": 3}}
 DOCUMENT = {"contract": "gsd-dex-2", "made_utc": "2026-12-17T00:00:00Z", "made_by": {"study": "193"}, "science": {},
             "zones": [{"zone": 1, "central": {"law": LAW},

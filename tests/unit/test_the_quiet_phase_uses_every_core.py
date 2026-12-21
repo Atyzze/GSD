@@ -78,5 +78,5 @@ def test_the_reports_built_before_the_children_are_the_ones_that_read_the_measur
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
     import report_audit
     readers = {r["code"] for r in report_audit.audit()["reports"]
-               if "measurements" in r["reads"]["parts"].get("primary", [])}
+               if {"measurements", "runs"} & set(r["reads"]["parts"].get("primary", []))}
     assert set(R.BUILT_BEFORE_THE_CHILDREN) == readers, readers

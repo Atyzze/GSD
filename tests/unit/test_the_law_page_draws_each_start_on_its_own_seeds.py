@@ -50,7 +50,7 @@ class _Folder:
 
 def test_the_page_reads_the_starts_apart_where_the_study_climbs_them_apart_and_nowhere_else(monkeypatch):
     rows = _rows((1024, ()), (4096, [FCC_DRIFT]))
-    monkeypatch.setattr(readings_route, "_rows", lambda *_given: rows)
+    monkeypatch.setattr(readings_route, "_runs", lambda *_given: rows)
     monkeypatch.setattr(readings_route, "_starts", lambda *_given: STARTS)
     from graph_scale_dynamics.services.api import law_elsewhere
     monkeypatch.setattr(law_elsewhere, "measurements", lambda _repo, _law, _campaign, found: (found, []))

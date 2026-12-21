@@ -31,10 +31,10 @@ HELD_BY_A_QUIET_REPORT = frozenset({"resume", "reopen", "workers", "allocate", "
 
 _LAWS_BY_RUNG = ("SELECT campaign_id,n,COUNT(DISTINCT candidate_id) AS laws,"
                  "COUNT(*) FILTER (WHERE status='done' AND result_artifact IS NOT NULL) AS graphs,"
-                 "COUNT(DISTINCT (candidate_id,seed)) FILTER (WHERE status='done' AND result_artifact IS NOT NULL) "
+                 "COUNT(DISTINCT (candidate_id,start,seed)) FILTER (WHERE status='done' AND result_artifact IS NOT NULL) "
                  "AS finished,"
                  "COUNT(*) AS created,"
-                 "COUNT(DISTINCT (candidate_id,seed)) AS bought,"
+                 "COUNT(DISTINCT (candidate_id,start,seed)) AS bought,"
                  "COUNT(DISTINCT candidate_id) FILTER (WHERE status IN ('queued','leased')) AS climbing,"
                  "COUNT(*) FILTER (WHERE status IN ('queued','leased')) AS queued FROM jobs "
                  "WHERE kind='simulate' GROUP BY campaign_id,n")
@@ -320,7 +320,6 @@ def _campaign_row(repo, campaign: dict, scan: dict, actives: int,
         state = budget["state"]
     elif state == ACTIVE and not budget and _hand_fed_and_settled(repo, campaign_id, spec):
         state = DONE
-    from graph_scale_dynamics.observability.rung_distribution import chains_per_seed
     laws = scan["laws"].get(campaign_id, {})
     measured = scan["measured"].get(campaign_id, {})
     graphs = (scan.get("graphs") or {}).get(campaign_id, {})
@@ -375,7 +374,6 @@ def _campaign_row(repo, campaign: dict, scan: dict, actives: int,
         "deepest_n": deepest["n"] if deepest else None,
         "deepest_laws": deepest["laws"] if deepest else 0,
         "laws_total": int(sum(states.values())),
-        "chains_per_seed": chains_per_seed(spec),
         "graphs_total": int(sum(graphs.values())),
         "graphs_finished": int(sum(((scan.get("finished") or {}).get(campaign_id) or {}).values())),
         "graphs_created": int(sum(((scan.get("created") or {}).get(campaign_id) or {}).values())),

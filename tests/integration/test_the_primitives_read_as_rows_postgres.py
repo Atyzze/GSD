@@ -53,7 +53,8 @@ def test_every_seed_s_chains_are_rows_and_a_seed_run_twice_is_one_seed(isolated_
                 first["accepted_moves"], first["ran"], first["sweeps_multiplier"]) == (70, 75, 5, 6400, 120, True, 2)
         assert runs[1]["ran"] is False and runs[1]["final_edges"] is None
         seeds = rows.seeds(repo, law=LAW)
-        assert [(s["seed"], s["runs"]) for s in seeds] == [(0, 2), (1, 1)], "a seed run twice is one seed, run twice"
+        assert [(s["seed"], s["start"], s["runs"]) for s in seeds] == [
+            (0, "empty", 2), (1, "empty", 1)], "a seed run twice is one seed, run twice"
         laws = repo.conn.execute("SELECT law FROM laws").fetchall()
         assert [r["law"] for r in laws] == [LAW]
         batches = repo.conn.execute("SELECT batch_id,role FROM batches").fetchall()
@@ -72,20 +73,21 @@ def test_each_start_s_probes_are_a_reading_and_each_start_over_its_seeds_a_rung_
         version = repo.campaign_analysis_contract(campaign)
         _finished(repo, campaign, "job-a", 0, "x1")
         artifact = f"{'job-a':0<64}"[:64]
-        metrics = {"d_s": {"valid": True, "d_s": 2.1, "se": 0.01}, "d_V": {"valid": False, "refusal": "X"},
-                   "d_B": {"valid": True, "d_B": 2.3, "se": 0.05}, "d_w": {"valid": True, "d_w": 2.6, "se": None},
-                   "half_volume_radius": 4.0,
-                   "chain_probes": {"square": {"d_s": {"valid": True, "value": 1.98, "se": 0.02},
-                                               "half_volume_radius": 3.0},
-                                    "given": {"d_s": {"valid": False, "value": None, "se": None}}}}
-        repo.conn.execute(
-            "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
-            "metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
-            (campaign, "an-1", LAW, 64, 0, version, artifact, json.dumps(metrics), "2026-12-03T00:00:00Z"))
+        measured = {"empty": {"d_s": {"valid": True, "d_s": 2.1, "se": 0.01}, "d_V": {"valid": False, "refusal": "X"},
+                              "d_B": {"valid": True, "d_B": 2.3, "se": 0.05}, "d_w": {"valid": True, "d_w": 2.6, "se": None},
+                              "half_volume_radius": 4.0, "chain_probes": {}},
+                    "square": {"chain_probes": {"square": {"d_s": {"valid": True, "value": 1.98, "se": 0.02},
+                                                           "half_volume_radius": 3.0}}},
+                    "given": {"chain_probes": {"given": {"d_s": {"valid": False, "value": None, "se": None}}}}}
+        for start, metrics in measured.items():
+            repo.conn.execute(
+                "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,input_artifact,"
+                "metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (campaign, f"an-{start}", LAW, 64, 0, start, version, artifact, json.dumps(metrics), "2026-12-03T00:00:00Z"))
         read = {r["start"]: r for r in rows.readings(repo, law=LAW)}
         assert sorted(read) == ["empty", "given", "square"]
         assert (read["empty"]["d_s"], read["empty"]["d_s_se"], read["empty"]["d_v"]) == (2.1, 0.01, None), (
-            "the chain from empty is kept under each probe's own key, as the estimators write it")
+            "a run's own start is kept under each probe's own key, as the estimators write it")
         assert (read["empty"]["d_b"], read["empty"]["d_b_se"], read["empty"]["d_w"], read["empty"]["d_w_se"]) == (
             2.3, 0.05, 2.6, None)
         assert (read["square"]["d_s"], read["square"]["half_volume_radius"]) == (1.98, 3.0)

@@ -13,7 +13,7 @@ from graph_scale_dynamics.engine import engine
 from graph_scale_dynamics.observability.chains_course import (
     COURSE_POINTS, STRUCTURE_POINTS, kept_indexes, seed_chains_course)
 from graph_scale_dynamics.observability.space_score import space_score
-from graph_scale_dynamics.observability.two_chains import met_from, seed_stop, stopping_numbers, two_chains
+from graph_scale_dynamics.observability.two_chains import seed_stop, settled_from, stopping_numbers, two_chains
 from graph_scale_dynamics.scaleflow import engine_door
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,26 +82,25 @@ def _probe(value=None, *, key=None, withheld=None, refusal=None):
     return block
 
 
-def _checks(zs, rest=None, *, passes=None):
+def _checks(start, drifts, rest=None, *, passes=None):
     rows = []
-    for i, z in enumerate(zs):
-        cert = {"split": {"energy_per_node_z": z, "mean_degree_z": z / 2}, "effective_samples": 9.0 + i,
-                "stationarity_drift": 0.1}
+    for i, drift in enumerate(drifts):
+        cert = {"effective_samples": 9.0 + i, "stationarity_drift": drift,
+                "chains": {start: {"effective_samples": 9.0 + i, "stationarity_drift": drift}}}
         if rest is not None:
-            cert["at_rest"] = {"limit_late_descent_share": 0.01,
-                               "chains": {"empty": {"late_descent_share": rest[i][0]},
-                                          "given": {"late_descent_share": rest[i][1]}}}
-        passed = passes[i] if passes else z <= 3
-        rows.append({"multiplier": 2 ** (i + 1), "cumulative_sweeps": 100 * (2 ** (i + 2) - 2), "passed": passed,
-                     "failures": [] if passed else [{"code": "STARTS_DISAGREED",
-                                                     "detail": "the chain from empty and the given chain disagree"}],
-                     "certificate": cert, "mean_degree": 4.0, "wall_seconds_so_far": 10.0 * (i + 1),
-                     "termination": "completed", "given_termination": None})
+            cert["at_rest"] = {"limit_late_descent_share": 0.01, "chains": {start: {"late_descent_share": rest[i]}}}
+        passed = passes[i] if passes else drift <= 3
+        rows.append({"start": start, "multiplier": 2 ** (i + 1), "cumulative_sweeps": 100 * (2 ** (i + 2) - 2), "passed": passed,
+                     "failures": [] if passed else [{"code": "STATIONARITY_DRIFT", "detail": "the energy still drifts"}],
+                     "certificate": cert, "mean_degree": 4.0, "wall_seconds_so_far": 10.0 * (i + 1), "termination": "completed"})
     return rows
 
 
-def _seed(n, seed, *, given_d_s=None, energies=(-1.0, -0.8), reason="completed", zs=(5.0, 4.0), reading="frozen",
+def _seed(n, seed, *, given_d_s=None, energies=(-1.0, -0.8), reason="completed", drifts=(5.0, 4.0), reading="frozen",
           course=True, multiplier=64):
+    terminal = {"reason": reason, "classification": "RELAXING_AT_CEILING", "chunks": len(drifts),
+                "final_multiplier": multiplier, "wall_seconds": 20.0, "work": {"units": 100, "budget": 1000},
+                "failures": [{"code": "STATIONARITY_DRIFT", "detail": "still drifting"}]}
     metrics = {
         "census": {"empty": {"edges": 2 * n, "cliques": {"triangles": n // 8}, "squares": n,
                                "largest_component": {"size": n}},
@@ -116,11 +115,9 @@ def _seed(n, seed, *, given_d_s=None, energies=(-1.0, -0.8), reason="completed",
         "d_B": _probe(refusal="NOT_POWER_LAW"),
         "d_w": _probe(withheld=1.73, refusal="EXPONENTIAL_GROWTH"),
         "health": {"mean_degree": 4.0, "equilibration": {"sweeps_multiplier": multiplier},
-                   "sampling_checkpoints": _checks(list(zs)),
-                   "rung_terminal": {"reason": reason, "classification": "METASTABLE_OR_NONMIXING", "chunks": len(zs),
-                                     "final_multiplier": multiplier, "wall_seconds": 20.0,
-                                     "work": {"units": 100, "budget": 1000},
-                                     "failures": [{"code": "STARTS_DISAGREED", "detail": "apart"}]}},
+                   "sampling_checkpoints": _checks("empty", drifts) + _checks("given", drifts),
+                   "rung_terminal": terminal,
+                   "starts": {"empty": {"rung_terminal": terminal}, "given": {"rung_terminal": terminal}}},
         "meeting_reading": {"reading": reading, "observables": {"energy_per_node": {
             "early_gap": -0.3, "late_gap": -0.2, "late_noise": 0.01, "agree": False, "closing": False}}},
     }
@@ -142,14 +139,14 @@ def _seed(n, seed, *, given_d_s=None, energies=(-1.0, -0.8), reason="completed",
 
 def _rows():
     rows = [_seed(256, s, given_d_s=1.1) for s in range(3)]
-    rows += [_seed(1024, s, given_d_s=1.2, reason="completed", zs=(5.0, 2.0, 1.0), reading="agreeing",
+    rows += [_seed(1024, s, given_d_s=1.2, reason="completed", drifts=(5.0, 2.0, 1.0), reading="agreeing",
                    energies=(-1.0, -1.0)) for s in range(3)]
     return rows
 
 
 def test_both_chains_are_read_alike_per_rung():
     out = two_chains(_rows(), given_start="a shape", policy={})
-    assert out["contract"] == "two-chains-1" and [r["n"] for r in out["rungs"]] == [256, 1024]
+    assert out["contract"] == "two-chains-2" and [r["n"] for r in out["rungs"]] == [256, 1024]
     rung = out["rungs"][0]
     assert rung["seeds"] == 3
     assert rung["empty"]["mean_degree"]["mean"] == 4.0 and rung["given"]["mean_degree"]["mean"] == 6.0
@@ -166,16 +163,16 @@ def test_both_chains_are_read_alike_per_rung():
     assert out["given_probes_read"] is True
     assert rung["reading"]["reading"] == "frozen" and rung["reading"]["counts"]["frozen"] == 3
     assert rung["lower_energy"] == {"empty": 3} and out["rungs"][1]["lower_energy"] == {"level": 3}
-    assert rung["ends"] == {"completed": 3} and out["rungs"][1]["ends"] == {"completed": 3}
+    assert rung["ends"] == {"completed": 6} and out["rungs"][1]["ends"] == {"completed": 6}, "a run a start and a seed"
     assert rung["certified"]["seeds"] == 3 and "refused_rung" not in rung["empty"]
     seed = rung["per_seed"][0]
     assert seed["course"]["given"]["start"] == "family_random_geometric_2d_degree_4"
-    assert [c["sweeps"] for c in seed["checks"]] == [200.0, 600.0]
-    assert seed["checks"][0]["z"] == {"energy_per_node": 5.0, "mean_degree": 2.5}
-    assert seed["checks"][0]["failures"][0]["code"] == "STARTS_DISAGREED"
-    assert seed["met_from"] == {"gap": None, "rest": None}
-    assert out["rungs"][1]["per_seed"][0]["met_from"]["gap"] == 600.0, "met at the second check and stayed met"
-    assert out["zero_temperature"] is False and out["rule"]["split_z"] == 3.0
+    assert [(c["start"], c["sweeps"]) for c in seed["checks"]] == [("empty", 200.0), ("empty", 600.0), ("given", 200.0),
+                                                                   ("given", 600.0)]
+    assert seed["checks"][0]["drift"] == 5.0 and seed["checks"][0]["failures"][0]["code"] == "STATIONARITY_DRIFT"
+    assert seed["settled_from"] == {"empty": None, "given": None} and set(seed["stops"]) == {"empty", "given"}
+    assert out["rungs"][1]["per_seed"][0]["settled_from"]["given"] == 600.0, "passed at its second check and at every later one"
+    assert out["zero_temperature"] is False and out["rule"]["drift"] == 3.0 and "split_z" not in out["rule"]
 
 
 def test_a_rung_whose_seeds_stopped_at_the_ceiling_is_refused_and_says_why():
@@ -187,10 +184,20 @@ def test_a_rung_whose_seeds_stopped_at_the_ceiling_is_refused_and_says_why():
         block = side["refused_rung"]
         assert block["refused"] == "AT_CEILING" and block["seeds"] == "1 of 4"
         assert block["words"] == "refused: at the ceiling (1 of 4 seeds certified)"
-        assert block["why"] == [{"code": "STARTS_DISAGREED", "detail": "apart"}]
+        assert block["why"] == [{"code": "STATIONARITY_DRIFT", "detail": "still drifting"}]
         assert all(side[key]["mean"] is None for key in ("mean_degree", "energy_per_node", "d_s", "reach"))
-    assert rung["ends"] == {"ceiling": 3, "completed": 1}, "how each seed ended is still said"
+    assert rung["ends"] == {"ceiling": 6, "completed": 2}, "how each run ended is still said"
     assert len(rung["per_seed"]) == 4 and rung["per_seed"][0]["checks"], "the run's own record stays to be read"
+
+
+def test_a_start_whose_run_was_refused_leaves_the_others_standing():
+    rows = [_seed(256, s, given_d_s=1.1) for s in range(3)]
+    for row in rows:
+        row["metrics"]["health"]["starts"]["given"]["rung_terminal"] = dict(
+            row["metrics"]["health"]["rung_terminal"], reason="ceiling")
+    rung = two_chains(rows, policy={})["rungs"][0]
+    assert "refused_rung" not in rung["empty"] and rung["empty"]["d_s"]["seeds"] == 3
+    assert rung["given"]["refused_rung"]["seeds"] == "0 of 3" and rung["ends"] == {"completed": 3, "ceiling": 3}
 
 
 def test_a_random_start_given_chain_is_compared_not_read():
@@ -201,38 +208,33 @@ def test_a_random_start_given_chain_is_compared_not_read():
     assert given["mean_degree"]["mean"] == 6.0, "the census still reads the given chain"
 
 
-def test_when_the_check_stayed_met():
-    checks = [{"sweeps": 100.0, "z": {"a": 5.0}}, {"sweeps": 300.0, "z": {"a": 2.0}}, {"sweeps": 700.0, "z": {"a": 1.0}}]
-    assert met_from(checks, 3.0) == {"gap": 300.0, "rest": None}
-    assert met_from(checks + [{"sweeps": 1500.0, "z": {"a": 4.0}}], 3.0)["gap"] is None, "met, then lost"
-    rest = [{"sweeps": 100.0, "z": {}, "rest": {"empty": 0.2, "given": 0.001}, "rest_limit": 0.01},
-            {"sweeps": 300.0, "z": {}, "rest": {"empty": 0.004, "given": 0.0}, "rest_limit": 0.01}]
-    assert met_from(rest, 3.0) == {"gap": None, "rest": 300.0}
+def test_when_the_checks_of_a_run_passed_for_good():
+    def checks(start, passes):
+        return [{"start": start, "sweeps": 100.0 * (i + 1), "passed": passed} for i, passed in enumerate(passes)]
+    assert settled_from(checks("empty", (False, True, True))) == {"empty": 200.0}
+    assert settled_from(checks("empty", (False, True, False))) == {"empty": None}, "passed, then failed"
+    assert settled_from(checks("empty", (True, True)) + checks("bcc", (False, True))) == {"empty": 100.0, "bcc": 200.0}
 
 
 def test_how_each_run_stopped_is_carried():
-    def stop(terminal):
-        return seed_stop({"health": {"rung_terminal": terminal}})
-    spent = stop({"reason": "budget", "work": {"units": 990, "budget": 1000}})
+    def stop(terminal, start=None):
+        return seed_stop({"health": {"rung_terminal": {}, "starts": {"bcc": {"rung_terminal": terminal}}}}, start)
+    spent = stop({"reason": "budget", "work": {"units": 990, "budget": 1000}}, "bcc")
     assert (spent["reason"], spent["work_units"], spent["work_budget"]) == ("budget", 990, 1000)
-    capped = stop({"reason": "mean_degree_cap", "mean_degree_cap": 8.0, "mean_degree_cap_chain": "given"})
-    assert capped["cap_chain"] == "given" and capped["mean_degree_cap"] == 8.0
-    rested = stop({"reason": "completed", "classification": "AT_REST",
-                   "at_rest": {"pairs": {"empty|given": {"reading": "different_minima"},
-                                         "empty|cubic": {"reading": "same_minimum"}}}})
-    assert rested["given_rest"] == "different_minima"
-    assert stop({})["reason"] is None
+    assert stop({"reason": "mean_degree_cap", "mean_degree_cap": 8.0}, "bcc")["mean_degree_cap"] == 8.0
+    assert stop({"reason": "budget"})["reason"] is None and stop({"reason": "budget"}, "fcc")["reason"] is None, (
+        "a start's ending is its own run's, never another's")
 
 
 def test_a_zero_temperature_law_is_read_by_rest():
     row = _seed(256, 0, reason="completed")
-    row["metrics"]["health"]["sampling_checkpoints"] = _checks([40.0, 30.0], rest=[(0.2, 0.0), (0.005, 0.0)],
-                                                               passes=[False, True])
+    row["metrics"]["health"]["sampling_checkpoints"] = (
+        _checks("empty", [40.0, 30.0], rest=[0.2, 0.005], passes=[False, True]) + _checks("given", [1.0], rest=[0.0]))
     out = two_chains([row], policy={})
     assert out["zero_temperature"] is True
     seed = out["rungs"][0]["per_seed"][0]
-    assert seed["checks"][1]["rest"] == {"empty": 0.005, "given": 0.0}
-    assert seed["met_from"] == {"gap": None, "rest": 600.0}
+    assert [check["rest"] for check in seed["checks"]] == [{"empty": 0.2}, {"empty": 0.005}, {"given": 0.0}]
+    assert seed["settled_from"] == {"empty": 600.0, "given": 200.0}
 
 
 def test_the_longest_run_per_seed_counts_and_the_sampler_audit_does_not():
@@ -245,7 +247,7 @@ def test_the_longest_run_per_seed_counts_and_the_sampler_audit_does_not():
 
 def test_the_stopping_numbers_are_the_ones_the_jobs_carry():
     from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
-    for spec in ({}, {"policy": {"min_effective_samples": 10, "equilibration_split_z": 2.5,
+    for spec in ({}, {"policy": {"min_effective_samples": 10,
                                  "stationarity_drift_max": 0.4, "max_sweeps_multiplier": 32},
                       "sampling_contract": {"required_consecutive_passes": 3}},
                  {"policy": {"max_sweeps_multiplier": 32}, "sampling_contract": {"max_sweeps_multiplier": 16}}):
@@ -257,7 +259,7 @@ class _Repo:
     def __init__(self, rows):
         self.rows = rows
 
-    def measurements(self, candidate_id, analysis_version, campaign_id):
+    def runs(self, candidate_id, analysis_version, campaign_id):
         return self.rows
 
     def candidate(self, candidate_id, campaign_id):
@@ -267,14 +269,14 @@ class _Repo:
         return []
 
     def campaign(self, campaign_id):
-        return {"spec": {"policy": {"equilibration_split_z": 2.0}}}
+        return {"spec": {"policy": {"stationarity_drift_max": 2.0}}}
 
 
 def test_the_structure_route_serves_both_chains():
     from graph_scale_dynamics.services.api import readings_route
     payload = readings_route.structure(_Repo(_rows()), "1", "law")
     chains = payload["chains"]
-    assert chains["contract"] == "two-chains-1" and chains["rule"]["split_z"] == 2.0
+    assert chains["contract"] == "two-chains-2" and chains["rule"]["drift"] == 2.0
     assert chains["given_start"] == payload["given_start"]
     assert [r["n"] for r in chains["rungs"]] == [256, 1024]
     score = payload["space_score"]

@@ -144,7 +144,7 @@ def test_analyzer_child_marks_missing_artifact_as_deterministic(tmp_path: Path):
     failure = tmp_path / "failure.json"
     with pytest.raises(Exception):
         analyzer_child_main([
-            str(tmp_path / "blobs"), "f" * 64, "7", "16", "job-1", "candidate-1",
+            str(tmp_path / "blobs"), "f" * 64, "7", "empty", "16", "job-1", "candidate-1",
             "1", str(output), str(failure),
         ])
     record = json.loads(failure.read_text())

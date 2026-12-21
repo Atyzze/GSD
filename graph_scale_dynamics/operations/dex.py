@@ -1102,11 +1102,8 @@ def central_of(document: dict, blobs, parts: list[dict] | None = None) -> dict:
     carried: dict = {}
     rows: list[dict] = []
     for one in parts or []:
-        for key, versions in CH.carried_by(one).items():
-            for version, sizes in versions.items():
-                for n, seeds in sizes.items():
-                    held = carried.setdefault(key, {}).setdefault(version, {})
-                    held[int(n)] = sorted(set(held.get(int(n), [])) | set(seeds))
+        for key, held in CH.carried_by(one).items():
+            CH.merged(carried.setdefault(key, {}), held)
         rows.extend((one.get("central") or {}).get("readings") or [])
     try:
         store = CS.CentralStore(CS.root_of(blobs)) if blobs is not None else None
@@ -1703,7 +1700,7 @@ def long_seeds_read(repo, since_utc: str | None) -> list[dict]:
         rows = conn.execute(
             "SELECT m.candidate_id AS law, m.n AS n, m.seed AS seed, m.metrics_json AS metrics, "
             "s.chains_json AS chains FROM measurements m JOIN seed_chains s ON s.campaign_id=m.campaign_id "
-            "AND s.candidate_id=m.candidate_id AND s.n=m.n AND s.seed=m.seed WHERE m.created_utc > ?",
+            "AND s.candidate_id=m.candidate_id AND s.n=m.n AND s.start=m.start AND s.seed=m.seed WHERE m.created_utc > ?",
             (str(since_utc),)).fetchall()
     except Exception:  # noqa: BLE001
         return []

@@ -30,6 +30,23 @@ def given_start_names(spec: dict | None) -> tuple[str, ...]:
     return tuple(str(start.get('name')) if isinstance(start, dict) else str(start) for start in given)
 
 
+def start_names(spec: dict | None) -> dict[str, str]:
+    names = given_start_names(spec)
+    return {"empty": "empty", "given": names[0] if names else "given", **{name: name for name in names[1:]}}
+
+
+def starts_of(spec: dict | None) -> tuple[str, ...]:
+    return tuple(start_names(spec))
+
+
+def runs_a_size(spec: dict | None, seeds: int) -> int:
+    return int(seeds) * len(starts_of(spec))
+
+
+def start_key(spec: dict | None, name: str) -> str:
+    return "given" if name == start_names(spec)["given"] else str(name)
+
+
 def named(value) -> str | None:
     return None if value in (None, '') else str(value)
 

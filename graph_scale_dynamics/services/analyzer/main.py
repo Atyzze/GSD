@@ -389,7 +389,7 @@ def run_analysis_job(repo: Repo, blobs: BlobStore, log: Log, owner: str,
         work_groups.pin_to_work(repo)
         child = subprocess.Popen(
             [sys.executable, "-m", "graph_scale_dynamics.services.analyzer.child", str(blobs.root), artifact,
-             str(job["seed"]), str(job["n"]), job["job_id"], job["candidate_id"],
+             str(job["seed"]), str(job["start"]), str(job["n"]), job["job_id"], job["candidate_id"],
              str(job.get("lease_generation", 0)), str(out_file), str(failure_file)],
             cwd=ROOT, env=env, start_new_session=True,
             stdout=stdout_handle, stderr=error_handle,

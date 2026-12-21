@@ -104,8 +104,8 @@ def test_an_analysis_claim_that_dies_there_goes_back_too(fleet, tmp_path):
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", ("art-claim-lock", 1, "application/json", "done-64-0", "{}", utc_now()))
     repo.conn.execute(
-        "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,producer_job,"
-        "status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,producer_job,"
+        "status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?)",
         (campaign_id, "art-claim-lock", ANALYSIS_VERSION, LAW, 64, 100, "done-64-0", "queued", OLD, OLD))
     holder.acquire_blocking_lock(MEMORY_CLAIM_LOCK)
     repo.conn.execute("SELECT set_config('lock_timeout', '300ms', false)")

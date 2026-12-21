@@ -203,24 +203,17 @@ def _health(excluded=None, more=None):
     more, excluded = dict(more or {}), dict(excluded or {})
     decide = [name for name in ("empty", "given", *more) if name not in excluded]
     own = {name: {"effective_samples": 50.0, "stationarity": {"normalized_drift": 0.01}} for name in decide}
-    base = {"chains": ["empty", "given"], "split": {"energy_per_node_z": 0.5, "mean_degree_z": 0.4},
-            "structural_split": {"connected_fraction": 0.0}, "structural_noise": None}
-    meet = ["empty", "given"] if "empty" in decide and "given" in decide else []
-    pairs = {"empty|given": base} if meet else {}
-    cert = {"decide": decide, "meet": meet, "twin_chains": ["empty", "given"], "chains": own, "pairs": pairs,
-            "left_out": excluded, "effective_samples": 50.0,
-            "split": base["split"], "structural_split": base["structural_split"], "structural_noise": None}
+    cert = {"decide": decide, "chains": own, "left_out": excluded, "effective_samples": 50.0}
     still = {"connected_fraction": {"drifting": False}, "component_count_per_node": {"drifting": False}}
     return {"numerics_ok": True, "regime": None, "equilibration": cert,
             "stationarity": {"normalized_drift": 0.01}, "structural_trend": {"chains": {"empty": still}}}
 
 
-def test_only_the_twin_starts_meet_and_every_chain_that_ran_decides_by_its_own_count():
+def test_every_chain_that_ran_decides_by_its_own_count():
     envelope = engine_door.run_simulation(SPARSE, 64, 2, target_sweeps=6, given_start=_first(64, 2),
                                           more_given=_declared(64, 2, LATTICES))
     cert = eq.inline_health(envelope, POLICY)["equilibration"]
     assert cert["decide"] == ["empty", "given", "honeycomb", "cubic", "tesseract"] and cert["left_out"] == {}
-    assert cert["meet"] == ["empty", "given"] and set(cert["pairs"]) == {"empty|given"}, "no lattice chain meets"
     assert set(cert["chains"]) == set(cert["decide"])
     health = _health(excluded={}, more={"cubic": {}})
     health["equilibration"]["chains"]["cubic"] = {"effective_samples": 2.0, "stationarity": {"normalized_drift": 9.0}}
@@ -229,23 +222,6 @@ def test_only_the_twin_starts_meet_and_every_chain_that_ran_decides_by_its_own_c
         "the cubic chain's effective samples 2 < 8",
         "persistent late energy drift in the cubic chain: 9 of its own errors"], (
         "a lattice chain's own certificate holds the chunk back")
-    health = _health(excluded={}, more={"cubic": {}})
-    health["equilibration"]["pairs"]["empty|given"]["split"] = {"energy_per_node_z": 9.0}
-    passed, failures = eq.certificate_pass(POLICY, health)
-    assert not passed and failures == [{"code": eq.CERT_SPLIT_DISAGREED, "chains": ["empty", "given"],
-                                        "detail": "the chain from empty and the given chain disagree"}]
-
-
-@pytest.mark.parametrize("ended, going_on", [("given", "the chain from empty"), ("empty", "the given chain")])
-def test_at_a_finite_temperature_either_twin_alone_at_the_cap_is_a_disagreement(ended, going_on):
-    health = _health(excluded={ended: eq.ENDED_AT_CAP}, more={})
-    health["equilibration"]["split"] = {"energy_per_node_z": 1e9}
-    assert not health["equilibration"]["pairs"]
-    passed, failures = eq.certificate_pass(POLICY, health)
-    words = "the chain from empty" if ended == "empty" else "the given chain"
-    assert [f["detail"] for f in failures] == [f"{words} ended at the mean-degree cap and {going_on} did not"], (
-        "the twins are equal at the cap: either one alone is the twins apart, its split not read")
-    assert eq.terminal_at_ceiling(health, failures) == eq.METASTABLE_OR_NONMIXING
 
 
 def test_a_lattice_chain_at_the_cap_holds_nothing_back():
@@ -255,28 +231,20 @@ def test_a_lattice_chain_at_the_cap_holds_nothing_back():
 ZERO_T = _law([_term("edge_count", -0.5), _term("degree_anchor", 0.3, k=3)], sweeps=12, zero_temperature=True)
 
 
-def test_at_zero_temperature_every_chain_must_rest_and_where_the_twins_rest_is_read():
+def test_at_zero_temperature_every_chain_must_rest():
     envelope = engine_door.run_simulation(ZERO_T, 64, 4, target_sweeps=24, given_start=_first(64, 4),
                                           more_given=_declared(64, 4, LATTICES))
     rest = eq.rest_reading(envelope)
     assert sorted(rest["chains"]) == ["cubic", "empty", "given", "honeycomb", "tesseract"]
     health = eq.inline_health(envelope, POLICY)
     assert health["equilibration"]["decide"] == ["empty", "given", "honeycomb", "cubic", "tesseract"]
-    assert set(health["equilibration"]["pairs"]) == {"empty|given"} and health["equilibration"]["left_out"] == {}
+    assert health["equilibration"]["left_out"] == {}
     passed, failures = eq.certificate_pass(POLICY, health)
     assert passed == all(row["at_rest"] for row in rest["chains"].values()), failures
-    if all(rest["chains"][name]["at_rest"] for name in ("empty", "given")):
-        assert set(rest["pairs"]) == {"empty|given"}, "only the twins' minima are read against each other"
     ended = copy.deepcopy(envelope)
     CL.block(ended, "cubic")["ended"] = {"reason": "mean_degree_cap"}
     rest = eq.rest_reading(ended)
     assert "cubic" not in rest["chains"] and rest["left_out"] == {"cubic": eq.ENDED_AT_CAP}
-    empty_at_cap = copy.deepcopy(envelope)
-    CL.block(empty_at_cap, "empty")["ended"] = {"reason": "mean_degree_cap"}
-    health = eq.inline_health(empty_at_cap, POLICY)
-    assert "empty" not in health["equilibration"]["decide"] and not eq.twins_apart_at_the_cap({})
-    assert all(f["code"] in (eq.CERT_NOT_AT_REST, eq.CERT_REST_MISSING) for f in eq.certificate_pass(POLICY, health)[1]), (
-        "at zero temperature a twin at the cap is no disagreement: where each rests is the finding")
 
 
 def _policy(**overrides):
@@ -291,7 +259,7 @@ def test_a_run_from_a_list_of_starts_records_every_given_chain_and_reads_every_o
     assert [given["name"] for given in terminal["given_chains"]] == ["random", "honeycomb", "cubic", "tesseract"]
     assert list(terminal["timing"]["chain_seconds"]) == names, "every chain's time by its name"
     certificate = envelope["sampling_checkpoints"][-1]["certificate"]
-    assert certificate["decide"] == names and certificate["left_out"] == {} and certificate["meet"] == names[:2]
+    assert certificate["decide"] == names and certificate["left_out"] == {}
     assert set(certificate["chains"]) == set(certificate["decide"]), "every chain counts its own samples"
     assert certificate["asked"]["effective_samples"] == _policy()["min_effective_samples"]
     metrics, curves = analyze_one_shot_envelope(envelope, seed=1)
@@ -338,15 +306,14 @@ def test_a_given_chain_at_the_cap_does_not_end_the_run_and_is_not_read():
     assert set(metrics["chain_probes"]) == {"honeycomb", "cubic", "tesseract"} - ended
 
 
-def test_with_or_without_a_list_a_twin_alone_at_the_cap_ends_alone_and_the_twins_are_apart():
+def test_with_or_without_a_list_a_chain_at_the_cap_ends_alone_and_refuses_no_other():
     policy = dict(one_shot_policy(_campaign()), work_budget=10 ** 15, max_sweeps_multiplier=2,
                   mean_degree_cap=6.0, given_start={"family": random_starts.family(6.4), "n": 64})
     envelope = run_one_shot(SPARSE, 64, 1, one_shot=policy, record_points=40)
     terminal = envelope["rung_terminal"]
     assert terminal["reason"] != "mean_degree_cap" and CL.block(envelope, CL.GIVEN)["ended"], (
         "the random start's chain alone at the cap ends alone, as the chain from empty's would")
-    assert "the given chain ended at the mean-degree cap and the chain from empty did not" in [
-        f["detail"] for f in terminal["failures"]]
+    assert not any(CL.GIVEN in (f.get("chains") or []) for f in terminal["failures"])
     metrics, _ = analyze_one_shot_envelope(envelope, seed=1)
     assert metrics["ended_at_cap"] == ["given"] and "limit_refusal" not in metrics
     assert metrics["d_s"].get("refusal") != eq.MEAN_DEGREE_CAP_TERMINAL, "the chain from empty is read"

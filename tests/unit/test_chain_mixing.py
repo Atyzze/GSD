@@ -58,15 +58,10 @@ def test_a_seed_without_moments_is_counted_as_such():
     assert (body["seeds"], body["seeds_with_moments"]) == (2, 1)
 
 
-def test_given_chain_verdicts_and_the_chain_time_split_travel_beside_it():
+def test_the_time_of_each_start_travels_beside_it():
     rng = np.random.default_rng(11)
-    disagreed = _seed(rng, timing=(2.0, 1.0)) | {"health": {"rung_terminal": {"failures": [
-        {"code": "STARTS_DISAGREED"}]}}}
-    body = rung_mixing([disagreed, _seed(rng, timing=(1.0, 0.5))])
+    body = rung_mixing([_seed(rng, timing=(2.0, 1.0)), _seed(rng, timing=(1.0, 0.5))])
     assert body["chain_seconds"] == {"empty": 3.0, "given": 1.5}
-    from graph_scale_dynamics.scaleflow.equilibration import CHAINS_DISAGREED_CODES
-    assert "STARTS_DISAGREED" in CHAINS_DISAGREED_CODES
-    assert body["seeds_with_chains_disagreement"] == 1
 
 
 def test_split_rhat_is_the_textbook_formula():

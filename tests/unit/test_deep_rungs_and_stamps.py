@@ -34,7 +34,6 @@ def _pheno(deep=()):
         str(n): {"n": n, "mean_degree": 3.0, "connected_fraction": 1.0,
                  "half_volume_radius": 9.0 + i, "clustering": None,
                  "rung_terminal_classification": "EQUILIBRATED_ACTIVE",
-                 "chains_verdict": None,
                  "probes": {p: {"value": deep[i] if p == "d_s" else None,
                                 "bucket": None if p == "d_s" else "REFUSED_NO_SCALING_WINDOW",
                                 "se": 0.05, "valid_fraction": 1.0 if p == "d_s" else 0.0}

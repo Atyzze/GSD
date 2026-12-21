@@ -10,7 +10,7 @@ LAW = G.unsalted_law("law-", POLICY.audit_fraction)
 
 def rung(n, d_s=None, se=0.05):
     return Rung(n=n, mean_degree=2.5, connected_fraction=1.0, probes={"d_s": (d_s, se)} if d_s is not None else {},
-                chains_disagreed=False, seeds_measured=3, seeds=tuple(Seed("ceiling", 1.0) for _ in range(3)))
+                seeds_measured=3, seeds=tuple(Seed("ceiling", 1.0) for _ in range(3)))
 
 
 SETTLED = [rung(64, 1.0), rung(256, 1.5), rung(1024, 2.0), rung(4096, 2.40), rung(16384, 2.60), rung(65536, 2.62)]

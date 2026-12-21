@@ -40,24 +40,18 @@ def motion(accounting: dict | None) -> dict | None:
                      f"(acceptance {total / max(1, proposed):.1%})")}
 
 
-def _certificate(metrics: dict) -> dict:
-    health = metrics.get("health") or {}
-    checkpoints = health.get("sampling_checkpoints") or []
-    last = checkpoints[-1] if checkpoints else {}
+def _certificate(metrics: dict, start: str) -> dict:
+    from graph_scale_dynamics.scaleflow import certified
+    last = (certified.checks_of(metrics, start) or [{}])[-1]
     cert = last.get("certificate") or {}
-    eq = health.get("equilibration") or {}
-    split = cert.get("split") or eq.get("split") or {}
     return {"failures": sorted({str(f.get("code")) for f in (last.get("failures") or []) if isinstance(f, dict)}),
-            "effective_samples": _num(cert.get("effective_samples", eq.get("effective_samples"))),
-            "split_z": max((_num(v) or 0.0 for v in split.values()), default=None) if split else None,
-            "structural": {k: _num(v) for k, v in (cert.get("structural_split") or eq.get("structural_split") or {}).items()},
-            "limits": cert.get("structural_limits") or {},
-            "drift": _num(cert.get("stationarity_drift", (health.get("stationarity") or {}).get("normalized_drift"))),
-            "multiplier": last.get("multiplier"), "asked": cert.get("asked") or {}}
+            "effective_samples": _num(cert.get("effective_samples")), "drift": _num(cert.get("stationarity_drift")),
+            "asked": cert.get("asked") or {}}
 
 
 def first_given_name(metrics: dict) -> str:
-    recorded = (((metrics.get("health") or {}).get("rung_terminal") or {}).get("given_chains")) or []
+    from graph_scale_dynamics.scaleflow import certified
+    recorded = certified.terminal_of(metrics, CL.GIVEN).get("given_chains") or []
     first = recorded[0].get("name") if recorded and isinstance(recorded[0], dict) else None
     return str(first or CL.GIVEN)
 
@@ -101,14 +95,14 @@ def law_story(measurements: list[dict], decision: dict | None = None) -> dict:
     if decision:
         clauses.append({"topic": "decision", "text": f"{decision.get('action')} ({decision.get('rule')}) at "
                         f"N={decision.get('at_n')}: {decision.get('reason')}"})
-    ends = Counter()
-    for m in seeds:
-        terminal = ((m["metrics"].get("health") or {}).get("rung_terminal")) or {}
-        ends[(terminal.get("reason") or "not recorded", terminal.get("classification") or "")] += 1
+    from graph_scale_dynamics.observability.two_chains import seed_stop, starts_ran
+    runs = [(m["metrics"], start) for m in seeds for start in starts_ran(m["metrics"])]
+    stops = [seed_stop(metrics, start) for metrics, start in runs]
+    ends = Counter((stop["reason"] or "not recorded", stop["classification"] or "") for stop in stops)
     clauses.append({"topic": "how the seeds ended", "numbers": {f"{r}:{c}": k for (r, c), k in ends.items()},
-                    "text": "; ".join(f"{k} of {len(seeds)} seeds ended {r}" + (f" ({c})" if c else "")
+                    "text": "; ".join(f"{k} of {len(runs)} runs, one a start and a seed, ended {r}" + (f" ({c})" if c else "")
                                       for (r, c), k in ends.most_common())})
-    certs = [_certificate(m["metrics"]) for m in seeds]
+    certs = [_certificate(metrics, start) for metrics, start in runs]
     failing = Counter(code for c in certs for code in c["failures"])
     parts = []
     asked: dict = {}
@@ -117,29 +111,13 @@ def law_story(measurements: list[dict], decision: dict | None = None) -> dict:
     ess = [c["effective_samples"] for c in certs if c["effective_samples"] is not None]
     if ess:
         parts.append(f"effective samples {min(ess):.1f} to {max(ess):.1f} ({_asked(asked, 'effective_samples', 'needed')})")
-    zs = [c["split_z"] for c in certs if c["split_z"] is not None]
-    if zs:
-        parts.append(f"split z between the twin starts' chains up to {max(zs):.2f} ({_asked(asked, 'split_z', 'allowed')})")
-    struct: dict[str, list] = {}
-    limits = {}
-    for c in certs:
-        limits.update(c["limits"] or {})
-        for key, value in c["structural"].items():
-            if value is not None:
-                struct.setdefault(key, []).append(value)
-    for key, values in sorted(struct.items()):
-        limit = limits.get(key)
-        spread = (max(values) - min(values)) if len(values) > 1 else None
-        parts.append(f"the chains' {key.replace('_', ' ')} gap up to {max(values):.3f}"
-                     + (f" against {limit}" if limit is not None else "")
-                     + (f", seed spread {spread:.3f}" if spread is not None else ""))
     drifts = [abs(c["drift"]) for c in certs if c["drift"] is not None]
     if drifts:
         parts.append(f"late drift up to {max(drifts):.2f} ({_asked(asked, 'drift', 'allowed')})")
     clauses.append({"topic": "the certificate on the last chunk",
                     "numbers": {"failures": dict(failing)},
-                    "text": ("passed on every seed" if not failing else
-                             "failed: " + ", ".join(f"{code} on {k} of {len(seeds)}" for code, k in failing.most_common()))
+                    "text": ("passed on every run" if not failing else
+                             "failed: " + ", ".join(f"{code} on {k} of {len(runs)} runs" for code, k in failing.most_common()))
                             + ("; " + "; ".join(parts) if parts else "")})
     names = list(dict.fromkeys(name for m in seeds for name, _, _ in given_chains(m["metrics"])))
     shown_keys = {shown: key for m in seeds for shown, key in every_chain(m["metrics"])}

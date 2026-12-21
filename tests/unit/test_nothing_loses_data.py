@@ -108,7 +108,7 @@ def test_a_fault_on_the_analyzer_s_path_is_the_claim_s_failed_attempt(monkeypatc
                         lambda args, **kw: real_popen([sys.executable, "-c", "import time; time.sleep(60)"], **kw))
     repo = _AnalysisRepo()
     job = {"result_artifact": "art-1", "analysis_claim_token": "claim-1", "campaign_id": "camp-6",
-           "candidate_id": "law-1", "n": 16384, "seed": 0, "job_id": "job-1", "spec": {},
+           "candidate_id": "law-1", "n": 16384, "seed": 0, "start": "empty", "job_id": "job-1", "spec": {},
            "memory_reservation_bytes": 1}
     started = time.monotonic()
     committed = analyzer.run_analysis_job(repo, BlobStore(tmp_path / "blobs"), Log(tmp_path, "executor-1"),

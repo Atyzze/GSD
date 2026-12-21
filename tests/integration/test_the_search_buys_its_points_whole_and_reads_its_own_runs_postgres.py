@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.starts import EVERY
+
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,9 +37,11 @@ def test_a_point_is_bought_whole_and_read_once_every_run_and_probe_of_it_has_end
                                      (campaign, law)).fetchall()
             return sorted(int(r["n"]) for r in rows if status is None or r["status"] == status)
 
-        assert jobs() == [64] * 3 + [256] * 3 + [1024] * 3 + [4096] * 3, "every size to 4,096, three seeds each, at once"
+        whole = 3 * len(EVERY)
+        assert jobs() == [n for n in (64, 256, 1024, 4096) for _run in range(whole)], (
+            "every size to 4,096, three seeds of every start each, at once")
         assert jobs() == jobs("queued") and repo.candidate(law, campaign)["state"] == "EXTENDING"
-        assert zone_search.bought(repo, campaign, LAW, 4096) == law and len(jobs()) == 12, "bought once"
+        assert zone_search.bought(repo, campaign, LAW, 4096) == law and len(jobs()) == 4 * whole, "bought once"
         assert zone_search.reading(repo, campaign, law, 4096) is None, "its runs wait for a worker: not read"
         repo.conn.execute("UPDATE jobs SET status='done' WHERE campaign_id=? AND candidate_id=? AND n<4096", (campaign, law))
         assert zone_search.reading(repo, campaign, law, 4096) is None, "4,096 not run yet"
@@ -57,8 +61,8 @@ def test_a_point_is_bought_whole_and_read_once_every_run_and_probe_of_it_has_end
         repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                           "VALUES(?,?,?,?,?,?)", ("a" * 64, 1, "application/json", job, "{}", "2026-11-28T22:00:00Z"))
         repo.conn.execute(
-            "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,producer_job,"
-            "status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,producer_job,"
+            "status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?)",
             (campaign, "a" * 64, ANALYSIS_VERSION, law, 4096, 0, job, "queued", "2026-11-28T22:00:00Z",
              "2026-11-28T22:00:00Z"))
         assert zone_search.reading(repo, campaign, law, 4096) is None, "a probe of it still waits: not read"
@@ -72,7 +76,7 @@ def test_a_point_is_bought_whole_and_read_once_every_run_and_probe_of_it_has_end
                           (campaign, law))
         assert zone_search.reading(repo, campaign, law, 4096)["kind"] == "still"
         assert zone_search.bought(repo, campaign, LAW, 16384) == law
-        assert jobs("queued") == [16384] * 3 and len(jobs()) == 15, "an edge's law gets 16,384 added, nothing run again"
+        assert jobs("queued") == [16384] * whole and len(jobs()) == 5 * whole, "an edge's law gets 16,384 added, nothing run again"
         assert zone_search.reading(repo, campaign, law, 16384) is None
         assert zone_search.reading(repo, campaign, law, 4096)["kind"] == "still", "what is read below stays read"
         repo.conn.execute("UPDATE jobs SET status='failed' WHERE campaign_id=? AND candidate_id=? AND n=16384 AND seed=0",

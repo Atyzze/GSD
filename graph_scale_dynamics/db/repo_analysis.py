@@ -6,6 +6,7 @@ import time
 
 from graph_scale_dynamics.domain.model import EVIDENCE_SUMMARY_CONTRACT, utc_now
 from graph_scale_dynamics.observability.faults import hit as fault_hit
+from graph_scale_dynamics.observability.seed_of_starts import start_of_metrics
 from graph_scale_dynamics.db.repo_shared import release_deadline, TERMINAL_STATES, _probe_seconds_columns, analysis_runnable_candidate_sql, runnable_candidate_sql
 
 
@@ -20,8 +21,8 @@ class AnalysisStore:
                   "WHEN analysis_queue.status='failed' THEN 'failed' ELSE 'queued' END")
         cursor = self.conn.execute(
             "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,"
-            "n,seed,producer_job,priority,status,created_utc,updated_utc) "
-            "SELECT j.campaign_id,j.result_artifact,?,j.candidate_id,j.n,j.seed,j.job_id,j.priority,"
+            "n,seed,start,producer_job,priority,status,created_utc,updated_utc) "
+            "SELECT j.campaign_id,j.result_artifact,?,j.candidate_id,j.n,j.seed,j.start,j.job_id,j.priority,"
             "CASE WHEN m.analysis_id IS NULL THEN 'queued' ELSE 'done' END,?,? "
             "FROM jobs j JOIN campaigns c ON c.campaign_id=j.campaign_id "
             "JOIN campaign_candidates cc ON cc.campaign_id=j.campaign_id "
@@ -1035,11 +1036,11 @@ class AnalysisStore:
             )
             fault_hit("analysis.after_artifact_before_measurement")
             self.conn.execute(
-                "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,"
+                "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,"
                 "analysis_version,input_artifact,metrics_json,curves_artifact,created_utc,"
                 "probe_seconds_d_s,probe_seconds_d_v,probe_seconds_d_b,probe_seconds_d_w) "
-                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
-                (campaign_id, analysis_id, candidate_id, int(n), int(seed), analysis_version,
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+                (campaign_id, analysis_id, candidate_id, int(n), int(seed), start_of_metrics(metrics) or "empty", analysis_version,
                  input_artifact, json.dumps(metrics), curves_digest, now,
                  *_probe_seconds_columns(metrics)),
             )

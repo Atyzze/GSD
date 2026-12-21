@@ -79,26 +79,28 @@ def _policy(law: dict) -> dict:
                            fingerprint(law), law)
 
 
-def _job(blobs: Path) -> dict:
+def _job(blobs: Path, start: str = "empty") -> dict:
     from graph_scale_dynamics.domain.version import ROOT as PKG_ROOT, environment_fingerprint, source_fingerprint
     from graph_scale_dynamics.dsl.dsl import fingerprint
     from graph_scale_dynamics.engine.engine import ENGINE_VERSION
+    from graph_scale_dynamics.scheduling.job_creation import of_one_start
     law = _law()
-    return {"job_id": "d" * 64, "candidate_spec": law, "candidate_id": fingerprint(law), "n": N, "seed": SEED,
+    return {"job_id": "d" * 64, "candidate_spec": law, "candidate_id": fingerprint(law), "n": N, "seed": SEED, "start": start,
             "record_points": 60, "engine_version": ENGINE_VERSION, "publish_blob_root": str(blobs),
             "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),
                                      "environment_fingerprint": environment_fingerprint(), "build_number": 1053,
                                      "lease_generation": 1, "worker_owner": "test"},
-            "execution": {"sweeps_multiplier": 1, "one_shot": _policy(law), "engine": "python"}}
+            "execution": {"sweeps_multiplier": 1, "one_shot": of_one_start(_policy(law), start), "engine": "python"}}
 
 
-def test_the_child_reads_the_course_and_the_run_s_bytes_are_the_run_without_it(tmp_path):
+@pytest.mark.parametrize("start", ["empty", "given", "square"])
+def test_the_child_reads_the_course_and_the_run_s_bytes_are_the_run_without_it(tmp_path, start):
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.artifact_store.chain_record import read_record
     from graph_scale_dynamics.operations import graph_keep as G
     from graph_scale_dynamics.operations import zone_bench as B
     from graph_scale_dynamics.services.worker import child
-    job = _job(tmp_path / "var" / "blobs")
+    job = _job(tmp_path / "var" / "blobs", start)
     (tmp_path / "job.json").write_text(json.dumps(job))
     assert child._run([str(tmp_path / "job.json"), str(tmp_path / "out.json")]) == 0
     manifest = json.loads((tmp_path / "out.json").read_text())
@@ -108,13 +110,13 @@ def test_the_child_reads_the_course_and_the_run_s_bytes_are_the_run_without_it(t
     assert len(points) >= 2 and [p["sweeps"] for p in points] == sorted(p["sweeps"] for p in points)
     record = read_record(store, manifest["record_digest"])
     finals = {chain["start"]: chain["graph"]["edges"] for chain in record["chains"]}
-    assert all(sorted(p["chains"]) == sorted(finals) for p in points), "every start, at every chunk's end"
+    assert sorted(finals) == [start] and all(sorted(p["chains"]) == [start] for p in points), "at every chunk's end"
     assert {start: found["edges"] for start, found in points[-1]["chains"].items()} == finals
     alone = B.run_again(job["candidate_spec"], B.execution_of(job), N, SEED, "python")
     assert {chain["start"]: chain["graph"]["sha256"] for chain in record["chains"]} == G.digests_of(alone), (
         "the course reads the run; it does not change it")
     from graph_scale_dynamics.reporting import study_tables as T
-    assert T.course_of_chain(compact, "empty") is None, "below 4,096 the bundle leaves it in the folder"
+    assert T.course_of_chain(compact, start) is None, "below 4,096 the bundle leaves it in the folder"
 
 
 def test_a_resumed_run_keeps_the_course_it_had_read(tmp_path, monkeypatch):

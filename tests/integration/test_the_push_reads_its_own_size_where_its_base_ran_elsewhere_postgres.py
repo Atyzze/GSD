@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.starts import EVERY
+
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -85,12 +87,13 @@ def _the_base_ran_in_the_blind_campaign(repo, blind: str, pushed: str, law: str)
     spec = repo.candidate(law, blind)["spec"]
     base = [int(n) for n in base_sizes(repo.campaign(pushed)["spec"])]
     for n in base:
-        for seed in SEEDS:
-            job = f"blind-{n}-{seed}"
-            repo.insert_job(job_id=job, campaign_id=blind, candidate_id=law, kind="simulate", stage="base", n=n,
-                            seed=seed, spec=kept_runs.wanted_spec(repo.campaign(pushed)["spec"], law, spec, n),
-                            priority=n)
-            _done(repo, job, n)
+        for start in EVERY:
+            wanted = kept_runs.wanted_spec(repo.campaign(pushed)["spec"], law, spec, n, start)
+            for seed in SEEDS:
+                job = f"blind-{n}-{start}-{seed}"
+                repo.insert_job(job_id=job, campaign_id=blind, candidate_id=law, kind="simulate", stage="base", n=n,
+                                seed=seed, start=start, spec=wanted, priority=n)
+                _done(repo, job, n)
         _summarised(repo, blind, law, n)
     return base
 
@@ -113,7 +116,7 @@ def _pushed_to_its_first_own_size(folder) -> tuple:
     push_ladder.tick(repo, force=True)
     queued = _queued(repo, pushed, law)
     first = min(queued)
-    assert first > max(base) and len(queued[first]) == 3 and not any(n <= max(base) for n in queued), (
+    assert first > max(base) and len(queued[first]) == 3 * len(EVERY) and not any(n <= max(base) for n in queued), (
         "the push counts the base its law ran in the blind campaign and runs only the size above it")
     for job in queued[first]:
         _done(repo, job, first)
@@ -131,7 +134,7 @@ def test_the_push_reads_a_size_it_ran_itself_where_its_law_s_base_block_ran_in_a
     push_ladder.tick(repo, force=True)
     queued = _queued(repo, pushed, law)
     following = min(queued)
-    assert following > first and len(queued[following]) == 3, "a size read, the push climbs to the next"
+    assert following > first and len(queued[following]) == 3 * len(EVERY), "a size read, the push climbs to the next"
 
 
 def test_the_push_holds_at_its_own_refused_size_where_its_law_s_base_block_ran_in_another_campaign(folder):

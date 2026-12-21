@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.starts import EVERY
+
 pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema"),
               pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")]
 
@@ -204,10 +206,10 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         step = next(str(r["candidate_id"]) for r in repo.conn.execute(
             "SELECT candidate_id FROM campaign_candidates WHERE campaign_id=? ORDER BY candidate_id", (edges,)).fetchall()
             if str(r["candidate_id"]) not in again)
-        assert sizes_of(step) == [64, 256, 1024, 4096] and seeds_at(step, 4096) == 3, (
-            "a step is bought whole: every size to 4,096 queued at once, three seeds each")
+        assert sizes_of(step) == [64, 256, 1024, 4096] and seeds_at(step, 4096) == 3 * len(EVERY), (
+            "a step is bought whole: every size to 4,096 queued at once, three seeds of every start each")
         for law in (current["law"], edge["lo_law"], edge["hi_law"]):
-            assert sizes_of(law) == [64, 256, 1024, 4096, 16384] and seeds_at(law, 16384) == 3, (
+            assert sizes_of(law) == [64, 256, 1024, 4096, 16384] and seeds_at(law, 16384) == 3 * len(EVERY), (
                 "an edge's two laws and the centre get 16,384 added to the runs they have")
         assert repo.candidate(step, edges)["state"] == "EXTENDING", "held by the search, never proposed to the engine"
         zone_campaign = str(state["campaigns"][focus.NEIGHBOURS])
@@ -244,21 +246,22 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         ran, home = int(deepest["n"]), str(deepest["campaign_id"])
         seeds_before = {int(row["seed"]) for row in rows if int(row["n"]) == ran and str(row["campaign_id"]) == home}
         more = focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": ran})
-        assert more["did"] == "more_seeds" and more["seeds"] == [max(seeds_before) + 1 + i for i in range(3)] and more["queued"] == 3, (
-            "939: three new seeds of a size the law ran, numbered after its last")
+        new = [max(seeds_before) + 1 + i for i in range(3)]
+        assert more["did"] == "more_seeds" and more["seeds"] == dict.fromkeys(EVERY, new) and more["queued"] == 3 * len(EVERY), (
+            "939: three new seeds of each start of a size the law ran, numbered after its last")
         again = {int(row["seed"]) for row in push.run_rows(repo, current["law"]) if int(row["n"]) == ran
                  and str(row["campaign_id"]) in (home, more["campaign"])}
-        assert again >= seeds_before | set(more["seeds"])
+        assert again >= seeds_before | set(new)
         marked = repo.conn.execute("SELECT DISTINCT requested_by FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? "
                                    "AND seed>?", (more["campaign"], current["law"], ran, max(seeds_before))).fetchall()
         assert [row["requested_by"] for row in marked] == ["more seeds, on the operator's press"], (
             "944: a press is marked, run before any other work and never given back to the mode")
-        one = focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": ran, "count": 1})
-        assert one["seeds"] == [max(more["seeds"]) + 1] and one["queued"] == 1, "942: one more seed, on a press for one"
+        one = focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": ran, "count": 1, "starts": ["cubic"]})
+        assert one["seeds"] == {"cubic": [new[-1] + 1]} and one["queued"] == 1, "one more seed of one start, on a press for one"
         for wrong in (0, 4, True, "3"):
             with pytest.raises(ValueError, match="seeds"):
                 focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": ran, "count": wrong})
-        with pytest.raises(ValueError, match="has no whole seed of this law yet"):
+        with pytest.raises(ValueError, match="of this law yet: a start goes one size past the deepest it ran"):
             focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": 4194304})
         ranges = {row["param"]: row for row in place["zones"][0]["ranges"]}
         assert set(ranges) == {"term 1 c0", "term 2 c0", "term 3 c0", "beta"}

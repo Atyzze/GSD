@@ -43,11 +43,11 @@ def test_the_rung_ladder_adds_what_adds_and_weighs_what_does_not():
 
 
 def test_the_merged_ladder_keeps_a_law_s_seeds_and_starts_as_their_range_never_their_mean():
-    blind = [{"n": 64, "completed": 400, "seeds_per_law": 3, "chains_per_seed": 8}]
-    seeded = [{"n": 64, "completed": 1, "seeds_per_law": 9, "chains_per_seed": 8}]
+    blind = [{"n": 64, "completed": 400, "seeds_per_law": 3, "starts_per_law": 8}]
+    seeded = [{"n": 64, "completed": 1, "seeds_per_law": 9, "starts_per_law": 8}]
     at = S.merge_ladder([blind, seeded])[0]
     assert (at["seeds_per_law"], at["seeds_per_law_most"]) == (3, 9), "3 to 9 seeds, not 3.0149"
-    assert (at["chains_per_seed"], at["chains_per_seed_most"]) == (8, 8)
+    assert (at["starts_per_law"], at["starts_per_law_most"]) == (8, 8)
 
 
 def test_the_merged_ladder_steps_by_the_design_s_budgets_the_controls_kept_apart():

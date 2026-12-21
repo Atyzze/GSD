@@ -494,8 +494,7 @@
     return {text: pct(lastCpu.value), stale: true, age: Math.max(0, Math.round((now - lastCpu.at) / 1000))};
   }
   const STUDY_COUNT_FIELDS = ['graph_jobs_created', 'graphs_finished_last_hour', 'completed_graph_realizations',
-    'burned_graph_ordinals', 'simulation_leases', 'simulation_executions', 'claims_without_execution',
-    'graphs_grown', 'graphs_grown_last_hour'];
+    'burned_graph_ordinals', 'simulation_leases', 'simulation_executions', 'claims_without_execution'];
   function studyCounts(d) {
     const listed = Array.isArray(d.campaigns) && d.campaigns.length;
     const rows = listed ? d.campaigns.map(c => ({id: String(c.campaign_id), counts: c.runtime_counts || {}}))
@@ -600,34 +599,27 @@
     const created = counts.graph_jobs_created || 0;
     const done = counts.completed_graph_realizations || 0;
     const burned = counts.burned_graph_ordinals || 0;
-    const grown = counts.graphs_grown ?? created;
-    setText('gsdGraphs', fmt(grown));
+    setText('gsdGraphs', fmt(created));
     const churn = counts.claims_without_execution || 0;
     const spend = counts.compute || {};
     const perHour = counts.graphs_finished_last_hour;
-    const grownPerHour = counts.graphs_grown_last_hour ?? perHour;
-    setText('gsdGraphsDetail', grownPerHour == null ? 'rate warming'
-            : `${fmt(grownPerHour)}/h over the last hour`);
+    setText('gsdGraphsDetail', perHour == null ? 'rate warming' : `${fmt(perHour)}/h over the last hour`);
     const graphsTile = document.getElementById('gsdGraphs');
     const shown = counts.campaigns.filter(row => row.id);
     const perCampaign = shown.length > 1 ? '\n\n' + shown.slice()
       .sort((a, b) => a.id.localeCompare(b.id, undefined, {numeric: true}))
-      .map(({id, counts: c}) => `C${id}: ${fmt(c.graphs_grown ?? c.graph_jobs_created ?? 0)} graphs from `
-        + `${fmt(c.graph_jobs_created || 0)} simulations created, `
+      .map(({id, counts: c}) => `C${id}: ${fmt(c.graph_jobs_created || 0)} simulations created, `
         + `${fmt(c.completed_graph_realizations || 0)} finished, ${fmt(c.graphs_finished_last_hour || 0)} in the last hour`)
       .join('\n') : '';
     const scope = counts.campaigns.length === 1
       ? (shown.length ? `campaign ${shown[0].id}, the folder's only one` : "the folder's one campaign")
       : `the ${fmt(counts.campaigns.length)} campaigns of this folder`;
     if (graphsTile) graphsTile.title =
-      `${fmt(grown)} graphs grown in ${scope}: each simulation grows its seed's chains one after another (one from `
-      + 'empty and one from each start its campaign lists), so a graph is one chain, as the fleet ladder counts them; '
-      + `${fmt(grownPerHour || 0)} grown in the last hour.\n`
-      + `${fmt(created)} simulations created, ${fmt(done)} of them finished; `
-      + `${fmt(perHour || 0)} finished in the last hour. A simulation grows one seed of one law at one rung: it is `
-      + 'created when its rung is bought, so the count steps up as rungs are bought and the finished count follows. '
+      `${fmt(created)} simulations created in ${scope}, ${fmt(done)} of them finished, ${fmt(perHour || 0)} in the last hour. `
+      + 'A simulation grows one graph: one law from one start on one seed at one size. It is created when its size is bought, '
+      + 'so the count steps up as sizes are bought and the finished count follows. '
       + 'A seed run again as a longer chain is a second simulation of the same graph, so each campaign\'s row on the '
-      + 'Campaigns page gives both: its graphs (each seed of each law at a rung once) and its simulations, the '
+      + 'Campaigns page gives both: its graphs (each seed of each start of a law at a size once) and its simulations, the '
       + 'finished ones this tile adds up.'
       + perCampaign + '\n\n'
       + (burned

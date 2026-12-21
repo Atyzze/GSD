@@ -48,7 +48,7 @@ def seeds(repo, *, law: str | None = None) -> list[dict]:
     where, values = _where(law, None, None)
     where = where.replace("candidate_id", "law")
     return [dict(row) for row in repo.conn.execute(
-        f"SELECT law,n,seed,replicate,execution_key,runs,first_utc FROM seeds{where} ORDER BY law,n,seed",
+        f"SELECT law,n,start,seed,replicate,execution_key,runs,first_utc FROM seeds{where} ORDER BY law,n,seed,start",
         values).fetchall()]
 
 

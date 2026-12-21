@@ -47,8 +47,8 @@ def _campaign(repo, tmp_path) -> tuple[str, str]:
                                   "created_utc) VALUES(?,?,?,?,?,?)",
                                   (artifact, 1, "application/json", None, "{}", "2026-11-20T00:00:00Z"))
                 repo.conn.execute(
-                    "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,"
-                    "input_artifact,metrics_json,curves_artifact,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,"
+                    "input_artifact,metrics_json,curves_artifact,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?,?)",
                     (campaign_id, f"an{k:05d}", law_id, n, seed, version, artifact, json.dumps(metrics), None,
                      "2026-11-20T00:00:00Z"))
             repo.conn.execute(

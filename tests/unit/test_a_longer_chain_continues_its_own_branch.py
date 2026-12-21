@@ -9,7 +9,7 @@ from graph_scale_dynamics.artifact_store.blobstore import BlobStore
 from graph_scale_dynamics.artifact_store.resume_state import load_resume_state, resume_path
 from graph_scale_dynamics.scaleflow import engine_door
 from graph_scale_dynamics.scaleflow.one_shot import run_one_shot
-from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
+from graph_scale_dynamics.scheduling.job_creation import of_one_start, one_shot_policy
 from graph_scale_dynamics.services.worker import branch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,22 +82,24 @@ class _Rows:
 
 
 def _job(tmp_path, execution: dict, seed: int = 2) -> dict:
-    return {"job_id": "j" * 24, "candidate_id": "c", "candidate_spec": LAW, "n": 64, "seed": seed, "record_points": 24,
+    return {"job_id": "j" * 24, "candidate_id": "c", "candidate_spec": LAW, "n": 64, "seed": seed, "start": "square", "record_points": 24,
             "execution": execution}
 
 
-def test_a_saved_state_is_known_as_its_own_seed_s_seed_zero_too():
-    payload = {"candidate_id": "c", "n": 64, "seed": 0, "sampling_checkpoint": {}}
-    assert branch.same_seed(payload, {"candidate_id": "c", "n": 64, "seed": 0})
-    assert not branch.same_seed(payload, {"candidate_id": "c", "n": 64, "seed": 1})
-    assert not branch.same_seed(dict(payload, seed=None), {"candidate_id": "c", "n": 64, "seed": 0})
-    assert not branch.same_seed(dict(payload, seed=True), {"candidate_id": "c", "n": 64, "seed": 1})
+def test_a_saved_state_is_known_as_its_own_run_s_seed_zero_too():
+    payload = {"candidate_id": "c", "n": 64, "seed": 0, "sampling_checkpoint": {"chains": [{"start": "square"}]}}
+    job = {"candidate_id": "c", "n": 64, "seed": 0, "start": "square"}
+    assert branch.same_run(payload, job)
+    assert not branch.same_run(payload, dict(job, seed=1)) and not branch.same_run(payload, dict(job, n=256))
+    assert not branch.same_run(payload, dict(job, start="empty")), "another start's saved state is never gone on from"
+    assert not branch.same_run(dict(payload, seed=None), job)
+    assert not branch.same_run(dict(payload, seed=True), dict(job, seed=1))
 
 
 @pytest.mark.parametrize("seed", [0, 2])
 def test_the_worker_seeds_the_longer_chain_with_the_last_saved_state_or_says_why_it_cannot(tmp_path, seed):
     simulate = engine_door.simulate_of("rust")
-    first = run_one_shot(LAW, 64, seed, one_shot=_policy(8), initial_multiplier=4, record_points=24, simulate=simulate)
+    first = run_one_shot(LAW, 64, seed, one_shot=of_one_start(_policy(8), "square"), initial_multiplier=4, record_points=24, simulate=simulate)
     ended = first["rung_terminal"]["final_multiplier"]
     blobs = BlobStore(tmp_path / "blobs")
     payload = {"candidate_id": "c", "n": 64, "seed": seed, "sampling_checkpoint": first["sampling_checkpoint"]}
@@ -106,8 +108,8 @@ def test_the_worker_seeds_the_longer_chain_with_the_last_saved_state_or_says_why
     repo = type("Repo", (), {})()
     repo.conn = _Rows({"retention": {"body_state": "transient"}})
     repo.metrics_of_run = lambda source: prior if source == "raw" else None
-    execution = {"sweeps_multiplier": 16, "one_shot": _policy(16),
-                 branch.RESUME_FROM: {str(seed): {"artifact": digest, "input": "raw"}}}
+    execution = {"sweeps_multiplier": 16, "one_shot": of_one_start(_policy(16), "square"),
+                 branch.RESUME_FROM: {"artifact": digest, "input": "raw"}}
     job = _job(tmp_path, execution, seed)
     assert branch.seed_the_branch(repo, blobs, job) == f"continued from its last saved state at x{ended}"
     state, note = load_resume_state(resume_path(blobs.volatile_root, job["job_id"]),

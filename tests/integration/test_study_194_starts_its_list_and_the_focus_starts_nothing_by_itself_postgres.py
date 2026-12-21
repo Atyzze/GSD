@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.starts import EVERY
+
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -181,7 +183,7 @@ def test_194_runs_the_dex_one_size_at_a_time_and_opens_the_next_once_every_law_i
         assert bottom_up.keep(repo)["opened"] is None
         R._controller_pass(repo, home)
         assert {state for state, _why in R._states(repo, home).values()} == {"BASE_BLOCK_RUNNING"}, "all of them, past the usual window"
-        assert R._jobs(repo, home) == 9 and work_groups.verifying(repo) == 64
+        assert R._jobs(repo, home) == 9 * len(EVERY) and work_groups.verifying(repo) == 64
 
         def end(n, names):
             for law in names:
@@ -189,9 +191,10 @@ def test_194_runs_the_dex_one_size_at_a_time_and_opens_the_next_once_every_law_i
 
         def next_size(n, names):
             for law in names:
-                for seed in range(3):
-                    repo.insert_job(job_id=f"t-{law[:8]}-{n}-{seed}", campaign_id=home, candidate_id=law, kind="simulate", stage="base",
-                                    n=n, seed=seed, spec={}, priority=100_000_000 + n)
+                for start in EVERY:
+                    for seed in range(3):
+                        repo.insert_job(job_id=f"t-{law[:8]}-{n}-{start}-{seed}", campaign_id=home, candidate_id=law, kind="simulate",
+                                        stage="base", n=n, seed=seed, start=start, spec={}, priority=100_000_000 + n)
 
         def compare(names):
             state = focus.load(repo)
@@ -216,7 +219,7 @@ def test_194_runs_the_dex_one_size_at_a_time_and_opens_the_next_once_every_law_i
         compare(laws)
         opened = bottom_up.keep(repo)
         assert (opened["n"], opened["opened"]) == (256, 256) and work_groups.verifying(repo) == 256
-        assert opened["sizes"]["64"]["ended"] and opened["sizes"]["256"]["seeds"] == 9
+        assert opened["sizes"]["64"]["ended"] and opened["sizes"]["256"]["seeds"] == 9 * len(EVERY)
 
         monkeypatch.setattr(dex_check, "seconds_recorded", lambda _repo: {law: {"256": 100.0, "1024": 400.0} for law in laws})
         shown = dex_groups.sync(repo, focus.load(repo))["in_turn"]
@@ -230,9 +233,9 @@ def test_194_runs_the_dex_one_size_at_a_time_and_opens_the_next_once_every_law_i
                               (f"t-{job}", job))
             repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) VALUES(?,1,'x',?,'{}','x')",
                               (f"a-{job}", job))
-            repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,producer_job,status,"
-                              "wall_seconds,created_utc,updated_utc) VALUES(?,?,'t',?,64,0,?,'done',2.5,'x','x')", (home, f"a-{job}", laws[0], job))
-        assert eta.timed(repo, home) == {64: (6.5, 3)}, "a seed holds a worker for its run and then for its probes"
+            repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,producer_job,status,"
+                              "wall_seconds,created_utc,updated_utc) VALUES(?,?,'t',?,64,0,'empty',?,'done',2.5,'x','x')", (home, f"a-{job}", laws[0], job))
+        assert eta.timed(repo, home) == {64: (6.5, 3 * len(EVERY))}, "a seed holds a worker for its run and then for its probes"
         repo.set_candidate_state(laws[0], "STOPPED", "its starts are frozen", campaign_id=home)
         end(256, laws[1:])
         next_size(1024, laws[1:])

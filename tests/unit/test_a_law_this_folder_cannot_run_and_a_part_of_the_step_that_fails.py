@@ -36,7 +36,7 @@ class _Repo:
     def __init__(self, row=None, specs=None):
         self.conn, self.specs = _Decided(row), specs or {}
 
-    def measurements(self, law, version, campaign):
+    def runs(self, law, version, campaign):
         return []
 
     def campaign(self, campaign_id):

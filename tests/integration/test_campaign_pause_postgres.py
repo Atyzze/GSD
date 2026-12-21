@@ -248,9 +248,9 @@ def test_a_pause_waits_for_the_analyses_of_finished_rungs(isolated_postgres_sche
                           "created_utc) VALUES(?,?,?,?,?,?)",
                           ("art-pause", 1, "application/json", "job-camp-a", "{}", now))
         repo.conn.execute(
-            "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
+            "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
             "producer_job,status,lease_owner,lease_expires_utc,created_utc,updated_utc) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            "VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?,?)",
             ("camp-a", "art-pause", "pause-contract-v1", "law-camp-a", 64, 0, "job-camp-a", "leased",
              "executor-analysis", later, now, now))
         control.pause(repo, "camp-a")

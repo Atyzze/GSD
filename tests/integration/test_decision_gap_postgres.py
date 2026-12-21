@@ -33,8 +33,8 @@ def _seed(repo, campaign, job, artifact, analysis_status):
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", job, "{}", OLD))
     repo.conn.execute("UPDATE jobs SET status='done', result_artifact=? WHERE job_id=?", (artifact, job))
-    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                      "producer_job,status,attempts,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                      "producer_job,status,attempts,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?)",
                       (campaign, artifact, ANALYSIS_VERSION, LAW, 64, 1, job, analysis_status, 8, OLD, OLD))
 
 

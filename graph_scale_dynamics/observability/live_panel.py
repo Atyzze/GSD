@@ -82,7 +82,7 @@ def lane_and_budget(job: dict, base_set: set) -> dict:
 
 
 def probe_rows(rows, base_set: set) -> list[dict]:
-    return [{"n": int(a["n"]),
+    return [{"n": int(a["n"]), "start": a.get("start"),
              "seed": None if a.get("seed") is None else int(a["seed"]),
              "lane": "base" if int(a["n"]) in base_set else "extension",
              "started_utc": a.get("updated_utc"),

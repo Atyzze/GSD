@@ -23,7 +23,8 @@ def test_only_the_engine_path_starts_continues_or_stops_a_law():
         while stack:
             node, owner = stack.pop()
             for child in ast.iter_child_nodes(node):
-                name = child.name if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)) else owner
+                inside = owner != "<module>" or not isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                name = owner if inside else child.name
                 if isinstance(child, ast.Call):
                     callee = getattr(child.func, "id", None) or getattr(child.func, "attr", None)
                     if callee in PRIMITIVES:

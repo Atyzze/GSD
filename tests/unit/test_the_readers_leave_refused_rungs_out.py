@@ -10,7 +10,7 @@ from graph_scale_dynamics.research.refused_rungs import ladder_buckets, masked, 
 from graph_scale_dynamics.research.report_pipeline import _trajectory_rows
 
 ROOT = Path(__file__).resolve().parents[2]
-GIVEN = "REFUSED_CHAINS_DISAGREED"
+GIVEN = "REFUSED_NEVER_EQUILIBRATED"
 BASE, DEEP = [64, 256, 1024, 4096], [16384, 65536]
 
 

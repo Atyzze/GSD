@@ -43,7 +43,7 @@ def test_a_paused_campaigns_analysis_is_aborted_and_its_claim_returned(monkeypat
                         lambda args, **kw: real_popen([sys.executable, "-c", "import time; time.sleep(60)"], **kw))
     repo = _Repo()
     job = {"result_artifact": "art-1", "analysis_claim_token": "claim-1", "campaign_id": "camp-6",
-           "candidate_id": "law-1", "n": 16384, "seed": 0, "job_id": "job-1", "spec": {},
+           "candidate_id": "law-1", "n": 16384, "seed": 0, "start": "empty", "job_id": "job-1", "spec": {},
            "memory_reservation_bytes": 1}
     started = time.monotonic()
     committed = analyzer.run_analysis_job(repo, BlobStore(tmp_path / "blobs"), Log(tmp_path, "executor-1"),

@@ -36,8 +36,9 @@ def test_a_benchmark_campaign_enqueues_its_first_rung(isolated_postgres_schema, 
         store = DecisionStore(repo, Log(), {"campaign_id": campaign_id, "spec": spec})
         tally = decide_pass(store, campaign_id, store.policy)
         assert tally[("run_next", "start")] == 1, tally
-        jobs = repo.conn.execute("SELECT n,seed,spec_json FROM jobs WHERE campaign_id=? AND candidate_id=? "
+        jobs = repo.conn.execute("SELECT n,seed,start,spec_json FROM jobs WHERE campaign_id=? AND candidate_id=? "
                                  "ORDER BY seed", (campaign_id, law_id)).fetchall()
-        assert [j["n"] for j in jobs] == [64] * store.policy.seeds
+        assert [j["n"] for j in jobs] == [64] * (2 * store.policy.seeds) and len({(j["seed"], j["start"]) for j in jobs}) == len(jobs), (
+            "each seed from empty and from the random start, a run each")
         budget = store.policy.work_budget(64)
         assert all(json.loads(j["spec_json"])["execution"]["one_shot"]["work_budget"] == budget for j in jobs)

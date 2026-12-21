@@ -7,13 +7,17 @@ zooming out and seeing where things can be simplified/folded into less code to g
 win we should nearly always go for"; "keep/append a seperate tab open for things to go through basically and treat them as part of the general
 roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility may break where that simplifies, schemas and names included.
 
-## With 1123, a job a start
+## What a run of one start leaves behind
 
-* `job_creation.start_list` and `chosen_starts` (a seed's starts written into its job's spec, found again by a text search of every spec): a job names its one start.
-* The forced pair of empty and random (`index == 0 or name in ...`), the refusal "tick one start beside empty", the budget the starts of a seed share.
-* `seed_chains.chains_json`: one row a chain, not a list of eight in one row; `rows.chain_runs` and every reader that takes the list apart.
-* The start `given` is the random start and `tesseract` the 4D one, by two names each in storage, pages and file names (`film.SHOWN`).
+* The engines' one run of several chains: `run_one_shot` without `only`, `more_given`, the rooms of a chunk and `cut_alone`, `_given_record`,
+  `engine/chains.every_twin_ended` and the chains "carried": only tests and the parity vectors still run several chains in one call.
+* `sampling_contract.seed_policy` (tied or islands): with one chain a run neither bears on anything.
+* `certified.chain_alone`, `read_alone`, `cut_alone`: how a start's verdict was read out of a shared run. Records of before 1123 are read by tools alone.
+* `seed_chains.chains_json`: a list of one chain; the columns `rows.chain_runs` takes out of it could be the row's own.
+* The start `given` is the random start and `tesseract` the 4D one, by two names each in storage, pages and file names; `startSaid`, `sizeName` and
+  `START_NAME` say it three times in the pages.
 * `CONTROL` flags that hold JSON (`focus`, `mode`, the push list): rows of tables of their own.
+* The twin starts: the score still weighs the empty and random starts apart from the lattices (`law_score`), which their word alone moves.
 
 ## Names
 
@@ -38,5 +42,8 @@ roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility
 
 ## Found and taken off
 
+* **1123**: `chosen_starts.py` and the start list in a job's spec; the pair of twins in the certificate, its thresholds, four settings, a bucket, a class and a
+  decision fact; `lattice_chains_meet`; the counts that multiplied by the starts; four of five readers of a campaign's start names;
+  `tools/twin_split_reading.py`. 91 source files, 1,437 lines in, 2,311 out.
 * **1122**: the lock and count that kept films to one, the work counted beside the mode, a film's second file name, the law page's second clock, the
   progress column's functions, the header's blur, the averaging of every law's probes on each reading of one law.

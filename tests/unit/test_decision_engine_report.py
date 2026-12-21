@@ -65,9 +65,9 @@ def _work(units, budget=1000, reason="completed"):
 def test_report_28_bands_every_seed_by_where_the_engine_landed_its_law():
     snapshot = {
         "engine_decisions": {"slow-law": [_decision(1, 256, "stop", "over_budget")]},
-        "measurements": [{"candidate_id": "slow-law", "n": 64, "seed": s, "created_utc": "x", "metrics": _work(u)}
+        "runs": [{"candidate_id": "slow-law", "n": 64, "start": "empty", "seed": s, "created_utc": "x", "metrics": _work(u)}
                          for s, u in ((0, 5), (1, 50), (2, 200))]
-                        + [{"candidate_id": "slow-law", "n": 256, "seed": s, "created_utc": "x",
+                        + [{"candidate_id": "slow-law", "n": 256, "start": "empty", "seed": s, "created_utc": "x",
                             "metrics": _work(u, reason=r)}
                            for s, u, r in ((0, 1, "completed"), (1, 980, "budget"), (2, 2, "completed"))],
     }
@@ -77,7 +77,7 @@ def test_report_28_bands_every_seed_by_where_the_engine_landed_its_law():
 
 
 def test_report_28_carries_every_seed_with_its_simulation_and_probe_times():
-    attempt = {"candidate_id": "law-a", "n": 64, "kind": "simulate", "finished_utc": "2026-09-16T00:00:01Z"}
+    attempt = {"candidate_id": "law-a", "n": 64, "start": "empty", "kind": "simulate", "finished_utc": "2026-09-16T00:00:01Z"}
     snapshot = {
         "engine_decisions": {"law-a": [_decision(1, 64, "run_next", "base_block", next_n=256)]},
         "attempts": [attempt | {"seed": 0, "attempt_id": "a0", "wall_seconds": 6.0, "user_cpu_seconds": 5.0,
@@ -86,7 +86,7 @@ def test_report_28_carries_every_seed_with_its_simulation_and_probe_times():
                      attempt | {"seed": 1, "attempt_id": "a1", "wall_seconds": 60.0, "error_class": "budget",
                                 "finished_utc": "2026-09-16T00:00:00Z"},
                      attempt | {"seed": 1, "attempt_id": "a2", "wall_seconds": 3.0, "error_class": None}],
-        "measurements": [{"candidate_id": "law-a", "n": 64, "seed": 0, "created_utc": "x", "probe_seconds_d_s": 0.2,
+        "runs": [{"candidate_id": "law-a", "n": 64, "start": "empty", "seed": 0, "created_utc": "x", "probe_seconds_d_s": 0.2,
                           "probe_seconds_d_v": 0.01, "probe_seconds_d_b": 0.02, "probe_seconds_d_w": 0.1,
                           "metrics": _work(100)}],
     }

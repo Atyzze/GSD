@@ -250,7 +250,7 @@ def test_child_stamps_the_engine_on_a_one_shot_envelope(tmp_path, monkeypatch):
 
     law = LAWS["reference"]
     policy = one_shot_policy_for_test()
-    job = {"candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1,
+    job = {"candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1, "start": "empty",
            "record_points": 30, "engine_version": child.ENGINE_VERSION,
            "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),
                                     "environment_fingerprint": environment_fingerprint()},

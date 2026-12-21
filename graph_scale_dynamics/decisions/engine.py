@@ -15,7 +15,7 @@ PARKING_RULES = frozenset({"reading_lost", "no_diffusive_window", "unsettled_twi
                            "starts_apart_by_history", "not_promising",
                            "starts_shape_unread", "nothing_read", "repeats_a_known_result", "kept_shape",
                            "no_steady_chain", "over_budget", "cut", "memory_ceiling", "made_no_work"})
-RULES_REVISION = 998
+RULES_REVISION = 1123
 PROBES = ("d_s", "d_V", "d_B", "d_w")
 
 RUN_NEXT, HOLD, STOP, DONE = "run_next", "hold", "stop", "done"
@@ -225,7 +225,6 @@ class Rung:
     mean_degree: float | None
     connected_fraction: float | None = None
     probes: dict = field(default_factory=dict)
-    chains_disagreed: bool = False
     seeds_measured: int = 3
     seeds: tuple = ()
     structure: dict = field(default_factory=dict)
@@ -297,10 +296,9 @@ SET_FIELDS = (("fact_sizes_in_a_row", 0), ("one_die", False), ("nothing_read_pie
               ("one_shot_cap", 64), ("blind_draw", False), ("let_through_once", False),
               ("any_start_climbs", False), ("one_length_from", 0),
               ("no_longer_past_budget", False))
-SPEC_DECIDES_WHEN = ("hold_structure", "lattice_chains_meet")
+SPEC_DECIDES_WHEN = ("hold_structure",)
 SPEC_DECIDES_SAMPLING = ("required_consecutive_passes", "max_sweeps_multiplier", "given_starts", "given_start",
-                         "given_start_by_law", "given_start_rule", "one_shot", "hold_structure",
-                         "lattice_chains_meet")
+                         "given_start_by_law", "given_start_rule", "one_shot", "hold_structure")
 
 
 def spec_decides(spec: dict | None) -> str:
@@ -1065,7 +1063,6 @@ def _decide(law: str, rungs, policy: Policy = Policy(), *, failed_seeds: dict | 
         salted.append(gate)
     if salted:
         facts["salted"] = salted
-    facts["chains_disagreed_at"] = [r.n for r in rungs if r.chains_disagreed]
     following = next((n for n in ladder if n > top.n), None)
     if top.n < policy.base_sizes[-1]:
         return make(RUN_NEXT, "base_block", f"the base block runs to N={policy.base_sizes[-1]}",

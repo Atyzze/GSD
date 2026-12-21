@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.starts import EVERY
+
 pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema")]
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +27,8 @@ def _chains(repo, campaign_id: str, law: str, spec: dict) -> dict[int, dict[str,
         key = B.key_of(held)
         found = B.run_job({"laws": {law: spec}, "executions": {key: held}},
                           {"law": law, "n": 64, "seed": int(job["seed"]), "run": key, "recorded": {}}, "c")
-        read[int(job["seed"])] = found["read"]
+        assert list(found["read"]) == [job["start"]], "a run holds its own start's chain and no other"
+        read.setdefault(int(job["seed"]), {}).update(found["read"])
     return read
 
 
@@ -54,9 +57,9 @@ def test_a_design_s_first_seed_moves_every_campaign_but_the_dex_s_and_two_seed_s
         for name, campaign_spec in specs.items():
             made[name] = str(control.create_campaign(repo, campaign_spec, search_seed=11, reason="a test")["campaign_id"])
             push_ladder._held(repo, made[name], law, spec)
-            assert push_ladder._queue(repo, made[name], law, 64, 3) == 3
+            assert push_ladder._queue(repo, made[name], law, 64, 3) == 3 * len(EVERY)
             assert push_ladder._queue(repo, made[name], law, 64, 3) == 0
-        seeds = {name: sorted(int(job["seed"]) for job in repo.jobs(cid, candidate_id=law, n=64))
+        seeds = {name: sorted({int(job["seed"]) for job in repo.jobs(cid, candidate_id=law, n=64)})
                  for name, cid in made.items()}
         assert seeds == {"0": [0, 1, 2], "3": [3, 4, 5], "again": [0, 1, 2]}
         read = {name: _chains(repo, cid, law, spec) for name, cid in made.items()}
@@ -118,7 +121,7 @@ def test_study_187_verifies_the_dex_on_the_record_s_seeds_in_a_campaign_of_its_o
         assert taken is not None and str(taken["campaign_id"]) == verify and str(taken["candidate_id"]) == k1, (
             "a worker takes the verify campaign's run: on 968 none could, and study 187 stood still")
         law = zone_search.bought(repo, edges, json.loads(json.dumps(H12)), 64, seeds=3)
-        assert sorted(int(job["seed"]) for job in repo.jobs(edges, candidate_id=law, n=64)) == [3, 4, 5]
+        assert sorted({int(job["seed"]) for job in repo.jobs(edges, candidate_id=law, n=64)}) == [3, 4, 5]
 
 
 def test_a_study_on_the_record_s_seeds_verifies_in_its_edges_campaign_as_before(isolated_postgres_schema, tmp_path):

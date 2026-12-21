@@ -143,7 +143,7 @@ def _campaign_record(repo, campaign_id: str) -> dict:
             "laws": _count(repo, "SELECT COUNT(*) AS c FROM campaign_candidates WHERE campaign_id=?", campaign_id),
             "graphs": _count(repo, "SELECT COUNT(*) AS c FROM jobs WHERE campaign_id=? AND kind='simulate' "
                                    "AND status='done' AND result_artifact IS NOT NULL", campaign_id),
-            "graphs_finished": _count(repo, "SELECT COUNT(*) AS c FROM (SELECT DISTINCT candidate_id, n, seed FROM jobs "
+            "graphs_finished": _count(repo, "SELECT COUNT(*) AS c FROM (SELECT DISTINCT candidate_id, n, start, seed FROM jobs "
                                             "WHERE campaign_id=? AND kind='simulate' AND status='done' "
                                             "AND result_artifact IS NOT NULL) AS finished", campaign_id),
             **_known_answers(repo, row)}

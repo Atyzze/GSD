@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from tests.support.starts import asked
 from tests.integration.test_the_n_push_reads_every_seed_and_stops_at_a_million_postgres import (  # noqa: F401
     _climb, _finish, _jobs, folder)
 
@@ -21,9 +22,12 @@ def _pushed(repo, focus, camps, laws) -> str:
 
 
 def _seeds(repo, campaign: str, law: str, n: int) -> list[int]:
-    return [int(r["seed"]) for r in repo.conn.execute(
-        "SELECT seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND status<>'cancelled' ORDER BY seed",
-        (campaign, law, n)).fetchall()]
+    found: dict[int, list[str]] = {}
+    for r in repo.conn.execute("SELECT seed, start FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND status<>'cancelled' "
+                               "ORDER BY seed, start", (campaign, law, n)).fetchall():
+        found.setdefault(int(r["seed"]), []).append(r["start"])
+    assert all(starts == sorted(asked(repo, campaign)) for starts in found.values()), "a seed here is a run from each start"
+    return sorted(found)
 
 
 def _asks_six(repo, focus) -> dict:
@@ -43,15 +47,16 @@ def test_a_size_the_push_ran_on_three_is_filled_to_the_design_s_six_with_seeds_i
         "three seeds at N=4,096 and no run of it kept in another campaign")
     state = _asks_six(repo, focus)
     found = push_ladder.rungs(repo, pushed, law)
-    assert push_ladder.owed(repo, state, pushed, law, found, 1024) == [], "a pushed law's six begin at N=4,096"
+    assert push_ladder.owed(repo, state, pushed, law, found, 1024) == {}, "a pushed law's six begin at N=4,096"
     named = push_ladder.owed(repo, state, pushed, law, found, 4096)
-    assert len(named) == 3 and not set(named) & set(three), "the three it owes are seeds this size has not run"
+    assert sorted(named) == sorted(asked(repo, pushed)) and all(
+        len(seeds) == 3 and not set(seeds) & set(three) for seeds in named.values()), "each start owes three seeds this size has not run"
 
     done = push_ladder.step(repo, state)
-    assert done == {"law": law, "queued": 4096, "seeds": 3, "kept": 0}, (
+    assert done == {"law": law, "queued": 4096, "seeds": 24, "kept": 0}, (
         "1081: build 1080 raised KeyError 'kept' here on the host, at every step from 2026-12-14 16:48")
-    assert _seeds(repo, pushed, law, 4096) == sorted(three + named), "and the seeds are queued, not the three again"
-    assert len(_jobs(repo, pushed, law, 4096, "queued")) == 3
+    assert _seeds(repo, pushed, law, 4096) == sorted(three + named["empty"]), "and the seeds are queued, not the three again"
+    assert len(_jobs(repo, pushed, law, 4096, "queued")) == 24
 
     push_ladder.step(repo, focus.load(repo))
     assert len(_seeds(repo, pushed, law, 4096)) == 6, "the next step buys nothing more there"
@@ -69,9 +74,9 @@ def test_a_size_whose_six_are_all_taken_is_not_owed_a_seed_that_failed_again(fol
     for job in queued[1:]:
         repo.conn.execute("UPDATE jobs SET status='done' WHERE job_id=?", (job,))
     found = push_ladder.rungs(repo, pushed, law)
-    assert found[4096]["done"] == 5 and found[4096]["failed"] == 1
-    assert push_ladder.owed(repo, state, pushed, law, found, 4096) == [], (
-        "five read and one failed of the design's six: no seventh seed is bought, and the size does not hold the law")
+    assert found[4096]["done"] == 47 and found[4096]["failed"] == 1
+    assert push_ladder.owed(repo, state, pushed, law, found, 4096) == {}, (
+        "of one start five read and one failed of the design's six: no seventh seed is bought, and the size does not hold the law")
 
 
 def test_a_law_whose_push_fails_is_named_and_let_go_and_the_law_beside_it_still_steps(folder, monkeypatch):

@@ -22,7 +22,6 @@ def rungs_from_inputs(rows: list) -> list:
         seeds = tuple(Seed(**seed) for seed in row.get("seeds") or [])
         rungs.append(Rung(n=int(row["n"]), mean_degree=row.get("mean_degree"),
                           connected_fraction=row.get("connected_fraction"), probes=probes,
-                          chains_disagreed=bool(row.get("chains_disagreed")),
                           seeds_measured=int(row.get("seeds_measured", 3)), seeds=seeds,
                           structure=dict(row.get("structure") or {}),
                           d_s_refusal=row.get("d_s_refusal"), longer_chain=bool(row.get("longer_chain")),

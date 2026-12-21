@@ -92,6 +92,7 @@ def test_worker_spawn_failure_releases_lease_and_cleans_staging(monkeypatch, tmp
         "spec": {"candidate_spec": {}, "engine_version": "engine", "execution": {}},
         "n": 8,
         "seed": 11,
+        "start": "empty",
     }
     monkeypatch.setattr(worker.subprocess, "Popen", lambda *args, **kwargs: (_ for _ in ()).throw(OSError("spawn")))
 
@@ -114,6 +115,7 @@ def test_analyzer_spawn_failure_releases_claim_and_cleans_staging(monkeypatch, t
         "candidate_id": "candidate",
         "job_id": "job",
         "seed": 3,
+        "start": "empty",
         "n": 8,
         "lease_generation": 2,
     }

@@ -128,7 +128,7 @@ def _only_these(repo, campaign_id: str, law: str, work: dict) -> bool:
     unanalysed = {str(r["input_artifact"]) for r in repo.conn.execute(
         "SELECT a.input_artifact FROM analysis_queue a WHERE a.campaign_id=? AND a.candidate_id=? "
         "AND a.status='failed' AND NOT EXISTS (SELECT 1 FROM analysis_queue b WHERE b.campaign_id=a.campaign_id "
-        "AND b.candidate_id=a.candidate_id AND b.analysis_version=a.analysis_version AND b.n=a.n AND b.seed=a.seed "
+        "AND b.candidate_id=a.candidate_id AND b.analysis_version=a.analysis_version AND b.n=a.n AND b.start=a.start AND b.seed=a.seed "
         "AND b.status='done')", (campaign_id, law)).fetchall()}
     mine = {str(j["job_id"]) for j in work["jobs"]}
     theirs = {str(a["input_artifact"]) for a in work["analyses"]}

@@ -54,7 +54,7 @@ MAY_NAME_UNREAD_SECTIONS = {
     "research/what_happened.py": "a law's story, read from database rows (`services/api/readings_route.py`)",
     "observability/two_chains.py": "both chains of a law, read from database rows (`services/api/readings_route.py`)",
     "observability/rung_run.py": "a size's run for the law page and the dex, read from database rows (the analyzer and the dex's write)",
-    "services/analyzer/child.py": "the analysis writes the chains' courses into a seed's metrics",
+    "observability/seed_of_starts.py": "a run's courses are written into its metrics, and a seed's runs joined from database rows",
     "research/snapshot_rows.py": "names them to let them go",
 }
 

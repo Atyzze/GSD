@@ -22,23 +22,23 @@ def _decision(action=RUN_NEXT, rule="probe_unsettled", next_n=1024) -> Decision:
     return Decision(law="a" * 16, action=action, rule=rule, reason="r", at_n=256, next_n=next_n, facts={})
 
 
-def test_a_job_s_start_list_keeps_the_twin_and_the_campaign_s_order():
-    assert J.start_list(SPEC, None) is None, "no list: the unit holding every start, a whole seed"
-    assert J.start_list(SPEC, ["fcc"]) == ["random", "fcc"], "the random start, a twin, runs in every seed"
-    assert J.start_list(SPEC, ["empty", "fcc", "random"]) == ["random", "fcc"]
-    assert J.start_list(SPEC, ["random", "square", "fcc"]) is None, "every start is the whole seed"
+def test_a_run_is_asked_for_the_starts_named_and_no_other_in_the_campaign_s_order():
+    assert J.starts_asked(SPEC, None) == ("empty", "given", "square", "fcc"), "no list: every start, a run each"
+    assert J.starts_asked(SPEC, ["fcc"]) == ("fcc",), "no start brings another with it"
+    assert J.starts_asked(SPEC, ["fcc", "random"]) == ("given", "fcc")
     with pytest.raises(ValueError, match="no start of this campaign is named honeycomb"):
-        J.start_list(SPEC, ["honeycomb"])
-    one_shot = {"given_start": {"name": "random"}, "more_given": [{"name": "square"}, {"name": "fcc"}]}
-    assert J.with_starts(one_shot, ["random", "fcc"])["more_given"] == [{"name": "fcc"}]
-    assert J.with_starts(one_shot, None) is one_shot
+        J.starts_asked(SPEC, ["honeycomb"])
+    one_shot = {"work_budget": 7, "given_start": {"name": "random"}, "more_given": [{"name": "square"}, {"name": "fcc"}]}
+    assert J.of_one_start(one_shot, "fcc") == {"work_budget": 7, "only": "fcc", "more_given": [{"name": "fcc"}]}
+    assert J.of_one_start(one_shot, "given") == {"work_budget": 7, "only": "given", "given_start": {"name": "random"}}
+    assert J.of_one_start(one_shot, "empty") == {"work_budget": 7, "only": "empty"}
 
 
 def test_in_the_blind_draw_the_next_size_is_bought_for_the_starts_still_climbing():
     chains = {"empty": _rungs(64, 256), "random": _rungs(64, 256), "square": _rungs(64, 256), "fcc": _rungs(64)}
-    assert EC.climbing(chains, BLIND) == ["random", "square"]
+    assert EC.climbing(chains, BLIND) == ["empty", "random", "square"]
     bought = EC.with_the_starts_climbing(_decision(), chains, BLIND)
-    assert bought.facts["starts"] == ["random", "square"] and bought.next_n == 1024
+    assert bought.facts["starts"] == ["empty", "random", "square"] and bought.next_n == 1024
 
 
 def test_a_start_list_is_set_only_where_a_start_has_stopped_in_the_blind_draw():
@@ -56,10 +56,10 @@ def test_a_start_list_is_set_only_where_a_start_has_stopped_in_the_blind_draw():
                        BLIND, 256) is None, "a chain from empty read at no size buys no list"
 
 
-def test_where_every_lattice_start_stopped_the_next_size_runs_the_twins_alone():
+def test_where_every_other_start_stopped_the_next_size_runs_the_start_from_empty_alone():
     chains = {"empty": _rungs(64, 256), "random": _rungs(64), "square": _rungs(64), "fcc": _rungs(64)}
-    assert EC.climbing(chains, BLIND, 1024) == []
-    assert J.start_list(SPEC, EC.climbing(chains, BLIND, 1024)) == ["random"], "the random start, a twin, still runs"
+    assert EC.climbing(chains, BLIND, 1024) == ["empty"]
+    assert J.starts_asked(SPEC, EC.climbing(chains, BLIND, 1024)) == ("empty",), "the random start stopped and is not run"
 
 
 def _seed(n: int, chains=("empty", "given", "square", "fcc")) -> dict:

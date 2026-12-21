@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from tests.integration import test_a_dex_s_keepers_are_parked_and_what_changes_a_lattice_is_searched_postgres as T
+from tests.support.starts import EVERY
 
 pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema"),
               pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")]
@@ -52,11 +53,11 @@ def test_the_laws_not_parked_are_read_at_16_384_on_one_seed_and_the_zones_are_dr
         seeds = {int(row["n"]): int(row["c"]) for row in repo.conn.execute(
             "SELECT n, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' GROUP BY n",
             (edges, c1)).fetchall()}
-        assert seeds == {64: 1, 256: 1, 1024: 1, 4096: 1, 16384: 1}, "one seed at every size up to 16,384"
+        assert seeds == dict.fromkeys((64, 256, 1024, 4096, 16384), len(EVERY)), "one seed of each start at every size up to 16,384"
         assert not repo.conn.execute("SELECT 1 FROM jobs WHERE campaign_id=? AND candidate_id=?", (edges, k1)).fetchall(), (
             "a law parked by its words at 4,096 is not bought before the zoning")
         assert zone_search.run_whole(repo, edges, c1, 16384) is None
-        assert zone_search.why_not_whole(repo, edges, c1, 16384) == "N=64: 0 seed(s) running, 1 queued"
+        assert zone_search.why_not_whole(repo, edges, c1, 16384) == "N=64: 0 seed(s) running, 8 queued"
         assert dex_groups.above_of(repo, edges, c1, dex_groups.second_plan(state)) is None, "not read while a seed is queued"
         assert scouts.decided(repo, edges, 4096) == [] and scouts.blind_campaigns(repo), "the scouts' queries run here"
         assert scouts.tick(repo, force=True) is None and universality.keep(repo, state) is None

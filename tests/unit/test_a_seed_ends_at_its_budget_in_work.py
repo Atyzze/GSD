@@ -41,7 +41,7 @@ def _stable(value):
 
 
 def test_a_seed_s_work_is_its_parts_weighed_by_the_committed_unit(law, policy):
-    envelope = run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60)
+    envelope = run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60)
     parts = O.seed_work_parts(CL.move_accounting(envelope))
     weights = O.work_weights(policy)
     work = envelope["rung_terminal"]["work"]
@@ -53,11 +53,11 @@ def test_a_seed_s_work_is_its_parts_weighed_by_the_committed_unit(law, policy):
 
 
 def test_no_chunk_starts_once_the_next_would_not_fit(law, policy):
-    whole = run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60)
+    whole = run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60)
     rows = whole["sampling_checkpoints"]
     assert len(rows) >= 3, "the case needs a third chunk to refuse"
     tight = dict(policy, work_budget=int(rows[1]["work_units"]) + 1)
-    ended = run_one_shot(law, 96, 3, one_shot=tight, initial_multiplier=1, record_points=60)
+    ended = run_one_shot(law, 96, 14, one_shot=tight, initial_multiplier=1, record_points=60)
     terminal = ended["rung_terminal"]
     assert (terminal["reason"], terminal["chunks"]) == ("budget", 2)
     assert terminal["work"]["next_chunk_predicted"] > 1, "the next chunk was predicted and did not fit"
@@ -67,7 +67,7 @@ def test_no_chunk_starts_once_the_next_would_not_fit(law, policy):
 
 
 def test_the_prediction_is_the_last_chunk_s_work_a_move_times_the_next_chunk_s_moves(law, policy):
-    whole = run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60)
+    whole = run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60)
     rows = whole["sampling_checkpoints"]
     later = [row for row in rows[1:] if "predicted_units" in row]
     assert later, "every chunk after the first carries the prediction it was admitted on"
@@ -80,9 +80,9 @@ def test_the_prediction_is_the_last_chunk_s_work_a_move_times_the_next_chunk_s_m
 
 def test_the_clock_decides_nothing_a_seed_does(law, policy):
     ticks = iter(range(0, 10 ** 9, 10 ** 6))
-    leaping = run_one_shot(law, 96, 3, one_shot=dict(policy, work_budget=10 ** 12), initial_multiplier=1,
+    leaping = run_one_shot(law, 96, 14, one_shot=dict(policy, work_budget=10 ** 12), initial_multiplier=1,
                            record_points=60, clock=lambda: float(next(ticks)))
-    steady = run_one_shot(law, 96, 3, one_shot=dict(policy, work_budget=10 ** 12), initial_multiplier=1,
+    steady = run_one_shot(law, 96, 14, one_shot=dict(policy, work_budget=10 ** 12), initial_multiplier=1,
                           record_points=60, clock=lambda: 0.0)
     assert _stable(leaping) == _stable(steady), "a clock that leaps a million seconds a reading changes nothing"
 
@@ -157,7 +157,7 @@ def test_a_job_s_unit_must_weigh_every_part_by_a_whole_number(law, policy):
 def _run(law, policy, engine="python", **more):
     if engine == "rust":
         require_rust_engine()
-    return run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60,
+    return run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60,
                         simulate=resolve_engine({"engine": engine})[1], **more)
 
 

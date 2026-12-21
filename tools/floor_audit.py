@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
 from graph_scale_dynamics.scheduling import run_length_floor as F  # noqa: E402
 
 CHAINS = "tables/chains.ndjson.gz"
+BY_START_FROM = 1123
 
 
 def chains_of(bundle: Path):
@@ -39,6 +40,12 @@ def start_of(bundle: Path) -> int | None:
     return min(starts) if starts else None
 
 
+def asked_by_start(bundle: Path) -> bool:
+    from graph_scale_dynamics.operations import dex as D
+    raw = D.files(Path(bundle), ("study.json",)).get("study.json")
+    return int((json.loads(raw) if raw else {}).get("build_number") or BY_START_FROM) >= BY_START_FROM
+
+
 def said(found: dict) -> list[str]:
     under = found["under"]
     out = [f"{sum(under.values()):,} of {found['seeds']:,} seeds of a law from N={found['from']:,} on ended with their longest chain short of "
@@ -59,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     if start is None:
         print("the bundle's design names no size the floor holds from: give --from")
         return 2
-    found = F.audit(chains_of(Path(args.bundle)), start)
+    found = F.audit(chains_of(Path(args.bundle)), start, by_start=asked_by_start(Path(args.bundle)))
     if args.json:
         Path(args.json).write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
     print("\n".join(said(found)))

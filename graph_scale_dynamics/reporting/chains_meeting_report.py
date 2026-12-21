@@ -3,7 +3,7 @@ from __future__ import annotations
 import statistics
 from collections import Counter, defaultdict
 
-CONTRACT = "gsd-chains-meeting-1"
+CONTRACT = "gsd-chains-meeting-2"
 
 
 def _quartiles(values: list[float]) -> dict | None:
@@ -29,12 +29,12 @@ def _seeds(measurements: list[dict]) -> list[dict]:
     return [row for rows in by_law.values() for row in select_best_runs(rows)]
 
 
-def chains_meeting(measurements: list[dict], split_z: float = 3.0) -> dict:
-    from graph_scale_dynamics.observability.two_chains import chains_ended_at_cap, chunk_checks, met_from, seed_stop
+def chains_meeting(measurements: list[dict]) -> dict:
+    from graph_scale_dynamics.observability.two_chains import chains_ended_at_cap, chunk_checks, ends_of, settled_from
     rungs: dict[int, dict] = {}
     for row in _seeds(measurements):
         metrics = row["metrics"]
-        checks = chunk_checks(metrics)
+        checks = [check for check in chunk_checks(metrics) if check["sweeps"] is not None]
         if not checks:
             continue
         rung = rungs.setdefault(int(row["n"]), {"seeds": 0, "laws": set(), "readings": Counter(), "ends": Counter(),
@@ -47,16 +47,14 @@ def chains_meeting(measurements: list[dict], split_z: float = 3.0) -> dict:
         rung["seeds"] += 1
         rung["laws"].add(str(row.get("candidate_id")))
         rung["readings"][str((metrics.get("meeting_reading") or {}).get("reading") or "not read")] += 1
-        rung["ends"][str(seed_stop(metrics)["reason"] or "not recorded")] += 1
-        cold = any(check.get("rest") for check in checks)
-        regime = rung["zero_temperature" if cold else "finite"]
-        regime["seeds"] += 1
-        met = met_from(checks, split_z)["rest" if cold else "gap"]
-        last = checks[-1].get("sweeps")
-        if met is not None:
-            regime["met"].append(float(met))
-            if last:
-                regime["share"].append(float(met) / float(last))
+        rung["ends"].update(ends_of([metrics]))
+        regime = rung["zero_temperature" if any(check.get("rest") for check in checks) else "finite"]
+        for start, settled in settled_from(checks).items():
+            regime["seeds"] += 1
+            if settled is not None:
+                regime["met"].append(float(settled))
+                last = max(check["sweeps"] for check in checks if (check.get("start") or "empty") == start)
+                regime["share"].append(float(settled) / float(last))
     out = []
     for n in sorted(rungs):
         rung = rungs[n]
@@ -73,8 +71,8 @@ def chains_meeting(measurements: list[dict], split_z: float = 3.0) -> dict:
                              "never": regime["seeds"] - len(regime["met"]),
                              "sweeps": _quartiles(regime["met"]), "share_of_the_run": _quartiles(regime["share"])}
         out.append(row)
-    return {"contract": CONTRACT, "split_z": split_z, "rungs": out,
-            "reading": ("finite: from how many sweeps every later check found the chains within their noise (split z at "
-                        "or under the limit); zero_temperature: from how many sweeps every later check found both "
-                        "chains at rest (they need not meet). never: seeds whose last check did not. share_of_the_run: "
-                        "those sweeps over the sweeps at the last check. readings: the meeting reading per seed.")}
+    return {"contract": CONTRACT, "rungs": out,
+            "reading": ("finite and zero_temperature: over the runs of one start, from how many sweeps every later check of "
+                        "the run passed. never: runs whose last check did not. share_of_the_run: those sweeps over the "
+                        "sweeps at the run's last check. ends: how each run ended. readings: whether the random start and "
+                        "the one from empty agree over the late half of their runs, a seed; asked of no run.")}

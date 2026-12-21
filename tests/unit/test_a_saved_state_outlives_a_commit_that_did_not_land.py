@@ -21,7 +21,7 @@ STATE = {"contract": RESUME_CONTRACT, "checkpoint": {"n": 64}, "multiplier": 2, 
          "history": [{"multiplier": 1}], "seconds_spent": 30.0, "attempts": 1}
 JOB = {"job_id": "a" * 64, "attempt_number": 1, "lease_generation": 7, "candidate_id": "candidate",
        "campaign_id": "campaign", "spec": {"candidate_spec": {}, "engine_version": "engine", "execution": {}},
-       "n": 8, "seed": 11}
+       "n": 8, "seed": 11, "start": "empty"}
 MANIFEST = {"artifact_manifest_contract": "simulation-artifact-manifest-v1", "raw_digest": "r" * 64, "raw_size": 10,
             "compact_digest": "c" * 64, "compact_size": 5, "checkpoint_digest": "k" * 64, "checkpoint_size": 7}
 
@@ -39,7 +39,7 @@ def test_the_child_keeps_its_state_after_it_publishes(tmp_path, monkeypatch):
     law = json.loads((ROOT / "graph_scale_dynamics/resources/configs/candidate_sparse_anchor.json").read_text())
     campaign = json.loads((ROOT / "tests/fixtures/campaign_5rung_sparse_survey.json").read_text())
     job_id = "f" * 64
-    job = {"job_id": job_id, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1,
+    job = {"job_id": job_id, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1, "start": "empty",
            "record_points": 30, "engine_version": child.ENGINE_VERSION, "publish_blob_root": str(tmp_path),
            "resume_root": str(tmp_path / "ram"), "disk_resume_root": str(tmp_path),
            "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),

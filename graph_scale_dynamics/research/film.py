@@ -82,7 +82,7 @@ class Chain:
     def __init__(self, spec: dict, n: int, seed: int, start: str, label: str | None, engine=None):
         from graph_scale_dynamics.engine import engine as default_engine
         self.run, self.spec, self.n, self.seed, self.start = (engine or default_engine).run_simulation, spec, int(n), int(seed), str(start)
-        self.given = {**starts_for(start, label, n, seed), **work_of(n)}
+        self.given = {**starts_for(start, label, n, seed), **work_of(n), "only": str(start)}
         self.checkpoint = None
 
     def to(self, sweeps: int) -> dict:

@@ -22,7 +22,7 @@ SAID = ("each class's central law of the last dex written is read for what the m
         "state; a few at a time, in the tier of the dex's laws read again; its runs are replays, read in the dex's "
         "central section and never as runs of the law")
 WAITS = "the law has not run at this size here yet"
-SHORT = "the law has run {have} of its {seeds} seeds at this size here"
+SHORT = "the law has run {have} of its {seeds} seeds of {start} at this size here"
 FAILED = "its replay failed for good: {error}"
 ENDED_SHORT = "its own push for the heal step ended ({rule}) with {have} of its {seeds} seeds here"
 NOT_HERE = "no campaign of this folder holds the law: it cannot be run here"
@@ -66,50 +66,52 @@ def centres(repo) -> list[dict]:
             for row in table.get("classes") or [] if row.get("centre")]
 
 
-def runs_of(repo, law: str, n: int, *, besides=()) -> list[dict]:
+def runs_of(repo, law: str, n: int, *, besides=()) -> dict[str, list[dict]]:
     from graph_scale_dynamics.db.decision_store import LONGER_CHAIN_STAGE
-    found: dict[int, dict] = {}
+    found: dict[tuple[str, int], dict] = {}
     for row in repo.conn.execute(
-            "SELECT job_id, campaign_id, seed, spec_json, result_artifact FROM jobs WHERE candidate_id=? AND n=? "
+            "SELECT job_id, campaign_id, start, seed, spec_json, result_artifact FROM jobs WHERE candidate_id=? AND n=? "
             "AND kind='simulate' "
             "AND status='done' AND result_artifact IS NOT NULL ORDER BY seed, "
             "CASE WHEN stage LIKE ? THEN 1 ELSE 0 END, updated_utc, job_id",
             (str(law), int(n), f"{LONGER_CHAIN_STAGE}_%")).fetchall():
-        if str(row["campaign_id"]) in set(besides) or int(row["seed"]) in found:
-            continue
-        found[int(row["seed"])] = dict(row)
-    return [found[seed] for seed in sorted(found)]
+        if str(row["campaign_id"]) not in set(besides):
+            found.setdefault((str(row["start"]), int(row["seed"])), dict(row))
+    out: dict[str, list[dict]] = {}
+    for start, _seed in sorted(found):
+        out.setdefault(start, []).append(found[start, _seed])
+    return out
 
 
-def asked(repo, camp: str | None) -> set[tuple[str, str, str, int, int]]:
+def asked(repo, camp: str | None) -> set[tuple[str, str, str, int, int, str]]:
     if camp is None:
         return set()
     out = set()
     for r in repo.conn.execute(
-            "SELECT candidate_id, n, seed, spec_json FROM jobs WHERE campaign_id=? AND kind='simulate' AND status IN "
+            "SELECT candidate_id, n, seed, start, spec_json FROM jobs WHERE campaign_id=? AND kind='simulate' AND status IN "
             "('queued','leased')", (str(camp),)).fetchall():
         try:
             mine = (json.loads(r["spec_json"] or "{}").get("execution") or {}).get(KEY) or {}
         except (TypeError, ValueError):
             mine = {}
         out.add((str(mine.get("requirement")), str(mine.get("version")), str(r["candidate_id"]), int(r["n"]),
-                 int(r["seed"])))
+                 int(r["seed"]), str(r["start"])))
     return out
 
 
-def failed(repo, camp: str | None) -> dict[tuple[str, str, str, int, int], str]:
+def failed(repo, camp: str | None) -> dict[tuple[str, str, str, int, int, str], str]:
     if camp is None:
         return {}
     out = {}
     for r in repo.conn.execute(
-            "SELECT candidate_id, n, seed, spec_json, error FROM jobs WHERE campaign_id=? AND kind='simulate' "
+            "SELECT candidate_id, n, seed, start, spec_json, error FROM jobs WHERE campaign_id=? AND kind='simulate' "
             "AND status='failed'", (str(camp),)).fetchall():
         try:
             mine = (json.loads(r["spec_json"] or "{}").get("execution") or {}).get(KEY) or {}
         except (TypeError, ValueError):
             mine = {}
         out[(str(mine.get("requirement")), str(mine.get("version")), str(r["candidate_id"]), int(r["n"]),
-             int(r["seed"]))] = str(r["error"] or "no error recorded")[:200]
+             int(r["seed"]), str(r["start"]))] = str(r["error"] or "no error recorded")[:200]
     return out
 
 
@@ -126,34 +128,28 @@ def owed(repo, store, laws: list[dict], needs: list[dict], camp: str | None
             held = store.held(need["name"], law["law"])
             found = CH.status_of(need, held)
             for size, cell in found["sizes"].items():
-                if cell["status"] == CH.HELD:
-                    continue
                 n = int(size)
-                have = set((held.get(version) or {}).get(n) or [])
+                have = (held.get(version) or {}).get(n) or {}
+                of = {"requirement": need["name"], "law": law["law"], "class": law.get("class"), "n": n}
                 runs = runs_of(repo, law["law"], n, besides=[camp] if camp else [])
-                if not runs:
-                    waits.append({"requirement": need["name"], "law": law["law"], "class": law.get("class"), "n": n,
-                                  "have": 0, "seeds": int(need["seeds"]), "why": WAITS})
-                    continue
-                if len(runs) < int(need["seeds"]):
-                    waits.append({"requirement": need["name"], "law": law["law"], "class": law.get("class"), "n": n,
-                                  "have": len(runs), "seeds": int(need["seeds"]),
-                                  "why": SHORT.format(have=len(runs), seeds=int(need["seeds"]))})
-                for run in runs[:need["seeds"]]:
-                    seed = int(run["seed"])
-                    if seed in have:
-                        continue
-                    key = (need["name"], need["version"], law["law"], n, seed)
-                    if key in given_up and key not in under_way:
-                        cannot.append({"requirement": need["name"], "law": law["law"], "class": law.get("class"),
-                                       "n": n, "seed": seed, "why": FAILED.format(error=given_up[key])})
-                        continue
-                    out.append({"requirement": need["name"], "version": need["version"], "law": law["law"],
-                                "class": law.get("class"), "number": law.get("number"), "n": n, "seed": seed,
-                                "from": run["job_id"], "spec_json": run["spec_json"], "artifact": run["result_artifact"],
-                                "under_way": (need["name"], need["version"], law["law"], n, seed) in under_way,
-                                "outdated": seed in set(cell.get("outdated") or [])})
-    out.sort(key=lambda one: (one["n"], one.get("number") if one.get("number") is not None else 10 ** 9, one["seed"]))
+                if not runs and cell["status"] != CH.HELD:
+                    waits.append(dict(of, have=0, seeds=int(need["seeds"]), why=WAITS))
+                for start, mine in runs.items():
+                    if len(mine) < int(need["seeds"]):
+                        waits.append(dict(of, start=start, have=len(mine), seeds=int(need["seeds"]),
+                                          why=SHORT.format(have=len(mine), seeds=int(need["seeds"]), start=start)))
+                    for run in mine[:need["seeds"]]:
+                        seed = int(run["seed"])
+                        if seed in (have.get(C.slug(start)) or ()):
+                            continue
+                        key = (need["name"], need["version"], law["law"], n, seed, start)
+                        if key in given_up and key not in under_way:
+                            cannot.append(dict(of, seed=seed, start=start, why=FAILED.format(error=given_up[key])))
+                            continue
+                        out.append(dict(of, version=need["version"], number=law.get("number"), seed=seed, start=start,
+                                        **{"from": run["job_id"]}, spec_json=run["spec_json"], artifact=run["result_artifact"],
+                                        under_way=key in under_way, outdated=seed in set(cell.get("outdated") or [])))
+    out.sort(key=lambda one: (one["n"], one.get("number") if one.get("number") is not None else 10 ** 9, one["seed"], one["start"]))
     return out, waits, cannot
 
 
@@ -252,11 +248,11 @@ def enqueue(repo, camp: str, one: dict, *, expect: dict | None = None) -> bool:
     stage = (f"{STAGE}_{C.slug(one['requirement'])}_{C.slug(one['version'])}_n{int(one['n'])}"
              + ("" if multiplier == 1 else f"_x{multiplier}"))
     job_id = make_job_id(camp, one["law"], JobKind.SIMULATE.value, stage, int(one["n"]), int(one["seed"]), 0,
-                         ENGINE_VERSION)
+                         ENGINE_VERSION, one["start"])
     spec = dict(source, execution=execution, engine_version=ENGINE_VERSION)
     return bool(repo.insert_job(job_id=job_id, campaign_id=camp, candidate_id=one["law"],
                                 kind=JobKind.SIMULATE.value, stage=stage, n=int(one["n"]), seed=int(one["seed"]),
-                                replicate=0, spec=spec, priority=int(one["n"]), requested_by=BY))
+                                start=str(one["start"]), replicate=0, spec=spec, priority=int(one["n"]), requested_by=BY))
 
 
 def said(repo) -> dict:
@@ -298,7 +294,7 @@ def tick(repo, blobs, *, now: float | None = None, force: bool = False) -> dict 
         camp = campaign(repo, state)
         for one in [one for one in found if not one["under_way"]][:room]:
             if enqueue(repo, str(camp), one, expect=expected(repo, blobs, one.get("artifact"))):
-                queued.append({key: one[key] for key in ("requirement", "law", "class", "n", "seed", "outdated")})
+                queued.append({key: one[key] for key in ("requirement", "law", "class", "n", "seed", "start", "outdated")})
         if made_campaign:
             focus.save(repo, state)
     summary = {"contract": CONTRACT, "said": SAID, "at": utc_now(), "campaign": str(camp) if camp else None,
@@ -340,6 +336,7 @@ def store_of(blob_root, job: dict) -> dict:
 
 def read(envelope: dict, job: dict, simulate, engine: str) -> dict:
     from graph_scale_dynamics.artifact_store import central_store as C
+    from graph_scale_dynamics.domain import chain_list as CL
     from graph_scale_dynamics.observability import central_held as CH
     began = time.monotonic()
     asked_for = (job.get("execution") or {}).get(KEY) or {}
@@ -354,7 +351,7 @@ def read(envelope: dict, job: dict, simulate, engine: str) -> dict:
                                             name=str(job.get("job_id")))
     store = C.CentralStore(job["central_store"]["root"])
     new = store.put(need["name"], need["version"], str(job["candidate_id"]), int(envelope["n"]), int(envelope["seed"]),
-                    records, job_id=str(job.get("job_id")), source=asked_for.get("from"), engine=engine,
+                    CL.lead(envelope), records, job_id=str(job.get("job_id")), source=asked_for.get("from"), engine=engine,
                     reproduced=(not apart) if expect else None, apart=apart, graphs=made,
                     asked_version=asked_for.get("version"),
                     build=(job.get("execution_provenance") or {}).get("build_number"))

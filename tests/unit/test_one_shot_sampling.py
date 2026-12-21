@@ -98,7 +98,7 @@ def test_ceiling_exit_classifies_from_the_last_checkpoint(law, policy):
     envelope = run_one_shot(law, 64, 1, one_shot=tight, initial_multiplier=1)
     assert envelope["rung_terminal"]["reason"] == "ceiling"
     assert envelope["rung_terminal"]["classification"] in {
-        eq.RELAXING_AT_CEILING, eq.INSUFFICIENT_EFFECTIVE_SAMPLES, eq.METASTABLE_OR_NONMIXING,
+        eq.RELAXING_AT_CEILING, eq.INSUFFICIENT_EFFECTIVE_SAMPLES,
         eq.FROZEN_OR_ABSORBING, eq.OPERATIONAL_UNRESOLVED,
     }
 

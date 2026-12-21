@@ -57,6 +57,7 @@ def _validate_edges(edges, n: int, path: str) -> set[tuple[int, int]]:
 
 def validate_raw_envelope(envelope: dict, *, expected_n: int | None = None,
                           expected_seed: int | None = None,
+                          expected_start: str | None = None,
                           expected_job_id: str | None = None,
                           expected_candidate_id: str | None = None,
                           edge_index=_validate_edges, on_chain_edges=None) -> dict:
@@ -112,9 +113,11 @@ def validate_raw_envelope(envelope: dict, *, expected_n: int | None = None,
     blocks = checkpoint.get("chains")
     _require(isinstance(blocks, list), "sampling_checkpoint.chains must be a list")
     names = [record.get("start") if isinstance(record, dict) else None for record in records]
-    _require(names[0] == CL.FROM_EMPTY, "the first chain is the chain from empty")
     _require(all(isinstance(name, str) and name for name in names) and len(set(names)) == len(names),
              "every chain is named by its start, once")
+    _require(names[0] == CL.lead(envelope), "the chain from empty is listed first where it ran")
+    if expected_start is not None:
+        _require(names == [expected_start], "envelope start does not match the producing job")
     block_names = [block.get("start") if isinstance(block, dict) else None for block in blocks]
     _require(all(isinstance(name, str) and name for name in block_names)
              and len(set(block_names)) == len(block_names), "every checkpoint block is named by its start, once")

@@ -141,15 +141,6 @@ def graph_number(repo, campaign_id: str, law: str) -> int | None:
     return None if row is None or row["g"] is None else int(row["g"])
 
 
-def _of_chosen_starts(repo, body: dict) -> bool:
-    from graph_scale_dynamics.operations import chosen_starts, push_ladder
-    state = load(repo) or {}
-    camp = ((state.get("campaigns") or {}).get(push_ladder.PUSH) or body.get("campaign")
-            or next(iter(own_campaigns(repo, str(state.get("study")))), None))
-    full = chosen_starts.names_of(((repo.campaign(str(camp)) if camp else None) or {}).get("spec"))
-    return chosen_starts.chosen_of(full, body.get("starts")) is not None
-
-
 def label(repo, campaign_id: str, law: str, known: dict | None = None) -> str:
     return LC.code(LC.study_of(repo, campaign_id, known), campaign_id, graph_number(repo, campaign_id, law), law)
 
@@ -1543,12 +1534,6 @@ def act(repo, body: dict, *, tree=None) -> dict:
     elif do == "push_past":
         from graph_scale_dynamics.operations import push
         return {"ok": True, "did": do, **push.past(repo, str(body.get("law") or ""), campaign=body.get("campaign") or None)}
-    elif do in ("more_seeds", "push_to") and body.get("starts") is not None and _of_chosen_starts(repo, body):
-        from graph_scale_dynamics.operations import chosen_starts
-        asked = body.get("count")
-        return {"ok": True, "did": "chosen_starts", **chosen_starts.press(
-            repo, str(body.get("law") or ""), int(body.get("n") or 0), body.get("starts"),
-            campaign=body.get("campaign") or None, count=asked)}
     elif do == "push_to":
         from graph_scale_dynamics.operations import push
         return {"ok": True, "did": do, **push.to(repo, str(body.get("law") or ""), int(body.get("n") or 0),
@@ -1557,12 +1542,9 @@ def act(repo, body: dict, *, tree=None) -> dict:
                                                  confirmed=body.get("confirmed") is True)}
     elif do == "more_seeds":
         from graph_scale_dynamics.operations import push
-        asked = body.get("count")
-        if asked is not None and (isinstance(asked, bool) or not isinstance(asked, int)):
-            raise ValueError("count is a whole number of seeds")
-        return {"ok": True, "did": do, **push.more_seeds(repo, str(body.get("law") or ""), int(body.get("n") or 0),
-                                                         campaign=body.get("campaign") or None, count=asked,
-                                                         may_pause=body.get("may_pause") is True)}
+        return {"ok": True, "did": do, **push.more_seeds(
+            repo, str(body.get("law") or ""), int(body.get("n") or 0), campaign=body.get("campaign") or None,
+            count=body.get("count"), may_pause=body.get("may_pause") is True, starts=body.get("starts"))}
     elif do == "film":
         from graph_scale_dynamics.operations import films
         return {"ok": True, "did": do, **films.pressed(repo, body)}

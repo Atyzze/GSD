@@ -79,14 +79,19 @@ def alike(repo, campaign_id: str) -> list[str]:
     return out
 
 
-def rows_of(repo, campaign_id: str, law: str) -> list[dict]:
+def runs_of(repo, campaign_id: str, law: str) -> list[dict]:
     from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
-    own = repo.measurements(str(law), ANALYSIS_VERSION, str(campaign_id))
+    own = repo.runs(str(law), ANALYSIS_VERSION, str(campaign_id))
     pairs = {(int(row["n"]), int(row["seed"])) for row in own}
     elsewhere = [row for other in alike(repo, campaign_id) if other != str(campaign_id)
-                 for row in repo.measurements(str(law), ANALYSIS_VERSION, other)
+                 for row in repo.runs(str(law), ANALYSIS_VERSION, other)
                  if (int(row["n"]), int(row["seed"])) in pairs]
     return elsewhere + list(own)
+
+
+def rows_of(repo, campaign_id: str, law: str) -> list[dict]:
+    from graph_scale_dynamics.observability.seed_of_starts import joined
+    return joined(runs_of(repo, campaign_id, law))
 
 
 def at_own_pairs(rows, campaign_id: str) -> list[dict]:
@@ -434,16 +439,15 @@ def longer_first(repo, state: dict, held: dict, campaign: str, law: str, n: int,
     taken = held.setdefault(LONGER, {})
     if str(law) in taken or zone_search.run_whole(repo, campaign, law, n) is None:
         return False
-    own = [dict(row, law=row["candidate_id"]) for row in at_own_pairs(
+    own = [dict(row, law=row["candidate_id"], chain=row["start"]) for row in at_own_pairs(
         [row for other in alike(repo, str(campaign)) for row in rows.chain_runs(repo, law=str(law), campaign=other,
                                                                                 n=int(n))], str(campaign))]
     owed = dex_check.longer_owed(recorded_chains(state, root, law), own, [str(law)], int(n)).get(str(law), {})
     wanted = owed.get(int(n))
     if not wanted:
         return False
-    made = dex_check.buy_longer(repo, str(campaign), str(law), int(n), wanted["sweeps"], wanted["seeds"],
-                                by="the second size")
-    taken[str(law)] = dict(wanted, n=int(n), jobs=made, at=utc_now())
+    made = dex_check.buy_longer(repo, str(campaign), str(law), int(n), wanted, by="the second size")
+    taken[str(law)] = {"starts": wanted, "n": int(n), "jobs": made, "at": utc_now()}
     if made:
         held["bought"][str(law)] = utc_now()
     return bool(made)
@@ -1022,7 +1026,7 @@ def sync(repo, state: dict | None) -> dict | None:
     check = (state or {}).get(dex_check.STATE) or {}
     groups = (state or {}).get(STATE) or {}
     home = study_seed.campaign_of(state)
-    sizes, level, seeds = dex_check.level_of((repo.campaign(str(home)) or {}).get("spec")) if home else ([], 0, 3)
+    sizes, level, seeds = dex_check.counted_of((repo.campaign(str(home)) or {}).get("spec")) if home else ([], 0, 3)
     gone = study_seed.let_go(state)
     held = [law for law in dex_check.laws_held(repo, home) if law not in gone]
     judged, again = check.get("laws") or {}, register.to_read_again(state)

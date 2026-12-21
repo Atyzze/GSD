@@ -1260,8 +1260,8 @@ check('575: the GRAPHS tile and the core-hours add up every campaign of the fold
   if (getElementById('gsdGraphsDetail').textContent !== '656/h over the last hour') {
     throw new Error(`the rate is not every campaign's last hour: ${getElementById('gsdGraphsDetail').textContent}`);
   }
-  for (const line of ['C1: 17,496 graphs from 17,496 simulations created, 14,809 finished, 653 in the last hour',
-                      'C4: 108 graphs from 108 simulations created, 108 finished',
+  for (const line of ['C1: 17,496 simulations created, 14,809 finished, 653 in the last hour',
+                      'C4: 108 simulations created, 108 finished',
                       'the 4 campaigns of this folder']) {
     if (!graphs.title.includes(line)) throw new Error(`the tooltip does not say "${line}": ${graphs.title}`);
   }
@@ -1280,22 +1280,22 @@ check('575: the GRAPHS tile and the core-hours add up every campaign of the fold
   if (graphs.textContent !== '5,487') throw new Error(`a payload with no list lost its own count: ${graphs.textContent}`);
 });
 
-check('729: the GRAPHS tile counts the graphs grown, five a simulation of five chains, over every campaign', () => {
+check('729: the GRAPHS tile counts every campaign\u2019s simulations, each the graph of one start', () => {
   const campaigns = [
-    { campaign_id: '1', runtime_counts: { graph_jobs_created: 1000, graphs_grown: 5000, completed_graph_realizations: 900,
-      graphs_finished_last_hour: 10, graphs_grown_last_hour: 50 } },
-    { campaign_id: '6', runtime_counts: { graph_jobs_created: 40, graphs_grown: 80, completed_graph_realizations: 40,
-      graphs_finished_last_hour: 2, graphs_grown_last_hour: 4 } },
+    { campaign_id: '1', runtime_counts: { graph_jobs_created: 1000, completed_graph_realizations: 900,
+      graphs_finished_last_hour: 10 } },
+    { campaign_id: '6', runtime_counts: { graph_jobs_created: 40, completed_graph_realizations: 40,
+      graphs_finished_last_hour: 2 } },
   ];
   sandbox.GSD_SYSTEM.updateHeader({ campaign_id: '1', campaigns, runtime_counts: campaigns[0].runtime_counts,
     system_resources: { memory_bandwidth: {} }, compute_utilization: {} }, 20);
   const graphs = getElementById('gsdGraphs');
-  if (graphs.textContent !== (5080).toLocaleString()) throw new Error(`the tile is not the graphs grown: ${graphs.textContent}`);
-  if (getElementById('gsdGraphsDetail').textContent !== '54/h over the last hour') {
+  if (graphs.textContent !== (1040).toLocaleString()) throw new Error(`the tile is not every campaign's simulations: ${graphs.textContent}`);
+  if (getElementById('gsdGraphsDetail').textContent !== '12/h over the last hour') {
     throw new Error(`the rate is not graphs grown an hour: ${getElementById('gsdGraphsDetail').textContent}`);
   }
-  for (const line of ['5,080 graphs grown in the 2 campaigns of this folder', '1,040 simulations created',
-                      'C6: 80 graphs from 40 simulations created']) {
+  for (const line of ['1,040 simulations created in the 2 campaigns of this folder, 940 of them finished, 12 in the last hour',
+                      'C6: 40 simulations created, 40 finished']) {
     if (!graphs.title.includes(line)) throw new Error(`the tooltip does not say "${line}": ${graphs.title}`);
   }
 });
@@ -2071,10 +2071,10 @@ check('a click on a box’s title folds it, the fold survives a poll and a reloa
 check('a rung whose runs are all under way shows the memory held so far and its time, marked +, and no graph before a seed finishes (893, 908)', () => {
   const G = 2 ** 30;
   sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
-    { n: 65536, running: 0, queued: 0, graphs: 3, chains: 24, chains_per_seed: 8, completed: 3, peak_bytes_min: 1.0 * G,
+    { n: 65536, running: 0, queued: 0, graphs: 24, starts_per_law: 8, completed: 24, peak_bytes_min: 1.0 * G,
       peak_bytes_median: 1.0 * G, peak_bytes_p95: 1.1 * G, peak_bytes_max: 1.1 * G, median_seconds: 1500, max_seconds: 1800,
       simulation_seconds_total: 4500, rung_seconds_total: 4500 },
-    { n: 262144, running: 3, running_laws: 1, queued: 0, graphs: 0, chains_per_seed: 8, running_graphs: 24,
+    { n: 262144, running: 3, running_laws: 1, queued: 0, graphs: 0, starts_per_law: 8, running_graphs: 24,
       running_peak_bytes: 3.4 * G, running_memory_bytes: 9.9 * G, max_seconds: 4800, max_unfinished: true,
       longest_unfinished_seconds: 4800, running_seconds: 14400, simulation_seconds_total: 0, rung_seconds_total: 0 }] };
   sandbox.GSD_APP.rungLadderRow();
@@ -2090,8 +2090,8 @@ check('a rung whose runs are all under way shows the memory held so far and its 
 
 check('a size whose seeds are bought and not grown shows none grown, and nothing for those under way (898, 908)', () => {
   sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
-    { n: 262144, running: 0, queued: 0, graphs: 22, completed: 22, chains: 176, chains_per_seed: 8 },
-    { n: 1048576, running: 3, running_laws: 1, queued: 5, graphs: 8, completed: 0, chains: 64, chains_per_seed: 8,
+    { n: 262144, running: 0, queued: 0, graphs: 176, completed: 176, starts_per_law: 8 },
+    { n: 1048576, running: 3, running_laws: 1, queued: 5, graphs: 64, completed: 0, starts_per_law: 8,
       running_graphs: 24, max_unfinished: true, longest_unfinished_seconds: 12780 }] };
   sandbox.GSD_APP.rungLadderRow();
   const html = getElementById('rungLadder').innerHTML;
@@ -2138,7 +2138,7 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
       memory_timed_attempts: 915,
       simulation_seconds_total: 38610.0, rung_seconds_total: 44490.0, running_seconds: 9000.0,
       compute_share: 0.62 },
-    { n: 262144, running: 0, queued: 0, measured: 0, chains_per_seed: 8, seeds_per_law: 3 },
+    { n: 262144, running: 0, queued: 0, measured: 0, starts_per_law: 8, seeds_per_law: 3 },
   ] };
   sandbox.GSD_APP.rungLadderRow();
   const html = getElementById('rungLadder').innerHTML;
@@ -2321,14 +2321,14 @@ check('the ladder panel answers how many graphs are in each bracket', () => {
 
 check('919: the ladder\u2019s work is one column of five numbers, 5% / median / 95% / most / limit, in one unit', () => {
   sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
-    { n: 4096, laws: 9, graphs: 216, completed: 216, chains_per_seed: 8, seeds_per_law: 3, median_seconds: 25.0, max_seconds: 153.0,
+    { n: 4096, laws: 9, graphs: 216, completed: 216, starts_per_law: 8, seeds_per_law: 3, median_seconds: 25.0, max_seconds: 153.0,
       work_budget: 1600000000000, work_units_p05: 110000000000, work_units_median: 396000000000, work_units_p95: 1210000000000,
       work_units_most: 1580000000000, work_seeds_read: 27 },
-    { n: 16384, laws: 3, graphs: 72, completed: 72, chains_per_seed: 8, seeds_per_law: 3, median_seconds: 110.0, max_seconds: 660.0,
+    { n: 16384, laws: 3, graphs: 72, completed: 72, starts_per_law: 8, seeds_per_law: 3, median_seconds: 110.0, max_seconds: 660.0,
       work_budget: 8000000000000, work_units_p05: 700000000000, work_units_median: 2500000000000, work_units_p95: 8000000000000,
       work_units_most: 8000000000000, work_seeds_read: 9, budget_ended_seeds: 2,
       work_by_budget: { 8000000000000: 7, 20000000000000: 2 } },
-    { n: 65536, laws: 1, graphs: 24, completed: 24, chains_per_seed: 8, seeds_per_law: 3, median_seconds: 900.0, max_seconds: 1200.0,
+    { n: 65536, laws: 1, graphs: 24, completed: 24, starts_per_law: 8, seeds_per_law: 3, median_seconds: 900.0, max_seconds: 1200.0,
       work_budget: 24000000000000, work_units_p05: 3000000000000, work_units_median: 6000000000000, work_units_p95: 9000000000000,
       work_units_most: 30000000000000, work_seeds_read: 3, work_past_own: 1, work_first_past_own: 1 },
   ] };
@@ -2349,7 +2349,7 @@ check('919: the ladder\u2019s work is one column of five numbers, 5% / median / 
 check('the ladder closes: stopped total, done on the laws number, the budget and the four probes summed (2026-11-14)', () => {
   if (!getElementById('rungLadder')) throw new Error('no ladder element');
   sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
-    { n: 16384, laws: 155, graphs: 465, completed: 465, chains_per_seed: 8, seeds_per_law: 3, left: 97, stopped: 97,
+    { n: 16384, laws: 155, graphs: 465, completed: 465, starts_per_law: 8, seeds_per_law: 3, left: 97, stopped: 97,
       stopped_by_rule: { empty: 18, too_dense: 10, disconnected: 9, over_budget: 8, starts_alike: 52 },
       parked_by_rule: { starts_alike: 52 }, done: 0, done_by_rule: {}, still_here: 0,
       median_seconds: 115.0, p05_seconds: 5.0, p95_seconds: 1200.0, max_seconds: 4804.0, work_budget: 7500000000000,
@@ -2360,7 +2360,7 @@ check('the ladder closes: stopped total, done on the laws number, the budget and
       probe_seconds_total: 1560.0, simulation_seconds_total: 118000.0, rung_seconds_total: 119560.0,
       reserved_bytes_median: 1289093530, fallback_reservation_bytes: 1289093530, peak_bytes_median: 83886080,
       reserved_over_observed: 15.37, compute_share: 0.45 },
-    { n: 65536, laws: 58, graphs: 174, completed: 174, chains_per_seed: 8, left: 58, stopped: 18,
+    { n: 65536, laws: 58, graphs: 174, completed: 174, starts_per_law: 8, left: 58, stopped: 18,
       stopped_by_rule: { empty: 13, disconnected: 5 }, done: 40, done_by_rule: { ladder_complete: 40 },
       still_here: 0, work_budget: 90000000000000, budget_seconds: 14400.0, max_seconds: 7686.0,
       probe_seconds_total: 13740.0, simulation_seconds_total: 146833.0, rung_seconds_total: 160573.0,
@@ -2406,13 +2406,13 @@ check('a probe cell is the median over the seeds the probe ran on, milliseconds 
     [`${p}_median_seconds`]: all, [`${p}_ran`]: ran, [`${p}_timed`]: timed, [`${p}_ran_median_seconds`]: own })));
   sandbox.GSD_APP.landscapePayload = null;
   sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
-    Object.assign({ n: 64, laws: 2500, graphs: 60000, chains_per_seed: 8, seeds_per_law: 3, probe_timed_measurements: 2643 },
+    Object.assign({ n: 64, laws: 2500, graphs: 60000, starts_per_law: 8, seeds_per_law: 3, probe_timed_measurements: 2643 },
       probes({ d_s: [0.677, 2643, 2643, 0.677], d_V: [0.022, 2643, 2643, 0.022], d_B: [0, 0, 2643, null],
                d_w: [0.219, 2643, 2643, 0.22] })),
-    Object.assign({ n: 256, laws: 2500, graphs: 60000, chains_per_seed: 8, seeds_per_law: 3, probe_timed_measurements: 2475 },
+    Object.assign({ n: 256, laws: 2500, graphs: 60000, starts_per_law: 8, seeds_per_law: 3, probe_timed_measurements: 2475 },
       probes({ d_s: [1.007, 2475, 2475, 1.007], d_V: [0.115, 2450, 2475, 0.116], d_B: [0, 3, 2475, 0.0004],
                d_w: [0.441, 2376, 2475, 0.444] })),
-    Object.assign({ n: 65536, laws: 66, graphs: 1584, chains_per_seed: 8, seeds_per_law: 3, probe_timed_measurements: 180 },
+    Object.assign({ n: 65536, laws: 66, graphs: 1584, starts_per_law: 8, seeds_per_law: 3, probe_timed_measurements: 180 },
       probes({ d_s: [77.953, 180, 180, 77.953], d_V: [13.489, 180, 180, 13.489], d_B: [0, 87, 180, 10.946],
                d_w: [28.978, 180, 180, 28.978] }))] };
   sandbox.GSD_APP.rungLadderRow();
@@ -2456,11 +2456,11 @@ check('a probe cell is the median over the seeds the probe ran on, milliseconds 
 check('908: a probe under a millisecond reads in microseconds, and the peak memory of probing one seed sits under sum', () => {
   const G = 2 ** 30;
   sandbox.GSD_APP.overviewPayload = { active: [], rung_distribution: [
-    { n: 64, laws: 10, graphs: 240, chains_per_seed: 8, seeds_per_law: 3, probe_timed_measurements: 30,
+    { n: 64, laws: 10, graphs: 240, starts_per_law: 8, seeds_per_law: 3, probe_timed_measurements: 30,
       d_s_median_seconds: 0.3, d_V_median_seconds: 0.017, d_B_median_seconds: 0.000042, d_B_ran: 30, d_B_timed: 30,
       d_B_ran_median_seconds: 0.000042, d_w_median_seconds: 0.2,
       probe_peak_bytes_median: 1.2 * G, probe_peak_bytes_max: 1.5 * G, probe_peaks: 30 },
-    { n: 256, laws: 10, graphs: 240, chains_per_seed: 8, seeds_per_law: 3, probe_timed_measurements: 30,
+    { n: 256, laws: 10, graphs: 240, starts_per_law: 8, seeds_per_law: 3, probe_timed_measurements: 30,
       d_s_median_seconds: 0.9, d_V_median_seconds: 0.1, d_B_median_seconds: 0.0, d_w_median_seconds: 0.4 }] };
   sandbox.GSD_APP.rungLadderRow();
   const html = getElementById('rungLadder').innerHTML;
@@ -2523,10 +2523,10 @@ check('a law of every batch together is never named Cstudy (674), and a law of a
 
 check('the fleet ladder\u2019s header says a law\u2019s graphs in whole numbers, a range where the merged campaigns differ (871)', () => {
   const app = sandbox.GSD_APP;
-  const one = app.ladderPerLaw([{ n: 64, chains_per_seed: 8, seeds_per_law: 3 }]);
+  const one = app.ladderPerLaw([{ n: 64, starts_per_law: 8, seeds_per_law: 3 }]);
   if (one !== ' \u00b7 a law at a size = 3 seeds \u00d7 8 starts = 24 graphs') throw new Error(one);
-  const merged = app.ladderPerLaw([{ n: 64, chains_per_seed: 8, seeds_per_law: 3.0049875311720697, seeds_per_law_most: 9 },
-                                   { n: 4096, chains_per_seed: 8, chains_per_seed_most: 8, seeds_per_law: 3, seeds_per_law_most: 3 }]);
+  const merged = app.ladderPerLaw([{ n: 64, starts_per_law: 8, seeds_per_law: 3.0049875311720697, seeds_per_law_most: 9 },
+                                   { n: 4096, starts_per_law: 8, starts_per_law_most: 8, seeds_per_law: 3, seeds_per_law_most: 3 }]);
   if (merged !== ' \u00b7 a law at a size = 3 to 9 seeds \u00d7 8 starts = 24 to 72 graphs') throw new Error(merged);
   if (/\.\d/.test(merged)) throw new Error('a mean was shown unrounded');
   if (app.ladderPerLaw([{ n: 64 }]) !== '') throw new Error('a ladder without seeds says a law\u2019s graphs');
@@ -3758,7 +3758,7 @@ check('the study now is one bar: the laws drawn blind against the laws the map c
   sandbox.GSD_APP.campaign = 'study';
   const row = (id, extra) => ({ campaign_id: id, quadrant: `quadrant ${id}`, state: 'active', slots_held: 0,
     analyses_running: 0, work_queued: 0, graphs_total: 100, graphs_created: 100, laws_total: 10, law_budget: null,
-    chains_per_seed: 1, ...extra });
+    ...extra });
   const batch = (id, extra) => row(id, { design_kind: 'blind', group: 'A', study_batch: true,
     law_budget: { law_budget: 1000, laws_held: 600 }, high_score: { score: 19, scoring: 2 }, ...extra });
   sandbox.GSD_APP.renderStudyNow({ campaigns: [
@@ -3897,7 +3897,7 @@ check('483: NOW RESEARCHING draws one column per thing, and the three grids line
       running: [{ n: 4096, seed: 2, sealed: false, owner: 'executor-1', stage: 'rung_n4096',
                   started_utc: '2026-09-18T23:00:00Z', since_s: 45, budget_seconds: 60, budget_units: 375000000000,
                   eta: { progress: { median_seconds: 3.5 }, extrapolation: {} } }],
-      probing: [{ n: 65536, seed: 1, since_s: 30 }, { n: 65536, seed: 2, since_s: 10 }] }] });
+      probing: [{ n: 65536, start: 'given', seed: 1, since_s: 30 }, { n: 65536, start: 'tesseract', seed: 2, since_s: 10 }] }] });
   const law = liveLaw('b'.repeat(64));
   if (!law) throw new Error(`no law row was drawn: ${root.innerHTML}`);
   if (law.children.length !== 5) {
@@ -3918,9 +3918,9 @@ check('483: NOW RESEARCHING draws one column per thing, and the three grids line
   if (probeTwo.children[0].innerHTML !== '') throw new Error(`a second lease of the same rung right below the first does not leave its rung blank: ${probeTwo.children[0].innerHTML}`);
   if (!/probing/.test(probe.children[1].innerHTML)) throw new Error(`the phase cell has no verb: ${probe.children[1].innerHTML}`);
   if (!/evolving/.test(chain.children[1].innerHTML)) throw new Error(`the chain's phase cell has no verb: ${chain.children[1].innerHTML}`);
-  if (!/>1</.test(serialize(probe.children[2]))) throw new Error(`the probe has no seed: ${serialize(probe.children[2])}`);
-  if (!/>2</.test(serialize(probeTwo.children[2]))) throw new Error(`the second probe has no seed: ${serialize(probeTwo.children[2])}`);
-  if (!/>2</.test(serialize(chain.children[2]))) throw new Error(`the chain has no seed cell: ${serialize(chain.children[2])}`);
+  if (!/>random<\/b> 1</.test(serialize(probe.children[2]))) throw new Error(`the probe does not name its start and seed: ${serialize(probe.children[2])}`);
+  if (!/>4D<\/b> 2</.test(serialize(probeTwo.children[2]))) throw new Error(`the second probe has no seed: ${serialize(probeTwo.children[2])}`);
+  if (!/> 2</.test(serialize(chain.children[2]))) throw new Error(`the chain has no seed cell: ${serialize(chain.children[2])}`);
   if (!/live-clock/.test(chain.children[3].innerHTML)) throw new Error(`elapsed is not a live clock: ${chain.children[3].innerHTML}`);
   if (!/lease-bar/.test(chain.children[4].innerHTML)) throw new Error(`the bar is not in its own cell: ${chain.children[4].innerHTML}`);
   const drawnText = (cell) => cell.innerHTML.replace(/<[^>]*>/g, '');
@@ -3951,7 +3951,7 @@ check('483: NOW RESEARCHING draws one column per thing, and the three grids line
 
 check('954: NOW RESEARCHING puts the law running longest first and the one running shortest last, whatever order the fleet lists them in', () => {
   const id = (c) => c.repeat(64);
-  const lease = (n, seed, since) => ({ n, seed, sealed: false, owner: `executor-${seed}`, stage: `rung_n${n}`, since_s: since,
+  const lease = (n, seed, since) => ({ n, start: 'square', seed, sealed: false, owner: `executor-${seed}`, stage: `rung_n${n}`, since_s: since,
                                        budget_seconds: 60, budget_units: 1000, eta: { progress: { median_seconds: 20 }, extrapolation: {} } });
   const payload = (order) => ({ paused: false, compute_utilization: {}, rung_distribution: [],
     active: order.map(([c, rows]) => ({ candidate_id: id(c), ensemble_code: c.toUpperCase(), compute_seconds: 10, rungs: [], running: rows, probing: [] })) });
@@ -3961,7 +3961,7 @@ check('954: NOW RESEARCHING puts the law running longest first and the one runni
     .find((c) => /live-body/.test(c.className)).children.map((c) => c.dataset.law).filter((c) => ['p', 'q', 'r', 's'].map(id).includes(c)).map((c) => c[0]);
   if (shown().join('') !== 'rqps') throw new Error(`the laws are not longest first: ${shown().join('')}`);
   const seeds = liveLeases(id('q')).children.map((c) => serialize(c.children[2]).replace(/<[^>]*>/g, ''));
-  if (seeds.join(',') !== '1,0') throw new Error(`a law's seeds are not longest first: ${seeds.join(',')}`);
+  if (seeds.join(',') !== 'square 1,square 0') throw new Error(`a law's seeds are not longest first: ${seeds.join(',')}`);
   sandbox.GSD_APP.renderLive(payload([['s', [lease(64, 1, 4.8)]], ['r', [lease(65536, 0, 645.8)]], ['p', [lease(256, 0, 7.8)]],
                                       ['q', [lease(4096, 0, 41.8), lease(4096, 1, 42.8)]]]));
   if (shown().join('') !== 'rqps') throw new Error(`the next poll, listed in another order, moved the laws: ${shown().join('')}`);
@@ -4802,10 +4802,10 @@ check('the Map page shows the work law by law, each with its progress, and why a
   const map = sandbox.GSD_MAP;
   const laws = [{ role: 'Dex laws', part: 'a Dex law, read again here', campaign: '15', law: '56'.repeat(32), label: 'S178-C15-G3',
                   sizes: [64, 256, 1024, 4096], seeds: 3, planned: 12, done: 3, running: 2, queued: 1,
-                  now: [{ n: 256, seeds: [0, 1] }], seconds: 40, started_utc: '2026-11-27T00:29:20Z', progress: 0.3 }];
+                  now: [{ n: 256, runs: [['empty', 0], ['given', 1]] }], seconds: 40, started_utc: '2026-11-27T00:29:20Z', progress: 0.3 }];
   map.render(Object.assign({}, FOCUS_PAGE, { zone_now: Object.assign({}, ZONE_NOW, { laws }) }));
   const working = getElementById('mapWorking').innerHTML;
-  for (const want of ['map-working-laws', '>its runs</th>', 'S178-C15-G3', '3 of 12', '(1 queued)', 'N=256, seeds 0, 1', 'map-law-bar',
+  for (const want of ['map-working-laws', '>its runs</th>', 'S178-C15-G3', '3 of 12', '(1 queued)', 'N=256: empty 0, random 1', 'map-law-bar',
                       'width:25.0%', 'width:5.0%', '30%', 'each run under way (3)', 'map-run-bar']) {
     if (!working.includes(want)) throw new Error(`Working now by law lacks "${want}": ${working.slice(0, 700)}`);
   }
@@ -5120,7 +5120,7 @@ check('919: a term named by its number, and a class\u2019s term sets, carry the 
                  { op: 'triangle_count', params: {}, coeff: { c0: 0.581087 } }];
   const row = (label, part) => ({ role: 'zone', part, terms, campaign: '10', law: label.padEnd(64, '0'), label, home: '10',
                                   sizes: [64, 256, 1024, 4096], seeds: 3, planned: 12, done: 3, running: 1, queued: 0,
-                                  now: [{ n: 4096, seeds: [0] }], seconds: 12, started_utc: '2026-12-01T16:29:20Z', progress: 0.3 });
+                                  now: [{ n: 4096, runs: [['bcc', 0]] }], seconds: 12, started_utc: '2026-12-01T16:29:20Z', progress: 0.3 });
   const laws = [row('S183-C10-G2008', 'a step, term 2 c0 up 120%, read to N=4,096'), row('S183-C10-G2925', 'degree_anchor k=20 off, read to N=4,096'),
                 Object.assign(row('S183-C10-G591', 'the centre, read where its steps are, to N=4,096'), { terms: [] })];
   const running = laws.map((r) => Object.assign({}, r, { n: 4096, seed: 0 }));
@@ -5291,9 +5291,9 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
     if (!getElementById('mapSync').innerHTML.includes(want)) throw new Error(`913: the sync lacks "${want}"`);
   }
   const laws = [{ role: 'Dex laws', part: 'a Dex law, read again here', campaign: '8', law: '56'.repeat(32), label: 'S180-C8-G3', sizes: [64, 4096], seeds: 3, planned: 6,
-                  done: 3, running: 2, queued: 1, now: [{ n: 4096, seeds: [0, 1] }], seconds: 40, started_utc: '2026-11-27T00:29:20Z', progress: 0.5 },
+                  done: 3, running: 2, queued: 1, now: [{ n: 4096, runs: [['empty', 0], ['empty', 1]] }], seconds: 40, started_utc: '2026-11-27T00:29:20Z', progress: 0.5 },
                 { role: 'blind', part: 'the blind draw', campaign: '1', law: '57'.repeat(32), label: 'S180-C1-G9', sizes: [64], seeds: 3, planned: 3, done: 0, running: 1,
-                  queued: 0, now: [{ n: 64, seeds: [0] }], seconds: 4, started_utc: '2026-11-27T00:29:50Z', progress: 0.1 }];
+                  queued: 0, now: [{ n: 64, runs: [['empty', 0]] }], seconds: 4, started_utc: '2026-11-27T00:29:50Z', progress: 0.1 }];
   map.render(Object.assign({}, FOCUS_PAGE, { zone_now: Object.assign({}, ZONE_NOW, { laws }) }));
   const working = getElementById('mapWorking').innerHTML;
   for (const want of ['dex-working-sides', '<b>2</b> confirming what the dex brought', '<b>1</b> scouting: new laws and new zones', 'dex-side-row dex-side-confirming',

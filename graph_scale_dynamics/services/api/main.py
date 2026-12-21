@@ -1054,7 +1054,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                     for job in candidate_jobs:
                         execution_history.append({
                             key: job.get(key) for key in (
-                                "job_id", "campaign_id", "candidate_id", "kind", "stage", "n", "seed",
+                                "job_id", "campaign_id", "candidate_id", "kind", "stage", "n", "start", "seed",
                                 "replicate", "priority", "sealed", "requested_by", "status", "attempts",
                                 "created_utc", "updated_utc", "result_artifact", "error"
                             )
@@ -1062,7 +1062,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                     state_history = repo.candidate_state_history(campaign_id, candidate_id)
                     attempt_history = [dict(row) for row in repo.conn.execute(
                         "SELECT a.attempt_id,a.job_id,a.number,a.worker,a.started_utc,a.finished_utc,"
-                        "a.exit_code,a.peak_rss_bytes,a.wall_seconds,a.error,a.resource_json,j.n,j.seed,j.stage "
+                        "a.exit_code,a.peak_rss_bytes,a.wall_seconds,a.error,a.resource_json,j.n,j.start,j.seed,j.stage "
                         "FROM attempts a JOIN jobs j ON j.job_id=a.job_id "
                         "WHERE j.campaign_id=? AND j.candidate_id=? ORDER BY a.started_utc,a.attempt_id",
                         (campaign_id, candidate_id),
@@ -1073,7 +1073,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                     active_simulation = [row for row in execution_history
                                          if str(row.get("status")) in {"queued", "leased"}]
                     active_analysis = [dict(row) for row in repo.conn.execute(
-                        "SELECT input_artifact,n,seed,status,lease_owner,priority,producer_job,"
+                        "SELECT input_artifact,n,start,seed,status,lease_owner,priority,producer_job,"
                         "created_utc,updated_utc FROM analysis_queue WHERE campaign_id=? "
                         "AND candidate_id=? AND analysis_version=? AND status IN ('queued','leased') "
                         "ORDER BY priority,created_utc,input_artifact",
@@ -1150,6 +1150,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                         "proposal_assessments": [public_row(row, "assessment_json")
                                                  for row in repo.proposal_assessments(campaign_id, candidate_id)],
                         "measurements": [{"n": m["n"],
+                                          "start": m["start"],
                                           "seed": m["seed"],
                                           "sealed": False,
                                           "input_artifact": m["input_artifact"],

@@ -26,6 +26,10 @@ def _state_in(repo, camp: str, law: str) -> str:
                                  (camp, law)).fetchone()["state"])
 
 
+def _only_empty(repo, camp: str) -> None:
+    repo.conn.execute("UPDATE jobs SET status='cancelled' WHERE campaign_id=? AND status='queued' AND start<>'empty'", (camp,))
+
+
 def test_a_law_whose_push_ended_and_is_pushed_again_has_its_new_seeds_taken(folder):
     from graph_scale_dynamics.operations import push, push_ladder
     from graph_scale_dynamics.services.api import focus_route
@@ -44,7 +48,7 @@ def test_a_law_whose_push_ended_and_is_pushed_again_has_its_new_seeds_taken(fold
     assert _state_in(repo, camp, laws["pushed"]) == "EXTENDING", "pushed again, its ladder in the push's campaign reopens"
     queued = repo.conn.execute("SELECT job_id FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=65536 "
                                "AND status='queued'", (camp, laws["pushed"])).fetchall()
-    assert len(queued) == 3, "three seeds of the next size"
+    assert len(queued) == 24, "three seeds of the next size from each of the eight starts"
     taken = W.claim_simulation_for_owner(repo, "executor-0-1")
     assert taken is not None and taken["campaign_id"] == camp and int(taken["n"]) == 65536, (
         "192's S192-C4-G7027 stood 9 h 12 min with three such seeds queued and none taken: the law was done there")
@@ -96,7 +100,7 @@ def test_a_law_the_operator_pushed_makes_room_within_seconds_and_a_scout_s_push_
     push_ladder.tick(repo, force=True)
     camp = str(focus.load(repo)["campaigns"][push_ladder.PUSH])
     mode = modes.here(repo)
-    assert mode["pressed"]["law"] == laws["pushed"] and mode["pressed"]["at_once"] == 3
+    assert mode["pressed"]["law"] == laws["pushed"] and mode["pressed"]["at_once"] == 16
     assert "pushed by the operator" in mode["why"]
     repo.set_flag(worker_count.FLAG, "4")
     zone = str(focus.load(repo)["campaigns"][focus.NEIGHBOURS])
@@ -106,11 +110,12 @@ def test_a_law_the_operator_pushed_makes_room_within_seconds_and_a_scout_s_push_
     oldest = _running(repo, _job(repo, camps["blind"], laws["blind"], 64, seed=1), "2026-12-03T10:00:00Z")
     blind = _running(repo, _job(repo, camps["focus"], laws["focus"], 256, seed=1), "2026-12-03T10:03:00Z")
     the_zone = _running(repo, _job(repo, zone, neighbour, 1024, seed=1), "2026-12-03T10:06:00Z")
+    _only_empty(repo, camp)
     first = repo.conn.execute("SELECT job_id FROM jobs WHERE campaign_id=? AND status='queued' ORDER BY seed LIMIT 1",
                               (camp,)).fetchone()["job_id"]
     own = _running(repo, first, "2026-12-03T10:09:00Z")
     repo.conn.execute("UPDATE jobs SET created_utc='2026-12-03T10:00:00Z' WHERE campaign_id=?", (camp,))
-    assert len(pressed.pushed_waiting(repo, older_than=pressed.WAIT_SECONDS)) == 2, "three seeds fit, one runs"
+    assert len(pressed.pushed_waiting(repo, older_than=pressed.WAIT_SECONDS)) == 2, "three are asked for, one runs"
     reasons = {job["job_id"]: pressed.room_reason(repo, job) for job in (oldest, blind, the_zone, own)}
     assert reasons[the_zone["job_id"]] == reasons[blind["job_id"]] == pressed.YIELD_REASON, (
         "two seeds wait and no worker is free: the two newest runs of other work give their slots, the zone's among "
@@ -158,6 +163,7 @@ def test_a_twin_the_operator_s_push_counts_makes_room_and_a_seed_the_memory_hold
     focus_route.act(repo, {"do": "push", "law": laws["pushed"], "campaign": camps["pushed"]})
     push_ladder.tick(repo, force=True)
     camp = str(focus.load(repo)["campaigns"][push_ladder.PUSH])
+    _only_empty(repo, camp)
     queued = [r["job_id"] for r in repo.conn.execute(
         "SELECT job_id FROM jobs WHERE campaign_id=? AND status='queued' ORDER BY seed", (camp,)).fetchall()]
     repo.conn.execute("UPDATE jobs SET status='cancelled' WHERE job_id=?", (queued[2],))

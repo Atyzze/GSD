@@ -52,7 +52,7 @@ def test_the_given_chain_stops_at_the_cap(engine):
     assert (envelope["termination"] or {}).get("reason") != "mean_degree_cap", "the chain from empty stayed in the window"
 
 
-def test_a_twin_that_leaves_the_window_alone_ends_alone_and_the_twins_are_apart():
+def test_a_chain_that_leaves_the_window_ends_alone_and_holds_nothing_back():
     campaign = json.loads((ROOT / "tests/fixtures/campaign_5rung_sparse_survey.json").read_text())
     policy = dict(one_shot_policy(campaign), mean_degree_cap=16.0)
 
@@ -64,9 +64,8 @@ def test_a_twin_that_leaves_the_window_alone_ends_alone_and_the_twins_are_apart(
     terminal = envelope["rung_terminal"]
     assert terminal["reason"] != "mean_degree_cap" and "mean_degree_cap_chain" not in terminal, (
         "the random start's chain at the cap ends alone, as the chain from empty's does")
-    assert terminal["classification"] == eq.METASTABLE_OR_NONMIXING
-    assert "the given chain ended at the mean-degree cap and the chain from empty did not" in [
-        f["detail"] for f in terminal["failures"]]
+    assert eq.left_out_chains(envelope) == {CL.GIVEN: eq.ENDED_AT_CAP}
+    assert not any(CL.GIVEN in (f.get("chains") or []) for f in terminal["failures"])
 
 
 @pytest.mark.parametrize("engine", ["python", "rust"])

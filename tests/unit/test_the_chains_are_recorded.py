@@ -16,7 +16,7 @@ from graph_scale_dynamics.services.worker import engine_rs
 from tests.support.engines import require_rust_engine
 from graph_scale_dynamics.scaleflow import engine_door
 
-POLICY = {"contract": "one-shot-sampling-1", "max_sweeps_multiplier": 4, "required_consecutive_passes": 2,
+POLICY = {"contract": "one-shot-sampling-3", "max_sweeps_multiplier": 4, "required_consecutive_passes": 2,
           "work_budget": 10 ** 15, "work_unit": {"contract": "gsd-work-unit-1", "weights": {
               "moves": 1, "evaluations": 1, "changes": 1, "lists": 1, "entries": 1, "tests": 1}}}
 
@@ -132,10 +132,8 @@ def test_the_descent_record_names_the_reference_it_is_measured_from(cold, warm):
 def test_every_chunk_keeps_the_certificate_values_it_was_judged_on(warm):
     for chunk in warm["sampling_checkpoints"]:
         cert = chunk["certificate"]
-        assert set(cert["structural_limits"]) == {"connected_fraction", "two_core_fraction",
-                                                  "largest_component_cycle_rank_density",
-                                                  "component_count_per_node"}
-        assert "split" in cert and "stationarity_drift" in cert
+        assert set(cert["structural_trend"]["floors"]) == {"connected_fraction", "component_count_per_node"}
+        assert "effective_samples" in cert and "stationarity_drift" in cert
 
 
 def test_the_record_keeps_both_chains_and_each_chain_s_late_change_by_its_size(warm):

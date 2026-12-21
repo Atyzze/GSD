@@ -12,7 +12,7 @@ from tests.support.doubles import NullLog
 
 JOB = {"job_id": "job-away", "attempt_number": 1, "lease_generation": 7, "candidate_id": "candidate",
        "campaign_id": "campaign", "spec": {"candidate_spec": {}, "engine_version": "engine", "execution": {}},
-       "n": 8, "seed": 11}
+       "n": 8, "seed": 11, "start": "empty"}
 
 
 def _away(*_args, **_kwargs):
@@ -169,7 +169,7 @@ def test_a_claim_or_write_that_may_have_committed_is_not_made_again(monkeypatch)
 from graph_scale_dynamics.services.analyzer import main as analyzer  # noqa: E402
 
 ANALYSIS = {"result_artifact": "art-away", "analysis_claim_token": "claim-away", "campaign_id": "campaign",
-            "candidate_id": "candidate", "n": 4096, "seed": 3, "job_id": "job-away", "spec": {},
+            "candidate_id": "candidate", "n": 4096, "seed": 3, "start": "empty", "job_id": "job-away", "spec": {},
             "memory_reservation_bytes": 1, "analysis_attempt_number": 1}
 
 

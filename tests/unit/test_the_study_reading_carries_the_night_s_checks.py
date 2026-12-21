@@ -43,7 +43,7 @@ def _add_the_night_s_reports(root: Path) -> Path:
     cells = {"64": {"mean_degree": 2.0, "d_s": None, "d_s_bucket": "REFUSED_NO_SCALING_WINDOW"},
              "1024": {"mean_degree": 2.1, "d_s": 1.0, "d_s_bucket": None, "connected_fraction": 1.0},
              "4096": {"mean_degree": 2.1, "d_s": 1.02, "d_s_bucket": None, "connected_fraction": 1.0},
-             "16384": {"mean_degree": 5.0, "d_s": 3.9, "d_s_bucket": "REFUSED_CHAINS_DISAGREED",
+             "16384": {"mean_degree": 5.0, "d_s": 3.9, "d_s_bucket": "REFUSED_NEVER_EQUILIBRATED",
                        "connected_fraction": 1.0},
              "65536": {"mean_degree": 2.1, "d_s": 1.01, "d_s_bucket": None, "connected_fraction": 1.0},
              "262144": {"mean_degree": 2.1, "d_s": 1.0, "d_s_bucket": None, "connected_fraction": 1.0}}

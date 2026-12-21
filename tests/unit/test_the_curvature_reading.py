@@ -9,7 +9,7 @@ from graph_scale_dynamics.research.structure_reading import curvature_values
 def _measurement(law, n, seed, kappa, *, measured=True, seconds=0.5, created="2026-09-30T00:00:00Z"):
     reading = {"measured": measured, "mean": kappa, "positive_share": 0.1, "negative_share": 0.8,
                "degree_weighted_mean": kappa} if measured else {"measured": False, "reason": "x"}
-    return {"candidate_id": law, "n": n, "seed": seed, "created_utc": created,
+    return {"candidate_id": law, "n": n, "start": "empty", "seed": seed, "created_utc": created,
             "metrics": {"curvature": {"empty": reading, "given": None}, "probe_seconds": {"kappa": seconds}}}
 
 
@@ -57,14 +57,15 @@ def test_report_28_carries_it_in_the_seed_table_the_graphs_by_rung_and_the_ledge
     assert SEED_COLUMNS[at:at + 2] == ("kappa_seconds", "kappa_mean")
     assert _kappa_cells(_measurement("a", 64, 0, -0.25)) == (0.5, -0.25)
     assert _kappa_cells({"metrics": {}}) == (None, None)
-    seeds = {"columns": ["law", "n", "seed", "simulation_seconds", "final_mean_degree"], "laws": ["a"],
-             "rows": [[0, 4096, 0, 10.0, 4.0], [0, 4096, 1, 11.0, 4.0]]}
+    seeds = {"columns": ["law", "n", "start", "seed", "simulation_seconds", "final_mean_degree"], "laws": ["a"],
+             "rows": [[0, 4096, "empty", 0, 10.0, 4.0], [0, 4096, "empty", 1, 11.0, 4.0], [0, 4096, "bcc", 0, 11.0, 9.0]]}
     measurements = [_measurement("a", 4096, 0, -0.2), _measurement("a", 4096, 1, -0.4)]
     rung = build_graphs_by_rung(seeds, measurements, {})["rungs"][0]
     assert rung["median_curvature"] == -0.3 and rung["curvature_read"] == 2
     ledger = build_law_ledger([{"candidate_id": "a", "spec": {"terms": []}}], seeds, [], cap=16.0,
                               measurements=measurements)
     assert ledger["rows"][0]["kappa"] == {"4096": -0.3}
+    assert ledger["rows"][0]["mean_degree"] == {"4096": 4.0}, "a law's degree is read from its runs from empty"
     assert "finite_at_65536" not in ledger["rows"][0], "a law with no rung at 65,536 has no outcome"
 
 

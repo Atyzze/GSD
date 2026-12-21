@@ -74,7 +74,7 @@ def test_a_rung_of_several_chunks_is_read_at_its_last_state_only():
                          "move_mix": {"add": 0.425, "delete": 0.425, "swap": 0.15}, "sweeps": 10}}
     from graph_scale_dynamics.operations.campaign_control import shipped_spec
     from graph_scale_dynamics.scheduling.limits import work_unit
-    policy = {"contract": "one-shot-sampling-1", "max_sweeps_multiplier": 64,
+    policy = {"contract": "one-shot-sampling-3", "max_sweeps_multiplier": 64,
               "required_consecutive_passes": 2, "work_budget": 10 ** 15, "work_unit": work_unit(shipped_spec())}
     envelope = run_one_shot(spec, 512, 3, one_shot=policy, simulate=engine_door.simulate_of("rust"))
     assert len(envelope["sampling_checkpoints"]) > 1, "the fixture must be a multi-chunk rung"

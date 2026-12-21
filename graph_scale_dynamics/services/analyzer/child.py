@@ -18,10 +18,7 @@ from graph_scale_dynamics.artifact_store.envelope import (
     validate_raw_envelope,
 )
 from graph_scale_dynamics.measurements.analysis import analyze_envelope
-from graph_scale_dynamics.observability.chain_mixing import seed_chain_moments
-from graph_scale_dynamics.observability.chains_course import seed_chains_course
-from graph_scale_dynamics.observability.meeting_reading import seed_more_meeting_readings, seed_meeting_reading
-from graph_scale_dynamics.scaleflow.one_shot import analyze_one_shot_envelope
+from graph_scale_dynamics.observability.seed_of_starts import metrics_of_run
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.domain.version import (
     BUILD_NUMBER, DeploymentProvenanceFence, environment_fingerprint, runtime_environment,
@@ -43,9 +40,9 @@ def _failure(path: Path | None, stage: str, exc: BaseException, *, retryable: bo
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) not in (8, 9):
-        raise ValueError("expected 8 or 9 analyzer child arguments")
-    (blobs_root, artifact, seed, expected_n, expected_job_id, expected_candidate_id,
+    if len(argv) not in (9, 10):
+        raise ValueError("expected 9 or 10 analyzer child arguments")
+    (blobs_root, artifact, seed, start, expected_n, expected_job_id, expected_candidate_id,
      expected_lease_generation, out_file, *failure_arg) = argv
     failure_file = Path(failure_arg[0]) if failure_arg else None
     enable_fatal_tracebacks()
@@ -68,6 +65,7 @@ def main(argv: list[str]) -> int:
             envelope,
             expected_n=int(expected_n),
             expected_seed=int(seed),
+            expected_start=start,
             expected_job_id=expected_job_id,
             expected_candidate_id=expected_candidate_id,
         )
@@ -83,13 +81,7 @@ def main(argv: list[str]) -> int:
         _failure(failure_file, "provenance", exc, retryable=False)
         raise
     try:
-        metrics, curves = analyze_one_shot_envelope(envelope, seed=int(seed), analyzer=analyze_envelope)
-        metrics["chain_mixing"] = seed_chain_moments(envelope)
-        metrics["meeting_reading"] = seed_meeting_reading(envelope, metrics.get("census"))
-        more_readings = seed_more_meeting_readings(envelope, metrics.get("census"))
-        if more_readings is not None:
-            metrics["more_meeting_readings"] = more_readings
-        metrics["chains_course"] = seed_chains_course(envelope)
+        metrics, curves = metrics_of_run(envelope, seed=int(seed), analyzer=analyze_envelope)
     except Exception as exc:
         _failure(failure_file, "analysis_exception", exc, retryable=False)
         raise

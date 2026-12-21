@@ -39,11 +39,11 @@ class JobStore:
                 return False
             ordinal = self._next_graph_ordinal(f["campaign_id"])
             put = self._write(
-                "INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,replicate,"
+                "INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,start,replicate,"
                 "graph_ordinal,spec_json,priority,sealed,requested_by,created_utc,updated_utc) "
-                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (job_id) DO NOTHING",
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (job_id) DO NOTHING",
                 (f["job_id"], f["campaign_id"], f["candidate_id"], f["kind"], f["stage"],
-                 f["n"], seed, f.get("replicate", 0), ordinal, json.dumps(f["spec"]),
+                 f["n"], seed, str(f.get("start") or "empty"), f.get("replicate", 0), ordinal, json.dumps(f["spec"]),
                  f.get("priority", 100), int(f.get("sealed", False)), f.get("requested_by"),
                  now, now),
             )
@@ -323,12 +323,12 @@ class JobStore:
                 )
             if chains is not None:
                 self.conn.execute(
-                    "INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,replicate,sweeps_multiplier,"
-                    "execution_key,result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?) "
+                    "INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,start,replicate,sweeps_multiplier,"
+                    "execution_key,result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) "
                     "ON CONFLICT(job_id) DO UPDATE SET sweeps_multiplier=excluded.sweeps_multiplier,"
                     "execution_key=excluded.execution_key,result_artifact=excluded.result_artifact,"
                     "chains_json=excluded.chains_json,created_utc=excluded.created_utc",
-                    (job_id, held["campaign_id"], held["candidate_id"], int(held["n"]), int(held["seed"]),
+                    (job_id, held["campaign_id"], held["candidate_id"], int(held["n"]), int(held["seed"]), str(held["start"]),
                      int(held["replicate"] or 0), int(meta.get("sweeps_multiplier") or 1),
                      str(chains.get("execution_key") or ""), digest,
                      json.dumps(chains.get("chains") or [], sort_keys=True, separators=(",", ":")), now),
@@ -367,10 +367,10 @@ class JobStore:
                     return False
             self.conn.execute(
                 "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,"
-                "candidate_id,n,seed,producer_job,priority,status,created_utc,updated_utc) "
-                "VALUES(?,?,?,?,?,?,?,?, 'queued',?,?) "
+                "candidate_id,n,seed,start,producer_job,priority,status,created_utc,updated_utc) "
+                "VALUES(?,?,?,?,?,?,?,?,?, 'queued',?,?) "
                 "ON CONFLICT(campaign_id,input_artifact,analysis_version) DO UPDATE SET "
-                "candidate_id=excluded.candidate_id,n=excluded.n,seed=excluded.seed,"
+                "candidate_id=excluded.candidate_id,n=excluded.n,seed=excluded.seed,start=excluded.start,"
                 "producer_job=excluded.producer_job,priority=LEAST(analysis_queue.priority,excluded.priority),"
                 "status=CASE WHEN analysis_queue.status='failed' "
                 "AND COALESCE(analysis_queue.error,'') LIKE 'TRANSIENT_RAW_LOST:%' THEN 'queued' "
@@ -388,7 +388,7 @@ class JobStore:
                 "THEN NULL ELSE analysis_queue.error END,"
                 "updated_utc=excluded.updated_utc",
                 (held["campaign_id"], digest, analysis_version, held["candidate_id"],
-                 int(held["n"]), int(held["seed"]), job_id, int(held["priority"]), now, now),
+                 int(held["n"]), int(held["seed"]), str(held["start"]), job_id, int(held["priority"]), now, now),
             )
             fault_hit("simulation.after_analysis_enqueue_before_commit")
             self.conn.execute("COMMIT")
@@ -399,7 +399,7 @@ class JobStore:
 
     def keep_job(self, *, job_id: str, campaign_id: str, candidate_id: str, stage: str, n: int, seed: int,
                  replicate: int, spec: dict, priority: int, requested_by: str | None, twin_job: str,
-                 analysis_version: str) -> bool:
+                 analysis_version: str, start: str = "empty") -> bool:
         self.begin_transaction(attempts=12)
         try:
             if not self.lock_candidate(campaign_id, candidate_id):
@@ -420,11 +420,11 @@ class JobStore:
             held = self.conn.execute("SELECT status FROM jobs WHERE job_id=? FOR UPDATE", (str(job_id),)).fetchone()
             if held is None:
                 self.conn.execute(
-                    "INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,replicate,graph_ordinal,"
+                    "INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,start,replicate,graph_ordinal,"
                     "spec_json,priority,sealed,status,result_artifact,requested_by,created_utc,updated_utc) "
-                    "VALUES(?,?,?,'simulate',?,?,?,?,?,?,?,0,'done',?,?,?,?)",
+                    "VALUES(?,?,?,'simulate',?,?,?,?,?,?,?,?,0,'done',?,?,?,?)",
                     (str(job_id), str(campaign_id), str(candidate_id), str(stage), int(n),
-                     _validated_persisted_seed(seed), int(replicate), self._next_graph_ordinal(campaign_id),
+                     _validated_persisted_seed(seed), str(start), int(replicate), self._next_graph_ordinal(campaign_id),
                      json.dumps(kept), int(priority), artifact, requested_by, now, now))
             elif str(held["status"]) == "queued":
                 self.conn.execute(
@@ -440,17 +440,17 @@ class JobStore:
             chains = self.conn.execute("SELECT * FROM seed_chains WHERE job_id=?", (str(twin["job_id"]),)).fetchone()
             if chains is not None:
                 self.conn.execute(
-                    "INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,replicate,sweeps_multiplier,"
-                    "execution_key,result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?) "
+                    "INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,start,replicate,sweeps_multiplier,"
+                    "execution_key,result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) "
                     "ON CONFLICT(job_id) DO NOTHING",
-                    (str(job_id), str(campaign_id), str(candidate_id), int(n), int(seed), int(replicate),
+                    (str(job_id), str(campaign_id), str(candidate_id), int(n), int(seed), str(start), int(replicate),
                      int(chains["sweeps_multiplier"] or 1), chains["execution_key"], artifact, chains["chains_json"],
                      now))
             self.conn.execute(
-                "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
+                "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,input_artifact,"
                 "metrics_json,curves_artifact,created_utc,probe_seconds_d_s,probe_seconds_d_v,probe_seconds_d_b,"
-                "probe_seconds_d_w) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
-                (str(campaign_id), measured["analysis_id"], str(candidate_id), int(n), int(seed),
+                "probe_seconds_d_w) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+                (str(campaign_id), measured["analysis_id"], str(candidate_id), int(n), int(seed), str(start),
                  str(analysis_version), artifact, measured["metrics_json"], measured["curves_artifact"], now,
                  measured["probe_seconds_d_s"], measured["probe_seconds_d_v"], measured["probe_seconds_d_b"],
                  measured["probe_seconds_d_w"]))
@@ -463,13 +463,13 @@ class JobStore:
                     "audited_utc) VALUES(?,?,?,?,?,?) ON CONFLICT(campaign_id,artifact_hash) DO NOTHING",
                     (str(campaign_id), artifact, str(candidate_id), audit["status"], audit["detail_json"], now))
             self.conn.execute(
-                "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                "producer_job,priority,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,'done',?,?) "
+                "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                "producer_job,priority,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,'done',?,?) "
                 "ON CONFLICT(campaign_id,input_artifact,analysis_version) DO UPDATE SET status='done',"
                 "producer_job=excluded.producer_job,lease_owner=NULL,claim_token=NULL,lease_expires_utc=NULL,"
                 "memory_reservation_bytes=0,next_attempt_utc=NULL,error=NULL,error_class=NULL,"
                 "updated_utc=excluded.updated_utc",
-                (str(campaign_id), artifact, str(analysis_version), str(candidate_id), int(n), int(seed),
+                (str(campaign_id), artifact, str(analysis_version), str(candidate_id), int(n), int(seed), str(start),
                  str(job_id), int(priority), now, now))
             revision = self.conn.execute(
                 "SELECT COUNT(*) c,COALESCE(MAX(created_utc),'') newest FROM measurements "

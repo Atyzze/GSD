@@ -101,7 +101,7 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
             law for row in table["classes"] for law in row["members"]} == {best, next_one}, (
             "1002: every law of the folder's dex in its class table, classed or not")
         assert all(entry["trail"]["contract"] == D.TRAIL_CONTRACT for entry in full["laws"])
-        assert full["central"]["contract"] == "gsd-central-held-1" and [
+        assert full["central"]["contract"] == "gsd-central-held-2" and [
             need["name"] for need in full["central"]["requirements"]] == ["healing of the law's own space",
                                                                "healing of the law's own space, ten times longer"], (
             "1058: the dex says what the register asks of every class's central law, and what each holds")

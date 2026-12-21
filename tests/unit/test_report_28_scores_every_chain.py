@@ -52,7 +52,7 @@ def _measurements(law: str, sizes=SIZES, cubic=CUBIC) -> list[dict]:
 
 
 def test_report_28_scores_every_chain_and_names_the_cubic_given_chain_a_space():
-    scores = ECR.law_scores(_measurements("a" * 64))
+    scores = ECR.law_scores(_measurements("a" * 64), campaign_spec={"sampling_contract": {"given_starts": [{"name": "random"}, {"name": "cubic"}]}})
     score = scores["a" * 64]
     assert score["top_n"] == 16384 and score["given"] == "random" and score["full"]
     assert score["spaces"] == ["cubic"], score["spaces"]

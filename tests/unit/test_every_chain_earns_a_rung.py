@@ -165,7 +165,6 @@ def test_a_given_chain_s_cells_are_built_as_the_chain_from_empty_s_from_its_prob
         cell = cells[name][64]
         assert cell["mean_degree"] == 3.0 and cell["connected_fraction"] == 1.0
         assert cell["measurement_seed_count"] == 3 and abs(cell["d_s"] - 1.9) < 1e-12 and cell["d_s_bucket"] is None
-    assert EC.chain_names(spec) == ["empty", "random", "honeycomb"]
 
 
 def test_a_given_chain_not_read_keeps_the_rung_s_seeds_and_reads_nothing():

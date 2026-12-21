@@ -68,7 +68,7 @@ def test_two_requirements_on_one_seed_are_two_jobs(monkeypatch):
                                     .read_text()))
     law = dsl.fingerprint(spec)
     run = {"spec_json": json.dumps({"candidate_spec": spec, "execution": {"sweeps_multiplier": 1}}), "law": law,
-           "n": 1024, "seed": 12, "from": "job-1"}
+           "n": 1024, "seed": 12, "start": "empty", "from": "job-1"}
     repo = Repo()
     assert central_work.enqueue(repo, "77", dict(run, requirement="healing of the law's own space", version="v1"))
     assert central_work.enqueue(repo, "77", dict(run, requirement="a second experiment", version="v1"))

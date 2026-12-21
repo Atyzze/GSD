@@ -51,17 +51,17 @@ def _run_stopped_after(law, policy, chunks: int, **kw):
         return run_simulation(*args, **kwargs)
 
     with pytest.raises(_Stop):
-        run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60, simulate=simulate,
+        run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60, simulate=simulate,
                      on_chunk=states.append, **kw)
     return json.loads(json.dumps(states[-1]))
 
 
 def test_a_run_resumed_after_a_stop_is_the_run_that_was_never_stopped(law, policy):
-    whole = run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60)
+    whole = run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60)
     assert whole["rung_terminal"]["chunks"] >= 2, "the case needs a chunk boundary to stop at"
     state = _run_stopped_after(law, policy, 1)
     assert state["contract"] == RESUME_CONTRACT and len(state["history"]) == 1
-    resumed = run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60, resume=state)
+    resumed = run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60, resume=state)
     assert json.dumps(_stable(resumed), sort_keys=True, default=str) == json.dumps(_stable(whole), sort_keys=True,
                                                                                      default=str)
     assert resumed["rung_terminal"]["resumed"] == {"attempts_before": 1, "chunks_before": 1,
@@ -70,13 +70,13 @@ def test_a_run_resumed_after_a_stop_is_the_run_that_was_never_stopped(law, polic
 
 
 def test_the_budget_counts_the_work_before_the_stop(law, policy):
-    whole = run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60)
+    whole = run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60)
     assert len(whole["sampling_checkpoints"]) >= 3, "the case needs two chunks before the budget"
     tight = dict(policy, work_budget=int(whole["sampling_checkpoints"][1]["work_units"]) + 1)
-    once = run_one_shot(law, 96, 3, one_shot=tight, initial_multiplier=1, record_points=60)
+    once = run_one_shot(law, 96, 14, one_shot=tight, initial_multiplier=1, record_points=60)
     assert once["rung_terminal"]["reason"] == "budget" and once["rung_terminal"]["chunks"] == 2
     state = _run_stopped_after(law, tight, 1)
-    resumed = run_one_shot(law, 96, 3, one_shot=tight, initial_multiplier=1, record_points=60, resume=state)
+    resumed = run_one_shot(law, 96, 14, one_shot=tight, initial_multiplier=1, record_points=60, resume=state)
     assert json.dumps(_stable(resumed), sort_keys=True, default=str) == json.dumps(_stable(once), sort_keys=True,
                                                                                      default=str), (
         "a stop and a resume end the seed at the same chunk with the same work, the work before the stop counted")
@@ -85,7 +85,7 @@ def test_the_budget_counts_the_work_before_the_stop(law, policy):
 def test_every_boundary_hands_out_the_state_and_the_attempt_count_grows(law, policy):
     first = _run_stopped_after(law, policy, 1)
     states = []
-    run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60, resume=first,
+    run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60, resume=first,
                  on_chunk=states.append)
     assert all(s["attempts"] == 2 for s in states)
     assert all(s["seconds_spent"] >= first["seconds_spent"] for s in states)
@@ -93,7 +93,7 @@ def test_every_boundary_hands_out_the_state_and_the_attempt_count_grows(law, pol
 
 def test_a_state_from_another_contract_is_refused(law, policy):
     with pytest.raises(ValueError, match="resume contract"):
-        run_one_shot(law, 96, 3, one_shot=policy, resume={"contract": "one-shot-resume-0"})
+        run_one_shot(law, 96, 14, one_shot=policy, resume={"contract": "one-shot-resume-0"})
 
 
 def test_the_state_file_round_trips_and_is_used_only_by_its_execution(tmp_path, law, policy):
@@ -138,7 +138,7 @@ def test_the_child_resumes_from_its_saved_state_and_saves_the_next(tmp_path, mon
 
     monkeypatch.setattr(child, "run_one_shot", fake_run_one_shot)
     monkeypatch.setattr(child, "RUN_ENGINE", {})
-    job = {"job_id": job_id, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1,
+    job = {"job_id": job_id, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1, "start": "empty",
            "record_points": 30, "engine_version": child.ENGINE_VERSION, "publish_blob_root": None,
            "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),
                                     "environment_fingerprint": environment_fingerprint()},
@@ -198,7 +198,7 @@ def test_a_run_stopped_in_the_middle_of_a_chunk_resumes_to_the_run_that_was_neve
     from graph_scale_dynamics.engine import engine as E
     from graph_scale_dynamics.scaleflow.one_shot import StopRequested
     monkeypatch.setattr(E, "STOP_CHECK_SECONDS", 0.0)
-    whole = run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60)
+    whole = run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60)
     assert whole["rung_terminal"]["chunks"] >= 2
     stop = tmp_path / "stop"
     states, calls = [], [0]
@@ -216,7 +216,7 @@ def test_a_run_stopped_in_the_middle_of_a_chunk_resumes_to_the_run_that_was_neve
         return run_simulation(*args, **kwargs)
 
     with pytest.raises(StopRequested):
-        run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60, simulate=simulate,
+        run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60, simulate=simulate,
                      on_chunk=states.append, stop_file=str(stop))
     state = json.loads(json.dumps(states[-1]))
     if lands == "in_the_chain":
@@ -225,7 +225,7 @@ def test_a_run_stopped_in_the_middle_of_a_chunk_resumes_to_the_run_that_was_neve
     else:
         assert "in_chunk" not in state and len(state["history"]) == 1, "resumed from the chunk boundary"
     stop.unlink()
-    resumed = run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60, resume=state,
+    resumed = run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60, resume=state,
                            stop_file=str(stop))
     assert json.dumps(_stable(resumed), sort_keys=True, default=str) == json.dumps(_stable(whole), sort_keys=True,
                                                                                      default=str)
@@ -245,7 +245,7 @@ def test_the_child_exits_stopped_without_publishing_when_asked(tmp_path, monkeyp
 
     monkeypatch.setattr(child, "run_one_shot", stopping_run_one_shot)
     campaign = json.loads((ROOT / "tests/fixtures/campaign_5rung_sparse_survey.json").read_text())
-    job = {"job_id": "c" * 64, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1,
+    job = {"job_id": "c" * 64, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1, "start": "empty",
            "record_points": 30, "engine_version": child.ENGINE_VERSION,
            "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),
                                     "environment_fingerprint": environment_fingerprint()},
@@ -308,7 +308,7 @@ def test_a_disk_copy_outlives_a_hard_stop_before_the_next_boundary(tmp_path, mon
 
     campaign = json.loads((ROOT / "tests/fixtures/campaign_5rung_sparse_survey.json").read_text())
     job_id = "c" * 64
-    job = {"job_id": job_id, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1,
+    job = {"job_id": job_id, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1, "start": "empty",
            "record_points": 30, "engine_version": child.ENGINE_VERSION, "publish_blob_root": str(tmp_path),
            "resume_root": str(tmp_path / "ram"), "disk_resume_root": str(tmp_path),
            "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),
@@ -364,7 +364,7 @@ def test_a_state_saved_under_other_engine_sources_starts_the_rung_again_and_says
     from graph_scale_dynamics.services.worker import child
 
     campaign = json.loads((ROOT / "tests/fixtures/campaign_5rung_sparse_survey.json").read_text())
-    job = {"job_id": "e" * 64, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1,
+    job = {"job_id": "e" * 64, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1, "start": "empty",
            "record_points": 30, "engine_version": child.ENGINE_VERSION, "publish_blob_root": str(tmp_path),
            "resume_root": str(tmp_path / "ram"),
            "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),
@@ -402,7 +402,7 @@ def test_a_state_saved_under_other_engine_sources_starts_the_rung_again_and_says
 
 def test_a_state_carries_its_last_whole_chunk_through_the_file(tmp_path, law, policy):
     states = []
-    run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60,
+    run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60,
                  on_chunk=lambda state: states.append(dict(state, history=list(state["history"]))),
                  save_every_units=2 * 10 ** 6)
     assert any(state.get("in_chunk") and not state["history"] and "whole" not in state for state in states), (

@@ -10,9 +10,7 @@ import pytest
 
 from graph_scale_dynamics.observability import space_score as SS
 from graph_scale_dynamics.observability import two_chains as TC
-from graph_scale_dynamics.observability.chain_mixing import rung_mixing, seed_chain_moments
-from graph_scale_dynamics.observability.chains_course import seed_chains_course
-from graph_scale_dynamics.observability.meeting_reading import seed_more_meeting_readings, seed_meeting_reading
+from graph_scale_dynamics.observability.chain_mixing import rung_mixing
 
 GIVEN = ["square", "cubic", "tesseract"]
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,27 +19,18 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.fixture(scope="module")
 def five_chains():
     from graph_scale_dynamics.dsl.dsl import fingerprint
-    from graph_scale_dynamics.scaleflow.one_shot import analyze_one_shot_envelope, run_one_shot
     from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
     from graph_scale_dynamics.operations import campaign_control as control
     from graph_scale_dynamics.operations import study_design as SD
     from tests.unit.test_a_designed_study_runs_its_starts import LAW, ROOT
-    from tests.support import designs
+    from tests.support import designs, starts
     design = designs.of_four_starts()
     design.pop("starts_reading")
     spec = SD.campaign_spec(design, control.shipped_spec(), design["campaigns"][0], 0)
     policy = dict(one_shot_policy(spec, 64, fingerprint(LAW), LAW), max_sweeps_multiplier=16)
-    rows = []
-    for seed in (0, 1, 11):
-        envelope = run_one_shot(LAW, 64, seed, one_shot=policy, record_points=40)
-        metrics, _ = analyze_one_shot_envelope(envelope, seed=seed)
-        metrics["chain_mixing"] = seed_chain_moments(envelope)
-        metrics["meeting_reading"] = seed_meeting_reading(envelope, metrics.get("census"))
-        metrics["more_meeting_readings"] = seed_more_meeting_readings(envelope, metrics.get("census"))
-        metrics["chains_course"] = seed_chains_course(envelope)
-        rows.append({"n": 64, "seed": seed, "metrics": json.loads(json.dumps(metrics, default=str))})
-    assert [row["metrics"]["health"]["rung_terminal"]["reason"] for row in rows] == ["completed"] * 3, (
-        "seeds whose runs complete: a page draws only what its seeds certify")
+    rows = starts.seeds(LAW, spec, 64, (0, 1, 11), policy)
+    ends = [run["rung_terminal"]["reason"] for row in rows for run in row["metrics"]["health"]["starts"].values()]
+    assert ends == ["completed"] * 15, "seeds whose runs complete: a page draws only what its runs certify"
     return spec, rows
 
 
@@ -51,7 +40,7 @@ def test_the_analysis_keeps_every_given_chain_s_meeting_and_moments(five_chains)
         metrics = row["metrics"]
         assert set(metrics["more_meeting_readings"]) == set(GIVEN)
         for reading in metrics["more_meeting_readings"].values():
-            assert reading["contract"] == "meeting-reading-2" and reading["reading"]
+            assert reading["contract"] == "meeting-reading-3" and reading["reading"]
         assert set(GIVEN) < set(metrics["chain_mixing"]), "every chain's moments under its own name"
     mixing = rung_mixing([row["metrics"] for row in rows])
     every = mixing["every_chain"]
@@ -59,13 +48,6 @@ def test_the_analysis_keeps_every_given_chain_s_meeting_and_moments(five_chains)
     for observable in ("energy_per_node", "mean_degree"):
         assert every["observables"][observable]["half_chains"] == 5 * 3 * 2, "every chain of every seed, halved"
     assert set(every["chain_seconds"]) == set(GIVEN) and all(v > 0 for v in every["chain_seconds"].values())
-
-
-def test_a_run_with_one_given_chain_records_what_it_always_did():
-    envelope = {"n": 8, "trajectory": [], "sampling_checkpoint": {"given": {"trajectory": []}}}
-    assert seed_more_meeting_readings(envelope) is None
-    assert "more_given" not in seed_chain_moments(envelope)
-    assert "every_chain" not in rung_mixing([{"chain_mixing": seed_chain_moments(envelope)}])
 
 
 def test_the_page_reads_every_chain_by_its_start_s_name(five_chains):
@@ -86,8 +68,8 @@ def test_the_page_reads_every_chain_by_its_start_s_name(five_chains):
         assert set(seed["more_meetings"]) == set(GIVEN)
         assert all(m["lower_energy"] in ("empty", "level", name) for name, m in seed["more_meetings"].items())
         names = ["empty", "given", *GIVEN]
-        assert not any(check.get("more_z") for check in seed["checks"]), "no pair but the twin starts is compared"
-        assert all(set(check["chains"]) == set(names) for check in seed["checks"]), "every chain's own count"
+        assert {check["start"] for check in seed["checks"]} == set(names) == set(seed["stops"]) == set(seed["settled_from"])
+        assert all(set(check["chains"]) == {check["start"]} for check in seed["checks"]), "a check reads its own run alone"
     assert rung["given"]["d_s"]["read"] and rung["given"]["mean_degree"]["seeds"] == 3
 
 
@@ -130,7 +112,7 @@ def test_the_route_names_every_start_and_the_first_by_the_law_s_own_degree(five_
     spec, rows = five_chains
 
     class Repo:
-        def measurements(self, law, version, campaign_id):
+        def runs(self, law, version, campaign_id):
             return rows
 
         def candidate(self, candidate_id, campaign_id):

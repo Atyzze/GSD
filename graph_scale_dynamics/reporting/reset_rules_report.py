@@ -103,7 +103,6 @@ def _metrics(row: dict) -> dict:
 
 def _zero_temperature(measurements: list[dict]) -> dict:
     rungs: dict[str, Counter] = defaultdict(Counter)
-    given_chains = Counter()
     shares, multipliers = [], []
     for row in measurements:
         terminal = ((_metrics(row).get("health") or {}).get("rung_terminal")) or {}
@@ -111,9 +110,6 @@ def _zero_temperature(measurements: list[dict]) -> dict:
         if not isinstance(rest, dict):
             continue
         rungs[str(row.get("n"))][str(terminal.get("classification"))] += 1
-        for pair in (rest.get("pairs") or {}).values():
-            if (pair or {}).get("reading"):
-                given_chains[str(pair["reading"])] += 1
         for chain in (rest.get("chains") or {}).values():
             if isinstance(chain.get("late_descent_share"), (int, float)):
                 shares.append(float(chain["late_descent_share"]))
@@ -123,52 +119,8 @@ def _zero_temperature(measurements: list[dict]) -> dict:
     if not seeds:
         return {"seeds": 0, "why": "no zero-temperature seed in this campaign's measurements"}
     return {"seeds": seeds, "by_rung": {n: dict(c) for n, c in sorted(rungs.items(), key=lambda kv: int(kv[0]))},
-            "given_at_rest": dict(given_chains),
             "late_descent_share_median": round(statistics.median(shares), 6) if shares else None,
             "final_multiplier_median": statistics.median(multipliers) if multipliers else None}
-
-
-def _structural(measurements: list[dict]) -> dict:
-    basis: dict[str, dict[str, dict[str, Counter]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(Counter)))
-    failed: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
-    seeds: Counter = Counter()
-    for row in measurements:
-        health = _metrics(row).get("health") or {}
-        checkpoints = health.get("sampling_checkpoints") or []
-        if not checkpoints:
-            continue
-        certificate = (checkpoints[-1] or {}).get("certificate") or {}
-        thresholds = certificate.get("structural_thresholds") or {}
-        split = certificate.get("structural_split") or {}
-        rest = certificate.get("at_rest") or (health.get("rung_terminal") or {}).get("at_rest")
-        regime = "zero_temperature" if isinstance(rest, dict) else "finite_temperature"
-        if thresholds:
-            seeds[regime] += 1
-        for key, judged in thresholds.items():
-            if not isinstance(judged, dict):
-                continue
-            basis[regime][key][str(row.get("n"))][str(judged.get("basis"))] += 1
-            value = split.get(key)
-            if isinstance(value, (int, float)) and isinstance(judged.get("threshold"), (int, float)) \
-                    and float(value) > float(judged["threshold"]):
-                failed[regime][key][str(judged.get("basis"))] += 1
-    if not seeds:
-        return {"seeds": 0, "why": "no seed records what set its thresholds"}
-
-    def table(regime: str) -> dict:
-        return {"seeds": seeds[regime],
-                "judged_by": {key: {n: dict(c) for n, c in sorted(by_n.items(), key=lambda kv: int(kv[0]))}
-                              for key, by_n in sorted(basis[regime].items())},
-                "failed_on_the_last_chunk": {key: dict(c) for key, c in sorted(failed[regime].items())}}
-
-    finite = table("finite_temperature")
-    return {**finite,
-            "zero_temperature": dict(table("zero_temperature"),
-                                     reading="recorded and not compared: at zero temperature the certificate "
-                                             "reads the chains at rest, not these gaps"),
-            "reading": "finite-temperature seeds, where the thresholds decide. spread: 3 times the observable's own "
-                       "spread set it; floor: the floor did; absolute: no spread could be read, so the fixed limit the "
-                       "thresholds replaced did"}
 
 
 def _wiring(measurements: list[dict]) -> dict:
@@ -268,7 +220,6 @@ def reset_sections(record: dict | None, measurements: list[dict] | None) -> dict
     return {
         "reset_rules": {"contract": RESET_REPORT_CONTRACT, **rules,
                         "zero_temperature": _zero_temperature(measurements),
-                        "given_structural_thresholds": _structural(measurements),
                         "given_wiring": _wiring(measurements)},
         "spectral_windows": _spectral(measurements),
         "compute_by_regime": regime,

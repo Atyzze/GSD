@@ -20,7 +20,6 @@ from graph_scale_dynamics.measurements.analysis import select_best_runs
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability import law_status, live_panel as _live
 from graph_scale_dynamics.observability.rung_distribution import (
-    chains_per_seed,
     live_work_candidate_ids,
     rung_distribution_for,
 )
@@ -274,7 +273,6 @@ def _transitions_from_rungs(rungs: list[dict]) -> list[dict]:
 
 def equilibration_rows(measurements: list[dict], policy: dict) -> list[dict]:
     floor = policy.get("min_effective_samples", 8)
-    z_max = policy.get("equilibration_split_z", 3.0)
     by_n: dict[int, list] = {}
     for measurement in select_best_runs(measurements):
         by_n.setdefault(measurement["n"], []).append(measurement["metrics"])
@@ -286,8 +284,6 @@ def equilibration_rows(measurements: list[dict], policy: dict) -> list[dict]:
             rows.append({"n": n, "certified": None, "screen_passed": None})
             continue
         effectives = [c["effective_samples"] for c in certificates if c.get("effective_samples") is not None]
-        z_values = [max(c["split"].values()) for c in certificates if c.get("split")]
-        structural_values = [max(c["structural_split"].values()) for c in certificates if c.get("structural_split")]
         taus = [c["tau_int_sweeps"] for c in certificates if c.get("tau_int_sweeps") is not None]
         rows.append({
             "n": n, "seeds": len(by_n[n]),
@@ -295,10 +291,7 @@ def equilibration_rows(measurements: list[dict], policy: dict) -> list[dict]:
             "multiplier": max((int(c.get("sweeps_multiplier", 1)) for c in certificates), default=1),
             "tau_int_sweeps": round(max(taus), 3) if taus else None,
             "effective_samples": round(min(effectives), 1) if effectives else None,
-            "split_z": round(max(z_values), 2) if z_values else None,
-            "split_methods": sorted({c.get("split_method") for c in certificates if c.get("split_method")}),
-            "structural_delta_max": round(max(structural_values), 3) if structural_values else None,
-            "floor": floor, "z_max": z_max,
+            "floor": floor,
             "screen_failures": verdict["failures"],
             "screen_passed": verdict["certified"], "certified": verdict["certified"]})
     return rows
@@ -387,13 +380,6 @@ def _summary_classification(summary, limits) -> str | None:
     return stored or classification_from_summary(summary or {}, limits)
 
 
-def _count_graphs_grown(counts: dict | None, spec: dict) -> None:
-    if counts is not None:
-        chains = chains_per_seed(spec)
-        counts["graphs_grown"] = int(counts["graph_jobs_created"]) * chains
-        counts["graphs_grown_last_hour"] = int(counts["graphs_finished_last_hour"]) * chains
-
-
 def committing_jobs(repo: Repo) -> dict:
     found = {}
     for row in repo.conn.execute("SELECT service,sampled_utc,detail_json FROM service_heartbeats WHERE detail_json LIKE ?",
@@ -414,17 +400,20 @@ def _phase(j: dict, committing: dict | None) -> dict:
         j.get("job_id")) else {}
 
 
-def _running_row(j: dict, lane: dict, duration_samples, campaign_row_spec, rungs, rung_medians,
+def _run_of(j: dict) -> dict:
+    return {"n": int(j["n"]), "start": j["start"], "seed": None if j["sealed"] else j["seed"], "sealed": bool(j["sealed"])}
+
+
+def _running_row(j: dict, lane: dict, duration_samples, campaign_row_spec, own, rung_medians,
                  committing: dict | None = None) -> dict:
     started = j.get("started_utc") or j.get("updated_utc")
     age = _age_seconds(started)
     before = float(lane.get("resumed_seconds") or 0.0)
-    return {"n": int(j["n"]), "seed": None if j["sealed"] else j["seed"], "sealed": bool(j["sealed"]),
-            "owner": j["lease_owner"], "stage": str(j.get("stage") or ""), **lane, **_phase(j, committing),
+    return {**_run_of(j), "owner": j["lease_owner"], "stage": str(j.get("stage") or ""), **lane, **_phase(j, committing),
             "started_utc": started, "since_s": round(age, 1),
             "elapsed_s": round(age + before, 1),
             "eta": _eta.estimate_for_job(duration_samples, campaign_row_spec, j, age + before,
-                                         own_by_rung=_eta.own_rung_seconds(rungs),
+                                         own_by_rung=own,
                                          population_median_by_rung=rung_medians)}
 
 
@@ -616,7 +605,6 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
     ):
         cid = str(row["campaign_id"])
         cspec = json.loads(row["spec_json"])
-        _count_graphs_grown(runtime_counts.get(cid), cspec)
         campaigns.append({
             "campaign_id": cid, "status": row["status"], "created_utc": row["created_utc"],
             "workers_target": row["workers_target"], "mode": cspec.get("mode", "bounded"),
@@ -682,16 +670,13 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         for entry in active:
             entry["ensemble_code"] = codes.get(str(entry["candidate_id"]))
         timing = repo.dashboard_live_candidate_timing(str(campaign_id), live_ids)
-        rung_spend, rung_medians = timing["rung_spend"], _eta.population_median_by_rung(timing["rung_spend"])
-        compute_by_id = timing.get("compute_by_candidate") or {}
+        own_seconds, compute_by_id = timing["seconds_a_seed"], timing["compute_by_candidate"]
+        rung_medians = _eta.population_median_by_rung(own_seconds)
         campaign_row_spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
-        rung_seeds = timing.get("rung_seeds") or {}
         for rr in rows:
+            spent = timing["rungs"].get((str(rr["candidate_id"]), int(rr["n"]))) or {"seconds": 0.0, "runs": 0}
             by_id[rr["candidate_id"]]["rungs"].append(
-                {"n": int(rr["n"]),
-                 "elapsed_s": round(rung_spend.get((str(rr["candidate_id"]), int(rr["n"])), 0.0), 1),
-                 "seeds": rung_seeds.get((str(rr["candidate_id"]), int(rr["n"])))}
-            )
+                {"n": int(rr["n"]), "elapsed_s": round(spent["seconds"], 1), "runs": spent["runs"]})
         current_by_id = timing["current_by_candidate"]
         committing = committing_jobs(repo)
         try:
@@ -702,7 +687,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         analysis_by_id: dict[str, list[dict]] = {}
         try:
             for ar in repo.conn.execute(
-                f"SELECT candidate_id,n,seed,status,next_attempt_utc,error,error_class,attempts,"
+                f"SELECT candidate_id,n,start,seed,status,next_attempt_utc,error,error_class,attempts,"
                 f"memory_reservation_bytes,updated_utc FROM analysis_queue WHERE campaign_id=? "
                 f"AND analysis_version=? AND candidate_id IN ({placeholders}) "
                 f"AND status IN ('queued','leased')",
@@ -716,13 +701,11 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
             measured = [int(r["n"]) for r in entry["rungs"]]
             jobs = current_by_id.get(entry["candidate_id"], [])
             entry["running"] = [_running_row(j, _live.lane_and_budget(j, _live.base_sizes_set(spec, ladder)),
-                                             duration_samples, campaign_row_spec, entry["rungs"], rung_medians,
+                                             duration_samples, campaign_row_spec,
+                                             own_seconds.get((str(entry["candidate_id"]), str(j["start"]))) or {}, rung_medians,
                                              committing)
                                 for j in jobs if j["status"] == "leased"]
-            entry["queued"] = [{
-                "n": int(j["n"]), "seed": None if j["sealed"] else j["seed"],
-                "sealed": bool(j["sealed"]),
-            } for j in jobs if j["status"] == "queued"]
+            entry["queued"] = [_run_of(j) for j in jobs if j["status"] == "queued"]
             entry["probing"] = _live.probe_rows(analysis_by_id.get(entry["candidate_id"]),
                                                 _live.base_sizes_set(spec, ladder))
             entry["compute_seconds"] = round(compute_by_id.get(entry["candidate_id"], 0.0), 1)
@@ -1107,14 +1090,11 @@ def build_overview(repo: Repo, campaign_id: str, *,
         if decision:
             entry["engine_decision"] = decision
         candidate_jobs = jobs_by_candidate.get(cid, [])
-        running = [{"n": j["n"], "seed": None if j["sealed"] else j["seed"],
-                    "sealed": bool(j["sealed"]), "owner": j["lease_owner"], **_phase(j, committing),
+        running = [{**_run_of(j), "owner": j["lease_owner"], **_phase(j, committing),
                     "started_utc": j.get("started_utc") or j.get("updated_utc"),
                     "since_s": round(_age_seconds(j.get("started_utc") or j.get("updated_utc")), 1)}
                    for j in candidate_jobs if j["status"] == "leased"]
-        queued = [{"n": j["n"], "seed": None if j["sealed"] else j["seed"],
-                   "sealed": bool(j["sealed"])}
-                  for j in candidate_jobs if j["status"] == "queued"]
+        queued = [_run_of(j) for j in candidate_jobs if j["status"] == "queued"]
         known_rungs = set(measured + [j["n"] for j in candidate_jobs])
         horizon = max(known_rungs, default=0)
         entry["running"] = running

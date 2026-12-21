@@ -28,19 +28,8 @@ def test_a_law_whose_answer_is_known_is_certified_where_it_reached_it():
         "counted over the last chunk alone, the same law was refused for too few samples: the fault of 990's rule")
 
 
-def test_two_samples_of_one_random_graph_are_told_apart_only_beyond_their_own_spread():
-    n, k = 64, 4.0
-    law = A.er_law(A.er_c0(n, k))
-    spec = A.spec_187()
-    fixed = A.run_once(law, n, 0, 64, spec, engine_door.simulate_of("rust"), window=A.LATE_RUN, structure=A.ABSOLUTE)
-    spread = A.run_once(law, n, 0, 64, spec, engine_door.simulate_of("rust"), window=A.LATE_RUN, structure=A.SPREAD)
-    assert fixed["reason"] == "ceiling" and dict(fixed["checks"][-1]["codes"]) == {"STARTS_STRUCTURAL_DISAGREED": 1}, (
-        "992's limit of 0.15 on the cycle-rank density refused two samples of the same G(n, p)")
-    assert spread["reason"] == "completed", "set from the chains' own spread along the run, the same seed is certified"
-
-
 def test_the_window_is_named_and_the_rule_is_the_third():
-    assert certified.CONTRACT == "gsd-certified-3" and certificate.EVERY_CHAIN_CERTIFICATE == "every-chain-certificate-3"
+    assert certified.CONTRACT == "gsd-certified-4" and certificate.EVERY_CHAIN_CERTIFICATE == "every-chain-certificate-4"
     assert certificate.WINDOWS == ("last_chunk", "late_run")
     try:
         certificate.own_count({"n": 4}, "empty", "the_middle")

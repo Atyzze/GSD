@@ -2,7 +2,7 @@
 
 One engine decides, after every rung of every law, whether the law gets its next rung. This page is the rules in
 force, as `graph_scale_dynamics/decisions/` has them; the operator's decisions behind them are `docs/HISTORY.md`, "The
-operator's standing decisions". Rules revision 782 (`decisions/engine.py`, `RULES_REVISION`); the depth rules are 631's, the
+operator's standing decisions". Rules revision 1123 (`decisions/engine.py`, `RULES_REVISION`); the depth rules are 631's, the
 only ones the code has (`engine.policy.depth_rules: 631` in the shipped spec). File references are to `graph_scale_dynamics/`. Numbers are the shipped survey's
 (`resources/configs/campaign_engine_survey.json`) where it overrides a code default. The thresholds were set before
 the pilots from 169 on; each is read again on their laws through its gate's let-through ("The tree of gates") and
@@ -206,16 +206,12 @@ Chunks run every chain of the seed until the first of:
 | mean degree above the cap (16, armed from 64) | `REFUSED_MEAN_DEGREE_ABOVE_WINDOW` (no probe is measured) |
 | the budget in work: the next chunk would not fit (806) | as at the ceiling, by its certificate at its last state; `rung_terminal.work` holds the chunk it refused |
 | two certificate passes in a row ("How a rung is judged thermalized") | `EQUILIBRATED_ACTIVE`, or `EQUILIBRATED_LOW_ACTIVITY` at 0.05 changes per node or fewer; `AT_REST` at zero temperature |
-| the x64 sweep ceiling | `FROZEN_OR_ABSORBING`, `METASTABLE_OR_NONMIXING`, `RELAXING_AT_CEILING` (still falling at zero temperature), `INSUFFICIENT_EFFECTIVE_SAMPLES` or `OPERATIONAL_UNRESOLVED` |
+| the x64 sweep ceiling | `FROZEN_OR_ABSORBING`, `RELAXING_AT_CEILING` (still falling at zero temperature), `INSUFFICIENT_EFFECTIVE_SAMPLES` or `OPERATIONAL_UNRESOLVED` |
 
-One rule since 781 (the operator, 2026-11-14 18:37 to 18:55; `docs/ARCHITECTURE.md`, "The certificate"): every
-graph must stop changing, so every chain that ran decides the chunk loop by its own certificate (its own count, drift
-and structural trend at a finite temperature, its own rest at zero), and a rung is frozen only when every chain is; at
-a finite temperature the twin starts, the chain from empty and the random start's, must also land together, and no
-other pair is compared; at zero temperature where each chain rests is the finding. Every chain at the cap ends alone,
-the chain from empty too: a twin alone at the cap is the twins apart at a finite temperature and left out of the
-chains that must rest at zero, a lattice chain at the cap holds nothing back, and the rung is refused at the cap when
-both twins have crossed it. A spec's `sampling_contract.lattice_chains_meet` is carried and decides nothing.
+One rule (`docs/ARCHITECTURE.md`, "The certificate"): every graph must stop changing. Since 1123 a job runs one start, so a run is decided by
+its own chain's certificate and by no other's: its count, drift and structural trend at a finite temperature, its rest at zero. A chain
+at the cap is refused at the cap; it holds back no other start. Whether empty and random land together, asked of a seed at a finite
+temperature from 781 to 1122, is a reading made afterwards (`observability/meeting_reading.py`) and refuses nothing.
 
 ### 5. Analysis and the rung's bucket (`measurements/estimators.py`, `analysis.py`, `scaleflow/flow.py`, `scaleflow/probes.py`)
 
@@ -274,7 +270,7 @@ each seed's best run at a size (`db/decision_store.best_runs`), so a rung run ag
 run; sampler audits are left out. A longer chain starts again from move 0 on the same streams, so a sampling refusal
 whose given chain ended at the cap is the search's limit (`facts.d_s_refusal.given_at_cap`): the law parks at once.
 
-### 6. The decision engine (`decisions/engine.py`, rules revision 782)
+### 6. The decision engine (`decisions/engine.py`, rules revision 1123)
 
 **784's one let-through rule** (`Policy.let_through_rule` = `gsd-let-through-1`, a design's `engine` block; the
 operator, 2026-11-15 13:52 and 14:07: "no gate should default to closed at start, all of them should self-confirm
@@ -591,30 +587,18 @@ laws, never among them.
 
 ## How a rung is judged thermalized
 
-Each seed runs the law's chains for the same sweeps: the chain from empty, and a given chain from each start, the
-random graph at mean degree 8 (the cap if lower), a calibration family the campaign declares
-(`sampling_contract.given_start`, per law `given_start_by_law`), a shape (`measurements/shaped_starts.py`), or each of a
-study's listed starts. Every chain that ran and did not end at the cap is read by the probes (`docs/ARCHITECTURE.md`,
-"Every chain its own readings"). The certificate must pass at two consecutive chunks
-(`scaleflow/equilibration.certificate_pass`):
+Each run is one chain from one start: the empty graph, the random graph, a calibration family the campaign declares, or one of a
+study's listed starts. The certificate must pass at two consecutive chunks (`scaleflow/equilibration.certificate_pass`), and reads that
+chain alone (1123, `docs/ARCHITECTURE.md`, "The certificate"):
 
-Every chain that ran and did not end at the cap counts on its own and decides; only the twin starts, the chain from
-empty and the random start's, are compared (781, `docs/ARCHITECTURE.md`, "The certificate"):
-
-* **long enough**: each chain's own late energy series holds at least `min_effective_samples` (16) effective samples
-  (the rung's count is the smallest). It reads the chunk that ended the rung, an effective sample one integrated
+* **long enough**: each chain's own late energy series holds at least `min_effective_samples` (16) effective samples.
+  It reads the chunk that ended the rung, an effective sample one integrated
   autocorrelation time, and counts the smaller of the windowed and the batch-means count on 8 batches;
-* **the twins agree**, at a finite temperature: late energy per node and mean degree within a split z of 3
-  (`equilibration_split_z`), its error built from the same effective counts;
-* **the twins' structure agrees**: connected fraction and components per node within 3 times that observable's own spread
-  about each chain's line, never under a floor of 0.025 and 0.01; two-core fraction within 0.25 and largest-component
-  cycle-rank density within 0.15, on the final graph (as is any gap whose chains are too short for a spread). A chain
-  whose connected fraction or components per node drifts over the window (z above 3, by more than the chains may
-  differ by) fails as `STRUCTURAL_TREND`;
+* **its structure flat**: its connected fraction and its components per node do not drift over the window (z above 3, by more than 0.025
+  and 0.01); one that does fails as `STRUCTURAL_TREND`;
 * **not drifting**: each chain's late energy drift (its last 30% of points, a line through them) within 3 of its own
   errors (`stationarity_drift_max`), widened for lag-one correlation as the structural trend's are; the energy's size
-  and zero point do not enter (803). A difference of means within rounding (1e-9 of their size) is no difference, in
-  the split and in the drift.
+  and zero point do not enter (803). A drift within rounding (1e-9 of the energy's size) is none.
 * **at zero temperature**: each chain at rest (its late window fell at most 1% of its whole descent) and its structure
   not drifting over that same late window, by the structural trend above (803); a chain that keeps swapping edges on a
   level energy with its measurements flat is at rest. At the multiplier's cap a chunk ends the run: completed with the
@@ -640,13 +624,11 @@ kept at least 99.9% of its edges from 85% of the chunk's moves to its end, read 
 (the operator, 2026-11-14 15:49).
 
 **A zero-temperature law** is certified at rest instead: each chain passes when its late window fell no more than 1% of
-its whole descent in energy; neither mixing nor agreement between chains is asked, and chains at rest in different
-minima are recorded (`rung_terminal.at_rest.pairs`), not refused. Until the certificate passes, the sweeps
+its whole descent in energy; mixing is not asked. Until the certificate passes, the sweeps
 multiplier grows, to its ceiling, the cap or the budget in work (section 4).
 
-What it cannot see: unless a campaign declares a start, both starts are disordered, so agreement shows the
-same disordered ensemble is reached from above and below, not that an ordered state is unreachable; it compares energy,
-mean degree and four structural statistics, not what the probes measure; the three seeds are never compared.
+What it cannot see: a chain that rests has stopped changing, not reached the only state it could. Whether another start ends elsewhere is
+read by setting the starts side by side (`docs/ARCHITECTURE.md`, "Every chain its own readings"), and the three seeds are compared there too.
 
 **Gelman-Rubin across the twins' six chains**, two a seed (`observability/chain_mixing.py`, in `rung_diagnostics`, on the candidate page, deciding nothing): split R-hat
 on energy, edges, mean degree, maximum degree and isolated fraction, the first half of every chain dropped. In

@@ -11,19 +11,9 @@ LADDER_COMPLETE = "ladder_complete"
 PROBE_VALUE = {"d_s": "d_s", "d_V": "d_V_window", "d_B": "d_B", "d_w": "d_w"}
 
 
-def chain_names(spec: dict) -> list[str]:
-    starts = ((spec or {}).get("sampling_contract") or {}).get("given_starts") or []
-    return [EMPTY] + [str(start.get("name")) for start in starts if isinstance(start, dict) and start.get("name")]
-
-
-def given_sources(metrics: dict, index: int, name: str) -> tuple[dict | None, dict | None]:
+def chain_metrics(metrics: dict, start: str) -> dict:
     from graph_scale_dynamics.domain import chain_list as CL
-    chain = CL.GIVEN if index == 0 else name
-    return CL.probes_of(metrics, chain), CL.of_chain((metrics or {}).get("census"), chain)
-
-
-def chain_metrics(metrics: dict, index: int, name: str) -> dict:
-    probes, census = given_sources(metrics, index, name)
+    probes, census = CL.probes_of(metrics, start), CL.of_chain((metrics or {}).get("census"), start)
     out: dict = {"health": {"n": ((metrics or {}).get("health") or {}).get("n")}}
     if census and census.get("n"):
         n = int(census["n"])
@@ -50,13 +40,15 @@ def chain_cells(spec: dict, rows_by_n: dict, states: dict) -> dict:
     from graph_scale_dynamics.decisions.engine import blind_draw
     from graph_scale_dynamics.decisions.evidence import _rung_cell
     from graph_scale_dynamics.domain import chain_list as CL
+    from graph_scale_dynamics.domain.campaign import start_names
     from graph_scale_dynamics.scaleflow import certified
     from graph_scale_dynamics.scaleflow.flow import rung_summary
     alone = blind_draw(spec)
     out: dict = {}
-    for index, name in enumerate(chain_names(spec)[1:]):
+    for stored, name in start_names(spec).items():
+        if stored == EMPTY:
+            continue
         cells = {}
-        stored = CL.GIVEN if index == 0 else name
         for n in sorted(rows_by_n):
             if n not in states:
                 continue
@@ -66,7 +58,7 @@ def chain_cells(spec: dict, rows_by_n: dict, states: dict) -> dict:
             if not rows or not all(certified.chain(m, stored) or (
                     alone and certified.chain_alone(m, stored)["certified"]) for m in rows):
                 continue
-            metrics = [chain_metrics(m, index, name) for m in rows]
+            metrics = [chain_metrics(m, stored) for m in rows]
             if not any("mean_degree" in (m.get("health") or {}) for m in metrics):
                 continue
             cells[int(n)] = _rung_cell(spec, int(n), rung_summary(metrics),
@@ -194,8 +186,8 @@ def climbing(chains: dict, policy, next_n: int | None = None) -> list[str] | Non
     top = _top(from_empty)
     if next_n is not None and int(next_n) <= int(top):
         return None
-    going = [name for name in names[1:] if chains[name] and _top(chains[name]) == top]
-    return None if going == names[1:] else going
+    going = [names[0], *(name for name in names[1:] if chains[name] and _top(chains[name]) == top)]
+    return None if going == names else going
 
 
 def with_the_starts_climbing(decision: Decision, chains: dict, policy) -> Decision:
@@ -293,5 +285,5 @@ def rungs_of(rows: list) -> list:
     return rungs_from_inputs(rows)
 
 
-__all__ = ["EMPTY", "Rung", "chain_cells", "chain_metrics", "chain_names", "chain_structure", "decide_every_chain",
-           "full", "gone_on_without_empty", "rungs_of", "given_sources", "without_empty"]
+__all__ = ["EMPTY", "Rung", "chain_cells", "chain_metrics", "chain_structure", "decide_every_chain",
+           "full", "gone_on_without_empty", "rungs_of", "without_empty"]

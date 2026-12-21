@@ -39,7 +39,7 @@ def test_a_priority_one_rung_has_twice_its_window(isolated_postgres_schema):
         budget = policy.work_budget(16384)
         shape = Decision(law=law, action=RUN_NEXT, rule="starts_shape", reason="a shape", at_n=4096,
                          next_n=16384, priority=1)
-        assert apply(store, campaign_id, shape, policy)["jobs_created"] == 3
+        assert apply(store, campaign_id, shape, policy)["jobs_created"] == 6
         rows = repo.conn.execute("SELECT stage, spec_json FROM jobs WHERE campaign_id=? ORDER BY seed",
                                  (campaign_id,)).fetchall()
         spec = json.loads(rows[0]["spec_json"])
