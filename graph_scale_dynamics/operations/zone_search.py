@@ -25,7 +25,6 @@ OUTWARD, INWARD = "outward", "inward"
 SIDE_BY_SIDE = 2
 ASIDE = "aside"
 KINETIC_STEP = 0.5
-KINETIC_PARAMETERS = ("beta", "locality", "swap")
 SPREAD_PEAK = 2.0
 KNOCKOUTS, MEMBERS, STEPPING, CONFIRMING, DONE = "knockouts", "members", "edges", "confirming", "done"
 ALIKE, OTHER = "alike", "other"
@@ -1606,10 +1605,13 @@ def summary(current: dict) -> dict | None:
                       for k, v in search["lines"].items()}}
 
 
-__all__ = ["edges_read", "VERIFY", "on_the_record_s_seeds", "verify_campaign", "AHEAD_DEPTH", "AHEAD_RUNS", "ALIKE", "ASIDE", "read_again_in", "CONFIRM_TO", "CONTRACT", "SIDE_BY_SIDE", "ahead_depth", "aside", "awaited",
-           "confirm_to", "first_steps", "followed", "forecasts", "may_step_aside", "moved_to", "planned", "side_by_side",
-           "step_aside", "steps_run", "surprise_to", "told_after", "told_before", "waits_on", "INWARD", "OUTWARD", "SURPRISE_TO", "EDGES", "JUDGE_N", "KINETIC_PARAMETERS", "OTHER", "ZONE_CONTRACT", "advance",
-           "ahead", "begin", "beside", "by_conditions", "by_curves", "class_of_centre", "judges", "kinetic_lines",
-           "benchmark", "box", "central_spec", "edges_campaign", "ended", "equilibrium", "essential", "free_runs", "imported", "judged", "lines_for", "prior_of", "members_specs", "needs",
-           "next_at", "off_key", "pace", "passed_over", "reading", "signature_of", "stage_words", "step_problem", "stepped", "summary", "within", "zone_of",
+__all__ = ["edges_read", "VERIFY", "on_the_record_s_seeds", "verify_campaign", "AHEAD_DEPTH", "AHEAD_RUNS", "ALIKE",
+           "ASIDE", "read_again_in", "CONFIRM_TO", "CONTRACT", "SIDE_BY_SIDE", "ahead_depth", "aside", "awaited",
+           "confirm_to", "first_steps", "followed", "forecasts", "may_step_aside", "moved_to", "planned",
+           "side_by_side", "step_aside", "steps_run", "surprise_to", "told_after", "told_before", "waits_on",
+           "INWARD", "OUTWARD", "SURPRISE_TO", "EDGES", "JUDGE_N", "OTHER", "ZONE_CONTRACT", "advance", "ahead",
+           "begin", "beside", "by_conditions", "by_curves", "class_of_centre", "judges", "kinetic_lines", "benchmark",
+           "box", "central_spec", "edges_campaign", "ended", "equilibrium", "essential", "free_runs", "imported",
+           "judged", "lines_for", "prior_of", "members_specs", "needs", "next_at", "off_key", "pace", "passed_over",
+           "reading", "signature_of", "stage_words", "step_problem", "stepped", "summary", "within", "zone_of",
            "zones", "KNOCKOUTS", "TRIVIAL_KINDS", "knocked", "trivial", "trivial_kinds", "trivial_words"]

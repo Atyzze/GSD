@@ -16,7 +16,6 @@ WRITES_SQL = ("SELECT relname,n_tup_ins,n_tup_upd,n_tup_del FROM pg_stat_user_ta
               "WHERE schemaname=current_schema() AND relname=ANY(?) ORDER BY relname")
 SCORES_SQL = ("SELECT md5(string_agg(key || '=' || md5(value), ',' ORDER BY key)) AS digest FROM control "
               "WHERE key LIKE ? OR key=? OR key=?")
-WATCHED_FLAGS = (SCORES_PREFIX, MAP_FLAG, DEX_SCORES_FLAG)
 
 
 def stamp(conn) -> str:

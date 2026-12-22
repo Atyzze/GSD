@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from graph_scale_dynamics.observability import law_score as L
-from graph_scale_dynamics.observability.reading_comparison import apart, compare, shared_starts, sides_of
+from graph_scale_dynamics.observability.reading_comparison import apart, compare, sides_of
 from graph_scale_dynamics.domain.names import SPACE_PROBES, TWINS as NEVER_MOVED
 
 CONTRACT = "gsd-fingerprint-2"
@@ -9,10 +9,8 @@ AT_N = 4096
 POINTS = 3
 PROBES = L.PROBES
 EMPTY, CAP, UNMOVED, MOVED, UNREAD = "empty", "cap", "unmoved", "moved", "unread"
-STATES = (EMPTY, CAP, UNMOVED, MOVED, UNREAD)
 NONE, LOST, APPEARS, STEADY, RISING, FALLING, TURNING = ("none", "lost", "appears", "steady", "rising", "falling",
                                                          "turning")
-TRENDS = (NONE, LOST, APPEARS, STEADY, RISING, FALLING, TURNING)
 EMPTY_BELOW = 0.05
 TOLERANCE_AT = L.LADDER[2]
 DIGITS = 3
@@ -128,10 +126,6 @@ def of_chains(chains: dict | None, at_n: int = AT_N, table: dict | None = None) 
             "ladder": [int(n) for n in every[-LADDER_SHOWN:]], "starts": starts}
 
 
-def compared(a: dict | None, b: dict | None) -> list[str]:
-    return list(shared_starts(a, b))
-
-
 def alike(a: dict | None, b: dict | None, table: dict | None = None) -> tuple[bool | None, str]:
     found = compare(a, b, PROBES, lambda probe: tolerance(probe, table), trends=True)
     if not found.names:
@@ -154,25 +148,6 @@ def alike(a: dict | None, b: dict | None, table: dict | None = None) -> tuple[bo
     return True, f"every probe of every start keeps one trend and one level over N={sizes}"
 
 
-def gathered(laws: list[str], prints: dict[str, dict], table: dict | None = None) -> list[list[str]]:
-    parent = {law: law for law in laws}
-
-    def root(law: str) -> str:
-        while parent[law] != law:
-            parent[law] = parent[parent[law]]
-            law = parent[law]
-        return law
-
-    for index, a in enumerate(laws):
-        for b in laws[index + 1:]:
-            if root(a) != root(b) and alike(prints[a], prints[b], table)[0]:
-                parent[root(a)] = root(b)
-    out: dict[str, list[str]] = {}
-    for law in laws:
-        out.setdefault(root(law), []).append(law)
-    return sorted((sorted(members) for members in out.values()), key=lambda m: (-len(m), m[0]))
-
-
 def words(print_: dict | None) -> str:
     starts = (print_ or {}).get("starts") or {}
     said = []
@@ -184,31 +159,12 @@ def words(print_: dict | None) -> str:
     return "; ".join(said)
 
 
-def consolidated(prints: dict[str, dict], families: dict[str, str], table: dict | None = None) -> dict:
-    laws = sorted(law for law in prints if prints[law] and law in families)
-    classes = gathered(laws, prints, table)
-    class_of = {law: number + 1 for number, members in enumerate(classes) for law in members}
-    zones = []
-    for family in sorted(set(families[law] for law in laws)):
-        for members in gathered([law for law in laws if families[law] == family], prints, table):
-            zones.append({"family": family, "laws": members, "class": class_of[members[0]]})
-    zones.sort(key=lambda z: (-len(z["laws"]), z["laws"][0]))
-    for number, zone in enumerate(zones):
-        zone["number"] = number + 1
-    return {"contract": CONTRACT, "n": AT_N, "laws": len(laws), "families": len(set(families[law] for law in laws)),
-            "zones": zones,
-            "classes": [{"number": number + 1, "laws": len(members),
-                         "families": len({families[law] for law in members}), "of": members[0]}
-                        for number, members in enumerate(classes)],
-            "alone": sum(1 for zone in zones if len(zone["laws"]) == 1)}
-
-
 def differs(recorded: dict | None, ours: dict | None, *, relative: float = 1e-6) -> list[dict]:
     found = compare(recorded, ours, PROBES, lambda _: relative, trends=True, scale_floor=1.0, any_size=True)
     return [{k: v for k, v in row.items() if k != "tolerance"} for row in apart(found)]
 
 
-__all__ = ["APPEARS", "AT_N", "CAP", "CONTRACT", "EMPTY", "FALLING", "LADDER_SHOWN", "LOST", "MOVED", "NONE", "POINTS",
-           "PROBES", "QUARTER", "RISING", "SPACE_PROBES", "STATES", "STEADY", "TRENDS", "TURNING", "UNMOVED", "UNREAD",
-           "alike", "compared", "consolidated", "differs", "gathered", "of_chains", "quarter", "readout", "sides_of",
-           "state_of", "steady_from", "tolerance", "trend_of", "words"]
+__all__ = ["APPEARS", "AT_N", "CAP", "CONTRACT", "EMPTY", "FALLING", "LADDER_SHOWN", "LOST", "MOVED", "NONE",
+           "POINTS", "PROBES", "QUARTER", "RISING", "SPACE_PROBES", "STEADY", "TURNING", "UNMOVED", "UNREAD", "alike",
+           "differs", "of_chains", "quarter", "readout", "sides_of", "state_of", "steady_from", "tolerance",
+           "trend_of", "words"]

@@ -50,7 +50,7 @@ roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility
   its work in one order and reads no share.
 
 * Named once and never used: `chain_record.chain_names`, `chain_list.has_more`, `course.LATE_READ`, `space_score.PROPERTIES`, `degree_prediction_extended.PREDICTOR_CONTRACT`,
-  `frozen_paper.NOT_AT_ZERO`. Used by tests alone: `calibration_core.run_probe_ladders` (90 lines), `strata.reweighted_rate`, `research/law_paths.py`, `research/runaway_energy.py`.
+  `frozen_paper.NOT_AT_ZERO`. Used by tests alone: `calibration_core.run_probe_ladders` (90 lines).
 
 ## Found and taken off
 

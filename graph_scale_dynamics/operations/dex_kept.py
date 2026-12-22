@@ -10,13 +10,6 @@ FOLDER = "dex_kept"
 NAME = "kept.json.gz"
 PROBES, EVIDENCE, SECONDS, VALUES = "probes", "evidence", "seconds", "values"
 MEASURED = (SECONDS, VALUES)
-SAID = ("what a write of the folder's dex keeps for the next write: since a write runs in a process of its own, "
-        "nothing it read stays in memory, so the two parts that took four fifths of a write's first step are kept in "
-        "one file under the folder's var: the size from which each probe first read each law, under the number of "
-        "measurements it was read from, and each finished run's chains as its compact evidence gives them, under "
-        "that evidence's own hash, with its chains' seconds summed over their chunks and each chain's probe values "
-        "and census under the measurement they were read from; a law with a new measurement, a run with other evidence and a run measured again are read "
-        "again, and a file of another build or science, or one that cannot be read, is left unread and written anew")
 
 
 def path_of(root) -> Path:
@@ -139,5 +132,5 @@ def opened(root, *, build, science) -> Kept:
     return Kept(path, stamp_of(build, science), found)
 
 
-__all__ = ["CONTRACT", "EVIDENCE", "FOLDER", "Kept", "MEASURED", "NAME", "PROBES", "SAID", "SECONDS", "VALUES", "opened",
+__all__ = ["CONTRACT", "EVIDENCE", "FOLDER", "Kept", "MEASURED", "NAME", "PROBES", "SECONDS", "VALUES", "opened",
            "path_of", "stamp_of"]

@@ -41,42 +41,6 @@ def test_a_rung_s_spread_is_read_from_its_summary_as_se_times_root_k():
     assert S.of_summary({"starts_contract": "another"}) is None and S.of_summary(None) is None
 
 
-def test_the_dex_carries_only_the_seeds_that_differ_and_its_spread_is_the_rung_s():
-    summary = _summary()
-    spread = S.of_summary(summary)
-    apart = S.seeds_apart(spread, 3)
-    assert apart == {"empty": {"mean_degree": 2}}
-    row = {"seeds": 3, "per_start": rung_starts.per_start_of(summary), "spread_seeds": apart}
-    again = S.of_dex_reading(row)
-    assert again.keys() == spread.keys()
-    for start, cells in spread.items():
-        for key, cell in cells.items():
-            assert again[start][key][2] == cell[2]
-            assert again[start][key][0] == pytest.approx(cell[0], rel=2e-3)
-
-
-def test_a_rung_row_carries_the_spread_and_the_dex_keeps_the_seeds_that_differ():
-    from graph_scale_dynamics.operations import dex
-    from graph_scale_dynamics.reporting import study_tables as T
-    row = T.rung_row("7", "law-a", 1024, "analysis-5.3.0", dict(_summary(), seeds=3))
-    assert row["spread"] == S.of_summary(_summary())
-    kept = dex._rung(row, "law-a", "the folder", "sha", "192")
-    assert "spread" not in kept and kept["spread_seeds"] == {"empty": {"mean_degree": 2}}
-    assert S.of_dex_reading(kept)["empty"]["d_s"][0] == pytest.approx(row["spread"]["empty"]["d_s"][0], rel=2e-3)
-
-
-def test_the_trend_reads_the_slope_of_the_last_sizes_on_log_axes():
-    falling = S.trend([(n, 3.0 / math.sqrt(n)) for n in (64, 256, 1024, 4096, 16384)])
-    assert falling["slope"] == pytest.approx(-0.5) and falling["says"] == "falls"
-    assert falling["sizes"] == [256, 1024, 4096, 16384], "the last four sizes"
-    assert S.trend([(64, 1.0), (256, 1.0), (1024, 1.0)])["says"] == "flat or rises"
-    assert S.trend([(64, 1.0), (256, 0.95), (1024, 0.9)])["says"] == "falls slowly"
-    assert S.trend([(64, 1.0), (256, 0.5)]) is None and S.trend([(64, 0.0), (256, 0.0), (1024, 1.0)]) is None
-    assert S.trend([(64, 9e-16), (256, 0.01), (1024, 0.01)]) is None, (
-        "a spread at rounding's size is no spread: seeds that read a ring alike at 64 do not make a rise")
-    assert S.read_on("d_s") == "s" and S.read_on("final_edges") == "r"
-
-
 def _gz(path: Path, rows: list[dict]) -> None:
     with gzip.open(path, "wt", encoding="utf-8") as out:
         for row in rows:

@@ -9,10 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from graph_scale_dynamics.research.stability_score import (  # noqa: E402
-    BLOCK_POINTS, DENSITY_CLAMPED_BUCKET, SCORED_BLOCKS, UNSCORED_BLOCKS,
-    density_diagnostic, score_density_block, score_law,
-)
+from graph_scale_dynamics.research.stability_score import (BLOCK_POINTS, DENSITY_CLAMPED_BUCKET, density_diagnostic, score_density_block, score_law)
 from graph_scale_dynamics.scaleflow.probes import PROBES  # noqa: E402
 
 SIZES = [64, 256, 1024, 4096, 16384]
@@ -72,12 +69,6 @@ def test_an_unclamped_prefix_survives_a_clamped_tail():
                                  rung_buckets=[None, None, None, CLAMPED, CLAMPED])
     assert density["evaluable"] and density["rungs_compared"] == 3
     assert density["clamped_rungs"] == [4096, 16384]
-
-
-def test_the_scale_is_two_blocks_of_fifty():
-    assert BLOCK_POINTS == 50.0
-    assert SCORED_BLOCKS == ("d_s", "mean_degree")
-    assert set(UNSCORED_BLOCKS) == set(PROBES) - {"d_s"}
 
 
 def test_a_settled_d_s_off_the_line_on_a_settled_ensemble_scores_one_hundred():

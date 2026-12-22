@@ -247,7 +247,6 @@ def upstream_length(response) -> int | None:
 
 
 EVENTS_TIMEOUT_SECONDS = 60.0
-EVENTS_PATH = "/api/events"
 
 
 def relay(handler, large: LargeBodies, response, *, scrub) -> None:

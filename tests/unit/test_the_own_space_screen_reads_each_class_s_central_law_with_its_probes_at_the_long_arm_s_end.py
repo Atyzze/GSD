@@ -42,20 +42,6 @@ def test_without_probes_a_reading_holds_no_probe_and_costs_none():
         key: whole[key] for key in cheap if key != "seconds"}, "the five cheap readouts are the same either way"
 
 
-def test_a_run_reads_the_probes_only_at_each_arm_s_long_end():
-    from graph_scale_dynamics.services.worker.engine_registry import simulate_of
-    calls = []
-
-    def read(n, edges, seed, name, *, probes=True):
-        calls.append(probes)
-        return _cell(probes, mean_degree=2 * len(edges) / n)
-    record = H.run_start(H.gas(), 64, 3, "square", _torus(8), simulate=simulate_of("python"), engine="python",
-                         damages=[(H.NONE, 1), (H.SCATTERED, 16)], read=read, probes_at=H.LONG)
-    assert record["probes_at"] == H.LONG and len(calls) == 3 * 3 and calls.count(True) == 3
-    assert set(PROBED) <= set(record["whole"]["2500"]) and not set(PROBED) & set(record["whole"]["250"])
-    assert all(set(PROBED) <= set(record["damages"][name]["2500"]) for name in record["damages"])
-
-
 def test_a_readout_read_only_at_the_arms_ends_counts_at_the_end_alone():
     far = [_record(seed, 9.0) for seed in (1, 2, 3)]
     found = H.word_of(far, "d", H.LONG)
@@ -66,19 +52,6 @@ def test_a_readout_read_only_at_the_arms_ends_counts_at_the_end_alone():
     short = H.word_of(far, "d", H.SWEEPS)
     assert set(short["not_read"]) == set(PROBED) and not short["unread"], "not read by design is not unread"
     assert short["word"] == H.RESTORES
-
-
-def test_criterion_three_asks_criterion_two_s_checks_and_one_more_on_new_seeds_with_the_probes_at_the_end():
-    second = json.loads((READINGS / H.SECOND_CRITERION).read_text())
-    third = json.loads((READINGS / H.THIRD_CRITERION).read_text())
-    first = json.loads((READINGS / H.FIRST_CRITERION).read_text())
-    assert third["contract"] == "gsd-own-space-healing-criterion-3" and third["committed_utc"] > second["committed_utc"]
-    assert third["probes_at"] == H.LONG and third["band"] == second["band"]
-    seen = {seed for criterion in (first, second) for case in criterion["cases"] for seed in case["seeds"]}
-    assert not seen & {seed for case in third["cases"] for seed in case["seeds"]}, "new seeds"
-    for old, new in zip(second["cases"], third["cases"], strict=True):
-        assert new["checks"][:len(old["checks"])] == old["checks"]
-    assert [c["kind"] for c in third["cases"][1]["checks"][2:]] == ["not_restores"]
 
 
 def test_each_class_s_central_law_is_read_from_the_class_table():

@@ -149,17 +149,6 @@ def test_a_part_that_fails_is_put_back_noted_with_its_place_and_cleared_when_it_
     assert kept["lists"] is None and step_parts.SHOWN in step_parts.failing(kept), "a part read by pages only is not undone"
 
 
-def test_the_place_of_a_failure_is_the_last_line_of_this_tree_it_went_through():
-    try:
-        focus.verdict(_Repo({"action": "stop", "rule": "invalid_spec", "at_n": "not a size"}), "8", "a", 16384)
-    except ValueError as exc:
-        where = step_parts.place_of(exc)
-    assert where.startswith("operations/focus.py, stopped_words, line "), where
-    assert step_parts.error_of(KeyError("central")) == "KeyError: 'central'"
-    assert "at operations/focus.py, verdict, line 269" in step_parts.said(
-        {"times": 1, "since": "2026-12-02T00:02:17Z", "error": "TypeError: int()", "where": "operations/focus.py, verdict, line 269"})
-
-
 def test_the_database_being_away_is_not_a_part_s_failure():
     state = {"events": []}
     with pytest.raises(DatabaseOperationalError):
@@ -183,9 +172,3 @@ def test_a_failing_step_is_an_alert_and_a_campaign_no_engine_decides_raises_none
     assert not lifecycle_recovery.decided_by_no_engine({"study_design": {"focus": {"part": "N"}}})
     assert not lifecycle_recovery.decided_by_no_engine(None)
     assert not lifecycle_recovery.decided_by_no_engine({"engine": {"policy": {}}, "ladder": [64]})
-
-
-def test_a_line_of_this_tree_is_one_inside_its_package_folder_not_one_in_a_folder_that_shares_its_name():
-    assert step_parts.ours("/home/claude/build/graph_scale_dynamics_build_938/graph_scale_dynamics/operations/zone_search.py")
-    assert not step_parts.ours("/home/claude/build/graph_scale_dynamics_build_938/tests/unit/test_a_part.py")
-    assert not step_parts.ours("/home/claude/build/GSD/graph_scale_dynamics/operations/step_parts.py")

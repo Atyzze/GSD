@@ -75,14 +75,6 @@ def replay(law: dict, n: int, seed: int, one_shot: dict, final_sweeps: int, simu
             "groups": fingerprints, "stops": stops, "envelope": envelope}
 
 
-def same_end(replayed: dict, stored: dict) -> dict:
-    names = sorted(set(CL.ran_names(replayed)) | set(CL.ran_names(stored)))
-    apart = [name for name in names
-             if _edges(replayed, name) != _edges(stored, name)
-             or CL.block(replayed, name).get("energy") != CL.block(stored, name).get("energy")]
-    return {"chains": len(names), "apart": apart, "to_the_bit": not apart}
-
-
 def replay_job(spec: dict, job: dict, engine: str, *, fingerprints: dict) -> dict:
     from graph_scale_dynamics.engine.boundary import OutsideCoverage
     from graph_scale_dynamics.engine.engine import COMPATIBLE_ENGINE_VERSIONS, ENGINE_VERSION
@@ -171,5 +163,5 @@ def words(found: dict) -> str:
     return "\n".join(said)
 
 
-__all__ = ["CONTRACT", "grid", "groups", "measured", "priced", "replay", "replay_job", "replay_spec", "same_end",
-           "stop_record", "words"]
+__all__ = ["CONTRACT", "grid", "groups", "measured", "priced", "replay", "replay_job", "replay_spec", "stop_record",
+           "words"]

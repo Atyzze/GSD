@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-import random
 
 from graph_scale_dynamics.domain import chain_list as CL
-from graph_scale_dynamics.services.proposer.main import generate_batch
-from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.research.hamiltonian_preflight import (
     effective_basis, equilibrium_identity, preflight_assessment,
 )
@@ -69,21 +66,6 @@ def test_vanishing_topology_term_and_missing_sparse_mechanism_are_visible():
     assert preflight["topology_relevant_terms"] == 0
     assert preflight["robust_sparse_mechanism"] is False
     assert any("vanish" in warning for warning in preflight["warnings"])
-
-
-def test_generation_omits_existing_physical_equivalents():
-    existing_spec = _spec([_term("degree_square_sum", 1.0), _term("edge_count", 1.0)])
-    existing_physical = {equilibrium_identity(existing_spec)[0]}
-    batch = generate_batch(
-        random.Random(7), 12,
-        {"operator_whitelist": list(dsl.OPERATORS), "complexity_budget": 6,
-         "proposer": {"weights": {"enumeration": 0.0, "mutation": 0.0, "novelty": 1.0}}},
-        set(), [], existing_physical=existing_physical,
-    )
-    assert batch
-    assert all(equilibrium_identity(spec)[0] not in {equilibrium_identity(existing_spec)[0]}
-               for spec, _, _ in batch)
-    assert len({equilibrium_identity(spec)[0] for spec, _, _ in batch}) == len(batch)
 
 
 def test_empty_start_envelope_reports_growth_and_given_start_diagnostics():

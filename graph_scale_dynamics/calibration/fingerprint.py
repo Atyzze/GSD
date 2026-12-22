@@ -191,12 +191,6 @@ def cell_fingerprint(family_name: str, root: str | None = None) -> str:
     return _short(f"{analysis_version(root)}|{estimator_fingerprint(root)}|{family_fingerprint(family_name, root)}")
 
 
-def what_a_cell_was_measured_by(family_name: str, root: str | None = None) -> dict:
-    return {"analysis": analysis_version(root), "estimator_fingerprint": estimator_fingerprint(root),
-            "family_fingerprint": family_fingerprint(family_name, root),
-            "cell_fingerprint": cell_fingerprint(family_name, root)}
-
-
 def science_fingerprint() -> str:
     try:
         from graph_scale_dynamics.domain.science_identity import science_fingerprint as _fp

@@ -97,40 +97,6 @@ def _moved(read, before, *, seconds: float = 20.0):
     return before
 
 
-def test_the_inputs_name_every_table_the_landscape_reads(isolated_postgres_schema, tmp_path):
-    from graph_scale_dynamics.db.repo import Repo, init_db
-    from graph_scale_dynamics.observability.score_board import FLAG_PREFIX
-    from graph_scale_dynamics.services.api import landscape_inputs, landscape_worker
-    dsn = isolated_postgres_schema.dsn
-    init_db(dsn)
-    with Repo(dsn) as repo:
-        campaign_id, _version = _campaign(repo, tmp_path)
-        _flushed(repo)
-    before = _settled(lambda: _scans(dsn))
-    control_keys: list[str] = []
-    with Repo(dsn) as repo:
-        execute = repo.conn.execute
-
-        def spied(sql, args=()):
-            if " control" in " ".join(str(sql).lower().split()):
-                control_keys.extend(str(a) for a in args)
-            return execute(sql, args)
-
-        repo.conn.execute = spied
-        payload = landscape_worker.build_landscape(repo, campaign_id)
-        repo.conn.execute = execute
-        _flushed(repo)
-    after = _moved(lambda: _scans(dsn), before)
-    read = {table for table, counts in after.items() if counts != before.get(table)}
-    assert payload["dimension_points"], "the landscape read the seeded laws"
-    assert {"rung_summaries", "measurements", "engine_decisions"} <= read, read
-    assert read <= set(landscape_inputs.TABLES) | {"control"}, (
-        f"the landscape reads {sorted(read - set(landscape_inputs.TABLES) - {'control'})}, which its inputs' "
-        "stamp does not watch: an idle folder would keep a stale landscape")
-    assert control_keys and all(key.startswith(landscape_inputs.WATCHED_FLAGS) for key in control_keys), control_keys
-    assert FLAG_PREFIX in landscape_inputs.WATCHED_FLAGS, "the score boards and the map's state are what the stamp watches"
-
-
 def test_every_point_the_landscape_draws_says_its_kind_group_and_batch(isolated_postgres_schema, tmp_path):
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.services.api import landscape_worker

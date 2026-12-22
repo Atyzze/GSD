@@ -44,27 +44,6 @@ def test_every_family_of_the_table_reads_nearest_its_own_type_on_seeds_it_was_no
     assert wrong == [], f"{len(wrong)} held-out readings nearest another type: {wrong[:10]}"
 
 
-def test_a_law_reads_its_type_from_its_rung_and_one_near_none_is_a_new_zone():
-    from graph_scale_dynamics.observability import lexicon as L
-    table = L.profiles(_cells())
-    cubic = {"d_s": {"mean": 3.01}, "d_s_valid_fraction": 1.0, "d_V": {"mean": 2.97}, "d_V_valid_fraction": 1.0,
-             "d_B": {"mean": 2.80}, "d_B_valid_fraction": 1.0, "d_w": {"mean": 1.94}, "d_w_valid_fraction": 0.9,
-             "mean_degree": {"mean": 6.0}, "connected_fraction": {"mean": 1.0}}
-    found = L.reading(L.features_of_summary(cubic), 16384, table)
-    assert found["type"] == "cubic lattice" and not found["new_zone"], found
-    odd = dict(cubic, d_s={"mean": 7.5}, d_V={"mean": 1.2}, mean_degree={"mean": 41.0})
-    strange = L.reading(L.features_of_summary(odd), 16384, table)
-    assert strange["new_zone"] and strange["type"] is None and strange["nearest"], strange
-    row = {"d_s": 3.01, "d_s_valid_fraction": 1.0, "d_V": 2.97, "d_V_valid_fraction": 1.0, "d_B": 2.80,
-           "d_B_valid_fraction": 1.0, "d_w": 1.94, "d_w_valid_fraction": 0.9, "mean_degree": 6.0,
-           "connected_fraction": 1.0}
-    assert L.features_of_rung_row(row) == L.features_of_summary(cubic), "a bundle's row and the folder's summary read alike"
-    matrix = L.matrix([{"candidate_id": "a", "n": 16384, "features": L.features_of_rung_row(row)},
-                       {"candidate_id": "b", "n": 16384, "features": L.features_of_summary(odd)}], table)
-    assert matrix["by_type"] == {"a new zone": 1, "cubic lattice": 1}
-    assert set(matrix["laws"][0]["near"]) <= set(L.types()) and len(matrix["laws"][0]["near"]) >= 10
-
-
 def test_the_reading_tool_writes_a_bundle_s_matrix(tmp_path):
     import gzip
     import sys

@@ -5,10 +5,7 @@ import math
 from graph_scale_dynamics.domain.numeric import finite_number as _number
 from graph_scale_dynamics.observability import rung_starts, two_chains
 
-CONTRACT = "gsd-seed-spread-1"
 DIGITS = 4
-INTENSIVE = ("d_s", "d_V", "d_B", "d_w", "d_v", "d_b", "mean_degree", "final_mean_degree", "giant_fraction",
-             "reach")
 TREND_SIZES = 3
 LAST_SIZES = 4
 FALLS_BELOW = -0.1
@@ -72,24 +69,6 @@ def seeds_apart(spread_of: dict | None, seeds) -> dict | None:
     return out or None
 
 
-def of_dex_reading(row: dict) -> dict | None:
-    seeds = int(row.get("seeds") or 0)
-    apart = row.get("spread_seeds") or {}
-    out = {}
-    for start, cells in (row.get("per_start") or {}).items():
-        found = {}
-        for key, pair in (cells or {}).items():
-            if not isinstance(pair, list) or len(pair) != 2:
-                continue
-            k = int((apart.get(start) or {}).get(key) or seeds)
-            cell = of_cell({"mean": pair[0], "se": pair[1], "seeds": k})
-            if cell is not None:
-                found[key] = cell
-        if found:
-            out[start] = found
-    return out or None
-
-
 def trend(points) -> dict | None:
     kept = sorted((int(n), float(v)) for n, v in points if _number(v) is not None and float(v) > TINY and int(n) > 0)
     kept = kept[-LAST_SIZES:]
@@ -103,9 +82,5 @@ def trend(points) -> dict | None:
             "says": "falls" if slope < FALLS_BELOW else ("flat or rises" if slope >= 0 else "falls slowly")}
 
 
-def read_on(readout: str) -> str:
-    return "s" if readout in INTENSIVE else "r"
-
-
-__all__ = ["CONTRACT", "DIGITS", "FALLS_BELOW", "INTENSIVE", "LAST_SIZES", "TREND_SIZES", "in_errors",
-           "TINY", "of_cell", "of_dex_reading", "of_summary", "read_on", "seeds_apart", "spread", "trend"]
+__all__ = ["DIGITS", "FALLS_BELOW", "LAST_SIZES", "TREND_SIZES", "in_errors", "TINY", "of_cell", "of_summary",
+           "seeds_apart", "spread", "trend"]

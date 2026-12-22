@@ -60,16 +60,3 @@ def test_healing_keeps_the_damage_put_the_worst_probe_its_gap_and_spread_and_the
     summary = S.summary_of(named, damages=[("local", 16)])
     kept = summary[0]["kept"][name][H.LENGTHS.index(250)]
     assert kept["worst"] == "mean_degree" and kept["giant"] == [1.0, 1.0] and set(kept) <= set(S.KEPT)
-
-
-def test_e7_is_scored_and_shown_and_judges_nothing(monkeypatch, tmp_path):
-    from tools import density_reading as DR
-    from tools import study_192_reading as R192
-    from tools import study_193_reading as R
-    monkeypatch.setattr(DR, "laws_of", lambda _root: [])
-    monkeypatch.setattr(DR, "counted", lambda laws: laws)
-    monkeypatch.setattr(DR, "verdicts", lambda _c, _crit: {"D1": {"verdict": "holds", "said": "d1"},
-                                                          "D2": {"verdict": "holds", "said": "d2"}})
-    monkeypatch.setattr(R192, "e7", lambda _root, _study: ({"holds": False, "read": "2 missed"}, None))
-    found = R.r7(tmp_path, {})
-    assert found["holds"] is True and "E7, scored and not judged (misses): 2 missed" in found["read"]

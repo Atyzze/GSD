@@ -1,9 +1,5 @@
 from __future__ import annotations
 
-CONTRACT = "gsd-campaign-laws-1"
-RULE = ("a law is put into a campaign by its normalized spec under its fingerprint, in the state the caller names; a "
-        "law already in the campaign keeps its state where the caller asks only for its presence")
-
 
 def put(repo, campaign_id: str, spec: dict, state: str, *, law: str | None = None,
         only_if_absent: bool = False) -> str:
@@ -17,4 +13,4 @@ def put(repo, campaign_id: str, spec: dict, state: str, *, law: str | None = Non
     return found
 
 
-__all__ = ["CONTRACT", "RULE", "put"]
+__all__ = ["put"]

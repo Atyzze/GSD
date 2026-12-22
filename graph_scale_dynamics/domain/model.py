@@ -42,11 +42,6 @@ RUNNING_CANDIDATE_STATES = frozenset({
     CandidateState.DISCOVERY_ACTIVE.value,
     CandidateState.PILOT_RUNNING.value,
 })
-ENGINE_RUNNING_STATES = frozenset({
-    CandidateState.BASE_BLOCK_RUNNING.value,
-    CandidateState.EXTENDING.value,
-    CandidateState.HELD.value,
-})
 
 
 ATTEMPT_CLASS_MEMORY_FLOOR = "preempted_memory_floor"

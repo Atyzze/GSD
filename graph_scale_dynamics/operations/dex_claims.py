@@ -1,7 +1,6 @@
 from __future__ import annotations
 from graph_scale_dynamics.domain.names import PROBES
 
-CONTRACT = "gsd-dex-claims-3"
 _PROBES_FROM: dict[tuple, tuple[int, dict]] = {}
 FILLED = [0]
 
@@ -112,5 +111,5 @@ def filled_starts(repo, campaign_id: str, law: str, chains: dict, rows: list[dic
     return True
 
 
-__all__ = ["CONTRACT", "FILLED", "claim_of", "filled_starts", "kept_of", "merged_probes", "probes_from", "probes_of_law",
+__all__ = ["FILLED", "claim_of", "filled_starts", "kept_of", "merged_probes", "probes_from", "probes_of_law",
            "restore"]

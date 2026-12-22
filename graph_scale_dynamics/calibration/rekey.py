@@ -27,9 +27,6 @@ UNRECORDED_OUTPUTS = (
     "late_edge_jaccard", "isolated_fraction",
 )
 
-IGNORED_FIELDS = ("computed_utc", "host", "elapsed_seconds", "cell_fingerprint",
-                  "science_fingerprint")
-
 DEFAULT_SAMPLE = 15
 
 DEFAULT_BUDGET_SECONDS = 60.0

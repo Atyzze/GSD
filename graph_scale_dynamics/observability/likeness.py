@@ -4,7 +4,6 @@ import math
 
 from graph_scale_dynamics.observability import phenotype as P
 
-CONTRACT = "gsd-likeness-3"
 FROM_ROW = {"mean_degree": "mean_degree", "giant_fraction": "connected_fraction", "d_s": "d_s", "d_V": "d_V",
             "d_B": "d_B", "d_w": "d_w", "reach": "half_volume_radius"}
 GROWING = ("power", "log")
@@ -170,5 +169,4 @@ def spread(centre: dict | None, other: dict | None) -> float | None:
     return None if out is None else round(out, 3)
 
 
-__all__ = ["CONTRACT", "FROM_ROW", "GROWING", "alike", "at_largest", "curves", "locked", "rows_of", "same_curve",
-           "spread"]
+__all__ = ["FROM_ROW", "GROWING", "alike", "at_largest", "curves", "locked", "rows_of", "same_curve", "spread"]

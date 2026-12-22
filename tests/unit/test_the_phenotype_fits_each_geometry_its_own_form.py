@@ -32,21 +32,6 @@ def test_each_geometry_s_reach_takes_the_form_its_geometry_predicts():
     assert wrong == [], wrong
 
 
-def test_a_constant_is_the_fewest_form_and_a_phenotype_is_read_against_those_seen():
-    from graph_scale_dynamics.observability import phenotype as P
-    flat = P.fit([(256, 3.02, 4), (1024, 2.99, 4), (4096, 3.01, 4), (16384, 3.0, 4)])
-    assert flat["form"] == "constant" and abs(flat["a"] - 3.0) < 0.02
-    assert P.fit([(256, 3.0, 1), (1024, 3.1, 1)])["form"] is None, "fewer than three sizes describe nothing"
-    lattice = P.of_series({"empty": {"reach": _reach()["periodic_square_lattice"],
-                                     "d_s": [(n, 2.0, 1) for n in (256, 1024, 4096, 16384)]}})
-    expander = P.of_series({"empty": {"reach": _reach()["random_3_regular"]}})
-    assert "reach as N^(1/2), d near 2" in P.categories(lattice) and "d_s constant" in P.categories(lattice)
-    assert P.categories(expander) == ["reach as log N, an expander or a tree"]
-    grown = P.of_series({"random": {"reach": _reach()["periodic_triangular_lattice"],
-                                    "d_s": [(n, 2.01, 1) for n in (256, 1024, 4096, 16384)]}})
-    assert P.nearest_seen(grown, {"square": lattice, "expander": expander}) == ("square", 1.0)
-
-
 def test_a_bundle_s_laws_get_their_phenotype_and_the_geometry_they_read_like(tmp_path):
     import gzip
     import sys

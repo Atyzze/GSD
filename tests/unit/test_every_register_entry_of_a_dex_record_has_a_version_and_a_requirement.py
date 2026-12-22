@@ -14,25 +14,6 @@ def _dex_columns() -> set[str]:
     return R.columns_of(COLUMNS["dex"], COLUMNS.get("nested"))
 
 
-def test_every_entry_says_how_it_stands_to_a_dex_and_every_one_of_a_record_has_its_version_and_requirement():
-    register = R.load()
-    assert R.dex_gaps(register, _dex_columns()) == []
-    scopes = {e["name"]: e["dex"]["scope"] for e in register["entries"]}
-    assert set(scopes.values()) == set(R.SCOPES)
-    assert scopes["healing of the law's own space"] == R.CENTRAL
-    assert scopes["d_B"] == scopes["the run's digest"] == scopes["the last doubling of a run"] == R.EVERY
-
-
-def test_an_entry_a_dex_carries_cannot_be_said_outside_it():
-    register = copy.deepcopy(R.load())
-    entry = next(e for e in register["entries"] if e["name"] == "mean degree")
-    entry["dex"] = {"scope": R.NONE, "why": "said so"}
-    assert any("a dex carries" in gap and "mean_degree" in gap for gap in R.dex_gaps(register, _dex_columns()))
-    entry["dex"] = {"scope": R.EVERY, "version": None, "requirement": {"seeds": 1}}
-    gaps = R.dex_gaps(register, _dex_columns())
-    assert any("no version" in gap for gap in gaps) and any("fewer than three seeds" in gap for gap in gaps)
-
-
 def test_the_dex_page_s_steps_are_drawn_from_the_register_and_a_second_requirement_is_a_step_with_no_page_edit():
     register = copy.deepcopy(R.load())
     assert [one["step"] for one in R.steps(register)] == ["import", "re-run", "classify", "bounds", "push", "heal",

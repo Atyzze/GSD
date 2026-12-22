@@ -2,26 +2,11 @@ from __future__ import annotations
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-pressed-3"
 BY = "more seeds, on the operator's press"
 MARK = "on the operator's press"
 MAY_PAUSE = "may pause the push"
 YIELD_REASON = "gave its slot to a seed the operator pressed for"
 WAIT_SECONDS = 3.0
-SAID = ("a seed the operator presses for runs before any other: the first free worker takes it whatever mode the fleet "
-        "is in, it never gives its slot back to the mode, and when no worker is free the newest run of the scouts or "
-        "the zone search gives its slot up within seconds, its seed saved; a run of the law first on the push list "
-        "gives its slot up only when the operator said it may. A law the operator pushed is pressed the same way while "
-        "it is first on the push list: its queued seeds, as many as fit at once, a twin queued in another campaign "
-        "among them, take a slot within seconds, the newest run of any other work giving its slot up, its seed saved, "
-        "the dex's work and the zone's included; a seed the memory hold waits for asks no more room, since a slot "
-        "would not run it; one law the operator pushed leads at a time. A run of the zone in hand comes next the same "
-        "way: "
-        "the blind ladder runs on every worker the zone leaves free, and gives its newest runs back, seeds saved, when "
-        "a zone's run waits and no worker is free; a run its zone set behind, of a law it left, is no zone's run: it "
-        "waits after the blind draw and takes no slot from it. A reading of a class's central law keeps its slot "
-        "against the mode: its replay and what is read on its end state are one unit of work, nothing of it saved "
-        "when it stops, so it gives its slot only to a seed the operator pressed for, and then after every other run")
 PRESSED_SQL = f"requested_by LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 NOT_PRESSED_SQL = f"COALESCE(requested_by,'') NOT LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 
@@ -168,7 +153,6 @@ def blocked_by_the_push(repo) -> dict | None:
     return {"campaign": campaign, "law": law, "running": len(now)}
 
 
-__all__ = ["BY", "CONTRACT", "MARK", "MAY_PAUSE", "SAID", "WAIT_SECONDS", "YIELD_REASON", "blocked_by_the_push", "claim",
-           "first_pushed", "free_workers", "is_pressed", "makes_room", "one_unit", "pushed_waiting", "room_reason",
-           "running",
+__all__ = ["BY", "MARK", "MAY_PAUSE", "WAIT_SECONDS", "YIELD_REASON", "blocked_by_the_push", "claim", "first_pushed",
+           "free_workers", "is_pressed", "makes_room", "one_unit", "pushed_waiting", "room_reason", "running",
            "waiting"]
