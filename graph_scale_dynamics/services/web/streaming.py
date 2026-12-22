@@ -12,7 +12,8 @@ from graph_scale_dynamics.domain.cadence import ticks
 
 CHUNK_BYTES = 1 << 20
 LARGE_BODY_BYTES = 4 << 20
-PASSED_HEADERS = ("ETag", "Content-Disposition")
+PASSED_HEADERS = ("ETag", "Content-Disposition", "IM")
+PACKED_STATUSES = frozenset({200, 226})
 LARGE_BODY_SLOTS = 2
 LARGE_SLOT_WAIT_SECONDS = 2.0
 RETRY_AFTER_SECONDS = int(ticks(1))
@@ -64,7 +65,7 @@ class LargeBodies:
 def compressed(handler, body: bytes, content_type: str, code: int, extra_headers: dict | None):
     headers = getattr(handler, "headers", None)
     accepted = str(headers.get("Accept-Encoding") or "") if headers is not None else ""
-    if (int(code) != 200 or len(body) < GZIP_FROM_BYTES or "gzip" not in accepted.lower()
+    if (int(code) not in PACKED_STATUSES or len(body) < GZIP_FROM_BYTES or "gzip" not in accepted.lower()
             or not str(content_type).startswith(GZIP_TYPES) or "Content-Encoding" in (extra_headers or {})):
         return body, extra_headers
     said = dict(extra_headers or {})

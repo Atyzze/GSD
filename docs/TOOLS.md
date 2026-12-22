@@ -241,7 +241,7 @@ The dashboard under load (1036, `gsd-load-dashboard-1`; the operator, 2026-12-10
 runs the dashboard's own web and API servers in one process over a timed stand-in database (an overview snapshot
 1.2 s, a query 25 ms, a connection 5 ms, a landscape 20 s, a work event every 2 s, the study's scan 2 s; each a flag
 or `TIMINGS`), and drives `--viewers` browsers of six connections each, `--tabs` tabs a browser sharing one event
-stream and polling as the pages do while shown (`--hidden` of them hidden), with the operator pressing make the study
+stream, asking as the pages do while shown (the header when the stream says it was built anew and at least every four seconds, each answer sent as what changed; `gsd-load-dashboard-3`) (`--hidden` of them hidden), with the operator pressing make the study
 bundle every `--press-every` seconds (0 for never). It says for each route how often it was asked and answered, its
 median, 99th percentile and slowest time and its refusals, after the first quarter of the run; the stand-in's queries a
 minute and the part of them made on a request's own thread (`in_requests_per_minute`, 0 when every viewer reads a
