@@ -156,7 +156,7 @@ check('the heading is the readable identity, not a static label', () => {
 
 check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as history, and the identity line its hashes and their matches', () => {
   const law = '5e86ff156c3a4b2d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d';
-  if (sandbox.window.GSD_SYSTEM.lawName(law) !== 'C? 5e86~3e2f1a0b~7c6d') throw new Error(`no hash name: ${sandbox.window.GSD_SYSTEM.lawName(law)}`);
+  if (sandbox.window.GSD_SYSTEM.lawName(law) !== 'C0 5e86~3e2f1a0b~7c6d') throw new Error(`no hash name: ${sandbox.window.GSD_SYSTEM.lawName(law)}`);
   if (sandbox.window.GSD_SYSTEM.lawName(law, 4) !== 'C4 5e86~3e2f1a0b~7c6d') throw new Error('the class number is not drawn');
   const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
   if (!page.includes("el('span',{class:'ensemble-code','data-gsd-law':c.candidate_id},name)")) throw new Error('the heading does not draw the name');
@@ -168,7 +168,7 @@ check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as
     same_function: [{ campaign_id: '1', candidate_id: 'aa11', ensemble_code: 'G-17' }], same_function_count: 3 });
   const text = String(line.textContent || '');
   for (const want of ['law 6f364db7b709', 'function 78be0f36215807cdbf2344d9', 'the same law in campaign 5, campaign 6',
-                      'the same function as C? aa11', 'and 2 more']) {
+                      'the same function as C0 aa11', 'and 2 more']) {
     if (!text.includes(want)) throw new Error(`the identity line lacks "${want}": ${text}`);
   }
   const as = { campaign: '15', label: 'S178-C15-G73' };
@@ -1531,7 +1531,7 @@ async function pageChecks() {
   [' \u00b7 zone 4',
     'its centre of the zone around S182-C8-G94, zone Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
     '0.017825 (+55.0%)', 'down: held, up: not held',
-    'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)', '30 to 60 s left', '5 to 8 min left', '36 min to 1.6 h left'].forEach((wanted) => {
+    'score 57 of 100: the chain from empty: 15 of 15 at N=65,536', '30 to 60 s left', '5 to 8 min left', '36 min to 1.6 h left'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
   });
   const settledName = nodesWhere(place[0], (n) => hasClass(n, 'place-settled-name'))[0];
@@ -1542,6 +1542,20 @@ async function pageChecks() {
   await draw();
   const numbered = nodesWhere(root, (n) => hasClass(n, 'place-class-number'));
   sandbox.GSD_SYSTEM.classOf = unnumbered;
+  await draw();
+  if (/recorded 27|makes 2\.5/.test(placeText)) throw new Error(`1134: a law page says one score: ${placeText}`);
+  const heldClass = { settled: placePayload.settled, class: placePayload.class, at: data.engine_decisions };
+  Object.assign(placePayload, { settled: null, class: null, unclassed: { starts: [], said: 'random, square, cubic and 4D not at rest at N=64' } });
+  Object.assign(data, { engine_decisions: [{ action: 'run_next', rule: 'settled', at_n: 4096, next_n: 16384, reason: 'on', facts: {} }], next_waits: 'waits for a press on the Dex page: the dex is checked to N=4,096' });
+  const lacking = String(nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0].textContent), everything = String(documentStub.getElementById('app').textContent);
+  if (!lacking.includes('class C0: random, square, cubic and 4D not at rest at N=64') || !lacking.includes('One start is enough for a score; a class waits for all eight.') || lacking.includes('not classed yet')) throw new Error(`1134: a law with no class says which starts it lacks: ${lacking}`);
+  if (!everything.includes('next N=16,384, which waits for a press on the Dex page: the dex is checked to N=4,096')) throw new Error('1134: a size above the dex\u2019s says that it waits for a press');
+  placePayload.settled = { ...heldClass.settled, name: 'kept: bcc; full: empty, random', words: { ...heldClass.settled.words, empty: 'full' }, anchors: { empty: null } };
+  placePayload.class = { ...heldClass.class, starts: [['empty', 'full', 'full', 'nothing', null, []]] };
+  const capped = nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0];
+  if (!String(capped.textContent).includes('kept: bcc; hit d32 cap: empty, random') || !String(capped.textContent).includes('empty hit d32 cap') || /\bfull\b/.test(String(capped.textContent))) throw new Error(`1134: a start that hit the cap is said to be full: ${capped.textContent}`);
+  Object.assign(placePayload, { settled: heldClass.settled, class: heldClass.class });
+  delete placePayload.unclassed; delete data.next_waits; data.engine_decisions = heldClass.at;
   await draw();
   if (numbered.length !== 1 || String(numbered[0].textContent) !== 'C9' || !String(numbered[0].attributes.href).endsWith('/class/9')) throw new Error('1127: the law page links its class by its number');
   if (/scheme 916|K3f9a1c|changes square, keeps bcc/.test(placeText)) throw new Error(`1127: a class has one name, its number and its words: ${placeText}`);
@@ -1843,17 +1857,19 @@ async function pageChecks() {
   if (nodesWhere(filmed, (n) => (n.attributes || {})['data-film-choice']).length) throw new Error('1121: cancel closes the box');
   const filmsBox = nodesWhere(filmed, (n) => (n.attributes || {}).id === 'lawFilms')[0];
   const filmRows = nodesWhere(filmsBox, (n) => (n.attributes || {})['data-film']);
-  const listed = nodesWhere(filmsBox, (n) => n.tagName === 'A' && n.attributes['data-film-get'] === 'film-a-empty-n4096-s8')[0];
-  if (filmRows.length !== 2 || nodesWhere(filmsBox, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-play'] === 'film-a-empty-n4096-s8').length !== 1
-      || !String(filmsBox.textContent).includes('carried on past the run’s end from sweep 1,920 to 4,549 (its edges and its energy settled)')
-      || !String(filmsBox.textContent).includes('3.3 MB, made in 10 min (10 s run again, 7 min laid out, 3 min drawn)') || !listed || listed.attributes.download !== EMPTY_FILM
-      || !String(listed.attributes.href).endsWith('/api/focus/film?attempt=film-a-empty-n4096-s8&part=film') || !String(filmsBox.textContent).includes(`kept as video/${EMPTY_FILM}`)) {
-    throw new Error(`1122: every film of the law is listed under the table, a made one played here or downloaded, with its size and what it took: ${filmsBox.textContent}`);
+  if (filmRows.length !== 1 || nodesWhere(filmsBox, (n) => n.tagName === 'A' || n.tagName === 'BUTTON').length || !String(filmsBox.textContent).startsWith('film from random, N=4,096, seed 9, being made: layout: 75 of 150, about 42 s left')) {
+    throw new Error(`1134: under the table stands only a film being made or waiting, on one line with its time left; a made one is behind its start's arrow: ${filmsBox.textContent}`);
   }
   const bar = nodesWhere(filmRows.find((n) => n.attributes['data-film'] === 'film-a-given-n4096-s9'), (n) => hasClass(n, 'film-bar-fill'))[0];
-  if (!bar || !String(bar.attributes.style).includes('width:50.0%') || !String(filmsBox.textContent).includes('being made: layout: 75 of 150, about 42 s left')) {
+  if (!bar || !String(bar.attributes.style).includes('width:50.0%')) {
     throw new Error(`1122: a film being made shows its phase, a bar and its time left: ${filmsBox.textContent}`);
   }
+  const filmsHeld = placePayload.films.films;
+  placePayload.films.films = filmsHeld.filter((f) => f.status === 'done');
+  if (nodesWhere(await filmPage(), (n) => (n.attributes || {}).id === 'lawFilms').length) throw new Error('1134: once every film is made, nothing about films is left under the table');
+  placePayload.films.films = [{ ...filmsHeld.find((f) => f.status === 'running'), status: 'refused', error: 'its run went another way than its record' }];
+  const lost = nodesWhere(await filmPage(), (n) => (n.attributes || {}).id === 'lawFilms')[0];
+  if (!lost || !String(lost.textContent).includes('its run went another way than its record')) throw new Error('1134: a film that failed says why');
   delete placePayload.films;
   const above = START_COSTS.starts[2].sizes[2];
   START_COSTS.starts[2].sizes[2] = { ...above, ran: true, seeds: 1 };

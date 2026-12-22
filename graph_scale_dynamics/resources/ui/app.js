@@ -419,40 +419,22 @@ function etaTitle(eta){
 }
 const LIVE_LINGER_MS=4000, LIVE_ENTER_MS=4000, LIVE_ABSENT_POLLS=2;
 const liveSeen=new Map();
-let liveDom=null, livePayload=null, livePayloadAt=0, liveCampaignShown=null;
-function liveReset(){
-  liveSeen.clear();
-  if(!liveDom) return;
-  for(const law of liveDom.laws.values()) law.el.remove();
-  liveDom.laws.clear();
-  liveDom.painted=false;
-}
+let liveDom=null, livePayload=null, livePayloadAt=0;
 const LIVE_KIND={
-  graph:{icon:'\u25b8', verb:'evolving', title:'a chain is evolving this graph'},
-  commit:{icon:'\u25aa', verb:'committing', title:'the chains have finished: the worker is writing the result before the graph is probed'},
-  probe:{icon:'\u25c9', verb:'probing', title:'a probe is reading this graph'},
+  graph:{verb:'evolving', title:'a chain is evolving this graph'},
+  commit:{verb:'committing', title:'the chains have finished: the worker is writing the result before the graph is probed'},
+  probe:{verb:'probing', title:'the probes are reading this graph'},
+  joins:{verb:'summing up', title:'the law\u2019s readings of every start and seed are being joined'},
+  film:{verb:'filming', title:'a film of a run: the seed run again from its first move to its last, drawn as it goes; it plays on the law\u2019s page once made'},
 };
-const LIVE_KIND_RANK={graph:0, probe:1};
+const LIVE_KIND_RANK={graph:0, probe:1, film:2}, LIVE_ENDED={cls:'done', text:'ended'};
 function liveLeaseRows(d){
   const out=[];
   for(const row of (d.active||[])){
-    for(const job of (row.running||[])) out.push({row, job, kind:'graph', n:+job.n,
-      key:`${row.candidate_id}:graph:${job.n}:${job.start}:${job.seed==null?'s':job.seed}`});
-    for(const probe of (row.probing||[])){
-      if(probe.state==='waiting') continue;
-      out.push({row, job:probe, kind:'probe', n:+probe.n,
-                key:`${row.candidate_id}:probe:${probe.n}:${probe.start}:${probe.seed==null?'s':probe.seed}`});
-    }
+    for(const [kind,jobs] of [['graph',row.running],['probe',row.probing],['film',row.filming]]) for(const job of (jobs||[])) out.push({row, job, kind,
+      n:job.n==null?null:+job.n, key:`${row.campaign_id??''}:${row.candidate_id}:${kind}:${job.n}:${job.start}:${job.seed==null?'s':job.seed}`});
   }
   return out;
-}
-function liveOutcome(row, n, kind){
-  const step=((row&&row.ladder)||[]).find(s=>+s.n===+n);
-  if(!step) return {cls:'gone', text:'no longer listed'};
-  if(step.standing==='measured') return {cls:'done', text:'measured'};
-  if(step.standing==='failed') return {cls:'failed', text:'failed'};
-  if(step.standing==='analyzing') return {cls:'done', text:'handed to the probes'};
-  return {cls:'stopped', text:String(step.standing||'stopped')};
 }
 function liveScores(){
   const map=new Map();
@@ -509,6 +491,7 @@ function probeTimings(d, n){
   return {parts, total:parts.reduce((a,b)=>a+b.seconds,0)};
 }
 function liveProbeFacts(lease, elapsed, timings){
+  if(lease.n==null) return '';
   if(!timings.total) return `<span class=est-none title="no probe at this rung has a recorded duration in this campaign yet">none at N=${esc(lease.n)} yet</span>`;
   const split=timings.parts.map(x=>`${x.probe} ${durationText(x.seconds)}`).join(', ');
   return `<span title="${esc(`median per probe at this rung: ${split}. The bar is split in these proportions: how long the probes usually take, not which one is running.`)}">${durationText(timings.total)}</span>${liveMultiple(elapsed, timings.total)}`;
@@ -520,11 +503,11 @@ function liveProbeBar(timings, elapsed, ended){
   return SYS.progressBar({classes:`lease-bar probe-split ${cls}`,fraction,fillClass:'fill',extra:`<em class=segs>${segs}</em>`});
 }
 function livePhaseHtml(lease){
-  const k=LIVE_KIND[lease.kind==='graph'&&lease.job.phase==='committing'?'commit':lease.kind];
-  return `<span class="lease-icon ${lease.kind}" title="${esc(k.title)}">${k.icon}</span>`
-    +`<span class="lease-verb ${lease.kind}">${esc(k.verb)}</span>`;
+  const k=LIVE_KIND[lease.kind==='graph'&&lease.job.phase==='committing'?'commit':lease.job.joins?'joins':lease.kind];
+  return `<span class="lease-verb ${lease.kind}" title="${esc(k.title)}">${esc(k.verb)}</span>`;
 }
 function liveSeedHtml(lease){
+  if(lease.job.joins) return '';
   if(lease.job.seed==null){
     return lease.kind==='graph'
       ? '<span class=muted title="a sealed run, which carries no seed">sealed</span>'
@@ -554,15 +537,18 @@ function liveElapsedHtml(lease){
     +(branched?' <span class=branched-mark>\u2192</span></span>':' <span class=resumed-mark>\u21bb</span></span>');
 }
 function liveBarHtml(lease, elapsed, ended, d){
+  if(lease.kind==='film') return SYS.progressBar({classes:`lease-bar ${ended?'done':'live'}`,fraction:ended?1:Math.max(0,Math.min(1,+(lease.job.left||{}).share||0))});
   return lease.kind==='graph' ? liveGraphBar(lease, elapsed, ended)
                               : liveProbeBar(probeTimings(d, lease.n), elapsed, ended);
 }
 function liveTypicalHtml(lease, elapsed, ended, d){
   if(ended) return `<span class=muted>${esc(ended.text)}</span>`;
+  if(lease.kind==='film'){const l=lease.job.left||{}, plan=lease.job.expected;return `<span title="${esc(l.said||'')}">${plan?durationText(plan.total):'<span class=muted>none made yet</span>'}</span>`}
   if(lease.kind==='probe') return liveProbeFacts(lease, elapsed, probeTimings(d, lease.n));
   return `<span${etaTitle(lease.job.eta)}>${liveGraphFacts(lease, elapsed)}</span>`;
 }
 function liveBudgetHtml(lease){
+  if(lease.kind==='film'&&(lease.job.left||{}).left_seconds!=null) return `<span title="its time left">${esc(durationText(lease.job.left.left_seconds))} left</span>`;
   const units=unitsText(lease.job.budget_units);
   if(units===null) return '<span class=muted>\u2014</span>';
   const budget=Number(lease.job.budget_seconds);
@@ -577,33 +563,15 @@ function liveEnsureDom(root){
   if(liveDom&&liveDom.root===root&&liveDom.grid.parentNode===root) return liveDom;
   root.innerHTML='';
   const make=(cls)=>{ const el=document.createElement('div'); el.className=cls; return el; };
-  const grid=make('live-grid'), head=make('live-head'), body=make('live-body'), empty=make('empty live-empty'), films=make('live-films');
+  const grid=make('live-grid'), head=make('live-head'), body=make('live-body'), empty=make('empty live-empty');
   head.innerHTML='<div>candidate</div><div>law</div><div class=num>score</div>'
     +'<div class=num>compute</div><div class=num>rung</div><div>phase</div>'
     +'<div>start, seed</div><div class=num>elapsed</div><div>progress</div>'
     +'<div class=num>typical</div><div class=num>budget</div>';
-  grid.appendChild(head); grid.appendChild(body); root.appendChild(films); root.appendChild(grid); root.appendChild(empty);
-  liveDom={root, grid, head, body, empty, films, laws:new Map(), painted:false};
+  grid.appendChild(head); grid.appendChild(body); root.appendChild(grid); root.appendChild(empty);
+  liveDom={root, grid, head, body, empty, laws:new Map(), painted:false};
   return liveDom;
 }
-function liveFilmLeft(m){ const l=m.left||{};
-  if(m.status!=='running') return m.waits&&m.waits.left_seconds!=null?`ready in ${SYS.duration(m.waits.left_seconds,'live')}`:'waits for a slot';
-  return l.left_seconds!=null?`${SYS.duration(l.left_seconds,'live')} left`:'its time left is not known yet'; }
-function liveFilmBytes(b){ return `${(b/1e6).toFixed(b<1e7?1:0)} MB`; }
-function liveFilmsMade(history){ const newest=(history||[]).filter(h=>h.build===(history[0]||{}).build); if(!newest.length) return '';
-  const all=(history||[]).reduce((a,h)=>({films:a.films+h.films,seconds:a.seconds+h.seconds_total,bytes:a.bytes+h.bytes_total}),{films:0,seconds:0,bytes:0});
-  return `<div class="live-films-made muted" title="${esc((history||[]).map(h=>`build ${h.build}, N=${h.n.toLocaleString('en-US')}: ${h.films} film${h.films===1?'':'s'}, the middle one ${h.seconds} s (${h.replay_seconds} run again, ${h.layout_seconds} laid out, ${h.frames_seconds} drawn), ${liveFilmBytes(h.bytes)}`).join('; '))}">`
-    +`what a film takes here: ${newest.map(h=>`N=${esc(h.n.toLocaleString('en-US'))} ${esc(SYS.duration(h.seconds,'live'))}, ${esc(liveFilmBytes(h.bytes))}`).join(' \u00b7 ')} \u00b7 ${all.films} made in all, ${esc(SYS.duration(all.seconds,'live'))}, ${esc(liveFilmBytes(all.bytes))}</div>`; }
-function liveFilmsHtml(f){ const making=(f&&f.making)||[], newest=(f&&f.newest)||[]; if(!making.length&&!newest.length) return '';
-  const one=m=>{ const l=m.left||{}, live=m.status==='running', pct=live?Math.round(1000*Math.max(0,Math.min(1,+l.share||0)))/10:0, said=live?String(l.said||m.status):`queued: ${(m.waits||{}).said||'waits for a slot'}`, plan=m.expected;
-    return `<div class="live-film" data-film="${esc(m.attempt)}"><span class="live-group live-group-film" title="a film of a run: the seed run again from its first move to its last, drawn as it goes">film</span> `
-      +`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="its law's page, where the film plays once made">${esc(m.name||String(m.law).slice(0,12))}</a>`
-      +` from ${esc(startSaid(m.start))} · N=${esc(Number(m.n).toLocaleString('en-US'))} · seed ${esc(m.seed)}`
-      +`<span class="live-film-bar" title="${esc(said)}"><span class="live-film-fill" style="width:${pct}%"></span></span>`
-      +`<span class="live-film-left"${plan?` title="${esc(`expected: ${plan.total} s, ${liveFilmBytes(plan.bytes)}, timed by ${plan.timed_by.films} film${plan.timed_by.films===1?'':'s'} of build ${plan.timed_by.build}`)}"`:''}>${esc(liveFilmLeft(m))}</span> <span class="live-film-phase muted">${esc(said)}</span></div>`; };
-  const made=newest.map(m=>`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="made ${esc(m.finished_utc||'')}: played on its law's page, kept in this folder's video/">${esc(m.name||'')} from ${esc(startSaid(m.start))} N=${esc(Number(m.n).toLocaleString('en-US'))}</a>`).join(' · ');
-  const whole=making.length>1&&f.left_seconds!=null?`<div class="live-films-made">${making.length} films, all ready in about ${esc(SYS.duration(f.left_seconds,'live'))}</div>`:'';
-  return making.map(one).join('')+whole+liveFilmsMade(f.history)+(made?`<div class="live-films-made muted">the newest films: ${made}</div>`:''); }
 function livePatch(node, field, value, write){
   if(!node.gsdLive) node.gsdLive={};
   if(node.gsdLive[field]!==value){ node.gsdLive[field]=value; write(value); }
@@ -636,7 +604,7 @@ const LAW_GROUPS={L:['L','list','a law the study\u2019s design lists, run from i
   S:['S','zone seeds','the zone worker: the law in focus run again on more seeds, a lucky hit told from a law that holds (group N)'],D:['D','depth','a depth campaign of a folder begun before 967; no study makes one now: the push runs its laws in its own campaign (group D)'],
   P:['P','pushed','the N-push: the first law of the Top page\u2019s push list, its ladder again from N=64, 3 seeds a rung, the next size bought once a run below it finishes, to N=1,048,576 or until not one seed of the next size fits the host\u2019s memory'],
   E:['E','zone edges','the zone\u2019s search: a step along one parameter from the zone\u2019s centre, read to N=4,096 to find where the zone ends'],
-  X:['X','seeded','a law read in from the import folder: a dex, a study bundle, or a hand-fed list of laws'],C:['C','hand fed','a law of known answer, hand fed: before 1001 a study\u2019s folder was given five in a campaign of their own; a law is now hand fed through the import folder'],
+  X:['X','dex','a law read in from the import folder: a dex, a study bundle, or a hand-fed list of laws'],C:['C','hand fed','a law of known answer, hand fed: before 1001 a study\u2019s folder was given five in a campaign of their own; a law is now hand fed through the import folder'],
   V:['V','zone verify','the zone search\u2019s dex check: a zone of the dex read again on the record\u2019s own seeds, beside the edges\u2019 campaign'],'?':['?','other','a campaign outside the study\u2019s groups']};
 const CAMPAIGN_ROLE={A:'blind draw',X:'the dex read in',C:'hand-fed laws of known answer (before 1001)',N:'zone laws',S:'focus law\u2019s seeds',D:'depth (before 967)',P:'the N-push',E:'zone steps and edges',V:'zone verify','?':''};
 const CAMPAIGN_EMPTY={N:'empty until a zone\u2019s search moves its central law off the zone\u2019s centre, or the focus takes a law outside a zone: its neighbours run here',
@@ -647,7 +615,7 @@ function campaignRoleHtml(row){
   const batch=g[0]==='A'?(/batch \d+ of \d+/.exec(name)||[''])[0]:'';
   const empty=!+row.laws_total&&!+row.work_queued&&!+row.slots_held&&!+row.analyses_running?(CAMPAIGN_EMPTY[g[0]]||'empty: no law given to it yet'):'';
   return `${word?`<div class="muted campaign-role" title="${esc(`${g[2]}${name?`; its name: ${name}`:''}`)}">${esc(word)}${batch?`, ${esc(batch.replace('batch ',''))}`:''}</div>`:''}${empty?`<div class="muted campaign-empty" title="${esc(empty)}">empty</div>`:''}`;}
-function lawGroup(cid){return lawGroupOf((studyNow||{}).campaigns||[],cid)}
+function lawGroup(cid){return lawGroupOf((studyNow||{}).campaigns||SYS.campaignRows,cid)}
 function lawGroupOf(rows,cid){const r=(rows||[]).find(x=>String(x.campaign_id)===String(cid));if(!r)return LAW_GROUPS['?'];
   if(isStandingControls(r))return LAW_GROUPS.C;if(r.design_kind==='seed')return LAW_GROUPS.X;if(r.design_kind==='listed')return LAW_GROUPS.L;
   if(r.focus_part&&LAW_GROUPS[r.focus_part])return LAW_GROUPS[r.focus_part];if(isBlind(r))return LAW_GROUPS.A;
@@ -661,10 +629,6 @@ function renderLive(d){
   const root=document.getElementById('live');
   registerLiveRegion(root);
   if(deferrableRedraw(root, ()=>renderLive(last||d), {force:!!d.paused})){ updateLiveClocks(); return; }
-  if(liveCampaignShown!==String(campaign)){
-    if(homeLoading&&!homeLoading.overview){ updateLiveClocks(); return; }
-    liveReset(); liveCampaignShown=String(campaign);
-  }
   if(d.paused) liveSeen.clear();
   const now=Date.now(), scores=liveScores(), leases=liveLeaseRows(d);
   const freshPayload=d!==livePayload;
@@ -685,8 +649,6 @@ function renderLive(d){
     } else if(now-seen.ended>LIVE_LINGER_MS) liveSeen.delete(key);
   }
   const dom=liveEnsureDom(root);
-  const filmsHtml=liveFilmsHtml(d.films);
-  livePatch(dom.films, 'html', filmsHtml, v=>{ dom.films.innerHTML=v; dom.films.hidden=!v; });
   const ran=seen=>liveElapsedSeconds(seen.lease, now, livePayloadAt);
   const rows=liveLongestFirst([...liveSeen.values()], ran);
   if(!rows.length){
@@ -695,28 +657,28 @@ function renderLive(d){
     dom.laws.clear();
     dom.grid.hidden=true; dom.empty.hidden=false;
     livePatch(dom.empty, 'html', ana||backlog
-      ?`no chain and no probe holds a lease for a listed candidate &mdash; ${esc(ana)} analysis job(s) in flight`+(backlog?`, ${esc(backlog)} queued`:'')
-      :'nothing is running &mdash; no chain is evolving and no probe is running. On a finished campaign this is the expected reading; otherwise read System &rarr; capacity verdict.',
+      ?`no run and no film is under way: ${esc(ana)} graph${ana===1?'':'s'} being read`+(backlog?`, ${esc(backlog)} waiting`:'')
+      :'no worker has work. Where that is not expected, System says why.',
       v=>{ dom.empty.innerHTML=v; });
     dom.painted=true;
     return;
   }
   dom.grid.hidden=false; dom.empty.hidden=true;
-  const groups=new Map();
+  const groups=new Map(), lawKey=row=>`${row.campaign_id??''}:${row.candidate_id}`;
   for(const seen of rows){
-    const id=String(seen.lease.row.candidate_id);
+    const id=lawKey(seen.lease.row);
     if(!groups.has(id)) groups.set(id, []);
     groups.get(id).push(seen);
   }
-  const current=new Map((d.active||[]).map(a=>[String(a.candidate_id), a]));
+  const current=new Map((d.active||[]).map(a=>[lawKey(a), a]));
   const keepLaws=new Set(), groupCount={};
   let lawIndex=0;
-  for(const [id, seens] of groups){
-    keepLaws.add(id);
-    const row=current.get(id)||seens[seens.length-1].lease.row;
-    let law=dom.laws.get(id);
+  for(const [key, seens] of groups){
+    keepLaws.add(key);
+    const row=current.get(key)||seens[seens.length-1].lease.row, id=String(row.candidate_id);
+    let law=dom.laws.get(key);
     if(!law){
-      law=liveMakeLaw(id); dom.laws.set(id, law);
+      law=liveMakeLaw(id); dom.laws.set(key, law);
       if(dom.painted){ law.enteringAt=now; law.el.style.maxHeight='0px'; livePatch(law.el, 'cls', 'live-law entering', v=>{ law.el.className=v; }); }
     }
     livePlace(dom.body, law.el, lawIndex++);
@@ -740,7 +702,7 @@ function renderLive(d){
     const grp=row.pushed_as?LAW_GROUPS.P:lawGroup(row.campaign_id??campaign);
     groupCount[grp[0]]=(groupCount[grp[0]]||0)+1;
     const as=row.pushed_as;
-    livePatch(law.idCell, 'html', `<span class="live-group live-group-${esc(grp[0])}" title="${esc(grp[2])}">${esc(grp[1])}</span> <a class=candidate-link href="${as?candidateHref(id,as.campaign):candidateHref(id)}" title="${candidateTitle(row)}${as?` \u00b7 pushed from campaign ${esc(as.campaign)}; run again in campaign ${esc(row.campaign_id??campaign)}`:''}">${candidateLabel(row)}</a>`, v=>{ law.idCell.innerHTML=v; });
+    livePatch(law.idCell, 'html', `<span class="live-group live-group-${esc(grp[0])}" title="${esc(grp[2])}">${esc(grp[1])}</span> <a class=candidate-link href="${as?candidateHref(id,as.campaign):candidateHref(id,row.campaign_id)}" title="${candidateTitle(row)}${as?` \u00b7 pushed from campaign ${esc(as.campaign)}; run again in campaign ${esc(row.campaign_id??campaign)}`:''}">${candidateLabel(row)}</a>`, v=>{ law.idCell.innerHTML=v; });
     livePatch(law.termsCell, 'html', row.terms?.length?TERMS.html(row.terms,{compact:true}):`<span class=muted>${esc(row.law||'')}</span>`, v=>{ law.termsCell.innerHTML=v; });
     livePatch(law.scoreCell, 'html', (score==null?liveScoreEmpty():`<span class=live-score>${esc(score)}</span>`)
       +(moved?'<wbr>'+moved:''), v=>{ law.scoreCell.innerHTML=v; });
@@ -754,14 +716,14 @@ function renderLive(d){
       let node=law.leases.get(lease.key);
       if(!node){ node=liveMakeLease(lease, dom.painted); law.leases.set(lease.key, node); }
       livePlace(law.leasesEl, node.el, index++);
-      const ended=seen.ended!=null?liveOutcome(row, lease.n, lease.kind):null;
+      const ended=seen.ended!=null?LIVE_ENDED:null;
       const elapsed=liveElapsedSeconds(lease, now, livePayloadAt);
-      const sameRung=!ended&&previousN===lease.n;
+      const sameRung=!ended&&lease.n!=null&&previousN===lease.n;
       if(!ended) previousN=lease.n;
       const entering=node.animate&&!ended&&now-node.bornAt<LIVE_ENTER_MS;
       livePatch(node.el, 'cls', `lease ${lease.kind}${sameRung?' same-rung':''}${entering?' entering':''}${ended?` leaving ${ended.cls}`:''}`,
                 v=>{ node.el.className=v; });
-      livePatch(node.rungEl, 'html', sameRung?'':`<code>N=${esc(lease.n)}</code>`,
+      livePatch(node.rungEl, 'html', sameRung||lease.n==null?'':`<code>N=${esc(lease.n)}</code>`,
                 v=>{ node.rungEl.innerHTML=v; });
       livePatch(node.phaseEl, 'html', livePhaseHtml(lease), v=>{ node.phaseEl.innerHTML=v; });
       livePatch(node.seedEl, 'html', liveSeedHtml(lease), v=>{ node.seedEl.innerHTML=v; });
@@ -1130,11 +1092,11 @@ function renderGatesBox(){
   const key=g?`${shown.revision||''}|${shown.generated_utc||''}|${g.decisions_read||0}`:'none';
   if(key===gatesKey)return;gatesKey=key;root.innerHTML=gatesBoxHtml(g||null);
 }
-const CAMPAIGN_SCOPE_IDS=['landScope','topScope','ladderScope','selectionScope','liveScope','reportScope','gateScope','workScope'];
+const CAMPAIGN_SCOPE_IDS=['landScope','topScope','ladderScope','selectionScope','reportScope','gateScope','workScope'];
 function liveCampaignRows(){return (SYS.campaignRows||[]).filter(r=>r.status!=='archived')}
 function oneCampaign(){if(String(campaign)!=='study')return campaign;const rows=((studyNow||{}).campaigns||[]).filter(r=>r.study_batch).map(r=>String(r.campaign_id)).sort(NATSORT.compare);return rows[0]||(SYS.campaignRows||[])[0]?.campaign_id||campaign}
-function paintCampaignScope(){const id=campaign==null?'':String(campaign),all=id==='study';for(const key of CAMPAIGN_SCOPE_IDS){const el=document.getElementById(key);if(!el)continue;el.textContent=all?'':(id?`C${id}`:'');el.title=all?'':(id?`this panel reads campaign ${id} alone`:'')}const one=document.getElementById('explorerScopeOne');if(one){one.textContent=all?'all campaigns':(id?`campaign ${id}`:'this campaign');one.hidden=all}
-  const others=document.getElementById('explorerScopeOthers');if(others){const ids=liveCampaignRows().map(r=>String(r.campaign_id)).filter(x=>x!==id).sort((a,b)=>NATSORT.compare(a,b));others.innerHTML=ids.map(x=>`<option value="c:${esc(x)}">campaign ${esc(x)}</option>`).join('');others.hidden=!ids.length}}
+function paintCampaignScope(){const id=campaign==null?'':String(campaign),all=id==='study';for(const key of CAMPAIGN_SCOPE_IDS){const el=document.getElementById(key);if(!el)continue;el.textContent=all?'':(id?SYS.campaignName(id):'');el.title=all?'':(id?`this panel reads campaign ${id} alone, ${SYS.campaignName(id)}`:'')}const one=document.getElementById('explorerScopeOne');if(one){one.textContent=all?'all campaigns':(id?SYS.campaignName(id):'this campaign');one.hidden=all}
+  const others=document.getElementById('explorerScopeOthers');if(others){const ids=liveCampaignRows().map(r=>String(r.campaign_id)).filter(x=>x!==id).sort((a,b)=>NATSORT.compare(a,b));others.innerHTML=ids.map(x=>`<option value="c:${esc(x)}">${esc(SYS.campaignName(x))}</option>`).join('');others.hidden=!ids.length}}
 let studyNow=null,studyNowAt=0,studyNowAsking=false;
 const STUDY_NOW_EVERY_MS=15000,STUDY_NOW_RETRY_MS=4000;
 async function refreshStudyNow(force=false){if(studyNowAsking||(!force&&Date.now()-studyNowAt<(studyNow?STUDY_NOW_EVERY_MS:STUDY_NOW_RETRY_MS)))return;studyNowAt=Date.now();studyNowAsking=true;try{studyNow=await get('/api/campaigns/overview');paintBlindScope()}catch(e){}finally{studyNowAsking=false}}
@@ -1192,9 +1154,9 @@ function chooseLandLattices(on){landLattices=!!on;landMetaKey=null;if(last)rende
 function markHomeLoading(){const home=document.getElementById('gsdHome');if(!home)return;
   const pending=!!homeLoading&&(!homeLoading.overview||!(landscape&&String(landscape.campaign_id)===String(campaign)));
   if(!pending)homeLoading=null;home.classList.toggle('is-loading',pending);let note=document.getElementById('homeLoadingNote');
-  if(pending){if(!note){note=document.createElement('div');note.id='homeLoadingNote';note.className='loading-note';home.prepend(note)}
+  if(pending){if(!note){note=document.createElement('div');note.id='homeLoadingNote';note.className='loading-note';document.getElementById('liveBox').after(note)}
     const failed=landscapeFailure&&landscapeFailure.campaign===String(campaign)?landscapeFailure.error:null;
-    note.innerHTML=`<span class=spinner></span> loading campaign ${esc(homeLoading.campaign)}: ${failed?`its landscape could not be built (${esc(failed)}); asking again, less often`:homeLoading.overview?`its overview is here, its landscape is on its way${landWaiting&&landWaiting.campaign===String(campaign)&&landWaiting.of>1?` (${fmt(landWaiting.read)} of ${fmt(landWaiting.of)} campaigns read)`:''}`:'asking for its overview and landscape'}; what is dimmed below is still the campaign before`}
+    note.innerHTML=`<span class=spinner></span> loading ${esc(SYS.campaignName(homeLoading.campaign))}: ${failed?`its landscape could not be built (${esc(failed)}); asking again, less often`:homeLoading.overview?`its overview is here, its landscape is on its way${landWaiting&&landWaiting.campaign===String(campaign)&&landWaiting.of>1?` (${fmt(landWaiting.read)} of ${fmt(landWaiting.of)} campaigns read)`:''}`:'asking for its overview and landscape'}; what is dimmed below is still the campaign before`}
   else if(note)note.remove()}
 let landWaiting=null;let landTimer=null;const LAND_PENDING_MOST_MS=2000;function scheduleLandscape(delay){clearTimeout(landTimer);landTimer=setTimeout(pollLandscape,delay)}
 async function pollLandscape(){landTimer=null;if(!campaign||landBusy||SYS.pageHidden()){scheduleLandscape(4000);return}landBusy=true;const asked=campaign;let delay=4000 ;try{const meta=await get('/api/landscape/'+encodeURIComponent(campaign)+'?meta=1');if(!meta.pending){landPending={campaign:null,polls:0};landscapeFailure=null}if(meta.pending){ if(landPending.campaign!==String(asked))landPending={campaign:String(asked),polls:0};landPending.polls++;landscapeFailure=meta.last_refresh_error?{campaign:String(asked),error:String(meta.last_refresh_error)}:null;const readBefore=landWaiting&&landWaiting.campaign===String(asked)?landWaiting.read:null;landWaiting=Array.isArray(meta.batches)&&Array.isArray(meta.waiting_for)?{campaign:String(asked),read:meta.batches.length-meta.waiting_for.length,of:meta.batches.length}:null;if(landWaiting&&((readBefore!=null&&landWaiting.read>readBefore)||landWaiting.read>=landWaiting.of))landPending.polls=1;const base=Math.max(250,Number(meta.retry_after_ms||500));delay=landscapeFailure?Math.min(30000,1000*2**Math.min(5,landPending.polls)):Math.min(LAND_PENDING_MOST_MS,base*2**Math.min(4,landPending.polls-1));markHomeLoading()}else if(meta.revision&&meta.revision!==landscapeRevision){const body=await get('/api/landscape/'+encodeURIComponent(campaign));if(String(asked)!==String(campaign)){delay=250}else if(!body.pending&&Array.isArray(body.dimension_points)){landscape=body;landscapeRevision=body.revision||meta.revision;if(last)renderHome(last);if(currentPage==='explorer'&&explorerLoaded)drawExplorer()}else delay=4000}}catch(e){console.warn('landscape refresh',e);delay=4000}finally{landBusy=false;scheduleLandscape(delay)}}
@@ -1238,7 +1200,7 @@ function drawExplorerSoon(){
   if(explorerTypingTimer)clearTimeout(explorerTypingTimer);
   explorerTypingTimer=setTimeout(()=>{explorerTypingTimer=null;drawExplorer()},EXPLORER_TYPING_DELAY_MS);
 }
-function drawExplorer(){const root=document.getElementById('explorerBody');if(!root)return;const filtered=explorerFilteredRows(),shown=explorerSorted(filtered).slice(0,EXPLORER_ROW_CAP),status=document.getElementById('explorerFilterSummary');const code=lawCodeQuery((document.getElementById('explorerQ')?.value||''));const study=explorerStudy(),camps=study?new Set(explorerRows.map(x=>String(x.campaign_id??campaign))).size:1;if(status)status.textContent=`showing ${shown.length.toLocaleString()} of ${explorerRows.length.toLocaleString()} candidates${study?` of ${camps} campaign${camps===1?'':'s'}`:''}${filtered.length>shown.length?` \u00b7 first ${EXPLORER_ROW_CAP.toLocaleString()} by this sort`:''}${code&&code.campaign!=null&&!study&&String(code.campaign)!==String(campaign)?` \u00b7 ${code.ordinal!=null?`${SYS.lawCode(code.campaign,code.ordinal)} is a law`:`C${code.campaign} holds the laws`} of campaign ${code.campaign}: choose every campaign in the scope above, or campaign ${code.campaign}'s card in The study now on Home, to find ${code.ordinal!=null?'it':'them'}`:''}`;if(!shown.length){root.innerHTML='<div class=empty>no candidates match these filters</div>';return}
+function drawExplorer(){const root=document.getElementById('explorerBody');if(!root)return;const filtered=explorerFilteredRows(),shown=explorerSorted(filtered).slice(0,EXPLORER_ROW_CAP),status=document.getElementById('explorerFilterSummary');const code=lawCodeQuery((document.getElementById('explorerQ')?.value||''));const study=explorerStudy(),camps=study?new Set(explorerRows.map(x=>String(x.campaign_id??campaign))).size:1;if(status)status.textContent=`showing ${shown.length.toLocaleString()} of ${explorerRows.length.toLocaleString()} candidates${study?` of ${camps} campaign${camps===1?'':'s'}`:''}${filtered.length>shown.length?` \u00b7 first ${EXPLORER_ROW_CAP.toLocaleString()} by this sort`:''}${code&&code.campaign!=null&&!study&&String(code.campaign)!==String(campaign)?` \u00b7 ${code.ordinal!=null?`${SYS.lawCode(code.campaign,code.ordinal)} is a law`:'its laws are'} of ${SYS.campaignName(code.campaign)}: choose every campaign in the scope above, to find ${code.ordinal!=null?'it':'them'}`:''}`;if(!shown.length){root.innerHTML='<div class=empty>no candidates match these filters</div>';return}
  const head=EXPLORER_COLS.map(c=>{const on=explorerSort.key===c.key,arrow=SYS.tableArrow(on,explorerSort.dir);return `<th style="width:${c.width}" class="sortable${on?' sorted':''}${c.cls?' '+c.cls:''}" data-sort="${c.key}" title="${esc(c.title||('sort by '+c.label))}" aria-sort="${on?(explorerSort.dir>0?'ascending':'descending'):'none'}"><button type=button class=sort-head>${esc(c.label)}<span class=sort-arrow>${arrow}</span></button></th>`}).join('');
  const body=SYS.tableRows(shown,EXPLORER_COLS,(x,c)=>`<td${c.cls?` class="${c.cls}"`:''}>${c.cell(x)}</td>`);
  SYS.patchHtml(root,SYS.tableHtml({attributes:' class="explorer-table"',head,body}));}

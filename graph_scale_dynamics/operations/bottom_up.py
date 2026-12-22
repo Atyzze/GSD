@@ -103,7 +103,7 @@ def _let_go(repo) -> None:
 
 
 def keep(repo, *, now: datetime | None = None) -> dict | None:
-    from graph_scale_dynamics.operations import by_hand, dex_check, dex_groups, focus, study_seed
+    from graph_scale_dynamics.operations import by_hand, dex_check, dex_groups, dex_level, focus, study_seed
     from graph_scale_dynamics.scheduling import work_groups
     state = focus.load(repo)
     if not by_hand.kept(state) or not dex_check.records(state) or (state or {}).get(dex_check.ZONE):
@@ -111,7 +111,7 @@ def keep(repo, *, now: datetime | None = None) -> dict | None:
         return None
     campaign = study_seed.campaign_of(state)
     laws = dex_check.to_judge(repo, state)
-    sizes, _level, seeds = dex_check.counted_of((repo.campaign(str(campaign)) or {}).get("spec")) if campaign else ([], 0, 3)
+    sizes, _level, seeds = dex_check.counted_of(dex_level.spec_of(repo, campaign)) if campaign else ([], 0, 3)
     if not laws or not sizes:
         _let_go(repo)
         return None
@@ -173,6 +173,7 @@ def shown(repo, ends: dict | None, laws: int, *, now: datetime | None = None) ->
     now = now or datetime.now(timezone.utc)
     each = {int(n): float(seconds) for n, seconds in ends["each"].items()}
     workers, rows, whole = max(1, int(ends["workers"])), [], 0.0
+    apart = ends.get("spread") or {}
     for n in sorted(each):
         entry = (found.get("sizes") or {}).get(str(n)) or {}
         left = int(ends["left"].get(str(n)) or 0) * each[n] / workers
@@ -183,6 +184,8 @@ def shown(repo, ends: dict | None, laws: int, *, now: datetime | None = None) ->
                      "took_seconds": round(since(entry["began"], _clock(entry["ended"]) or now), 1)
                      if state == "done" and entry.get("began") and entry.get("ended") else None,
                      "left_seconds": None if state == "done" else round(left, 1),
+                     "between_seconds": None if state == "done" or str(n) not in apart
+                     else [round(left / apart[str(n)], 1), round(left * apart[str(n)], 1)],
                      "ends_utc": None if state == "done" else eta.at(whole, now),
                      "expected_seconds": entry.get("expected_seconds"), "began": entry.get("began"),
                      "late": late(entry.get("began"), float(entry.get("expected_seconds") or 0.0), left, now) if state == "now" else None})

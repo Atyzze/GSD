@@ -1,4 +1,4 @@
-# Where we are, at build 1132
+# Where we are, at build 1134
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,6 +35,8 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
+**Study 196 runs on your host**, a dex read in; no bundle of it has been read here yet.
+
 **Study 195 has ended**: its last runs finished on the 21st at 01:16 your time. At its bundle of 11:26 all 754 members had ended, 654 read at 65,536
 (404 from all eight starts). Its folder stays up for the films and the seeds you press for. **Every bar set before it started holds**: no law of the dex differs
 from its record, over 99,403 runs whose counts all add up (1124's notes have the table). The dex its folder wrote is the dex.
@@ -51,7 +53,7 @@ to the cap or melt the lattices; some keep a lattice they were given. 194 says t
 eight starts together, ten combinations hold 97.2% of 6,553 blind laws.
 
 **The skip rule failed, and nothing uses it.** It called a start's word at 65,536 from 1,024 and 4,096 and was wrong on 112 of 3,836 starts (2.92%): on 26 of
-3,346 at zero temperature, on 86 of 490 at a finite one, where the mean degree keeps rising with N. You want no wrong call, so the dex is run whole and
+3,346 at zero temperature, on 86 of 490 at a finite one, where the mean degree keeps rising with N. You want no wrong call, so the dex is
 gated nowhere, and a gate of the blind draw is added only where a test committed first finds none.
 
 **Some laws can be told on paper.** A law whose energy depends on degrees alone, at a finite temperature, has its mean degree given by the tree's degree
@@ -62,23 +64,21 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-**The ten builds you approved on 2026-12-21 are made**, and 1132 beside them. What they changed for you:
+**Your ten builds of 2026-12-22, 1133 to 1142** (`docs/ROADMAP.md`), all seven choices as recommended. 1133 and 1134 are made:
 
-- **Every start is a run of its own** (1123): a **+** under triangular runs triangular and nothing else, with its own seeds, bar, time and verdict. It needs a fresh folder.
-- **Films** (1122, 1126, 1127, 1132): made on every free slot before the blind draw, with a time left; every degree its own colour; on until the energy stops falling; the last frame as the thumbnail, in your file manager too; a film you
-  rename stays yours.
-- **Classes** (1126, 1127): the Dex page is a list of them, 78 on dex 195, and a click opens one: what its laws share, their ranges, and the one number that tells it from the classes nearest to it.
-- **What is known before a run** (1128 to 1130): whether a start can move at all (10,551 of 195's 99,403 runs could not, and none did), how long a run needs and how much time it takes (at 65,536
-  typically within 1.13 times). All of it counts beside the runs and decides nothing yet. And a run no longer waits for a new Python to start (1124).
+- **The Dex page opens on how far the check is**, with its time left and every dex in the watched folder. The dex is checked to 4,096; a button for each larger size says first what it costs.
+- **Several dexes are one pool**, and tables sort by their column headers.
+- **Home opens on Workers**: every run, probe and film under way, whatever asked for it.
+- **A law not classed yet is C0**, and its page says which starts it lacks and, once, why it scores.
 
-**Then your order of 2026-12-22**: every run's time and length told ahead, one last update of the blind draw's gates, the loop until a week shows nothing new, the curvature term and one more, the targeted
-sweeps, the engines compared, directed graphs last (`docs/ROADMAP.md`, "After 1131"). Half of each build goes to folding.
+**Next, 1135**: every start gets its first
+four sizes, with study 197 in a new folder. The handover of your study of dex 195 is in the plan, each of its four questions as it advised. That mends what you saw on law 60c6: some of its seeds were stopped while still moving, at a hundredth of their budget.
+
+Before these, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
 
 ## The decision in front of you
 
-**Start study 196 in a new, empty folder**, on 1125 or later: `uv run python main.py run --allow-host <host> --study 196`. If it runs already, stop it, unpack the newest build over it and start it again
-with the same command: nothing it runs or judges changed. 195's folder stays on 1122 and may be kept as it is. **May starts proved unable to move run short in 196?** They end sooner and nothing they show changes; as committed they do not. Later, when it suits: which parked ideas close (`docs/ROADMAP.md`,
-"Questions for the operator").
+**Merge 1133, then 1134, and unpack them over 196's folder**, as you do; 1134 holds 1133. What runs goes on; the dex's larger sizes then wait for you to press them. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 

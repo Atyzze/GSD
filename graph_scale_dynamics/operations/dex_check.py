@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.operations import dex_level
 from graph_scale_dynamics.operations import zone_choice as Z
 
 CONTRACT = "gsd-dex-check-1"
@@ -21,7 +22,7 @@ IN_TURN_SECONDS = 15.0
 KEPT = ("law", "n", "seed", "replicate", "chain", "init", "moves", "ran", "science", "source", "seconds",
         "sweeps_multiplier", "certified", "certified_under")
 SECONDS_FLAG = "dex_seconds"
-SECONDS_CONTRACT = "gsd-dex-seconds-1"
+SECONDS_CONTRACT = "gsd-dex-seconds-2"
 LONGER, LONGER_RULE = "longer", "longer_chain"
 _RECORDED: dict[str, tuple[list, dict[str, list[dict]]]] = {}
 _LAST: dict[str, float] = {}
@@ -203,8 +204,8 @@ def unjudged(state: dict | None) -> dict[str, int]:
 
 
 def in_hand(repo, state: dict | None) -> dict | None:
-    from graph_scale_dynamics.operations import register
-    if not first(state) or not records(state):
+    from graph_scale_dynamics.operations import by_hand, register
+    if not first(state) or not records(state) or by_hand.kept(state):
         return None
     left = to_judge(repo, state)
     if (state or {}).get(ZONE) and not left and not register.verifying(state) and not register.sample_owed(state):
@@ -258,7 +259,7 @@ def seconds_of(rows_by_law: dict[str, list[dict]]) -> dict[str, dict[str, float]
             if not row.get("ran") or row.get("seconds") is None:
                 continue
             cell = seeds.setdefault((int(row["n"]), str(row.get("source"))), {})
-            key = (row.get("seed"), row.get("replicate"))
+            key = (row.get("seed"), row.get("replicate"), row.get("chain"), row.get("init"))
             cell[key] = cell.get(key, 0.0) + float(row["seconds"])
         sizes: dict[int, list[float]] = {}
         for (n, _source), cell in seeds.items():
@@ -338,7 +339,7 @@ def counted_of(spec: dict | None) -> tuple[list[int], int, int]:
 def read_to_level(repo, campaign_id: str | None, laws: list[str] | None = None) -> set[str]:
     if campaign_id is None:
         return set()
-    sizes, level, seeds = counted_of((repo.campaign(str(campaign_id)) or {}).get("spec"))
+    sizes, level, seeds = counted_of(dex_level.spec_of(repo, campaign_id))
     if not sizes:
         return set()
     cells: dict[str, dict[int, dict[str, int]]] = {}
@@ -421,7 +422,7 @@ def whole_to(cells: dict[int, dict[str, int]], sizes: list[int], seeds: int) -> 
 def reached_of(repo, campaign_id: str | None) -> dict[str, int]:
     if campaign_id is None:
         return {}
-    sizes, _level, seeds = counted_of((repo.campaign(str(campaign_id)) or {}).get("spec"))
+    sizes, _level, seeds = counted_of(dex_level.spec_of(repo, campaign_id))
     by_law: dict[str, dict[int, dict[str, int]]] = {}
     for row in repo.conn.execute("SELECT candidate_id, n, status, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND "
                                  "kind='simulate' GROUP BY candidate_id, n, status", (str(campaign_id),)).fetchall():
@@ -757,7 +758,7 @@ def keep(repo, root: Path | None, *, blobs: Path | None, now: float | None = Non
     check = state.setdefault(STATE, {"contract": CONTRACT, "began_utc": utc_now(), "laws": {}})
     check["campaign"] = campaign_id
     check["bundles"] = [r["bundle"] for r in records(state)]
-    check["verify_to"] = level_of((repo.campaign(str(campaign_id)) or {}).get("spec"))[1] if campaign_id else None
+    check["verify_to"] = level_of(dex_level.spec_of(repo, campaign_id))[1] if campaign_id else None
     note_seconds(repo, state, None if root is None else Path(root) / imports.FOLDER)
     science = science_contract.science()[0].get("sha256")
     added = read_again(repo, state, root, blobs, science)

@@ -70,17 +70,3 @@ def test_a_live_lease_is_never_reclaimed(repo):
     assert repo.claim_job("executor-live", ("simulate",), lease_seconds=3600)
     assert repo.reclaim_expired() == 0
     assert _jobs(repo)[0]["status"] == "leased" and _jobs(repo)[0]["lease_owner"] == "executor-live"
-
-
-def test_the_ladder_s_standing_reads_terminal_jobs_of_the_visible_laws_only(repo):
-    repo.insert_candidate("law-hidden", "camp-d", LAW, "metropolis", 1, "DISCOVERY_ACTIVE")
-    for i, status in enumerate(("done", "failed", "cancelled", "lost", "queued")):
-        _job(repo, f"job-{status}", i)
-        repo.conn.execute("UPDATE jobs SET status=? WHERE job_id=?", (status, f"job-{status}"))
-    repo.insert_job(job_id="job-hidden", campaign_id="camp-d", candidate_id="law-hidden", kind="simulate",
-                    stage="PILOT", n=256, seed=99, replicate=0, spec={"candidate_spec": LAW}, priority=10,
-                    sealed=False, requested_by="639-test")
-    states = repo.dashboard_rung_job_states("camp-d", ["law-d"])
-    assert set(states) == {"law-d"}, "bounded to the laws on display"
-    assert sorted(row["status"] for row in states["law-d"]) == ["cancelled", "done", "failed", "lost", "queued"]
-    assert repo.dashboard_rung_job_states("camp-d", []) == {}

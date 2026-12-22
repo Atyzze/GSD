@@ -150,12 +150,12 @@ def is_held(repo, state: dict | None, campaign_id: str, law: str) -> bool:
 
 
 def bought_again(repo, state: dict, law: str) -> str | None:
-    from graph_scale_dynamics.operations import dex_check, focus, study_seed, zone_search
+    from graph_scale_dynamics.operations import dex_check, dex_level, focus, study_seed, zone_search
     home = study_seed.campaign_of(state)
     spec = focus._spec_of(repo, home, law) if home else None
     if not spec:
         return None
-    _sizes, level, seeds = dex_check.level_of((repo.campaign(str(home)) or {}).get("spec"))
+    _sizes, level, seeds = dex_check.level_of(dex_level.spec_of(repo, home))
     campaign = zone_search.verify_campaign(repo, state)
     zone_search.bought(repo, campaign, spec, int(level), seeds=int(seeds))
     return str(campaign)

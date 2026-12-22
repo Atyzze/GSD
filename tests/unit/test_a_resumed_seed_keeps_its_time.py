@@ -36,10 +36,11 @@ def test_the_live_row_counts_the_time_before_and_the_page_shows_it(monkeypatch, 
     assert row["resumed_seconds"] == 600.0 and row["resumed_chunks"] == 2
     from datetime import datetime, timedelta, timezone
 
-    from graph_scale_dynamics.services.api.overview import _running_row
+    from graph_scale_dynamics.observability import workers_now
     started = (datetime.now(timezone.utc) - timedelta(seconds=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    shown = _running_row({"n": 262144, "start": "empty", "seed": 0, "sealed": False, "lease_owner": "w", "started_utc": started,
-                          "spec_json": "{}"}, {"resumed_seconds": 600.0}, {}, {}, [], {})
+    monkeypatch.setattr(L, "lane_and_budget", lambda _job, _base: {"resumed_seconds": 600.0})
+    shown = workers_now._running({"n": 262144, "start": "empty", "seed": 0, "sealed": False, "lease_owner": "w", "started_utc": started,
+                          "spec_json": "{}"}, set(), {}, {}, {}, {}, {})
     assert 29 <= shown["since_s"] <= 40 and shown["elapsed_s"] == round(shown["since_s"] + 600.0, 1), (
         "the typical multiple and the time left count the time before the resume")
     page = _page_elapsed([{"kind": "graph", "job": {"since_s": 30, "resumed_seconds": 600}},

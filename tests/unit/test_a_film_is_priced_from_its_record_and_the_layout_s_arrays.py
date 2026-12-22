@@ -115,16 +115,6 @@ def test_the_first_film_in_the_queue_that_fits_is_taken_and_a_large_one_is_not_p
     assert films.next_that_fits([], 5 * GIB, False, late) is None
 
 
-def test_what_films_took_and_weighed_is_kept_by_build_and_size(monkeypatch):
-    made = [_made(256, 150, 1000, 15.0, 100.0, 3_000_000, build=1121, wall=130.0), _made(256, 150, 1000, 15.0, 50.0, 5_000_000, wall=80.0, peak=7),
-            _made(256, 150, 1100, 15.0, 50.0, 7_000_000, wall=90.0, peak=9)]
-    monkeypatch.setattr(films, "films_of", lambda _repo, _law=None: made)
-    newest, before = films.history(None)
-    assert (newest["build"], newest["n"], newest["films"], newest["seconds"], newest["seconds_total"]) == (1122, 256, 2, 90.0, 170.0)
-    assert (newest["bytes"], newest["bytes_total"], newest["frames"], newest["peak_bytes"]) == (7_000_000, 12_000_000, 1100, 9)
-    assert (before["build"], before["seconds"], before["frames_seconds"], before["peak_bytes"]) == (1121, 130.0, 100.0, None)
-
-
 def test_the_layout_holds_no_more_than_its_price():
     import tracemalloc
     n = 600

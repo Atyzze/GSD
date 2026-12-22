@@ -1113,11 +1113,11 @@ def central_of(document: dict, blobs, parts: list[dict] | None = None) -> dict:
 
 
 def read_in_bounds(repo, state: dict | None) -> tuple[int | None, int | None, set[str] | None]:
-    from graph_scale_dynamics.operations import dex_check, study_seed
+    from graph_scale_dynamics.operations import dex_check, dex_level, study_seed
     home = study_seed.campaign_of(state) if state else None
     if repo is None or home is None or not callable(getattr(repo, "campaign", None)):
         return None, None, None
-    _sizes, level, seeds = dex_check.level_of((repo.campaign(str(home)) or {}).get("spec"))
+    _sizes, level, seeds = dex_check.level_of(dex_level.spec_of(repo, home))
     lister = getattr(repo, "candidates", None)
     from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES
     ended = ({str(row["candidate_id"]) for row in lister(str(home))

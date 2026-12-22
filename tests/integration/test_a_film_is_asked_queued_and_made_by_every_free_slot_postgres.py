@@ -76,7 +76,7 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(
         asked = films.ask(repo, law=law, n=N, start="empty", stages=10)
         assert asked["asked"] and asked["status"] == films.SUBMITTED and asked["price"]["fits"]
         assert asked["price"]["replay_seconds"] == 0.25, "the seconds of the one start's run that is replayed"
-        waits = films.now(repo)["making"][0]
+        waits = films.making(repo)[0]
         assert waits["expected"] is None and waits["waits"]["said"] == films.NOT_TIMED, "no film made here yet: no time is said"
         assert films.ask(repo, law=law, n=N, start="empty", stages=10)["asked"] is False, "asked once, queued once"
 
@@ -102,10 +102,9 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(
         assert beats and all(detail["role"] == "film" for _owner, detail in beats), "the slot says it works on a film"
         assert _counts(repo) == before, "a film runs no job, writes no chain, reading or attempt: a study's tables stay as they were"
         later = films.ask(repo, law=law, n=N, start="given", stages=10)
-        waits = films.now(repo)["making"][0]
+        waits = films.making(repo)[0]
         assert waits["attempt"] == later["attempt"] and waits["expected"]["timed_by"]["measured"] and waits["waits"]["left_seconds"] > 0, (
             "once one is made here, the next is timed from it")
-        assert films.now(repo)["left_seconds"] == waits["waits"]["left_seconds"] and films.now(repo)["history"][0]["films"] == 1
         assert films.ask(repo, law=law, n=N, start="empty", stages=10)["status"] == films.DONE
     finally:
         repo.close()
@@ -281,7 +280,7 @@ def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_serves_it_from_the_b
         said = focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty"})
         assert said["ok"] and said["did"] == "film" and said["asked"] and said["status"] == films.SUBMITTED
         assert focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty"})["asked"] is False
-        waiting = films.now(repo)["making"]
+        waiting = films.making(repo)
         assert [(f["attempt"], f["status"], f.get("left")) for f in waiting] == [(said["attempt"], films.SUBMITTED, None)]
         assert {(o["start"], o["status"]) for o in films.offers(repo, law)["offers"]} == {("empty", films.SUBMITTED), ("given", None)}
 
@@ -305,8 +304,7 @@ def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_serves_it_from_the_b
         listed = films.offers(repo, law)
         assert listed["films"][0]["status"] == films.DONE and listed["films"][0]["film"]["file"] == F.file_name(law, N, "empty", SEED)
         assert {(o["start"], o["status"]) for o in listed["offers"]} == {("empty", films.DONE), ("given", None)}
-        home = films.now(repo)
-        assert home["making"] == [] and [f["attempt"] for f in home["newest"]] == [said["attempt"]], "the home page's newest films"
+        assert films.making(repo) == [], "a film made is no work any more"
     finally:
         repo.close()
 

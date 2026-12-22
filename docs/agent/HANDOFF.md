@@ -1,20 +1,22 @@
-# Handoff: the state of GSD at build 1132
+# Handoff: the state of GSD at build 1134
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
 
-## Where things stand (2026-12-22, morning)
+## Where things stand (2026-12-22, afternoon)
 
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law is a few weighted terms of a
   graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's words for now (2026-12-22
   00:44): study 196 is "not really studying anything new just yet, just reconfirming the existing code/dex-results basically", until every class's times, lengths and behaviour are told ahead.
 - **Study 196 is what runs next**: campaign 0, the blind draw with no limit of laws, each start a run of its own, on 1125 or later in a fresh folder. Its design, criterion (Q1 to Q8) and
   reader are committed (`docs/agent/NEXT_BUILD.md`, "Study 196"). A trial of it here ran four hours, each newer build unpacked over the one before
-  (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. No bundle of the operator's has been read yet.
+  (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. No bundle of the operator's has been read yet. **It runs on the host**, a dex read in (their note of 2026-12-22 12:09).
 - **Study 195 has ended** and holds its eight bars (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Its folder stays on 1122; 1123 and later refuse it.
-- **The ten builds 1122 to 1131 are made**, approved on 2026-12-21 at 16:27; each one's notes say what it did, `docs/agent/past/ROADMAP_MADE.md` in a line or two each. **1132**, asked for beside
-  them, puts a film's last frame among the desktop's own thumbnails.
-- **What waits on the operator**: to start 196; to merge the pull requests, in order (`main` holds 1129 since 2026-12-22 08:20); whether proved starts may run short in 196 (1128).
+- **Ten builds are under way, 1133 to 1142**, all seven decisions taken on 2026-12-22 at 13:39 (`docs/ROADMAP.md`, `docs/HISTORY.md`). 1133 is made: the Dex page opens on how far the check is, and
+  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
+- **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
+  work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand.
+- **What waits on the operator**: to merge 1133, then 1134, and unpack them over 196's folder; later to start 197 in a new one (1135) and to put in the new `apply_build.py` once (1136).
 
 ## What a new context must know of the last ten builds
 
@@ -34,12 +36,16 @@ page**: where the two disagree the data wins, and the page is mended in the same
 
 - **No law makes a space.** Of 10,000 blind laws of study 193, every one that grows anything from empty or random grows a line; most empty the graph, fill it to the cap or melt the lattices; a
   lattice start is sometimes kept. "Nothing grows" is said of these laws *under these moves*: no run from empty reaches the square lattice though it is the lowest energy of law P1 (854, 923 to 945).
+- **Why law 60c6 of 196 never had its first four sizes from every start** (measured for the plan of 2026-12-22, `docs/agent/NEXT_BUILD.md`): at N=64 a third of the seeds of five of its starts are
+  still moving when the rule stops them, at 64 times the first length and 1% of the budget. Let go on, all come to rest within 30% to 44% of it. 21 of 196's first 100 laws lose a start so.
 - **The dex holds.** 194 ran all 710 laws of dex 193 again and 195 the 754 of dex 194, on their records' seeds: no law differs. 87,318 of 195's chains equal an older study's row to the bit.
 - **78 classes hold 628 of dex 195's 1,060 laws**; 293 wait because a start was not read (78 of them fit one class), 139 are not classed. Ten of the 23 pairs of near classes that one number tells
   apart are told by the weight of induced squares, which goes with keeping the triangular start (143 of the 148 laws that keep it).
 - **A start ends in one of five ways**: it empties, keeps its lattice, makes a line, does something else, or fills. No sixth was seen (194's S3).
 - **10,551 of 195's 99,403 runs are proved unable to move, and none did** (1128). They took 52.0 of 422.3 core hours because eight starts shared one run; since 1123 most of that is gone.
 - **A run's time is told within 1.13 times, typically, at N=65,536**, nine in ten within 1.49, from the runs that had ended before it (1129); 0.8% needed longer than told.
+- **How much of a lattice survives depends on the moves as much as on the law** (another session's trials at 1,024, counted again here): of 416 lattices held, 171 are lost without local moves and 39
+  with nine swaps in ten; of those not held, 136 are kept without swaps. **Some endings come later the larger the graph**: two laws timed, their wait in step with N. `docs/ROADMAP.md`, "Now, 1133 to 1142".
 - **No rule found yet ends runs sooner for much**: the one with no wrong call on 195 would spare about 9 of 422 core hours (1130). Long runs are long because their graphs go on moving.
 - **The skip rule fails** (194's S1): wrong on 112 of 3,836 starts (2.92%). Armed nowhere; the operator wants no wrong call (2026-12-19 00:57).
 - **The degree predictor holds to 65,536** (`research/degree_prediction.py`, the Gibbs saddle point): a law of degrees alone at a finite temperature, read from empty, 152 of 152 readings of 40
@@ -54,7 +60,16 @@ The operator's answers that a new context is most likely to ask about again, as 
 | A blind law that shows nothing | stopped by the gates `empty`, `disconnected`, `too_dense`, from 170 and 171 on; in 193 they ended 6,114 of 10,000 laws by N=4,096 |
 | How much a gate lets through | a tenth; a hundredth once enough laws have confirmed the gate (2026-11-22 15:55; 2026-12-13 11:08) |
 | How many wrong calls a gate may make | none: a gate of the blind draw is added only where a test committed first finds no wrong call (2026-12-19 00:57: "no we want 0%") |
-| Gates and skip rules on the dex | none: the dex is run whole to verify its numbers; saving compute is the blind draw's (2026-12-19 00:57) |
+| Gates and skip rules on the dex | none; saving compute is the blind draw's (2026-12-19 00:57) |
+| How far the dex is checked | to N=4,096, every start and seed, one size at a time; to a larger one when it is pressed (2026-12-22 12:09), which replaces "run whole" |
+| A law not classed yet | C0 (2026-12-22 12:09), from 1134; a campaign is named by its work and no longer C and a number |
+| Archives | zip, from 1137; one converter for the old ones (2026-12-22 12:09, 13:39) |
+| A start still moving at the end of its budget | a word of its own, so its law gets a class; no dimension and no score from it (2026-12-22 13:39), from 1135 |
+| "Full" | "hit d32 cap" where it is shown (2026-12-22 15:38), from 1133; the stored word goes at 1142 |
+| A law whose starts hit the cap | archived only where a trial at 1,024 with the cap at 96 ends the same, from 1137; the fleet's own cap stays 32 (2026-12-22 16:08) |
+| The draw's complexity limit | stays 7; a law worth trying above it is hand fed (2026-12-22 16:08) |
+| Outliers | never thrown away, each with its note (2026-12-22, `docs/HISTORY.md`); the compact dex stands beside dex 195 until 1137 |
+| What of an older run the dex keeps | nothing where a longer run of the same seed is held; of the archived laws, check numbers and their word (2026-12-22 13:39), from 1137 |
 | Who is in the dex | a law a space probe reads at N=4,096 or above from some start; the rest to the archive, never run (2026-12-19 00:57, 01:10) |
 | Comparing two dexes | a page, every row listed, from 1101 (2026-12-18 10:04; 2026-12-19 01:10) |
 | When a gate is added | only where it saves about a quarter of the compute; no guessed bar, a count of exceptions (2026-12-13 10:47, 11:08, 13:44) |
@@ -76,7 +91,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 | Anything one waits for longer than 4 s | a bar and a time left (2026-12-16 20:08) |
 | Healing, pushing past 65,536, zone maps in 194 | none (2026-12-16 12:18) |
 | Workers | 16, one a physical core, no SMT (2026-11-22 15:38) |
-| The Dex page | ten boxes or fewer, new things in folds; the Explorer stays (2026-12-12 22:09) |
+| The Dex page | opens on how far the check is; no upload button; tables sort by their headers (2026-12-22 12:09); the page of its work ten boxes or fewer (2026-12-12 22:09) |
 | Words | classes, not zones (2026-12-13 14:31); a chain by its start's name; "they" for the operator |
 | Data from before study 169 | out of the tree (2026-11-18 16:43); a finished study's reader leaves once judged |
 | Directed graphs | last of all, after the engines are compared (2026-12-22 00:44) |

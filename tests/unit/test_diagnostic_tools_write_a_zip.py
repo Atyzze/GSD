@@ -66,10 +66,3 @@ def test_the_scratch_join_is_metadata_and_never_a_path(verify_claims, tmp_path):
     with zipfile.ZipFile(out) as bundle:
         summary = json.loads(bundle.read("summary.json"))
     assert isinstance(summary["scratch"], dict)
-
-
-def test_the_trial_asserts_a_ladder_no_campaign_produces_by_accident():
-    trial = _load("trial_campaign_manager")
-    assert len(trial.SEEDED_LADDER) >= 3
-    assert len(set(trial.SEEDED_LADDER.values())) == len(trial.SEEDED_LADDER), (
-        "two rungs with the same count let a payload that reads the wrong rung pass")

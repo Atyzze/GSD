@@ -81,7 +81,7 @@
     const s=f.settings||{}, next=f.next_settings;
     const camps=f.campaigns||{};
     const work=(d&&d.work)||{};
-    const workText=[['N','zone worker, neighbours'],['S','zone worker, more seeds'],['P','the N-push']].map(([k,name])=>{const r=work[k]||{};return `${name} (C${esc(r.campaign||camps[k]||'?')}): running ${esc(num(r.running||0))}, queued ${esc(num(r.queued||0))}, ${esc(num(r.done||0))} done${r.deepest?`, deepest N=${esc(num(r.deepest))}`:''}`}).join(' · ');
+    const workText=[['N','zone worker, neighbours'],['S','zone worker, more seeds'],['P','the N-push']].map(([k,name])=>{const r=work[k]||{};return `${name}: running ${esc(num(r.running||0))}, queued ${esc(num(r.queued||0))}, ${esc(num(r.done||0))} done${r.deepest?`, deepest N=${esc(num(r.deepest))}`:''}`}).join(' · ');
     return `<div class="map-doing${f.failing?' warn':''}" id=mapDoing title="what the focus does now and why, read every 4 s"><b>${say(f.doing||'the focus waits for its first step')}</b></div>
       <div class=muted>study <b>${esc(f.study)}</b> · ${f.stopped?'<b class=warn>the focus is off</b>':'the focus runs'}</div>
       ${orderLine(d)}
@@ -166,7 +166,7 @@
     const rows=Object.entries(s.lines||{}).map(([k,l])=>{const steps=Object.values(l.steps||{}).sort((a,b)=>a.at-b.at).map(x=>`<span class="${stepClass(x)}" title="${esc(stepTitle(x))}">${esc(fmtAt(x.at))}${x.ahead?'<sup>+</sup>':''}</span>`).join(' ');const e=(s.edges||{})[k];
       return `<tr${l.kinetic?' class=map-line-kinetic':''}><td>${esc(l.param)}${l.kinetic?' <span class=muted>(how the chain moves)</span>':''}</td><td>${l.sign>0?'up':'down'}</td><td>${steps||'<span class=muted>-</span>'}</td><td>${l.kinetic?(l.done?(l.hi!=null?`<b class=warn>${esc(l.why||'')}</b>`:`<span class=good>${esc(l.why||'')}</span>`):'<span class=muted>checking</span>'):l.hi!=null?`between ${esc(fmtAt(l.lo))} and ${esc(fmtAt(l.hi))}`:l.done?`<span class=muted>${esc(l.why||'none')}</span>`:'<span class=muted>stepping out</span>'}</td><td${e&&e.why?` title="${say(e.why)}"`:''}>${e?(e.held==null?'<span class=muted>reading</span>':e.held?'<span class=good>held</span>':`<b class=warn>moved</b>`):''}${e&&e.follow&&!e.at_confirm?' <span class=muted>followed: reading</span>':''}${e&&e.at_confirm?` <span class=muted title="an edge that is not where it was at the larger size is followed along the steps its line ran, not dropped">${esc(e.at_confirm.why)}</span>`:''}${e&&e.told?` <small class=muted title="what the smaller size foretold of the two laws' starts, written before the run: right, late (the state changed and its numbers with it), or in word only">told ${esc(num(e.told.right))} of ${esc(num(e.told.starts))}${(e.told.late||[]).length?`, ${esc(num(e.told.late.length))} late`:''}</small>`:''}</td></tr>`}).join('');
     const b=s.benchmark, off=Object.entries(s.off||{}).map(([t,e])=>`${esc(t)}: ${esc(e.verdict||'waiting')}`).join(' · ');
-    const centre=s.centre?`its centre: ${esc(s.centre.kind)} at N=${esc(num(s.judge_n))}, ${s.centre.read_in?`read where its steps are (C${esc(s.centre.read_in)})`:'read in its own campaign so far'}; curves locked in: ${esc((s.centre.curves||[]).join(', ')||'none')}`:'its centre: not read yet';
+    const centre=s.centre?`its centre: ${esc(s.centre.kind)} at N=${esc(num(s.judge_n))}, ${s.centre.read_in?'read where its steps are':'read in its own campaign so far'}; curves locked in: ${esc((s.centre.curves||[]).join(', ')||'none')}`:'its centre: not read yet';
     const again=s.imported?` · <b>searched again</b> from study ${esc(s.imported.study||'?')}'s ${esc(s.imported.region||s.imported.label||'zone')}: its ${esc(num(s.imported.edges||0))} recorded edges read first`:'';
     return `<div class=map-search><b>the zone's search</b>${words?` <span>now: ${esc(words)}</span>`:''}
       <div class=muted>${centre} · its laws: ${esc(num(alike))} of ${esc(num(m.length))} alike, ${esc(num(near.filter(x=>x.verdict==='alike').length))} of the ${esc(num(near.length))} within ${esc(s.radius)}${off?` · each term off: ${off}`:''}${s.ahead?` · ${esc(num(s.ahead))} points run ahead on free slots`:''}${again}</div>
@@ -240,18 +240,13 @@
     if(late)out.push(`N=${esc(num(now.n))} is taking ${esc(late.times)} times as long as expected: ${esc(spanText(late.takes_seconds))} instead of ${esc(spanText(late.expected_seconds))}`);
     if(q)out.push(`no seed has ended for ${esc(spanText(q.seconds))}${+q.usual_seconds?`, one usually takes ${esc(spanText(q.usual_seconds))}`:''}; ${+q.running?`${esc(num(q.running))} are running`:'none is running'}`);
     return out.length?`<div class="dex-turn-warn warn" id=dexTurnWarn>${out.join('<br>')}</div>`:''}
-  function etaLine(e){
-    if(!e||!(e.dex_ends_utc||e.list_ends_utc))return '';
-    const left=s=>`${esc(hoursText(+s/Math.max(1,+e.workers||1)))} left`,guessed=(e.guessed||[]).map(num).join(', ');
-    const parts=[e.dex_ends_utc?`the dex done about <b>${esc(dayClock(e.dex_ends_utc))}</b> (${left(e.dex_seconds)})`:'',e.list_ends_utc?`${e.dex_ends_utc?'the listed laws after it':'the listed laws done'} about <b>${esc(dayClock(e.list_ends_utc))}</b>`:''].filter(Boolean);
-    return `<div class=dex-eta id=dexEta title="${esc(e.words||'')}">${parts.join(', ')} <span class=muted>on ${esc(num(e.workers))} workers${guessed?`; N=${esc(guessed)} still estimated, not timed here yet`:''}</span></div>`}
   function soFarLine(s,of){
     if(!s||!+s.laws)return '';
     const sizes=Object.keys(s.to||{}).map(Number).sort((a,b)=>b-a),top=sizes[0],bad=(s.differ||[]).length;
     return `<b>${esc(num(s.matching))}</b> laws match the dex so far${top?`, ${esc(num(s.to[top]))} of ${esc(num(of))} through N=${esc(num(top))}`:''}, ${bad?`<b class=bad>${esc(num(bad))} differ</b>: ${s.differ.slice(0,5).map(l=>lawLink(l)).join(', ')}`:'none differ'}`}
   function stripPanel(d){
     const x=d&&d.strip;
-    if(!x)return '';
+    if(!x)return turnLine(d&&d.sync&&d.sync.in_turn);
     if(x.error)return `<div class="empty warn">the steps could not be read: ${esc(x.error)}</div>`;
     const steps=x.steps||[],cur=steps.find(s=>s.step===x.current)||null;
     const eta=(d.sync&&d.sync.eta)||{},ends={verify:[eta.dex_ends_utc,eta.dex_seconds],listed:[eta.list_ends_utc,(+eta.dex_seconds||0)+(+eta.list_seconds||0)]};
@@ -260,13 +255,13 @@
     const now=steps.filter(s=>s.state==='under way').map(s=>`<div class=dex-strip-now><b>${esc(s.step)} now</b>: ${stripNote(s,d)}</div>`).join('');
     return `<ol class=dex-strip id=dexStrip>${steps.map(li).join('')}</ol>${turnLine(d.sync&&d.sync.in_turn)}${now||(cur?'':'<div class="dex-strip-now good">every step done</div>')}`}
   const LIST_WORDS=['empty','kept','a line','another','dark','full'], CLASS_WORD={E:'empty',K:'kept',L:'a line',A:'another',D:'dark',F:'full',U:'unsettled'}, CLASSES_SHOWN=20;
-  const LIST_SAID={empty:'nothing left',kept:'the lattice it was given',"a line":'a chain or ring',another:'some other graph a probe reads',dark:'a graph no probe reads',full:'at the mean-degree cap'};
-  function classStrip(key){return `<span class=dex-conds>${String(key).split('').map((k,i)=>{const name=Object.keys(START_COLOR)[i]||'',w=CLASS_WORD[k]||'unread';return `<i class="dex-cond dex-cond-${esc(w.replace(/\s+/g,'-'))}"${COND_LIT[w]?` style="background:${START_COLOR[name]||'#8b949e'}"`:''} title="${esc(START_NAME[name]||name)} start: ${esc(w)}">${esc(COND_LETTER[w]||'?')}</i>`}).join('')}</span>`}
-  function classWords(key){return String(key||'').split('').map((k,i)=>{const name=Object.keys(START_COLOR)[i]||'';return `${START_NAME[name]||name}: ${CLASS_WORD[k]||'unread'}`}).join(', ')}
+  const LIST_SAID={empty:'nothing left',kept:'the lattice it was given',"a line":'a chain or ring',another:'some other graph a probe reads',dark:'a graph no probe reads',full:'stopped at a mean degree of 32, where a run ends; what it would become past it is not known'};
+  function classStrip(key){return `<span class=dex-conds>${String(key).split('').map((k,i)=>{const name=Object.keys(START_COLOR)[i]||'',w=CLASS_WORD[k]||'unread';return `<i class="dex-cond dex-cond-${esc(w.replace(/\s+/g,'-'))}"${COND_LIT[w]?` style="background:${START_COLOR[name]||'#8b949e'}"`:''} title="${esc(START_NAME[name]||name)} start: ${esc(SYS.endWord(w))}">${esc(COND_LETTER[w]||'?')}</i>`}).join('')}</span>`}
+  function classWords(key){return String(key||'').split('').map((k,i)=>{const name=Object.keys(START_COLOR)[i]||'';return `${START_NAME[name]||name}: ${SYS.endWord(CLASS_WORD[k])}`}).join(', ')}
   function ruleLine(r,plain,on){
     if(!r||!+r.starts)return '<div class=muted id=listRule>the skip rule: no start read at 1,024, 4,096 and 65,536 yet</div>';
     const share=100*(+r.share_wrong||0),held=share<=1;
-    const wrong=(r.exceptions||[]).map(x=>`<li>${lawLink(x.law,x.campaign,x.label)} from ${esc(START_NAME[x.start]||x.start)}: ${esc(x.word)} at 4,096, ${esc(x.end)} at 65,536</li>`).join('');
+    const wrong=(r.exceptions||[]).map(x=>`<li>${lawLink(x.law,x.campaign,x.label)} from ${esc(START_NAME[x.start]||x.start)}: ${esc(SYS.endWord(x.word))} at 4,096, ${esc(SYS.endWord(x.end))} at 65,536</li>`).join('');
     return `<div id=listRule title="${esc(r.said||'')}"><b>the skip rule</b>, from N=1,024 and 4,096 to 65,536: wrong on <b class="${held?'good':'warn'}">${esc(num(r.wrong))} of ${esc(num(r.starts))}</b> starts (${esc(share.toFixed(1))}%) so far, in ${esc(num(r.laws_wrong))} of ${esc(num(r.laws))} laws; the bar is 1%${+on?`, on the ${esc(num(on))} laws no study had read at 65,536 before`:''}${plain&&+plain.starts?` <span class=muted>\u00b7 without its two checks ${esc(num(plain.wrong))} of ${esc(num(plain.starts))}</span>`:''}</div>${wrong?`<details class=dex-fold id=listWrong><summary>the ${esc(num(r.wrong))} it got wrong</summary><ul>${wrong}</ul></details>`:''}`}
   function behavioursBlock(d){
     const b=d&&d.behaviours;
@@ -274,7 +269,7 @@
     const sizes=Object.keys(b.words).map(Number).sort((x,y)=>x-y);
     if(!sizes.length)return `<div class="map-behaviours empty" id=behaviourList>the list of behaviours: ${esc(num(b.laws||0))} laws, none read yet</div>`;
     const head=`<th>N=</th>${sizes.map(n=>`<th>${esc(num(n))}</th>`).join('')}`;
-    const words=LIST_WORDS.map(w=>`<tr title="${esc(LIST_SAID[w])}"><td>${esc(w)}</td>${sizes.map(n=>{const c=+(b.words[n]||{})[w]||0;return `<td>${c?esc(num(c)):'<span class=muted>0</span>'}</td>`}).join('')}</tr>`).join('');
+    const words=LIST_WORDS.map(w=>`<tr title="${esc(LIST_SAID[w])}"><td>${esc(SYS.endWord(w))}</td>${sizes.map(n=>{const c=+(b.words[n]||{})[w]||0;return `<td>${c?esc(num(c)):'<span class=muted>0</span>'}</td>`}).join('')}</tr>`).join('');
     const others=Object.entries(b.other_words||{}), kept=new Map((b.kept||[]).map(k=>[+k.n,k]));
     const same=(b.kept||[]).length?`<tr class=list-kept title="of the starts read at both sizes, the share whose word is the same at 65,536"><td>same at 65,536</td>${sizes.map(n=>{const k=kept.get(n);return `<td>${k?`<b>${esc((100*k.share).toFixed(0))}%</b> <small class=muted>of ${esc(num(k.starts))}</small>`:''}</td>`}).join('')}</tr>`:'';
     const by=new Map();sizes.forEach(n=>(((b.classes||{})[n]||{}).named||[]).forEach(([key,c])=>{if(!by.has(key))by.set(key,{});by.get(key)[n]=c}));
@@ -482,7 +477,7 @@
       :`<b>verifying the dex first</b>: ${esc(num(rows.length))} of ${esc(num(n.held||0))} laws read again${c.verify_to?`, each to N=${esc(num(c.verify_to))}`:''} ${lawBar({done:rows.length,planned:n.held||0,progress:n.held?rows.length/n.held:0},'laws of the dex read again and judged')}; no law is taken into focus before every law has read`;
     const tally=`${esc(num(n.confirmed||0))} confirmed, ${n.denied?`<b class=warn>${esc(num(n.denied))} denied</b>`:'0 denied'}, ${esc(num(n.unmatched||0))} unmatched${n.controls?`, ${esc(num(n.controls))} law${+n.controls===1?'':'s'} of known answer never chosen here`:''}`;
     const groups=z&&z.groups&&z.groups.length?`<details class="dex-fold" id=dexZoneGroups${zoneGroupsOpen?' open':''}><summary>the candidates for the next zone, the centre of each term set (${esc(num(z.groups.length))})</summary>${`<table class=map-zone-groups><thead><tr><th title="the law of its term set with the most others within the radius, then the smallest mean distance">centre</th><th title="verified laws within the radius of the centre, the centre counted">near it</th><th>of its term set</th><th>its terms</th><th title="mean distance from the centre to every verified law of its term set">mean</th></tr></thead><tbody>${z.groups.map(g=>`<tr><td>${lawLink(g.centre,z.campaign,g.code)}</td><td>${esc(num(g.near))} within ${esc(z.radius)}</td><td>${esc(num(g.laws))}</td><td class=muted>${esc((g.terms||[]).join(', '))}, ${esc(g.dynamics||'')}</td><td>${esc(Number(g.mean).toFixed(3))}</td></tr>`).join('')}</tbody></table>`}</details>`:'';
-    return `<div class=map-dex-check-line>${line}<div class=muted>${tally}${c.campaign?` · the dex campaign C${esc(c.campaign)}`:''}${z&&z.passed_over?` · ${esc(num(z.passed_over))} laws passed over, inside or at the centre of a zone already searched`:''}</div></div>${groups}`}
+    return `<div class=map-dex-check-line>${line}<div class=muted>${tally}${z&&z.passed_over?` · ${esc(num(z.passed_over))} laws passed over, inside or at the centre of a zone already searched`:''}</div></div>${groups}`}
   function zonesDone(d){
     if(waiting(d,'zones_done'))return foldNote(d,'zones_done');
     const past=(d&&d.focus&&d.focus.dex_check&&d.focus.dex_check.zones)||[];
@@ -503,7 +498,7 @@
   function runOn(d){
     const lists=(d&&d.run_on_lists)||[], now=d&&d.run_on;
     if(now){
-      const st=now.stages||{}, rows=(now.laws||[]).map(e=>`<tr><td>C${esc(e.campaign)}</td><td><code>${esc(short(e.law))}</code></td><td>${esc(e.class||'')}</td><td>${esc(e.stage)}</td><td class=muted>${esc(e.rule||'')}${e.at_n!=null?` at N=${esc(num(e.at_n))}`:''}</td></tr>`).join('');
+      const st=now.stages||{}, rows=(now.laws||[]).map(e=>`<tr><td>${esc(SYS.campaignName(e.campaign))}</td><td><code>${esc(short(e.law))}</code></td><td>${esc(e.class||'')}</td><td>${esc(e.stage)}</td><td class=muted>${esc(e.rule||'')}${e.at_n!=null?` at N=${esc(num(e.at_n))}`:''}</td></tr>`).join('');
       return `<div class="muted dex-run-on">held laws run on</div><div class=toolbar><span>${esc(num((now.laws||[]).length))} laws named by <code>${esc(now.list)}</code>: ${esc(num(st.waiting||0))} waiting to be decided again, ${esc(num(st['running on']||0))} running on, ${esc(num(st.settled||0))} settled again</span><button type=button class=gsd-control data-admin-write data-map-do=run_on_clear title="name no more laws; a law already run on goes on">name no more</button></div>
         <table class=map-run-on><thead><tr><th>campaign</th><th>law</th><th>class at the gate</th><th>where it stands</th><th>its latest decision</th></tr></thead><tbody>${rows}</tbody></table>`}
     if(!lists.length)return '';
@@ -662,7 +657,7 @@
     root.addEventListener('toggle',()=>foldsOpen(),true)}
   const resource=SYS.liveResource({endpoint:'/api/focus',current:()=>data,accept:v=>data=v,onError:v=>note=v,hasNote:()=>note,render:()=>render(data)});
   const refresh=force=>{if(window.GSD_LAWS)window.GSD_LAWS.refresh();if(window.GSD_LANDSCAPE)window.GSD_LANDSCAPE.refresh();return resource.refresh(force)};
-  window.GSD_MAP={classStrip,classWords,lawBar,startName:name=>START_NAME[name]||name,etaLine,turnLine,warnLine,soFarLine,refresh,render,act,priceText,importRow,bodyFor,dexPanel,dexLine,doingRows,centresLine,healBlock,compressionBlock,earlyGateBlock,groupsParts,zoneChoice,zonesDone,dexLaws,pushHead,doublingLine,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note}};
+  window.GSD_MAP={classStrip,classWords,lawBar,startName:name=>START_NAME[name]||name,dayClock,turnLine,warnLine,soFarLine,refresh,render,act,priceText,importRow,bodyFor,dexPanel,dexLine,doingRows,centresLine,healBlock,compressionBlock,earlyGateBlock,groupsParts,zoneChoice,zonesDone,dexLaws,pushHead,doublingLine,parseRings,ringsText,lawHref,doneNote,forText,longText,whereText,tick,partHtml,termChip,get data(){return data},set data(v){data=v},get note(){return note}};
 })();
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc, MAP=window.GSD_MAP;
@@ -725,10 +720,6 @@
   function againCell(p){
     if(!p)return '';
     return `<div class="muted top-again" title="the class\u2019s laws run again here: how many have run every seed up to the largest size reached so far; the number above is the largest size a law\u2019s runs matched the dex\u2019s at">${p.n?`${esc(num(p.at))} of ${esc(num(p.laws))} law${+p.laws===1?'':'s'} at N=${esc(num(p.n))}`:`0 of ${esc(num(p.laws))} law${+p.laws===1?'':'s'} so far`}</div>${+p.differ?`<div class=bad>${esc(num(p.differ))} differ from the dex</div>`:''}`}
-  function againLine(x){
-    const a=x&&x.again;if(!a)return '';
-    const said=MAP.soFarLine(a.so_far,a.laws);
-    return `<div class="top-again-line" id=topAgain>${said||'the dex is read in: no law of it has run a whole size here yet'}${+a.ended?` \u00b7 ${esc(num(a.ended))} finished`:''}${MAP.etaLine(a.eta)}${MAP.warnLine(a.in_turn||{})}</div>`}
   function boardBody(shown,r){
     const grammar=window.GSD_TERMS;
     const verified=z=>{const o=z.otherwise||[];
@@ -745,11 +736,11 @@
   function render(d){
     data=d||data;const x=data||{};
     if(x.error||x.focus===false){put('topRegister',`<div class=empty>${esc(x.error||'no focus in this folder: start the study first')}</div>`);return}
-    put('topRegister',againLine(x)+registerZones(x));wire()}
+    put('topRegister',registerZones(x));wire()}
   function sortBy(key){
     const col=BOARD.find(c=>c.key===key);if(!col||col.sort===false)return;
     const next=SYS.tableNextSort({key:board.sort,dir:board.dir},key,col.num?-1:1);board.sort=next.key;board.dir=next.dir
-    if(data)put('topRegister',againLine(data)+registerZones(data))}
+    if(data)put('topRegister',registerZones(data))}
   function filterBy(key,value){board.filter[key]=String(value||'');boardAgain()}
   function wire(){
     if(wired)return;const root=document.getElementById('gsdTop');if(!root)return;wired=true;

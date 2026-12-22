@@ -1,4 +1,4 @@
-# The next build is 1133
+# The next build is 1135
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -9,16 +9,46 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
 operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing under `docs/agent/past/` need be read first.
 
-**What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
+**What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1133: study 196's first bundle
+## 1135: every start gets its sizes to 4,096, and study 197
 
-Nothing is asked for beyond what the operator set on 2026-12-22 at 00:44: "near perfect etas ready for all classes and observed behavior including perfect thermalization prediction across the rungs and
-starts" (`docs/ROADMAP.md`, "After 1131", step 1). When a bundle of 196 comes, read it in this order and say first how the study stands against its criterion:
+Approved on 2026-12-22 at 13:39 (`docs/ROADMAP.md`). **It changes frozen run rules**: say in the notes which and why, re-anchor (`tools/science_freeze.py --write`), commit 197's criterion before it starts. A
+fresh folder; a folder of 196 keeps 196's rules, since its campaign's spec says them.
+
+1. **A start refused at a small size still gets the next**, to 4,096. One that hit the cap is not run on.
+2. **A run still moving goes on past 64 times its sweeps** until it rests or its budget ends; then its word is "still moving": no dimension and no score from it, and its law gets a class.
+   At a finite temperature it goes on only where its own samples say the budget is enough.
+3. **A lattice that 1128's proof says can move is not at rest for having taken no move yet**: it goes on at least as long as its start needed at the smaller sizes. In 195, 23 runs ended so.
+4. **One press fills a law to 4,096**, smallest size first, with the time told; a second takes a C0 law to 16,384, where a word is settled.
+5. **Study 197**: 196's laws again from the same search seed (4729077977656253406) on these rules, its design, criterion and reader. With it, by the handover of 2026-12-22 16:08, **the 48 laws never at rest,
+   run long at N=1,024** (eight starts, three seeds, 30,000 sweeps, about 10 worker hours) and not short at larger sizes: law 170d let go after about 275 sweeps at N=128 and 10,500 at 2,048.
+   Its criterion says first what would count as a late ending.
+
+**Done when** law 60c6 is read from all eight starts at every size to 4,096 with its cubic start melted on every seed, and the notes say how many of 196's first 100 laws are read from all eight before and
+after, and the hours it took.
+
+**Where it stands in the code**, read already. The limit of 64 is a campaign's own number (`sampling_contract.max_sweeps_multiplier`, `job_creation.one_shot_policy`, `run_one_shot`'s `cap`), so a study can
+raise it with no change to a frozen source; past it the budget ends a run (`terminal_reason = "budget"`), and at a finite temperature `equilibration.next_multiplier` already goes straight to the length its
+samples ask for, which ends it at once where the budget is too small. A start drops out in two places: `every_chain.chain_cells` stops at its first size with a seed not at rest, and
+`with_the_starts_climbing` buys the next size only for the starts read at the top size (`gone_on_without_empty` where the empty start is the one lost). A policy field, off for every campaign made before,
+should let all starts not at the cap go on while the next size is 4,096 or less. The floor of a run's length (`run_length_floor`, from N=256) already keeps a larger size from ending sooner than a smaller
+one did, so rule 3 is left with the start that never moved at any size.
+
+## 1135, measured already: why a law's base sizes stay unfinished
+
+Law 60c6e534 of 196, replayed on its own seeds 21 to 23: at N=64 random holds 2 of 3 seeds, square 1, cubic 2, the 4D one 2, the rest all; cubic none at 256 and 1,024 and one at 4,096. Each lost seed was
+**not at rest at 64 times the first length** (1,920 sweeps), about 1% of its budget. Let go on, each rests: at 64 by 7,680 sweeps, cubic at 256 by 30,720 (30% of the budget), at 1,024 by 61,440 (44%).
+Cubic's seed 23 at 4,096 was called at rest at 960 sweeps with no move taken, and run on it melts (12,288 edges to 22,923). Of 196's first 100 laws 21 lose a start at N=64, 4 at zero temperature and 17 at a
+finite one; of 72 finite seeds tried to 1,024 times, 50 still moved. So the rule and the word both change (`docs/HISTORY.md`, "The operator's standing decisions").
+
+## When a bundle of 196 comes
+
+Whichever build is open reads it first, in this order, and says first how the study stands against its criterion:
 
 1. **Its bars**: `tools/study_196_reading.py <bundle>` (Q1 to Q8; Q7 and Q8 wait for the first 10,000 laws).
-2. **What was told of its runs**: `tools/told_ahead.py <bundle>`. New in 196 is what **one start needs by itself**, since 195's eight shared one length. Look at three things: any run of a start called
-   unable to move that moved (there must be none); how far off the times were, by size; how many runs at zero temperature could have ended sooner and whether any graph changed after.
+2. **What was told of its runs**: `tools/told_ahead.py <bundle>`. New in 196 is what **one start needs by itself**. Look at three things: any run of a start called unable to move that moved (there must be
+   none); how far off the times were, by size; how many runs at zero temperature could have ended sooner and whether any graph changed after.
 3. **Where the time goes** now that a start is a run: `tools/fleet_reading.py`, and beside each chain what its run cost around it (1124 halved it here; the host has not said).
 4. **What the draw finds**: classes against dex 195's 78, and whether a law scores from nothing (Q8 is the find the search is for).
 

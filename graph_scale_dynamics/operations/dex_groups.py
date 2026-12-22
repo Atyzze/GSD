@@ -1013,20 +1013,16 @@ def check_title(mode: str | None, level: int, again: int) -> str:
     return f"every law run again to N={int(level):,} and compared, chain by chain"
 
 
-def work_share(spent: float, left: float) -> float:
-    whole = float(spent) + float(left)
-    return round(min(0.999, float(spent) / whole), 4) if whole > 0 else 0.0
-
-
 def sync(repo, state: dict | None) -> dict | None:
-    from graph_scale_dynamics.operations import behaviour_list, bottom_up, dex_check, eta, focus, register, study_seed
+    from graph_scale_dynamics.operations import (behaviour_list, bottom_up, dex_check, dex_level, dex_progress, eta, focus, register,
+                                                  study_seed)
     from graph_scale_dynamics.operations import zone_choice as Z
     if not dex_check.first(state) or not (dex_check.records(state) or (state or {}).get(dex_check.ZONE)):
         return None
     check = (state or {}).get(dex_check.STATE) or {}
     groups = (state or {}).get(STATE) or {}
     home = study_seed.campaign_of(state)
-    sizes, level, seeds = dex_check.counted_of((repo.campaign(str(home)) or {}).get("spec")) if home else ([], 0, 3)
+    sizes, level, seeds = dex_check.counted_of(dex_level.spec_of(repo, home)) if home else ([], 0, 3)
     gone = study_seed.let_go(state)
     held = [law for law in dex_check.laws_held(repo, home) if law not in gone]
     judged, again = check.get("laws") or {}, register.to_read_again(state)
@@ -1038,13 +1034,15 @@ def sync(repo, state: dict | None) -> dict | None:
     cells, recorded_seconds = _cells_where_each_ran(repo, home, judged, again), dex_check.seconds_recorded(repo)
     by_n = _by_size(run_here, list(sizes), cells, typical, seeds, recorded_seconds, _walls(repo, home))
     ends = (eta.read(repo, home=home, laws=run_here, sizes=sizes, seeds=seeds, cells=cells, recorded=recorded_seconds,
-                     listed=list(behaviour_list.campaigns(repo))) if focus.by_hand(state) else None)
+                     listed=list(behaviour_list.campaigns(repo)),
+                     larger=[n for n in dex_level.sizes_of(dex_level.spec_of(repo, home)) if n > level])
+            if focus.by_hand(state) else None)
     for row in by_n if ends else []:
         n = str(row["n"])
         row.update(left_seconds=ends["left"][n] * ends["each"][n], rough=int(n) in ends["guessed"], by_record=0)
     tally = check.get("counts") or {}
-    read = sum(1 for law in judged if law not in again)
-    denied = sum(1 for entry in judged.values() if entry.get("verdict") == "denied")
+    read = sum(1 for law in held if law in judged and law not in again)
+    denied = sum(1 for law in held if (judged.get(law) or {}).get("verdict") == "denied")
     taken = register.reading(state)
     found = {"contract": CONTRACT, "level": int(level), "seeds": int(seeds),
             "running": sum(row["running"] for row in by_n), "register": taken,
@@ -1081,9 +1079,10 @@ def sync(repo, state: dict | None) -> dict | None:
         found["eta"] = ends
         found["so_far"] = dex_check.run_so_far(check)
         found["in_turn"] = bottom_up.shown(repo, ends, len(run_here))
+        found["deeper"] = dex_progress.larger(level, [int(n) for n in ends["ahead"]["each"]], ends["ahead"], len(run_here))
         found["timeline"] = [phase if phase["key"] != "verify" or phase["state"] == PHASE_DONE else
                              dict(phase, left_seconds=round(ends["dex_seconds"] / ends["workers"], 1), so_far=found["so_far"],
-                                  share=work_share(ends["dex_spent"], ends["dex_seconds"]))
+                                  share=min(0.999, ends["dex_share"]))
                              for phase in found["timeline"] if phase["key"] in BY_HAND_PHASES]
     found["now"] = (phase_now(found["timeline"]) or {}).get("key")
     found["phases"][0].pop("run_here_laws", None)
@@ -1094,4 +1093,4 @@ __all__ = ["ALIKE_SECONDS", "BASIS", "BY_HAND_PHASES", "FROM_READINGS", "ONE_REA
            "readings_by_law", "alike", "at_own_pairs", "bases", "dexes_of", "rows_of", "stale", "starts_of", "CONDITIONS_FLAG", "CONTRACT", "LONGER", "longer_first", "recorded_chains", "NOT_BEGUN", "PHASES", "PHASE_DONE", "UNITS", "WHAT", "UNDER_WAY", "bar", "busy", "check_title", "FLAG", "ORDER", "PARKED", "SEARCHED", "SEARCHING", "SHOWN_CONTRACT", "STATE",
            "TAKEN", "WAITING", "WHOLE", "centres_of", "check_title_of", "mode_label", "chains_of", "class_of", "conditions", "conditions_of", "depths_known", "recorded_conditions", "family_of", "group",
            "keep", "order_of", "parked", "print_of", "prints", "read_here", "reading", "recorded", "shown", "standing", "strip",
-           "phase_now", "sync", "timeline", "wall_ratio", "wall_ratios", "wanted_of", "work_share", "zone_of", "zone_pushes"]
+           "phase_now", "sync", "timeline", "wall_ratio", "wall_ratios", "wanted_of", "zone_of", "zone_pushes"]

@@ -18,7 +18,6 @@ OPEN = (SUBMITTED, RUNNING)
 STALE_SECONDS = 3600.0
 TOLD_EVERY_SECONDS = 1.0
 GIB = 1024 ** 3
-NEWEST = 3
 PHASES = ("replay", "layout", "frames")
 VIDEO_FOLDER = "video"
 SAID = ("a film is a chain's seed run again by the fleet's engine, the graph read at stages spaced evenly in the logarithm of the "
@@ -700,31 +699,9 @@ def timed(repo, films: list[dict], *, clock: float | None = None) -> list[dict]:
     return [dict(film, **said.get(film["attempt"], {})) for film in films]
 
 
-def history(repo) -> list[dict]:
-    grouped: dict[tuple[int, int], list[dict]] = {}
-    for film in made_here(repo):
-        grouped.setdefault((int(film.get("build") or 0), int(film["n"])), []).append(film)
-    out = []
-    for (build, n), films in sorted(grouped.items(), key=lambda kv: (-kv[0][0], kv[0][1])):
-        whole = [float(film.get("wall_seconds") or sum(film["seconds"].values())) for film in films]
-        sizes = [int((film.get("film") or {}).get("bytes") or 0) for film in films]
-        out.append({"build": build, "n": n, "films": len(films), "seconds": round(_median(whole), 1), "seconds_total": round(sum(whole), 1),
-                    **{f"{phase}_seconds": round(_median([float(film["seconds"].get(phase) or 0.0) for film in films]), 1) for phase in PHASES},
-                    "bytes": int(_median(sizes)), "bytes_total": sum(sizes), "frames": int(_median([int(film.get("frames") or 0) for film in films])),
-                    "peak_bytes": max((int(film["peak_bytes"]) for film in films if film.get("peak_bytes")), default=None)})
-    return out
-
-
-def now(repo, *, clock: float | None = None) -> dict:
-    every = films_of(repo)
-    making = timed(repo, sorted((film for film in every if film["status"] in OPEN),
-                                key=lambda film: (film["status"] != RUNNING, film["asked_utc"] or "", film["attempt"])), clock=clock)
-    newest = sorted((film for film in every if film["status"] == DONE), key=lambda film: film.get("finished_utc") or "", reverse=True)[:NEWEST]
-    left = [((film.get("left") or film.get("waits") or {}).get("left_seconds")) for film in making]
-    return {"contract": CONTRACT, "making": making, "newest": newest, "history": history(repo),
-            "left_seconds": max(left) if left and all(value is not None for value in left) else None,
-            "said": "each film being made or waiting, with its phase, a bar and its time left; the newest films made, each on its "
-                    "law's page and in this folder's video/; what films took and weighed here, by size and by build"}
+def making(repo, *, clock: float | None = None) -> list[dict]:
+    return timed(repo, sorted((film for film in films_of(repo) if film["status"] in OPEN),
+                              key=lambda film: (film["status"] != RUNNING, film["asked_utc"] or "", film["attempt"])), clock=clock)
 
 
 PARTS = {"film": ("film", "video/mp4", ".mp4"), "json": ("json", "application/json; charset=utf-8", ".json"), "cover": ("cover", "image/jpeg", ".jpg")}
@@ -755,7 +732,7 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
 __all__ = ["CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
            "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "pictured", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "expected", "films_of", "finish",
-           "free_bytes", "give_back", "gives_way", "history", "largest_fitting", "leases", "left_of", "made_here", "make", "needed_bytes", "NEWEST",
-           "next_that_fits", "NOT_TIMED", "now", "offers", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
+           "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_of", "made_here", "make", "making", "needed_bytes",
+           "next_that_fits", "NOT_TIMED", "offers", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
            "record_of", "recover", "refused_by_room", "resident_bytes", "room_bytes", "row_of", "seed_peak_bytes",
            "served", "shown", "slots", "tell", "timed"]

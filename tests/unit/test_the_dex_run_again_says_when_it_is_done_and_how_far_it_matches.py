@@ -37,7 +37,7 @@ def test_a_law_that_ended_has_no_seed_left_and_the_list_ends_after_the_dex(monke
     monkeypatch.setattr(dex_groups, "_cells", lambda _repo, _campaign: {})
     now = datetime(2026, 12, 16, 19, 0, tzinfo=timezone.utc)
     found = eta.read(None, home="4", laws=["a", "b", "c"], sizes=[64, 256], seeds=3, cells=cells, recorded={}, listed=["1"], now=now)
-    assert found["dex_spent"] == 160.0, "the seeds done, at what a seed takes"
+    assert found["dex_share"] == eta.share_done({64: 9, 256: 9}, {64: 3, 256: 5}, {}) == 0.4842, "6 of 9 runs at 64 and 4 of 9 at 256, each size by its work"
     assert found["dex_seconds"] == 530.0 and found["list_seconds"] == 330.0 and found["workers"] == 2
     assert found["dex_ends_utc"] == "2026-12-16T19:04:25Z" and found["list_ends_utc"] == "2026-12-16T19:07:10Z"
 
@@ -51,7 +51,12 @@ def test_a_law_is_compared_at_every_size_it_finishes_and_one_that_differs_is_nam
     found = dex_check.run_so_far(check)
     assert found == {"laws": 3, "matching": 2, "differ": ["c"], "to": {"64": 3, "256": 2, "1024": 1}}
     assert dex_check.run_so_far({}) == {"laws": 0, "matching": 0, "differ": [], "to": {}}
-    assert dex_groups.work_share(10, 30) == 0.25 and dex_groups.work_share(0, 0) == 0.0 and dex_groups.work_share(5, 0) == 0.999
+
+
+def test_the_share_done_goes_by_the_record_s_times_so_it_never_goes_back_as_times_are_learned():
+    record = {64: 1.0, 256: 3.0}
+    assert eta.share_done({64: 10, 256: 10}, {64: 10, 256: 10}, record) == 0.0 and eta.share_done({64: 10, 256: 10}, {64: 0, 256: 10}, record) == 0.25
+    assert eta.share_done({64: 10, 256: 10}, {64: 0, 256: 0}, record) == 1.0 and eta.share_done({}, {}, record) == 0.0
 
 
 def test_a_class_on_top_says_how_many_of_its_laws_have_run_again_and_up_to_where(monkeypatch):

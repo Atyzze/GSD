@@ -76,7 +76,7 @@ def dex_pass(repo: Repo, log: Log, root: Path | None, blobs: Path | None) -> Non
 
 def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
-    from graph_scale_dynamics.operations import bottom_up, dex, dex_check, dex_groups, hosts, imports
+    from graph_scale_dynamics.operations import bottom_up, dex, dex_check, dex_groups, dex_level, hosts, imports
     noted = hosts.note(repo) if hosts.due(repo) and focus.load(repo) is not None else None
     if noted is not None:
         log.write("host_noted", host=noted["id"], cpu=str(noted["host"].get("cpu"))[:120])
@@ -84,6 +84,9 @@ def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
         did = next((word for word in ("let_go", "replaced", "taken_again") if found.get(word)), "read_in")
         log.write("import_settled", did=did, bundle=str(found.get("bundle"))[:80], laws=found.get("laws_added"),
                   standing=found.get("laws_standing"), refused=found.get("refused"), scan=found.get("scan"))
+    level = dex_level.keep(repo)
+    if level and (level["set"] or level["let_go"] or level["opened"]):
+        log.write("dex_level", n=level["n"], queued_let_go=level["let_go"], judged_again=level["again"], opened=level["opened"])
     turn = bottom_up.keep(repo)
     if turn and turn["opened"]:
         log.write("dex_size_opened", n=turn["opened"], held=turn["held"], by=turn["by"])

@@ -147,6 +147,10 @@ def listing(folder: Path | None, *, seeded: list | None = None, ours: dict | Non
         known = index.get(path.name)
         if not known or known.get("stamp") != stamp or (known["read"].get("readable")
                                                          and known["read"].get("version") != READ_VERSION):
+            if reader is None:
+                entries.append({"name": path.name, "bundle": study_seed.name_of(path), "readable": True, "reading": True, "in_folder": True,
+                                "bytes": _bytes(path), "seeded": _in_map(done.get(study_seed.name_of(path)))})
+                continue
             known = {"stamp": stamp, "read": reader(path)}
             changed = True
         kept[path.name] = known
@@ -167,7 +171,7 @@ def listing(folder: Path | None, *, seeded: list | None = None, ours: dict | Non
             entries.append({"name": name, "bundle": name, "readable": True, "in_folder": False, "kind": "read",
                             "study": record.get("study"), "built_utc": record.get("built_utc"),
                             "scoring": record.get("scoring"), "science_same": True, "seeded": _in_map(record)})
-    if changed or set(kept) != set(index):
+    if reader is not None and (changed or set(kept) != set(index)):
         _save_index(var, kept)
     return {"contract": CONTRACT, "folder": str(folder), "exists": True, "bundles": entries,
             "reading": READS}

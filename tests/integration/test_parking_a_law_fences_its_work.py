@@ -116,8 +116,7 @@ HOME_OVERVIEW_FIELDS = {
                           "d_w_median_seconds", "d_s_seconds_total", "d_V_seconds_total",
                           "d_B_seconds_total", "d_w_seconds_total", "peak_bytes_min",
                           "peak_bytes_median", "peak_bytes_p95", "peak_bytes_max", "reserved_over_observed"),
-    "active": ("candidate_id", "state", "law", "terms", "rungs", "running", "probing", "queued",
-               "ladder", "compute_seconds"),
+    "active": ("candidate_id", "campaign_id", "state", "terms", "rungs", "running", "probing", "filming", "compute_seconds"),
     "active.running": ("n", "seed", "lane", "since_s", "started_utc", "budget_seconds", "budget_units", "eta"),
 }
 
