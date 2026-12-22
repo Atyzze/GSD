@@ -568,15 +568,26 @@ def next_seeds(ran: dict, start: str, n: int, count: int) -> list[int]:
     return chosen + list(range(first, first + int(count) - len(chosen)))
 
 
-def one_past(ran: dict, starts: dict[str, str], n: int) -> None:
+def short_of(ran: dict, starts: dict[str, str], n: int) -> dict[str, str]:
     if int(n) not in RUNGS:
         raise ValueError(f"N={int(n):,} is no rung of the ladder")
     below = rung_below(n)
-    short = [name for start, name in starts.items() if below is not None and not (ran.get((start, int(n))) or {}).get("asked")
-             and not (ran.get((start, below)) or {}).get("done")]
+    return {start: name for start, name in starts.items() if below is not None and not (ran.get((start, int(n))) or {}).get("asked")
+            and not (ran.get((start, below)) or {}).get("done")}
+
+
+def one_past(ran: dict, starts: dict[str, str], n: int) -> None:
+    short = short_of(ran, starts, n)
     if short:
-        raise ValueError(f"N={below:,} has no run of {', '.join(short)} of this law yet: a start goes one size past the "
+        raise ValueError(f"N={rung_below(n):,} has no run of {', '.join(short.values())} of this law yet: a start goes one size past the "
                          f"deepest it ran, never further")
+
+
+def every_start_at(ran: dict, starts: dict[str, str], n: int) -> tuple[dict[str, str], dict[str, str]]:
+    short = {} if int(n) <= BASE[-1] and int(n) in RUNGS else short_of(ran, starts, n)
+    if len(short) == len(starts):
+        one_past(ran, starts, n)
+    return {start: name for start, name in starts.items() if start not in short}, short
 
 
 @study_mutation
@@ -594,8 +605,11 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     began = any(at == int(n) for _start, at in ran)
     spec = (repo.campaign(str(home)) or {}).get("spec") or {}
     names = start_names(spec)
-    asked = {start: names[start] for start in starts_asked(spec, starts)}
-    one_past(ran, asked, int(n))
+    asked, short = {start: names[start] for start in starts_asked(spec, starts)}, {}
+    if starts is None:
+        asked, short = every_start_at(ran, asked, int(n))
+    else:
+        one_past(ran, asked, int(n))
     campaign = press_campaign(repo, state, str(law), str(home), int(n)) if began else opened_at(repo, state, law, home)
     reach = push_reach.reading(repo, law, seed_sizes(repo, law, state), [int(n)])
     refused = push_reach.judge(reach, int(n), push_reach.BOTH)
@@ -626,7 +640,8 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
             "said": (f"{made} seed{'' if made == 1 else 's'} queued at N={int(n):,} ("
                      + "; ".join(f"{asked[start]} {', '.join(str(seed) for seed in which)}" for start, which in seeds.items()) + "), "
                      + (f"to start once a worker is free: every worker runs {blocked['label']}, first on the push list"
-                        if blocked else "first in the queue: the next free worker takes them, within seconds"))}
+                        if blocked else "first in the queue: the next free worker takes them, within seconds")
+                     + (f"; not {', '.join(short.values())}, which {'has' if len(short) == 1 else 'have'} not run N={rung_below(n):,} yet" if short else ""))}
 
 
 def let_pause(repo, law: str, n: int) -> dict:

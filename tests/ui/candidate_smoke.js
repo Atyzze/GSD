@@ -1864,6 +1864,11 @@ async function pageChecks() {
   if (!bar || !String(bar.attributes.style).includes('width:50.0%')) {
     throw new Error(`1122: a film being made shows its phase, a bar and its time left: ${filmsBox.textContent}`);
   }
+  const every = Object.fromEntries(nodesWhere(await filmPage(), (n) => (n.attributes || {})['data-every-start']).map((n) => [n.attributes['data-every-start'], n]));
+  if (!every['every:4096'] || String(every['every:4096'].textContent) !== '+ all' || !every['films:4096']) throw new Error(`1135: a size has no button for every start: ${Object.keys(every).join(' ')}`);
+  await every['every:4096'].onclick(); await settle();
+  const wholeSize = posted[posted.length - 1];
+  if (wholeSize.do !== 'more_seeds' || wholeSize.n !== 4096 || wholeSize.count !== 1 || 'starts' in wholeSize) throw new Error(`1135: "+ all" asks one seed of every start: ${JSON.stringify(wholeSize)}`);
   const filmsHeld = placePayload.films.films;
   placePayload.films.films = filmsHeld.filter((f) => f.status === 'done');
   if (nodesWhere(await filmPage(), (n) => (n.attributes || {}).id === 'lawFilms').length) throw new Error('1134: once every film is made, nothing about films is left under the table');

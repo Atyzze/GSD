@@ -109,3 +109,23 @@ def test_a_press_that_cannot_run_is_refused_with_its_reason(folder):
         focus_route.act(repo, dict(ask, n=1024, starts=["random"], count=4))
     with pytest.raises(ValueError, match="is no rung of the ladder"):
         focus_route.act(repo, dict(ask, n=5000))
+
+
+def test_one_press_gives_every_start_one_seed_at_a_size_to_4096_whatever_it_ran_before(folder):
+    from graph_scale_dynamics.services.api import focus_route
+    repo, home, law = folder
+    repo.conn.execute("DELETE FROM attempts WHERE job_id IN (SELECT job_id FROM jobs WHERE start='cubic' AND n>64)")
+    repo.conn.execute("DELETE FROM jobs WHERE start='cubic' AND n>64")
+    done = focus_route.act(repo, {"do": "more_seeds", "law": law, "campaign": home, "n": 1024, "count": 1})
+    assert done["seeds"]["cubic"] == [0] and done["queued"] == 8, "a start left behind at a smaller size gets its seed here too"
+    assert {start: seeds for start, seeds in done["seeds"].items() if start != "cubic"} == {start: [3] for start in ("empty", *EVERY) if start != "cubic"}
+    with pytest.raises(ValueError, match="a start goes one size past the deepest it ran"):
+        focus_route.act(repo, {"do": "more_seeds", "law": law, "campaign": home, "n": 16384, "count": 1})
+
+
+def test_above_4096_the_starts_that_may_run_do_and_the_others_are_named(folder):
+    from graph_scale_dynamics.operations import push
+    names = {"empty": "empty", "given": "random", "cubic": "cubic"}
+    ran = {(start, 4096): {"done": 3, "asked": 3} for start in ("empty", "given")}
+    assert push.every_start_at(ran, names, 16384) == ({"empty": "empty", "given": "random"}, {"cubic": "cubic"})
+    assert push.every_start_at({}, names, 4096) == (names, {})
