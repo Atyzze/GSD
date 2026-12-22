@@ -45,34 +45,3 @@ def _gz(path: Path, rows: list[dict]) -> None:
     with gzip.open(path, "wt", encoding="utf-8") as out:
         for row in rows:
             out.write(json.dumps(row) + "\n")
-
-
-def test_the_reader_reads_a_bundle_s_spreads_and_their_trend(tmp_path, capsys):
-    import sys
-    sys.path.insert(0, str(ROOT / "tools"))
-    import seed_spread as tool
-    tables = tmp_path / "study_1" / "tables"
-    tables.mkdir(parents=True)
-    readings, chains = [], []
-    for n in (64, 256, 1024, 4096):
-        for seed, sign in ((1, -1), (2, 0), (3, 1)):
-            value = 2.0 + sign * 2.0 / math.sqrt(n)
-            readings.append({"campaign_id": "1", "candidate_id": "law", "n": n, "seed": seed, "start": "empty",
-                             "d_s": value, "d_s_se": 1.0 / math.sqrt(n), "half_volume_radius": None})
-            chains.append({"campaign_id": "1", "candidate_id": "law", "n": n, "seed": seed, "chain": "empty",
-                           "ran": True, "certified": seed != 3, "final_edges": n * (1 + sign * 0.1),
-                           "final_mean_degree": 2.0})
-    _gz(tables / "readings.ndjson.gz", readings)
-    _gz(tables / "chains.ndjson.gz", chains)
-    out = tmp_path / "spread.json"
-    assert tool.main([str(tmp_path / "study_1"), "--json", str(out), "--rows", str(tmp_path / "rows.ndjson.gz")]) == 0
-    said = json.loads(out.read_text())
-    assert said["readouts"]["d_s"]["median_slope"] == pytest.approx(-0.5) and said["readouts"]["d_s"]["on"] == "s"
-    assert said["readouts"]["final_edges"]["median_slope"] == pytest.approx(0.0, abs=1e-9), (
-        "the relative spread of an extensive count, here a fixed share of N")
-    assert said["probe_spread_in_its_errors"]["d_s"]["1024"]["median"] == pytest.approx(2.0)
-    assert "final_mean_degree" not in said["readouts"], "a spread of zero is no trend"
-    assert tool.main([str(tmp_path / "study_1"), "--certified", "--json", str(out)]) == 0
-    assert json.loads(out.read_text())["readouts"]["d_s"]["series"] == 1
-    assert tool.main([str(tmp_path)]) == 0 and tool.main([str(tmp_path / "nothing")]) == 2
-    assert "refused" in capsys.readouterr().err

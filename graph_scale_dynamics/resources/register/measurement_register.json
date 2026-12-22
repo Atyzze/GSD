@@ -1245,55 +1245,6 @@
    }
   },
   {
-   "name": "healing screen",
-   "kind": "experiment",
-   "definition": "every zone's central law at all six lattices, whole and damaged 1 in 256 and 1 in 16, at 4,096, 250 sweeps, three seeds",
-   "reference": [
-    "graph_scale_dynamics/research/healing_screen.py::run_law",
-    "graph_scale_dynamics/research/healing_screen.py::judged"
-   ],
-   "values": [],
-   "version": "gsd-healing-screen-1",
-   "calibration": null,
-   "criterion": null,
-   "vote": "none",
-   "cost": null,
-   "since": 940,
-   "status": "built",
-   "directed": "undirected only",
-   "on_a_graph": null,
-   "lands": {},
-   "of_central_laws": null,
-   "dex": {
-    "scope": "not of a dex record",
-    "why": "an experiment of its own laws, outside the dex"
-   }
-  },
-  {
-   "name": "healing, longer and larger",
-   "kind": "experiment",
-   "definition": "the pairs that cleared, at larger sizes and to ten times the sweeps",
-   "reference": [
-    "graph_scale_dynamics/research/healing_longer.py::judged"
-   ],
-   "values": [],
-   "version": "gsd-healing-longer-1",
-   "calibration": null,
-   "criterion": null,
-   "vote": "none",
-   "cost": null,
-   "since": 941,
-   "status": "built",
-   "directed": "undirected only",
-   "on_a_graph": null,
-   "lands": {},
-   "of_central_laws": null,
-   "dex": {
-    "scope": "not of a dex record",
-    "why": "an experiment of its own laws, outside the dex"
-   }
-  },
-  {
    "name": "healing of the law's own space",
    "kind": "experiment",
    "definition": "a law's own end state and a damaged copy of it (scattered: 1 in 256 or 1 in 16 of its edges rewired; local: the edges inside a ball holding 1 in 256 or 1 in 16 of the nodes taken out) each run on by the law on the same seed's streams, 250 sweeps and on to 2,500; ten readouts (the probes and the half-volume radius at the long arm's end, from 1057) against the undamaged run in units of the two runs' pooled seed spread, the largest over the readouts read; the operator's five words (restores, eases, frozen, spreads, collapses) per law, start, size and damage, and by which length it restored. Recorded, no vote",
