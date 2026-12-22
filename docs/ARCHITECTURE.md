@@ -2467,7 +2467,9 @@ every quantity and how many laws read it; the laws **apart** (`SAID["far"]`: at 
 widths of the class's middle half outside it and more than three of its own errors, eight laws or more read there; from 1127 one row a law, the
 farthest first); its laws; its terms with their weights; its centre, bounds, zones, tags and what the register holds of the centre. The page that was the
 Dex page, what the folder does with its dex, is at `/dex/work`, without its two tables of classes. The shell names its files from the
-home address (`__GSD_HOME_HREF__`), so every page loads at any address.
+home address (`__GSD_HOME_HREF__`, `_home_href` in `services/web/main.py`): `--base-path` where it was given, and otherwise the way back from the page asked
+for (`./`, `../`, `../../`), so every page loads at any address, behind a proxy that takes its prefix away and was never told to the server too. A link of the
+shell that stays while the address changes (`data-gsd-route`) is written again by `system.js` from the address its own file came from.
 From 1127 (`gsd-class-pages-2`) the page also sets the class beside its **nearest** (`classes/nearest.py`): the three classes of five laws or more whose words differ in the fewest
 starts, and for each the number of a law and the threshold that best part the two (`told_by`; told apart at 90% against 10%), and it names the smaller classes one start away. Its laws' films
 come live (`GET /api/focus/class-films?number=`, `films.of_laws`), each by its last frame, which `films.make` keeps as a blob beside the film (part `cover` of `/api/focus/film`). The law page's
