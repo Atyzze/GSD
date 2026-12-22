@@ -192,31 +192,22 @@ def _the_longest_is_unfinished(rows: list[dict]) -> bool:
     return bool(longest.get("max_unfinished"))
 
 
-def _of_batch(row, payload: dict):
-    if not isinstance(row, dict) or row.get("campaign_id") not in (None, ""):
-        return row
-    return dict(row, campaign_id=payload.get("campaign_id"))
-
-
 def blind_or_every(payloads: list[dict]) -> list[dict]:
     return [p for p in payloads if p.get("blind_draw")] or list(payloads)
 
 
 def merge_overviews(payloads: list[dict]) -> dict:
-    first = dict(payloads[0])
+    first = dict(max(payloads, key=lambda p: float((p.get("dashboard_response") or {}).get("built_at") or 0.0)))
     batches = [str(p.get("campaign_id")) for p in payloads]
     first.update({
         "campaign_id": STUDY, "batches": batches, "name": f"all {len(batches)} batches",
         "status": "active" if any(p.get("status") == "active" for p in payloads) else first.get("status"),
-        "active": [_of_batch(row, p) for p in payloads for row in p.get("active") or []],
-        "proposed": [_of_batch(row, p) for p in payloads for row in p.get("proposed") or []],
         "rung_distribution": merge_ladder([p.get("rung_distribution") or [] for p in blind_or_every(payloads)]),
         "analysis_backlog": sum(int(p.get("analysis_backlog") or 0) for p in payloads),
         "study_scope": {"contract": CONTRACT, "batches": batches,
                         "ladder_batches": [str(p.get("campaign_id")) for p in blind_or_every(payloads)],
-                        "reading": ("the study's batches together: the live work and the proposed laws of every "
-                                    "batch, the rung ladder of the blind draw's batches alone (of every batch where "
-                                    "none is the blind draw's); the fleet's own parts are the same in each")}})
+                        "reading": ("the study's batches together: the rung ladder of the blind draw's batches alone (of every batch where "
+                                    "none is the blind draw's); the fleet's own parts, its workers' work among them, from the batch read last")}})
     for key in ("runtime_counts", "analysis_queue"):
         total: dict = {}
         for p in payloads:
@@ -236,7 +227,8 @@ def busy(payload: dict | None) -> bool:
     if payload.get("paused"):
         return False
     counts = payload.get("runtime_counts") or {}
-    if int(counts.get("simulation_leases") or 0) or int(counts.get("analysis_leases") or 0) or payload.get("active"):
+    if int(counts.get("simulation_leases") or 0) or int(counts.get("analysis_leases") or 0) or any(
+            str(row.get("campaign_id")) == str(payload.get("campaign_id")) for row in payload.get("active") or []):
         return True
     return any(int(row.get("running") or 0) or int(row.get("queued") or 0)
                for row in payload.get("rung_distribution") or [])

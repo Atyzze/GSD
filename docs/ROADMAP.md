@@ -38,7 +38,24 @@ one settled since 170). Those asked before 1098, with their defaults, which stan
 **The ten builds 1122 to 1131 are made** (`docs/agent/past/ROADMAP_MADE.md`, its last section). Half of each build's effort went to folding, and goes on doing so
 (`docs/roadmap/cleaning/the_running_list.md`); schemas and names may break; accuracy never gives.
 
-**First, 1133**: study 196's first bundle read (`docs/agent/NEXT_BUILD.md`).
+**Now, 1133 to 1142**, approved on 2026-12-22 at 13:39 (`docs/HISTORY.md`). A bundle the operator sends is read first by whichever build is open; half of each goes to folding.
+
+| build | what | done when |
+|---|---|---|
+| 1133 | the Dex page opens on how far the check is; the dex to 4,096 unless a larger size is pressed; headers sort; "hit d32 cap" for "full" | made |
+| 1134 | Home opens on Workers, whatever they run; C0 for what is not classed; the law page says what a class lacks and once why a law scores, and "hit d32 cap"; campaigns named by their work | made |
+| 1135 | every start gets its sizes to 4,096, a run still moving goes on, one that ends its budget moving has that word; study 197, with **the 48 laws never at rest run long at 1,024** (30,000 sweeps, three seeds) rather than short at larger sizes | law 60c6 has its four base sizes from all eight starts; the late endings of `170d` and `4a77` are seen at 1,024 |
+| 1136 | zip for every archive written; an old `.tar.zst` is turned to zip by one converter, which the watched folder uses by itself where the host has zstd (the compact dex is one); the new `apply_build.py` | a tree with no zstd runs the whole lane |
+| 1137 | the dex made small: no superseded run, the archived laws as check numbers, columns that repeat said once; **a place in the dex for a law kept as one line and for an outlier's note**; no outlier archived by pruning; **a law whose starts hit the cap is archived only where a trial at 1,024 with the cap at 96 ends the same** | dex 195 under half its size, every law's page the same, all 220 outliers in it, the nine laws back; the compact dex can then stand in for dex 195 |
+| 1138 | 197's first bundle read: its bars, what was told of its runs, its time; first the starts that hit the cap and the laws never at rest | its criterion answered |
+| 1139 | how far a class holds as the move mix and the locality change, stepped like a parameter; the ends of each range are run already (`moves_changed`), so the values between | every class of ten laws or more has its limits |
+| 1140 | study 198: 400 laws by 25 mixes, 8 starts, 2 seeds, to N=1,024, **and the 13 laws that lock lattices no law of the dex does**, hand fed (in the tree since pull request 140: `resources/hand_fed/lattice_lock_laws.json`); draws screened on paper first; the complexity limit stays 7 | committed with its criterion and run once in the sandbox |
+| 1141 | a law's end told before it runs, in shadow: what is locked (`research/lattice_locks.py`) and whether empty stays empty for certain, the rest as a forecast | its wrong calls counted on laws not used to make it, the 13 late endings among them |
+| 1142 | the schemas, the names, the handover: the stored "full" renamed with its class numbers, "kept" split into locked and the share left | a 197 folder carried over whole by one migration |
+
+**What the bold parts rest on** is another session's study of dex 195 (its handover, sent on 2026-12-22 at 16:08; the pack `handover_dex_195.zip` is the operator's and not in the tree). Checked here before
+it was taken in: its seven tests pass on this tree, its table of moves counts the same from its own runs (no local moves: 171 of 416 held lattices lost; local moves 95%: 147 gained), and its dex of 250 laws
+opens with this reader, no archive mark changed. Its times at 65,536 (about 500,000 sweeps for the two late laws) are drawn out from 128 to 2,048 nodes.
 
 **After 1131, in the operator's order** (2026-12-22 00:44, `docs/HISTORY.md`). Each step begins when the one before it is done; what "done" means here is proposed, theirs to change.
 Study 196 is the ground for the first three: "not really studying anything new just yet, just reconfirming the existing code/dex-results basically".

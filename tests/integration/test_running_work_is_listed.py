@@ -44,21 +44,8 @@ def test_running_work_is_listed_however_deep_the_queue_is(campaign_with_a_deep_q
     missing = sorted(running - listed)
     assert not missing, (
         f"{len(missing)} of {RUNNING_LAWS} laws with a running rung are absent from the "
-        "active list while the queue is 400 deep. NOW RESEARCHING empties and the "
-        "operator sees an idle table beside a busy fleet.")
-
-
-def test_the_queue_still_fills_the_rest_of_the_window(campaign_with_a_deep_queue):
-    from graph_scale_dynamics.db.repo import Repo
-    from graph_scale_dynamics.services.api.main import build_fast_overview
-
-    dsn, campaign_id = campaign_with_a_deep_queue
-    with Repo(dsn) as repo:
-        overview = build_fast_overview(repo, campaign_id)
-
-    listed = {str(row["candidate_id"]) for row in (overview.get("active") or [])}
-    queued_shown = sum(1 for cid in listed if cid.startswith("q"))
-    assert queued_shown > 0, "no queued law is shown at all"
+        "active list while the queue is 400 deep: the box of workers empties beside a busy fleet.")
+    assert listed == running, "what waits in the queue is no worker's work"
 
 
 def test_the_rung_distribution_counts_every_bracket(campaign_with_a_deep_queue):

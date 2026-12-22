@@ -4,6 +4,10 @@
 list of classes"). What this document describes, what the folder does with its dex, is at `/dex/work`, one box fewer: its box of classes and the grouping's
 own classes went, and what every centre must hold is a line in the first box. The rest of this page is as it was written.
 
+**Since 1133 `/dex` opens on a box, "Checking the dex"**: the laws being checked and the size they are checked to, a bar, the size that runs with the laws through it, the time left of this size, of the
+next and of all, each with its range; a button for each larger size with what it costs; and the watched folder with a line and a bar for each dex in it. Its link, "details", opens `/dex/work`,
+which nothing else names. There the strip of steps is drawn only for a study that lists laws of its own; without one the sizes stand in one line, and the Top page no longer says the same again.
+
 Written at 1061, at the operator's word of 2026-12-12 00:56 (`docs/HISTORY.md`): the page "needs to be simplified, it
 is way too many long tables, bring it back down to home-page in terms of boxes and then double it". This page says
 what the Dex page was, measured on the operator's own data, the rules it was made again by, what each box holds, and
@@ -101,7 +105,7 @@ width the pages are read at.
   closed with their count.
 - **The grouping's own classes** (found by the outcomes their starts reach, 31 on this dex) stayed, folded, beside the
   register's 67 classes of eight words until 1126; the pages name the numbered classes alone since.
-- **Working now and Home's Now researching** both list the runs under way; one of them could read the other.
+- **Working now and Home's Workers** both list the runs under way; one of them could read the other.
 - **The Top page and the Explorer** are as they were (`docs/agent/past/PLAN_1061.md`, 1067).
 
 ## Seeing it without a host

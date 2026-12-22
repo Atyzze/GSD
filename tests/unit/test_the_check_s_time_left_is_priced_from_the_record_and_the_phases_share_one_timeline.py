@@ -12,15 +12,15 @@ def _chain(law: str, n: int, seed: int, seconds: float, source: str, start: str 
             "source": source}
 
 
-def test_a_law_s_recorded_seconds_at_a_size_are_one_seed_s_chains_summed_and_averaged_over_seeds_and_sources():
+def test_a_law_s_recorded_seconds_at_a_size_are_one_run_s_one_start_of_one_seed_averaged_over_runs_and_sources():
     rows = {"a": [_chain("a", 4096, seed, 10.0, "study 182's folder", start) for seed in (0, 1, 2) for start in ("empty", "bcc")]
             + [_chain("a", 4096, 0, 40.0, "study 178's folder")]
             + [dict(_chain("a", 4096, 5, 99.0, "study 178's folder"), ran=False)]
             + [dict(_chain("a", 64, 0, 1.0, "study 182's folder"), seconds=None)],
             "b": []}
-    assert dex_check.seconds_of(rows) == {"a": {"4096": 30.0}}, (
-        "two chains of ten seconds a seed in one source, one of forty in another: twenty and forty, thirty; a chain "
-        "that did not run or holds no time counts for nothing")
+    assert dex_check.seconds_of(rows) == {"a": {"4096": 25.0}}, (
+        "two starts of ten seconds a seed in one source, one of forty in another: ten and forty, twenty-five; a run is one start of one "
+        "seed, so a record's time is one start's and never eight summed; a chain that did not run or holds no time counts for nothing")
 
 
 def _world(laws: int, rng: random.Random):

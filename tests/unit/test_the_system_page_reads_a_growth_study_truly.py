@@ -96,5 +96,6 @@ def test_the_heartbeat_thread_writes_paced(monkeypatch):
 
 
 def test_a_service_is_alive_within_two_of_its_heartbeat_s_intervals():
-    assert api_overview.ALIVE_WITHIN_SECONDS >= 2 * heartbeat_interval_seconds()
-    assert api_overview.ALIVE_WITHIN_SECONDS > 45.0, "the api's 45 s beat of 2026-10-01 is alive"
+    from graph_scale_dynamics.observability import workers_now
+    assert workers_now.ALIVE_WITHIN_SECONDS >= 2 * heartbeat_interval_seconds()
+    assert workers_now.ALIVE_WITHIN_SECONDS > 45.0, "the api's 45 s beat of 2026-10-01 is alive"
