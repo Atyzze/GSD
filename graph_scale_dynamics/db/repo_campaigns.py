@@ -126,8 +126,7 @@ class CampaignStore:
         hashes = policy_hashes(spec)
         spec_hash = content_hash(spec)
         experiment_hash = experiment_config_hash(spec, search_seed)
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             campaign_id = self._next_campaign_id_locked()
             parent = None
             series = campaign_id
@@ -180,10 +179,6 @@ class CampaignStore:
                 "INSERT INTO control(key,value) VALUES('research_instance_id',?) "
                 "ON CONFLICT(key) DO NOTHING", (secrets.token_hex(16),)
             )
-            self.conn.execute("COMMIT")
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
         created = self.campaign(campaign_id)
         if created is None:
             raise RuntimeError("new campaign did not become visible")
@@ -364,69 +359,11 @@ class CampaignStore:
                                        {"from": previous, "to": target})
 
     def operator_pause_cancel_active_work(self, *, reason: str = "user cancelled by pause") -> dict:
-        self.begin_transaction(attempts=12)
-        try:
-            now = utc_now()
-            leased_jobs = self.conn.execute(
-                "SELECT job_id FROM jobs WHERE status='leased' FOR UPDATE"
-            ).fetchall()
-            leased_job_ids = [str(row["job_id"]) for row in leased_jobs]
-            if leased_job_ids:
-                marks = ",".join("?" for _ in leased_job_ids)
-                self.conn.execute(
-                    f"UPDATE attempts SET finished_utc=COALESCE(finished_utc,?),"
-                    "wall_seconds=COALESCE(wall_seconds,GREATEST(0,EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP-started_utc::timestamptz)))),"
-                    "exit_code=COALESCE(exit_code,-15),error=COALESCE(error,?),"
-                    f"error_class=COALESCE(error_class,'{FENCE_PAUSED_CLASS}') "
-                    f"WHERE finished_utc IS NULL AND job_id IN ({marks})",
-                    (now, reason, *leased_job_ids),
-                )
-            jobs = self.conn.execute(
-                "UPDATE jobs SET status='queued',lease_owner=NULL,lease_expires_utc=NULL,"
-                "memory_reservation_bytes=0,lease_generation=lease_generation+1,"
-                "attempts=GREATEST(0,attempts-1),next_attempt_utc=NULL,updated_utc=?,error=NULL "
-                "WHERE status='leased'",
-                (now,),
-            ).rowcount
-
-            analysis_rows = self.conn.execute(
-                "SELECT campaign_id,input_artifact,analysis_version FROM analysis_queue "
-                "WHERE status='leased' FOR UPDATE"
-            ).fetchall()
-            for row in analysis_rows:
-                self.conn.execute(
-                    "UPDATE analysis_attempts SET finished_utc=COALESCE(finished_utc,?),"
-                    "wall_seconds=COALESCE(wall_seconds,GREATEST(0,EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP-started_utc::timestamptz)))),"
-                    "exit_code=COALESCE(exit_code,-15),error=COALESCE(error,?),"
-                    "error_class=COALESCE(error_class,'user_cancelled') "
-                    "WHERE finished_utc IS NULL AND campaign_id=? AND input_artifact=? "
-                    "AND analysis_version=?",
-                    (now, reason, row["campaign_id"], row["input_artifact"], row["analysis_version"]),
-                )
-            analyses = self.conn.execute(
-                "UPDATE analysis_queue SET status='queued',lease_owner=NULL,claim_token=NULL,"
-                "lease_expires_utc=NULL,memory_reservation_bytes=0,next_attempt_utc=NULL,"
-                "attempts=GREATEST(0,attempts-1),error=NULL,error_class=NULL,updated_utc=? "
-                "WHERE status='leased'",
-                (now,),
-            ).rowcount
-            rebuilds = self.conn.execute(
-                "UPDATE candidate_evidence_rebuilds SET status='queued',lease_owner=NULL,"
-                "claim_token=NULL,lease_expires_utc=NULL,next_attempt_utc=NULL,error=NULL,"
-                "updated_utc=? WHERE status='leased'",
-                (now,),
-            ).rowcount
-            self.conn.execute("COMMIT")
-            payload = {
-                "reason": reason, "jobs_user_cancelled": int(jobs or 0),
-                "analysis_user_cancelled": int(analyses or 0),
-                "rebuilds_user_cancelled": int(rebuilds or 0),
-            }
-            self.emit("operator_pause_cancelled_active_work", payload)
-            return payload
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
+        jobs, analyses, rebuilds = self.give_work_back(reason=reason, run_class=FENCE_PAUSED_CLASS)
+        payload = {"reason": reason, "jobs_user_cancelled": jobs, "analysis_user_cancelled": analyses,
+                   "rebuilds_user_cancelled": rebuilds}
+        self.emit("operator_pause_cancelled_active_work", payload)
+        return payload
 
     def stop_campaign_work(self, campaign_id: str, *, reason: str = "operator stopped campaign") -> dict:
         row = self.conn.execute(
@@ -434,45 +371,16 @@ class CampaignStore:
         ).fetchone()
         if row is None:
             return {"found": False, "jobs_cancelled": 0, "analysis_cancelled": 0}
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             now = utc_now()
             self.conn.execute(
                 "UPDATE campaigns SET workers_target=0,status=CASE WHEN status='active' "
                 "THEN 'closed' ELSE status END WHERE campaign_id=?", (campaign_id,)
             )
-            jobs = self.conn.execute(
-                "UPDATE jobs SET status='cancelled',lease_owner=NULL,lease_expires_utc=NULL,memory_reservation_bytes=0,"
-                "lease_generation=lease_generation+CASE WHEN status='leased' THEN 1 ELSE 0 END,"
-                "updated_utc=?,error=COALESCE(error,?) WHERE campaign_id=? "
-                "AND status IN ('queued','leased')",
-                (now, reason, campaign_id),
-            ).rowcount
-            analyses = self.conn.execute(
-                "UPDATE analysis_queue SET status='cancelled',lease_owner=NULL,claim_token=NULL,"
-                "lease_expires_utc=NULL,memory_reservation_bytes=0,next_attempt_utc=NULL,error=COALESCE(error,?),"
-                "error_class=COALESCE(error_class,'campaign_stopped'),updated_utc=? "
-                "WHERE campaign_id=? AND status IN ('queued','leased')",
-                (reason, now, campaign_id),
-            ).rowcount
-            analyses += self.conn.execute(
-                "UPDATE candidate_evidence_rebuilds SET status='cancelled',lease_owner=NULL,"
-                "claim_token=NULL,lease_expires_utc=NULL,next_attempt_utc=NULL,"
-                "error=COALESCE(error,?),updated_utc=? WHERE campaign_id=? "
-                "AND status IN ('queued','leased')",
-                (reason, now, campaign_id),
-            ).rowcount
-            self.conn.execute("COMMIT")
-            self.record_campaign_event(str(campaign_id), "campaign_stopped", {
-                "reason": reason, "jobs_cancelled": int(jobs),
-                "analysis_cancelled": int(analyses),
-                "stopped_utc": now,
-            })
-            return {"found": True, "jobs_cancelled": int(jobs),
-                    "analysis_cancelled": int(analyses)}
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
+            jobs, analyses = self._cancel_work("campaign_id=?", (campaign_id,), reason=reason, classed="campaign_stopped")
+        self.record_campaign_event(str(campaign_id), "campaign_stopped", {
+            "reason": reason, "jobs_cancelled": jobs, "analysis_cancelled": analyses, "stopped_utc": now})
+        return {"found": True, "jobs_cancelled": jobs, "analysis_cancelled": analyses}
 
     def revive_stopped_work(self, campaign_id: str) -> dict:
         from datetime import datetime, timedelta, timezone
@@ -492,8 +400,7 @@ class CampaignStore:
         live = ("EXISTS (SELECT 1 FROM campaign_candidates cc WHERE cc.campaign_id={t}.campaign_id "
                 "AND cc.candidate_id={t}.candidate_id AND cc.state IN (" + ",".join("?" * len(states)) + "))")
         now = utc_now()
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             jobs = self.conn.execute(
                 "UPDATE jobs j SET status='queued',lease_owner=NULL,lease_expires_utc=NULL,memory_reservation_bytes=0,"
                 "error=NULL,updated_utc=? WHERE j.campaign_id=? AND j.status='cancelled' AND j.result_artifact IS NULL "
@@ -508,10 +415,6 @@ class CampaignStore:
                 "lease_expires_utc=NULL,next_attempt_utc=NULL,error=NULL,updated_utc=? WHERE r.campaign_id=? "
                 "AND r.status='cancelled' AND r.updated_utc>=? AND " + live.format(t="r"),
                 (now, str(campaign_id), since, *states)).rowcount
-            self.conn.execute("COMMIT")
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
         return {"jobs": int(jobs), "analyses": int(analyses), "rebuilds": int(rebuilds), "stopped_utc": since}
 
     def campaign_storage_profile(self, campaign_id: str) -> dict:
@@ -784,8 +687,7 @@ class CampaignStore:
             counts[label] = removed
             return removed
 
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             self.conn.execute(
                 "UPDATE campaigns SET status='deleting',workers_target=0 WHERE campaign_id=?",
                 (campaign_id,),
@@ -858,10 +760,6 @@ class CampaignStore:
 
             cursor = self.conn.execute("DELETE FROM campaigns WHERE campaign_id=?", (campaign_id,))
             counts["campaigns"] = int(cursor.rowcount or 0)
-            self.conn.execute("COMMIT")
-        except BaseException:
-            self.conn.rollback_if_open()
-            raise
         say(f"delete {campaign_id}: complete")
         return counts
 

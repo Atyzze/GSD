@@ -43,19 +43,6 @@ def declared_ladder(spec: dict) -> list[int]:
     return sorted({int(n) for n in (spec.get("ladder") or []) if int(n) > 0})
 
 
-def next_unmeasured_rung(spec: dict, measured: dict | set | list | tuple) -> int | None:
-    measured_ns = {int(n) for n in (measured.keys() if isinstance(measured, dict) else measured)}
-    ladder = declared_ladder(spec)
-    for n in ladder:
-        if n not in measured_ns:
-            return n
-    if not extension_enabled(spec) or not ladder:
-        return None
-    factor = int(rung_extension_config(spec)["factor"])
-    latest = max([*ladder, *measured_ns] or ladder)
-    return latest * factor
-
-
 def stage_seed_count(spec: dict, n: int) -> int:
     ladder = declared_ladder(spec)
     n = int(n)

@@ -1109,7 +1109,8 @@ made; a time without a Z is the operator's local time.
   turns out the study is done way sooner than anticipated at 4am, it isnt idling for 6 hours waiting for me to wake
   up"). Made at 829 (`operations/auto_extend.py`, the Campaigns page) and acting from 830, which reads a study's
   batches as finished when they read **done**: 829 hooked it to a completion they never reach. Every campaign with a
-  law budget, 50 laws each time they are all finished, drawn from each one's own seed.
+  law budget, 50 laws each time they are all finished, drawn from each one's own seed. Taken out on 2026-12-22 (the operator, 21:51,
+  on the clean-out inventory): since 1125 the blind draw has no limit of laws, so no folder idles for want of them.
 * **The fact gates read three sizes in a row** (2026-11-20 11:27, with 827 delivered and 171 not started: "what
   happens if we reconsider that choice to instead always require a trend of 3 rungs in a row looking the same, or at
   least showing the same trend? Because if it's empty, or at least basically if it's too sparse, ... maybe that's a

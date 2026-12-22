@@ -27,7 +27,7 @@ def test_196_starts_as_campaign_0_drawing_blind_with_no_limit_and_the_campaigns_
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.decisions.decider import decide_pass
     from graph_scale_dynamics.dsl import dsl
-    from graph_scale_dynamics.operations import auto_extend, campaign_control, focus, study, study_map
+    from graph_scale_dynamics.operations import campaign_control, focus, study, study_map
     from graph_scale_dynamics.operations import study_design as SD
     from graph_scale_dynamics.services.worker.main import offers
     init_db(isolated_postgres_schema.dsn)
@@ -39,7 +39,7 @@ def test_196_starts_as_campaign_0_drawing_blind_with_no_limit_and_the_campaigns_
         assert sorted(made, key=int) == [str(number) for number in range(len(made))]
         assert [line for line in said if line.startswith("created Campaign 0 (campaign 0,") and "drawn blind, with no limit of laws" in line], said
         assert campaign_control.derived_state(repo.campaign("0")) != campaign_control.PAUSED
-        assert study.law_budget(repo, "0") is None and not auto_extend.holds(repo, "0")
+        assert study.law_budget(repo, "0") is None
         assert focus.by_hand(focus.load(repo))
         law = dsl.fingerprint(LAW)
         repo.insert_candidate(law, "0", LAW, "equilibrium", 1, "BASE_BLOCK_RUNNING")
