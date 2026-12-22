@@ -1,4 +1,4 @@
-# The next build is 1117
+# The next build is 1118
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -14,11 +14,15 @@ Relational Reality line are in `docs/origins/`). Read a bundle by `tools/study_1
 ("Reading a study's bundle" below): a progress reading until every member is read at 65,536 or has ended, then T1 to T8 judged on the criterion
 committed at 1107, and nothing else. Who left the dex and what moved: the compare page, or `tools/landscape.py` on dex 194 and the dex sent.
 
-## 1117 to 1119: the film as queued work, its button, the home page
+## 1118 and 1119: the film's button, the home page
 
 **1116 mended the free slots first** (their word of 2026-12-20 21:45, "agree with all recommendations, start building please"): the dex's open
 size leads its claims and never bars an idle worker (`worker.offers`, `work_groups.above_the_open_size`; its notes). The same word settled the two
 questions of this series: **one film is made at a time**, beside the study's own work, and **each build goes out as its archive and a pull request**.
+**1117 made the film queued work** (`operations/films.py`, `docs/ARCHITECTURE.md`, "Films as queued work"): `films.ask(repo, law=, n=, start=, seed=)`
+refuses or queues it in `auxiliary_attempts` (`work_kind` `film`) with its price; a simulation slot makes it (`executor._film_once`); `films.films_of`
+lists a law's films with their state, progress, digests and file name; `films.shown` is the row as a page shows it. What is left is the asking and the
+showing.
 
 **1115 made the film a tool of the tree** (`research/film.py`, `tools/film.py`, the operator, 2026-12-20 16:40: "since the video we've
 approved was made here, lets make the build 1115 here still to reproduce/match that and also turn that into the handover"): a chain's
@@ -32,18 +36,15 @@ home page should imo definitely have its 'now researching' include this worker .
 law/start/rung (we know full well that beyond certain system sizes it will take an unreasonble amount but we still want to push it as
 far as the hardware currently allows)".
 
-1. **1117: the film as queued work.** A film is a seed run again with a picture beside it, so it is claimed as work by the fleet's own
-   path. Read at 1116: `jobs.kind` allows only `simulate` and `analyze` (a check in `schema.sql`, which has no in-place upgrade), and
-   `auxiliary_attempts` is a record nothing in the package writes; the path that already runs a seed again on the fleet is the central
-   laws' readings (`operations/central_work.py`: replays queued as `simulate` jobs in a campaign of their own, a few at a time, never read
-   as runs of the law), so a film is that path made general, one at a time. In the folder the record is the folder's
-   own chain row (`operations/rows.chain_runs`), not a dex's. It is priced from its seed's own time and memory (the law page's cost
-   table) and the layout's cost (1115: 86 s for the whole film at N=256 here, the replay most of it; the layout is O(N^2) a stage); it
-   writes the film and its JSON to the blob store, never a graph; a film over the host's room is refused with the room it would need
-   and the largest N that fits said.
+1. **1117: the film as queued work** (made). Read there: `jobs.kind` allows only `simulate` and `analyze`, and the central laws'
+   replays are `simulate` jobs whose runs the bundle and the dex must leave out by campaign; `auxiliary_attempts`, the tree's record of
+   auxiliary work, holds a film with no job, chain or reading, so a study's tables stay as they were. The record is the folder's own
+   chain row; the price is the seed's own memory and chains' seconds and the layout's measured 89 bytes a pair of nodes (its time grows
+   as N cubed, timed from the folder's own films); a film over the host's room is refused with the room it needs and the largest N that fits.
 2. **1118: the button.** On the law page, beside each start's "+" in the size table, a button that queues the film of that law, start
    and size (`{do: 'film', law, n, start, seed}`, the record's seed with the longest run there unless one is chosen), its refusal said in
-   its title as the "+" says its own; the film plays on the law page once made, every film of the law listed.
+   its title as the "+" says its own; the film plays on the law page once made, every film of the law listed. The route asks
+   `films.ask` and answers its refusal or its price; the films are read from the blob store by their digest, never from a path.
 3. **1119: the home page.** "Now researching" shows each film being made as its own group, with a bar and its time left (anything one
    waits for longer than 4 s, 2026-12-16), and the newest films.
 

@@ -66,7 +66,7 @@ their word ("Questions for the operator").
 **B. Pictures**, next while 195 runs (the operator, 2026-12-20 14:41: "for now lets bolt on this last additional thing to this project"):
 the film of a run from its first move to its last, made by running the seed again, no graph stored
 (`docs/roadmap/pictures/the_film_of_a_run.md`). **1115** the film made by a tool, refused where its end is not its record's (built); **1117** the film
-as queued work, one made at a time beside the study's work; **1118** a button beside each start's "+" on the law page; **1119** the films on the home
+as queued work, one made at a time beside the study's work (built); **1118** a button beside each start's "+" on the law page; **1119** the films on the home
 page's "Now researching" (`docs/agent/NEXT_BUILD.md`). Then all eight starts side by side, and the largest N the host allows (a compiled layout: today's
 holds N by N arrays, 34 GB each at 65,536).
 

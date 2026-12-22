@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1116
+# Handoff: the state of GSD at build 1117
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
@@ -26,6 +26,10 @@ page**: where the two disagree the data wins, and the page is mended in the same
   seeds held it there (law ea12fa5d4993: 13 seeds at 65,536 started 36 s after its second seed at 16,384 ended). 1.33 slot-hours in 5.3 hours; the other
   three stretches were the restarts for 1113 to 1115. From 1116 the open size leads and never bars: seeds at or below it first, then every other campaign,
   then the dex's smallest size above it; the stall record says the size open and counts the moments every claimable seed lay above it.
+- **1117 makes the film queued work** (`operations/films.py`, `docs/ARCHITECTURE.md`, "Films as queued work"): asked for one law, size, start and seed
+  of the folder's own runs, priced from that seed's own record and the layout's measured 89 bytes a pair of nodes, refused over the host's room
+  with the largest N that fits, queued in `auxiliary_attempts` (no schema change), made by one simulation slot at a time on the fleet's engine,
+  the film and its JSON in the blob store. A film runs no job and writes no chain or reading, so 195 reads as it did. No page asks for one yet.
 - **The builds of this session** (each in its notes): 1107 every chain counts its own start's edges; 1108 their first reader, in shadow; 1109 each seed's
   probe values and census on the dex's rows, the host's clock on every name, bars by name, the stall record, a Dex page that uploads nothing; 1110 what a
   bundle catches in flight set apart, the floor read as a run could ask it, the richer words in shadow; 1111 those words beside each class in the dex
@@ -35,9 +39,9 @@ page**: where the two disagree the data wins, and the page is mended in the same
   ideas of theirs: the film of a run, the fewest edges a space needs, the first laws read again.
 - **1115 makes the film a tool of the tree and is the handover** (their word of 16:40: "since the video we've approved was made here, lets
   make the build 1115 here still to reproduce/match that and also turn that into the handover"): `tools/film.py` films one chain of a law
-  from a dex, its seed run again from its start as the fleet builds it, refused where its end is not its record's. **After 1116**: the film
-  as queued work, one at a time (1117), then the button beside each start's "+" (1118), then the home page (1119); each build delivered as
-  its archive and a pull request (`main` stood at 1106: 1116's carries 1107 to 1116).
+  from a dex, its seed run again from its start as the fleet builds it, refused where its end is not its record's. **After 1117**: the
+  button beside each start's "+" (1118), then the home page (1119); each build delivered as its archive and a pull request (`main` stood
+  at 1106: 1116's carries 1107 to 1116).
 - **1114 makes the film's standard procedural** (their words of 15:47 and 15:49): the two scripts beside the film's file make the third cut
   from any law's spec, size, seed and start, at one pace throughout; documents only.
 - **1113 hands over** (their word of 14:41: "a last final handover built that primes the next agent for the next series of builds already
@@ -47,8 +51,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
   1,024, made at 1112 outside the tree) matched its record's end and showed that a law of degrees alone rewires itself between stages
   (`docs/roadmap/pictures/the_film_of_a_run.md`).
 - **What waits on the operator**: to put 1116 over 195's folder when they choose (stop it, unpack over it, start it again with the same command; no schema
-  change; the restart's dip, 17 s at the last one), which frees the slots the dex's open size held, and 1117 to 1119 the same way once made (together, if
-  they like); to merge the pull requests; then a bundle, whose `tools/fleet_reading.py` should show no stretch of free slots but the restarts. Which group of the roadmap comes after 195, whether directed graphs stay (they are of two minds since 12:54), and the parked ideas
+  change; the restart's dip, 17 s at the last one), which frees the slots the dex's open size held, and 1117 to 1119 the same way (1117 changes
+  nothing on the host until a film is asked, so it can go with 1118 and 1119); to merge the pull requests; then a bundle, whose `tools/fleet_reading.py` should show no stretch of free slots but the restarts. Which group of the roadmap comes after 195, whether directed graphs stay (they are of two minds since 12:54), and the parked ideas
   (`docs/ROADMAP.md`, "Questions for the operator").
 - **Study 194** ended on 2026-12-18 at about 23:20Z and was read whole at 1099 (`graph_scale_dynamics/resources/readings/study_194_reading.json`).
 - **What a chain records from 1107** (`observability/course.py`, `gsd-course-2`; 1107's notes): after each chunk and at the end, to N=65,536, every
@@ -119,7 +123,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 | How many films at once | one, beside the study's own work (2026-12-20 21:45) |
 | How a build is delivered | its archive and a pull request against `main`, from 1116 (2026-12-20 21:45; `CLAUDE.md`) |
 | A film's name and header | the law page's: `law_code.name` ("C9 334e~03cad673~cdca") and its Hamiltonian composition (2026-12-20 13:55, 14:41) |
-| A film of a run | made by running the seed again, never from a stored graph (the decision of 2026-11-11 stands); not yet built (`docs/roadmap/pictures/the_film_of_a_run.md`) |
+| A film of a run | made by running the seed again, never from a stored graph (the decision of 2026-11-11 stands); a tool at 1115, queued work at 1117 (`docs/roadmap/pictures/the_film_of_a_run.md`) |
 
 **Before asking anything**: look here, in `docs/HISTORY.md`, and in the design of the last study that met it. Ask only where the answer changes what is built.
 

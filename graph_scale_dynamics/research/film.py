@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from pathlib import Path
 
 import numpy as np
@@ -58,12 +59,20 @@ def work_of(n: int) -> dict:
     return {"work_budget": int(found["budget"]) * 1000, "work_weights": found["weights"]}
 
 
-def replay(spec: dict, n: int, seed: int, start: str, label: str | None, sweeps: int, stages: int = STAGES, *, engine=None) -> list[dict]:
+def _told(progress, phase: str, done: int, of: int) -> None:
+    if progress is not None:
+        progress(phase, int(done), int(of))
+
+
+def replay(spec: dict, n: int, seed: int, start: str, label: str | None, sweeps: int, stages: int = STAGES, *, engine=None,
+           progress=None) -> list[dict]:
     from graph_scale_dynamics.engine import engine as default_engine
     run = (engine or default_engine).run_simulation
     given, work = starts_for(start, label, n, seed), work_of(n)
     out, checkpoint = [], None
-    for target in marks(sweeps, stages):
+    targets = marks(sweeps, stages)
+    for done, target in enumerate(targets):
+        _told(progress, "replay", done, len(targets))
         envelope = run(spec, int(n), int(seed), target_sweeps=int(target), resume_checkpoint=checkpoint, **given, **work)
         checkpoint = envelope["sampling_checkpoint"]
         block = next((c for c in checkpoint["chains"] if c.get("start") == start), None)
@@ -151,13 +160,14 @@ def turned_onto(place: np.ndarray, nodes: np.ndarray, before: tuple | None) -> n
     return (place - mine.mean(0)) @ (left @ right)
 
 
-def layouts(stages: list[dict], n: int) -> list[dict]:
+def layouts(stages: list[dict], n: int, *, progress=None) -> list[dict]:
     from scipy.sparse.csgraph import shortest_path
     import scipy.sparse as sp
     n = int(n)
     held = np.random.RandomState(7).uniform(-1, 1, (n, 2))
     before, out = None, []
     for place_in_run, stage in enumerate(stages):
+        _told(progress, "layout", place_in_run, len(stages))
         edges = stage["edges"]
         labels, degrees = pieces(edges, n)
         sizes = np.bincount(labels)
@@ -343,7 +353,11 @@ def frames(head: dict, stages: list[dict], laid: list[dict]):
         yield last
 
 
-def encode(pictures, path: Path) -> int:
+def frames_of(stages: int) -> int:
+    return (int(stages) - 1) * STEPS + HOLD
+
+
+def encode(pictures, path: Path, *, progress=None, of: int = 0) -> int:
     import imageio_ffmpeg
     writer = imageio_ffmpeg.write_frames(str(path), (WIDTH, HEIGHT), fps=FPS, codec="libx264", quality=None, macro_block_size=1,
                                          output_params=["-preset", "veryfast", "-tune", "animation", "-crf", "30"],
@@ -352,6 +366,8 @@ def encode(pictures, path: Path) -> int:
     count = 0
     try:
         for frame in pictures:
+            if count % STEPS == 0:
+                _told(progress, "frames", count, of)
             writer.send(np.ascontiguousarray(frame))
             count += 1
     finally:
@@ -359,31 +375,46 @@ def encode(pictures, path: Path) -> int:
     return count
 
 
-def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, seed: int, record: dict, out: Path,
-         stages: int = STAGES, engine=None) -> dict:
-    from graph_scale_dynamics.dsl import dsl
-    spec = dsl.normalize(spec)
+def refusal(record: dict, n: int) -> str | None:
     moves = int(record.get("moves") or 0)
     if moves <= 0 or moves % int(n):
-        raise ValueError(f"the record ran {moves} moves, not whole sweeps of {n} nodes: no film")
+        return f"the record ran {moves} moves, not whole sweeps of {n} nodes: no film"
     if record.get("ended_at_cap"):
-        raise ValueError("the record ended at the mean-degree cap: a film runs the moves its record ran and cannot end it there")
-    run = replay(spec, n, seed, start, record.get("init"), moves // int(n), stages, engine=engine)
+        return "the record ended at the mean-degree cap: a film runs the moves its record ran and cannot end it there"
+    return None
+
+
+def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, seed: int, record: dict, out: Path,
+         stages: int = STAGES, engine=None, progress=None) -> dict:
+    from graph_scale_dynamics.dsl import dsl
+    spec = dsl.normalize(spec)
+    refused = refusal(record, n)
+    if refused:
+        raise ValueError(refused)
+    moves = int(record.get("moves") or 0)
+    clock = {"began": time.monotonic()}
+    run = replay(spec, n, seed, start, record.get("init"), moves // int(n), stages, engine=engine, progress=progress)
+    clock["replay"] = time.monotonic()
     made = end_of(run[-1]["edges"], n)
     wrong = differs(made, record)
     if wrong:
         raise ValueError("the film's last stage is not its record's end: " + "; ".join(wrong))
     head = header(law, class_number, spec, start=start, n=n, seed=seed)
-    laid = layouts(run, n)
+    laid = layouts(run, n, progress=progress)
+    clock["layout"] = time.monotonic()
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    count = encode(frames(head, run, laid), out)
+    count = encode(frames(head, run, laid), out, progress=progress, of=frames_of(len(run)))
+    clock["frames"] = time.monotonic()
     said = {"contract": CONTRACT, "said": SAID, "law": law, "name": head["name"], "start": start, "n": int(n), "seed": int(seed),
             "moves": moves, "stages": len(run), "frames": count, "film": str(out), "end": made,
+            "seconds": {"replay": round(clock["replay"] - clock["began"], 3), "layout": round(clock["layout"] - clock["replay"], 3),
+                        "frames": round(clock["frames"] - clock["layout"], 3)},
             "kept": [round(one["kept"], 4) for one in laid], "sweeps": [one["sweeps"] for one in laid]}
     out.with_suffix(".json").write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8")
     return said
 
 
 __all__ = ["CONTRACT", "FADE", "HOLD", "MORPH_KEPT", "SAID", "STAGES", "STEPS", "differs", "dynamics_rows", "encode", "end_of", "family_of",
-           "file_name", "film", "frames", "header", "kept_share", "layouts", "marks", "picture", "replay", "starts_for", "wrapped"]
+           "file_name", "film", "frames", "frames_of", "header", "kept_share", "layouts", "marks", "picture", "refusal", "replay",
+           "starts_for", "wrapped"]
