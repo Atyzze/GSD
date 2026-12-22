@@ -53,11 +53,6 @@ def facts(repo, campaign_ids) -> list[list]:
     return out
 
 
-def facts_of_rows(rows) -> list[list]:
-    return [fact(row["campaign_id"], row["candidate_id"], row.get("rungs") or [], row, row.get("law_score"))
-            for row in rows]
-
-
 def ladder(found, keep=None) -> list[dict]:
     by: dict[int, dict] = {}
 
@@ -83,4 +78,4 @@ def ladder(found, keep=None) -> list[dict]:
     return [by[n] for n in sorted(by)]
 
 
-__all__ = ["CONTRACT", "FIELDS", "facts", "facts_of_rows", "fact", "ladder"]
+__all__ = ["CONTRACT", "FIELDS", "facts", "fact", "ladder"]

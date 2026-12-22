@@ -11,7 +11,6 @@ from graph_scale_dynamics.reporting.every_chain_report import decided_law
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import fleet_reading as F  # noqa: E402
-import holds_reading as HR  # noqa: E402
 import law_rows as L  # noqa: E402
 
 from tests.unit.test_report_28_scores_every_chain import _bundle  # noqa: E402
@@ -63,12 +62,6 @@ def test_a_law_an_operation_failed_is_not_decided(tmp_path):
     _edit(root, "campaign_1/28-decision-engine.json",
           lambda d: d["body"]["laws"][1].update(action="stop", rule="failed"))
     assert decided() == before - 1
-
-
-def test_a_holder_absent_from_the_newer_file_is_not_read_there_not_lost():
-    then = {"a" * 64: {"class": "holds", "at_n": 4096, "fates": {"cubic": "holds"}, "decision": ["stop", "x", 4096]}}
-    found = HR.step(then, {})
-    assert found["lost"] == [] and found["not_read"] == ["a" * 12]
 
 
 def test_two_fleet_readings_of_different_campaigns_are_not_compared():

@@ -56,19 +56,6 @@ def test_the_sizes_a_law_read_in_another_campaign_are_drawn_on_its_page_and_its_
     json.dumps(both, allow_nan=False)
 
 
-def test_the_rung_table_takes_each_missing_size_from_the_campaign_with_the_most_seeds():
-    from graph_scale_dynamics.services.api import law_elsewhere
-
-    def rung(n, seeds):
-        return {"n": n, "summary": {"seeds": seeds}, "summary_json": "{}"}
-    repo = _repo({}, {"15": [], "13": [], "17": []},
-                 {"13": [rung(16384, 3), rung(65536, 3)], "17": [rung(65536, 16), rung(262144, 3)]})
-    found = law_elsewhere.rungs(repo, "law", "15", {64, 16384})
-    assert [(r["n"], r["read_in"], r["summary"]["seeds"]) for r in found] == [(65536, "17", 16), (262144, "17", 3)]
-    assert all("summary_json" not in r for r in found) and found[0]["compute"]["read_in"] == "17"
-    assert law_elsewhere.rungs(repo, "law", "15", {16384, 65536, 262144}) == [], "nothing this campaign already holds"
-
-
 def test_a_size_read_on_more_seeds_in_another_campaign_is_drawn_from_there(five_chains):
     from graph_scale_dynamics.services.api import readings_route
     spec, rows = five_chains

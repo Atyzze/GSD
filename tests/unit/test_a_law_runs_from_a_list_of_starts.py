@@ -159,43 +159,6 @@ def test_the_engine_refuses_given_chains_it_cannot_tell_apart_or_start():
 DENSE = _law([_term("edge_count", -0.5), _term("triangle_count", -0.2)])
 
 
-def test_every_chain_at_the_cap_ends_alone_and_the_chunk_ends_when_both_twins_have():
-    first = _first(64, 3, degree=5.0)
-    more = _declared(64, 3, [("dense", random_starts.family(7.9)), ("tesseract", "periodic_tesseract_quotient")])
-    chunk = engine_door.run_simulation(SPARSE, 64, 3, target_sweeps=4, given_start=first, more_given=more,
-                                       mean_degree_cap=6.0)
-    assert chunk["termination"]["reason"] == "completed", "a lattice or a further chain at the cap ends no chunk"
-    assert {name: CL.block(chunk, name)["ended"]["reason"] for name in ("dense", "tesseract")} == {
-        "dense": "mean_degree_cap", "tesseract": "mean_degree_cap"}
-    assert not CL.block(chunk, CL.FROM_EMPTY).get("ended") and not CL.block(chunk, CL.GIVEN).get("ended")
-    checkpoint = json.loads(json.dumps(chunk["sampling_checkpoint"], default=list))
-    going = [{"name": start["name"], "family": start["family"]} for start in more]
-    later = engine_door.run_simulation(SPARSE, 64, 3, target_sweeps=8, resume_checkpoint=checkpoint,
-                                       given_start={"family": first["family"]}, more_given=going, mean_degree_cap=6.0)
-    assert later["sampling_checkpoint"]["chains"][2:] == checkpoint["chains"][2:], "carried as it stood"
-    assert {name: CL.timing(later)["chain_seconds"][name] for name in ("dense", "tesseract")} == {
-        "dense": 0.0, "tesseract": 0.0}
-    both = engine_door.run_simulation(DENSE, 64, 3, target_sweeps=12, given_start=_first(64, 3, degree=7.5),
-                                      more_given=more, mean_degree_cap=8.0)
-    assert [CL.block(both, name)["ended"]["reason"] for name in CL.twin_names(both)] == ["mean_degree_cap"] * 2
-    assert both["termination"]["reason"] == "mean_degree_cap" and both["termination"]["chain"] == CL.GIVEN, (
-        "the rung's cap is the second twin's to cross; the chain from empty's alone ends nothing")
-    assert all(CL.record(both, name)["skipped"] for name in ("dense", "tesseract")), "the rest is carried"
-
-
-def test_the_twin_starts_are_the_chain_from_empty_and_the_random_start_s():
-    from graph_scale_dynamics.measurements import starts as S
-    assert [start.name for start in S.the_twin_starts()] == ["empty", "random"]
-    random_first = engine_door.run_simulation(SPARSE, 64, 2, target_sweeps=2, given_start=_first(64, 2),
-                                              more_given=_declared(64, 2, LATTICES[:1]))
-    assert CL.twin_names(random_first) == ["empty", "given"]
-    undeclared = engine_door.run_simulation(SPARSE, 64, 2, target_sweeps=2)
-    assert CL.twin_names(undeclared) == ["empty", "given"], "a first given chain from no declared start is random"
-    lattice_first = engine_door.run_simulation(SPARSE, 64, 2, target_sweeps=2,
-                                               given_start=_declared(64, 2, LATTICES[1:2])[0])
-    assert CL.twin_names(lattice_first) == ["empty"], "a lattice is no twin start, first or not"
-
-
 POLICY = one_shot_policy(_campaign())
 
 

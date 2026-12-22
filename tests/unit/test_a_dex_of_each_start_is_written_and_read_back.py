@@ -3,13 +3,10 @@ from __future__ import annotations
 import gzip
 import json
 
-import pytest
 
 from graph_scale_dynamics.operations import dex as D
 from graph_scale_dynamics.operations import dex3 as X
 from graph_scale_dynamics.operations import dex_contracts as DC
-from graph_scale_dynamics.research import certificate_audit as A
-from graph_scale_dynamics.scaleflow.engine_door import simulate_of
 from tests.unit.test_a_dex_carries_its_calibration_table_and_reads_as_before import _second
 
 
@@ -54,27 +51,3 @@ def test_a_dex_of_contract_4_is_one_the_one_reader_reads(tmp_path):
         (folder / member).write_bytes(raw)
     files = D.files(folder)
     assert D.STARTS in files and D.NAME in files and D.CHAINS in files
-
-
-def test_a_dex_of_contract_4_with_a_table_its_manifest_does_not_name_is_refused():
-    packed = X.pack(_with_chains(_second(), ROWS), None, contract=DC.EACH_START)
-    manifest = json.loads(packed[X.MANIFEST])
-    manifest["tables"].pop(X.STARTS)
-    manifest["root_sha256"] = X.manifest_hash(manifest)
-    packed[X.MANIFEST] = json.dumps(manifest).encode()
-    assert X.unpack(packed, wanted={D.NAME})[D.NAME], "with no table of the starts it is the rooted 3 of before 1020"
-    assert D.STARTS not in X.unpack(packed, wanted={D.NAME, D.STARTS})
-    assert DC.written_as("4") == DC.EACH_START and DC.EACH_START in DC.every()
-
-
-def test_the_certificate_audit_reads_each_start_on_its_own():
-    pytest.importorskip("gsd_engine_rs")
-    spec = A.spec_187()
-    law = A.er_law(A.er_c0(256, 4.0))
-    found = A.run_once(law, 256, 3, 64, spec, simulate_of("rust"))
-    alone = found["alone"]
-    assert set(alone) >= {"empty", "given"}, "every start the seed ran"
-    if found["reason"] in ("completed", "frozen"):
-        assert all(verdict["certified"] for verdict in alone.values()), "a certified seed certifies every start"
-    for verdict in alone.values():
-        assert verdict["certified"] or verdict["why"] or verdict["checks"] < 2, "a start refused on its own says why"

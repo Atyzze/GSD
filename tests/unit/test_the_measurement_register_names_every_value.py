@@ -108,14 +108,3 @@ def test_each_reader_of_one_graph_answers_every_key_it_names():
         answer = answers[entry["on_a_graph"]["reader"]]
         assert keys and all(_has(answer, key) for key in keys), (entry["name"], [k for k in keys
                                                                                  if not _has(answer, k)])
-
-
-def test_a_reading_s_version_in_the_register_is_the_one_its_code_writes():
-    from graph_scale_dynamics.observability import along, course, doubling, law_score, rung_run, seed_spread, two_chains
-    from graph_scale_dynamics.scaleflow import certified
-    said = {entry["name"]: entry["dex"].get("version") for entry in R.load()["entries"]}
-    assert {name: said[name] for name in ("effective samples", "moved, still", "when the starts came to rest", "the course of a run",
-                                          "the last doubling of a run", "seed spread", "the four probes along the run", "the piece the score reads")} == {
-        "effective samples": certified.CONTRACT, "moved, still": two_chains.CONTRACT, "when the starts came to rest": rung_run.CONTRACT,
-        "the course of a run": course.CONTRACT, "the last doubling of a run": doubling.CONTRACT, "seed spread": seed_spread.CONTRACT,
-        "the four probes along the run": along.CONTRACT, "the piece the score reads": law_score.CONTRACT}

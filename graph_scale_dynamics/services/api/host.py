@@ -213,11 +213,6 @@ _BTOP_STATE: dict[str, object] = {
 _BTOP_ANSI_RE = _power_sidecar.ANSI_RE
 _BTOP_CPU_LINE_RE = _power_sidecar.CPU_LINE_RE
 
-_BTOP_WANTED_FLAGS = _power_sidecar.WANTED_FLAGS
-_BTOP_TTY_OFF_FLAGS = _power_sidecar.TTY_OFF_FLAGS
-_btop_supported_flags = _power_sidecar.supported_flags
-_btop_argv = _power_sidecar.argv
-
 
 _parse_btop_telemetry = _power_sidecar.parse_telemetry
 

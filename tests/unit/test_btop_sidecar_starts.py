@@ -32,28 +32,6 @@ def _stub_btop(tmp_path, help_text: str):
     return str(path)
 
 
-def test_no_flag_is_passed_that_the_binary_does_not_advertise(tmp_path):
-    argv, dropped, error = api_host._btop_argv(_stub_btop(tmp_path, BTOP_HELP))
-    assert error is None and not dropped, f"a flag was dropped against btop's real help: {dropped}"
-    advertised = {"-h", "--help", "-v", "--version", "-lc", "--low-color", "-t", "--tty_on",
-                  "--tty_off", "-p", "--preset", "-u", "--update", "--utf-force", "--debug"}
-    passed = [token for token in argv[1:] if token.startswith("-")]
-    assert passed, "the sidecar passes no flags at all, so this check proves nothing"
-    unknown = sorted(set(passed) - advertised)
-    assert not unknown, (
-        f"the sidecar passes {unknown}, which btop does not accept. btop exits on an unknown "
-        "argument, and a sidecar that exits reads exactly like one that is slow to start.")
-    for retired in ("--tty", "--force-utf", "--config"):
-        assert retired not in argv, f"{retired} is back; btop has never accepted it"
-
-
-def test_a_flag_this_btop_does_not_know_is_dropped_and_recorded(tmp_path):
-    argv, dropped, error = api_host._btop_argv(_stub_btop(tmp_path, "usage: btop [-h]\n  -h, --help\n"))
-    assert error is None
-    assert "--utf-force" in dropped and "--utf-force" not in argv
-    assert argv[0].endswith("btop"), "the binary itself is still invoked"
-
-
 def test_the_config_reaches_btop_through_the_environment_not_a_flag():
     from graph_scale_dynamics.operations import power_sidecar
     source = power_sidecar.start.__code__

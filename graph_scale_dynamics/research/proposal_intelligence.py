@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from collections import Counter
-import hashlib
 import json
 
 from graph_scale_dynamics.research.hamiltonian_preflight import (
@@ -15,10 +14,6 @@ SCALING_PROFILES = ("unscaled", "mixed", "scaled")
 
 def _encoded(value: object) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"))
-
-
-def _digest(value: object, length: int = 12) -> str:
-    return hashlib.sha256(_encoded(value).encode()).hexdigest()[:length]
 
 
 def scaling_profile(spec: dict) -> str:
