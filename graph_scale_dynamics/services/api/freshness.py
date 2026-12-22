@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import math
 
-from graph_scale_dynamics.domain.cadence import PAGE_SECONDS, ticks
+from graph_scale_dynamics.domain.cadence import ticks
 
 ROUNDS = 2.0
+LOOK_SECONDS = ticks(0.25)
 MOST_STALE_AFTER_SECONDS = ticks(15)
 REFRESH_SLOT_WAIT_SECONDS = ticks(4)
 REST_SHARE = 4.0
@@ -13,9 +14,9 @@ CONTRACT = "gsd-dashboard-freshness-1"
 
 
 def build_seconds(payload: dict | None) -> float | None:
-    found = ((payload or {}).get("dashboard_response") or {}).get("build_ms")
+    found = (payload or {}).get("dashboard_response") or {}
     try:
-        value = float(found) / 1000.0
+        value = (float(found.get("build_ms")) - float(found.get("read_once_ms") or 0.0)) / 1000.0
     except (TypeError, ValueError):
         return None
     return value if math.isfinite(value) and value > 0 else None
@@ -28,7 +29,7 @@ def rest_seconds(ttl: float, builds: list[float | None]) -> float:
 def one_round_seconds(ttl: float, builds: list[float | None], slots: int) -> float:
     waves = math.ceil(max(1, len(builds)) / max(1, int(slots)))
     slowest = max([float(b) for b in builds if b] or [0.0])
-    return float(ttl) + PAGE_SECONDS + waves * slowest
+    return max(LOOK_SECONDS, float(ttl)) + LOOK_SECONDS + waves * slowest
 
 
 def stale_after_seconds(ttl: float, builds: list[float | None], slots: int) -> float:

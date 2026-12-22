@@ -48,7 +48,7 @@ def test_the_interval_is_honoured_and_then_released():
     _reset(api)
     try:
         first = api.host_snapshot(now=1000.0)
-        assert api.host_snapshot(now=1000.5) is first, "resampled inside the interval"
+        assert api.host_snapshot(now=1000.0 + 0.5 * api_host._HOST_SNAPSHOT_INTERVAL_SECONDS) is first, "resampled inside the interval"
         later = api.host_snapshot(now=1000.0 + api_host._HOST_SNAPSHOT_INTERVAL_SECONDS + 0.01)
         assert later is not first, "the interval expired and nothing resampled"
     finally:

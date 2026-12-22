@@ -12,11 +12,12 @@ import time
 from pathlib import Path
 
 from graph_scale_dynamics import PROJECT_ROOT
+from graph_scale_dynamics.domain.cadence import SAMPLE_SECONDS
 from graph_scale_dynamics.observability.cpu_sensors import (
     _btop_hwmon_temperature_sensors, _powercap_energy_zones, _read_number, _read_number_diagnostic,
 )
 from graph_scale_dynamics.observability.host_resources import (
-    cpu_iowait_sampled as _cpu_iowait_sampled, cpu_percent_sampled as _cpu_percent_sampled,
+    cpu_iowait_sampled as _cpu_iowait_sampled, cpu_percent_sampled as _cpu_percent_sampled, within_the_window,
 )
 from graph_scale_dynamics.observability.membw_dashboard import MONITOR as MEMBW_MONITOR
 from graph_scale_dynamics.operations import power_sidecar as _power_sidecar
@@ -98,7 +99,7 @@ def _note_swallowed(where: str, exc: BaseException) -> None:
 _cpu_percent_sampled()
 
 _DISK_IO_LOCK = threading.Lock()
-_DISK_IO_STATE: tuple[float, int, int] | None = None
+_DISK_IO_STATE: tuple[tuple[float, int, int], ...] = ()
 
 def _disk_io_rates() -> tuple[float | None, float | None]:
     global _DISK_IO_STATE
@@ -112,10 +113,11 @@ def _disk_io_rates() -> tuple[float | None, float | None]:
     read = int(counters.read_bytes or 0)
     write = int(counters.write_bytes or 0)
     with _DISK_IO_LOCK:
-        prior = _DISK_IO_STATE
-        _DISK_IO_STATE = (now, read, write)
-    if prior is None:
+        past = within_the_window(_DISK_IO_STATE, now) or _DISK_IO_STATE[-1:]
+        _DISK_IO_STATE = (*past, (now, read, write))
+    if not past:
         return None, None
+    prior = past[0]
     dt = now - prior[0]
     if dt <= 0:
         return None, None
@@ -697,7 +699,7 @@ def system_resources() -> dict:
 _HOST_SNAPSHOT: dict = {"at": 0.0, "value": None}
 _HOST_SNAPSHOT_LOCK = threading.Lock()
 _HOST_SNAPSHOT_INTERVAL_SECONDS = max(
-    0.1, float(os.environ.get("GSD_HOST_SNAPSHOT_INTERVAL_SECONDS", "4.0")))
+    0.1, float(os.environ.get("GSD_HOST_SNAPSHOT_INTERVAL_SECONDS", str(SAMPLE_SECONDS))))
 
 
 def host_snapshot(now: float | None = None) -> dict:

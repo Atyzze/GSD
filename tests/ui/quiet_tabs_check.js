@@ -121,7 +121,7 @@ async function oneStreamPerBrowser(withLocks) {
   expect(browser.sources.filter((s) => !s.closed).length === 1, `${how}: ten tabs of one browser opened ${browser.sources.filter((s) => !s.closed).length} event streams`);
   const leader = browser.sources.find((s) => !s.closed);
   if (!leader) return;
-  leader.emit('hello', { contract: 'gsd-events-1' });
+  leader.emit('hello', { contract: 'gsd-events-2' });
   await clock.advance(10);
   leader.emit('work', { tables: ['jobs'], runs: true, readings: false });
   await clock.advance(10);
@@ -135,6 +135,56 @@ async function oneStreamPerBrowser(withLocks) {
   await clock.advance(3000);
   expect(late.sys.eventsLive && !late.sys.eventsLeading, `${how}: a tab opened after the stream began does not know it is live`);
   expect(browser.sources.filter((s) => !s.closed).length === 1, `${how}: a tab opened later opened a stream of its own`);
+}
+
+async function theStreamSaysWhenToAsk() {
+  const clock = makeClock();
+  const browser = makeBrowser(clock, true);
+  const tab = openTab(clock, browser, () => ok({ link: 'none' }));
+  const asked = { told: 0, resting: 0 };
+  let last = 0, late = 0;
+  tab.sys.followEvents();
+  await clock.advance(500);
+  const stream = browser.sources[0];
+  stream.emit('hello', { contract: 'gsd-events-2' });
+  tab.sys.every('told', () => { asked.told += 1; last = clock.now; });
+  tab.sys.every('resting', () => { asked.resting += 1; }, { rest: () => 4000 });
+  let frames = 0;
+  tab.sys.every.frame('clocks', () => { frames += 1; });
+  await clock.advance(10000);
+  expect(asked.told >= 9 && asked.told <= 11, `a box with nothing said to it asked ${asked.told} times in 10 s, not once a second`);
+  expect(asked.resting >= 2 && asked.resting <= 4, `a box that rests four seconds asked ${asked.resting} times in 10 s`);
+  expect(frames >= 39 && frames <= 41, `the clocks were drawn ${frames} times in 10 s, not four times a second`);
+  for (let i = 0; i < 12; i += 1) {
+    await clock.advance(1700);
+    const before = asked.resting, at = clock.now;
+    tab.sys.every.tell('resting', 'told');
+    await clock.advance(300);
+    late += asked.resting === before + 1 && last >= at ? 0 : 1;
+  }
+  expect(late === 0, `${late} of 12 times a box told that something moved had not asked within 0.3 s`);
+  const before = asked.told;
+  for (let i = 0; i < 40; i += 1) { tab.sys.every.tell(); await clock.advance(250); }
+  expect(asked.told - before <= 20, `told four times a second for 10 s, a box asked ${asked.told - before} times, more than twice a second`);
+  const heard = [];
+  tab.sandbox.dispatchEvent = (event) => { if (event.type === 'gsd:moved') heard.push(event.detail); return true; };
+  stream.emit('pulse', { at: clock.now, moved: ['landscape:study'] });
+  stream.emit('pulse', { at: clock.now, host: { cpu_percent: 7 } });
+  expect(JSON.stringify(heard) === '[["landscape:study"]]', `the page heard ${JSON.stringify(heard)} move`);
+  expect(tab.sys.live.pulses === 2, `${tab.sys.live.pulses} pulses heard of 2`);
+  tab.document.hidden = true;
+  const drawn = frames;
+  await clock.advance(10000);
+  expect(frames === drawn, `a hidden tab drew ${frames - drawn} frames`);
+}
+
+async function aBoxThatTakesLongRestsFourTimesThat() {
+  const clock = makeClock();
+  const tab = openTab(clock, makeBrowser(clock, true), () => ok({ link: 'none' }));
+  let asked = 0;
+  tab.sys.every('slow', () => { asked += 1; return new Promise((done) => clock.setTimeout(done, 1000)); });
+  await clock.advance(20000);
+  expect(asked >= 3 && asked <= 5, `a box answered in 1 s was asked ${asked} times in 20 s: one second in five is its share`);
 }
 
 async function hiddenTabsAreSilent() {
@@ -189,6 +239,8 @@ async function aSilentServerFreesTheConnection() {
 (async () => {
   for (const [label, run] of [['one stream per browser, Web Locks', () => oneStreamPerBrowser(true)],
                               ['one stream per browser, shared lease', () => oneStreamPerBrowser(false)],
+                              ['the stream says when to ask', theStreamSaysWhenToAsk],
+                              ['a box that takes long rests', aBoxThatTakesLongRestsFourTimesThat],
                               ['hidden tabs are silent', hiddenTabsAreSilent],
                               ['a busy server is left alone', busyServerIsLeftAlone],
                               ['a silent server frees the connection', aSilentServerFreesTheConnection]]) {

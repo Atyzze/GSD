@@ -1245,14 +1245,16 @@ their verdict. A click reads every blind batch in the panels below; one batch al
 Campaigns page (1008 took Home's filter panel out).
 
 **How old Home's numbers may be** (`services/api/freshness.py`, 860). The overview is rebuilt in the API every refresh
-period (one tick) when a poll finds it due, as a snapshot on its shelf (`services/api/snapshots.py`, 1036); a
+period (`PAGE_SECONDS`, a quarter of a second) while a page follows it, as a snapshot on its shelf
+(`services/api/snapshots.py`, 1036), and rests four times what its builds took: with 100 laws a snapshot comes every second or two, with
+10,126 laws every three (15 s before the kept parts, "Four times a second", below); a
 campaign whose overview shows nothing leased, running or queued, or that is paused, is due again only after 10
 minutes, its landscape too, and is queued only while a rebuild's turn is free (`study_scope.busy`, 1037: study 192
 had 366 campaigns); the study's view is merged once a change and answers with the campaigns it has, naming the
 rest (`waiting_for`); the study's view answers with the oldest of its batches' snapshots, each
 rebuilt alone, through the API's database slots. The answer carries the age (`source_age_ms`), shown in the FRESHNESS
 tile, and the age past which the page shows the orange banner (`stale_after_ms`): twice one round of the refreshes by
-their own measured build time (`build_ms`), the refresh period, the page's poll and the slowest rebuild times the
+their own measured build time (`build_ms` less `read_once_ms`), the refresh period, the page's poll (a second each at the least, `LOOK_SECONDS`) and the slowest rebuild times the
 waves the batches need through the slots; never under three refresh periods nor over a minute. A rebuild waits 16 s
 for a slot; a batch whose rebuild failed is named in the study's answer (`last_refresh_error`, `refresh_errors`;
 while the view is still pending too, `study_scope.failures`, 1035), and a failure shows the banner whatever the age.
@@ -2418,7 +2420,7 @@ drawn with the page's own styles in an SVG image and painted on a canvas). **Sin
 identity card (its long words on its name, for a pointer resting there), and the table is the **controls**, a panel of
 its own that folds (`#lawControls`): N, time a seed, its growth, memory a seed, its growth, seeds (read, queued, paused
 with their state saved), progress (a bar only for a seed evolving or probed now, at most three sharing the width, each
-with a clock of its time so far that ticks every second, `pushTick`) and one button. (since 1091 one table with
+with a clock of its time so far drawn on the page's tick, `pushTick`) and one button. (since 1091 one table with
 the starts': "A start's time over N" above.) The picture button stands beside
 the repro buttons and copies the PNG to the clipboard and saves it at once (`pictureLaw`; the clipboard takes a
 picture only on https or the machine itself). The legend gives each start its dimension and mean degree at the start,
@@ -2589,14 +2591,15 @@ of the supervisor's log and the console (`2026-12-19T19:32:40.697+01:00 [supervi
 bundles, dexes and other exports (`study_195_2026-12-19T19-32-40+0100.tar.zst`); a name of before, ending in `Z`,
 reads as it did, and the dex keeps and prunes its files by the UTC moment either name gives. Every time stored in the
 database and inside a data file stays UTC. And
-the header's clock shows the server's time on its last answer (its `Date`), every second, amber after twelve
+the header's clock shows the server's time on its last answer (its `Date`) or pulse, every second, amber after twelve
 without one. *Working now* gives the second size's runs a role of their own (`zone_live.CLASSING`) and holds its
-columns at fixed widths. **The pages update in place** (930). One tick of a second in `system.js`
-(`GSD_SYSTEM.every(key, fn)`; four seconds to 1121): each box joins it with a key whose hash spreads it over the second, is skipped
+columns at fixed widths. **The pages update in place** (930). One tick of a quarter second in `system.js`
+(`GSD_SYSTEM.every(key, fn)`; four seconds to 1121, one to 1132): each box joins it with a key whose hash spreads it over the tick, asks when it was told that
+something moved and a second after it last asked where nothing was said, and is skipped
 while the tab is hidden, while its last call runs and for four times what that call took (`REST_SHARE`); the header, the Dex and Top pages and the law page are boxes.
 Every JSON answer of the API carries an `ETag`, the hash of its body (`services/api/revisions.py`), and a read that
-sends it back as `If-None-Match` is answered 304 with no body; the web process passes both headers through
-(`web/main.py`, `web/streaming.relay`), and `GSD_SYSTEM.getFresh` keeps the last answer of each path. In place of
+sends it back as `If-None-Match` is answered 304 with no body, or 226 with what changed ("Four times a second", below); the web process passes the headers through
+(`web/main.py`, `web/streaming.relay`), and `GSD_SYSTEM.getFresh` keeps the last answer of each path, which no page may edit. In place of
 `innerHTML` the panels that update are patched (`GSD_SYSTEM.patchChildren`, `patchHtml`; `liveHost` makes a
 panel's own `innerHTML` patch): a node is kept and its attributes and text brought up to date, children matched by
 `data-key` or `id` and else by place; a node marked `data-keep` is never touched, one marked `data-drawn` is kept
@@ -2684,8 +2687,8 @@ reading until its probes end.
 **The pages are told of every change of the work** (894, `services/api/events.py`). Postgres notifies `gsd_work` on
 every change of a run, a probe and a rung summary rebuilt (the triggers of `schema.sql`, which also wake the workers).
 `/api/events` is a Server-Sent Events stream: for each page that follows, the API listens on a connection of its own,
-gathers what came within `GATHER_SECONDS` (`gathered`: the tables and statuses, `readings` when a probe or a rebuild
-is done, `runs` when a run is done, failed or queued), sends it as an event `work`, and a ping every `PING_SECONDS`;
+gathers what came within a page's tick (`gathered`: the tables and statuses, `readings` when a probe or a rebuild
+is done, `runs` when a run is done, failed or queued), sends it as an event `work`, and beside it a `pulse` ("Four times a second", below);
 a reading drops the cached structure and curves answers (`ANSWERS.forget`). At most `MOST` (8) pages follow at once;
 a ninth is answered 503 and polls. **The web service follows one stream for every page** (1037,
 `services/web/fanout.py`): the first page that asks opens the API's stream, every page after it is a follower given
@@ -2696,9 +2699,35 @@ API's own clients'. In the browser one tab a browser holds the stream (1035): `G
 localStorage lease renewed every 2 s where there is none), the tab that holds it opens the `EventSource` and passes
 each event to the browser's other tabs over a `BroadcastChannel`, and when it closes another takes the lock. A
 hidden tab polls nothing (`every`), a 503's `Retry-After` is kept with jitter, and a fetch ends at 35 s (a POST at
-330 s). `onWork` calls each page's handler after `WORK_GATHER_MS`: the header's overview at once (its poll every 15 seconds while the stream is open,
-every 4 without it), the Top and Map pages, Home's selection and landscape on a reading, and the law page
-(`followLaw`, at most every 15 seconds, keeping the scroll, not while a tooltip is pinned or the tab is hidden).
+330 s). `onWork` calls each page's handler at once and then at most once in `WORK_GATHER_MS` (a second): the Top and Map pages, Home's selection and landscape on a reading, and the law page
+(`followLaw`, at most every 15 seconds, keeping the scroll, not while a tooltip is pinned or the tab is hidden). The header asks when its overview was
+built anew, and every four seconds where the stream says nothing (every second without a stream).
+
+**Four times a second** (the operator, 2026-12-22 20:35: "a steady tick rate of 0.25, 4 refreshes/updates per second by default for all visuals elements",
+the Explorer's list apart: "we obviously don't want to reload that entire list"). `domain/cadence.PAGE_SECONDS` is 0.25 s; `TICK_SECONDS`, the engines' and
+the fleet's, stays 4. What a page draws comes by the way that costs least:
+
+* *What the browser can work out itself it draws itself.* `GSD_SYSTEM.every.frame(key, draw)` is called four times a second while the tab is shown and asks
+  the server nothing: the clocks of the runs, their bars, the time left, the header's clock (`drawLiveFrame`, the law page's `pushTick`, the Dex page's `tick`).
+* *What a sensor reads is said on the stream.* The `pulse` (`services/api/pulse.py`, `gsd-pulse-1`) carries four times a second what changed of the processor, memory, disk,
+  temperature and power, to the digit a page draws, each second the server's time, and the names of what was built anew since the last (`moved`: `overview:<campaign>`, `landscape:<campaign or study>`).
+  The sensors are read once a tick however many pages follow; the processor's share and the disk's rates are over the last second (`observability/host_resources.WINDOW_SECONDS`), so
+  a quarter second's noise is not drawn. A beat with nothing to say is not sent. The API keeps new the overviews a page asked for in the last three ticks (`overview_route.Overviews`).
+* *What the database knows is asked for when it moved, and only what changed is sent.* A page sends `A-IM: gsd-delta-1` with its `If-None-Match` (the form of RFC 3229), and an answer that shares
+  most of what the page holds comes back as status 226, `IM: gsd-delta-1`, the difference in a grammar of four forms (`services/api/deltas.py`: a value, an object's fields, a list's places, a list's runs of rows told apart by
+  their name), laid on by `applied` in `system.js`; Home's 146 KB is 1 to 6 KB on the wire. The API holds the answers it last gave (32 MB, the oldest let go), so
+  a page whose answer it no longer holds, or a reader that does not ask, is given the whole. The landscape is a file, so its worker leaves the difference from the revision before beside it (`<landscape>.delta.json`) and `?since=<revision>` answers it.
+* *The Explorer reads its list once and then follows the journal.* Each change of a law's state is a row of `candidate_state_history`; the list says the newest it holds (`since`), and
+  `/api/explorer/changes?since=<event>&campaign=<id or study>` (`services/api/explorer_rows.py`, `gsd-explorer-changes-1`) gives the rows of the laws that moved after it, built by the function that
+  builds the list's own (`node`), 500 laws an answer, the last two seconds said twice since two transactions may end in the other order than they took their numbers. The page redraws those rows and leaves the others as they stand. The
+  list itself is kept an hour (`EXPLORER_LIST_SECONDS`), as a reader catches up from any point.
+* *What counts the whole database is kept and read again behind* (`services/api/kept_parts.py`): the overview's counts, stranded laws, supply and ladder, where one took 0.05 s or more, are served as last read and
+  read anew on a thread of their own once they have rested four times what they took, the longest overdue first, 32 s old at most. `/api/capacity` lists them (`kept_parts`) beside what the differences saved (`deltas`).
+
+So the clocks, bars and sensors move four times a second whatever the study's size; a row, a count or a point moves when a snapshot finds it changed, which with four rests to a build is a second or two in a small study and about
+three seconds with 10,000 laws. `REST_SHARE` is what stands between the two: a snapshot four times a second would hold a core and the database for the pages alone. No framework is used: measured
+2026-12-22, a virtual DOM or a patching library is 2 to 26 KB more on the page and replaces only `patchHtml`, none of them carries the difference, the journal or the pulse, and a Python UI framework (NiceGUI, Streamlit, Dash, Reflex, Panel: 8 to 26 MB, 12 to 26
+packages) would replace the pages whole.
 
 **A zone's search** (890, `operations/zone_search.py`, `observability/likeness.py`). A law taken into focus by the zone
 rule (887) is searched instead of ringed: `focus.start_next` calls `zone_search.begin`, and `focus.advance` hands each
@@ -3270,7 +3299,7 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
   every asker meanwhile, the first too, is told at once that the study's counts are being gathered (503, retryable).
   **A viewer reads snapshots** (1036, `services/api/snapshots.py`): a `Shelf` keeps each product built by one
   producer at a time (the batch overviews, the Reports page's status), serves what it holds with its age however many
-  ask, starts one rebuild when an asker finds it older than its age (a second for an overview, or four times what the snapshots of the
+  ask, starts one rebuild when an asker finds it older than its age (a page's tick for an overview, or four times what the snapshots of the
   campaigns at work took together where that is longer, 16 s at most: `freshness.rest_seconds`, 1122; 2 s for the reports'
   status, 15 s for the System page's memory ledger, 1037), each rebuild taking a viewer slot like any read, the overviews at most the slots less one at once
   (`turns`; a rebuild waits 60 s for its turn and one that waits longer is let go, not failed), so a page and the
@@ -3334,7 +3363,7 @@ record of a write keeps them without their specs (`dex.held_said`). In the chain
   (`dashboard_limit.cached`, 1035), and the gate's own writes drop its answers at once; the rows they read are written all the time, so the answer
   is withdrawn on its own age rather than keyed by them.
 * **A landscape is built again only when what it reads was written** (829). Every page asks for the landscape's meta
-  every second, and from 16 s old (`DASHBOARD_LANDSCAPE_TTL_SECONDS`) a batch's landscape is due; before it starts
+  every four seconds and when the stream says it was built, and from 16 s old (`DASHBOARD_LANDSCAPE_TTL_SECONDS`) a batch's landscape is due; before it starts
   `services/api/landscape_worker.py`, the API reads the landscape's inputs (`services/api/landscape_inputs.py`): the
   write counters PostgreSQL keeps for every table the landscape reads (`pg_stat_user_tables`, inserts, updates and
   deletes; `TABLES`) and a digest of the score boards in `control` (`law_scores:`), in one short query. The worker
