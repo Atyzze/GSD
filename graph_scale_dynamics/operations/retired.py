@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.operations import cap_trials
+
 CONTRACT = "gsd-retired-1"
 KEY, BACK, STATE = "retired", "brought_back", "retired_laws"
 AT_N, SEEDS, WHOLE, AS_LONG = 4096, 3, 0.5, 2.0
@@ -163,7 +165,12 @@ def kept_apart(laws: dict[str, dict], rungs: list[dict], chains: list[dict]) -> 
     for row in rungs:
         by_law.setdefault(str(row.get("law")), []).append(row)
     left = {law: dict(why, read=space_read(by_law.get(law) or [])) for law, why in of_rows(laws, rungs, chains).items()}
-    return {**unread(laws, rungs), **left}
+    out, capped = {}, cap_trials.at_the_cap(chains, AT_N)
+    for law, why in {**unread(laws, rungs), **left}.items():
+        stays = cap_trials.keeps(law, capped.get(law), AT_N) if why.get("kind") != ARCHIVE and archived({KEY: why}) else None
+        if stays is None:
+            out[law] = why
+    return out
 
 
 def runs(why: dict | None) -> bool:

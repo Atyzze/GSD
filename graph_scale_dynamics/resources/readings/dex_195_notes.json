@@ -1,0 +1,1722 @@
+{
+ "by": "the study of dex 195",
+ "contract": "gsd-law-notes-1",
+ "laws": {
+  "008f2df94052ba48adad192e4ed221ce17ead335332d2d0cd2b57cf1246b8086": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "02c582c1a4236fe729c638210c122d2b4745c0d0d8e0150e705bd942a2aff3bf": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: random: degree 27.51, largest piece 100%, largest clique 23",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "05a2c96157ef4b04c32267d4a7c179f4ed55135df16d5f13e79ee966a0df74e1": [
+   {
+    "kind": "odd dimension at 65,536",
+    "seen": "replayed exactly: one dense ball plus four long strings, so the in-between dimension is a mixture, not a space",
+    "status": "open, except 05a2 (a mixture)"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: empty: degree 1.00, largest piece 0%, largest clique 2; fcc: degree 2.40, largest piece 86%, largest clique 3; random: degree 2.40, largest piece 88%, largest clique 3",
+    "status": "described, not explained one by one"
+   },
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 1.00 from fcc, random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "06517d67448ecbebf712f6935f3624df2c7387a68c329a017bba7f48dca98389": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "065328b809559f997b556de3b4d1242b167a8086f3a138c2ed1877ba275669a6": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.99 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "075f2601dde7788734074a30daf0c1ac97e72b8b050dbd0f935a5f0221d8896c": [
+   {
+    "kind": "keeps part of a lattice while still moving",
+    "seen": "48% of the triangular lattice after 30,000 sweeps (N=1,024)",
+    "status": "open"
+   }
+  ],
+  "077d982a1cc58a442f631c61fbf02c4abcba1f3fbcb66cab8375f95cdf761a9b": [
+   {
+    "kind": "larger graphs disagree with 65,536",
+    "seen": "older runs to 1,048,576",
+    "status": "open: fits a late ending, not tested"
+   }
+  ],
+  "08fa2a6132732addb02fb97fd70c06927876a0a3eb965478d6d24f4a9a3d039a": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.98 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "09f0358100c1677737c85bbf733b41655019deea716c2c23c8f103f00173a331": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 86 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "0d00f5d1006ec0ce5b590db114b3f7ce6686936a1937f5152651cb9b235a9e4c": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "1152aac1244c8e82015ce9f19afbe299d260323429907dd3ffa5adfed0fb84e7": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   },
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.99 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "11b992711d5c8953c2163f72bf26673430a9de42c55d87f45f4b976ca6adf181": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 515 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "1564e095e13cb45a13335381c5730ab743762797e311fa87d02a254fe98f7664": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 36 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "162c8421143a782246c95afca355370956321d28abc2f1ed2ece4c2d52634b9c": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "170d0fd45dbbfab4bdb9026e0b0e8ffbdee8a82030e0011c6efbfca8d934b921": [
+   {
+    "kind": "ending comes late",
+    "seen": "from empty: web of degree 8.2 at 3,000 sweeps, hit d32 cap by 10,000 (N=1,024); from random: web of degree 7.6 at 3,000 sweeps, hit d32 cap by 10,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "1819cbbd3c55026892d8a17db8e72578118b4ba82e722eb59c6c98e5fee20d76": [
+   {
+    "kind": "its lowest known energy is a real 3D lattice (fcc)",
+    "seen": "cooled from nothing for up to 800,000 sweeps it stays a glass 2% to 7% above fcc",
+    "status": "explained: slow cooling ends in a glass"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 13.85, largest piece 100%, largest clique 6; cubic: degree 13.86, largest piece 100%, largest clique 6; empty: degree 0.99, largest piece 0%, largest clique 2; random: degree 14.60, largest piece 100%, largest clique 6; square: degree 12.47, largest piece 100%, largest clique 6; 4D: degree 14.61, largest piece 100%, largest clique 6; tri: degree 11.12, largest piece 100%, largest clique 6, d 2.13",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "1b027e16578973c86268b13724c12ca726794940f98c980a0c708a509f9964ae": [
+   {
+    "kind": "keeps part of a lattice while still moving",
+    "seen": "80% of the square lattice after 30,000 sweeps (N=1,024)",
+    "status": "open"
+   }
+  ],
+  "1ba011f7ca2c9c33b144a245e5954616846d70e74bb2eacc2ef2b57a5ed2897b": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "1cc93f88f8908566521a8101ead09342934f36a33143ff1f4466c8919339b9cf": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: fcc: degree 32.00, largest piece 100%, largest clique 8; random: degree 0.00, largest piece 0%, largest clique 1; square: degree 0.00, largest piece 0%, largest clique 1",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "1d94ae4f798c3d9747f0db9705fcbf7ade8ba98f04e61c09d69e5280cea20b31": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 76 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "1fa58c8e7f43e0982c747026da4b8e27900abccf19d9bb66250cb103fc2e4904": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.94 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "2035e6212f2aa4cb6d9b3ce574f91f80f73617763ddccfa08b14c6dac4e57e97": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 32 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   }
+  ],
+  "209fbc231c913db5f4016b6a3b81a769e77a924c5db01f92b16d3dd0b4b2ad85": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.99 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "20a104bf3513197f66bb932eb04ab90afa0c45675d3a31ae3ab85b88fed6ae42": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "20a19e012f8e2289dc2f5be968a8d6cdcc0a149e5f1b0335841ef22427663538": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "21bcd65e3fdbd2d99799ffd30686cd1d74743f353116bea26a7f7c70f9a788f5": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 457 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   },
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "227a5011b8fe1d9e9daaa5ae37cf068739c6b09e63fb1be1420157017fe0ed44": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "22ad443e0fecb5facd2143fd98bd4db992506e637a86779f7247dd474b3c8bdf": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 461 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "262fda692168c0ef54ca12b91f57e0cce34c202dd0106f73878199e6a02641ed": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "heated law; largest degree 1,854 in the dex",
+    "status": "open: true end not reached"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: empty: degree 5.19, largest piece 100%, largest clique 3; fcc: degree 32.00, largest piece 100%, largest clique 9; random: degree 5.19, largest piece 100%, largest clique 3; square: degree 5.19, largest piece 100%, largest clique 3; tri: degree 32.00, largest piece 100%, largest clique 26",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "26a3ee8888c2c6cc7a966bdb14c6a53fc4358c2105ec8f4e5c2521fcbb6ec8d2": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: random: degree 16.35, largest piece 100%, largest clique 17",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "28f7c98ed2f948db83d141d70127f688cdf1736319baaa62bcf83a8e8b27c8d7": [
+   {
+    "kind": "odd dimension at 65,536",
+    "seen": "N=65,536: bcc: degree 7.62, largest piece 100%, largest clique 6, d 3.81; cubic: degree 7.61, largest piece 100%, largest clique 6, d 3.96; fcc: degree 7.66, largest piece 100%, largest clique 6, d 3.37; random: degree 7.53, largest piece 100%, largest clique 6; square: degree 7.58, largest piece 100%, largest clique 6; 4D: degree 7.54, largest piece 100%, largest clique 6; tri: degree 7.75, largest piece 100%, largest clique 5, d 2.08",
+    "status": "open, except 05a2 (a mixture)"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 7.62, largest piece 100%, largest clique 6, d 3.81; cubic: degree 7.61, largest piece 100%, largest clique 6, d 3.96; fcc: degree 7.66, largest piece 100%, largest clique 6, d 3.37; random: degree 7.53, largest piece 100%, largest clique 6; square: degree 7.58, largest piece 100%, largest clique 6; 4D: degree 7.54, largest piece 100%, largest clique 6; tri: degree 7.75, largest piece 100%, largest clique 5, d 2.08",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "2ab35ae7ce41539b0893b7f55d8debbc24ec6c8cbf2b0c547e3bd30e92b46d14": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "2afdb7d23df8e2655465c70c4bf9a339a06a28993814f8995dd200f971bade2c": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "2d037c0d3e92cd33832a9cdb54c0b98af58f223f5c79e5ad23570e313faac410": [
+   {
+    "kind": "keeps part of a lattice while still moving",
+    "seen": "73% of the triangular lattice after 30,000 sweeps (N=1,024)",
+    "status": "open"
+   }
+  ],
+  "2d87fd916fbd38d653205083aa4e2f84d428fa97c7b4003bf7d6f02d4ac06724": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 32 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 7.17, largest piece 0%, largest clique 31, d 1.21; cubic: degree 5.13, largest piece 0%, largest clique 29; fcc: degree 32.00, largest piece 97%, largest clique 49; random: degree 3.30, largest piece 0%, largest clique 16; square: degree 4.86, largest piece 0%, largest clique 20; 4D: degree 4.02, largest piece 0%, largest clique 17; tri: degree 20.80, largest piece 85%, largest clique 81, d 1.70",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "2de2b17734348147acbad7f546ee2268c94b1035821dc286b526c8efff4efb0d": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "2e7f7050be86ee83b633a7ec3f5a4d95b91e7d08b115d28565d2ed55d42a8352": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.98 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "2ebea953e4a21c4f26aa7d92ead2baa966594bad99593c7d090df11a82fa93af": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.91 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "311edf8a03a910824c00ef6fb23156a51fce22ab39743b9157df0e1de93b80d9": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.94 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "313b9b334c3590778bdf0a17ae61b6b590fedb7cacda69a2ff46b3e43f2ea082": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "323f62ac541cf8ab842e25f3f730056dd62ff4da875c5eea6b42f1aa45b48fbb": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "325cfbd951a2c3cd6e28572700d69d306cc4e84e33338d858ea42cae87d39b92": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 46 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "36935df806e1e3e7ed60e004697456b3f122fdcdf1e49f4eeb31cb20d70ab72f": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "38e37bb1a230489635811d32b01e87f5252d18c7f01058b546a125d170c3c7c4": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: fcc: degree 9.72, largest piece 0%, largest clique 32; random: degree 0.01, largest piece 0%, largest clique 9; tri: degree 18.23, largest piece 0%, largest clique 36",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "3bfae7cc1e207432c5271d40454794121aba627547a856508cffa1f392a2f646": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "3db01f3a9c9f008e71bc7ceb62f9a5e75d79fc13ebdea9a66b30fddcac4308df": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "3e2765bd16bde209c94b6bf12c80373cb1dc80f54ca2782dce8ab6f219f6c73b": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.97 from bcc, cubic, fcc, random, square, tesseract",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "40912708614d3d2fcfe491c96210d8e1e79f5706455c7f88d71764f3a38e4b3f": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "40bab41a911a586fc86ecdcda62a5ab26fbcc27fb37598e2632c1027a263b15c": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 40 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   },
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "42c59245c11773ec9ebb6027d58eb86ce33f38c6df048d5ec070740e39bc0141": [
+   {
+    "kind": "ending comes late",
+    "seen": "from empty: web of degree 3.5 at 4,000 sweeps, pieces of degree 4.7 by 30,000 (N=1,024); from random: web of degree 3.6 at 4,000 sweeps, pieces of degree 5.3 by 30,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "42ce8dde6d117d887b79d848c8ef5fcfbb1fbdfb62667a037cda77c53e88a13a": [
+   {
+    "kind": "ending comes late",
+    "seen": "from random: web of degree 8.9 at 3,000 sweeps, hit d32 cap by 30,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "4598617a56e693ab5c7e8f618dae79fe98184b212edb25d9d47bf11fca1954ff": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 38 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   }
+  ],
+  "46bb130e2a872de6ebfa4639ce990cd3460e183059abb61c3536ce5c67b75706": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 33 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   }
+  ],
+  "483c5ff26f7c8a373bab81ce3c95a5a984be8062ed64fc326c655a8165713ca4": [
+   {
+    "kind": "ending comes late",
+    "seen": "from empty: web of degree 7.4 at 4,000 sweeps, many clusters of degree 8.0 by 30,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "4a609f44ed208d40df7b34e69b7e087929647764e065f9b7409d7d2385045817": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 1.00 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "4a77230da8afc4b6a6002ece8d1b0f7f433db19c715a9553f7f2d242d87611f2": [
+   {
+    "kind": "ending comes late",
+    "seen": "from empty: web of degree 8.1 at 3,000 sweeps, pieces of degree 11.4 by 30,000 (N=1,024); from random: web of degree 7.9 at 3,000 sweeps, pieces of degree 11.9 by 30,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "4ac8f0785c08db67de91a95db3e59f46b6cb47f7b678982676de2644951d3b02": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 9.45, largest piece 100%, largest clique 3; cubic: degree 7.31, largest piece 100%, largest clique 3; fcc: degree 6.91, largest piece 100%, largest clique 3; random: degree 16.83, largest piece 100%, largest clique 3; square: degree 4.97, largest piece 100%, largest clique 3; 4D: degree 9.64, largest piece 100%, largest clique 3; tri: degree 4.07, largest piece 100%, largest clique 3",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "4b0364c81d82238b427b829dc0c03912c2e07fd7756e598a5f9484a6ed1028b8": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc, random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "4b7c2515831ca134d14faed3187c457f061cf979bc6d8e33720f44a0e2b687f8": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 34 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   }
+  ],
+  "4bbd13aa662cd313c236e17174fabaad6b187ee77f5dd028071e9e3350c3ec2a": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "4cb9122a8e836fafa67430dc5ce43a3bb29b7ef2e7da3ddc33231be5e7f753f3": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 1015 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "4ddb835cd3be0d40ba2e818f30d262d74b491dbe99717e8294ad374a08017d64": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 682 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "4e141843731f1912178d92e9bde30086c17cdca78de41910ac1e0f693bd3c60f": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 94 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "4e298916d4d611fa9dfe15925464a67fe57988076334ea2186aa368d112216ee": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 9.18, largest piece 100%, largest clique 3; cubic: degree 7.30, largest piece 100%, largest clique 3; fcc: degree 6.91, largest piece 100%, largest clique 3; random: degree 10.96, largest piece 100%, largest clique 3; square: degree 4.97, largest piece 100%, largest clique 3; 4D: degree 9.39, largest piece 100%, largest clique 3; tri: degree 4.06, largest piece 100%, largest clique 3",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "5370ae8aecc83fbc968e88fb3525a380bae761f3efde9df46460cc9e3f5dfcc9": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "5476bce4b66f14e19dd87281caf4f2cf291b98f75965aac345f226230d755634": [
+   {
+    "kind": "odd dimension at 65,536",
+    "seen": "N=65,536: bcc: degree 6.28, largest piece 96%, largest clique 10; cubic: degree 6.31, largest piece 97%, largest clique 10; fcc: degree 7.51, largest piece 99%, largest clique 10, d 3.66; random: degree 6.20, largest piece 93%, largest clique 10; square: degree 6.39, largest piece 90%, largest clique 10; 4D: degree 6.27, largest piece 96%, largest clique 10; tri: degree 7.63, largest piece 99%, largest clique 10, d 2.20",
+    "status": "open, except 05a2 (a mixture)"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 6.28, largest piece 96%, largest clique 10; cubic: degree 6.31, largest piece 97%, largest clique 10; fcc: degree 7.51, largest piece 99%, largest clique 10, d 3.66; random: degree 6.20, largest piece 93%, largest clique 10; square: degree 6.39, largest piece 90%, largest clique 10; 4D: degree 6.27, largest piece 96%, largest clique 10; tri: degree 7.63, largest piece 99%, largest clique 10, d 2.20",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "54a12c01b8fe41ff9d468662f578afb77f525e3c6ad98ec7467c89a2de4e3987": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 32.00, largest piece 100%, largest clique 12; empty: degree 0.00, largest piece 0%, largest clique 2; fcc: degree 32.00, largest piece 100%, largest clique 9; random: degree 32.00, largest piece 99%, largest clique 21",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "55b19e8f84b8b112350b4c8c8aa4b1061a2d3aeec92779358ce3d1806bd821e3": [
+   {
+    "kind": "ending seen only in older runs",
+    "seen": "N=1,024: bcc: degree 0.00, largest piece 0%, largest clique 1; cubic: degree 0.00, largest piece 0%, largest clique 1; random: degree 0.00, largest piece 0%, largest clique 1; square: degree 0.00, largest piece 0%, largest clique 1; 4D: degree 0.00, largest piece 0%, largest clique 1; tri: degree 0.00, largest piece 0%, largest clique 1",
+    "status": "kept with its older runs"
+   }
+  ],
+  "57ca3d3c108314dcfb28b489022ddd2a5780f4b3b0d27d9bc76186c52c944d15": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 9.30, largest piece 100%, largest clique 3; cubic: degree 7.40, largest piece 100%, largest clique 3; fcc: degree 6.93, largest piece 100%, largest clique 3; random: degree 11.02, largest piece 100%, largest clique 3; square: degree 5.01, largest piece 100%, largest clique 3; 4D: degree 9.50, largest piece 100%, largest clique 3; tri: degree 4.08, largest piece 100%, largest clique 3",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "58cffe774c8698dd59eae0e984547c58d7925d45c3f8e8bc2a0e0e8ef0d93e4d": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 464 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   },
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "5ae9bd305b37eda9c9aa4b417a053699fc9f69a70c76ca24b07e7065011e08cc": [
+   {
+    "kind": "the only law that locks the square lattice",
+    "seen": "proved on paper",
+    "status": "explained: the recipe is rare, see laws_to_try.csv"
+   },
+   {
+    "kind": "larger graphs disagree with 65,536",
+    "seen": "older runs to 1,048,576",
+    "status": "open: fits a late ending, not tested"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 3.20, largest piece 89%, largest clique 3; cubic: degree 3.95, largest piece 98%, largest clique 3; fcc: degree 3.32, largest piece 86%, largest clique 3; random: degree 5.48, largest piece 89%, largest clique 3; 4D: degree 4.30, largest piece 97%, largest clique 3; tri: degree 2.09, largest piece 6%, largest clique 3, d 1.40",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "5b11bdbc949393aefebc9d087d9c63d45f625e9e2f572278ab6681e819aaf921": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "5b286950a7ee3956284846f949291dbb10334600afb22dc9e017cf56528a5899": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "5d627b6c8915652322ce457196c5187ed35073aed4c8d01071bf22f710c84be5": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 203 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   },
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "5e5552648a140973f2926cf38afe8716a4cff71284c9dc9228c96a172bd4b556": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.99 from cubic",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "5e98f3d97cc62f77c1b38aa06b3ffb3ef93f74e72c875a1579c03049d9c6dbb0": [
+   {
+    "kind": "ending comes late",
+    "seen": "from random: web of degree 9.4 at 3,000 sweeps, empty of degree 0.1 by 30,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "61db4dbc53a70a948f4d0817ce3f4fb2003b4e8fd9eb9cf38436b61fefc76345": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "6203e95e532e529c0629087c2dc0e5b84cb5d2c51bdb3c82208ae67d86d4d20a": [
+   {
+    "kind": "ending seen only in older runs",
+    "seen": "N=1,024: bcc: degree 13.06, largest piece 27%, largest clique 16; cubic: degree 12.92, largest piece 37%, largest clique 16; empty: degree 13.26, largest piece 35%, largest clique 16; random: degree 12.73, largest piece 63%, largest clique 16; square: degree 13.15, largest piece 25%, largest clique 16; 4D: degree 12.83, largest piece 36%, largest clique 16; tri: degree 13.21, largest piece 23%, largest clique 16",
+    "status": "kept with its older runs"
+   }
+  ],
+  "64efbff393047ed3f3e2c5133343f65cf5fa6f1522cb79727821191ae8851180": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 201 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "655287a324135241b3889cea736ec7bc013bf6f7ff46cfd43bb8ff703430df0d": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 40 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   }
+  ],
+  "65e14575d3ee2025e5b833a76d420cd4bc60a098a26de8f49fc522f094ad29ec": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: random: degree 17.87, largest piece 100%, largest clique 17",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "67c26bfc7517a678922c71dae0fa70b7d7f1f483a2024b62589fdb50fd89423e": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 7.00, largest piece 99%, largest clique 11; cubic: degree 7.07, largest piece 99%, largest clique 11; fcc: degree 8.69, largest piece 100%, largest clique 10, d 3.43; random: degree 6.98, largest piece 98%, largest clique 10; square: degree 7.28, largest piece 95%, largest clique 11; 4D: degree 6.96, largest piece 99%, largest clique 10; tri: degree 8.55, largest piece 100%, largest clique 10, d 2.15",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "6829e991ce84f8ebc4054282812baa2e47d047e0f3152e9c7839c4090e14c566": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "68ee9355241482cb1c5cb09bc083de2167c2cd78d11f74bb7a3a5919e3c9cf99": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 43 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: fcc: degree 32.00, largest piece 99%, largest clique 28; square: degree 5.34, largest piece 0%, largest clique 28; 4D: degree 4.22, largest piece 0%, largest clique 18; tri: degree 29.91, largest piece 97%, largest clique 117, d 2.18",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "6aefd116d535428a6773df12d6e81ae5b0420ddaf785c9ca86491b544e926088": [
+   {
+    "kind": "ending seen only in older runs",
+    "seen": "N=65,536: cubic: degree 3.00, largest piece 100%, largest clique 2; empty: degree 3.00, largest piece 100%, largest clique 2; fcc: degree 32.00, largest piece 100%, largest clique 10; random: degree 3.00, largest piece 100%, largest clique 2; tri: degree 3.00, largest piece 100%, largest clique 2",
+    "status": "kept with its older runs"
+   }
+  ],
+  "6d0a84a4d793e604ed5e40b12698d2778d20c12181fc0686872491339e3cdcbb": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 529 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "6d7573486f96aa69263df9a93fa5b3d0e5490207dfe3f2f09dac987cd587ee93": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 452 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "6ea0ad3421abeff2e7b433a4bf773278669865c2721e1bc9776d25a5a538acda": [
+   {
+    "kind": "hits the d32 cap, then would thin out again",
+    "seen": "back to degree 22 once the cap is lifted (N=1024)",
+    "status": "explained: the density cap stops the run too early"
+   }
+  ],
+  "6ee539c64abea807de9af69bf7fe1809cb639f480507cc0ba0b3073066e65f25": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "6f6fe32a499d86b62cd08265e4c4852859f517d85381463345ae469b44de9c2f": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "6fe6231cab0cd6debc101380108457f1bf0bf792c24b795ee0f71914dc7caa9f": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "719f2d737108e599ad7e5df493e319534bd1e59e67246b39923f4ad61588dcc0": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "72ae45e43c4b0c59ac64096e967c8e923fd53ecfe64627223d9635a739d2cdbf": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "755ed7d2515042a1975ea79de634022321749fd79b1e8c6bd51fcd4f5cb5bbf1": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: fcc: degree 15.09, largest piece 100%, largest clique 7, d 3.21; random: degree 20.40, largest piece 80%, largest clique 46",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "764ad5947512413a4f92f426666341beaa70ea45e37b12ad703e6655edb0f784": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.99 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "7775cf27b2049a83f590cd06b31fa8e552c4072a8603914e9774b2edf8460e4f": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 475 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "79e18b612abc4536b458a460658cc81a6be0188ba24703e0a532afa82c2a542e": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 1.99, largest piece 4%, largest clique 3, d 0.99; cubic: degree 1.99, largest piece 4%, largest clique 3, d 0.98; empty: degree 1.99, largest piece 1%, largest clique 3, d 0.97; fcc: degree 1.99, largest piece 3%, largest clique 3, d 0.99; random: degree 1.99, largest piece 3%, largest clique 3, d 0.99; square: degree 1.99, largest piece 4%, largest clique 3, d 0.99; 4D: degree 1.99, largest piece 3%, largest clique 3, d 0.99; tri: degree 1.99, largest piece 4%, largest clique 3, d 0.99",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "7a863b9bf6f2e11e4694a0538205c4fdd02e38f84cc3dfe8528ef41a0aee59fb": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 401 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   },
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "7c124d1ed8ba57fd6b18b7eac5137be844b35e7e6e6fa8b10db93a782c5d40ab": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "7d3517abf7b8f62eb3e14a7f945dcd771ced191afae86c81df8fb2dec76ff2f4": [
+   {
+    "kind": "odd dimension at 65,536",
+    "seen": "N=65,536: bcc: degree 6.02, largest piece 93%, largest clique 10; cubic: degree 6.07, largest piece 95%, largest clique 10; fcc: degree 7.20, largest piece 98%, largest clique 10, d 3.74; random: degree 5.90, largest piece 89%, largest clique 10; square: degree 6.12, largest piece 89%, largest clique 10; 4D: degree 6.02, largest piece 94%, largest clique 10; tri: degree 7.37, largest piece 99%, largest clique 10, d 2.19",
+    "status": "open, except 05a2 (a mixture)"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 6.02, largest piece 93%, largest clique 10; cubic: degree 6.07, largest piece 95%, largest clique 10; fcc: degree 7.20, largest piece 98%, largest clique 10, d 3.74; random: degree 5.90, largest piece 89%, largest clique 10; square: degree 6.12, largest piece 89%, largest clique 10; 4D: degree 6.02, largest piece 94%, largest clique 10; tri: degree 7.37, largest piece 99%, largest clique 10, d 2.19",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "7db5a5bf70712cd4c5fa013e9a03f0ad3ccea49e17ad6897d5b4771d5d000a88": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "7e98c34e93fc0044714574922ea2d93eeef9f512090a2ce383d0d9447404e1bd": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "7ed4110d58f05875cfb9367479e0ca850dc26e1b71e704ce34a7607c72dbef1d": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 34 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "7f849e21f1a7b1136e6257d63eb2aacae01af73ade4faed8d4d61a428d7907e4": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 34 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   }
+  ],
+  "80c957ca0bb4d25c1a1ac4456b78c487590a495bd3aff189d5868a0d18a5d070": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 425 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   },
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "80f5e97829a0b81f4252f8487af75258d774663a48566f91837d0d1e995d290d": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 93 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   },
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 93 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "8196634ad7f81215212a16c7ae9cab5a6721d529a1a7f295218501ff85c48b55": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 70 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "8292e02d9e321aa1d28d90ae4f902bdd0e8f8f1b2baa2001fec03a444bd18e5d": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc, random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "82a72bda532e4279fefe0bf25a86cade1aa8f9f62f6a69be7e2a3cad6bbb30e3": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "82fbe3c98f78246761946ee57b1db1d71020b41c5237a07be6be5b99ebe657de": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.99 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "83bcd014b783bc2b998791fe455a0c0d752523f2f79315e623c44f482e3ea207": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 34 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "8adc7e8301a33d6ffa57228f8396b270ca20c98c15f21216cb03b42fd23a9067": [
+   {
+    "kind": "ending comes late",
+    "seen": "from random: web of degree 8.3 at 3,000 sweeps, pieces of degree 9.8 by 30,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "8c17964c9d7ac111d9d30217df2ed9612e26a3f4d16e8623af90d3a2a467d484": [
+   {
+    "kind": "odd dimension at 65,536",
+    "seen": "N=65,536: bcc: degree 10.04, largest piece 100%, largest clique 5; cubic: degree 10.02, largest piece 100%, largest clique 6; empty: degree 10.01, largest piece 100%, largest clique 7; fcc: degree 10.05, largest piece 100%, largest clique 5, d 3.64; random: degree 10.00, largest piece 100%, largest clique 5; square: degree 10.02, largest piece 100%, largest clique 6; 4D: degree 10.02, largest piece 100%, largest clique 5; tri: degree 10.03, largest piece 100%, largest clique 6",
+    "status": "open, except 05a2 (a mixture)"
+   }
+  ],
+  "8c96c56d42d1ef5bb0889fe1cf7945789a624346beb10f0c836f2c302bac485a": [
+   {
+    "kind": "hits the d32 cap only if a dense seed is planted",
+    "seen": "no run in the dex hits the cap",
+    "status": "explained: it needs a trigger"
+   },
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 43 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   },
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "8d86b14d135dac470666fbdcec1a480f94126f84e76ef0f8ae4bd3967ad80904": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.97 from bcc, random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "924ae94de595ea7a65fcda84c13b580cf0a7b28ef9d4e5c4d859f8590d271cce": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "931d5e0d10049b4db056a19bdb1837f2d99ab11815f3e654806e937c4a6e7a2c": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "94da504bd6ecb84f93ed12b45cedb4e56d54dac7f399825338294d1c642ecc28": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "94f5359f94708baf99dc1b2c0dfc350320adc2ecc70ff30d50098b4edac7cf86": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "95a442a11abf7c81f7c4815256999f4f7a24db808f7e37c2ac08f470e3227e55": [
+   {
+    "kind": "ending seen only in older runs",
+    "seen": "N=16,384: tri: degree 32.00, largest piece 99%, largest clique 34",
+    "status": "kept with its older runs"
+   },
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 35 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "9613edefd40a7c1a402ca43038715b09ad8f40c642b3fc3e09268b16ea67cd82": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "97dbcfd08b64f371f169d012319513bfd484f27378a2a5d5b9d41d490612cb06": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "98199ddbc9ba0ea7cf7d818e0ad4c91ca6ab2fd027f89ed6a03e00091c01102d": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 34 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "99e25674e37a2d364a37f786b67f1897594bbe6fa80269c6aecb8d9e254e2d45": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 34 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "9a24a8a45f09535b1df709430600ef8d48472fc11b08fdc97abe279b7bc460ad": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "9a7c82dc10eecacd5590176213483bbd521b1ecf5c821c49efeb43be9058d45a": [
+   {
+    "kind": "heated, yet keeps a lattice",
+    "seen": "bcc and fcc: no move accepted in 300 sweeps at up to 2.5 times the heat; the triangular lattice fades to 23% in 30,000 sweeps (N=1,024)",
+    "status": "explained for two of three: superheated crystals"
+   }
+  ],
+  "9aefa25591b9b9c8fbaa6c5027ea7d18b228e292aae8ce9c205749a4617c6807": [
+   {
+    "kind": "hits the d32 cap, then would thin out again",
+    "seen": "back to degree 31 once the cap is lifted (N=16384)",
+    "status": "explained: the density cap stops the run too early"
+   },
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from empty",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "9ca2d31fdacbbfcd644c4af3a4a39da8c6103d5c2b1bce1f62cb90a44556d514": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "9d0557e5eb72a272b60a09fa4790f70fb85bd486647903339016f4225a18dd43": [
+   {
+    "kind": "heated, yet keeps a lattice",
+    "seen": "a superheated crystal: the triangular lattice is untouched at the law's own heat, 99% intact after 30,000 sweeps at 1.67 times that heat, gone by 30,000 at 2.5 times (N=1,024)",
+    "status": "explained for two of three: superheated crystals"
+   }
+  ],
+  "9d69d011c85ef227f606b36e2be11242a31bc39d90152187b2ed16012e9fcc92": [
+   {
+    "kind": "hits the d32 cap, then would thin out again",
+    "seen": "back to degree 19 once the cap is lifted (N=1024)",
+    "status": "explained: the density cap stops the run too early"
+   }
+  ],
+  "9d6bf68adbe3168056be8009159452f972f51034973af0738a8108db71b487c3": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: fcc: degree 0.26, largest piece 0%, largest clique 21; random: degree 0.00, largest piece 0%, largest clique 2; square: degree 0.43, largest piece 0%, largest clique 2; tri: degree 1.37, largest piece 0%, largest clique 24",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "9e271e76ab037dc945e3129271a5cc2c91c0c3c334500ee5ce8df10b4de6884b": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "9e431398e3c72c1fba1e0c614536869039810d611ea6263e59a4b834ade2b34a": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "a0f9b5d89f2df8049f319546e8d5886567307d06858bb74f60a38666b83e3198": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 8.48, largest piece 100%, largest clique 11; cubic: degree 8.77, largest piece 100%, largest clique 11; fcc: degree 10.09, largest piece 100%, largest clique 11, d 3.45; random: degree 8.50, largest piece 99%, largest clique 11; square: degree 8.72, largest piece 97%, largest clique 11; 4D: degree 8.41, largest piece 100%, largest clique 11; tri: degree 9.52, largest piece 100%, largest clique 11, d 2.12",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "a2ac2f03285e198ec9e7b7895a2c35441c885e8af86613ade7fdb90bdcd813ef": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "a3d5bd316ced5aec302cdec4c16614d8e6b776e08c23e5dc7c6a9b02b66bfb0b": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "a4b2777f7e66a6bc52e67dc47d5ac5f6abba15464719628f2a33482f3838d76e": [
+   {
+    "kind": "keeps part of a lattice while still moving",
+    "seen": "59% of the square lattice after 30,000 sweeps (N=1,024)",
+    "status": "open"
+   },
+   {
+    "kind": "odd dimension at 65,536",
+    "seen": "N=65,536: bcc: degree 11.86, largest piece 1%, largest clique 42, d 1.39; cubic: degree 8.22, largest piece 0%, largest clique 28; empty: degree 0.00, largest piece 0%, largest clique 2; fcc: degree 19.06, largest piece 70%, largest clique 59, d 2.10; random: degree 4.33, largest piece 0%, largest clique 11; square: degree 10.05, largest piece 0%, largest clique 35; 4D: degree 4.58, largest piece 0%, largest clique 16; tri: degree 17.27, largest piece 11%, largest clique 56, d 1.53",
+    "status": "open, except 05a2 (a mixture)"
+   }
+  ],
+  "a581987a500532ee45cac105eba0a1be70445a7b897f0c3f6e52f26d5ad50c75": [
+   {
+    "kind": "keeps part of a lattice while still moving",
+    "seen": "54% of the triangular lattice after 30,000 sweeps (N=1,024)",
+    "status": "open"
+   }
+  ],
+  "a59fde14d2d9c22e3abcceefa1aba4ed7d7f9855016a4db19469ff165a50d869": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.98 from cubic, random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "a68b46a1ac8c334910fdc8d45993c38f2b4639a5aac061d8fa1752820d42b484": [
+   {
+    "kind": "odd dimension at 65,536",
+    "seen": "N=65,536: bcc: degree 6.61, largest piece 100%, largest clique 5; cubic: degree 6.61, largest piece 100%, largest clique 5; fcc: degree 6.60, largest piece 100%, largest clique 5, d 3.58; random: degree 6.72, largest piece 100%, largest clique 5; square: degree 6.52, largest piece 100%, largest clique 5; 4D: degree 6.69, largest piece 100%, largest clique 5; tri: degree 6.68, largest piece 100%, largest clique 4, d 2.04",
+    "status": "open, except 05a2 (a mixture)"
+   }
+  ],
+  "a86bff2284a8831e4669f95fc4a7fa27be76c309541ac3eb64788aa329fc1879": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "a8dc676b688bfa0a6fbad223689afc86fea21537e9a2af86b7df4f65fb9bcabe": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 2.17, largest piece 12%, largest clique 4, d 1.01; cubic: degree 2.15, largest piece 42%, largest clique 4, d 1.00; empty: degree 2.72, largest piece 0%, largest clique 4, d 0.93; fcc: degree 2.16, largest piece 39%, largest clique 4, d 1.00; random: degree 2.22, largest piece 9%, largest clique 4, d 1.01; square: degree 2.11, largest piece 66%, largest clique 4, d 1.00; 4D: degree 2.17, largest piece 23%, largest clique 4, d 0.99; tri: degree 2.11, largest piece 62%, largest clique 4, d 1.01",
+    "status": "described, not explained one by one"
+   },
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.86 from square, triangular",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "aa94b67db33db0a5d82610cdd0180623d2cfe1c368322933d90e19bd9a6d6116": [
+   {
+    "kind": "keeps part of a lattice while still moving",
+    "seen": "96% of the triangular lattice after 30,000 sweeps (N=1,024)",
+    "status": "open"
+   }
+  ],
+  "ab925e0f679c6cfefa736af80841f5ecae01af2abee033d99cc1c76f5e68903e": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 9.17, largest piece 100%, largest clique 3; cubic: degree 7.31, largest piece 100%, largest clique 3; fcc: degree 6.92, largest piece 100%, largest clique 3; random: degree 10.32, largest piece 100%, largest clique 3; square: degree 4.97, largest piece 100%, largest clique 3; 4D: degree 9.39, largest piece 100%, largest clique 3; tri: degree 4.07, largest piece 100%, largest clique 3",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "ab962f94f7b2fe2fa0f7acdd3d816b77c178429daf0c1b9a669a53c584956520": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 44 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "ad633ed27e5b4f4026ec998327302248a465bb5516b69945fee92a62f1e452dd": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "add4f976768cab18ec88796a3fdb783e69b88c9f88ee8d3d00e5a68d63ee1fae": [
+   {
+    "kind": "odd dimension at 65,536",
+    "seen": "N=65,536: bcc: degree 10.04, largest piece 100%, largest clique 5; cubic: degree 10.02, largest piece 100%, largest clique 5; empty: degree 10.01, largest piece 100%, largest clique 6; fcc: degree 10.05, largest piece 100%, largest clique 5, d 3.66; random: degree 10.00, largest piece 100%, largest clique 5; square: degree 10.02, largest piece 100%, largest clique 6; 4D: degree 10.02, largest piece 100%, largest clique 5; tri: degree 10.03, largest piece 100%, largest clique 6",
+    "status": "open, except 05a2 (a mixture)"
+   }
+  ],
+  "ae550548aadd04e7fcde88e5f518b768fe5a265b1c9b40c8ebebb04ed4105de3": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.98 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "ae6d95128b64935e6282476fd103814bcf6c45a8c1fe627cf080b8f51d46933b": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.94 from empty, random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "b0fe93d205aff8ffc29a05d3ca7e4a27fa0a86c8d35edb119b8fb0e6b94800d3": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "b11ea24ca0f60e5190323c40b63d35fd660d6b2333c6ba8ee295ce32285e7161": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "b38e313d2eac08795545ad306069a056b05c3110b8a3892b9221e3c722502240": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: empty: degree 0.99, largest piece 0%, largest clique 2; random: degree 24.98, largest piece 100%, largest clique 5; square: degree 4.00, largest piece 100%, largest clique 3",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "b588a93e97fba1a75beb0229d7117ac5037e872ca4948581cdcb6a97542cd458": [
+   {
+    "kind": "odd dimension at 65,536",
+    "seen": "N=65,536: bcc: degree 11.43, largest piece 100%, largest clique 16; cubic: degree 12.11, largest piece 100%, largest clique 16; fcc: degree 14.66, largest piece 100%, largest clique 15, d 3.50; random: degree 11.54, largest piece 99%, largest clique 16; square: degree 12.56, largest piece 97%, largest clique 16; 4D: degree 11.09, largest piece 100%, largest clique 16; tri: degree 13.81, largest piece 100%, largest clique 16, d 2.13",
+    "status": "open, except 05a2 (a mixture)"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 11.43, largest piece 100%, largest clique 16; cubic: degree 12.11, largest piece 100%, largest clique 16; fcc: degree 14.66, largest piece 100%, largest clique 15, d 3.50; random: degree 11.54, largest piece 99%, largest clique 16; square: degree 12.56, largest piece 97%, largest clique 16; 4D: degree 11.09, largest piece 100%, largest clique 16; tri: degree 13.81, largest piece 100%, largest clique 16, d 2.13",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "b5c608f9a04ec9ea83d8cf66cd028c0a2d3ef530c10c4b311890ebde7fe1b0f7": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "b5d2458816fe7f13100cb56438d06a6f111e34f27586a9d4122bcbf9d1a75bbc": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 34 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "b6f4b3996132238692047aefe3f3803d42ad56e8da2721e0b5dc43da17e8cd39": [
+   {
+    "kind": "ending comes late",
+    "seen": "from random: web of degree 21.0 at 3,000 sweeps, hit d32 cap by 10,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "b830a1d77d3576ecc4752bcff26ebc539f63104920575c047ee0311b2a109ea1": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: random: degree 1.29, largest piece 36%, largest clique 4",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "b8dbe08f56cfcb7f8fad80fcbece6dadbea1d3d251c4725d19ed9e9de7100016": [
+   {
+    "kind": "hits the d32 cap, then would thin out again",
+    "seen": "back to degree 9 once the cap is lifted (N=4096)",
+    "status": "explained: the density cap stops the run too early"
+   }
+  ],
+  "ba78fa6c05e0bc3360e451eb0d2dd0e3c273317130d330085fd707dbc9f0ad7a": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "baa24dc8e15cf4d1cc29fb9d582542af99d1d77d1dd3757c9906310db543960b": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 9.46, largest piece 100%, largest clique 3; cubic: degree 7.43, largest piece 100%, largest clique 3; fcc: degree 6.95, largest piece 100%, largest clique 3; random: degree 10.96, largest piece 100%, largest clique 3; square: degree 5.03, largest piece 100%, largest clique 3; 4D: degree 9.63, largest piece 100%, largest clique 3; tri: degree 4.09, largest piece 100%, largest clique 3",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "bad9a423b7604a9fb3ff73c930bb37415b98059af031d5af69f57c159448a7da": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "bb0a336b39552096ba8538bd17a9594eb5df49e68aa8f71775105bba9ae91e5a": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: fcc: degree 32.00, largest piece 100%, largest clique 9; random: degree 32.00, largest piece 100%, largest clique 5; tri: degree 32.00, largest piece 100%, largest clique 12",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "bc9418e1960d9f1c50c4f6585d05fe55731c903fc010db5b991bcb383815a99b": [
+   {
+    "kind": "ending comes late",
+    "seen": "from empty: web of degree 5.0 at 3,000 sweeps, web of degree 9.1 by 30,000 (N=1,024); from random: web of degree 9.0 at 3,000 sweeps, hit d32 cap by 30,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "bdc7fac55010cbbc741070affd7b34c7b34f19cf94f9aab30292b703e1aa2a32": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "be06b96ce1861a3d24614ad25f96b8f205b5eda1b607ff03621eed09f404c1ce": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "be0a9663248ebcf34559e083c5ec3c7b74d0ef498b177393f168eedf4b54b1bf": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "bebb8a3814198a2c5410fbbcb8aaf1b303aba4ad751c15da44ec91acf3ada937": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "bf5806acceeea36369ab4278c56e894ea08a5cae449bd7b34532534a0615e143": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.97 from fcc, random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "c2b30c01fb9579e95f2a64def4f8715e539fe6332fa6ef6ca31b4f744de8bbcc": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 9.19, largest piece 100%, largest clique 3; cubic: degree 7.31, largest piece 100%, largest clique 3; fcc: degree 6.90, largest piece 100%, largest clique 3; random: degree 2.02, largest piece 54%, largest clique 3; square: degree 4.98, largest piece 100%, largest clique 3; 4D: degree 9.40, largest piece 100%, largest clique 3; tri: degree 4.07, largest piece 100%, largest clique 3",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "c2b96e4e3c349c22ef7c3c6f8a99f3c7657cf3e4108bf19422bb34ae7812332c": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 213 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "c3298fa83443bf5a175328dca87d0fd37a3c48a890c72dc7e6ea49251f52f0fc": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "c36eb617d44b0fbe9c2113567246ea78112570d20bf5c0f63904624df4b4959c": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.95 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "c3f8e973f3ca5ef25af8652158361c1c4af615ebae20e95979977b2abb5cc513": [
+   {
+    "kind": "hits the d32 cap only if a dense seed is planted",
+    "seen": "no run in the dex hits the cap",
+    "status": "explained: it needs a trigger"
+   },
+   {
+    "kind": "keeps part of a lattice while still moving",
+    "seen": "42% of the square lattice after 30,000 sweeps (N=1,024)",
+    "status": "open"
+   }
+  ],
+  "c3f9ce1d2b4a0ab5e8b60f1eed5893f5708ab5180db003930e97a2d0adc6faf0": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 73 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "c5d848d18f61d51645b20acdda1a002e97455f063ab23b9133aafc0bb604e7bd": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "c7f43e3bea3c21dd13ab205d9fd172e641ee91aee5379aa41b3d2b610b4a7c04": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "c810c6cdf77c92ac63aeda9e88c03a8a6feabab1281946ebc6687a665a427061": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "c832bd0dd57ea63025bc658c0c14aaf24bc954809fc5f73e308530ec33050a66": [
+   {
+    "kind": "ending comes late",
+    "seen": "from random: web of degree 25.0 at 3,000 sweeps, hit d32 cap by 10,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   },
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.89 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "cdeefa0b6da475f6ba3091cb9108ce05b11f0aa1a6c90b803e1a93d5120b7638": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.97 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "ce7207db9a12381163fe73240ad8f25d4185eb08725de77bd68001ee6d47a297": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 85 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   },
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "ceede8a07f90bb5b44aa5f8b127dfceca77330dfdcbeaaeb12519e48161487a2": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 203 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   },
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "cf0aebed7f3079b8b40523ecac4b8e5e9cb14dce4502fc4dc49f09146a62c519": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.86 from random",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "d0754a22f0b7072b12dc477aa465afdec0c06d1e40f251ed4b95e635ad1aaced": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 2.00, largest piece 0%, largest clique 3; cubic: degree 2.00, largest piece 0%, largest clique 3; empty: degree 2.00, largest piece 0%, largest clique 3; fcc: degree 2.00, largest piece 0%, largest clique 3, d 1.00; random: degree 2.00, largest piece 0%, largest clique 3; square: degree 2.00, largest piece 0%, largest clique 3; 4D: degree 2.00, largest piece 0%, largest clique 3; tri: degree 2.00, largest piece 0%, largest clique 3, d 1.00",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "d0d1a79739df03c3e9f6e2f960da77a286358d8f2d2c4a78b8905583d1553279": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 350 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "d1b35d06099c8931396630cfaf7e9d3a2fda7f9245893458cd7cde7e9ccbfe26": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 43 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "d3a37a2484f954d8a52fb91671d50ec7b495e1c9607847157c0cd52fbdd891ff": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 9.45, largest piece 100%, largest clique 3; cubic: degree 7.32, largest piece 100%, largest clique 3; fcc: degree 6.92, largest piece 100%, largest clique 3; random: degree 12.76, largest piece 100%, largest clique 3; square: degree 4.97, largest piece 100%, largest clique 3; 4D: degree 9.63, largest piece 100%, largest clique 3; tri: degree 4.06, largest piece 100%, largest clique 3",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "d5d70df06e629311564f3047a65bde7d3feec555d31c203b23c0b12c396655bc": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 486 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "d6649df101e98f662e266e1a705d0e25499b9944917e6d5f792a47a0dae43d34": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 33 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   }
+  ],
+  "d8851acf8d4999c326198522d635cbe250a84b2cb1d7db06a13dbb8efdf85f9b": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "d8aa7ab44fa6ab34de5ddacf5b150937a7a4d0cfca454169e740abfb231ca4b2": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "d90669ae1857b4b1d173322d40b2874397c620bf4092ef2f73320255f8912746": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 37 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   },
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.98 from empty",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "da9716a9e7e36de4d0e8071950d0b1b1e70bd00c937e5dcf986dc6b5ba850baf": [
+   {
+    "kind": "hits the d32 cap, would settle at or above it",
+    "seen": "degree 33 once the cap is lifted (N=1024)",
+    "status": "explained: the real ending lies above the cap"
+   }
+  ],
+  "dae579fe73ad53adeaa17f0689ac3a92425cb127d6846770ef4144ec48972615": [
+   {
+    "kind": "ending comes late",
+    "seen": "from empty: web of degree 8.1 at 3,000 sweeps, pieces of degree 9.2 by 30,000 (N=1,024); from random: web of degree 8.0 at 3,000 sweeps, pieces of degree 9.4 by 30,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "dd7555a5c73c7fbe8aeae60ea4ac36943a0154300b49cef306f93fea6e1838dc": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.85 from fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "ded590276fe5d3245fc791e29e618bec3a9fbc37ffbddced698cb5700a01474e": [
+   {
+    "kind": "ending seen only in older runs",
+    "seen": "N=4,096: empty: degree 0.99, largest piece 0%, largest clique 2; fcc: degree 16.00, largest piece 100%, largest clique 5; random: degree 1.77, largest piece 33%, largest clique 3",
+    "status": "kept with its older runs"
+   }
+  ],
+  "e14c362f372e252a8472eb1997233410b63516d4dd956ffc3c264509cb3611e6": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "e20a66d9a1d6dd8c410b2d1461ca6afd7575a5a66a7636925078cdb0029efb98": [
+   {
+    "kind": "builds huge hubs",
+    "seen": "largest degree 431 at N=1,024 once the cap is lifted",
+    "status": "open: true end not reached"
+   }
+  ],
+  "e2d4599b8962fa687f837d7f731aaa31ba277b4650853c73d745fcee32a30245": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "e34b40717be9e1ea7f9d2ca349d5bb4f6ac85e1d38c01c9cb87c735dbd575eb1": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: empty: degree 8.64, largest piece 37%, largest clique 11; random: degree 8.00, largest piece 100%, largest clique 5",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "e7a28ea0455327929142a9672580f435de2f34e99a136240528367bd0f9621b4": [
+   {
+    "kind": "heated, yet keeps a lattice",
+    "seen": "a superheated crystal: the triangular lattice is untouched at the law's own heat and gone by 30,000 sweeps at 1.67 times that heat (N=1,024)",
+    "status": "explained for two of three: superheated crystals"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: cubic: degree 5.73, largest piece 100%, largest clique 3; empty: degree 5.74, largest piece 100%, largest clique 3; random: degree 5.73, largest piece 100%, largest clique 3; square: degree 5.74, largest piece 100%, largest clique 3; 4D: degree 5.74, largest piece 100%, largest clique 3; tri: degree 6.00, largest piece 100%, largest clique 3",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "eae807d10a6b3be2f528b1407402a8101bc2068b6c5c3bd711e9a9e6f3ff0244": [
+   {
+    "kind": "hits the d32 cap, then would thin out again",
+    "seen": "back to degree 25 and thinning after 60 sweeps once the cap is lifted (N=32,768)",
+    "status": "explained: the density cap stops the run too early"
+   }
+  ],
+  "edad20ee6fe44d32d98d5f0fcddf7fc206b1dc1546d18d03afb021822689f3d1": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 45 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "ede9128cce2f9e35ab20a4dab2d08f8484171194d2b631066adeecd8af66df6d": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "f270d87c4b46809feb073359df16e542941d50115ed05896bc8d5b9cfc7ea02f": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic, fcc",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "f324e3197717c3d9e34fc0f9b39f1535fd296ec64933d7f12afd48c6c9a4bee7": [
+   {
+    "kind": "odd dimension at 65,536",
+    "seen": "N=65,536: bcc: degree 17.89, largest piece 78%, largest clique 52, d 2.52; cubic: degree 15.39, largest piece 57%, largest clique 48, d 1.92; empty: degree 6.21, largest piece 0%, largest clique 28; fcc: degree 23.70, largest piece 84%, largest clique 69, d 3.40; random: degree 7.28, largest piece 1%, largest clique 23, d 1.53; square: degree 21.36, largest piece 86%, largest clique 79; 4D: degree 8.81, largest piece 1%, largest clique 29, d 1.43; tri: degree 29.06, largest piece 98%, largest clique 73, d 2.23",
+    "status": "open, except 05a2 (a mixture)"
+   },
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 17.89, largest piece 78%, largest clique 52, d 2.52; cubic: degree 15.39, largest piece 57%, largest clique 48, d 1.92; empty: degree 6.21, largest piece 0%, largest clique 28; fcc: degree 23.70, largest piece 84%, largest clique 69, d 3.40; random: degree 7.28, largest piece 1%, largest clique 23, d 1.53; square: degree 21.36, largest piece 86%, largest clique 79; 4D: degree 8.81, largest piece 1%, largest clique 29, d 1.43; tri: degree 29.06, largest piece 98%, largest clique 73, d 2.23",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "f4d2f36edab46e9e42e16f2ec823347c863686fe07d62a2039b3f25d34079f4a": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: random: degree 20.18, largest piece 100%, largest clique 21",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "f4e1c0a6e26bbb1db9368df6aaf472d7bedbcd8e40f92412d4e1a605301a4a52": [
+   {
+    "kind": "ending seen only in archived laws",
+    "seen": "no run by study 195; its older runs are kept",
+    "status": "kept with its older runs"
+   }
+  ],
+  "f5b0dd275db5ebd36a37299e05c645b5e5ff89f51e7d7fb7a5c7f4b6e44b8f3c": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 0.23, largest piece 0%, largest clique 3; cubic: degree 0.18, largest piece 0%, largest clique 2; empty: degree 0.00, largest piece 0%, largest clique 2; fcc: degree 1.80, largest piece 30%, largest clique 5; random: degree 0.00, largest piece 0%, largest clique 2; square: degree 0.00, largest piece 0%, largest clique 2; 4D: degree 1.60, largest piece 62%, largest clique 2",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "f6c44b5596c6f960e6f09eed4d2e9bdff5fbc08633101ff3c8ca5559effd9c92": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: bcc: degree 7.49, largest piece 100%, largest clique 6; cubic: degree 7.48, largest piece 100%, largest clique 6; fcc: degree 7.53, largest piece 100%, largest clique 6, d 3.38; random: degree 7.30, largest piece 100%, largest clique 6; square: degree 7.42, largest piece 100%, largest clique 6; 4D: degree 7.39, largest piece 100%, largest clique 6; tri: degree 7.57, largest piece 100%, largest clique 5, d 2.05",
+    "status": "described, not explained one by one"
+   }
+  ],
+  "f8aa00700ff5274c0e3581c404c6cc4d5b8638f64e9117f3a3951cd57513d90f": [
+   {
+    "kind": "ending comes late",
+    "seen": "from empty: web of degree 9.5 at 3,000 sweeps, pieces of degree 12.9 by 30,000 (N=1,024); from random: web of degree 9.4 at 3,000 sweeps, pieces of degree 12.2 by 30,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "f8c1e6e50afbc09b20258fa004a72c070da0ddc0fa88bf35b10c4ac0fc80eb28": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "fd4763d8704cb6d2436ca5586f67a8c40f0cda79d3194d743b0e51c7caa8c9ee": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "fd988b8dc9a63ddd55e53eee9304a6d815abae21e7d69f93dc425357d902e36e": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "fda16a0ef9a84b7b5d983395b2dc37263e870423d8de51d8d3dc39bb42923833": [
+   {
+    "kind": "hits the d32 cap, still climbing",
+    "seen": "degree 32 and climbing after 400 sweeps with the cap lifted",
+    "status": "open: still climbing when stopped"
+   }
+  ],
+  "fee5b5cc2350e42c8ff574987865e520c68064014d8e09d5d8b0da52767b1ac9": [
+   {
+    "kind": "never at rest",
+    "seen": "no jump within 30,000 sweeps at N=1,024",
+    "status": "checked: nothing hidden within 30,000 sweeps"
+   }
+  ],
+  "ff48402f68d4ea207fd25741284c130f533e6a7880be69441595c226e1bbe380": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.92 from bcc, fcc, random, tesseract",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "ff50cec93ae00c67fd9c42338d2b68115ba2fed1353e0c2598fd4157a1c3351d": [
+   {
+    "kind": "far from every other law",
+    "seen": "N=65,536: cubic: degree 2.00, largest piece 99%, largest clique 4, d 1.02; empty: degree 2.01, largest piece 99%, largest clique 5, d 1.01; fcc: degree 32.00, largest piece 100%, largest clique 9; random: degree 2.00, largest piece 99%, largest clique 4, d 1.01; square: degree 2.00, largest piece 100%, largest clique 5, d 1.02; 4D: degree 2.00, largest piece 99%, largest clique 5, d 1.01; tri: degree 6.71, largest piece 80%, largest clique 115, d 1.24",
+    "status": "described, not explained one by one"
+   },
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 1.00 from triangular",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ],
+  "ff5f2a29de5e8286b732ae1eeb1a67dc73a8f368c915459a60b816dbee6128d9": [
+   {
+    "kind": "ending comes late",
+    "seen": "from random: web of degree 13.8 at 3,000 sweeps, web of degree 7.1 by 30,000 (N=1,024)",
+    "status": "explained: the runs in the dex are too short, more so for larger graphs"
+   }
+  ],
+  "ffe86369dde55f897a274d5939b041cc630ec3e32fdd4c29c255b6610bb3e322": [
+   {
+    "kind": "one piece, but split into two kinds of region",
+    "seen": "neighbours' degrees correlate 0.96 from cubic",
+    "status": "likely cause: 46 of these 48 laws carry the neighbour-gradient term, against 160 of all 658 read at 65,536"
+   }
+  ]
+ },
+ "made": "2026-12-22"
+}
