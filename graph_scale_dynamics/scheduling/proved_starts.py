@@ -17,7 +17,7 @@ def first_length(spec: dict | None, law: dict, start: str, n: int, asked: int) -
 
 
 def problems(limits: dict) -> list[str]:
-    return [] if limits.get(KEY) in (None, True, False) else [f"limits.{KEY} is true or false"]
+    return [] if limits.get(KEY) is None or isinstance(limits[KEY], bool) else [f"limits.{KEY} is true or false"]
 
 
 __all__ = ["CONTRACT", "KEY", "RULE", "SHORTEST", "armed", "first_length", "problems"]

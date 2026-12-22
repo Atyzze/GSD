@@ -110,9 +110,10 @@ def _run(argv: list[str]) -> int:
     from graph_scale_dynamics.observability import course
     course_points = list((resume or {}).get("course") or [])
     start_graphs = course.starts_of(one_shot, n, seed)
+    simulate, last_look = run, lambda: course_points[-1] if course_points else None
 
     def keep_state(state: dict) -> None:
-        found = course.at_the_chunk(state, n, starts=start_graphs, before=course_points[-1] if course_points else None)
+        found = course.at_the_chunk(state, n, starts=start_graphs, before=last_look())
         if found is not None:
             course_points.append(found)
         state = dict(state, course=list(course_points))
@@ -127,20 +128,24 @@ def _run(argv: list[str]) -> int:
                 discard_resume_state(disk_copy_kept.pop())
 
     stop_file = str(stop_file_for(job_file))
-    from graph_scale_dynamics.scheduling import run_length_floor
-    floor_now = (run_length_floor.asker(run_length_floor.file_for(job_file))
-                 if run_length_floor.asked_from(one_shot) is not None else None)
+    from graph_scale_dynamics.scheduling import run_length_floor, told_ends
+    floor_file = run_length_floor.file_for(job_file)
+    floor_now = run_length_floor.asker(floor_file) if run_length_floor.asked_from(one_shot) is not None else None
+    if one_shot.get(told_ends.KEY) and (run_length_floor.read(floor_file) or {}).get("told") is not None:
+        watched = told_ends.Watched(run, floor_now, lambda: (run_length_floor.read(floor_file) or {}).get("told"), job["start"], n,
+                                    candidate_spec["dynamics"]["sweeps"], course_points, start_graphs)
+        simulate, floor_now, last_look = watched.simulate, watched.answer, watched.last
     try:
         envelope = run_one_shot(
             candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier,
             record_points=record_points, proposal_locality=proposal_locality,
-            engine_contract_version=ENGINE_VERSION, simulate=run,
+            engine_contract_version=ENGINE_VERSION, simulate=simulate,
             resume=resume, on_chunk=keep_state, stop_file=stop_file, floor_now=floor_now,
         )
     except StopRequested:
         return STOPPED_EXIT_CODE
     envelope["course"] = course.course_of(
-        course_points, course.at_the_end(envelope, starts=start_graphs, before=course_points[-1] if course_points else None),
+        course_points, course.at_the_end(envelope, starts=start_graphs, before=last_look()),
         starts=start_graphs, late=course.late_of(envelope, start_graphs))
     envelope["engine"] = {"name": engine_name, "implementation_fingerprint": engine_fingerprint}
     RUN_ENGINE.update(envelope["engine"])

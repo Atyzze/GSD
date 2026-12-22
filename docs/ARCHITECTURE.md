@@ -1793,12 +1793,19 @@ below, times the nodes, times the price of a move there, grown as other laws' gr
 in `resources/readings/price_of_a_move.json` until twenty have ended), and when its graph stops changing (`course.settled`, told only where a look
 at twice that length still agreed). Where it cannot: its first size, no smaller size certified, none timed.
 
-**The shadow of both** (`operations/told_ahead.py`, `gsd-told-ahead-1`; the paper's alone at 1128): every finished run is read once from its own row
+**The shadow of both** (`operations/told_ahead.py`, `gsd-told-ahead-2` from 1130; the paper's alone at 1128): every finished run is read once from its own row
 (`seed_chains.chains_json`), two minutes after it was committed, a bounded number a pass, and set beside what the paper says of its start and beside
 the forecast made from the runs that had ended when it began. The tallies, every wrong call and the prices learned are one flag, `told_ahead`; the
 page of the dex's work draws it, the law page prices sizes not run by it. `tools/told_ahead.py` replays a bundle by the same code.
 
-**Its use** (`scheduling/proved_starts.py`, `limits.proved_starts_run_short`): where a design asks, the job of a start that cannot move begins at the
+**A run may end as told** (1130, `scheduling/told_ends.py`, `gsd-told-ends-1`, `limits.runs_end_as_told`). At zero temperature, once a run is twice as long as its
+start took to stop changing at smaller sizes, its own looks over the last fourfold of its length agree (`run_forecast.may_end`) and its certificate
+passes. Where a design asks, `worker.keep_the_floor` writes the told length beside the floor while `told_ahead.trusted` holds (a thousand runs that
+went on, a hundred at the size, no wrong call at any), but for one job in ten; in the child `told_ends.Watched` looks at each chunk's graph before
+the loop asks its floor and answers for it: end, or go on, until the floor itself is reached. Every run that went on is counted by whether it
+could have ended (`told_ahead.of_the_end`). No design asks yet; 196's bar Q2 rules it out there.
+
+**The proof's use** (`scheduling/proved_starts.py`, `limits.proved_starts_run_short`): where a design asks, the job of a start that cannot move begins at the
 shortest length instead of its size's own. The loop already ends a run that took no move over two chunks in a row, so it ends at twice the
 shortest length, those moves are the check, and a run that moved after all goes on as any other: a wrong call costs nothing. No design asks yet.
 

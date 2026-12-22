@@ -15,6 +15,7 @@ LEAST, KEPT = 20, 101
 TOLD, FIRST, UNCERTIFIED, UNTIMED = ("told", "its first size", "no smaller size certified", "no smaller size timed")
 PASSES = 2
 AGREED = 2
+END_TIMES, END_OVER, WORTH = 2, 4, 0.75
 REASONS = {TOLD: "a smaller size of this start ended with a certificate and a time",
            FIRST: "nothing of this start has ended at a smaller size",
            UNCERTIFIED: "every run of this start at a smaller size ended without a certificate, so none says how long is enough: its time is told as if it took as long again",
@@ -85,6 +86,24 @@ def tell(runs: list[dict], n: int, prices: dict[str, list[float]], at_least: flo
                 settled=max(settled, default=None), from_n=last, basis=basis, seconds=typical * int(n) * a_move)
 
 
+def end_told(told: dict, spec: dict | None) -> float | None:
+    zero = bool(((spec or {}).get("dynamics") or {}).get("zero_temperature"))
+    return END_TIMES * float(told["settled"]) if zero and told.get("settled") else None
+
+
+def may_end(looks: list[dict], told: float | None, n: int) -> bool:
+    from graph_scale_dynamics.observability.course import agree
+    if told is None or not looks:
+        return False
+    now = int(looks[-1]["sweeps"])
+    return now >= told and int(looks[0]["sweeps"]) * END_OVER <= now and all(
+        agree(look, looks[-1], n) for look in looks if int(look["sweeps"]) * END_OVER >= now)
+
+
+def end_of(looks: list[dict], told: float | None, n: int) -> dict | None:
+    return next((looks[at] for at in range(len(looks)) if may_end(looks[:at + 1], told, n)), None)
+
+
 def learn(prices: dict[str, list[float]], runs: list[dict], run: dict) -> None:
     here, n = price(run), int(run["n"])
     below = [found for found in (price(each) for each in runs if int(each["n"]) * STEP == n and each.get("certified")) if found]
@@ -94,5 +113,5 @@ def learn(prices: dict[str, list[float]], runs: list[dict], run: dict) -> None:
     prices[key] = ((prices.get(key) or []) + [float(f"{here / statistics.median(below):.4g}")])[-KEPT:]
 
 
-__all__ = ["BEYOND", "CONTRACT", "DENSITIES", "EVERY_DENSITY", "FIRST", "HERE", "KEPT", "LEAST", "REASONS", "SAID", "STEP", "STUDY", "TABLE",
-           "TABLE_CONTRACT", "TOLD", "UNCERTIFIED", "UNTIMED", "at_rest", "density", "growth", "learn", "least", "price", "table", "tell"]
+__all__ = ["BEYOND", "CONTRACT", "DENSITIES", "END_OVER", "END_TIMES", "EVERY_DENSITY", "FIRST", "HERE", "KEPT", "LEAST", "REASONS", "SAID", "STEP", "STUDY", "TABLE",
+           "TABLE_CONTRACT", "TOLD", "UNCERTIFIED", "UNTIMED", "WORTH", "at_rest", "density", "end_of", "end_told", "growth", "learn", "least", "may_end", "price", "table", "tell"]
