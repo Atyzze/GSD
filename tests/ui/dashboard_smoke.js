@@ -1203,10 +1203,10 @@ check('switching to the campaign already shown is a no-op', () => {
 check('575: a card in The study now switches the campaign, and each panel that reads one names it', () => {
   const before = sandbox.GSD_SYSTEM.campaign;
   const rowsBefore = sandbox.GSD_SYSTEM.campaignRows;
-  sandbox.GSD_SYSTEM.campaignRows = [{ campaign_id: '1' }, { campaign_id: '2' }, { campaign_id: '3' },
+  sandbox.GSD_SYSTEM.campaignRows = [{ campaign_id: '1', design_kind: 'blind' }, { campaign_id: '2', focus_part: 'P', design_kind: 'focus' }, { campaign_id: '3' },
                                      { campaign_id: '4', status: 'archived' }];
   sandbox.GSD_SYSTEM.switchCampaign('1');
-  if (getElementById('ladderScope').textContent !== 'C1') {
+  if (getElementById('ladderScope').textContent !== 'the blind draw') {
     throw new Error(`the ladder does not name the campaign it reads: ${JSON.stringify(getElementById('ladderScope').textContent)}`);
   }
   const target = (id) => ({ closest: (selector) => (selector === '[data-campaign]' ? { dataset: { campaign: id } } : null) });
@@ -1215,12 +1215,12 @@ check('575: a card in The study now switches the campaign, and each panel that r
     throw new Error(`a click on campaign 2's card did not switch: still ${sandbox.GSD_SYSTEM.campaign}`);
   }
   if (sandbox.GSD_APP.campaign !== '2') throw new Error('app.js did not hear the switch');
-  for (const id of ['landScope', 'topScope', 'ladderScope', 'liveScope', 'reportScope', 'gateScope', 'workScope']) {
+  for (const id of ['landScope', 'topScope', 'ladderScope', 'reportScope', 'gateScope', 'workScope']) {
     const label = getElementById(id);
-    if (label.textContent !== 'C2') throw new Error(`${id} names ${JSON.stringify(label.textContent)}, not C2`);
+    if (label.textContent !== 'the push') throw new Error(`1134: ${id} names its campaign ${JSON.stringify(label.textContent)}, not by its work, the push`);
     if (!/campaign 2/.test(label.title)) throw new Error(`${id} does not say what it names: ${label.title}`);
   }
-  if (getElementById('explorerScopeOne').textContent !== 'campaign 2') {
+  if (getElementById('explorerScopeOne').textContent !== 'the push') {
     throw new Error(`the Explorer's one-campaign scope does not name it: ${getElementById('explorerScopeOne').textContent}`);
   }
   const others = String(getElementById('explorerScopeOthers').innerHTML);
@@ -1235,12 +1235,14 @@ check('575: a card in The study now switches the campaign, and each panel that r
   getElementById('studyNow').dispatch('click', { target: { closest: () => null } });
   if (sandbox.GSD_SYSTEM.campaign !== '2') throw new Error('a click between the cards switched the campaign');
   sandbox.GSD_SYSTEM.switchCampaign('1');
-  if (getElementById('ladderScope').textContent !== 'C1') throw new Error('switching back left the old name');
+  if (getElementById('ladderScope').textContent !== 'the blind draw') throw new Error('switching back left the old name');
   sandbox.GSD_SYSTEM.campaignRows = rowsBefore;
   if (before) sandbox.GSD_SYSTEM.switchCampaign(before);
 });
 
 check('575: the GRAPHS tile and the core-hours add up every campaign of the folder', () => {
+  const rowsHeld = sandbox.GSD_SYSTEM.campaignRows;
+  sandbox.GSD_SYSTEM.campaignRows = [{ campaign_id: '1', design_kind: 'blind' }, { campaign_id: '2', design_kind: 'seed' }, { campaign_id: '3', hand_fed: true }];
   const campaigns = [
     { campaign_id: '1', runtime_counts: { graph_jobs_created: 17496, completed_graph_realizations: 14809,
       graphs_finished_last_hour: 653, compute: { core_seconds: 52 * 3600 } } },
@@ -1261,11 +1263,12 @@ check('575: the GRAPHS tile and the core-hours add up every campaign of the fold
   if (getElementById('gsdGraphsDetail').textContent !== '656/h over the last hour') {
     throw new Error(`the rate is not every campaign's last hour: ${getElementById('gsdGraphsDetail').textContent}`);
   }
-  for (const line of ['C1: 17,496 simulations created, 14,809 finished, 653 in the last hour',
-                      'C4: 108 simulations created, 108 finished',
+  for (const line of ['the blind draw: 17,496 simulations created, 14,809 finished, 653 in the last hour',
+                      'the dex: 90 simulations', 'laws put in by hand: 75 simulations', 'campaign 4: 108 simulations created, 108 finished',
                       'the 4 campaigns of this folder']) {
     if (!graphs.title.includes(line)) throw new Error(`the tooltip does not say "${line}": ${graphs.title}`);
   }
+  sandbox.GSD_SYSTEM.campaignRows = rowsHeld;
   if (getElementById('gsdComputeDetail').textContent !== '54 core-h accumulated') {
     throw new Error(`the core-hours are not every campaign's: ${getElementById('gsdComputeDetail').textContent}`);
   }
@@ -1296,7 +1299,7 @@ check('729: the GRAPHS tile counts every campaign\u2019s simulations, each the g
     throw new Error(`the rate is not graphs grown an hour: ${getElementById('gsdGraphsDetail').textContent}`);
   }
   for (const line of ['1,040 simulations created in the 2 campaigns of this folder, 940 of them finished, 12 in the last hour',
-                      'C6: 40 simulations created, 40 finished']) {
+                      'campaign 6: 40 simulations created, 40 finished']) {
     if (!graphs.title.includes(line)) throw new Error(`the tooltip does not say "${line}": ${graphs.title}`);
   }
 });
@@ -2745,7 +2748,7 @@ check('an empty research panel says whether analysis is still running', () => {
     analysis_backlog: 40,
   });
   const html = getElementById('live').innerHTML;
-  if (!/analysis job\(s\) in flight/.test(html)) {
+  if (!/12 graphs being read, 40 waiting/.test(html)) {
     throw new Error(`an idle simulation pool with 12 analyses said: ${html}`);
   }
   if (!/12/.test(html)) throw new Error('the count of running analyses is not shown');
@@ -2759,8 +2762,8 @@ check('a genuinely idle fleet is not described as analysis finishing', () => {
     analysis_backlog: 0,
   });
   const html = getElementById('live').innerHTML;
-  if (/in flight/.test(html)) throw new Error('claimed analysis was running when none was');
-  if (!/capacity verdict/.test(html)) {
+  if (/being read/.test(html)) throw new Error('claimed analysis was running when none was');
+  if (!/no worker has work\. Where that is not expected, System says why/.test(html)) {
     throw new Error('an idle fleet must point at where the reason lives');
   }
 });
@@ -2796,8 +2799,7 @@ check('now researching shows only laws with something running', () => {
   if (/G-QUEUED/.test(html)) {
     throw new Error(`a law with only queued rungs is still listed: ${html}`);
   }
-  if (!/lease-icon graph/.test(html)) throw new Error(`the graph lease has no icon: ${html}`);
-  if (!/lease-icon probe/.test(html)) throw new Error(`the probe lease has no icon: ${html}`);
+  if (/lease-icon|\u25b8|\u25c9/.test(html) || !/lease-verb graph"[^>]*>evolving</.test(html) || !/lease-verb probe"[^>]*>probing</.test(html)) throw new Error(`1134: the word alone says what a worker does, with no mark in front: ${html}`);
   if (!/<code>N=256<\/code>/.test(html)) throw new Error(`the rung is not a column: ${html}`);
   if (!/lease-bar/.test(html)) throw new Error(`no progress bar drawn: ${html}`);
   if (!/class="lease-typical num"><span[^>]*>1m40\.0s</.test(html)) {
@@ -2864,30 +2866,21 @@ check('a row is one element for as long as its lease lives, and a single missing
   if (!/leaving/.test(first.className)) throw new Error(`two missing frames did not end the row: ${first.className}`);
 });
 
-check('switching campaign draws the new rows without arriving and drops the old ones without leaving', () => {
-  const a = 'm'.padEnd(64, '1'), b = 'n'.padEnd(64, '2');
-  const frame = (id) => ({
-    active: [{ candidate_id: id, ensemble_code: 'G-SW', state: 'BASE_BLOCK_RUNNING', law: '+1*edge_count', terms: [],
-               rungs: [], probing: [], running: [{ n: 256, seed: 0, lane: 'base', since_s: 5 }], queued: [],
-               ladder: [{ n: 256, standing: 'running' }], largest_n: 256 }],
-    campaigns: [], runtime_counts: {}, compute_utilization: { simulation_busy: 1, analysis_busy: 0, total_slots: 32 } });
-  const before = sandbox.GSD_APP.campaign;
-  sandbox.GSD_APP.renderHome(frame(a));
-  sandbox.GSD_APP.renderHome(frame(a));
+check('1134: the workers\u2019 box is no campaign\u2019s: another campaign chosen leaves its rows as they are, and one law run by two campaigns is two rows', () => {
+  const law = 'm'.padEnd(64, '1');
+  const row = (campaign_id, n) => ({ campaign_id, candidate_id: law, state: 'BASE_BLOCK_RUNNING', terms: [], rungs: [], probing: [], filming: [], running: [{ n, start: 'square', seed: 0, lane: 'base', since_s: 5 }] });
+  const frame = { active: [row('4', 256), row('1', 1024)], campaigns: [], runtime_counts: {}, compute_utilization: { simulation_busy: 2, analysis_busy: 0, total_slots: 32 } };
+  const before = sandbox.GSD_APP.campaign, shown = () => getElementById('live').innerHTML;
+  sandbox.GSD_APP.renderHome(frame);
+  const first = liveLaw(law);
+  if ((shown().match(/data-law="m1/g) || []).length !== 2 || !/campaign=4/.test(shown()) || !/campaign=1/.test(shown())) throw new Error(`a law two campaigns run is not two rows, each with its own page: ${shown()}`);
   sandbox.GSD_APP.campaign = 'switch-test';
-  sandbox.GSD_APP.homeLoading = { campaign: 'switch-test', overview: false };
-  sandbox.GSD_APP.renderLive(frame(a));
-  if (liveLaw(a) && /leaving/.test(liveLaw(a).className)) throw new Error('the old row started leaving on the click');
-  sandbox.GSD_APP.homeLoading = { campaign: 'switch-test', overview: true };
-  sandbox.GSD_APP.renderLive(frame(b));
-  if (liveLaw(a)) throw new Error('the old campaign\'s row stayed, to fold away');
-  const row = liveLaw(b);
-  if (!row) throw new Error('the new campaign\'s row is missing');
-  if (/entering/.test(row.className) || /entering/.test(liveLeases(b).children[0].className)) {
-    throw new Error(`the new campaign's row arrived with motion: ${row.className}`);
-  }
-  sandbox.GSD_APP.homeLoading = null;
+  sandbox.GSD_APP.renderLive(Object.assign({}, frame));
+  if (liveLaw(law) !== first || (shown().match(/data-law="m1/g) || []).length !== 2) throw new Error('choosing a campaign moved the workers\u2019 rows');
   sandbox.GSD_APP.campaign = before;
+  const shell = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8').split('id="gsdHome"')[1].split('</main>')[0];
+  if (!/^[^<]*<section class="panel" id="liveBox"><h2[^>]*>Workers </.test(shell.slice(shell.indexOf('>') + 1)) || /liveScope|Now researching/.test(shell)) throw new Error('Home does not open on the workers');
+  if (!/is-loading>:not\(#homeLoadingNote,#liveBox\)/.test(fs.readFileSync(path.join(uiDir, 'system.css'), 'utf8'))) throw new Error('the workers are dimmed while another campaign\u2019s landscape loads');
 });
 
 check('a law whose last lease ends folds its whole row, not only the lease', () => {
@@ -2939,16 +2932,6 @@ check('a row that is folding away does not keep its size from the row still runn
   if (!/N=16384/.test(rung(evolving))) throw new Error('the folding row no longer says its size');
 });
 
-check('a rung waiting for a probe slot is not a row: waiting is a queue, not research', () => {
-  const id = 'w'.padEnd(64, '0');
-  sandbox.GSD_APP.renderHome({
-    active: [{ candidate_id: id, ensemble_code: 'G-WAIT', state: 'PARKED', law: '+1*edge_count', terms: [],
-               rungs: [{ n: 16384, elapsed_s: 90 }], running: [], queued: [],
-               probing: [{ n: 65536, lane: 'extension', state: 'waiting', seeds: 3, since_s: 130 }],
-               ladder: [{ n: 65536, standing: 'analyzing' }], largest_n: 65536 }],
-    campaigns: [], runtime_counts: {}, compute_utilization: { simulation_busy: 0, analysis_busy: 8, total_slots: 32 } });
-  if (liveLaw(id)) throw new Error(`a law with only queued probes has a row: ${serialize(liveLaw(id))}`);
-});
 
 check('the score column reads every scored law, not only the top hundred', () => {
   const id = 's'.padEnd(64, '0');
@@ -3181,7 +3164,7 @@ check('held laws are counted beside the stranded ones, and holds alone are not a
   if (!/1 STRANDED/.test(html) || !/203 held/.test(html)) throw new Error(`the counts are not both shown: ${html}`);
 });
 
-check('a paused fleet empties NOW RESEARCHING at once, pointer or no pointer', () => {
+check('a paused fleet empties the workers\u2019 box at once, pointer or no pointer', () => {
   const root = getElementById('live');
   sandbox.GSD_APP.renderLive({ paused: false, active: [{ candidate_id: 'a'.repeat(64), ensemble_code: 'G-1',
     rungs: [], running: [{ n: 4096, seed: 0, sealed: false, owner: 'executor-1', stage: 'rung_n4096',
@@ -3193,26 +3176,15 @@ check('a paused fleet empties NOW RESEARCHING at once, pointer or no pointer', (
   delete root.dataset.hovering;
 });
 
-check('1119: each film being made is its own group in NOW RESEARCHING, with a bar and its time left, and the newest films after it', () => {
-  const root = getElementById('live');
-  const law = 'f'.repeat(64);
-  sandbox.GSD_APP.renderLive({ paused: false, active: [], compute_utilization: {}, films: { contract: 'gsd-films-3', left_seconds: 815,
-    history: [{ build: 1122, n: 1024, films: 3, seconds: 41, seconds_total: 125, replay_seconds: 2, layout_seconds: 24, frames_seconds: 15, bytes: 3260000, bytes_total: 9800000, frames: 1282 }],
-    making: [{ attempt: 'film-ffff-square-n4096-s3', status: 'running', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'square', n: 4096, seed: 3,
-      left: { phase: 'layout', done: 40, of: 150, share: 0.6, left_seconds: 754, said: 'layout: 40 of 150, about 554 s of it left' } },
-    { attempt: 'film-ffff-given-n1024-s2', status: 'submitted', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'given', n: 1024, seed: 2, left: null,
-      waits: { starts_in_seconds: 754, left_seconds: 815, said: 'waits for a free slot' }, expected: { total: 61, bytes: 3300000, timed_by: { build: 1122, films: 3 } } }],
-    newest: [{ attempt: 'film-ffff-empty-n1024-s1', status: 'done', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'empty', n: 1024, seed: 1,
-      finished_utc: '2026-12-20T22:00:00Z' }] } });
+check('1134: a film is a worker\u2019s row like any other, with its bar and its time left, and no list of films stands above the rows', () => {
+  const root = getElementById('live'), law = 'f'.repeat(64);
+  const film = { attempt: 'film-ffff-square-n4096-s3', start: 'square', n: 4096, seed: 3, started_utc: '2026-12-22T10:00:00Z', since_s: 1131, expected: { total: 1885 },
+    left: { phase: 'layout', done: 40, of: 150, share: 0.6, left_seconds: 754, said: 'layout: 40 of 150' } };
+  sandbox.GSD_APP.renderLive({ paused: false, compute_utilization: {}, active: [{ campaign_id: '4', candidate_id: law, terms: [], rungs: [], running: [], probing: [{ n: null, start: null, seed: null, joins: true, since_s: 1 }], filming: [film] }] });
   const html = root.innerHTML;
-  const films = (html.match(/class="live-film"/g) || []).length;
-  if (films !== 2 || !/live-group-film/.test(html)) throw new Error(`each film being made is not its own group: ${html}`);
-  if (!/width:60%/.test(html) || !/12:34 left|12m 34s left|left<\/span>/.test(html) || !/layout: 40 of 150/.test(html)) throw new Error(`a film being made has no bar or no time left: ${html}`);
-  if (!/ready in 13m35.0s/.test(html) || !/queued: waits for a free slot/.test(html) || !/2 films, all ready in about 13m35.0s/.test(html) || !/what a film takes here: N=1,024 41.0s, 3.3 MB/.test(html) || !/from random · N=1,024/.test(html)) throw new Error(`a queued film is not said as queued, by its start's name: ${html}`);
-  if (!/the newest films: .*C7 ffff~ffffffff~ffff from empty N=1,024/.test(html)) throw new Error(`the newest films are not listed: ${html}`);
-  if (!/nothing is running|no chain and no probe/.test(html)) throw new Error('with no seed running the empty line still stands beside the films');
-  sandbox.GSD_APP.renderLive({ paused: false, active: [], compute_utilization: {}, films: { making: [], newest: [] } });
-  if (/live-film/.test(root.innerHTML.replace(/live-films/g, ''))) throw new Error('a film that ended is still drawn as being made');
+  for (const want of [/data-lease="4:f+:film:4096:square:3"/, /lease-verb film"[^>]*>filming</, /<code>N=4096<\/code>/, /<b class=lease-start>square<\/b> 3/, /lease-bar live"><span style="width:60%"/, /31m25\.0s/, /12m34\.0s left/, />summing up</]) if (!want.test(html)) throw new Error(`1134: a film's row lacks ${want}: ${html}`);
+  if (/what a film takes|newest films|live-film/.test(html)) throw new Error(`1134: films are still a section of their own: ${html}`);
+  sandbox.GSD_APP.renderLive({ paused: false, compute_utilization: {}, active: [] });
 });
 
 check('laws the controller has not decided for ten minutes are a warning above the stranded box', () => {
@@ -3578,7 +3550,7 @@ check('a searched code finds its one law: C1-G917, G-917 and G917 alike', () => 
   ];
   const query = getElementById('explorerQ');
   const shownCodes = () => namesShown(getElementById('explorerBody').innerHTML, sandbox.GSD_APP.explorerRows).map(codeOfRow);
-  for (const q of ['C1-G917', 'G-917', 'g917', 'a000~', 'C? a000~00000000~0000']) {
+  for (const q of ['C1-G917', 'G-917', 'g917', 'a000~', 'C0 a000~00000000~0000']) {
     query.value = q;
     sandbox.GSD_APP.drawExplorer();
     const codes = shownCodes();
@@ -3593,7 +3565,7 @@ check('a searched code finds its one law: C1-G917, G-917 and G917 alike', () => 
   }
   query.value = 'C2';
   sandbox.GSD_APP.drawExplorer();
-  if (!/C2 holds the laws of campaign 2/.test(String(getElementById('explorerFilterSummary').textContent || ''))) {
+  if (!/its laws are of campaign 2/.test(String(getElementById('explorerFilterSummary').textContent || ''))) {
     throw new Error('a campaign code of another campaign does not say whose laws they are');
   }
   query.value = 'C2-G917';
@@ -3801,7 +3773,7 @@ check('954: NOW RESEARCHING puts the law running longest first and the one runni
   const bar = liveLeases(id('r')).children[0].children[4].innerHTML;
   const css = fs.readFileSync(path.join(uiDir, 'system.css'), 'utf8');
   if (!/class="lease-bar (live|overdue)"/.test(bar) || !/\.lease-bar > span \{ background: var\(--evolve\); \}/.test(css)
-      || !/\.lease-icon\.graph, \.lease-verb\.graph \{ color: var\(--evolve\); \}/.test(css)) {
+      || !/\.lease-verb\.graph \{ color: var\(--evolve\); \}/.test(css)) {
     throw new Error(`954: an evolving lease's bar is not drawn in the colour of the word evolving: ${bar}`);
   }
   sandbox.GSD_APP.renderLive({ paused: false, compute_utilization: {}, active: [] });
@@ -4294,7 +4266,7 @@ check('the Map page shows the law in focus, its rings, seeds, depth, regions, qu
   const html = (id) => getElementById(id).innerHTML;
   for (const [id, wants] of [
     ['mapControls', ['in focus: S174C1G6940, halving its boundaries', 'the N-push on S174C1G100', 'study <b>174</b>', 'the fleet\u2019s order within its mode: 1 the zone of the law in focus',
-                     'zone worker, neighbours (C12): running 2, queued 9, 40 done, deepest N=1,024', 'the N-push (C14): running 1',
+                     'zone worker, neighbours: running 2, queued 9, 40 done, deepest N=1,024', 'the N-push: running 1',
                      'value="1e-9:4, 0.001:4, 0.1:8, 0.2:8"']],
     ['mapFocusList', [nm('ef'.repeat(32)), 'grown ring', 'N=64', nm('34'.repeat(32)), 'placed by hand', 'data-map-move=up', 'the suggested order',
                       nm('56'.repeat(32)) + '</a>', 'from study 174, 38 there', "38 <span class=muted", "in study 174's bundle", 'candidate=' + '56'.repeat(32) + '&amp;campaign=15']],
@@ -4508,9 +4480,9 @@ check('a running law says whether the blind draw or the focus drew it (15:18)', 
                 { campaign_id: '15', design_kind: 'seed', group: 'N' }, { campaign_id: '11', name: 'campaign-standing-controls' },
                 { campaign_id: '16', design_kind: 'focus', group: 'N', focus_part: 'E' }, { campaign_id: '17', design_kind: 'focus', group: 'D', focus_part: 'P' }];
   const got = ['3', '12', '13', '14', '15', '16', '17', '11', '99'].map((cid) => app.lawGroupOf(rows, cid)[1]).join(',');
-  if (got !== 'blind,zone,zone seeds,depth,seeded,zone edges,pushed,hand fed,other') throw new Error(`the groups read ${got}`);
+  if (got !== 'blind,zone,zone seeds,depth,dex,zone edges,pushed,hand fed,other') throw new Error(`the groups read ${got}`);
   app.paintLiveMode({ mode: 'push', why: 'S178-C15-G2302 is first on the push list' });
-  if (!getElementById('liveMode').innerHTML.includes('<b>the N-push</b>')) throw new Error('Now researching does not say the mode (893)');
+  if (!getElementById('liveMode').innerHTML.includes('<b>the N-push</b>')) throw new Error('the workers\u2019 box does not say the mode (893)');
   app.paintLiveGroups({ A: 6, N: 3, P: 1 });
   const said = getElementById('liveGroups').innerHTML;
   if (!/blind<\/span> 6/.test(said) || !/zone<\/span> 3/.test(said) || !/pushed<\/span> 1/.test(said)) throw new Error(`the heading counts ${said}`);
@@ -4765,7 +4737,7 @@ check('the Map page lists a dex read in as it is verified, then the first zone a
   map.render(page(verifying));
   let seedHtml = dexCheckHtml();
   for (const want of ['verifying the dex first', '3 of 193 laws read again', 'no law is taken into focus before every law has read',
-                      '1 confirmed', '1 denied', '1 unmatched', 'the dex campaign C15',
+                      '1 confirmed', '1 denied', '1 unmatched',
                       'S177-C12-G565', '8 of another length', '1 differ', 'candidate=' + 'cc'.repeat(32) + '&amp;campaign=15']) {
     if (!seedHtml.includes(want)) throw new Error(`the dex check lacks "${want}": ${seedHtml.slice(0, 400)}`);
   }
@@ -5288,7 +5260,7 @@ check('the Map page shows the zone’s search: each line stepped out and halved,
   map.render(page);
   const searched = getElementById('mapCurrent').innerHTML;
   for (const want of ['the centre of zone <b>P1</b>', 'why zone P1', 'P1, the lattice law of known answer, before any other law read in',
-                      'read where its steps are (C16)', "<b>searched again</b> from study 178's Z1: its 3 recorded edges read first"]) {
+                      'read where its steps are', "<b>searched again</b> from study 178's Z1: its 3 recorded edges read first"]) {
     if (!searched.includes(want)) throw new Error(`904: a law mapped by its search lacks "${want}": ${searched.slice(0, 1500)}`);
   }
   if (/map-rings|its zone reaches|sensitive to/.test(searched)) throw new Error(`904: a law mapped by its search draws the ring method's table: ${searched.slice(0, 900)}`);

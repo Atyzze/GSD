@@ -252,9 +252,8 @@ def scores_reading(scheme: str, found: dict, readings: Readings) -> dict:
         below = readings.of(scheme, entry, 1024)
         held = dict(top["conditions"], below=None if not below else {"n": 1024, "states": {
             start: cell["state"] for start, cell in below["conditions"]["starts"].items()}})
-        both = S.both_scores({"recorded": found["recorded"].get(law), "conditions": held})
-        rows.append({"code": entry.get("code") or law[:12], "frozen": both["frozen"]["score"],
-                     "makes": both["makes"]["score"], "parts": both["makes"]["parts"],
+        frozen, makes = (S.of("scorer", name)({"recorded": found["recorded"].get(law), "conditions": held}) for name in ("frozen", "makes"))
+        rows.append({"code": entry.get("code") or law[:12], "frozen": frozen["score"], "makes": makes["score"], "parts": makes["parts"],
                      "role": C.role(top["conditions"])})
     by_role: dict[str, list] = defaultdict(list)
     for row in rows:

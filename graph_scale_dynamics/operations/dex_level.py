@@ -45,6 +45,11 @@ def waits(repo, campaign_id, n) -> bool:
     return level is not None and int(n) > level
 
 
+def waits_said(repo, campaign_id, decisions) -> str | None:
+    n = (decisions[-1] or {}).get("next_n") if decisions else None
+    return f"waits for a press on the Dex page: the dex is checked to N={of(repo, campaign_id):,}" if waits(repo, campaign_id, n) else None
+
+
 def _marks(values) -> str:
     return ",".join("?" for _ in values)
 
@@ -157,4 +162,4 @@ def press(repo, n) -> dict:
     return {"n": n, "before": before, "laws": len(go_on), "let_go": let_go(repo, campaign, n)}
 
 
-__all__ = ["CONTRACT", "FIRST", "FLAG", "LET_GO", "SAID", "keep", "kept", "let_go", "of", "press", "reopen", "sizes_of", "spec_of", "waiting", "waits"]
+__all__ = ["CONTRACT", "FIRST", "FLAG", "LET_GO", "SAID", "keep", "kept", "let_go", "of", "press", "reopen", "sizes_of", "spec_of", "waiting", "waits", "waits_said"]

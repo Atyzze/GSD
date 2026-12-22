@@ -242,25 +242,6 @@ class RecordStore:
                 out[str(row["job_id"])] = max(float(seconds), out.get(str(row["job_id"]), 0.0))
         return out
 
-    def dashboard_rung_job_states(self, campaign_id: str,
-                                  candidate_ids: list[str]) -> dict[str, list[dict]]:
-        if not candidate_ids:
-            return {}
-        placeholders = ",".join("?" for _ in candidate_ids)
-        rows = self.conn.execute(
-            f"SELECT candidate_id,n,status,error,updated_utc FROM jobs "
-            f"WHERE campaign_id=? AND kind='simulate' "
-            f"AND candidate_id IN ({placeholders})",
-            (campaign_id, *candidate_ids),
-        ).fetchall()
-        out: dict[str, list[dict]] = {}
-        for row in rows:
-            out.setdefault(str(row["candidate_id"]), []).append(
-                {"n": int(row["n"]), "status": str(row["status"] or ""),
-                 "error": row["error"],
-                 "updated_utc": row["updated_utc"]})
-        return out
-
     def dashboard_live_candidate_timing(self, campaign_id: str, candidate_ids: list[str]) -> dict:
         ids = [str(candidate_id) for candidate_id in candidate_ids if candidate_id]
         if not ids:

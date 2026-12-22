@@ -3,25 +3,6 @@ from __future__ import annotations
 import json
 
 
-def live_work_candidate_ids(repo, campaign_id: str, *, queued_limit: int = 96) -> list[str]:
-    ordered: list[str] = []
-    seen: set = set()
-
-    def take(sql: str) -> None:
-        for row in repo.conn.execute(sql, (str(campaign_id),)).fetchall():
-            candidate = row["candidate_id"]
-            if candidate and candidate not in seen:
-                seen.add(candidate)
-                ordered.append(candidate)
-
-    take("SELECT DISTINCT candidate_id FROM jobs WHERE campaign_id=? AND status='leased'")
-    take("SELECT DISTINCT candidate_id FROM analysis_queue WHERE campaign_id=? "
-         "AND status='leased'")
-    take("SELECT DISTINCT candidate_id FROM jobs WHERE campaign_id=? AND status='queued' "
-         f"LIMIT {int(queued_limit)}")
-    return ordered
-
-
 def starts_per_law(spec: dict | None) -> int:
     from graph_scale_dynamics.domain.campaign import starts_of
     return len(starts_of(spec))

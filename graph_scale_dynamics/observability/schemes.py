@@ -477,10 +477,6 @@ def scored(name: str | None, law: dict) -> dict:
     return of("scorer", scheme(name)["scorer"])(law)
 
 
-def both_scores(law: dict) -> dict:
-    return {"frozen": score_frozen(law), "makes": score_makes(law)}
-
-
 @part("forecaster", "persist", "a start's state at the next size is its state at the largest size read")
 def forecast_persist(by_n: dict[int, dict], name: str, target: int, reader: str = "quarter", **_given) -> str | None:
     sizes = sorted(n for n in by_n if n < int(target) and name in (by_n[n].get("conditions") or {}))
@@ -563,6 +559,6 @@ def by_size(name: str | None, chains: dict | None, *, wanted: float | None = Non
 
 
 __all__ = ["ALIKE", "CONTRACT", "DEFAULT", "KINDS", "MAKES_OF", "OTHER", "QUANTITIES", "SCHEMES", "SHAPES",
-           "SHAPE_WORDS", "apart", "both_scores", "by_size", "catalogue", "class_name", "class_of", "conditions",
+           "SHAPE_WORDS", "apart", "by_size", "catalogue", "class_name", "class_of", "conditions",
            "described", "enriched", "forecast", "here", "keep", "reading_of", "steadied", "FLAG", "in_force", "judged", "late_starts", "margin_of", "names", "needs_numbers",
            "numbers_of", "numbers_of_side", "of", "part", "said", "scheme", "scored", "shapes", "told_from", "zoned"]

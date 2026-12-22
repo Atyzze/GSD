@@ -691,7 +691,7 @@ the zone's workers now; the next, who runs now against the zone's share. In the 
 kind so far against the law's; Working now lists every running simulation with its clock, its bar amber past the
 typical time of one seed at its size. A neighbour is read only at 16,384, so the "read" column jumps late: the
 "between sizes" and "alike so far" columns are the progress before it. **The fleet is in one of three modes**
-(893), named on Home beside Now researching and on the Top page: the N-push while the Top page's push list holds a
+(893), named on Home beside Workers and on the Top page: the N-push while the Top page's push list holds a
 law, else the zone search while a zone is in hand (a dex being checked, a law in focus, a zone chosen), else the
 blind ladder with its gates. Since 998 the mode leads and does not bar: the blind ladder runs on every worker the push
 and the zone leave free, and its newest run gives its slot, its seed saved, to a run of the zone that waits with no
@@ -921,7 +921,7 @@ Home is the blind map (1006): in the study's view the landscape, its counts, the
 candidates are the blind campaigns' alone, and a law the dex has classed is out of the Top 100. A campaign chosen on
 the Campaigns page shows that campaign alone. Home has no filter panel and no table per start since 1008 (the
 operator's word of 2026-12-08); the landscape and the Top 100 share their row whole. **The fleet's last hour**, across
-the page under Now researching, says who held the fleet, part by part side by side, what gave its slot up, and any
+the page under Workers, says who held the fleet, part by part side by side, what gave its slot up, and any
 minute with a run queued and none running. Each start of a bundle's blind draw, size by size, is read by
 `python3 tools/start_table.py <bundle> --measure all`.
 

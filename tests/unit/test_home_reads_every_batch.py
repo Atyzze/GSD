@@ -62,18 +62,17 @@ def test_the_merged_ladder_steps_by_the_design_s_budgets_the_controls_kept_apart
     assert alone[0]["work_budget"] == 96 * 10 ** 12, "a size only the controls run shows theirs"
 
 
-def test_the_overviews_join_the_live_work_and_keep_the_fleet_s_own():
-    a = {"campaign_id": "1", "status": "active", "active": [{"candidate_id": "x"}], "proposed": [],
+def test_the_overviews_join_the_counts_and_keep_the_fleet_s_own():
+    a = {"campaign_id": "1", "status": "active", "active": [{"candidate_id": "x", "campaign_id": "2"}], "dashboard_response": {"built_at": 10.0},
          "rung_distribution": [], "analysis_backlog": 3, "runtime_counts": {"graph_jobs_created": 5},
          "analysis_queue": {"queued": 2}, "services": {"api": "fleet"}}
-    b = dict(a, campaign_id="2", active=[{"candidate_id": "y"}], analysis_backlog=4,
+    b = dict(a, campaign_id="2", active=[{"candidate_id": "y", "campaign_id": "2"}], analysis_backlog=4, dashboard_response={"built_at": 11.0},
              runtime_counts={"graph_jobs_created": 7}, analysis_queue={"queued": 1})
     merged = S.merge_overviews([a, b])
     assert merged["campaign_id"] == S.STUDY and merged["batches"] == ["1", "2"]
-    assert [row["candidate_id"] for row in merged["active"]] == ["x", "y"]
-    assert [row["campaign_id"] for row in merged["active"]] == ["1", "2"]
-    assert S.merge_overviews([dict(a, active=[{"candidate_id": "z", "campaign_id": "9"}])])["active"][0][
-        "campaign_id"] == "9", "a row that names its own campaign keeps it"
+    assert [row["candidate_id"] for row in merged["active"]] == ["y"], "every batch's overview lists all the workers do: the one read last is shown"
+    assert S.busy(dict(b, rung_distribution=[], runtime_counts={})) and not S.busy(dict(a, rung_distribution=[], runtime_counts={})), (
+        "a batch is busy where its own laws are at work, not where the fleet is")
     assert merged["analysis_backlog"] == 7 and merged["runtime_counts"] == {"graph_jobs_created": 12}
     assert merged["analysis_queue"] == {"queued": 3} and merged["services"] == {"api": "fleet"}
 

@@ -47,7 +47,7 @@ function placeStrip(starts,shapes){
   const box=el('span',{class:'dex-conds'});
   (starts||[]).forEach(([name,state,did,reads,dAt,flags])=>{
     const shape=(shapes||{})[name];
-    const cell=el('i',{class:'dex-cond dex-cond-'+String(state).replace(/\s+/g,'-'),title:`${name==='given'?'random':name} start: ${state} (${did}, reads ${reads}${dAt==null?'':' at '+dAt})${(flags||[]).length?'; '+flags.join(', '):''}${shape?'; its curvature: '+shape:''}`},PLACE_LETTER[state]||'?');
+    const cell=el('i',{class:'dex-cond dex-cond-'+String(state).replace(/\s+/g,'-'),title:`${name==='given'?'random':name} start: ${window.GSD_SYSTEM.endWord(state)} (${window.GSD_SYSTEM.endWord(did)}, reads ${reads}${dAt==null?'':' at '+dAt})${(flags||[]).length?'; '+flags.join(', '):''}${shape?'; its curvature: '+shape:''}`},PLACE_LETTER[state]||'?');
     if(PLACE_LIT[state]) cell.style.background=PLACE_START_COLOR[name]||'#8b949e';
     box.append(cell); });
   return box;
@@ -174,8 +174,6 @@ function filmOffer(p,start,n){ return (((p||{}).films||{}).offers||[]).find(o=>o
 function filmWords(f){ const l=f.left||{}, w=f.waits||{};
   return f.status==='running'?`being made: ${l.said||'starting'}${l.left_seconds!=null?`, about ${placeTime(l.left_seconds)} left`:''}`
     :f.status==='submitted'?`queued: ${w.said||'waits for a slot'}${w.left_seconds!=null?`, ready in about ${placeTime(w.left_seconds)}`:''}`:f.status==='done'?'made':f.status==='refused'?'refused':String(f.status||''); }
-function filmMade(f){ const s=f.seconds||{}, mb=(+((f.film||{}).bytes)||0)/1e6;
-  return [`${placeNumber(f.frames)} frames`,mb?`${mb.toFixed(1)} MB`:null,`made in ${placeTime(f.wall_seconds)}`].filter(Boolean).join(', ')+(s.frames!=null?` (${placeTime(s.replay)} run again, ${placeTime(s.layout)} laid out, ${placeTime(s.frames)} drawn)`:''); }
 let FILM_PLAYING=null;
 function filmPlayerClose(){ const held=FILM_PLAYING; FILM_PLAYING=null; if(!held) return; if(held.url) URL.revokeObjectURL(held.url); held.box.remove(); }
 function filmPlayerDrag(box,head){ head.onpointerdown=e=>{ if(e.target.closest&&e.target.closest('button')) return; const r=box.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top;
@@ -195,26 +193,18 @@ async function filmPlay(attempt,title){ filmPlayerClose();
 function filmPlayButton(attempt,title,words){ const b=el('button',{type:'button',class:'film-play','data-film-play':attempt,title:'plays in a window on this page, which stays open while the page updates'},`\u25b6 ${words}`);
   b.onclick=()=>filmPlay(attempt,title); return b; }
 function filmUrl(f,part){ return apiPath(`/api/focus/film?attempt=${encodeURIComponent(f.attempt)}&part=${part}`); }
-function filmsBlock(p){ const fs=((p.films||{}).films)||[]; if(!fs.length) return null;
-  const rows=fs.map(f=>{ const l=f.left||{}, live=f.status==='running', share=live?Math.max(0.02,Math.min(1,+l.share||0)):0;
+function filmsBlock(p){ const all=((p.films||{}).films)||[], twin=(a,b)=>a.start===b.start&&+a.n===+b.n&&+a.seed===+b.seed;
+  const fs=all.filter(f=>f.status==='submitted'||f.status==='running'||(f.error&&f.status!=='done'&&!all.some(o=>o!==f&&o.status!=='refused'&&twin(o,f)))); if(!fs.length) return null;
+  const rows=fs.map(f=>{ const l=f.left||{}, share=f.status==='running'?Math.max(0.02,Math.min(1,+l.share||0)):0;
     const box=el('div',{class:'film','data-key':`film-${f.attempt}`,'data-film':f.attempt},
-      el('div',{class:'film-head'},el('b',{},f.name||'film'),` from ${sizeName(f.start)} · N = ${placeNumber(f.n)} · seed ${f.seed} · `,
-        el('span',{class:`film-state film-${f.status}`},filmWords(f))));
-    if(live) box.append(el('div',{class:'film-bar',title:l.said||'starting'},el('div',{class:'film-bar-fill',style:`width:${(100*share).toFixed(1)}%`})));
-    if(f.status==='done'){ const file=(f.film&&f.film.file)||`${f.attempt}.mp4`, kept=f.film&&f.film.video;
-      box.append(el('div',{class:'film-files'},filmPlayButton(f.attempt,`${f.name||'film'} from ${sizeName(f.start)}, N=${placeNumber(f.n)}, seed ${f.seed}`,'play here'),' \u00b7 ',
-          el('a',{class:'film-get-link','data-film-get':f.attempt,href:filmUrl(f,'film'),download:file},'\u2913 download the film'),' \u00b7 ',
-          el('a',{href:filmUrl(f,'json'),download:file.replace(/\.mp4$/,'.json')},'its stages'),
-          ` \u00b7 ${placeNumber(f.stages)} stages${f.carried_on?`, carried on past the run’s end from sweep ${placeNumber(f.carried_on.from)} to ${placeNumber(f.carried_on.to)} (${CARRIED_SAID[f.carried_on.ended]||f.carried_on.ended})`:''}, ${filmMade(f)} \u00b7 `,
-          el('span',{class:kept?'film-kept':'film-kept muted',title:kept?'the film as a file in this folder, named for the law, its size, its start and its seed':((f.film&&f.film.video_error)||'kept in the blob store; a slot puts it in video/ when it next starts')},kept?`kept as ${kept}`:'not in video/ yet'))); }
-    if(f.error) box.append(el('div',{class:'muted'},f.error));
+      el('div',{class:'film-head'},el('b',{},'film '),`from ${sizeName(f.start)}, N=${placeNumber(f.n)}, seed ${f.seed}, `,el('span',{class:`film-state film-${f.status}`},filmWords(f))));
+    if(f.status!=='submitted'&&f.error) box.append(el('div',{class:'muted'},f.error));
+    else box.append(el('div',{class:'film-bar',title:l.said||filmWords(f)},el('div',{class:'film-bar-fill',style:`width:${(100*share).toFixed(1)}%`})));
     return box; });
-  return el('div',{class:'films-block',id:'lawFilms'},el('div',{class:'tc-run-title',title:((p.films||{}).said)||''},
-    `films of this law (${fs.length}): a seed run again from its first move to its last, made on every free slot before the blind draw, each kept in this folder’s video/`),...rows); }
+  return el('div',{class:'films-block',id:'lawFilms'},...rows); }
 function pressWhy(key){ const why=PRESS_REFUSED.get(String(key));
   return why?el('span',{class:'push-why','data-refused':String(key),title:'what the server answered this press; it stays until this is pressed again'},'refused: '+why):null; }
 function placeFolded(){ try{ return localStorage.getItem(PLACE_FOLD_KEY)==='folded'; }catch(_e){ return false; } }
-const CARRIED_SAID={empty:'no edge is left',settled:'its edges and its energy settled','the limit':'still changing at the film’s limit'};
 const PUSH_LIVE=['running','unfreezing','probing'], PUSH_FULL=['whole','to probe','failed'];
 function placeClock(sec){ const t=Math.max(0,Math.floor(+sec||0)), h=Math.floor(t/3600), m=Math.floor(t%3600/60), x=String(t%60).padStart(2,'0');
   return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`; }
@@ -361,22 +351,20 @@ function placeBlock(law,campaign,again=false){
     const settled=p.settled;
     const numbered=window.GSD_SYSTEM.classOf(law);
     if(numbered!=null) classLine.append(el('a',{class:'place-class-number',href:window.GSD_SYSTEM.route(`/class/${numbered}`),title:'the page of this class: every law of it, each start by size, its nearest classes'},`C${numbered}`),' ');
-    if(settled) classLine.append(el('b',{class:'place-settled-name',title:[settled.rule||'',(settled.unsettled||[]).length?`unsettled, the size above reads another word: ${settled.unsettled.map(s=>s==='given'?'random':s==='tesseract'?'4D':s).join(', ')}`:''].filter(Boolean).join('; ')},settled.name),' ');
-    if(k){ classLine.append(el('span',{class:'place-class-name',title:[k.role_words,k.at_n?`its eight starts at N=${placeNumber(k.at_n)}`:'',p.conditions_from||'',k.said||'',k.steadied&&k.steadied.length?`on a threshold, classed as recorded: ${k.steadied.join(', ')}`:'',k.scheme?`read by scheme ${k.scheme}`:''].filter(Boolean).join('; ')},placeStrip(k.starts,k.shapes),settled?'':` ${k.name}`),el('span',{class:'muted'},dex.zone!=null?` \u00b7 zone ${dex.zone}`:''));
+    else classLine.append(el('b',{class:'place-unclassed',id:'lawUnclassed'},'C0'),p.unclassed?`: ${p.unclassed.said} `:' ');
+    if(settled) classLine.append(el('b',{class:'place-settled-name',title:[settled.rule||'',(settled.unsettled||[]).length?`unsettled, the size above reads another word: ${settled.unsettled.map(s=>s==='given'?'random':s==='tesseract'?'4D':s).join(', ')}`:''].filter(Boolean).join('; ')},window.GSD_SYSTEM.endsNamed(settled.name)),' ');
+    if(k){ classLine.append(el('span',{class:'place-class-name',title:[k.role_words,k.at_n?`its eight starts at N=${placeNumber(k.at_n)}`:'',p.conditions_from||'',k.said||'',k.steadied&&k.steadied.length?`on a threshold, classed as recorded: ${k.steadied.join(', ')}`:'',k.scheme?`read by scheme ${k.scheme}`:''].filter(Boolean).join('; ')},placeStrip(k.starts,k.shapes),settled?'':` ${window.GSD_SYSTEM.endsNamed(k.name)}`),el('span',{class:'muted'},dex.zone!=null?` \u00b7 zone ${dex.zone}`:''));
       if(k.parked) classLine.append(el('span',{class:'dex-chip warn',title:k.parked},'parked')); }
-    else classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
-    box.append(classLine);
+    else if(!p.unclassed) classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
+    box.append(classLine,el('div',{class:'candidate-place-line',id:'lawScoreLine'},...scoreLine(LAW_NOW.score,numbered==null)));
     if(p.retired){ const r=p.retired, line=el('div',{class:'candidate-place-line',id:'lawRetired'},el('b',{},'kept as a record only '),el('span',{class:'muted'},`${r.why}, so no study runs it again${r.again?`; to run again, asked ${clockOf(r.again)}`:''}`)); box.append(line);
       if(!r.again){ const b=el('button',{type:'button','data-admin-write':'',title:'its record stays as it is; it runs again from its starts, and is judged anew when its new reading is in'},'run again'); b.disabled=!p.focus;
         b.onclick=async()=>{ b.disabled=true; try{ await post({do:'bring_back',laws:[law]}); PRESS_REFUSED.delete('retired'); load(); } catch(e){ PRESS_REFUSED.set('retired',pressSaid(e)); b.disabled=false; if(last) draw(last); } };
         line.append(' ',b); const why=pressWhy('retired'); if(why) line.append(why); } }
     if(settled&&settled.anchors&&Object.keys(settled.anchors).length) box.append(el('div',{class:'candidate-place-line place-outcomes'},el('b',{},'outcomes '),
-      Object.entries(settled.anchors).map(([s,a])=>el('span',{class:'dex-chip',title:a?`reads like the calibration table's ${a} lattice within the instrument's margin`:'reads like no calibration lattice'},`${s==='given'?'random':s==='tesseract'?'4D':s} ${settled.words[s]}${a?' '+a:''}`))));
+      Object.entries(settled.anchors).map(([s,a])=>el('span',{class:'dex-chip',title:a?`reads like the calibration table's ${a} lattice within the instrument's margin`:'reads like no calibration lattice'},`${s==='given'?'random':s==='tesseract'?'4D':s} ${window.GSD_SYSTEM.endWord(settled.words[s])}${a?' '+a:''}`))));
     if(p.curves&&Object.keys(p.curves).length) box.append(startCurves(p.curves,p.control));
     const going=pushSummary((p.runs||{}).sizes);
-    const sc=p.scores;
-    if(sc){ const made=sc.makes||{}, frozen=sc.frozen||{}, parts=Object.entries(made.parts||{}).map(([name,v])=>`${name==='given'?'random':name} ${v}`).join(', ');
-      box.append(el('div',{class:'candidate-place-line'},el('b',{},'scores '),el('span',{title:frozen.said||''},`recorded ${frozen.score==null?'none':frozen.score} of ${frozen.of}`),' \u00b7 ',el('span',{title:made.said||''},`makes ${made.score==null?'not read':made.score} of ${made.of}${parts?` (${parts})`:''}`))); }
     (p.zones||[]).forEach(z=>{
       const line=el('div',{class:'candidate-place-line'},el('b',{},'zone '),`${z.how} of the zone around ${z.centre?window.GSD_SYSTEM.lawName(z.centre):(z.label||'')}${z.region?`, zone ${z.region}`:''}: ${z.stage}${z.edges?`, ${z.held} of ${z.edges} edges held${z.held_to?` at N=${placeNumber(z.held_to)}`:''}`:''}`);
       const ranges=(z.ranges||[]).filter(r=>r.from!=null);
@@ -477,7 +465,7 @@ function placeBlock(law,campaign,again=false){
   LAW_NOW.place={load,films:now=>{ if(!last||!last.films) return; const by=new Map(now.map(f=>[f.attempt,f]));
     last.films.films=(last.films.films||[]).map(f=>by.has(f.attempt)?Object.assign({},f,by.get(f.attempt)):f);
     const shown=box.querySelector&&box.querySelector('#lawFilms'), fresh=filmsBlock(last), S=window.GSD_SYSTEM;
-    if(shown&&fresh&&S&&S.patchChildren) S.patchChildren(shown,fresh); }};
+    if(shown&&!fresh) shown.remove(); else if(shown&&S&&S.patchChildren) S.patchChildren(shown,fresh); }};
   load();
   return box;
 }
@@ -1389,6 +1377,10 @@ function lsTitle(found){
     +'exact lattices set), 3 when it settles again at the next size: 15 at most. Each size from N=1,024 to N=4,194,304 '
     +'is a seventh; the twin starts count 1, a lattice start that changed 0.6, one that kept its shape 0.3. '
     +'Shown and ranked by, and the order of the deep lane’s queue; no decision stops or buys a law on it.'; }
+function scoreLine(found,unclassed){ return [el('b',{},'score '),found&&typeof found.score==='number'?`${found.score} of 100: ${lsWords(found)}`:'not read yet',
+  ...(unclassed&&found&&found.score>0?[el('span',{class:'muted'},'. One start is enough for a score; a class waits for all eight.')]:[])]; }
+function fillScoreLine(found){ LAW_NOW.score=found||null; const line=document.getElementById('lawScoreLine'); if(!line) return;
+  line.textContent=''; line.append(...scoreLine(LAW_NOW.score,!!document.getElementById('lawUnclassed'))); }
 function fillScoreChip(chip,found){
   const v=found&&typeof found.score==='number'?found.score:null;
   chip.textContent=v===null?'?':String(v);
@@ -2288,7 +2280,7 @@ async function candidateView(id,into=null){
     app.append(el('h2',{'data-tone':'violet'},'engine decision'));
     const box=el('div',{class:'assess'},el('b',{},'latest decision: '),
       el('span',{class:'state '+cls},latestDecision.action==='done'?'waiting to be extended':latestDecision.action),' ',
-      el('span',{class:'muted'},`rule ${latestDecision.rule} at N=${latestDecision.at_n}`+(latestDecision.next_n!=null?` \u00b7 next N=${latestDecision.next_n}`:'')+(latestDecision.priority!=null?` \u00b7 priority ${latestDecision.priority}`:'')));
+      el('span',{class:'muted'},`rule ${latestDecision.rule} at N=${latestDecision.at_n}`+(latestDecision.next_n!=null?` \u00b7 next N=${placeNumber(latestDecision.next_n)}${d.next_waits?`, which ${d.next_waits}`:''}`:'')+(latestDecision.priority!=null?` \u00b7 priority ${latestDecision.priority}`:'')));
     box.append(el('div',{class:'reason'},latestDecision.reason));
     const read=[];
     if(f.d_s_step!=null) read.push(`d_s step ${fmt(f.d_s_step,3)} against ${fmt(f.d_s_sigma,3)}`);
@@ -2578,7 +2570,7 @@ async function candidateView(id,into=null){
       curvesHost.textContent=''; const curvesRead=renderCurves(curvesHost,payload,curvesUrl,relabel);
       trendsHost.textContent=''; renderTrends(trendsHost,payload);
       flowHost.textContent=''; renderFlowEveryStart(flowHost,payload);
-      scoreHost.textContent=''; renderLawScore(scoreHost,payload); fillScoreChip(scoreChip,payload&&payload.score); fillTypeChip(typeChip,payload&&payload.phenotype,c); fillOrigin(originHost,payload);
+      scoreHost.textContent=''; renderLawScore(scoreHost,payload); fillScoreChip(scoreChip,payload&&payload.score); fillScoreLine(payload&&payload.score); fillTypeChip(typeChip,payload&&payload.phenotype,c); fillOrigin(originHost,payload);
       renderRungs(payload&&payload.chains||null);
       if(drawn&&window.GSD_SYSTEM&&window.GSD_SYSTEM.drawnSign) readingHost.setAttribute('data-drawn',drawn+'|'+window.GSD_SYSTEM.drawnSign(JSON.stringify(d.rungs||[])));
       readingHost.innerHTML=''; renderEveryChainGraph(readingHost,payload,d.rungs||[]); renderWhatHappened(readingHost,payload); relabel(); return curvesRead; })

@@ -105,7 +105,7 @@ width the pages are read at.
   closed with their count.
 - **The grouping's own classes** (found by the outcomes their starts reach, 31 on this dex) stayed, folded, beside the
   register's 67 classes of eight words until 1126; the pages name the numbered classes alone since.
-- **Working now and Home's Now researching** both list the runs under way; one of them could read the other.
+- **Working now and Home's Workers** both list the runs under way; one of them could read the other.
 - **The Top page and the Explorer** are as they were (`docs/agent/past/PLAN_1061.md`, 1067).
 
 ## Seeing it without a host
