@@ -8,7 +8,7 @@ import threading
 import time
 from pathlib import Path
 
-from graph_scale_dynamics.services.api import admin_view, freshness
+from graph_scale_dynamics.services.api import admin_view, deltas, freshness
 from graph_scale_dynamics.services.api.law_order import LATTICE_WHO, law_rank
 
 STUDY = "study"
@@ -237,12 +237,12 @@ def busy(payload: dict | None) -> bool:
 class Scope:
     def __init__(self, *, batches, landscape_status, schedule_landscape, landscape_ttl, cached_overview,
                  schedule_overview, overview_ttl, host_snapshot, incidents, cache_root: Path, python: str, root: Path,
-                 overview_slots: int = 1, overview_rebuilding=lambda: 0):
+                 overview_slots: int = 1, overview_rebuilding=lambda: 0, asked=None, on_merged=lambda: None):
         self.batches, self.landscape_status, self.schedule_landscape = batches, landscape_status, schedule_landscape
         self.landscape_ttl, self.cached_overview, self.schedule_overview = landscape_ttl, cached_overview, schedule_overview
         self.overview_ttl, self.host_snapshot, self.incidents = overview_ttl, host_snapshot, incidents
         self.overview_slots = max(1, int(overview_slots))
-        self.overview_rebuilding = overview_rebuilding
+        self.overview_rebuilding, self.asked, self.on_merged = overview_rebuilding, asked, on_merged
         self._merged: tuple | None = None
         self.cache_root, self.python, self.root = Path(cache_root), python, root
         self.merging = threading.Lock()
@@ -274,6 +274,7 @@ class Scope:
             self.merging.release()
         self.merge_failed = ({"revision": wanted, "at": time.monotonic(), "error": (why or ["the merge failed"])[0][:300]}
                              if failed else None)
+        self.on_merged()
 
     def followed(self) -> bool:
         return self.asked_at is not None and time.monotonic() - self.asked_at < FOLLOW_SECONDS
@@ -336,15 +337,12 @@ class Scope:
                               if failed else {}),
                            "retry_after_ms": 500 if not ready or have != wanted else None}, 200 if ready else 202)
         elif body.is_file():
-            handler._send_file(body, "application/json; charset=utf-8")
+            handler._send_file(deltas.since_of(body, (query.get("since") or [None])[0]) or body, "application/json; charset=utf-8")
         else:
             handler._json({"campaign_id": STUDY, "pending": True, "waiting_for": waiting, "retry_after_ms": 500}, 202)
 
-    def overview(self, handler, query) -> None:
-        ids = self.batches() or []
-        if not ids:
-            handler._json({"error": "this folder's study has no batch", "campaign_id": STUDY}, 404)
-            return
+    def advance_overviews(self, ids: list | None = None) -> tuple:
+        ids = list(self.batches() or []) if ids is None else ids
         payloads, stale_any, refreshing_any, oldest, failed, waiting = [], False, False, 0.0, {}, []
         rebuilding, idle = self.overview_rebuilding(), 0
         shelved = {cid: self.cached_overview((cid, False, False)) for cid in ids}
@@ -367,6 +365,16 @@ class Scope:
                 waiting.append(cid)
             else:
                 payloads.append(cached)
+        return payloads, stale_any, refreshing_any, oldest, failed, waiting, idle, rest
+
+    def overview(self, handler, query) -> None:
+        ids = self.batches() or []
+        if not ids:
+            handler._json({"error": "this folder's study has no batch", "campaign_id": STUDY}, 404)
+            return
+        if self.asked is not None:
+            self.asked.ask(STUDY)
+        payloads, stale_any, refreshing_any, oldest, failed, waiting, idle, rest = self.advance_overviews(ids)
         if not payloads:
             handler._json({"campaign_id": STUDY, "dashboard_response": {
                 "pending": True, "stale": True, "refreshing": True, "retry_after_ms": 250,
@@ -408,6 +416,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     started = time.monotonic()
     merged = merge_landscapes([json.loads(path.read_text(encoding="utf-8")) for path in args.sources])
+    deltas.leave_beside(args.out, deltas.read_before(args.out), merged, sum(path.stat().st_size for path in args.sources))
     for target, document in ((args.out, merged),
                              (args.meta, {"campaign_id": STUDY, "revision": merged.get("revision"),
                                           "batches": merged.get("batches"), "generated_utc": merged.get("generated_utc"),

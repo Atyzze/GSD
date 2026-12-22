@@ -18,17 +18,21 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from graph_scale_dynamics.domain.cadence import PAGE_SECONDS, TICK_SECONDS  # noqa: E402
+from graph_scale_dynamics.services.api import deltas  # noqa: E402
 from graph_scale_dynamics.services.dashboard_record import cpu_seconds, megabytes, resident_bytes  # noqa: E402
 
-CONTRACT = "gsd-load-dashboard-2"
+CONTRACT = "gsd-load-dashboard-3"
 PER_HOST = 6
+HEADER_RESTS_SECONDS = TICK_SECONDS
 TOKEN = "load-dashboard-admin"
 INTERNAL = "load-dashboard-internal"
 TIMINGS = {"overview_seconds": 1.2, "query_seconds": 0.025, "connect_seconds": 0.005, "landscape_seconds": 20.0,
            "work_every": 2.0, "scan_seconds": 2.0}
 READING = ("the dashboard's own web and API servers, in a process of their own, over a timed stand-in database: "
            "each viewer a browser of six "
-           "connections whose tabs share one event stream and poll as the pages do while shown; the operator presses "
+           "connections whose tabs share one event stream, ask for the header when the stream says it moved and four "
+           "seconds after they last did, and are sent what changed as the pages are; the operator presses "
            "make the study bundle beside them, on the operator's lane, whose database work is not a viewer's. "
            "Every browser opens at once; `opening` is the first quarter of the "
            "run, and `routes`, `database` and `servers` are counted after it, so the target holds within that "
@@ -40,6 +44,7 @@ TARGET = {"p99_seconds": 0.3, "routes": ("overview", "reports-status", "landscap
 
 
 CONTROL = threading.local()
+ANSWERED = (200, 202, deltas.STATUS, 304)
 
 
 def _percentile(values: list[float], share: float) -> float | None:
@@ -92,10 +97,16 @@ def stand_in(ledger: Ledger):
         payload = json.dumps({"table": "jobs", "status": "done"})
 
     class Raw:
+        def __init__(self):
+            self.next = time.monotonic() + timings["work_every"]
+
         def notifies(self, timeout=None, stop_after=None):
-            wait = min(float(timeout or 0.0), timings["work_every"])
-            time.sleep(wait)
-            return [Note()] if timings["work_every"] and wait >= timings["work_every"] else []
+            wait, left = float(timeout or 0.0), max(0.0, self.next - time.monotonic())
+            time.sleep(min(wait, left) if timings["work_every"] else wait)
+            if not timings["work_every"] or left > wait:
+                return []
+            self.next = time.monotonic() + timings["work_every"]
+            return [Note()]
 
     class Rows:
         def __init__(self, rows):
@@ -111,7 +122,8 @@ def stand_in(ledger: Ledger):
             return iter(self.rows)
 
     class Conn:
-        raw = Raw()
+        def __init__(self):
+            self.raw = Raw()
 
         def execute(self, sql, *_args):
             ledger.query()
@@ -291,7 +303,8 @@ class Browser:
                 return self.idle.pop(), True
         return http.client.HTTPConnection("127.0.0.1", self.run.port, timeout=60), False
 
-    def ask(self, route: str, path: str, *, method: str = "GET", body: dict | None = None, admin: bool = False):
+    def ask(self, route: str, path: str, *, method: str = "GET", body: dict | None = None, admin: bool = False,
+            seen: dict | None = None):
         asked = time.monotonic()
         if not self.free.acquire(timeout=60):
             self.run.note(route=route, status=0, seconds=None, error="no connection of the browser free in 60 s")
@@ -302,6 +315,8 @@ class Browser:
                 headers = {"Host": f"127.0.0.1:{self.run.port}"}
                 if admin:
                     headers["X-GSD-Admin-Token"] = TOKEN
+                if seen is not None:
+                    headers |= {deltas.ASKED: deltas.MANNER, **({"If-None-Match": seen[path]} if path in seen else {})}
                 sent = None
                 if body is not None:
                     sent, headers["Content-Type"] = json.dumps(body), "application/json"
@@ -325,6 +340,8 @@ class Browser:
                     with self.lock:
                         self.idle.append(conn)
                 error = None
+                if seen is not None and answer.getheader("ETag"):
+                    seen[path] = answer.getheader("ETag")
                 if answer.status >= 400:
                     try:
                         error = json.loads(data or b"{}").get("error")
@@ -352,6 +369,9 @@ class Browser:
                         break
                     if line.startswith(b"event: work"):
                         self.run.note(route="work heard", status=200, seconds=None, error=None)
+                    elif line.startswith(b"data: ") and b'"overview:' in line:
+                        for tab in tabs:
+                            tab.told.set()
             except OSError:
                 pass
             finally:
@@ -363,10 +383,19 @@ class Browser:
 class Tab:
     def __init__(self, browser: Browser, hidden: bool):
         self.browser, self.hidden = browser, hidden
+        self.told, self.seen = threading.Event(), {}
+
+    def ask(self, route: str, path: str) -> None:
+        self.browser.ask(route, path, seen=self.seen)
 
     def header(self) -> None:
-        if not self.browser.run.stop.is_set():
-            self.browser.ask("overview", "/api/overview/study")
+        while not self.browser.run.stop.is_set():
+            self.told.wait(HEADER_RESTS_SECONDS)
+            self.told.clear()
+            if self.browser.run.stop.wait(random.uniform(0.0, PAGE_SECONDS)):
+                return
+            if not self.hidden:
+                self.ask("overview", "/api/overview/study")
 
     def every(self, seconds: float, work) -> None:
         while not self.browser.run.stop.wait(seconds * random.uniform(0.9, 1.1)):
@@ -374,17 +403,17 @@ class Tab:
                 work()
 
     def reports(self) -> None:
-        self.browser.ask("catalog", "/reports/catalog.json")
-        self.browser.ask("reports-status", "/api/reports/status/1")
-        self.browser.ask("reports-study", "/api/reports/study")
+        self.ask("catalog", "/reports/catalog.json")
+        self.ask("reports-status", "/api/reports/status/1")
+        self.ask("reports-study", "/api/reports/study")
 
     def start(self) -> None:
         for path in ("/", "/assets/system.js", "/assets/app.js"):
             self.browser.ask("page", path)
         self.browser.ask("access", "/api/access")
-        for seconds, work in ((4.0, self.header), (4.0, lambda: self.browser.ask(
-                "landscape-meta", "/api/landscape/study?meta=1")), (4.0, self.reports),
-                              (30.0, lambda: self.browser.ask("access", "/api/access"))):
+        threading.Thread(target=self.header, daemon=True).start()
+        for seconds, work in ((4.0, lambda: self.ask("landscape-meta", "/api/landscape/study?meta=1")), (4.0, self.reports),
+                              (30.0, lambda: self.ask("access", "/api/access"))):
             threading.Thread(target=self.every, args=(seconds, work), daemon=True).start()
 
 
@@ -404,9 +433,9 @@ def summary(rows: list[dict], start: float, end: float = float("inf")) -> dict:
         seconds = [row["seconds"] for row in found if row["seconds"] is not None]
         errors: dict = defaultdict(int)
         for row in found:
-            if row["status"] not in (200, 202, 304):
+            if row["status"] not in ANSWERED:
                 errors[f"{row['status']} {row['error']}"[:80]] += 1
-        out[route] = {"asked": len(found), "answered": sum(1 for row in found if row["status"] in (200, 202, 304)),
+        out[route] = {"asked": len(found), "answered": sum(1 for row in found if row["status"] in ANSWERED),
                       "p50_s": _percentile(seconds, 0.5), "p99_s": _percentile(seconds, 0.99),
                       "max_s": _percentile(seconds, 1.0), "errors": dict(errors)}
     return out
