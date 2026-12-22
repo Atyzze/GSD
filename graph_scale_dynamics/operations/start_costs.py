@@ -70,7 +70,7 @@ def seeds_of(repo, law: str) -> list[dict]:
         if chain is None or (row["artifact"] and row["artifact"] in seen):
             continue
         seen.add(row["artifact"])
-        same = fleet_engine.at(spans, row["made"]) == mine
+        same = fleet_engine.at(spans, row.get("made")) == mine
         runs.append({"n": int(row["n"]), "start": str(row["start"]), "seed": int(row["seed"]), "edges": _edges(chain),
                      "peak": int(row["peak"]) if row["peak"] else None, "seconds": float(chain.get("seconds") or 0.0) if same else 0.0,
                      "moves": float((chain.get("parts") or {}).get("moves") or 0.0), "certified": chain.get("certified") is not False,

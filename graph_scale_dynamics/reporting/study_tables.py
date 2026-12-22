@@ -231,7 +231,7 @@ CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate
                 "work_parts", "seconds", "seed_peak_memory_bytes", "evidence", "recorded_utc", "seed_ended",
                 "certified", "refused", "certified_under", "along", "held_back", "held_by", "refused_alone", "course",
                 "floor", "under_its_floor", "floor_asked", "floor_waited", "accepted_by_kind", "start_counts",
-                "largest_piece", "artifact", "probes", "census")
+                "largest_piece", "artifact", "probes", "census", "engine")
 SEED_PROBES = (("d_s", "d_s"), ("d_V", "d_V_window"), ("d_B", "d_B"), ("d_w", "d_w"))
 CENSUS_DROPPED = ("limits", "n", "seconds")
 BELOW_DROPPED = {"cliques": ("work",), "largest_component": ()}
