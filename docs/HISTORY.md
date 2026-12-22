@@ -226,7 +226,9 @@ made; a time without a Z is the operator's local time.
   self-updating loop"; "then, only then ... will we add the curvature term back, and then another"; targeted sweeps; the engines and languages compared over the whole dex; "then only
   then, might we consider directed graphs". And "somewhere in there" the schemas rethought, "always just planned migrations". The table is in `docs/ROADMAP.md`, "After 1131".
 * **A film's thumbnail is its last frame** (2026-12-22 00:44: "capturing the final state is more ... accurate/better-representative of the video, it would help me
-  classify/sort/describe them"): each film carries it as its cover, and `tools/film_covers.py` gives it to films already made (1126).
+  classify/sort/describe them"): each film carries it as its cover, and `tools/film_covers.py` gives it to films already made (1126). Their file manager did not show the cover ("the last
+  frame looks like a knot ... and still isnt anywhere visible in the thumbnails", 08:37), so the last frame is also the thumbnail the desktop keeps ("was well worthwhile Id say", 08:56), and
+  the fleet writes it with each film ("Yes", 09:05, to a build of it): 1132.
 * **The explorer searches every campaign** unless one is chosen (2026-12-21 16:55). **Backgrounds are black**, "rfb0,0,0 on all color channels and no let
   through", in the pages and the films (17:28).
 * **The plan of 2026-12-20 evening, every recommendation taken** (2026-12-20 21:45: "agree with all recommendations, start

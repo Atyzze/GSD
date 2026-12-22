@@ -39,6 +39,9 @@ And:
 
 ## From 1081
 
+* **A picture for a program on the operator's screen is tried in that program.** 1126 gave each film a cover and said Dolphin shows it, from KDE's source; its test read the cover back with ffmpeg.
+  On the operator's screen no film showed it (2026-12-22 08:37). 1132 was tried in Dolphin itself, in a system of its own under a virtual screen (`debootstrap`, Xvfb): one that passes covers by,
+  the tool run with its window open, the film renamed.
 * **The one part of a step that is not tried apart is the part that stops the machine** (1081): 927 guarded each
   zone's search, the push's ladder stayed outside, and a missing key in it failed 193's every step for seventeen
   hours, the fleet idle once the blind draw's last law was read. Where a loop saves nothing until it passes, every

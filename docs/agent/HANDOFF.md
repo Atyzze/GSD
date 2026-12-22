@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1131
+# Handoff: the state of GSD at build 1132
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -12,8 +12,9 @@ page**: where the two disagree the data wins, and the page is mended in the same
   reader are committed (`docs/agent/NEXT_BUILD.md`, "Study 196"). A trial of it here ran four hours, each newer build unpacked over the one before
   (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. No bundle of the operator's has been read yet.
 - **Study 195 has ended** and holds its eight bars (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Its folder stays on 1122; 1123 and later refuse it.
-- **The ten builds 1122 to 1131 are made**, approved on 2026-12-21 at 16:27; each one's notes say what it did, `docs/agent/past/ROADMAP_MADE.md` in a line or two each.
-- **What waits on the operator**: to start 196; to merge the pull requests, in order (`main` stood at 1106); whether proved starts may run short in 196 (1128).
+- **The ten builds 1122 to 1131 are made**, approved on 2026-12-21 at 16:27; each one's notes say what it did, `docs/agent/past/ROADMAP_MADE.md` in a line or two each. **1132**, asked for beside
+  them, puts a film's last frame among the desktop's own thumbnails.
+- **What waits on the operator**: to start 196; to merge the pull requests, in order (`main` holds 1129 since 2026-12-22 08:20); whether proved starts may run short in 196 (1128).
 
 ## What a new context must know of the last ten builds
 
@@ -23,7 +24,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **A run is a fork of a process kept ready** (`operations/ready_children.py`, 1124), not a new Python.
 - **A class is its number** (1126, 1127): `/dex` lists them, `/class/<n>` is one's page (`classes/pages.py`, `classes/nearest.py`); a law with a start that was not read waits outside. The page of
   the dex's work is `/dex/work`.
-- **A film** (`research/film.py`, `gsd-film-3`) is a seed run again, refused where its end is not its record's; its cover is its last frame; any name in `video/` that ends as it was named counts.
+- **A film** (`research/film.py`, `gsd-film-3`) is a seed run again, refused where its end is not its record's; its cover is its last frame, and so is the thumbnail the desktop keeps for it
+  (`operations/film_thumbnails.py`, 1132; why the operator's Dolphin passes a film's own cover by is not known); any name in `video/` that ends as it was named counts.
 - **What is told of a run before it runs** (1128 to 1130, `operations/told_ahead.py`): that its start cannot move, how long it needs, how much time it takes, where it could end sooner. Every
   finished run is set beside it. **All of it is in shadow.** Two switches of a design's `limits` would use it, and none asks: `proved_starts_run_short`, `runs_end_as_told` (196's Q2 rules the
   second out).
@@ -84,7 +86,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 | A start | its own work item: asked, run, certified, counted and shown by itself (2026-12-21 16:27) |
 | Backward compatibility, schemas included | may break where that simplifies; half of every build goes to folding, never at the cost of accuracy (2026-12-21 16:27) |
 | Backgrounds | full black, pages and films (2026-12-21 17:28) |
-| A film's thumbnail | its last frame (2026-12-22 00:44) |
+| A film's thumbnail | its last frame (2026-12-22 00:44), in the file manager itself (08:37) |
 | How a build is delivered | its archive and a pull request against `main`, from 1116 (2026-12-20 21:45; `CLAUDE.md`) |
 | A film's name and header | the law page's: `law_code.name` ("C9 334e~03cad673~cdca") and its Hamiltonian composition (2026-12-20 13:55, 14:41) |
 | A film of a run | made by running the seed again, never from a stored graph (the decision of 2026-11-11 stands); a tool at 1115, queued work at 1117 (`docs/roadmap/pictures/the_film_of_a_run.md`) |

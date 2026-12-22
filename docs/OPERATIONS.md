@@ -911,9 +911,10 @@ the seed (`f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; the random start as `random`
 JSON a download beside it on the page. Where a plot is shaded, the run had ended and the same chain was carried on for the
 picture: its edges were still changing, or its energy still falling. A dot's colour is how many edges its node has; the line above the plot counts them ("5: 559", in
 that colour). A film made before 1126 can be made again as films are drawn now: open ⤓ and choose its seed.
-**A film's thumbnail** is its last frame: from 1126 each film carries it as its cover, which Dolphin shows (KDE's thumbnailer uses a video's own cover since 2020). For films already made,
-whatever they were renamed to: `uv run python tools/film_covers.py <folder>/video` (2 s a film, no frame encoded again, a second added to each file's time so the old thumbnail is dropped
-and the order stays); from 1127 a folder does it by itself for its own films when it starts, and leaves a film you renamed under your name (its end must stay as it was). `main.py reset` leaves `video/`; the films are in the blob store too, and a slot that starts puts any made film missing
+**A film's thumbnail** is its last frame. Each film carries it as its cover (1126), and from 1132 the fleet also writes it into the desktop's own store of thumbnails (`~/.cache/thumbnails`), which
+Dolphin reads first: a Dolphin that passes covers by shows it all the same. The store goes by a file's name, so a film you rename shows an early frame again until the folder next starts, or at once
+with `uv run python tools/film_covers.py <folder>/video`, which also serves films made before 1132 or on another folder's build (a second is added to a file's time, no frame encoded again, and a
+second run changes nothing). A film you renamed keeps your name (its end must stay as it was). `main.py reset` leaves `video/`; the films are in the blob store too, and a slot that starts puts any made film missing
 from `video/` back.
 
 Home is the blind map (1006): in the study's view the landscape, its counts, the Top 100 and the fleet ladder's

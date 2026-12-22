@@ -38,7 +38,7 @@ one settled since 170). Those asked before 1098, with their defaults, which stan
 **The ten builds 1122 to 1131 are made** (`docs/agent/past/ROADMAP_MADE.md`, its last section). Half of each build's effort went to folding, and goes on doing so
 (`docs/roadmap/cleaning/the_running_list.md`); schemas and names may break; accuracy never gives.
 
-**First, 1132**: study 196's first bundle read (`docs/agent/NEXT_BUILD.md`).
+**First, 1133**: study 196's first bundle read (`docs/agent/NEXT_BUILD.md`).
 
 **After 1131, in the operator's order** (2026-12-22 00:44, `docs/HISTORY.md`). Each step begins when the one before it is done; what "done" means here is proposed, theirs to change.
 Study 196 is the ground for the first three: "not really studying anything new just yet, just reconfirming the existing code/dex-results basically".
