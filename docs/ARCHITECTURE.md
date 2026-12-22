@@ -1557,7 +1557,12 @@ mode comes back. Within a mode the fleet's order (`work_groups.ordered`) still d
 and the executor's split of its slots between runs and probes reads the mode's own work (896,
 `repo.mode_campaigns`: `simulation_work_counts` and `analysis_backlog_tiers` take the mode's campaigns, so a waiting
 mode's queue does not take the probes' slots; in the N-push the push's tier is first, so the split follows its own
-runs and probes, `allocation.first_work`). Since 903 a run under way of the zone search goes on when a law is pushed,
+runs and probes, `allocation.first_work`). From 1120 the split also counts, whatever the mode, the work a slot takes
+beside it (`repo.work_beside_the_mode`): a seed the operator pressed for in a campaign the mode does not offer
+(`pressed.beside`; the claim takes such a seed first and the mode's yield spares it), and a film a slot may take now
+(`films.counted`). Until 1120 neither was counted, so where the mode's own campaigns held nothing, every slot rested:
+on 195's folder on 2026-12-21, the blind ladder offering campaign 1 alone, three seeds pressed for in campaign 5 and two
+films waited with all 16 slots idle. Since 903 a run under way of the zone search goes on when a law is pushed,
 and the zone's look-ahead runs beside the push too (`modes.zone_beside`).
 **Since 998 (contract `gsd-fleet-mode-3`) a mode leads and no longer bars the blind ladder.** In the zone search, and
 in the N-push with the zone beside it, the mode's campaigns are the zone's (its `first`, `modes.first_campaigns`) and

@@ -246,6 +246,14 @@ def claim(repo, owner: str, *, build: int | None = None, alive=_alive) -> dict |
     return None if row is None else dict(row)
 
 
+def counted(repo) -> dict:
+    found = {str(row["status"]): int(row["c"]) for row in repo.conn.execute(
+        "SELECT status, COUNT(*) AS c FROM auxiliary_attempts WHERE work_kind=? AND status IN (?,?) GROUP BY status",
+        (WORK_KIND, SUBMITTED, RUNNING)).fetchall()}
+    running = found.get(RUNNING, 0)
+    return {"queued": max(0, min(found.get(SUBMITTED, 0), AT_ONCE - running)), "leased": running}
+
+
 def _merged(repo, attempt: str, owner: str, more: dict, **columns) -> bool:
     sets = "".join(f",{key}=?" for key in columns)
     changed = repo.conn.execute(
@@ -435,7 +443,7 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
 
 
 __all__ = ["AT_ONCE", "CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
-           "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "films_of", "finish", "give_back",
+           "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "counted", "films_of", "finish", "give_back",
            "largest_fitting", "left_of", "made_here", "make", "needed_bytes", "NEWEST", "now", "offers", "one_if_asked", "PHASES",
            "other_seconds", "PARTS", "pressed", "price",
            "record_of", "recover", "refused_by_room", "replay_seconds", "room_bytes", "row_of", "seed_peak_bytes", "served", "shown",

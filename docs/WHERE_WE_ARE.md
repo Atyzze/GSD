@@ -1,4 +1,4 @@
-# Where we are, at build 1119
+# Where we are, at build 1120
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,8 +35,8 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-**Study 195**, on your host since the 19th at 19:32, on build 1115 since the 20th at 20:37. At its bundle of 20:49, 346 of the 754
-members were read at 65,536 (221 from all eight starts) and every bar held so far. Study 194 ended on the 18th and was read whole at 1099 (`study_194_reading.json`).
+**Study 195 has ended**: its last runs finished on the 21st at 01:16 your time, and its folder runs on build 1119 since 11:16. At its bundle of
+11:26 all 754 members had ended, 654 read at 65,536 (404 from all eight starts). Its folder stays up for the films and the seeds you press for. Study 194 ended on the 18th and was read whole at 1099 (`study_194_reading.json`).
 
 ## What they show
 
@@ -71,8 +71,9 @@ home page's "Now researching", with a bar and its time left, and the newest film
 
 ## The decision in front of you
 
-**Put 1119 over 195's folder when you choose** (stop it, unpack over it, start it again with the same command; it holds 1116 to 1118): the next
-bundle should show no stretch of free slots but the restarts, and a law's ▸ makes its film. Then: which group comes after 195 (advised: the known answers of sparse spaces, then the paper), whether directed
+**Put 1120 over 195's folder** (stop it, unpack over it, start it again with the same command): the films and the seeds you pressed for start at
+once (1120 mends why they waited). **195 has ended**: its reader calls one law still going, parked at 64 for making no work; counted as ended,
+every bar holds. Say whether it counts as ended (the reader is held by the science freeze); then the reading is committed. Then: which group comes after 195 (advised: the known answers of sparse spaces, then the paper), whether directed
 graphs stay, and which parked ideas close (`docs/ROADMAP.md`, "Questions for the operator").
 
 ## Words you will see
