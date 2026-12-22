@@ -48,33 +48,6 @@ def test_every_draw_is_stored_once_and_a_law_keeps_its_axes(isolated_postgres_sc
         repo.close()
 
 
-def test_a_study_bundle_carries_every_draw_with_its_stratum(isolated_postgres_schema):
-    import gzip
-
-    from graph_scale_dynamics.reporting.study_tables import tables
-    from graph_scale_dynamics.research.strata import stratum_of, stratum_shares
-    init_db(isolated_postgres_schema.dsn)
-    repo = Repo(isolated_postgres_schema.dsn)
-    try:
-        repo.insert_campaign("camp", SPEC, content_hash(SPEC))
-        ledger: list = []
-        blind_batch(random.Random(9), 30, WHITELIST, None, set(), set(), fingerprint=dsl.fingerprint,
-                    physical_identity=dsl.fingerprint, ledger=ledger)
-        for stream in (0, 1):
-            insert_proposal_draws(repo, "camp", stream, ledger)
-        found = tables(repo, ["camp"])
-        rows = [json.loads(line) for line in gzip.decompress(found["draws.ndjson.gz"]).splitlines()]
-        assert len(rows) == 2 * len(ledger) and json.loads(found["README.json"])["tables"]["draws.ndjson.gz"]["rows"] \
-            == len(rows)
-        assert [(r["stream_index"], r["draw_index"]) for r in rows] == sorted((r["stream_index"], r["draw_index"])
-                                                                             for r in rows)
-        stored = proposal_draws(repo, "camp")
-        assert [r["stratum"] for r in rows] == [stratum_of(r["law"]) for r in stored]
-        assert stratum_shares(rows) == stratum_shares(stored), "the table reweights as the ledger does"
-    finally:
-        repo.close()
-
-
 def test_a_study_bundle_s_laws_carry_their_regime(isolated_postgres_schema):
     import gzip
 

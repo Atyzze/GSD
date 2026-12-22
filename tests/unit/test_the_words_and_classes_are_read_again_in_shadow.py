@@ -43,13 +43,3 @@ def test_every_law_whose_class_would_change_is_listed_with_why():
     assert set(rows) == {"a", "c"} and found["laws"] == 3 and found["changed"] == 2
     assert rows["a"]["shadow_at"] == 65536 and rows["a"]["by_the_size"] and not rows["a"]["by_the_words"]
     assert rows["c"]["by_the_words"] and not rows["c"]["by_the_size"], "a line on scraps at 4,096 is dark in the shadow"
-
-
-def test_the_tool_says_how_many_change_and_names_each():
-    from tools import shadow_classes as T
-    found = {"laws": 3, "changed": 1, "by_kind": {"read to read": 1}, "by_the_words": 1, "by_the_size": 0,
-             "rows": [{"law": "c" * 64, "now": "LEEEEEEE", "at": N, "shadow": "DEEEEEEE", "shadow_at": N}]}
-    said = T.said(found, 0)
-    assert said[0].startswith("1 of the 3 laws a space probe reads at N=4,096 or above would change class") and "before 1102" in said[0]
-    assert said[-1] == "  cccccccccccc: LEEEEEEE at N=4,096, DEEEEEEE at N=4,096"
-    assert T.members({"x": {N: {"empty": LINE}}, "y": {1024: {"empty": LINE}}}) == ["x"]

@@ -16,10 +16,6 @@ def lexicon() -> dict:
     return json.loads(SOURCE.read_text(encoding="utf-8"))
 
 
-def types() -> list[str]:
-    return list(lexicon()["types"])
-
-
 def type_of_family() -> dict[str, str]:
     return {family: name for name, families in lexicon()["types"].items() for family in families}
 
@@ -164,14 +160,6 @@ def features_of_summary(summary: dict | None) -> dict:
     return {key: value for key, value in out.items() if value is not None}
 
 
-def features_of_rung_row(row: dict | None) -> dict:
-    row = row or {}
-    out = {probe: _refused_or(row.get(probe), row.get(f"{probe}_valid_fraction")) for probe in PROBES}
-    out["mean_degree"] = row.get("mean_degree")
-    out["giant"] = row.get("connected_fraction")
-    return {key: value for key, value in out.items() if value is not None}
-
-
 def table_path(root: Path | None = None) -> Path | None:
     from graph_scale_dynamics.calibration import durable_artifact_path
     durable = durable_artifact_path(root)
@@ -191,18 +179,3 @@ def table_profiles(path: Path | None = None) -> dict[str, dict[int, dict]]:
     if found is None or not found.is_file():
         return {}
     return _profiles_of(str(found), found.stat().st_mtime)
-
-
-def matrix(rows: list[dict], table: dict[str, dict[int, dict]]) -> dict:
-    laws = []
-    for row in rows:
-        found = reading(row.get("features") or {}, row.get("n"), table)
-        laws.append({key: row.get(key) for key in ("campaign_id", "candidate_id", "code", "law_score")}
-                    | {"n": found["n"], "type": found["type"], "spreads": found["spreads"],
-                       "new_zone": found["new_zone"], "near": {cell["type"]: cell["spreads"] for cell in found["near"]}})
-    by_type: dict[str, int] = {}
-    for law in laws:
-        key = law["type"] or ("a new zone" if law["new_zone"] else "unread")
-        by_type[key] = by_type.get(key, 0) + 1
-    return {"contract": lexicon()["contract"], "types": types(), "laws": laws,
-            "by_type": dict(sorted(by_type.items(), key=lambda item: (-item[1], item[0])))}

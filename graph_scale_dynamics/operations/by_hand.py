@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-CONTRACT = "gsd-by-hand-1"
 KEY = "by_hand"
 WORDS = ("this study runs the laws its design lists and every law of the dex read in: it takes no zone, pushes no law and "
          "reads no central law by itself; a press on a law's page runs first")
@@ -23,4 +22,4 @@ def beside(state: dict | None) -> str:
     return "the list of the design" if kept(state) else "the blind draw"
 
 
-__all__ = ["CHECKING", "CONTRACT", "KEY", "MODE_NAMES", "WORDS", "beside", "kept", "said"]
+__all__ = ["CHECKING", "KEY", "MODE_NAMES", "WORDS", "beside", "kept", "said"]

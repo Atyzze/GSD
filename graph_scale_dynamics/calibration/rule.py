@@ -48,14 +48,6 @@ def holds() -> dict:
     return document
 
 
-def band_at(held: dict | None, n: int) -> float | None:
-    chosen = None
-    for nodes, within in (held or {}).get("bands") or ():
-        if int(n) >= int(nodes):
-            chosen = float(within)
-    return chosen
-
-
 def write() -> dict:
     document = derive()
     HOLDS.write_text(json.dumps(document, indent=1, sort_keys=True) + "\n", encoding="utf-8")

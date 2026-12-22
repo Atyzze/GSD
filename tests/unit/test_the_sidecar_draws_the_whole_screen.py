@@ -18,13 +18,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="module")
 def api():
-    from graph_scale_dynamics.services.api import host
+    from graph_scale_dynamics.operations import power_sidecar as host
     return host
 
 
 def test_the_sidecar_never_forces_tty_mode_on(api):
-    assert all(flag != "-t" for flag, _ in api._BTOP_WANTED_FLAGS)
-    assert "-t" not in api._BTOP_TTY_OFF_FLAGS
+    assert all(flag != "-t" for flag, _ in api.WANTED_FLAGS)
+    assert "-t" not in api.TTY_OFF_FLAGS
 
 
 def test_the_flag_detector_can_see_a_plus_flag(api, tmp_path):
@@ -35,12 +35,12 @@ def test_the_flag_detector_can_see_a_plus_flag(api, tmp_path):
                     "  +t, --tty_off  force (OFF) tty mode\n"
                     "EOF\n", encoding="utf-8")
     fake.chmod(0o755)
-    found, error = api._btop_supported_flags(str(fake))
+    found, error = api.supported_flags(str(fake))
     assert error is None
     assert "+t" in found, f"the flag detector still cannot see +t: {sorted(found)}"
     assert "-t" in found and "--tty_off" in found
-    argv, _dropped, _ = api._btop_argv(str(fake))
-    assert any(flag in argv for flag in api._BTOP_TTY_OFF_FLAGS)
+    argv, _dropped, _ = api.argv(str(fake))
+    assert any(flag in argv for flag in api.TTY_OFF_FLAGS)
     assert "-t" not in argv
 
 
@@ -48,10 +48,10 @@ def test_an_unknown_flag_is_dropped_not_passed(api, tmp_path):
     fake = tmp_path / "btop"
     fake.write_text("#!/bin/sh\necho 'usage: btop [-h] [-u <ms>]'\n", encoding="utf-8")
     fake.chmod(0o755)
-    argv, dropped, error = api._btop_argv(str(fake))
+    argv, dropped, error = api.argv(str(fake))
     assert error is None
-    assert not any(flag in argv for flag in api._BTOP_TTY_OFF_FLAGS)
-    assert set(api._BTOP_TTY_OFF_FLAGS) <= set(dropped)
+    assert not any(flag in argv for flag in api.TTY_OFF_FLAGS)
+    assert set(api.TTY_OFF_FLAGS) <= set(dropped)
 
 
 def _draw(argv: list[str], seconds: float = 5.0) -> bytes:
@@ -91,12 +91,12 @@ def test_tty_mode_really_does_draw_less(api):
     if not btop:
         pytest.skip("btop is not installed on this host; the drawing cannot be measured")
     reduced = _draw([btop, "-t", "--utf-force", "-u", "500"])
-    argv, _, _ = api._btop_argv(btop)
+    argv, _, _ = api.argv(btop)
     full = _draw(argv)
     if len(reduced) < 4096 or len(full) < 4096:
         pytest.skip("btop drew almost nothing here; this host cannot show the difference")
     assert len(full) > len(reduced) * 1.2, (
         f"the sidecar's argv draws {len(full)} bytes against tty mode's {len(reduced)}; "
         "it is not getting the full screen")
-    plain = api._BTOP_ANSI_RE.sub("", full.decode("utf-8", "replace")).replace("\n", " ")
-    assert api._BTOP_CPU_LINE_RE.search(plain), "the full drawing has no CPU line to parse"
+    plain = api.ANSI_RE.sub("", full.decode("utf-8", "replace")).replace("\n", " ")
+    assert api.CPU_LINE_RE.search(plain), "the full drawing has no CPU line to parse"

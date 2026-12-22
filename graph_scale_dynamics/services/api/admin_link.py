@@ -14,7 +14,6 @@ from graph_scale_dynamics.observability.console import iso_utc_now
 CONTRACT = "gsd-admin-link-2"
 SAY_EVERY_SECONDS = 60.0
 CURRENT, STALE, NONE, BUSY = "current", "stale", "none", "busy"
-STATES = (CURRENT, STALE, NONE, BUSY)
 BY_LINK, BY_PASSPHRASE = "link", "passphrase"
 ADMIN_RULE = ("the admin token (the admin link's #admin=..., which the browser keeps once this run has accepted it), "
               "or the passphrase (#snek=... after any page's address, which the browser never sends, kept for that "

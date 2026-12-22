@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from graph_scale_dynamics.observability import fleet_order as F
 from graph_scale_dynamics.observability import start_table as T
 
 
@@ -44,12 +43,11 @@ def test_home_draws_neither_the_start_table_nor_the_fleet_s_last_hour():
     from graph_scale_dynamics.services.api import readings_route as R
     from graph_scale_dynamics.services.web import main as W
     assert ["api", "starts"] not in R.PREFIXES and ["api", "fleet-order"] not in R.PREFIXES, (
-        "1008: the start table left Home; 1049: the fleet's last hour left it too, its reading kept in the bundle")
+        "1008: the start table left Home; 1049: the fleet's last hour left it too, read by no page since")
     assert not R.handles(["api", "starts"]) and not R.handles(["api", "fleet-order"])
     routes = dict(W.SLOW_ROUTES)
     assert "/api/starts" not in routes and "/api/fleet-order" not in routes
     assert not hasattr(R, "fleet_order_now"), "nothing serves the hour to a page"
-    assert hasattr(F, "reading") and F.ORDER, "the bundle still reads the fleet's order from its runs"
     assert not hasattr(T, "reading") and not hasattr(T, "CELLS"), (
         "the folder's grouped reading served Home alone; a bundle is read by of_bundle")
 

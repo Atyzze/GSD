@@ -14,11 +14,6 @@ def _laws(n, state, action=None, next_n=None):
     return [{"state": state, "action": action, "next_n": next_n} for _ in range(n)]
 
 
-def test_the_proposer_uses_the_one_terminal_set():
-    assert proposer.TERMINAL is TERMINAL_CANDIDATE_STATES
-    assert {"STOPPED", "DONE"} <= proposer.TERMINAL
-
-
 def test_campaign_1_as_it_stood_is_open_to_new_laws():
     live = (_laws(20, "BASE_BLOCK_RUNNING", "run_next", 1048576) + _laws(6, "BASE_BLOCK_RUNNING", "run_next", 262144)
             + _laws(2, "BASE_BLOCK_RUNNING", "hold"))

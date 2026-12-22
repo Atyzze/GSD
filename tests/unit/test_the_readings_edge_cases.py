@@ -113,17 +113,6 @@ def test_the_depth_claim_says_what_the_rule_set_holds():
     assert "Other rules buy rungs too" in claim.check()["reading"]
 
 
-def test_a_law_counts_at_256_only_once_decided_there():
-    import sample_reading as R
-    assert R.outcome_at_256({"fate": "base_block", "fate_n": 64}) is None
-    assert R.outcome_at_256({"fate": "empty", "fate_n": 256}) == "empty"
-    assert R.outcome_at_256({"fate": "d_s_settled", "fate_n": 1024}) == "past 256"
-    import pattern_scan as P
-    rows = [{"fate": "empty", "fate_n": 256}, {"fate": "base_block", "fate_n": 64}]
-    flags, over = P.outcomes(rows)["empty at 256"]
-    assert list(over) == [True, False]
-
-
 def test_a_missing_control_has_not_passed(tmp_path, monkeypatch, capsys):
     import positive_control as P
     (tmp_path / "study.json").write_text(json.dumps({"campaigns": []}))

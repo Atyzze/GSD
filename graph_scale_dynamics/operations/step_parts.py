@@ -6,21 +6,11 @@ import json
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-step-parts-1"
 KEY = "parts_failing"
 EVER = "parts_failed"
-PACKAGE = "graph_scale_dynamics"
 OWN_FILE = "step_parts.py"
 GIVEN_UP_AFTER = 3
 ZONE, NEXT, SHOWN = "the search of", "choosing the next law", "what the pages read"
-
-
-def ours(filename) -> bool:
-    return failures.ours(filename, exclude=(OWN_FILE,))
-
-
-def place_of(exc: BaseException) -> str | None:
-    return failures.place_of(exc, exclude=(OWN_FILE,))
 
 
 def error_of(exc: BaseException) -> str:
@@ -103,5 +93,5 @@ def words(state: dict | None) -> str | None:
     return "; ".join(f"{part} has {said(entry)}" for part, entry in sorted(held.items()))
 
 
-__all__ = ["CONTRACT", "EVER", "GIVEN_UP_AFTER", "KEY", "NEXT", "SHOWN", "ZONE", "clear", "error_of", "ever_failed", "failing", "guarded", "ours",
-           "hours_failing", "kept", "note", "passes_through", "place_of", "put_back", "said", "settled", "words"]
+__all__ = ["EVER", "GIVEN_UP_AFTER", "KEY", "NEXT", "SHOWN", "ZONE", "clear", "error_of", "ever_failed", "failing",
+           "guarded", "hours_failing", "kept", "note", "passes_through", "put_back", "said", "settled", "words"]

@@ -126,14 +126,6 @@ def measured(root, group: str, fingerprint: str) -> dict[str, dict]:
     return {str(r["cell"]): r for r in read(ledger_path(root, group, fingerprint)) if r.get("kind") == MEASURE}
 
 
-def attestations(root, group: str, fingerprint: str) -> dict[str, list[dict]]:
-    out: dict[str, list[dict]] = {}
-    for record in read(ledger_path(root, group, fingerprint)):
-        if record.get("kind") == ATTEST:
-            out.setdefault(str(record["of"]), []).append(record)
-    return out
-
-
 def merkle_root(hashes) -> str:
     level = [bytes.fromhex(h) for h in sorted(set(hashes))]
     if not level:

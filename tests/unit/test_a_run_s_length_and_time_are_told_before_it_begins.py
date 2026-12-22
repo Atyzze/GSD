@@ -34,14 +34,6 @@ def test_a_start_s_settling_is_told_only_where_a_later_look_agreed_at_every_smal
     assert RF.tell([_run(4096, 960), _run(1024, 960, settled=120)], 16384, {})["settled"] == 120, "a run that recorded no look says nothing"
 
 
-def test_where_it_cannot_be_told_the_reason_is_said():
-    assert RF.tell([_run(4096)], 4096, {})["reason"] == RF.FIRST and RF.tell([], 64, {})["seconds"] is None
-    unsure = RF.tell([_run(1024, certified=False)], 4096, {})
-    assert unsure["reason"] == RF.UNCERTIFIED and unsure["moves_a_node"] is None and unsure["seconds"] > 0, "a time as if it took as long again, and no length"
-    assert RF.tell([dict(_run(1024), seconds=0.0)], 4096, {})["reason"] == RF.UNTIMED
-    assert set(RF.REASONS) == {RF.TOLD, RF.FIRST, RF.UNCERTIFIED, RF.UNTIMED}
-
-
 def test_the_growth_of_a_move_s_price_is_learned_from_this_folder_once_enough_runs_have_said_it():
     prices: dict = {}
     for seed in range(RF.LEAST - 1):

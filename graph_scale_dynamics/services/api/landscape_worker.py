@@ -34,7 +34,7 @@ SCALE_SHORT = {"one": "", "log_N": "·lnN", "inv_log_N": "/lnN", "inv_N": "/N",
                "inv_sqrt_N": "/√N"}
 
 from graph_scale_dynamics.observability import live_panel as _live_panel
-from graph_scale_dynamics.services.api import landscape_chains as _chains
+from graph_scale_dynamics.services.api import deltas, landscape_chains as _chains
 from graph_scale_dynamics.services.api.law_order import (LATTICE_WHO, campaign_number, graph_number, law_rank,
                                                          recorded_score)
 from graph_scale_dynamics.operations import dex_check
@@ -700,8 +700,10 @@ def main(argv=None) -> int:
         "contract": payload["contract"],
         **({"inputs": args.inputs} if args.inputs else {}),
     }
+    body, before = json.dumps(payload, separators=(",", ":"), allow_nan=False), deltas.read_before(target)
+    deltas.leave_beside(target, before, json.loads(body), len(body))
     with staged_file(meta_target) as meta_tmp, staged_file(target) as body_tmp:
-        body_tmp.write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+        body_tmp.write_text(body, encoding="utf-8")
         meta_tmp.write_text(json.dumps(meta_payload, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     return 0
 

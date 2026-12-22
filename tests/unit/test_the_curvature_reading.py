@@ -20,35 +20,11 @@ def test_a_law_carries_the_mean_of_its_seeds_curvature_per_rung_and_the_latest_m
     assert R.kappa_by_law(rows) == {"a": {4096: -0.85}}
 
 
-def test_the_area_under_the_curve_counts_ties_half():
-    assert R.auc([3, 2, 1], [True, False, False]) == 1.0
-    assert R.auc([1, 1], [True, False]) == 0.5
-    assert R.auc([1, 2], [True, True]) is None
-
-
 def _row(kappa, degree, finite):
     return {"kappa": {"4096": kappa}, "mean_degree": {"4096": degree}, "finite_at_65536": finite}
 
 
 RULE = {"auc_at_least": 0.7, "beyond_degree_by": 0.05, "min_finite": 2, "min_not_finite": 2}
-
-
-def test_the_test_is_not_yet_until_both_sides_have_their_laws():
-    assert R.judge([_row(0.0, 2.0, True), _row(-1.0, 6.0, False)], RULE)["verdict"] == "NOT YET"
-
-
-def test_rings_make_the_curvature_hold_without_beating_the_mean_degree():
-    rows = [_row(0.0, 2.0, True), _row(0.0, 2.0, True), _row(-1.2, 5.0, False), _row(-1.4, 7.0, False)]
-    judged = R.judge(rows, RULE)
-    assert (judged["verdict"], judged["beyond_degree"]) == ("HELD", "NO")
-    assert judged["auc_curvature"] == judged["auc_mean_degree"] == 1.0
-
-
-def test_a_flat_law_at_a_high_degree_is_what_beats_the_mean_degree():
-    rows = [_row(0.0, 6.0, True), _row(-0.05, 4.0, True), _row(-1.3, 6.0, False), _row(-1.0, 4.2, False),
-            _row(-0.9, 2.1, False)]
-    judged = R.judge(rows, RULE)
-    assert judged["verdict"] == "HELD" and judged["beyond_degree"] == "YES"
 
 
 def test_report_28_carries_it_in_the_seed_table_the_graphs_by_rung_and_the_ledger():

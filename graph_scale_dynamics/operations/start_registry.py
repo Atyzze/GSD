@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-import hashlib
-import json
 import math
 
-CONTRACT = "gsd-start-registry-1"
 PREFIX = "registry:"
 DIAMOND = ((0, 0, 0), (0, 4, 4), (4, 0, 4), (4, 4, 0), (2, 2, 2), (2, 6, 6), (6, 2, 6), (6, 6, 2))
 LAVES = ((1, 1, 1), (3, 7, 5), (7, 5, 3), (5, 3, 7), (5, 5, 5), (7, 3, 1), (3, 1, 7), (1, 7, 3))
@@ -127,12 +124,6 @@ STARTS = {
 }
 
 
-def family_of(name: str) -> str:
-    if name not in STARTS:
-        raise ValueError(f"no start {name!r} is registered: {sorted(STARTS)}")
-    return PREFIX + name
-
-
 def is_registered(family) -> bool:
     return isinstance(family, str) and family.startswith(PREFIX) and family[len(PREFIX):] in STARTS
 
@@ -152,26 +143,3 @@ def reaches(family: str, n: int) -> bool:
         return edges(family, n, seed=0) is not None
     except (ValueError, KeyError):
         return False
-
-
-def hash_of(name: str) -> str:
-    entry = STARTS[name]
-    held = {"contract": CONTRACT, "name": name, "builder": entry["builder"].__name__, "degree": entry["degree"],
-            "dimension": entry["dimension"]}
-    return hashlib.sha256(json.dumps(held, sort_keys=True).encode("utf-8")).hexdigest()[:16]
-
-
-def declared(names) -> list[dict]:
-    return [{"name": name, "family": family_of(name)} for name in names]
-
-
-def by_default(*, makes_a_line: bool = False) -> list[str]:
-    return [name for name, entry in STARTS.items()
-            if entry["default"] == ON or (makes_a_line and entry["default"] == ON_FOR_LINES)]
-
-
-def catalogue() -> dict:
-    return {"contract": CONTRACT, "starts": {name: {"family": family_of(name), "hash": hash_of(name),
-                                                    "dimension": entry["dimension"], "degree": entry["degree"],
-                                                    "local": entry["local"], "default": entry["default"]}
-                                             for name, entry in STARTS.items()}}

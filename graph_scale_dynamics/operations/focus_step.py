@@ -3,9 +3,6 @@ from __future__ import annotations
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.operations import focus as F
 
-CONTRACT = "gsd-focus-step-1"
-
-
 def _zone_part(held: dict | None) -> str:
     from graph_scale_dynamics.operations import step_parts
     held = held or {}
@@ -189,4 +186,4 @@ def run(repo, state: dict) -> dict:
     return {"stage": (current or {}).get("stage"), "added": added, "label": (current or {}).get("label")}
 
 
-__all__ = ["CONTRACT", "run"]
+__all__ = ["run"]

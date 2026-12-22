@@ -218,12 +218,6 @@ archive:
     uv run python main.py campaign delete <id>
     uv run python main.py campaign archive <id>
 
-### Checking the page against a live database
-
-    uv run python tools/trial_campaign_manager.py    # twenty-two steps, about a minute
-
-It clones the oldest campaign, checks the claim door opens and closes with the pause, and deletes what it made.
-
 ## Adding a campaign to a folder that already has some
 
 A new study goes in a new folder. To add one campaign here (no law budget until set; a running fleet picks it up next
@@ -292,21 +286,12 @@ predictions until study A's trial has its own.
        python3 tools/read_bundle.py <bundle> --json docs/readings/study_<id>_<utc>.json
        python3 tools/fleet_reading.py <bundle> --json docs/readings/study_<id>_fleet_<utc>.json --md <the same>.md \
            --against docs/readings/study_<id>_fleet_<the last utc>.json
-       python3 tools/sample_reading.py <bundle> --md docs/readings/study_<id>_sample_<utc>.md --json <the same>.json
-       python3 tools/pattern_scan.py <bundle> --md docs/readings/study_<id>_patterns_<utc>.md --json <the same>.json
-       python3 tools/holds_reading.py docs/readings/study_<id>_starts_laws_<the last utc>.json \
-           docs/readings/study_<id>_starts_laws_<utc>.json --md docs/readings/study_<id>_holds_<utc>.md \
-           --json <the same>.json
        python3 tools/neutral_moves_check.py mark --bundle <bundle> \
            --laws docs/readings/study_<id>_starts_laws_<utc>.json \
            --json docs/readings/study_<id>_holds_marked_<utc>.json --md <the same>.md
        python3 tools/disordered_reading.py bundle <bundle> --rule 2 \
            --json docs/readings/disordered_study_<id>_rule_2_<utc>.json --md <the same>.md
-       python3 tools/coverage_reading.py <bundle> --md docs/readings/study_<id>_coverage_<utc>.md --json <the same>.json
        python3 tools/positive_control.py check <bundle> --json > <scratch>   # then docs/readings/study_<id>_controls_<utc>.*
-       python3 tools/history_reading.py <bundle> --md docs/readings/study_<id>_history_<utc>.md --json <the same>.json
-       python3 tools/deep_reading.py <bundle> --md docs/readings/study_<id>_deep_<utc>.md --json <the same>.json
-       python3 tools/dimension_reading.py <bundle> --md docs/readings/study_<id>_dimension_<utc>.md --json <the same>.json
 
    **Say first**, in one sentence, what grew, what held and what the map predicts, as equals (the operator,
    2026-10-13: "we want to equally map what laws/conditions sustain existing geometry"): whether a start without a
@@ -320,20 +305,17 @@ predictions until study A's trial has its own.
    defect); the laws stopped `failed` for their own failures, by name; analysis failures still standing (report 14).
 4. **What each park cost** (the starts' page, "What the starts decided"): what its let-through laws read a
    size later (`a_shape` a park overturned, `parked again` one confirmed).
-5. **What more laws buy** (`tools/sample_reading.py`, `tools/pattern_scan.py`): whether the campaigns are still one
-   sample (a departure from chance is a drift or a defect, said first); what the rare classes and the learning curve
-   gained.
-6. **The holds** (`tools/holds_reading.py`): each by name, whether it holds a size further, gained and lost, and its
+5. **The holds**: each by name, and its
    mark (`tools/neutral_moves_check.py mark`, about three minutes): `blind` (90% or more of a thousand swaps at its
    lattice change none of its terms: the hold is not the law's), `resists` (its swaps raise its energy; what sustains a
    geometry is read from these), `drives` (they lower it), `between` (said apart). A hold at the top at a finite
    temperature, which H1 cannot see, is said beside H1's verdict, never in its place.
-7. **The replays**: every decision of the bundle, from the inputs it carries (`tools/replay_bundle.py`, since 798;
+6. **The replays**: every decision of the bundle, from the inputs it carries (`tools/replay_bundle.py`, since 798;
    report 28's `the_record.decision_record` is still the folder's own sample). A decision that does not replay as
    made is a defect, and so is one with no inputs that is not a released hold.
-8. **The rest**: the controls ("The controls"), the bundle's pages, how each seed ended
+7. **The rest**: the controls ("The controls"), the bundle's pages, how each seed ended
    (report 28 `seeds`), the laws given back (report 14's `pipeline_blockers`) and every gate's let-through.
-9. **Commit and pin**: a number a standing document states from a reading is held by a claim in
+8. **Commit and pin**: a number a standing document states from a reading is held by a claim in
    `research/document_claims.py` (`tests/unit/test_the_documents_claims.py`), and those are the instrument's (the
    operator, 2026-11-15 14:07). A
    study's numbers are read from its own bundle in the conversation that reads it. What the known answers did not
@@ -490,13 +472,7 @@ The front page, the study explorer and the gate trees open from the Reports page
 reports"). The front page's advice (`advice.json`) ranks each law's reasons (an anchor; the line's reason left at
 790) and leads (field pairs correlated given the degree at two successive N): a reading,
 not a verdict. In the explorer a drag selects laws on every panel and the view is kept after `#`; a click on a gate
-tree opens those laws in it. For a bundle that lacks them:
-
-    uv run python tools/study_explorer.py <study bundle>.zip [--out-dir DIR] [--out explorer.html] \
-        [--calibration <table or bundle>]
-
-It writes them and `advice.json` into a folder named for the archive beside it (into an unpacked bundle, in place);
-`--calibration` supplies the families' table.
+tree opens those laws in it.
 
 ## The replication programme
 

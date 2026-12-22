@@ -38,7 +38,7 @@ from graph_scale_dynamics.scheduling.memory import (
 )
 from graph_scale_dynamics.scheduling.rungs import extension_enabled, next_unmeasured_rung, rung_extension_config
 from graph_scale_dynamics.scheduling.runtime import observed_profile, predict_wall
-from graph_scale_dynamics.services.api import campaign_manager
+from graph_scale_dynamics.services.api import campaign_manager, explorer_rows, kept_parts
 from graph_scale_dynamics.services.api.host import (
     _cpu_iowait_percent, _note_swallowed, _service_process_sample, host_snapshot,
 )
@@ -495,8 +495,8 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         _note_swallowed("build_fast_overview", exc)
         compute_seconds = {}
 
-    for row in repo.conn.execute(
-        "SELECT jobs.campaign_id,"
+    for row in kept_parts.part(repo, ("counts",), lambda own: campaign_manager._grouped(
+        own, "SELECT jobs.campaign_id,"
         "COUNT(*) FILTER (WHERE kind='simulate') AS graph_jobs_created,"
         "COALESCE(SUM(attempts) FILTER (WHERE kind='simulate'),0) AS simulation_leases,"
         "COALESCE(SUM(attempts) FILTER (WHERE kind='analyze'),0) AS analysis_leases,"
@@ -507,7 +507,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         "AND result_artifact IS NOT NULL AND updated_utc>=?) AS graphs_finished_last_hour "
         "FROM jobs GROUP BY jobs.campaign_id",
         (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3600.0)),)
-    ):
+    )):
         created = int(row["graph_jobs_created"] or 0)
         highest = int(row["highest_graph_ordinal"] or 0)
         runtime_counts[str(row["campaign_id"])] = {
@@ -586,7 +586,8 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         _note_swallowed("build_fast_overview", exc)
         memory_reservations = {"total": 0, "budget": 0, "percent": 0.0}
     compute_utilization["memory_reservation"] = memory_reservations
-    operational_alerts = _focus_alerts(repo) + _stranded_work_alerts(repo, campaign_id, version) + _scratch_alerts(repo)
+    operational_alerts = _focus_alerts(repo) + kept_parts.part(
+        repo, ("stranded", str(campaign_id)), lambda own: _stranded_work_alerts(own, campaign_id, version)) + _scratch_alerts(repo)
     stranded = next((a for a in operational_alerts if a.get("code") == "STRANDED_SCIENTIFIC_WORK"), None)
     queued_simulations = int(compute_utilization.get("queued_simulations", 0) or 0)
     queued_analyses = int(analysis_runnable.get("claimable", 0) or 0)
@@ -628,7 +629,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         ),
     }
     try:
-        work_supply = campaign_manager.work_supply(repo)
+        work_supply = kept_parts.part(repo, ("supply",), campaign_manager.work_supply)
     except Exception as exc:
         _note_swallowed("capacity_work_supply", exc)
         work_supply = None
@@ -677,7 +678,8 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         "note": "Disk throughput alone is not treated as proof of an I/O bottleneck; runnable work, spare scheduler capacity, and measured I/O stall evidence must agree.",
     }
 
-    rung_distribution = rung_distribution_for(repo, campaign_id, duration_samples, spec)
+    rung_distribution = kept_parts.part(
+        repo, ("ladder", str(campaign_id)), lambda own: rung_distribution_for(own, campaign_id, duration_samples, spec))
 
     elapsed_ms = round((time.monotonic() - started) * 1000.0, 1)
     return {
@@ -804,6 +806,7 @@ def build_overview(repo: Repo, campaign_id: str, *,
     compute_utilization["memory_reservation"] = memory_reservations
     benchmark = repo.benchmark(version)
     analysis_queue = repo.analysis_queue_status(campaign_id, version)
+    explorer_since = explorer_rows.newest_event(repo) if include_exploration else None
     candidates = repo.candidates(campaign_id)
     rung_rows = repo.campaign_rung_summaries(campaign_id, version)
     latest_decisions = repo.latest_engine_decisions(campaign_id)
@@ -839,28 +842,11 @@ def build_overview(repo: Repo, campaign_id: str, *,
             event_stamps = [stamp for stamp in event_stamps if stamp]
             entry["event_utc"] = max(event_stamps) if event_stamps else None
             if include_exploration:
-                exploration_nodes.append({
-                    "candidate_id": cid,
-                    "ensemble_code": exploration_codes.get(str(cid)),
-                    "candidate_number": exploration_numbers.get(str(cid)), **node_identity(cid, candidate["spec"], shared, campaign_id),
-                    "lineage_parent": candidate["lineage_parent"],
-                    "law": entry["law"],
-                    "terms": entry.get("terms") or [],
-                    "state": candidate["state"],
-                    "state_reason": candidate.get("state_reason"),
-                    "coupling_stratum": coupling_stratum(candidate["spec"]),
-                    "scaling_profile": scaling_profile(candidate["spec"]),
-                    "coefficient_scales": sorted({str((term.get("coeff") or {}).get("scale") or "one") for term in (candidate["spec"].get("terms") or [])}),
-                    "term_operators": sorted({str(term.get("op") or "unknown") for term in (candidate["spec"].get("terms") or [])}),
-                    "created_utc": entry.get("created_utc"),
-                    "event_utc": entry.get("event_utc"),
-                    "complexity": candidate["complexity"],
-                    "largest_n": None,
-                    "measured_rungs": 0,
-                    "d_s_estimate": None,
-                    "d_s_source": None,
-                    "status_group": "proposed",
-                })
+                exploration_nodes.append(explorer_rows.node(
+                    candidate, identity=node_identity(cid, candidate["spec"], shared, campaign_id),
+                    coupling=coupling_stratum(candidate["spec"]), status=None, law=entry["law"],
+                    code=exploration_codes.get(str(cid)), number=exploration_numbers.get(str(cid)), largest_n=None,
+                    measured_rungs=0, event_utc=entry.get("event_utc")))
             proposed.append(entry)
             continue
         rungs = rung_rows.get(cid, [])
@@ -905,30 +891,14 @@ def build_overview(repo: Repo, campaign_id: str, *,
         if dimension_node is not None:
             dimension_nodes.append(dimension_node)
         if include_exploration:
-            exploration_nodes.append({
-                "candidate_id": cid,
-                "ensemble_code": exploration_codes.get(str(cid)),
-                "candidate_number": exploration_numbers.get(str(cid)), **node_identity(cid, candidate["spec"], shared, campaign_id),
-                "lineage_parent": candidate["lineage_parent"],
-                "law": entry["law"],
-                "terms": entry.get("terms") or [],
-                "state": candidate["state"],
-                "state_reason": candidate.get("state_reason"),
-                "status": law_status.of_row({"state": candidate["state"], "state_reason": candidate.get("state_reason"),
-                                             "largest_n": entry.get("largest_n")}),
-                "coupling_stratum": coupling_stratum(candidate["spec"]),
-                "scaling_profile": scaling_profile(candidate["spec"]),
-                "coefficient_scales": sorted({str((term.get("coeff") or {}).get("scale") or "one") for term in (candidate["spec"].get("terms") or [])}),
-                "term_operators": sorted({str(term.get("op") or "unknown") for term in (candidate["spec"].get("terms") or [])}),
-                "created_utc": entry.get("created_utc"),
-                "event_utc": entry.get("event_utc"),
-                "complexity": candidate["complexity"],
-                "largest_n": entry.get("largest_n"),
-                "measured_rungs": entry.get("measured_rungs"),
-                "d_s_estimate": d_s_estimate,
-                "d_s_source": d_s_source,
-                "status_group": ("past" if candidate["state"] in terminal else "active"),
-            })
+            exploration_nodes.append(explorer_rows.node(
+                candidate, identity=node_identity(cid, candidate["spec"], shared, campaign_id),
+                coupling=coupling_stratum(candidate["spec"]),
+                status=law_status.of_row({"state": candidate["state"], "state_reason": candidate.get("state_reason"),
+                                          "largest_n": entry.get("largest_n")}),
+                law=entry["law"], code=exploration_codes.get(str(cid)), number=exploration_numbers.get(str(cid)),
+                largest_n=entry.get("largest_n"), measured_rungs=entry.get("measured_rungs"),
+                event_utc=entry.get("event_utc"), estimate=d_s_estimate, source=d_s_source))
         if candidate["state"] in terminal:
             if include_past:
                 past.append(entry)
@@ -1047,7 +1017,7 @@ def build_overview(repo: Repo, campaign_id: str, *,
             },
             "exploration_map": (
                 _build_exploration_map(exploration_nodes) | {
-                    "included": True, "available_count": len(candidates),
+                    "included": True, "since": explorer_since, "available_count": len(candidates),
                     "filter_options": {
                         "operators": list(spec.get("operator_whitelist") or sorted(dsl.OPERATORS)),
                         "coupling_strata": list(COUPLING_STRATA),

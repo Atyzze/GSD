@@ -23,7 +23,7 @@ from graph_scale_dynamics.db.connection import DatabaseOperationalError
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.services import dashboard_record, door
 from graph_scale_dynamics.services.api.answer_cache import ANSWERS
-from graph_scale_dynamics.services.api import revisions
+from graph_scale_dynamics.services.api import deltas, kept_parts, overview_route, pulse, revisions
 from graph_scale_dynamics.domain.cadence import PAGE_SECONDS, ticks
 from graph_scale_dynamics.domain.model import POLICY_RULE_VERSION as RULE_VERSION, candidate_number_for
 from graph_scale_dynamics.infrastructure import request_policy
@@ -45,7 +45,7 @@ from graph_scale_dynamics.research.report_catalog import REPORT_BY_CODE, REPORT_
 from graph_scale_dynamics.scheduling.memory import admission_headroom, recorded_lease_reservations
 from graph_scale_dynamics.scheduling.runtime import observed_analysis_profile, observed_profile, predict_wall
 from graph_scale_dynamics.services.api import (
-    admin_link, admin_view, campaign_manager, capacity, dashboard_limit, events, focus_route, freshness,
+    admin_link, admin_view, campaign_manager, capacity, dashboard_limit, events, focus_route,
     landscape_inputs, law_elsewhere, readings_route, reports_route, snapshots, study_scope,
 )
 from graph_scale_dynamics.services.api.law_dynamics import law_dynamics_of
@@ -73,6 +73,7 @@ API_DOOR_WAIT_SECONDS = 2.0
 DASHBOARD_OVERVIEW_TTL_PAUSED_SECONDS = ticks(1)
 DASHBOARD_LANDSCAPE_TTL_SECONDS = ticks(4)
 DASHBOARD_HEAVY_TTL_SECONDS = ticks(8)
+EXPLORER_LIST_SECONDS = ticks(900)
 
 DASHBOARD_HEAVY_SECTION_MODES = ("lazy", "always", "off")
 
@@ -188,10 +189,11 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
     dashboard_db_slots = dashboard_limit.Slots(dashboard_db_concurrency, "dashboard")
     dashboard_pool = db_pool.DashboardPool(db_path)
     workers = DashboardWorkers(lambda: Repo(db_path), dashboard_db_slots, note=_note_swallowed)
+    parts_kept = kept_parts.KeptParts(lambda: Repo(db_path), slots=dashboard_db_slots, pool=dashboard_pool, note=_note_swallowed)
 
     def _build_overview(key: tuple[str, bool, bool]) -> dict:
         campaign_id = key[0]
-        with Repo(db_path) as repo:
+        with parts_kept.in_force() as reading, Repo(db_path) as repo:
             payload = build_fast_overview(repo, campaign_id)
         io_summary = dict(payload.get("io_summary") or {})
         scratch = choose_volatile_dir(namespace=f"blobstore:{Path(blobs_path).resolve()}",
@@ -209,13 +211,15 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             sections.setdefault("exploration_map", {})["mode"] = "off" if exploration_map_mode == "off" else "lazy"
             sections.setdefault("past_research", {})["mode"] = "off" if past_research_mode == "off" else "lazy"
             payload.setdefault("dashboard_response", {}).update({
-                "pending": False, "stale": False, "cache_contract": "gsd-dashboard-async-cache-2",
+                "read_once_ms": round(1000.0 * reading.once_seconds, 1), "pending": False, "stale": False, "cache_contract": "gsd-dashboard-async-cache-2",
                 "db_concurrency_limit": dashboard_db_concurrency})
         return payload
 
+    moves, asked = pulse.Moves(), pulse.Asked()
     overview_shelf = snapshots.Shelf("overview", _build_overview, slots=dashboard_db_slots, pool=dashboard_pool,
                                      turns=dashboard_limit.Slots(max(1, dashboard_db_concurrency - 1), "rebuilds"),
-                                     describe=lambda key: f"campaign {key[0]}")
+                                     describe=lambda key: f"campaign {key[0]}",
+                                     on_built=lambda key: moves.moved("overview", key[0]))
     reports_shelf = snapshots.Shelf("reports status", lambda _k: reports_route.status(Repo(db_path), report_root_now),
                                     slots=dashboard_db_slots, pool=dashboard_pool, steady=True)
 
@@ -268,6 +272,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 landscape_refresh_errors[campaign_id] = f"{type(exc).__name__}: {exc}"
         finally:
             workers.done(("landscape", campaign_id), campaign_id not in landscape_refresh_errors)
+            moves.moved("landscape", campaign_id)
             with landscape_cache_lock:
                 landscape_refreshing.discard(campaign_id)
         try:
@@ -293,12 +298,16 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
         overview_ttl=overview_ttl_seconds, overview_slots=overview_shelf.turns.limit,
         overview_rebuilding=lambda: len(overview_shelf.refreshing()), host_snapshot=host_snapshot,
         incidents=lambda handler: admin_view.incidents(incidents.recent(4), handler._privileged()),
-        cache_root=dashboard_cache_root, python=sys.executable, root=ROOT)
+        cache_root=dashboard_cache_root, python=sys.executable, root=ROOT, asked=asked,
+        on_merged=lambda: moves.moved("landscape", study_scope.STUDY))
+    overviews = overview_route.Overviews(overview_shelf, study, asked, ttl=overview_ttl_seconds,
+                                         ttl_paused=overview_ttl_paused_seconds, host_snapshot=host_snapshot)
+    beat = pulse.Pulse(host_snapshot, moves, keep=overviews.keep)
 
     def _heavy_cache_path(key: tuple[str, bool, bool]) -> Path:
         campaign_id, include_exploration, include_past = key
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", campaign_id)[:48] or "campaign"
-        suffix = ("e" if include_exploration else "") + ("p" if include_past else "")
+        suffix = ("explorer" if include_exploration else "") + ("p" if include_past else "")
         return snapshot_tmp_path / f"dashboard-heavy-{safe}-{suffix or 'none'}.json"
 
     def _heavy_status(key: tuple[str, bool, bool]) -> tuple[Path, float | None, bool, str | None]:
@@ -379,7 +388,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
 
     ledger_shelf = snapshots.Shelf("memory ledger", _build_ledger, slots=dashboard_db_slots, pool=dashboard_pool)
     capacity_view = capacity.View(dashboard_db_slots, dashboard_pool, overview_shelf, landscape_refreshing,
-                                  heavy_refreshing)
+                                  heavy_refreshing, parts=parts_kept)
     capacity_view.shelve(reports_shelf, ledger_shelf)
 
     class Handler(BaseHTTPRequestHandler):
@@ -401,7 +410,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
         def _send_bytes(self, body: bytes, content_type: str, code: int = 200) -> bool:
             if dashboard_limit.kept(self, body, content_type, code):
                 return True
-            code, body, tag = revisions.answer(self.command, code, body, self.headers.get(revisions.ASKED))
+            code, body, tag = revisions.answer(self.command, code, body, self.headers.get(revisions.ASKED),
+                                               self.headers.get(deltas.ASKED))
             try:
                 self.send_response(code)
                 self.send_header("Content-Type", content_type)
@@ -409,6 +419,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                     self.send_header("Content-Length", str(len(body)))
                 if tag is not None:
                     self.send_header(revisions.HEADER, tag)
+                if code == deltas.STATUS:
+                    self.send_header(deltas.SAID, deltas.MANNER)
                 self.send_header("Cache-Control", "no-store")
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("X-Frame-Options", "DENY")
@@ -696,7 +708,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             if readings_route.handles(parts):
                 return readings_route.get(self, db_path, parts)
             if parts == events.PARTS:
-                return events.stream(self, lambda: Repo(db_path), on_readings=lambda: [
+                return events.stream(self, lambda: Repo(db_path), pulse=beat, on_readings=lambda: [
                     ANSWERS.forget(kind, db_path) for kind in ("structure", "curves")])
             if path in ("/", "/index.html", "/calibration") or path == "/reports" or path.startswith("/reports/"):
                 self._json({"error": "web assets are served by the separate web process"}, 404)
@@ -812,7 +824,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                     pass
                 return
             query = parse_qs(urlparse(self.path).query)
-            overview_key = None
             if len(parts) == 3 and parts[:2] in (["api", "landscape"], ["api", "overview"]) and parts[2] == study_scope.STUDY:
                 return study.serve(self, parts[1], query)
             if len(parts) == 3 and parts[:2] in (["api", "landscape"], ["api", "overview"]):
@@ -847,7 +858,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                     self._json(payload, 202 if meta is None else 200)
                     return
                 if body_path.is_file():
-                    self._send_file(body_path, "application/json; charset=utf-8")
+                    self._send_file(deltas.since_of(body_path, (query.get("since") or [None])[0]) or body_path,
+                                    "application/json; charset=utf-8")
                 else:
                     self._json({
                         "campaign_id": campaign_id, "pending": True,
@@ -864,7 +876,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 if want_exploration or want_past:
                     heavy_key = (parts[2], bool(want_exploration), bool(want_past))
                     path, heavy_age, heavy_running, heavy_error = _heavy_status(heavy_key)
-                    heavy_stale = heavy_age is None or heavy_age >= heavy_ttl_seconds
+                    kept_for = heavy_ttl_seconds if want_past else max(heavy_ttl_seconds, EXPLORER_LIST_SECONDS)
+                    heavy_stale = heavy_age is None or heavy_age >= kept_for
                     if heavy_stale and not heavy_running:
                         heavy_running = _schedule_heavy_refresh(heavy_key)
                     if path.is_file():
@@ -881,45 +894,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                         })
                     return
 
-                overview_key = (parts[2], False, False)
-                cached, age, refreshing, refresh_error = overview_shelf.read(overview_key)
-                ttl = (overview_ttl_paused_seconds
-                       if (cached or {}).get("paused") else freshness.rest_seconds(overview_ttl_seconds, [freshness.build_seconds(cached)]))
-                stale = cached is None or age is None or age >= ttl
-                if stale and not refreshing:
-                    overview_shelf.schedule(overview_key)
-                    refreshing = True
-                if cached is None:
-                    self._json({
-                        "campaign_id": parts[2],
-                        "access": self._access_payload(),
-                        "dashboard_response": {
-                            "pending": True, "stale": True, "refreshing": refreshing,
-                            "retry_after_ms": 100,
-                            "cache_contract": "gsd-dashboard-async-cache-2",
-                            "last_refresh_error": admin_view.refresh_error(refresh_error, self._privileged()),
-                            "incidents": admin_view.incidents(incidents.recent(4), self._privileged()),
-                        },
-                    })
-                    return
-                payload = dict(cached)
-                payload["access"] = self._access_payload()
-                payload["system_resources"] = host_snapshot()
-                response_meta = dict(payload.get("dashboard_response") or {})
-                response_meta.update({
-                    "pending": False,
-                    "stale": bool(stale),
-                    "refreshing": bool(refreshing),
-                    "source_age_ms": None if age is None else round(age * 1000.0, 1),
-                    **freshness.answer(ttl, [freshness.build_seconds(cached)], 1),
-                    "retry_after_ms": 100 if stale else None,
-                    "last_refresh_error": admin_view.refresh_error(refresh_error, self._privileged()),
-                    "incidents": admin_view.incidents(incidents.recent(4), self._privileged()),
-                    "cache_contract": "gsd-dashboard-async-cache-2",
-                })
-                payload["dashboard_response"] = response_meta
-                self._json(payload, 404 if "error" in payload else 200)
-                return
+                return overviews.get(self, str(parts[2]))
 
             clock = dashboard_timing.RequestClock(path)
             dashboard_limit.within(self, dashboard_db_slots, lambda: self._read(path, parts, clock), path, clock)

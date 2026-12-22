@@ -1,13 +1,8 @@
 from __future__ import annotations
 
-CONTRACT = "gsd-proved-starts-1"
 KEY = "proved_starts_run_short"
 UNMOVED = "unmoved_starts_run_to"
 SHORTEST = 1
-RULE = ("a start the paper says cannot move begins at the shortest length instead of its size's own. A run ends when it took no move over two "
-        "chunks in a row, so it ends at twice the shortest length, and those moves are the check of the proof. A run that moves after all goes on as any other")
-WAITS = ("a start the paper says can move is not called at rest for having taken no move yet: it goes on to the length named here, in multiples of the "
-         "law's own sweeps, or to its budget. A run that takes a move ends as any other")
 
 
 def armed(spec: dict | None) -> bool:
@@ -32,4 +27,4 @@ def problems(limits: dict) -> list[str]:
                     else [f"limits.{UNMOVED} is a positive integer"])
 
 
-__all__ = ["CONTRACT", "KEY", "RULE", "SHORTEST", "UNMOVED", "WAITS", "armed", "first_length", "problems", "unmoved_runs_to"]
+__all__ = ["KEY", "SHORTEST", "UNMOVED", "armed", "first_length", "problems", "unmoved_runs_to"]

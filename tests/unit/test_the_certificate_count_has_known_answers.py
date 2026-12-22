@@ -20,14 +20,6 @@ def _judged() -> dict:
     return json.loads(committed.path("certificate_known_answers_3_judged.json").read_text(encoding="utf-8"))
 
 
-def test_the_known_answer_is_the_series_own_correlation_time():
-    assert abs(K.tau_of(K.phi_for(18.0)) - 18.0) < 1e-9 and K.phi_for(1.0) == 0.0
-    drawn = K.ar1(0.9, 4000, 200, np.random.default_rng(3))
-    assert abs(float(drawn.var()) - 1.0 / (1.0 - 0.81)) < 0.5
-    lag_one = float(np.mean(drawn[:, 1:] * drawn[:, :-1]) / np.mean(drawn * drawn))
-    assert abs(lag_one - 0.9) < 0.02
-
-
 def test_the_count_read_is_the_certificate_s_own():
     series = K.ar1(0.5, 240, 1, np.random.default_rng(5))[0]
     own = certificate.equilibration_certificate(K.envelope_of(series))["effective_samples_counted"]["windowed"]

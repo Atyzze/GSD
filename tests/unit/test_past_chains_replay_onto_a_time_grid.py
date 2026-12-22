@@ -4,7 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 
-import pytest
 
 from graph_scale_dynamics.calibration import probe_groups as PG
 from graph_scale_dynamics.dsl.dsl import fingerprint
@@ -33,19 +32,6 @@ def test_the_grid_stops_at_the_quarters_then_doubles_to_the_run_s_end():
     assert R.grid(30, 480) == [8, 15, 22, 30, 60, 120, 240, 480]
     assert R.grid(30, 30) == [8, 15, 22, 30]
     assert R.grid(4, 12) == [1, 2, 3, 4, 8, 12], "the run's own end is a stop"
-
-
-@pytest.mark.parametrize(("engine", "n"), [("python", 64), ("rust", 256)])
-def test_a_past_run_replayed_onto_the_grid_ends_where_it_ended_to_the_bit(engine, n):
-    if engine == "rust":
-        require_rust_engine()
-    policy = _policy(n)
-    stored = O.run_one_shot(LAW, n, 0, one_shot=policy, record_points=40, simulate=simulate_of(engine))
-    final = int(stored["cumulative_sweeps"])
-    replayed = R.replay(LAW, n, 0, policy, final, simulate_of(engine), record=False)
-    assert [stop["sweeps"] for stop in replayed["stops"]] == R.grid(int(LAW["dynamics"]["sweeps"]), final)
-    same = R.same_end(replayed["envelope"], stored)
-    assert same["to_the_bit"] and same["chains"] == 5, same
 
 
 def test_each_stop_records_every_registered_probe_group_under_its_hash_with_its_own_price():

@@ -12,7 +12,6 @@ from graph_scale_dynamics.research.planted_control import plain_torus
 from graph_scale_dynamics.domain.names import PROBED
 
 CONTRACT = "gsd-damaged-torus-1"
-CRITERION = "damaged_torus_criterion.json"
 LAW_FILE = "positive_control_criterion.json"
 LAW_LABEL = "P1"
 OWN, WALK = "own", "walk"
@@ -294,6 +293,6 @@ def judged(records: list[dict], criterion: dict) -> dict:
             "mended": mended(rows), "summary": rows}
 
 
-__all__ = ["ALL", "CONTRACT", "CRITERION", "EMPTY", "FAMILY", "GIVEN", "OWN", "WALK", "WAYS", "WHOLE", "ZERO",
-           "base_law", "checks", "damaged", "judged", "key_of", "law", "mended", "one_in_of", "probed", "reading", "run_one",
+__all__ = ["ALL", "CONTRACT", "EMPTY", "FAMILY", "GIVEN", "OWN", "WALK", "WAYS", "WHOLE", "ZERO", "base_law",
+           "checks", "damaged", "judged", "key_of", "law", "mended", "one_in_of", "probed", "reading", "run_one",
            "squares_and_fours", "start_name", "starts", "summary", "temperature", "torus_of"]

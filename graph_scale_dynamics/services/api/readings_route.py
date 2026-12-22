@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from urllib.parse import parse_qs, urlparse
+
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.decisions.engine import blind_draw
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
@@ -10,11 +12,11 @@ from graph_scale_dynamics.observability.space_score import space_score
 from graph_scale_dynamics.observability.two_chains import stopping_numbers, two_chains
 from graph_scale_dynamics.operations import focus
 from graph_scale_dynamics.research.what_happened import law_story
-from graph_scale_dynamics.services.api import focus_route, gate_route, selection_route, study_route
+from graph_scale_dynamics.services.api import explorer_rows, focus_route, gate_route, selection_route, study_route
 from graph_scale_dynamics.services.api import dashboard_limit
 
 PREFIXES = (["api", "structure"], ["api", "gate"], ["api", "study-bundles"], ["api", "runtime-imports"],
-            ["api", "curves"], ["api", "focus"], ["api", "selection-ladder"], ["api", "names"])
+            ["api", "curves"], ["api", "explorer"], ["api", "focus"], ["api", "selection-ladder"], ["api", "names"])
 BLOBS_ROOT = None
 CURVES_MAX_BYTES = 64 * 1024 * 1024
 
@@ -177,6 +179,15 @@ def names(repo) -> dict:
                      "folder wrote is drawn as the name of the law it stands for")}
 
 
+def explorer_changes(handler, db_path: str, parts: list[str]) -> None:
+    if parts != explorer_rows.PARTS:
+        return handler._json({"error": "use /api/explorer/changes?since=<event>&campaign=<campaign id or study>"}, 404)
+    since, campaign_id = explorer_rows.asked(parse_qs(urlparse(handler.path).query))
+    with dashboard_limit.held(handler, handler.dashboard_capacity.dashboard, "/".join(parts)), Repo(db_path) as repo:
+        found = explorer_rows.changes(repo, since, campaign_id)
+    return handler._json(found)
+
+
 def get(handler, db_path: str, parts: list[str]) -> None:
     try:
         return _get(handler, db_path, parts)
@@ -192,6 +203,8 @@ def _get(handler, db_path: str, parts: list[str]) -> None:
         return handler._json(dashboard_limit.cached(handler, ("names", db_path), compute))
     if parts[1] == "study-bundles":
         return handler._json({"error": "use POST /api/study-bundles/delete"}, 405)
+    if parts[1] == "explorer":
+        return explorer_changes(handler, db_path, parts)
     if parts[1] == "gate":
         return gate_route.get(handler, db_path, parts)
     if parts[1] == "focus":

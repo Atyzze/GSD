@@ -79,57 +79,6 @@ def _version() -> str:
     return ANALYSIS_VERSION
 
 
-def test_a_seed_done_and_measured_in_one_campaign_is_kept_in_the_next_that_asks_never_run_again(
-        isolated_postgres_schema, tmp_path):
-    from graph_scale_dynamics.db.repo import Repo, init_db
-    from graph_scale_dynamics.operations import kept_runs
-    init_db(isolated_postgres_schema.dsn)
-    with Repo(isolated_postgres_schema.dsn) as repo:
-        blind, edges = _campaign(repo, tmp_path, "blind"), _campaign(repo, tmp_path, "edges")
-        log = _Log()
-        assert _asked(repo, blind, [0, 1], log) == 2
-        digest = _ran(repo, blind["campaign_id"], 0)
-        _ran(repo, blind["campaign_id"], 1, measured=False)
-        assert _asked(repo, edges, [0, 1, 2], log) == 3, "a kept seed counts as made, so the decider never parks it"
-        assert ("jobs_enqueued", {"candidate": LAW[:12], "n": 64, "count": 3, "kept": 1}) in log.lines
-        kept = _job(repo, edges["campaign_id"], 0)
-        assert kept["status"] == "done" and kept["result_artifact"] == digest
-        assert json.loads(kept["spec_json"])["kept_from"] == {"job_id": _job(repo, blind["campaign_id"], 0)["job_id"],
-                                                               "campaign_id": blind["campaign_id"]}
-        assert repo.conn.execute("SELECT COUNT(*) c FROM attempts WHERE job_id=?",
-                                 (kept["job_id"],)).fetchone()["c"] == 0, "no engine ran it"
-        measured = repo.conn.execute("SELECT metrics_json, input_artifact FROM measurements WHERE campaign_id=?",
-                                     (edges["campaign_id"],)).fetchall()
-        assert [(json.loads(m["metrics_json"]), m["input_artifact"]) for m in measured] == [
-            ({"d_s": {"value": 1.9}}, digest)], "its measurement is the campaign's own, so its rungs read it"
-        assert repo.conn.execute("SELECT status FROM analysis_queue WHERE campaign_id=? AND input_artifact=?",
-                                 (edges["campaign_id"], digest)).fetchone()["status"] == "done", "never analysed again"
-        assert repo.conn.execute("SELECT status FROM candidate_evidence_rebuilds WHERE campaign_id=? AND "
-                                 "candidate_id=?", (edges["campaign_id"], LAW)).fetchone()["status"] == "queued"
-        chains = repo.conn.execute("SELECT chains_json FROM seed_chains WHERE job_id=?", (kept["job_id"],)).fetchone()
-        assert json.loads(chains["chains_json"]) == CHAINS, "its chains are read in the campaign that asked"
-        waiting = _job(repo, edges["campaign_id"], 1)
-        assert waiting["status"] == "queued" and waiting["next_attempt_utc"] > kept["created_utc"], (
-            "a twin not yet measured: asked, and waiting for it, so no worker takes it meanwhile")
-        assert kept_runs.in_flight(repo, edges["campaign_id"], LAW, 64, 1, 0, waiting["spec_json"])["status"] == kept_runs.UNMEASURED
-        assert _asked(repo, edges, [0], log, "given") == 1 and _job(repo, edges["campaign_id"], 0, "given")["status"] == "queued", (
-            "the same seed from another start is another run")
-        repo.conn.execute("UPDATE jobs SET status='cancelled' WHERE start='given'")
-        fresh = _job(repo, edges["campaign_id"], 2)
-        assert fresh["status"] == "queued" and fresh["next_attempt_utc"] is None, "a seed no campaign ran: run now"
-        twin = _job(repo, blind["campaign_id"], 1)
-        _measure(repo, blind["campaign_id"], twin["job_id"], twin["result_artifact"], 1)
-        swept = kept_runs.sweep(repo, force=True)
-        assert swept == {"looked": 1, "kept": 1, "waiting": 0}, "the queued twin is kept once its twin is measured"
-        assert _job(repo, edges["campaign_id"], 1)["status"] == "done"
-        assert kept_runs.sweep(repo, force=True) == {"looked": 0, "kept": 0, "waiting": 0}
-        assert kept_runs.sweep(repo) is None, "the sweep runs once a minute"
-        runs = {row["seed"]: row for row in kept_runs.runs_of(repo, law=LAW)}
-        assert [(runs[s]["jobs"], runs[s]["runs"], runs[s]["kept"]) for s in (0, 1)] == [(2, 1, 1), (2, 1, 1)], (
-            "each seed asked by two campaigns, run once")
-        assert sorted(runs[0]["campaigns"]) == sorted([blind["campaign_id"], edges["campaign_id"]])
-
-
 def test_a_run_with_other_chains_or_a_twin_taken_by_a_worker_is_not_kept(isolated_postgres_schema, tmp_path):
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.operations import kept_runs

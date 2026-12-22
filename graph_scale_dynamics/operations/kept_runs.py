@@ -2,12 +2,8 @@ from __future__ import annotations
 
 import json
 
-CONTRACT = "gsd-kept-runs-1"
 TAKEN = ("done", "queued", "leased")
 KEPT_HERE = ("done", "leased")
-SAID = ("a start's seed a law already ran at a size in another campaign, the same chain as the push would run there (the "
-        "same law, engine, seed, start multiplier, run policy and budget in work), is counted toward the push's three "
-        "and never run again")
 
 
 def chains_key(job_spec: dict | str | None) -> str | None:
@@ -68,18 +64,9 @@ def elsewhere(repo, campaign_id: str, law: str, *, in_flight: bool = False) -> d
     return {n: [found[n][key] for key in sorted(found[n])] for n in sorted(found)}
 
 
-KEPT, KEPT_FROM = "kept", "kept_from"
 SWEEP_SECONDS, SWEEP_MOST = 60.0, 2000
 TWIN_WAIT_SECONDS, TWIN_QUEUED_MOST_SECONDS = 600, 7200
 IN_FLIGHT, UNMEASURED = ("queued", "leased"), "done, not yet measured"
-RULE = ("a seed is run once whichever campaign asks: a run of the same law, size, seed and replicate with the same "
-        "chains (law, engine, seed, start multiplier, run policy and budget in work) done and measured in another "
-        "campaign is written into the campaign that asks as its own, its chains and its measurement with it, and "
-        "never run again; a run asked for while its twin is still queued or running is kept once the twin is "
-        "measured, if no worker has taken it by then; until then it waits while its twin runs or is measured, and of two "
-        "twins only queued the one the fleet's order serves later waits, for at most two hours; a twin only queued in a "
-        "campaign the fleet's mode serves no run of is never waited for: the campaign that asks runs the seed, and "
-        "the twin is kept from it once it is measured")
 _SWEPT: dict[str, float] = {}
 
 
@@ -249,27 +236,6 @@ def sweep(repo, *, now: float | None = None, force: bool = False) -> dict | None
     return {"looked": len(looked), "kept": kept, "waiting": waited}
 
 
-def runs_of(repo, *, law: str | None = None) -> list[dict]:
-    where, values = ("AND j.candidate_id=? ", (str(law),)) if law else ("", ())
-    out: dict[tuple, dict] = {}
-    for row in repo.conn.execute(
-            "SELECT j.job_id, j.campaign_id, j.candidate_id, j.n, j.seed, j.start, j.replicate, j.spec_json, "
-            "(SELECT COUNT(*) FROM attempts a WHERE a.job_id=j.job_id AND a.exit_code=0) AS ran "
-            f"FROM jobs j WHERE j.kind='simulate' AND j.status='done' {where}ORDER BY j.created_utc, j.job_id",
-            values).fetchall():
-        key = (str(row["candidate_id"]), int(row["n"]), int(row["seed"]), int(row["replicate"] or 0),
-               chains_key(row["spec_json"]))
-        held = out.setdefault(key, {"law": key[0], "n": key[1], "seed": key[2], "replicate": key[3], "start": str(row["start"]), "jobs": 0,
-                                    "runs": 0, "kept": 0, "campaigns": []})
-        held["jobs"] += 1
-        held["runs"] += 1 if int(row["ran"] or 0) else 0
-        held["kept"] += 1 if KEPT_FROM in json.loads(row["spec_json"] or "{}") else 0
-        if str(row["campaign_id"]) not in held["campaigns"]:
-            held["campaigns"].append(str(row["campaign_id"]))
-    return list(out.values())
-
-
-__all__ = ["CONTRACT", "IN_FLIGHT", "KEPT", "KEPT_FROM", "KEPT_HERE", "RULE", "SAID", "SWEEP_MOST", "SWEEP_SECONDS",
-           "TAKEN", "TWIN_QUEUED_MOST_SECONDS", "TWIN_WAIT_SECONDS", "UNMEASURED", "chains_key", "elsewhere",
-           "asked", "in_flight", "keep", "order_of", "runs_of", "served", "served_first", "sweep", "twins", "wait", "waits",
-           "wanted_key", "wanted_spec"]
+__all__ = ["IN_FLIGHT", "KEPT_HERE", "SWEEP_MOST", "SWEEP_SECONDS", "TAKEN", "TWIN_QUEUED_MOST_SECONDS",
+           "TWIN_WAIT_SECONDS", "UNMEASURED", "chains_key", "elsewhere", "asked", "in_flight", "keep", "order_of",
+           "served", "served_first", "sweep", "twins", "wait", "waits", "wanted_key", "wanted_spec"]
