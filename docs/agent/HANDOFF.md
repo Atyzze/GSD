@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1118
+# Handoff: the state of GSD at build 1119
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
@@ -33,6 +33,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **1118 puts the film on the law page**: a button (▸) beside each start's "+" asks for the film of that start and size on its longest seed,
   its mouse-over saying what it would make or why it cannot; every film of the law is listed under the size table and plays there once made,
   served from the blob store by `GET /api/focus/film`.
+- **1119 puts the films on the home page**: "Now researching" shows each film being made as its own group, with a bar and its time left at
+  its own pace, and the newest films. **The series of the film the operator asked for at 14:41 is made** (1115 to 1119).
 - **The builds of this session** (each in its notes): 1107 every chain counts its own start's edges; 1108 their first reader, in shadow; 1109 each seed's
   probe values and census on the dex's rows, the host's clock on every name, bars by name, the stall record, a Dex page that uploads nothing; 1110 what a
   bundle catches in flight set apart, the floor read as a run could ask it, the richer words in shadow; 1111 those words beside each class in the dex
@@ -42,9 +44,9 @@ page**: where the two disagree the data wins, and the page is mended in the same
   ideas of theirs: the film of a run, the fewest edges a space needs, the first laws read again.
 - **1115 makes the film a tool of the tree and is the handover** (their word of 16:40: "since the video we've approved was made here, lets
   make the build 1115 here still to reproduce/match that and also turn that into the handover"): `tools/film.py` films one chain of a law
-  from a dex, its seed run again from its start as the fleet builds it, refused where its end is not its record's. **After 1118**: the
-  films on the home page's "Now researching" (1119); each build delivered as its archive and a pull request (`main` stood at 1106: 1116's
-  carries 1107 to 1116).
+  from a dex, its seed run again from its start as the fleet builds it, refused where its end is not its record's. **After 1119**: what
+  comes next is the operator's to choose (`docs/agent/NEXT_BUILD.md`); each build delivered as its archive and a pull request (`main` stood
+  at 1106: 1116's carries 1107 to 1116).
 - **1114 makes the film's standard procedural** (their words of 15:47 and 15:49): the two scripts beside the film's file make the third cut
   from any law's spec, size, seed and start, at one pace throughout; documents only.
 - **1113 hands over** (their word of 14:41: "a last final handover built that primes the next agent for the next series of builds already
@@ -53,10 +55,10 @@ page**: where the two disagree the data wins, and the page is mended in the same
   page, then the home page's "Now researching" showing the films being made. The first film (law C9 334e~03cad673~cdca from empty at
   1,024, made at 1112 outside the tree) matched its record's end and showed that a law of degrees alone rewires itself between stages
   (`docs/roadmap/pictures/the_film_of_a_run.md`).
-- **What waits on the operator**: to put 1116 over 195's folder when they choose (stop it, unpack over it, start it again with the same command; no schema
-  change; the restart's dip, 17 s at the last one), which frees the slots the dex's open size held, and 1117 to 1119 the same way (1117 changes
-  nothing on the host until a film is asked, so it can go with 1118 and 1119); to merge the pull requests; then a bundle, whose `tools/fleet_reading.py` should show no stretch of free slots but the restarts. Which group of the roadmap comes after 195, whether directed graphs stay (they are of two minds since 12:54), and the parked ideas
-  (`docs/ROADMAP.md`, "Questions for the operator").
+- **What waits on the operator**: to put 1119 over 195's folder when they choose (stop it, unpack over it, start it again with the same command; no
+  schema change; it holds 1116 to 1118; the restart's dip, 17 s at the last one): it frees the slots the dex's open size held and gives each law's page
+  its film button; to merge the pull requests; then a bundle, whose `tools/fleet_reading.py` should show no stretch of free slots but the restarts.
+  Which group of the roadmap comes after 195, whether directed graphs stay, and the parked ideas (`docs/ROADMAP.md`, "Questions for the operator").
 - **Study 194** ended on 2026-12-18 at about 23:20Z and was read whole at 1099 (`graph_scale_dynamics/resources/readings/study_194_reading.json`).
 - **What a chain records from 1107** (`observability/course.py`, `gsd-course-2`; 1107's notes): after each chunk and at the end, to N=65,536, every
   start's graph is read in the worker: how many of the start's own edges it still holds (`kept`), the nodes its lost and its new edges touch, the
@@ -121,7 +123,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 | Data from before study 169 | out of the tree (2026-11-18 16:43); a finished study's reader leaves once judged |
 | Directed graphs, a complex number on every edge | after 195, "thats for later" (2026-12-17 13:10); of two minds since 2026-12-20 12:54, proposed parked at 1112 (open: `docs/ROADMAP.md`) |
 | What 1112 is | the handover build: the stall record's reasons and the roadmap in groups (2026-12-20 12:54) |
-| What comes next | 1116 the dex's open size leads, never bars; 1117 to 1119 the film as queued work, a button beside each start's "+", the films on the home page (2026-12-20 14:41, 21:45) |
+| What comes next | made: 1116 the dex's open size leads, never bars; 1117 to 1119 the film as queued work, a button beside each start's "+", the films on the home page (2026-12-20 14:41, 21:45); after them, their word |
 | The dex's open size | leads every claim of the dex and never leaves a worker idle: seeds at or below it first, then every other campaign, then the smallest size above it, from 1116 (2026-12-20 21:45) |
 | How many films at once | one, beside the study's own work (2026-12-20 21:45) |
 | How a build is delivered | its archive and a pull request against `main`, from 1116 (2026-12-20 21:45; `CLAUDE.md`) |

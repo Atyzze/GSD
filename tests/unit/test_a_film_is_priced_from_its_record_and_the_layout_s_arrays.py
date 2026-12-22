@@ -67,3 +67,18 @@ def test_a_film_s_row_is_read_back_as_the_page_will_show_it():
         64, "empty", 3, {"artifact": "f"}, 10, 117)
     assert films.attempt_id("abc" * 10, 64, "square", 2) == "film-abcabcabcabcabca-square-n64-s2"
     assert np.isclose(films.LAYOUT_BYTES_PER_NODE_PAIR, 89)
+
+
+def test_a_film_being_made_says_its_phase_its_share_and_its_time_left_at_its_own_pace():
+    import calendar
+    clock = calendar.timegm((2026, 12, 20, 22, 0, 0, 0, 0, 0))
+    film = {"status": "running", "started_utc": "2026-12-20T21:50:00Z",
+            "phases": {"replay": "2026-12-20T21:50:00Z", "layout": "2026-12-20T21:55:00Z"},
+            "progress": {"phase": "layout", "done": 50, "of": 150}, "price": {"rest": {"seconds": 900.0, "layout_share": 0.8}}}
+    left = films.left_of(film, clock)
+    assert left["phase"] == "layout" and left["left_seconds"] == 780.0, "600 s more of the layout at its own pace, then the frames' 180 s"
+    assert left["share"] == round(600 / 1380, 4) and left["said"].startswith("layout: 50 of 150, about 600 s of it left")
+    unknown = films.left_of(dict(film, price={}), clock)
+    assert unknown["left_seconds"] is None and unknown["said"].endswith("not timed in this folder yet")
+    assert unknown["share"] == round((1 + 50 / 150) / 3, 4), "with no time known the bar is the phase's own share"
+    assert films.left_of(dict(film, progress={"phase": "replay", "done": 0, "of": 165}), clock)["left_seconds"] is None

@@ -3302,6 +3302,26 @@ check('a paused fleet empties NOW RESEARCHING at once, pointer or no pointer', (
   delete root.dataset.hovering;
 });
 
+check('1119: each film being made is its own group in NOW RESEARCHING, with a bar and its time left, and the newest films after it', () => {
+  const root = getElementById('live');
+  const law = 'f'.repeat(64);
+  sandbox.GSD_APP.renderLive({ paused: false, active: [], compute_utilization: {}, films: { contract: 'gsd-films-1', at_once: 1,
+    making: [{ attempt: 'film-ffff-square-n4096-s3', status: 'running', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'square', n: 4096, seed: 3,
+      left: { phase: 'layout', done: 40, of: 150, share: 0.6, left_seconds: 754, said: 'layout: 40 of 150, about 554 s of it left' } },
+    { attempt: 'film-ffff-given-n1024-s2', status: 'submitted', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'given', n: 1024, seed: 2, left: null }],
+    newest: [{ attempt: 'film-ffff-empty-n1024-s1', status: 'done', law, campaign: '4', name: 'C7 ffff~ffffffff~ffff', start: 'empty', n: 1024, seed: 1,
+      finished_utc: '2026-12-20T22:00:00Z' }] } });
+  const html = root.innerHTML;
+  const films = (html.match(/class="live-film"/g) || []).length;
+  if (films !== 2 || !/live-group-film/.test(html)) throw new Error(`each film being made is not its own group: ${html}`);
+  if (!/width:60%/.test(html) || !/12:34 left|12m 34s left|left<\/span>/.test(html) || !/layout: 40 of 150/.test(html)) throw new Error(`a film being made has no bar or no time left: ${html}`);
+  if (!/queued: one film is made at a time/.test(html) || !/from random · N=1,024/.test(html)) throw new Error(`a queued film is not said as queued, by its start's name: ${html}`);
+  if (!/the newest films: .*C7 ffff~ffffffff~ffff from empty N=1,024/.test(html)) throw new Error(`the newest films are not listed: ${html}`);
+  if (!/nothing is running|no chain and no probe/.test(html)) throw new Error('with no seed running the empty line still stands beside the films');
+  sandbox.GSD_APP.renderLive({ paused: false, active: [], compute_utilization: {}, films: { making: [], newest: [] } });
+  if (/live-film/.test(root.innerHTML.replace(/live-films/g, ''))) throw new Error('a film that ended is still drawn as being made');
+});
+
 check('laws the controller has not decided for ten minutes are a warning above the stranded box', () => {
   const el = getElementById('strandedAlert');
   sandbox.GSD_APP.renderStranded({ operational_alerts: [

@@ -166,6 +166,8 @@ def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_plays_it_from_the_bl
         said = focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty"})
         assert said["ok"] and said["did"] == "film" and said["asked"] and said["status"] == films.SUBMITTED
         assert focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty"})["asked"] is False
+        waiting = films.now(repo)["making"]
+        assert [(f["attempt"], f["status"], f["left"]) for f in waiting] == [(said["attempt"], films.SUBMITTED, None)]
         assert {(o["start"], o["status"]) for o in films.offers(repo, law)["offers"]} == {("empty", films.SUBMITTED), ("given", None)}
 
         answer = _Answer()
@@ -186,5 +188,7 @@ def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_plays_it_from_the_bl
         listed = films.offers(repo, law)
         assert listed["films"][0]["status"] == films.DONE and listed["films"][0]["film"]["file"].endswith(f"_empty_N{N}_seed{SEED}.mp4")
         assert {(o["start"], o["status"]) for o in listed["offers"]} == {("empty", films.DONE), ("given", None)}
+        home = films.now(repo)
+        assert home["making"] == [] and [f["attempt"] for f in home["newest"]] == [said["attempt"]], "the home page's newest films"
     finally:
         repo.close()

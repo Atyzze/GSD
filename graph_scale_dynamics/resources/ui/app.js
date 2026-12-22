@@ -678,15 +678,28 @@ function liveEnsureDom(root){
   if(liveDom&&liveDom.root===root&&liveDom.grid.parentNode===root) return liveDom;
   root.innerHTML='';
   const make=(cls)=>{ const el=document.createElement('div'); el.className=cls; return el; };
-  const grid=make('live-grid'), head=make('live-head'), body=make('live-body'), empty=make('empty live-empty');
+  const grid=make('live-grid'), head=make('live-head'), body=make('live-body'), empty=make('empty live-empty'), films=make('live-films');
   head.innerHTML='<div>candidate</div><div>law</div><div class=num>score</div>'
     +'<div class=num>compute</div><div class=num>rung</div><div>phase</div>'
     +'<div class=num>seed</div><div class=num>elapsed</div><div>progress</div>'
     +'<div class=num>typical</div><div class=num>budget</div>';
-  grid.appendChild(head); grid.appendChild(body); root.appendChild(grid); root.appendChild(empty);
-  liveDom={root, grid, head, body, empty, laws:new Map(), painted:false};
+  grid.appendChild(head); grid.appendChild(body); root.appendChild(films); root.appendChild(grid); root.appendChild(empty);
+  liveDom={root, grid, head, body, empty, films, laws:new Map(), painted:false};
   return liveDom;
 }
+function liveFilmStart(s){ return s==='given'?'random':s==='tesseract'?'4D':String(s||''); }
+function liveFilmLeft(m){ const l=m.left||{};
+  if(m.status!=='running') return 'queued: one film is made at a time';
+  return l.left_seconds!=null?`${SYS.duration(l.left_seconds,'live')} left`:'its time left is not known yet'; }
+function liveFilmsHtml(f){ const making=(f&&f.making)||[], newest=(f&&f.newest)||[]; if(!making.length&&!newest.length) return '';
+  const one=m=>{ const l=m.left||{}, live=m.status==='running', pct=live?Math.round(1000*Math.max(0,Math.min(1,+l.share||0)))/10:0, said=live?String(l.said||m.status):'queued';
+    return `<div class="live-film" data-film="${esc(m.attempt)}"><span class="live-group live-group-film" title="a film of a run: the seed run again from its first move to its last, drawn as it goes">film</span> `
+      +`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="its law's page, where the film plays once made">${esc(m.name||String(m.law).slice(0,12))}</a>`
+      +` from ${esc(liveFilmStart(m.start))} · N=${esc(Number(m.n).toLocaleString('en-US'))} · seed ${esc(m.seed)}`
+      +`<span class="live-film-bar" title="${esc(said)}"><span class="live-film-fill" style="width:${pct}%"></span></span>`
+      +`<span class="live-film-left">${esc(liveFilmLeft(m))}</span> <span class="live-film-phase muted">${esc(said)}</span></div>`; };
+  const made=newest.map(m=>`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="made ${esc(m.finished_utc||'')}: it plays on its law's page">${esc(m.name||'')} from ${esc(liveFilmStart(m.start))} N=${esc(Number(m.n).toLocaleString('en-US'))}</a>`).join(' · ');
+  return making.map(one).join('')+(made?`<div class="live-films-made muted">the newest films: ${made}</div>`:''); }
 function livePatch(node, field, value, write){
   if(!node.gsdLive) node.gsdLive={};
   if(node.gsdLive[field]!==value){ node.gsdLive[field]=value; write(value); }
@@ -768,6 +781,8 @@ function renderLive(d){
     } else if(now-seen.ended>LIVE_LINGER_MS) liveSeen.delete(key);
   }
   const dom=liveEnsureDom(root);
+  const filmsHtml=liveFilmsHtml(d.films);
+  livePatch(dom.films, 'html', filmsHtml, v=>{ dom.films.innerHTML=v; dom.films.hidden=!v; });
   const ran=seen=>liveElapsedSeconds(seen.lease, now, livePayloadAt);
   const rows=liveLongestFirst([...liveSeen.values()], ran);
   if(!rows.length){

@@ -1,4 +1,4 @@
-# Where we are, at build 1118
+# Where we are, at build 1119
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -66,13 +66,13 @@ law ran late seeds at 16,384, and the dex's open size barred every claim above i
 leads and never leaves a slot idle: seeds at or below it first, then everything else, then the smallest size above it. **1117** makes the film
 queued work: asked for a law, size, start and seed of your folder's runs, priced from that seed's record (about 1.4 GiB at 4,096, 22 GiB at 16,384;
 65,536 does not fit your host), made by one slot at a time beside the study, the film kept and no graph. **1118** puts a button (▸) beside each
-start's "+" on the law page, and lists the law's films under the table, each playing there once made. **1119** the films on the home page's "Now
-researching". Each build comes as its archive and a pull request. **Study 195** goes on: the 754 members of dex 194 on their record's seeds, all eight starts, to 65,536.
+start's "+" on the law page, and lists the law's films under the table, each playing there once made. **1119** shows each film being made on the
+home page's "Now researching", with a bar and its time left, and the newest films. Each build comes as its archive and a pull request. **Study 195** goes on: the 754 members of dex 194 on their record's seeds, all eight starts, to 65,536.
 
 ## The decision in front of you
 
-**Put 1116 over 195's folder when you choose** (stop it, unpack over it, start it again with the same command): the next bundle should show no stretch
-of free slots but the restarts. Then: which group comes after 195 (advised: the known answers of sparse spaces, then the paper), whether directed
+**Put 1119 over 195's folder when you choose** (stop it, unpack over it, start it again with the same command; it holds 1116 to 1118): the next
+bundle should show no stretch of free slots but the restarts, and a law's ▸ makes its film. Then: which group comes after 195 (advised: the known answers of sparse spaces, then the paper), whether directed
 graphs stay, and which parked ideas close (`docs/ROADMAP.md`, "Questions for the operator").
 
 ## Words you will see

@@ -67,7 +67,7 @@ their word ("Questions for the operator").
 the film of a run from its first move to its last, made by running the seed again, no graph stored
 (`docs/roadmap/pictures/the_film_of_a_run.md`). **1115** the film made by a tool, refused where its end is not its record's (built); **1117** the film
 as queued work, one made at a time beside the study's work (built); **1118** a button beside each start's "+" on the law page (built); **1119** the films on the home
-page's "Now researching" (`docs/agent/NEXT_BUILD.md`). Then all eight starts side by side, and the largest N the host allows (a compiled layout: today's
+page's "Now researching" (built). Then all eight starts side by side, and the largest N the host allows (a compiled layout: today's
 holds N by N arrays, 34 GB each at 65,536).
 
 **C. Science after 195**, each a build or a study of its own:
