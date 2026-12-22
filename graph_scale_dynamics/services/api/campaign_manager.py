@@ -10,7 +10,6 @@ from graph_scale_dynamics.decisions.engine import HOLD, STOP
 from graph_scale_dynamics.domain.cadence import ticks
 from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES, utc_now
 from graph_scale_dynamics.observability import law_score, work_left
-from graph_scale_dynamics.operations.auto_extend import state as auto_extend_state
 from graph_scale_dynamics.operations.campaign_control import (
     ACTIVE, FOCUS_FLAG, PAUSED, PAUSING, SURVEYED, apply_allocation, campaign_chains_running,
     clone_spec, create_campaign, window_of,
@@ -25,7 +24,7 @@ CAMPAIGN_MANAGER_CONTRACT = "gsd-campaign-manager-1"
 TOP_RUNGS = 3
 
 ACTIONS = ("pause", "resume", "reopen", "preflight", "clone", "create",
-           "workers", "allocate", "fleet_pause", "fleet_resume", "delete", "budget", "auto_extend",
+           "workers", "allocate", "fleet_pause", "fleet_resume", "delete", "budget",
            "fleet_workers", "workload")
 HELD_BY_A_QUIET_REPORT = frozenset({"resume", "reopen", "workers", "allocate", "fleet_resume"})
 
@@ -250,7 +249,6 @@ def _controls(repo, campaign: dict, actives: int) -> dict:
         "workers": campaign.get("status") == "active",
         "delete": not delete_problems(repo, campaign),
         "delete_problems": delete_problems(repo, campaign),
-        "archive": False,
         "other_active_campaigns": actives,
     }
 
@@ -430,7 +428,6 @@ def overview(repo, cache_root=None, *, slow: dict | None = None, campaigns: list
         "fleet_paused": repo.get_flag("paused", "0") == "1",
         "fleet_workers": fleet_workers_state(repo),
         "workload": workload_state(repo),
-        "auto_extend": auto_extend_state(repo),
         "worker_pool": worker_pool(),
         "campaigns": rows,
         "work_left": study_work,
@@ -770,8 +767,7 @@ def workload(repo, body: dict) -> tuple[dict, int]:
 def handle(repo, body: dict) -> tuple[dict, int]:
     action = str(body.get("action") or "").strip().lower()
     if action not in ACTIONS:
-        return {"error": f"action must be one of {', '.join(ACTIONS)}",
-                "hint": "campaigns are never archived from this page"}, 400
+        return {"error": f"action must be one of {', '.join(ACTIONS)}"}, 400
     campaign_id = str(body.get("campaign_id") or "").strip()
     reason = str(body.get("reason") or "").strip() or None
 
@@ -780,12 +776,6 @@ def handle(repo, body: dict) -> tuple[dict, int]:
         held = holding(repo)
         if held:
             return {"error": held}, 409
-
-    if action == "auto_extend":
-        from graph_scale_dynamics.operations import auto_extend
-        outcome = auto_extend.switch(repo, body.get("on") in (True, 1, "1", "on", "true"))
-        _mark_stale()
-        return outcome, 200
 
     if action == "fleet_workers":
         return fleet_workers(repo, body.get("workers"))

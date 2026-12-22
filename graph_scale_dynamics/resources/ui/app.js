@@ -1868,11 +1868,6 @@ function campaignLawsCell(row){
 function campaignActionButton(row,action,label,title){
   if(!(row.controls||{})[action])return '';
   return `<button type="button" class="gsd-control" data-admin-write data-campaign="${esc(row.campaign_id)}" data-action="${esc(action)}" title="${esc(title)}">${esc(label)}</button>`;}
-function autoExtendControl(a){
-  if(!a)return '';
-  const laws=Number(a.laws||50),last=a.last,moved=last&&last.campaigns?Object.keys(last.campaigns).length:0;
-  const when=last&&last.at?(SYS.localTimeHtml?SYS.localTimeHtml(last.at):esc(last.at)):'';
-  return `<label class="muted" title="${esc(`Off unless ticked. When on: once every campaign with a law budget is finished (every law drawn and decided, nothing in flight), each of them gets ${laws} more laws and the fleet runs on; again each time they finish, until this is unticked or the fleet is stopped. The new laws are drawn the way the first ones were, from each campaign's own seed.`)}"><input type="checkbox" id="autoExtend"${a.on?' checked':''}> auto extend: ${laws} more laws a campaign each time all are finished</label>${moved?`<span class="muted"> &middot; last extended ${when}: ${moved} campaign${moved===1?'':'s'}</span>`:''}`;}
 function renderCampaigns(d){
   const host=document.getElementById('campaignsBody');if(!host)return;
   registerLiveRegion(host);if(deferrableRedraw(host,()=>renderCampaigns(d)))return;
@@ -1906,16 +1901,12 @@ function renderCampaigns(d){
   </tr></thead><tbody>${rows}</tbody></table></div>
   <div class="toolbar"><button type="button" class="gsd-control" data-admin-write data-fleet="${d.fleet_paused?'fleet_resume':'fleet_pause'}">${d.fleet_paused?'resume the fleet':'stop the fleet'}</button>
     <label class="muted"><input type="checkbox" id="campaignFence"${campaignFenceNext?' checked':''}> pause fast, discarding the rungs in flight</label>
-    ${autoExtendControl(d.auto_extend)}
     <span class="muted">${d.fleet_paused?'every campaign is stopped and every leased job is back in its queue':'stopping the fleet returns every leased job to its queue at once, so those rungs start again from the beginning. A campaign pause instead saves each rung where it is, which is why it takes a few seconds per chain.'}</span></div>
   <div class="muted">${esc(d.reading||'')}</div></section>`;
   host.querySelectorAll('[data-action]').forEach(b=>{b.onclick=()=>campaignAction(b.dataset.campaign,b.dataset.action)});
   host.querySelectorAll('[data-fleet]').forEach(b=>{b.onclick=()=>fleetAction(b.dataset.fleet)});
   const fence=document.getElementById('campaignFence');
   if(fence)fence.onchange=()=>{campaignFenceNext=!!fence.checked};
-  const extend=document.getElementById('autoExtend');
-  if(extend)extend.onchange=async()=>{const on=!!extend.checked;
-    try{await manageCampaign({action:'auto_extend',on});await refreshCampaigns(true)}catch(_){extend.checked=!on}};
   host.querySelectorAll('[data-share]').forEach(input=>{input.onchange=async()=>{
     const raw=String(input.value).trim();
     try{await manageCampaign({action:'workers',campaign_id:input.dataset.share,
