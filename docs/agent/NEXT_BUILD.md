@@ -1,4 +1,4 @@
-# The next build is 1118
+# The next build is 1119
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -14,15 +14,16 @@ Relational Reality line are in `docs/origins/`). Read a bundle by `tools/study_1
 ("Reading a study's bundle" below): a progress reading until every member is read at 65,536 or has ended, then T1 to T8 judged on the criterion
 committed at 1107, and nothing else. Who left the dex and what moved: the compare page, or `tools/landscape.py` on dex 194 and the dex sent.
 
-## 1118 and 1119: the film's button, the home page
+## 1119: the films on the home page
 
 **1116 mended the free slots first** (their word of 2026-12-20 21:45, "agree with all recommendations, start building please"): the dex's open
 size leads its claims and never bars an idle worker (`worker.offers`, `work_groups.above_the_open_size`; its notes). The same word settled the two
 questions of this series: **one film is made at a time**, beside the study's own work, and **each build goes out as its archive and a pull request**.
 **1117 made the film queued work** (`operations/films.py`, `docs/ARCHITECTURE.md`, "Films as queued work"): `films.ask(repo, law=, n=, start=, seed=)`
 refuses or queues it in `auxiliary_attempts` (`work_kind` `film`) with its price; a simulation slot makes it (`executor._film_once`); `films.films_of`
-lists a law's films with their state, progress, digests and file name; `films.shown` is the row as a page shows it. What is left is the asking and the
-showing.
+lists a law's films with their state, progress, digests and file name; `films.shown` is the row as a page shows it. **1118 put the button on the
+law page** (`films.offers` in its payload, `{do: 'film'}` through `focus.act`, `GET /api/focus/film` serving a made film from the blob store, the
+films listed under the size table and played there). What is left is the home page.
 
 **1115 made the film a tool of the tree** (`research/film.py`, `tools/film.py`, the operator, 2026-12-20 16:40: "since the video we've
 approved was made here, lets make the build 1115 here still to reproduce/match that and also turn that into the handover"): a chain's
@@ -41,12 +42,12 @@ far as the hardware currently allows)".
    auxiliary work, holds a film with no job, chain or reading, so a study's tables stay as they were. The record is the folder's own
    chain row; the price is the seed's own memory and chains' seconds and the layout's measured 89 bytes a pair of nodes (its time grows
    as N cubed, timed from the folder's own films); a film over the host's room is refused with the room it needs and the largest N that fits.
-2. **1118: the button.** On the law page, beside each start's "+" in the size table, a button that queues the film of that law, start
-   and size (`{do: 'film', law, n, start, seed}`, the record's seed with the longest run there unless one is chosen), its refusal said in
-   its title as the "+" says its own; the film plays on the law page once made, every film of the law listed. The route asks
-   `films.ask` and answers its refusal or its price; the films are read from the blob store by their digest, never from a path.
+2. **1118: the button** (made): beside each start's "+", its refusal in its mouse-over; every film of the law listed under the table,
+   a made one played there and kept across redraws.
 3. **1119: the home page.** "Now researching" shows each film being made as its own group, with a bar and its time left (anything one
-   waits for longer than 4 s, 2026-12-16), and the newest films.
+   waits for longer than 4 s, 2026-12-16), and the newest films. Telemetry already lists a submitted or running film as active work
+   (`services/telemetry/main._active_work`, type `film`); the time left comes from the film's own progress (`films.tell`: phase, stage of
+   stages) and its price, the bar from its phase; each film links to its law page, where it plays.
 
 Then, each on their word: one film of all eight starts side by side; films at the largest N the host allows (a compiled layout past
 about 16,384 nodes; today's layout holds N by N arrays, 0.13 GB each at 4,096, 2.1 GB at 16,384, 34 GB at 65,536). Every film is

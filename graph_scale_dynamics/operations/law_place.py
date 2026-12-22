@@ -170,7 +170,7 @@ def census_limits() -> dict:
 
 
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
-    from graph_scale_dynamics.operations import (chosen_starts, dex_groups, focus, kept_runs, push, push_reach,
+    from graph_scale_dynamics.operations import (chosen_starts, dex_groups, films, focus, kept_runs, push, push_reach,
                                                  standing_controls, start_costs)
     law = str(law)
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
@@ -205,6 +205,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
                        "choosable": chosen_starts.choosable(repo, state, campaign),
                        "partial": chosen_starts.partial(repo, state, law),
                        "curves": chosen_starts.curves(repo, state, law)},
+            "films": films.offers(repo, law) if hasattr(repo, "conn") else None,
             "focus": state is not None}
 
 

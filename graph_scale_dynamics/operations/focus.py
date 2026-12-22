@@ -33,7 +33,7 @@ NEIGHBOURHOOD, BOUNDARIES, MAPPED, UNCONFIRMED, INVALIDATED, PARKED = (
 ENDED = (MAPPED, UNCONFIRMED, INVALIDATED, PARKED)
 ROBUST, ITS_SEEDS, ITS_DIGITS = "robust", "its seeds", "its exact parameters"
 DOS = ("start", "law", "skip", "back", "stop", "settings", "split", "run_on", "seed", "lean", "order", "push", "unpush",
-       "push_move", "push_past", "push_to", "more_seeds", "let_press_pause")
+       "push_move", "push_past", "push_to", "more_seeds", "let_press_pause", "film")
 QUEUE_LENGTH = 100
 FOCUS_LIST = "focus"
 LIST_SHOWN = 10
@@ -1563,6 +1563,9 @@ def act(repo, body: dict, *, tree=None) -> dict:
         return {"ok": True, "did": do, **push.more_seeds(repo, str(body.get("law") or ""), int(body.get("n") or 0),
                                                          campaign=body.get("campaign") or None, count=asked,
                                                          may_pause=body.get("may_pause") is True)}
+    elif do == "film":
+        from graph_scale_dynamics.operations import films
+        return {"ok": True, "did": do, **films.pressed(repo, body)}
     elif do == "let_press_pause":
         from graph_scale_dynamics.operations import push
         return {"ok": True, "did": do, **push.let_pause(repo, str(body.get("law") or ""), int(body.get("n") or 0))}
