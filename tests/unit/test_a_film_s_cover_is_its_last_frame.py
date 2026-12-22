@@ -9,6 +9,11 @@ from tools import film_covers
 SHADES = (20, 90, 160, 230)
 
 
+@pytest.fixture(autouse=True)
+def _a_store_of_its_own(tmp_path_factory, monkeypatch):
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path_factory.mktemp("cache")))
+
+
 def _film(path):
     F.encode((np.full((F.HEIGHT, F.WIDTH, 3), shade, dtype=np.uint8) for shade in SHADES for _ in range(20)), path)
     return path

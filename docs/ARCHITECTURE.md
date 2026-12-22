@@ -901,6 +901,14 @@ starts, puts each made film that is not in `video/` yet there and gives one kept
 1121 land there once the folder runs 1121. `video/` is the folder's own (ignored by git, skipped by the size ratchet); `main.py reset`
 leaves it, and the blob store, which a backup carries, holds every film it lists.
 
+**A film's picture in a file manager** (1126, 1132). The film carries its last frame as its cover (`film.cover`, an attached picture in the MP4), and `operations/film_thumbnails.py` writes the
+same frame as the thumbnail the desktop keeps for that file, which a file manager shows before it makes one: a PNG at each of the store's four sizes in `$XDG_CACHE_HOME/thumbnails` (else
+`~/.cache/thumbnails`), named by the MD5 of the file's address and saying the address, the file's time in seconds and its size, all three of which must be the file's (the freedesktop
+thumbnail specification; KDE's `ThumbnailCache::matches`). `films.kept_in` writes it for the copy it is about to rename into `video/`, so no open window sees the film without it;
+`films.keep_every_film` writes it, when a slot starts, for a film renamed or changed since, and moves that file's time by a second, which is what makes an open window read it again. It is the one
+thing the fleet writes outside its folder, and only where the desktop has such a store already (`a_desktop_keeps_them`); a thumbnail that cannot be made is said in the film's row
+(`film.thumbnail_error`) and the film kept.
+
 **The law page asks for one, plays it and offers it as a download** (1118, the download from 1121, the window from 1122). The page's payload carries `films`
 (`films.offers`, read in `law_place.reading`): for every start and size the folder ran, a cell with the films made there (`made`: each
 film's seed, its file name and where `video/` keeps it), those queued or being made (`making`), the seeds with no film yet, the longest run

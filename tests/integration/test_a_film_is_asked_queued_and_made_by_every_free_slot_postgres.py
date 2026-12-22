@@ -58,6 +58,11 @@ def _counts(repo):
             for table in ("jobs", "seed_chains", "analysis_queue", "attempts")}
 
 
+@pytest.fixture(autouse=True)
+def _a_store_of_its_own(tmp_path_factory, monkeypatch):
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path_factory.mktemp("cache")))
+
+
 def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(isolated_postgres_schema, tmp_path, monkeypatch):
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.observability.log import Log
@@ -362,12 +367,14 @@ def _another_seed(repo, campaign, law, seed, sweeps):
 
 
 def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_or_a_new_one_of_another_seed(
-        isolated_postgres_schema, tmp_path):
+        isolated_postgres_schema, tmp_path, monkeypatch):
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.observability.log import Log
+    from graph_scale_dynamics.operations import film_thumbnails as T
     from graph_scale_dynamics.operations import films
     from graph_scale_dynamics.research import film as F
     from graph_scale_dynamics.services.executor import main as X
+    T.thumbnails_folder().mkdir(parents=True)
     repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
     try:
         _another_seed(repo, campaign, law, 6, SWEEPS // 2)
@@ -385,6 +392,7 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         assert made["status"] == films.DONE and made["film"]["file"] == name and made["film"]["video"] == f"video/{name}"
         assert kept.read_bytes() == blobs.get_bytes(made["film"]["artifact"]), "the file in video/ is the film the blob store holds"
         assert not [p for p in kept.parent.iterdir() if p.name.endswith(".part")], "written whole, never half"
+        assert T.is_shown(kept) and "thumbnail_error" not in made["film"], "the desktop's store holds its last frame from the moment it is there"
 
         cell = {(o["start"], o["n"]): o for o in films.offers(repo, law)["offers"]}[("empty", N)]
         assert cell["status"] == films.DONE and cell["made"] == [
@@ -428,6 +436,16 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         kept.rename(renamed)
         assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == [f"video/{renamed.name}"]
         assert [p.name for p in renamed.parent.iterdir()] == [renamed.name], "a film the operator renamed is there: no second copy is put beside it"
+        assert T.is_shown(renamed), "and its thumbnail follows its new name when a slot starts"
+        assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == []
+
+        with monkeypatch.context() as broken:
+            broken.setattr(T, "is_shown", lambda _film: False)
+            broken.setattr(T, "keep", lambda *_a: (_ for _ in ()).throw(OSError("the disk is full")))
+            films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var"))
+        assert films.row_of(repo, asked["attempt"])["film"]["thumbnail_error"] == "OSError: the disk is full" and renamed.is_file()
+        films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var"))
+        assert "thumbnail_error" not in films.row_of(repo, asked["attempt"])["film"] and T.is_shown(renamed), "said while it lasts, then gone"
         assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == []
 
         cover = films.row_of(repo, asked["attempt"])["cover"]
@@ -446,5 +464,6 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         assert films.keep_every_film_once(repo, blobs, films.video_of(tmp_path / "var")) == [f"video/{renamed.name}"]
         again = films.row_of(repo, asked["attempt"])
         assert F.has_cover(renamed) and again["cover"]["bytes"] > 0, "a film made before 1126 gets its cover when a slot starts"
+        assert T.is_shown(renamed)
     finally:
         repo.close()

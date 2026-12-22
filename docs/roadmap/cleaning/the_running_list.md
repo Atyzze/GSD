@@ -39,6 +39,7 @@ roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility
 ## Tools and readers
 
 * `films.costs` and `push.cost` each fit a time by size their own way; `run_forecast` tells one (1129), by start.
+* A film's last frame is read twice, for its cover and for its thumbnails (1132).
 * A film's `shortest_path` is a third of a stage's time at 4,096 nodes; a breadth-first search by bits would do.
 * The readers of studies 188 to 193 in `tools/`: 196's reader stands on 193's; which of the others are still run (`docs/TOOLS.md`).
 

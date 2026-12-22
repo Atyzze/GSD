@@ -1155,10 +1155,12 @@ in 86 s here.
 
 ## tools/film_covers.py
 
-Gives films already made their last frame as their cover, the picture a file manager shows in place of a frame from early in the film (1126; the operator, 2026-12-22 00:44). It takes folders
-or films by name and skips those with a cover (`--again` makes them anew). `film.cover` reads the last frame, writes it beside the film's own pictures as an attached picture (`covr`
-in the MP4) without encoding a frame again, and replaces the file only where the pictures' SHA-256 is the same as before. The file's time moves by one second, so a thumbnail kept by the
-desktop is made again and the files keep their order. A file it cannot read is named and left as it was (exit 1). `film.film` calls the same function, so a film made from 1126 has its cover.
+Gives films already made their last frame as their picture in a file manager, in place of a frame from early in the film (1126, 1132; the operator, 2026-12-22 00:44 and 08:37). It takes folders
+or films by name. **The cover**: `film.cover` reads the last frame and writes it beside the film's own pictures as an attached picture (`covr` in the MP4) without encoding a frame again, and
+refuses where the pictures' SHA-256 is not the same as before; a film with a cover is left (`--again` makes it anew). **The thumbnail**: `film_thumbnails.keep` writes the same frame into the
+desktop's store (`docs/ARCHITECTURE.md`, "Films as queued work"), for a film whose thumbnail there is not of its last frame, or not of the file as it stands (renamed, changed). Either moves the
+file's time by one second, so an open window reads it again and the files keep their order; a second run changes nothing. The last line says how many it wrote and what the store held before. A
+file it cannot read is named and left as it was (exit 1). The fleet does both for the films it makes (`films.kept_in`, `films.keep_every_film`).
 
     python3 tools/film_covers.py <folder of films, or films> [--again]
 

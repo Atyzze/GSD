@@ -586,6 +586,12 @@ def last_frame(path: Path, picture: Path) -> None:
     _ffmpeg("-sseof", -1, "-i", path, "-map", "0:v:0", "-update", 1, "-q:v", 2, "-f", "image2", picture)
 
 
+def scaled(picture: Path, sides: dict[Path, int]) -> None:
+    _ffmpeg("-i", picture, *(word for out, side in sides.items() for word in (
+        "-map", "0:v:0", "-vf", f"scale={side}:{side}:force_original_aspect_ratio=decrease:flags=lanczos", "-pix_fmt", "rgb24", "-frames:v", 1,
+        "-update", 1, "-f", "image2", "-c:v", "png", out)))
+
+
 def cover(path: Path, *, keep: Path | None = None) -> None:
     path = Path(path)
     last, part = (path.with_name(f".{path.stem}.{os.getpid()}.cover{kind}") for kind in (".jpg", ".mp4"))
@@ -648,5 +654,5 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
 
 __all__ = ["CARRIED_TIMES", "CONTRACT", "Chain", "ENCODER_THREADS", "FADE", "HOLD", "MORPH_KEPT", "SAID", "SHOWN", "STAGES", "STEPS", "Screen",
            "carried_on", "cover", "decades_of", "differs", "dynamics_rows", "encode", "end_of", "family_of", "file_name", "film", "fitting", "frames",
-           "frames_of", "has_cover", "header", "last_frame", "kept_share", "layouts", "marks", "refusal", "replay", "settled", "share_said", "starts_for",
+           "frames_of", "has_cover", "header", "last_frame", "kept_share", "layouts", "marks", "refusal", "replay", "scaled", "settled", "share_said", "starts_for",
            "still_changing", "wide", "wrapped"]

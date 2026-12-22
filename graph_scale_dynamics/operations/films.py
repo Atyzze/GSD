@@ -49,17 +49,32 @@ def video_of(var) -> Path:
     return Path(var).resolve().parent / VIDEO_FOLDER
 
 
-def kept_in(video: Path, name: str, source: Path) -> Path:
+def pictured(film: Path, read: Path | None = None) -> dict:
+    from graph_scale_dynamics.operations import film_thumbnails as T
+    if not T.a_desktop_keeps_them():
+        return {}
+    try:
+        if read is None:
+            T.shown(film)
+        else:
+            T.keep(film, read, read.stat().st_mtime_ns)
+    except (OSError, ValueError) as exc:
+        return {"thumbnail_error": f"{type(exc).__name__}: {exc}"[:300]}
+    return {}
+
+
+def kept_in(video: Path, name: str, source: Path) -> dict:
     import shutil
     video.mkdir(parents=True, exist_ok=True)
     target = video / name
     part = video / f".{name}.{os.getpid()}.part"
     try:
         shutil.copyfile(source, part)
+        noted = pictured(target, part)
         os.replace(part, target)
     finally:
         part.unlink(missing_ok=True)
-    return target
+    return noted
 
 
 def _kept(blobs, video: Path | None, film: dict) -> dict:
@@ -71,10 +86,10 @@ def _kept(blobs, video: Path | None, film: dict) -> dict:
         source = blobs.path_of(artifact) if artifact else None
         if source is None or not Path(source).is_file():
             return {"file": name, "video": None, "video_error": "the film is not in the blob store"}
-        kept_in(Path(video), name, Path(source))
+        noted = kept_in(Path(video), name, Path(source))
     except (OSError, ValueError) as exc:
         return {"file": name, "video": None, "video_error": f"{type(exc).__name__}: {exc}"[:300]}
-    return {"file": name, "video": f"{VIDEO_FOLDER}/{name}"}
+    return {"file": name, "video": f"{VIDEO_FOLDER}/{name}", **noted}
 
 
 def named_for(video: Path, name: str) -> Path | None:
@@ -119,12 +134,15 @@ def keep_every_film(repo, blobs, video: Path) -> list[str]:
             os.replace(old, Path(video) / name)
         there = named_for(video, name)
         found = _kept(blobs, video, film) if there is None else {"file": name, "video": f"{VIDEO_FOLDER}/{there.name}"}
-        more = {} if film.get("cover") else covered(blobs, film, named_for(video, name))
-        if found["video"] == before and not more:
+        held = named_for(video, name)
+        more = {} if film.get("cover") else covered(blobs, film, held)
+        found.update(pictured(held) if held is not None else {})
+        kept = {key: value for key, value in film["film"].items() if key != "thumbnail_error"}
+        if found["video"] == before and not more and found.get("thumbnail_error") == film["film"].get("thumbnail_error"):
             continue
         meta = json.loads(repo.conn.execute("SELECT metadata_json FROM auxiliary_attempts WHERE auxiliary_attempt_id=?",
                                             (film["attempt"],)).fetchone()["metadata_json"] or "{}")
-        meta["film"] = dict(meta.get("film") or {}, **found)
+        meta["film"] = dict(kept, **found)
         repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=? WHERE auxiliary_attempt_id=? AND status=?",
                           (json.dumps(dict(meta, **more), sort_keys=True), film["attempt"], DONE))
         if found["video"]:
@@ -735,7 +753,7 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
 
 
 __all__ = ["CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
-           "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "video_of",
+           "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "pictured", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "expected", "films_of", "finish",
            "free_bytes", "give_back", "gives_way", "history", "largest_fitting", "leases", "left_of", "made_here", "make", "needed_bytes", "NEWEST",
            "next_that_fits", "NOT_TIMED", "now", "offers", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",

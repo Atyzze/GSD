@@ -1,4 +1,4 @@
-# The next build is 1132
+# The next build is 1133
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,7 +11,7 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
 
-## 1132: study 196's first bundle
+## 1133: study 196's first bundle
 
 Nothing is asked for beyond what the operator set on 2026-12-22 at 00:44: "near perfect etas ready for all classes and observed behavior including perfect thermalization prediction across the rungs and
 starts" (`docs/ROADMAP.md`, "After 1131", step 1). When a bundle of 196 comes, read it in this order and say first how the study stands against its criterion:

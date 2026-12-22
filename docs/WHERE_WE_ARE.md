@@ -1,4 +1,4 @@
-# Where we are, at build 1131
+# Where we are, at build 1132
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -62,10 +62,10 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-**The ten builds you approved on 2026-12-21 are made.** What they changed for you:
+**The ten builds you approved on 2026-12-21 are made**, and 1132 beside them. What they changed for you:
 
 - **Every start is a run of its own** (1123): a **+** under triangular runs triangular and nothing else, with its own seeds, bar, time and verdict. It needs a fresh folder.
-- **Films** (1122, 1126, 1127): made on every free slot before the blind draw, with a time left; every degree its own colour; on until the energy stops falling; the last frame as the thumbnail; a film you
+- **Films** (1122, 1126, 1127, 1132): made on every free slot before the blind draw, with a time left; every degree its own colour; on until the energy stops falling; the last frame as the thumbnail, in your file manager too; a film you
   rename stays yours.
 - **Classes** (1126, 1127): the Dex page is a list of them, 78 on dex 195, and a click opens one: what its laws share, their ranges, and the one number that tells it from the classes nearest to it.
 - **What is known before a run** (1128 to 1130): whether a start can move at all (10,551 of 195's 99,403 runs could not, and none did), how long a run needs and how much time it takes (at 65,536
