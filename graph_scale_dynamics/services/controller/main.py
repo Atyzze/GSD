@@ -137,8 +137,8 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
                                                                               "passes", "ended")})
     on_paper = ticks.run(repo, log, ticks.PAPER, lambda: paper_shadow.tick(repo), event="paper_shadow_failed",
                          errors=paper_shadow.ERRORS)
-    if on_paper and on_paper.get("differ"):
-        log.write("paper_shadow", starts=on_paper["starts"], agree=on_paper["agree"], differ=on_paper["differ"])
+    if on_paper and on_paper["wrongs"]:
+        log.write("paper_shadow", said=on_paper["said"], wrongs=on_paper["wrongs"], last=on_paper["wrong"][-1])
     scouted = None if bundling else ticks.run(repo, log, ticks.SCOUTS, lambda: scouts.tick(repo),
                                               event="scouts_failed", errors=scouts.ERRORS)
     if scouted:

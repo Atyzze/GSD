@@ -4,6 +4,7 @@ import re
 
 from graph_scale_dynamics.domain.model import JobKind, job_id as make_job_id
 from graph_scale_dynamics.dsl import dsl
+from graph_scale_dynamics.scheduling import proved_starts
 from graph_scale_dynamics.scheduling.limits import limits, mean_degree_cap_armed, work_budget, work_unit
 from graph_scale_dynamics.scaleflow.one_shot import ONE_SHOT_CONTRACT
 from graph_scale_dynamics.engine.engine import ENGINE_VERSION
@@ -228,7 +229,8 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
                           stage, n, seed, replicate, ENGINE_VERSION, start)
         job_spec = {"candidate_spec": candidate_spec,
                     "engine_version": ENGINE_VERSION,
-                    "execution": {"sweeps_multiplier": sweeps_multiplier, "one_shot": of_one_start(policy, start), **overrides,
+                    "execution": {"sweeps_multiplier": proved_starts.first_length(spec, candidate_spec, start, n, sweeps_multiplier),
+                                  "one_shot": of_one_start(policy, start), **overrides,
                                   **({RESUME_FROM: dict(saved)} if saved else {})},
                     "resource_limits": dict(resource_limits
                                             if resource_limits is not None

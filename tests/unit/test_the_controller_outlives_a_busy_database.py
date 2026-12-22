@@ -6,9 +6,20 @@ from graph_scale_dynamics.db.connection import DatabaseOperationalError
 from graph_scale_dynamics.services.controller import main as controller
 
 
+class _NoRows:
+    def fetchone(self):
+        return None
+
+    def fetchall(self):
+        return []
+
+
 class _Conn:
     def __init__(self):
         self.rollbacks = 0
+
+    def execute(self, *args):
+        return _NoRows()
 
     def rollback_if_open(self):
         self.rollbacks += 1

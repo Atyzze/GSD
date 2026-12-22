@@ -97,6 +97,7 @@ function seedsGoing(p,start,n){ const size=(((p||{}).runs||{}).sizes||[]).find(x
     .map(seed=>Object.assign({typical:size.typical_seconds,probe:size.probe_seconds},seed)); }
 function startColumns(p){ const ran=((p.start_costs||{}).starts||[]), held=new Set(ran.map(r=>r.start));
   return [...ran,...Object.keys(p.starts||{}).filter(key=>!held.has(key)).map(key=>({start:key,sizes:[]}))].sort((a,b)=>startRank(a.start)-startRank(b.start)); }
+function paperOf(p,start){ return (p.paper||{})[start]||null; }
 function startRows(sc){ return new Map(((sc||{}).starts||[]).map(r=>[r.start,new Map((r.sizes||[]).map(x=>[+x.n,x]))])); }
 function cellMemory(x){
   if(+x.held_bytes>0) return {bytes:+x.held_bytes,about:false,said:`a seed of it held ${placeBytes(x.held_bytes)} here, the most ${placeBytes(x.needs_bytes)}`};
@@ -461,6 +462,8 @@ function placeBlock(law,campaign,again=false){
       if(startCols.length) body.append(el('tr',{class:'size-trend-row',id:'sizeTrendRow'},el('td',{class:'muted',title:(p.start_costs||{}).trend_said||''},'trend'),el('td',{},''),
         ...startCols.map(c=>el('td',{class:'size-start-trend','data-start':c.start,title:[c.trend?`its time a seed grows as N to the power ${(+c.trend.power).toFixed(2)}, fitted on the sizes it ran from 1,024${Math.abs(+c.trend.power-+c.trend.fitted)>1e-6?`: fitted ${(+c.trend.fitted).toFixed(2)}, held between 1 and 3`:''}`:'its time a seed has no trend yet: it needs two sizes',c.reach==null?'its reach is not priced':`a seed of it fits the push\u2019s room to N=${placeNumber(c.reach)}`].join('; ')},
           c.trend?`N^${(+c.trend.power).toFixed(2)}${Math.abs(+c.trend.power-+c.trend.fitted)>1e-6?' held':''}`:'\u2014'))));
+      if(startCols.some(c=>paperOf(p,c.start))) body.append(el('tr',{class:'size-trend-row',id:'sizePaperRow'},el('td',{class:'muted',title:'what is known of each start before it runs, from the law alone'},'on paper'),el('td',{},''),
+        ...startCols.map(c=>{ const said=paperOf(p,c.start); return el('td',{class:`size-start-trend${said&&said.untouched?'':' muted'}`,'data-start':c.start,title:said?said.why:''},said?said.reason:'\u2014'); })));
       t.append(body); ladder.append(t);
       const films=filmsBlock(p); if(films) ladder.append(films);
       if(reach&&reach.rooms){ const h=reach.host||{}, rm=reach.rooms, lg=reach.largest||{};

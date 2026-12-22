@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1127
+# Handoff: the state of GSD at build 1128
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
@@ -20,10 +20,12 @@ page**: where the two disagree the data wins, and the page is mended in the same
   law's; 87,318 chains equal an older study's row, none differs; every identity of 99,403 chains holds. 61 starts never ran, 42 of them in 3 laws because empty
   and random both ended at the cap at 64 (1123 took that rule out). 31 longer runs were asked for at the cap of their length, made no move and refused seeds that had been
   certified (1124). "Frozen, not one edge changed" is said of 926 of 3,729 cells that accepted moves: it compares edge counts (1124). 104 of 182
-  classes hold a start that was not read (1126). 9,001 chains at zero temperature could be proved unable to move, and none did: 52 of 422 core hours (1128). The length a size needs, told
+  classes hold a start that was not read (1126). 10,551 chains at zero temperature are proved unable to move, and none did: 52.0 of 422.3 core hours (1128). The length a size needs, told
   from the size below, was wrong at 65,536 for 4 of 12,479 chains (1129).
 - **The ten builds to 1131** are approved (their word of 16:27; `docs/ROADMAP.md`, "Planned builds, in order"): a job a start, 195's reading, study 196, the classes'
   pages, proofs and forecasts of run lengths. Half of each build's effort goes to folding what is there (`docs/roadmap/cleaning/the_running_list.md`).
+- **1128** (its notes): a start that cannot move is proved so from the law alone (`research/frozen_paper.py`, a committed list of every start's moves), every finished run is set beside it
+  (`operations/paper_shadow.py`), and a design may have such starts begin at the shortest length (`limits.proved_starts_run_short`; none asks yet).
 - **1127** (its notes): a class's nearest classes and what tells them apart (`classes/nearest.py`); its laws' films by their last frame; a class is named by its number alone.
 - **1126** (its notes): the Dex page is a list of classes (`classes/pages.py`, `classes.js`), a class has a page (`/class/<n>`), a law with a start that was not read has no class
   but waits beside those it fits; the page of the dex's work is at `/dex/work`. The film (`gsd-film-3`): a colour a degree, carried on while its energy falls, large pieces laid out, the last frame its cover.

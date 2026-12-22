@@ -463,6 +463,14 @@ arm's word beside what 940 or 926 read of the same pair and judges the six predi
     python3 tools/healing_longer.py run --out <runs.json> [--jobs 2]
     python3 tools/healing_longer.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
 
+## tools/moves_of_the_starts.py
+
+Writes the list of every distinct move of the empty start and the six lattices, by size (1128, `gsd-moves-of-the-starts-1`): what one add, delete or
+swap does to each count of the graph. The proof that a start cannot move reads it (`docs/ARCHITECTURE.md`, "A start that cannot move, on
+paper"). It is run again only when a term with a new count or a new start is added; about ten minutes to N=65,536.
+
+    python3 tools/moves_of_the_starts.py [--sizes 64 256 ...] [--starts square ...] [--out <file>]
+
 ## tools/planted_control.py
 
 The planted control (923, contract `gsd-planted-control-1`; criterion
@@ -550,6 +558,15 @@ own-space screen's records into a store, a seed once every start of it is read.
     python3 tools/central_laws.py show <dex> [--store <folder>/central] [--json out.json]
     python3 tools/central_laws.py owed <dex> [--store <folder>/central]
     python3 tools/central_laws.py keep records.ndjson [...] --store <folder> --root <graph archive>
+
+## tools/proof_check.py
+
+Every run of a bundle set beside what the paper says of its start before it runs (1128, `operations/paper_shadow.py`, `gsd-paper-shadow-2`): runs, those
+that moved and core hours by reason, the runs at a finite temperature whose odds of any move are under one in a million, and every wrong call by name. It
+ends in 1 where a call was wrong. On 195's bundle of 2026-12-21, 20 s: 10,551 of 99,403 runs cannot move and none did, 52.0 of 422.3 core hours. It
+took the place of a tool of 913, which built each lattice again for each law and compared dimensions of the end, not moves.
+
+    python3 tools/proof_check.py <bundle or its .tar.zst> [--json <out>]
 
 ## tools/seed_spread.py
 
@@ -1219,24 +1236,6 @@ claimable seed lay above the size the dex was open to, by that size; moments of 
 1114 and 1115, and three (431, 53 and 33 s) seeds at 65,536 waiting on the dex's open size.
 
     python3 tools/fleet_reading.py <bundle> [--against <an earlier bundle or its reading>] [--json <out>] [--md <out>]
-
-## tools/frozen_on_paper.py
-
-The frozen zone on paper, set beside what a study ran (913, contract `gsd-frozen-on-paper-reading-1`, on
-`research/frozen_paper.py`, `gsd-frozen-on-paper-1`; the operator's question of 2026-11-28 23:16 about a formula, and
-their word of 2026-11-29 08:14 to build it as a reader first). At zero temperature a move is taken when the energy
-does not rise, so a lattice start is untouched exactly when every single move raises it. For a law and a lattice the
-reader takes the reference engine's own energy change (`engine._energy_model`, `engine.swap_change`) for every move
-at one node of the lattice built at `--n` (1,024): each delete, each add to every other node, and where the law
-swaps, every swap of an edge at that node with an edge within four steps and with one far away; a lattice start is
-the same at every node (held by a test). It runs no chain. Two readings on a bundle: the dex's laws at zero
-temperature, six lattices each, against the starts no seed moved at 1,024 and at 4,096; and, along each coupling
-line of every zone searched at zero temperature, each step's lattices the centre leaves untouched, on paper against
-the run, with the first step that moves each. A law at a finite temperature is not read: a move that raises the
-energy is taken at a rate there. On study 181's bundle the paper and the runs agree on 1,248 of 1,248 lattice starts
-and 168 of 168 steps. About six minutes on two cores for the dex, twenty with the lines.
-
-    python3 tools/frozen_on_paper.py <bundle or its .tar.zst> [--n 1024] [--workers 2] [--no-lines] [--json <out>]
 
 ## tools/gate.py
 

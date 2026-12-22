@@ -5314,7 +5314,7 @@ check('914: a Dex row opens on the centre searched, and the focus panel says its
   }
 });
 
-check('916: the Dex page says how far the zoning is and what paper says beside the runs; an edge followed says where it went', () => {
+check('916: the page of the work says how far the zoning is and what paper says beside the runs; an edge followed says where it went', () => {
   const map = sandbox.GSD_MAP;
   const page = JSON.parse(JSON.stringify(FOCUS_PAGE));
   page.groups = { contract: 'gsd-dex-groups-3', n: 4096, sizes: [4096], ladder: [64, 256, 1024, 4096], campaign: '8', laws: 0, families: 0, alone: 0,
@@ -5322,8 +5322,8 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
   page.focus.zoning = { said: 'the zoning: 152 parked, 12 mapped, 3 alone; 81 laws in 45 zones left, about 6.2 h at the pace so far', done: false,
                         laws: 248, by: { parked: 152, mapped: 12, alone: 3, left: 81 }, hours_left: 6.2,
                         words: { parked: 'its class keeps a lattice' }, zones: { offered: 48, searched: 3, mapped: 2, left: 45 }, zones_an_hour: 7.3 };
-  page.focus.paper = { said: 'paper beside the runs, in shadow: on 10 of 12 lattice starts of 2 laws at zero temperature the paper and the run agree',
-                       differ: 2, paper_only: [['S182-C8-G94', 'square']], run_only: [['S182-C8-G94', 'bcc']], owed: 5 };
+  page.paper = { said: 'of 60,000 runs the paper says 10,551 cannot move, and 1 of them did; they took 52.0 of 422.3 core hours; the rest: 9,000 a finite temperature',
+                 about: 'each run of one start is set beside what the paper says', wrongs: 1, wrong: [{ law: 'e'.repeat(64), start: 'square', n: 256, seed: 21, accepted: 3 }] };
   page.focus.current.radii = {};
   page.focus.current.search = { stage: 'confirming', judge_n: 4096, confirm_n: 16384, radius: 0.1, centre: { kind: 'made', curves: [], read_in: '16' },
     members: {}, off: {}, lines: { 'beta +': { param: 'beta', sign: 1, lo: 0.3, hi: 0.35, done: true, steps: {} } },
@@ -5337,7 +5337,7 @@ check('916: the Dex page says how far the zoning is and what paper says beside t
   const g = groupingHtml(), c = getElementById('mapCurrent').innerHTML;
   for (const want of ['<div class="dex-zoning" id=dexZoning', '<b>the zoning</b> \u00b7 laws, 248 in all: 152 parked, 12 in mapped zones, 3 alone, 81 in zones left',
                       'zones, 3 of 48 dealt with: 3 searched (2 mapped), 0 passed over, 45 left, 7.3 an hour, about 6 h 12 min left', 'parked: its class keeps a lattice', '<div class="muted dex-paper" id=dexPaper',
-                      '<b class=warn>2 differ</b>: S182-C8-G94 square, S182-C8-G94 bcc', '5 laws still to read on paper']) {
+                      'the proof that a start cannot move, beside the runs: of 60,000 runs the paper says 10,551 cannot move', `<b class=warn>1 wrong</b>: ${sandbox.GSD_SYSTEM.lawName('e'.repeat(64))} square at N=256`]) {
     if (!g.includes(want)) throw new Error(`916: the Dex page lacks "${want}": ${g.slice(0, 1500)}`);
   }
   for (const want of ['<b class=warn>moved</b>', 'it moved outward with N: between 0.35 and 0.4 at N=16,384', 'told 14 of 16, 1 late',
