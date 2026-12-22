@@ -84,6 +84,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     cap = max(1, int(one_shot["max_sweeps_multiplier"]))
     required = max(1, int(one_shot["required_consecutive_passes"]))
     floor = max(1, int(one_shot.get("min_sweeps_multiplier") or 1))
+    unmoved_to = max(0, int(one_shot.get("unmoved_starts_run_to") or 0))
     read_floors: list[dict] = []
     if floor_now is not None:
         asked = floor_now() or {}
@@ -227,7 +228,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             terminal_reason = "budget"
             break
         consecutive = consecutive + 1 if passed else 0
-        waits = False
+        waits, can_still_move = False, multiplier < unmoved_to and unmoved(health)
         if (consecutive >= required or (passed and multiplier >= cap)) and floor_now is not None:
             asked = floor_now() or {}
             read_floors.append({"chunk": len(history), "multiplier": multiplier, "floor": asked.get("floor"),
@@ -236,10 +237,12 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                 floor = int(asked["floor"])
             cap = max(cap, floor)
             waits = int(asked.get("waiting") or 0) > 0
-        if consecutive >= required and multiplier >= floor and not waits:
+        if can_still_move:
+            cap = max(cap, unmoved_to)
+        if consecutive >= required and multiplier >= floor and not waits and not can_still_move:
             terminal_reason = "completed"
             break
-        if eq.frozen_twice(history):
+        if eq.frozen_twice(history) and not can_still_move:
             terminal_reason = "frozen"
             break
         if multiplier >= cap and passed and waits:
@@ -325,6 +328,10 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
 WORK_UNIT_CONTRACT = "gsd-work-unit-1"
 WORK_RECORD_CONTRACT = "gsd-seed-work-1"
 WORK_PARTS = ("moves", "evaluations", "changes", "lists", "entries", "tests")
+
+
+def unmoved(health: dict | None) -> bool:
+    return ((health or {}).get("activity") or {}).get("accepted_topology_changes_per_node_cumulative") == 0
 
 
 def cap_of_the_resumed(cap: int, floor: int, resume: dict) -> int:

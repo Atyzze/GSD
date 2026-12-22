@@ -230,7 +230,7 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
         job_spec = {"candidate_spec": candidate_spec,
                     "engine_version": ENGINE_VERSION,
                     "execution": {"sweeps_multiplier": proved_starts.first_length(spec, candidate_spec, start, n, sweeps_multiplier),
-                                  "one_shot": of_one_start(policy, start), **overrides,
+                                  "one_shot": dict(of_one_start(policy, start), **proved_starts.unmoved_runs_to(spec, candidate_spec, start, n)), **overrides,
                                   **({RESUME_FROM: dict(saved)} if saved else {})},
                     "resource_limits": dict(resource_limits
                                             if resource_limits is not None

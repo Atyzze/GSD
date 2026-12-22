@@ -257,6 +257,8 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
         sampling.pop(key, None)
         if key in (design.get("starts_reading") or {}):
             sampling[key] = bool(design["starts_reading"][key])
+    if design["ladder"].get("longest"):
+        sampling["max_sweeps_multiplier"] = int(design["ladder"]["longest"])
     spec["sampling_contract"] = sampling
     label = entry["label"]
     spec["name"] = f"study {design['study']}: {label}"
